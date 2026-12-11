@@ -64,62 +64,27 @@
    }
   },
   {
-   "name": "the sheet",
+   "name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-sheet\"]",
    "box": {
     "x": 104,
-    "width": 984
+    "width": 936
    }
   },
   {
-   "name": "text region",
+   "name": "text region [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 286,
-    "width": 620
+    "x": 200,
+    "width": 744
    }
   },
   {
-   "name": "drawn initial",
+   "name": "drawn initial [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
-    "x": 286,
+    "x": 200,
     "width": 79
-   }
-  },
-  {
-   "name": "panel",
-   "selector": "[data-testid=\"nr-panel\"]",
-   "box": {
-    "x": 500.25,
-    "y": 56,
-    "width": 540,
-    "height": 744
-   },
-   "attrs": {
-    "data-panel": "search",
-    "role": "dialog"
-   }
-  },
-  {
-   "name": "join between the bar and the panel 1",
-   "selector": "[data-testid=\"nr-panel-join\"]",
-   "box": {
-    "x": 484.25,
-    "y": 56,
-    "width": 16,
-    "height": 16
-   }
-  },
-  {
-   "name": "join between the bar and the panel 2",
-   "selector": "[data-testid=\"nr-panel-join\"]",
-   "index": 1,
-   "box": {
-    "x": 1040.25,
-    "y": 56,
-    "width": 16,
-    "height": 16
    }
   },
   {
@@ -265,12 +230,12 @@
    }
   },
   {
-   "name": "← at the left of the field returns to contents (rule 10.3)",
+   "name": "← at the left of the field returns to contents (rule 10.3) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-back\"]",
    "text": "←",
    "box": {
-    "x": 524.25,
-    "y": 69.5
+    "x": 569.3,
+    "y": 65
    }
   },
   {
@@ -290,55 +255,55 @@
    "count": 0
   },
   {
-   "name": "scope \"All\"",
+   "name": "scope \"All\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"all\"]",
    "text": "All",
    "attrs": {
     "aria-pressed": "false"
    },
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 534.25,
-    "y": 120
+    "x": 573.3,
+    "y": 105
    }
   },
   {
-   "name": "scope \"Book\"",
+   "name": "scope \"Book\" [owner ruling 10 Dec 2026] [read-through 10 Dec 2026, bug 18: sentence case, rule 2.6]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"book\"]",
    "text": "Book",
    "attrs": {
     "aria-pressed": "false"
    },
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 584.25,
-    "y": 120
+    "x": 604.5,
+    "y": 105
    }
   },
   {
-   "name": "scope \"Chats\"",
+   "name": "scope \"Chats\" [owner ruling 10 Dec 2026] [read-through 10 Dec 2026, bug 18: sentence case, rule 2.6]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"chats\"]",
    "text": "Chats",
    "attrs": {
     "aria-pressed": "true"
    },
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-ink"
    },
    "box": {
-    "x": 645.5,
-    "y": 120
+    "x": 646.9,
+    "y": 105
    }
   },
   {
-   "name": "status line 1 (production wording)",
+   "name": "status line 1 (production wording) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-status\"]",
    "text": "Showing conversations saved on this device. Cloud history is unavailable.",
    "style": {
@@ -346,12 +311,12 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 538.25,
-    "y": 168
+    "x": 577.3,
+    "y": 143
    }
   },
   {
-   "name": "status line 2 (production wording) [owner round 1, 9 Dec 2026]",
+   "name": "status line 2 (production wording) [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-status\"]",
    "index": 1,
    "text": "No matches.",
@@ -360,14 +325,49 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 538.25,
-    "y": 203.2
+    "x": 577.3,
+    "y": 174
    }
   },
   {
    "name": "no result groups",
    "selector": "[data-testid=\"nr-search-group\"]",
    "count": 0
+  },
+  {
+   "name": "panel [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "box": {
+    "x": 550.3,
+    "y": 56,
+    "width": 440,
+    "height": 744
+   },
+   "attrs": {
+    "data-panel": "search",
+    "role": "dialog"
+   }
+  },
+  {
+   "name": "join between the bar and the panel 1 [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "box": {
+    "x": 535.3,
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
+  },
+  {
+   "name": "join between the bar and the panel 2 [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "index": 1,
+   "box": {
+    "x": 989.3,
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
   }
  ],
  "accept": [
@@ -379,6 +379,15 @@
     40
    ],
    "reason": "rule 9.1: one header in every state; the play, Aa and t controls stand where F017 puts them (S1), the panel frames draw them up to 13.5px further left (QUESTIONS Q-S2-03)"
+  },
+  {
+   "rect": [
+    562,
+    96,
+    180,
+    30
+   ],
+   "reason": "rule 2.6 (read-through 10 Dec 2026, bug 18): contents search labels in sentence case with no letter-spacing; the picture draws them in small capitals"
   }
  ]
 }

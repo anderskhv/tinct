@@ -69,15 +69,15 @@
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 684
    }
   },
   {
-   "name": "chapter-end line",
+   "name": "chapter-end line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-end\"]",
-   "text": "summary · next chapter →",
+   "text": "Summary · Next chapter →",
    "box": {
     "width": 338,
     "height": 18
@@ -107,15 +107,15 @@
    }
   },
   {
-   "name": "\"summary\" at the chapter end",
+   "name": "\"summary\" at the chapter end [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-end-summary\"]",
-   "text": "summary",
+   "text": "Summary",
    "domText": "Summary"
   },
   {
-   "name": "\"next chapter →\" at the chapter end",
+   "name": "\"next chapter →\" at the chapter end [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-end-next\"]",
-   "text": "next chapter →"
+   "text": "Next chapter →"
   },
   {
    "name": "the card's paper",
@@ -128,9 +128,9 @@
    }
   },
   {
-   "name": "card label",
+   "name": "card label [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"summary\"] [data-testid=\"nr-card-label\"]",
-   "text": "⁂ summary",
+   "text": "⁂ Summary",
    "domText": "⁂ Summary"
   },
   {

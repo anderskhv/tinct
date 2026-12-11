@@ -188,7 +188,7 @@ For every frame the script prints three shares of the frame's area, on the conso
 
 | Share | What it counts | Cap |
 |---|---|---|
-| `flow` | Book-text regions (difference 2), less the pieces under a part that lies over the page | By the fixture's layout: `spread` 50 %, `compare` 50 %, `margin` 42 %, `one-pane` 33 %, `tablet-upright` 42 %, `tablet-flat` 55 %, `phone` 66 %, `phone-sideways` 63 %, any other 66 %. Each cap is the share the design's text block takes at the frames' window (`../tokens/measurements.md`, "Geometry as formulas of the window"), with 1 to 3 points of room. |
+| `flow` | Book-text regions (difference 2), less the pieces under a part that lies over the page | By the fixture's layout: `spread` 50 %, `compare` 50 %, `margin` 50 % (42 % until the owner's ruling of 10 Dec 2026 made the margin reader's text block 20 % wider), `one-pane` 33 %, `tablet-upright` 42 %, `tablet-flat` 55 %, `phone` 66 %, `phone-sideways` 63 %, any other 66 %. Each cap is the share the design's text block takes at the frames' window (`../tokens/measurements.md`, "Geometry as formulas of the window"), with 1 to 3 points of room. |
 | `accepted` | Ignored regions and accepted regions (differences 4 and 5) | 15 % |
 | `anchored` | The two rectangles of each anchored part that moved (difference 3) | 30 % |
 
@@ -218,6 +218,7 @@ Console line: `12/41 F113 pass   px 0.02% blk 0.00% flow 21.4% accepted 0.4% anc
 | F167, F298, F299, F300 | The picture draws a library book (Moby-Dick, Great Expectations) in a state only a book a reader added can be in. The fixture opens an added copy (`STATE-PAGE.md` § 3, "A book whose Modern English is sold"): default cloth, no difficulty line for its original. Judged on the subject's parts (`../ERRATA.md`). F298, F299 and F300 wait 30 seconds in their steps, as production does before it offers the original. |
 | F333, F334 | The reader draws the pages of the PDF itself; the picture draws them as set text. |
 | F168, F169, F170, F250, F251, F231, F232 | Owner ruling 9 Dec 2026 (owner round 1; `../DESIGN-RULES.md` 13.2 as amended, `../ERRATA.md`): the speed list becomes one row and the foot line goes, so Audio settings is about 330 px shorter (the phone card's top stands 255 px lower), and on the phone the speed tray is a wide tab on the ribbon instead of a tall column. Each changes more than 15 % of its picture. The assertion files hold every part of Audio settings and of the tray with its box and text. |
+| F054 | Owner approval, 10 Dec 2026 (Anders, relayed by the coordinator after side-by-side sheets): the one spread frame still `pixel` after #1006 made every other spread frame `structural`; the book made real, the book margins and the 16 Nov ruling on the first-visit hint change most of its picture (`../UPDATES.md` update 10). |
 | F335, F336, F337 | The page shows the fixture's own book ("Symposium"); the picture shows Moby-Dick standing in for it (`../ERRATA.md`). |
 
 A structural frame passes when every assertion passes and the page raised no error. Its picture is in the report and in the contact sheet for the eye.

@@ -56,7 +56,9 @@
 
 /* In the margin reader's notes column (rule 6.6; F056, F089). */
 [data-new-reader="1"] .nr-card.is-column {
-  z-index: var(--nr-z-margin-card);
+  /* Above production's margin rail (z-index 5 in the same page layer), whose blank room took the clicks meant for the
+     card's × and started a note instead (read-through 10 Dec 2026, bug 1). */
+  z-index: var(--nr-z-card);
   width: var(--nr-notes-card-w);
   padding: 13px 16px 12px;
   border-radius: var(--nr-r-card);
@@ -114,6 +116,9 @@
   box-shadow: var(--nr-sh-sheet);
   animation: nr-card-rise 280ms cubic-bezier(.2, .8, .2, 1) both;
 }
+/* The page lifted above a passage card's sheet so the passage stays in view (NrAiCard; bug 13 of the read-through). */
+[data-new-reader="1"][data-nr-sheet-lift] .lab[data-new-reader="1"].is-phone > .lab-body > .lab-page-wrap { transform: translateY(calc(-1 * var(--nr-sheet-lift, 0px))); transition: transform 280ms cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { [data-new-reader="1"][data-nr-sheet-lift] .lab[data-new-reader="1"].is-phone > .lab-body > .lab-page-wrap { transition: none; } }
 /* Catch me up is a tool sheet, not an answer: 22px corners (D-142; F191, F192). */
 [data-new-reader="1"] .nr-card.is-sheet[data-kind="catch-up"] { border-top-left-radius: var(--nr-r-sheet-tool); border-top-right-radius: var(--nr-r-sheet-tool); }
 /* A passage card's sheet keeps its 28px corners with its field in focus (rule 17.5 as F106 draws it: the ask sheet with
@@ -148,11 +153,11 @@
   align-items: baseline;
   font: 400 var(--nr-type-label-size) var(--nr-font-book);
   line-height: normal;
-  letter-spacing: var(--nr-type-label-track);
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   color: var(--nr-meta);
 }
-[data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) .nr-card-label { text-transform: lowercase; }
+[data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) .nr-card-label { text-transform: none; }
 [data-new-reader="1"] .nr-card-label-mark {
   margin-right: .55em;
   font-size: 14px;
@@ -206,8 +211,8 @@
   margin: 9px 0 1px;
   font: 400 var(--nr-type-label-size) var(--nr-font-book);
   line-height: normal;
-  letter-spacing: var(--nr-type-label-track);
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   color: var(--nr-accent);
 }
 [data-new-reader="1"] .nr-card-answer h4:first-child { margin-top: 2px; }
@@ -304,6 +309,24 @@
   background-image: linear-gradient(transparent 6%, color-mix(in srgb, var(--nr-note-ai-open) 12%, transparent) 6%, color-mix(in srgb, var(--nr-note-ai-open) 12%, transparent) 90%, var(--nr-note-ai-open) 90%, var(--nr-note-ai-open) 96%, transparent 96%) !important;
 }
 
+/* A passage being asked about, explained or defined keeps the marker's thin first pass while its card is open (rule
+   11.3; owner ruling 10 Dec 2026 on F104: "Design is correct on this one"; F102 and F104 draw it), not production's
+   ink underline (marginPhone.css .lab-card-passage-line, one per visual line, its top 1px above the line's foot).
+   The rule becomes a wash over the line's words and spaces, 22px high at the margin reader's size (F104: y 638–660
+   for a 28px word box), in the first pass of the soft ochre (--nr-hl-ochre at --nr-hl-first-pass: .40 × .42), laid
+   behind the words inside the paragraph (production isolates it), so the ink stays whole: on Book paper it gives
+   F104's (232,219,193). Dark lays the first pass of its own ochre. A saved AI card opened again keeps its own open
+   drawing (data-nr-ai-open, above). Not in e-ink, which keeps production's underline. */
+[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"] .lab-card-passage-line {
+  z-index: -1;
+  height: 1.03em;
+  margin-top: -1.03em;
+  border-bottom: 0;
+  background: rgba(206,156,58,.168);
+}
+[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"][data-theme="dark"] .lab-card-passage-line { background: rgba(214,170,90,.1); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-hearing-line:has([data-nr-ai-open]) .lab-card-passage-line { display: none; }
+
 /* The link that opened a primer or summary card shows it is open (F055, F056, F059, F060): its line underlined. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="phone"]) .nr-primer-line.is-on .nr-primer-run,
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-line .nr-head-link.is-on { box-shadow: inset 0 -1.5px 0 0 var(--nr-accent); }
@@ -328,7 +351,7 @@
   font: 400 13.5px/1.35 var(--nr-font-book);
   color: var(--nr-meta);
 }
-[data-new-reader="1"] .nr-card-source-word { font-variant: small-caps; letter-spacing: .1em; color: var(--nr-accent); }
+[data-new-reader="1"] .nr-card-source-word { font-variant-caps: normal; letter-spacing: 0; color: var(--nr-accent); }
 
 /* Define (measurements.md "Card: define"): the word, then the senses; the one that fits the passage first. */
 [data-new-reader="1"] .nr-card-head.is-bare { justify-content: flex-end; }

@@ -17,6 +17,8 @@ export const NR_COPY_S7 = {
   // The owner's rulings of 9 Dec 2026 (owner round 1, items 10 and 11): the edition picker and Compare's picker.
   'nr.edition.modernTitle': { en: 'Modern English', da: 'Moderne engelsk' },
   'nr.edition.sideBySide': { en: 'Read both side by side', da: 'Læs begge side om side' },
+  // The owner's ruling of 10 Dec 2026 (compare flow, item 3): in Compare the same line leaves it for the left page alone.
+  'nr.edition.readOne': { en: 'Read one edition', da: 'Læs én udgave' },
   'nr.compare.title': { en: 'Compare', da: 'Sammenlign' },
   'nr.compare.leftPage': { en: 'Left page', da: 'Venstre side' },
   'nr.compare.rightPage': { en: 'Right page', da: 'Højre side' },
@@ -28,11 +30,11 @@ export const NR_COPY_S7 = {
   // A page that failed (DESIGN-RULES.md 12.2; NEW-BEHAVIOUR.md N-64; F273, F274).
   'nr.error.edition': { en: 'This edition is temporarily unavailable.', da: 'Udgaven er midlertidigt utilgængelig.' },
   'nr.error.editionKept': { en: 'Your place and your notes are kept.', da: 'Dit sted og dine noter er gemt.' },
-  'nr.error.chooseEdition': { en: 'choose another edition', da: 'vælg en anden udgave' },
-  'nr.error.library': { en: 'return to the library', da: 'tilbage til biblioteket' },
+  'nr.error.chooseEdition': { en: 'Choose another edition', da: 'Vælg en anden udgave' },
+  'nr.error.library': { en: 'Return to the library', da: 'Tilbage til biblioteket' },
   'nr.error.chapter': { en: 'That chapter is temporarily unavailable.', da: 'Kapitlet er midlertidigt utilgængeligt.' },
   'nr.error.chapterKept': { en: 'Your current reading place has been preserved.', da: 'Dit læsested er bevaret.' },
-  'nr.error.backToChapter': { en: 'back to chapter {n}', da: 'tilbage til kapitel {n}' },
+  'nr.error.backToChapter': { en: 'Back to chapter {n}', da: 'Tilbage til kapitel {n}' },
   // Modern English being written (NEW-BEHAVIOUR.md N-53; F298–F300).
   'nr.modern.writing': { en: 'Writing this page. About {n} minutes.', da: 'Skriver siden. Cirka {n} minutter.' },
   'nr.modern.progress': { en: '{done} of {total} paragraphs in this chapter written', da: '{done} af {total} afsnit i kapitlet er skrevet' },
@@ -48,10 +50,9 @@ export const NR_COPY_S7 = {
   'nr.pdf.originalPages': { en: 'Original pages', da: 'Originale sider' },
   'nr.pdf.head': { en: 'your PDF · {n} pages', da: 'din PDF · {n} sider' },
   'nr.pdf.leave': { en: 'You can leave this page; the book appears on your shelf when it is ready.', da: 'Du kan godt forlade siden; bogen kommer på din hylde, når den er klar.' },
-  'nr.pdf.openPages': { en: 'open its pages', da: 'åbn siderne' },
-  'nr.pdf.backToBooks': { en: 'back to your books', da: 'tilbage til dine bøger' },
-  'nr.pdf.source': { en: 'from your pdf', da: 'fra din pdf' },
-  'nr.pdf.backToText': { en: 'back to the Tinct book', da: 'tilbage til Tinct-bogen' },
+  'nr.pdf.openPages': { en: 'Open its pages', da: 'Åbn siderne' },
+  'nr.pdf.backToBooks': { en: 'Back to your books', da: 'Tilbage til dine bøger' },
+  'nr.pdf.source': { en: 'From your PDF', da: 'Fra din PDF' },
   'nr.pdf.rotate': { en: 'Turn your phone sideways to read the original pages.', da: 'Vend telefonen på siden for at læse de originale sider.' },
   // A note shown in another edition (rule 15.9; F296).
   'nr.card.madeIn': { en: 'made in the {title}', da: 'skrevet i {title}' },
@@ -71,6 +72,6 @@ export const NR_COPY_S7 = {
   'nr.bible.versesIn': { en: 'Verses in {title}', da: 'Vers i {title}' },
   'nr.bible.verses': { en: '{n} verses', da: '{n} vers' },
   // Quiz me (DESIGN-RULES.md 8.5, 11.10; F335–F337).
-  'nr.end.quiz': { en: 'quiz me', da: 'quiz mig' },
+  'nr.end.quiz': { en: 'Quiz me', da: 'Quiz mig' },
   'nr.quiz.score': { en: '{n} of {total} · {right} of {answered} right', da: '{n} af {total} · {right} af {answered} rigtige' },
 } as const satisfies Record<string, ReaderCopyRow>

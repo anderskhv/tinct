@@ -8,6 +8,10 @@
  *
  *   --previous=FILE   the { url: lastmod } record of the last submission (--write-state wrote it): pages that are new
  *                     or whose <lastmod> differs are submitted. This is what the deploy workflow uses.
+ *   --previous-hashes=FILE  with --previous: sitemap-lastmod.json as committed where the last submission was made.
+ *                     A page whose content hash differs from it is submitted too, though its <lastmod> may not have
+ *                     moved: <lastmod> is a day, so a page changed again on the day it last changed keeps it.
+ *   --hashes=FILE     the current hashes to compare (default scripts/seo/sitemap-lastmod.json).
  *   (neither)         pages whose <lastmod> is today's date (UTC; --date=YYYY-MM-DD for another day).
  *   --all             every sitemap URL: a manual full run or backfill.
  *   --urls-file=FILE  exactly the URLs in FILE (one per line, # comments), instead of the sitemap: for addresses the
@@ -62,6 +66,8 @@ Which URLs (default: the sitemap's pages whose <lastmod> is today):
   --previous=PATH      Submit the pages that are new or changed since this { url: lastmod } record
   --all                Submit every sitemap URL (manual full run or backfill)
   --urls-file=PATH     Submit exactly the URLs in this file (one per line), not the sitemap
+  --previous-hashes=PATH  With --previous: also submit pages whose content hash differs from this sitemap-lastmod.json
+  --hashes=PATH        The current sitemap-lastmod.json (default: scripts/seo/sitemap-lastmod.json)
   --date=YYYY-MM-DD    The day "today" means without --previous (default: today, UTC)
 
 Options:
@@ -90,6 +96,8 @@ function parseArgs(argv) {
     skipKeyCheck: false,
     all: false,
     previous: '',
+    previousHashes: '',
+    hashes: path.join(APP_DIR, 'scripts/seo/sitemap-lastmod.json'),
     writeState: '',
     urlsFile: '',
     date: new Date().toISOString().slice(0, 10),
@@ -105,6 +113,10 @@ function parseArgs(argv) {
       args.skipKeyCheck = true
     } else if (arg === '--all') {
       args.all = true
+    } else if (arg.startsWith('--previous-hashes=')) {
+      args.previousHashes = path.resolve(APP_DIR, arg.slice('--previous-hashes='.length))
+    } else if (arg.startsWith('--hashes=')) {
+      args.hashes = path.resolve(APP_DIR, arg.slice('--hashes='.length))
     } else if (arg.startsWith('--previous=')) {
       args.previous = path.resolve(APP_DIR, arg.slice('--previous='.length))
     } else if (arg.startsWith('--write-state=')) {
@@ -132,6 +144,7 @@ function parseArgs(argv) {
   }
   if (args.urlsFile && (args.all || args.previous)) throw new Error('--urls-file submits its own list: do not combine it with --all or --previous')
   if (args.all && args.previous) throw new Error('--all and --previous are different choices: pass one')
+  if (args.previousHashes && !args.previous) throw new Error('--previous-hashes compares with the last submission: pass --previous too')
 
   return args
 }
@@ -147,13 +160,21 @@ function sitemapState(xml, origin) {
 
 /**
  * The URLs to submit from a sitemap: all of them (`all`), those new or with another <lastmod> than `previous` records
- * ({ url: lastmod }, the last submission), else those whose <lastmod> is `date`.
+ * ({ url: lastmod }, the last submission), else those whose <lastmod> is `date`. With `hashes` and `previousHashes`
+ * (sitemap-lastmod.json now and where the last submission was made, { url: { hash } }), a page whose content hash
+ * moved is submitted too: a page changed twice in one day keeps its <lastmod> (10 Dec 2026).
  */
-function chooseUrls(state, { all = false, previous = null, date = '' } = {}) {
+function chooseUrls(state, { all = false, previous = null, date = '', hashes = null, previousHashes = null } = {}) {
   const urls = Object.keys(state)
   if (all) return urls
-  if (previous) return urls.filter(url => previous[url] !== state[url])
+  const moved = url => !!(hashes && previousHashes && hashes[url]?.hash && previousHashes[url]?.hash && hashes[url].hash !== previousHashes[url].hash)
+  if (previous) return urls.filter(url => previous[url] !== state[url] || moved(url))
   return urls.filter(url => state[url] === date)
+}
+
+/** A sitemap-lastmod.json ({ url: { hash, lastmod } }), or null where it is missing or unreadable. */
+function readHashes(file) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')) } catch { return null }
 }
 
 /** The URLs of a list file: one per line; blank lines and # comments are skipped; only `origin`'s, once each. */
@@ -222,7 +243,14 @@ async function main() {
       if (fs.existsSync(args.previous)) previous = JSON.parse(fs.readFileSync(args.previous, 'utf8'))
       else console.log(`[indexnow] no record at ${path.relative(APP_DIR, args.previous)}: every URL counts as new`)
     }
-    urls = chooseUrls(state, { all: args.all || (!!args.previous && !previous), previous, date: args.date })
+    let hashes = null
+    let previousHashes = null
+    if (args.previousHashes) {
+      previousHashes = readHashes(args.previousHashes)
+      hashes = previousHashes && readHashes(args.hashes)
+      if (!previousHashes || !hashes) console.log('[indexnow] no content hashes to compare: changes are read from <lastmod> alone')
+    }
+    urls = chooseUrls(state, { all: args.all || (!!args.previous && !previous), previous, date: args.date, hashes, previousHashes })
     source = `of ${total} in ${path.relative(APP_DIR, args.sitemap)} (${args.all ? 'all' : args.previous ? 'new or changed since the last submission' : `lastmod ${args.date}`})`
   }
   if (args.limit > 0) urls = urls.slice(0, args.limit)

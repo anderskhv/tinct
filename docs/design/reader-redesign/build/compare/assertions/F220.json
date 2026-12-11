@@ -37,88 +37,88 @@
    }
   },
   {
-   "name": "edition in the top bar",
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026] [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-header-edition\"]",
-   "text": "· original · 1851 ∨",
+   "text": "Original · 1851 ∨",
    "box": {
-    "x": 772,
+    "x": 1159.1,
     "y": 18.5,
-    "width": 146.5,
+    "width": 104.5,
     "height": 19
    }
   },
   {
-   "name": "the sheet",
+   "name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-sheet\"]",
    "box": {
     "x": 104,
-    "width": 984
+    "width": 936
    }
   },
   {
-   "name": "text region",
+   "name": "text region [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 286,
-    "width": 620
+    "x": 200,
+    "width": 744
    }
   },
   {
-   "name": "chapter head",
+   "name": "chapter head [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
-    "x": 286,
+    "x": 200,
     "y": 176,
-    "width": 620,
+    "width": 744,
     "height": 138
    }
   },
   {
-   "name": "drawn initial",
+   "name": "drawn initial [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
-    "x": 286,
+    "x": 200,
     "y": 360,
     "width": 79,
     "height": 79
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [no all caps, owner ruling 10 Dec 2026] [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "⁂ Primer · Summary",
    "box": {
-    "width": 620,
+    "width": 744,
     "height": 21
    }
   },
   {
-   "name": "audio ribbon",
+   "name": "audio ribbon [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-ribbon\"]",
    "box": {
     "x": 98,
     "y": 842,
-    "width": 990,
+    "width": 942,
     "height": 58
    }
   },
   {
-   "name": "book title in the top bar",
+   "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 521.75,
+    "x": 599.9,
     "y": 17,
     "width": 78.75,
     "height": 22
    }
   },
   {
-   "name": "chapter in the top bar",
+   "name": "chapter in the top bar [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "Chapter 1 — Loomings",
    "box": {
-    "x": 623.5,
+    "x": 701.7,
     "y": 17.5,
     "width": 138.5,
     "height": 21
@@ -208,9 +208,9 @@
    "count": 0
   },
   {
-   "name": "\"ai narration · {chapter}\" on the ribbon (rule 13.1)",
+   "name": "\"ai narration · {chapter}\" on the ribbon (rule 13.1) [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-ribbon-label\"]",
-   "text": "ai narration · loomings",
+   "text": "AI narration · Loomings",
    "domText": "AI narration · Loomings",
    "style": {
     "font-size": "12.5px",
@@ -224,7 +224,7 @@
    }
   },
   {
-   "name": "the chapter time, elapsed / total (N-41, DATA.md § 4)",
+   "name": "the chapter time, elapsed / total (N-41, DATA.md § 4) [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-ribbon-time\"]",
    "text": "0:26 / 14:12",
    "style": {
@@ -233,7 +233,7 @@
     "font-variant-numeric~": "tabular-nums"
    },
    "box": {
-    "x": 901.75,
+    "x": 853.6,
     "y": 862,
     "width": 65.25,
     "height": 18

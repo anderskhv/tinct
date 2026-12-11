@@ -59,8 +59,8 @@ How each frame is compared:
 
 | `compare` | Frames |
 |---|---|
-| `pixel` | 107 |
-| `structural` | 235: F002, F005–F008, F013, F014, F017, F019–F024, F028, F029, F032–F038, F042, F044, F047–F049, F051, F055–F060, F063, F066, F067, F069–F071, F077, F078, F082–F085, F088, F091, F094, F095, F097, F098, F102, F103, F108, F112, F115, F122, F123, F129, F130, F135, F137, F138, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F181, F183–F191, F193–F222, F224, F225, F228–F232, F235, F238–F243, F246, F248–F252, F255–F265, F267–F273, F275, F278–F282, F284–F290, F292–F296, F298–F301, F304, F305, F307–F310, F315–F321, F323–F329, F332–F345, F347–F349 |
+| `pixel` | 106 |
+| `structural` | 236: F002, F005–F008, F013, F014, F017, F019–F024, F028, F029, F032–F038, F042, F044, F047–F049, F051, F054–F060, F063, F066, F067, F069–F071, F077, F078, F082–F085, F088, F091, F094, F095, F097, F098, F102, F103, F108, F112, F115, F122, F123, F129, F130, F135, F137, F138, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F181, F183–F191, F193–F222, F224, F225, F228–F232, F235, F238–F243, F246, F248–F252, F255–F265, F267–F273, F275, F278–F282, F284–F290, F292–F296, F298–F301, F304, F305, F307–F310, F315–F321, F323–F329, F332–F345, F347–F349 |
 | `manual` | 9: F001, F003, F074–F076, F100, F346, F350, F351 |
 
 The owner's sample (`owner_sample`): twelve frames per slice that the owner looks at on the committed contact sheet ([`../build/COMPARE.md`](../build/COMPARE.md) § 7).
@@ -184,7 +184,7 @@ Every key is defined in STATE-PAGE.md § 3. This table says which frames use it.
 | `open` | 178: F027, F033, F054–F057, F059, F060, F062, F077–F079, F081, F083, F084, F088–F097, F099, F102–F158, F160–F212, F250–F261, F268, F269, F275–F286, F293–F296, F308–F315, F326, F335–F337 |
 | `otherBooks` | 2: F144, F145 |
 | `pagination` | 228: F008, F020–F025, F028–F038, F041, F042, F044, F047, F048, F051, F054, F055, F057–F059, F061–F063, F065–F070, F072, F073, F077, F078, F080–F085, F088, F090, F091, F093–F095, F097–F099, F101–F103, F106–F108, F110–F118, F120–F124, F126–F130, F134–F138, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F167, F169, F170, F172, F174–F177, F182–F212, F214, F217, F221, F222, F229, F238–F242, F248, F250–F252, F254–F264, F268, F269, F272, F275, F277–F281, F283–F290, F292–F301, F304–F307, F315–F326, F328, F329, F338–F345, F347–F351 |
-| `place` | 254: F004, F008–F012, F015, F016, F019–F025, F028–F038, F040–F044, F046, F048–F051, F053, F055, F057–F063, F065–F070, F072–F078, F080–F085, F087, F088, F090, F091, F093–F095, F097, F099, F102, F103, F106–F108, F110, F112, F115, F129, F135, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F167, F169, F170, F172, F174–F177, F183–F212, F214, F215, F217, F218, F221–F227, F229, F231, F232, F235, F238–F252, F254–F264, F266–F270, F272, F274, F275, F277–F290, F292–F310, F312, F314–F326, F328, F329, F333–F345, F347–F349 |
+| `place` | 249: F008, F015, F016, F019–F025, F028–F038, F040–F044, F046, F048–F051, F053, F055, F057–F063, F065–F070, F072–F078, F080–F085, F087, F088, F090, F091, F093–F095, F097, F099, F102, F103, F106–F108, F110, F112, F115, F129, F135, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F167, F169, F170, F172, F174–F177, F183–F212, F214, F215, F217, F218, F221–F227, F229, F231, F232, F235, F238–F252, F254–F264, F266–F270, F272, F274, F275, F277–F290, F292–F310, F312, F314–F326, F328, F329, F333–F345, F347–F349 |
 | `prefs` | 6: F168–F170, F177, F306, F307 |
 | `progressMode` | 5: F028–F031, F301 |
 | `quiz` | 3: F335–F337 |
@@ -192,7 +192,7 @@ Every key is defined in STATE-PAGE.md § 3. This table says which frames use it.
 | `reducedMotion` | 1: F305 |
 | `routes` | 6: F131, F210, F255, F272–F274 |
 | `scroll` | 43: F018, F019, F026, F027, F039, F045, F052, F060, F064, F079, F086, F089, F092, F096, F104, F105, F109, F111, F114, F117–F121, F128, F131, F132, F134, F137, F139, F141, F182, F234–F237, F253, F276, F282, F291, F302, F311, F313 |
-| `steps` | 270: F002, F004–F016, F018, F023, F027, F028, F033, F036, F042, F043, F048–F050, F054–F057, F059, F060, F062–F068, F070–F072, F077–F079, F081–F097, F099, F102–F272, F274–F286, F290, F293–F296, F298–F301, F303–F305, F308–F315, F326, F335–F337 |
+| `steps` | 271: F002, F004–F016, F018, F023, F027, F028, F033, F036, F042, F043, F048–F050, F054–F057, F059, F060, F062–F068, F070–F072, F077–F079, F081–F097, F099, F102–F272, F274–F286, F290, F293–F296, F298–F301, F303–F305, F308–F315, F326, F330, F335–F337 |
 | `talk` | 20: F180, F185, F190, F198–F208, F258–F261, F279, F280 |
 | `text` | 5: F332, F333, F335–F337 |
 
@@ -398,7 +398,9 @@ Caption on the board: Then the title page, full screen
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -449,7 +451,7 @@ Caption on the board: Then the title page, full screen
 **Fixture.**
 
 ```json
-{"id": "F004", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}, {"do": "key", "key": "ArrowLeft"}, {"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}], "place": {"front": "last"}}}
+{"id": "F004", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
 ```
 
 <a id="title"></a>
@@ -604,6 +606,7 @@ Caption on the board: The author, then the introduction
 | The frame shows | Build | Rule |
 |---|---|---|
 | The introduction's first spread reached by a turn forward from the title page | Reached by a turn back from the landing; the author block and the introduction two columns a spread, with the running head on both pages | rule 15.2, 15.3 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -731,7 +734,9 @@ Caption on the board: Title page
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -782,7 +787,7 @@ Caption on the board: Title page
 **Fixture.**
 
 ```json
-{"id": "F009", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}, {"do": "key", "key": "ArrowLeft"}, {"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}], "place": {"front": "last"}}}
+{"id": "F009", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
 ```
 
 <a id="f010"></a>
@@ -798,7 +803,9 @@ Caption on the board: Structure
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -839,7 +846,7 @@ Caption on the board: Structure
 **Fixture.**
 
 ```json
-{"id": "F010", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}, {"do": "key", "key": "ArrowLeft"}, {"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}], "place": {"front": "last"}}}
+{"id": "F010", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}]}}
 ```
 - A first opening: the book starts on the title page, and one page turn forward brings the page the picture shows. A new turn finishes the one that is running (`../spec/MOTION.md` M-06), so the steps need no wait between turns.
 - Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it.
@@ -857,7 +864,9 @@ Caption on the board: People and ideas
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -896,7 +905,7 @@ Caption on the board: People and ideas
 **Fixture.**
 
 ```json
-{"id": "F011", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}, {"do": "key", "key": "ArrowLeft"}, {"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}], "place": {"front": "last"}}}
+{"id": "F011", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}]}}
 ```
 - A first opening: the book starts on the title page, and two page turns forward bring the page the picture shows. A new turn finishes the one that is running (`../spec/MOTION.md` M-06), so the steps need no wait between turns.
 - Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it.
@@ -914,7 +923,9 @@ Caption on the board: People and ideas, continued
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -949,7 +960,7 @@ Caption on the board: People and ideas, continued
 **Fixture.**
 
 ```json
-{"id": "F012", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}, {"do": "key", "key": "ArrowLeft"}, {"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}], "place": {"front": "last"}}}
+{"id": "F012", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}]}}
 ```
 - A first opening: the book starts on the title page, and three page turns forward bring the page the picture shows. A new turn finishes the one that is running (`../spec/MOTION.md` M-06), so the steps need no wait between turns.
 - Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it.
@@ -1097,6 +1108,7 @@ Caption on the board: Not signed in, phone
 | The frame shows | Build | Rule |
 |---|---|---|
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
 **Code.**
 - app/src/lab/LabSavePlaceBox.tsx:205-223 (production account lines live at the chapter end and as Welcome back, not on a title page)
@@ -1154,6 +1166,7 @@ Caption on the board: Offline, phone
 | The frame shows | Build | Rule |
 |---|---|---|
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
 **Code.**
 - app/src/lab/LabSavePlaceBox.tsx:205-223 (production account lines live at the chapter end and as Welcome back, not on a title page)
@@ -1275,7 +1288,7 @@ Caption on the board: Reading: the top bar fades
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| The margin reader's top bar fully lit while reading | The top bar hides (slides up and fades, band and hairline with it) on a downward scroll and returns on an upward scroll (Owner ruling 9 Dec 2026 (owner round 1)) | rule 6.8, MOTION M-09 |
+| The margin reader's top bar fully lit while reading | The top bar hides (slides up and fades, band and hairline with it) on a downward scroll and returns on an upward scroll (Owner ruling 9 Dec 2026 (owner round 1)); hidden, it leaves only a thin blurred line at the top like the foot's: the reading window rises to 14px under the top and fades in over 30px (owner ruling 10 Dec 2026, item 6) | rule 6.8, MOTION M-09 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1187 continuousReader, :1200 bookScroll, :8290 <BookScrollReader>
@@ -1626,7 +1639,7 @@ Caption on the board: The leaf turns (audio uses the same turn)
 **Fixture.**
 
 ```json
-{"id": "F023", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.66}, "steps": [{"do": "key", "key": "ArrowRight"}], "header": "quiet", "pagination": {"folio": 4}}}
+{"id": "F023", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.432}, "steps": [{"do": "key", "key": "ArrowRight"}], "header": "quiet", "pagination": {"folio": 4}}}
 ```
 
 <a id="f024"></a>
@@ -1637,6 +1650,12 @@ Caption on the board: The leaf turns (audio uses the same turn)
 Caption on the board: First visit: the hint under the primer
 
 **Shows.** Phone, first page of chapter 1 on a first visit: top bar "Moby-Dick · [1 · Loomings ∨]" with ▶ and t; book title in spaced capitals over a rule, "CHAPTER 1.", "Loomings.", "⁂ primer · summary", then one grey italic line "hold any passage to highlight or ask"; engraved initial C and justified text; foot "page 1 of 20 · 0% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:637-641 isPhone / showPhoneChrome, :8523 <LabNativePaginator>
@@ -1690,6 +1709,12 @@ Caption on the board: First visit: the hint under the primer
 Caption on the board: A page
 
 **Shows.** Phone page 3 of chapter 1: top bar visible, justified text, three anchored passages with thin underlines (one gold, two pale); no note numbers in the margin; foot "page 3 of 20 · 11% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:637-641 isPhone / showPhoneChrome, :8523 <LabNativePaginator>
@@ -1955,6 +1980,7 @@ Caption on the board: Phone foot: page and chapter
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 
 **Code.**
@@ -2008,6 +2034,7 @@ Caption on the board: Phone foot: book
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 
 **Code.**
@@ -3215,7 +3242,7 @@ Caption on the board: Phone
 <a id="f054"></a>
 ### F054 — link-sp
 
-[picture](../frames/04-returning/F054-link-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/04-returning/F054-link-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: Mid-book, the shared passage explained
 
@@ -3225,6 +3252,7 @@ Caption on the board: Mid-book, the shared passage explained
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The first-visit hint under the book while the link's Explain card shows its answer | No hint: after the first successful Ask, Explain or Simplify the hint never returns (owner ruling 16 Nov 2026, `../DECISIONS.md`); the foot shows the chapter's progress. Before an answer, on a chapter other than the book's first, the hint is the quiet line under the book (rule 5.3b) | rule 5.3b |
 | A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
 
 **Code.**
@@ -3679,6 +3707,7 @@ Caption on the board: Chapter end
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Body text set ragged-right | Justified, as on every other phone page (F245 shows the same page justified) | rule 2.4 |
 
 **Code.**
@@ -3859,6 +3888,7 @@ Caption on the board: Margin reader
 |---|---|---|
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
+| "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
 
 **Code.**
 - app/src/components/reader/SelectionPopup.tsx:460-481 (desktop bar state and More rows), :464-468 moreRows
@@ -3941,6 +3971,7 @@ Caption on the board: Phone: two rows
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Colour dots in reverse order | Soft ochre first, then production's colours in production's order (as F067, F072) | rule 11.4 |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 
@@ -3996,6 +4027,7 @@ Caption on the board: One fixed list
 | The frame shows | Build | Rule |
 |---|---|---|
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
 
 **Code.**
 - app/src/components/reader/SelectionPopup.tsx:460-481 (desktop bar state and More rows), :464-468 moreRows
@@ -4080,6 +4112,7 @@ Caption on the board: A saved highlight: Simplify and Remove
 | The frame shows | Build | Rule |
 |---|---|---|
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
 
 **Code.**
 - app/src/components/reader/SelectionPopup.tsx:460-481 (desktop bar state and More rows), :464-468 moreRows
@@ -4168,6 +4201,7 @@ Caption on the board: Phone
 | The frame shows | Build | Rule |
 |---|---|---|
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneBar.tsx:170 lab-phone-bar, :180-205 buttons (lab-pbar-*), :209-212 More menu (lab-phone-more, lab-pmore-{id})
@@ -4363,7 +4397,7 @@ Caption on the board: Five colours
 **Fixture.**
 
 ```json
-{"id": "F070", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m9\"]"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "hover", "target": "[data-testid=\"nr-selection-color-sage\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 1, "from": 142, "to": 188, "kind": "highlight", "anchor": "Right and left, the streets take you waterward", "color": "rose", "id": "m2"}, {"paragraph": 2, "from": 0, "to": 53, "kind": "highlight", "anchor": "Circumambulate the city of a dreamy Sabbath afternoon", "color": "gold", "id": "m3"}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m4", "number": 2}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m5", "number": 3}, {"paragraph": 3, "from": 105, "to": 166, "kind": "highlight", "anchor": "Nothing will content them but the extremest limit of the land", "color": "sky", "id": "m6"}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m7", "number": 4}, {"paragraph": 4, "from": 192, "to": 213, "kind": "highlight", "anchor": "There is magic in it.", "color": "lavender", "id": "m8"}, {"paragraph": 4, "from": 585, "to": 625, "kind": "highlight", "anchor": "meditation and water are wedded for ever", "color": "sage", "id": "m9"}], "pagination": {"chapterPercent": 14, "folio": 2}}}
+{"id": "F070", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 3}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m9\"]"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "hover", "target": "[data-testid=\"nr-selection-color-sage\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 1, "from": 142, "to": 188, "kind": "highlight", "anchor": "Right and left, the streets take you waterward", "color": "rose", "id": "m2"}, {"paragraph": 2, "from": 0, "to": 53, "kind": "highlight", "anchor": "Circumambulate the city of a dreamy Sabbath afternoon", "color": "gold", "id": "m3"}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m4", "number": 2}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m5", "number": 3}, {"paragraph": 3, "from": 105, "to": 166, "kind": "highlight", "anchor": "Nothing will content them but the extremest limit of the land", "color": "sky", "id": "m6"}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m7", "number": 4}, {"paragraph": 4, "from": 192, "to": 213, "kind": "highlight", "anchor": "There is magic in it.", "color": "lavender", "id": "m8"}, {"paragraph": 4, "from": 585, "to": 625, "kind": "highlight", "anchor": "meditation and water are wedded for ever", "color": "sage", "id": "m9"}], "pagination": {"chapterPercent": 14, "folio": 2}}}
 ```
 
 <a id="f071"></a>
@@ -4445,6 +4479,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 
 **Code.**
@@ -4491,7 +4526,7 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F072", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}], "marks": [{"paragraph": 2, "from": 249, "to": 272, "kind": "highlight", "anchor": "fixed in ocean reveries", "color": "gold", "id": "m1"}, {"paragraph": 2, "from": 274, "to": 305, "kind": "highlight", "anchor": "Some leaning against the spiles", "color": "rose", "id": "m2"}, {"paragraph": 2, "from": 475, "to": 599, "kind": "highlight", "anchor": "But these are all landsmen; of week days pent up in lath and plaster—tied to counters, nailed to benches, clinched to desks.", "color": "sage", "id": "m3"}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}}}
+{"id": "F072", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}], "marks": [{"paragraph": 2, "from": 618, "to": 644, "kind": "highlight", "anchor": "Are the green fields gone?", "color": "gold", "id": "m1"}, {"paragraph": 2, "from": 645, "to": 663, "kind": "highlight", "anchor": "What do they here?", "color": "rose", "id": "m2"}, {"paragraph": 2, "from": 475, "to": 599, "kind": "highlight", "anchor": "But these are all landsmen; of week days pent up in lath and plaster—tied to counters, nailed to benches, clinched to desks.", "color": "sage", "id": "m3"}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}}}
 ```
 
 <a id="f073"></a>
@@ -4543,7 +4578,7 @@ Caption on the board: Phone, Dark
 **Fixture.**
 
 ```json
-{"id": "F073", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "dark", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "marks": [{"paragraph": 2, "from": 249, "to": 272, "kind": "highlight", "anchor": "fixed in ocean reveries", "color": "gold", "id": "m1"}, {"paragraph": 2, "from": 274, "to": 305, "kind": "highlight", "anchor": "Some leaning against the spiles", "color": "rose", "id": "m2"}, {"paragraph": 2, "from": 475, "to": 599, "kind": "highlight", "anchor": "But these are all landsmen; of week days pent up in lath and plaster—tied to counters, nailed to benches, clinched to desks.", "color": "sage", "id": "m3"}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}}}
+{"id": "F073", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "dark", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "marks": [{"paragraph": 2, "from": 618, "to": 644, "kind": "highlight", "anchor": "Are the green fields gone?", "color": "gold", "id": "m1"}, {"paragraph": 2, "from": 645, "to": 663, "kind": "highlight", "anchor": "What do they here?", "color": "rose", "id": "m2"}, {"paragraph": 2, "from": 475, "to": 599, "kind": "highlight", "anchor": "But these are all landsmen; of week days pent up in lath and plaster—tied to counters, nailed to benches, clinched to desks.", "color": "sage", "id": "m3"}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}}}
 ```
 
 <a id="f074"></a>
@@ -4835,7 +4870,7 @@ Caption on the board: Margin reader
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Note card with × only; padding 14px 16px 12px, outline `rgba(32,26,19,.06)`, tools in the book face | The note card of F077: drag handle, gold number, "YOUR NOTE", minimise, delete, then "B", "I", "•" and "⁂ ASK". Padding 13px 16px 12px, outline `rgba(32,26,19,.07)`, tools in system UI 700 13.5px | rule 11.6, 2.3 |
+| "YOUR NOTE" and "EXPLAIN" in small capitals; no delete | The card as drawn (owner ruling 10 Dec 2026, "design is correct here over prod"), with "Note" and "Explain" in sentence case and delete in the foot before "⁂ ask". Tools in system UI 700 13.5px | rule 11.6, 2.6 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7214-7229 note / chapter-note card body (PhoneNoteBody), :6614-6663 note save and close, :6678 desktopCardId
@@ -4905,6 +4940,12 @@ Caption on the board: Phone
 
 **Shows.** Phone, page 3: no margin numbers. Passages with an AI note carry a thin grey underline; the passage with the reader's note carries a thin gold underline ("fixed in ocean reveries").
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+
 **Code.**
 - app/src/lab/LabPassage.tsx (underlines for saved cards and notes)
 - app/src/lab/lab.css (.lab-card-mark / note underline)
@@ -4955,7 +4996,7 @@ Caption on the board: Phone, note open
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Label "your note · loomings" | "your note" | rule 11.6 |
+| Label "your note · loomings"; minimise and delete in the head; "⁂ ASK" | "Note" and × in the head; delete in the foot before "⁂ ask" (owner ruling 10 Dec 2026) | rule 11.6 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7214-7229 note / chapter-note card body (PhoneNoteBody), :6614-6663 note save and close, :6678 desktopCardId
@@ -5003,7 +5044,7 @@ Caption on the board: Phone, note open
 **Fixture.**
 
 ```json
-{"id": "F081", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "He makes running away to sea sound like a cure. Narcissus is the key he hands us: we go to the water to look at ourselves.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}], "open": {"card": "note"}}}
+{"id": "F081", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 1}, "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "He makes running away to sea sound like a cure. Narcissus is the key he hands us: we go to the water to look at ourselves.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}], "open": {"card": "note"}}}
 ```
 - Open the note card: tap the underlined words of the note.
 
@@ -5196,7 +5237,7 @@ Caption on the board: A highlight across the page turn
 **Fixture.**
 
 ```json
-{"id": "F084", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-kind=\"note\"]", "index": 0}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}], "marks": [{"id": "m1", "kind": "note", "paragraph": 2, "from": 600, "toParagraph": 3, "to": 95, "anchor": "How then is this? Are the green fields gone? What do they here? But look! here come more crowds, pacing straight for the water, and seemingly bound for a dive.", "color": "gold", "note": "The question and its answer, either side of the turn.", "number": 1}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "note"}}}
+{"id": "F084", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-kind=\"note\"]", "index": 0}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}], "marks": [{"id": "m1", "kind": "note", "paragraph": 2, "from": 544, "toParagraph": 3, "to": 95, "anchor": "tied to counters, nailed to benches, clinched to desks. How then is this? Are the green fields gone? What do they here? But look! here come more crowds, pacing straight for the water, and seemingly bound for a dive.", "color": "gold", "note": "The question and its answer, either side of the turn.", "number": 1}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "note"}}}
 ```
 - One note on a passage that runs from the end of paragraph 2 to the first sentence of paragraph 3 (`toParagraph`, production's `endParagraphIndex`). The picture shows it with the page turn inside it: its number 1 stands beside both parts. That holds only where the built pagination turns the page between the two paragraphs; elsewhere the note has one number, and the frame shows it.
 
@@ -5321,6 +5362,12 @@ Caption on the board: Margin reader
 Caption on the board: Phone
 
 **Shows.** Phone after a note was deleted: the foot reads "note removed · undo" in place of the progress line.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:335-336 MARGIN_UNDO_MS = 6000, :959-962, :9039 `source-margin-undo` "Deleted. Undo", :9040 `lab-undo-notice`
@@ -5782,7 +5829,7 @@ Caption on the board: Evaluate looks it up
 **Fixture.**
 
 ```json
-{"id": "F094", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "evaluate", "mode": "waiting", "status": ["I’ll look that up.", "Still looking, back in a moment."]}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 585, "to": 625}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"evaluate\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"]"}, {"do": "wait", "for": "[data-testid=\"nr-wait-line\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "evaluate"}}}
+{"id": "F094", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 3}, "ai": {"kind": "evaluate", "mode": "waiting", "status": ["I’ll look that up.", "Still looking, back in a moment."]}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 585, "to": 625}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"evaluate\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"]"}, {"do": "wait", "for": "[data-testid=\"nr-wait-line\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "evaluate"}}}
 ```
 - Marks: the first four of the set `moby-ch1-b` only. The picture has no number 5 or 6 on the right page and no note on the passage being evaluated.
 - The two wait lines are status lines of the stream (`ai.status`): the canned answer sends them, then holds.
@@ -5859,7 +5906,7 @@ Caption on the board: The answer, with sources
 **Fixture.**
 
 ```json
-{"id": "F095", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "evaluate", "mode": "done", "text": "evaluate-water"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 585, "to": 625}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"evaluate\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "evaluate"}}}
+{"id": "F095", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 3}, "ai": {"kind": "evaluate", "mode": "done", "text": "evaluate-water"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 585, "to": 625}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"evaluate\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "evaluate"}}}
 ```
 - Marks: the first four of the set `moby-ch1-b` only. The picture has no number 5 or 6 on the right page and no note on the passage being evaluated.
 
@@ -5871,6 +5918,12 @@ Caption on the board: The answer, with sources
 Caption on the board: Counterpoint in the margin
 
 **Shows.** Margin reader: an open "⁂ counterpoint" card in the notes column, anchored at "Narcissus" in the text, with a three-sentence objection and the ask field.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7195 ResponseCard (LabDesktopCard on desktop, LabPhoneCard on phone), :7456 margin card content, :8985 <LabPhoneCard>, :9043
@@ -6751,6 +6804,7 @@ Caption on the board: Read chapters ticked
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Contents | production | app/src/lab/LabContentsV2.tsx:401-427 (tab) |
 | Notes & highlights | new | Production calls the view "Highlights & notes" (LabContentsV2.tsx:429) and the phone list "Notebook". The design's tab name wins; the word "Notebook" leaves the UI. |
+| 2 highlights | new | The name a screen reader hears for a chapter row's highlight count (the marker stroke and its figure; DESIGN-RULES 10.1, owner ruling 10 Dec 2026); "{n} highlights" in newReaderCopy s2.ts nr.contents.highlightCount. |
 
 **Sample text.**
 - Moby-Dick
@@ -9698,7 +9752,7 @@ Caption on the board: Offline
 
 Caption on the board: Appearance
 
-**Shows.** Margin reader, chapter 1 top, undimmed. The Appearance sheet hangs from "Aa": LAYOUT rows Margin (checked), Two-page, Compare with hints; THEME swatches Book (ringed), Light, White, Dark; TEXT SIZE slider; "Advanced settings ›"; "restore defaults".
+**Shows.** Margin reader, chapter 1 top, undimmed. The Appearance sheet hangs from "Aa": LAYOUT rows Two-page, Margin (checked), Compare with hints (Two-page first: owner ruling, Anders, 10 Dec 2026; the rows redrawn from the built reader); THEME swatches Book (ringed), Light, White, Dark; TEXT SIZE slider; "Advanced settings ›"; "restore defaults".
 
 **Errata.** Build the ruling, not the picture.
 
@@ -9737,8 +9791,8 @@ Caption on the board: Appearance
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Appearance | production | app/src/i18n/readerCopy.ts:37 menu.appearance |
 | LAYOUT | production | app/src/i18n/readerCopy.ts:58 sheet.layout |
-| Flowing text with room for passage cards. | production | app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint |
 | Turn through two facing pages. | production | app/src/i18n/readerCopy.ts:63 sheet.layoutTwoPageHint |
+| Flowing text with room for passage cards. | production | app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint |
 | Read compatible versions side by side. | production | app/src/i18n/readerCopy.ts:64 sheet.layoutCompareHint |
 | Book | production | app/src/lab/labV2Sheet.ts:43 LAB_V2_THEMES |
 | Light | production | app/src/lab/labV2Sheet.ts:44 LAB_V2_THEMES |
@@ -9776,7 +9830,7 @@ Caption on the board: Appearance
 
 Caption on the board: Spread
 
-**Shows.** The same Appearance sheet over the two-page spread with "Two-page" checked; the spread is not dimmed.
+**Shows.** The same Appearance sheet over the two-page spread with "Two-page" first and checked (owner ruling, Anders, 10 Dec 2026; the rows redrawn from the built reader); the spread is not dimmed.
 
 **Errata.** Build the ruling, not the picture.
 
@@ -9816,8 +9870,8 @@ Caption on the board: Spread
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Appearance | production | app/src/i18n/readerCopy.ts:37 menu.appearance |
 | LAYOUT | production | app/src/i18n/readerCopy.ts:58 sheet.layout |
-| Flowing text with room for passage cards. | production | app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint |
 | Turn through two facing pages. | production | app/src/i18n/readerCopy.ts:63 sheet.layoutTwoPageHint |
+| Flowing text with room for passage cards. | production | app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint |
 | Read compatible versions side by side. | production | app/src/i18n/readerCopy.ts:64 sheet.layoutCompareHint |
 | Book | production | app/src/lab/labV2Sheet.ts:43 LAB_V2_THEMES |
 | Light | production | app/src/lab/labV2Sheet.ts:44 LAB_V2_THEMES |
@@ -10125,6 +10179,12 @@ Caption on the board: Appearance
 
 **Shows.** Phone, chapter 1 top, undimmed: bottom card "← Appearance ×" with THEME swatches (Book ringed, Light, White, Dark), TEXT SIZE slider, "Advanced settings ›", "restore defaults". No LAYOUT group on the phone.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:364-450 layer "reading" (layout choices lab-v2-layout-{layout}, whole-book scroll lab-v2-book-scroll, themes lab-v2-theme-{theme}, size lab-v2-size, lab-v2-advanced)
 - app/src/lab/LabV2Sheet.tsx:323-336 sheet head and back
@@ -10186,6 +10246,12 @@ Caption on the board: Advanced
 
 **Shows.** Phone bottom card "← Advanced settings ×" with Font, Alignment, the three sliders and "restore defaults"; page undimmed.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:336 layer "advanced" head, rows Font, Alignment, sliders (line spacing, paragraph spacing, margins), :315-318 Shakespeare layout select
 - app/src/lab/labPrefs.ts:100 LabTextAlignment, :242 alignment default "justify"
@@ -10242,6 +10308,12 @@ Caption on the board: Advanced
 Caption on the board: Font
 
 **Shows.** Phone bottom card "← Font ×" with the four reading fonts (EB Garamond checked) and Atkinson Hyperlegible; page undimmed.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:334 layer "font"
@@ -13836,6 +13908,12 @@ Caption on the board: Minimised
 
 **Shows.** Phone with Talk minimised: a thin strip under the top bar reads "⁂ talk · listening" at the left and "open · end" at the right in teal small caps; the page is fully readable below.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
 - app/src/lab/LabVoiceCall.tsx:114-140 phone call (lab-call, lab-call-status, lab-call-notice)
@@ -15425,7 +15503,7 @@ Caption on the board: You read elsewhere; one link back
 **Fixture.**
 
 ```json
-{"id": "F233", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 108}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "scroll", "paragraph": 0, "top": -129}, {"do": "wait", "for": "[data-testid=\"nr-ribbon-return\"]"}]}}
+{"id": "F233", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 108}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "scroll", "paragraph": 0, "top": 30}, {"do": "wait", "for": "[data-testid=\"nr-ribbon-return\"]"}]}}
 ```
 - The reader has scrolled away from the voice, towards the start of the chapter. The link "back to the voice ↓" shows 500 ms after the scroll ends (`../spec/INTERACTION.md` R-139).
 - The voice stands at the word "gone?" of paragraph 2 (`audio.at`); the step `scroll` moves the view away from it after the voice has started, and the last step waits for the link "back to the voice ↓".
@@ -15624,7 +15702,7 @@ Caption on the board: Next chapter: title read
 **Fixture.**
 
 ```json
-{"id": "F236", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 1, "duration": 544, "speed": 1, "at": {"title": true, "word": 3}}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 0, "top": 470}}}
+{"id": "F236", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 1, "duration": 544, "speed": 1, "at": {"title": true, "word": 3}}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"chapter": 2, "paragraph": 0, "top": 470}}}
 ```
 - The voice is reading the chapter title of the next chapter (first clip).
 
@@ -15750,7 +15828,7 @@ Caption on the board: The leaf turns
 **Fixture.**
 
 ```json
-{"id": "F238", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.66}, "audio": {"status": "playing", "time": 250, "duration": 852, "speed": 1, "at": {"paragraph": 5, "word": 24}}, "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 4}}}
+{"id": "F238", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.432}, "audio": {"status": "playing", "time": 250, "duration": 852, "speed": 1, "at": {"paragraph": 5, "word": 24}}, "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 4}}}
 ```
 
 <a id="f239"></a>
@@ -18014,6 +18092,12 @@ Caption on the board: Chapter unavailable, phone
 
 **Shows.** Phone with the pill "12 · Biographical ∨" and an empty page: ⁂, "That chapter is temporarily unavailable.", italic "Your current reading place has been preserved.", and "TRY AGAIN · BACK TO CHAPTER 4".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+
 **Code.**
 - app/src/lab/LabApp.tsx:8206-8220 `lab-reader-load-error` (message, `readerLoadAction` button "Read it in the {edition}", link "Return to the library")
 - app/src/lab/LabApp.tsx:2499 setReaderLoadAction(); :2590 "This edition is temporarily unavailable. Choose another edition from settings or return to the library."
@@ -19254,6 +19338,12 @@ Caption on the board: Psalm 23, phone
 
 **Shows.** Phone at Psalm 23: top bar "The Bible · Psalm 23 ∨"; "PSALMS", rule, "PSALM 23.", "⁂ primer · summary", initial A beside "Psalm of David.", the psalm in lines (verses 2-4 numbered, following lines indented, long lines turned over); foot "page 1 of 2 · 0% of chapter".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+
 **Code.**
 - app/src/data/bookRegistry.ts:132-183 BIBLE (editions bsb-en "Berean Standard Bible", kjv-en "King James Version (1611)", web-en "World English Bible", webc-en "World English Bible, Catholic Edition")
 - app/src/data/bibleEditionChapters.ts (one chapter numbering for every edition: Genesis 1 = 1 ... Revelation 22 = 1189; webc-en 1190-1328)
@@ -19467,7 +19557,7 @@ Caption on the board: The edition control
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | Header "Loomings· ORIGINAL · 1851 ∧" with no space before the dot | The header of F020 with ∧ in place of ∨ while the edition panel is open: "Moby-Dick · Chapter 1 — Loomings · original · 1851 ∧" | rule 9.1 |
-| The edition panel's rows in spaced small caps ("original · 1851", "modern english · ai"), each with "difficulty" and dots, in registry order, and the promise "You stay on this paragraph." at the foot | The owner's ruling of 9 Dec 2026 (owner round 1, item 10, mock C3): rows in sentence case, the edition read first with its check ("Original · 1851 ✓", "Modern English"), no title, no small caps, no difficulty dots, no promise line; on desktop, when the book has a Compare partner, a last line "Read both side by side" in the book's ink, which opens Compare | rule 15.6, 15.6a |
+| The edition panel's rows in spaced small caps ("original · 1851", "modern english · ai"), each with "difficulty" and dots, in registry order, and the promise "You stay on this paragraph." at the foot | The owner's ruling of 9 Dec 2026 (owner round 1, item 10, mock C3): rows in sentence case, the edition read first with its check ("Original · 1851 ✓", "Modern English"), no title, no small caps, no difficulty dots, no promise line; on desktop, when the book has a Compare partner, a last line "Read both side by side" in the book's ink and the rows' own type, with no icon, which opens Compare's picker (owner ruling 10 Dec 2026, items 1 and 2); in Compare the last line is "Read one edition" (item 3) | rule 15.6, 15.6a |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
 **Code.**
@@ -19604,6 +19694,12 @@ Caption on the board: Phone
 
 **Shows.** Phone in Modern English at the same paragraph: the sentence "Nothing will satisfy them but the very outermost edge of the land" carries the highlight made in the original; top bar "Moby-Dick · 1 · Loomings ∨"; foot "page 4 of 20 · 16% of chapter".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:265-275 picker (mainEdition / compareEdition / audioEdition), :540-562 edition options, difficulty, "AI-generated", modern offer (lab-v2-modern-offer)
 - app/src/lab/editionDifficulty.ts:126 (Easy / Medium / Hard)
@@ -19727,6 +19823,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Edition label "Tinct Modern English · AI" | "modern english · ai" | rule 15.6 |
 | A library book (Moby-Dick, Great Expectations) whose Modern English is sold or still being written, lying on that book's own cloth; in F167 the row "original · 1851" has a difficulty line | Production sells Modern English only for a book a reader added, so the fixture opens the book as an added copy (`../build/STATE-PAGE.md` § 3). An added copy lies on the default cloth and its original has no difficulty line. The frame is `structural`: it is judged on its subject's parts only (the price on the row; the wait page; the line "modern english is ready · switch") | rule 2.7, 15.3, 15.6b |
 
@@ -20200,6 +20297,7 @@ Caption on the board: Largest text: long words break
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | A stretched line ("coral reefs—commerce") at the largest text size | The frame's line breaks are not matched. Long words hyphenate and no line is stretched | rule 17.4 |
 
 **Code.**
@@ -20247,6 +20345,12 @@ Caption on the board: Largest text: long words break
 Caption on the board: Smallest text
 
 **Shows.** Phone at the smallest text size: chapter 1 head ("MOBY-DICK", "CHAPTER 1.", "Loomings.", "⁂ primer · summary"), the initial C three lines deep, 24 lines of small justified text ending the first paragraph; foot "page 1 of 14 · 0% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
 - app/src/lab/labPrefs.ts:40-42 LAB_MIN_FONT_SIZE 0.8, LAB_MAX_FONT_SIZE 2.2, LAB_FONT_SIZES [0.8, 1.0, 1.2, 1.5, 1.8, 2.2]
@@ -20357,7 +20461,7 @@ Caption on the board: Chat
 | The frame shows | Build | Rule |
 |---|---|---|
 | The phone's keyboard drawn under the sheet | The keyboard is the phone's own, which no web page draws and the state page cannot show (the sheet stands at the foot of the window). The three frames are compared `structural`: their checks judge the sheet, its corners and its parts | `../README.md` § 4 (production stands) |
-| Phone chat sheet label in italic 16px | Small caps 14px with the 1px rule under it; top radius 22px, 14px only while the sheet sits on the keyboard | rule 2.3 |
+| Phone chat sheet label in italic 16px | Sentence case 14px (rule 2.6) with the 1px rule under it; top radius 22px, 14px only while the sheet sits on the keyboard | rule 2.3 |
 
 **Code.**
 - app/src/lab/labChrome.ts:309-312, :453, :488, :549-629 (visible viewport from `window.visualViewport`; sheets sit on the keyboard)
@@ -21357,6 +21461,7 @@ Caption on the board: Not available for two versions
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Aa → Layout rows in the order Margin, Two-page, Compare | Two-page first, then Margin, then Compare, on the desktop (owner ruling, Anders, 10 Dec 2026: "also put two page spread as the first option when Aa is opened on desktop"). F146 and F147 are redrawn in those rows from the built reader | rule 4.1 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | Compare greyed for the two versions, with "Compare isn’t available for these two versions: their paragraphs don’t line up." at the foot | No greyed row and no reason line: since the owner's ruling of 9 Dec 2026 (owner round 1, item 11) Compare never offers a pair whose paragraphs do not line up, and a stored one falls back to None. Compare is offered for the book's partner (Q-S7-43) | rule 15.6 |
 | The page dimmed behind the Advanced panel (F177) and the Appearance panel (F326) | Appearance, Advanced and Font do not dim the page. The frame is compared `structural` | rule 9.3 |
@@ -21391,8 +21496,8 @@ Caption on the board: Not available for two versions
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Appearance | production | app/src/i18n/readerCopy.ts:37 menu.appearance |
 | LAYOUT | production | app/src/i18n/readerCopy.ts:58 sheet.layout |
-| Flowing text with room for passage cards. | production | app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint |
 | Turn through two facing pages. | production | app/src/i18n/readerCopy.ts:63 sheet.layoutTwoPageHint |
+| Flowing text with room for passage cards. | production | app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint |
 | Read compatible versions side by side. | production | app/src/i18n/readerCopy.ts:64 sheet.layoutCompareHint |
 | Book | production | app/src/lab/labV2Sheet.ts:43 LAB_V2_THEMES |
 | Light | production | app/src/lab/labV2Sheet.ts:44 LAB_V2_THEMES |
@@ -21577,6 +21682,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Phone foot "1 / 15" in free mode | "page 1 of 15 · 0% of chapter", at the right of the "ORIGINAL · MODERN" band | rule 7.3 |
 
 **Code.**
@@ -21688,7 +21794,7 @@ Caption on the board: Preparing it
 **Fixture.**
 
 ```json
-{"id": "F330", "book": "own:field-notes-2026", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {}}
+{"id": "F330", "book": "own:field-notes-2026", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "wait", "for": "[data-testid=\"nr-pdf-stage\"][data-stage=\"scanning\"][data-state=\"now\"]"}]}}
 ```
 - Canned own book `canned/own/field-notes-2026.json`: {"kind": "pdf", "stage": "scanning", "pages": 84}.
 
@@ -21899,6 +22005,7 @@ Caption on the board: Phone: turn sideways for pages
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | An uploaded PDF's original pages drawn as set text | The reader draws the pages of the PDF itself. The frame is compared `structural` | `../build/COMPARE.md` § 5 |
 
 **Code.**
@@ -22002,7 +22109,7 @@ Caption on the board: Writing questions…
 **Fixture.**
 
 ```json
-{"id": "F335", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "waiting"}, "quiz": {"status": "loading"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
+{"id": "F335", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "waiting"}, "quiz": {"status": "loading"}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
 ```
 - The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
 - Quiz for an uploaded PDF: `ai.kind` "quiz" with the `quiz` key; the steps click "quiz me" in the chapter-end line.
@@ -22072,7 +22179,7 @@ Caption on the board: Nearly. Show answer · next question
 **Fixture.**
 
 ```json
-{"id": "F336", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 2, "of": 3, "verdict": "nearly"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}, {"do": "wait", "ms": 4000}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
+{"id": "F336", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 2, "of": 3, "verdict": "nearly"}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-quiz-verdict\"][data-number=\"2\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
 ```
 - The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
 - Quiz for an uploaded PDF: `ai.kind` "quiz" with the `quiz` key; the steps click "quiz me" in the chapter-end line.
@@ -22137,7 +22244,7 @@ Caption on the board: Score · try another quiz
 **Fixture.**
 
 ```json
-{"id": "F337", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 3, "of": 3, "right": 2, "done": true}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}, {"do": "wait", "ms": 4000}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
+{"id": "F337", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 3, "of": 3, "right": 2, "done": true}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-quiz-action\"][data-action=\"again\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
 ```
 - The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
 - Quiz for an uploaded PDF: `ai.kind` "quiz" with the `quiz` key; the steps click "quiz me" in the chapter-end line.
@@ -22291,6 +22398,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Header and pill "Book 17 — Telemachus and his mother meet…"; F340 sets the argument in five lines | "Book 17" alone (phone pill "Book 17 ∨"); the argument shows two lines, then "…", and opens on a click | rule 16.3 |
 
 **Code.**
@@ -22350,6 +22458,7 @@ Caption on the board: A long book title on two lines
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
 | Phone pill "A Case of Id… ∨" with no number | "3 · A Case of… ∨" | rule 7.1 |
 
@@ -22566,6 +22675,12 @@ Caption on the board: A play: no initial
 
 **Shows.** Hamlet on the phone: top bar "Hamlet · Act 1, Scene 1 ∨"; "HAMLET", rule, "ACT 1, SCENE 1.", italic "Elsinore. A platform before the castle.", "⁂ primer · summary", the stage direction "Enter Francisco and Barnardo, two sentinels." in centred italic, then speeches with the speaker in small caps and turned-over lines indented; no engraved initial; foot "page 1 of 18 · 0% of scene".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+
 **Code.**
 - app/src/lab/LabChapterHeading.tsx:55-152 (heading, book opening, dividers)
 - app/src/lab/LabPassage.tsx:237-262 `.lab-verse-speaker`, `.lab-verse-dialogue`
@@ -22633,6 +22748,7 @@ Caption on the board: A letter: address and date first
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
 | Phone foot "1 / 8 of letter · 0%" | "page 1 of 8 · 0% of letter" | rule 7.3 |
 

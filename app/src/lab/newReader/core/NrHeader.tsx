@@ -10,7 +10,9 @@
  * own (M-09): on the spread it goes quiet (fades) after a page turn and after the pointer has rested 3 s; in the margin
  * reader it hides (slides up and fades, band and hairline with it) on a downward scroll of 24 px. It returns when the
  * pointer comes to the top 56 px, on focus, on a press, on an upward scroll of 8 px and while a panel is open. On the
- * phone production decides (its controls state): the bar's words and controls drawn at opacity .58, the band unchanged.
+ * phone production decides (its controls state) and the bar mirrors production's phone bar (owner ruling 10 Dec 2026):
+ * the page's own paper, and after a page turn the title and chapter greyed, the pill without its bubble, ▶ and t gone; a
+ * press on the quiet bar brings it back and does nothing else.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
@@ -31,6 +33,9 @@ export interface NrHeaderProps {
   panelOpen: boolean
   /** Phone: production's controls state (a tap in the middle of the page toggles it). */
   phoneLit: boolean
+  /** Phone: bring the quiet bar back (production's `setReaderControlsVisible(true)`). A press on the quiet bar does only
+   * this, as production's does: the click of that press never reaches a control (owner ruling 10 Dec 2026). */
+  onPhoneReveal?: () => void
   onBack?: () => void
   onTitle?: () => void
   titleExpanded?: boolean
@@ -66,8 +71,15 @@ const QUIET_AFTER_IDLE_MS = 3000
 const SCROLL_QUIET_PX = 24
 const SCROLL_LIT_PX = 8
 const TOP_ZONE_PX = 56
+/** The margin reader's window top while the bar is hidden: the thin line, as at the foot (core/styles.css). */
+const THIN_TOP_PX = 14
 /** A scroll this soon after the reader's own wheel, touch or key is the reader's (smooth scrolling runs on after it). */
 const SCROLL_INPUT_MS = 900
+
+/** Focus the reader sees (`:focus-visible`): the keyboard's, not a click's or a panel handing focus back. */
+function keyboardFocus(target: EventTarget | null): boolean {
+  try { return target instanceof HTMLElement && target.matches(':focus-visible') } catch { return true }
+}
 
 export function NrHeader(props: NrHeaderProps) {
   const t = useReaderText()
@@ -82,11 +94,25 @@ export function NrHeader(props: NrHeaderProps) {
   // (--nr-quiet-shift), and moving it under a pressed pointer sent the release, and so the click, to the line instead
   // of the control that was pressed (a quiet header's chapter or title did nothing on the first click).
   const pressing = useRef(false)
+  /** The last scroll position the bar's scroll tracking saw, per scroller (the thin line's own scroll is entered here). */
+  const scrollSeen = useRef(new WeakMap<EventTarget, number>())
+  const [thinTry, setThinTry] = useState(0)
+  const thinRoot = useRef<HTMLElement | null>(null)
+  // The phone: the press that brings the quiet bar back is swallowed, and so is the click that follows it.
+  const revealOnly = useRef(false)
   const panelOpen = props.panelOpen || props.t.open
   const canQuiet = useCallback(() => !panelOpen && !focusInside.current && !pointerTop.current, [panelOpen])
 
   // A panel open, or focus in the bar: lit (R-061).
   useEffect(() => { if (panelOpen) setQuiet(false) }, [panelOpen])
+  // A new layout opens with its bar as it opens (lit; sideways reads without it): Compare's quiet state is not carried
+  // into the margin reader or the spread.
+  const layoutBefore = useRef(layout)
+  useEffect(() => {
+    if (layoutBefore.current === layout) return
+    layoutBefore.current = layout
+    setQuiet(layout === 'sideways')
+  }, [layout])
 
   // The spread: a page turn quiets the bar (production's quietDesktopAfterTurn, M-09).
 
@@ -132,7 +158,7 @@ export function NrHeader(props: NrHeaderProps) {
   // following the voice scroll the page too, and must not take the bar away (the bar is lit when the reader opens).
   useEffect(() => {
     if (layout !== 'margin' && layout !== 'sideways') return
-    const last = new WeakMap<EventTarget, number>()
+    const last = scrollSeen.current
     let travelled = 0
     let inputAt = -Infinity
     let pressed = false
@@ -156,6 +182,9 @@ export function NrHeader(props: NrHeaderProps) {
       if (Math.sign(delta) !== Math.sign(travelled)) travelled = 0
       travelled += delta
       if (travelled >= SCROLL_QUIET_PX && canQuiet()) setQuiet(true)
+      // Hidden near the top, the window waited under the bar's room until its scroll could take the thin line's move.
+      if (delta > 0 && layout === 'margin' && top >= TOP_ZONE_PX && ref.current?.classList.contains('is-quiet')
+        && ref.current.closest('.lab')?.getAttribute('data-nr-thin') !== '1') setThinTry(n => n + 1)
       if (travelled <= -SCROLL_LIT_PX || top <= 0) setQuiet(false)
     }
     document.addEventListener('scroll', scroll, { capture: true, passive: true })
@@ -167,6 +196,34 @@ export function NrHeader(props: NrHeaderProps) {
   }, [layout, canQuiet])
 
   const shownQuiet = phone ? !props.phoneLit : quiet && !panelOpen
+
+  // The margin reader's thin line (the owner's ruling of 10 Dec 2026, item 6): while the bar is hidden the reading
+  // window rises to 14 px under the top (`data-nr-thin` on the reader root; core/styles.css). The text must not move on
+  // screen: in the same frame the window's scroll takes the window's move, so every line stays exactly where it was,
+  // as the bar hides and as it returns. The window rises only when its scroll can take the whole move (at the very top
+  // of the book it stays under the bar's room). That scroll is not the reader's: the bar's own scroll tracking is told
+  // of it, so it neither hides nor brings back the bar.
+  const thin = layout === 'margin' && shownQuiet
+  useLayoutEffect(() => {
+    const lab = ref.current?.closest<HTMLElement>('.lab')
+    if (!lab) return
+    thinRoot.current = lab
+    const isThin = lab.getAttribute('data-nr-thin') === '1'
+    if (thin === isThin) return
+    const surface = lab.querySelector<HTMLElement>('.lab-page-wrap[data-nr-surface]')
+    const scroller = surface?.querySelector<HTMLElement>('[data-testid="continuous-reader"]') ?? null
+    if (!surface || !scroller || layout !== 'margin') { lab.removeAttribute('data-nr-thin'); return }
+    const before = surface.getBoundingClientRect().top
+    if (thin && scroller.scrollTop < before - THIN_TOP_PX) return
+    if (thin) lab.setAttribute('data-nr-thin', '1')
+    else lab.removeAttribute('data-nr-thin')
+    const move = surface.getBoundingClientRect().top - before
+    if (!move) return
+    scroller.scrollTop += move
+    scrollSeen.current.set(scroller, scroller.scrollTop)
+  }, [thin, layout, thinTry])
+  // The bar leaving the screen (full screen, a landing without a bar) leaves the window under the bar's room.
+  useEffect(() => () => { thinRoot.current?.removeAttribute('data-nr-thin') }, [])
   const editionPart = props.edition && !phone ? props.edition : null
   // The centre holds only "Book · Chapter", centred lit and quiet alike, so it never moves (F022, F023). The edition
   // part stands beside the icons and fades with them.
@@ -182,7 +239,20 @@ export function NrHeader(props: NrHeaderProps) {
     window.addEventListener('resize', resize)
     return () => window.removeEventListener('resize', resize)
   }, [phone])
+  // A font arriving can widen the name without any render here: look again then (the measurement below runs only when
+  // something that sets the pill's room or its text changes).
+  const [pillFonts, setPillFonts] = useState(0)
+  useEffect(() => {
+    const fonts = phone && typeof document !== 'undefined' ? document.fonts : undefined
+    if (!fonts?.addEventListener) return
+    const loaded = () => setPillFonts(n => n + 1)
+    fonts.addEventListener('loadingdone', loaded)
+    return () => fonts.removeEventListener('loadingdone', loaded)
+  }, [phone])
   useLayoutEffect(() => { setPillCut(null) }, [pill?.name, pillRoom])
+  // Measured only when the name, its cut, the window or the bar's other contents change (speed pass, 10 Dec 2026): run
+  // after every render, its read of the pill's widths forced a layout on each of the reader's renders (about 330 ms of a
+  // throttled phone's open, and part of every page turn and panel).
   useLayoutEffect(() => {
     const element = pillNameRef.current
     if (!element || !pill?.name || element.scrollWidth <= element.clientWidth + .5) return
@@ -190,7 +260,7 @@ export function NrHeader(props: NrHeaderProps) {
     const shown = pillCut && pillCut.name === pill.name ? pillCut.words : words.length
     if (shown <= 1) return
     setPillCut({ name: pill.name, words: shown - 1 })
-  })
+  }, [pill?.name, pill?.number, pillCut, pillRoom, pillFonts, props.title, !!props.play, props.play?.icon, !!props.t.dot, !!props.extra, shownQuiet])
   const pillName = pill && pillCut && pillCut.name === pill.name
     ? `${pill.name.split(/\s+/).slice(0, pillCut.words).join(' ').replace(/[\s,;:.—–-]+$/, '')}…`
     : pill?.name ?? ''
@@ -200,10 +270,30 @@ export function NrHeader(props: NrHeaderProps) {
     className={`nr-header is-${phone ? 'phone' : 'desktop'}${shownQuiet ? ' is-quiet' : ''}`}
     data-testid="nr-header"
     data-quiet={shownQuiet ? 'true' : 'false'}
-    onPointerDownCapture={() => { if (!phone) pressing.current = true }}
+    // The margin reader's and the sideways phone's quiet bar slides up out of the window by design (rule 6.8, M-09;
+    // ERRATA F018): its parts lie above the window then (COMPARE.md § 9, data-audit).
+    data-audit={shownQuiet && (layout === 'margin' || layout === 'sideways') ? 'clip-ok' : undefined}
+    onPointerDownCapture={event => {
+      revealOnly.current = false
+      if (!phone) { pressing.current = true; return }
+      if (!shownQuiet) return
+      event.preventDefault()
+      event.stopPropagation()
+      revealOnly.current = true
+      props.onPhoneReveal?.()
+    }}
+    onClickCapture={event => {
+      if (!revealOnly.current) return
+      revealOnly.current = false
+      event.preventDefault()
+      event.stopPropagation()
+    }}
     onPointerUpCapture={() => { if (pressing.current) { pressing.current = false; setQuiet(false) } }}
     onPointerCancelCapture={() => { if (pressing.current) { pressing.current = false; setQuiet(false) } }}
-    onFocusCapture={() => { focusInside.current = true; if (!pressing.current) setQuiet(false) }}
+    // Only keyboard focus keeps the bar lit. A panel hands focus back to its trigger when it closes (R-071); counted as
+    // the reader's focus, that kept the margin reader's bar from ever hiding on scroll after the edition panel (or
+    // Compare left through it) until the page was clicked (the owner's report of 10 Dec 2026, item 5).
+    onFocusCapture={event => { focusInside.current = keyboardFocus(event.target); if (!pressing.current) setQuiet(false); if (phone && shownQuiet && !revealOnly.current) props.onPhoneReveal?.() }}
     onBlurCapture={event => { if (!ref.current?.contains(event.relatedTarget as Node | null)) focusInside.current = false }}
   >
     {!phone && props.onBack && <button type="button" className="nr-header-back" data-testid="nr-header-back"

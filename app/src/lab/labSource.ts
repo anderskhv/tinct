@@ -488,6 +488,8 @@ export async function loadLabSource(
     const supporting = editions?.readingFirst
       ? { followParagraphs: paragraphs.map((text, index) => ({ index, text })), cast: [] }
       : await supplement()
+    // An edition switch carries the place from the text on screen by verse (labVersePlace.ts): which edition that is.
+    noteChapterEdition(paragraphs, primary)
     return { ...sourceFromChapter({
       chapterNumber: entry.number,
       chapterTitle: entry.title,
@@ -521,6 +523,11 @@ export interface LabBookSourceSelection {
    * added book load both editions together as before.
    */
   compareAfterFirstPage?: boolean
+  /**
+   * With `compareAfterFirstPage` (the new reader): the Compare edition is asked for only once this settles, so it
+   * waits for the first page and an idle moment, or for the reader to open the edition menu or Compare (LabApp).
+   */
+  compareWhen?: Promise<void>
 }
 
 /**
@@ -644,7 +651,7 @@ export async function loadLabBookSource(input: LabBookSourceSelection): Promise<
   // Requested once the main edition's text is in, with the same window and
   // the same per-chapter preparation the paired load gives it below.
   const pendingCompare = compareLater && compareEdition
-    ? loadText(compareEdition.key).catch(() => null).then((later) => {
+    ? (selection.compareWhen ?? Promise.resolve()).then(() => loadText(compareEdition.key)).catch(() => null).then((later) => {
       const chapter = later?.chapters.find(item => item.number === entry.number)
       const paragraphs = chapter?.paragraphs ?? []
       registerChapterStructure(chapter)

@@ -179,9 +179,24 @@
   var deviceAt = cloud ? cloudAt - 86400000 : NOW - 60000
   var positionState = { books: {}, finished: {}, owner: SIGNED_IN ? USER_ID : null, hidden: {}, lastSettledBookId: null, lastSettledAt: 0, updatedAt: deviceAt, deviceId: DEVICE }
   var wantsRecord = Boolean(cloud || state.finished || R.otherBooks)
+  // The Bible's places are kept per biblical book (labPosition.ts placeFromChapterRef): the key is biblicalBookId of
+  // the chapter's title ("Psalms 23" -> "psalms"), chapterNumber the chapter within that book, sequentialChapter the
+  // edition's chapter. A fixture names a Bible chapter by that title.
+  function biblicalPin(title, sequentialChapter, paragraphIndex, at, device) {
+    var match = OPEN_BOOK === 'bible' && typeof title === 'string' && title.trim().match(/^(.*\S)\s+(\d+)$/)
+    if (!match) return null
+    var id = match[1].toLowerCase().replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+    var pin = bookPlace(id, Number(match[2]), paragraphIndex, at, device)
+    pin.headerBook = match[1]
+    pin.sequentialChapter = sequentialChapter
+    pin.primaryEditionKey = EDITION
+    return pin
+  }
   if (cloud && !OWN) {
-    positionState.books[OPEN_BOOK] = bookPlace(OPEN_BOOK, CHAPTER, place.paragraph || 0, deviceAt, DEVICE)
-    positionState.lastSettledBookId = OPEN_BOOK
+    var devicePin = biblicalPin(F.chapter, CHAPTER, place.paragraph || 0, deviceAt, DEVICE)
+    var deviceKey = devicePin ? devicePin.bookId : OPEN_BOOK
+    positionState.books[deviceKey] = devicePin || bookPlace(OPEN_BOOK, CHAPTER, place.paragraph || 0, deviceAt, DEVICE)
+    positionState.lastSettledBookId = deviceKey
     positionState.lastSettledAt = deviceAt
   }
   if (Array.isArray(state.finished)) {
@@ -234,7 +249,15 @@
   if (address) {
     var params = address.searchParams
     params.set('sharedReader', '1')
-    if (LAYOUT === 'spread' || LAYOUT === 'one-pane' || LAYOUT === 'tablet-flat') { params.set('layout', 'desktop'); params.set('view', 'two-page') }
+    // `layoutChoice` (§ 3, "Address overrides"): a desktop fixture opened with no `view=` link, as a reader who never
+    // chose a layout (`none`) or who stored one for the book. The reader then decides the layout itself.
+    var CHOICE = overrides.get('layoutChoice')
+    var CHOSEN = /^(none|margin|two-page|compare)$/.test(CHOICE || '') && (LAYOUT === 'spread' || LAYOUT === 'margin' || LAYOUT === 'compare')
+    if (CHOSEN) {
+      params.set('layout', 'desktop')
+      if (CHOICE !== 'none') setJson(local, 'tinct:reader-desktop-layout', (function () { var stored = {}; stored[OPEN_BOOK] = CHOICE; return stored })())
+    }
+    else if (LAYOUT === 'spread' || LAYOUT === 'one-pane' || LAYOUT === 'tablet-flat') { params.set('layout', 'desktop'); params.set('view', 'two-page') }
     else if (LAYOUT === 'margin') { params.set('layout', 'desktop'); params.set('view', 'margin') }
     else if (LAYOUT === 'compare') { params.set('layout', 'desktop'); params.set('view', 'compare') }
     else if (LAYOUT === 'tablet-upright') params.set('layout', 'desktop')
@@ -397,6 +420,14 @@
     var chapterNumber = R.cloudChapter || (typeof cloud.chapter === 'number' ? cloud.chapter : CHAPTER)
     var record = { books: {}, finished: positionState.finished, owner: USER_ID, hidden: {}, lastSettledBookId: OPEN_BOOK, lastSettledAt: cloudAt, updatedAt: cloudAt, deviceId: 'state-page-' + (cloud.device || 'phone') }
     record.books[OPEN_BOOK] = bookPlace(OPEN_BOOK, chapterNumber, cloud.paragraph || 0, cloudAt, record.deviceId)
+    // The Bible's places are kept per biblical book (see biblicalPin); a record keyed "bible" is one production never
+    // sends, and the reader found no account place in it (F047).
+    var cloudPin = biblicalPin(cloud.chapter, chapterNumber, cloud.paragraph || 0, cloudAt, record.deviceId)
+    if (cloudPin) {
+      record.books = {}
+      record.books[cloudPin.bookId] = cloudPin
+      record.lastSettledBookId = cloudPin.bookId
+    }
     return json(200, record)
   }
 
@@ -501,7 +532,8 @@
       return json(200, { usedFraction: a.usedFraction, monthUsedFraction: a.usedFraction, topUpLeftFraction: a.hasTopUp ? 0.5 : null, state: a.state,
         resetsAt: a.resetsAt || '2027-01-01T00:00:00Z', hasTopUp: Boolean(a.hasTopUp), hasAllowance: ACCOUNT !== 'guest', topUps: ['chat_pack_200', 'top_up_10'] })
     }
-    if (p === '/api/user-books' || p.indexOf('/api/user-books/') === 0) return json(200, p === '/api/user-books/places' ? { places: [] } : { books: [] })
+    // An add-on may list the reader's own books on the account (H.accountBooks; the S7 add-on lists its own PDF).
+    if (p === '/api/user-books' || p.indexOf('/api/user-books/') === 0) return json(200, p === '/api/user-books/places' ? { places: [] } : { books: p === '/api/user-books' && H.accountBooks ? H.accountBooks : [] })
     if (p === '/api/edition-patches') return json(200, [])
     if (ADDED && p === '/api/public-books/' + ADDED) return json(200, R.added ? { book: R.added.record, entry: R.added.entry } : { book: addedRecord() })
     if (ADDED && p === '/api/public-books/' + ADDED + '/modern-en') return json(200, modernStatus())

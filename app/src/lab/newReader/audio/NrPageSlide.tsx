@@ -40,7 +40,19 @@ function quiet(copy: HTMLElement): HTMLElement {
   return copy
 }
 
-/** The page as it stands: a strip of paper the screen's width, with the painted passage copied where it lies. */
+/** Classes of the page wrap that start a motion of its own (production's first reveal) or hide it while the place resolves. */
+const WRAP_STATE_CLASSES = ['is-first-reveal', 'is-resolving']
+
+/**
+ * The page as it stands: a strip of paper the screen's width, with the painted passage copied where it lies.
+ *
+ * The copy stands in a shell of the page wrap itself (its classes and data attributes, none of its children), placed
+ * where the wrap is, so every rule that reaches the page through the wrap (`.lab-page-wrap[data-nr-surface] >
+ * .lab-passage …`, the phone's column and stage) sets the copy exactly as it sets the page. A copy laid straight into
+ * the slide layer missed those rules: its stage took production's phone padding and its clip, so the text stood 2.4 px
+ * lower than the page and the last line could be clipped off, and both showed as a jump and a missing last line at the
+ * start and the end of every turn (owner, 10 Dec 2026, on a real iPhone).
+ */
 function copyPage(wrap: HTMLElement, paper: string): HTMLElement | null {
   const passage = [...wrap.children].find(child => child.classList.contains('lab-passage')) as HTMLElement | undefined
   if (!passage) return null
@@ -49,12 +61,20 @@ function copyPage(wrap: HTMLElement, paper: string): HTMLElement | null {
   const page = document.createElement('div')
   page.className = 'nr-slide-page'
   page.style.background = paper
-  const copy = quiet(passage.cloneNode(true) as HTMLElement)
+  const shell = wrap.cloneNode(false) as HTMLElement
+  shell.classList.remove(...WRAP_STATE_CLASSES)
+  shell.removeAttribute('role')
+  Object.assign(shell.style, {
+    position: 'absolute', left: `${wrapBox.left}px`, top: '0px', width: `${wrapBox.width}px`, height: `${wrapBox.height}px`,
+    margin: '0', animation: 'none', transform: 'none', opacity: '1', visibility: 'visible',
+  })
+  const copy = passage.cloneNode(true) as HTMLElement
   Object.assign(copy.style, {
-    position: 'absolute', left: `${passageBox.left}px`, top: `${passageBox.top - wrapBox.top}px`,
+    position: 'absolute', left: `${passageBox.left - wrapBox.left}px`, top: `${passageBox.top - wrapBox.top}px`,
     width: `${passageBox.width}px`, height: `${passageBox.height}px`, margin: '0',
   })
-  page.append(copy)
+  shell.append(copy)
+  page.append(quiet(shell))
   return page
 }
 
@@ -64,8 +84,15 @@ export class NrPageSlide extends Component<{ turn: NrSlideTurn | null }> {
 
   private paper(): string {
     const root = this.layer?.closest<HTMLElement>('.lab')
-    const colour = root ? getComputedStyle(root).backgroundColor : ''
-    return colour && colour !== 'rgba(0, 0, 0, 0)' ? colour : 'var(--nr-paper)'
+    const style = root ? getComputedStyle(root) : null
+    const colour = style?.backgroundColor ?? ''
+    const paper = colour && colour !== 'rgba(0, 0, 0, 0)' ? colour : 'var(--nr-paper)'
+    // The page's faint fold on its spine side (rule 7.13; realism/styles.css), read now, as this page has it: the old
+    // page's before the turn, the new page's after it. A copy without it showed the fold vanish and come back.
+    // Declared on the room, not the root (realism/styles.css: the root's leaf flip would restyle the whole page).
+    const room = root?.querySelector<HTMLElement>(':scope > .nr-room')
+    const fold = room ? getComputedStyle(room).getPropertyValue('--nr-phone-fold').trim() : ''
+    return fold && !/^(none|initial)$/.test(fold) ? `${fold}, ${paper}` : paper
   }
 
   getSnapshotBeforeUpdate(previous: { turn: NrSlideTurn | null }): Snapshot | null {

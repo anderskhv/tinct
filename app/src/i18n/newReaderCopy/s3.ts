@@ -20,15 +20,15 @@ export const NR_COPY_S3 = {
   'nr.more.defineOneWord': { en: 'One word at a time', da: 'Ét ord ad gangen' },
   'nr.more.pageHint': { en: 'Where this sits in the printed book', da: 'Hvor det står i den trykte bog' },
   // The note card (DESIGN-RULES.md 11.6; F077, F084).
-  'nr.note.label': { en: 'your note', da: 'din note' },
+  'nr.note.label': { en: 'Note', da: 'Note' },
   // The quiet undo line (INTERACTION.md R-111; F085–F087, F137).
   'nr.undo.noteRemoved': { en: 'note removed', da: 'noten er fjernet' },
   'nr.undo.highlightRemoved': { en: 'highlight removed', da: 'fremhævningen er fjernet' },
   'nr.undo.removed': { en: 'removed', da: 'fjernet' },
-  'nr.undo.action': { en: 'undo', da: 'fortryd' },
+  'nr.undo.action': { en: 'Undo', da: 'Fortryd' },
   // Notes & highlights with many entries (NEW-BEHAVIOUR.md N-18; F137, F138).
   'nr.notes.moreInChapter': { en: '{n} more in this chapter', da: '{n} til i kapitlet' },
-  'nr.notes.showThem': { en: 'show them', da: 'vis dem' },
+  'nr.notes.showThem': { en: 'Show them', da: 'Vis dem' },
   // Marks made in another edition (DATA.md § 6; F139, F140): the package's sentence, and the edition named with its
   // article where English gives it one ("the original · 1851").
   'nr.notes.otherBoth': { en: '{h} highlights and {n} notes were made in {title}', da: '{h} fremhævninger og {n} noter blev lavet i {title}' },

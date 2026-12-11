@@ -23,7 +23,7 @@ import {
 import { isUserBookId } from '../../userBook/userBookId'
 import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
-import { nrEditionName } from '../core/text'
+import { nrEditionLabel } from '../core/text'
 import { nrEditionPlainName } from '../audio/editionPlainName'
 import { NrPanelFrame, NrPanelHead } from './NrPanelFrame'
 import { nrDifficultyDots } from './model'
@@ -51,12 +51,16 @@ const PANEL: Partial<Record<LabV2SheetLayer, string>> = {
   compareEdition: 'compare-version', audioEdition: 'audio-version', audio: 'audio-settings', language: 'language',
 }
 /** Desktop width of each panel (measurements.md § 2). */
-const WIDTH: Partial<Record<LabV2SheetLayer, number>> = { reading: 400, advanced: 400, font: 400, audio: 400, editions: 420, mainEdition: 420, compareEdition: 420, audioEdition: 420, language: 420 }
+// At the t menu's scale (owner ruling 10 Dec 2026): 320 and 336 px, 80% of the 400 and 420 drawn before.
+const WIDTH: Partial<Record<LabV2SheetLayer, number>> = { reading: 320, advanced: 320, font: 320, audio: 320, editions: 336, mainEdition: 336, compareEdition: 336, audioEdition: 336, language: 336 }
+/** The edition panel that hangs from the header's edition part (was 300). */
+export const NR_EDITION_PANEL_WIDTH = 240
 
 /** The font sample beside every face (D-065): "Call me Ishmael." at the face's own size. */
 const FONT_FACE_PX: Record<string, { name: number; sample: number }> = {
-  literata: { name: 17.5, sample: 14.5 }, garamond: { name: 19.5, sample: 16.5 }, baskerville: { name: 16.5, sample: 13.5 },
-  sourceserif: { name: 17.5, sample: 14.5 }, atkinson: { name: 16, sample: 13 },
+  // At the menu scale (owner ruling 10 Dec 2026): 80% of the sizes drawn before, each face kept in proportion.
+  literata: { name: 14, sample: 11.5 }, garamond: { name: 15.5, sample: 13 }, baskerville: { name: 13, sample: 11 },
+  sourceserif: { name: 14, sample: 11.5 }, atkinson: { name: 13, sample: 10.5 },
 }
 
 const ICON = (path: ReactNode) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{path}</svg>
@@ -109,14 +113,15 @@ export function NrSettings(props: NrSettingsProps) {
   if (!layer || layer === 'catchup' || layer === 'account') return null
 
   const font = (prefs.fontFamily ?? 'garamond') as LabFontFamily
-  const editionLabel = (edition: Edition | undefined, key: string) => edition ? nrEditionName(edition, t) : key
+  const editionLabel = (edition: Edition | undefined, key: string) => edition ? nrEditionLabel(edition, t) : key
   const editionName = (key: string) => editionLabel(editions.find(edition => edition.key === key), key)
   const picker = layer === 'mainEdition' || layer === 'audioEdition' || layer === 'compareEdition'
   const parentOf = (current: LabV2SheetLayer): LabV2SheetLayer | 'menu' | null => {
     if (current === 'advanced') return 'reading'
     if (current === 'font') return 'advanced'
     if (current === 'mainEdition') return props.fromHeader ? null : 'editions'
-    if (current === 'compareEdition') return compareFromLayout ? 'reading' : 'editions'
+    // Compare's chooser opened from the edition panel's "Read both side by side" is opened directly: × only (rule 9.5).
+    if (current === 'compareEdition') return props.fromHeader ? null : compareFromLayout ? 'reading' : 'editions'
     if (current === 'audioEdition') return 'audio'
     return props.fromMenu ? 'menu' : null
   }
@@ -137,7 +142,8 @@ export function NrSettings(props: NrSettingsProps) {
     {props.readerLayout && !phone && <>
       <Label id="layout">{t('sheet.layout')}</Label>
       <div className="nr-s-group" role="radiogroup" aria-label={t('sheet.layout')}>
-        {(['margin', 'two-page', ...(props.readerLayout.compareAvailable || compareBlocked ? ['compare' as const] : [])] as const).map(layout => {
+        {/* Two-page first, the desktop's default (owner ruling, Anders, 10 Dec 2026: "put two page spread as the first option when Aa is opened on desktop"). */}
+        {(['two-page', 'margin', ...(props.readerLayout.compareAvailable || compareBlocked ? ['compare' as const] : [])] as const).map(layout => {
           const on = props.readerLayout!.active === layout
           // S7 (F326): Compare is greyed, not removed, when the two versions cannot be compared; the reason stands at the foot.
           const off = layout === 'compare' && !!compareBlocked
@@ -376,13 +382,16 @@ export function NrSettings(props: NrSettingsProps) {
     : picker ? pickerRows : layer === 'audio' ? audioRows : layer === 'language' ? languageRows : null
   // Rule 9.3: Appearance, Advanced and Font leave the page live, at true colour; every other settings panel dims it.
   const live = layer === 'reading' || layer === 'advanced' || layer === 'font'
-  const width = layer === 'mainEdition' && bookId === 'bible' ? 440 : WIDTH[layer] ?? 420
-  const editionPanel = layer === 'mainEdition' && props.fromHeader && !phone
+  const width = layer === 'mainEdition' && bookId === 'bible' ? 352 : WIDTH[layer] ?? 336
+  // Main version, and Compare's chooser, opened from the bar's edition part hang centred under it (F295; the owner's
+  // ruling of 10 Dec 2026, item 2), inside the window; the edition panel at the menu scale (owner ruling 10 Dec 2026).
+  const editionPanel = (layer === 'mainEdition' || layer === 'compareEdition') && props.fromHeader && !phone
+  const hangWidth = layer === 'compareEdition' ? width : NR_EDITION_PANEL_WIDTH
   const anchor = editionPanel ? document.querySelector<HTMLElement>('[data-testid="nr-header-edition"]') : null
   const x = editionPanel && anchor
-    ? Math.round((anchor.getBoundingClientRect().left + anchor.getBoundingClientRect().width / 2 - 150) * 8) / 8
+    ? Math.max(0, Math.min(window.innerWidth - hangWidth, Math.round((anchor.getBoundingClientRect().left + anchor.getBoundingClientRect().width / 2 - hangWidth / 2) * 8) / 8))
     : window.innerWidth - width
-  const place = phone ? { kind: 'sheet' as const } : { kind: 'desktop' as const, x, width: editionPanel ? 300 : width }
+  const place = phone ? { kind: 'sheet' as const } : { kind: 'desktop' as const, x, width: editionPanel ? hangWidth : width }
   return <NrPanelFrame key={layer} panel={PANEL[layer] ?? layer} place={place} scrim={live ? null : phone ? 'sheet' : props.fromMenu ? 'menu' : 'panel'}
     from={editionPanel ? 'line' : 'icons'} label={title} onClose={onClose} className={`nr-s is-${PANEL[layer] ?? layer}${phone ? ' is-phone' : ''}`}>
     <NrPanelHead title={title} onBack={back} backLabel={t('nr.panel.back')} onClose={onClose} closeLabel={t('sheet.close')} />

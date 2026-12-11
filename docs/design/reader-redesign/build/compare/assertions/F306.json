@@ -7,7 +7,7 @@
     {"name": "book title in the top bar", "selector": "[data-testid=\"nr-header-title\"]", "text": "Moby-Dick", "box": {"x": 22, "y": 60, "width": 78.75, "height": 22}},
     {"name": "chapter in the top bar", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "1 · Loomings ∨", "box": {"x": 119.75, "y": 57.5, "width": 125.5, "height": 27}},
     {"name": "progress line", "selector": "[data-testid=\"nr-progress\"]", "text": "page 9 of 52 · 15% of chapter", "box": {"x": 0, "y": 801, "width": 390, "height": 17}},
-    {"name": "text region", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 26, "y": 112, "width": 338, "height": 627}, "attrs": {"data-compare": "flow"}},
+    {"name": "text region", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 26, "y": 102, "width": 338, "height": 627}, "attrs": {"data-compare": "flow"}},
     {"name": "book text face and size (rule 2.1, 2.9)", "selector": "[data-testid=\"nr-text\"]", "style": {"font-family~": "EB Garamond", "font-size": "41.8px"}},
     {"name": "the text stays justified and a word longer than the line breaks (rule 17.4, erratum F306)", "selector": "[data-testid=\"nr-text\"]", "style": {"text-align": "justify", "overflow-wrap": "break-word"}},
     {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},

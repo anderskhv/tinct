@@ -345,3 +345,21 @@ Format — one entry per question, newest last:
 - Why: measured.
 - Cost to change later: small
 
+## Q-PH-1 — A late reader still gets the cover (rule 15.1a), pending the owner
+- Slice / frames: owner feedback 10 Dec 2026 ("on phone I still dont see any animations"), M-01, M-02
+- What was unclear: rule 15.1a settled every opening whose reader was not ready 1.5 s after the tap; on the owner's iPhone it was always later, so he never saw the cover.
+- What I chose: the 1.5 s now only decides whether the cover motion starts. Once it has started it finishes: the closed book (on the phone the full-screen cover) waits for the reader and swings when it is ready, up to 4 s after the tap (`OPENING_LATE_MS`; proposed at 2.8 s, raised to 4 s on the lead's recommendation, 10 Dec 2026); later than that the book settles in (c). Also: the reader's head scripts and the 2× covers are now kept by the browser (they were revalidated on every load), and the library warms the opening script, so the tap no longer pays serial round trips before the first frame; and a phone window whose toolbar grew or shrank between the library and the reader no longer refuses the opening (the height may differ by up to 30 %).
+- Why: the owner's words; measured on a throttled phone profile (PR notes).
+- Cost to change later: small (one constant)
+
+
+
+## Q-ACC-01 — The whole-project compare: pixel frames whose pictures the rulings changed
+- Slice / frames: whole-project acceptance, item 2 · F039, F040, F041, F043, F045, F046, F050, F052, F053, F054, F101, F223, F226, F227, F234, F237, F244, F245, F247, F266, F302, F303; F233, F236
+- What was unclear: these frames are `pixel` and their pictures predate the rulings of 9 and 10 Dec 2026 (the phone bar and page, the margin reader's wider text, the book margins, sentence case, the book made real). Updates 3, 5, 6 and 7 redrew such regions from the built reader; these were never redrawn. F054 is the one spread frame still `pixel` (every other spread frame became `structural` with #1006), and the rulings changed nearly all of its picture. F233 and F236 stopped in their fixture steps; their fixtures are corrected in `UPDATES.md` update 9 and they now fail on pixels only.
+- What the package says: `build/COMPARE.md` § 5 (a ruling that changes more than 15% of a picture makes the frame `structural`; a change of kind is a question) and `UPDATES.md` update 3 (redraw only the ruling's regions).
+- What I chose: checks corrected (update 8); pictures, kinds and the two fixtures left as they are. Redrawing the reading area of these frames from the built reader, or making F054 `structural`, was not allowed to this agent.
+- Why: a redraw this large, or a change of kind, needs the owner's or the coordinator's go-ahead.
+- Cost to change later: small (per frame: the region and a rerun)
+- **Answered, 10 Dec 2026: owner approval** (Anders, relayed by the coordinator after side-by-side sheets): the 21 pictures replaced by today's build, F054 `structural`; F233 and F236 replaced under the same approval (`UPDATES.md` update 10).
+

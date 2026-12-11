@@ -4,6 +4,7 @@ import { JSDOM } from 'jsdom'
 import { describe, expect, it } from 'vitest'
 import { BOOKS, getBook } from './data/bookRegistry'
 import notes from './data/editionNotes.generated.json'
+import chapterPagesManifest from './data/chapterPages.generated.json'
 import { handleSeoAndStaticRequest, HOME_H1, HOME_TITLE } from './worker/routes/seo'
 import { renderChapterPages, renderShelfHubs } from './seo/chapterPages'
 import { withoutRestrictedCards } from './worker/lib/regionGate'
@@ -53,7 +54,9 @@ describe('the home page (/)', () => {
     expect(new Set(books).size).toBeGreaterThanOrEqual(100)
     expect(books).toContain('odyssey')
     const hubs = [...html.matchAll(/<a href="\/read\/shelf\/([a-z0-9-]+)">/g)].map(match => match[1])
-    expect(hubs).toHaveLength(16)
+    // Every indexable shelf hub (16 at SEO Week 1, 21 after Wave 4 on 10 Dec 2026), once each.
+    const indexableHubs = Object.entries(chapterPagesManifest.hubs as Record<string, boolean>).filter(([, indexable]) => indexable).map(([id]) => id)
+    expect(hubs.slice().sort()).toEqual(indexableHubs.sort())
     expect(html).toContain('<nav class="site-footer-books" aria-label="All books"><details><summary>All books</summary><ul>')
   })
 

@@ -355,10 +355,13 @@ if (phoneBrowser) try {
 } finally { await phoneBrowser.close() }
 
 // ── Desktop Margin reader (Chromium 1440×900): one scroll, no pages ──────────────────────────────────────────────
+// The desktop default is the two-page spread since the owner ruling of 10 Dec 2026 (#1020); the Margin reader's cases
+// ask for it by address, as a reader who chose it would have it.
+const MARGIN = '&layout=desktop&view=margin'
 const browser = await markInternal(await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM || undefined, args: ['--mute-audio'] }))
 try {
   const context = await newContext(browser, 'desktop-margin', { viewport: { width: 1440, height: 900 } })
-  const { page, errors } = await openReader(context)
+  const { page, errors } = await openReader(context, MARGIN)
   const margin = await page.evaluate(() => !!document.querySelector('[data-testid="continuous-reader"]'))
   ok('desktop: the Margin reader is on', margin)
   const heard = await listenTo(page, 12, () => page.getByTestId('nr-header-play').click())
@@ -428,6 +431,25 @@ try {
     ok('desktop: Audio settings shows the same control at the same speed, "Audiobook" and no foot line', inSettings.now === '1.25' && inSettings.note === 0 && /^(Audiobook|Lydbog)$/.test(inSettings.row || ''), inSettings)
     await page.keyboard.press('Escape')
     await page.waitForTimeout(300)
+  }
+  // E (read-through 2, 11 Dec 2026): the paused ribbon keeps its clock and bar across an edition change. The voice's
+  // clips belong to the old edition and are dropped until the next Play; the clock is then the estimate for the new
+  // edition's text at the reader's place ("~"), never blank.
+  {
+    const ribbon = () => page.evaluate(() => ({ time: document.querySelector('[data-testid="nr-ribbon-time"]')?.textContent ?? null,
+      label: document.querySelector('[data-testid="nr-ribbon-label"]')?.textContent ?? null }))
+    const paused = await ribbon()
+    const other = EDITION === 'modern-en' ? 'original-en' : 'modern-en'
+    await page.mouse.move(720, 20)
+    await page.click('[data-testid="nr-header-edition"]')
+    const listed = await page.waitForSelector(`[data-testid="nr-edition-row"][data-edition="${other}"]`, { timeout: 15000 }).then(() => true, () => false)
+    if (listed) await page.click(`[data-testid="nr-edition-row"][data-edition="${other}"]`)
+    await page.waitForTimeout(2500)
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(800)
+    const changed = { ...(await ribbon()), edition: await page.evaluate(() => document.querySelector('[data-testid="nr-header-edition"]')?.textContent ?? null) }
+    ok('desktop E: paused, the ribbon shows its clock', /^\d+:\d\d \/ ~?\d+:\d\d$/.test(paused.time || ''), paused)
+    ok('desktop E: after an edition change the paused ribbon still shows a clock (estimated) and its label', listed && /^\d+:\d\d \/ ~\d+:\d\d$/.test(changed.time || '') && !!changed.label, { listed, other, changed })
   }
   ok('desktop: no page errors', errors.length === 0, errors)
   await context.close()
@@ -540,7 +562,7 @@ try {
   // T1: a guest with 296 of today's 300 seconds used presses ▶; the five minutes run out while the voice plays.
   {
     const guest = await newContext(browser, 'desktop-trial', { viewport: { width: 1440, height: 900 } }, 296)
-    const opened = await openReader(guest)
+    const opened = await openReader(guest, MARGIN)
     const trialAt = () => opened.page.evaluate(() => localStorage.getItem('tinct:lab-listen-trial'))
     if (process.env.TINCT_AUDIO_TIMELINE) await opened.page.evaluate(() => {
       const log = window.__t1 = []
@@ -586,7 +608,7 @@ try {
   for (const theme of ['light', 'dark']) {
     const marked = await newContext(browser, `desktop-highlight-${theme}`, { viewport: { width: 1440, height: 900 } }, 0,
       { theme, highlights: [{ paragraphIndex: 0, fromWord: 0, endParagraphIndex: 2, toWord: 100000, color: 'sage' }] })
-    const { page, errors } = await openReader(marked)
+    const { page, errors } = await openReader(marked, MARGIN)
     /** The spoken word, its wash, and every paragraph that holds a highlight stroke, as painted now. */
     const marks = () => page.evaluate(() => {
       const shown = el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight }

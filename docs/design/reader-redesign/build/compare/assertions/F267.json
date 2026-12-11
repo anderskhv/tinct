@@ -48,29 +48,29 @@
    }
   },
   {
-   "name": "chapter head",
+   "name": "chapter head [phone page, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
     "height": 94.5
    }
   },
   {
-   "name": "drawn initial",
+   "name": "drawn initial [phone page, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 237,
+    "y": 227,
     "width": 62,
     "height": 62
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "⁂ Primer · Summary",
    "box": {
     "width": 338,
     "height": 21
@@ -173,9 +173,9 @@
    "count": 0
   },
   {
-   "name": "the message line (N-47)",
+   "name": "the message line (N-47) [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-ribbon-message\"]",
-   "text": "no audio for this edition yet",
+   "text": "No audio for this edition yet",
    "domText": "No audio for this edition yet",
    "style": {
     "color": "token:nr-on-cloth",
@@ -188,9 +188,9 @@
    "count": 1
   },
   {
-   "name": "the link \"listen to the original\"",
+   "name": "the link \"listen to the original\" [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-ribbon-action\"][data-action=\"original\"]",
-   "text": "listen to the original",
+   "text": "Listen to the original",
    "domText": "Listen to the original",
    "style": {
     "color": "token:nr-on-cloth"

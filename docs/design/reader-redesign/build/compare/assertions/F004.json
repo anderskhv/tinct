@@ -120,19 +120,19 @@
    "count": 2
   },
   {
-   "name": "the original pill",
+   "name": "the original pill [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-edition-pill\"]",
    "index": 0,
-   "text": "original · 1851",
+   "text": "Original · 1851",
    "attrs": {
     "aria-pressed": "false"
    }
   },
   {
-   "name": "the modern pill (rule 15.6)",
+   "name": "the modern pill (rule 15.6) [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-edition-pill\"]",
    "index": 1,
-   "text": "modern english · ai",
+   "text": "Modern English · AI",
    "attrs": {
     "aria-pressed": "true"
    }
@@ -148,9 +148,9 @@
    }
   },
   {
-   "name": "difficulty as dots only (rule 15.3)",
+   "name": "difficulty as dots only (rule 15.3) [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-difficulty\"]",
-   "text": "difficulty ●●○○○",
+   "text": "Difficulty ●●○○○",
    "style": {
     "font-size": "13.5px",
     "color": "token:nr-meta"
@@ -179,71 +179,22 @@
    "count": 0
   },
   {
-   "name": "the author block, set apart from the introduction (rule 15.4)",
+   "name": "no author block after the title page for now (owner ruling, Anders, 10 Dec 2026: \"Let's skip the about author content for now\"; SHOW_AUTHOR_BLOCK)",
    "selector": "[data-testid=\"nr-author-block\"]",
-   "style": {
-    "border-top-width": "1px"
-   }
+   "count": 0
   },
   {
-   "name": "\"the author\" label",
-   "selector": "[data-testid=\"nr-author-label\"]",
-   "text": "the author",
-   "domText": "The author",
-   "style": {
-    "font-size": "12.5px",
-    "color": "token:nr-meta"
-   },
-   "box": {
-    "x": 87,
-    "y": 364.75
-   }
-  },
-  {
-   "name": "the author name",
-   "selector": "[data-testid=\"nr-author-name\"]",
-   "text": "Herman Melville",
-   "style": {
-    "color": "token:nr-ink"
-   },
-   "box": {
-    "x": 87,
-    "y": 381.75
-   }
-  },
-  {
-   "name": "the author years",
-   "selector": "[data-testid=\"nr-author-years\"]",
-   "text": "1819–1891"
-  },
-  {
-   "name": "the short author note",
-   "selector": "[data-testid=\"nr-author-note\"]",
-   "text": "American novelist, poet and former sailor",
-   "style": {
-    "font-style": "italic",
-    "color": "token:nr-meta"
-   },
-   "box": {
-    "x": 87,
-    "y": 424.5
-   }
-  },
-  {
-   "name": "the portrait",
+   "name": "no author portrait (owner ruling 10 Dec 2026)",
    "selector": "[data-testid=\"nr-author-portrait\"]",
-   "style": {
-    "width": "48px",
-    "height": "60px"
-   }
+   "count": 0
   },
   {
-   "name": "the introduction head",
+   "name": "the introduction head (no author block above it, owner ruling 10 Dec 2026)",
    "selector": "[data-testid=\"nr-intro-head\"]",
    "text": "INTRODUCTION",
    "domText": "Introduction",
    "box": {
-    "y": 539.25
+    "y": 349
    }
   },
   {

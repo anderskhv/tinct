@@ -134,13 +134,15 @@ export interface ReaderBootPreloadOptions {
   shardedEditionIds: readonly string[]
   /** `tinct:chapter-sharded-editions` is "0": the loader reads whole books. */
   shardWindowDisabled?: boolean
+  /** The new reader's switch is on: its loader asks for no patches (editionLoader.ts editionPatchesSkipped). */
+  noPatches?: boolean
 }
 
 /**
  * The requests `loadLabBookSource` makes first for this handoff, most
  * urgent first. The Bible reads its chapter manifest; a chapter-sharded book
  * its manifest and patches; any other book its whole edition and patches
- * (the loader waits on patches for up to 350 ms). Which file holds a chapter
+ * (the loader waits on patches for up to 350 ms; the new reader asks for none). Which file holds a chapter
  * is in the manifest (a pack, src/data/chapterPacks.ts), so the boot script
  * reads the manifest and then preloads that file (readerBootChapterPreloads).
  */
@@ -148,14 +150,14 @@ export function readerBootPreloads(handoff: ReaderBootHandoff, options: ReaderBo
   const { bookId, primaryEditionKey: key } = handoff
   const { version } = options
   if (bookId === READER_BOOT_BIBLE_ID) return [editionShardManifestUrl(bookId, key, version)]
-  const patches = editionPatchesPath(bookId, key)
+  const patches = options.noPatches ? [] : [editionPatchesPath(bookId, key)]
   if (options.shardedEditionIds.includes(`${bookId}-${key}`)) {
     // A reader who switched the window off may be on the whole-book path;
     // guess nothing rather than download a book twice.
     if (options.shardWindowDisabled) return []
-    return [editionShardManifestUrl(bookId, key, version), patches]
+    return [editionShardManifestUrl(bookId, key, version), ...patches]
   }
-  return [editionWholeUrl(bookId, key, version), patches]
+  return [editionWholeUrl(bookId, key, version), ...patches]
 }
 
 /**
@@ -187,13 +189,13 @@ export function readerBootChapterPreloads(handoff: ReaderBootHandoff, manifest: 
  * or there is none, the book's default is Modern English and no other main edition was chosen.
  * `margin=0`: none; nor the Bible (its default is not Modern English). Kept small: it runs in the reader's head script, whose size is tested.
  */
-export function readerBootMarginPreview(search: string, stored: (key: string) => string | null, prefs: string | null, primaryExceptions: Readonly<Record<string, string>>, version: string): string[] {
+export function readerBootMarginPreview(search: string, stored: (key: string) => string | null, prefs: string | null, primaryExceptions: Readonly<Record<string, string>>, version: string, noPatches = false): string[] {
   const params = new URLSearchParams(search), bookId = params.get('book') || '', flag = params.get('margin')
   if (flag === '0' || (flag !== '1' && stored('tinct:margin-preview') !== '1') || !ID.test(bookId)) return []
   try {
     const place = (JSON.parse(stored('tinct-lab-position') || '{}').books || {})[bookId]
     const key = place ? place.primaryEditionKey || '' : ((primaryExceptions[bookId] && primaryExceptions[bookId] !== 'modern-en') || /"primaryEdition":"(?!modern-en")/.test(prefs || '')) ? '' : 'modern-en'
-    return ID.test(key) ? [editionWholeUrl(bookId, key, version), editionPatchesPath(bookId, key)] : []
+    return ID.test(key) ? [editionWholeUrl(bookId, key, version), ...(noPatches ? [] : [editionPatchesPath(bookId, key)])] : []
   } catch {
     return []
   }

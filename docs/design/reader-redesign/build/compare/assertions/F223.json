@@ -48,29 +48,29 @@
    }
   },
   {
-   "name": "chapter head",
+   "name": "chapter head [phone page, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
     "height": 94.5
    }
   },
   {
-   "name": "drawn initial",
+   "name": "drawn initial [phone page, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 237,
+    "y": 227,
     "width": 62,
     "height": 62
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "⁂ Primer · Summary",
    "box": {
     "width": 338,
     "height": 21
@@ -163,9 +163,9 @@
    "count": 0
   },
   {
-   "name": "\"cancel\" right of the transport while loading (R-136)",
+   "name": "\"cancel\" right of the transport while loading (R-136) [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-ribbon-cancel\"]",
-   "text": "cancel",
+   "text": "Cancel",
    "domText": "Cancel",
    "attrs": {
     "aria-label": "Cancel audio loading"

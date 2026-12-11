@@ -960,6 +960,8 @@ const PRIORITY_BOOKS = new Set([
   'crime-and-punishment', 'hamlet', 'macbeth', 'romeo-and-juliet', 'beowulf', 'divine-comedy', 'war-and-peace',
   'the-prince', 'the-art-of-war', 'symposium', 'descartes-meditations', 'meditations', 'moby-dick', 'gilgamesh',
   'oresteia', 'brothers-karamazov', 'jungle-book', 'a-little-princess',
+  // Anders, 10 Dec 2026: The Manual's section pages, shared by his book club.
+  'the-manual',
 ])
 
 /**

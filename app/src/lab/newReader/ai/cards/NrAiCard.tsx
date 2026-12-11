@@ -133,7 +133,11 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       // "Card in the notes column", F056 x 1114).
       const sheet = target!.closest('.book-scroll-chapter') ?? target!.closest('.continuous-reader-paper')
       const right = sheet ? sheet.getBoundingClientRect().right : lines.first.right
-      const next = { left: right + 26, top: Math.min(lines.first.top - (anchor?.columnLead ?? 12), columnBottom - card.offsetHeight) }
+      // Nor does its head rise past the top of the sheet's window while its line is still in view (the line near the
+      // top at the smallest type, F089): the surface would cut its label and × (COMPARE.md § 9). It stays there until
+      // the line leaves the screen, as it stays at the column's foot.
+      const columnTop = columnHost ? columnHost.getBoundingClientRect().top : 0
+      const next = { left: right + 26, top: Math.max(columnTop, Math.min(lines.first.top - (anchor?.columnLead ?? 12), columnBottom - card.offsetHeight)) }
       // Its line is the passage's first (the compare anchor: F104, F105, F109).
       anchor?.onPlaced?.('above')
       setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 ? current : next)
@@ -182,6 +186,54 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     document.addEventListener('scroll', onMove, true)
     return () => { observer?.disconnect(); window.removeEventListener('resize', onMove); document.removeEventListener('scroll', onMove, true) }
   }, [measure, placement])
+
+  // The phone's sheet never covers the passage it answers (read-through 10 Dec 2026, bug 13: "tripod of bones" lay
+  // under the Explain sheet). The sheet stops 12px under the passage, its answer scrolling inside it, while it keeps
+  // 45% of the window; a passage lower than that is lifted above it with the page, which moves on screen only (the
+  // place, the page and the pagination stay as they are) and comes back when the sheet closes.
+  useLayoutEffect(() => {
+    // A passage's card only: a chapter's Primer, Summary or catch me up answers no passage on the page (F062).
+    if (placement !== 'sheet' || !anchor || !['ask', 'explain', 'simplify', 'evaluate', 'counterpoint', 'define'].includes(kind)) return
+    const root = document.documentElement
+    let lift = 0
+    let frame = 0
+    const setLift = (next: number) => {
+      if (Math.abs(next - lift) < 1) return
+      lift = next
+      if (next > 0) { root.style.setProperty('--nr-sheet-lift', `${Math.round(next)}px`); root.setAttribute('data-nr-sheet-lift', '') }
+      else { root.style.removeProperty('--nr-sheet-lift'); root.removeAttribute('data-nr-sheet-lift') }
+    }
+    const fit = () => {
+      frame = 0
+      const card = ref.current
+      const target = anchor.element()
+      const lines = anchor.lines ? anchor.lines() : target && target.isConnected ? lineBoxes(target) : null
+      if (!card || !lines) return
+      const height = window.innerHeight
+      const bar = document.querySelector('.lab[data-new-reader="1"] [data-testid="nr-header"]')?.getBoundingClientRect().bottom ?? 56
+      // Where the passage stands with the page unlifted.
+      const top = lines.first.top + lift, bottom = lines.last.bottom + lift
+      const previous = card.style.maxHeight
+      card.style.maxHeight = ''
+      const natural = card.offsetHeight
+      card.style.maxHeight = previous
+      const least = Math.min(natural, Math.round(height * 0.45))
+      const room = height - (bottom + NR_CARD_GAP)
+      if (natural <= room) { card.style.maxHeight = ''; setLift(0); return }
+      if (room >= least) { card.style.maxHeight = `${Math.floor(room)}px`; setLift(0); return }
+      card.style.maxHeight = `${least}px`
+      setLift(Math.max(0, Math.min(bottom + NR_CARD_GAP - (height - least), top - bar - 8)))
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(fit) }
+    fit()
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule)
+    if (ref.current?.firstElementChild) for (const child of ref.current.children) observer?.observe(child)
+    window.addEventListener('resize', schedule)
+    return () => {
+      cancelAnimationFrame(frame); observer?.disconnect(); window.removeEventListener('resize', schedule)
+      setLift(0)
+    }
+  }, [anchor, placement, kind])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

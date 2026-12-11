@@ -166,11 +166,53 @@ export const characterReleases: Record<string, { editions: string[]; revision: s
 export const characterAssetPath = (bookId: string, editionKey: string) =>
   characterReleases[bookId]?.perEdition ? `/data/characters/${bookId}.v1.${editionKey}.json` : `/data/characters/${bookId}.v1.json`
 const supportedEditions = (bookId: string): string[] | undefined => characterReleases[bookId]?.editions
-export async function verifyCharacters(asset: CharacterAsset, bookId: string, editionKey: string, raw: ArrayBuffer): Promise<VerifiedCharacters | null> {
+/**
+ * The verdict a full check reached for one text version, kept on this device (the new reader only, loadCharacters'
+ * `remember`): `${bookId}|${editionKey}|${package revision}|${sourceSha256}` → 1 (it passed) or 0 (it failed). The
+ * package and the text are pinned by the revision and by the source's own SHA-256, which is still checked on every
+ * load, so a kept verdict only ever stands for the very bytes it was reached on.
+ */
+export const CHARACTER_VERDICTS_KEY = 'tinct:character-verdicts:v1'
+const VERDICTS_KEPT = 64
+type Verdicts = Record<string, 0 | 1>
+const verdictKey = (bookId: string, editionKey: string, edition: CharacterEdition) =>
+  `${bookId}|${editionKey}|${characterReleases[bookId]?.revision ?? ''}|${edition.sourceSha256}|${edition.characters.length}.${edition.mentions.length}`
+function readVerdicts(): Verdicts {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(CHARACTER_VERDICTS_KEY) || '{}') as unknown
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as Verdicts : {}
+  } catch { return {} }
+}
+function keepVerdict(key: string, passed: boolean): void {
+  try {
+    const verdicts = readVerdicts()
+    delete verdicts[key]
+    verdicts[key] = passed ? 1 : 0
+    const keys = Object.keys(verdicts)
+    for (const old of keys.slice(0, Math.max(0, keys.length - VERDICTS_KEPT))) delete verdicts[old]
+    localStorage.setItem(CHARACTER_VERDICTS_KEY, JSON.stringify(verdicts))
+  } catch { /* the full check runs again next time */ }
+}
+export async function verifyCharacters(asset: CharacterAsset, bookId: string, editionKey: string, raw: ArrayBuffer, remember = false): Promise<VerifiedCharacters | null> {
   if (!supportedEditions(bookId)?.includes(editionKey) || asset.bookId !== bookId || asset.schemaVersion !== 1 || asset.language !== 'en' || asset.normalization !== 'prose-reader-v1' || asset.offsetUnit !== 'utf16') return null
   const edition = asset.editions?.[editionKey]
   if (!edition || !Array.isArray(edition.characters) || !Array.isArray(edition.mentions) || !edition.paragraphHashes || await sha256(raw) !== edition.sourceSha256) return null
   const source = JSON.parse(new TextDecoder().decode(raw)) as { chapters: { number: number; paragraphs: string[] }[] }
+  const key = remember ? verdictKey(bookId, editionKey, edition) : ''
+  const kept = remember ? readVerdicts()[key] : undefined
+  if (kept === 0) return null
+  if (kept === 1) {
+    // These bytes passed every check below before: only the normalised paragraphs are needed again.
+    const paragraphs: Record<string, string[]> = {}
+    for (const chapter of source.chapters) paragraphs[chapter.number] = chapter.paragraphs.map(normalizeParagraph)
+    return { edition, paragraphs }
+  }
+  const verified = checkCharacters(edition, source)
+  const result = verified ? await verified : null
+  if (remember) keepVerdict(key, !!result)
+  return result
+}
+async function checkCharacters(edition: CharacterEdition, source: { chapters: { number: number; paragraphs: string[] }[] }): Promise<VerifiedCharacters | null> {
   const paragraphs: Record<string, string[]> = {}
   for (const chapter of source.chapters) {
     const texts = chapter.paragraphs.map(normalizeParagraph)
@@ -219,14 +261,15 @@ function editionTextUrl(bookId: string, editionKey: string): string {
     : typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : 'dev'
   return editionWholeUrl(bookId, editionKey, version)
 }
-export function loadCharacters(bookId?: string, editionKey?: string): Promise<VerifiedCharacters | null> {
+/** `remember` (the new reader): the check's verdict is kept per text version, so it runs once per version (verifyCharacters). */
+export function loadCharacters(bookId?: string, editionKey?: string, remember = false): Promise<VerifiedCharacters | null> {
   if (!bookId || !editionKey || !supportedEditions(bookId)?.includes(editionKey)) return Promise.resolve(null)
   const key = `${bookId}:${editionKey}`
   if (!loads.has(key)) loads.set(key, (async () => {
     try {
       const [asset, source] = await Promise.all([loadAsset(`${characterAssetPath(bookId, editionKey)}?v=${characterReleases[bookId].revision}`), fetch(editionTextUrl(bookId, editionKey))])
       if (!asset || !source.ok) return null
-      return await verifyCharacters(asset, bookId, editionKey, await source.arrayBuffer())
+      return await verifyCharacters(asset, bookId, editionKey, await source.arrayBuffer(), remember)
     } catch { return null }
   })())
   return loads.get(key)!

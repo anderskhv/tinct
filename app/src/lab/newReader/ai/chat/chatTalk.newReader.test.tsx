@@ -97,9 +97,9 @@ describe('Talk (N-38, N-39)', () => {
         { id: 'u', role: 'user', content: 'Go on to the next chapter.', source: 'voice' },
         { id: 'a', role: 'assistant', content: 'On to the next chapter.', source: 'voice' },
       ]} />)
-    expect(screen.getByTestId('nr-notice').textContent).toBe('moved to chapter 2 · undo')
+    expect(screen.getByTestId('nr-notice').textContent).toBe('moved to chapter 2 · Undo')
     expect(screen.getByTestId('nr-talk-heard').textContent).toBe('“Go on to the next chapter.”')
-    fireEvent.click(screen.getByText('undo'))
+    fireEvent.click(screen.getByText('Undo'))
     expect(undo).toHaveBeenCalledTimes(1)
   })
 

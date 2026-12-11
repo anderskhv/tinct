@@ -165,6 +165,11 @@ jobs:
         run: node scripts/check-library-shelf-remove.mjs
         env:
           SHELF_REMOVE_ARTIFACTS: artifacts/shelf-remove
+      - name: Verify Continue lists a book only after three page turns (spread, Margin reader, phone)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && needs.changes.outputs.library == 'true' }}
+        run: node scripts/check-continue-after-turns.mjs
+        env:
+          CONTINUE_TURNS_SHOTS: artifacts/continue-after-turns
       - name: Verify Compare keeps its two editions out of the book and back in (Continue and the book page)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && needs.changes.outputs.library == 'true' }}
         run: node scripts/check-compare-pair-kept.mjs
@@ -193,6 +198,7 @@ jobs:
             app/artifacts/profile-flow
             app/artifacts/library-public
             app/artifacts/shelf-remove
+            app/artifacts/continue-after-turns
             app/artifacts/paste
             app/artifacts/compare-pair-kept
 
@@ -575,6 +581,15 @@ jobs:
       - name: S1 accessibility and speed (A1, A2, A4, A6, A9, A10, V2, V3, V4, V9)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-s1.mjs
+      - name: A page turn into another chapter turns like any other page on the spread (rules 5.3, 5.7)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-chapter-turn.mjs
+      - name: The spread's folios, pairing and chapter figure; the Bible's chapter openings (read-through bugs 5-8, 10, 11)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-spread-bible.mjs
+      - name: The margin reader opens a Bible chapter at its first word; the initial's lines (read-through 2 bugs A, B, F)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-margin-bible.mjs
       - name: The desktop panel shell's joins and one colour (rules 9.2b, 9.2c)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-panel-shell.mjs
@@ -588,27 +603,63 @@ jobs:
       # "--slice S7" once the frames waiting on S2, S3 and S4 are in.
       - name: Compare S7 (frames built so far)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
-        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F032,F033,F034,F035,F117,F118,F119,F120,F121,F122,F123,F124,F125,F126,F127,F132,F133,F177,F273,F274,F287,F288,F289,F290,F291,F292,F293,F294,F295,F296,F297,F298,F299,F300,F304,F305,F306,F307,F308,F309,F323,F324,F325,F326,F327,F328,F329,F330,F331,F332,F334,F335,F336,F337,F338,F339,F340,F341,F342,F343,F344,F345 --out artifacts/new-reader/S7
+        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F032,F033,F034,F035,F117,F118,F119,F120,F121,F122,F123,F124,F125,F126,F127,F132,F133,F177,F273,F274,F287,F288,F289,F290,F291,F292,F293,F294,F295,F296,F297,F298,F299,F300,F304,F305,F306,F307,F308,F309,F310,F323,F324,F325,F326,F327,F328,F329,F330,F331,F332,F333,F334,F335,F336,F337,F338,F339,F340,F341,F342,F343,F344,F345 --out artifacts/new-reader/S7
       - name: S7 place checks (P4 edition change, P2c Compare, P7)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-place-s7.mjs
       - name: S7 place checks of the panes (P2 narrow window and tablet)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-place-s7b.mjs
+      # Owner ruling, Anders, 10 Dec 2026: the desktop default is the spread, an own PDF's the margin reader; a stored
+      # choice wins; Two-page first in Aa; the place is kept.
+      - name: Default desktop layouts (spread; own PDF in the margin reader; stored choice wins; place kept)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-default-layouts.mjs --base http://127.0.0.1:3210
+      # The owner's ruling of 10 Dec 2026: side by side through the chooser, "Read one edition" out of Compare at the
+      # same place, Compare in Aa from the original, and the margin bar hiding to the thin line after Compare.
+      - name: S7 the compare flow and the margin bar's thin line (owner ruling 10 Dec 2026)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-compare-flow.mjs
       - name: Compare S3 (selecting, highlights, notes, cards, share)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --slice S3 --out artifacts/new-reader/S3
-      - name: S3 marking (select, highlight, note, remove, undo, reload; three layouts)
+      - name: S3 marking (select, highlight, note, remove, undo, reload; three layouts; a note from the spread's margin)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-marking.mjs
+      # Production read-through, 10 Dec 2026, bugs 2, 4 and 9: a Bible edition change keeps the verse (and a reload),
+      # an invalid synced place opens at its verse, and marks and cards made in another edition are drawn on their own
+      # words or clause, with "made in the original · 1851", on the spread, in the margin reader and on the phone.
+      - name: Edition changes keep the place and the marks (Bible verse; cross-edition marks; three layouts)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-edition-place-marks.mjs
+      # Owner ruling 10 Dec 2026 ("Ask should also land in the margin"): a typed Ask about a passage is saved with its
+      # anchor, numbered beside the passage, kept over a reload and reopened from its number (spread, margin reader).
+      - name: S4 a typed Ask lands in the margin (F103; spread, margin reader)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-ask-margin.mjs
+      # Production read-through 2, 11 Dec 2026 (bugs C and D): with the AI route answering slowly (a stream of about six
+      # seconds), one Explain, Define or Ask sends exactly one request, signed in (a tap joins the speculative Explain,
+      # also after the bar closed and the same words were selected again) and signed out, on the spread, in the margin
+      # reader and on the phone; opening a book sends no paid AI request.
+      - name: One AI action, one request, while the answer streams (Explain, Define, Ask; three layouts; signed in and out)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-ai-one-request.mjs
+      # Production read-through, 10 Dec 2026 (bugs 1 and 3): the Explain card's × in the notes column takes its click,
+      # no empty note is ever saved by a margin click, and every text in the margin meets WCAG AA in all four themes.
+      - name: Margin reader cards (the card's ×, empty notes, a covered note, contrast in four themes)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-margin-cards.mjs
+      - name: Own books' whole-book primer (EPUB, pasted text, PDF; made through the stubbed primer route, kept, reopened)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-own-book-primer.mjs
       - name: S4 chat and Talk keep the place (C1-C4; spread, margin reader, phone)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-chat-talk-place.mjs
-      # The S4 frames that pass today (progress/S4.md "Frames", with the owner-approved check corrections of 9 Dec 2026);
-      # the rest are listed there with what differs.
+      # The S4 frames that pass today (progress/S4.md "Frames", with the owner-approved check corrections of 9 Dec 2026,
+      # and F064, F079, F081, F104 after the owner's rulings of 10 Dec 2026); the rest are listed there with what differs.
       - name: Compare S4 (AI cards, chat, Talk, settings, allowance)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
-        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F018,F021,F022,F025,F026,F027,F028,F029,F030,F031,F036,F055,F056,F057,F059,F060,F062,F063,F067,F069,F070,F077,F078,F080,F082,F083,F085,F086,F087,F088,F089,F090,F091,F092,F093,F094,F095,F096,F097,F102,F105,F106,F107,F108,F109,F110,F134,F135,F136,F171,F172,F173,F174,F175,F176,F178,F179,F180,F181,F182,F183,F184,F185,F186,F187,F188,F189,F190,F191,F192,F193,F194,F195,F196,F197,F198,F199,F200,F201,F202,F203,F204,F205,F206,F207,F208,F209,F210,F211,F212,F252,F253,F254,F255,F256,F257,F258,F259,F260,F261,F268,F269,F275,F276,F277,F278,F279,F280,F281,F282,F283,F284,F285,F286,F315,F316,F317,F318,F319,F320 --out artifacts/new-reader/S4
+        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F018,F021,F022,F025,F026,F027,F028,F029,F030,F031,F036,F055,F056,F057,F059,F060,F062,F063,F064,F067,F069,F070,F077,F078,F079,F080,F081,F082,F083,F085,F086,F087,F088,F089,F090,F091,F092,F093,F094,F095,F096,F097,F102,F103,F104,F105,F106,F107,F108,F109,F110,F134,F135,F136,F171,F172,F173,F174,F175,F176,F178,F179,F180,F181,F182,F183,F184,F185,F186,F187,F188,F189,F190,F191,F192,F193,F194,F195,F196,F197,F198,F199,F200,F201,F202,F203,F204,F205,F206,F207,F208,F209,F210,F211,F212,F252,F253,F254,F255,F256,F257,F258,F259,F260,F261,F268,F269,F275,F276,F277,F278,F279,F280,F281,F282,F283,F284,F285,F286,F315,F316,F317,F318,F319,F320 --out artifacts/new-reader/S4
       # S5: listening is reading (P10), the ribbon's panels move no page (P5), the guest's five minutes (T1), and the
       # ribbon's "AI narration · chapter" kept inside its room, and the voice over saved highlights (H1: no paragraph
       # backdrop, the deeper pass inside a highlight). The job installs Chromium only: the phone cases run in Chromium
@@ -618,6 +669,12 @@ jobs:
         env:
           TINCT_PHONE_CHROMIUM: '1'
         run: node scripts/check-new-reader-audio.mjs
+      # Owner, 10 Dec 2026, on a real iPhone: the phone's page turn lost its last line for a moment and the text jumped.
+      # The slide's first and last frames against the page before and after, the copy's words against the page's, and
+      # the page standing still after the turn (Chromium with the iPhone's viewport and touch, 390 × 844 and 390 × 664).
+      - name: The phone's page turn shows the page complete and still (M-07)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-phone-turn.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/phone-turn
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') }}
         working-directory: .

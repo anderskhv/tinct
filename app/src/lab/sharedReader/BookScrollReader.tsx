@@ -1,3 +1,4 @@
+import { createScreenTurns, type ScreenTurns } from './screenTurns'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type MutableRefObject, type ReactElement, type ReactNode, type SyntheticEvent } from 'react'
 import { notePlainText } from '../notes/noteMarkdown'
 import { SourceMinimap, type SourceMapCard, type SourceUnitMark } from './SourceMinimap'
@@ -13,6 +14,7 @@ import { chapterWords, NO_WORDS, type ChapterWords } from './bookScrollWords'
 import type { BookScrollChapterText } from './useBookScrollChapters'
 import type { FollowTarget } from '../labFollow'
 import { useReaderScrollKeys } from './readerScrollKeys'
+import { drawnWord } from './wordBox'
 import { useNewReaderSeam } from '../newReaderSeam'
 import './continuousReader.css'
 import './bookScroll.css'
@@ -61,6 +63,8 @@ type Props = {
   /** The cards of the unit's other chapters (the overview marks the whole unit). */
   bookCards?: readonly { id: string; chapterNumber: number; paragraphIndex: number; wordIndex: number; label: string }[]
   onUserBrowse?: () => void
+  /** Each three quarters of a screen the reader scrolls (screenTurns.ts): a page turn for Continue. */
+  onScreenTurn?: () => void
   /** A neighbouring chapter's end: its pills, acting on that chapter (LabApp). */
   neighbourEnd?: (chapterNumber: number) => ReactNode
   /** A selection made in a neighbouring chapter: LabApp makes the chapter the reader's own, then opens the selection there. */
@@ -167,7 +171,7 @@ function ChapterEndSlot({ store }: { store: EndStore }) {
   return <>{node}</>
 }
 
-export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, texts, onRequestChapters, onCrossChapter, onJumpChapter, bookHighlights, onVisible, onLanded, onTail, onReadToEnd, onUserBrowse, cards, bookCards, neighbourEnd, onSelectInChapter, onPaintedChange, controlRef, onLineChapter, cardOpen }: Props) {
+export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, texts, onRequestChapters, onCrossChapter, onJumpChapter, bookHighlights, onVisible, onLanded, onTail, onReadToEnd, onUserBrowse, onScreenTurn, cards, bookCards, neighbourEnd, onSelectInChapter, onPaintedChange, controlRef, onLineChapter, cardOpen }: Props) {
   const passage = useStablePassage(passageProps)
   const hostRef = useRef<HTMLDivElement>(null)
   // The new reader names each painted chapter's sheet (STATE-PAGE.md § 6, `nr-sheet`); nothing with the switch off.
@@ -200,6 +204,10 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
   const userBrowseRef = useRef(false)
   const suppressScrollRef = useRef(false)
   const lastScrollTop = useRef(0)
+  const onScreenTurnRef = useRef(onScreenTurn)
+  onScreenTurnRef.current = onScreenTurn
+  const screenTurns = useRef<ScreenTurns | null>(null)
+  if (!screenTurns.current) screenTurns.current = createScreenTurns(() => onScreenTurnRef.current?.())
   const restoring = useRef(true)
   const pendingJump = useRef<{ anchor: ContinuousReaderAnchor; offset: number } | null>(null)
   const holdLanding = useRef(false)
@@ -261,8 +269,12 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
     wordsRef.current.set(chapter, words)
     return words
   }
-  const wordNode = useCallback((chapter: number, place: ContinuousReaderAnchor) =>
-    blockNode(chapter)?.querySelector<HTMLElement>(`[data-paragraph-index="${place.paragraphIndex}"][data-word-index="${place.wordIndex}"]:is([data-testid="lab-word"],[data-testid="lab-opening-word"])`) ?? null, [blockNode])
+  // A word the page draws nothing for (the Bible's hidden verse 1 number, word 0:0) is measured at the next drawn word
+  // (wordBox.ts): its own rect is the top of the document, and a landing there showed the top of the unit (bug A).
+  const wordNode = useCallback((chapter: number, place: ContinuousReaderAnchor) => {
+    const node = blockNode(chapter)?.querySelector<HTMLElement>(`[data-paragraph-index="${place.paragraphIndex}"][data-word-index="${place.wordIndex}"]:is([data-testid="lab-word"],[data-testid="lab-opening-word"])`)
+    return node ? drawnWord(node) : null
+  }, [blockNode])
 
   /**
    * The word a landing puts on the reading line: the anchor's own word, else the last painted word of the reader's
@@ -281,7 +293,7 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
       if (paragraph > place.paragraphIndex || (paragraph === place.paragraphIndex && index > place.wordIndex)) break
       before = word
     }
-    return before ?? words[0]
+    return drawnWord(before ?? words[0])
   }
 
   /** Remember what is on the reading line, so it can be kept there when the text around it changes size. */
@@ -570,6 +582,7 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
       if (movement === 0 && !sync) return
     }
     if (!userBrowseRef.current && !sync) return
+    if (userBrowseRef.current && !sync) screenTurns.current?.scrolled(movement, host.clientHeight)
     const end = words.length ? words.at(words.length - 1) : undefined
     // A chapter the reader acted on is the one named until they scroll on.
     reportLine(lineChapter === own || adoptedHold.current ? null : lineChapter)

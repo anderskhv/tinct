@@ -24,3 +24,25 @@ it('immediately hides old edition data before the next effect completes', async 
   hook.rerender({ edition: 'modern-en' })
   expect(hook.result.current).toBeNull()
 })
+it('the new reader checks the cards at idle or at the first selection, not with the first page', async () => {
+  const data = { edition: {} as VerifiedCharacters['edition'], paragraphs: {} }
+  vi.mocked(loadCharacters).mockResolvedValue(data)
+  let idle: (() => void) | null = null
+  vi.stubGlobal('requestIdleCallback', (fn: () => void) => { idle = fn; return 1 })
+  vi.stubGlobal('cancelIdleCallback', () => { idle = null })
+  try {
+    const hook = renderHook(() => useCharacterCards('the-awakening', 'original-en', true))
+    await act(async () => {})
+    expect(loadCharacters).not.toHaveBeenCalled()
+    await act(async () => { idle?.() })
+    expect(loadCharacters).toHaveBeenCalledWith('the-awakening', 'original-en', true)
+    expect(hook.result.current).toBe(data)
+    hook.unmount()
+    vi.mocked(loadCharacters).mockClear()
+    const selecting = renderHook(() => useCharacterCards('the-awakening', 'modern-en', true))
+    await act(async () => { document.dispatchEvent(new Event('selectionchange')) })
+    expect(loadCharacters).toHaveBeenCalledTimes(1)
+    expect(idle).toBeNull()
+    selecting.unmount()
+  } finally { vi.unstubAllGlobals() }
+})

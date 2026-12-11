@@ -1,7 +1,8 @@
 /**
  * More (DESIGN-RULES.md 11.2; INTERACTION.md R-091, R-092, R-097; frames F064, F066–F068): one fixed list in every
  * layout, for new and saved passages: Evaluate, Counterpoint (each with a teal ⁂), a divider, Copy, Share as image,
- * Define, Show page. A row that does not apply is greyed and does nothing; it is never removed. On desktop the list
+ * Define, Show page. A row that does not apply is greyed and does nothing; it is never removed, except Show page, which
+ * only an own PDF has and which is left out for every other book (owner ruling 10 Dec 2026, F064). On desktop the list
  * drops from the ··· (production's deskMorePlace); on the phone it is a bottom card over a scrim, with its grab, "more",
  * × and the quoted passage cut to two lines.
  */
@@ -33,6 +34,8 @@ export interface NrMoreListProps {
   oneWord: boolean
   shareable: boolean
   showPage: boolean
+  /** The book is the reader's own PDF: only then is Show page in the list (owner ruling 10 Dec 2026; DESIGN-RULES 11.2). */
+  pageRow: boolean
   onRow: (row: NrMoreRowId) => void
   onClose: () => void
   place: (bar: DeskBox & { below: boolean }, dots: DeskBox, frame: DeskBox, width: number, height: number) => { left: number; top: number }
@@ -84,7 +87,7 @@ export function NrMoreList(props: NrMoreListProps) {
   }
   const groups = <>
     <div className="nr-more-group" role="group">{AI_ROWS.map(rowButton)}</div>
-    <div className="nr-more-group" role="group">{PASSAGE_ROWS.map(rowButton)}</div>
+    <div className="nr-more-group" role="group">{PASSAGE_ROWS.filter(row => row.id !== 'show-page' || props.pageRow).map(rowButton)}</div>
   </>
   if (!sheet) {
     return (
@@ -106,7 +109,8 @@ export function NrMoreList(props: NrMoreListProps) {
           <span className="nr-more-title" data-testid="nr-more-title">{t('bar.more')}</span>
           <button type="button" className="nr-close" data-testid="nr-close" aria-label={t('sheet.close')} onClick={props.onClose}>×</button>
         </div>
-        <div className="nr-more-quote" data-testid="nr-more-quote">“{quote.replace(/^[“"]+|[”"]+$/g, '')}”</div>
+        {/* Two lines, then "…" (F068): the clamp is designed (COMPARE.md § 9, data-audit). */}
+        <div className="nr-more-quote" data-testid="nr-more-quote" data-audit="clip-ok">“{quote.replace(/^[“"]+|[”"]+$/g, '')}”</div>
         <div role="menu" aria-label={t('bar.more')}>{groups}</div>
       </div>
     </>,

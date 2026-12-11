@@ -69,9 +69,9 @@
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 684
    }
   },
   {
@@ -79,7 +79,7 @@
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
     "height": 94.5
    }
@@ -89,28 +89,28 @@
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 237,
+    "y": 227,
     "width": 62,
     "height": 62
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "⁂ Primer · Summary",
    "box": {
     "width": 338,
     "height": 21
    }
   },
   {
-   "name": "ai-settings panel",
+   "name": "ai-settings panel [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"]",
    "box": {
     "x": 0,
-    "y": 466.5,
+    "y": 479.8,
     "width": 390,
-    "height": 377.5
+    "height": 364.3
    }
   },
   {
@@ -127,15 +127,15 @@
    }
   },
   {
-   "name": "the word \"primer\" of the primer line",
+   "name": "the word \"primer\" of the primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line-primer\"]",
-   "text": "primer",
+   "text": "Primer",
    "domText": "Primer"
   },
   {
-   "name": "the word \"summary\" of the primer line",
+   "name": "the word \"summary\" of the primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line-summary\"]",
-   "text": "summary",
+   "text": "Summary",
    "domText": "Summary"
   },
   {

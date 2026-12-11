@@ -1,0 +1,229 @@
+/**
+ * The turning leaf of the page turn on the spread (spec/MOTION.md M-06; owner ruling 10 Dec 2026: "slightly more
+ * realistic" page turns, variant C of the review). NrLeafTurn makes the page copies; this file turns them.
+ *
+ * One leaf turns through 180° about the spine with real perspective: its front is the old page, its back the new one
+ * (backface-visibility). The text lies on one rigid panel, so the type never bends; the paper margins bend instead, at
+ * the spine root and at the fore-edge, so the leaf rises out of the gutter on a curve and its fore-edge leads as it
+ * lifts and trails as it falls. The leaf lifts slowly, lands at 90 % of the turn, and the fore-edge settles last (it
+ * rises a hair once). Each strip is lit by the lamp at the upper left (rule 5.1) from its own angle, the shade
+ * blending across the joints, and a soft shadow falls on the page beneath while the leaf is up, gone as it lands.
+ * Every part is a Web Animation of transform or opacity (the compositor runs it; STATE-PAGE.md § 3 freezes it), all
+ * sampled from one geometry so the strips stay joined.
+ */
+
+type Side = 'left' | 'right'
+interface Strip { u0: number; u1: number; c: number; text: boolean }
+
+export const CURL_MS = 620
+const PERSPECTIVE = 8000
+const SAMPLES = 20
+
+function bezier(x1: number, y1: number, x2: number, y2: number) {
+  const at = (a: number, b: number, t: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3
+  return (x: number) => {
+    if (x <= 0) return 0
+    if (x >= 1) return 1
+    let lo = 0, hi = 1, t = x
+    for (let i = 0; i < 24; i++) { t = (lo + hi) / 2; if (at(x1, x2, t) < x) lo = t; else hi = t }
+    return at(y1, y2, t)
+  }
+}
+const LIFT = bezier(0.52, 0, 0.36, 1)
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+const rad = (deg: number) => (deg * Math.PI) / 180
+
+/** The rigid panel's angle, 0…180: a slow lift, landing at 90 % of the turn. */
+const base = (t: number) => 180 * LIFT(Math.min(1, t / 0.9))
+/** The bend in degrees at c = 1: the fore-edge leads, then trails; after the landing it rises a hair and settles. */
+const flex = (t: number) => t < 0.9 ? 26 * Math.sin(2 * Math.PI * (t / 0.9) ** 0.82) : -4 * Math.sin(Math.PI * ((t - 0.9) / 0.1))
+
+/**
+ * The strips, as distance from the spine: the inner margin (50/676 of the page at 1440, measurements.md), the text
+ * panel, and the outer margin (74/676) in two. Only the text panel carries text, so it is the only full copy.
+ */
+function strips(width: number): Strip[] {
+  const inner = Math.round(width * 0.074)
+  const outer = Math.round(width * 0.109)
+  return [
+    { u0: 0, u1: inner, c: -0.35, text: false },
+    { u0: inner, u1: width - outer, c: 0, text: true },
+    { u0: width - outer, u1: width - outer / 2, c: 0.55, text: false },
+    { u0: width - outer / 2, u1: width, c: 1, text: false },
+  ]
+}
+
+/** The lamp at the upper left (rule 5.1), in the x/z plane. */
+const LIGHT = (() => { const x = -0.45, y = 0.35, z = 0.82; const n = Math.hypot(x, y, z); return { x: x / n, z: z / n } })()
+function shade(nx: number, nz: number) {
+  const lit = (Math.max(0, LIGHT.x * nx + LIGHT.z * nz) + 0.12) / (LIGHT.z + 0.12)
+  return { dark: clamp((1 - lit) * 0.3, 0, 0.24), light: clamp((lit - 1) * 0.55, 0, 0.1) }
+}
+
+/** The head dip (realism/styles.css --nr-page-clip-*), u (px from the spine) → px down, as a strip's own clip. */
+const DIP: [number, number][] = [[0, 3], [0.007, 2.5], [0.02, 1.7], [0.04, 0.9], [0.07, 0.3], [0.12, 0]]
+function dipClip(width: number, u0: number, u1: number, hingeLeft: boolean): string | null {
+  if (u0 >= DIP[DIP.length - 1][0] * width) return null
+  const depth = (u: number) => {
+    const f = u / width
+    for (let i = 1; i < DIP.length; i++) if (f <= DIP[i][0]) {
+      const [a, da] = DIP[i - 1], [b, db] = DIP[i]
+      return da + ((f - a) / (b - a)) * (db - da)
+    }
+    return 0
+  }
+  const points: string[] = []
+  for (let i = 0; i <= 8; i++) {
+    const u = u0 + ((u1 - u0) * i) / 8
+    points.push(`${(hingeLeft ? u - u0 : u1 - u).toFixed(2)}px ${depth(u).toFixed(2)}px`)
+  }
+  if (!hingeLeft) points.reverse()
+  return `polygon(${points.join(', ')}, 100% 100%, 0 100%)`
+}
+
+/**
+ * The light on a strip: a shade fading from each edge, so a joint has the same shade on both strips and the curve
+ * shades without bands. The text panel also takes the lamp's highlight; the narrow margin strips do not need it.
+ */
+interface Built { element: HTMLElement; darkIn: HTMLElement; darkOut: HTMLElement; light: HTMLElement | null }
+
+function overlay(hingeLeft: boolean, fromHinge: boolean | null, rgb: string): HTMLElement {
+  const element = document.createElement('div')
+  element.className = 'nr-strip-light'
+  element.style.background = fromHinge === null ? `rgb(${rgb})`
+    : `linear-gradient(${hingeLeft === fromHinge ? 'to right' : 'to left'}, rgb(${rgb}), rgba(${rgb}, 0))`
+  return element
+}
+
+/** One strip of a page copy (NrLeafTurn's copyPage), cut to u0…u1 from the spine. */
+function strip(leaf: HTMLElement, side: Side, s: Strip): Built {
+  const width = parseFloat(leaf.style.width)
+  const hingeLeft = side === 'right'
+  // Each strip reaches 1.5 px under the next one (away from its hinge), so no seam opens between them as they turn.
+  const ext = s.u1 < width - 0.5 ? 1.5 : 0
+  const x0 = hingeLeft ? s.u0 : width - s.u1 - ext
+  const element = document.createElement('div')
+  element.className = 'nr-leaf nr-strip'
+  Object.assign(element.style, {
+    left: `${parseFloat(leaf.style.left) + x0}px`, top: leaf.style.top, width: `${s.u1 - s.u0 + ext}px`, height: leaf.style.height,
+    transformOrigin: hingeLeft ? '0 50%' : '100% 50%',
+  })
+  // The head dip, as the pages have it (every theme with a turn: e-ink, the one without the dip, has no turn).
+  const clip = dipClip(width, s.u0, s.u1 + ext, hingeLeft)
+  if (clip) element.style.clipPath = clip
+  const source = leaf.querySelector<HTMLElement>(':scope > .nr-leaf-inner')!
+  let inner: HTMLElement
+  if (s.text) inner = source.cloneNode(true) as HTMLElement
+  else {
+    // A margin strip holds no text: the page furniture alone.
+    inner = source.cloneNode(false) as HTMLElement
+    if (source.firstElementChild) inner.append(source.firstElementChild.cloneNode(true))
+  }
+  inner.style.left = `${parseFloat(source.style.left) - x0}px`
+  const darkIn = overlay(hingeLeft, true, '0, 0, 0')
+  const darkOut = overlay(hingeLeft, false, '0, 0, 0')
+  const light = s.text ? overlay(hingeLeft, null, '255, 250, 240') : null
+  element.append(inner, darkIn, darkOut, ...(light ? [light] : []))
+  return { element, darkIn, darkOut, light }
+}
+
+export interface CurlParts { folding: HTMLElement; held: HTMLElement; unfolding: HTMLElement; forward: boolean }
+
+/** Builds the leaf in the layer and starts it. Returns every animation; the last one ends the turn. */
+export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
+  const { folding, held, unfolding, forward } = parts
+  const d = forward ? 1 : -1
+  const startSide: Side = forward ? 'right' : 'left'
+  const endSide: Side = forward ? 'left' : 'right'
+  const width = parseFloat(folding.style.width)
+  const height = parseFloat(folding.style.height)
+  const top = parseFloat(folding.style.top)
+  const spineX = parseFloat(folding.style.left) + (forward ? 0 : width)
+  // The layer has the wrap's size: nothing put in it lays out anything outside it.
+  Object.assign(layer.style, { contain: 'size layout style', perspective: `${PERSPECTIVE}px`, perspectiveOrigin: `${spineX}px ${top + height / 2}px` })
+
+  const cut = strips(width)
+  const fronts = cut.map(s => strip(folding, startSide, s))
+  const backs = cut.map(s => strip(unfolding, endSide, s))
+
+  // The shadow on the page beneath: one on the page the leaf leaves, one on the page it comes down on.
+  const shadow = (side: Side) => {
+    const box = side === startSide ? folding : held
+    const clip = document.createElement('div')
+    clip.className = 'nr-curl-shadow-clip'
+    Object.assign(clip.style, { left: box.style.left, top: box.style.top, width: box.style.width, height: box.style.height })
+    const band = document.createElement('div')
+    band.className = `nr-curl-shadow is-${side}`
+    clip.append(band)
+    return { clip, band }
+  }
+  const leaving = shadow(startSide)
+  const landing = shadow(endSide)
+
+  held.classList.add('is-held')
+  // The text panel is laid last on each side, so a margin strip, where it meets the panel at an angle, never covers
+  // the first letters of a line.
+  const textLast = (built: Built[]) => [...built.filter((_, i) => !cut[i].text), ...built.filter((_, i) => cut[i].text)].map(b => b.element)
+  layer.append(held, landing.clip, leaving.clip, ...textLast(backs), ...textLast(fronts))
+
+  const n = cut.length
+  const keys = () => cut.map(() => [] as Keyframe[])
+  const frames = {
+    front: keys(), back: keys(), frontIn: keys(), frontOut: keys(), backIn: keys(), backOut: keys(), frontLight: keys(), backLight: keys(),
+    leaving: [] as Keyframe[], landing: [] as Keyframe[],
+  }
+  for (let k = 0; k <= SAMPLES; k++) {
+    const offset = k / SAMPLES
+    const panel = base(offset)
+    const bend = flex(offset)
+    const phis = cut.map(s => clamp(panel + bend * s.c, 0, 180))
+    const joints = [phis[0], ...phis.slice(1).map((phi, i) => (phis[i] + phi) / 2), phis[n - 1]]
+    const lit = joints.map(phi => {
+      const sin = Math.sin(rad(phi)), cos = Math.cos(rad(phi))
+      return { front: shade(-d * sin, cos), back: shade(d * sin, -cos) }
+    })
+    let px = 0, pz = 0, far = 0, near = 0
+    for (let i = 0; i < n; i++) {
+      const s = cut[i]
+      const phi = phis[i]
+      frames.front[i].push({ offset, transform: `translate3d(${(px - d * s.u0).toFixed(2)}px, 0, ${pz.toFixed(2)}px) rotateY(${(-d * phi).toFixed(3)}deg)` })
+      frames.back[i].push({ offset, transform: `translate3d(${(px + d * s.u0).toFixed(2)}px, 0, ${pz.toFixed(2)}px) rotateY(${(d * (180 - phi)).toFixed(3)}deg)` })
+      frames.frontIn[i].push({ offset, opacity: lit[i].front.dark }); frames.frontOut[i].push({ offset, opacity: lit[i + 1].front.dark })
+      frames.backIn[i].push({ offset, opacity: lit[i].back.dark }); frames.backOut[i].push({ offset, opacity: lit[i + 1].back.dark })
+      const sin = Math.sin(rad(phi)), cos = Math.cos(rad(phi))
+      frames.frontLight[i].push({ offset, opacity: shade(-d * sin, cos).light }); frames.backLight[i].push({ offset, opacity: shade(d * sin, -cos).light })
+      px += d * (s.u1 - s.u0) * cos
+      pz += (s.u1 - s.u0) * sin
+      const seen = (px * PERSPECTIVE) / (PERSPECTIVE - pz)
+      far = Math.max(far, d * seen)
+      near = Math.max(near, -d * seen)
+    }
+    const rise = clamp(pz / width, 0, 1)
+    // On the page it leaves: beside the leaf's far edge, spreading as it rises, gone by the time it stands up.
+    const leaveOpacity = panel < 95 ? 0.2 * Math.sin(Math.PI * clamp(panel / 95, 0, 1)) ** 0.8 : 0
+    frames.leaving.push({ offset, opacity: leaveOpacity, transform: `translateX(${(d * far).toFixed(2)}px) scaleX(${(0.3 + 0.9 * rise).toFixed(3)})` })
+    // On the page it comes down on: growing as the leaf nears it, gone as it lands.
+    const landOpacity = panel > 100 ? 0.17 * Math.sin(Math.PI * clamp((panel - 100) / 80, 0, 1)) ** 0.7 : 0
+    frames.landing.push({ offset, opacity: landOpacity, transform: `translateX(${(-d * near).toFixed(2)}px) scaleX(${(0.25 + 0.75 * rise).toFixed(3)})` })
+  }
+
+  const timing: KeyframeAnimationOptions = { duration: CURL_MS, fill: 'both', easing: 'linear' }
+  const animations: Animation[] = []
+  const add = (element: HTMLElement, keyframes: Keyframe[]) => { animations.push(element.animate(keyframes, timing)) }
+  // A shade that never shows is removed, not animated: fewer layers and less work at the key press.
+  const fade = (element: HTMLElement | null, keyframes: Keyframe[]) => {
+    if (!element) return
+    if (keyframes.every(frame => Number(frame.opacity) < 0.004)) element.remove()
+    else add(element, keyframes)
+  }
+  for (let i = 0; i < n; i++) {
+    add(fronts[i].element, frames.front[i]); add(backs[i].element, frames.back[i])
+    fade(fronts[i].darkIn, frames.frontIn[i]); fade(fronts[i].darkOut, frames.frontOut[i]); fade(fronts[i].light, frames.frontLight[i])
+    fade(backs[i].darkIn, frames.backIn[i]); fade(backs[i].darkOut, frames.backOut[i]); fade(backs[i].light, frames.backLight[i])
+  }
+  add(leaving.band, frames.leaving)
+  add(landing.band, frames.landing)
+  // The held page stays for the whole turn: an animation of the same length, last, ends it.
+  animations.push(held.animate([{ opacity: 1 }, { opacity: 1 }], timing))
+  return animations
+}

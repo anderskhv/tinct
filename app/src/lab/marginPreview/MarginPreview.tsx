@@ -16,6 +16,7 @@ import { readSupabaseAccessToken } from '../labAuth'
 import { useLabReadingYear } from '../useLabReadingYear'
 import { useLabFunnelVisibleTime } from '../useLabFunnel'
 import { ownBookFrameUrl, userBookId } from '../userBook/userBookId'
+import { keepContinueListing, noteContinueTurn, ownPlaceAt } from '../../preReader/continueGate'
 import { LAB_PREFS_KEY, parseLabPrefs } from '../labPrefs'
 import { marginPreviewAtForPage } from './marginPreviewFlag'
 import { loadMarginPreviewBookParts, type MarginPreviewParts } from './marginPreviewLoad'
@@ -209,9 +210,18 @@ export function MarginOwnBook({ hex, search }: { hex: string; search: string }) 
   const [navRequest, setNavRequest] = useState<MarginNavRequest | null>(null)
   const nav = useMemo<MarginNavApi>(() => ({ open: request => setNavRequest(request) }), [])
   const closeNav = useCallback(() => setNavRequest(null), [])
+  // Continue lists the book after three page turns (preReader/continueGate.ts): the frame's turns after the first
+  // scroll it reports (that one only says where the reader starts). Read before that rule: it stays listed, marked
+  // here before the frame can save a newer place.
+  const continueTurnKeyRef = useRef<number | null>(null)
+  useEffect(() => { keepContinueListing(bookId, ownPlaceAt(hex)) }, [bookId, hex])
   const own = useMemo<MarginOwnBridge>(() => ({
     opened: () => setOpened(true),
-    turn: () => setTurn(count => count + 1),
+    turn: (key: number) => {
+      setTurn(count => count + 1)
+      if (continueTurnKeyRef.current !== null && continueTurnKeyRef.current !== key) noteContinueTurn(bookId)
+      continueTurnKeyRef.current = key
+    },
     // The reading year hears the reader's actions on this window; the frame's are its own (as useMarginPreviewPlace).
     active: () => { window.dispatchEvent(new Event('pointerdown')) },
     openAiSettings: ({ dark }) => { void import('../openAiSettingsLayer').then(layer => layer.openAiSettingsLayer({ dark, userId: userIdRef.current, book: { id: bookId, title: document.title.split(' · ')[0] || '' } })).catch(() => { /* offline: nothing opened */ }) },

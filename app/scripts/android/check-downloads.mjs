@@ -5,6 +5,8 @@ import fs from 'node:fs/promises'
 import crypto from 'node:crypto'
 import assert from 'node:assert/strict'
 const hash = value => crypto.createHash('sha256').update(value).digest('hex')
+// The native books module is built content-hashed (vite.config.ts).
+const nativeBooksUrl='/assets/'+(await fs.readdir('dist/assets')).find(name=>/^native-books-[\w-]{8}\.js$/.test(name))
 export async function checkNativeDownloads(device, page, output) {
  // The fixture books (native-future-book, ...) must never show up as readers: mark this WebView internal.
  await markInternal(page)
@@ -90,12 +92,12 @@ export async function checkNativeDownloads(device, page, output) {
   await page.goto('https://localhost/lab/library_2/index.html')
   await page.locator('#hero-book canvas[data-painted="true"]').waitFor({state:'attached'})
   const beforeEditionReads=calls.filter(url=>url===originalPath).length
-  const editions=await page.evaluate(async()=>{
-   await import('/lab/native-books.js')
+  const editions=await page.evaluate(async(nativeBooksUrl)=>{
+   await import(nativeBooksUrl)
    await window.__tinctNativeBooks.ensure('native-future-book',['modern-en'])
    return {original:await(await fetch('/data/editions/native-future-book-original-en.json')).json(),
     modern:await(await fetch('/data/editions/native-future-book-modern-en.json')).json()}
-  })
+  },nativeBooksUrl)
   assert.deepEqual(editions.original.chapters,edition.chapters.slice(0,3),'a new edition never replaces installed source text')
   assert.deepEqual(editions.modern.chapters,modern.chapters.slice(0,3),'new edition arrives with exact source bytes')
   assert.equal(calls.filter(url=>url===originalPath).length,beforeEditionReads,'existing text is reused without fetching a changed copy')

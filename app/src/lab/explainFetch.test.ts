@@ -31,4 +31,25 @@ describe('Explain pre-stream recovery', () => {
     await expect(fetchExplainResponse('/api/chat', { signal: controller.signal })).rejects.toThrow('cancelled')
     expect(fetch).toHaveBeenCalledTimes(1)
   })
+  it.each([502, 504])('asks only once with retry: false (a speculative Explain), even on %s', async status => {
+    const failed = new Response('failed', { status }), fetch = vi.fn().mockResolvedValue(failed)
+    vi.stubGlobal('fetch', fetch)
+    expect(await fetchExplainResponse('/api/chat', {}, { retry: false })).toBe(failed)
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+  it('asks only once with retry: false on a network failure', async () => {
+    const fetch = vi.fn().mockRejectedValue(new TypeError('network'))
+    vi.stubGlobal('fetch', fetch)
+    await expect(fetchExplainResponse('/api/chat', {}, { retry: false })).rejects.toThrow('network')
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+  it('asks the retry rule at the failure: a speculation opened meanwhile recovers once', async () => {
+    const answer = new Response('answer'), fetch = vi.fn().mockResolvedValueOnce(new Response('failed', { status: 502 })).mockResolvedValueOnce(answer)
+    vi.stubGlobal('fetch', fetch)
+    let opened = false
+    const pending = fetchExplainResponse('/api/chat', {}, { retry: () => opened })
+    opened = true
+    expect(await pending).toBe(answer)
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
 })

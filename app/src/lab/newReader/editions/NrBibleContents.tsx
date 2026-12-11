@@ -12,6 +12,7 @@ import type { Section } from '../../../types'
 import type { LabChapter } from '../../labSource'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import { bibleChapterLabel, bibleTitleParts } from './bible'
+import { NrMarkCounts } from '../panels/NrMarkCounts'
 
 /** The desktop chapter row: the number's column, and the room kept at the right for the place's percentage (F121). */
 const TITLE_NUMBER = 42
@@ -60,11 +61,6 @@ export function useBibleFirstLines(editionKey: string): Record<string, string> |
 
 type View = { level: 'top' } | { level: 'group'; t: number; g: number } | { level: 'book'; t: number; g: number; b: number }
 
-function MarkDash() {
-  return <svg className="nr-bc-dash" viewBox="0 0 22 10" fill="none" stroke="currentColor" strokeLinecap="round" aria-hidden="true" focusable="false">
-    <path d="M2 6.5c4-1.6 9-2.4 18-3.2" strokeWidth="1.5" /><path d="M5 7.5c3-1 6-1.4 9-1.8" strokeWidth=".8" opacity=".6" />
-  </svg>
-}
 
 export interface NrBibleContentsProps {
   phone: boolean
@@ -75,6 +71,8 @@ export interface NrBibleContentsProps {
   percent: number
   finished: ReadonlySet<number>
   marked: ReadonlySet<number>
+  /** The reader's highlights and notes per chapter, counted on each row (owner ruling 10 Dec 2026; was an ochre dash). */
+  marks?: ReadonlyMap<number, { highlights: number; notes: number }>
   /** S2's front matter rows (Title page, Introduction), drawn at the top level. */
   front: ReactNode
   onSelectChapter: (chapter: number) => void
@@ -83,7 +81,7 @@ export interface NrBibleContentsProps {
 
 export function NrBibleContents(props: NrBibleContentsProps) {
   const t = useReaderText()
-  const { phone, current, marked } = props
+  const { phone, current } = props
   // The chapter being read is the current row, never a read one (as S2's rows).
   const finished = useMemo(() => new Set([...props.finished].filter(number => number !== current)), [props.finished, current])
   const tree = useMemo(() => bibleTree(props.sections), [props.sections])
@@ -102,7 +100,11 @@ export function NrBibleContents(props: NrBibleContentsProps) {
   const place = bibleChapterLabel(titles.get(current) ?? '')
 
   const readOf = (chapters: readonly number[]) => chapters.filter(number => finished.has(number)).length
-  const isMarked = (chapters: readonly number[]) => chapters.some(number => marked.has(number))
+  // Rows count the reader's marks (owner ruling 10 Dec 2026): a book or group sums its chapters.
+  const marksOf = (chapters: readonly number[]) => chapters.reduce((sum, number) => {
+    const row = props.marks?.get(number)
+    return row ? { highlights: sum.highlights + row.highlights, notes: sum.notes + row.notes } : sum
+  }, { highlights: 0, notes: 0 })
   const allChapters = (group: TreeGroup) => group.books.flatMap(book => book.chapters)
   const range = (group: TreeGroup) => group.books.length > 1 ? `${group.books[0].name} – ${group.books[group.books.length - 1].name}` : group.books[0]?.name ?? ''
   const holds = (view: { t: number; g?: number; b?: number }) => !!here && here.t === view.t && (view.g === undefined || here.g === view.g) && (view.b === undefined || here.b === view.b)
@@ -208,10 +210,11 @@ export function NrBibleContents(props: NrBibleContentsProps) {
         data-testid="nr-contents-row" data-chapter={number} data-label={label} aria-current={isCurrent ? 'true' : undefined}
         onPointerEnter={() => props.onWarmChapter(number)} onClick={() => props.onSelectChapter(number)}>
         <span className="nr-bc-no" data-testid="nr-contents-row-number">{local}</span>
-        <span className="nr-bc-tt"><span data-testid="nr-contents-row-title">{cuts[String(number)] ?? label}</span>{isRead && <span className="nr-bc-tick" data-testid="nr-contents-row-tick">✓</span>}</span>
-        {marked.has(number) && <span className="nr-bc-mk"><MarkDash /></span>}
+        {/* The phone cuts a long line at the letter, "…" in CSS, the ✓ with it (F126, F127): designed clipping, and where the
+            ✓ is cut its box lies on the line's end (COMPARE.md § 9, data-audit). */}
+        <span className="nr-bc-tt" data-audit="clip-ok"><span data-testid="nr-contents-row-title">{cuts[String(number)] ?? label}</span>{isRead && <span className="nr-bc-tick" data-testid="nr-contents-row-tick" data-audit="over-ok">✓</span>}</span>
+        <NrMarkCounts marks={marksOf([number])} />
         <span className="nr-bc-fo">{isCurrent && <span data-testid="nr-contents-row-percent">{props.percent}%</span>}</span>
-        {isCurrent && <span className="nr-bc-bar" aria-hidden="true"><i style={{ width: `${props.percent}%` }} /></span>}
       </button>
     })
   }
@@ -227,15 +230,12 @@ export function NrBibleContents(props: NrBibleContentsProps) {
         const isCurrent = holds({ t: view.t, g: view.g, b })
         const all = read === book.chapters.length
         const status = isCurrent ? <b>{place}</b> : all ? t('nr.bible.read') : read ? t('nr.bible.someRead', { n: read, total: book.chapters.length }) : t('nr.bible.chapters', { n: book.chapters.length })
-        const share = isCurrent || (read && !all) ? Math.round(read / book.chapters.length * 100) : null
         return <button type="button" key={book.name} className={`nr-bc-row${all ? ' is-read' : ''}${isCurrent ? ' is-current' : ''}`} data-testid="nr-contents-row" data-label={book.name}
           aria-current={isCurrent ? 'true' : undefined} onClick={() => setView({ level: 'book', t: view.t, g: view.g, b })}>
           <span className="nr-bc-name">{book.name}</span>
-          {isMarked(book.chapters) && <span className="nr-bc-mk"><MarkDash /></span>}
-          <span className="nr-bc-ld" aria-hidden="true" />
+          <NrMarkCounts marks={marksOf(book.chapters)} />
           <span className={`nr-bc-status${isCurrent ? ' is-place' : ''}`} data-testid="nr-contents-row-status">{status}</span>
           <span className="nr-bc-chev" aria-hidden="true">›</span>
-          {share != null && <span className="nr-bc-bar is-book" aria-hidden="true"><i style={{ width: `${share}%` }} /></span>}
         </button>
       })}
       {next && nextGroup && <button type="button" className="nr-bc-next" data-testid="nr-contents-row" data-label={nextGroup.name} onClick={() => setView({ level: 'group', ...next })}>
@@ -259,7 +259,7 @@ export function NrBibleContents(props: NrBibleContentsProps) {
           return <button type="button" key={group.name} className={`nr-bc-row is-group${isCurrent ? ' is-current' : ''}`} data-testid="nr-contents-row" data-label={group.name}
             aria-current={isCurrent ? 'true' : undefined} onClick={() => setView({ level: 'group', t: ti, g: gi })}>
             <span className="nr-bc-name">{group.name}</span>
-            {isMarked(allChapters(group)) && <span className="nr-bc-mk"><MarkDash /></span>}
+            <NrMarkCounts marks={marksOf(allChapters(group))} />
             <i className="nr-bc-range" data-testid="nr-contents-row-range">{range(group)}</i>
             <span className={`nr-bc-status${isCurrent ? ' is-place' : ''}`} data-testid="nr-contents-row-status">{isCurrent ? <b>{place}</b> : booksRead ? t('nr.bible.someRead', { n: booksRead, total: group.books.length }) : ''}</span>
             <span className="nr-bc-chev" aria-hidden="true">›</span>

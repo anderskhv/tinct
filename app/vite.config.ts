@@ -11,6 +11,7 @@ import { addLibraryReadingStructures } from './src/preReader/libraryReadingStruc
 import { legacyLabPageRedirect } from './src/lab/labRoute'
 import { accountPageRedirect } from './src/cards/cardRoutes'
 import { buildReaderBootScript, buildReaderOpeningScript } from './scripts/readerBootScript'
+import { newReaderFirstPageFiles, readerWarmList, type WarmChunk } from './scripts/readerWarmList'
 import { buildSharedReaderActivation } from './scripts/build-shared-reader-activation.mjs'
 import { buildNewReaderActivation } from './scripts/build-new-reader-activation.mjs'
 
@@ -113,9 +114,10 @@ export default defineConfig(({ mode, command }) => {
   },
   base: isCapacitor ? './' : '/',
   build: {
-    // The new reader's book drawings (src/lab/newReader/realism/*.svg) stay separate files, fetched when a spread is
-    // drawn, so they never add to the stylesheet read before the reader is ready (owner round 1, item 1).
-    assetsInlineLimit: (file: string) => (/[\\/]newReader[\\/]realism[\\/][^\\/]+\.svg$/.test(file) ? false : undefined),
+    // The new reader's book drawings (src/lab/newReader/realism/*.svg) and the board's cloth photo (*.webp) stay
+    // separate files, fetched once the reader is ready, so they never add to the stylesheet read before it (owner
+    // round 1, item 1; the cloth board, 10 Dec 2026).
+    assetsInlineLimit: (file: string) => (/[\\/]newReader[\\/]realism[\\/][^\\/]+\.(svg|webp)$/.test(file) ? false : undefined),
     rollupOptions: {
       input: {
         index: path.resolve(process.cwd(), 'index.html'),
@@ -142,8 +144,11 @@ export default defineConfig(({ mode, command }) => {
             ? 'lab/sign-in-runtime.js'
             : chunk.name === 'libraryTwoAssistant'
                 ? 'lab/library-2-assistant.js'
+              // Named by content, so the reader's bundle imports it from a file kept a year instead of revalidating a
+              // fixed name on every load (10 Dec 2026); the library's catalogue.js is told its name after the build
+              // (scripts/stamp-library-bridge-preloads.cjs stampNativeBooks).
               : chunk.name === 'nativeBooks'
-                ? 'lab/native-books.js'
+                ? 'assets/native-books-[hash].js'
               : chunk.name === 'libraryTwoReading'
                 ? 'lab/library-2-reading.js'
               : chunk.name === 'libraryAdd'
@@ -180,6 +185,20 @@ export default defineConfig(({ mode, command }) => {
       async generateBundle() {
         this.emitFile({ type: 'asset', fileName: 'lab/new-reader-activation.js',
           source: await buildNewReaderActivation(env.VITE_NEW_READER_DEFAULT === '1') })
+      },
+    },
+    {
+      // The reader's files the library warms while it is idle (scripts/readerWarmList.ts; library_2/app.js warmReader).
+      name: 'reader-warm',
+      apply: () => !isCapacitor,
+      enforce: 'post',
+      generateBundle(_options, bundle) {
+        if (command !== 'build') return
+        const list = readerWarmList(bundle as unknown as Record<string, WarmChunk>, fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8'))
+        // The reader's head script first: it blocks the reader's first frame (the book opening's too), and it is not in
+        // the bundle's graph (speed pass, 10 Dec 2026: a cold fetch of it cost a round trip after the tap).
+        list.files.unshift(`/${readerBoot().fileName}`)
+        this.emitFile({ type: 'asset', fileName: 'lab/reader-warm.json', source: JSON.stringify(list) })
       },
     },
     {
@@ -222,9 +241,15 @@ export default defineConfig(({ mode, command }) => {
           // server only, its fixture and harness go first, as scripts/reader-states/serve.mjs puts them in a built page.
           const stateId = command !== 'build' && /[?&]state=[A-Z]\d+/.test(ctx.originalUrl || '') ? new URL(ctx.originalUrl || '/', 'http://dev').searchParams.get('state') : null
           const statePage = stateId ? await readerStatePage(stateId) : null
+          // The new reader's first-page bundles, named for the head script, which asks for them only with the switch on
+          // (readerBootEntry.ts NEW_READER_PRELOAD_META). Placed before the head script so it can read them.
+          const nrFirstPage = command === 'build' && ctx.bundle
+            ? newReaderFirstPageFiles(ctx.bundle as unknown as Record<string, WarmChunk>, fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8'))
+            : []
           return [
             ...(statePage ?? []),
             ...(tryDemo ? [{ tag: 'script', attrs: { src: '/lab/try/reader-demo.js' }, injectTo: 'head-prepend' as const }] : []),
+            ...(nrFirstPage.length ? [{ tag: 'meta', attrs: { name: 'tinct-new-reader-preload', content: nrFirstPage.join(' ') }, injectTo: 'head-prepend' as const }] : []),
             { tag: 'script', attrs: { src }, injectTo: 'head-prepend' },
             ...hyphenation.map(chunk => ({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${chunk.fileName}` }, injectTo: 'head' as const })),
           ]

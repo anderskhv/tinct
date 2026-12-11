@@ -14,6 +14,117 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 ---
 
+## Update 12 — 10 December 2026 — the reader's margin numbers meet WCAG AA
+
+**What changed.** Coordinator's ruling under the owner's autonomy on the new design (readability first): the reader's own margin numbers (13px, weight 500, so not large text: 4.5:1 is the target) were 2.5–3.1:1 on the light themes. `--nr-note-mine` keeps its hue (43°) and saturation and is darker: Book and White #7c5c0d (was #a67c12; 4.57:1 on the margin room, 5.06:1 on the page, 5.54:1 on the card), Light #70540c (4.57:1 on its darker room). Dark keeps #c2bba9 (9.46:1). The token colours only the numbers (spread, notes column, the chooser), in `tokens/tokens.css`, `tokens/tokens.json` and the app copy. The AI layer's pale numbers stay as they are (rule 2.5).
+
+**The pictures.** Not redrawn. The 68 frames whose fixtures hold a note of the reader's (F018–F036, F050, F077–F116, F134–F140, F252–F255, F268, F275, F276, F296, F297, F301–F305, F316–F320, F332, F333) all pass against the build with the darker numbers: a number is an anchored part, judged by its place rather than by its pixels, or a glyph too small to move a block past the tolerance. So no picture differs from the build by more than the thresholds allow, and there was no failing region to redraw.
+
+**Assertions.** F104 asserts the darker gold on number 2. `app/scripts/check-new-reader-margin-cards.mjs` now judges the reader's own numbers in the notes column in all four themes. It failed on #a67c12 (2.82, 2.46 and 3.13:1) and passes on the new values.
+
+---
+
+## Update 11 — 10 December 2026 — read-through fixes: the margin cards, Dark notes, sentence case
+
+**What changed.** Fixes from the production read-through (READ-THROUGH.md in progress/acceptance on the branch nr/acceptance-readthrough, PR #1037, bugs 1, 3, 12, 13, 16 and 18). No frame's picture is redrawn; the assertions below follow the build.
+- Rule 2.6 and 11.6: the note card's Ask reads "⁂ Ask", in sentence case as the selection bar has it (it was kept in lower case after F079). Assertions: F077, F078, F079, F081, F083, F084, F296 (the tool and the tools row).
+- Rule 2.6: contents search sets its labels in sentence case with no letter-spacing ("All", "Book", "Chats", "Chapter titles", "In the text", "Go to", "Verses in Proverbs 28", the place line, "Show more"). Assertions: F128–F133, F313, F314 (`text`, `font-variant-caps: normal`, `text-transform: none`).
+- Tokens: `--nr-note-mine-label` is #7a5c17 (Light #6e5315; was #8a6a1f), so "Note" in the notes column meets WCAG AA on the margin room in Book, Light and White. The notes column's colours are the theme tokens (`--nr-note-margin`, `--nr-note-label`, `--nr-note-ai`, `--nr-ink-note`, `--nr-note-mine`, `--nr-note-mine-label`): in Dark the reader's own note was drawn in Book's ink on the dark room.
+- The AI card in the notes column stands above production's margin rail, and a note it covers steps aside (bug 1). The ribbon's chapter name gives way last (bug 16). On a chapter turn on the spread the bar and the foot keep the spread on screen until the leaf comes down (bug 18).
+
+**Check.** `app/scripts/check-new-reader-margin-cards.mjs` (in the `new-reader` job).
+
+---
+
+## Update 10 — 10 December 2026 — owner approval: 23 pictures from today's build, F054 structural
+
+**What changed.** Owner approval, Anders, 10 Dec 2026, relayed by the coordinator after Anders reviewed side-by-side sheets of the 21 frames of `QUESTIONS.md` Q-ACC-01 (design beside build): "Yes. ... anything related to new design just go". The reference pictures of F039, F040, F041, F043, F045, F046, F050, F052, F053, F054, F101, F223, F226, F227, F234, F237, F245, F247, F266, F302 and F303 are replaced whole by `compare.cjs --snapshot` of the built reader (round 2 on main, `b7e8c4b6cd`, with updates 8 and 9), and F054 becomes `structural`, as every other spread frame has been since #1006 (`build/COMPARE.md` § 5, the structural table). F233 and F236, the two margin-reader frames whose fixtures update 9 corrected and which were not on the sheets, fail on pixels for the same rulings (the margin reader's wider text, the bar of owner round 1) and are replaced under the same approval ("anything related to new design"); the owner may want to look at those two.
+
+**The run.** Full compare over all 351 frames on a fresh state page, concurrency 2: **342 pass, 0 fail, 9 manual** (`kinds: 106 pixel, 236 structural, 9 manual`). `progress/acceptance/` holds its `results.json`, `index.html` (the built and diff pictures, 117 MB, are not committed; the report's design pictures link to `frames/`) and `contact-sheet.jpg`.
+
+**What this means.** These pictures now hold the build of 10 Dec 2026: from here on a pixel difference in them is a change from that build, not from the designer's drawing. Their assertions are unchanged and still come from the package and the rulings (updates 8 and 9).
+
+---
+
+## Update 9 — 10 December 2026 — F233 and F236: their steps reach their frames again
+
+**What changed.** Two margin-reader fixtures, each listed in `states/fixture-changes.json`.
+- F233: the step's scroll put paragraph 0 at -129px. With the margin reader's text 744px wide (owner ruling 10 Dec 2026), the paragraphs are shorter and the spoken word "gone?" then stood whole above the ribbon (top 806px, ribbon 842px), so the voice was not away and "back to the voice" never came (R-139: the whole word must be in view). The scroll now puts paragraph 0 at 30px: the word stands half under the ribbon's edge, as the picture draws it, and the link comes.
+- F236: `state.scroll` named paragraph 0 without a chapter, which matched chapter 1's paragraph 0, laid out above chapter 2 and already at the top of the scroll (352px), so the wheel could not bring it to 470px. The scroll names chapter 2, as F039, F052 and F291 do. Its checks of chapter 2's head, initial and primer line read the second head on the page (`index` 1, `build/COMPARE.md` § 6), and the head stands where production's follow puts the spoken title when play starts.
+
+Both frames' checks take the built values the rulings moved (update 8's marks). Every assertion of both passes; both still fail on pixels only, like the other pixel frames of `QUESTIONS.md` Q-ACC-01, until their changed regions are redrawn.
+
+---
+
+## Update 8 — 10 December 2026 — the whole-project compare: S5 and S6 checks catch up with the rulings
+
+**What changed.** No new ruling. The full compare over all 351 frames (`SLICES.md`, "Acceptance — the whole project", item 2; `progress/acceptance/`) found the frames judged in S5 and S6, and S6's title-page spreads, still asserting the geometry and case from before the owner's rulings of 9 and 10 Dec 2026: updates 3 to 7 had corrected S1, S2, S3, S4 and S7 only. Their checks now take the built values where a ruling moved or recased a part, each marked with the ruling: "[book margins, 10 Dec 2026]" (update 4: the book `W − 128` × `H − 145`, 1312 × 755 at x 64, y 89, or y 72 on the title page; text 532px; foot line y 870; ribbon y 849), "[owner ruling 10 Dec 2026: notes closer to the text]" (the margin reader's 744px text at x 200 on a 936px sheet, `progress/S7.md`), "[phone page, owner ruling 10 Dec 2026]" (update 7: the text block from y 102, 684 high), "[owner round 1, 9 Dec 2026]" (update 3: the centred title, the edition part beside the icons, the bar and every panel one surface `--nr-bar`, no × in a panel head) and "[no all caps, owner ruling 10 Dec 2026]" (sentence case: "Primer · Summary", "AI narration · Loomings", "Original · 1851", "Replay", "Back to the library"). Three ERRATA rows name the spread's and the margin reader's new geometry for frames drawn before it, and F054's hint.
+
+Frames: F002, F005, F006, F008, F013, F014, F271 (title page); F037–F053, F098, F101 (S6); F168–F170, F213–F251, F262–F267, F270 (S5); F301–F303 (The End). Where a ruling moved the text, a number the pagination gives moved with it: F221's time is 1:02 (page 1 starts later on the smaller column), F243 and F244 play from "some" at 2:04 (the phone page holds two more lines). F047 takes the Bible's head without the biblical book's name and the larger initial (rule 5.3a, owner round 1).
+
+**Build and state page.**
+- Rule 5.3b: on the spread the first-visit hint stands under the primer line only on the book's first chapter; on any other chapter it is the quiet line under the book (`NrFootHint`). F054 opens on chapter 4 and its Explain answers, so by the owner's ruling of 16 Nov 2026 ("after the first successful Ask, Explain or Simplify the hint never returns") it shows no hint; its check says so (ERRATA F054).
+- A reader link that names the original (`edition=original-en`) with a scene hash keeps its selection in the original (`labReaderHandoff.ts`), so F054's link opens its Explain card, as `states/STATES.md` F054 "Reach it" says. Scene pages still hand over in Modern English.
+- The state page keys the Bible's places by biblical book (`harness.js`, as `labPosition.ts` writes them), so F047 lands on the account's Psalm 22 and offers "continue from Psalms 23".
+- F054 checks the lit number of its saved answer (erratum F054, rule 5.5a) and the answer by S4's id `nr-card-answer`.
+
+**The pictures.** None redrawn in this update. The pixel frames whose pictures the rulings changed (listed in `QUESTIONS.md` Q-ACC-01) still fail on pixels until their changed regions are redrawn by update 3's method.
+
+**The run** (`progress/acceptance/`: `results.json`, `index.html` with the failing frames' pictures, `contact-sheet.jpg`; concurrency 2 on a shared 4-core machine). Before update 8: 263 pass, 79 fail, 9 manual. After: **319 pass, 23 fail, 9 manual**; every assertion of every frame passes. The 23: 21 `pixel` frames that fail on pixels only (F039, F040, F041, F043, F045, F046, F050, F052, F053, F054, F101, F223, F226, F227, F234, F237, F245, F247, F266, F302, F303) and two whose fixture steps stop (F233, F236). F093 failed once under load (its streamed answer cut short), then passed alone and in the second full run.
+
+---
+
+## Update 7 — 10 December 2026 — owner rulings on the phone: the bar, the landing, more lines per page
+
+**What changed.** Owner rulings of 10 Dec 2026, from a real iPhone (after updates 4 and 5). (1) The phone's top bar is the page's own paper, no band, no hairline, and greys out after the first page turn as production's phone bar does (`DESIGN-RULES.md` 9.2a-phone, `spec/MOTION.md` M-09). (2) The phone's first opening lands on the title page and pages forward through the front matter into chapter 1 (`DESIGN-RULES.md` 15.2, `spec/MOTION.md` M-02). (3) The phone page holds about two more lines: the text block starts at `T + 52` (was `T + 62`) and runs to 12 px above the progress line (`tokens/measurements.md` "Phone upright": 338 × 684 at 390 × 844, was 338 × 627). (4) Rule 15.1a: once the cover motion has started, the closed book waits for the reader up to 4 s after the tap.
+
+**The pictures.** No designer redrew them. Phone frames whose bar the ruling recoloured had their bar repainted to the paper (the band's colour moved to the paper's in proportion to how much band a pixel shows, the hairline removed; nothing else touched): F024, F025, F030, F031, F061, F065, F072, F080, F087, F152–F154, F208, F274, F292, F297, F299, F306, F307, F329, F334, F340, F341, F344, F345. Frames whose page content the larger page changed were redrawn by `compare.cjs --snapshot` of the built reader at the new page size, in these regions only, every other pixel staying the designer's: F065 and F072 the page between the bar and the progress line (y 92–801: the selection bar now stands where the picture drew it, so it is judged by pixels), F099 the page above the share card (y 92–376: page 1 now shows the shared passage above the card).
+
+**Assertions and fixtures.** Phone frames' checks of the text block take the new block (y 102, height 684) and of what stands in it 10 px higher (79 assertion files, only those numbers). F024 and F025 check the bar's colour (`token:nr-paper`, no shadow). F072 and F073: the page break now falls between the first two highlights and the third, so the first two move to the same page as the third, just after it in the same paragraph ("Are the green fields gone?", "What do they here?"), same colours and ids; their checks are as strict as before. F004, F009–F012 are again the fixtures as handed over (a first opening whose first step waits for the title page), so their entries leave `states/fixture-changes.json`; F072 and F073's change is listed there. `build/compare/compare.cjs`: the phone's book-text cap follows its own rule (the design's text block, now 70.2 %, plus 2 points: 72). New check: `app/scripts/check-new-reader-phone-turn.mjs` (the page turn's first and last frames against the page, and the quiet bar).
+
+---
+
+## Update 6 — 10 December 2026 — no author block after the title page, for now
+
+**What changed.** Owner ruling of 10 December 2026: "Let's skip the about author content for now". It applies to the new reader only. The library's cover flap belongs to the old design, which stays as it is. The author block after the title page (portrait, "the author", name and years, occupation, biography) is not drawn while `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx` is off. The title page keeps the author's name. The introduction follows the title page directly on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader. The ruling is in `ERRATA.md` (rule 15.4).
+
+**The pictures.** No designer redrew them. As in update 3, each phone frame whose picture the ruling changed was redrawn by `compare.cjs --snapshot` of the built reader, in the ruling's region only, full width, every other pixel staying the designer's. On the title page (F004, which F009 shares; F015; F016) the region runs from the old hairline over the author block to the foot of the text region (picture y 680–1512 for F004, 780–1512 for F015 and F016). On the introduction's later pages (F010, F011, F012) it is the text region whole (picture y 100–1512), because the introduction now breaks one block earlier. All seven stay `pixel`, with the usual thresholds. F007 (spread) is `structural` already and keeps its picture.
+
+**Assertions.** F004, F009, F015 and F016 assert no author block and no portrait (count 0) where they checked its parts. F004, F009, F015 and F016 take the built place of the introduction's head, and F007, F010 and F011 the built places of the section heads. Each changed check names the owner ruling of 10 Dec 2026.
+
+---
+
+## Update 5 — 10 December 2026 — the menu scale, Contents without leaders or bar, Notes & highlights labelled
+
+**What changed.** Owner rulings of 10 December 2026 on the live new reader, from screenshot mockups. The rules are `DESIGN-RULES.md` 10.1 (contents), 10.7 (notes & highlights) and 10.8 (the menu scale), the head of the panels section of `tokens/measurements.md`, and thirteen new tokens `--nr-menu-*` in `tokens/tokens.css` and `tokens/tokens.json` (with `--nr-type-panel-title-*` and `--nr-type-contents-row-size` brought to the same scale). In short: every panel and menu takes the t menu's scale ("all menus and fonts should be same size as t-menu in terms of fonts, spacing, etc.. the others are way bigger"); contents has no dotted leaders and no progress bar ("remove both"), the current chapter its rule, a bold title and its %, read chapters greyed with their ✓, and quiet counts of the reader's highlights and notes in place of the ochre dash; each notes & highlights entry carries a sentence-case label (option A of the wireframes), and no prompt the app wrote is ever shown ("we should never state prompts there, but the categories should be clear").
+
+**The pictures.** No designer redrew them. As in update 3, each frame whose picture the ruling changed was redrawn by `compare.cjs --snapshot` of the built reader in the panel's region only (its old and its new place with 72px round it, from the bar's foot down; a book-text column that region touches taken whole; the phone's full page whole), every other pixel staying the designer's. S2: F111, F113, F114, F116, F128, F131, F141, F146, F148, F150, F161, F163, F311–F314. S7: F117–F121, F124–F127, F132, F133. S4: F134, F136. S3: F139, F140.
+
+**Assertions.** The assertion files of the frames that show a changed panel take the built values where the ruling moved, resized or recoloured a part; each changed check is marked "[owner ruling 10 Dec 2026]". S2: F111–F116, F128–F131, F141–F154, F161–F167, F311–F314. S7: F117–F123, F126, F127, F132, F177, F293–F295, F326. S4: F134–F136, F171–F175. S3: F137, F139. `app/scripts/check-new-reader-panel-shell.mjs` reads the joins of contents at x 550.25 (440px) and of the edition panel at x 720.125 (240px).
+
+---
+
+## Update 4 — 10 December 2026 — the spread's book margins, one more line, and the turn into another chapter
+
+**What changed.** Owner rulings of 10 December 2026 on the live new reader (two-page spread, the Bible at Galatians 1):
+
+1. "We need a little more space / margin for the book … both on the top and the sides": the board now stands 24px (`--tui-space-6`) under the bar and the book 64px (`--tui-space-8` + `--tui-space-4`) from the window's sides, so the page-turn arrows at the window's edges stay clear of the board.
+2. "The bottom (incl the footer) should have same space as top": under the board, the band down to the window's foot is 42px, the foot line's 18px with the top's 24px shared round it (12px above, 12px below). The book is `H − 145` high and `W − 128` wide (at most 1712px), at y 89; the foot line stands 26px under the pages.
+3. "We shud prolly fit one more line here": the page's head and foot margins are tighter (`clamp(36px, book height × .077, 66px)` and `clamp(34px, book height × .068, 60px)`), and the running head and the folio stand a furniture gap of `clamp(10px, book height × .019, 16px)` from the text. Per page: 20 lines at 1440 × 900, 16 at 1280 × 720 (was 17), 26 at 1792 × 1120, 30 at 2000 × 1250. The tablet lying flat keeps its own geometry.
+4. "When you turn the page to a new chapter in 2 page spread it jumps instead of turning the page": a turn into the next chapter, or back into the one before, now runs the ordinary page turn (M-06) and lands where rule 5.3 says.
+
+The rules are in `DESIGN-RULES.md` 5.2 and 5.7 and `spec/MOTION.md` M-06; the values are in `tokens/measurements.md` (two-page spread, Compare, the formulas, the audio ribbon) and `tokens/tokens.css` / `tokens.json` (the spread's layout tokens at 1440 × 900).
+
+**The pictures.** None redrawn. Every frame the ruling moved is `structural` (since #1006), so the pictures are judged by its regions; the boxes are the assertion files' job.
+
+**Assertions and fixtures.** Assertion files of 108 frames (S1, S2, S3, S4, S7) take the built values where the ruling moved a part: the book, pages, running heads, folios, text regions, foot line, margin numbers, cards and panels. Each changed check is marked "[book margins, 10 Dec 2026]". Some passages now fall on another spread, because the text column is 532px wide where it was 552px. In 22 frames, "meditation and water are wedded for ever" (paragraph 4, 585–625) now opens the next spread, so their check for that note's number is a count-0 check whose name says why. F058's chapter now ends on a left-hand page, so its end line is "summary" (rule 8.4). The cards of F091, F268 and F275 open above their line, because there is no room under it (rule 5.6). Four fixtures change, each listed in `states/fixture-changes.json`:
+- F084's note starts at "tied to counters", so it still crosses the fold.
+- F070, F094 and F095 open on page 3, where their passage now stands; their numbers 1–4, now on the spread before, are count-0 checks.
+
+`app/scripts/check-new-reader-chapter-turn.mjs` checks item 4, and runs in `verify.yml`.
+
+---
+
 ## Update 3 — 9 December 2026 — owner round 1: the bar, the margin bar, the t menu, panel heads, AI use, Reading now
 
 **What changed.** Owner ruling 9 Dec 2026 (owner round 1), from screenshot mockups. The rules are in `DESIGN-RULES.md` 6.8, 7.6, 9.1, 9.2a, 9.2c, 9.2d, 9.5, 12.4 and 15.6, `spec/MOTION.md` M-09, M-10 and M-12, `spec/INTERACTION.md` R-057, R-060, R-063, R-074, R-075 and R-187, the head of the panels section of `tokens/measurements.md`, and three new tokens (`--nr-bar`, `--nr-bar-line`, `--nr-bar-shadow`) in `tokens/tokens.css` and `tokens/tokens.json`. In short: the bar is one tinted band with a hairline, the same colour open or closed, and every panel is the same surface; the margin reader's bar hides on scroll; the title is centred and still, the edition part beside the icons in sentence case; the t menu about 20% smaller (phone: 232px flush right with one join, a bold t); one control per panel head; sentence-case section labels; the AI use row "62% ›" opens Profile; Reading now in compact rows whose list scrolls under a fixed head and Library.

@@ -35,6 +35,14 @@ export interface NrFrontEdition {
   dots: number | null
 }
 
+/**
+ * The author block after the title page (portrait, "the author", name and years, occupation, biography). Off for now
+ * (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"): the title page keeps the
+ * author's name and the introduction follows it directly. Set to true to bring the block back; the portrait's file
+ * (author-images.json) is read only while it is on.
+ */
+export const SHOW_AUTHOR_BLOCK = false
+
 interface IntroData {
   author?: { name?: string; years?: string; occupation?: string; biography?: string }
 }
@@ -71,7 +79,9 @@ export function loadFrontData(bookId: string): Promise<FrontData> {
     pending = Promise.all([
       readJson<IntroData>(`/lab/library_2/intro-data/${id}.json?v=20261112onesentence`),
       readJson<PrimerData>(`/lab/library_2/primer-data/${id}.en.json`),
-      readJson<{ books?: Array<{ bookId: string; imageIds?: string[] }>; images?: Array<{ id: string; publicPath?: string }> }>('/lab/library_2/author-images.json?v=20260929reviewed'),
+      SHOW_AUTHOR_BLOCK
+        ? readJson<{ books?: Array<{ bookId: string; imageIds?: string[] }>; images?: Array<{ id: string; publicPath?: string }> }>('/lab/library_2/author-images.json?v=20260929reviewed')
+        : Promise.resolve(null),
     ]).then(([intro, primer, manifest]) => {
       const entry = manifest?.books?.find(book => book.bookId === bookId)
       const image = entry?.imageIds?.map(imageId => manifest?.images?.find(item => item.id === imageId)).find(item => item?.publicPath)
@@ -262,12 +272,14 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   const shown = hover ?? chosen
   const dots = editions.find(edition => edition.key === shown)?.dots ?? null
   const author = data?.intro?.author
+  // The author block is drawn only while SHOW_AUTHOR_BLOCK is on; the title page's byline uses `author` either way.
+  const authorBlock = SHOW_AUTHOR_BLOCK && !!author?.name
   const primer = data?.primer
   const structure = (primer?.structure ?? []).filter(row => row.title && row.text)
   const people = (primer?.people ?? []).filter(row => row.name && row.text)
   const hasIntro = !!(primer?.opening || structure.length || people.length)
   // On the spread a book with neither an author block nor an introduction has nothing one turn back: the landing stays.
-  const nothingBack = spread && !landing && !withTitle && !!data && !author?.name && !hasIntro && !offline
+  const nothingBack = spread && !landing && !withTitle && !!data && !authorBlock && !hasIntro && !offline
   useEffect(() => { if (nothingBack) onFinish() }, [nothingBack, onFinish])
 
   const titleBlock = (ids: boolean, withOpening: boolean): ReactNode => {
@@ -284,12 +296,12 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
             onClick={() => { if (edition.key !== chosen) onChoose(edition.key) }}>{edition.name}</button>)}
         </div>}
         {dots != null && <div className="nr-tp-difficulty" data-testid={id('nr-difficulty')} aria-label={`${t('nr.title.difficulty')} ${dots}/5`}>
-          <span className="nr-lc">{t('nr.title.difficulty')}</span> <span className="nr-tp-dots" aria-hidden="true">{difficultyDots(dots)}</span>
+          <span>{t('nr.title.difficulty')}</span> <span className="nr-tp-dots" aria-hidden="true">{difficultyDots(dots)}</span>
         </div>}
         {withOpening && opening && <div className="nr-tp-opening" data-testid={id('nr-title-opening')}>{opening}</div>}
         {wholeBook && <div className="nr-primer-line nr-tp-whole" data-testid={id('nr-whole-book-line')}>
           <span className="nr-ast" aria-hidden="true">⁂</span>{' '}
-          <span className="nr-lc">{t('start.wholeBook')}</span>
+          <span>{t('start.wholeBook')}</span>
           {wholeBook.primer && <><span className="nr-sep" aria-hidden="true"> · </span>
             <button type="button" className="nr-head-link" data-testid={id('nr-primer-line-primer')} tabIndex={ids ? 0 : -1} onClick={wholeBook.onPrimer}>{t('card.primer')}</button></>}
           <span className="nr-sep" aria-hidden="true"> · </span>
@@ -303,15 +315,15 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
       {withTitle && titleBlock(ids, true)}
       {afterTitle(ids)}
     </div>
-  /** The author block and the introduction: everything after the title page. */
+  /** The author block (while SHOW_AUTHOR_BLOCK is on) and the introduction: everything after the title page. */
   const afterTitle = (ids: boolean): ReactNode => {
     const id = (value: string) => ids ? value : undefined
     const lead = primer?.opening ? leadWords(primer.opening) : null
     return <>
-      {author?.name && <div className="nr-author" data-testid={id('nr-author-block')}>
+      {authorBlock && author?.name && <div className="nr-author" data-testid={id('nr-author-block')}>
         {data?.portrait && <img className="nr-author-portrait" data-testid={id('nr-author-portrait')} src={data.portrait} alt="" />}
         <div className="nr-author-text">
-          <div className="nr-author-label nr-lc" data-testid={id('nr-author-label')}>{t('nr.title.theAuthor')}</div>
+          <div className="nr-author-label" data-testid={id('nr-author-label')}>{t('nr.title.theAuthor')}</div>
           <div className="nr-author-line"><span className="nr-author-name" data-testid={id('nr-author-name')}>{author.name}</span>{author.years && <> <span className="nr-author-years" data-testid={id('nr-author-years')}>{author.years}</span></>}</div>
           {author.occupation && <div className="nr-author-note" data-testid={id('nr-author-note')}>{author.occupation}</div>}
           {author.biography && <p className="nr-author-bio">{withItalics(author.biography)}</p>}
@@ -344,7 +356,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   // and under it the next page's, the author block and the introduction; they scroll as the margin reader's sheets do,
   // the reader's own bar above them. At their foot the next step down is chapter 1.
   if (sheet) {
-    const more = !!author?.name || hasIntro || offline
+    const more = authorBlock || hasIntro || offline
     const onWheel = (event: React.WheelEvent) => {
       const box = sheetRef.current
       if (box && event.deltaY > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2) onFinish()
@@ -377,7 +389,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
     const leafWindow = (side: 'left' | 'right', column: number | null, ids: boolean, measured: boolean) => <div className={`nr-front-win is-${side}`} data-testid="nr-text"
       // Only the introduction's running prose is book text; the title page is judged to the pixel (COMPARE.md § 5).
       data-compare={column != null && !(withTitle && column === 0) ? 'flow' : undefined}>
-      {column != null && <div className="nr-front-clip" aria-hidden={ids ? undefined : true}>
+      {column != null && <div className="nr-front-clip" data-audit="clip-ok" aria-hidden={ids ? undefined : true}>
         <div className="nr-front-columns" ref={measured ? flowRef : undefined} style={{ transform: `translateX(calc(${-column} * (100% + var(--nr-front-gap))))` }}>{flow(ids, withTitle)}</div>
       </div>}
     </div>
@@ -397,7 +409,8 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   const leaf = frontPhonePage(page)
   return <div className="nr-front is-page" data-testid="nr-front" data-front-page={page} onClick={onClick} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
     <div className="nr-front-win is-page" data-testid="nr-text">
-      <div className="nr-front-clip">
+      {/* A window on paginated columns: the pages to either side are clipped by design (COMPARE.md § 9, data-audit). */}
+      <div className="nr-front-clip" data-audit="clip-ok">
         <div className="nr-front-columns" ref={flowRef} style={{ transform: `translateX(calc(${-(leaf.column ?? 0)} * (100% + var(--nr-front-gap))))` }}>{flow(true, true)}</div>
       </div>
     </div>

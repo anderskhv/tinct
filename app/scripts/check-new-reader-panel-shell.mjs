@@ -47,8 +47,9 @@ const results = []
 const ok = (label, pass, detail) => { results.push(pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 300) : ''}`) }
 
 const PANELS = [
-  { name: 'contents (F112)', x: 500.25, width: 540 },
-  { name: 'edition panel (F295)', x: 690.125, width: 300 },
+  // At the menu scale (owner ruling 10 Dec 2026): contents 440px and the edition panel 240px, on the same centres.
+  { name: 'contents (F112)', x: 550.25, width: 440 },
+  { name: 'edition panel (F295)', x: 720.125, width: 240 },
   { name: 't menu (F155)', x: 1150, width: 290 },
 ]
 

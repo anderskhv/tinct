@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { PdfBookSwitcher } from './PdfBookSwitcher'
 const mocks = vi.hoisted(() => ({ shelf: vi.fn(), account: vi.fn(), handoff: vi.fn(), catalogueRows: vi.fn(() => []), assign: vi.fn() }))
 vi.mock('../../LabBookSwitcher', () => ({ LabBookSwitcher: ({ rows, loading, error, onSelect }: any) => <div><span>{loading ? 'loading' : 'ready'}</span><span>{error}</span>{rows.map((row: any) => <button key={row.bookId} onClick={() => onSelect(row)}>{row.title}</button>)}</div> }))
-vi.mock('../../userBook/ownShelf', () => ({ readOwnShelf: mocks.shelf, ownReadingNow: (rows: unknown) => rows }))
+vi.mock('../../userBook/ownShelf', () => ({ readOwnShelf: mocks.shelf, ownReadingNow: (rows: unknown) => rows, ownContinueReading: (rows: unknown) => rows }))
 vi.mock('../../userBook/ownSync', () => ({ ownReadingNowWithAccount: mocks.account }))
 vi.mock('../../../preReader/quickBookSwitcher', () => ({ ownQuickBookRows: (rows: unknown) => rows, withOwnBookRows: (rows: unknown[], own: unknown[]) => [...rows, ...own], quickBookRows: mocks.catalogueRows, quickBookPositions: () => ({}), quickBookCompletedIds: () => new Set() }))
 vi.mock('../../../utils/publicBooks', () => ({ registeredPublicEntries: () => [], fetchPublicBooksIndex: () => Promise.resolve([]) }))

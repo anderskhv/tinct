@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url)
 const { parseArgs, sitemapState, chooseUrls, listedUrls, chunks, MAX_BATCH } = require('../scripts/submit-indexnow.cjs') as {
   parseArgs(argv: string[]): Record<string, unknown>
   sitemapState(xml: string, origin: string): Record<string, string>
-  chooseUrls(state: Record<string, string>, options?: { all?: boolean; previous?: Record<string, string> | null; date?: string }): string[]
+  chooseUrls(state: Record<string, string>, options?: { all?: boolean; previous?: Record<string, string> | null; date?: string; hashes?: Record<string, { hash: string }> | null; previousHashes?: Record<string, { hash: string }> | null }): string[]
   listedUrls(text: string, origin: string): string[]
   chunks<T>(items: T[], size: number): T[][]
   MAX_BATCH: number
@@ -40,6 +40,19 @@ describe('the IndexNow submitter (scripts/submit-indexnow.cjs)', () => {
     expect(chooseUrls(state, { previous: { ...state } })).toEqual([])
   })
 
+  // 10 Dec 2026: a page changed again on the day of its <lastmod> keeps that day; its content hash shows the change.
+  it('with the content hashes of the last submission, also submits a page changed on the day of its lastmod', () => {
+    const previous = { ...state }
+    const hashes = { [`${ORIGIN}/`]: { hash: 'a' }, [`${ORIGIN}/read/odyssey`]: { hash: 'b2' }, [`${ORIGIN}/read/odyssey/chapter-8`]: { hash: 'c' } }
+    const previousHashes = { [`${ORIGIN}/`]: { hash: 'a' }, [`${ORIGIN}/read/odyssey`]: { hash: 'b1' }, [`${ORIGIN}/read/odyssey/chapter-8`]: { hash: 'c' } }
+    expect(chooseUrls(state, { previous, hashes, previousHashes })).toEqual([`${ORIGIN}/read/odyssey`])
+    // Without either side's hashes, or for a page one side lacks, <lastmod> alone decides, as before.
+    expect(chooseUrls(state, { previous, hashes })).toEqual([])
+    expect(chooseUrls(state, { previous, hashes, previousHashes: { [`${ORIGIN}/`]: { hash: 'z' } } })).toEqual([`${ORIGIN}/`])
+    expect(() => parseArgs(['--previous-hashes=x.json'])).toThrow()
+    expect(parseArgs(['--previous=p.json', '--previous-hashes=x.json']).previousHashes).toMatch(/x\.json$/)
+  })
+
   it('--all submits every page', () => {
     expect(chooseUrls(state, { all: true })).toEqual(Object.keys(state))
   })
@@ -70,7 +83,10 @@ describe('the IndexNow submitter (scripts/submit-indexnow.cjs)', () => {
 
   it('the deploy workflow submits changed pages against the last submission\'s record', () => {
     const workflow = readFileSync('../.github/workflows/deploy.yml', 'utf8')
-    expect(workflow).toContain('npm run indexnow -- --sitemap=dist/sitemap.xml --previous="$RUNNER_TEMP/indexnow-previous.json" --write-state="$RUNNER_TEMP/indexnow-state.json"')
+    expect(workflow).toContain('npm run indexnow -- --sitemap=dist/sitemap.xml --previous="$RUNNER_TEMP/indexnow-previous.json" "${hashes[@]}" --write-state="$RUNNER_TEMP/indexnow-state.json"')
+    // The content hashes come from the commit the last submission was made from.
+    expect(workflow).toContain('git show "$sha:app/scripts/seo/sitemap-lastmod.json" > "$RUNNER_TEMP/indexnow-previous-hashes.json"')
+    expect(workflow).toContain('hashes=(--previous-hashes="$RUNNER_TEMP/indexnow-previous-hashes.json")')
     expect(workflow).toContain("--wildcards 'dist/sitemap*.xml'")
     expect(workflow).toContain('name: indexnow-state')
   })

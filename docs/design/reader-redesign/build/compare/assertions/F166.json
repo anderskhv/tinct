@@ -68,9 +68,9 @@
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 684
    }
   },
   {
@@ -78,7 +78,7 @@
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
     "height": 94.5
    }
@@ -88,28 +88,28 @@
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 237,
+    "y": 227,
     "width": 62,
     "height": 62
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "⁂ Primer · Summary",
    "box": {
     "width": 338,
     "height": 21
    }
   },
   {
-   "name": "panel",
+   "name": "panel [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
     "x": 0,
-    "y": 610.75,
+    "y": 664,
     "width": 390,
-    "height": 233.25
+    "height": 180
    },
    "attrs": {
     "data-panel": "main-version",
@@ -170,16 +170,16 @@
    }
   },
   {
-   "name": "← back one level (rule 9.5, R-074)",
+   "name": "← back one level (rule 9.5, R-074) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-back\"]",
    "text": "←",
    "box": {
-    "x": 20,
-    "y": 633
+    "x": 14,
+    "y": 686
    }
   },
   {
-   "name": "panel title \"Main version\"",
+   "name": "panel title \"Main version\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-title\"]",
    "text": "Main version",
    "style": {
@@ -187,8 +187,8 @@
     "font-size": "token:nr-type-panel-title-size"
    },
    "box": {
-    "x": 51,
-    "y": 629.75
+    "x": 38.3,
+    "y": 684.7
    }
   },
   {
@@ -204,28 +204,28 @@
    }
   },
   {
-   "name": "edition \"original · 1851\": name in spaced small caps (rule 15.6a)",
+   "name": "edition \"original · 1851\": name in sentence case (rule 15.6a) [owner ruling 10 Dec 2026] [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"original-en\"] [data-testid=\"nr-option-name\"]",
-   "text": "original · 1851",
+   "text": "Original · 1851",
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 20,
-    "y": 686.5
+    "x": 14,
+    "y": 722.5
    }
   },
   {
-   "name": "edition \"original · 1851\": difficulty as dots (D-066)",
+   "name": "edition \"original · 1851\": difficulty as dots (D-066) [owner ruling 10 Dec 2026] [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"original-en\"] [data-testid=\"nr-option-difficulty\"]",
-   "text": "difficulty ●●●●○",
+   "text": "Difficulty ●●●●○",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 20,
-    "y": 709.5
+    "x": 14,
+    "y": 742.5
    }
   },
   {
@@ -241,28 +241,28 @@
    }
   },
   {
-   "name": "edition \"modern english · ai\": name in spaced small caps (rule 15.6a)",
+   "name": "edition \"modern english · ai\": name in sentence case (rule 15.6a) [owner ruling 10 Dec 2026] [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"modern-en\"] [data-testid=\"nr-option-name\"]",
-   "text": "modern english · ai",
+   "text": "Modern English · AI",
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 20,
-    "y": 749
+    "x": 14,
+    "y": 767
    }
   },
   {
-   "name": "edition \"modern english · ai\": difficulty as dots (D-066)",
+   "name": "edition \"modern english · ai\": difficulty as dots (D-066) [owner ruling 10 Dec 2026] [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"modern-en\"] [data-testid=\"nr-option-difficulty\"]",
-   "text": "difficulty ●●○○○",
+   "text": "Difficulty ●●○○○",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 20,
-    "y": 772
+    "x": 14,
+    "y": 787
    }
   },
   {

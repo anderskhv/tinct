@@ -57,9 +57,9 @@
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 684
    }
   },
   {
@@ -142,69 +142,69 @@
    "count": 0
   },
   {
-   "name": "scope \"All\"",
+   "name": "scope \"All\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"all\"]",
    "text": "All",
    "attrs": {
     "aria-pressed": "true"
    },
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-ink"
    },
    "box": {
     "x": 22,
-    "y": 154
+    "y": 147
    }
   },
   {
-   "name": "scope \"Book\"",
+   "name": "scope \"Book\" [owner ruling 10 Dec 2026] [read-through 10 Dec 2026, bug 18: sentence case, rule 2.6]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"book\"]",
    "text": "Book",
    "attrs": {
     "aria-pressed": "false"
    },
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 72,
-    "y": 154
+    "x": 53.3,
+    "y": 147
    }
   },
   {
-   "name": "scope \"Chats\"",
+   "name": "scope \"Chats\" [owner ruling 10 Dec 2026] [read-through 10 Dec 2026, bug 18: sentence case, rule 2.6]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"chats\"]",
    "text": "Chats",
    "attrs": {
     "aria-pressed": "false"
    },
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 133.25,
-    "y": 154
+    "x": 95.7,
+    "y": 147
    }
   },
   {
-   "name": "group head \"chapter titles\" (measurements: uppercase; QUESTIONS prep-S2 Q2)",
+   "name": "group head \"chapter titles\" in sentence case (rule 2.6) [read-through 10 Dec 2026, bug 18]",
    "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-group-head\"]",
-   "text": "CHAPTER TITLES",
+   "text": "Chapter titles",
    "domText": "Chapter titles",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
     "x": 22,
-    "y": 207
+    "y": 189
    }
   },
   {
-   "name": "chapter titles: the count",
+   "name": "chapter titles: the count [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-group-count\"]",
    "text": "14",
    "style": {
@@ -212,7 +212,7 @@
    },
    "box": {
     "x": 354,
-    "y": 205
+    "y": 187
    }
   },
   {
@@ -279,41 +279,41 @@
    "text": "461"
   },
   {
-   "name": "\"10 more chapters\"",
+   "name": "\"10 more chapters\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-more-chapters\"]",
    "text": "10 more chapters",
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 56,
-    "y": 368
+    "x": 48,
+    "y": 346
    }
   },
   {
-   "name": "group head \"in the text\" (measurements: uppercase; QUESTIONS prep-S2 Q2)",
+   "name": "group head \"in the text\" in sentence case (rule 2.6) [read-through 10 Dec 2026, bug 18]",
    "selector": "[data-testid=\"nr-search-group\"][data-group=\"text\"] [data-testid=\"nr-search-group-head\"]",
-   "text": "IN THE TEXT",
+   "text": "In the text",
    "domText": "In the text",
    "style": {
-    "text-transform": "uppercase"
+    "text-transform": "none"
    },
    "box": {
     "x": 22,
-    "y": 406
+    "y": 377
    }
   },
   {
-   "name": "in the text: the count (ERRATA: 779 passages)",
+   "name": "in the text: the count (ERRATA: 779 passages) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-group\"][data-group=\"text\"] [data-testid=\"nr-search-group-count\"]",
    "text": "779 passages",
    "style": {
     "font-style": "italic"
    },
    "box": {
-    "x": 300.75,
-    "y": 404
+    "x": 307.6,
+    "y": 375
    }
   },
   {
@@ -327,7 +327,7 @@
    "index": 0,
    "text": "Chapter 1 · Loomings",
    "style": {
-    "font-variant-caps": "small-caps"
+    "font-variant-caps": "normal"
    }
   },
   {
@@ -342,7 +342,7 @@
    "index": 1,
    "text": "Chapter 1 · Loomings",
    "style": {
-    "font-variant-caps": "small-caps"
+    "font-variant-caps": "normal"
    }
   },
   {
@@ -357,7 +357,7 @@
    "index": 2,
    "text": "Chapter 2 · The Carpet-Bag",
    "style": {
-    "font-variant-caps": "small-caps"
+    "font-variant-caps": "normal"
    }
   },
   {
@@ -367,16 +367,16 @@
    "text": "…Tyre of this Carthage;—the place where the first dead American whale was stranded. Where else but from Nantucket did those…"
   },
   {
-   "name": "\"show more\" (ERRATA: 776 remaining)",
+   "name": "\"show more\" (ERRATA: 776 remaining) [owner ruling 10 Dec 2026] [read-through 10 Dec 2026, bug 18: sentence case, rule 2.6]",
    "selector": "[data-testid=\"nr-search-show-more\"]",
    "text": "show more · 776 remaining",
    "style": {
     "color": "token:nr-accent",
-    "font-variant-caps": "small-caps"
+    "font-variant-caps": "normal"
    },
    "box": {
-    "x": 98.75,
-    "y": 741.5
+    "x": 127.9,
+    "y": 669
    }
   }
  ],

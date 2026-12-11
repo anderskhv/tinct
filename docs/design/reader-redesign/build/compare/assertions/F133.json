@@ -6,21 +6,21 @@
     {"name": "top bar", "selector": "[data-testid=\"nr-header\"]", "box": {"x": 0, "y": 0, "width": 390, "height": 92}},
     {"name": "book title in the top bar", "selector": "[data-testid=\"nr-header-title\"]", "text": "The Bible", "box": {"x": 22, "y": 60, "width": 67, "height": 22}},
     {"name": "chapter in the top bar", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Psalm 23 ∧", "box": {"x": 108.25, "y": 57.5, "width": 108, "height": 27}},
-    {"name": "text region", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 26, "y": 112, "width": 338, "height": 627}, "attrs": {"data-compare": "flow"}},
+    {"name": "text region", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 26, "y": 102, "width": 338, "height": 684}, "attrs": {"data-compare": "flow"}},
     {"name": "panel", "selector": "[data-testid=\"nr-panel\"][data-panel=\"search\"]", "box": {"x": 0, "y": 92, "width": 390, "height": 752}},
     {"name": "the search field took the top row (rule 10.3)", "selector": "[data-testid=\"nr-search-input\"]", "attrs": {"aria-label": "Search"}},
     {"name": "back to contents", "selector": "[data-testid=\"nr-search-back\"]", "text": "←"},
     {"name": "scope All, chosen", "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"all\"]", "text": "All", "attrs": {"aria-pressed": "true"}},
     {"name": "scope Book", "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"book\"]", "text": "Book", "attrs": {"aria-pressed": "false"}},
     {"name": "scope Chats", "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"chats\"]", "text": "Chats", "attrs": {"aria-pressed": "false"}},
-    {"name": "group GO TO", "selector": "[data-testid=\"nr-search-group\"][data-group=\"go-to\"] [data-testid=\"nr-search-group-title\"]", "text": "GO TO", "domText": "Go to"},
+    {"name": "group Go to", "selector": "[data-testid=\"nr-search-group\"][data-group=\"go-to\"] [data-testid=\"nr-search-group-title\"]", "text": "Go to", "domText": "Go to"},
     {"name": "three chapters in GO TO", "selector": "[data-testid=\"nr-search-group\"][data-group=\"go-to\"] [data-testid=\"nr-search-result\"]", "count": 3},
     {"name": "the matched chapter first, with ↵", "selector": "[data-testid=\"nr-search-result\"]", "index": 0, "attrs": {"aria-selected": "true"}},
     {"name": "result 1", "selector": "[data-testid=\"nr-search-result-label\"]", "index": 0, "text": "Proverbs 28 — The wicked flee when no one pursues"},
     {"name": "result 2", "selector": "[data-testid=\"nr-search-result-label\"]", "index": 1, "text": "Proverbs 27 — Do not boast about tomorrow"},
     {"name": "result 3", "selector": "[data-testid=\"nr-search-result-label\"]", "index": 2, "text": "Proverbs 29 — A man who remains stiff-necked after much reproof"},
     {"name": "the Enter hint on the first result", "selector": "[data-testid=\"nr-search-enter\"]", "text": "↵"},
-    {"name": "group of verses", "selector": "[data-testid=\"nr-search-group\"][data-group=\"verses\"] [data-testid=\"nr-search-group-title\"]", "text": "VERSES IN PROVERBS 28", "domText": "Verses in Proverbs 28"},
+    {"name": "group of verses", "selector": "[data-testid=\"nr-search-group\"][data-group=\"verses\"] [data-testid=\"nr-search-group-title\"]", "text": "Verses in Proverbs 28", "domText": "Verses in Proverbs 28"},
     {"name": "verse count", "selector": "[data-testid=\"nr-search-group\"][data-group=\"verses\"] [data-testid=\"nr-search-group-count\"]", "text": "28 verses"},
     {"name": "first verse", "selector": "[data-testid=\"nr-search-verse\"]", "index": 0, "contains": "The wicked flee when no one pursues, but the righteous are as bold as a lion."},
     {"name": "where Proverbs sits", "selector": "[data-testid=\"nr-search-foot\"]", "text": "Proverbs · Wisdom & Poetry · Old Testament", "style": {"font-style": "italic", "color": "token:nr-meta"}},
@@ -31,5 +31,9 @@
     {"name": "no Aa on the phone (rule 7.2)", "selector": "[data-testid=\"nr-header-aa\"]", "count": 0},
     {"name": "no joins on the phone (rule 9.2b)", "selector": "[data-testid=\"nr-panel-join\"]", "count": 0}
   ],
-  "accept": []
+  "accept": [
+    {"rect": [12, 140, 170, 36], "reason": "rule 2.6 (read-through 10 Dec 2026, bug 18): contents search labels in sentence case with no letter-spacing; the picture draws them in small capitals"},
+    {"rect": [16, 184, 70, 22], "reason": "rule 2.6 (read-through 10 Dec 2026, bug 18): contents search labels in sentence case with no letter-spacing; the picture draws them in small capitals"},
+    {"rect": [16, 314, 190, 26], "reason": "rule 2.6 (read-through 10 Dec 2026, bug 18): contents search labels in sentence case with no letter-spacing; the picture draws them in small capitals"}
+  ]
 }

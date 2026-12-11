@@ -19,6 +19,7 @@ export { NrMarginNumbers, numberMarks, type NrNumbered } from './NrMarginNumbers
 export { NrNoteCard, type NrNoteCardProps } from './NrNoteCard'
 export { NrChooser, type NrChoice, type NrChooserProps } from './NrChooser'
 export { NrMarginNotes, type NrMarginNoteItem } from './NrMarginNotes'
+export { NrSpreadMarginNote, NR_SPREAD_MARGIN_MIN, type NrSpreadMarginLine } from './NrSpreadMarginNote'
 export { NrUndoLine, NR_UNDO_MS } from './NrUndoLine'
 export { NrShareSheet, type NrShareSheetProps } from './NrShareSheet'
 export { NrNotesList, NrRemovedLine, NrOtherEditionLines, otherEditionCounts, nrEntryPage, NR_NOTES_FOLD, type NrNotesEntry, type NrOtherEditionCount } from './NrNotesList'

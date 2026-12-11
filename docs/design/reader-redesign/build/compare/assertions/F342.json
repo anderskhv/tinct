@@ -8,15 +8,15 @@
     {"name": "book title in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-title\"]", "text": "The Brothers Karamazov", "box": {"x": 567.75, "y": 17, "width": 172.75, "height": 22}},
     {"name": "chapter in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Book 1 · Chapter 1", "box": {"x": 763.75, "y": 17.5, "width": 108.5, "height": 21}},
     {"name": "edition in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-edition\"]", "text": "Garnett · 1912 ∨", "box": {"x": 1162.0, "y": 18.5, "width": 101.5, "height": 19}},
-    {"name": "the book [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-book\"]", "box": {"x": 44, "y": 65, "width": 1352, "height": 794}},
-    {"name": "left page [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-page-left\"]", "box": {"x": 44, "y": 65, "width": 676, "height": 794}},
-    {"name": "right page [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-page-right\"]", "box": {"x": 720, "y": 65, "width": 676, "height": 794}},
-    {"name": "right folio [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-folio-right\"]", "text": "3", "box": {"x": 720, "y": 811, "width": 676, "height": 17}},
-    {"name": "progress line [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-progress\"]", "text": "0% of chapter", "box": {"x": 0, "y": 880, "width": 1440, "height": 18}},
-    {"name": "text region 1 [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 770, "y": 142, "width": 552, "height": 645.5}, "attrs": {"data-compare": "flow"}},
-    {"name": "chapter head [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-chapter-head\"]", "box": {"x": 770, "y": 142, "width": 552, "height": 114.5}},
-    {"name": "drawn initial [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-initial\"]", "box": {"x": 770, "y": 295, "width": 78.1, "height": 78.1}},
-    {"name": "primer line [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-primer-line\"]", "text": "⁂ primer · summary", "box": {"width": 552, "height": 21}},
+    {"name": "the book [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-book\"]", "box": {"x": 64, "y": 89, "width": 1312, "height": 755}},
+    {"name": "left page [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-page-left\"]", "box": {"x": 64, "y": 89, "width": 656, "height": 755}},
+    {"name": "right page [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-page-right\"]", "box": {"x": 720, "y": 89, "width": 656, "height": 755}},
+    {"name": "right folio [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-folio-right\"]", "text": "3", "box": {"x": 720, "y": 807, "width": 656, "height": 17}},
+    {"name": "progress line [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-progress\"]", "text": "0% of chapter", "box": {"x": 0, "y": 870, "width": 1440, "height": 18}},
+    {"name": "text region 1 [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 770, "y": 147.1, "width": 532, "height": 645.5}, "attrs": {"data-compare": "flow"}},
+    {"name": "chapter head [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-chapter-head\"]", "box": {"x": 770, "y": 147.1, "width": 532, "height": 114.5}},
+    {"name": "drawn initial [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-initial\"]", "box": {"x": 770, "y": 300.1, "width": 78.1, "height": 78.1}},
+    {"name": "primer line [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026] [round 2: merged rulings]", "selector": "[data-testid=\"nr-primer-line\"]", "text": "⁂ Primer · Summary", "box": {"width": 532, "height": 21}},
     {"name": "no book title on the chapter head (rule 5.3a; owner ruling 9 Dec 2026 (owner round 1))", "selector": "[data-testid=\"nr-head-book\"]", "count": 0},
     {"name": "chapter head: CHAPTER 1.", "selector": "[data-testid=\"nr-chapter-head\"]", "contains": "CHAPTER 1."},
     {"name": "chapter head: Fyodor Pavlovitch Karamazov.", "selector": "[data-testid=\"nr-chapter-head\"]", "contains": "Fyodor Pavlovitch Karamazov."},
@@ -29,7 +29,5 @@
     {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
     {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"}
   ],
-  "accept": [
-    {"rect": [470, 6, 500, 44], "reason": "erratum F342 (rule 15.6a) and the edition's chapter titles (Q-S7b-14): the header reads \"The Brothers Karamazov · Book 1 · Chapter 1 · garnett · 1912 ∨\", centred; the picture draws \"Book I · Chapter I · original ∨\""}
-  ]
+  "accept": [{"rect": [470, 6, 500, 44], "reason": "erratum F342 (rule 15.6a) and the edition's chapter titles (Q-S7b-14): the header reads \"The Brothers Karamazov · Book 1 · Chapter 1 · garnett · 1912 ∨\", centred; the picture draws \"Book I · Chapter I · original ∨\""}]
 }

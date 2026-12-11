@@ -190,10 +190,14 @@ export function bookPageDescription(book: { title: string }, units: string, sour
 
 /**
  * The name a page title uses for a book where a search types another than the registry's title: "Odyssey Book 8",
- * "Federalist No. 47". The Divine Comedy's cantos are searched by their cantica, which their unit already names
- * ("Inferno Canto 27"), so its title carries no book name.
+ * "Federalist No. 47", "Divine Comedy, Inferno Canto 27".
  */
-const TITLE_BOOK_NAMES: Record<string, string> = { odyssey: 'Odyssey', iliad: 'Iliad', 'federalist-papers': 'Federalist', 'divine-comedy': '' }
+const TITLE_BOOK_NAMES: Record<string, string> = { odyssey: 'Odyssey', iliad: 'Iliad', 'federalist-papers': 'Federalist', 'divine-comedy': 'Divine Comedy' }
+/**
+ * Books whose unit already joins two parts, which the title keeps together after a comma: "Divine Comedy, Inferno
+ * Canto 27: {heading} | Tinct" (Anders, 10 Dec 2026), not "Divine Comedy Inferno, Canto 27".
+ */
+const JOINED_UNIT_BOOKS = new Set(['divine-comedy'])
 export const titleBookName = (book: { id: string; title: string }) => TITLE_BOOK_NAMES[book.id] ?? book.title
 
 /** A unit as a search types it: "Book One (1805), Chapter 2" → "Book 1, Chapter 2". Years in brackets and number words only. */
@@ -201,6 +205,32 @@ export function titleUnit(label: string): string {
   return label.split(', ').map(part => part
     .replace(/ \(\d{4}(?:\s*[-–]\s*\d{2,4})?\)$/, '')
     .replace(/^([A-Za-z.]+) ([A-Z][a-z]+)$/, (whole, word: string, number: string) => WORD_NUMBERS[number.toLowerCase()] ? `${word} ${WORD_NUMBERS[number.toLowerCase()]}` : whole)).join(', ')
+}
+
+const SMALL_WORDS = new Set(['a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'from', 'in', 'into', 'nor', 'of', 'on', 'or', 'the', 'to', 'with'])
+const ROMAN_NUMERAL = /^(?=[MDCLXVI]{2,}$)M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/
+/**
+ * A heading the edition sets in capitals, in title case (Anders, 10 Dec 2026): "THE ATTACK BY STRATAGEM" → "The Attack
+ * by Stratagem". The edition's own words, in its order; only their case changes. Small words stay lower case except
+ * first, last, or after a colon or dash; Roman numerals stay capitals. A heading with any lower-case letter is the
+ * edition's own casing and is returned as it is.
+ */
+export function headingCase(heading: string): string {
+  if (/[a-z]/.test(heading) || !/[A-Z]{2}/.test(heading)) return heading
+  const words = heading.split(/(\s+)/)
+  const last = words.length - 1 - [...words].reverse().findIndex(word => /\S/.test(word))
+  let lead = true
+  return words.map((word, at) => {
+    if (!/\S/.test(word)) return word
+    const bare = word.replace(/[^A-Za-z]/g, '')
+    const opens = lead
+    lead = /[:—–-]$/.test(word) || /^[—–-]$/.test(word)
+    if (ROMAN_NUMERAL.test(bare)) return word
+    const lower = word.toLowerCase()
+    if (!opens && at !== last && SMALL_WORDS.has(bare.toLowerCase())) return lower
+    // Each part of a hyphenated word, and the first letter after an opening bracket or quote.
+    return lower.replace(/(^|[-(“"‘'])([a-z])/g, (_, before: string, letter: string) => before + letter.toUpperCase())
+  }).join('')
 }
 
 const HEADING_PARTS = /\s*—\s*/
@@ -250,14 +280,15 @@ export function readingPageTitle(input: { book: { id: string; title: string }; u
     const whole = `${at}, ${heading} in modern English${tail}`
     return heading === input.heading && whole.length <= MAX_TITLE_CHARS ? whole : `${at}, ${heading}${tail}`
   }
-  const unit = name ? titleUnit(input.unit) : titleUnit(input.unit).replace(', ', ' ')
-  const lead = name ? `${name} ${unit}` : unit
+  const joined = JOINED_UNIT_BOOKS.has(input.book.id)
+  const unit = name && !joined ? titleUnit(input.unit) : titleUnit(input.unit).replace(', ', ' ')
+  const lead = !name ? unit : joined ? `${name}, ${unit}` : `${name} ${unit}`
   if (input.heading) {
     const room = MAX_TITLE_CHARS - lead.length - 2 - tail.length
     const heading = input.whole ? (input.heading.length <= room ? input.heading : null) : clipHeading(input.heading, room)
     if (heading) return `${lead}: ${heading}${tail}`
   }
-  const at = name && !input.scene ? `${name}, ${unit}` : lead
+  const at = name && !input.scene && !joined ? `${name}, ${unit}` : lead
   return fitTitle([`${at} in modern English${tail}`, `${at}${tail}`], { head: name || unit, tail: name ? `${input.scene ? ' ' : ', '}${unit}${tail}` : tail })
 }
 

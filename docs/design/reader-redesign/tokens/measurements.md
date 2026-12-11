@@ -30,25 +30,27 @@ Reference frame: F021. Device scale of the pictures: 1x.
 
 **Owner ruling 9 Dec 2026 (owner round 1), item 2: the largest book.** Only the top bar and the foot line keep their room; the page margins at head and foot, the running head and the folio follow the page height; book text is 10% larger on a window at least 860px high (`../DESIGN-RULES.md` 2.9a, 5.2). The values below are the built values at 1440 x 900; the frames drawn before the ruling show the old book (x 64, y 97, 1312 x 720, text 19.5px). The board's own look (how far the cloth shows, the page stacks) is in `app/src/lab/newReader/realism/styles.css` (item 1).
 
+**Owner ruling 10 Dec 2026 (book margins).** The board stood almost on the bar and about 30px from the window's sides, where the page-turn arrows (x 6–34) touched it. Now the board stands 24px (`--tui-space-6`) under the bar and the book 64px (`--tui-space-8` + `--tui-space-4`) from the window's sides. Under the board the band to the window's foot looks the same as the room above it ("the bottom (incl the footer) should have same space as top"): the foot line's 18px with the top's 24px shared round it, 12px above and 12px below, a 42px band. The book is `H − 145` high (was `H − 106`) and `W − 128` wide (was `W − 88`), still at most 1712px, at y 89; the foot line stands 26px under the pages (was 21px). The board's outer edge stands 45–54px from the window's side (by how full the stacks are), so the arrows keep at least 11px clear of it. Inside the page the head and foot margins are tighter, so every page holds one more line than the smaller book alone would ("we shud prolly fit one more line here"): top `clamp(36px, book height × .077, 66px)`, bottom `clamp(34px, book height × .068, 60px)`; the running head and the folio stand a furniture gap of `clamp(10px, book height × .019, 16px)` (about one line's leading) from the text block. The values below are this ruling's; a page holds 20 lines at 1440 x 900 (as before), 16 at 1280 x 720 (was 17), 26 at 1792 x 1120 and 30 at 2000 x 1250 (as before).
+
 | Measure | Value | Measured from |
 |---|---|---|
 | Header height | 56px | box of .hdr |
-| Room left of the book | 44px | book x |
-| Room right of the book | 44px | window width - book right edge |
-| Book top | 65px (9px under the header: the board's top edge meets the header's bottom edge) | book y |
-| Room under the book | 41px | window height - book bottom |
-| Book size | 1352 x 794px | box of .book |
+| Room left of the book | 64px | book x |
+| Room right of the book | 64px | window width - book right edge |
+| Book top | 89px (the board's top edge 24px under the header's bottom edge, then the board's 9px) | book y |
+| Room under the book | 56px (the board's 9px and stack tail 5px, then the 42px band with the foot line in its middle) | window height - book bottom |
+| Book size | 1312 x 755px | box of .book |
 | Cloth showing | the board: `app/src/lab/newReader/realism/styles.css` | cloth box - book box |
-| Page size | 676 x 794px | box of .pg |
-| Text block | 552 x 645.52px (20 lines of 32.175px) | box of .win |
-| Text top / bottom margin | 77.02px / 71.46px (page height × .097 / × .09) | window box inside page box |
+| Page size | 656 x 755px | box of .pg |
+| Text block | 532 x 645.53px (20 lines of 32.175px) | box of .win |
+| Text top / bottom margin | 58.14px / 51.34px (page height × .077 / × .068) | window box inside page box |
 | Left page: outer / inner margin | 74px / 50px | window box inside page box |
 | Right page: inner / outer margin | 50px / 74px | window box inside page box |
 | Fold | x = 720px; text blocks are 100px apart across it | right page x |
-| Running head | 39.7px below the page top (page height × .05), box 17px high, centred on the page | box of .rh |
-| Folio | box bottom 30.97px above the page bottom (page height × .039), box 17px high, centred on the page | box of .fol |
+| Running head | 26.79px below the page top (the head margin less its 17px box and the furniture gap of 14.35px), box 17px high, centred on the page | box of .rh |
+| Folio | box bottom 20px above the page bottom (the foot margin less its 17px box and the furniture gap), box 17px high, centred on the page | box of .fol |
 | Book text | 21.45px / 32.175px (19.5px × 1.1: the window is at least 860px high) | the text's computed size |
-| Foot line | box top y = 880px (21px under the book), 18px high, centred | box of .foot |
+| Foot line | box top y = 870px (26px under the book, 12px under the board: the middle of the 42px band to the window's foot), 18px high, centred | box of .foot |
 | Columns | 1 per page; the next page shows the next column | CSS columns on .flow: column-width = text block width |
 | Margin numbers | box 30px wide. Left page: box right edge 10px left of the text, figures right-aligned. Right page: box left edge 16px right of the text, figures left-aligned. Box top = top of the passage's first line box + 5px (line box = 26px high for 19.5px text). | boxes of .mk |
 
@@ -58,18 +60,18 @@ Reference frame: F021. Device scale of the pictures: 1x.
 | Back arrow | `.hdr > .back` | F021 | 30 | 16 | 19.09 | 24 |
 | Book title . chapter | `.hdr > .trig` | F021 | 521.64 | 0 | 396.72 | 56 |
 | Header icons | `.hdr > .hicons` | F021 | 1307.64 | 14.5 | 102.36 | 27 |
-| Book (the paper) | `.book` | built | 44 | 65 | 1352 | 794 |
-| Left page | `.pg.L` | built | 44 | 65 | 676 | 794 |
-| Left text window | `.pg.L > .win` | built | 118 | 142.02 | 552 | 645.52 |
-| Left running head | `.pg.L > .rh` | built | 44 | 104.7 | 676 | 17 |
-| Left folio | `.pg.L > .fol` | built | 44 | 811.03 | 676 | 17 |
-| Right page | `.pg.R` | built | 720 | 65 | 676 | 794 |
-| Right text window | `.pg.R > .win` | built | 770 | 142.02 | 552 | 645.52 |
-| Right running head | `.pg.R > .rh` | built | 720 | 104.7 | 676 | 17 |
-| Folio | `.pg.R > .fol` | built | 720 | 811.03 | 676 | 17 |
-| Foot line | `.foot` | built | 0 | 880 | 1440 | 18 |
-| Margin number, left page | `.pg.L > .mk` | built | 78 | its line | 30 | 13.5 |
-| Margin number, right page | `.pg.R > .mk` | built | 1338 | its line | 30 | 13.5 |
+| Book (the paper) | `.book` | built | 64 | 89 | 1312 | 755 |
+| Left page | `.pg.L` | built | 64 | 89 | 656 | 755 |
+| Left text window | `.pg.L > .win` | built | 138 | 147.14 | 532 | 645.53 |
+| Left running head | `.pg.L > .rh` | built | 64 | 115.79 | 656 | 17 |
+| Left folio | `.pg.L > .fol` | built | 64 | 807 | 656 | 17 |
+| Right page | `.pg.R` | built | 720 | 89 | 656 | 755 |
+| Right text window | `.pg.R > .win` | built | 770 | 147.14 | 532 | 645.53 |
+| Right running head | `.pg.R > .rh` | built | 720 | 115.79 | 656 | 17 |
+| Folio | `.pg.R > .fol` | built | 720 | 807 | 656 | 17 |
+| Foot line | `.foot` | built | 0 | 870 | 1440 | 18 |
+| Margin number, left page | `.pg.L > .mk` | built | 98 | its line | 30 | 13.5 |
+| Margin number, right page | `.pg.R > .mk` | built | 1318 | its line | 30 | 13.5 |
 
 ### Margin reader: 1440 x 900
 
@@ -80,11 +82,11 @@ Reference frame: F017, F018, F019. Device scale of the pictures: 1x.
 | Header height | 56px; the header background is the room colour #e4ddcd | box of .hdr |
 | Scroll area | y 56px to 886px, full width | box of .mrs |
 | Room above the first sheet | 36px | sheet y - header height |
-| Sheet | x 104px, width 984px (right edge 1088px) | box of .mpage |
-| Sheet padding | top 84px, sides 182px, bottom 56px (64px when the sheet ends with the chapter-end line) | computed padding of .mpage |
-| Text measure | 620px, from x 286px | box of .op |
+| Sheet | x 104px, width 936px (right edge 1040px): the measure plus 96px either side (owner rulings 10 Dec 2026: the notes closer to the text, the text 20% wider; was 984px); at 1280 the sheet takes the room the window leaves (896px) | box of .mpage |
+| Sheet padding | top 84px, sides 96px (owner ruling 10 Dec 2026; was 182px), bottom 56px (64px when the sheet ends with the chapter-end line) | computed padding of .mpage |
+| Text measure | 744px (620px × 1.2; owner ruling 10 Dec 2026), from x 200px; where the window is narrower, what it allows beside 96px of paper, never under 620px (704px at 1280) | box of .op |
 | Room between two chapter sheets | 28px | F019: next sheet y - previous sheet bottom |
-| Notes column | x 1118px, width 300px (30px right of the sheet, 22px from the window edge) | box of .mnotes |
+| Notes column | x 1070px, width 300px (30px right of the sheet; 126px from the text, was 212px); 240px wide at 1280, as before | box of .mnotes |
 | Closed note | text block starts 16px inside the column; its number hangs 24px left of the column (number box x 1094px, 16px wide). Note top = top of the passage's first line box - 2px. | boxes of .mn and .mn > .k |
 | Open card | x 1114px, width 304px | box of .mc7 |
 | Columns | 1; the page scrolls |  |
@@ -110,7 +112,7 @@ Reference frame: F025. Device scale of the pictures: 2x.
 | Measure | Value | Measured from |
 |---|---|---|
 | Top bar | 92px high: 50px top safe-area inset + 42px bar; padding 50px 22px 0. The 50px is `env(safe-area-inset-top, 0px)`, 0 on a device with no inset ("Geometry as formulas of the window", Phone upright) | box and padding of .ptop |
-| Text block | x 26px, y 112px, 338 x 627px (22 lines of 28.5px) | box of .pbody |
+| Text block | x 26px, y 102px, 338 x 684px (24 lines of 28.5px) (owner ruling 10 Dec 2026: "looks like there could be a few more lines on each page"; it was y 112, 338 x 627, 22 lines) | box of .pbody |
 | Side margins | 26px / 26px |  |
 | Top bar to text | 20px |  |
 | Foot line | box top y = 801px, 17px high, centred; 62px under the text block; 26px above the screen bottom | box of .pfoot |
@@ -123,7 +125,7 @@ Reference frame: F025. Device scale of the pictures: 2x.
 | Top bar | `.ptop` | F025 | 0 | 0 | 390 | 92 |
 | Chapter pill | `.ptop > .pill` | F025 | 119.83 | 57.5 | 125.45 | 27 |
 | Top-bar icons | `.ptop > .ic` | F025 | 320.63 | 58.5 | 47.38 | 25 |
-| Text block | `.pbody` | F025 | 26 | 112 | 338 | 627 |
+| Text block | `.pbody` | F025 | 26 | 102 | 338 | 684 |
 | Foot line | `.pfoot` | F025 | 0 | 801 | 390 | 17 |
 
 ### Phone sideways: 844 x 390
@@ -266,24 +268,24 @@ Reference frame: F323. Device scale of the pictures: 1x.
 | Measure | Value | Measured from |
 |---|---|---|
 | Geometry | same book, pages, margins and text blocks as the two-page spread (the largest book, owner ruling 9 Dec 2026 (owner round 1)) | boxes equal the spread's |
-| Edition labels | in place of the running heads: 14px small caps, box 18px high, where the running head stands (39.7px below the page top at 1440 x 900) | box of .rh.edl |
+| Edition labels | in place of the running heads: 14px small caps, box 18px high, where the running head stands (26.79px below the page top at 1440 x 900) | box of .rh.edl |
 | Paragraph marks | 34px wide boxes each side of the fold (x 676 and 730), 13px figures; one pair at the top of each aligned paragraph | boxes of .cmpmk |
 | Alignment | paragraph n starts at the same y on both pages; the left page sets the height | F323, F325 |
 
 | Element | Selector | Frame | x | y | width | height |
 |---|---|---|---|---|---|---|
 | Header | `.hdr` | F323 | 0 | 0 | 1440 | 56 |
-| Book (the paper) | `.book` | built | 44 | 65 | 1352 | 794 |
-| Left page | `.pg.L` | built | 44 | 65 | 676 | 794 |
-| Left edition label | `.pg.L > .rh.edl` | built | 44 | 104.7 | 676 | 18 |
-| Left text window | `.pg.L > .win` | built | 118 | 142.02 | 552 | 645.52 |
-| Right page | `.pg.R` | built | 720 | 65 | 676 | 794 |
-| Right edition label | `.pg.R > .rh.edl` | built | 720 | 104.7 | 676 | 18 |
-| Right text window | `.pg.R > .win` | built | 770 | 142.02 | 552 | 645.52 |
+| Book (the paper) | `.book` | built | 64 | 89 | 1312 | 755 |
+| Left page | `.pg.L` | built | 64 | 89 | 656 | 755 |
+| Left edition label | `.pg.L > .rh.edl` | built | 64 | 115.79 | 656 | 18 |
+| Left text window | `.pg.L > .win` | built | 138 | 147.14 | 532 | 645.53 |
+| Right page | `.pg.R` | built | 720 | 89 | 656 | 755 |
+| Right edition label | `.pg.R > .rh.edl` | built | 720 | 115.79 | 656 | 18 |
+| Right text window | `.pg.R > .win` | built | 770 | 147.14 | 532 | 645.53 |
 | Paragraph mark, left of the fold | `.book > .cmpmk.pn.L` | F323 | 676 | 176 | 34 | 13 |
 | Paragraph mark, right of the fold | `.book > .cmpmk.pn.R` | F323 | 730 | 176 | 34 | 13 |
-| Folio (one, centred on the fold) | `.pg.L > .fol` | built | 382 | 811.03 | 676 | 17 |
-| Foot line | `.foot` | built | 0 | 880 | 1440 | 18 |
+| Folio (one, centred on the fold) | `.pg.L > .fol` | built | 392 | 807 | 656 | 17 |
+| Foot line | `.foot` | built | 0 | 870 | 1440 | 18 |
 
 ### Text size: production scale value → px
 
@@ -318,21 +320,21 @@ Default setting at other desktop window widths: 1.0 up to 1363px; 1.1 from 1364p
 | Measure | Formula | At 1440 x 900 (F021) |
 |---|---|---|
 | Header | 56px high, full width | 56 |
-| Book width | `W − 88`, at most 1712px; the book is centred | 1352 |
-| Room left and right of the book | `(W − book width) ÷ 2` | 44 |
-| Book top | 65px; with no top bar and no foot (full screen, chapter 1 after the title page, the title page) `(H − book height) ÷ 2` | 65 |
-| Book height | `H − 106` | 794 |
-| Page width | book width ÷ 2 | 676 |
-| Page margins | outer 74px, inner 50px; top `clamp(40px, book height × .097, 78px)`, bottom `clamp(38px, book height × .09, 72px)` | 74, 50, 77.02, 71.46 |
-| Running head, folio | running head `clamp(18px, book height × .05, 40px)` below the page top; folio box bottom `clamp(14px, book height × .039, 31px)` above the page bottom | 39.7, 30.97 |
+| Book width | `W − 128`, at most 1712px; the book is centred (owner ruling 10 Dec 2026: was `W − 88`) | 1312 |
+| Room left and right of the book | `(W − book width) ÷ 2` | 64 |
+| Book top | 89px (the board 24px under the bar; owner ruling 10 Dec 2026: was 65px); with no top bar and no foot (full screen, chapter 1 after the title page, the title page) `(H − book height) ÷ 2` | 89 |
+| Book height | `H − 145` (owner ruling 10 Dec 2026: was `H − 106`) | 755 |
+| Page width | book width ÷ 2 | 656 |
+| Page margins | outer 74px, inner 50px; top `clamp(36px, book height × .077, 66px)`, bottom `clamp(34px, book height × .068, 60px)` (owner ruling 10 Dec 2026: were × .097 up to 78px and × .09 up to 72px) | 74, 50, 58.14, 51.34 |
+| Running head, folio | furniture gap `clamp(10px, book height × .019, 16px)`; running head `top margin − 17px − gap` below the page top; folio box bottom `bottom margin − 17px − gap` above the page bottom | 26.79, 20 |
 | Book text | the size of "Text size" × 1.1 when `H` ≥ 860px | 21.45px |
-| Text block | `page width − 124` wide, book height less the two page margins high. It holds as many whole lines as fit | 552 x 645.52 (20 lines of 32.175px) |
-| Foot line | box top = book bottom + 21px | 880 |
-| Audio ribbon (in the foot line's place) | top = book bottom + 5px, 34px high, the book's width; the board reaches 41px under the pages to hold it | 864 |
+| Text block | `page width − 124` wide, book height less the two page margins high. It holds as many whole lines as fit | 532 x 645.53 (20 lines of 32.175px) |
+| Foot line | box top = book bottom + 26px (owner ruling 10 Dec 2026: was 21px) | 870 |
+| Audio ribbon (in the foot line's place) | top = book bottom + 5px, 34px high, the book's width; the board reaches 41px under the pages to hold it | 849 |
 
-Owner ruling 9 Dec 2026 (owner round 1), item 2: the largest book. At 1280 x 720 the page holds 17 lines (was 13), at 1000 x 520 11 lines (was 7).
+Owner ruling 9 Dec 2026 (owner round 1), item 2: the largest book. At 1280 x 720 the page held 17 lines (was 13), at 1000 x 520 11 lines (was 7). Owner ruling 10 Dec 2026 (book margins): 16 lines at 1280 x 720, 20 at 1440 x 900, 26 at 1792 x 1120, 30 at 2000 x 1250.
 
-Production's spread has no room and no board: the two leaves fill the window. Under the switch these production values are replaced (`app/src/lab/lab.css:7119-7122`): `--desktop-pad-x` `clamp(28px, 3vw, 64px)` becomes the outer margin 74px; `--desktop-gutter` 56px becomes 100px (two inner margins); `--desktop-pad-top` 12px and `--desktop-pad-bottom` 30px become the page margins above. The room round the book (44px at the sides, 9px above, 41px below at 1440 x 900) is new. Production's narrower values for windows up to 1100px (`lab.css:7358-7362`) are not used: such a window shows the one pane.
+Production's spread has no room and no board: the two leaves fill the window. Under the switch these production values are replaced (`app/src/lab/lab.css:7119-7122`): `--desktop-pad-x` `clamp(28px, 3vw, 64px)` becomes the outer margin 74px; `--desktop-gutter` 56px becomes 100px (two inner margins); `--desktop-pad-top` 12px and `--desktop-pad-bottom` 30px become the page margins above. The room round the book (64px at the sides, 33px above, 56px below at 1440 x 900; owner ruling 10 Dec 2026) is new. Production's narrower values for windows up to 1100px (`lab.css:7358-7362`) are not used: such a window shows the one pane.
 
 **Narrow window, one pane, desktop, `W` up to 1100px**
 
@@ -406,8 +408,8 @@ Under the switch these production values are replaced (`app/src/lab/sharedReader
 | Measure | Formula | At 390 x 844, `T` = 50 (F025) |
 |---|---|---|
 | Top bar | `T + 42` high; its padding is `T` 22px 0 | 92 |
-| Text block | x 26px, y `T + 62`, `W − 52` wide | x 26, y 112, 338 wide |
-| Text block height | the largest whole number of lines that fits in `H − T − 167` | 627 (22 lines of 28.5px) |
+| Text block | x 26px, y `T + 52`, `W − 52` wide (owner ruling 10 Dec 2026: "looks like there could be a few more lines on each page"; it was y 112, 338 x 627, 22 lines) | x 26, y 102, 338 wide |
+| Text block height | the largest whole number of lines that fits in `H − T − 107` (12 px above the progress line at `H − 43`) | 684 (24 lines of 28.5px) |
 | Foot line | box top = `H − 43`, 17px high | 801 |
 | Bottom sheets and the audio ribbon | joined to the foot of the window | § 3 |
 
@@ -428,6 +430,8 @@ The frames draw no bottom inset. On a device with a bottom safe-area inset the f
 
 ## 2. Panels, cards and the audio ribbon
 
+**The menu scale (owner ruling 10 Dec 2026; `DESIGN-RULES.md` 10.1, 10.7, 10.8).** Every panel and menu now takes the t menu's scale, the `--nr-menu-*` tokens of `tokens.css`: 12px UI rows, tabs and filters; 11px hints, values, labels and figures; 14.5px book-face list text (13px for a quoted passage); a 16px panel title; 35px rows (contents 30px; phone tap areas 44px); 14px side padding; 14.5px icons. Desktop widths: Appearance, Advanced, Font and Audio settings 320px; Book settings and its pickers (Compare's picker included) 336px; contents 440px at x 550.25 (the Bible 456px at x 537); the edition panel 240px. Where a value below in this section is larger, the ruling wins; the frames of `UPDATES.md` update 5 were redrawn from the build.
+
 Desktop panels hang from the header: top edge at y 56, no gap, no top radius, the header above them takes the panel colour. Widths are fixed; heights follow the content unless noted.
 
 **Owner ruling 9 Dec 2026 (owner round 1): these values win over every row of this file that disagrees.**
@@ -445,7 +449,7 @@ Desktop panels hang from the header: top edge at y 56, no gap, no top radius, th
 
 | Item | Layout | Frame | x | y | width | height | Radius | Note |
 |---|---|---|---|---|---|---|---|---|
-| Contents panel | margin | F111 | 500.2 | 56 | 540 | 744 | 0px 0px 16px 16px | Hangs from the header under the book title . chapter control. Fixed place: x 500.25, width 540. The Bible (F118): x 485.09, width 560. |
+| Contents panel | margin | F111 | 500.2 | 56 | 540 | 744 | 0px 0px 16px 16px | Hangs from the header under the book title . chapter control. Fixed place: x 500.25, width 540. The Bible (F118): x 485.09, width 560. Since the owner ruling of 10 Dec 2026 (menu scale): x 550.25, width 440; the Bible x 537, width 456. |
 | Contents panel, phone | phone | F113 | 0 | 92 | 390 | 752 | 0px | Drops from the chapter pill; covers the page from y 92 to the bottom. |
 | Aa: Appearance | margin | F146 | 1040 | 56 | 400 | 548.2 | 0px 0px 0px 16px | Hangs from the right end of the header, right edge on the window edge. |
 | Aa: Advanced | margin | F148 | 1040 | 56 | 400 | 477.2 | 0px 0px 0px 16px |  |
@@ -469,7 +473,7 @@ Desktop panels hang from the header: top edge at y 56, no gap, no top radius, th
 | Card in the notes column | margin | F089 | 1114 | 530.2 | 304 | 124 | 12px |  |
 | Card, tablet upright | tablet upright | F033 | 356 | 418.4 | 430 | 150.5 | 12px |  |
 | Card, phone sideways | phone sideways | F027 | 384 | 171 | 300 | 110.7 | 12px |  |
-| Audio ribbon, spread | spread | built | 44 | 864 | 1352 | 34 | 0px | The lower cloth edge grows to hold it: full book width, under the pages, 5px under them; the board reaches the window's foot (owner ruling 9 Dec 2026 (owner round 1), item 2). F214 draws the old book (y 829). |
+| Audio ribbon, spread | spread | built | 64 | 849 | 1312 | 34 | 0px | The lower cloth edge grows to hold it: full book width, under the pages, 5px under them; the board reaches the window's foot (owner ruling 9 Dec 2026 (owner round 1), item 2). F214 draws the old book (y 829). |
 | Audio ribbon, margin reader | margin | F213 | 98 | 842 | 990 | 58 | 0px | Fixed to the window bottom, under the sheet: 6px wider than the sheet on the left. |
 | Audio ribbon, phone (holder) | phone | F215 | 0 | 760 | 390 | 84 | 0px | Fixed to the screen bottom; the controls row is 44px high at y 772. |
 | Speed tray | margin | F228 | 948 | 565.5 | 96 | 332 | 10px 10px 0px 0px | Rises from the speed chip; 96px wide; same on phone. The frame draws eight rows of 31px. Build eleven rows (`../DESIGN-RULES.md` 13.2): the tray is then 425px high and its top is at y 472.5. |

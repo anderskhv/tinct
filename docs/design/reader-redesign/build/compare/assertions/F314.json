@@ -57,9 +57,9 @@
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 684
    }
   },
   {
@@ -142,55 +142,55 @@
    "count": 0
   },
   {
-   "name": "scope \"All\"",
+   "name": "scope \"All\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"all\"]",
    "text": "All",
    "attrs": {
     "aria-pressed": "true"
    },
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-ink"
    },
    "box": {
     "x": 22,
-    "y": 154
+    "y": 147
    }
   },
   {
-   "name": "scope \"Book\"",
+   "name": "scope \"Book\" [owner ruling 10 Dec 2026] [read-through 10 Dec 2026, bug 18: sentence case, rule 2.6]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"book\"]",
    "text": "Book",
    "attrs": {
     "aria-pressed": "false"
    },
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 72,
-    "y": 154
+    "x": 53.3,
+    "y": 147
    }
   },
   {
-   "name": "scope \"Chats\"",
+   "name": "scope \"Chats\" [owner ruling 10 Dec 2026] [read-through 10 Dec 2026, bug 18: sentence case, rule 2.6]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"chats\"]",
    "text": "Chats",
    "attrs": {
     "aria-pressed": "false"
    },
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 133.25,
-    "y": 154
+    "x": 95.7,
+    "y": 147
    }
   },
   {
-   "name": "the no-matches line with the query (F313)",
+   "name": "the no-matches line with the query (F313) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-status\"]",
    "text": "No matches for “whael”. · search for whale",
    "style": {
@@ -199,21 +199,21 @@
    },
    "box": {
     "x": 26,
-    "y": 202
+    "y": 185
    }
   },
   {
-   "name": "the suggestion link (N-16)",
+   "name": "the suggestion link (N-16) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-suggest\"]",
    "text": "search for whale",
    "domText": "search for whale",
    "style": {
     "color": "token:nr-accent",
-    "font-variant-caps": "small-caps"
+    "font-variant-caps": "normal"
    },
    "box": {
-    "x": 179.5,
-    "y": 203
+    "x": 165.2,
+    "y": 188
    }
   },
   {
@@ -227,5 +227,24 @@
    "count": 1
   }
  ],
- "accept": []
+ "accept": [
+  {
+   "rect": [
+    12,
+    140,
+    170,
+    36
+   ],
+   "reason": "rule 2.6 (read-through 10 Dec 2026, bug 18): contents search labels in sentence case with no letter-spacing; the picture draws them in small capitals"
+  },
+  {
+   "rect": [
+    160,
+    186,
+    132,
+    26
+   ],
+   "reason": "rule 2.6 (read-through 10 Dec 2026, bug 18): the suggestion \"search for whale\" in sentence case with no letter-spacing; the picture draws it in small capitals"
+  }
+ ]
 }

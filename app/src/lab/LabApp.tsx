@@ -150,7 +150,7 @@ import { LabFigureCard } from './LabFigure'
 import { figureReadingText, type LabFigure } from './labFigures'
 import { figureImageBlock } from './labFigureImage'
 import { LabShareSheet, type LabShareTarget } from './LabShareSheet'
-import type { OwnChapterNotesSource } from './userBook/ownChapterNotes'
+import { OWN_BOOK_PRIMER_CHAPTER, type OwnChapterNotesSource } from './userBook/ownChapterNotes'
 import { LabChapterNotesSheet } from './LabChapterNotesSheet'
 import { CHAPTER_SUMMARY_KIND, chapterNotesText, chapterNotesTitle, saveExplanation, storedChapterNotes } from './labChapterNotes'
 import type { ChapterNotesBeat, ChapterNotesKind, ChapterNotesRequest } from '../chapterNotes'
@@ -172,6 +172,7 @@ import {
   labReadingFontSize,
   labFootProgress,
   labBookPageEstimate,
+  labChapterWordWeights,
   labPageFolio,
   labReaderProgressLabel,
   readStoredWordsPerPage,
@@ -208,6 +209,8 @@ import { matchingAudioEditions, resolvedAudioIsAvailable } from '../utils/audioE
 import { labLayoutOverride } from './labRoute'
 import { chapterAnchorMap, loadEditionAnchors, mapPlaceThroughAnchors } from './labEditionAnchors'
 import { chapterEditionKey, chapterWordFraction, editionSwitchReturn, leadingPreface, mapPlaceByWords, rememberEditionSwitch } from './labEditionSwitch'
+import { biblePlaceWritable, mapPlaceByVerse, nearestPlace, placeInText } from './labVersePlace'
+import { bibleRestoreRepair } from './labBibleRestore'
 import { nextOpeningCacheKey } from './labNextOpening'
 import { holdPlaceWrite, labRestoreChapterKey, restoreLanded, restoreRetryIndex, restoreTargetFor, restoreTargetIn, type LabRestoreView, type LabRestoreWatch } from './labRestoreTarget'
 import { sameListenPlace, voiceReadingPlace, voiceSaveStep, voiceStep, type ListenPlace, type ListenSaveMark } from './labListenPlace'
@@ -237,7 +240,7 @@ import { LAB_READER_HANDOFF_KEY, consumeLabReaderHandoffForPage, deepLinkViewFor
 import { chosenDesktopReaderLayout, defaultDesktopReaderLayout, desktopLayoutDevice, initialDesktopReaderLayout, marginReaderRoom, readerDeviceClass, readsMarginOnHandheld, storeDesktopReaderLayout, type DesktopLayoutDevice, type DesktopReaderLayout } from './labDesktopLayout'
 import { marginPreviewOptedIn } from './marginPreview/marginPreviewFlag'
 import { isMarginPreviewBook, marginPreviewReturnHref } from './marginPreview/marginPreviewModel'
-import { LAB_INITIAL_CLOUD_WAIT_MS, accountLabPositionRecord, recentChapterPlace, type LabBookPlace, type LabReaderStateSnapshot } from './labPosition'
+import { LAB_INITIAL_CLOUD_WAIT_MS, accountLabPositionRecord, biblicalBookId, recentChapterPlace, type LabBookPlace, type LabReaderStateSnapshot } from './labPosition'
 import { furtherPlaceLabel, furtherPlaceTarget, type FurtherPlace } from './labFurtherPlace'
 import { isResumeListenCommand, resolveLabPlaybackSkip, type LabPlaybackSkip } from './labAsk'
 import { LabParagraphListen, LISTEN_OFFER_MS } from './LabParagraphListen'
@@ -294,10 +297,12 @@ import type { LoadedUserBook } from './userBook/userBookStore'
 import { readerMediaSession, readerMediaMetadata } from '../utils/readerMediaSession'
 import { continueHandoff } from '../preReader/continueHandoff'
 import { ownQuickBookRows, quickBookCompletedIds, quickBookPositions, quickBookRows, withOwnBookRows, type QuickAddedBooks, type QuickBookCatalogueEntry, type QuickBookRow } from '../preReader/quickBookSwitcher'
-import { ownReadingNow, readOwnShelf } from './userBook/ownShelf'
+import { ownContinueReading, readOwnShelf } from './userBook/ownShelf'
+import { keepContinueListing, noteContinueTurn, ownPlaceAt, readContinueGate } from '../preReader/continueGate'
 import { ownReadingNowWithAccount } from './userBook/ownSync'
 import { loadShelfMembership, readShelfMembership } from '../libraryTwoSaved'
 import { coverArtSrc, resolveBookCover } from '../../public/lab/book-cover.js'
+import { READER_FIRST_PAGE_EVENT } from '../utils/registerReaderOffline'
 import { fetchPublicBooksIndex, mentionsPublicBook, registeredPublicCover, registeredPublicEntries } from '../utils/publicBooks'
 import { useReadingAngle } from './labReadingAngle'
 import { MarginPhoneContext, catchUpAvailable, unitName, type MarginPhonePills } from './marginPhone/marginPhoneContext'
@@ -590,6 +595,9 @@ function privateLibraryDestination(destination: string, enabled: boolean): strin
 
 /** How far the reader scrolls on before the highlight menu goes (LabApp's selection menu). */
 
+/** The new reader: the longest its companion edition waits for an idle moment after the first page (ms). */
+const NR_COMPARE_IDLE_TIMEOUT_MS = 2000
+
 /** The new reader: how long a ribbon line with no link stays (NEW-BEHAVIOUR.md N-47, designer default). */
 const NR_LINE_LEAVES_MS = 6000
 
@@ -603,7 +611,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // a book's first opening from the library (the hand-off's `firstOpening`) lands on chapter 1's first page, full screen,
   // with the title page facing it on the spread ('land'; `fresh` until the first turn: no place is written, R-048).
   // 'open': the title page (phone) and the introduction in front, one turn back from there; on a layout with no landing
-  // spread (the margin reader, Compare) the first opening lands on them instead (`first`). Null with the switch off.
+  // spread (the margin reader, Compare, and since the owner ruling of 10 Dec 2026 the phone and one pane) the first
+  // opening lands on them instead (`first`). Null with the switch off.
   const [nrFront, setNrFront] = useState<{ mode: 'open'; startAtEnd: boolean; first?: boolean } | { mode: 'land'; fresh: boolean } | null>(
     () => newReader && !source && !userBook && !FREE_MODE && firstOpeningForPage() ? { mode: 'land', fresh: true } : null)
   const nrFrontOpenRef = useRef(false)
@@ -714,7 +723,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const savedMode = labBookSavedReaderMode(bookId)
     const linked = readerHandoff ? deepLinkViewForPage() : null
     const device = desktopLayoutDevice()
-    const layout = initialDesktopReaderLayout({ bookId, search: linked ? `?view=${linked}` : (search ?? window.location.search), savedMode, device })
+    const layout = initialDesktopReaderLayout({ bookId, search: linked ? `?view=${linked}` : (search ?? window.location.search), savedMode, device, newReader })
     const phoneCompare = initialLabCompareView({ profile: 'phone', stored: readStoredCompareView('phone', bookId), savedMode })
     return handheldMarginFor(device, layout, phoneCompare)
   })
@@ -849,7 +858,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const desktopLayoutSearch = search ?? (typeof window !== 'undefined' ? window.location.search : '')
   const initialDesktopLayout = () => initialDesktopReaderLayout({
     bookId: desktopLayoutBookId, search: deepLinkDesktopView ? `?view=${deepLinkDesktopView}` : desktopLayoutSearch, kind: userBook?.kind, hex: userBook?.hex,
-    savedMode: labBookSavedReaderMode(desktopLayoutBookId),
+    savedMode: labBookSavedReaderMode(desktopLayoutBookId), newReader,
   })
   const [desktopCompareActive, setDesktopCompareActive] = useState(() => sharedReader ? initialDesktopLayout() === 'compare' : deepLinkDesktopView ? deepLinkDesktopView === 'compare' : initialCompareView('desktop'))
   const [privateDesktopClassic, setPrivateDesktopClassic] = useState(() => sharedReader ? initialDesktopLayout() === 'two-page' : new URLSearchParams(desktopLayoutSearch).get('view') === 'two-page')
@@ -858,10 +867,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!sharedReader || desktopLayoutBookRef.current === desktopLayoutBookId) return
     desktopLayoutBookRef.current = desktopLayoutBookId
     // An in-page book switch must derive that book's layout, never inherit the outgoing one.
-    const layout = initialDesktopReaderLayout({ bookId: desktopLayoutBookId, kind: userBook?.kind, hex: userBook?.hex, savedMode: labBookSavedReaderMode(desktopLayoutBookId) })
+    const layout = initialDesktopReaderLayout({ bookId: desktopLayoutBookId, kind: userBook?.kind, hex: userBook?.hex, savedMode: labBookSavedReaderMode(desktopLayoutBookId), newReader })
     setDesktopCompareActive(layout === 'compare')
     setPrivateDesktopClassic(layout === 'two-page')
-  }, [desktopLayoutBookId, sharedReader, userBook?.hex, userBook?.kind])
+  }, [desktopLayoutBookId, newReader, sharedReader, userBook?.hex, userBook?.kind])
   const desktopLayoutNow: DesktopReaderLayout = desktopCompareActive ? 'compare' : privateDesktopClassic ? 'two-page' : 'margin'
   // The layout this device reads the book in now: the reader's choice for the
   // book, else the device's default (an iPad turned sideways reads Two-page,
@@ -872,7 +881,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!sharedReader) return { layout: desktopLayoutNow, chosen: true }
     const search = deepLinkDesktopView ? `?view=${deepLinkDesktopView}` : (typeof window !== 'undefined' ? window.location.search : '')
     const chosen = chosenDesktopReaderLayout({ bookId: desktopLayoutBookId, search, kind: userBook?.kind, hex: userBook?.hex, savedMode: labBookSavedReaderMode(desktopLayoutBookId) })
-    return chosen ? { layout: chosen, chosen: true } : { layout: defaultDesktopReaderLayout(device), chosen: false }
+    return chosen ? { layout: chosen, chosen: true } : { layout: defaultDesktopReaderLayout(device, { kind: userBook?.kind, newReader }), chosen: false }
   }
   useEffect(() => {
     if (deepLinkDesktopView) storeCompareView('desktop', compareViewBookId, deepLinkDesktopView === 'compare')
@@ -1046,6 +1055,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const desktopUnitAnchorsRef = useRef(new Map<string, MarginSourceAnchor>())
   const desktopDraftsRef = useRef<Record<string, string>>({})
   const desktopNoteConversionRef = useRef(new Map<number, { highlightId?: string; created?: boolean; chapterNumber?: number; text: string }>())
+  // The new reader's Ask cards of this chapter (newReader/ai, R-101): a typed Ask about a passage is saved with its
+  // passage, as the margin's Ask is, once its answer is complete (Anders, 10 Dec 2026: "Ask should also land in the margin").
+  const nrAskCardsRef = useRef<Extract<PhoneCard, { kind: 'ask' }>[]>([])
   const [desktopOpenId, setDesktopOpenId] = useState<string | null>(null)
   // The new reader (newReader/marking, slice S3): the note card open on the spread (its mark and the page part it
   // opened from), and the quiet undo line after a removal (R-111).
@@ -1086,7 +1098,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // (Contents, search, another chapter) or once they read on at the destination
   // (a page turn or a scroll of their own). The landing itself is none of these.
   const [notebookReturn, setNotebookReturn] = useState<(ContentsPlace & { bookId: string; editionKey: string }) | null>(null)
-  const [contentsTarget, setContentsTarget] = useState<(ContentsPlace & { bookId: string; navigation: number; chapterOnly?: boolean; chat?: ChatConversation; flash?: PhoneCardRange['range'] }) | null>(null)
+  const [contentsTarget, setContentsTarget] = useState<(ContentsPlace & { bookId: string; navigation: number; within?: boolean; chapterOnly?: boolean; chat?: ChatConversation; flash?: PhoneCardRange['range'] }) | null>(null)
   const [fullscreen, setFullscreen] = useState(false)
   const [readerControlsVisible, setReaderControlsVisible] = useState(true)
   const [superMenuOpen, setSuperMenuOpen] = useState(false)
@@ -1157,6 +1169,39 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     direction: 'next' | 'previous'
     nonce: number
   } | null>(null)
+  // The new reader's spread: a page turn into another chapter (goNext, goPrev) holds the old spread over the book
+  // (`nrTurnHold`, NrLeafTurn) until the chapter it goes to has arrived and settled, then turns it like any other page
+  // (owner, 10 Dec 2026). The ref names the chapter awaited; nothing here touches the place. Null with the switch off.
+  const [nrTurnHold, setNrTurnHold] = useState<{ direction: 'next' | 'previous'; nonce: number } | null>(null)
+  const nrChapterTurnRef = useRef<{ chapter: number; direction: 'next' | 'previous' } | null>(null)
+  const nrChapterTurnOnRef = useRef(false)
+  // While the old spread is held and then turns, the bar's chapter and the foot's figures stay those of the spread on
+  // screen; they change as the leaf comes down (read-through 10 Dec 2026, bug 18: the header and "% of chapter" named
+  // the new chapter while the old spread still stood). Each render leaves its own in `nrShownChromeRef`.
+  const nrShownChromeRef = useRef<{ chapter: string; foot: unknown } | null>(null)
+  const [nrHeldChrome, setNrHeldChrome] = useState<{ chapter: string; foot: unknown } | null>(null)
+  const nrHeldChromeTimer = useRef(0)
+  const releaseNrHeldChrome = useCallback((after = 0) => {
+    window.clearTimeout(nrHeldChromeTimer.current)
+    if (!after) { setNrHeldChrome(null); return }
+    nrHeldChromeTimer.current = window.setTimeout(() => setNrHeldChrome(null), after)
+  }, [])
+  useEffect(() => () => window.clearTimeout(nrHeldChromeTimer.current), [])
+  const cancelNrChapterTurn = useCallback(() => {
+    if (!nrChapterTurnRef.current) return
+    nrChapterTurnRef.current = null
+    setNrTurnHold(null)
+    releaseNrHeldChrome()
+  }, [releaseNrHeldChrome])
+  const requestNrChapterTurn = useCallback((chapter: number, direction: 'next' | 'previous') => {
+    if (!nrChapterTurnOnRef.current) return
+    nrChapterTurnRef.current = { chapter, direction }
+    setNrHeldChrome(current => current ?? nrShownChromeRef.current)
+    // At the latest when NrLeafTurn lifts a hold no turn followed (its HOLD_MS), the bar names the chapter shown.
+    window.clearTimeout(nrHeldChromeTimer.current)
+    nrHeldChromeTimer.current = window.setTimeout(() => setNrHeldChrome(null), 2600)
+    setNrTurnHold(current => ({ direction, nonce: (current?.nonce ?? 0) + 1 }))
+  }, [])
   // The new reader: a chapter whose text is still on its way after 400 ms (N-11; NrLoadingLeaf). Null with the switch off.
   const [nrLoadingChapter, setNrLoadingChapter] = useState<{ number: number; title: string } | null>(null)
   // The new reader's edition panel under the bar's edition part (S7, rule 15.9; F295). Null with the switch off.
@@ -1237,6 +1282,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const wordsPerPageRef = useRef<{ wordsPerPage: number; leafHeight: number; stored?: boolean } | null>(null)
   const storedCapacityRef = useRef('')
   const progressTotalRef = useRef<{ key: string; total: number } | null>(null)
+  /** The new reader: words per leaf first measured for each leaf geometry this visit, so a layout round trip (spread →
+   *  margin → spread) comes back to the same figure, and with it the same folios (read-through bug 6). */
+  const nrLeafCapacityMemoRef = useRef(new Map<string, number>())
+  /** The new reader's spread folios (newReader/core/folios.ts). */
+  const nrFolioChainRef = useRef<ReturnType<NonNullable<typeof nr>['nrFolioChain']> | null>(null)
+  /** The spread's fixed page measure for folios (LabLeafCapacity.folioWordsPerLine), the first taken in this layout and type. */
+  const nrFolioMeasureRef = useRef<{ key: string; measure: { wordsPerLine: number; linesPerLeaf: number } } | null>(null)
   /** Words one desktop leaf holds, measured from the layout by the paginator. */
   const [desktopLeafCapacity, setDesktopLeafCapacity] = useState<LabLeafCapacity | null>(null)
   const playbackInterruptedRef = useRef<() => boolean>(() => false)
@@ -1461,8 +1513,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // preference first and the text a moment later; until that text is on screen the place still counts the outgoing
   // edition's paragraphs, and is saved as that edition's (a coherent tuple), never as the incoming one's.
   const shownEditionKey = chapterEditionKey(book.paragraphs)
-  const placeEditionKey = shownEditionKey && shownEditionKey !== prefs.primaryEdition && (book.bookId || 'bible') !== 'bible'
-    && [shownEditionKey, prefs.primaryEdition].some(key => allBookEditions.find(edition => edition.key === key)?.aligned === false)
+  // Bible editions are all marked aligned, but a Psalm has 20 paragraphs in one and 2 in another: their places are
+  // numbered in the edition on screen too (read-through bug 4, 10 Dec 2026: "psalms 23:9:3" was saved as King James).
+  const placeEditionKey = shownEditionKey && shownEditionKey !== prefs.primaryEdition
+    && ((book.bookId || 'bible') === 'bible' || [shownEditionKey, prefs.primaryEdition].some(key => allBookEditions.find(edition => edition.key === key)?.aligned === false))
     ? shownEditionKey
     : prefs.primaryEdition
   const placeEditionKeyRef = useRef(placeEditionKey)
@@ -1616,6 +1670,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // How the desktop spread pairs its pages, for the voice's jumps (spreadIndexForPlace): set each render once the
   // chapter's opening side is known (below, next to openingOnRight).
   const spreadPairingRef = useRef<{ spread: boolean; firstPageOnRight: boolean }>({ spread: false, firstPageOnRight: false })
+  /** The new reader's spread: the first page index on a left-hand page in the chapter shown (null elsewhere). */
+  const nrSpreadFirstLeftRef = useRef<number | null>(null)
+  /** The new reader's spread: for each chapter of the book open, whether its first page stands on the right this visit. */
+  const nrPageZeroSideRef = useRef<{ book: string; right: Map<number, boolean> }>({ book: '', right: new Map() })
   /**
    * The page index to show a place the voice jumps to (a tapped word, Back to the voice, Play from a word chosen
    * while paused): on the desktop spread the pairing of pages is kept, so a right page never becomes a left page
@@ -2054,22 +2112,38 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     ownerId: userBook ? null : authToken !== undefined ? (authToken ? (authUser?.id ?? null) : null) : undefined,
     interactedRef: interactionRef,
     onMovedBack: (further) => { furtherPlaceSeenRef.current = false; nrMovedBackRef.current = true; setFurtherPlace(further) },
-    onResolvedPlace: (place) => {
-      nrNoteLateMove(place.sequentialChapter, place.paragraphIndex)
-      resumedPlaceRef.current = { chapterNumber: place.sequentialChapter, paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
-      restorePlaceRef.current = { paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
-      watchRestore(restorePlaceRef.current, labRestoreChapterKey(book.bookId, book.chapterNumber))
-      placeRef.current = { paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
-      setContinuousAnchor(placeRef.current)
-      restorePageRef.current = null
-      // On a head-first map the full map restores it (applyNativePages).
-      if (pagesStableRef.current && readingPagesRef.current.length > 0 && !headFirstPending(nativeHeadOnlyRef.current)) {
-        const idx = pageIndexForPlace(readingPagesRef.current, place.paragraphIndex, place.wordIndex)
-        restorePlaceRef.current = null
-        pageAnchorRef.current = { paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
-        readingPageIndexRef.current = idx
-        setReadingPageIndex(idx)
+    onResolvedPlace: (resolved) => {
+      const apply = (place: { sequentialChapter: number; paragraphIndex: number; wordIndex: number }) => {
+        nrNoteLateMove(place.sequentialChapter, place.paragraphIndex)
+        resumedPlaceRef.current = { chapterNumber: place.sequentialChapter, paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
+        restorePlaceRef.current = { paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
+        watchRestore(restorePlaceRef.current, labRestoreChapterKey(book.bookId, book.chapterNumber))
+        placeRef.current = { paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
+        setContinuousAnchor(placeRef.current)
+        restorePageRef.current = null
+        // On a head-first map the full map restores it (applyNativePages).
+        if (pagesStableRef.current && readingPagesRef.current.length > 0 && !headFirstPending(nativeHeadOnlyRef.current)) {
+          const idx = pageIndexForPlace(readingPagesRef.current, place.paragraphIndex, place.wordIndex)
+          restorePlaceRef.current = null
+          pageAnchorRef.current = { paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
+          readingPageIndexRef.current = idx
+          setReadingPageIndex(idx)
+        }
       }
+      // A Bible place this edition does not have (read-through bug 4): at once the nearest place there is, then its
+      // verse once the other editions' chapter is read, unless the reader has moved meanwhile.
+      const shown = book
+      if ((shown.bookId || 'bible') === 'bible' && shown.paragraphs.length && !placeInText(shown.paragraphs, resolved)) {
+        const near = { ...nearestPlace(shown.paragraphs, resolved), sequentialChapter: resolved.sequentialChapter }
+        apply(near)
+        void bibleRestoreRepair(shown, resolved).then(repair => {
+          if (!repair || shownBookRef.current.paragraphs !== shown.paragraphs) return
+          if (placeRef.current.paragraphIndex !== near.paragraphIndex || placeRef.current.wordIndex !== near.wordIndex) return
+          apply({ ...repair.place, sequentialChapter: resolved.sequentialChapter })
+        })
+        return
+      }
+      apply(resolved)
     },
     onRemoteResume: (place) => {
       // The place names the book to load: a biblical pin is the Bible, a
@@ -2130,18 +2204,46 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   userPlaceBookRef.current = book
   // The place last handed on to be saved: the voice's word is never saved twice (labListenPlace.ts).
   const lastPlaceNoteRef = useRef<ListenPlace | null>(null)
+  // Continue lists a book after three page turns in it (preReader/continueGate.ts, Anders 10 Dec 2026).
+  // A turn here is each page turn the reader makes (goNext, goPrev) and, in the Margin reader, each
+  // three quarters of a screen they scroll. Only the listing waits: the place is saved as always.
+  const countContinueTurn = useCallback(() => { noteContinueTurn(userPlaceBookRef.current.bookId || 'bible') }, [])
+  // A book read before that rule stays on Continue: before this visit's first place for it is
+  // written (which is newer than the rule), its older stored place marks it listed. Until a stored
+  // place is there (the account's record not yet taken in), it is looked at again.
+  const continueKeptRef = useRef(new Set<string>())
+  const keepContinueOnce = () => {
+    const current = userPlaceBookRef.current
+    const listId = current.bookId || 'bible'
+    if (continueKeptRef.current.has(listId)) return
+    const own = userBook && userBook.bookId === listId ? userBook.hex : null
+    const positionKey = current.bookId && current.bookId !== 'bible' ? current.bookId : biblicalBookId(current.headerBook)
+    const prior = own ? ownPlaceAt(own) : readLabPositionLocal().books[positionKey]?.updatedAt
+    // Called with no place too: the gate then begins before the first place this visit writes.
+    keepContinueListing(listId, prior)
+    if (prior) continueKeptRef.current.add(listId)
+  }
   const notePlace = useCallback<typeof positionSync.notePlace>((reason, at) => {
     // A restore that has not landed is retried, never saved as the page on screen.
     const watch = restoreWatchRef.current
     if (watch && holdPlaceWrite({ watch, reason, interactions: interactionCountRef.current, landed: restoreLanded(watch, restoreViewNow()) })) return
     if (reason !== 'hide' && !placeWritesSuspended) {
+      keepContinueOnce()
       lastPlaceNoteRef.current = {
         sequentialChapter: at?.sequentialChapter ?? userPlaceBookRef.current.chapterNumber,
         paragraphIndex: at?.paragraphIndex ?? placeRef.current.paragraphIndex,
         wordIndex: at?.wordIndex ?? placeRef.current.wordIndex,
       }
     }
-    if (!userBook) { positionSync.notePlace(reason, at); return }
+    if (!userBook) {
+      // A Bible place that names no word of the text on screen (another edition's numbering: read-through bug 4,
+      // 10 Dec 2026) would sync a place no device can open. It is not written; the next place the reader shows is.
+      const shown = shownBookRef.current
+      if (reason !== 'hide' && (at?.sequentialChapter === undefined || at.sequentialChapter === shown.chapterNumber)
+        && !biblePlaceWritable(shown, { paragraphIndex: at?.paragraphIndex ?? placeRef.current.paragraphIndex, wordIndex: at?.wordIndex ?? placeRef.current.wordIndex })) return
+      positionSync.notePlace(reason, at)
+      return
+    }
     if (reason === 'hide') { flushOwnPlaces(); return }
     if (placeWritesSuspended) return
     const current = userPlaceBookRef.current
@@ -2233,12 +2335,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!(prefs.compareOpen && prefs.compareEdition === editionKey)) sheetPrefs({ ...prefs, compareEdition: editionKey, compareOpen: true, compareChosen: true })
     setNrCompareAsked(n => n + 1)
   }
-  // "Read both side by side" (mock C3): straight into Compare with the stored partner, or the only one; else the picker.
+  // "Read both side by side" always opens Compare's chooser, hanging from the edition part, so the reader picks the
+  // pair; with one partner it opens with that partner chosen, so one press on Compare confirms (the owner's ruling of
+  // 10 Dec 2026, item 2: it was straight into Compare with the stored partner).
   const nrSideBySide = () => {
-    const stored = nrComparePartnerKeys.includes(prefs.compareEdition) ? prefs.compareEdition : null
-    const only = nrComparePartnerKeys.length === 1 ? nrComparePartnerKeys[0] : null
-    if (stored || only) nrOpenCompare((stored || only)!)
-    else { setSuperMenuOpen(false); setCompareFromLayout(true); setSuperSheet('compareEdition') }
+    setSuperMenuOpen(false); setNrEditionOpen(false); setCompareFromLayout(false); setNrSheetOrigin('edition'); setSuperSheet('compareEdition')
+  }
+  // The single layout the reader came to Compare from, so leaving Compare returns to it (the owner's ruling of 10 Dec
+  // 2026, item 3). A book opened straight in Compare leaves it for the margin reader.
+  const nrBeforeCompareRef = useRef<'margin' | 'two-page'>('margin')
+  if (!desktopCompareActive) nrBeforeCompareRef.current = privateDesktopClassic ? 'two-page' : 'margin'
+  // In Compare the edition panel's rows read one edition: Compare closes at the reader's place (the layout switch
+  // carries it) and the chosen edition is read alone, as production's Main version choice keeps the paragraph.
+  const nrReadOneEdition = (key: string) => {
+    chooseSharedDesktopLayoutRef.current(nrBeforeCompareRef.current)
+    if (key !== prefs.primaryEdition) sheetPrefs(labPrefsForMainEdition(prefs, key, book.bookId || 'bible', bookEditions, getBook(book.bookId || 'bible')?.year))
   }
   const chooseSharedDesktopLayout = (layout: 'margin' | 'two-page' | 'compare') => {
     if (layout === 'compare' && !desktopCompareEnabled) {
@@ -2344,7 +2455,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       ? { has: key => bibleEditionHasChapter(key, book.chapterNumber), corresponds: key => bibleVerseNumbersCorrespond(prefs.primaryEdition, key, book.chapterNumber) }
       : null, uiLang === 'da').partners.map(edition => edition.key)
     : []
-  const desktopCompareChoiceAvailable = nr ? nrComparePartnerKeys.length > 0 : desktopCompareChoiceAvailableOff
+  // Aa › Layout offers Compare whenever the book has two editions that line up, whichever is read (the owner's ruling
+  // of 10 Dec 2026, item 4); its chooser then names the partners of the edition read, or says none lines up with it.
+  const desktopCompareChoiceAvailable = nr
+    ? nrComparePartnerKeys.length > 0 || (!showPhoneChrome && !privateBook && (book.bookId || 'bible') !== 'bible' && nr.nrBookHasComparePair(bookEditions, uiLang === 'da'))
+    : desktopCompareChoiceAvailableOff
   // The new reader (S7; Q-S7-43, from the owner's ruling of 9 Dec 2026, item 11): Compare never pairs editions whose
   // paragraphs do not line up, so a stored choice of such a pair (made before the ruling) silently becomes None, as
   // choosing None does; there is no greyed Compare row. Desktop only, where Compare is chosen. The Bible's
@@ -2509,6 +2624,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         added,
         // My shelf's removals, as the library last synced them here (readingNow.ts).
         membership: readShelfMembership(viewer),
+        // Only books read enough to be listed (continueGate.ts).
+        continued: readContinueGate(viewer),
       })
     } catch {
       return []
@@ -2551,7 +2668,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // another device) follow, exactly as the library lists them (ownSync.ts).
     let ownSettled = false
     void readOwnShelf(owner)
-      .then(books => { if (!ownSettled) { ownRows = ownQuickBookRows(ownReadingNow(books)); paint() } }, () => {})
+      .then(books => { if (!ownSettled) { ownRows = ownQuickBookRows(ownContinueReading(books, readContinueGate(owner))); paint() } }, () => {})
     // Refresh removals even when this browser enters the reader directly,
     // without first visiting the Library that normally syncs membership.
     const membershipReady = loadShelfMembership().catch(() => null)
@@ -2756,25 +2873,41 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const hyphensSettled = hyphenLang
       ? Promise.race([loadHyphenator(hyphenLang), new Promise<void>(resolve => window.setTimeout(resolve, LAB_HYPHENATION_WAIT_MS))])
       : null
+    const compareAfterFirstPage = !firstPageShownRef.current && !compareOnScreenRef.current
+    // The new reader: the companion edition waits for the first page and an idle moment, or for the edition menu or
+    // Compare (the release effect below); today's reader asks for it as soon as the main text is in.
+    const compareWhen = newReader && compareAfterFirstPage && compareEditionKey ? nrCompareGate() : undefined
     withTextRetries(() => loadLabBookSource({
         readingFirst: true,
       bookId: activeBookId,
       chapterNumber: wanted,
       primaryEditionKey,
       compareEditionKey,
-      compareAfterFirstPage: !firstPageShownRef.current && !compareOnScreenRef.current,
+      compareAfterFirstPage,
+      compareWhen,
       audioEditionKey: bookEditions.some(edition => edition.key === audioEditionKey && edition.hasAudio) ? audioEditionKey : undefined,
     }), () => !cancelled && navigation === chapterNavigationRef.current).then(loaded => hyphensSettled ? hyphensSettled.then(() => loaded) : loaded)
     // The book's edition anchors, for a switch between editions whose paragraphs do not line up (cached per book).
-    .then(loaded => (activeBookId === 'bible' ? [loaded, null] as const : loadEditionAnchors(activeBookId).then(anchors => [loaded, anchors] as const, () => [loaded, null] as const)))
-    .then(([loaded, anchorFile]) => {
+    // The Bible has none: its editions share verses (labVersePlace.ts). There a saved place this edition does not have
+    // (one synced before edition changes carried places by verse) is read at its verse first (bibleRestoreRepair).
+    .then(loaded => (activeBookId === 'bible'
+      ? bibleRestoreRepair(loaded, restoreTargetFor(restorePlaceRef.current, labRestoreChapterKey(loaded.bookId, loaded.chapterNumber))).then(repair => [loaded, null, repair] as const)
+      : loadEditionAnchors(activeBookId).then(anchors => [loaded, anchors, null] as const, () => [loaded, null, null] as const)))
+    .then(([loaded, anchorFile, bibleRepair]) => {
       if (cancelled || navigation !== chapterNavigationRef.current) return
       // Bible's legacy loader has a Genesis fallback for network failures;
       // never let that replace a requested Bible chapter. Generic books may
       // safely normalize an invalid saved chapter to their own first chapter.
       if (activeBookId === 'bible' && loaded.chapterNumber !== wanted && wanted !== 1) return
-      const loadedTarget = restoreTargetFor(restorePlaceRef.current, labRestoreChapterKey(loaded.bookId, loaded.chapterNumber))
-      if (loadedTarget) {
+      const loadedKey = labRestoreChapterKey(loaded.bookId, loaded.chapterNumber)
+      const loadedTarget = restoreTargetFor(restorePlaceRef.current, loadedKey)
+      if (loadedTarget && activeBookId === 'bible' && !placeInText(loaded.paragraphs, loadedTarget)) {
+        // Never the chapter's top: the verse the place was in, read where it exists (else the nearest place there is).
+        const place = bibleRepair?.target === loadedTarget ? bibleRepair.place : nearestPlace(loaded.paragraphs, loadedTarget)
+        restorePlaceRef.current = restoreTargetIn({ ...place }, loadedKey)
+        placeRef.current = { ...place }
+        if (restoreWatchRef.current?.chapterKey === loadedKey) watchRestore(restorePlaceRef.current, loadedKey)
+      } else if (loadedTarget) {
         const paragraphIndex = loadedTarget.paragraphIndex
         if (paragraphIndex >= loaded.paragraphs.length) {
           restorePlaceRef.current = { paragraphIndex: 0, wordIndex: 0 }
@@ -2793,10 +2926,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       const restoring = continuousReader
         ? restoreWatchRef.current?.chapterKey === labRestoreChapterKey(loaded.bookId, loaded.chapterNumber)
         : Boolean(loadedTarget)
-      if (activeBookId !== 'bible' && !restoring && fromEdition && toEdition && fromEdition !== toEdition
+      // Bible editions are all marked aligned but divide a chapter differently (a Psalm in 20 paragraphs or in 2): their
+      // places are carried by verse (labVersePlace.ts; read-through bug 4, 10 Dec 2026).
+      const bible = activeBookId === 'bible'
+      if (!restoring && fromEdition && toEdition && fromEdition !== toEdition
         && shown.bookId === loaded.bookId && shown.chapterNumber === loaded.chapterNumber
         && shown.paragraphs.length > 0 && loaded.paragraphs.length > 0
-        && !(paragraphsAlign(fromEdition) && paragraphsAlign(toEdition))) {
+        && (bible || !(paragraphsAlign(fromEdition) && paragraphsAlign(toEdition)))) {
         const left = { paragraphIndex: placeRef.current.paragraphIndex, wordIndex: placeRef.current.wordIndex }
         const count = (text: string) => tokenizeHearingWords(text).length
         const sourceCounts = shown.paragraphs.map(count)
@@ -2806,15 +2942,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           samePlace: (landed, current) => (landed.paragraphIndex === current.paragraphIndex && landed.wordIndex === current.wordIndex)
             || (pages.length > 0 && pageIndexForPlace(pages, landed.paragraphIndex, landed.wordIndex) === pageIndexForPlace(pages, current.paragraphIndex, current.wordIndex)),
         })
-        const inText = back && back.paragraphIndex < loaded.paragraphs.length ? back : null
+        const inText = back && (bible ? placeInText(loaded.paragraphs, back) : back.paragraphIndex < loaded.paragraphs.length) ? back : null
         const preface = { source: leadingPreface(shown.paragraphs), target: leadingPreface(loaded.paragraphs) }
         const targetCounts = loaded.paragraphs.map(count)
-        const anchors = inText ? null : chapterAnchorMap(anchorFile, {
+        const anchors = inText || bible ? null : chapterAnchorMap(anchorFile, {
           bookId: activeBookId, chapterNumber: loaded.chapterNumber,
           from: { edition: fromEdition, counts: sourceCounts }, to: { edition: toEdition, counts: targetCounts },
           aligned: paragraphsAlign,
         })
-        const place = inText ?? (anchors
+        const byVerse = bible && !inText ? mapPlaceByVerse(shown.paragraphs, loaded.paragraphs, left) : null
+        const place = inText ?? byVerse ?? (bible && placeInText(loaded.paragraphs, left) ? left : null) ?? (anchors
           ? mapPlaceThroughAnchors(anchors, sourceCounts, targetCounts, left)
           : mapPlaceByWords(sourceCounts, targetCounts, left, preface))
         editionSwitchPlaceRef.current = { content: loaded.paragraphs, place }
@@ -3118,6 +3255,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     enabled: continuousReader || !!nr, bookId: book.bookId || 'bible', editionKey: readerEditionKey, editions: allBookEditions,
     chapters: bookScroll && bookScrollUnitNow ? bookScrollUnitNow.chapters.map(chapter => chapter.number) : [book.chapterNumber],
     conversations: ask.conversations, highlights: highlightsApi.allHighlights, target: crossEditionTarget, targetKey: crossEditionTarget,
+    // The new reader narrows a paragraph-wide fallback to its clause, in every layout (crossClause.ts). Not in the
+    // Bible, whose editions are carried by verse and are not divided into the same clauses.
+    refine: nr && (book.bookId || 'bible') !== 'bible' ? nr.refineCrossEditionRange : undefined,
   })
   /** A conversation as the margin shows it: a card of another edition with its anchor in this one. */
   const inReaderEdition = (item: ChatConversation) => crossEdition.cards.get(item.id) ?? item
@@ -3134,6 +3274,26 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       ? [{ id: item.id, chapterNumber: item.chapterNumber, paragraphIndex: item.card.anchor.paragraphIndex, wordIndex: item.card.anchor.fromWord,
         label: `${item.card.kind.charAt(0).toUpperCase() + item.card.kind.slice(1)} · ${item.card.text || ''}` }] : [])
   }, [bookScrollUnitNow, ask.conversations, crossEdition.cards, book.bookId, book.chapterNumber, readerEditionKey])
+  // The new reader's companion edition (labSource compareWhen): released once the first page is up and the page is
+  // idle (at most NR_COMPARE_IDLE_TIMEOUT_MS later), or at once when the edition menu or Compare opens.
+  const nrCompareRelease = useRef<(() => void) | null>(null)
+  const [nrCompareWaiting, setNrCompareWaiting] = useState(0)
+  const nrCompareGate = useCallback(() => {
+    // A gate an earlier load left waiting stays shut: that load has been replaced.
+    const gate = new Promise<void>(resolve => { nrCompareRelease.current = () => { nrCompareRelease.current = null; resolve() } })
+    setNrCompareWaiting(n => n + 1)
+    return gate
+  }, [])
+  const nrCompareWanted = mobileCompareActive || nrEditionOpen || superSheet === 'mainEdition' || superSheet === 'compareEdition' || superSheet === 'editions'
+  useEffect(() => {
+    if (!nrCompareRelease.current) return
+    if (nrCompareWanted) { nrCompareRelease.current(); return }
+    if (!firstPageShown) return
+    const release = () => nrCompareRelease.current?.()
+    if (typeof window.requestIdleCallback !== 'function') { const timer = window.setTimeout(release, 0); return () => window.clearTimeout(timer) }
+    const idle = window.requestIdleCallback(release, { timeout: NR_COMPARE_IDLE_TIMEOUT_MS })
+    return () => window.cancelIdleCallback(idle)
+  }, [nrCompareWanted, firstPageShown, nrCompareWaiting])
   // The Compare edition of a cold open, once the first page is up. Only the
   // load that asked for it receives it; a newer load has its own.
   useEffect(() => {
@@ -3145,10 +3305,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     })
     return () => { cancelled = true }
   }, [book.compareLater, firstPageShown])
-  const primaryCharacters = useCharacterCards(firstPageShown && !privateBook ? book.bookId : undefined, prefs.primaryEdition)
+  // The new reader checks the cards at idle or at the first selection, once per text version (useCharacterCards).
+  const primaryCharacters = useCharacterCards(firstPageShown && !privateBook ? book.bookId : undefined, prefs.primaryEdition, newReader)
   // Verifying cards downloads their complete source edition. Do not fetch an
   // unused second book alongside the chapter when Compare is disabled.
-  const compareCharacters = useCharacterCards(firstPageShown && prefs.compareOpen && !privateBook ? book.bookId : undefined, prefs.compareEdition)
+  const compareCharacters = useCharacterCards(firstPageShown && prefs.compareOpen && !privateBook ? book.bookId : undefined, prefs.compareEdition, newReader)
   // The whole book, readable offline with no tap: main edition plus compare,
   // saved in the background once the first page is up (useLabAutoOffline.ts).
   // A reader's own books are already on this device; an added book's paid
@@ -3242,6 +3403,20 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const transportOpenRef = useRef(false)
   const mapTransportOpenRef = useRef<boolean | null>(null)
   const keepPlayingChapterRef = useRef<number | null>(null)
+  // The voice going on into the next chapter: until it speaks a word there, the voice's word is still the last one of
+  // the chapter before (useLabListen keeps it through the hand-over), and must not move or save the new chapter's
+  // place (AGENTS.md: a signal from chapter N never applies to chapter N+1). Read-through 10 Dec 2026, bug 12: on the
+  // phone ch 30's last word, 3:37, turned ch 31 to its paragraph 3 and back, and was taken as ch 31's place.
+  const followBeforeChapterRef = useRef<{ paragraphIndex: number; wordIndex: number } | null>(null)
+  const followFromChapterBefore = (follow: { kind: string; paragraphIndex?: number; wordIndex?: number }): boolean => {
+    if (keepPlayingChapterRef.current != null) return true
+    const before = followBeforeChapterRef.current
+    if (!before) return false
+    if (follow.kind === 'none') return false
+    if (follow.paragraphIndex === before.paragraphIndex && (follow.kind !== 'word' || follow.wordIndex === before.wordIndex)) return true
+    followBeforeChapterRef.current = null
+    return false
+  }
   const listenStartRef = useRef(listen.start)
   listenStartRef.current = listen.start
 
@@ -3342,6 +3517,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     if (landing === 'end') {
       nextIndex = next.length - 1
+      // The new reader's spread keeps the chapter's pairing: its last spread, the last page on the right-hand page
+      // when that is its side (read-through bug 7).
+      const firstLeft = nrSpreadFirstLeftRef.current
+      if (firstLeft != null && nr) nextIndex = nr.nrSpreadLeftIndex(nextIndex, next.length, firstLeft)
       const page = next[nextIndex]
       const anchor = pageAnchorOf(page)
       if (anchor) {
@@ -3357,7 +3536,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // rendered-page verification now that the font-settled preflight is the
     // authority; refs alone do not trigger that verification effect.
     setNativePagesRevision(revision => revision + 1)
-  }, [measuredPaging, withComparePassage, voiceJumpIndex])
+  }, [measuredPaging, withComparePassage, voiceJumpIndex, nr])
 
   /**
    * The standby map, off the critical path entirely: a ref write, no state,
@@ -3914,7 +4093,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         return
       }
       if (readingPages.length === 0) return
-      const last = readingPages.length - 1
+      // The new reader's spread lands on the chapter's last spread, its pairing kept (read-through bug 7).
+      const firstLeft = nrSpreadFirstLeftRef.current
+      const last = firstLeft != null && nr ? nr.nrSpreadLeftIndex(readingPages.length - 1, readingPages.length, firstLeft) : readingPages.length - 1
       const page = readingPages[last]
       readingPageIndexRef.current = last
       setReadingPageIndex(last)
@@ -3957,7 +4138,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       readingPageIndexRef.current = next
       return next === current ? current : next
     })
-  }, [readingPages, openAtEnd, book.chapterNumber, measuredPaging, continuousReader])
+  }, [readingPages, openAtEnd, book.chapterNumber, measuredPaging, continuousReader, nr])
 
   const chromeRef = useRef(chrome)
   chromeRef.current = chrome
@@ -4121,8 +4302,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const readingTail = chapterPageTail(readingPage)
   // Typography that reaches the page as root CSS variables; LabPassage
   // re-measures continued page tails only when it changes.
-  const layoutKeyFor = (editionKey: string) => [
-    book.chapterNumber,
+  const layoutKeyFor = (editionKey: string, chapterNumber = book.chapterNumber) => [
+    chapterNumber,
     editionKey,
     readingFont,
     readingFontSize,
@@ -4134,7 +4315,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // What the chapter heading and end draw (the simple first page, 16 Nov 2026): the first visit's line and pills, and
     // the first chapter's "Read with an angle". A change lays the chapter out again, anchored on the reader's word,
     // as a type change is, so the place never moves.
-    marginPhone || sharedReader || nr ? `${firstVisit ? 'first' : 'used'}/${!bookAngle.trim() && book.chapters[0]?.number === book.chapterNumber ? 'angle' : ''}` : '',
+    marginPhone || sharedReader || nr ? `${firstVisit ? 'first' : 'used'}/${!bookAngle.trim() && book.chapters[0]?.number === chapterNumber ? 'angle' : ''}` : '',
     // The one-time language line under the heading (labLanguageNotice.ts): its arrival lays the chapter out again,
     // anchored on the reader's word, as the first visit's line does.
     languageNotice ? `notice-${languageNotice.lang}` : '',
@@ -4365,6 +4546,43 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const applyNextOpeningPages = useCallback((pages: ChapterHearingPage[], content: string[], key: string) => {
     setNextOpeningPage(pages[0] ? { key, paragraphs: content, page: pages[0], continuation: pageAnchorOf(pages[1]) } : null)
   }, [])
+  // The new reader lays the next chapter out ahead (speed pass, 10 Dec 2026): near a chapter's end, once the reader has
+  // been still for a moment, a hidden paginator measures the next chapter as the reader will (same props, its own layout
+  // key), and the paginators' shared map (LabNativePaginator sharedChapterMap; LabDesktopPaginator) hands that map to
+  // the one that lays the chapter out after the crossing, so a crossing no longer waits on a whole-chapter layout. It
+  // writes nothing and changes no state of the reader: its pages go only to that shared map.
+  const aheadChapterNumber = nr && !book.chaptersProvisional && !initialResolving && !userBook ? nextChapterNumber : null
+  const aheadWanted = aheadChapterNumber != null && !!nextChapterTitle && readingPages.length > 0
+    && readingPageIndex >= readingPages.length - (desktopSpread ? 6 : 5)
+  const aheadKey = aheadWanted ? `${book.bookId || 'bible'}:${readerEditionKey}:${aheadChapterNumber}` : null
+  const [ahead, setAhead] = useState<{ key: string; title: string; paragraphs: string[] } | null>(null)
+  useEffect(() => {
+    if (!aheadKey || ahead?.key === aheadKey) return
+    let live = true
+    // After the reader has been still for a moment: the measurement's slices never meet a page turn in progress.
+    const timer = window.setTimeout(() => {
+      void loadChapterText({
+        bookId: book.bookId || 'bible', editionKey: readerEditionKey, chapterNumber: aheadChapterNumber!,
+        version: typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : undefined,
+      }).then(chapter => {
+        if (!live || !chapter?.paragraphs.length) return
+        setAhead({ key: aheadKey, title: nextChapterTitle!, paragraphs: chapter.paragraphs })
+      }).catch(() => {})
+    }, 1200)
+    return () => { live = false; window.clearTimeout(timer) }
+  }, [aheadKey, readingPageIndex])
+  // Measured only while the reader rests on a page: a turn unmounts the measurement at once (it never competes with
+  // the turn), and it starts again from the beginning once the reader has been still for a moment.
+  const [aheadResting, setAheadResting] = useState(false)
+  useEffect(() => {
+    setAheadResting(false)
+    if (!aheadKey) return
+    const timer = window.setTimeout(() => setAheadResting(true), 1500)
+    return () => window.clearTimeout(timer)
+  }, [aheadKey, readingPageIndex])
+  const aheadText = ahead && ahead.key === aheadKey ? ahead : null
+  const aheadCurrent = aheadResting ? aheadText : null
+  const ignoreAheadPages = useCallback(() => {}, [])
   const goNextRef = useRef<() => void>(() => {})
   // The new reader's two ends of the book (slice S6): back from chapter 1's first page into the introduction, and on
   // past the last page to The End. Each returns whether it acted; both stay null with the switch off.
@@ -4402,6 +4620,39 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     firstPageOnRight: Boolean(carriedEndingCurrent) || (!!nr && desktopSpread && !desktopCompareActive
       && book.chapters.length > 0 && book.chapterNumber === book.chapters[0].number && !book.chaptersProvisional),
   }
+  // The new reader: the chapter read on into from a facing opening (its first page stood on the right-hand page of
+  // the spread before): its spreads begin at the page after the opening (goPrev's firstAfterOpening).
+  const nrConsumed = consumedOpeningRef.current
+  const nrFacingFirstLeft = nr && desktopSpread && nrConsumed?.bookId === (book.bookId || 'bible') && nrConsumed.editionKey === readerEditionKey
+    && nrConsumed.chapterNumber === book.chapterNumber && readingPages.length > 0
+    ? pageIndexForPlace(readingPages, nrConsumed.anchor.paragraphIndex, nrConsumed.anchor.wordIndex) : null
+  // Which side the chapter's first page stands on, for this visit (read-through bugs 6 and 7). It is taken from the first
+  // settled spread of the chapter: its first page alone on the right (chapter 1, a carried ending), or the pairing the
+  // chapter opened in (at its start, at its last page, or at a saved place, whose page production shows on the left).
+  // From then on every new map keeps that pairing (a layout, type or edition change, a jump), and the folios follow it:
+  // a left-hand page even, a right-hand page odd. Showing the chapter's first page on the left puts it there again.
+  const nrSides = nrPageZeroSideRef.current
+  if (nrSides.book !== (book.bookId || 'bible')) { nrSides.book = book.bookId || 'bible'; nrSides.right.clear() }
+  const nrSpreadSettled = !!nr && desktopSpread && !desktopCompareActive && !initialResolving && !nrLoadingChapter && settleIndex === null
+    && readingPages.length > 0 && desktopMeasuredKey === desktopLayoutKey && nativeMeasuredContent === readerParagraphs && !book.chaptersProvisional
+  // Not while a landing on the chapter's last page is still to be made (a retreat): the landing sets the pairing.
+  const nrPairingDecided = nrSpreadSettled && !openAtEnd && chapterLandingRef.current !== 'end'
+  if (nrPairingDecided) {
+    // Kept as "the left-hand pages are the odd page indexes": the same as "the first page stands on the right", and for a
+    // facing opening's chapter the parity of the page its spreads begin at.
+    if (nrFacingFirstLeft != null) nrSides.right.set(book.chapterNumber, nrFacingFirstLeft % 2 === 1)
+    else if (openingOnRight) nrSides.right.set(book.chapterNumber, true)
+    else if (readingPageIndex === 0 || !nrSides.right.has(book.chapterNumber)) nrSides.right.set(book.chapterNumber, readingPageIndex % 2 === 1)
+  }
+  const nrPageZeroOnRight = nrSides.right.get(book.chapterNumber)
+    ?? (!!carriedEndingCurrent || (book.chapters.length > 0 && !book.chaptersProvisional && (book.chapterNumber === book.chapters[0].number || nrOpensPart || nrOpensBibleBook)))
+  // The chapter's first page stands on a right-hand page (a facing opening's chapter too: its opening stood there), and
+  // the first page index that stands on a left-hand page (newReader/core/folios.ts nrSpreadLeftIndex).
+  const nrChapterFirstOnRight = !!nr && desktopSpread && !desktopCompareActive && (nrFacingFirstLeft != null || nrPageZeroOnRight)
+  const nrSpreadFirstLeft = nrFacingFirstLeft ?? (nrChapterFirstOnRight ? 1 : 0)
+  // Landing on a chapter's last page keeps a pairing already seen this visit; a chapter not seen yet lands as production
+  // lands it (its last page on the left), and that pairing is the chapter's from then on.
+  nrSpreadFirstLeftRef.current = nr && desktopSpread && !desktopCompareActive && (nrFacingFirstLeft != null || nrSides.right.has(book.chapterNumber)) ? nrSpreadFirstLeft : null
   // The paragraphs on the page (or spread) in view, for an added book's Modern
   // English edition still being written (labModernEdition.ts).
   const modernSpreadPage = desktopSpread && !openingOnRight ? readingPages[readingPageIndex + 1] : undefined
@@ -4442,12 +4693,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     canNextChapter,
   }))
   const markedIndexes = useMemo(() => new Set(marks.map(mark => mark.paragraphIndex)), [marks])
+  // The new reader's spread: on a chapter's last spread "% of chapter" counts its right-hand page too, so it reads 100 %
+  // whichever page the chapter ends on (read-through bug 8: 95 %, 78 %, 59 % on a chapter ending on the right page).
+  // Every other spread keeps production's figure, the left-hand page's.
+  const nrRightPageTail = nr && desktopSpread && !openingOnRight && readingPageIndex + 1 === readingPages.length - 1
+    ? chapterPageTail(readingPages[readingPageIndex + 1]) : null
+  const shownTail = nrRightPageTail ?? readingTail
   const rawChapterProgress = labChapterProgress({
     paragraphs: readerParagraphs,
     pages: readingPages,
     pageIndex: readingPageIndex,
-    paragraphIndex: showHearing && listen.follow.kind === 'word' ? listen.follow.paragraphIndex : readingTail?.paragraphIndex,
-    wordIndex: showHearing && listen.follow.kind === 'word' ? listen.follow.wordIndex : readingTail?.to,
+    paragraphIndex: showHearing && listen.follow.kind === 'word' ? listen.follow.paragraphIndex : shownTail?.paragraphIndex,
+    wordIndex: showHearing && listen.follow.kind === 'word' ? listen.follow.wordIndex : shownTail?.to,
   })
   const chapterProgress = clampedChapterProgress(rawChapterProgress)
   askPageRef.current = { pageNumber: chapterProgress.currentPage, totalPages: chapterProgress.totalPages }
@@ -4555,13 +4812,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // A head-first map's pages after its first are stand-ins: words per page waits for the full map.
   const headFirstOnScreen = measuredPaging && nativeHeadContent === readerParagraphs && nativeMeasuredContent !== readerParagraphs
   const phoneMedian = fullPageWordCounts.length > 0 && proseChapter(book.paragraphs) && !headFirstOnScreen ? fullPageWordCounts[Math.floor(fullPageWordCounts.length / 2)] : 0
+  const capacityKey = `${readerLayoutKey}|${typeof window !== 'undefined' ? `${window.innerWidth}x${window.innerHeight}` : ''}`
+  const nrLeafMemoKey = nr && desktopPaging && desktopLeafCapacity !== null ? `${book.bookId}|${capacityKey}|${desktopLeafCapacity.leafHeight}` : null
+  if (nrLeafMemoKey !== null && !nrLeafCapacityMemoRef.current.has(nrLeafMemoKey)) nrLeafCapacityMemoRef.current.set(nrLeafMemoKey, desktopLeafCapacity!.wordsPerPage)
   const freshCapacity: { wordsPerPage: number; leafHeight: number } | null = desktopPaging && desktopLeafCapacity !== null
-    ? desktopLeafCapacity
+    ? (nrLeafMemoKey !== null ? { wordsPerPage: nrLeafCapacityMemoRef.current.get(nrLeafMemoKey)!, leafHeight: desktopLeafCapacity.leafHeight } : desktopLeafCapacity)
     : phoneMedian >= MIN_WORDS_PER_PAGE
       ? { wordsPerPage: phoneMedian, leafHeight: 0 }
       : null
   const held = wordsPerPageRef.current
-  const capacityKey = `${readerLayoutKey}|${typeof window !== 'undefined' ? `${window.innerWidth}x${window.innerHeight}` : ''}`
   if (freshCapacity !== null && (held === null || held.leafHeight !== freshCapacity.leafHeight || (held.stored && !desktopPaging))) {
     // A figure kept from an earlier visit in this layout, once shown, stays for this visit: the
     // page count never moves under the reader. The new measurement is kept for the next visit.
@@ -4582,11 +4841,39 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const measuredWordsPerPage = phoneWordsPerPage
     ?? Math.max(1, Math.round(chapterProgress.wordsTotal / Math.max(1, chapterProgress.totalPages)))
   const bookWordCount = getBook(book.bookId || 'bible')?.wordCount
+  // The chapters' words and paragraphs, for the spread's folio estimate (newReader/core/folios.ts).
+  // Exact word counts only when every chapter has one: a book loaded chapter by chapter knows the words of the chapters
+  // near the one opened, and weights that depend on which chapter was opened gave each route its own folios (bug 6).
+  // Otherwise the book's words are shared out by paragraphs, the same whichever chapter is open.
+  const nrFolioWeights = useMemo(() => {
+    const exact = book.chapters.every(chapter => typeof chapter.wordCount === 'number' && chapter.wordCount >= 0)
+    const weights = labChapterWordWeights(exact ? book.chapters : book.chapters.map(chapter => ({ number: chapter.number, paragraphCount: chapter.paragraphCount })), bookWordCount)
+    const paragraphs = new Map(book.chapters.map(chapter => [chapter.number, chapter.paragraphCount]))
+    const known = weights.some(chapter => chapter.wordCount > 0)
+    return weights.map(chapter => ({ number: chapter.number, paragraphCount: paragraphs.get(chapter.number),
+      wordCount: known ? chapter.wordCount : Math.max(1, paragraphs.get(chapter.number) ?? 1) * 80 }))
+  }, [book.chapters, bookWordCount])
   // The new reader's contents: the first page of every chapter (NEW-BEHAVIOUR.md N-04), with the folio's own
   // arithmetic, computed while contents is open and never stored. The margin reader counts 300 words to a page (D-043).
-  const nrChapterPages = useMemo(() => nrp && tocOpen
-    ? nrp.nrChapterFirstPages(book.chapters, continuousReader ? 300 : measuredWordsPerPage, bookWordCount)
-    : new Map<number, number>(), [nrp, tocOpen, book.chapters, continuousReader, measuredWordsPerPage, bookWordCount])
+  // On the spread, a chapter whose first page has a folio this visit (newReader/core/folios.ts) shows that folio, so
+  // contents and the page agree (N-04).
+  const nrChapterPages = useMemo(() => {
+    if (!nrp || !tocOpen) return new Map<number, number>()
+    const pages = nrp.nrChapterFirstPages(book.chapters, continuousReader ? 300 : measuredWordsPerPage, bookWordCount)
+    const chain = nrFolioChainRef.current
+    if (desktopSpread && !desktopCompareActive && chain?.key.startsWith(`${book.bookId || 'bible'}|`)) {
+      // The spread's own estimate (folios.ts), the one a chapter opened from here starts at: put on the side a chapter
+      // opens on (a left-hand page; the first chapter on the right-hand page 1).
+      const measure = nrFolioMeasureRef.current?.measure
+      if (nr && measure && chain.key.includes(`|${measure.linesPerLeaf}|${measure.wordsPerLine}|`)) {
+        for (const [chapter, base] of nr.nrFolioBases(nrFolioWeights, measure, chain.spans)) pages.set(chapter, nr.nrFolioOnSide(base, chapter === book.chapters[0]?.number))
+      }
+      for (const [chapter, start] of chain.starts) pages.set(chapter, start)
+    }
+    return pages
+  // nrFolioWeights and the chain are read when contents opens.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nrp, tocOpen, book.chapters, book.bookId, continuousReader, measuredWordsPerPage, bookWordCount, desktopSpread, desktopCompareActive])
   const progressInput = {
     mode: readerProgressMode,
     currentPage: chapterProgress.currentPage,
@@ -4666,7 +4953,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const readingFootLabel = modern.originalNote && footProgressLabel ? `${MODERN_WAIT_COPY.originalLabel} · ${footProgressLabel}` : footProgressLabel
 
   useEffect(() => {
-    if (!showHearing || listen.pending) return
+    if (!showHearing || listen.pending || followFromChapterBefore(listen.follow)) return
     const follow = listen.follow
     if (continuousReader) {
       if (browseWhileListeningRef.current) return
@@ -4745,7 +5032,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [listen.follow, listen.pending, readingPages, readingPageIndex, showHearing, showPhoneChrome, desktopSpread, openingOnRight, listen.clipIndex, listen.currentTime, continuousReader])
 
   useEffect(() => {
-    if (!showHearing || listen.pending || !listen.playing || browseWhileListeningRef.current) return
+    if (!showHearing || listen.pending || !listen.playing || browseWhileListeningRef.current || followFromChapterBefore(listen.follow)) return
     const follow = listen.follow
     if (follow.kind !== 'word' && follow.kind !== 'paragraph') return
     if (!showPhoneChrome && (followOnReadingPage(follow, readingPages, readingPageIndexRef.current) || desktopSpread && !openingOnRight && followOnReadingPage(follow, readingPages, readingPageIndexRef.current + 1))) return
@@ -4769,7 +5056,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     place: placeRef.current,
     following: showHearing && !listen.pending,
     browsing: browseWhileListeningRef.current,
-    changingChapter: keepPlayingChapterRef.current != null,
+    changingChapter: keepPlayingChapterRef.current != null || followFromChapterBefore(listen.follow),
     listening: { bookId: listenSource.bookId, chapterNumber: listenSource.chapterNumber },
     shown: { bookId: book.bookId || 'bible', chapterNumber: book.chapterNumber },
   })
@@ -5135,6 +5422,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   const goToPage = useCallback((index: number) => {
     cancelHeadFirstTurn()
+    cancelNrChapterTurn()
     setRecentChapterReturn(null)
     mobileCompareReturnPlaceRef.current = null
     chapterNavigationRef.current += 1
@@ -5174,7 +5462,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       placeRef.current = primaryAnchor
       notePlace('page-turn', primaryAnchor)
     }
-  }, [cancelHeadFirstTurn, commitUnsettledNav, listen, mobileCompareActive, notePlace, primaryAnchorFor])
+  }, [cancelHeadFirstTurn, cancelNrChapterTurn, commitUnsettledNav, listen, mobileCompareActive, notePlace, primaryAnchorFor])
 
   const handleMobileCompare = useCallback(() => {
     if (!mobileCompareEnabled) return
@@ -5294,6 +5582,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The new reader's "try again" on a chapter that failed to load (S7b, N-64): the chapter asked for, and where.
   const nrFailedChapterRef = useRef<{ number: number; landing: 'start' | 'end' } | null>(null)
   const browseToChapter = useCallback(async (number: number, landing: 'start' | 'end', continuation?: { paragraphIndex: number; wordIndex: number }) => {
+    cancelNrChapterTurn()
     setRecentChapterReturn(null)
     setNotebookReturn(null)
     const navigation = ++chapterNavigationRef.current
@@ -5363,9 +5652,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     setBook(loaded)
     setOpenAtEnd(landing === 'end')
-  }, [book.bookId, bookEditions, listen.playing, notePlace, prefs.compareEdition, prefs.compareOpen, prefs.primaryEdition, audioEditionKey])
+  }, [book.bookId, bookEditions, cancelNrChapterTurn, listen.playing, notePlace, prefs.compareEdition, prefs.compareOpen, prefs.primaryEdition, audioEditionKey])
 
   const goToChapter = useCallback(async (number: number, landing: 'start' | 'end', preserveAudioSession = false, continuation?: { paragraphIndex: number; wordIndex: number }, scrolledInto = false) => {
+    cancelNrChapterTurn()
     setRecentChapterReturn(null)
     // A chapter adopted from the book scroll's reading line is not a choice;
     // the scroll that reached it already dismissed the offer (onUserBrowse).
@@ -5479,7 +5769,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     setBook(loaded)
     setOpenAtEnd(landing === 'end')
-  }, [book.bookId, bookEditions, listen, notePlace, prefs.compareEdition, prefs.compareOpen, prefs.primaryEdition, audioEditionKey])
+  }, [book.bookId, bookEditions, cancelNrChapterTurn, listen, notePlace, prefs.compareEdition, prefs.compareOpen, prefs.primaryEdition, audioEditionKey])
 
   nextChapterAudioRef.current = () => {
     // Only where the chapter-complete handler below continues: the chapter
@@ -5526,6 +5816,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const target = keepPlayingChapterRef.current
     if (target == null || target !== book.chapterNumber) return
     keepPlayingChapterRef.current = null
+    const before = listen.follow
+    followBeforeChapterRef.current = before.kind === 'word' ? { paragraphIndex: before.paragraphIndex, wordIndex: before.wordIndex }
+      : before.kind === 'paragraph' ? { paragraphIndex: before.paragraphIndex, wordIndex: -1 } : null
     setReturnTo('hearing')
     returnToRef.current = 'hearing'
     setChrome('hearing')
@@ -5604,6 +5897,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (modernBlocksNextRef.current) return
     setNotebookReturn(null)
     if (continuousReader && !chapterCoverTitle) {
+      countContinueTurn()
       const next = nextLabChapter(book.chapters, book.chapterNumber)
       if (!temporaryHold) markChapterFinished(book.chapterNumber)
       if (next != null) void goToChapter(next, 'start')
@@ -5623,6 +5917,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       }
       return
     }
+    countContinueTurn()
     quietDesktopAfterTurn()
     if (chapterCoverTitle) {
       if (book.paragraphs.length === 0) return
@@ -5666,14 +5961,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       if (nrHalfTitleFacingRef.current) nrHalfTitleRef.current.faced = target
       if (listen.playing) void browseToChapter(target, 'start', continuation)
       else void goToChapter(target, 'start', false, continuation)
+      // The new spread turns into the next chapter as it turns any page (NrLeafTurn).
+      if (desktopSpread) requestNrChapterTurn(target, 'next')
     } else nrTurnPastEndRef.current?.()
-  }, [book.chapterNumber, book.chapters, book.paragraphs.length, browseToChapter, chapterCoverTitle, goToChapter, goToPage, listen.playing, markChapterFinished, temporaryHold, desktopSpread, quietDesktopAfterTurn, nextChapterOpening, nextOpeningPage, openingOnRight, continuousReader])
+  }, [book.chapterNumber, book.chapters, book.paragraphs.length, browseToChapter, chapterCoverTitle, goToChapter, goToPage, listen.playing, markChapterFinished, temporaryHold, desktopSpread, quietDesktopAfterTurn, nextChapterOpening, nextOpeningPage, openingOnRight, continuousReader, requestNrChapterTurn, countContinueTurn])
 
   goNextRef.current = goNext
 
   const goPrev = useCallback(() => {
     cancelHeadFirstTurn()
     setNotebookReturn(null)
+    countContinueTurn()
     quietDesktopAfterTurn()
     if (continuousReader && !chapterCoverTitle) {
       const previous = prevLabChapter(book.chapters, book.chapterNumber)
@@ -5720,6 +6018,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           : goToChapter(target, previousAnchor ? 'start' : 'end', false, previousAnchor ?? undefined)
         // This is a backward landing, not an opening consumed on the next leaf.
         void move.then(() => { consumedOpeningRef.current = null })
+        requestNrChapterTurn(target, 'previous')
       }
       return
     }
@@ -5729,8 +6028,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (prev != null) {
       if (listen.playing) void browseToChapter(prev, 'end')
       else void goToChapter(prev, 'end')
+      // The new spread turns back into the chapter before as it turns any page (NrLeafTurn).
+      if (desktopSpread) requestNrChapterTurn(prev, 'previous')
     }
-  }, [book.bookId, book.chapterNumber, book.chapters, readerEditionKey, browseToChapter, chapterCoverTitle, goToChapter, goToPage, listen.playing, desktopSpread, quietDesktopAfterTurn, openingOnRight, carriedEndingCurrent, continuousReader, cancelHeadFirstTurn])
+  }, [book.bookId, book.chapterNumber, book.chapters, readerEditionKey, browseToChapter, chapterCoverTitle, goToChapter, goToPage, listen.playing, desktopSpread, quietDesktopAfterTurn, openingOnRight, carriedEndingCurrent, continuousReader, cancelHeadFirstTurn, requestNrChapterTurn, countContinueTurn])
 
   // Keyboard page turns, matching the classic Reader: ArrowRight / PageDown /
   // Space turn forward, ArrowLeft / PageUp turn back. Typing surfaces and open
@@ -6361,7 +6662,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setContentsConversation(chat || null)
     if (chat) interruptHearForAsk()
     if (mobileCompareActive) handleMobileCompare()
-    setContentsTarget({ ...place, bookId, navigation: chapterNavigationRef.current + (place.chapterNumber !== book.chapterNumber ? 1 : 0), chapterOnly, chat, flash })
+    setContentsTarget({ ...place, bookId, navigation: chapterNavigationRef.current + (place.chapterNumber !== book.chapterNumber ? 1 : 0), within: place.chapterNumber === book.chapterNumber, chapterOnly, chat, flash })
     if (place.chapterNumber !== book.chapterNumber) {
       if (listen.playing && !chat) void browseToChapter(place.chapterNumber, 'start')
       else {
@@ -6384,7 +6685,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const place = { paragraphIndex, wordIndex }
     const pageIndex = contentsTarget.chapterOnly ? 0 : pageIndexForPlace(readingPages, paragraphIndex, wordIndex)
     placeRef.current = place
-    if (continuousReader) setContinuousAnchor(place)
+    if (continuousReader) {
+      // A jump inside the chapter on screen is a navigation of its own, as a layout switch is: the Margin reader lands
+      // on its anchor even when that is the anchor it last landed on. Searching "Psalm 23" from further down Psalm 23
+      // set the place to 0:0 and left the page where it was (read-through 2, bug A).
+      if (contentsTarget.within) chapterNavigationRef.current += 1
+      setContinuousAnchor(place)
+    }
     pageAnchorRef.current = place
     readingPageIndexRef.current = pageIndex
     readerStateRef.current = { ...readerStateRef.current, pageIndex }
@@ -6602,6 +6909,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!readerReady) return
     firstPageShownRef.current = true
     setFirstPageShown(true)
+    // The offline worker waits for this (registerReaderOffline.ts registerReaderOfflineAfterFirstPage).
+    window.dispatchEvent(new Event(READER_FIRST_PAGE_EVENT))
     const timer = window.setTimeout(() => setFirstRevealDone(true), LAB_FIRST_REVEAL_MS)
     return () => window.clearTimeout(timer)
   }, [readerReady])
@@ -6777,7 +7086,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const continueChapterNotes = useCallback((mode: 'chat' | 'talk', title: string, beats: ChapterNotesBeat[] | null) => {
     const notes = chapterNotes
     setChapterNotes(null)
-    if (notes && beats) ask.keepExplanation(title, chapterNotesText(title, beats), Math.max(0, placeRef.current.paragraphIndex), { bookId: notes.request.bookId, chapterNumber: notes.request.chapterNumber })
+    if (notes && beats) ask.keepExplanation(title, chapterNotesText(title, beats), Math.max(0, placeRef.current.paragraphIndex), { bookId: notes.request.bookId, chapterNumber: notes.request.chapterNumber || book.chapterNumber })
     if (mode === 'chat') handleChat()
     else { ask.primeVoice(); requestAnimationFrame(() => handleTalk()) }
   }, [ask, chapterNotes, handleChat, handleTalk])
@@ -7111,6 +7420,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       setDesktopOpenId(id); setDesktopContinuationId(id.startsWith('mc_') ? id : null)
       setDesktopLiveCards(current => [...current.filter(item => desktopCardId(item) !== id), card])
     }
+    if (nrAi && card.kind === 'ask') nrAskCardsRef.current = [...nrAskCardsRef.current.filter(item => item.openedAt !== card.openedAt), card]
     if (phoneCardRef.current) closePhoneCard()
     setChapterNotes(null)
     setSuperSheet(current => (current === 'catchup' ? null : current))
@@ -7120,6 +7430,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     phoneAnswerRef.current = null
     setSharedCardSaveError(false)
     setPhoneCard(card)
+    // The new reader asks for a passage card's answer in the tap itself, not after the card has mounted: the card's
+    // own request then joins this one (useLabAsk explainSelection keeps the request in flight for the same passage).
+    nrAskEarly(card)
   }
   useLayoutEffect(() => {
     if (showPhoneChrome || !phoneCard || !['note', 'chapter-note', 'ask'].includes(phoneCard.kind)) return
@@ -7162,7 +7475,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [marginPhone, chapterNotes, superSheet])
   // A new book or chapter closes the card, as it does a selection.
   useLayoutEffect(() => {
-    desktopDraftsRef.current = {}; desktopNoteConversionRef.current.clear(); desktopUnitAnchorsRef.current.clear(); desktopUnitPositionsRef.current.clear()
+    desktopDraftsRef.current = {}; desktopNoteConversionRef.current.clear(); nrAskCardsRef.current = []; desktopUnitAnchorsRef.current.clear(); desktopUnitPositionsRef.current.clear()
     setMarginUndo(null); setNotebookCard(null); setNotebookFlash(null); setDraft(''); setPhoneNote(''); setPhoneCard(null); setDesktopLiveCards([]); setDesktopOpenId(null); setDesktopContinuationId(null); setDesktopChapterCards([]); setDesktopCatchup(false); setChapterNotes(null)
   }, [book.bookId, book.chapterNumber, authUser?.id, signedIn, authUser?.id ? undefined : authToken])
   // The card's passage stays underlined on the page while the card is open (the card does not quote it).
@@ -7307,12 +7620,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   // The new reader's notes on the spread (newReader/marking): numbers in the margin, the note card, the undo line.
   const nrPaged = !!nrMarking && !showPhoneChrome && !continuousReader
-  // Marks made in another edition, on this chapter's matching words (S7; crossEditionMarks).
-  const nrCrossRaw = useMemo(() => nr && !continuousReader ? crossEdition.highlights.filter(mark => mark.chapterNumber === book.chapterNumber && mark.kind !== 'chapter') : [],
-    [nr, continuousReader, crossEdition.highlights, book.chapterNumber])
-  // Narrowed to the clause they were made on (editions/crossClause.ts). `nr` never changes in a session, so the hook
-  // is called on every render or on none.
-  const nrCrossOnPage = nr ? nr.useNrClauseMarks(book.bookId || 'bible', highlightsApi.allHighlights, nrCrossRaw, readerParagraphs) : nrCrossRaw
+  // Marks made in another edition, on this chapter's matching words (S7; crossEditionMarks), already narrowed to the
+  // clause they were made on where production could only find their paragraph (crossClause.ts). In every layout: the
+  // margin reader drew production's whole paragraph (read-through bug 9, 10 Dec 2026).
+  const nrCrossOnPage = useMemo(() => nr ? crossEdition.highlights.filter(mark => mark.chapterNumber === book.chapterNumber && mark.kind !== 'chapter') : [],
+    [nr, crossEdition.highlights, book.chapterNumber])
   // Production's own projection (useLabHighlights) already lays such a mark over the whole paragraph; the narrowed one
   // takes its place, so a mark is drawn and numbered once.
   const nrCrossIds = new Set(nrCrossOnPage.map(mark => mark.id))
@@ -7320,7 +7632,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrNoteMarks = nrMarking ? nrWithCross(highlightsApi.highlights).filter(mark => mark.chapterNumber === book.chapterNumber && nrMarking.isNoteMark(mark)) : []
   // Every saved AI card of this book and edition has its number and names its passage, with or without its answer
   // yet (a card seeded or saved before its answer keeps its place in the numbering).
-  const nrAiAnchors = nrMarking ? ask.conversations.filter(item => item.bookId === (book.bookId || 'bible') && item.card && !item.card.gone && item.card.anchor && item.card.kind !== 'define'
+  // A card made in another edition stands at its passage in this one (crossEditionMarks; read-through bug 9: on the
+  // spread an Explain made in the original was not drawn at all in Modern English).
+  const nrAiAnchors = nrMarking ? ask.conversations.map(inReaderEdition).filter(item => item.bookId === (book.bookId || 'bible') && item.card && !item.card.gone && item.card.anchor && item.card.kind !== 'define'
     && item.card.anchor.editionKey === readerEditionKey)
     .map(item => ({ id: item.card!.id, kind: item.card!.kind as string, paragraphIndex: item.card!.anchor!.paragraphIndex, fromWord: item.card!.anchor!.fromWord, endParagraphIndex: item.card!.anchor!.endParagraphIndex, toWord: item.card!.anchor!.toWord, chapterNumber: item.card!.anchor!.chapterNumber ?? item.chapterNumber })) : []
   const nrAiAnchorsKey = nrAiAnchors.map(item => `${item.id}:${item.chapterNumber}:${item.paragraphIndex}:${item.fromWord}:${item.endParagraphIndex}:${item.toWord}`).join(',')
@@ -7335,12 +7649,20 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const raw = conversation?.messages.find(message => message.role === 'assistant')?.content ?? ''
     return raw ? answerLead(raw) : ''
   }
+  // An AI card's kind as the margin names it, in sentence case and the reader's language (owner ruling 10 Dec 2026: no
+  // all caps; the label was the kind's id drawn in small capitals).
+  const nrKindLabel = (kind: string) => {
+    const known: Record<string, ReaderCopyKey> = { explain: 'card.explain', simplify: 'card.simplify', factcheck: 'card.factcheck', counterpoint: 'card.counterpoint', define: 'card.define', ask: 'card.ask', primer: 'card.primer', summary: 'card.summary' }
+    return known[kind] ? ui(known[kind]) : kind.charAt(0).toUpperCase() + kind.slice(1)
+  }
   const nrMarginNoteItems = nrMarking && continuousReader ? (() => {
-    const notes = highlightsApi.allHighlights.filter(mark => mark.bookId === (book.bookId || 'bible') && (!mark.editionKey || mark.editionKey === readerEditionKey)
-      && mark.kind !== 'chapter' && nrMarking.isNoteMark(mark))
+    // Notes made in another edition too, at their passage in this one (crossEditionMarks; read-through bug 9: they fell
+    // back to production's folded rail cards, with no "made in" line).
+    const notes = [...highlightsApi.allHighlights.filter(mark => mark.bookId === (book.bookId || 'bible') && (!mark.editionKey || mark.editionKey === readerEditionKey)),
+      ...crossEdition.highlights].filter(mark => mark.kind !== 'chapter' && nrMarking.isNoteMark(mark))
     const all = [
       ...notes.map(mark => ({ id: mark.id, kind: 'note' as const, label: ui('nr.note.label' as ReaderCopyKey), text: (mark.note ?? '').trim(), chapterNumber: mark.chapterNumber, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord })),
-      ...nrAiAnchors.map(item => ({ id: item.id, kind: 'ai' as const, label: item.kind, text: nrAnswerOf(item.id), chapterNumber: item.chapterNumber, paragraphIndex: item.paragraphIndex, fromWord: item.fromWord })),
+      ...nrAiAnchors.map(item => ({ id: item.id, kind: 'ai' as const, label: nrKindLabel(item.kind), text: nrAnswerOf(item.id), chapterNumber: item.chapterNumber, paragraphIndex: item.paragraphIndex, fromWord: item.fromWord })),
     ]
     const chapters = [...new Set(all.map(item => item.chapterNumber))].sort((a, b) => a - b)
     return chapters.flatMap(chapter => nrMarking.numberMarks(all.filter(item => item.chapterNumber === chapter)))
@@ -7408,7 +7730,57 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     dismissSelectionPopup()
     setNrNoteOpen({ id, part: 0, created: !before.has(id) })
   } : undefined
-  const marginCatchUp = catchUpAvailable(book.chapters, book.chapterNumber)
+  // A click in the spread's outer margin beside a line (newReader/marking NrSpreadMarginNote; owner request 10 Dec 2026,
+  // as the margin reader's blank margin starts a note): the line's words get the pencil's note card, made exactly as the
+  // pencil makes it on a selection of those words (the same row, the same `created` rule when it is closed empty).
+  const nrMarginLineNote = (line: { paragraphIndex: number; fromWord: number; endParagraphIndex: number; endWord: number }) => {
+    const range = buildHighlightRange(readerParagraphs, { paragraphIndex: line.paragraphIndex, wordIndex: line.fromWord }, { paragraphIndex: line.endParagraphIndex, wordIndex: line.endWord })
+    if (!range) return
+    const before = new Set(highlightsApi.allHighlights.map(mark => mark.id))
+    const mark = highlightsApi.addOrReuse(range, lastHighlightColor(), readerEditionKey, book.chapterNumber)
+    setSelectionPopup(null)
+    setNrChoice(null)
+    setNrNoteOpen({ id: mark.id, part: 0, created: !before.has(mark.id) })
+  }
+  // Called after a neighbouring chapter is adopted (margin reader's book scroll): the newest render's paragraphs.
+  const nrMarginLineNoteRef = useRef(nrMarginLineNote)
+  nrMarginLineNoteRef.current = nrMarginLineNote
+  // The new reader's note card closed (minimise, Escape, a click in the blank margin): a note closed empty leaves
+  // nothing behind when the note made its mark (R-107; production's closePhoneCard removes only `created` marks). A
+  // highlight the reader already had stays, its note emptied.
+  const nrCloseNote = () => {
+    const open = nrNoteOpen
+    if (!open) return
+    const current = highlightsApi.allHighlights.find(item => item.id === open.id)
+    if (current && !current.note?.trim()) {
+      if (open.created) highlightsApi.remove(open.id, { undoable: false })
+      else if (current.note) highlightsApi.setNote(open.id, '')
+    }
+    setNrNoteOpen(null)
+  }
+  // Whatever closes a note card the pencil or a margin click made (its ×, Escape, another card or number opened over it,
+  // the chooser, the page being left), a card closed with no text leaves no mark behind: an empty note is never saved
+  // (read-through 10 Dec 2026, bug 1). nrCloseNote does this for its own paths; this catches every other one.
+  const nrNoteWasOpen = useRef(nrNoteOpen)
+  const nrDropEmptyCreated = useRef<(open: { id: string; created?: boolean } | null) => void>(() => {})
+  nrDropEmptyCreated.current = open => {
+    if (!open?.created) return
+    const mark = highlightsApi.allHighlights.find(item => item.id === open.id)
+    if (mark && !mark.note?.trim()) highlightsApi.remove(open.id, { undoable: false })
+  }
+  useEffect(() => {
+    const was = nrNoteWasOpen.current
+    nrNoteWasOpen.current = nrNoteOpen
+    if (was && was.id !== nrNoteOpen?.id) nrDropEmptyCreated.current(was)
+  }, [nrNoteOpen])
+  useEffect(() => {
+    if (!nrMarking) return
+    // Synchronously, so the marks are stored again before the page goes (useLabHighlights stores them after a render).
+    const leave = () => flushSync(() => nrDropEmptyCreated.current(nrNoteWasOpen.current))
+    window.addEventListener('pagehide', leave)
+    return () => window.removeEventListener('pagehide', leave)
+  }, [nrMarking])
+  const marginCatchUp =catchUpAvailable(book.chapters, book.chapterNumber)
   // The start actions (approved mockup, Anders 9 Nov 2026). The whole book: Primer (a Tinct book's introduction),
   // Summary (every chapter, through the catch-up timeline). The reading angle (AI settings, the field focused) is the
   // t menu's Reading angle and the first chapter's end since 16 Nov 2026.
@@ -7425,6 +7797,32 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const id = `mc_book_${kind}_${book.bookId || 'bible'}`
     setDesktopOpenId(id); setDesktopContinuationId(id)
   }
+  // The new reader's whole-book links (the title page, The End, an own book's first chapter): the margin reader keeps
+  // the whole book's cards in its margin; every other layout (the spread, Compare, the phone) opens them over the
+  // page as the start actions do. The spread had opened margin cards it never draws, so nothing opened there.
+  const nrOpenBookCard = (kind: 'primer' | 'summary') => (continuousReader && !showPhoneChrome ? openDesktopBookCard : openBookAction)(kind)
+  const nrOpenBookCardRef = useRef(nrOpenBookCard)
+  nrOpenBookCardRef.current = nrOpenBookCard
+  // An own book's whole-book Primer in the new reader (Anders, 10 Dec 2026: "book-level primers are missing from your
+  // own books"). A library book's is its authored introduction (LabBookPrimerSheet); an own book's is made as its
+  // chapters' primers are (userBook/ownChapterNotes.ts): from this device's text, every chapter of it, with no book id,
+  // shown in the same card and kept on this device under the same key as chapter "0" (labChapterNotes.ts).
+  const ownWholeBookChapters = nr && privateBook && userBook && userBook.edition.chapters.filter(chapter => chapter.paragraphs.length > 0).length >= 2
+    ? userBook.edition.chapters : null
+  const openOwnBookPrimer = () => {
+    if (!ownWholeBookChapters || initialResolving || book.chaptersProvisional) return
+    const bookTitle = book.bookTitle || 'Your book'
+    dictation.stop()
+    setSuperMenuOpen(false); setBookAction(null)
+    setChapterNotes({
+      title: chapterNotesTitle('primer', bookTitle),
+      request: { bookId: book.bookId || 'bible', editionKey: readerEditionKey, chapterNumber: OWN_BOOK_PRIMER_CHAPTER, kind: 'primer', bookTitle: book.bookTitle },
+      own: { bookTitle, bookAuthor: book.bookAuthor || '', chapterNumber: OWN_BOOK_PRIMER_CHAPTER, chapterTitle: bookTitle, paragraphs: [],
+        book: ownWholeBookChapters.map(chapter => ({ number: chapter.number, title: chapter.title, paragraphs: chapter.paragraphs })) },
+    })
+  }
+  const openOwnBookPrimerRef = useRef(openOwnBookPrimer)
+  openOwnBookPrimerRef.current = openOwnBookPrimer
   const openReadingAngle = () => { closePhoneCard(); setChapterNotes(null); setBookAction(null); setSuperSheet(null); openAiSettings(true) }
   const openReadingAngleRef = useRef(openReadingAngle)
   openReadingAngleRef.current = openReadingAngle
@@ -8036,6 +8434,42 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       mark={(question, answer, turns) => phoneCompanion({ ...passage, text: '' }, 'quiz_check', () => {}, { question: question.q, expected: question.answer, why: question.why, answer, turns })}
       draft={draft} setDraft={setDraft} onMic={handleMic} micOn={dictation.state !== 'idle'} />}</WithDraft>
   }
+  /** A passage card's answer request (production's explainSelection); null for Ask, whose answers are the chat's turns. */
+  const nrCardRequest = (card: PhoneCard): ((onDelta: (text: string) => void) => Promise<string>) | null => {
+    if (!nrPassageKindOf(card) || card.kind === 'ask' || !('passage' in card) || !card.passage || !('openedAt' in card)) return null
+    const passage = card.passage
+    const intent = card.kind === 'explain' ? undefined : card.kind as 'define' | 'simplify' | 'factcheck' | 'counterpoint'
+    const word = card.kind === 'define' ? card.word : undefined
+    const key = `${card.kind}:${card.openedAt}`
+    const fresh = (onDelta: (text: string) => void) => ask.explainSelection({
+      text: word ?? passage.text, intent, editionKey: passage.editionKey, editionLabel: editionLabelFor(passage.editionKey, allBookEditions),
+      paragraphs: passage.paragraphs, chapterNumber: passage.chapterNumber, chapterLabel: passage.chapterLabel, paragraphIndex: passage.paragraphIndex,
+      onStatus: nrStatus(key),
+    }, onDelta)
+    return onDelta => {
+      // The request the tap started (openPhoneCard): joined, its answer so far first; a failed one is handed to the
+      // card once, and the card's Try again asks afresh.
+      const early = nrEarlyAnswers.current.get(key)
+      if (!early || (early.failed && early.joined)) return fresh(onDelta)
+      early.joined = true
+      if (early.text) onDelta(early.text)
+      early.listeners.add(onDelta)
+      return early.promise.finally(() => { early.listeners.delete(onDelta) })
+    }
+  }
+  /** A passage card's answer asked for at the tap, by card (`${kind}:${openedAt}`): the card joins it (nrCardRequest). */
+  const nrEarlyAnswers = useRef(new Map<string, { promise: Promise<string>; text: string; listeners: Set<(text: string) => void>; joined: boolean; failed: boolean }>())
+  const nrAskEarly = (card: PhoneCard) => {
+    const request = nrAi ? nrCardRequest(card) : null
+    nrEarlyAnswers.current.clear()
+    if (!request || !('openedAt' in card)) return
+    const key = `${card.kind}:${card.openedAt}`
+    // Asked before this card is in the map, so the card's request (null here) asks through `fresh`.
+    const early = { promise: Promise.resolve(''), text: '', listeners: new Set<(text: string) => void>(), joined: false, failed: false }
+    early.promise = request(text => { early.text = text; early.listeners.forEach(listener => listener(text)) })
+    early.promise.catch(() => { early.failed = true })
+    nrEarlyAnswers.current.set(key, early)
+  }
   const renderNrPassageCard = (card: PhoneCard) => {
     const kind = nrPassageKindOf(card)
     if (!nrAi || !kind || !('passage' in card) || !card.passage || !('openedAt' in card)) return null
@@ -8045,7 +8479,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const turns = card.kind === 'ask' ? cardTurns : liveCardFollowupTurns(cardTurns, card.openedAt)
     const keep = (answer: string) => {
       phoneAnswerRef.current = { card, answer, kept: false }
-      // Define is never saved (R-120); Ask is saved by its turns (production).
+      // Define is never saved (R-120); Ask is saved with its turns once they are complete (the promotion below).
       if (!sharedReader || card.kind === 'ask' || card.kind === 'define' || !answer.trim()) return
       const range = passage.ranges?.find(part => part.chapterNumber === passage.chapterNumber)?.range
       const saved = ask.saveCard({
@@ -8055,18 +8489,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       })
       setSharedCardSaveError(!saved)
     }
-    const intent = card.kind === 'explain' || card.kind === 'ask' ? undefined : card.kind
     const word = card.kind === 'define' ? card.word : undefined
     const wait = nrWaitLine.current?.key === key ? nrWaitLine.current.line : card.kind === 'ask' ? ask.typedStatus : null
     return <nrAi.NrPassageCard key={key} kind={kind} account={nrAiAccount} placement={nrAi.nrCardPlacement(nrLayout)}
       pane={nrLayout === 'sideways' ? 'sideways' : nrPane}
       anchor={nrPassageAnchor(key, passage.ranges ?? [])}
       passage={passage.text}
-      request={card.kind === 'ask' ? undefined : onDelta => ask.explainSelection({
-        text: word ?? passage.text, intent, editionKey: passage.editionKey, editionLabel: editionLabelFor(passage.editionKey, allBookEditions),
-        paragraphs: passage.paragraphs, chapterNumber: passage.chapterNumber, chapterLabel: passage.chapterLabel, paragraphIndex: passage.paragraphIndex,
-        onStatus: nrStatus(key),
-      }, onDelta)}
+      // Already asked for at the tap (openPhoneCard): explainSelection joins that request rather than asking again.
+      request={nrCardRequest(card) ?? undefined}
       onReady={keep}
       word={word}
       dictionary={card.kind === 'define' && !define.loading ? define.result?.definitions : undefined}
@@ -8097,9 +8527,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The saved AI card whose card is open: one opened again from its number, or a new card once its answer is saved.
   const nrOpenAiCardId = (): string | null => !nrAi ? null : nrSavedCard
     ?? (phoneCard && nrPassageKindOf(phoneCard) ? ask.conversations.find(item => item.id === desktopCardId(phoneCard))?.card?.id ?? null : null)
+  /** "made in the original · 1851": where a note or card shown in another edition was made (rule 15.9; DATA.md § 6). */
+  const nrMadeIn = (editionKey: string) => ui('nr.card.madeIn', { title: nr ? nr.nrEditionName(allBookEditions.find(edition => edition.key === editionKey) ?? null, ui) : editionKey })
   const renderNrSavedCard = () => {
     if (!nrAi || !nrSavedCard) return null
-    const saved = ask.conversations.find(item => item.card?.id === nrSavedCard)
+    const stored = ask.conversations.find(item => item.card?.id === nrSavedCard)
+    // A card made in another edition hangs on its passage in this one, and says where it was made (rule 15.9).
+    const saved = stored ? inReaderEdition(stored) : undefined
+    const madeInKey = stored?.card?.anchor?.editionKey && stored.card.anchor.editionKey !== readerEditionKey ? stored.card.anchor.editionKey : null
     const savedCard = saved?.card
     if (!saved || !savedCard?.anchor) return null
     const kind = savedCard.kind === 'factcheck' ? 'evaluate' : (['explain', 'simplify', 'counterpoint', 'ask'] as const).find(name => name === savedCard.kind)
@@ -8119,6 +8554,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       anchor={anchor}
       passage={savedCard.text ?? ''}
       request={() => Promise.resolve(answer)}
+      under={madeInKey ? <p className="nr-card-made-in" data-testid="nr-card-made-in">{nrMadeIn(madeInKey)}</p> : undefined}
       turns={kind === 'ask' ? messages.map((message, i) => ({ id: `${saved.id}:${i}`, role: message.role as 'user' | 'assistant', content: message.content })) : rest}
       pending={ask.typedLoading}
       onClose={() => setNrSavedCard(null)}
@@ -8163,10 +8599,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [continuousReader, chapterNotes])
   // Ask starts without an AI answer. Promote it into the same source-card store
   // only when a complete response exists, retaining its source and full thread.
+  // The new reader's Ask card (every layout) is promoted the same way, but only when it was asked about a passage: an
+  // Ask about the chapter or the book (no words chosen) stays a conversation, as before.
   useEffect(() => {
-    if (!continuousReader || ask.typedLoading) return
-    for (const card of desktopLiveCards) {
+    if (!(continuousReader || nrAi) || ask.typedLoading) return
+    const nrAsks = nrAi ? nrAskCardsRef.current.filter(card => card.passage.chapterNumber === book.chapterNumber) : []
+    for (const card of [...(continuousReader ? desktopLiveCards : []), ...nrAsks]) {
       if (card.kind !== 'ask') continue
+      const nrCard = nrAsks.includes(card)
       const turns = ask.turns.filter(turn => !turn.shownExplanation && !turn.cancelled && turn.conversationId === `mc_react_${card.openedAt}`)
       if (!turns.some(turn => turn.role === 'assistant' && turn.content.trim())) continue
       const id = `mc_react_${card.openedAt}`
@@ -8175,15 +8615,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       const savedTurns = withConvertedNote(turns.map(turn => ({id:turn.id,role:turn.role,content:turn.content,at:turn.timestamp})), convertedNote ? {text:convertedNote.text,at:card.openedAt} : undefined)
       if (existing?.card && existing.messages.map(message => message.content).join('\n') === savedTurns.map(turn => turn.content).join('\n')) continue
       const range = card.passage.ranges?.find(part => part.chapterNumber === card.passage.chapterNumber)?.range
+      const source = askCardSource(range, card.passage.editionKey, card.passage.chapterNumber)
+      if (nrCard && !source.anchor) continue
       const saved = ask.saveCard({ source: userBook ? { kind:'own-text', bookId:userBook.bookId, ownHex:userBook.hex, converter:userBook.edition.converter, editionKey:ownSourceEditionKey(userBook.edition) as 'own'|'own-en'|'own-da' } : { kind:'catalogue', bookId:book.bookId || 'bible' },
         id:`react_${card.openedAt}`, kind:'ask', chapterNumber:card.passage.chapterNumber, text:card.passage.text,
-        ...askCardSource(range, card.passage.editionKey, card.passage.chapterNumber),
+        ...source,
         turns:savedTurns, at:card.openedAt, u:Date.now() })
       if (saved && convertedNote) { if (convertedNote.highlightId) { if (convertedNote.created) highlightsApi.remove(convertedNote.highlightId, { undoable: false }); else highlightsApi.setNote(convertedNote.highlightId, '', { undoable: false }); setDesktopLiveCards(cards => cards.filter(item => !(item.kind === 'note' && item.highlightId === convertedNote.highlightId))) }; if (convertedNote.chapterNumber != null) { highlightsApi.setChapterNote(convertedNote.chapterNumber, '', { undoable: false }); setDesktopLiveCards(cards => cards.filter(item => !(item.kind === 'chapter-note' && item.chapterNumber === convertedNote.chapterNumber))) } }
     }
   // The store mutation is guarded by completed content equality.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [continuousReader, desktopLiveCards, ask.turns, ask.typedLoading])
+  }, [continuousReader, desktopLiveCards, ask.turns, ask.typedLoading, book.chapterNumber])
   const chapterBoundaryAnchors = useMemo(() => ({start:marginChapterBoundary(readerParagraphs),end:marginChapterBoundary(readerParagraphs,true)}), [readerParagraphs])
   const sourceForFreeUnit = (id:string) => () => {
     const y=desktopUnitPositionsRef.current.get(id)
@@ -8531,12 +8973,34 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   const openBlankMarginNote = ({ clientY }: { clientY: number; sourceY: number }) => {
     if (desktopOpenId) { toggleMargin(desktopOpenId, desktopLiveCards.find(card => desktopCardId(card) === desktopOpenId)); return }
+    // An open note card closes first, as an open rail card does.
+    if (nrMarking && nrNoteOpen) { nrCloseNote(); return }
+    // So does the new reader's AI card in the notes column (an Explain, an Ask, one opened again from its number): a
+    // click in the margin beside it only closes it, never starts a note (read-through 10 Dec 2026, bug 1: a click meant
+    // for the card's × fell through to the margin and left an empty note on the line at that height).
+    if (nrAi && nrSavedCard) { setNrSavedCard(null); return }
+    if (nrAi && phoneCard && nrPassageKindOf(phoneCard)) { closePhoneCard(); return }
     const words = [...(marginHost?.querySelectorAll<HTMLElement>('[data-testid="lab-word"], [data-book-scroll-chapter] [data-testid="lab-opening-word"]') ?? [])]
     const word = words.find(word => word.getBoundingClientRect().bottom >= clientY) ?? words[words.length - 1]
     if (!word) return
     const paragraphIndex = Number(word.dataset.paragraphIndex), fromWord = Number(word.dataset.wordIndex)
     if (!Number.isFinite(paragraphIndex) || !Number.isFinite(fromWord)) return
     const owner = Number(word.closest<HTMLElement>('[data-book-scroll-chapter]')?.dataset.bookScrollChapter ?? book.chapterNumber)
+    if (nrMarking) {
+      // The new reader (owner, 10 Dec 2026): S3's note card in the notes column, on the line beside the click, made as
+      // the pencil makes it (as on the spread, NrSpreadMarginNote): a real range of that line's words, never a point.
+      // Word indexes are paragraph-local, so the line is read before a neighbouring chapter is adopted.
+      const rect = word.getClientRects()[0]
+      if (!rect) return
+      const mid = (rect.top + rect.bottom) / 2
+      const line = words.filter(item => item.dataset.paragraphIndex === word.dataset.paragraphIndex && item.closest('[data-book-scroll-chapter]') === word.closest('[data-book-scroll-chapter]')
+        && Array.from(item.getClientRects()).some(box => box.width && Math.abs((box.top + box.bottom) / 2 - mid) < rect.height / 2))
+        .map(item => Number(item.dataset.wordIndex)).filter(Number.isFinite)
+      if (!line.length) return
+      const fromLine = Math.min(...line), toLine = Math.max(...line)
+      actOnChapter(Number.isFinite(owner) ? owner : book.chapterNumber, () => nrMarginLineNoteRef.current({ paragraphIndex, fromWord: fromLine, endParagraphIndex: paragraphIndex, endWord: toLine }))
+      return
+    }
     actOnChapter(Number.isFinite(owner) ? owner : book.chapterNumber, () => blankMarginNoteAt.current(paragraphIndex, fromWord))
   }
   const marginPointerDownRef = useRef({ x: 0, y: 0, cardId: '' })
@@ -8634,6 +9098,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     ? (book.paragraphs.length ? readerParagraphs[nrAddressLines(chapterNumber)] : undefined)
     : nextChapterOpening?.chapterNumber === chapterNumber ? nextChapterOpening.paragraphs[nrAddressLines(chapterNumber)]
     : carriedEndingCurrent?.chapterNumber === chapterNumber ? carriedEndingCurrent.paragraphs[nrAddressLines(chapterNumber)]
+    // The next chapter laid out ahead (speed pass): its measuring copy draws the initial its page will have.
+    : aheadText && aheadChapterNumber === chapterNumber ? aheadText.paragraphs[nrAddressLines(chapterNumber)]
     : bookScrollTexts.texts.get(chapterNumber)?.paragraphs[nrAddressLines(chapterNumber)]
   // DATA.md § 1 "When there is no initial": a play, or a chapter that opens with a line set apart (verse set as lines,
   // a letter's address, a heading, a label, a list).
@@ -8642,6 +9108,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const paragraphs = chapterNumber === book.chapterNumber ? (book.paragraphs.length ? readerParagraphs : null)
       : nextChapterOpening?.chapterNumber === chapterNumber ? nextChapterOpening.paragraphs
       : carriedEndingCurrent?.chapterNumber === chapterNumber ? carriedEndingCurrent.paragraphs
+      : aheadText && aheadChapterNumber === chapterNumber ? aheadText.paragraphs
       : bookScrollTexts.texts.get(chapterNumber)?.paragraphs ?? null
     if (!paragraphs?.length) return false
     let plain = nrPlainOpenings.current.get(paragraphs)
@@ -8664,7 +9131,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const width = window.innerWidth
     const side = nrLayout === 'phone' ? 62 : nrLayout === 'margin' || nrLayout === 'sideways' ? 79 : 71
     const block = nrLayout === 'phone' ? width - 52
-      : nrLayout === 'margin' ? 620
+      // The margin reader's measure (core/styles.css; owner ruling 10 Dec 2026): 744 px, less where the window is narrow.
+      : nrLayout === 'margin' ? Math.min(744, Math.max(620, width - Math.min(112, Math.max(64, width * 104 / 1440)) - 30 - Math.min(300, Math.max(240, 300 - (1440 - width))) - 22 - 192))
       : nrLayout === 'sideways' ? width - 324
       : nrPane === 'one' ? Math.min(656, width - 48) * 532 / 656
       : nrPane === 'tall' ? Math.min(532, Math.min(788, width - 48) - 96)
@@ -8686,9 +9154,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!anchor) {
       const onScreen = (selector: string) => [...document.querySelectorAll(selector)].find(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight }) ?? null
       const head = `[data-testid="nr-chapter-head"][data-chapter="${card.chapterNumber}"]`
-      const link = card.at === 'end' ? '[data-testid="nr-chapter-end-summary"]' : `${head} [data-testid="nr-primer-line-${card.kind}"]`
+      // An own book's whole-book Primer hangs on its line above the first chapter's head (NrOwnWholeBook).
+      const whole = privateBook && card.chapterNumber === OWN_BOOK_PRIMER_CHAPTER ? '[data-testid="nr-whole-book-line"]' : null
+      const link = whole ? `${whole} [data-testid="nr-primer-line-${card.kind}"]`
+        : card.at === 'end' ? '[data-testid="nr-chapter-end-summary"]' : `${head} [data-testid="nr-primer-line"] [data-testid="nr-primer-line-${card.kind}"]`
       const centre = () => { const el = onScreen(link); if (!el) return null; const r = el.getBoundingClientRect(); return (r.left + r.right) / 2 }
-      anchor = card.at === 'head'
+      anchor = whole ? { element: () => onScreen(`${whole} .nr-own-whole-run`), pointAt: centre }
+        : card.at === 'head'
         ? { element: () => onScreen(`${head} .nr-primer-run`), pointAt: centre }
         : { element: () => onScreen(link), pointAt: centre, prefer: 'above', columnLead: 13.4, ...(nrLayout === 'margin' ? {} : { id: `end:${card.chapterNumber}` }) }
       nrChapterCardAnchors.current.set(key, anchor)
@@ -8744,7 +9216,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               onSummary={number => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary')} />
             : null
         }
-      : undefined,
+      // An own book of two or more chapters: "⁂ the whole book · primer · summary" above its first chapter's head, in the
+      // title page's place (NrOwnWholeBook; Anders, 10 Dec 2026).
+      : ownWholeBookChapters
+        ? (chapterNumber, measuring) => chapterNumber === book.chapters[0]?.number
+          ? <nr.NrOwnWholeBook measuring={measuring} open={nrChapterCard?.chapterNumber === OWN_BOOK_PRIMER_CHAPTER ? nrChapterCard.kind : null}
+            onPrimer={() => openOwnBookPrimerRef.current()} onSummary={() => nrOpenBookCardRef.current('summary')} />
+          : null
+        : undefined,
     headSource: ownPdf && userBook ? nr.ownPdfSource(userBook.edition, ui) : null,
     quizAtEnd: ownPdf,
     endExtra: chapterNumber => nrEndExtraRef.current(chapterNumber),
@@ -8755,12 +9234,66 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     aiAnchors: nrAiAnchors,
   } : null, [nrMarkingArrived, nrNoteOpen?.id, nrOpenAiPassageKey, nrSavedCard, nrAiAnchorsKey, nr, nrChapterCard, nrLayout, nrPane, nrInitialLines, book.bookId, nrBookTitle, book.chapters, book.sections, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening, !!nrHalfTitleNext,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
-    readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook])
+    readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, aheadText?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook, !!ownWholeBookChapters])
+  // The next chapter laid out ahead is measured as it will be drawn once it is the live chapter (its head's first-visit
+  // line, its initial): the same seam with that chapter live. Anything else that differs only misses the shared map.
+  const nrAheadSeam = useMemo(() => nrSeam && aheadChapterNumber != null ? { ...nrSeam, liveChapter: aheadChapterNumber } : null, [nrSeam, aheadChapterNumber])
   // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state
   // page (STATE-PAGE.md § 2); the right-hand page prints the next number.
+  // On the spread the folios run on by one through the chapters read, even on the left and odd on the right, and a
+  // page keeps its number (newReader/core/folios.ts; read-through bugs 6 and 7). Compare keeps the estimate.
+  // Every chapter's base folio for this layout and type (newReader/core/folios.ts, read-through 2 bug 6): from the
+  // chapters' words and paragraphs and the page's fixed words per line, with the spans measured on this device.
+  // Taken from the spread's own settled map (not a Compare or one-pane map still on screen after a switch), then kept.
+  if (nr && desktopSpread && !desktopCompareActive && nrSpreadSettled && desktopLeafCapacity?.folioWordsPerLine && desktopLeafCapacity.linesPerLeaf
+    && nrFolioMeasureRef.current?.key !== capacityKey) {
+    nrFolioMeasureRef.current = { key: capacityKey, measure: { wordsPerLine: desktopLeafCapacity.folioWordsPerLine, linesPerLeaf: desktopLeafCapacity.linesPerLeaf } }
+  }
+  const nrFolioMeasure = nrFolioMeasureRef.current?.key === capacityKey ? nrFolioMeasureRef.current.measure : null
+  const nrFolioKey = nrFolioMeasure ? `${book.bookId || 'bible'}|${capacityKey}|${nrFolioMeasure.linesPerLeaf}|${nrFolioMeasure.wordsPerLine}|${bookWordCount ?? ''}|${book.chapters.length}` : null
+  const nrSpreadFolio = (() => {
+    if (!nr || !desktopSpread || desktopCompareActive || book.chaptersProvisional || phoneWordsPerPage == null) return null
+    const chain = nrFolioChainRef.current ??= nr.nrFolioChain()
+    // Settled and paired: while a landing on the chapter's last page is still to be made, the chapter's side is not yet
+    // known (the landing sets it), and a first folio noted then would keep the wrong parity for the visit (F4: chapter
+    // 41 of 20 pages, turned back into from 42, kept 336 for a first page that the landing put on the right).
+    const pagesSettled = nrPairingDecided
+    // Read on from a facing opening, the page holding the next word stands on the left-hand page after the opening's.
+    const offset = nrFacingFirstLeft != null ? 1 - nrFacingFirstLeft : 0
+    const key = nrFolioKey ?? `${book.bookId || 'bible'}|${capacityKey}|${phoneWordsPerPage}|${bookWordCount ?? ''}|${book.chapters.length}`
+    if (nrFolioKey) nr.nrFolioChainFor(chain, key, () => nr.nrStoredFolioSpans(key))
+    const base = nrFolioMeasure ? nr.nrFolioBases(nrFolioWeights, nrFolioMeasure, chain.spans).get(book.chapterNumber) : undefined
+    const start = nr.nrChapterStartFolio(chain, {
+      key, chapter: book.chapterNumber,
+      previous: prevLabChapter(book.chapters, book.chapterNumber) ?? null, next: nextLabChapter(book.chapters, book.chapterNumber) ?? null,
+      estimate: base ?? bookPageEstimate.page - Math.max(0, chapterProgress.currentPage - 1),
+      firstOnRight: nrChapterFirstOnRight, pageCount: pagesSettled ? readingPages.length : null, offset,
+    })
+    if (pagesSettled) {
+      const atStart = openingOnRight || readingPageIndex <= Math.max(0, nrFacingFirstLeft ?? 0)
+      const atEnd = openingOnRight ? readingPages.length === 1 : readingPageIndex >= readingPages.length - 2
+      // The chapter's span is stored once it is laid out: the chapter after it is then numbered on from it, however it is reached.
+      if (nr.nrNoteFolioView(chain, { key, chapter: book.chapterNumber, start, pageCount: readingPages.length, offset, atStart, atEnd, base })) nr.nrStoreFolioSpans(chain)
+    }
+    if (openingOnRight) return start - 1
+    // A left-hand page is even, whatever the chapter's opening was (a facing opening read in another edition).
+    return nr.nrFolioOnSide(start + readingPageIndex + (nrFacingFirstLeft != null && readingPageIndex >= nrFacingFirstLeft ? offset : 0), false)
+  })()
+  // The spread keeps its pairing on any new map: a place restored after a layout or edition change, a type change or
+  // a jump stands on the page it stood on, a right-hand page staying a right-hand page (read-through bug 7). Before
+  // paint; the place itself is not moved.
+  const nrPairingSettled = nrSpreadSettled && !continuousReader && !chapterCoverTitle
+  useLayoutEffect(() => {
+    if (!nrPairingSettled || !nr || !pagesStableRef.current) return
+    const want = nr.nrSpreadLeftIndex(readingPageIndex, readingPages.length, nrSpreadFirstLeft)
+    if (want === readingPageIndex) return
+    readingPageIndexRef.current = want
+    setReadingPageIndex(want)
+  }, [nrPairingSettled, nr, readingPageIndex, readingPages, nrSpreadFirstLeft])
   const nrLeftFolio = (() => {
     const pinned = nr?.nrDisplayPin()?.folio
     if (pinned != null) return pinned
+    if (nrSpreadFolio != null) return nrSpreadFolio
     if (openingOnRight && carriedEndingCurrent) return carriedEndingCurrent.folio
     return nrChapterOneOnRight ? bookPageEstimate.page - 1 : bookPageEstimate.page
   })()
@@ -8771,7 +9304,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrChapterName = (title: string) => nr ? nr.runningHeadName(nrBibleLabel(title)) : title
   const nrCompareLabel = (key: string) => {
     const edition = allBookEditions.find(item => item.key === key) ?? bookEditions.find(item => item.key === key) ?? null
-    return nr ? ((book.bookId || 'bible') === 'bible' ? nr.BIBLE_SHORT_NAMES[key] : undefined) ?? (nr.nrEditionName(edition, ui) || null) : null
+    return nr ? ((book.bookId || 'bible') === 'bible' ? nr.BIBLE_SHORT_NAMES[key] : undefined) ?? (nr.nrEditionLabel(edition, ui) || null) : null
   }
   // S6: The End stands on the empty right-hand page facing the book's last text page (rule 15.10, N-54), once the reader
   // turns on past that page (F301's turn). Before the turn the right-hand page stays empty and the chapter's end line
@@ -8793,14 +9326,40 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   } : nr && nrLayout === 'compare' && (!initialResolving || nrFinding) ? {
     // Compare (S7, rule 16.1; F323-F325): each page labelled with its edition in the running head's place, on every
     // page, and one folio, centred under the gutter.
-    left: { runningHead: nrCompareLabel(readerEditionKey), folio: labPageFolio(nrLeftFolio) },
+    left: { runningHead: nrCompareLabel(readerEditionKey), folio: labPageFolio(nrLeftFolio), folioAtGutter: true },
     right: { runningHead: nrCompareLabel(prefs.compareEdition), folio: null },
   } : nr && nrLayout === 'spread' && (!initialResolving || nrFinding) ? {
     left: { blank: nrChapterOneOnRight, runningHead: nrLeftHasHead ? null : nrBookTitle, folio: labPageFolio(nrLeftFolio) },
     right: { runningHead: nrRightHasHead || nrHalfTitleNext ? null : nrRightRunningHead,
       folio: openingOnRight || (desktopSpread && readingPages[readingPageIndex + 1]) || nextChapterOpening ? labPageFolio(nrLeftFolio + 1) : null },
   } : null
-  const nrFootNumbers = nr ? {
+  // A page turn into another chapter (requestNrChapterTurn): only on the new spread, where NrLeafTurn stands.
+  nrChapterTurnOnRef.current = !!nrSpreadLeaves && desktopSpread && !nrLoadingChapter
+  // The chapter's text is late (its loading leaf shows, N-11) or failed (N-64): lift the held spread, no turn.
+  useEffect(() => {
+    if (nrLoadingChapter || readerLoadError) cancelNrChapterTurn()
+  }, [nrLoadingChapter, readerLoadError, cancelNrChapterTurn])
+  // The chapter turned to has arrived: once its pages have settled (the measured map, and the place it opens at:
+  // a continuation's word or the last spread), the held spread turns over it like any other page. The arriving
+  // chapter's own settling stays under the held copies, so none of it shows.
+  useEffect(() => {
+    const pending = nrChapterTurnRef.current
+    if (!pending || pending.chapter !== book.chapterNumber) return
+    const start = performance.now()
+    let frame = 0
+    const tick = () => {
+      if (nrChapterTurnRef.current !== pending) return
+      if (!pagesStableRef.current && performance.now() - start < 1200) { frame = requestAnimationFrame(tick); return }
+      nrChapterTurnRef.current = null
+      setNrTurnHold(null)
+      setPageTurn(current => ({ direction: pending.direction, nonce: (current?.nonce ?? 0) + 1 }))
+      // The leaf takes 620 ms to come down (NrLeafTurn; a fade 200 ms, none on e-ink): the new chapter's names follow it.
+      releaseNrHeldChrome(document.documentElement.dataset.eink === 'true' ? 0 : window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 200 : 620)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [book.chapterNumber, readingPages, readingPageIndex])
+  const nrLiveFootNumbers = nr ? {
     mode: readerProgressMode,
     page: chapterProgress.currentPage,
     pages: chapterProgress.totalPages,
@@ -8852,6 +9411,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrLibraryBook = !!nrOpening && !privateBook && !FREE_MODE && !TRY_DEMO && (book.bookId || 'bible') !== 'bible'
   const nrAtBookStart = book.chapters.length > 0 && book.chapterNumber === book.chapters[0].number
   const nrFrontShown = nrLibraryBook && nrFront?.mode === 'open'
+  const nrLiveHeaderChapter = !nr ? '' : nrFrontShown ? ui('nr.title.introduction')
+    : nr.headerChapterLabel(nrBibleLabel(nrEdgeLabel(nrHeaderChapterTitle || (nrFinding ? book.chapterTitle : '')))).replace(/(\p{L})'(\p{L})/gu, '$1\u2019$2')
+  const nrHeaderChapter = nrHeldChrome ? nrHeldChrome.chapter : nrLiveHeaderChapter
+  const nrFootNumbers = nrHeldChrome ? nrHeldChrome.foot as typeof nrLiveFootNumbers : nrLiveFootNumbers
+  nrShownChromeRef.current = nr ? { chapter: nrHeaderChapter, foot: nrFootNumbers } : null
   const nrFrontLand = nrLibraryBook && nrFront?.mode === 'land'
   // The front matter's surface: one page at a time on the phone and one pane; the two-page spread; and in the margin
   // reader and Compare (and e-ink there) the reader's own layout, the title page's sheet over the next page's, scrolling
@@ -8867,7 +9431,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrLandingLeaf = nrFrontLand && nrFrontSurface === 'spread' && nrLayout === 'spread'
   const nrTitleInFront = nrFrontSurface === 'page' || nrLayout !== 'spread'
   useEffect(() => {
-    if (nrFront?.mode === 'land' && nrFront.fresh && nrFrontSurface === 'sheet') setNrFront({ mode: 'open', startAtEnd: false, first: true })
+    // The phone and one pane land on the title page too (owner ruling 10 Dec 2026: "Phone opening is missing the pages
+    // where you select edition, people and ideas etc"): the reader pages forward through the front matter into chapter 1.
+    if (nrFront?.mode === 'land' && nrFront.fresh && (nrFrontSurface === 'sheet' || nrFrontSurface === 'page')) setNrFront({ mode: 'open', startAtEnd: false, first: true })
   }, [nrFront, nrFrontSurface])
   useEffect(() => {
     // The top bar returns on the first turn inside chapter 1, or on any move away from its first page.
@@ -8893,7 +9459,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrFrontEditions = useMemo(() => !nrOpening || !nr ? [] : bookEditions
     // The Danish edition never appears on the title page (N-48).
     .filter(edition => edition.language !== 'da')
-    .map(edition => ({ key: edition.key, name: nr.nrEditionName(edition, ui), dots: nrOpening.difficultyFilled(editionDifficulty(book.bookId || 'bible', edition)) })),
+    .map(edition => ({ key: edition.key, name: nr.nrEditionLabel(edition, ui), dots: nrOpening.difficultyFilled(editionDifficulty(book.bookId || 'bible', edition)) })),
   [nrOpening, nr, bookEditions, ui, book.bookId])
   const nrOpeningLine = useMemo(() => nrOpening && nrAtBookStart && !book.chaptersProvisional ? nrOpening.openingLine(book.paragraphs) : null,
     [nrOpening, nrAtBookStart, book.chaptersProvisional, book.paragraphs])
@@ -8941,7 +9507,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     surface={showPhoneChrome ? 'page' : 'spread'}
     fullTitle={nrFullTitle}
     source={{ bookId: book.bookId || 'bible', privateBook, chapters: book.chapters.length, signedIn, owner: signedIn ? (authUser?.id ?? null) : null }}
-    onSummary={() => (showPhoneChrome ? openBookAction : openDesktopBookCard)('summary')}
+    onSummary={() => nrOpenBookCard('summary')}
     share={finishedCard ? { title: nrBookTitle, busy: finishedCard.busy, onShare: finishedCard.onShare } : null}
     onLibrary={nrLeave} /> : null
 
@@ -9029,6 +9595,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     else if (nrNotice.kind === 'back-to-reading') setNotebookReturn(null)
   })
   const nrNoticeLine = nrNotice && nrOpening ? <nrOpening.NrQuietLine notice={nrNotice} /> : null
+  // The first-visit hint on the spread away from the book's first chapter: the quiet line under the book (rule 5.3b, F054).
+  const nrFootHint = !!nr && firstVisit && nrLayout === 'spread' && book.chapters.length > 0 && book.chapterNumber !== book.chapters[0]?.number
   // ── The new reader's audio (newReader/audio, slice S5): the cloth ribbon in place of the dock and the phone bar ──────
   // It shows under production's conditions (desktopAudioBarActive, audioBarActive), and while it has a line to say:
   // a narration failure, no audio, the guest's five minutes, the end of the book (N-41, N-46, N-47). Null with the switch off.
@@ -9153,20 +9721,28 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return () => { window.clearTimeout(timer); document.removeEventListener('pointerdown', tap, true) }
   }, [nrLineLeaves])
   const nrNarratedTitle = book.chapters.find(chapter => chapter.number === listenSource.chapterNumber)?.title ?? book.chapterTitle
+  // The ribbon's clock. After an edition change the voice's clips are dropped until the next Play (useLabListen's tuple
+  // reset): the clock is then estimated from the narrated text at the place Play starts from, as production estimates
+  // a clip not yet in (read-through 2, bug E: the ribbon had lost its time and bar).
+  const nrClock = !nr || listen.chapterDuration > 0
+    ? { time: listen.chapterTime, duration: listen.chapterDuration, estimated: listen.chapterDurationEstimated }
+    : { ...nr.estimatedChapterClock(listenSource.paragraphs,
+      listenSource.bookId === (book.bookId || 'bible') && listenSource.chapterNumber === book.chapterNumber ? placeRef.current : null), estimated: true }
   const nrRibbon = nr && nrRibbonUp ? <nr.NrRibbon
     layout={nrLayout}
     playing={listen.playing && !listen.pending}
     loading={!!(listen.pending || listen.loading || listen.buffering)}
     narration={ui('nr.ribbon.aiNarration')}
-    chapter={nr.runningHeadName(nrNarratedTitle)}
-    time={nr.chapterTimeText(listen.chapterTime, listen.chapterDuration, listen.chapterDurationEstimated)}
-    share={nr.chapterShare(listen.chapterTime, listen.chapterDuration)}
+    // The Bible names the chapter as the bar does ("Psalm 121", not "Psalms 121"; read-through 10 Dec 2026, bug 16).
+    chapter={!privateBook && (book.bookId || 'bible') === 'bible' ? nrBibleLabel(nrNarratedTitle) : nr.runningHeadName(nrNarratedTitle)}
+    time={nr.chapterTimeText(nrClock.time, nrClock.duration, nrClock.estimated)}
+    share={nr.chapterShare(nrClock.time, nrClock.duration)}
     slider={{
       min: 0,
-      max: Math.max(1, Math.round(listen.chapterDuration)),
-      now: Math.round(listen.chapterTime),
+      max: Math.max(1, Math.round(nrClock.duration)),
+      now: Math.round(nrClock.time),
       // Said as the ribbon shows it ("2:28 / 14:12"), so it needs no words in any language.
-      text: nr.chapterTimeText(listen.chapterTime, listen.chapterDuration, listen.chapterDurationEstimated) ?? '',
+      text: nr.chapterTimeText(nrClock.time, nrClock.duration, nrClock.estimated) ?? '',
       onSeek: fraction => listen.seekChapter(Math.max(0, Math.min(1, fraction)) * listen.chapterDuration),
       onKey: key => listen.seekChapter(key === 'ArrowLeft' ? Math.max(0, listen.chapterTime - (showPhoneChrome ? 15 : 30)) : Math.min(listen.chapterDuration, listen.chapterTime + (showPhoneChrome ? 15 : 30))),
     }}
@@ -9225,6 +9801,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-shared-reader={sharedReader ? 'true' : undefined}
       data-new-reader={newReader ? '1' : undefined}
       data-nr-layout={nr ? nrLayout : undefined}
+      // Large text (1.2 times the layout's default and up): the phone sets the lines beside the initial ragged (bug F).
+      data-nr-text={nr && readingFontSize / Math.max(.1, nrDefaultFontSize) >= 1.2 ? 'large' : undefined}
       data-nr-pane={nrPane ?? undefined}
       data-nr-failed={nrFailKind ?? undefined}
       data-nr-address-lines={nr && nrAddressLines(book.chapterNumber) ? nrAddressLines(book.chapterNumber) : undefined}
@@ -9323,8 +9901,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         opening={nrOpeningLine}
         wholeBook={selectionActions !== 'used' || !isOnline ? null : {
           primer: bookPrimer,
-          onPrimer: () => { setNrFront(null); (showPhoneChrome ? openBookAction : openDesktopBookCard)('primer') },
-          onSummary: () => { setNrFront(null); (showPhoneChrome ? openBookAction : openDesktopBookCard)('summary') },
+          onPrimer: () => { setNrFront(null); nrOpenBookCard('primer') },
+          onSummary: () => { setNrFront(null); nrOpenBookCard('summary') },
         }}
         notice={nrTitleNotice}
         offline={!isOnline}
@@ -9341,8 +9919,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         chosen={prefs.primaryEdition} opening={null}
         wholeBook={selectionActions !== 'used' || !isOnline ? null : {
           primer: bookPrimer,
-          onPrimer: () => { setNrFront(null); openDesktopBookCard('primer') },
-          onSummary: () => { setNrFront(null); openDesktopBookCard('summary') },
+          onPrimer: () => { setNrFront(null); nrOpenBookCard('primer') },
+          onSummary: () => { setNrFront(null); nrOpenBookCard('summary') },
         }}
         notice={nrTitleNotice} offline={!isOnline}
         onChoose={key => { if (key !== prefs.primaryEdition) updatePrefs({ ...prefs, primaryEdition: key, compareOpen: prefs.compareOpen && prefs.compareEdition !== key }) }}
@@ -9358,13 +9936,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         // The phone's bar prints the short title where the display-title table has one (DATA.md § 9; F341).
         title={showPhoneChrome ? nr.displayShortTitle(privateBook ? null : book.bookId, nrBookTitle) : nrBookTitle}
         // The printed apostrophe in a unit's title (F301: "The Drama’s Done"; DESIGN-RULES.md 9.1).
-        chapter={nr.headerChapterLabel(nrBibleLabel(nrEdgeLabel(nrHeaderChapterTitle || (nrFinding ? book.chapterTitle : '')))).replace(/(\p{L})'(\p{L})/gu, '$1\u2019$2')}
+        // On the front matter (the title page, the author block, the introduction) the bar names the section the reader is
+        // in, "Introduction", not chapter 1 behind it (owner ruling 10 Dec 2026), in every layout that shows the bar there.
+        chapter={nrHeaderChapter}
         edition={nrEdition}
         controlsLit={readerControlsVisible}
         // An AI card lights the bar, except on the phone held sideways, which reads with no bar (F027: the card open
         // from its number, the bar away).
         panelOpen={tocOpen || bookSwitcherOpen || superSheet != null || nrEditionOpen || !!nrChapterCard || !!nrAiSettings || !!(nrAi && nrLayout !== 'sideways' && (nrSavedCard || nrPassageKindOf(phoneCard)))}
         phoneLit={phoneReaderControlsVisible}
+        onPhoneReveal={() => setReaderControlsVisible(true)}
         onBack={TRY_DEMO ? undefined : () => {
           if (FREE_MODE) { notePlace('hide'); window.location.assign(FREE_MODE_HOME); return }
           handleSuperMenuSelect('library')
@@ -9377,10 +9958,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           setReaderControlsVisible(true); setTocOpen(true)
         }}
         // The bar's edition part opens the edition panel (S7, rule 15.9; F295); Main version stays in Book settings (S2).
-        onEdition={() => { setSuperMenuOpen(false); setSuperSheet(null); setTocOpen(false); void loadNewReaderLater(); setNrEditionOpen(open => !open) }}
+        onEdition={() => {
+          setSuperMenuOpen(false); setTocOpen(false); void loadNewReaderLater()
+          // The trigger closes its own panel (R-069): Compare's chooser opened from here closes too.
+          if (superSheet === 'compareEdition' && nrSheetOrigin === 'edition') { setSuperSheet(null); return }
+          setSuperSheet(null); setNrEditionOpen(open => !open)
+        }}
         // Which panel is open, for aria-expanded and the open control's ink (A2; rule 9.2): a settings panel says so on
         // the control that opened it (Aa, the edition control, or t for every panel chosen in the t menu).
-        open={{ chapter: tocOpen, edition: nrEditionOpen,
+        open={{ chapter: tocOpen, edition: nrEditionOpen || (superSheet === 'compareEdition' && nrSheetOrigin === 'edition'),
           aa: nrSheetOrigin === 'aa' && (superSheet === 'reading' || superSheet === 'advanced' || superSheet === 'font' || superSheet === 'compareEdition') }}
         // While the ribbon is up the ▶ is ■ and closes it (rule 13.4, N-43); at the end of the book ▶ again, as "replay" (N-46).
         play={FREE_MODE || (privateBook && !ownNarration) ? null : nrBookEnded ? { label: ui('nr.ribbon.replay'), icon: 'play', onPress: nrReplay }
@@ -9418,8 +10004,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         bookId={book.bookId || 'bible'}
         editions={bookEditions}
         current={prefs.primaryEdition}
-        onChoose={key => sheetPrefs(labPrefsForMainEdition(prefs, key, book.bookId || 'bible', bookEditions, getBook(book.bookId || 'bible')?.year))}
+        onChoose={key => desktopCompareActive && !FREE_MODE ? nrReadOneEdition(key)
+          : sheetPrefs(labPrefsForMainEdition(prefs, key, book.bookId || 'bible', bookEditions, getBook(book.bookId || 'bible')?.year))}
         onSideBySide={!desktopCompareActive && !FREE_MODE && nrComparePartnerKeys.length > 0 ? nrSideBySide : null}
+        comparing={desktopCompareActive && !FREE_MODE}
         onClose={() => setNrEditionOpen(false)}
       />}
       {!frontispieceVisible && !nr && <header
@@ -9842,7 +10430,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           card={marginPhone}
           {...(showPhoneChrome ? {
             follow: (beats: ChapterNotesBeat[] | null) => pillCardFollow(`notes:${notesOpenedAt}`,
-              () => { if (!beats) return false; ask.keepExplanation(chapterNotes.title, chapterNotesText(chapterNotes.title, beats), Math.max(0, placeRef.current.paragraphIndex), { bookId: chapterNotes.request.bookId, chapterNumber: chapterNotes.request.chapterNumber }); return true },
+              () => { if (!beats) return false; ask.keepExplanation(chapterNotes.title, chapterNotesText(chapterNotes.title, beats), Math.max(0, placeRef.current.paragraphIndex), { bookId: chapterNotes.request.bookId, chapterNumber: chapterNotes.request.chapterNumber || book.chapterNumber }); return true },
               () => continueChapterNotes('talk', chapterNotes.title, beats)),
             thread: pillCardThread(notesOpenedAt),
           } : {})}
@@ -9862,7 +10450,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onSend={question => {
             const key = `notes:${notesOpenedAt}`
             if (pillCardKeptRef.current !== key && beats) {
-              ask.keepExplanation(chapterNotes.title, chapterNotesText(chapterNotes.title, beats), Math.max(0, placeRef.current.paragraphIndex), { bookId: chapterNotes.request.bookId, chapterNumber: chapterNotes.request.chapterNumber })
+              ask.keepExplanation(chapterNotes.title, chapterNotesText(chapterNotes.title, beats), Math.max(0, placeRef.current.paragraphIndex), { bookId: chapterNotes.request.bookId, chapterNumber: chapterNotes.request.chapterNumber || book.chapterNumber })
               pillCardKeptRef.current = key
             }
             dictation.stop()
@@ -10007,6 +10595,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             epoch={continuousEpoch}
             anchor={continuousAnchor}
             onVisible={onContinuousVisible}
+            onScreenTurn={countContinueTurn}
             onLanded={onContinuousLanded}
             onTail={onContinuousTail}
             onReadToEnd={onContinuousReadToEnd}
@@ -10062,6 +10651,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             epoch={continuousEpoch}
             anchor={continuousAnchor}
             onVisible={onContinuousVisible}
+            onScreenTurn={countContinueTurn}
             onLanded={onContinuousLanded}
             onTail={onContinuousTail}
             onReadToEnd={onContinuousReadToEnd}
@@ -10236,6 +10826,27 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             language={userBook ? userBookLangAttribute(userBook.edition) : undefined}
             layoutKey={desktopLayoutKey} onPages={applyDesktopPages}
           />}
+          {/* The new reader's next chapter, laid out ahead while the reader is still near this chapter's end (speed pass,
+              10 Dec 2026): the same props the chapter's own paginator will have after the crossing, pages kept only in
+              the paginators' shared map. Not in Compare (its pairs are measured per pane). */}
+          {nrAheadSeam && <NewReaderSeamContext.Provider value={nrAheadSeam}>
+          {!chapterCoverTitle && aheadCurrent && measuredPaging && !desktopPaging && !mobileCompareActive && <LabNativePaginator
+            fillPages
+            chapterActions hasNextChapter={nextLabChapter(book.chapters, aheadChapterNumber!) != null}
+            chapterTitle={aheadCurrent.title}
+            paragraphs={aheadCurrent.paragraphs}
+            editionKey={readerEditionKey}
+            layoutKey={layoutKeyFor(readerEditionKey, aheadChapterNumber!)}
+            onPages={ignoreAheadPages}
+          />}
+          {!chapterCoverTitle && aheadCurrent && desktopPaging && !desktopCompareActive && <LabDesktopPaginator
+            chapterActions hasNextChapter={nextLabChapter(book.chapters, aheadChapterNumber!) != null}
+            chapterTitle={aheadCurrent.title} paragraphs={aheadCurrent.paragraphs}
+            editionKey={readerEditionKey}
+            layoutKey={`${layoutKeyFor(readerEditionKey, aheadChapterNumber!)}:${desktopCompareActive}:${book.bookId}${nrPane ? `:nr-${nrPane}` : ''}`}
+            onPages={ignoreAheadPages}
+          />}
+          </NewReaderSeamContext.Provider>}
           {/* The next chapter's first leaf, measured only near this chapter's end. */}
           {!chapterCoverTitle && nextOpeningCurrent && readingPages.length > 0 && readingPageIndex >= readingPages.length - 4 && <LabDesktopPaginator
             chapterActions hasNextChapter pageLimit={2}
@@ -10280,7 +10891,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           {nrSpreadLeaves && nr && nrHalfTitleNext && !nrSingle && <nr.NrHalfTitle book={nrHalfTitleNext} side="right"
             onPrimer={number => openChapterNotesRef.current('primer', number, 'pill')} onSummary={number => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary')} />}
           {nrSpreadLeaves && nr && nrPartHere && nrOpensPart && nrChapterOneOnRight && !nrSingle && <nr.NrPartTitle part={nrPartHere} bookId={book.bookId || 'bible'} editionKey={readerEditionKey} />}
-          {nrSpreadLeaves && nr && <nr.NrLeafTurn turn={pageTurn} />}
+          {nrSpreadLeaves && nr && <nr.NrLeafTurn turn={pageTurn} hold={nrTurnHold} />}
           {nr && nrFailKind && <nr.NrLoadError kind={nrFailKind} backChapter={book.chapterNumber} ownBook={privateBook}
             libraryHref={privateBook ? USER_BOOKS_SHELF_URL : '/library'}
             onChooseEdition={privateBook ? undefined : () => { setSuperMenuOpen(false); setSuperSheet('mainEdition') }}
@@ -10401,7 +11012,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             // Free mode on the phone (S7b, rule 7.11): the switch "original · modern" stands at the foot beside the line.
             nrBarHidden || (nrEndShown && showPhoneChrome) || nrRibbonUp ? null : <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
               hidden={!footProgressLabel} off={fullscreen && !showPhoneChrome}
-              extra={modernReadyShown ? <nr.NrModernReady onSwitch={modernSwitchBack} /> : nrUndoLine ?? nrNoticeLine ?? undefined} />
+              extra={modernReadyShown ? <nr.NrModernReady onSwitch={modernSwitchBack} /> : nrUndoLine ?? nrNoticeLine ?? (nrFootHint ? <nr.NrFootHint /> : undefined)} />
               {showPhoneChrome && FREE_MODE && <nr.NrFreeSwitch phone editions={bookEditions} current={prefs.primaryEdition} both={false} onChoose={chooseFreeModeView} />}</>
           ) : showPhoneChrome && FREE_MODE ? (
             // Free reading mode's bottom band (p-modern.jpg): Original | Modern in the centre, the page number on the right.
@@ -10770,6 +11381,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         const saved = selectionPopup.existingHighlightId ? highlightsApi.allHighlights.find(highlight => highlight.id === selectionPopup.existingHighlightId) : undefined
         return <NrSelectionBar
           variant="phone"
+          ownPdf={ownPdf}
           saved={!!saved}
           color={saved?.color ?? lastHighlightColor()}
           marked={!!saved}
@@ -10817,6 +11429,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {phoneCard && nrQuizNew(phoneCard) && renderNrQuizCard(phoneCard)}
       {nrAi && phoneCard && nrPassageKindOf(phoneCard) && renderNrPassageCard(phoneCard)}
       {nrAi && nrSavedCard && renderNrSavedCard()}
+      {/* A new note from the spread's outer margin: the wide desktop spread only (not Compare, one pane, a tablet or the
+          phone), and only where a mouse click is no page turn (production's tap zones are then for touch alone). */}
+      {nrPaged && nrMarking && nrLayout === 'spread' && !nrPane && pageTurnAffordance.tapZones !== 'all' && !chapterCoverTitle && (() => {
+        const NrSpreadMarginNote = nrMarking.NrSpreadMarginNote
+        return <NrSpreadMarginNote chapterNumber={book.chapterNumber} onNote={nrMarginLineNote}
+          enabled={!selectionPopup && !nrNoteOpen && !nrChoice && !nrSavedCard && !phoneCard && !shareTarget && !notebookCard} />
+      })()}
       {nrPaged && nrMarking && (() => {
         const NrMarginNumbers = nrMarking.NrMarginNumbers
         return <NrMarginNumbers items={nrNumbered} chapterNumber={book.chapterNumber} layoutKey={`${readingPageIndex}:${nrLayout}:${readingFontSize}:${book.paragraphs.length}`}
@@ -10834,19 +11453,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           value={mark.note || ''} paragraphIndex={mark.paragraphIndex} fromWord={mark.fromWord} endParagraphIndex={mark.endParagraphIndex} toWord={mark.toWord}
           chapterNumber={mark.chapterNumber}
           // S7 (rule 15.9; F296): a note shown in another edition says where it was made.
-          madeIn={mark.editionKey && mark.editionKey !== readerEditionKey
-            ? ui('nr.card.madeIn', { title: nr ? nr.nrEditionName(allBookEditions.find(edition => edition.key === mark.editionKey) ?? null, ui) : mark.editionKey }) : null}
+          madeIn={mark.editionKey && mark.editionKey !== readerEditionKey ? nrMadeIn(mark.editionKey) : null}
           onChange={note => highlightsApi.setNote(mark.id, note)}
-          onClose={() => {
-            // A note closed empty leaves nothing behind when the note made its mark (R-107; production's closePhoneCard
-            // removes only `created` marks). A highlight the reader already had stays, its note emptied.
-            const current = highlightsApi.allHighlights.find(item => item.id === mark.id)
-            if (current && !current.note?.trim()) {
-              if (nrNoteOpen.created) highlightsApi.remove(mark.id, { undoable: false })
-              else if (current.note) highlightsApi.setNote(mark.id, '')
-            }
-            setNrNoteOpen(null)
-          }}
+          onClose={nrCloseNote}
           onDelete={() => { const marks = nrMarksOf(mark.id); highlightsApi.remove(mark.id); setNrNoteOpen(null); nrRemoved('note', marks) }}
           onAsk={sharedReader && !FREE_MODE ? () => {
             setNrNoteOpen(null)
@@ -10861,7 +11470,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         const numbered = nrMarking.numberMarks(nrNumbered)
         const choices = nrChoice.map(id => numbered.find(item => item.id === id)).filter((item): item is (typeof numbered)[number] => !!item)
           .map(item => ({ id: item.id, number: item.number, kind: item.kind, chapterNumber: item.chapterNumber, paragraphIndex: item.paragraphIndex, fromWord: item.fromWord,
-            label: item.kind === 'note' ? ui('nr.note.label' as ReaderCopyKey) : (nrAiAnchors.find(anchor => anchor.id === item.id)?.kind ?? 'ask'),
+            label: item.kind === 'note' ? ui('nr.note.label' as ReaderCopyKey) : nrKindLabel(nrAiAnchors.find(anchor => anchor.id === item.id)?.kind ?? 'ask'),
             text: item.kind === 'note' ? (nrNoteMarks.find(mark => mark.id === item.id)?.note ?? '').trim() : nrAnswerOf(item.id) }))
         return <NrChooser choices={choices} onClose={() => setNrChoice(null)} onPick={id => { setNrChoice(null); nrOpenNumberRef.current(id, 0) }} />
       })()}
@@ -11112,7 +11721,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           lab
           keyboardDock={isPhone || showPhoneChrome}
           darkBar={!(isPhone || showPhoneChrome)}
-          newReaderBar={nrMarking ? { onShare: nrShareSelection, onNote: nrNewNote } : undefined}
+          newReaderBar={nrMarking ? { onShare: nrShareSelection, onNote: nrNewNote, ownPdf } : undefined}
         />
       )}
       {chapterNoteEditor && (

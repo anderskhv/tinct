@@ -1,3 +1,4 @@
+import { createScreenTurns, type ScreenTurns } from './screenTurns'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 import { SourceMinimap, type SourceBookMap, type SourceMapCard } from './SourceMinimap'
 import { LabPassage } from '../LabPassage'
@@ -6,6 +7,7 @@ import { buildHighlightRange } from '../labHighlights'
 import { type ContinuousReaderAnchor, type ContinuousReaderWindow } from './continuousReaderWindow'
 import type { ContinuousReaderEpoch } from './continuousReaderEpoch'
 import { useReaderScrollKeys } from './readerScrollKeys'
+import { drawnWord } from './wordBox'
 import './continuousReader.css'
 
 type Passage = ComponentProps<typeof LabPassage>
@@ -22,6 +24,8 @@ type Props = {
   cards?: readonly SourceMapCard[]
   bookMap?: SourceBookMap
   onUserBrowse?: () => void
+  /** Each three quarters of a screen the reader scrolls (screenTurns.ts): a page turn for Continue. */
+  onScreenTurn?: () => void
 }
 
 const EMPTY_COMPARE_PARAGRAPHS: string[] = []
@@ -50,7 +54,8 @@ type WordGeometry = { node: HTMLElement; top: number; bottom: number; height: nu
 export function measureContinuousWords(host: HTMLElement): WordGeometry[] {
   const offset = host.scrollTop - host.getBoundingClientRect().top
   return Array.from(host.querySelectorAll<HTMLElement>('[data-testid="lab-word"][data-paragraph-index][data-word-index]'), node => {
-    const rect = node.getBoundingClientRect()
+    const own = node.getBoundingClientRect()
+    const rect = own.width > 0 || own.height > 0 ? own : drawnWord(node).getBoundingClientRect()
     return { node, top: rect.top + offset, bottom: rect.bottom + offset, height: rect.height,
       anchor: { paragraphIndex: Number(node.dataset.paragraphIndex), wordIndex: Number(node.dataset.wordIndex) } }
   })
@@ -78,7 +83,7 @@ const sameAnchor = (a: ContinuousReaderAnchor | undefined, b: ContinuousReaderAn
   a?.paragraphIndex === b.paragraphIndex && a.wordIndex === b.wordIndex
 
 /** A native chapter scroller. No position storage lives in this component. */
-export function ContinuousReader({ passage, epoch, anchor, onVisible, onLanded, onTail, onReadToEnd, onUserBrowse, bookMap, cards }: Props) {
+export function ContinuousReader({ passage, epoch, anchor, onVisible, onLanded, onTail, onReadToEnd, onUserBrowse, onScreenTurn, bookMap, cards }: Props) {
   const hostRef = useRef<HTMLDivElement>(null)
   const nativeDragEpoch = useRef<string | null>(null)
   const epochKey = `${epoch.bookId}/${epoch.editionKey}/${epoch.chapterNumber}/${epoch.navigation}`
@@ -95,6 +100,10 @@ export function ContinuousReader({ passage, epoch, anchor, onVisible, onLanded, 
   const userBrowseRef = useRef(false)
   const suppressScrollRef = useRef(false)
   const lastScrollTop = useRef(0)
+  const onScreenTurnRef = useRef(onScreenTurn)
+  onScreenTurnRef.current = onScreenTurn
+  const screenTurns = useRef<ScreenTurns | null>(null)
+  if (!screenTurns.current) screenTurns.current = createScreenTurns(() => onScreenTurnRef.current?.())
   const restoring = useRef(true)
   const pendingJump = useRef<{ anchor: ContinuousReaderAnchor; offset: number } | null>(null)
   /** From a landing until the reader (or read-aloud) moves: a late reflow keeps the landed word on its line. */
@@ -108,7 +117,9 @@ export function ContinuousReader({ passage, epoch, anchor, onVisible, onLanded, 
   }
 
   const wordNode = useCallback((place: ContinuousReaderAnchor) => {
-    return hostRef.current?.querySelector<HTMLElement>(`[data-testid="lab-word"][data-paragraph-index="${place.paragraphIndex}"][data-word-index="${place.wordIndex}"]`) ?? undefined
+    const node = hostRef.current?.querySelector<HTMLElement>(`[data-testid="lab-word"][data-paragraph-index="${place.paragraphIndex}"][data-word-index="${place.wordIndex}"]`)
+    // A word drawn as nothing (the Bible's hidden verse 1 number) stands where the next drawn word does (wordBox.ts).
+    return node ? drawnWord(node) : undefined
   }, [])
 
   useLayoutEffect(() => {
@@ -245,6 +256,7 @@ export function ContinuousReader({ passage, epoch, anchor, onVisible, onLanded, 
       // into one notification. Suppress only the correction itself.
       if (movement === 0) return
     }
+    if (userBrowseRef.current) screenTurns.current?.scrolled(movement, host.clientHeight)
     if (!userBrowseRef.current || !viewport.hasInk || !viewport.first) return
     // Scrolling on until the chapter's last line is in view is reading it to
     // the end, as turning past the last page is in Two-page. A landing, a

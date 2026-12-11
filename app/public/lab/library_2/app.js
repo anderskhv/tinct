@@ -30,6 +30,9 @@ const newReaderOn=()=>{if(newReaderOnce===null){try{newReaderOnce=sharedReaderOn
 // from its address (sharedReader=1), so a book opened in the new reader carries it to the reader (as
 // sharedReaderDestination does for the reader's own redirects); otherwise the reader would open without it.
 const newReaderHref=href=>{if(SHARED_READER_DEFAULT)return href;try{const url=new URL(href,location.origin);if(url.origin!==location.origin||url.pathname!=='/reader')return href;url.searchParams.set('sharedReader','1');return url.pathname+url.search+url.hash;}catch{return href;}};
+// Every way into the reader: with the switch on it carries sharedReader=1 as the book opening does (newReaderHref);
+// with it off the address is the one it always was.
+const readerHref=href=>newReaderOn()?newReaderHref(href):href;
 import {openOwnStart} from './own-start.js?v=20261109add3';
 import {librarySearch} from './library-search.js?v=20261113dasearch';
 import {recordRects,playFlip,fadeOut,markGone} from './shelf-motion.js?v=20261009cover';
@@ -50,7 +53,7 @@ all('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 // A book being read opens straight in the reader, or says it could not (reader-href.js).
 let openingReader=false;
-async function openInReader(book){if(openingReader)return;openingReader=true;document.body.classList.add('leaving');try{const [href]=await Promise.all([readerDestination(book,null),new Promise(r=>setTimeout(r,240))]);if(!opensReader(href))throw new Error('Reader unavailable');location.assign(href);}catch{openingReader=false;document.body.classList.remove('leaving');notice('This book could not open. Please try again.');}}
+async function openInReader(book){if(openingReader)return;openingReader=true;document.body.classList.add('leaving');try{const [href]=await Promise.all([readerDestination(book,null),new Promise(r=>setTimeout(r,240))]);if(!opensReader(href))throw new Error('Reader unavailable');stopReaderWarm();location.assign(readerHref(href));}catch{openingReader=false;document.body.classList.remove('leaving');notice('This book could not open. Please try again.');}}
 let noticeTimer;function notice(text){$('notice').textContent=text;$('notice').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').hidden=true,5000);}
 const images={};const textures=new Map();
 // Optional warming (other books' scenes, sketches, hero covers) yields to a book being opened.
@@ -226,7 +229,7 @@ featuredBooks.forEach((book,i)=>{const b=el('button');b.setAttribute('aria-label
 // The Bible has no single author: its hero carries no possessive kicker line (Anders, 10 Nov 2026).
 function heroKicker(text){const k=$('hero-author');k.textContent=text;k.hidden=!text;}
 function updateHeroAction(){const continuing=window.__library2Reading?.reading.some(b=>b.bookId===featured.id);$('read-featured').firstChild.textContent=continuing?'Continue':'Read';}
-async function openFeatured(){if(window.__library2Reading?.reading.some(b=>b.bookId===featured.id)){try{const href=await readerDestination(featured,null);if(href!=='/reader')throw new Error();rememberVisit({featured:featured.id});location.assign(href);}catch{notice('Your book could not open. Please try again.');}}else openBook(featured,$('hero-book').querySelector('canvas'));}
+async function openFeatured(){if(window.__library2Reading?.reading.some(b=>b.bookId===featured.id)){try{const href=await readerDestination(featured,null);if(href!=='/reader')throw new Error();rememberVisit({featured:featured.id});stopReaderWarm();location.assign(readerHref(href));}catch{notice('Your book could not open. Please try again.');}}else openBook(featured,$('hero-book').querySelector('canvas'));}
 $('hero-book').onclick=$('read-featured').onclick=openFeatured;
 window.__library2HeroWired=true;if(window.__library2EarlyOpen){window.__library2EarlyOpen=false;$('hero-book').removeAttribute('aria-busy');$('read-featured').removeAttribute('aria-busy');setTimeout(()=>{if(!/\breturning(-pending)?\b/.test(document.documentElement.className))openFeatured();},0);}
 addEventListener('library2:reading',updateHeroAction);
@@ -437,21 +440,51 @@ function newOpeningTheme(){
 // The reader's page for one book, warmed on hover, focus or press of its cover (and the hero's at idle): the page itself
 // (a speculative prefetch, never a prerender: a hidden reader could write a place), the title page's files and the cover.
 const newOpeningWarm=new Set();let newOpeningPage=false;
+// The reader's opening script (src/lab/readerOpeningEntry.ts; content-hashed, kept a year), named here by the build
+// (scripts/stamp-library-bridge-preloads.cjs). The reader's head writes it in only when an opening is handed over, a round
+// trip after its own head script; fetched with the page, it is already in the browser's cache at the tap (10 Dec 2026).
+const NEW_OPENING_SCRIPT=/*__READER_OPENING_SCRIPT__*/'';
 function warmNewOpening(id){
  if(!id||newOpeningWarm.has(id)||!newReaderOn())return;newOpeningWarm.add(id);
- for(const url of [`/lab/library_2/intro-data/${encodeURIComponent(id)}.json?v=20261112onesentence`,`/lab/library_2/primer-data/${encodeURIComponent(id)}.en.json`,'/lab/library_2/author-images.json?v=20260929reviewed'])fetch(url).catch(()=>{});
+ // No author-images.json: the new reader's front matter shows no portrait for now (SHOW_AUTHOR_BLOCK, owner ruling 10 Dec 2026).
+ for(const url of [`/lab/library_2/intro-data/${encodeURIComponent(id)}.json?v=20261112onesentence`,`/lab/library_2/primer-data/${encodeURIComponent(id)}.en.json`])fetch(url).catch(()=>{});
  // The cover the opening draws (the same 2× file), decoded now so the reader's first frame has it.
  try{const book=bookById(id);if(book&&!book.paper){const im=new Image();im.decoding='async';im.src=coverSource(book,COVER_OPEN_PX).src;im.decode().catch(()=>{});}}catch{}
  if(newOpeningPage)return;newOpeningPage=true;
+ if(NEW_OPENING_SCRIPT)fetch(NEW_OPENING_SCRIPT).catch(()=>{});
  try{if(HTMLScriptElement.supports?.('speculationrules')){const rules=document.createElement('script');rules.type='speculationrules';rules.textContent=JSON.stringify({prefetch:[{source:'list',urls:[newReaderHref('/reader')]}]});document.head.append(rules);}else{const link=document.createElement('link');link.rel='prefetch';link.href=newReaderHref('/reader');document.head.append(link);}}catch{}
 }
 for(const type of ['pointerover','focusin','pointerdown'])document.addEventListener(type,event=>{const target=event.target instanceof Element?event.target.closest('button,a'):null;const canvas=target?.querySelector?.('canvas[data-book]');if(canvas)warmNewOpening(canvas.dataset.book);},{capture:true,passive:true});
-(window.requestIdleCallback||(fn=>setTimeout(fn,1500)))(()=>warmNewOpening(featured?.id));
+// Phones have no hover: once the library is idle, on a connection that can afford it (no Save-Data, not 2G), the reader's
+// own files (its bundles, styles and fonts, listed by the build: scripts/readerWarmList.ts) and the 2× covers in view are
+// fetched into the browser's cache, a few at a time and at low priority, so a tap on a cover pays only evaluation and
+// layout (10 Dec 2026: on a throttled phone the reader fetched them after the tap and was ready about 5 s later).
+let readerWarmed=false,readerWarmStop=null;
+function warmReader(){
+ // New reader only: with the switch off the old library behaves as before (owner ruling 10 Dec 2026: the old design is not changed).
+ if(readerWarmed||!newReaderOn())return;readerWarmed=true;
+ const net=navigator.connection;if(net&&(net.saveData||/(^|-)2g$/.test(net.effectiveType||'')))return;
+ const covers=[];
+ for(const c of all('canvas[data-book]')){const r=c.getBoundingClientRect();if(r.width<20||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)continue;const book=bookById(c.dataset.book);if(book&&!book.paper)covers.push(coverSource(book,COVER_OPEN_PX).src);}
+ // Stopped at the tap (stopReaderWarm): no batch starts after it and the covers still on their way are dropped; the
+ // reader's own files already on their way finish, since the reader is about to ask for them.
+ const stop=new AbortController();readerWarmStop=stop;const coverSet=new Set(covers);
+ const take=url=>stop.signal.aborted?null:fetch(url,{priority:'low',...(coverSet.has(url)?{signal:stop.signal}:{})}).then(res=>res.ok?res.arrayBuffer():null).catch(()=>null);
+ fetch('/lab/reader-warm.json',{signal:stop.signal}).then(res=>res.ok?res.json():null).then(async list=>{
+  // The reader's code and styles first, the covers in view after them: a tap waits for the code, not for the covers.
+  const urls=[...new Set([...(list?.files||[]),...(newReaderOn()?list?.newReader||[]:[]),...covers.slice(0,12)])];
+  for(let i=0;i<urls.length&&!stop.signal.aborted;i+=4)await Promise.all(urls.slice(i,i+4).map(take));
+ }).catch(()=>{});
+}
+function stopReaderWarm(){readerWarmStop?.abort();}
+(window.requestIdleCallback||(fn=>setTimeout(fn,1500)))(()=>{warmNewOpening(featured?.id);warmReader();});
 // The library's scene stands still while the reader takes over: its frames would only take the main thread from the tap.
 let sceneHeld=false;
 function holdScene(held){sceneHeld=held;if(held){cancelAnimationFrame(ambientFrame);ambientFrame=0;for(const video of document.querySelectorAll('#hero video'))try{video.pause();}catch{}}else refreshAmbient();}
 async function openNewReaderBook(book,canvas){
  if(newOpening||leaving)return;newOpening={};leaving=true;
+ // The tap has the connection: the reader's warm-up stops sending (its covers are dropped).
+ stopReaderWarm();
  const done=()=>{newOpening=null;leaving=false;};
  let href;try{href=await readerDestination(book,null);if(!opensReader(href))throw new Error('Reader unavailable');}catch{done();notice('This book could not open. Please try again.');return;}
  href=newReaderHref(href);
@@ -591,7 +624,7 @@ function resetIntroScroll(){for(const id of ['intro','intro-body','paper'])$(id)
 all('[data-tab]').forEach(b=>{b.onclick=()=>{currentTab=b.dataset.tab;renderIntro();};b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const tabs=all('[data-tab]').filter(t=>!t.hidden);const i=tabs.indexOf(b);tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length].click();all('[data-tab]').find(t=>t.getAttribute('aria-selected')==='true').focus();};});
 // Straight into the production reader at the reader's place: one short fade, no intermediate pages.
 let leaving=false;
-async function startReading(){if(leaving||!activeBook)return;leaving=true;try{const picked=choices(),href=await readerDestination(activeBook,picked.main,{compare:picked.compare,explicit:picked.explicit,compareExplicit:picked.compareExplicit});if(href!=='/reader')throw new Error();rememberVisit({featured:featured.id});document.body.classList.add('leaving');location.assign(href);}catch{leaving=false;document.body.classList.remove('leaving');notice('This edition could not open. Please try again.');}}
+async function startReading(){if(leaving||!activeBook)return;leaving=true;try{const picked=choices(),href=await readerDestination(activeBook,picked.main,{compare:picked.compare,explicit:picked.explicit,compareExplicit:picked.compareExplicit});if(href!=='/reader')throw new Error();rememberVisit({featured:featured.id});document.body.classList.add('leaving');stopReaderWarm();location.assign(readerHref(href));}catch{leaving=false;document.body.classList.remove('leaving');notice('This edition could not open. Please try again.');}}
 $('begin-reading').onclick=startReading;
 addEventListener('pageshow',event=>{if(event.persisted){
  // Browser Back restores the library scene, not the preface we left behind.
@@ -1065,7 +1098,7 @@ function warmCharacterArt(){
 }
 if(document.readyState==='complete')warmCharacterArt();else addEventListener('load',warmCharacterArt,{once:true});
 // Returning readers see their own books on a reading table instead of the featured carousel.
-const bookshelf=mountBookshelf({hero:$('hero'),enabled:()=>!activeBook&&!searchOpen&&!menuOpen&&mode==='minimized'&&collectionChoice==='home',onSaved:receiveSaved,notice,
+const bookshelf=mountBookshelf({hero:$('hero'),readerHref:href=>{stopReaderWarm();return readerHref(href);},enabled:()=>!activeBook&&!searchOpen&&!menuOpen&&mode==='minimized'&&collectionChoice==='home',onSaved:receiveSaved,notice,
  prepareCover:async(id,canvas)=>{let book=books.find(b=>b.id===id);if(!book){const entry=(await loadCatalogueData()).books.find(b=>b.id===id);if(!entry)return;book=libraryBook(entry);attachCatalogue(book,entry);books.push(book);}await ensureCover(book);paintCover(canvas,id);},
  openBook:async(id,img)=>{
   let book=books.find(b=>b.id===id);

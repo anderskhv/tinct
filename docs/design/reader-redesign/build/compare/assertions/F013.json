@@ -16,61 +16,61 @@
    }
   },
   {
-   "name": "the book",
+   "name": "the book [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-book\"]",
    "box": {
-    "x": 44,
-    "y": 53,
-    "width": 1352,
-    "height": 794
+    "x": 64,
+    "y": 72,
+    "width": 1312,
+    "height": 755
    }
   },
   {
-   "name": "left page",
+   "name": "left page [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-page-left\"]",
    "box": {
-    "x": 44,
-    "y": 53,
-    "width": 676,
-    "height": 794
+    "x": 64,
+    "y": 72,
+    "width": 656,
+    "height": 755
    }
   },
   {
-   "name": "right page",
+   "name": "right page [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-page-right\"]",
    "box": {
     "x": 720,
-    "y": 53,
-    "width": 676,
-    "height": 794
+    "y": 72,
+    "width": 656,
+    "height": 755
    }
   },
   {
-   "name": "right folio: chapter 1's first page faces the title page (rule 5.3, owner ruling 9 Dec 2026, item 11)",
+   "name": "right folio: chapter 1's first page faces the title page (rule 5.3, owner ruling 9 Dec 2026, item 11) [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-folio-right\"]",
    "text": "1",
    "box": {
     "x": 720,
-    "y": 799,
-    "width": 676,
+    "y": 790,
+    "width": 656,
     "height": 17
    }
   },
   {
-   "name": "text region: chapter 1's first page on the right (owner ruling 9 Dec 2026, item 11)",
+   "name": "text region: chapter 1's first page on the right (owner ruling 9 Dec 2026, item 11) [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 770,
     "y": 130,
-    "width": 552,
+    "width": 532,
     "height": 645.5
    }
   },
   {
-   "name": "the title page, on the left page facing chapter 1 (rule 15.2, owner ruling 9 Dec 2026, item 11)",
+   "name": "the title page, on the left page facing chapter 1 (rule 15.2, owner ruling 9 Dec 2026, item 11) [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-title-page\"]",
    "box": {
-    "x": 44
+    "x": 64
    }
   },
   {
@@ -89,7 +89,7 @@
    "count": 0
   },
   {
-   "name": "the quiet ← in the page corner (rule 15.2)",
+   "name": "the quiet ← in the page corner (rule 15.2) [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-title-back\"]",
    "text": "←",
    "attrs": {
@@ -99,8 +99,8 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 74,
-    "y": 79
+    "x": 94,
+    "y": 98
    }
   },
   {
@@ -155,19 +155,19 @@
    "count": 2
   },
   {
-   "name": "the original pill",
+   "name": "the original pill [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-edition-pill\"]",
    "index": 0,
-   "text": "original · 1851",
+   "text": "Original · 1851",
    "attrs": {
     "aria-pressed": "false"
    }
   },
   {
-   "name": "the modern pill (rule 15.6)",
+   "name": "the modern pill (rule 15.6) [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-edition-pill\"]",
    "index": 1,
-   "text": "modern english · ai",
+   "text": "Modern English · AI",
    "attrs": {
     "aria-pressed": "true"
    }
@@ -183,9 +183,9 @@
    }
   },
   {
-   "name": "difficulty as dots only (rule 15.3)",
+   "name": "difficulty as dots only (rule 15.3) [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-difficulty\"]",
-   "text": "difficulty ●●○○○",
+   "text": "Difficulty ●●○○○",
    "style": {
     "font-size": "13.5px",
     "color": "token:nr-meta"
@@ -216,9 +216,9 @@
    "count": 0
   },
   {
-   "name": "the whole-book line (rule 8.2)",
+   "name": "the whole-book line (rule 8.2) [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-whole-book-line\"]",
-   "text": "⁂ the whole book · primer · summary",
+   "text": "⁂ The whole book · Primer · Summary",
    "style": {
     "color": "token:nr-accent",
     "font-size": "14px"
@@ -229,14 +229,14 @@
    }
   },
   {
-   "name": "its \"primer\" link",
+   "name": "its \"primer\" link [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-whole-book-line\"] [data-testid=\"nr-primer-line-primer\"]",
-   "text": "primer"
+   "text": "Primer"
   },
   {
-   "name": "its \"summary\" link",
+   "name": "its \"summary\" link [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-whole-book-line\"] [data-testid=\"nr-primer-line-summary\"]",
-   "text": "summary"
+   "text": "Summary"
   },
   {
    "name": "no quiet line on a signed-in, online title page",

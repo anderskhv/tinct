@@ -109,10 +109,40 @@
         window.localStorage.removeItem('tinct:chat-history:' + F.book)
       }
     } catch (e) { /* the marks stay where harness.js put them */ }
+    // The original pages keep their own marks and cards, by page and region (userBook/usePdfOriginalServices.ts), and
+    // production's notes column beside the pages shows them (SourceMarginRail; F333). The fixture names its marks by
+    // the text's paragraphs; these are the same words where the canned PDF draws them (measured on the built pages).
+    if (F.edition === 'pages' && Array.isArray(state.marks)) {
+      try {
+        var PDF_PLACES = {
+          'Agathon won the prize with his first tragedy': { page: 13, rect: [0.3676, 0.4851, 0.3174, 0.0151] },
+          'the tale of love was on this wise': { page: 14, rect: [0.3195, 0.2376, 0.2306, 0.0151] }
+        }
+        var at = 1796634000000, pdfMarks = [], pdfCards = []
+        state.marks.forEach(function (mark, index) {
+          var place = PDF_PLACES[mark.anchor]
+          if (!place) return
+          var id = 'pdf' + String(mark.id).toLowerCase().replace(/[^0-9a-z]/g, '')
+          if (mark.kind === 'note') pdfMarks.push({ id: id, page: place.page, rects: [place.rect], text: mark.anchor, color: mark.color || 'gold', at: at + index, note: mark.note, withNote: true })
+          else pdfCards.push({ id: id, kind: mark.ai || 'explain', page: place.page, rects: [[place.page].concat(place.rect)], text: mark.anchor, turns: [{ role: 'assistant', content: mark.answer || '' }], at: at + index })
+        })
+        var pdfKey = function (name) { return 'tinct-addbook:pdf-original-' + name + ':' + OWNER + ':' + OWN_FILE_ID + ':' + hex }
+        window.localStorage.setItem(pdfKey('marks'), JSON.stringify({ items: pdfMarks, rev: 0, dirty: false }))
+        window.localStorage.setItem(pdfKey('cards'), JSON.stringify({ items: pdfCards, rev: 0, dirty: false }))
+      } catch (e) { /* the pages open without them */ }
+    }
     try {
       var url = new URL(window.location.href)
       url.searchParams.set('userBook', hex)
       history.replaceState(history.state, '', url.pathname + '?' + url.searchParams.toString() + url.hash)
+      // `layoutChoice` (harness.js, STATE-PAGE.md § 3): the reader names an own book `userbook-<hex>`, so a stored
+      // layout is kept under that name.
+      var choice = url.searchParams.get('layoutChoice')
+      if (choice === 'margin' || choice === 'two-page' || choice === 'compare') {
+        var layouts = {}
+        layouts['userbook-' + hex] = choice
+        window.localStorage.setItem('tinct:reader-desktop-layout', JSON.stringify(layouts))
+      }
     } catch (e) { /* the address stays */ }
     var pages = own.pages || 24
     var record = { key: 'pdf:' + hex, kind: 'pdf', owner: OWNER, name: ownName + '.pdf', title: own.title, author: own.author || '', pages: pages, cloudId: OWN_FILE_ID }
@@ -123,7 +153,10 @@
           paragraphs: text.paragraphs, kinds: [], links: [], figures: [], pages: text.paragraphs.map(function (_, i) { return 1 + Math.floor(i / 2) }) }] }
       record.layout = { default: 'text' }
       record.scan = { v: 1, pages: pages, textPages: pages, layout: { default: 'text' } }
-      window.localStorage.setItem('tinct-addbook:edition:' + hex, JSON.stringify(F.edition === 'pages' ? 'pages' : 'text'))
+      // `ownEdition=untold` (STATE-PAGE.md § 3): a reader who never chose the PDF's edition on this device.
+      var untold = false
+      try { untold = new URL(window.location.href).searchParams.get('ownEdition') === 'untold' } catch (e) { untold = false }
+      if (!untold) window.localStorage.setItem('tinct-addbook:edition:' + hex, JSON.stringify(F.edition === 'pages' ? 'pages' : 'text'))
     } else if (own.scan) {
       record.layout = { default: 'pages-only' }
       record.scan = { v: 1, pages: pages, textPages: 0, layout: { default: 'pages-only' }, nav: 'pages', entries: [] }
@@ -192,6 +225,9 @@
       } catch (e) { /* the stored place stands */ }
     }
     H.ownRecord = record
+    // The account lists the book with its stored generation, so production reads the original pages' own marks and
+    // cards for it (userBook/usePdfOriginalServices.ts: a successful account listing is authoritative).
+    H.accountBooks = [{ id: OWN_FILE_ID, type: 'pdf', sha256: (hex + '0'.repeat(64)).slice(0, 64), name: record.name, title: own.title, author: own.author || '', createdAt: '2026-12-01T00:00:00Z' }]
     try {
       var open = window.indexedDB.open('tinct-addbook', 1)
       open.onupgradeneeded = function () { if (!open.result.objectStoreNames.contains('books')) open.result.createObjectStore('books', { keyPath: 'key' }) }

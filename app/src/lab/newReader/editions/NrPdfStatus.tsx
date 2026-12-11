@@ -50,7 +50,8 @@ export function NrPdfStatus({ title, pages, stage, error, theme, onOpenPages, bo
         {converting && <>
           <ol className="nr-pdf-stages" role="status" aria-live="polite">
             {STAGES.map((item, index) => <li key={item.stage} className={`nr-pdf-stage${index < at ? ' is-done' : index === at ? ' is-now' : ''}`}
-              data-testid="nr-pdf-stage" aria-current={index === at ? 'step' : undefined}>{item.line}</li>)}
+              data-testid="nr-pdf-stage" data-stage={item.stage} data-state={index < at ? 'done' : index === at ? 'now' : 'next'}
+              aria-current={index === at ? 'step' : undefined}>{item.line}</li>)}
           </ol>
           <div className="nr-pdf-bar-track" aria-hidden="true"><i style={{ width: `${Math.round(share * 1000) / 10}%` }} /></div>
           <p className="nr-pdf-status-note" data-testid="nr-pdf-status-note">{t('nr.pdf.leave')}</p>

@@ -37,164 +37,164 @@
    }
   },
   {
-   "name": "book title in the top bar",
+   "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 499,
+    "x": 577.1,
     "y": 17,
     "width": 78.75,
     "height": 22
    }
   },
   {
-   "name": "chapter in the top bar",
+   "name": "chapter in the top bar [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "Chapter 4 — The Counterpane",
    "box": {
-    "x": 600.75,
+    "x": 679,
     "y": 17.5,
     "width": 184,
     "height": 21
    }
   },
   {
-   "name": "edition in the top bar",
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026] [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-header-edition\"]",
-   "text": "· original · 1851 ∨",
+   "text": "Original · 1851 ∨",
    "box": {
-    "x": 794.75,
+    "x": 1159.1,
     "y": 18.5,
-    "width": 146.5,
+    "width": 104.5,
     "height": 19
    }
   },
   {
-   "name": "the book",
+   "name": "the book [book margins, 10 Dec 2026; the larger book, owner round 1 #1006]",
    "selector": "[data-testid=\"nr-book\"]",
    "box": {
     "x": 64,
-    "y": 97,
+    "y": 89,
     "width": 1312,
-    "height": 720
+    "height": 755
    }
   },
   {
-   "name": "left page",
+   "name": "left page [book margins, 10 Dec 2026; the larger book, owner round 1 #1006]",
    "selector": "[data-testid=\"nr-page-left\"]",
    "box": {
     "x": 64,
-    "y": 97,
+    "y": 89,
     "width": 656,
-    "height": 720
+    "height": 755
    }
   },
   {
-   "name": "right page",
+   "name": "right page [book margins, 10 Dec 2026; the larger book, owner round 1 #1006]",
    "selector": "[data-testid=\"nr-page-right\"]",
    "box": {
     "x": 720,
-    "y": 97,
+    "y": 89,
     "width": 656,
-    "height": 720
+    "height": 755
    }
   },
   {
-   "name": "right running head",
+   "name": "right running head [book margins, 10 Dec 2026; the larger book, owner round 1 #1006]",
    "selector": "[data-testid=\"nr-running-head-right\"]",
    "text": "the counterpane",
    "box": {
     "x": 720,
-    "y": 133,
+    "y": 115.8,
     "width": 656,
     "height": 17
    }
   },
   {
-   "name": "left folio",
+   "name": "left folio [book margins, 10 Dec 2026; the larger book, owner round 1 #1006]",
    "selector": "[data-testid=\"nr-folio-left\"]",
    "text": "41",
    "box": {
     "x": 64,
-    "y": 772,
+    "y": 807,
     "width": 656,
     "height": 17
    }
   },
   {
-   "name": "right folio",
+   "name": "right folio [book margins, 10 Dec 2026; the larger book, owner round 1 #1006]",
    "selector": "[data-testid=\"nr-folio-right\"]",
    "text": "42",
    "box": {
     "x": 720,
-    "y": 772,
+    "y": 807,
     "width": 656,
     "height": 17
    }
   },
   {
-   "name": "progress line",
+   "name": "progress line [owner ruling 16 Nov 2026 (DECISIONS): after the first successful Explain the first-visit hint never returns] [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-progress\"]",
-   "text": "Highlight any passage to have it explained, simplified, or to ask about it.",
+   "text": "10% of chapter",
    "box": {
     "x": 0,
-    "y": 848.25,
+    "y": 870,
     "width": 1440,
-    "height": 21.75
+    "height": 18
    }
   },
   {
-   "name": "text region 1",
+   "name": "text region 1 [book margins, 10 Dec 2026; the larger book, owner round 1 #1006]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 138,
-    "y": 167,
+    "y": 147.1,
     "width": 532,
-    "height": 585
+    "height": 645.5
    }
   },
   {
-   "name": "text region 2",
+   "name": "text region 2 [book margins, 10 Dec 2026; the larger book, owner round 1 #1006]",
    "selector": "[data-testid=\"nr-text\"]",
    "index": 1,
    "box": {
     "x": 770,
-    "y": 167,
+    "y": 147.1,
     "width": 532,
-    "height": 585
+    "height": 645.5
    }
   },
   {
-   "name": "chapter head",
+   "name": "chapter head [book margins, 10 Dec 2026; the larger book, owner round 1 #1006]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
     "x": 138,
-    "y": 167,
+    "y": 147.1,
     "width": 532,
-    "height": 156.25
+    "height": 114.5
    }
   },
   {
-   "name": "drawn initial",
+   "name": "drawn initial [book margins, 10 Dec 2026; the larger book, owner round 1 #1006]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 138,
-    "y": 358.25,
-    "width": 71,
-    "height": 71
+    "y": 300.1,
+    "width": 78.1,
+    "height": 78.1
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "⁂ Primer · Summary",
    "box": {
     "width": 532,
     "height": 21
    }
   },
   {
-   "name": "the explain card the link opened hangs under its passage (R-153)",
+   "name": "the explain card the link opened hangs under its passage (R-153) [book margins, 10 Dec 2026: production places the card under its passage inside the 532px column]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"]",
    "attrs": {
     "data-compare": "anchored",
@@ -204,9 +204,9 @@
     "dy": 38
    },
    "box": {
-    "x": 184.5,
+    "x": 278,
     "y": 477,
-    "width": 420,
+    "width": 400,
     "height": 150.5
    }
   },
@@ -243,14 +243,14 @@
    }
   },
   {
-   "name": "the card label",
+   "name": "the card label [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-label\"]",
-   "text": "explain",
+   "text": "Explain",
    "domText": "Explain"
   },
   {
-   "name": "the canned answer (canned/ai/explain-counterpane.json)",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-body\"]",
+   "name": "the canned answer (canned/ai/explain-counterpane.json) (S4's id, Q-S7-40)",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-answer\"]",
    "text": "A quilt sewn from many small pieces of cloth, here odd shapes and colours."
   },
   {
@@ -273,10 +273,19 @@
    "count": 1
   },
   {
-   "name": "the first visit goes on: the hint stays under the book (5.3b)",
-   "selector": "[data-testid=\"nr-progress\"]",
-   "style": {
-    "font-style": "italic"
+   "name": "no first-visit hint once the link's Explain has answered (owner ruling 16 Nov 2026, DECISIONS: \"after the first successful Ask, Explain or Simplify the hint never returns\")",
+   "selector": "[data-testid=\"nr-first-hint\"]",
+   "count": 0
+  },
+  {
+   "name": "the saved answer's number, lit while open (erratum F054, rule 5.5a)",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"1\"]",
+   "attrs": {
+    "data-kind": "ai",
+    "data-compare": "anchored"
+   },
+   "anchored": {
+    "dy": 5
    }
   }
  ],

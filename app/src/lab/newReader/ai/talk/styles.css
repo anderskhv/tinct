@@ -18,8 +18,8 @@
   padding: 15px 20px 10px;
   border-bottom: 1px solid var(--nr-label-line);
   font: 400 var(--nr-type-label-panel-size) var(--nr-font-book);
-  letter-spacing: var(--nr-type-label-panel-track);
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   color: var(--nr-meta);
 }
 [data-new-reader="1"] .nr-talk-head.is-tab { padding: 11px 16px; }
@@ -125,8 +125,8 @@
   background: var(--nr-panel);
   box-shadow: 0 1px 0 var(--nr-panel-line);
   font: 400 14px var(--nr-font-book);
-  letter-spacing: .1em;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   color: var(--nr-ink);
 }
 [data-new-reader="1"] .nr-talk-strip-links { margin-left: auto; color: var(--nr-accent); font-size: 13px; }

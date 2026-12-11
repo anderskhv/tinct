@@ -65,58 +65,27 @@
    }
   },
   {
-   "name": "the sheet",
+   "name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-sheet\"]",
    "box": {
     "x": 104,
-    "width": 984
+    "width": 936
    }
   },
   {
-   "name": "text region",
+   "name": "text region [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 286,
-    "width": 620
+    "x": 200,
+    "width": 744
    }
   },
   {
-   "name": "drawn initial",
+   "name": "drawn initial [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
-    "x": 286,
+    "x": 200,
     "width": 79
-   }
-  },
-  {
-   "name": "notes panel",
-   "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]",
-   "box": {
-    "x": 500.25,
-    "y": 56,
-    "width": 540,
-    "height": 744
-   }
-  },
-  {
-   "name": "join between the bar and the panel 1",
-   "selector": "[data-testid=\"nr-panel-join\"]",
-   "box": {
-    "x": 484.25,
-    "y": 56,
-    "width": 16,
-    "height": 16
-   }
-  },
-  {
-   "name": "join between the bar and the panel 2",
-   "selector": "[data-testid=\"nr-panel-join\"]",
-   "index": 1,
-   "box": {
-    "x": 1040.25,
-    "y": 56,
-    "width": 16,
-    "height": 16
    }
   },
   {
@@ -153,15 +122,15 @@
    }
   },
   {
-   "name": "the word \"primer\" of the primer line",
+   "name": "the word \"primer\" of the primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line-primer\"]",
-   "text": "primer",
+   "text": "Primer",
    "domText": "Primer"
   },
   {
-   "name": "the word \"summary\" of the primer line",
+   "name": "the word \"summary\" of the primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line-summary\"]",
-   "text": "summary",
+   "text": "Summary",
    "domText": "Summary"
   },
   {
@@ -243,46 +212,77 @@
    "count": 7
   },
   {
-   "name": "entry 1",
+   "name": "entry 1 [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
    "index": 0,
-   "text": "There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs p. 2"
+   "text": "Highlight There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs p. 2"
   },
   {
-   "name": "entry 2",
+   "name": "entry 2 [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
    "index": 1,
-   "text": "“fixed in ocean reveries” He makes running away to sea sound like a cure. Narcissus is the key: we go to the water to look at ourselves. p. 2"
+   "text": "Note “fixed in ocean reveries” He makes running away to sea sound like a cure. Narcissus is the key: we go to the water to look at ourselves. p. 2"
   },
   {
-   "name": "entry 3",
+   "name": "entry 3 [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
    "index": 2,
-   "text": "“lath and plaster” ⁂ Explain · The stuff of indoor walls: people shut in all week at work. p. 2"
+   "text": "⁂Explain “lath and plaster” The stuff of indoor walls: people shut in all week at work. p. 2"
   },
   {
-   "name": "entry 4",
+   "name": "entry 4 [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
    "index": 3,
-   "text": "meditation and water are wedded for ever p. 3"
+   "text": "Highlight meditation and water are wedded for ever p. 3"
   },
   {
-   "name": "entry 5",
+   "name": "entry 5 [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
    "index": 4,
-   "text": "I stuffed a shirt or two into my old carpet-bag, tucked it under my arm, and started for Cape Horn and the Pacific p. 11"
+   "text": "Highlight I stuffed a shirt or two into my old carpet-bag, tucked it under my arm, and started for Cape Horn and the Pacific p. 11"
   },
   {
-   "name": "entry 6",
+   "name": "entry 6 [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
    "index": 5,
-   "text": "“It was a Saturday night in December” A cold arrival; everything about New Bedford is shut. p. 11"
+   "text": "Note “It was a Saturday night in December” A cold arrival; everything about New Bedford is shut. p. 11"
   },
   {
-   "name": "entry 7",
+   "name": "entry 7 [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
    "index": 6,
-   "text": "a long, limber, portentous, black mass of something hovering in the centre of the picture p. 17"
+   "text": "Highlight a long, limber, portentous, black mass of something hovering in the centre of the picture p. 17"
+  },
+  {
+   "name": "notes panel [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]",
+   "box": {
+    "x": 550.3,
+    "y": 56,
+    "width": 440,
+    "height": 744
+   }
+  },
+  {
+   "name": "join between the bar and the panel 1 [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "box": {
+    "x": 535.3,
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
+  },
+  {
+   "name": "join between the bar and the panel 2 [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "index": 1,
+   "box": {
+    "x": 989.3,
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
   }
  ],
  "accept": []

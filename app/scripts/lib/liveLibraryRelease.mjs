@@ -28,7 +28,7 @@ import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
 const { stampTags, taggedRefs, stampBuild, bundleHash, BRIDGED_ENTRIES } = require('../stamp-lab-entry-tags.cjs')
-const { BRIDGE_URL, staticImports, bridgeDependencies, stampBoot } = require('../stamp-library-bridge-preloads.cjs')
+const { BRIDGE_URL, staticImports, bridgeDependencies, stampBoot, stampOpeningScript, stampNativeBooks } = require('../stamp-library-bridge-preloads.cjs')
 
 const TEXT_FILE = /\.(?:js|mjs|css|html)$/
 const BUILT_ENTRY = /^lab\/[^/]+\.js$/
@@ -140,8 +140,20 @@ export async function liveLibraryRelease({ appRoot, origin, read = sitePath => f
   // Add a book's build stamp (the deploy's /assets/index-*.js hash, new on
   // every build) is in its files' text, so the tags on a chain to them
   // (add-to-tinct.js's search worker, up to app.js) follow it since #742.
-  const stamp = bundleHash(await read('/reader'))
+  const readerPage = await read('/reader')
+  const stamp = bundleHash(readerPage)
   if (!stamp) throw new Error('/reader names no /assets/index-*.js')
+  // app.js names the reader's opening script (stamp-library-bridge-preloads.cjs stampOpeningScript, 10 Dec 2026): its
+  // name is in the reader's boot script, which /reader names.
+  const bootScript = /\/assets\/reader-boot-[0-9a-f]+\.js/.exec(readerPage ?? '')?.[0]
+  const opening = /reader-opening-[0-9a-f]{10}\.js/.exec(bootScript ? (await read(bootScript)) ?? '' : '')?.[0]
+  if (!opening) throw new Error('/reader names no reader-boot script that names a reader-opening script')
+  files['lab/library_2/app.js'] = stampOpeningScript(files['lab/library_2/app.js'], [opening])
+  // catalogue.js names the native app's book module, built content-hashed (stampNativeBooks, 10 Dec 2026): the reader's
+  // page names it among its module preloads.
+  const nativeBooks = /native-books-[\w-]{8}\.js/.exec(readerPage ?? '')?.[0]
+  if (!nativeBooks) throw new Error('/reader names no content-hashed native-books module')
+  files['lab/library_2/catalogue.js'] = stampNativeBooks(files['lab/library_2/catalogue.js'], [nativeBooks])
   const { files: stamped } = stampTags(stampBuild(files, stamp).files, [...entries], stamp)
 
   const pages = await workerPages(appRoot)

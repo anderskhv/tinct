@@ -10,7 +10,7 @@ import {
   chapterLabels, chapterOwnLabel, chapterPagePlans, chapterPageTitle, chapterPageTitles, chapterUnitAndHeading, ownLabelCounts, renderChapterPages, renderShelfHubs, shelfHubDescription,
 } from './chapterPages'
 import { paragraphPlainText } from './scenePages'
-import { chapterPositions, curlyQuotes } from './bookStructure'
+import { chapterPositions, curlyQuotes, headingCase } from './bookStructure'
 import { JSDOM } from 'jsdom'
 
 const edition = (id: string, key: string) => JSON.parse(readFileSync(`public/data/editions/${id}-${key}.json`, 'utf8'))
@@ -39,7 +39,13 @@ describe('which books get chapter pages', () => {
   it('indexes only the allowlist, and only a book whose source the registry names', () => {
     // Wave 2 (Anders, 19 Nov 2026): the Odyssey, the Oresteia and Beowulf; the Histories left on 1 Dec 2026.
     // Wave 3 (Anders, 1 Dec 2026): nine books already getting page-1 impressions.
-    expect(SEO_INDEX_ALLOWLIST).toHaveLength(27)
+    // Wave 4 (Anders, 10 Dec 2026): seven books with Bing and Copilot demand, and The Manual for his book club, each with
+    // a public-domain source and note.
+    expect(SEO_INDEX_ALLOWLIST).toHaveLength(35)
+    for (const id of ['iliad', 'the-republic', 'divine-comedy', 'symposium', 'meditations', 'jungle-book', 'a-little-princess', 'the-manual']) {
+      expect(plans.find(plan => plan.book.id === id)?.indexable, id).toBe(true)
+      expect((notes.books as Record<string, string>)[id], id).toBeTruthy()
+    }
     expect(SEO_INDEX_ALLOWLIST).not.toContain('the-histories')
     expect(SEO_INDEX_ALLOWLIST).not.toContain('master-and-margarita')
     const indexable = plans.filter(plan => plan.indexable).map(plan => plan.book.id).sort()
@@ -122,7 +128,11 @@ describe('chapter titles', () => {
     expect(chapterPageTitle(odyssey, 'Book 8', 'Banquet in the house of Alcinous—the games')).toBe('Odyssey Book 8: Banquet in the house of Alcinous | Tinct')
     const federalist = { id: 'federalist-papers', title: 'The Federalist Papers', author: 'Hamilton, Madison and Jay' }
     expect(chapterPageTitle(federalist, 'No. 47', 'The Particular Structure of the New Government and the Distribution of Power Among Its Different Parts. (Madison)')).toBe('Federalist No. 47: The Particular Structure… | Tinct')
-    expect(chapterPageTitle({ id: 'divine-comedy', title: 'The Divine Comedy', author: 'Dante Alighieri' }, 'Inferno, Canto 27')).toBe('Inferno Canto 27 in modern English | Tinct')
+    // Anders, 10 Dec 2026: "Divine Comedy, Inferno Canto N: {heading} | Tinct"; the heading is cut, never the book or unit.
+    const comedy = { id: 'divine-comedy', title: 'The Divine Comedy', author: 'Dante Alighieri' }
+    expect(chapterPageTitle(comedy, 'Inferno, Canto 27')).toBe('Divine Comedy, Inferno Canto 27 in modern English | Tinct')
+    expect(chapterPageTitle(comedy, 'Purgatorio, Canto 33')).toBe('Divine Comedy, Purgatorio Canto 33 in modern English | Tinct')
+    expect(chapterPageTitle(comedy, 'Inferno, Canto 3', 'The gate of Hell and the souls of the neutral who lived without praise or blame')).toBe('Divine Comedy, Inferno Canto 3: The gate of Hell… | Tinct')
     expect(chapterPageTitle({ id: 'moby-dick', title: 'Moby Dick', author: 'Herman Melville' }, 'Chapter 1', 'Loomings')).toBe('Moby Dick Chapter 1: Loomings | Tinct')
     // No heading in the edition: none is made.
     expect(chapterPageTitle({ id: 'jane-eyre', title: 'Jane Eyre', author: 'Charlotte Brontë' }, 'Chapter 5')).toBe('Jane Eyre, Chapter 5 in modern English | Tinct')
@@ -137,6 +147,18 @@ describe('chapter titles', () => {
     const long = chapterPageTitle({ id: 'x', title: 'The Story of King Arthur and His Knights of the Round Table Retold', author: 'A' }, 'Part 1, Chapter 3')
     expect(long.length).toBeLessThanOrEqual(60)
     expect(long.endsWith(', Part 1, Chapter 3 | Tinct')).toBe(true)
+  })
+
+  it('sets a heading in capitals in title case, with the same words, and leaves any other heading as it is', () => {
+    expect(headingCase('PRELIMINARY RECKONING')).toBe('Preliminary Reckoning')
+    expect(headingCase('THE ATTACK BY STRATAGEM')).toBe('The Attack by Stratagem')
+    expect(headingCase('THE EMPLOYMENT OF SPIES')).toBe('The Employment of Spies')
+    expect(headingCase('GROUND')).toBe('Ground')
+    expect(headingCase('OF THE RISE AND PROGRESS OF CITIES AND TOWNS, AFTER THE FALL OF THE ROMAN EMPIRE.')).toBe('Of the Rise and Progress of Cities and Towns, After the Fall of the Roman Empire.')
+    expect(headingCase('BOOK II: THE WAY TO GO IN')).toBe('Book II: The Way to Go In')
+    expect(headingCase('A SELF-EVIDENT TRUTH')).toBe('A Self-Evident Truth')
+    expect(headingCase('Banquet in the house of Alcinous—the games')).toBe('Banquet in the house of Alcinous—the games')
+    expect(headingCase('Act 1, Scene 5')).toBe('Act 1, Scene 5')
   })
 
   it('takes the unit and the heading from the chapter\'s own title', () => {
@@ -154,7 +176,9 @@ describe('chapter titles', () => {
     expect(of('the-prince', 2)).toEqual({ unit: 'Chapter 1', heading: 'How Many Kinds of Principalities There Are' })
     // Anna Karenina's "Chapter 1" opens each of its eight parts: the page's own number stays the unit.
     expect(of('anna-karenina', 35)).toEqual({ unit: 'Chapter 35', heading: null })
-    expect(of('the-art-of-war', 2)).toEqual({ unit: 'Chapter 2', heading: 'OPERATIONS OF WAR' })
+    // The edition sets the Art of War's headings in capitals ("OPERATIONS OF WAR"): title case, the same words (Anders, 10 Dec 2026).
+    expect(of('the-art-of-war', 2)).toEqual({ unit: 'Chapter 2', heading: 'Operations of War' })
+    expect(of('the-art-of-war', 3)).toEqual({ unit: 'Chapter 3', heading: 'The Attack by Stratagem' })
     expect(of('descartes-meditations', 2)).toEqual({ unit: null, heading: 'Preface to the Reader' })
     expect(of('descartes-meditations', 5)).toEqual({ unit: 'Meditation 2', heading: 'Of the Nature of the Human Mind, And That It Is More Easily Known Than the Body' })
   })

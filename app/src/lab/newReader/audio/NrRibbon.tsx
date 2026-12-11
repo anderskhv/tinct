@@ -56,7 +56,7 @@ export interface NrRibbonProps {
   voiceAway?: { direction: 'up' | 'down'; onPress: () => void } | null
   message?: NrRibbonMessage | null
   /** The spread: where the book stands, so the ribbon lies along its foot, in the foot line's room (measurements:
-   *  x 44, y 864, w 1352; owner round 1, item 2: the largest book leaves 41 px under the pages). */
+   *  x 64, y 849, w 1312 at 1440 x 900; the board reaches 41 px under the pages to hold it). */
   bookBox?: { left: number; width: number; bottom: number } | null
   /** The margin reader: the sheet's left edge and width (the ribbon is 6 px wider on the left). */
   sheetBox?: { left: number; width: number } | null
@@ -132,8 +132,9 @@ export function NrRibbon(props: NrRibbonProps) {
   if (props.layout === 'spread' && props.bookBox) { place.left = props.bookBox.left; place.width = props.bookBox.width; place.top = props.bookBox.bottom + 5 }
   if ((props.layout === 'margin' || props.layout === 'sideways') && props.sheetBox) { place.left = props.sheetBox.left - 6; place.width = props.sheetBox.width + 6 }
 
-  const label = <span className="nr-ribbon-label" data-testid="nr-ribbon-label">
-    {props.narration}<span className="nr-ribbon-gap"> </span><i className="nr-ribbon-dot">·</i><span className="nr-ribbon-gap"> </span><span className="nr-ribbon-chapter">{props.chapter}</span>
+  // A chapter name too long for the phone's ribbon ends in "…" (its CSS): designed clipping (COMPARE.md § 9, data-audit).
+  const label = <span className="nr-ribbon-label" data-testid="nr-ribbon-label" data-audit="clip-ok">
+    <span className="nr-ribbon-kind">{props.narration}<span className="nr-ribbon-gap"> </span><i className="nr-ribbon-dot">·</i></span><span className="nr-ribbon-gap"> </span><span className="nr-ribbon-chapter">{props.chapter}</span>
   </span>
   const track = <span className="nr-ribbon-track" role="slider" tabIndex={0}
     aria-label={t('foot.chapterPosition')} aria-valuemin={props.slider.min} aria-valuemax={props.slider.max} aria-valuenow={props.slider.now}

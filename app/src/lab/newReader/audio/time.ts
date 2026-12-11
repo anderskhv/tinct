@@ -23,6 +23,31 @@ export function chapterTimeText(chapterTime: number, chapterDuration: number, es
   return `${formatChapterTime(Math.min(chapterTime, chapterDuration))} / ${estimated ? '~' : ''}${formatChapterTime(chapterDuration)}`
 }
 
+/** Production's estimate of a narrated paragraph before its audio is in (useLabListen estimatedClipDuration): 14 characters a second. */
+const ESTIMATED_CHARS_PER_SECOND = 14
+
+/**
+ * The ribbon's clock while the narration's clips are not built yet, from the chapter's text and the place Play starts
+ * from (read-through 2, bug E, 11 Dec 2026): after an edition change the voice's clips belong to the old edition and
+ * are dropped until the next Play, and the ribbon lost its time and its bar. Production's own estimate (14 characters a
+ * second, at least a second a paragraph), so the clock reads "~" as an estimated one does, and the first Play
+ * replaces it with the clips' own numbers.
+ */
+export function estimatedChapterClock(paragraphs: readonly string[], place: { paragraphIndex: number; wordIndex: number } | null): { time: number; duration: number } {
+  let time = 0
+  let duration = 0
+  paragraphs.forEach((text, index) => {
+    const words = text.split(/\s+/).filter(Boolean)
+    const seconds = Math.max(1, (words.join(' ').length || text.length) / ESTIMATED_CHARS_PER_SECOND)
+    duration += seconds
+    if (!place || index > place.paragraphIndex) return
+    if (index < place.paragraphIndex) { time += seconds; return }
+    const before = words.slice(0, Math.max(0, Math.min(place.wordIndex, words.length))).join(' ').length
+    time += Math.min(seconds, before / ESTIMATED_CHARS_PER_SECOND)
+  })
+  return { time, duration }
+}
+
 /** The share of the chapter heard, for the scrubber (0–1). */
 export function chapterShare(chapterTime: number, chapterDuration: number): number {
   if (!(chapterDuration > 0)) return 0
