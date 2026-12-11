@@ -61,8 +61,9 @@
 [data-new-reader="1"] .nr-bc-crumb-item > i { font-style: normal; color: var(--nr-meta); margin: 0 .6em; opacity: .8; }
 /* The way down in meta grey, the last crumb in ink; no teal, no underline, no small caps (F120 change 2). */
 [data-new-reader="1"] .lab .nr-bc-crumb-link { font: inherit; letter-spacing: inherit; color: var(--nr-meta); text-decoration: none; font-variant-caps: normal; }
-[data-new-reader="1"] .lab .nr-bc-crumb-link.is-here { color: var(--nr-ink); font-size: 14.5px; }
-[data-new-reader="1"] .lab .nr-bc-place { margin-left: auto; font: 400 13.5px var(--nr-font-ui); letter-spacing: 0; color: var(--nr-chrome-paper); }
+/* The crumb where the reader is: in ink, the same size as the rest (owner ruling 11 Dec 2026). */
+[data-new-reader="1"] .lab .nr-bc-crumb-link.is-here { color: var(--nr-ink); font-size: inherit; }
+[data-new-reader="1"] .lab .nr-bc-place { margin-left: auto; font: 400 13.5px var(--nr-font-ui); letter-spacing: 0; color: var(--nr-accent); }
 [data-new-reader="1"] .nr-bc-place b { font-weight: 400; color: inherit; }
 [data-new-reader="1"] .nr-bc-head {
   display: flex; align-items: baseline; gap: 14px; box-sizing: border-box; height: 52px; padding: 0 24px 0 34px;
@@ -74,9 +75,9 @@
 [data-new-reader="1"] .nr-c-lst.nr-bc-lst { top: 90px; }
 [data-new-reader="1"] .nr-c-lst.nr-bc-lst.has-head { top: 142px; }
 /* Testament headings: not rows (rule 10.5). */
-/* Spaced small capitals, the words kept in their case (no all-caps labels; docs/design-system.md). */
+/* In sentence case, as written, not spaced capitals (owner ruling 11 Dec 2026: "OLD TESTAMENT" broke the no-caps rule). */
 [data-new-reader="1"] .nr-bc-heading { display: flex; align-items: baseline; margin: 17.5px 0 5.5px; color: var(--nr-meta); }
-[data-new-reader="1"] .nr-bc-heading > h3 { margin: 0; font: 400 17px var(--nr-font-book); font-variant-caps: all-small-caps; letter-spacing: .22em; color: inherit; }
+[data-new-reader="1"] .nr-bc-heading > h3 { margin: 0; font: italic 400 17px var(--nr-font-book); font-variant-caps: normal; letter-spacing: 0; text-transform: none; color: inherit; }
 [data-new-reader="1"] .nr-bc-heading > span { margin-left: auto; font: italic 400 14.5px var(--nr-font-book); letter-spacing: 0; }
 /* Groups and books. */
 [data-new-reader="1"] .lab .nr-bc-row {
@@ -112,7 +113,7 @@
 }
 [data-new-reader="1"] .nr-bc-no { flex: 0 0 42px; font-variant-numeric: oldstyle-nums tabular-nums; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-bc-tt { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-[data-new-reader="1"] .nr-bc-tick { margin-left: 8px; font: 500 12.5px var(--nr-font-ui); color: var(--nr-tick); }
+[data-new-reader="1"] .nr-bc-tick { flex: none; margin-left: 8px; font: 500 12.5px var(--nr-font-ui); color: var(--nr-tick); }
 [data-new-reader="1"] .nr-bc-ch.is-read .nr-bc-no { color: var(--nr-ink); } /* a read chapter's number in ink (F120, F126) */
 [data-new-reader="1"] .nr-bc-ch.is-current .nr-bc-no { color: var(--nr-accent); font-weight: 500; }
 [data-new-reader="1"] .nr-bc-fo { margin-left: auto; padding-left: 10px; flex: none; font-weight: 500; font-style: italic; color: var(--nr-accent); }
@@ -136,7 +137,7 @@
 [data-new-reader="1"] .nr-c.is-phone .nr-c-lst.nr-bc-lst.has-head { top: 130px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-lst.nr-bc-lst { -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent); mask-image: linear-gradient(#000 calc(100% - 56px), transparent); }
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-no { flex-basis: 34px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-bc-crumb-link.is-here { font-size: 13.5px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-crumb-link.is-here { font-size: inherit; }
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-ch { height: 34px; line-height: 34px; font-size: 16.5px; }
 /* The Bible's reference search (F132, F133; the reference's `.crow.go`, `.shit`, `.crumbs2`). */
 [data-new-reader="1"] .lab .nr-bs-row {
@@ -223,7 +224,7 @@
 
 /* The Bible's contents: no leader and no progress bar; the reader's marks counted on each row (same ruling). */
 [data-new-reader="1"] .nr-bc-crumb { font-size: var(--nr-menu-type-small); }
-[data-new-reader="1"] .lab .nr-bc-crumb-link.is-here { font-size: var(--nr-menu-type); }
+[data-new-reader="1"] .lab .nr-bc-crumb-link.is-here { font-size: inherit; }
 [data-new-reader="1"] .lab .nr-bc-place { font-size: var(--nr-menu-type-small); }
 [data-new-reader="1"] .nr-bc-head-title { font-size: var(--nr-menu-title); line-height: 40px; }
 [data-new-reader="1"] .nr-bc-head-count { font-size: var(--nr-menu-type-book-small); }

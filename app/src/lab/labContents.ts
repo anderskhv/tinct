@@ -65,24 +65,55 @@ export interface ContentsSearch {
   passages: Array<ContentsPlace & { text: string; title: string }>
   chats: ChatConversation[]
   highlights: Array<{ highlight: LabHighlight; text: string }>
+  /** Where the query matches in a text, by the rule the search used (-1: no match). */
+  at?: (text: string) => number
 }
-export function searchContents(query: string, chapters: LabChapter[], data: EditionData | null, chats: ChatConversation[], highlights: LabHighlight[]): ContentsSearch {
+
+const escapeForPattern = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * Word matching for the new reader's search (owner ruling 11 Dec 2026: "match whole words / word starts, not inside
+ * words": "hell" found "C·hell·uh" and "Hell·enists"). Whole words first; only when the query is no whole word anywhere
+ * (a word still being typed, "Ishm") do word starts count. Never inside a word.
+ */
+export function contentsWordMatcher(query: string, texts: () => Iterable<string>): (text: string) => number {
+  const q = query.trim()
+  if (!q) return () => -1
+  const pattern = escapeForPattern(q)
+  const whole = new RegExp(`(?<![\\p{L}\\p{N}])${pattern}(?![\\p{L}\\p{N}])`, 'iu')
+  const start = new RegExp(`(?<![\\p{L}\\p{N}])${pattern}`, 'iu')
+  let anyWhole = false
+  for (const text of texts()) if (whole.test(text)) { anyWhole = true; break }
+  const rule = anyWhole ? whole : start
+  return (text: string) => { const match = rule.exec(text); return match ? match.index : -1 }
+}
+
+export function searchContents(query: string, chapters: LabChapter[], data: EditionData | null, chats: ChatConversation[], highlights: LabHighlight[], options: { words?: boolean } = {}): ContentsSearch {
   const q = query.trim().toLocaleLowerCase()
   const found: ContentsSearch = { chapters: [], passages: [], chats: [], highlights: [] }
   if (!q) return found
-  const matches = (text: string) => text.toLocaleLowerCase().includes(q)
+  const chatTexts = (chat: ChatConversation) => chat.messages.filter(message => message.role !== 'user' || !isAppWrittenTurn(message.content)).map(message => message.content)
+  const at = options.words
+    ? contentsWordMatcher(query, function* () {
+        for (const ch of chapters) yield ch.title
+        for (const ch of data?.chapters || []) yield* ch.paragraphs
+        for (const chat of chats) yield* chatTexts(chat)
+      })
+    : (text: string) => text.toLocaleLowerCase().indexOf(q)
+  if (options.words) found.at = at
+  const matches = (text: string) => at(text) >= 0
   const reference = q.replace(/\s+/g, '')
   found.chapters = chapters.filter(ch => matches(ch.title) || ch.title.toLocaleLowerCase().replace(/\s+/g, '') === reference)
   for (const ch of data?.chapters || []) {
     ch.paragraphs.forEach((text, paragraphIndex) => {
-      const at = text.toLocaleLowerCase().indexOf(q)
-      if (at < 0) return
-      const wordIndex = Math.max(0, text.slice(0, at).trim().split(/\s+/).filter(Boolean).length - (/\s$/.test(text.slice(0, at)) ? 0 : 1))
+      const index = at(text)
+      if (index < 0) return
+      const wordIndex = Math.max(0, text.slice(0, index).trim().split(/\s+/).filter(Boolean).length - (/\s$/.test(text.slice(0, index)) ? 0 : 1))
       found.passages.push({ chapterNumber: ch.number, paragraphIndex, wordIndex, title: ch.title, text: contentsExcerpt(text, query) })
     })
   }
   // Only what the list may show is searched: the answers and the reader's own words, never the app's prompts.
-  found.chats = chats.filter(chat => chat.messages.some(message => (message.role !== 'user' || !isAppWrittenTurn(message.content)) && matches(message.content)))
+  found.chats = chats.filter(chat => chatTexts(chat).some(matches))
   found.highlights = highlights.flatMap(highlight => {
     const text = contentsQuote(highlight, data)
     return (text && matches(text)) || matches(highlight.note || '') ? [{ highlight, text: text || '' }] : []

@@ -405,3 +405,16 @@ Each row is something the owner's decisions and the frames do not redefine. Buil
 | R-204 | Short names in the phone's breadcrumb |
 | R-100 | A card opened by a link does not end the first visit; the hint stays |
 | R-153 | A link's hand-over is taken in the edition the link names |
+
+---
+
+## 24. Phone copy added by the owner's rulings of 11 Dec 2026
+
+The words these rulings put on the phone (DESIGN-RULES.md 10.7–10.10), as the reader shows them:
+
+| Where | Words |
+|---|---|
+| Search: the head over chat and card hits, so "show more" plainly belongs to "In the text" | "In chats and notes" |
+| A contents row's and a notes chapter's marks, in words | "1 highlight", "{n} highlights", "1 note", "{n} notes", "1 AI card", "{n} AI cards" |
+| The Bible's contents: a group's or a book's progress, counted in chapters at every level | "{n} of {total} chapters read" |
+| The Bible's contents on the phone: the way back to the reader's chapter, a plain text link | "back to {place}" |

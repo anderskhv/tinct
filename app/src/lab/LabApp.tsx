@@ -218,7 +218,7 @@ import { useLabDictation } from './useLabDictation'
 import { cardInMargin, cardShownMessages } from './marginPreview/marginPreviewCards'
 import { buildDictationKeyterms } from './labDictationKeyterms'
 import { LabAskPane } from './LabAskPane'
-import { LabNativePaginator, shrinkNativePageAfterPaint } from './LabNativePaginator'
+import { LabNativePaginator, shrinkNativePageAfterPaint, type LabNativeMapProgressReader } from './LabNativePaginator'
 import { LabChapterCover } from './LabChapterCover'
 import { LabVoiceActionPanel } from './LabVoiceActionPanel'
 import { LabVoiceCall } from './LabVoiceCall.tsx'
@@ -341,6 +341,8 @@ const LAB_FIRST_REVEAL_MS = 400
 const LISTEN_PILLS_SETTLE_MS = 500
 /** Longest a page turn waits for the rest of a head-first chapter map before using the one it has. */
 const LAB_HEAD_FIRST_HOLD_MS = 3000
+/** How often a held page turn asks the paginator whether the page it wants is laid out yet. */
+const LAB_HEAD_FIRST_POLL_MS = 60
 /** Whether the map on screen is a head-first map whose rest is still being laid out (LabNativePaginator `headFirst`). */
 function headFirstPending(since: number): boolean {
   return since > 0 && performance.now() - since < LAB_HEAD_FIRST_HOLD_MS
@@ -1500,8 +1502,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // full map arrives or the existing provisional-map deadline expires.
   const headFirstTurnRef = useRef(false)
   const headFirstTurnTimerRef = useRef<number | null>(null)
+  // How many leading pages of the head-first map on screen are exactly laid out (the rest are the column flow's
+  // stand-ins), the paginator's reader of the pages it has closed since, and when the turn now held began waiting.
+  // A turn takes a page only once it is exact (owner, 11 Dec 2026, on a real iPhone: a page turned onto a stand-in
+  // showed a line too few, then changed under the reader when the full map came in).
+  const nativeExactPagesRef = useRef(Infinity)
+  const nativeMapProgressRef = useRef<LabNativeMapProgressReader | null>(null)
+  const headFirstHoldSinceRef = useRef(0)
   const cancelHeadFirstTurn = useCallback(() => {
     headFirstTurnRef.current = false
+    headFirstHoldSinceRef.current = 0
     if (headFirstTurnTimerRef.current !== null) window.clearTimeout(headFirstTurnTimerRef.current)
     headFirstTurnTimerRef.current = null
   }, [])
@@ -3420,7 +3430,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const listenStartRef = useRef(listen.start)
   listenStartRef.current = listen.start
 
-  const applyNativePages = useCallback((incoming: ChapterHearingPage[], measuredContent?: string[], partial = false, shellHeight?: number) => {
+  const applyNativePages = useCallback((incoming: ChapterHearingPage[], measuredContent?: string[], partial = false, shellHeight?: number, exact?: number) => {
     if (measuredContent && measuredContent !== nativeContentRef.current) return
     // Every session, a deep link's included, adopts the measured map verbatim.
     const next = withComparePassage(incoming, nativeContentRef.current)
@@ -3435,7 +3445,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       !measuredPaging
       || next.length === 0
     ) return
-    if (partial) {
+    // More of a head-first map laid out exactly (a page turn read it from the paginator): taken only while the page
+    // on screen and every page before it stay as they are, so nothing the reader sees moves.
+    const growing = partial && (exact ?? 1) > 1
+    if (growing) {
+      const current = readingPagesRef.current
+      const index = readingPageIndexRef.current
+      if (nativeHeadOnlyRef.current <= 0 || (exact ?? 1) <= nativeExactPagesRef.current || index >= (exact ?? 1)
+        || !sameChapterPages(current.slice(0, index + 1), next.slice(0, index + 1))) return
+    } else if (partial) {
       // A head-first map shows its opening page only. Any other place to
       // land on (a saved word, a page, the chapter's end, the word being
       // spoken) waits for the full map, so the reader never lands on a
@@ -3444,8 +3462,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       const atOpening = !wanted || pageIndexForPlace(next, wanted.paragraphIndex, wanted.wordIndex) === 0
       if (!atOpening || (restorePageRef.current ?? 0) > 0 || chapterLandingRef.current === 'end' || openAtEndRef.current) return
     }
-    nativeHeadOnlyRef.current = partial ? performance.now() : 0
-    if (partial) setNativeHeadContent(measuredContent ?? nativeContentRef.current)
+    nativeExactPagesRef.current = partial ? (exact ?? 1) : Infinity
+    if (!growing) nativeHeadOnlyRef.current = partial ? performance.now() : 0
+    if (growing) { /* the head-first map stays on screen, longer by its exact pages */ }
+    else if (partial) setNativeHeadContent(measuredContent ?? nativeContentRef.current)
     else {
       setNativeMeasuredContent(measuredContent ?? nativeContentRef.current)
       setNativeHeadContent(null)
@@ -5903,20 +5923,38 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       if (next != null) void goToChapter(next, 'start')
       return
     }
-    // Briefly prefer the full measured map, then use the existing provisional
-    // map (which covers every source word). A queued tap also needs this timer.
-    if (headFirstPending(nativeHeadOnlyRef.current)) {
-      headFirstTurnRef.current = true
-      if (headFirstTurnTimerRef.current === null) {
-        headFirstTurnTimerRef.current = window.setTimeout(() => {
-          headFirstTurnTimerRef.current = null
-          if (!headFirstTurnRef.current) return
-          headFirstTurnRef.current = false
-          goNextRef.current()
-        }, Math.max(0, LAB_HEAD_FIRST_HOLD_MS - (performance.now() - nativeHeadOnlyRef.current)))
+    // A head-first map on screen: the page turned to must be laid out exactly. The paginator's pages closed so far
+    // are taken at once when they reach it; otherwise the turn waits for them (polling the paginator) or for the full
+    // map, never longer than LAB_HEAD_FIRST_HOLD_MS, then uses the stand-in map (which covers every source word).
+    // Without a reader of the paginator's progress, the turn waits as long as the map is fresh. A queued tap also
+    // needs this timer.
+    if (nativeHeadOnlyRef.current > 0) {
+      const at = Math.max(0, Math.min(readingPageIndexRef.current, readingPagesRef.current.length - 1))
+      const needed = at + (desktopSpread ? (openingOnRight ? 2 : 3) : 2)
+      const progress = nativeMapProgressRef.current
+      if (needed > nativeExactPagesRef.current && progress) {
+        const read = progress()
+        if (read && read.exact > nativeExactPagesRef.current) applyNativePages(read.pages, read.paragraphs, true, read.shellHeight, read.exact)
       }
-      return
+      const now = performance.now()
+      const waiting = needed > nativeExactPagesRef.current && (progress
+        ? (!!progress() && now - (headFirstHoldSinceRef.current || now) < LAB_HEAD_FIRST_HOLD_MS)
+        : headFirstPending(nativeHeadOnlyRef.current))
+      if (waiting) {
+        if (!headFirstHoldSinceRef.current) headFirstHoldSinceRef.current = now
+        headFirstTurnRef.current = true
+        if (headFirstTurnTimerRef.current === null) {
+          headFirstTurnTimerRef.current = window.setTimeout(() => {
+            headFirstTurnTimerRef.current = null
+            if (!headFirstTurnRef.current) return
+            headFirstTurnRef.current = false
+            goNextRef.current()
+          }, progress ? LAB_HEAD_FIRST_POLL_MS : Math.max(0, LAB_HEAD_FIRST_HOLD_MS - (performance.now() - nativeHeadOnlyRef.current)))
+        }
+        return
+      }
     }
+    headFirstHoldSinceRef.current = 0
     countContinueTurn()
     quietDesktopAfterTurn()
     if (chapterCoverTitle) {
@@ -5964,7 +6002,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       // The new spread turns into the next chapter as it turns any page (NrLeafTurn).
       if (desktopSpread) requestNrChapterTurn(target, 'next')
     } else nrTurnPastEndRef.current?.()
-  }, [book.chapterNumber, book.chapters, book.paragraphs.length, browseToChapter, chapterCoverTitle, goToChapter, goToPage, listen.playing, markChapterFinished, temporaryHold, desktopSpread, quietDesktopAfterTurn, nextChapterOpening, nextOpeningPage, openingOnRight, continuousReader, requestNrChapterTurn, countContinueTurn])
+  }, [book.chapterNumber, book.chapters, book.paragraphs.length, browseToChapter, chapterCoverTitle, goToChapter, goToPage, listen.playing, markChapterFinished, temporaryHold, desktopSpread, quietDesktopAfterTurn, nextChapterOpening, nextOpeningPage, openingOnRight, continuousReader, requestNrChapterTurn, countContinueTurn, applyNativePages])
 
   goNextRef.current = goNext
 
@@ -10820,6 +10858,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               // of its chapter is laid out (applyNativePages takes it only
               // when that page is where the reader lands).
               headFirst={!firstPageShown && !mobileCompareActive}
+              progressRef={nativeMapProgressRef}
               onPages={applyNativePages}
             />
           )}
