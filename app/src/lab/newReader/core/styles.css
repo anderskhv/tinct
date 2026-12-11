@@ -470,7 +470,7 @@
   position: fixed;
   left: 0;
   right: 0;
-  top: calc(100vh - 43px);
+  top: calc(var(--lab-vvh, 100svh) - 43px);
   height: 17px;
   z-index: 3;
   display: flex;
@@ -1015,11 +1015,15 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
      more below them: production's clearance the paginators keep at a page's foot (LAB_OVERFLOW_CLEAR_PX).
      Owner ruling 10 Dec 2026 ("looks like there could be a few more lines on each page - we want to use the screen real
      estate we have"): the block starts 10 px under the bar (it was 20) and runs to 12 px above the progress line (which
-     stands at H − 43; it was 62 px above it), so a page holds about two lines more at the same type size. */
+     stands at H − 43; it was 62 px above it), so a page holds about two lines more at the same type size.
+     H is the visible window (--lab-vvh, the shell's own height), never 100vh: on iOS Safari 100vh is the large
+     viewport, toolbars retracted, so the page was laid out a few lines taller than the reader sees, the slide showed
+     those lines and the page then lost them as it landed (owner, 11 Dec 2026: "the last lines appearing and
+     disappearing"; scripts/check-new-reader-phone-lastline.mjs). */
   --nr-phone-top: 52px;
   --nr-phone-bottom: 55px;
   --nr-phone-line: calc(var(--nr-text-phone-line) * var(--nr-scale) * var(--lab-line-height, 1.48) / 1.48);
-  --nr-phone-block: round(down, calc(100vh - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom)), var(--nr-phone-line));
+  --nr-phone-block: round(down, calc(var(--lab-vvh, 100svh) - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom)), var(--nr-phone-line));
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] {
   position: fixed;
