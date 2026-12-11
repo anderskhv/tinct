@@ -105,7 +105,7 @@ html[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-s
   position: fixed;
   top: calc(var(--nr-safe-top) + var(--nr-phone-top, 62px));
   /* To 60 px above the window's foot, but never past the page it stands on (whole lines plus 24 px; COMPARE.md § 9). */
-  height: min(calc(100vh - var(--nr-safe-top) - var(--nr-phone-top, 62px) - 60px), calc(var(--nr-phone-block, 100vh) + 24px));
+  height: min(calc(var(--lab-vvh, 100svh) - var(--nr-safe-top) - var(--nr-phone-top, 62px) - 60px), calc(var(--nr-phone-block, var(--lab-vvh, 100svh)) + 24px));
   left: 26px;
   right: 26px;
   background: var(--nr-paper);
