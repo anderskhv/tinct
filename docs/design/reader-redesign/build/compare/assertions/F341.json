@@ -26,24 +26,24 @@
    }
   },
   {
-   "name": "book title in the top bar",
+   "name": "book title in the top bar [owner ruling 11 Dec 2026: the title gives way, rule 7.1]",
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Sherlock Holmes",
    "box": {
     "x": 22,
     "y": 60,
-    "width": 116.5,
+    "width": 99.5,
     "height": 22
    }
   },
   {
-   "name": "chapter in the top bar",
+   "name": "chapter in the top bar [owner ruling 11 Dec 2026: the chapter leads, rule 7.1]",
    "selector": "[data-testid=\"nr-header-chapter\"]",
-   "text": "3 · A Case of… ∨",
+   "text": "3 · A Case of Identity ∨",
    "box": {
-    "x": 157.5,
+    "x": 140.75,
     "y": 57.5,
-    "width": 133.5,
+    "width": 172,
     "height": 27
    }
   },
