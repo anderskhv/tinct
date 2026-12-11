@@ -31,6 +31,10 @@ import { SHARED_READER_DEFAULT, SHARED_READER_PARAM } from './sharedReader/share
 declare const __READER_BOOT_PRIMARY_EXCEPTIONS__: Readonly<Record<string, string>>
 /** Inlined by scripts/readerBootScript.ts: the book opening's own script (readerOpeningEntry.ts). */
 declare const __READER_OPENING_SRC__: string
+/** Inlined by scripts/readerBootScript.ts: the build's edition-versions map (src/data/editionVersions.ts); '' in dev. */
+declare const __EDITION_VERSIONS_URL__: string
+/** EDITION_VERSIONS_PREFETCH in src/data/editionVersions.ts: the app reuses this request. */
+const EDITION_VERSIONS_PREFETCH = '__tinctEV'
 
 function read(storage: () => Storage, key: string): string | null {
   try {
@@ -39,6 +43,9 @@ function read(storage: () => Storage, key: string): string | null {
     return null
   }
 }
+
+/** A localStorage value, or null. */
+const local = (key: string): string | null => read(() => localStorage, key)
 
 function preload(href: string, as: 'fetch' | 'font'): void {
   const link = document.createElement('link')
@@ -53,14 +60,16 @@ function preload(href: string, as: 'fetch' | 'font'): void {
 
 try {
   if (location.pathname === '/reader') {
-    const prefs = read(() => localStorage, READER_BOOT_PREFS_KEY)
+    const prefs = local(READER_BOOT_PREFS_KEY)
     const root = document.documentElement
     // The new reader's switch (newReader/newReaderFlag.ts), marked before the first paint. It needs the shared reader.
     const query = new URLSearchParams(location.search)
-    if (newReaderOnFor(query.get(SHARED_READER_PARAM), null, SHARED_READER_DEFAULT) && newReaderOnFor(query.get(NEW_READER_PARAM), read(() => localStorage, NEW_READER_KEY))) {
+    if (newReaderOnFor(query.get(SHARED_READER_PARAM), null, SHARED_READER_DEFAULT) && newReaderOnFor(query.get(NEW_READER_PARAM), local(NEW_READER_KEY))) {
       root.setAttribute('data-new-reader', '1')
     }
-    const eink = readerBootEink(location.search, read(() => localStorage, 'tinct:display-profile'), navigator.userAgent)
+    // Read once: nothing in this script changes it after the line above (the opening script only reads it).
+    const newReader = root.getAttribute('data-new-reader') === '1'
+    const eink = readerBootEink(location.search, local('tinct:display-profile'), navigator.userAgent)
     const theme = readerBootTheme(
       prefs,
       typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches,
@@ -82,8 +91,8 @@ try {
     // The new reader's first-page bundles (named by the build in a meta tag before this script; vite.config.ts), asked for
     // now rather than after the app bundle has run: they download beside it. Nothing with the switch off.
     // Under a book opening they wait for its first frame: compiling them first held that frame back on a slow phone.
-    const opening = root.getAttribute('data-new-reader') === '1' && !eink && !!read(() => sessionStorage, OPENING_RECORD_KEY)
-    if (root.getAttribute('data-new-reader') === '1') {
+    const opening = newReader && !eink && !!read(() => sessionStorage, OPENING_RECORD_KEY)
+    if (newReader) {
       const preloadNewReader = () => {
         for (const href of (document.querySelector('meta[name="tinct-new-reader-preload"]')?.getAttribute('content') || '').split(' ')) {
           if (!/^\/assets\/[\w.-]+\.(js|css)$/.test(href)) continue
@@ -113,26 +122,37 @@ try {
     // A library handoff wins over the address, as in the app (consumeLabReaderHandoffForPage).
     const handoff = readerBootHandoff(read(() => sessionStorage, READER_BOOT_HANDOFF_KEY))
       ?? readerBootDeepLink(location.search, __READER_BOOT_PRIMARY_EXCEPTIONS__)
-      ?? readerBootResume(location.search, read(() => localStorage, 'tinct-lab-position'), entries, CHAPTER_SHARDED_EDITION_IDS)
-    if (handoff) {
-      const options = {
-        version: __BUILD_VERSION__,
-        shardedEditionIds: CHAPTER_SHARDED_EDITION_IDS,
-        shardWindowDisabled: read(() => localStorage, 'tinct:chapter-sharded-editions') === '0',
-        noPatches: root.getAttribute('data-new-reader') === '1',
+      ?? readerBootResume(location.search, local('tinct-lab-position'), entries, CHAPTER_SHARDED_EDITION_IDS)
+    // Each edition file's content tag (the build's map): the text is asked for under it, as the loaders ask, so an
+    // unchanged book is read from the browser's cache across deploys. One request, reused by the app.
+    const preloadText = (versions: unknown) => {
+      if (handoff) {
+        const options = {
+          version: __BUILD_VERSION__,
+          versions,
+          shardedEditionIds: CHAPTER_SHARDED_EDITION_IDS,
+          shardWindowDisabled: local('tinct:chapter-sharded-editions') === '0',
+          noPatches: newReader,
+        }
+        const hrefs = readerBootPreloads(handoff, options)
+        for (const href of hrefs) preload(href, 'fetch')
+        // The manifest names the file (a pack) holding the opening chapter: read it, then start that file.
+        if (/\/manifest\.json/.test(hrefs[0])) {
+          fetch(hrefs[0]).then(res => res.json())
+            .then(manifest => readerBootChapterPreloads(handoff, manifest, options).forEach(href => preload(href, 'fetch')))
+            .catch(() => { /* the loader asks again */ })
+        }
+      } else {
+        // The margin preview reads its whole edition (marginPreviewLoad): started here, not after the app bundle.
+        for (const href of readerBootMarginPreview(location.search, local, prefs, __READER_BOOT_PRIMARY_EXCEPTIONS__, __BUILD_VERSION__, newReader, versions)) preload(href, 'fetch')
       }
-      const hrefs = readerBootPreloads(handoff, options)
-      for (const href of hrefs) preload(href, 'fetch')
-      // The manifest names the file (a pack) holding the opening chapter: read it, then start that file.
-      if (/\/manifest\.json/.test(hrefs[0])) {
-        fetch(hrefs[0]).then(res => res.json())
-          .then(manifest => readerBootChapterPreloads(handoff, manifest, options).forEach(href => preload(href, 'fetch')))
-          .catch(() => { /* the loader asks again */ })
-      }
-    } else {
-      // The margin preview reads its whole edition (marginPreviewLoad): started here, not after the app bundle.
-      for (const href of readerBootMarginPreview(location.search, key => read(() => localStorage, key), prefs, __READER_BOOT_PRIMARY_EXCEPTIONS__, __BUILD_VERSION__, root.getAttribute('data-new-reader') === '1')) preload(href, 'fetch')
     }
+    if (__EDITION_VERSIONS_URL__) {
+      const versionsRequest: Promise<{ files?: unknown } | null> = fetch(__EDITION_VERSIONS_URL__)
+        .then(res => (res.ok ? res.json() : null)).catch(() => null)
+      ;(window as unknown as Record<string, unknown>)[EDITION_VERSIONS_PREFETCH] = versionsRequest
+      versionsRequest.then(data => preloadText(data && data.files)).catch(() => { /* the loader asks again */ })
+    } else preloadText(null)
     if (readerBootUsesDefaultFace(prefs)) preload(READER_BOOT_DEFAULT_FACE_URL, 'font')
     // The signed-in reader's cloud position, started before the bundle runs.
     // A reader's own book (?userBook=) never reads the account's position.

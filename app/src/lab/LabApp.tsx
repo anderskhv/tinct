@@ -19,6 +19,7 @@ import { useDesktopDockPlacement } from './labAudioDock'
 import { isAudioHeld } from '../data/audioAvailability'
 import { useCharacterCards } from '../services/characters/useCharacterCards'
 import { useLabAutoOffline } from './useLabAutoOffline'
+import { useLabLibraryWarm } from './useLabLibraryWarm'
 import { offlineEditionKeys } from './labOfflineBook'
 import { useChapterFootnotes, type PlacedFootnote } from './labFootnotes'
 import { LabFootnote, type OpenFootnote } from './LabFootnote'
@@ -3324,6 +3325,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     hasVerseLines: bookEditions.some(edition => edition.hasVerseLines),
     enabled: firstPageShown && !privateBook && !ownPdf && !isUserBookId(offlineBookId),
   })
+  // Back to the library opens at once, and offline: its exact address (the one the library button below goes to)
+  // is kept by the service worker once the first page is up (useLabLibraryWarm.ts).
+  useLabLibraryWarm(firstPageShown && typeof window !== 'undefined'
+    ? privateLibraryDestination(privateBook ? USER_BOOKS_SHELF_URL : `${LAB_LIBRARY_URL}${readerPreviewSearch(window.location.search)}`, sharedReader)
+    : null)
   // Author footnotes, for the edition actually on the page; other editions never request any.
   const chapterFootnotes = useChapterFootnotes(firstPageShown && !privateBook ? book.bookId : undefined, readerEditionKey, book.chapterNumber, readerParagraphs)
   const [openFootnote, setOpenFootnote] = useState<OpenFootnote | null>(null)

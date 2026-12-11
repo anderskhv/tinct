@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { LEAVE_FADE_MS, LIBRARY_BACKGROUND, leaveForLibrary, libraryArrivalColour } from './labLeaveForLibrary'
+import { LEAVE_FADE_MS, LIBRARY_BACKGROUND, leaveForLibrary, libraryArrivalColour, warmLibrary } from './labLeaveForLibrary'
 import { LIBRARY_ROOM_COLOURS, libraryRoomForHour } from './libraryRoom'
 
 function fakeWindow(reduceMotion = false, returning = false) {
@@ -80,5 +80,41 @@ describe('leaving the reader for the library', () => {
     leaveForLibrary('/library', win)
     listeners.pageshow()
     expect(document.querySelector('[data-testid="lab-leave-veil"]')).toBeNull()
+  })
+})
+
+describe('the library kept for going back (11 Dec 2026)', () => {
+  function warmWindow({ saveData = false, onLine = true, framed = false, worker = true } = {}) {
+    const postMessage = vi.fn()
+    const win = {
+      location: { href: 'https://tinct.app/reader?book=candide' },
+      navigator: { onLine, connection: { saveData }, serviceWorker: worker ? { ready: Promise.resolve({ active: { postMessage } }) } : undefined },
+      setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
+      clearTimeout: (id: number) => clearTimeout(id),
+    } as unknown as Window
+    ;(win as unknown as { top: unknown }).top = framed ? {} : win
+    return { win, postMessage }
+  }
+
+  it('asks the service worker to keep the exact library address once the reader is idle', async () => {
+    vi.useFakeTimers()
+    const { win, postMessage } = warmWindow()
+    warmLibrary('/library?sharedReader=1#my-shelf', win, 6000)
+    await vi.advanceTimersByTimeAsync(5999)
+    expect(postMessage).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(postMessage).toHaveBeenCalledWith({ type: 'WARM_LIBRARY', url: 'https://tinct.app/library?sharedReader=1#my-shelf' })
+  })
+
+  it('warms nothing when cancelled, saving data, offline, inside another page or without a worker', async () => {
+    vi.useFakeTimers()
+    const cancelled = warmWindow()
+    warmLibrary('/library', cancelled.win, 10)()
+    for (const options of [{ saveData: true }, { onLine: false }, { framed: true }, { worker: false }]) {
+      const { win } = warmWindow(options)
+      expect(() => warmLibrary('/library', win, 10)).not.toThrow()
+    }
+    await vi.advanceTimersByTimeAsync(50)
+    expect(cancelled.postMessage).not.toHaveBeenCalled()
   })
 })
