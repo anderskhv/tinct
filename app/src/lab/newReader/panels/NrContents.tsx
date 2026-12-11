@@ -133,7 +133,9 @@ export function NrContents(props: NrContentsProps) {
   const chapterNotes = useMemo(() => (props.chapterNotes ?? []).filter(h => h.bookId === bookId), [props.chapterNotes, bookId])
 
   // The edition's whole text, for search (production loads it the same way, LabContentsV2).
-  const needsText = open && searching
+  // Notes & highlights too, when a mark stored no words of its own: each highlight shows its first line (owner ruling
+  // 11 Dec 2026: "show the first line of the highlighted text").
+  const needsText = open && (searching || (tab === 'notes' && props.highlights.some(h => !h.text && !isLabChapterNote(h))))
   useEffect(() => {
     if (!needsText || data) return
     let cancelled = false

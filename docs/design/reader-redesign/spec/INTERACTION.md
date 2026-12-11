@@ -417,4 +417,4 @@ The words these rulings put on the phone (DESIGN-RULES.md 10.1, 10.5, 10.6a and 
 | Search: the head over chat and card hits, so "show more" plainly belongs to "In the text" | "In chats and notes" |
 | A contents row's and a notes chapter's marks, in words | "1 highlight", "{n} highlights", "1 note", "{n} notes", "1 AI card", "{n} AI cards" |
 | The Bible's contents: a group's or a book's progress, counted in chapters at every level | "{n} of {total} chapters read" |
-| The Bible's contents on the phone: the way back to the reader's chapter, a plain text link | "back to {place}" |
+| The phone's welcome page, under the book's primer and summary | "swipe to turn" |

@@ -869,3 +869,14 @@
    screenshot 9305558c: the "17" in a selection had a grey box). Production paints the verse word's whole box solid
    (lab.css, for its flat band); the new reader's first pass is a thin wash, so that solid box stood out. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage.has-text-range-highlights .lab-hearing-word.is-selecting:has(> .lab-verse-mark) { background: transparent !important; }
+
+/* The phone: a highlight shows its first line, cut with "…", in the book's face, beside a short mark in its colour
+   (owner ruling 11 Dec 2026: "each highlight shows the first line of its highlighted text … not just a swatch"). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-c.is-phone .nr-notes-entry[data-color] .nr-c-body { display: flex; align-items: center; gap: 9px; -webkit-line-clamp: unset; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-c.is-phone .nr-notes-entry[data-color] .nr-c-body::before {
+  content: ''; flex: none; width: 4px; height: 1.05em; border-radius: 2px; background: rgba(var(--nr-mkr), .85);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-c.is-phone .nr-notes-entry[data-color] .nr-c-nq {
+  display: block; flex: 1; min-width: 0; padding: 0; background: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-family: var(--nr-font-book);
+}

@@ -223,8 +223,8 @@ html[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-s
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-compare-cell:first-child > .lab-hearing-line:first-child::before {
   content: '';
   float: left;
-  width: calc(var(--nr-dc-spread, 71px) * 1.15 * var(--nr-scale));
-  height: calc((71px + 8px) * var(--nr-scale));
+  width: calc(var(--dc) * 1.15 * var(--nr-scale));
+  height: calc((var(--dc) + var(--dt)) * var(--nr-scale));
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child,
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-compare-cell:first-child > .lab-hearing-line:first-child { text-indent: 0; }
@@ -240,8 +240,8 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .n
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > .lab-hearing-line::before {
   content: '';
   float: left;
-  width: calc(71px * 1.15 * var(--nr-scale));
-  height: calc((71px + 8px) * var(--nr-scale));
+  width: calc(var(--dc) * 1.15 * var(--nr-scale));
+  height: calc((var(--dc) + var(--dt)) * var(--nr-scale));
 }
 /* The two text blocks (NrCompareRegions): exactly the spread's. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-compare-region {

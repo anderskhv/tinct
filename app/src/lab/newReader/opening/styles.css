@@ -617,3 +617,21 @@
   font: 400 13px var(--nr-font-book);
   color: var(--nr-meta);
 }
+
+/* The phone's welcome page (owner ruling 11 Dec 2026: "too much going on in one page"): the book's own first page —
+   author, title, edition pills, difficulty, the quote — centred a little above the middle; under it the book's primer
+   and summary as the chapter heads set them (the page's grey, small italic, the accent only on press or hover); a quiet
+   "swipe to turn"; the account line small at the page's foot. The introduction follows as ordinary pages. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-welcome { display: flex; flex-direction: column; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-welcome-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 36px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-welcome-primer {
+  margin: 22px auto 0; text-align: center;
+  font: italic 400 15px var(--nr-font-book); letter-spacing: .01em; color: var(--nr-meta);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-welcome-primer .nr-head-link { appearance: none; background: none; border: 0; padding: 0; margin: 0; min-height: 0; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; transition: color 200ms; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-welcome-primer .nr-head-link:is(:hover, :focus-visible, :active) { color: var(--nr-accent); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-welcome-primer .nr-sep { margin: 0 .55em; color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-welcome-swipe { margin-top: 26px; text-align: center; font: italic 400 13px var(--nr-font-book); color: var(--nr-hint); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-welcome-quiet { flex: none; padding-bottom: 6px; text-align: center; font: italic 400 13px / 1.4 var(--nr-font-book); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-welcome-quiet .nr-notice.nr-notice { font: inherit; white-space: normal; animation: none; }
+@media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .lab[data-new-reader="1"] .nr-welcome-primer .nr-head-link { transition: none; } }

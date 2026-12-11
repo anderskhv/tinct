@@ -530,8 +530,6 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage-header.nr-chapter-head {
   /* --u: the head's scale against the margin reader's (spread .7083, phone .62); the text size scales it too. */
   --u: .7083;
-  --dc: 71px;
-  --dt: 8px;
   position: relative;
   display: block;
   margin: 0 0 calc(38px * var(--u) * var(--nr-scale));
@@ -546,8 +544,26 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   font-family: var(--nr-font-book);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage-header.nr-chapter-head[hidden] { display: none; }
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-chapter-head { --u: 1; --dc: 79px; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-chapter-head { --u: .62; --dc: 62px; --dt: 7px; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-chapter-head { --u: 1; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-chapter-head { --u: .62; }
+/* The initial spans its lines exactly (owner ruling 11 Dec 2026: "top aligned with line 1's cap height, bottom on line
+   N's baseline"), at every text size, line spacing and face. Its size and its drop are worked out from the text:
+   --nr-dc-t is the layout's text size before the scale (both are multiplied by --nr-scale where they are used), --nr-line
+   the line height in ems, and the face's ascent, descent and capital height in ems (labFontMetrics, set on the reader).
+   A line box puts its baseline at half the line height plus half of (ascent − descent); the capital stands `cap` above
+   it. So the box drops lh/2 + ((ascent − descent)/2 − cap) × size into the first line and is (N − 1) lines plus one
+   capital high. N is 3, or 2 for the two-line initial (rule 17.4). Declared on the reader and again on the head, so the
+   head's two-line count and the Compare columns' room beside the initial read the same values. */
+[data-new-reader="1"] .lab[data-new-reader="1"],
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage-header.nr-chapter-head {
+  --nr-dc-cap: var(--lab-font-cap, .66);
+  --dc: calc((var(--nr-dl, 3) - 1) * var(--nr-line) * var(--nr-dc-t) + var(--nr-dc-cap) * var(--nr-dc-t));
+  --dt: calc(var(--nr-line) * var(--nr-dc-t) / 2 + ((var(--lab-font-ascent, 1.01) - var(--lab-font-descent, .3)) / 2 - var(--nr-dc-cap)) * var(--nr-dc-t));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] { --nr-dc-t: var(--nr-text-spread-size); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] { --nr-dc-t: var(--nr-text-phone-size); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] { --nr-dc-t: var(--nr-text-margin-size); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] { --nr-dc-t: var(--nr-text-sideways-size); }
 /* The chapter line is set solid (line-height 1) as the frames set it; its box is the frames' box, 1.28 em high, with
    the glyphs where a solid line puts them: .14 em of padding above and below, taken back by a relative shift and a
    negative margin, so nothing moves. No book title above it (owner ruling 9 Dec 2026, owner round 1, item 3, option A). */

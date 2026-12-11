@@ -28,10 +28,27 @@ const SKIPPED = /^[“‘"'([<\s\u00B9\u00B2\u00B3\u2070-\u2079]+/
  * and brackets, upper-cased. `null` when it is not A–Z (a digit, É, Æ, a non-Latin letter): then there is no initial.
  */
 export function initialLetter(paragraph: string | undefined): string | null {
-  if (!paragraph) return null
+  if (!paragraph || isStageLine(paragraph)) return null
   const first = paragraph.replace(SKIPPED, '').charAt(0).toUpperCase()
   return /^[A-Z]$/.test(first) ? first : null
 }
+
+/**
+ * A play's stage direction or a speaker's label opens the paragraph ("[Enter Chorus.]", "(Aside)", "Enter Romeo.",
+ * "SOCRATES. Why have you come…", "FIRST CITIZEN."). The initial never draws it (owner ruling 11 Dec 2026: "never put
+ * the drop cap on a stage direction or speaker label"): that chapter opens without an initial.
+ */
+export function isStageLine(paragraph: string): boolean {
+  const text = paragraph.trim()
+  if (text.startsWith('[')) return true
+  if (/^\([^)]*\)[.\s]*$/.test(text)) return true
+  if (/^(Enter|Exit|Exeunt|Re-enter|Re-enters|Enters|Exits|Flourish|Alarum|Alarums|Sennet|Trumpets?|Music)\b/.test(text)) return true
+  const label = /^([A-ZÀ-ÞĀ-Ž][A-ZÀ-ÞĀ-Ž'’ -]*[A-ZÀ-ÞĀ-Ž])\s*[.:](\s|$)/.exec(text)
+  return !!label && label[1].replace(/[^A-ZÀ-ÞĀ-Ž]/g, '').length >= 3 && !NOT_SPEAKERS.has(label[1])
+}
+
+/** Capitals before a full stop that are not a speaker: abbreviations a chapter can open with. */
+const NOT_SPEAKERS = new Set(['MRS', 'MME', 'MLLE', 'MESSRS', 'REV', 'HON', 'GEN', 'COL', 'CAPT', 'LIEUT', 'SGT', 'PROF', 'VOL', 'CHAP', 'NO'])
 
 /**
  * Whether the paragraph's first word is the initial's letter alone ("I stuffed a shirt…"). The initial draws the whole

@@ -15,6 +15,7 @@ export const NR_COPY_S6 = {
   'nr.title.difficulty': { en: 'Difficulty', da: 'Sværhedsgrad' },
   'nr.title.theAuthor': { en: 'The author', da: 'Forfatteren' },
   'nr.title.introduction': { en: 'Introduction', da: 'Indledning' },
+  'nr.title.swipe': { en: 'swipe to turn', da: 'stryg for at bladre' },
   'nr.title.structure': { en: 'Structure', da: 'Opbygning' },
   'nr.title.peopleIdeas': { en: 'People & ideas', da: 'Personer og idéer' },
   // Quiet lines on the title page (NEW-BEHAVIOUR.md N-50; F014–F016, F271).
