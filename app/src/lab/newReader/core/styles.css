@@ -505,6 +505,15 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   display: none;
 }
 
+/* Large text on the phone (data-nr-text="large", text size 1.2 and up): the room beside the initial holds three or four
+   words a line, and justified they stood far apart ("he     next     morning", read-through 2 bug F). The paragraph
+   beside the initial is set ragged there; justifying does not move a line break, so the pages are the same. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-text="large"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-text="large"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line:first-child {
+  text-align: left;
+  text-align-last: auto;
+}
+
 /* ── The chapter head (measurements.md "Chapter head, primer line and initial") ─────────────────────────────────── */
 
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage-header.nr-chapter-head {

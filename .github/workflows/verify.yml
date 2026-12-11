@@ -587,6 +587,9 @@ jobs:
       - name: The spread's folios, pairing and chapter figure; the Bible's chapter openings (read-through bugs 5-8, 10, 11)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-spread-bible.mjs
+      - name: The margin reader opens a Bible chapter at its first word; the initial's lines (read-through 2 bugs A, B, F)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-margin-bible.mjs
       - name: The desktop panel shell's joins and one colour (rules 9.2b, 9.2c)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-panel-shell.mjs

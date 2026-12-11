@@ -1,6 +1,6 @@
 // The spread's folios and pairing (newReader/core/folios.ts): the production read-through of 10 Dec 2026, bugs 6 and 7.
 import { describe, expect, it } from 'vitest'
-import { nrChapterStartFolio, nrFolioChain, nrFolioOnSide, nrNoteFolioView, nrSpreadLeftIndex } from './folios'
+import { nrChapterPageEstimate, nrChapterStartFolio, nrFolioBases, nrFolioChain, nrFolioChainFor, nrFolioOnSide, nrNoteFolioView, nrSpreadLeftIndex, nrStoredFolioSpans, nrStoreFolioSpans } from './folios'
 
 const KEY = 'moby-dick|type|1440x900|310'
 
@@ -78,5 +78,65 @@ describe('the spread keeps its pairing', () => {
     expect(nrSpreadLeftIndex(1, 20, 2)).toBe(1)
     // Out of range is clamped.
     expect(nrSpreadLeftIndex(40, 20, 0)).toBe(18)
+  })
+})
+
+describe('folios the same by every route (read-through 2, bug 6)', () => {
+  const measure = { wordsPerLine: 11, linesPerLeaf: 20 }
+  const chapters = Array.from({ length: 50 }, (_, index) => ({ number: index + 1, wordCount: 1500 + (index % 7) * 400, paragraphCount: 10 + (index % 5) * 9 }))
+
+  it('estimates a chapter from its words and paragraphs, in whole pages', () => {
+    // 1100 words → 100 lines, 10 paragraphs → 5, the head 7: 112 lines on 20-line leaves is 6 pages.
+    expect(nrChapterPageEstimate({ number: 1, wordCount: 1100, paragraphCount: 10 }, measure)).toBe(6)
+    expect(nrChapterPageEstimate({ number: 1, wordCount: 0 }, measure)).toBe(1)
+  })
+
+  it('numbers a chapter from the chapters before it, not from the chapter open', () => {
+    const bases = nrFolioBases(chapters, measure, new Map())
+    expect(bases.get(1)).toBe(1)
+    expect(bases.get(2)).toBe(1 + nrChapterPageEstimate(chapters[0], measure))
+    // The same whatever chapter asks.
+    expect(nrFolioBases(chapters, measure, new Map()).get(42)).toBe(bases.get(42))
+  })
+
+  it('gives a chapter opened directly the folio reading on from the chapter before gave it', () => {
+    const chain = nrFolioChainFor(nrFolioChain(), KEY, () => null)
+    const open = (chapter: number, pages: number) => {
+      const base = nrFolioBases(chapters, measure, chain.spans).get(chapter)!
+      const start = nrChapterStartFolio(chain, { key: KEY, chapter, previous: chapter - 1, next: chapter + 1, estimate: base, firstOnRight: false, pageCount: pages })
+      nrNoteFolioView(chain, { key: KEY, chapter, start, pageCount: pages, atStart: true, atEnd: false, base })
+      nrNoteFolioView(chain, { key: KEY, chapter, start, pageCount: pages, atStart: false, atEnd: true, base })
+      return start
+    }
+    // Read on from 37 through 41 into 42: each chapter's measured pages differ from its estimate.
+    open(37, 3)
+    open(38, 9)
+    open(39, 2)
+    open(40, 15)
+    open(41, 4)
+    const turned = open(42, 12)
+    expect(turned).toBe(chain.lasts.get(41)! + 1 + ((chain.lasts.get(41)! + 1) % 2))
+    // Another visit on this device, in the same layout and type: 42 opened directly.
+    const stored = new Map(chain.spans)
+    const again = nrFolioChainFor(nrFolioChain(), KEY, () => stored)
+    const base = nrFolioBases(chapters, measure, again.spans).get(42)!
+    expect(nrChapterStartFolio(again, { key: KEY, chapter: 42, previous: 41, next: 43, estimate: base, firstOnRight: false, pageCount: 12 })).toBe(turned)
+  })
+
+  it('keeps the spans per layout and type on this device, and reads nothing it cannot use', () => {
+    const store = new Map<string, string>()
+    const storage = { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => { store.set(key, value) } }
+    const chain = nrFolioChainFor(nrFolioChain(), KEY, () => null)
+    chain.spans.set(37, 3).set(38, -1)
+    nrStoreFolioSpans(chain, storage, 1)
+    expect([...nrStoredFolioSpans(KEY, storage)!]).toEqual([[37, 3], [38, -1]])
+    expect(nrStoredFolioSpans('other', storage)).toBeNull()
+    store.set('tinct-nr-folio-spans', '{not json')
+    expect(nrStoredFolioSpans(KEY, storage)).toBeNull()
+    // Only the eight most recent layouts are kept.
+    for (let index = 0; index < 10; index++) { chain.key = `k${index}`; nrStoreFolioSpans(chain, storage, 10 + index) }
+    expect(Object.keys(JSON.parse(store.get('tinct-nr-folio-spans')!))).toHaveLength(8)
+    expect(nrStoredFolioSpans('k0', storage)).toBeNull()
+    expect(nrStoredFolioSpans('k9', storage)).not.toBeNull()
   })
 })

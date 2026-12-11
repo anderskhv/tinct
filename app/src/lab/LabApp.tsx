@@ -172,6 +172,7 @@ import {
   labReadingFontSize,
   labFootProgress,
   labBookPageEstimate,
+  labChapterWordWeights,
   labPageFolio,
   labReaderProgressLabel,
   readStoredWordsPerPage,
@@ -1097,7 +1098,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // (Contents, search, another chapter) or once they read on at the destination
   // (a page turn or a scroll of their own). The landing itself is none of these.
   const [notebookReturn, setNotebookReturn] = useState<(ContentsPlace & { bookId: string; editionKey: string }) | null>(null)
-  const [contentsTarget, setContentsTarget] = useState<(ContentsPlace & { bookId: string; navigation: number; chapterOnly?: boolean; chat?: ChatConversation; flash?: PhoneCardRange['range'] }) | null>(null)
+  const [contentsTarget, setContentsTarget] = useState<(ContentsPlace & { bookId: string; navigation: number; within?: boolean; chapterOnly?: boolean; chat?: ChatConversation; flash?: PhoneCardRange['range'] }) | null>(null)
   const [fullscreen, setFullscreen] = useState(false)
   const [readerControlsVisible, setReaderControlsVisible] = useState(true)
   const [superMenuOpen, setSuperMenuOpen] = useState(false)
@@ -1286,6 +1287,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrLeafCapacityMemoRef = useRef(new Map<string, number>())
   /** The new reader's spread folios (newReader/core/folios.ts). */
   const nrFolioChainRef = useRef<ReturnType<NonNullable<typeof nr>['nrFolioChain']> | null>(null)
+  /** The spread's fixed page measure for folios (LabLeafCapacity.folioWordsPerLine), the first taken in this layout and type. */
+  const nrFolioMeasureRef = useRef<{ key: string; measure: { wordsPerLine: number; linesPerLeaf: number } } | null>(null)
   /** Words one desktop leaf holds, measured from the layout by the paginator. */
   const [desktopLeafCapacity, setDesktopLeafCapacity] = useState<LabLeafCapacity | null>(null)
   const playbackInterruptedRef = useRef<() => boolean>(() => false)
@@ -4837,6 +4840,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const measuredWordsPerPage = phoneWordsPerPage
     ?? Math.max(1, Math.round(chapterProgress.wordsTotal / Math.max(1, chapterProgress.totalPages)))
   const bookWordCount = getBook(book.bookId || 'bible')?.wordCount
+  // The chapters' words and paragraphs, for the spread's folio estimate (newReader/core/folios.ts).
+  // Exact word counts only when every chapter has one: a book loaded chapter by chapter knows the words of the chapters
+  // near the one opened, and weights that depend on which chapter was opened gave each route its own folios (bug 6).
+  // Otherwise the book's words are shared out by paragraphs, the same whichever chapter is open.
+  const nrFolioWeights = useMemo(() => {
+    const exact = book.chapters.every(chapter => typeof chapter.wordCount === 'number' && chapter.wordCount >= 0)
+    const weights = labChapterWordWeights(exact ? book.chapters : book.chapters.map(chapter => ({ number: chapter.number, paragraphCount: chapter.paragraphCount })), bookWordCount)
+    const paragraphs = new Map(book.chapters.map(chapter => [chapter.number, chapter.paragraphCount]))
+    const known = weights.some(chapter => chapter.wordCount > 0)
+    return weights.map(chapter => ({ number: chapter.number, paragraphCount: paragraphs.get(chapter.number),
+      wordCount: known ? chapter.wordCount : Math.max(1, paragraphs.get(chapter.number) ?? 1) * 80 }))
+  }, [book.chapters, bookWordCount])
   // The new reader's contents: the first page of every chapter (NEW-BEHAVIOUR.md N-04), with the folio's own
   // arithmetic, computed while contents is open and never stored. The margin reader counts 300 words to a page (D-043).
   // On the spread, a chapter whose first page has a folio this visit (newReader/core/folios.ts) shows that folio, so
@@ -4845,8 +4860,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!nrp || !tocOpen) return new Map<number, number>()
     const pages = nrp.nrChapterFirstPages(book.chapters, continuousReader ? 300 : measuredWordsPerPage, bookWordCount)
     const chain = nrFolioChainRef.current
-    if (desktopSpread && !desktopCompareActive && chain?.key.startsWith(`${book.bookId || 'bible'}|`)) for (const [chapter, start] of chain.starts) pages.set(chapter, start)
+    if (desktopSpread && !desktopCompareActive && chain?.key.startsWith(`${book.bookId || 'bible'}|`)) {
+      // The spread's own estimate (folios.ts), the one a chapter opened from here starts at: put on the side a chapter
+      // opens on (a left-hand page; the first chapter on the right-hand page 1).
+      const measure = nrFolioMeasureRef.current?.measure
+      if (nr && measure && chain.key.includes(`|${measure.linesPerLeaf}|${measure.wordsPerLine}|`)) {
+        for (const [chapter, base] of nr.nrFolioBases(nrFolioWeights, measure, chain.spans)) pages.set(chapter, nr.nrFolioOnSide(base, chapter === book.chapters[0]?.number))
+      }
+      for (const [chapter, start] of chain.starts) pages.set(chapter, start)
+    }
     return pages
+  // nrFolioWeights and the chain are read when contents opens.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nrp, tocOpen, book.chapters, book.bookId, continuousReader, measuredWordsPerPage, bookWordCount, desktopSpread, desktopCompareActive])
   const progressInput = {
     mode: readerProgressMode,
@@ -6636,7 +6661,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setContentsConversation(chat || null)
     if (chat) interruptHearForAsk()
     if (mobileCompareActive) handleMobileCompare()
-    setContentsTarget({ ...place, bookId, navigation: chapterNavigationRef.current + (place.chapterNumber !== book.chapterNumber ? 1 : 0), chapterOnly, chat, flash })
+    setContentsTarget({ ...place, bookId, navigation: chapterNavigationRef.current + (place.chapterNumber !== book.chapterNumber ? 1 : 0), within: place.chapterNumber === book.chapterNumber, chapterOnly, chat, flash })
     if (place.chapterNumber !== book.chapterNumber) {
       if (listen.playing && !chat) void browseToChapter(place.chapterNumber, 'start')
       else {
@@ -6659,7 +6684,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const place = { paragraphIndex, wordIndex }
     const pageIndex = contentsTarget.chapterOnly ? 0 : pageIndexForPlace(readingPages, paragraphIndex, wordIndex)
     placeRef.current = place
-    if (continuousReader) setContinuousAnchor(place)
+    if (continuousReader) {
+      // A jump inside the chapter on screen is a navigation of its own, as a layout switch is: the Margin reader lands
+      // on its anchor even when that is the anchor it last landed on. Searching "Psalm 23" from further down Psalm 23
+      // set the place to 0:0 and left the page where it was (read-through 2, bug A).
+      if (contentsTarget.within) chapterNavigationRef.current += 1
+      setContinuousAnchor(place)
+    }
     pageAnchorRef.current = place
     readingPageIndexRef.current = pageIndex
     readerStateRef.current = { ...readerStateRef.current, pageIndex }
@@ -9210,23 +9241,35 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // page (STATE-PAGE.md § 2); the right-hand page prints the next number.
   // On the spread the folios run on by one through the chapters read, even on the left and odd on the right, and a
   // page keeps its number (newReader/core/folios.ts; read-through bugs 6 and 7). Compare keeps the estimate.
+  // Every chapter's base folio for this layout and type (newReader/core/folios.ts, read-through 2 bug 6): from the
+  // chapters' words and paragraphs and the page's fixed words per line, with the spans measured on this device.
+  // Taken from the spread's own settled map (not a Compare or one-pane map still on screen after a switch), then kept.
+  if (nr && desktopSpread && !desktopCompareActive && nrSpreadSettled && desktopLeafCapacity?.folioWordsPerLine && desktopLeafCapacity.linesPerLeaf
+    && nrFolioMeasureRef.current?.key !== capacityKey) {
+    nrFolioMeasureRef.current = { key: capacityKey, measure: { wordsPerLine: desktopLeafCapacity.folioWordsPerLine, linesPerLeaf: desktopLeafCapacity.linesPerLeaf } }
+  }
+  const nrFolioMeasure = nrFolioMeasureRef.current?.key === capacityKey ? nrFolioMeasureRef.current.measure : null
+  const nrFolioKey = nrFolioMeasure ? `${book.bookId || 'bible'}|${capacityKey}|${nrFolioMeasure.linesPerLeaf}|${nrFolioMeasure.wordsPerLine}|${bookWordCount ?? ''}|${book.chapters.length}` : null
   const nrSpreadFolio = (() => {
     if (!nr || !desktopSpread || desktopCompareActive || book.chaptersProvisional || phoneWordsPerPage == null) return null
     const chain = nrFolioChainRef.current ??= nr.nrFolioChain()
     const pagesSettled = nrSpreadSettled
     // Read on from a facing opening, the page holding the next word stands on the left-hand page after the opening's.
     const offset = nrFacingFirstLeft != null ? 1 - nrFacingFirstLeft : 0
-    const key = `${book.bookId || 'bible'}|${capacityKey}|${phoneWordsPerPage}|${bookWordCount ?? ''}|${book.chapters.length}`
+    const key = nrFolioKey ?? `${book.bookId || 'bible'}|${capacityKey}|${phoneWordsPerPage}|${bookWordCount ?? ''}|${book.chapters.length}`
+    if (nrFolioKey) nr.nrFolioChainFor(chain, key, () => nr.nrStoredFolioSpans(key))
+    const base = nrFolioMeasure ? nr.nrFolioBases(nrFolioWeights, nrFolioMeasure, chain.spans).get(book.chapterNumber) : undefined
     const start = nr.nrChapterStartFolio(chain, {
       key, chapter: book.chapterNumber,
       previous: prevLabChapter(book.chapters, book.chapterNumber) ?? null, next: nextLabChapter(book.chapters, book.chapterNumber) ?? null,
-      estimate: bookPageEstimate.page - Math.max(0, chapterProgress.currentPage - 1),
+      estimate: base ?? bookPageEstimate.page - Math.max(0, chapterProgress.currentPage - 1),
       firstOnRight: nrChapterFirstOnRight, pageCount: pagesSettled ? readingPages.length : null, offset,
     })
     if (pagesSettled) {
       const atStart = openingOnRight || readingPageIndex <= Math.max(0, nrFacingFirstLeft ?? 0)
       const atEnd = openingOnRight ? readingPages.length === 1 : readingPageIndex >= readingPages.length - 2
-      nr.nrNoteFolioView(chain, { key, chapter: book.chapterNumber, start, pageCount: readingPages.length, offset, atStart, atEnd })
+      // The chapter's span is stored once it is laid out: the chapter after it is then numbered on from it, however it is reached.
+      if (nr.nrNoteFolioView(chain, { key, chapter: book.chapterNumber, start, pageCount: readingPages.length, offset, atStart, atEnd, base })) nr.nrStoreFolioSpans(chain)
     }
     if (openingOnRight) return start - 1
     // A left-hand page is even, whatever the chapter's opening was (a facing opening read in another edition).
@@ -9747,6 +9790,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-shared-reader={sharedReader ? 'true' : undefined}
       data-new-reader={newReader ? '1' : undefined}
       data-nr-layout={nr ? nrLayout : undefined}
+      // Large text (1.2 times the layout's default and up): the phone sets the lines beside the initial ragged (bug F).
+      data-nr-text={nr && readingFontSize / Math.max(.1, nrDefaultFontSize) >= 1.2 ? 'large' : undefined}
       data-nr-pane={nrPane ?? undefined}
       data-nr-failed={nrFailKind ?? undefined}
       data-nr-address-lines={nr && nrAddressLines(book.chapterNumber) ? nrAddressLines(book.chapterNumber) : undefined}

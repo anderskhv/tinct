@@ -7,6 +7,7 @@ import { buildHighlightRange } from '../labHighlights'
 import { type ContinuousReaderAnchor, type ContinuousReaderWindow } from './continuousReaderWindow'
 import type { ContinuousReaderEpoch } from './continuousReaderEpoch'
 import { useReaderScrollKeys } from './readerScrollKeys'
+import { drawnWord } from './wordBox'
 import './continuousReader.css'
 
 type Passage = ComponentProps<typeof LabPassage>
@@ -53,7 +54,8 @@ type WordGeometry = { node: HTMLElement; top: number; bottom: number; height: nu
 export function measureContinuousWords(host: HTMLElement): WordGeometry[] {
   const offset = host.scrollTop - host.getBoundingClientRect().top
   return Array.from(host.querySelectorAll<HTMLElement>('[data-testid="lab-word"][data-paragraph-index][data-word-index]'), node => {
-    const rect = node.getBoundingClientRect()
+    const own = node.getBoundingClientRect()
+    const rect = own.width > 0 || own.height > 0 ? own : drawnWord(node).getBoundingClientRect()
     return { node, top: rect.top + offset, bottom: rect.bottom + offset, height: rect.height,
       anchor: { paragraphIndex: Number(node.dataset.paragraphIndex), wordIndex: Number(node.dataset.wordIndex) } }
   })
@@ -115,7 +117,9 @@ export function ContinuousReader({ passage, epoch, anchor, onVisible, onLanded, 
   }
 
   const wordNode = useCallback((place: ContinuousReaderAnchor) => {
-    return hostRef.current?.querySelector<HTMLElement>(`[data-testid="lab-word"][data-paragraph-index="${place.paragraphIndex}"][data-word-index="${place.wordIndex}"]`) ?? undefined
+    const node = hostRef.current?.querySelector<HTMLElement>(`[data-testid="lab-word"][data-paragraph-index="${place.paragraphIndex}"][data-word-index="${place.wordIndex}"]`)
+    // A word drawn as nothing (the Bible's hidden verse 1 number) stands where the next drawn word does (wordBox.ts).
+    return node ? drawnWord(node) : undefined
   }, [])
 
   useLayoutEffect(() => {
