@@ -360,10 +360,6 @@ body.kitpage{padding:20px;background:#2b2b28;display:flex;flex-wrap:wrap;gap:24p
 .cwin{position:absolute;inset:0;overflow:hidden}
 .cwin p{margin:0;text-indent:1em}
 .cwin p.first{text-indent:0}
-.cmpmk{position:absolute;z-index:3;pointer-events:none}
-.cmpmk.pn{width:34px;font:400 13px/1 var(--serif);color:#8a8273;font-variant-numeric:oldstyle-nums;letter-spacing:.02em}
-.cmpmk.pn.L{text-align:right}
-.cmpmk.pn.R{text-align:left}
 :where(.rs-contents,.rs-round7,.rs-gaps1,.rs-gaps3,.rs-round8,.rs-misc) .mr{position:absolute;inset:0;background:#e4ddcd;overflow:hidden}
 .mr .chrome{color:#3d372e}
 :where(.rs-gaps1) .mscroll{position:absolute;left:0;right:0;top:56px;bottom:0;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22px,#000 calc(100% - 44px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 22px,#000 calc(100% - 44px),transparent 100%)}

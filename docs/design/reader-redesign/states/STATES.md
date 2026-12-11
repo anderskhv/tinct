@@ -20986,7 +20986,7 @@ Caption on the board: e-ink
 
 Caption on the board: Aligned paragraphs
 
-**Shows.** Compare on desktop, chapter 1, paragraphs 2-4: left page labelled "ORIGINAL · 1851", right page "MODERN ENGLISH · AI"; each paragraph starts level with its twin, "¶2", "¶3", "¶4" at the gutter on both pages; header "Moby-Dick · Chapter 1 — Loomings · compare ∨"; foot "7% of chapter".
+**Shows.** Compare on desktop, chapter 1, paragraphs 2-4: left page labelled "ORIGINAL · 1851", right page "MODERN ENGLISH · AI"; each paragraph starts level with its twin; nothing in the gutter; header "Moby-Dick · Chapter 1 — Loomings · compare ∨"; foot "7% of chapter".
 
 **Errata.** Build the ruling, not the picture.
 
@@ -21008,7 +21008,7 @@ Caption on the board: Aligned paragraphs
 
 **Change.**
 1. Compare is the open book with the original on the left page and Modern English on the right. Each page has its label where the running head sits: "original · 1851" (left), "modern english · ai" (right), in spaced small caps.
-2. Paragraph n starts at the same height on both pages: the taller of the two paragraphs sets where paragraph n+1 starts, and the shorter side gets the extra space after its paragraph. A small grey "¶n" stands at the gutter edge of each page at each paragraph's first line.
+2. Paragraph n starts at the same height on both pages: the taller of the two paragraphs sets where paragraph n+1 starts, and the shorter side gets the extra space after its paragraph. Nothing stands in the gutter: no paragraph numbers.
 3. Remove production's centre divider with the vertical word "Compare". The book's own fold is the divider.
 4. Header: the edition part reads "· compare ∨" and opens the edition control. Foot: one progress line, centred under the gutter. Each page carries its folio as on the spread; the frame clips the left page's "2" at the gutter.
 5. Page turn, selection, cards and notes behave as on the two-page spread; a selection on either page opens the bar for that page's edition (production `selectionPopup.side`).
@@ -21050,7 +21050,7 @@ Caption on the board: Aligned paragraphs
 
 Caption on the board: Chapter opening
 
-**Shows.** Compare at the chapter opening: both pages carry the full chapter head (label, "MOBY-DICK", rule, "CHAPTER 1.", "Loomings.", "⁂ primer · summary") and the engraved initial C; "¶1" at the gutter; foot "0% of chapter".
+**Shows.** Compare at the chapter opening: both pages carry the full chapter head (label, "MOBY-DICK", rule, "CHAPTER 1.", "Loomings.", "⁂ primer · summary") and the engraved initial C; foot "0% of chapter".
 
 **Errata.** Build the ruling, not the picture.
 
@@ -21072,7 +21072,7 @@ Caption on the board: Chapter opening
 
 **Change.**
 1. Compare is the open book with the original on the left page and Modern English on the right. Each page has its label where the running head sits: "original · 1851" (left), "modern english · ai" (right), in spaced small caps.
-2. Paragraph n starts at the same height on both pages; the left page dictates and the shorter side gets the extra space after its paragraph. A small grey "¶n" stands at the gutter edge of each page at each paragraph's first line.
+2. Paragraph n starts at the same height on both pages; the left page dictates and the shorter side gets the extra space after its paragraph. Nothing stands in the gutter: no paragraph numbers.
 3. Remove production's centre divider with the vertical word "Compare". The book's own fold is the divider.
 4. Header: the edition part reads "· compare ∨" and opens the edition control. Foot: one progress line, centred under the gutter. No folios on the pages.
 5. Page turn, selection, cards and notes behave as on the two-page spread; a selection on either page opens the bar for that page's edition (production `selectionPopup.side`).
@@ -21119,7 +21119,7 @@ Caption on the board: Chapter opening
 
 Caption on the board: Next spread
 
-**Shows.** Compare, next spread: paragraphs 5 and 6 aligned on both pages with "¶5" and "¶6" at the gutter; foot "14% of chapter".
+**Shows.** Compare, next spread: paragraphs 5 and 6 aligned on both pages; foot "14% of chapter".
 
 **Errata.** Build the ruling, not the picture.
 
@@ -21141,7 +21141,7 @@ Caption on the board: Next spread
 
 **Change.**
 1. Compare is the open book with the original on the left page and Modern English on the right. Each page has its label where the running head sits: "original · 1851" (left), "modern english · ai" (right), in spaced small caps.
-2. Paragraph n starts at the same height on both pages; the left page dictates and the shorter side gets the extra space after its paragraph. A small grey "¶n" stands at the gutter edge of each page at each paragraph's first line.
+2. Paragraph n starts at the same height on both pages; the left page dictates and the shorter side gets the extra space after its paragraph. Nothing stands in the gutter: no paragraph numbers.
 
 **Copy.**
 
@@ -21332,7 +21332,7 @@ Caption on the board: Original · Modern
 
 Caption on the board: Both: Compare
 
-**Shows.** Free mode, Both: the Compare spread of F323 (the frame is the same picture): original on the left page, Modern English on the right, "¶2"-"¶4" at the gutter, foot "7% of chapter".
+**Shows.** Free mode, Both: the Compare spread of F323 (the frame is the same picture): original on the left page, Modern English on the right, foot "7% of chapter".
 
 **Errata.** Build the ruling, not the picture.
 
@@ -21358,7 +21358,7 @@ Caption on the board: Both: Compare
 
 **Change.**
 1. Compare is the open book with the original on the left page and Modern English on the right. Each page has its label where the running head sits: "original · 1851" (left), "modern english · ai" (right), in spaced small caps.
-2. Paragraph n starts at the same height on both pages; the left page dictates and the shorter side gets the extra space after its paragraph. A small grey "¶n" stands at the gutter edge of each page at each paragraph's first line.
+2. Paragraph n starts at the same height on both pages; the left page dictates and the shorter side gets the extra space after its paragraph. Nothing stands in the gutter: no paragraph numbers.
 3. Remove production's centre divider with the vertical word "Compare". The book's own fold is the divider.
 4. In free mode the header keeps the switch with "BOTH" underlined in place of "· compare ∨", and has no ▶ and no Aa (the frame draws the ordinary Compare header).
 
