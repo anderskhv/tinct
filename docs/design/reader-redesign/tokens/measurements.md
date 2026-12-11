@@ -266,6 +266,7 @@ Reference frame: F323. Device scale of the pictures: 1x.
 |---|---|---|
 | Geometry | same book, pages, margins and text blocks as the two-page spread | boxes equal F021 |
 | Edition labels | in place of the running heads: 14px small caps, box 18px high, 36px below the page top | box of .rh.edl |
+| Paragraph marks | 34px wide boxes each side of the fold (x 676 and 730), 13px figures; one pair at the top of each aligned paragraph | boxes of .cmpmk |
 | Alignment | paragraph n starts at the same y on both pages; the left page sets the height | F323, F325 |
 
 | Element | Selector | Frame | x | y | width | height |
@@ -278,6 +279,8 @@ Reference frame: F323. Device scale of the pictures: 1x.
 | Right page | `.pg.R` | F323 | 720 | 97 | 656 | 720 |
 | Right edition label | `.pg.R > .rh.edl` | F323 | 720 | 133 | 656 | 18 |
 | Right text window | `.pg.R > .win` | F323 | 770 | 167 | 532 | 585 |
+| Paragraph mark, left of the fold | `.book > .cmpmk.pn.L` | F323 | 676 | 176 | 34 | 13 |
+| Paragraph mark, right of the fold | `.book > .cmpmk.pn.R` | F323 | 730 | 176 | 34 | 13 |
 | Folio (one, centred on the fold) | `.pg.L > .fol` | F323 | 392 | 772 | 656 | 17 |
 | Foot line | `.foot` | F323 | 0 | 852 | 1440 | 18 |
 
@@ -1517,6 +1520,8 @@ Frames: F323, F324, F326, F327, F329. Compare is desktop only. F327/F329 = free 
 | Edition label over a page | `.pg.L > div.rh.edl` | compare: F323, F324 | 656 x 18 | book 400 14px/normal, tracking 2.52px, small caps | #1f4a5c | none | none | 0px | none | 0px | original · 1851 |
 | Paragraph | `.cwin > p` | compare: F323, F324 | 532 x 175.5 | book 400 19.5px/29.25px | #1a1712 | none | none | 0px | none | 0px | There now is your insular city of the Ma |
 | Edition label over a page | `.pg.R > div.rh.edl` | compare: F323, F324 | 656 x 18 | book 400 14px/normal, tracking 2.52px, small caps | #1f4a5c | none | none | 0px | none | 0px | modern english · ai |
+| Paragraph number (L) | `.book > div.cmpmk.pn.L` | compare: F323, F324 | 34 x 13 | book 400 13px/13px, tracking 0.26px | #8a8273 | none | none | 0px | none | 0px | ¶2 |
+| Paragraph number (R) | `.book > div.cmpmk.pn.R` | compare: F323, F324 | 34 x 13 | book 400 13px/13px, tracking 0.26px | #8a8273 | none | none | 0px | none | 0px | ¶2 |
 | Book title in spaced capitals | `.op > div.bt` | compare: F324 | 532 x 34 | book 500 34px/34px, tracking 4.42px | #1a1712 | none | none | 0px | none | 0px 0px 0px 4.42px | MOBY-DICK |
 | Tapered rule under the book title | `.op > div.rule` | compare: F324 | 329.8 x 3 | book 400 19.5px/29.25px | #1a1712 | none + radial-gradient(50% 50%, #1a1712 0px, #1a1712 55%, rgba(26,23,18,0.55) 85%, rgba(0,0,0,0) 100%) | none | 0px | none | 0px |  |
 | "CHAPTER 1." line | `.op > div.ch` | compare: F324 | 532 x 21.2 | book 600 21.25px/21.25px, tracking 1.91px | #1a1712 | none | none | 0px | none | 0px 0px 0px 1.91px | CHAPTER 1. |
