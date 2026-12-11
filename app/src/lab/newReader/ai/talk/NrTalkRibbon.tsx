@@ -144,7 +144,7 @@ export function NrTalkRibbon(props: NrTalkRibbonProps) {
   }
   const size = ORB_PX[layout]
 
-  return <>
+  return <span className={`nr-talk is-${shape}`} data-testid="nr-talk" data-status={view.status}>
     {/* Where narration's play disc sits. A trial or refused microphone has no call, so no orb: the disc's room stays. */}
     <span className={`nr-talk-orb${dim ? ' is-faint' : ''}`} data-compare="ignore" aria-hidden="true" style={{ width: size, height: size }}>
       {callShape && <VoiceOrb status={view.status} motion={props.reducedMotion ? 'still' : view.motion} broken={view.broken}
@@ -169,5 +169,5 @@ export function NrTalkRibbon(props: NrTalkRibbonProps) {
           {disc(END, 'nr-talk-end', t('nr.talk.end'), props.onEnd, 'is-end')}
         </>}
     </span>
-  </>
+  </span>
 }

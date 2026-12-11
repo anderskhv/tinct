@@ -54,15 +54,9 @@
    }
   },
   {
-   "name": "progress line",
+   "name": "the line under the book steps aside while Talk's ribbon is up (rule 5.8) [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
    "selector": "[data-testid=\"nr-progress\"]",
-   "text": "page 1 of 20 · 0% of chapter",
-   "box": {
-    "x": 0,
-    "y": 801,
-    "width": 390,
-    "height": 17
-   }
+   "count": 0
   },
   {
    "name": "text region",
@@ -129,10 +123,34 @@
    "domText": "Summary"
   },
   {
-   "name": "minimised Talk on the phone",
-   "selector": "[data-testid=\"nr-talk\"]",
-   "text": "⁂ talk · listening open · end"
+   "name": "Talk is the narration ribbon, in its frame and place [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-ribbon\"]",
+   "attrs": {
+    "data-mode": "talk"
+   },
+   "box": {
+    "x": 0,
+    "y": 760,
+    "width": 390,
+    "height": 84
+   }
+  },
+  {
+   "name": "Talk's row inside the ribbon [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-ribbon\"] [data-testid=\"nr-talk\"]",
+   "count": 1
+  },
+  {
+   "name": "no Talk panel or card [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"talk\"], .nr-talk-layer",
+   "count": 0
+  },
+  {
+   "name": "the toggle back to narration (▶) [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-ribbon-toggle\"]",
+   "attrs": {
+    "data-to": "narration"
+   }
   }
- ],
- "accept": []
+ ]
 }

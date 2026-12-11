@@ -12097,6 +12097,7 @@ Caption on the board: Talk
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -12412,6 +12413,7 @@ Caption on the board: Talk
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -12726,6 +12728,12 @@ Caption on the board: A conversation
 Caption on the board: Talk
 
 **Shows.** Phone: Talk as a bottom card (about 60% height): "⁂ talk ×", large orb, "Listening", Mute / 1× Speed / End.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
@@ -13264,6 +13272,7 @@ Caption on the board: Connecting, AI voice stated
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -13337,6 +13346,7 @@ Caption on the board: Thinking
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -13406,6 +13416,7 @@ Caption on the board: Speaking
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -13474,6 +13485,7 @@ Caption on the board: Microphone off
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -13544,6 +13556,7 @@ Caption on the board: Minimised
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -13589,7 +13602,7 @@ Caption on the board: Minimised
 **Fixture.**
 
 ```json
-{"id": "F202", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "talk": {"status": "listening", "minimised": true}, "steps": [{"do": "key", "key": "t"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"talk": true}}}
+{"id": "F202", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "talk": {"status": "listening"}, "steps": [{"do": "key", "key": "t"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"talk": true}}}
 ```
 - Talk is the small bar: `talk.minimised`.
 
@@ -13606,6 +13619,7 @@ Caption on the board: Talk moves the book, with undo
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 | The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
@@ -13677,6 +13691,12 @@ Caption on the board: Connecting
 
 **Shows.** Phone Talk card while connecting: faint orb, "Connecting to AI…", "you are talking with an AI voice", Mute / 1× Speed / End.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
+
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
 - app/src/lab/LabVoiceCall.tsx:114-140 phone call (lab-call, lab-call-status, lab-call-notice)
@@ -13736,6 +13756,12 @@ Caption on the board: Thinking
 
 **Shows.** Phone Talk card: "Thinking".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
+
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
 - app/src/lab/LabVoiceCall.tsx:114-140 phone call (lab-call, lab-call-status, lab-call-notice)
@@ -13793,6 +13819,12 @@ Caption on the board: Speaking
 
 **Shows.** Phone Talk card: orb at full ink, "Speaking".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
+
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
 - app/src/lab/LabVoiceCall.tsx:114-140 phone call (lab-call, lab-call-status, lab-call-notice)
@@ -13849,6 +13881,12 @@ Caption on the board: Speaking
 Caption on the board: Microphone off
 
 **Shows.** Phone Talk card muted: faint orb, "Microphone off", ink-filled mic disc with "Unmute".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
@@ -13912,6 +13950,7 @@ Caption on the board: Minimised
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
@@ -13956,7 +13995,7 @@ Caption on the board: Minimised
 **Fixture.**
 
 ```json
-{"id": "F208", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "listening", "minimised": true}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"talk": true}}}
+{"id": "F208", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "listening"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"talk": true}}}
 ```
 - Talk is the small bar: `talk.minimised`.
 
@@ -17077,6 +17116,7 @@ Caption on the board: Connection lost: reconnect
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | Talk heading "Connection lost" | Production's "Disconnected" | rule 12.1 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
@@ -17152,6 +17192,7 @@ Caption on the board: Microphone blocked
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -17224,6 +17265,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | Talk heading "Connection lost" | Production's "Disconnected" | rule 12.1 |
 
 **Code.**
@@ -17288,6 +17330,12 @@ Caption on the board: Phone
 Caption on the board: Phone, microphone
 
 **Shows.** Phone bottom card "⁂ talk ×" with no orb: "Microphone access is blocked", "Allow the microphone for this site in your browser settings, then tap Talk again.", red disc "Close".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
@@ -18414,6 +18462,7 @@ Caption on the board: Talk: two minutes
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -18479,6 +18528,12 @@ Caption on the board: Talk: two minutes
 Caption on the board: Talk, phone
 
 **Shows.** Phone bottom card "⁂ talk ×", signed out, after the trial: the same heading, line and "Close" disc.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
 - app/src/lab/labAccountPrompt.ts:28-35 LAB_AI_ACTIONS_KEY "tinct:lab-ai-actions", LAB_FREE_AI_ACTIONS = 10; gateLabAiAction()

@@ -5,6 +5,9 @@
    frame, the place and the row; these rules only fill its slots, in the cloth's colours, at the sizes of the ribbon's
    own disc and controls in each layout. */
 
+/* Talk's row: the ribbon row's own spacing (audio/styles.css), its slots in narration's order. */
+[data-new-reader="1"] .nr-ribbon.is-talk .nr-talk { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: inherit; }
+
 /* The orb in the play disc's slot. */
 [data-new-reader="1"] .nr-ribbon.is-talk .nr-talk-orb { flex: none; display: grid; place-items: center; color: var(--nr-on-cloth); }
 [data-new-reader="1"] .nr-ribbon.is-talk .nr-talk-orb { position: relative; }
@@ -28,7 +31,8 @@
 [data-new-reader="1"] .nr-ribbon.is-talk .nr-talk-status.is-dim { color: var(--nr-on-cloth-2); }
 [data-new-reader="1"] .nr-ribbon.is-talk .nr-talk-words > .nr-ribbon-dot { flex: none; letter-spacing: 0; }
 [data-new-reader="1"] .nr-ribbon.is-talk :is(.nr-talk-caption, .nr-talk-line) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-[data-new-reader="1"] .nr-ribbon.is-talk .nr-talk-caption.is-heard { font-style: italic; }
+[data-new-reader="1"] .nr-ribbon.is-talk .nr-talk-caption.is-heard,
+[data-new-reader="1"] .nr-ribbon.is-talk .nr-talk-line { font-style: italic; }
 
 /* Mute, speed and end where narration has its own controls. */
 [data-new-reader="1"] .nr-ribbon.is-talk .nr-talk-controls { flex: none; display: flex; align-items: center; gap: 10px; }
