@@ -178,3 +178,7 @@ The unbuilt 6-step manifesto in `Design refs/Account Onboarding.html` is dropped
 - [ ] 3+ translation comparison
 - [ ] Email reminders for reading streaks
 - [x] Annual subscription option ($50/year) — checkout + account page, 2026-10-06
+
+## Later — after the new design is locked (owner, 11 Dec 2026)
+
+- **CI lanes, agent rules and markdown cleanup** — brief: `docs/briefs/ci-lanes-agent-rules-2026-12-11.md` (fast dark-feature CI lanes + nightly full run, agent test-ledger and protected-tests rules, AGENTS.md rewrite to ≤150 lines). Start only once Anders says the design is locked; ship as 3 trains, each with his go-ahead.
