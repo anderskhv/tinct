@@ -15,6 +15,11 @@
  *       while chat is open turns the page and the way back returns to the place; closing puts every box back and leaves
  *       no trace (no stand-in lines, no dock attribute, no variables);
  *   D2  with reduced motion the book stands at its end state at once, and back at once;
+ *   D3  the column hangs from the bar (owner ruling, Anders, 11 Dec 2026: "Option 1 alt, ending at page bottom"; rules
+ *       9.2a, 10.4a) in Book, Light and Dark at 900 and 760 high: it ends level with the book's bottom edge (±2 px), the
+ *       bar is --nr-bar while chat is docked, no pixel differs between the bar and the column's top across their seam,
+ *       and the bar is unpainted again once chat has closed; in Dark the page stays the lightest surface: bar and column
+ *       are --nr-bar-docked, one colour, and the page is at least 5 L* lighter (owner ruling, Anders, 11 Dec 2026: "B");
  *   M1  in the margin reader chat takes the notes column under "Margin | Chat": the notes step aside, "Margin" brings
  *       them back at exactly their boxes, opening chat from the t menu shows Chat again, closing gives the column back.
  * The place is the reader's own read-out (`lab-root` data-chapter and data-place); a paged layout may show the end of
@@ -76,13 +81,16 @@ const traces = page => page.evaluate(() => ({
   lines: document.querySelectorAll('.nr-dock-lines').length,
   vars: /--nr-dock/.test(document.querySelector('.lab[data-new-reader="1"]')?.getAttribute('style') ?? ''),
 }))
+// The book's bottom edge as the reader sees it: its board (Book, Light, White) or Dark's paper block.
+const bookEdge = page => page.evaluate(() => Math.round(document.querySelector('[data-testid="nr-book"] > .nr-cloth, .nr-book > .nr-cloth').getBoundingClientRect().bottom * 10) / 10)
 // D1, while chat is docked on the spread (the caller opened it at `before`).
 async function docked(page, before) {
   await page.waitForTimeout(700)
   const chat = await box(page, '[data-testid="nr-chat"]')
   const book = await box(page, '[data-testid="nr-book"]')
   const scale = (1440 - 280 - 56) / 1312
-  ok('spread D1: chat is a 280 px column at the window\'s right, under the bar to the foot', !!chat && Math.abs(chat.x - 1160) < 1.5 && Math.abs(chat.y - 56) < 1.5 && Math.abs(chat.x + chat.width - 1440) < 1 && chat.y + chat.height > 895, chat)
+  const edge = await bookEdge(page)
+  ok('spread D1: chat is a 280 px column at the window\'s right, from under the bar to the book\'s bottom edge [owner ruling 11 Dec 2026: "Option 1 alt, ending at page bottom"]', !!chat && Math.abs(chat.x - 1160) < 1.5 && Math.abs(chat.y - 56) < 1.5 && Math.abs(chat.x + chat.width - 1440) < 1 && Math.abs(chat.y + chat.height - edge) <= 2, { chat, edge })
   ok('spread D1: the book shrinks and slides left, full height', !!book && Math.abs(book.x - 28) < 1 && Math.abs(book.width - 1312 * scale) < 1.5 && Math.abs(book.y - 89) < 1 && Math.abs(book.height - 755) < 1, { book, scale })
   const lines = await page.evaluate(() => document.querySelectorAll('.lab-page-wrap .nr-dock-line').length)
   ok('spread D1: the text is drawn by its stand-in lines', lines > 20, { lines })
@@ -227,6 +235,89 @@ async function dockedLikeClosed(page, closedPng) {
   ok('spread D2: and puts it back at once', !!back && Math.abs(back.x - 64) < 1 && (await traces(page)).dock === null, back)
   ok('spread D2: no page error', errors.length === 0, errors)
   await context.close()
+}
+
+// D3: the column hangs from the bar and ends at the book's bottom edge, in every theme and at two heights.
+for (const theme of ['book', 'light', 'dark']) {
+  for (const height of [900, 760]) {
+    const context = await browser.newContext({ viewport: { width: 1440, height }, deviceScaleFactor: 1, serviceWorkers: 'block' })
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.goto(`${BASE}?state=F315&theme=${theme}`)
+    await page.waitForSelector('html[data-state-ready="true"]', { timeout: 60000 })
+    await page.waitForTimeout(800)
+    const label = `spread D3 ${theme} ${height}:`
+    const bar = () => page.evaluate(() => {
+      const header = document.querySelector('[data-testid="nr-header"]')
+      const probe = document.createElement('div')
+      probe.style.background = 'var(--nr-bar)'
+      header.parentElement.append(probe)
+      const token = getComputedStyle(probe).backgroundColor
+      probe.remove()
+      return { now: getComputedStyle(header).backgroundColor, token }
+    })
+    await page.keyboard.press('c')
+    await shown(page, 'nr-chat')
+    await page.waitForFunction(() => document.querySelector('.lab[data-new-reader="1"]')?.getAttribute('data-nr-chat-dock') === 'open', null, { timeout: 10000 })
+    await page.waitForTimeout(400)
+    const panel = await box(page, '[data-testid="nr-panel"][data-panel="chat"]')
+    const edge = await bookEdge(page)
+    ok(`${label} the column ends level with the book's bottom edge (±2 px)`, !!panel && Math.abs(panel.y + panel.height - edge) <= 2 && panel.y + panel.height < height - 20, { panel, edge })
+    ok(`${label} the column's foot corner is rounded on the room's side, square at the window's edge (9.2b)`, await page.evaluate(() => { const style = getComputedStyle(document.querySelector('[data-testid="nr-panel"][data-panel="chat"]')); return style.borderBottomLeftRadius === '16px' && style.borderBottomRightRadius === '0px' }))
+    ok(`${label} the concave join on the column's left (9.2b)`, await page.locator('[data-testid="nr-panel"][data-panel="chat"] [data-testid="nr-panel-join"]').count() === 1)
+    const open = await bar()
+    ok(`${label} the bar is --nr-bar while chat is docked (9.2a, 9.2c)`, open.now === open.token, open)
+    if (theme === 'dark') {
+      const surfaces = await page.evaluate(() => {
+        const lightness = colour => {
+          const [r, g, b] = colour.match(/[\d.]+/g).slice(0, 3).map(value => {
+            const c = Number(value) / 255
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+          })
+          const y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+          return y > 0.008856 ? 116 * Math.cbrt(y) - 16 : 903.3 * y
+        }
+        const style = selector => getComputedStyle(document.querySelector(selector)).backgroundColor
+        const docked = getComputedStyle(document.querySelector('.lab[data-new-reader="1"]')).getPropertyValue('--nr-bar-docked').trim()
+        const probe = document.createElement('div')
+        probe.style.background = docked
+        document.body.append(probe)
+        const token = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        const bar = style('[data-testid="nr-header"]')
+        const column = style('[data-testid="nr-panel"][data-panel="chat"]')
+        const paper = style('[data-testid="nr-page-right"]')
+        return { bar, column, paper, token, difference: Math.round((lightness(paper) - lightness(bar)) * 100) / 100 }
+      })
+      ok(`${label} bar and column are --nr-bar-docked, one colour [owner ruling 11 Dec 2026: "B"]`, surfaces.bar === surfaces.token && surfaces.column === surfaces.token, surfaces)
+      ok(`${label} the page is the lightest surface: at least 5 L* lighter than bar and column [owner ruling 11 Dec 2026: "B"]`, surfaces.difference >= 5, surfaces)
+    }
+    // Over the column, from the bar's icons down to the chat's head: one surface, every pixel the same.
+    const seam = await page.screenshot({ clip: { x: 1170, y: 42, width: 260, height: 24 } })
+    const spread = await page.evaluate(async src => {
+      const image = new Image()
+      image.src = src
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = image.width
+      canvas.height = image.height
+      const context = canvas.getContext('2d')
+      context.drawImage(image, 0, 0)
+      const data = context.getImageData(0, 0, image.width, image.height).data
+      let most = 0
+      for (let i = 0; i < data.length; i += 4) for (let c = 0; c < 3; c++) most = Math.max(most, Math.abs(data[i + c] - data[c]))
+      return most
+    }, `data:image/png;base64,${seam.toString('base64')}`)
+    ok(`${label} no seam: the bar and the column's top are the same pixels`, spread === 0, { spread })
+    await page.click('[data-testid="nr-chat-close"]')
+    await gone(page, 'nr-chat')
+    await page.waitForTimeout(900)
+    const closed = await bar()
+    ok(`${label} the bar is unpainted again after closing (9.2a)`, closed.now === 'rgba(0, 0, 0, 0)', closed)
+    ok(`${label} no page error`, errors.length === 0, errors)
+    await context.close()
+  }
 }
 
 // M1: the margin reader's toggle keeps the notes exactly.
