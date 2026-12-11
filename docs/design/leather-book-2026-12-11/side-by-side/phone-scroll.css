@@ -1,0 +1,12 @@
+/* Phone upright turned into one scrolling sheet (the margin reader's behaviour on the phone): the paged column
+   flow becomes a single column; the sheet scrolls under the top bar; no progress foot, as in the margin reader. */
+.ph .pbody { left: 0 !important; right: 0 !important; top: 92px !important; bottom: 0 !important; height: auto !important; overflow: visible !important; }
+.ph .pflowwin { overflow-y: scroll !important; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 10px); mask-image: linear-gradient(180deg, transparent 0, #000 10px); }
+.ph .pflowwin::-webkit-scrollbar { display: none; }
+.ph .pflow { position: relative !important; left: 0 !important; top: 0 !important; width: auto !important; height: auto !important;
+  column-width: auto !important; columns: auto !important; margin: 14px 0 0 8px; padding: 30px 26px 160px 18px;
+  background: var(--spine-shade), var(--paperimg) 0 0/382px auto repeat-y; box-shadow: 0 1px 2px rgba(0,0,0,.5), 0 6px 22px rgba(0,0,0,.45); }
+.ph .pflow::before { content: ""; position: absolute; left: -8px; top: -6px; width: 8px; bottom: 0; background: var(--leather) 0 0/300px auto; }
+.ph .pflow::after { content: ""; position: absolute; left: -8px; right: 0; top: -6px; height: 6px; background: var(--leather) 0 0/300px auto; }
+.ph .pfoot { display: none !important; }

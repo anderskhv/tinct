@@ -1,0 +1,35 @@
+/* Leather materials over the redesign's reference pages: same layout, same content, same type.
+   Only the materials change: photographed paper, navy leather for the spine and top borders, dark slate linen for
+   the room. Colours that sat on the light room move to light-on-dark. */
+:root { --paperimg: url(paper.jpg); --leather: url(leather.jpg); --cloth: url(cloth.jpg);
+  --spine-shade: linear-gradient(90deg, rgba(60,45,25,.20), rgba(60,45,25,.07) 30px, rgba(60,45,25,0) 70px); }
+
+/* ---- desktop margin reader ---- */
+.mr { background: #29292b var(--cloth) center/cover !important; }
+.mr .chrome, .mr .chrome .hdr, .mr .chrome .hdr * { color: #e8e1d1 !important; }
+.mr .chrome .hdr .dot, .mr .chrome .hdr .ed { color: #a8a194 !important; }
+.mrs { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12px, #000 calc(100% - 16px), transparent 100%) !important;
+       mask-image: linear-gradient(180deg, transparent 0, #000 12px, #000 calc(100% - 16px), transparent 100%) !important; }
+.mpage { background: var(--spine-shade), var(--paperimg) 0 0/984px auto repeat-y !important;
+         box-shadow: 0 1px 2px rgba(0,0,0,.5), 0 6px 22px rgba(0,0,0,.45) !important; }
+.mpage::before { top: -7px !important; left: -10px !important; border-radius: 0 !important;
+         background: var(--leather) 0 0/400px auto !important; box-shadow: inset -1px 0 1px rgba(0,0,0,.45); }
+.mn .mlb { color: #a49d90 !important; }
+.mn .tx { color: #b9b3a6 !important; }
+.mn.mine .tx { color: #e8e1d1 !important; }
+.mn.mine .mlb, .gold .mn.mine .k, .mn.mine .k { color: #c29a2e !important; }
+
+/* ---- phone sideways (the margin reader on the phone) ---- */
+.sroom { background: #29292b var(--cloth) center/cover !important; }
+.spg { background: var(--spine-shade), var(--paperimg) 0 0/610px auto repeat-y !important;
+       box-shadow: 0 1px 2px rgba(0,0,0,.5), 0 6px 22px rgba(0,0,0,.45) !important; }
+.spg::before { width: 8px !important; background: var(--leather) 0 0/300px auto !important; }
+.snum.mine { color: #c29a2e !important; }
+
+/* ---- phone upright, as one scrolling sheet ---- */
+.ph { background: #29292b var(--cloth) center/cover !important; }
+.ph .ptop { color: #e8e1d1 !important; z-index: 3; }
+.ph .ptop b { color: #f1ebdd !important; }
+.ph .ptop .dot, .ph .ptop .cv2 { color: #a8a194 !important; }
+.ph .ptop .pill { background: rgba(255,245,225,.09) !important; color: #e8e1d1 !important; }
+.spg { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 18px), transparent) !important; mask-image: linear-gradient(180deg, #000 calc(100% - 18px), transparent) !important; }

@@ -128,3 +128,28 @@ python3 -I make.py ../../../../app/public/data/editions/romeo-and-juliet-origina
 node still.cjs 19.png "Queen Mab hath@330" 1 2
 node rec.cjs fr && ffmpeg -framerate 60 -i fr/%05d.jpg -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart 21-scroll-video.mp4
 ```
+
+## Round 7: side by side with the redesign, and the phone (`side-by-side/`)
+
+The owner noted that round 6 looks very close to the redesign and asked to see them side by side, plus a phone version. These are made from the redesign's own reference pages (`../reader-redesign/reference/`), so the content, type, layout and notes are identical; `leather.css` changes only the materials (photographed paper, navy leather for the spine and top borders, dark slate linen for the room, light-on-dark header and notes, shorter fades).
+
+| File | What it shows |
+|---|---|
+| `side-by-side/22-sbs-desktop-margin-reader.jpg` | F018 (margin reader) next to the leather version |
+| `side-by-side/23-sbs-desktop-scroll.mp4` | Both scrolling with the same four flicks, frame for frame (2560 wide, 60 fps) |
+| `side-by-side/24-sbs-phone-upright.jpg` | F025 (phone upright) next to a leather phone that scrolls; line breaks are identical |
+| `side-by-side/25-phone-upright-scroll.mp4` | The leather phone scrolling (780×1688, 60 fps) |
+| `side-by-side/26-sbs-phone-sideways.jpg` | F026 (phone sideways, the redesign's margin reader on the phone) next to the leather version |
+
+- **What differs.** Only the materials. Layout, type, measure, notes and motion are the redesign's.
+- **The scrolling phone (`phone-scroll.css`).** The redesign pages the phone held upright (DESIGN-RULES 4.3, MOTION M-07). This version turns that page into one scrolling sheet, as the margin reader works: the column flow becomes a single column, the sheet starts with the leather top border and slides under the top bar, a leather strip runs down the spine side, and the progress foot ("page 3 of 20 · 11% of chapter") is dropped as in the margin reader. It needs an owner decision to replace the paged phone.
+
+```
+cd side-by-side
+R=../../reader-redesign/reference
+node orig.cjs $PWD/$R/F018-mr-read.html 1440 900 1 o-F018.png
+node skin.cjs $PWD/$R/F018-mr-read.html 1440 900 1 l-F018.png
+node skin.cjs $PWD/$R/F025-rd-phone2.html 390 844 2 l-F025.png "Coenties Slip@20"     # phone, scrolling
+node compose.cjs o-F018.png l-F018.png 1440 900 "Redesign" "Leather" sbs.png 1
+node dual.cjs dfr                                                                     # side-by-side scroll frames
+```
