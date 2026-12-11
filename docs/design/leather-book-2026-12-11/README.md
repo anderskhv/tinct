@@ -202,3 +202,7 @@ python3 swapmr2.py 29-before-margin-reader.jpg ../scroll/paper.jpg ../scroll/lea
 ```
 
 (Both import `chrome.py` from this folder, so run them from here without `-I`.)
+
+## Handoff (`handoff/`)
+
+The owner made the leather book the default look on 11 Dec 2026. Only the physical book changes, on desktop only (spread, Compare, margin reader). Every theme keeps its own room and chrome, Dark gets dark grained paper and a board, and e-ink stays as lines. `handoff/HANDOFF.md` has the scope, the per-theme table, the gates and a ready prompt for the coding session. `leather-grain.webp` and `paper-grain.webp` are the web-ready seamless tiles; `make-tiles.py` rebuilds them.
