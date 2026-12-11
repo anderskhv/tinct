@@ -37,7 +37,7 @@ describe('static asset caching (worker/lib/staticCache)', () => {
     expect(staticCacheControl(at('/covers/v2/frankenstein@2x.webp'), 200, 'image/webp')).toBe(day)
     expect(staticCacheControl(at('/covers/v2/anna-karenina@2x.webp'), 200, 'image/webp')).toBe(day)
     expect(staticCacheControl(at('/lab/library_2/assets/covers/emma@2x.webp'), 200, 'image/webp')).toBe(day)
-    // The address the static assets serve them at, which book-cover.js asks for (no redirect first).
+    // The address the static assets redirect `@` to and serve the file at (production, 11 Dec 2026).
     expect(staticCacheControl(at('/covers/v2/frankenstein%402x.webp'), 200, 'image/webp')).toBe(day)
     expect(staticCacheControl(at('/lab/library_2/assets/covers/emma%402x.webp'), 200, 'image/webp')).toBe(day)
     expect(staticCacheControl(at('/covers/v2/frankenstein%2F..%2Fx.webp'), 200, 'image/webp')).toBeNull()

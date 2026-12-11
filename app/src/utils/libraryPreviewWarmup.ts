@@ -15,7 +15,7 @@
  */
 const LIBRARY_BASE = '/lab/library_2/'
 const PUBLIC_ASSET = /^\/(?:lab|omarchy|assets|covers)\/[A-Za-z0-9/_.-]+(?:\?v=[A-Za-z0-9_.-]+)?$/
-const PUBLIC_IMAGE = /^\/(?:lab\/library_2\/assets|covers)\/(?:[A-Za-z0-9/_@-]|%40)+\.(?:jpg|png|webp)$/i
+const PUBLIC_IMAGE = /^\/(?:lab\/library_2\/assets|covers)\/[A-Za-z0-9/_@-]+\.(?:jpg|png|webp)$/i
 /** The only query an image URL may carry: the covers' version tag (book-cover.js COVER_ART_TAG). */
 const IMAGE_TAG = /^\?v=[A-Za-z0-9_.-]+$/
 
