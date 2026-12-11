@@ -96,7 +96,8 @@
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-header { color: var(--nr-chrome-paper); }
 /* Rule 9.2a (owner ruling 11 Dec 2026, extending 9.2a-phone to the desktop): in every desktop layout and theme the closed
    bar is the colour of the surface it sits on, with no band and no hairline: the margin reader's room, or on the spread
-   and in Compare the room itself (its lamp and its pool of light, fixed to the window as the room is, so no edge shows).
+   and in Compare no paint at all, so the room itself shows through (its lamp, its pool of light and the board's shadow:
+   painting the room's gradient again left a 1-3 level step at the bar's foot, owner, 11 Dec 2026: "I still spot an edge").
    While a panel hangs from it, bar and panel are one surface in --nr-bar with the hairline outlining both (rule 9.2c;
    below, "The bar stays as it is while a panel is open"). Its words are the paper chrome's in every layout. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop {
@@ -105,8 +106,7 @@
   box-shadow: none;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-header.is-desktop {
-  background: var(--nr-lamp), var(--nr-room-spread);
-  background-attachment: fixed;
+  background: transparent;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-back {
   position: absolute;
@@ -1022,7 +1022,6 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
    meet): bar and panel are one surface (rule 9.2c), as on the phone. Closed, the bar is the surface's own colour (9.2a). */
 [data-new-reader="1"][data-nr-open~="desktop"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-desktop {
   background: var(--nr-bar);
-  background-attachment: scroll;
   box-shadow: inset 0 -1px 0 var(--nr-bar-line);
   opacity: 1;
   transform: none;
