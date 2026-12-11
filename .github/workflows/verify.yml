@@ -644,6 +644,11 @@ jobs:
       - name: One AI action, one request, while the answer streams (Explain, Define, Ask; three layouts; signed in and out)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-ai-one-request.mjs
+      # Live words while dictating, signed in (Anders, 11 Dec 2026): a fake browser recognition's interim results show
+      # in the Ask field as spoken, the stubbed xAI transcript replaces them on stop; without recognition, as before.
+      - name: Dictation shows the words live, signed in (spread, phone; with and without browser recognition)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-dictation-live.mjs
       # Production read-through, 10 Dec 2026 (bugs 1 and 3): the Explain card's × in the notes column takes its click,
       # no empty note is ever saved by a margin click, and every text in the margin meets WCAG AA in all four themes.
       - name: Margin reader cards (the card's ×, empty notes, a covered note, contrast in four themes)
