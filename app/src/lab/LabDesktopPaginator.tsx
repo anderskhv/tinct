@@ -275,7 +275,27 @@ export interface LabLeafCapacity {
   wordsPerPage: number
   /** The leaf height it was measured at; the figure is only valid for that leaf. */
   leafHeight: number
+  /** Lines one leaf holds. */
+  linesPerLeaf?: number
+  /**
+   * Words per line of a fixed passage (LAB_FOLIO_SAMPLE), not of the chapter: the same for every chapter of every book
+   * in one layout and type. The spread's folios are estimated from it, so a chapter's page number does not depend on
+   * which chapter was measured first (read-through 2, bug 6: Moby-Dick 42 was 294 turned to and 322 opened).
+   */
+  folioWordsPerLine?: number
 }
+
+/** A fixed passage of plain prose for the folio measure (LabLeafCapacity.folioWordsPerLine): Moby-Dick, chapter 1. */
+export const LAB_FOLIO_SAMPLE = ('Call me Ishmael. Some years ago, never mind how long precisely, having little or no money in my purse, and '
+  + 'nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. '
+  + 'It is a way I have of driving off the spleen and regulating the circulation. Whenever I find myself growing grim about '
+  + 'the mouth; whenever it is a damp, drizzly November in my soul; whenever I find myself involuntarily pausing before '
+  + 'coffin warehouses, and bringing up the rear of every funeral I meet; and especially whenever my hypos get such an upper '
+  + 'hand of me, that it requires a strong moral principle to prevent me from deliberately stepping into the street, and '
+  + 'methodically knocking people\'s hats off, then, I account it high time to get to sea as soon as I can. This is my '
+  + 'substitute for pistol and ball. With a philosophical flourish Cato throws himself upon his sword; I quietly take to the '
+  + 'ship. There is nothing surprising in this. If they but knew it, almost all men in their degree, some time or other, '
+  + 'cherish very nearly the same feelings towards the ocean with me. ').repeat(3)
 
 /** Words the capacity probe measures: every word of a chapter up to this many. */
 export const LAB_CAPACITY_SAMPLE_WORDS = 4000
@@ -289,14 +309,20 @@ export function labCapacitySample<T>(paragraphs: readonly (readonly T[])[], limi
   return out
 }
 
-export function measuredLeafCapacity(page: HTMLElement, probe: HTMLElement, words: number): LabLeafCapacity | null {
+export function measuredLeafCapacity(page: HTMLElement, probe: HTMLElement, words: number, folio?: { probe: HTMLElement; words: number }): LabLeafCapacity | null {
   const lineHeight = parseFloat(getComputedStyle(probe).lineHeight)
   const leafHeight = page.getBoundingClientRect().height
   const probeHeight = probe.getBoundingClientRect().height
   if (!(lineHeight > 0) || !(leafHeight > 0) || !(probeHeight > 0) || words <= 0) return null
   const lines = Math.max(1, Math.round(probeHeight / lineHeight))
   const linesPerLeaf = Math.max(1, Math.floor(leafHeight / lineHeight))
-  return { wordsPerPage: Math.max(1, Math.round((words / lines) * linesPerLeaf)), leafHeight: Math.round(leafHeight) }
+  const capacity: LabLeafCapacity = { wordsPerPage: Math.max(1, Math.round((words / lines) * linesPerLeaf)), leafHeight: Math.round(leafHeight), linesPerLeaf }
+  const folioHeight = folio?.probe.getBoundingClientRect().height ?? 0
+  if (folio && folioHeight > 0 && folio.words > 0) {
+    // Rounded to a tenth of a word, so a sub-pixel difference between two measures cannot move a folio.
+    capacity.folioWordsPerLine = Math.round(folio.words / Math.max(1, Math.round(folioHeight / lineHeight)) * 10) / 10
+  }
+  return capacity
 }
 
 export function LabDesktopPaginator({ paragraphs, comparison, chapterTitle, layoutKey, editionKey, language, chapterActions = false, hasNextChapter = false, pageLimit, onPages }: {
@@ -604,8 +630,15 @@ export function LabDesktopPaginator({ paragraphs, comparison, chapterTitle, layo
             const capacityRow = document.createElement('div')
             capacityRow.className = 'lab-desktop-measure-row'
             capacityRow.append(capacityProbe)
-            rows.replaceChildren(capacityRow)
-            const capacity = measuredLeafCapacity(page, capacityProbe, sample.length)
+            const folioProbe = document.createElement('p')
+            folioProbe.className = 'lab-hearing-line'
+            const folioSample = tokenizeHearingWords(LAB_FOLIO_SAMPLE)
+            labMeasureParagraphInto(folioProbe, folioSample)
+            const folioRow = document.createElement('div')
+            folioRow.className = 'lab-desktop-measure-row'
+            folioRow.append(folioProbe)
+            rows.replaceChildren(capacityRow, folioRow)
+            const capacity = measuredLeafCapacity(page, capacityProbe, sample.length, { probe: folioProbe, words: folioSample.length })
             rows.replaceChildren()
             callbackRef.current(pages, paragraphs, layoutKey, capacity, endInFooter)
         }

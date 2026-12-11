@@ -14,6 +14,7 @@ import { chapterWords, NO_WORDS, type ChapterWords } from './bookScrollWords'
 import type { BookScrollChapterText } from './useBookScrollChapters'
 import type { FollowTarget } from '../labFollow'
 import { useReaderScrollKeys } from './readerScrollKeys'
+import { drawnWord } from './wordBox'
 import { useNewReaderSeam } from '../newReaderSeam'
 import './continuousReader.css'
 import './bookScroll.css'
@@ -268,8 +269,12 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
     wordsRef.current.set(chapter, words)
     return words
   }
-  const wordNode = useCallback((chapter: number, place: ContinuousReaderAnchor) =>
-    blockNode(chapter)?.querySelector<HTMLElement>(`[data-paragraph-index="${place.paragraphIndex}"][data-word-index="${place.wordIndex}"]:is([data-testid="lab-word"],[data-testid="lab-opening-word"])`) ?? null, [blockNode])
+  // A word the page draws nothing for (the Bible's hidden verse 1 number, word 0:0) is measured at the next drawn word
+  // (wordBox.ts): its own rect is the top of the document, and a landing there showed the top of the unit (bug A).
+  const wordNode = useCallback((chapter: number, place: ContinuousReaderAnchor) => {
+    const node = blockNode(chapter)?.querySelector<HTMLElement>(`[data-paragraph-index="${place.paragraphIndex}"][data-word-index="${place.wordIndex}"]:is([data-testid="lab-word"],[data-testid="lab-opening-word"])`)
+    return node ? drawnWord(node) : null
+  }, [blockNode])
 
   /**
    * The word a landing puts on the reading line: the anchor's own word, else the last painted word of the reader's
@@ -288,7 +293,7 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
       if (paragraph > place.paragraphIndex || (paragraph === place.paragraphIndex && index > place.wordIndex)) break
       before = word
     }
-    return before ?? words[0]
+    return drawnWord(before ?? words[0])
   }
 
   /** Remember what is on the reading line, so it can be kept there when the text around it changes size. */

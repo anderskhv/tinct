@@ -1,5 +1,6 @@
 import { continuousViewportWords } from './ContinuousReader'
 import type { ContinuousReaderAnchor } from './continuousReaderWindow'
+import { drawnWord } from './wordBox'
 
 /** A painted chapter's words, the reader's own ("lab-word") or a neighbour's ("lab-opening-word"). */
 export const WORDS = '[data-paragraph-index][data-word-index]:is([data-testid="lab-word"],[data-testid="lab-opening-word"])'
@@ -30,7 +31,8 @@ export function chapterWords(host: HTMLElement, block: HTMLElement): ChapterWord
     let word = measured[index]
     if (!word) {
       const node = nodes[index]
-      const rect = node.getBoundingClientRect()
+      const own = node.getBoundingClientRect()
+      const rect = own.width > 0 || own.height > 0 ? own : drawnWord(node).getBoundingClientRect()
       const offset = host.scrollTop - hostTop
       word = measured[index] = { node, top: rect.top + offset, bottom: rect.bottom + offset, height: rect.height,
         anchor: { paragraphIndex: Number(node.dataset.paragraphIndex), wordIndex: Number(node.dataset.wordIndex) } }
