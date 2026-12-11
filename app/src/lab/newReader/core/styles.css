@@ -584,6 +584,9 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 }
 [data-new-reader="1"] .nr-sep { color: var(--nr-meta); }
 [data-new-reader="1"] .nr-primer-line .nr-sep { color: inherit; }
+/* Primer and Summary are two links, clearly apart (owner ruling 11 Dec 2026: "sit too close"): the dot between them in
+   meta grey with room either side. */
+[data-new-reader="1"] .nr-primer-line .nr-head-link + .nr-sep { margin: 0 .55em; color: var(--nr-meta); }
 /* The head's bottom room before the text: 38 px × u in the margin reader and on the spread (44 px in the margin reader). */
 
 /* The initial: a float at the end of the head, reaching into the first paragraph (three lines deep). */

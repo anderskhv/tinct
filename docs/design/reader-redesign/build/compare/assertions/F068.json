@@ -72,19 +72,19 @@
    }
   },
   {
-   "name": "the More list [owner ruling 10 Dec 2026]",
+   "name": "the More list [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-more\"]",
    "box": {
     "x": 0,
-    "y": 406.4,
+    "y": 465.5,
     "width": 390,
-    "height": 437.6
+    "height": 378.5
    }
   },
   {
-   "name": "the More list has its five rows on a library book: Show page only for an own PDF (rules 11.2) [owner ruling 10 Dec 2026]",
+   "name": "the More list has its four rows on a library book: Define only for one word, Show page only for an own PDF (rules 11.2) [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-more-row\"]",
-   "count": 5
+   "count": 4
   },
   {
    "name": "More list surface",
@@ -94,9 +94,9 @@
    }
   },
   {
-   "name": "More row 1: Evaluate",
+   "name": "More row 1: Fact check [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-more-row\"][data-row=\"evaluate\"] [data-testid=\"nr-more-label\"]",
-   "text": "Evaluate",
+   "text": "Fact check",
    "style": {
     "font-size": "16.5px",
     "color": "token:nr-ink"
@@ -166,26 +166,13 @@
    }
   },
   {
-   "name": "More row 5: Define",
+   "name": "no Define row for more than one word (rule 11.2) [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-more-row\"][data-row=\"define\"] [data-testid=\"nr-more-label\"]",
-   "text": "Define",
-   "style": {
-    "font-size": "16.5px",
-    "color": "token:nr-ink"
-   }
+   "count": 0
   },
   {
-   "name": "More row 5 hint",
+   "name": "no Define row for more than one word (rule 11.2) [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-more-row\"][data-row=\"define\"] [data-testid=\"nr-more-hint\"]",
-   "text": "One word at a time",
-   "style": {
-    "font-size": "13.5px",
-    "color": "token:nr-meta"
-   }
-  },
-  {
-   "name": "no Show page in More on a library book (rule 11.2) [owner ruling 10 Dec 2026]",
-   "selector": "[data-testid=\"nr-more-row\"][data-row=\"show-page\"] [data-testid=\"nr-more-hint\"]",
    "count": 0
   },
   {
@@ -194,11 +181,14 @@
    "count": 0
   },
   {
-   "name": "Define is greyed for a selection of more than one word (rule 11.2)",
+   "name": "no Show page in More on a library book (rule 11.2) [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-more-row\"][data-row=\"show-page\"] [data-testid=\"nr-more-hint\"]",
+   "count": 0
+  },
+  {
+   "name": "no Define row for more than one word (rule 11.2) [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-more-row\"][data-row=\"define\"]",
-   "attrs": {
-    "aria-disabled": "true"
-   }
+   "count": 0
   },
   {
    "name": "Evaluate is live",

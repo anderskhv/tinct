@@ -7473,10 +7473,20 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     else if (callOpen) endCall()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [marginPhone, chapterNotes, superSheet])
-  // A new book or chapter closes the card, as it does a selection.
+  // A new book or chapter closes the card, as it does a selection. Not in the new reader's margin reader when only the
+  // chapter changed: there the reader scrolls from one chapter into the next, and its open card is carried with its
+  // passage (owner ruling 11 Dec 2026: the Summary card "vanishes on scroll for good").
+  const cardsClosedFor = useRef({ bookId: book.bookId, user: authUser?.id, signedIn })
   useLayoutEffect(() => {
-    desktopDraftsRef.current = {}; desktopNoteConversionRef.current.clear(); nrAskCardsRef.current = []; desktopUnitAnchorsRef.current.clear(); desktopUnitPositionsRef.current.clear()
-    setMarginUndo(null); setNotebookCard(null); setNotebookFlash(null); setDraft(''); setPhoneNote(''); setPhoneCard(null); setDesktopLiveCards([]); setDesktopOpenId(null); setDesktopContinuationId(null); setDesktopChapterCards([]); setDesktopCatchup(false); setChapterNotes(null)
+    const was = cardsClosedFor.current
+    cardsClosedFor.current = { bookId: book.bookId, user: authUser?.id, signedIn }
+    const scrolledOn = !!nrAiRef.current && continuousReader && was.bookId === book.bookId && was.user === authUser?.id && was.signedIn === signedIn
+    desktopDraftsRef.current = {}; desktopNoteConversionRef.current.clear(); desktopUnitAnchorsRef.current.clear(); desktopUnitPositionsRef.current.clear()
+    setMarginUndo(null); setNotebookCard(null); setNotebookFlash(null); setDesktopLiveCards([]); setDesktopOpenId(null); setDesktopContinuationId(null); setDesktopChapterCards([]); setDesktopCatchup(false)
+    if (scrolledOn) return
+    nrAskCardsRef.current = []
+    setDraft(''); setPhoneNote(''); setPhoneCard(null); setChapterNotes(null)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [book.bookId, book.chapterNumber, authUser?.id, signedIn, authUser?.id ? undefined : authToken])
   // The card's passage stays underlined on the page while the card is open (the card does not quote it).
   const phoneCardPassage = phoneCard && 'passage' in phoneCard ? phoneCard.passage : null
@@ -7530,7 +7540,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         setPhoneAskOpen(showPhoneChrome); setDesktopAskOpen(!showPhoneChrome)
       } })
   }
-  const phoneCardTurns = (openedAt: number) => ask.turns.filter(turn => !turn.shownExplanation && (continuousReader ? turn.conversationId === `mc_react_${openedAt}` || turn.conversationId === `mc_react_quiz_${openedAt}` : (turn.timestamp ?? 0) >= openedAt))
+  // A card's own turns. The new reader takes them by the card's conversation in every layout, never Talk's: on the spread
+  // every turn since the card opened was taken, so a Talk held while a card was open wrote its transcript into the card
+  // (owner report 11 Dec 2026: a card "popped up on its own" with the Talk transcript, anchored to a line).
+  const phoneCardTurns = (openedAt: number) => ask.turns.filter(turn => !turn.shownExplanation && (continuousReader || nrAiRef.current
+    ? (turn.conversationId === `mc_react_${openedAt}` || turn.conversationId === `mc_react_quiz_${openedAt}`) && !(nrAiRef.current && turn.source === 'voice')
+    : (turn.timestamp ?? 0) >= openedAt))
   const phoneBarHighlight = (color: HighlightColor) => {
     const selection = selectionPopup
     if (!selection) return
@@ -7652,7 +7667,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // An AI card's kind as the margin names it, in sentence case and the reader's language (owner ruling 10 Dec 2026: no
   // all caps; the label was the kind's id drawn in small capitals).
   const nrKindLabel = (kind: string) => {
-    const known: Record<string, ReaderCopyKey> = { explain: 'card.explain', simplify: 'card.simplify', factcheck: 'card.factcheck', counterpoint: 'card.counterpoint', define: 'card.define', ask: 'card.ask', primer: 'card.primer', summary: 'card.summary' }
+    const known: Record<string, ReaderCopyKey> = { explain: 'card.explain', simplify: 'card.simplify', factcheck: 'nr.more.factcheck' as ReaderCopyKey, counterpoint: 'card.counterpoint', define: 'card.define', ask: 'card.ask', primer: 'card.primer', summary: 'card.summary' }
     return known[kind] ? ui(known[kind]) : kind.charAt(0).toUpperCase() + kind.slice(1)
   }
   const nrMarginNoteItems = nrMarking && continuousReader ? (() => {
@@ -8524,6 +8539,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   // A saved AI card opened again from its margin number (R-110): the same answer, never asked again.
   const [nrSavedCard, setNrSavedCard] = useState<string | null>(null)
+  // Talk closes the new reader's passage cards (owner ruling 11 Dec 2026: Talk must never leave or open a card): the
+  // conversation is the Talk panel's; a card's question was kept for it before the call (nrTalkAbout).
+  useEffect(() => {
+    if (!callOpen || !nrAiRef.current) return
+    setNrSavedCard(null)
+    const open = phoneCardRef.current
+    if (open && (open.kind === 'explain' || open.kind === 'simplify' || open.kind === 'factcheck' || open.kind === 'counterpoint' || open.kind === 'define' || open.kind === 'ask')) closePhoneCard()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [callOpen])
   // The saved AI card whose card is open: one opened again from its number, or a new card once its answer is saved.
   const nrOpenAiCardId = (): string | null => !nrAi ? null : nrSavedCard
     ?? (phoneCard && nrPassageKindOf(phoneCard) ? ask.conversations.find(item => item.id === desktopCardId(phoneCard))?.card?.id ?? null : null)

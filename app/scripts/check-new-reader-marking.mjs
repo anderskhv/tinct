@@ -71,8 +71,11 @@ for (const layout of LAYOUTS) {
   const place = await page.evaluate(() => localStorage.getItem('tinct-lab-position'))
 
   ok(`${layout.name}: a selection opens the new bar`, await select(page, layout.phone))
-  if (layout.phone) await page.click('[data-testid="nr-selection-color-sage"]')
-  else await page.click('[data-testid="nr-selection-highlight"]')
+  // The phone's bar of a new selection is one row like the desktop's (owner ruling 11 Dec 2026: "the normal pop-up
+  // only"): its highlighter, no row of colours until the passage is highlighted.
+  if (layout.phone) ok('phone: a new selection\'s bar is one row, no colours', await page.locator('[data-testid="nr-selection-bar"] [data-testid^="nr-selection-color-"]').count() === 0
+    && await page.locator('[data-testid="nr-selection-bar"] .nr-sel-row').count() === 1)
+  await page.click('[data-testid="nr-selection-highlight"]')
   await page.waitForTimeout(400)
   let marks = await stored(page)
   ok(`${layout.name}: the highlight is stored in production's format`, marks.length === 1 && typeof marks[0].color === 'string' && Number.isInteger(marks[0].fromWord) && !('noteOnly' in marks[0]), marks)

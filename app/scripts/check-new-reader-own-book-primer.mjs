@@ -256,7 +256,9 @@ async function run(browser, name, { phone = false, spread = false } = {}) {
   const reopened = await openPrimer(again.page)
   const reshown = await reopened.innerText()
   ok(`${tag}: after a reload, primer reopens from this device with no new request`, /lamps and shades/.test(reshown) && log.chat.filter(entry => entry.action?.kind === 'primer').length === 1, { requests: log.chat.length })
-  await reopened.locator('[data-testid="nr-card-close"]').dispatchEvent('click')
+  // The phone's sheet has no × (owner ruling 11 Dec 2026: swiped down, or its scrim); Escape closes every card.
+  if (phone) await again.page.keyboard.press('Escape')
+  else await reopened.locator('[data-testid="nr-card-close"]').dispatchEvent('click')
   await again.page.waitForTimeout(400)
 
   // Summary: the own book's whole-book Summary.

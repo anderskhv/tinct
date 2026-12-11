@@ -178,7 +178,8 @@
   border-radius: var(--nr-r-field);
   background: var(--nr-field-fill);
   color: var(--nr-ink-note);
-  font: italic 400 16px/22px var(--nr-font-book);
+  /* Typed text upright, the placeholder italic (owner ruling 11 Dec 2026). */
+  font: normal 400 16px/22px var(--nr-font-book);
   resize: none;
   overflow: hidden;
   outline: none;

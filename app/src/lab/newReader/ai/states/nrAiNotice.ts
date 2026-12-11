@@ -86,7 +86,7 @@ export function nrOfflineNotice(action: NrAiAction): NrAiNotice {
 export const NR_ACTION_NAME_KEYS: Record<NrAiAction, ReaderCopyKey> = {
   explain: 'bar.explain',
   ask: 'bar.ask',
-  evaluate: 'more.factcheck',
+  evaluate: 'nr.more.factcheck' as ReaderCopyKey,
   counterpoint: 'more.counterpoint',
   define: 'more.define',
   primer: 'card.primer',
