@@ -81,6 +81,8 @@ function copyPage(wrap: HTMLElement, paper: string): HTMLElement | null {
 export class NrPageSlide extends Component<{ turn: NrSlideTurn | null }> {
   private layer: HTMLDivElement | null = null
   private running: Animation[] = []
+  /** The turn whose new page is still to be copied (componentDidUpdate's microtask). */
+  private pending: number | null = null
 
   private paper(): string {
     const root = this.layer?.closest<HTMLElement>('.lab')
@@ -119,15 +121,27 @@ export class NrPageSlide extends Component<{ turn: NrSlideTurn | null }> {
       this.run([snapshot.old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: 'linear', fill: 'both' })])
       return
     }
-    const incoming = copyPage(wrap, this.paper())
-    if (!incoming) return
-    const forward = snapshot.direction === 'next'
-    layer.append(snapshot.old, incoming)
-    const timing: KeyframeAnimationOptions = { duration: SLIDE_MS, easing: TURN_EASE, fill: 'both' }
-    this.run([
-      snapshot.old.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${forward ? -100 : 100}%)` }], timing),
-      incoming.animate([{ transform: `translateX(${forward ? 100 : -100}%)` }, { transform: 'translateX(0)' }], timing),
-    ])
+    // The old page covers the page area at once. The new one is copied once this commit's own corrections are in: the
+    // reader's after-paint check (LabApp, a parent's layout effect, which runs after this) may still move a last line
+    // that does not clear the foot to the next page, in a synchronous render of the same task. A copy taken here
+    // showed that line through the slide and the page lost it as the slide lifted (owner, 11 Dec 2026, on a real
+    // iPhone: "the last lines appearing and disappearing"). A microtask runs after those renders and before the frame
+    // is painted, so the slide starts on the same frame.
+    layer.append(snapshot.old)
+    this.pending = snapshot.nonce
+    queueMicrotask(() => {
+      if (this.pending !== snapshot.nonce || !snapshot.old?.isConnected) return
+      this.pending = null
+      const incoming = copyPage(wrap, this.paper())
+      if (!incoming) { this.clear(); return }
+      const forward = snapshot.direction === 'next'
+      layer.append(incoming)
+      const timing: KeyframeAnimationOptions = { duration: SLIDE_MS, easing: TURN_EASE, fill: 'both' }
+      this.run([
+        snapshot.old.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${forward ? -100 : 100}%)` }], timing),
+        incoming.animate([{ transform: `translateX(${forward ? 100 : -100}%)` }, { transform: 'translateX(0)' }], timing),
+      ])
+    })
   }
 
   componentWillUnmount() { this.clear() }
@@ -141,6 +155,7 @@ export class NrPageSlide extends Component<{ turn: NrSlideTurn | null }> {
   private clear() {
     const running = this.running
     this.running = []
+    this.pending = null
     for (const animation of running) animation.cancel()
     this.layer?.replaceChildren()
   }

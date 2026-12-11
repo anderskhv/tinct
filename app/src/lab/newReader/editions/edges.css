@@ -134,7 +134,7 @@
   top: calc(var(--nr-safe-top) + var(--nr-phone-top));
   /* Never taller than the page it stands on (the page wrap: whole lines plus 24 px), which at the largest type is
      shorter than the window's room (COMPARE.md § 9). */
-  height: min(calc(100vh - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom)), calc(var(--nr-phone-block) + 24px));
+  height: min(calc(var(--lab-vvh, 100svh) - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom)), calc(var(--nr-phone-block) + 24px));
 }
 /* The margin reader: the sheet's measure under the bar (design silent; the one-page pattern, README § 5 step 4). */
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-load-error {
@@ -186,7 +186,7 @@
    of the text size, which can land a hair over a whole division (62.7 × 10 = 627.0000001 at setting 2.2), so the
    division is taken with a hundredth of a pixel of room. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {
-  --nr-phone-block: round(down, calc(100vh - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom) + .01px), var(--nr-phone-line));
+  --nr-phone-block: round(down, calc(var(--lab-vvh, 100svh) - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom) + .01px), var(--nr-phone-line));
 }
 /* 17.4: the two-line initial: three lines less one line of text, at the same text size (measurements.md). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage-header.nr-chapter-head.has-two-line-initial { --nr-dl: 2; }
@@ -206,7 +206,7 @@
 [data-new-reader="1"] .nr-free-switch.is-phone {
   position: fixed;
   left: 24px;
-  top: calc(100vh - 45px);
+  top: calc(var(--lab-vvh, 100svh) - 45px);
   z-index: 4;
   color: var(--nr-meta);
 }
