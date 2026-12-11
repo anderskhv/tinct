@@ -229,7 +229,9 @@ export function NrHeader(props: NrHeaderProps) {
   // part stands beside the icons and fades with them.
   const pill = phone ? phonePillLabel(props.chapter) : null
   // A long name in the pill is cut at a word, with "…", in the text itself, never the number (rule 7.1; F341): the
-  // name loses a word at a time until it fits the pill's room. A new name or a new window starts again from the whole.
+  // name loses a word at a time until it fits the pill's room. A new name, a new window, a font arriving or the bar going
+  // quiet or lit starts again from the whole: the quiet bar gives the hidden ▶, t and ∨ room back, so a name cut while
+  // the bar was lit shows whole again where it fits (owner ruling, Anders, 11 Dec 2026: the chapter leads).
   const pillNameRef = useRef<HTMLSpanElement>(null)
   const [pillCut, setPillCut] = useState<{ name: string; words: number } | null>(null)
   const [pillRoom, setPillRoom] = useState(0)
@@ -249,7 +251,20 @@ export function NrHeader(props: NrHeaderProps) {
     fonts.addEventListener('loadingdone', loaded)
     return () => fonts.removeEventListener('loadingdone', loaded)
   }, [phone])
-  useLayoutEffect(() => { setPillCut(null) }, [pill?.name, pillRoom])
+  // The title's least room on the phone (owner ruling, Anders, 11 Dec 2026): its first word with "…" ("Notes…") or 48 px,
+  // whichever is smaller, before the chapter's name is cut (core/styles.css --nr-phone-title-least).
+  useLayoutEffect(() => {
+    const header = ref.current
+    const title = header?.querySelector<HTMLElement>('.nr-header-title')
+    if (!phone || !header || !title) return
+    const first = (props.title || '').trim().split(/\s+/)[0] ?? ''
+    const context = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d')
+    if (!first || !context) { header.style.removeProperty('--nr-phone-title-least'); return }
+    context.font = getComputedStyle(title).font
+    const word = Math.ceil(context.measureText(`${first}…`).width)
+    header.style.setProperty('--nr-phone-title-least', `${Math.min(48, word)}px`)
+  }, [phone, props.title, pillFonts])
+  useLayoutEffect(() => { setPillCut(null) }, [pill?.name, pillRoom, pillFonts, shownQuiet, props.title])
   // Measured only when the name, its cut, the window or the bar's other contents change (speed pass, 10 Dec 2026): run
   // after every render, its read of the pill's widths forced a layout on each of the reader's renders (about 330 ms of a
   // throttled phone's open, and part of every page turn and panel).
@@ -261,6 +276,29 @@ export function NrHeader(props: NrHeaderProps) {
     if (shown <= 1) return
     setPillCut({ name: pill.name, words: shown - 1 })
   }, [pill?.name, pill?.number, pillCut, pillRoom, pillFonts, props.title, !!props.play, props.play?.icon, !!props.t.dot, !!props.extra, shownQuiet])
+  // The bar never jumps between lit and quiet (owner ruling, Anders, 11 Dec 2026): lit, the title takes what the whole
+  // pill leaves it; quiet, it is held at that width (`data-title-held`; core/styles.css), so the room ▶, t and ∨ give
+  // back goes to the chapter's name and nothing before it moves. A new window drops the hold until the bar is lit again.
+  const titleHeld = useRef<{ width: number; room: number } | null>(null)
+  useLayoutEffect(() => {
+    const header = ref.current
+    const title = header?.querySelector<HTMLElement>('.nr-header-title')
+    if (!header || !title) return
+    if (!phone) { title.removeAttribute('data-shown'); return }
+    const held = titleHeld.current
+    if (!shownQuiet) {
+      title.style.maxWidth = ''
+      header.removeAttribute('data-title-held')
+      titleHeld.current = { width: title.getBoundingClientRect().width, room: pillRoom }
+    } else if (!held || held.room !== pillRoom) {
+      title.style.maxWidth = ''
+      header.removeAttribute('data-title-held')
+    } else {
+      title.style.maxWidth = `${held.width}px`
+      header.setAttribute('data-title-held', '')
+    }
+    cutTitle(title, props.title)
+  }, [phone, shownQuiet, pillCut, pill?.name, pill?.number, pillRoom, pillFonts, props.title, !!props.play, props.play?.icon, !!props.t.dot, !!props.extra])
   const pillName = pill && pillCut && pillCut.name === pill.name
     ? `${pill.name.split(/\s+/).slice(0, pillCut.words).join(' ').replace(/[\s,;:.—–-]+$/, '')}…`
     : pill?.name ?? ''
@@ -301,7 +339,7 @@ export function NrHeader(props: NrHeaderProps) {
     <div className="nr-header-line">
       <button type="button" className="nr-header-title" data-testid="nr-header-title"
         aria-label={t('top.switchBooks', { title: props.title })} aria-haspopup="dialog" aria-expanded={props.titleExpanded ?? false}
-        onClick={props.onTitle}>{props.title}</button>
+        onClick={props.onTitle}><span className="nr-header-title-text">{props.title}</span></button>
       <span className="nr-header-dot" data-testid="nr-header-sep" aria-hidden="true">·</span>
       {phone ? (
         <button type="button" className="nr-header-pill" data-testid="nr-header-chapter"
@@ -338,4 +376,27 @@ export function NrHeader(props: NrHeaderProps) {
       </button>
     </div>
   </header>
+}
+
+/**
+ * The phone's title, cut in the text itself where its box is too narrow (owner ruling, Anders, 11 Dec 2026: never
+ * "Notes …"): the longest start of the title that fits with "…", with no space or stop left before the "…", measured
+ * in the title's own font. The full title stays the button's text (its name and what it reads); the cut is drawn over
+ * it from `data-shown` (core/styles.css), so the box keeps the width the full title gave it and nothing moves.
+ */
+function cutTitle(title: HTMLElement, full: string) {
+  const room = title.clientWidth
+  if (title.scrollWidth <= room + .5) { title.removeAttribute('data-shown'); return }
+  const context = document.createElement('canvas').getContext('2d')
+  if (!context) { title.removeAttribute('data-shown'); return }
+  context.font = getComputedStyle(title).font
+  const text = full.trim()
+  let shown = `${text.slice(0, 1)}…`
+  for (let end = text.length - 1; end > 1; end--) {
+    const start = text.slice(0, end).replace(/[\s,;:.·—–-]+$/u, '')
+    if (!start) continue
+    const candidate = `${start}…`
+    if (context.measureText(candidate).width <= room - 1) { shown = candidate; break }
+  }
+  if (title.getAttribute('data-shown') !== shown) title.setAttribute('data-shown', shown)
 }
