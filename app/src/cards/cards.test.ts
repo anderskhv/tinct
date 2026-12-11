@@ -24,6 +24,7 @@ import { addPending, readPending, resetLedgerSends, resetReadingTimeSwitch } fro
 import { preparePhoto } from '../social/socialClient'
 import { PHOTO_COPY } from '../social/photoFile'
 import { resetFindableNoticeVisit } from '../social/findableNotice'
+import { signOutSealed, unsealForTests } from '../services/signOutSeal'
 
 // The photo resize needs a real canvas; the cards' upload path is what is tested here.
 vi.mock('../social/socialClient', async importOriginal => ({
@@ -147,6 +148,8 @@ beforeEach(() => {
   vi.stubGlobal('fetch', api())
 })
 afterEach(() => {
+  // The real sign-out seals the page it leaves (services/signOutSeal.ts); the next test is a new page.
+  unsealForTests()
   closeAccountCards()
   vi.unstubAllGlobals()
 })
@@ -419,6 +422,19 @@ describe('Delete account', () => {
     expect(deletePosts()).toHaveLength(1)
     expect(localStorage.getItem('tinct:highlights')).toBeNull()
     expect(localStorage.getItem('tinct:device-preferences')).toBe('{}')
+  })
+
+  it('the real sign-out seals the page it leaves: a reader write after it is dropped (8 Dec 2026)', async () => {
+    await open('account')
+    click(byTest('account-delete'))
+    click(byTest('account-delete-confirm'))
+    await flush()
+    expect(signOutSealed()).toBe(true)
+    // What the reader's pagehide save did on its way out: the place came back after the wipe.
+    localStorage.setItem('tinct-lab-position', '{"books":{"moby-dick":{}}}')
+    expect(localStorage.getItem('tinct-lab-position')).toBeNull()
+    localStorage.setItem('tinct:device-preferences', '{"theme":"dark"}')
+    expect(localStorage.getItem('tinct:device-preferences')).toBe('{"theme":"dark"}')
   })
 })
 
