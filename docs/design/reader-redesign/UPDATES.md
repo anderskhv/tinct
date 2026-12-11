@@ -14,6 +14,16 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 ---
 
+## Update 14 — 11 December 2026 — the phone's top bar puts the chapter first
+
+**What changed.** Owner ruling, Anders, 11 December 2026, on Notes from Underground, whose phone bar read "Notes from Underground · Part…" (he rejected four mock-ups that dropped, moved or shrank the title: "Neither. I think more 'Notes From...' and then more space for chapter"). The order and the type stay, title · pill. When space is short the title is cut first, with "…", down to about "Notes fr…"; the chapter takes the rest and reads whole where it fits; only past that is the name cut, a word at a time, never the number. The quiet bar gives the room of the hidden ▶, t and ∨ to the chapter, and nothing in the bar moves between lit and quiet: the title keeps the width it had lit. Phone only; the desktop header is unchanged. Rules 5.4, 7.1 and 9.2a-phone of `DESIGN-RULES.md`.
+
+**Frames.** F341's erratum now builds "Sherlock Ho… · 3 · A Case of Identity ∨" (was "3 · A Case of… ∨"): `ERRATA.md`, its entry in `states/states.json` (errata, copy rulings, content, changes; the fixture is unchanged) and `states/STATES.md` (regenerated). Its assertions take the built values, marked "[owner ruling 11 Dec 2026 …]": the title box 99.5 px wide, the pill "3 · A Case of Identity ∨" at x 140.75, 172 px wide. Every other phone frame's bar (Moby-Dick, the Bible) has room for both parts and is unchanged.
+
+**Check.** `app/scripts/check-new-reader-phone-header.mjs`: Notes from Underground Part 1, chapter 1 at 390 and 360 px, lit, quiet and lit again: "Part 1, Chapter 1" whole, the title cut, no overlap, no sideways scroll, nothing moving; 1 Corinthians 13 whole and Candide 29 keeping its number, lit and quiet.
+
+---
+
 ## Update 13 — 11 December 2026 — the phone's welcome page, one Bible list, highlights' first lines, the initial spans its lines
 
 **What changed.** Owner rulings of 11 December 2026 on PR #1058 (the phone bundle):

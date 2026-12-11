@@ -229,14 +229,41 @@
   visibility: hidden;
   transition: opacity 160ms ease, visibility 0s linear 160ms;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-line { height: 42px; gap: 8px; min-width: 0; flex: 0 1 auto; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title { font: 600 17px var(--nr-font-book); line-height: normal; flex: none; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-dot { color: var(--nr-meta); font: 400 16px var(--nr-font-book); }
+/* The chapter leads; the title gives way first (owner ruling, Anders, 11 Dec 2026, on Notes from Underground: "more
+   'Notes From...' and then more space for chapter"; DESIGN-RULES.md 7.1). The order and the type stay: title · pill.
+   Lit, the pill never shrinks: it may take the whole line but the title's least room (--nr-phone-title-least, about
+   "Notes fr…"), and its name is cut a word at a time only past that (NrHeader); the title takes what is left, cut with
+   "…". Quiet, nothing moves: NrHeader holds the title at the width it had lit (`data-title-held`), the hidden ▶ and t
+   leave the flow where they stood, and the pill's box stays as it is while the line counts it shorter by its hidden ∨,
+   the ∨'s gap and its right padding (--nr-phone-pill-tail): the room they give back goes to the chapter's name, so a
+   name cut while lit reads further, or whole, while reading. The lit bar may cut more; it never jumps. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone { --nr-phone-title-least: 76px; --nr-phone-pill-tail: 42px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-line { height: 42px; gap: 8px; min-width: 0; flex: 1 1 0%; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title {
+  font: 600 17px var(--nr-font-book);
+  line-height: normal;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-dot { color: var(--nr-meta); font: 400 16px var(--nr-font-book); flex: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-header-icons { position: absolute; right: 22px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-header-pill { margin-right: calc(-1 * var(--nr-phone-pill-tail)); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet:not([data-title-held]) .nr-header-pill {
+  max-width: calc(100% - var(--nr-phone-title-least) + var(--nr-phone-pill-tail));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet[data-title-held] .nr-header-title { flex: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet[data-title-held] .nr-header-pill { flex: 0 1 auto; max-width: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill {
   display: flex;
   gap: 18px;
   align-items: center;
+  flex: none;
   min-width: 0;
+  max-width: calc(100% - var(--nr-phone-title-least));
   padding: 4px 14px;
   border-radius: var(--nr-r-pill);
   background: var(--nr-bubble-pill, rgba(32,26,19,.07));

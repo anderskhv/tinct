@@ -22719,7 +22719,7 @@ Caption on the board: A long book title on two lines
 |---|---|---|
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
-| Phone pill "A Case of Id… ∨" with no number | "3 · A Case of… ∨" | rule 7.1 |
+| Phone pill "A Case of Id… ∨" with no number | "3 · A Case of Identity ∨", the book's short title cut first: "Sherlock Ho… · 3 · A Case of Identity ∨" (owner ruling, Anders, 11 Dec 2026: the chapter leads) | rule 7.1 |
 
 **Code.**
 - app/src/lab/LabChapterHeading.tsx:55-152 (heading, book opening, dividers)
@@ -22734,7 +22734,7 @@ Caption on the board: A long book title on two lines
 **Change.**
 1. A long book title breaks onto two centred lines at a word boundary, balanced; it is never shrunk or truncated on the page.
 2. Top bar: the book title is its short form, "Sherlock Holmes", from the `short` entry of the display-title table (`../build/DATA.md` § 9). A book with no `short` entry shows its title, cut with "…" where the bar is too narrow (designer default).
-3. Pill: number first, then the name, truncating the name only: "3 · A Case of… ∨" (../DESIGN-RULES.md 7.1). The frame's pill has no number; the rule wins.
+3. Pill: number first, then the name, whole: "3 · A Case of Identity ∨"; the book's short title gives way first, "Sherlock Ho…" (../DESIGN-RULES.md 7.1; owner ruling, Anders, 11 Dec 2026: the chapter leads). The frame's pill has no number; the rule wins.
 
 **Copy.**
 
@@ -22746,11 +22746,11 @@ Caption on the board: A long book title on two lines
 
 **Wording rulings.**
 - "⁂ primer · summary" under every chapter head.
-- Pill "3 · A Case of… ∨" (rule 7.1).
+- Pill "3 · A Case of Identity ∨", the short title cut first, "Sherlock Ho…" (rule 7.1; owner ruling, Anders, 11 Dec 2026).
 
 **Sample text.**
 - Sherlock Holmes
-- 3 · A Case of…
+- 3 · A Case of Identity
 - THE ADVENTURES OF SHERLOCK HOLMES
 - CHAPTER 3.
 - A Case of Identity.

@@ -229,7 +229,9 @@ export function NrHeader(props: NrHeaderProps) {
   // part stands beside the icons and fades with them.
   const pill = phone ? phonePillLabel(props.chapter) : null
   // A long name in the pill is cut at a word, with "…", in the text itself, never the number (rule 7.1; F341): the
-  // name loses a word at a time until it fits the pill's room. A new name or a new window starts again from the whole.
+  // name loses a word at a time until it fits the pill's room. A new name, a new window, a font arriving or the bar going
+  // quiet or lit starts again from the whole: the quiet bar gives the hidden ▶, t and ∨ room back, so a name cut while
+  // the bar was lit shows whole again where it fits (owner ruling, Anders, 11 Dec 2026: the chapter leads).
   const pillNameRef = useRef<HTMLSpanElement>(null)
   const [pillCut, setPillCut] = useState<{ name: string; words: number } | null>(null)
   const [pillRoom, setPillRoom] = useState(0)
@@ -249,7 +251,7 @@ export function NrHeader(props: NrHeaderProps) {
     fonts.addEventListener('loadingdone', loaded)
     return () => fonts.removeEventListener('loadingdone', loaded)
   }, [phone])
-  useLayoutEffect(() => { setPillCut(null) }, [pill?.name, pillRoom])
+  useLayoutEffect(() => { setPillCut(null) }, [pill?.name, pillRoom, pillFonts, shownQuiet])
   // Measured only when the name, its cut, the window or the bar's other contents change (speed pass, 10 Dec 2026): run
   // after every render, its read of the pill's widths forced a layout on each of the reader's renders (about 330 ms of a
   // throttled phone's open, and part of every page turn and panel).
@@ -261,6 +263,29 @@ export function NrHeader(props: NrHeaderProps) {
     if (shown <= 1) return
     setPillCut({ name: pill.name, words: shown - 1 })
   }, [pill?.name, pill?.number, pillCut, pillRoom, pillFonts, props.title, !!props.play, props.play?.icon, !!props.t.dot, !!props.extra, shownQuiet])
+  // The bar never jumps between lit and quiet (owner ruling, Anders, 11 Dec 2026): lit, the title takes what the whole
+  // pill leaves it; quiet, it is held at that width (`data-title-held`; core/styles.css), so the room ▶, t and ∨ give
+  // back goes to the chapter's name and nothing before it moves. A new window drops the hold until the bar is lit again.
+  const titleHeld = useRef<{ width: number; room: number } | null>(null)
+  useLayoutEffect(() => {
+    const header = ref.current
+    const title = header?.querySelector<HTMLElement>('.nr-header-title')
+    if (!phone || !header || !title) return
+    if (!shownQuiet) {
+      title.style.maxWidth = ''
+      header.removeAttribute('data-title-held')
+      titleHeld.current = { width: title.getBoundingClientRect().width, room: pillRoom }
+      return
+    }
+    const held = titleHeld.current
+    if (!held || held.room !== pillRoom) {
+      title.style.maxWidth = ''
+      header.removeAttribute('data-title-held')
+      return
+    }
+    title.style.maxWidth = `${held.width}px`
+    header.setAttribute('data-title-held', '')
+  }, [phone, shownQuiet, pillCut, pill?.name, pill?.number, pillRoom, pillFonts, props.title, !!props.play, props.play?.icon, !!props.t.dot, !!props.extra])
   const pillName = pill && pillCut && pillCut.name === pill.name
     ? `${pill.name.split(/\s+/).slice(0, pillCut.words).join(' ').replace(/[\s,;:.—–-]+$/, '')}…`
     : pill?.name ?? ''

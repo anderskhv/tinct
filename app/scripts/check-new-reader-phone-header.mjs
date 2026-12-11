@@ -1,0 +1,127 @@
+#!/usr/bin/env node
+/**
+ * The phone's top bar puts the chapter first (owner ruling, Anders, 11 Dec 2026, on Notes from Underground, where the
+ * bar read "Notes from Underground · Part…": "more 'Notes From...' and then more space for chapter"; DESIGN-RULES.md
+ * 7.1, 5.4, 9.2a-phone). The order and the type stay, title · pill; the title is the part that gives way, cut with "…".
+ *
+ * On the state page server (scripts/reader-states/serve.mjs) with the built books and /api stubbed, in Chromium with
+ * the iPhone's viewport and touch, at 390 × 844 and 360 × 780, Notes from Underground, Part 1, chapter 1:
+ *   1. lit (the bar as the reader opens), quiet (after a page turn) and lit again (a press on the quiet bar), the pill
+ *      reads "Part 1, Chapter 1" whole, and the title is cut (its text wider than its box);
+ *   2. nothing overlaps: title, dot and pill stand in that order, the pill's words end before ▶ (lit) or the bar's
+ *      right margin (quiet), and the page does not scroll sideways;
+ *   3. the bar does not jump: the title and the chapter's words start where they stood, lit and quiet;
+ * and at 390, lit and quiet, 1 Corinthians 13 reads whole, and Candide 29's long name keeps its number ("29 · …") and
+ * reads at least as far quiet as lit, without moving.
+ *
+ *   node scripts/check-new-reader-phone-header.mjs [--base http://127.0.0.1:3210] [--out artifacts/new-reader/phone-header]
+ *
+ * Exit 1 on any failed check.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+
+const playwright = await import(process.env.PLAYWRIGHT_MODULE || '@playwright/test')
+const { chromium } = playwright.chromium ? playwright : playwright.default
+const args = process.argv.slice(2)
+const option = (name, fallback) => { const at = args.indexOf(name); return at >= 0 && args[at + 1] ? args[at + 1] : fallback }
+const BASE = option('--base', 'http://127.0.0.1:3210').replace(/\/(reader|library)$/, '')
+const OUT = option('--out', 'artifacts/new-reader/phone-header')
+fs.mkdirSync(OUT, { recursive: true })
+const results = []
+const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`) }
+
+const link = (book, chapter, edition) => `${BASE}/reader?book=${book}&chapter=${chapter}&edition=${edition}&newReader=1&sharedReader=1`
+
+/** The bar's parts as they stand: boxes in CSS px, the pill's words, whether the title is cut. */
+async function bar(page) {
+  return page.evaluate(() => {
+    const header = document.querySelector('[data-testid="nr-header"]')
+    const box = element => { if (!element) return null; const r = element.getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width } }
+    const title = header?.querySelector('[data-testid="nr-header-title"]')
+    const label = header?.querySelector('.nr-pill-label')
+    const play = header?.querySelector('[data-testid="nr-header-play"]')
+    const t = header?.querySelector('[data-testid="nr-header-t"]')
+    const firstIcon = [play, t].filter(Boolean).map(box).sort((a, b) => a.left - b.left)[0] ?? null
+    return {
+      quiet: header?.getAttribute('data-quiet') === 'true',
+      label: label?.textContent?.trim() ?? null,
+      titleText: title?.textContent ?? null,
+      titleCut: title ? title.scrollWidth > title.clientWidth + .5 : false,
+      title: box(title),
+      dot: box(header?.querySelector('[data-testid="nr-header-sep"]')),
+      words: box(label),
+      icon: firstIcon,
+      window: window.innerWidth,
+      scroll: document.documentElement.scrollWidth,
+    }
+  })
+}
+
+const browser = await chromium.launch()
+try {
+  for (const [width, height] of [[390, 844], [360, 780]]) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' })
+    await context.route('**/api/**', route => route.fulfill({ status: 404, body: '' }))
+    const page = await context.newPage()
+    await page.goto(link('notes-from-underground', 1, 'original-en'))
+    await page.waitForSelector('[data-testid="nr-header"] .nr-pill-label', { timeout: 90000 })
+    await page.evaluate(() => document.fonts.ready)
+    await page.waitForTimeout(1500)
+    const states = {}
+    states.lit = await bar(page)
+    await page.mouse.click(width - 30, Math.round(height * .6))
+    await page.waitForFunction(() => document.querySelector('[data-testid="nr-header"]')?.getAttribute('data-quiet') === 'true', null, { timeout: 15000 })
+    await page.waitForTimeout(600)
+    states.quiet = await bar(page)
+    await page.screenshot({ path: path.join(OUT, `nfu-${width}-quiet.png`) })
+    await page.mouse.click(Math.round(width / 2), 20)
+    await page.waitForFunction(() => document.querySelector('[data-testid="nr-header"]')?.getAttribute('data-quiet') === 'false', null, { timeout: 15000 })
+    await page.waitForTimeout(600)
+    states.relit = await bar(page)
+    await page.screenshot({ path: path.join(OUT, `nfu-${width}-lit.png`) })
+    for (const [name, s] of Object.entries(states)) {
+      const at = `${width}px ${name}`
+      check(`${at}: the pill reads "Part 1, Chapter 1" whole`, s.label === 'Part 1, Chapter 1', `"${s.label}"`)
+      check(`${at}: the title gives way, cut with "…"`, s.titleText === 'Notes from Underground' && s.titleCut, `cut ${s.titleCut}, ${s.title?.width.toFixed(1)}px`)
+      const ordered = s.title && s.dot && s.words && s.title.right <= s.dot.left + .5 && s.dot.right <= s.words.left + .5
+      check(`${at}: title, dot and chapter stand in order without overlap`, !!ordered, JSON.stringify({ title: s.title, dot: s.dot, words: s.words }))
+      const end = s.quiet ? s.window - 22 : (s.icon?.left ?? s.window - 22)
+      check(`${at}: the chapter's words end before ${s.quiet ? 'the bar\'s margin' : '▶'}`, !!s.words && s.words.right <= end + .5, `${s.words?.right.toFixed(1)} ≤ ${end.toFixed(1)}`)
+      check(`${at}: the page does not scroll sideways`, s.scroll <= s.window, `${s.scroll} ≤ ${s.window}`)
+    }
+    const still = ['quiet', 'relit'].every(name => Math.abs(states[name].title.left - states.lit.title.left) < .5 && Math.abs(states[name].words.left - states.lit.words.left) < 1.5)
+    check(`${width}px: the bar does not jump between lit and quiet`, still, ['lit', 'quiet', 'relit'].map(n => `${n} ${states[n].title.left.toFixed(1)}/${states[n].words.left.toFixed(1)}`).join(', '))
+    await context.close()
+  }
+  for (const [book, chapter, edition, expect, name] of [
+    ['bible', 1075, 'kjv-en', label => label === '1 Corinthians 13', '1 Corinthians 13 reads whole'],
+    ['candide', 29, 'original-en', label => /^29 · How Candide\b/.test(label ?? ''), 'Candide 29 keeps its number and leads with its name'],
+  ]) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' })
+    await context.route('**/api/**', route => route.fulfill({ status: 404, body: '' }))
+    const page = await context.newPage()
+    await page.goto(link(book, chapter, edition))
+    await page.waitForSelector('[data-testid="nr-header"] .nr-pill-label', { timeout: 90000 })
+    await page.evaluate(() => document.fonts.ready)
+    await page.waitForTimeout(1500)
+    const s = await bar(page)
+    check(`390px lit: ${name}`, expect(s.label), `"${s.label}"`)
+    check(`390px lit: ${book}'s chapter words end before ▶`, !!s.words && !!s.icon && s.words.right <= s.icon.left + .5)
+    await page.screenshot({ path: path.join(OUT, `${book}-390-lit.png`) })
+    await page.mouse.click(360, 506)
+    await page.waitForFunction(() => document.querySelector('[data-testid="nr-header"]')?.getAttribute('data-quiet') === 'true', null, { timeout: 15000 })
+    await page.waitForTimeout(600)
+    const q = await bar(page)
+    check(`390px quiet: ${name}; the name reads at least as far as lit`, expect(q.label) && (q.label ?? '').length >= (s.label ?? '').length, `"${q.label}"`)
+    check(`390px quiet: ${book}'s title and chapter stand where they stood lit`, Math.abs(q.title.left - s.title.left) < .5 && Math.abs(q.words.left - s.words.left) < 1.5)
+    check(`390px quiet: ${book}'s chapter words end inside the bar, no sideways scroll`, q.words.right <= q.window - 22 + .5 && q.scroll <= q.window, `${q.words.right.toFixed(1)}, scroll ${q.scroll}`)
+    await page.screenshot({ path: path.join(OUT, `${book}-390-quiet.png`) })
+    await context.close()
+  }
+} finally {
+  await browser.close()
+}
+const failed = results.filter(r => !r.ok)
+console.log(`\n${results.length - failed.length}/${results.length} passed`)
+process.exit(failed.length ? 1 : 0)

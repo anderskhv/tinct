@@ -690,6 +690,12 @@ jobs:
       - name: A phone highlight runs across a page boundary as one range (11.4a)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-cross-page-highlight.mjs
+      # Owner ruling, Anders, 11 Dec 2026, on Notes from Underground ("Notes from Underground · Part…"): "more 'Notes
+      # From...' and then more space for chapter". At 390 and 360 px, lit and quiet, the chapter reads whole and the title
+      # gives way, nothing overlaps and nothing moves between lit and quiet (DESIGN-RULES.md 7.1).
+      - name: The phone's top bar puts the chapter first (7.1)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-phone-header.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/phone-header
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') }}
         working-directory: .
