@@ -209,7 +209,8 @@ export function swingProgress(t: number): number {
 
 export const OPENING_ROOM: Record<OpeningTheme, { room: string; lamp: string | null; paper: string; margin: string }> = {
   book: {
-    room: 'radial-gradient(120% 90% at 50% 35%, #25281f, #111310)',
+    // The theme's light room (owner ruling 11 Dec 2026; it was a dark room).
+    room: '#e4ddcd',
     lamp: 'radial-gradient(60% 70% at 18% 30%, rgba(255,220,160,.1), rgba(255,220,160,0) 70%)',
     paper: '#ede8dc',
     margin: '#e4ddcd',

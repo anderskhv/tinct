@@ -2342,9 +2342,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setSuperMenuOpen(false); setNrEditionOpen(false); setCompareFromLayout(false); setNrSheetOrigin('edition'); setSuperSheet('compareEdition')
   }
   // The single layout the reader came to Compare from, so leaving Compare returns to it (the owner's ruling of 10 Dec
-  // 2026, item 3). A book opened straight in Compare leaves it for the margin reader.
-  const nrBeforeCompareRef = useRef<'margin' | 'two-page'>('margin')
-  if (!desktopCompareActive) nrBeforeCompareRef.current = privateDesktopClassic ? 'two-page' : 'margin'
+  // 2026, item 3). When it is not known (a book opened straight in Compare, or a reload in Compare) it is the two-page
+  // spread (owner ruling 11 Dec 2026: "Return to the previous layout; when unsure, two-page"; it was the margin reader).
+  // It is taken when the reader turns Compare on (chooseSharedDesktopLayout), never from a render: a render with Compare
+  // not yet on (its text still on its way) had set it to the margin reader.
+  const nrBeforeCompareRef = useRef<'margin' | 'two-page'>('two-page')
   // In Compare the edition panel's rows read one edition: Compare closes at the reader's place (the layout switch
   // carries it) and the chosen edition is read alone, as production's Main version choice keeps the paragraph.
   const nrReadOneEdition = (key: string) => {
@@ -2358,6 +2360,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     const classic = layout === 'two-page'
     const compare = layout === 'compare'
+    if (compare && !desktopCompareActive) nrBeforeCompareRef.current = privateDesktopClassic ? 'two-page' : 'margin'
     storeDesktopReaderLayout(compareViewBookId, layout)
     if (privateDesktopClassic === classic && desktopCompareActive === compare) { setSuperSheet(null); return }
     rememberCompareView(compare)
@@ -4683,6 +4686,31 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     && (nextOpeningPage.continuation || nextLabChapter(book.chapters, nextChapterNumber!) != null)
     ? { title: nextOpeningCurrent.title, chapterNumber: nextChapterNumber!, paragraphs: nextOpeningCurrent.paragraphs, page: nextOpeningPage.page }
     : undefined
+  // Turning back into the chapter before (owner, 11 Dec 2026: "turning back to a chapter-opening page shows a blank
+  // page for ~1 s"): the chapter turned back from is the next chapter there, and when that chapter ends on a left-hand
+  // page its opening faces it on the right. That opening used to be fetched and laid out again only after the turn
+  // arrived, so the right-hand page stood empty for about a second. The chapter being left is already laid out, by the
+  // same rules the next-opening paginator uses: its first page and the page after it are handed over before the turn,
+  // under the keys the chapter before will look them up by. The paginator still measures it there and keeps the same
+  // page; with the switch off nothing is handed over.
+  const nrRetreatOpeningRef = useRef<(previous: number) => void>(() => {})
+  nrRetreatOpeningRef.current = previous => {
+    if (!nr || !desktopSpread || desktopCompareActive || book.chaptersProvisional || openingOnRight) return
+    const pagesNow = readingPagesRef.current
+    if (!pagesNow.length || nativeMeasuredContent !== readerParagraphs || desktopMeasuredKey !== desktopLayoutKey) return
+    const bookId = book.bookId || 'bible'
+    const title = book.chapters.find(chapter => chapter.number === book.chapterNumber)?.title ?? null
+    const key = nextOpeningCacheKey({
+      desktopSpread, bookId, readerEditionKey, shownEditionKey, nextChapterNumber: book.chapterNumber, nextChapterTitle: title,
+      nextOpensBibleBook: book.bookTitle === LAB_COPY.bookTitle && bibleBookOpeningTitle(book.chapters, book.chapterNumber) != null,
+      chaptersProvisional: book.chaptersProvisional,
+    })
+    if (!key || !title) return
+    const layoutKey = `${layoutKeyFor(readerEditionKey, previous)}:${desktopCompareActive}:${book.bookId}${nrPane ? `:nr-${nrPane}` : ''}:next:${key}`
+    const paragraphs = readerParagraphs
+    setNextOpening({ key, title, paragraphs })
+    setNextOpeningPage({ key: layoutKey, paragraphs, page: pagesNow[0], continuation: pageAnchorOf(pagesNow[1]) })
+  }
   const showReaderRail = !frontispieceVisible && !fullscreen && (desktopPaging || labShowReaderRail({
     // The new reader's chat is a bottom card over the page; the line under the page stays (rule 5.8; F188).
     phoneAsk: nr ? false : phoneAsk,
@@ -5550,6 +5578,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const handleDesktopCompare = useCallback(() => {
     if (!desktopCompareEnabled) return
     const nextActive = !desktopCompareActive
+    if (nextActive) nrBeforeCompareRef.current = privateDesktopClassic ? 'two-page' : 'margin'
     readerStateRef.current = {
       ...readerStateRef.current,
       pageIndex: readingPageIndexRef.current,
@@ -5557,7 +5586,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     setDesktopCompareActive(nextActive)
     notePlace('mode-change')
-  }, [desktopCompareActive, desktopCompareEnabled, notePlace])
+  }, [desktopCompareActive, desktopCompareEnabled, notePlace, privateDesktopClassic])
   // The reader's own toggles (the Show compare switch, the swipe, the bar,
   // the commands) are remembered for the book; a jump that leaves Compare is not.
   const toggleMobileCompareByReader = useCallback(() => {
@@ -6026,6 +6055,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // The new reader: back from chapter 1's first page is the introduction's last page (rule 15.2; null switched off).
     if (prev == null && nrTurnBackRef.current?.()) return
     if (prev != null) {
+      nrRetreatOpeningRef.current(prev)
       if (listen.playing) void browseToChapter(prev, 'end')
       else void goToChapter(prev, 'end')
       // The new spread turns back into the chapter before as it turns any page (NrLeafTurn).
@@ -9325,9 +9355,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     right: { runningHead: nrChapterName(nrLoadingChapter.title), folio: labPageFolio(nrLeftFolio + 1) },
   } : nr && nrLayout === 'compare' && (!initialResolving || nrFinding) ? {
     // Compare (S7, rule 16.1; F323-F325): each page labelled with its edition in the running head's place, on every
-    // page, and one folio, centred under the gutter.
-    left: { runningHead: nrCompareLabel(readerEditionKey), folio: labPageFolio(nrLeftFolio), folioAtGutter: true },
-    right: { runningHead: nrCompareLabel(prefs.compareEdition), folio: null },
+    // page, and the same folio at the foot of both pages (owner ruling 11 Dec 2026; it was one folio under the gutter).
+    left: { runningHead: nrCompareLabel(readerEditionKey), folio: labPageFolio(nrLeftFolio) },
+    right: { runningHead: nrCompareLabel(prefs.compareEdition), folio: labPageFolio(nrLeftFolio) },
   } : nr && nrLayout === 'spread' && (!initialResolving || nrFinding) ? {
     left: { blank: nrChapterOneOnRight, runningHead: nrLeftHasHead ? null : nrBookTitle, folio: labPageFolio(nrLeftFolio) },
     right: { runningHead: nrRightHasHead || nrHalfTitleNext ? null : nrRightRunningHead,

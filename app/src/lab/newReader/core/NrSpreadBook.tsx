@@ -16,9 +16,6 @@ export interface NrLeaf {
   blank?: boolean
   runningHead?: string | null
   folio?: string | null
-  /** Compare's one folio, centred under the gutter: the left page cuts it at the fold, as F323-F325 and F328 draw it
-   *  (COMPARE.md § 9, data-audit). */
-  folioAtGutter?: boolean
 }
 
 export function NrSpreadBook({ left, right, progress = 0, motion }: {
@@ -36,7 +33,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     <div className={`nr-page is-left${left.blank ? ' is-blank' : ''}`} data-testid="nr-page-left">
       <div className="nr-page-shade" />
       {!left.blank && left.runningHead && <div className="nr-running-head" data-testid="nr-running-head-left">{left.runningHead}</div>}
-      {!left.blank && left.folio && <div className="nr-folio" data-testid="nr-folio-left" data-audit={left.folioAtGutter ? 'clip-ok' : undefined}>{left.folio}</div>}
+      {!left.blank && left.folio && <div className="nr-folio" data-testid="nr-folio-left">{left.folio}</div>}
     </div>
     <div className={`nr-page is-right${right.blank ? ' is-blank' : ''}`} data-testid="nr-page-right">
       <div className="nr-page-shade" />

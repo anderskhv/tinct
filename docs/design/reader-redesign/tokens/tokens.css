@@ -9,7 +9,8 @@
 
   /* Colour: surfaces */
   --nr-paper: #ede8dc;
-  --nr-room-spread: radial-gradient(120% 90% at 50% 35%, #25281f, #111310);
+  /* Book: the room around the spread is the theme's light room, the margin reader's, and the chrome over it is dark (owner ruling 11 Dec 2026; it was a dark room) */
+  --nr-room-spread: #e4ddcd;
   --nr-lamp: radial-gradient(60% 70% at 18% 30%, rgba(255,220,160,.1), rgba(255,220,160,0) 70%);
   --nr-room-margin: #e4ddcd;
   --nr-card: #f6f2ea;
@@ -30,9 +31,9 @@
   --nr-meta: #6a6256;
   --nr-hint: #8a8273;
   --nr-accent: #1f4a5c;
-  --nr-chrome: #b8b29f;
+  --nr-chrome: #4a443a;
   --nr-chrome-dim: #6f6a5c;
-  --nr-chrome-2: #9a937f;
+  --nr-chrome-2: #5d564b;
   --nr-chrome-paper: #3d372e;
   --nr-chrome-paper-dim: #a59c88;  /* (designer default) */
   --nr-chrome-open: #4a443a;
@@ -40,8 +41,8 @@
   --nr-placeholder: #9a9183;
   --nr-note-margin: #a39b8b;
   --nr-note-label: #b0a796;
-  --nr-quiet-link-room: #d8cfb8;
-  --nr-quiet-sep-room: #8d876f;
+  --nr-quiet-link-room: #1f4a5c;
+  --nr-quiet-sep-room: #635b50;
 
   /* Colour: notes */
   --nr-note-ai: #9fb0b6;

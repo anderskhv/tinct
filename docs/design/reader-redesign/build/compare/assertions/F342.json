@@ -7,7 +7,7 @@
     {"name": "back arrow", "selector": "[data-testid=\"nr-header-back\"]", "text": "←", "box": {"x": 30, "y": 16, "width": 19, "height": 24}},
     {"name": "book title in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-title\"]", "text": "The Brothers Karamazov", "box": {"x": 567.75, "y": 17, "width": 172.75, "height": 22}},
     {"name": "chapter in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Book 1 · Chapter 1", "box": {"x": 763.75, "y": 17.5, "width": 108.5, "height": 21}},
-    {"name": "edition in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-edition\"]", "text": "Garnett · 1912 ∨", "box": {"x": 1162.0, "y": 18.5, "width": 101.5, "height": 19}},
+    {"name": "edition in the top bar [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: 30 px from ▶]", "selector": "[data-testid=\"nr-header-edition\"]", "text": "Garnett · 1912 ∨", "box": {"x": 1176.0, "y": 18.5, "width": 101.5, "height": 19}},
     {"name": "the book [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-book\"]", "box": {"x": 64, "y": 89, "width": 1312, "height": 755}},
     {"name": "left page [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-page-left\"]", "box": {"x": 64, "y": 89, "width": 656, "height": 755}},
     {"name": "right page [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-page-right\"]", "box": {"x": 720, "y": 89, "width": 656, "height": 755}},
