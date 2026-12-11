@@ -181,3 +181,24 @@ python3 -I swap.py 27-before-spread.png ../flat/photos/navy-2.jpg 28-after-sprea
 ```
 python3 -I swapmr.py 29-before-margin-reader.jpg ../scroll/paper.jpg ../scroll/leather.jpg 30-after-margin-reader-leather.png
 ```
+
+## Round 9: the whole frame in the round 3/4 style (`spread-swap/`)
+
+The owner pointed at the round 4 turn frames (navy book on dark slate cloth) and asked for the whole book in that style rather than on the light square room.
+
+| File | What it is |
+|---|---|
+| `spread-swap/31-after-spread-dark-style.png` | The spread screenshot: the whole frame is the round 3 photograph, cloth included |
+| `spread-swap/32-after-margin-reader-dark-style.jpg` | The margin reader screenshot on the same dark cloth |
+
+- **Spread (`swap2.py`).** The navy photo is mapped over the full 1440×900 frame with the same spine, page and cover registration as round 8, so the cloth surrounds the book. The page content is multiplied in exactly as before. The header, the two page arrows and "14% of chapter" are re-set light on dark at their own positions (`chrome.py`: each pixel's ink amount is measured against the screenshot's local background, row by row, then painted in a light colour).
+- **Margin reader (`swapmr2.py`).** The light room becomes the photographed cloth with the photo's soft light from the upper left. The sheet keeps the photographed paper and the spine shade, and now runs off the bottom of the window: the scroll continues, and the last line still fades as in the app. The oxblood board keeps the Bible's binding colour, takes the leather grain and runs the full height; the sheet casts a soft shadow on the cloth. The header is re-set light. Navy would work the same way for a book bound in navy.
+
+Nothing about the layout moves: every line of text, number, underline and control is where the screenshot has it.
+
+```
+python3 swap2.py 27-before-spread.png ../flat/photos/navy-2.jpg 31-after-spread-dark-style.png
+python3 swapmr2.py 29-before-margin-reader.jpg ../scroll/paper.jpg ../scroll/leather.jpg ../scroll/cloth.jpg 32.png
+```
+
+(Both import `chrome.py` from this folder, so run them from here without `-I`.)
