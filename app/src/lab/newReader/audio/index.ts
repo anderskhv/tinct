@@ -8,6 +8,6 @@ export { NrSpeedTray } from './NrSpeedTray'
 export { NrSpeedControl } from './NrSpeedControl'
 export { nrEditionPlainName } from './editionPlainName'
 export { NrAudioSettings, NR_AUDIO_VOICES, type NrAudioSettingsProps, type NrVoiceKey } from './NrAudioSettings'
-export { formatChapterTime, chapterTimeText, chapterShare, speedSteps, speedLabel } from './time'
+export { formatChapterTime, chapterTimeText, chapterShare, estimatedChapterClock, speedSteps, speedLabel } from './time'
 // The phone's page slide (MOTION.md M-07): the narration turns the phone's pages with it (F243), as every other source does.
 export { NrPageSlide, type NrSlideTurn } from './NrPageSlide'

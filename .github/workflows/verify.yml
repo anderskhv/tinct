@@ -637,6 +637,13 @@ jobs:
       - name: S4 a typed Ask lands in the margin (F103; spread, margin reader)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-ask-margin.mjs
+      # Production read-through 2, 11 Dec 2026 (bugs C and D): with the AI route answering slowly (a stream of about six
+      # seconds), one Explain, Define or Ask sends exactly one request, signed in (a tap joins the speculative Explain,
+      # also after the bar closed and the same words were selected again) and signed out, on the spread, in the margin
+      # reader and on the phone; opening a book sends no paid AI request.
+      - name: One AI action, one request, while the answer streams (Explain, Define, Ask; three layouts; signed in and out)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-ai-one-request.mjs
       # Production read-through, 10 Dec 2026 (bugs 1 and 3): the Explain card's × in the notes column takes its click,
       # no empty note is ever saved by a margin click, and every text in the margin meets WCAG AA in all four themes.
       - name: Margin reader cards (the card's ×, empty notes, a covered note, contrast in four themes)

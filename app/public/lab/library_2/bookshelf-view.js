@@ -199,6 +199,8 @@ $('collection-results').onclick=e=>{const button=e.target.closest('[data-collect
 $('close-collection').onclick=()=>$('collection-dialog').close();
 $('book-action').onclick=async()=>{
  const id=chosen[shelf];if(!id||busy)return;busy=true;$('book-action').setAttribute('aria-busy','true');
+ // Leaving for the book: its "so far" summary still waiting to be asked for is not (read-through 2, bug D).
+ summaryTurn++;clearTimeout(summaryTimer);
  try{await onOpen(id,shelf,$('world').querySelector(`[data-book="${CSS.escape(id)}"] .face canvas`));}
  catch{onError('This book could not open. Please try again.');}
  finally{busy=false;$('book-action').removeAttribute('aria-busy');}
