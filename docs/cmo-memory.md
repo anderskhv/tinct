@@ -1,6 +1,6 @@
 # CMO memory: Tinct marketing state
 
-**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 8 Dec 2026.
+**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 11 Dec 2026.
 
 ## How Anders likes to work
 - **Plain language, short answers,** a clear recommendation rather than a survey of options. "Explain like I'm 13" when he asks.
@@ -44,6 +44,12 @@
 Checked live on desktop and phone: the redesigned page (#968) works (demo cycles Explain, Argue, Modern, Listen; phone tabs work; no console errors), pricing and AI wording match what outreach emails say. Proposed changes, ranked: (1) no person behind it: add a short "Who makes Tinct" block (name, photo, two lines, contact), since librarians and teachers click About to judge trust; (2) Free column says "Create a free account" but never "no account needed to read" or "no ads", which the emails promise; (3) nothing for teachers or Shakespeare: add a line and link to `/shakespeare`; (4) browser title says "Modern Classics" (means 20th-century books); (5) phone shows Premium before Free under "Reading is free"; (6) three names for one feature: margin tutor / margin companion / AI companion; (7) footer: social links once the accounts exist, and a link to the Android app the FAQ mentions.
 
 - **Search + early funnel (8 Dec, Anders: "we need way more search, that's the key.. and early funnel"):** proposed: (1) links stay first (outreach batches); (2) question pages from our own data, which catch people before they know Tinct: "How long does it take to read X?", "Is X hard to read?" (hours and difficulty for every book, one hub plus a line on each book page), and "Where to start with Shakespeare / Plato / the Russians" guides written by Anders himself (not AI); (3) search beyond Google: YouTube, TikTok and Pinterest titles phrased as searches ("To be or not to be in modern English"); (4) more Shakespeare scene pages after the mid-Dec index check. Expect months, not weeks.
+
+## r/ELATeachers Self-Promotion Friday (11 Dec 2026)
+- **Format confirmed from Anders's screenshot:** a weekly post by u/carterica with the "Self-Promotion Friday" flair; self-promotion goes in its comments; standalone posts need mod approval. On 11 Dec it had 1 upvote and 0 comments after 4 hours (sub: 22K weekly visitors), so expect a handful of clicks.
+- **Research limit:** Reddit blocks this session (direct fetch 403, web search refuses reddit.com). Past threads were not read. Anders's browser agent can collect them (last 8 threads: each comment's score, replies, offer, free/paid, AI mentioned; plus sub searches for "No Fear Shakespeare", "modern translation", "AI").
+- **Comment drafted for 11 Dec:** from u/readwithanders, links `tinct.app/shakespeare?utm_source=reddit`, 26 plays, no account, no ads, one real line pair (Romeo and Juliet 2.2), AI stated plainly, $5 option in one clause, ends with a question to teachers. After posting: check in a private window that the comment is visible. Log the result here.
+- **Competitor found:** polytranslator.com/shakespeare: six plays and the sonnets, free, side by side, no account, printable PDF per play, calls itself "a free No Fear Shakespeare alternative", says translations are "written in-house" (no AI mention). Tinct's edge: 26 plays, plain AI disclosure, ask-about-any-line. Their edge: printable PDFs, which teachers want. They compete on the same ad keywords.
 
 ## Proposed focus (1 Dec 2026, awaiting Anders's decision)
 **Go where a reading schedule already exists; stop buying one-time visitors.** Evidence: ads (~DKK 1,400, 0 accounts), Reddit (923 views, 0 replies) and X reach people once; the only repeat reading seen is Anders's own three kids.
