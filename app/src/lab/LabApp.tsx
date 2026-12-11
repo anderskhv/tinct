@@ -253,7 +253,7 @@ import { SelectionPopup, type PopupMode, type SelectionInfo } from '../component
 import { useDefine } from '../components/reader/useDefine'
 import { defaultPopupMode } from '../components/reader/selectionPopupMode'
 import type { ChatConversation, HighlightColor } from '../types'
-import { buildHighlightRange, type LabHighlight, type LabHighlightRange } from './labHighlights'
+import { buildHighlightRange, isLabChapterNote, labHighlightContinued, type LabHighlight, type LabHighlightColor, type LabHighlightRange } from './labHighlights'
 import { TRY_DEMO, TRY_DEMO_DESKTOP_FONT_SIZE, tryDemoTell, useTryDemo, type TryDemoHandles } from './tryDemo/tryDemo'
 import { MarginFirstHint, marginStartCard } from './marginFirstHint'
 import { FREE_MODE, FREE_MODE_COMMANDS, FREE_MODE_HOME, FREE_MODE_HOME_NAME, FREE_MODE_REF, freeModeAllowsAccountPrompt, freeModeBothMain, freeModeEditionFor, freeModeEditions, freeModeMenuRows, freeModeSourceLine, otherFreeModeEdition, withFreeMode } from './freeMode/freeMode'
@@ -3347,7 +3347,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   /** The chapter-end Note pill's editor: a private note on the whole chapter. */
   const [chapterNoteEditor, setChapterNoteEditor] = useState<{ bookId: string; chapterNumber: number; left: number; top: number; bottom: number } | null>(null)
   const openChapterNoteRef = useRef<(chapterNumber: number, pill: DOMRect) => void>(() => {})
-  const [selectionPopup, setSelectionPopup] = useState<(SelectionInfo & { chapterRanges?: ChapterSelectionPart[]; range?: LabHighlightRange; editionKey?: string; side?: 'compare'; defineText?: string; chapterNumber?: number; chapterLabel?: string; paragraphs?: string[]; openedAt?: number }) | null>(null)
+  const [selectionPopup, setSelectionPopup] = useState<(SelectionInfo & { chapterRanges?: ChapterSelectionPart[]; range?: LabHighlightRange; editionKey?: string; side?: 'compare'; defineText?: string; chapterNumber?: number; chapterLabel?: string; paragraphs?: string[]; openedAt?: number; joinsHighlightId?: string }) | null>(null)
   const selectionPopupRef = useRef(selectionPopup)
   selectionPopupRef.current = selectionPopup
   const [popupMode, setPopupMode] = useState<PopupMode>('colors')
@@ -5346,6 +5346,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // words, so tapping it always exposes Delete highlight first.
     // The new reader: a word the reader dragged over is a selection like any other, its bar with Define in More
     // (rule 11.2; F096); a click on a word still defines it, as production does.
+    // A fresh selection that starts at the top of a page, right where a plain highlight ends at the foot of the page
+    // before, continues that highlight: the two pages' parts save as one continuous range (owner, 11 Dec 2026, on a
+    // real iPhone: "you can't highlight across a page boundary"). The highlight it continues is replaced by the joined
+    // one when the reader marks it (markSelection); nothing is written before.
+    const joined = !existing && intent !== 'lookup' && !comparison && !context ? labHighlightContinued(
+      highlightsApi.highlights.filter(mark => mark.chapterNumber === selectedChapter && !isLabChapterNote(mark) && !mark.note?.trim() && !mark.groupId && (!mark.editionKey || mark.editionKey === editionKey)),
+      range, pageAnchorOf(readingPagesRef.current[readingPageIndexRef.current]), index => tokenizeHearingWords(paragraphs[index] || '').length) : null
+    const joinedRange = joined ? buildHighlightRange(paragraphs, { paragraphIndex: joined.paragraphIndex, wordIndex: joined.fromWord },
+      { paragraphIndex: range.endParagraphIndex, wordIndex: Math.max(range.fromWord, range.toWord - 1) }) : null
+    const chosen = joinedRange ?? subject
     const mode = existing ? 'main' as const : character ? 'character' as const : nr && intent !== 'lookup' ? 'main' as const : defaultPopupMode(subject.text)
     setPopupMode(mode)
     setNoteInput(highlight?.note || '')
@@ -5370,10 +5380,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const nextSelection: NonNullable<typeof selectionPopup> = {
       x: Math.max(24, Math.min(window.innerWidth - 24, clientX)),
       y: shouldFloatAbove ? floatingY : showBelow ? anchorY + 12 : anchorY - 12,
-      text: intent === 'lookup' ? highlight?.groupText || subject.text : subject.text,
-      paragraphIndex: subject.paragraphIndex,
-      startOffset: subject.fromWord,
-      endOffset: subject.toWord,
+      text: intent === 'lookup' ? highlight?.groupText || subject.text : chosen.text,
+      paragraphIndex: chosen.paragraphIndex,
+      startOffset: chosen.fromWord,
+      endOffset: chosen.toWord,
       defineText: clickedWordText,
       showBelow,
       mobilePlacement: shouldFloatAbove ? 'above-selection' : 'bottom',
@@ -5384,7 +5394,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       namesakes: namesakes ?? undefined,
       editionKey,
       side,
-      range: subject,
+      range: chosen,
+      ...(joined && joinedRange ? { joinsHighlightId: joined.id } : {}),
       chapterNumber: selectedChapter,
       chapterLabel: context?.chapterLabel ?? book.chapterLabel,
       paragraphs,
@@ -5394,6 +5405,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setSelectionPopup(nextSelection)
   }, [nr, define, highlightsApi, primaryCharacters, compareCharacters, book, prefs.primaryEdition, prefs.compareEdition, mobileCompareActive, initialResolving, frontispieceVisible, phoneAskOpen])
 
+  // Marks a selection; a selection that continues a highlight from the page before replaces it with the joined one.
+  const markSelection = (selection: { range?: LabHighlightRange; editionKey?: string; chapterNumber?: number; joinsHighlightId?: string }, color: LabHighlightColor) => {
+    const created = highlightsApi.addOrReuse(selection.range!, color, selection.editionKey, selection.chapterNumber)
+    if (selection.joinsHighlightId && selection.joinsHighlightId !== created.id) highlightsApi.remove(selection.joinsHighlightId, { undoable: false })
+    return created
+  }
   const selectAcrossChapters = (parts: ChapterSelectionPart[], x: number, y: number) => {
     if(parts.length<2)return
     const first=parts[0]
@@ -7576,7 +7593,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!selection) return
     if (selection.existingHighlightId) { highlightsApi.setColor(selection.existingHighlightId, color); return }
     if (!selection.range) return
-    const created = selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, color, selection.editionKey)[0] : highlightsApi.addOrReuse(selection.range, color, selection.editionKey, selection.chapterNumber)
+    const created = selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, color, selection.editionKey)[0] : markSelection(selection, color)
     setSelectionPopup(current => current ? { ...current, existingHighlightId: created.id, existingNote: created.note } : current)
   }
   const phoneBarNote = () => {
@@ -7585,7 +7602,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     let id = selection.existingHighlightId
     let created = false
     if (!id && selection.range) {
-      const mark = selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, lastHighlightColor(), selection.editionKey)[0] : highlightsApi.addOrReuse(selection.range, lastHighlightColor(), selection.editionKey, selection.chapterNumber)
+      const mark = selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, lastHighlightColor(), selection.editionKey)[0] : markSelection(selection, lastHighlightColor())
       id = mark.id
       created = !mark.note
     }
@@ -7647,7 +7664,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       ? highlightsApi.allHighlights.find(item => item.id === selection.existingHighlightId)
       : undefined
     if (!mark && selection.range) {
-      mark = selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, lastHighlightColor(), selection.editionKey)[0] : highlightsApi.addOrReuse(selection.range, lastHighlightColor(), selection.editionKey, selection.chapterNumber)
+      mark = selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, lastHighlightColor(), selection.editionKey)[0] : markSelection(selection, lastHighlightColor())
     }
     dismissSelectionPopup()
     if (!mark) return
@@ -7765,7 +7782,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // closePhoneCard: `current.created && !note`). A highlight the reader had keeps its place, whatever the note does.
     const before = new Set(highlightsApi.allHighlights.map(mark => mark.id))
     let id = selection.existingHighlightId
-    if (!id && selection.range) id = (selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, lastHighlightColor(), selection.editionKey)[0] : highlightsApi.addOrReuse(selection.range, lastHighlightColor(), selection.editionKey, selection.chapterNumber)).id
+    if (!id && selection.range) id = (selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, lastHighlightColor(), selection.editionKey)[0] : markSelection(selection, lastHighlightColor())).id
     if (!id) return
     dismissSelectionPopup()
     setNrNoteOpen({ id, part: 0, created: !before.has(id) })
@@ -11629,7 +11646,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             if (selectionPopup.existingHighlightId) {
               highlightsApi.setColor(selectionPopup.existingHighlightId, color)
             } else if (selectionPopup.range) {
-              const created = selectionPopup.chapterRanges ? highlightsApi.addGroup(selectionPopup.chapterRanges,color,selectionPopup.editionKey)[0] : highlightsApi.addOrReuse(selectionPopup.range, color, selectionPopup.editionKey, selectionPopup.chapterNumber)
+              const created = selectionPopup.chapterRanges ? highlightsApi.addGroup(selectionPopup.chapterRanges,color,selectionPopup.editionKey)[0] : markSelection(selectionPopup, color)
               setSelectionPopup(current => current ? { ...current, existingHighlightId: created.id } : current)
             }
           }}
@@ -11657,7 +11674,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onUpdateHighlightNote={(id, note) => highlightsApi.setNote(id, note)}
           onRequestNote={(color) => {
             if (!selectionPopup.existingHighlightId && selectionPopup.range) {
-              const created = selectionPopup.chapterRanges ? highlightsApi.addGroup(selectionPopup.chapterRanges,color ?? 'gold',selectionPopup.editionKey)[0] : highlightsApi.addOrReuse(selectionPopup.range, color ?? 'gold', selectionPopup.editionKey, selectionPopup.chapterNumber)
+              const created = selectionPopup.chapterRanges ? highlightsApi.addGroup(selectionPopup.chapterRanges,color ?? 'gold',selectionPopup.editionKey)[0] : markSelection(selectionPopup, color ?? 'gold')
               setSelectionPopup(current => current ? {
                 ...current,
                 existingHighlightId: created.id,
