@@ -660,6 +660,9 @@ jobs:
       - name: S4 chat and Talk keep the place (C1-C4; spread, margin reader, phone)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-chat-talk-place.mjs
+      - name: The docked spread breaks every line where the page does (L1-L4; dashes, hyphens, soft hyphens, zero-width spaces)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-dock-lines.mjs
       # The S4 frames that pass today (progress/S4.md "Frames", with the owner-approved check corrections of 9 Dec 2026,
       # and F064, F079, F081, F104 after the owner's rulings of 10 Dec 2026); the rest are listed there with what differs.
       - name: Compare S4 (AI cards, chat, Talk, settings, allowance)
