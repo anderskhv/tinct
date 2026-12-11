@@ -1,50 +1,454 @@
 {
-  "frame": "F124",
-  "checks": [
-    {"name": "new reader is on", "selector": "html", "attrs": {"data-new-reader": "1"}},
-    {"name": "theme", "selector": "[data-testid=\"lab-root\"]", "attrs": {"data-theme": "book"}},
-    {"name": "top bar", "selector": "[data-testid=\"nr-header\"]", "box": {"x": 0, "y": 0, "width": 390, "height": 92}},
-    {"name": "book title in the top bar", "selector": "[data-testid=\"nr-header-title\"]", "text": "The Bible", "box": {"x": 22, "y": 60, "width": 67, "height": 22}},
-    {"name": "chapter in the top bar", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Psalm 23 ∧", "box": {"x": 108.25, "y": 57.5, "width": 108, "height": 27}},
-    {"name": "text region", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 26, "y": 102, "width": 338, "height": 684}, "attrs": {"data-compare": "flow"}},
-    {"name": "panel", "selector": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]", "box": {"x": 0, "y": 92, "width": 390, "height": 752}},
-    {"name": "tab Contents", "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"contents\"]", "text": "Contents", "attrs": {"aria-selected": "true"}},
-    {"name": "tab Notes & highlights", "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]", "text": "Notes & highlights"},
-    {"name": "search icon", "selector": "[data-testid=\"nr-contents-search\"]", "attrs": {"aria-label": "Search"}},
-    {"name": "rows are rows, never a grid of numbers (rule 10.1)", "selector": "[data-testid=\"lab-contents-grid\"]", "count": 0},
-    {"name": "1 crumbs", "selector": "[data-testid=\"nr-contents-crumb\"]", "count": 1},
-    {"name": "crumb Bible", "selector": "[data-testid=\"nr-contents-crumb\"][data-label=\"Bible\"]", "text": "Bible", "style": {"color": "token:nr-ink", "text-decoration-line": "none", "font-variant-caps": "normal"}},
-    {"name": "your place link", "selector": "[data-testid=\"nr-contents-your-place\"]", "text": "↩ Psalm 23"},
-    {"name": "row Title page", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Title page\"]", "count": 1},
-    {"name": "row Introduction", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Introduction\"]", "count": 1},
-    {"name": "page of the title page", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Title page\"] [data-testid=\"nr-contents-row-page\"]", "text": "iii"},
-    {"name": "page of the introduction", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Introduction\"] [data-testid=\"nr-contents-row-page\"]", "text": "iv"},
-    {"name": "two testament headings, not rows (rule 10.5)", "selector": "[data-testid=\"nr-contents-heading\"]", "count": 2},
-    {"name": "Old Testament heading", "selector": "[data-testid=\"nr-contents-heading\"]", "index": 0, "text": "Old Testament"},
-    {"name": "Old Testament count", "selector": "[data-testid=\"nr-contents-heading-count\"]", "index": 0, "text": "39 books", "style": {"font-style": "italic"}},
-    {"name": "New Testament heading", "selector": "[data-testid=\"nr-contents-heading\"]", "index": 1, "text": "New Testament"},
-    {"name": "New Testament count", "selector": "[data-testid=\"nr-contents-heading-count\"]", "index": 1, "text": "27 books"},
-    {"name": "no row for a testament (rule 10.5)", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]", "count": 0},
-    {"name": "row The Pentateuch", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"The Pentateuch\"]", "count": 1},
-    {"name": "row The Pentateuch: status", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"The Pentateuch\"] [data-testid=\"nr-contents-row-status\"]", "text": "1 of 5 read", "style": {"font-style": "italic", "color": "token:nr-meta"}},
-    {"name": "row Historical Books", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Historical Books\"]", "count": 1},
-    {"name": "row Historical Books: status", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Historical Books\"] [data-testid=\"nr-contents-row-status\"]", "text": "1 of 12 read", "style": {"font-style": "italic", "color": "token:nr-meta"}},
-    {"name": "row Wisdom & Poetry", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]", "count": 1},
-    {"name": "row Wisdom & Poetry: status", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"] [data-testid=\"nr-contents-row-status\"]", "text": "Psalm 23", "style": {"color": "token:nr-accent"}},
-    {"name": "row Major Prophets", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Major Prophets\"]", "count": 1},
-    {"name": "row Minor Prophets", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Minor Prophets\"]", "count": 1},
-    {"name": "row The Gospels", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"The Gospels\"]", "count": 1},
-    {"name": "row The Gospels: status", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"The Gospels\"] [data-testid=\"nr-contents-row-status\"]", "text": "2 of 4 read", "style": {"font-style": "italic", "color": "token:nr-meta"}},
-    {"name": "row History", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"History\"]", "count": 1},
-    {"name": "row Pauline Epistles", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Pauline Epistles\"]", "count": 1},
-    {"name": "row General Epistles", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"General Epistles\"]", "count": 1},
-    {"name": "row Prophecy", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Prophecy\"]", "count": 1},
-    {"name": "the branch with the place is current", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]", "attrs": {"aria-current": "true"}},
-    {"name": "book text face and size (rule 2.1, 2.9)", "selector": "[data-testid=\"nr-text\"]", "style": {"font-family~": "EB Garamond", "font-size": "token:nr-text-phone-size"}},
-    {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
-    {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
-    {"name": "no Aa on the phone (rule 7.2)", "selector": "[data-testid=\"nr-header-aa\"]", "count": 0},
-    {"name": "no joins on the phone (rule 9.2b)", "selector": "[data-testid=\"nr-panel-join\"]", "count": 0}
-  ],
-  "accept": []
+ "frame": "F124",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 92
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "The Bible",
+   "box": {
+    "x": 22,
+    "y": 60,
+    "width": 67,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Psalm 23 ∧",
+   "box": {
+    "x": 108.25,
+    "y": 57.5,
+    "width": 108,
+    "height": 27
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 26,
+    "y": 102,
+    "width": 338,
+    "height": 684
+   },
+   "attrs": {
+    "data-compare": "flow"
+   }
+  },
+  {
+   "name": "panel",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]",
+   "box": {
+    "x": 0,
+    "y": 92,
+    "width": 390,
+    "height": 752
+   }
+  },
+  {
+   "name": "tab Contents",
+   "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"contents\"]",
+   "text": "Contents",
+   "attrs": {
+    "aria-selected": "true"
+   }
+  },
+  {
+   "name": "tab Notes & highlights",
+   "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]",
+   "text": "Notes & highlights"
+  },
+  {
+   "name": "search icon",
+   "selector": "[data-testid=\"nr-contents-search\"]",
+   "attrs": {
+    "aria-label": "Search"
+   }
+  },
+  {
+   "name": "rows are rows, never a grid of numbers (rule 10.1)",
+   "selector": "[data-testid=\"lab-contents-grid\"]",
+   "count": 0
+  },
+  {
+   "name": "1 crumbs",
+   "selector": "[data-testid=\"nr-contents-crumb\"]",
+   "count": 1
+  },
+  {
+   "name": "crumb Bible",
+   "selector": "[data-testid=\"nr-contents-crumb\"][data-label=\"Bible\"]",
+   "text": "Bible",
+   "style": {
+    "color": "token:nr-ink",
+    "text-decoration-line": "none",
+    "font-variant-caps": "normal"
+   }
+  },
+  {
+   "name": "your place link [owner ruling 11 Dec 2026]",
+   "selector": "[data-testid=\"nr-contents-your-place\"]",
+   "text": "back to Psalm 23"
+  },
+  {
+   "name": "row Title page",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Title page\"]",
+   "count": 1
+  },
+  {
+   "name": "row Introduction",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Introduction\"]",
+   "count": 1
+  },
+  {
+   "name": "page of the title page",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Title page\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "iii"
+  },
+  {
+   "name": "page of the introduction",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Introduction\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "iv"
+  },
+  {
+   "name": "two testament headings, not rows (rule 10.5)",
+   "selector": "[data-testid=\"nr-contents-heading\"]",
+   "count": 2
+  },
+  {
+   "name": "Old Testament heading",
+   "selector": "[data-testid=\"nr-contents-heading\"]",
+   "index": 0,
+   "text": "Old Testament"
+  },
+  {
+   "name": "Old Testament count",
+   "selector": "[data-testid=\"nr-contents-heading-count\"]",
+   "index": 0,
+   "text": "39 books",
+   "style": {
+    "font-style": "italic"
+   }
+  },
+  {
+   "name": "New Testament heading",
+   "selector": "[data-testid=\"nr-contents-heading\"]",
+   "index": 1,
+   "text": "New Testament"
+  },
+  {
+   "name": "New Testament count",
+   "selector": "[data-testid=\"nr-contents-heading-count\"]",
+   "index": 1,
+   "text": "27 books"
+  },
+  {
+   "name": "no row for a testament (rule 10.5)",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]",
+   "count": 0
+  },
+  {
+   "name": "row The Pentateuch",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"The Pentateuch\"]",
+   "count": 1
+  },
+  {
+   "name": "row The Pentateuch: status [owner ruling 11 Dec 2026]",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"The Pentateuch\"] [data-testid=\"nr-contents-row-status\"]",
+   "text": "50 of 187 chapters read",
+   "style": {
+    "font-style": "italic",
+    "color": "token:nr-meta"
+   }
+  },
+  {
+   "name": "row Historical Books",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Historical Books\"]",
+   "count": 1
+  },
+  {
+   "name": "row Historical Books: status [owner ruling 11 Dec 2026]",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Historical Books\"] [data-testid=\"nr-contents-row-status\"]",
+   "text": "4 of 249 chapters read",
+   "style": {
+    "font-style": "italic",
+    "color": "token:nr-meta"
+   }
+  },
+  {
+   "name": "row Wisdom & Poetry",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]",
+   "count": 1
+  },
+  {
+   "name": "row Wisdom & Poetry: status",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"] [data-testid=\"nr-contents-row-status\"]",
+   "text": "Psalm 23",
+   "style": {
+    "color": "token:nr-accent"
+   }
+  },
+  {
+   "name": "row Major Prophets",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Major Prophets\"]",
+   "count": 1
+  },
+  {
+   "name": "row Minor Prophets",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Minor Prophets\"]",
+   "count": 1
+  },
+  {
+   "name": "row The Gospels",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"The Gospels\"]",
+   "count": 1
+  },
+  {
+   "name": "row The Gospels: status [owner ruling 11 Dec 2026]",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"The Gospels\"] [data-testid=\"nr-contents-row-status\"]",
+   "text": "37 of 89 chapters read",
+   "style": {
+    "font-style": "italic",
+    "color": "token:nr-meta"
+   }
+  },
+  {
+   "name": "row History",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"History\"]",
+   "count": 1
+  },
+  {
+   "name": "row Pauline Epistles",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Pauline Epistles\"]",
+   "count": 1
+  },
+  {
+   "name": "row General Epistles",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"General Epistles\"]",
+   "count": 1
+  },
+  {
+   "name": "row Prophecy",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Prophecy\"]",
+   "count": 1
+  },
+  {
+   "name": "the branch with the place is current",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]",
+   "attrs": {
+    "aria-current": "true"
+   }
+  },
+  {
+   "name": "book text face and size (rule 2.1, 2.9)",
+   "selector": "[data-testid=\"nr-text\"]",
+   "style": {
+    "font-family~": "EB Garamond",
+    "font-size": "token:nr-text-phone-size"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "t in the top bar, with its name (rule 17.2)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "no Aa on the phone (rule 7.2)",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "count": 0
+  },
+  {
+   "name": "no joins on the phone (rule 9.2b)",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "count": 0
+  }
+ ],
+ "accept": [
+  {
+   "rect": [
+    18.0,
+    274.0,
+    96.0,
+    20.0
+   ],
+   "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"
+  },
+  {
+   "rect": [
+    18.0,
+    498.0,
+    128.0,
+    16.0
+   ],
+   "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"
+  },
+  {
+   "rect": [
+    102.0,
+    54.0,
+    120.0,
+    36.0
+   ],
+   "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"
+  },
+  {
+   "rect": [
+    238.0,
+    310.0,
+    92.0,
+    20.0
+   ],
+   "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"
+  },
+  {
+   "rect": [
+    242.0,
+    346.0,
+    88.0,
+    20.0
+   ],
+   "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"
+  },
+  {
+   "rect": [
+    242.0,
+    530.0,
+    88.0,
+    20.0
+   ],
+   "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"
+  },
+  {
+   "rect": [
+    130.0,
+    378.0,
+    56.0,
+    24.0
+   ],
+   "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"
+  },
+  {
+   "rect": [
+    118.0,
+    306.0,
+    52.0,
+    24.0
+   ],
+   "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"
+  },
+  {
+   "rect": [
+    102.0,
+    530.0,
+    52.0,
+    20.0
+   ],
+   "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"
+  },
+  {
+   "rect": [
+    18.0,
+    146.0,
+    60.0,
+    20.0
+   ],
+   "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"
+  },
+  {
+   "rect": [
+    262.0,
+    146.0,
+    52.0,
+    20.0
+   ],
+   "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"
+  },
+  {
+   "rect": [
+    314.0,
+    146.0,
+    40.0,
+    16.0
+   ],
+   "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"
+  },
+  {
+   "rect": [
+    114.0,
+    278.0,
+    32.0,
+    16.0
+   ],
+   "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"
+  },
+  {
+   "rect": [
+    18.0,
+    134.0,
+    60.0,
+    8.0
+   ],
+   "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"
+  },
+  {
+   "rect": [
+    354.0,
+    146.0,
+    24.0,
+    16.0
+   ],
+   "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"
+  },
+  {
+   "rect": [
+    190.0,
+    66.0,
+    16.0,
+    12.0
+   ],
+   "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"
+  },
+  {
+   "rect": [
+    86.0,
+    202.0,
+    16.0,
+    8.0
+   ],
+   "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"
+  }
+ ]
 }

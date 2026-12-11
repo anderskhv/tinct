@@ -75,9 +75,12 @@
 [data-new-reader="1"] .nr-c-lst.nr-bc-lst { top: 90px; }
 [data-new-reader="1"] .nr-c-lst.nr-bc-lst.has-head { top: 142px; }
 /* Testament headings: not rows (rule 10.5). */
-/* In sentence case, as written, not spaced capitals (owner ruling 11 Dec 2026: "OLD TESTAMENT" broke the no-caps rule). */
+/* Spaced small capitals, the words kept in their case (no all-caps labels; docs/design-system.md). */
 [data-new-reader="1"] .nr-bc-heading { display: flex; align-items: baseline; margin: 17.5px 0 5.5px; color: var(--nr-meta); }
-[data-new-reader="1"] .nr-bc-heading > h3 { margin: 0; font: italic 400 17px var(--nr-font-book); font-variant-caps: normal; letter-spacing: 0; text-transform: none; color: inherit; }
+[data-new-reader="1"] .nr-bc-heading > h3 { margin: 0; font: 400 17px var(--nr-font-book); font-variant-caps: all-small-caps; letter-spacing: .22em; color: inherit; }
+/* The phone: in sentence case, as written, not spaced capitals (owner ruling 11 Dec 2026, on a real iPhone: "OLD
+   TESTAMENT" broke the no-caps rule). The desktop's contents are the desktop chrome's to change. */
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-heading > h3 { font-style: italic; font-variant-caps: normal; letter-spacing: 0; text-transform: none; }
 [data-new-reader="1"] .nr-bc-heading > span { margin-left: auto; font: italic 400 14.5px var(--nr-font-book); letter-spacing: 0; }
 /* Groups and books. */
 [data-new-reader="1"] .lab .nr-bc-row {

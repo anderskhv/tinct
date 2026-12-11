@@ -73,14 +73,16 @@ const escapeForPattern = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '
 
 /**
  * Word matching for the new reader's search (owner ruling 11 Dec 2026: "match whole words / word starts, not inside
- * words": "hell" found "C·hell·uh" and "Hell·enists"). Whole words first; only when the query is no whole word anywhere
- * (a word still being typed, "Ishm") do word starts count. Never inside a word.
+ * words": "hell" found "C·hell·uh" and "Hell·enists"). Whole words first, with their English endings
+ * ("whale", "whales", "whale's"); only when the query is no such word anywhere (a word still being typed, "Ishm") do
+ * word starts count. Never inside a word.
  */
 export function contentsWordMatcher(query: string, texts: () => Iterable<string>): (text: string) => number {
   const q = query.trim()
   if (!q) return () => -1
   const pattern = escapeForPattern(q)
-  const whole = new RegExp(`(?<![\\p{L}\\p{N}])${pattern}(?![\\p{L}\\p{N}])`, 'iu')
+  // A whole word, or the word with an English ending ("whale" finds "whales", "whale's"; "hell" not "Hellenists").
+  const whole = new RegExp(`(?<![\\p{L}\\p{N}])${pattern}(?:s|es|['’]s|ed|ing)?(?![\\p{L}\\p{N}])`, 'iu')
   const start = new RegExp(`(?<![\\p{L}\\p{N}])${pattern}`, 'iu')
   let anyWhole = false
   for (const text of texts()) if (whole.test(text)) { anyWhole = true; break }

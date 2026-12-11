@@ -179,8 +179,8 @@ export function NrBibleContents(props: NrBibleContentsProps) {
         aria-current={index === crumbs.length - 1 ? 'location' : undefined} onClick={() => setView(crumb.go)}>{crumb.shown}</button>
     </span>)}
     {showPlace && here && <button type="button" className="nr-bc-place" data-testid="nr-contents-your-place" onClick={() => setView({ level: 'book', ...here })}>
-      {/* A plain text link, no arrow (owner ruling 11 Dec 2026: iOS drew "↩" as a blue emoji). */}
-      {phone ? t('nr.bible.backTo', { place }) : <>{t('nr.bible.yourPlace')} · <b>{place}</b></>}
+      {/* On the phone a plain text link, no arrow (owner ruling 11 Dec 2026: iOS drew "↩" as a blue emoji). */}
+      {phone ? t('nr.bible.backTo', { place }) : <>{t('nr.bible.yourPlace')} · <b>{place}</b> ↩</>}
     </button>}
   </div>
 

@@ -10,6 +10,10 @@ describe('contentsWordMatcher', () => {
     const at = contentsWordMatcher('hell', () => texts)
     expect(texts.map(at)).toEqual([-1, -1, texts[2].indexOf('hell')])
   })
+  it('takes a whole word with its English endings', () => {
+    const at = contentsWordMatcher('whale', () => ['the whales spouted', "the whale's jaw", 'a whaleman'])
+    expect(['the whales spouted', "the whale's jaw", 'a whaleman'].map(at)).toEqual([4, 4, -1])
+  })
   it('falls back to word starts when the query is no whole word anywhere', () => {
     const at = contentsWordMatcher('Hellen', () => texts)
     expect(texts.map(at)).toEqual([-1, 4, -1])
