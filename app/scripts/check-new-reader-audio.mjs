@@ -137,7 +137,7 @@ const ok = (label, pass, detail) => { if (!pass) failures++; console.log(`${pass
  * to; the lock screen's handlers are kept in window.__media so a check can press them. The reading place is seeded
  * once for the context: a second page in it opens from whatever the first one saved.
  */
-function initScript({ book, start, edition, trialSeconds, theme = 'light', highlights = [] }) {
+function initScript({ book, start, edition, trialSeconds, theme = 'light', highlights = [], playDelayMs = 0 }) {
   class SilentAudio extends EventTarget {
     constructor() {
       super()
@@ -155,6 +155,17 @@ function initScript({ book, start, edition, trialSeconds, theme = 'light', highl
     }
     get currentSrc() { return this._src }
     play() {
+      // 16a: `playDelayMs` makes every recording take that long to sound, as a phone's next file does.
+      if (playDelayMs > 0) {
+        clearInterval(this._timer)
+        const src = this._src
+        return new Promise(resolve => setTimeout(() => { if (this._src === src) this._start(); resolve() }, playDelayMs))
+      }
+      this._start()
+      return Promise.resolve()
+    }
+    _start() {
+      window.__plays = (window.__plays || 0) + 1
       this.paused = false; this.ended = false
       clearInterval(this._timer)
       this._timer = setInterval(() => {
@@ -167,7 +178,6 @@ function initScript({ book, start, edition, trialSeconds, theme = 'light', highl
         }
       }, 100)
       queueMicrotask(() => { this.dispatchEvent(new Event('play')); this.dispatchEvent(new Event('playing')) })
-      return Promise.resolve()
     }
     pause() { clearInterval(this._timer); if (!this.paused) { this.paused = true; queueMicrotask(() => this.dispatchEvent(new Event('pause'))) } }
     load() {}
@@ -599,6 +609,39 @@ try {
     ok('desktop (trial): no page errors', opened.errors.length === 0, opened.errors)
     await opened.page.screenshot({ path: path.join(output, 'desktop-trial.png') })
     await guest.close()
+  }
+
+  // 16a (triage 11 Dec 2026): every recording takes 400 ms to sound, as the next file does on a phone. Before the voice
+  // first sounds the ribbon may say "Cancel" (a genuine wait to start); after it, the gap between one sentence group and
+  // the next keeps Pause: no spinner, no "Cancel", at any of the group changes.
+  {
+    const slow = await newContext(browser, 'desktop-group-gaps', { viewport: { width: 1440, height: 900 } }, 0, { playDelayMs: 400 })
+    const { page, errors } = await openReader(slow, MARGIN)
+    await page.evaluate(() => {
+      const log = window.__ribbonLog = []
+      const t0 = performance.now()
+      let last = ''
+      const look = () => {
+        const play = document.querySelector('[data-testid="nr-ribbon-play"]')
+        if (!play) return
+        const now = `${document.querySelector('[data-testid="nr-ribbon-cancel"]') ? 'cancel' : '-'} ${play.getAttribute('aria-busy') === 'true' ? 'busy' : '-'} ${play.getAttribute('aria-pressed')}`
+        if (now !== last) { last = now; log.push({ at: Math.round(performance.now() - t0), plays: window.__plays || 0, cancel: now.startsWith('cancel'), busy: now.includes('busy'), pressed: play.getAttribute('aria-pressed') === 'true' }) }
+      }
+      new MutationObserver(look).observe(document.body, { subtree: true, childList: true, attributes: true })
+    })
+    await page.getByTestId('nr-header-play').click()
+    await waitFor(page, s => s.playing && !!s.voice, 8000)
+    await page.evaluate(() => { window.__audioRate = 12 })
+    await page.waitForFunction(() => (window.__plays || 0) >= 5, null, { timeout: 60000 }).catch(() => {})
+    await page.evaluate(() => { window.__audioRate = 1 })
+    await page.waitForTimeout(600)
+    const { log, plays } = await page.evaluate(() => ({ log: window.__ribbonLog, plays: window.__plays || 0 }))
+    const beforeSound = log.filter(entry => entry.plays === 0), afterSound = log.filter(entry => entry.plays > 0)
+    ok('desktop 16a: before the voice first sounds, the ribbon offers Cancel (a wait to start)', beforeSound.some(entry => entry.cancel && entry.busy), beforeSound)
+    ok(`desktop 16a: across ${Math.max(0, plays - 1)} sentence-group changes (each 400 ms to sound), no Cancel or spinner once the voice has sounded, Pause kept`,
+      plays >= 5 && afterSound.length > 0 && afterSound.every(entry => !entry.cancel && !entry.busy && entry.pressed), { plays, afterSound: afterSound.slice(0, 12) })
+    ok('desktop (16a): no page errors', errors.length === 0, errors)
+    await slow.close()
   }
 
   // H1: the voice inside and outside a saved highlight (owner ruling 9 Dec 2026, owner round 1, items 12 and 13).

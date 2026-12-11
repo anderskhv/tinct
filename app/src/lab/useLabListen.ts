@@ -431,9 +431,15 @@ export function useLabListen(options: UseLabListenOptions) {
     playbackSessionRef.current?.()
     playbackSessionRef.current = null
   }, [])
+  /**
+   * The voice has sounded since this play began (the element's `playing`, or a start that played). Cleared whenever
+   * playback stops, so a later Play waits as a start again. While it is set, `pending` is only the gap between one
+   * sentence group and the next: not a wait the reader should be offered to cancel (triage 11 Dec 2026, bug 16a).
+   */
+  const [sounded, setSounded] = useState(false)
   const setPlaying = useCallback((value: boolean) => {
     if (value) acquirePlaybackSession()
-    else releasePlaybackSession()
+    else { releasePlaybackSession(); setSounded(false) }
     setPlayingState(value)
     publishPlaybackState(value)
   }, [acquirePlaybackSession, releasePlaybackSession])
@@ -1390,7 +1396,7 @@ export function useLabListen(options: UseLabListenOptions) {
       }
       setPlaying(true)
       if (stallRef.current && !pageHidden()) publishPlaybackState(false)
-      if (!waitingForNarration(clipsRef.current[clipIndexRef.current], audio)) setPending(false)
+      if (!waitingForNarration(clipsRef.current[clipIndexRef.current], audio)) { setPending(false); setSounded(true) }
       // iOS can drop Now Playing details set before audio first played; restate them once it does.
       applyMetadataRef.current()
     }
@@ -1692,6 +1698,7 @@ export function useLabListen(options: UseLabListenOptions) {
       switchingRef.current = false
       setPending(false)
       if (started) {
+        setSounded(true)
         chapterHandoffRef.current = false
         applyRate(audio, speed)
         syncFollow(index, audio.currentTime || offsetSeconds)
@@ -2730,6 +2737,11 @@ export function useLabListen(options: UseLabListenOptions) {
     loading,
     /** Playing, but waiting for audio mid-recording: show the loading ring, keep Pause. */
     buffering: buffering && playing && !pending,
+    /**
+     * Pending before the voice has sounded since Play: a genuine wait to start, which may be cancelled. A pending
+     * gap after it has sounded (the next sentence group starting) is not one: the transport keeps Pause.
+     */
+    starting: pending && !sounded,
     isPending: () => pendingRef.current,
     playing,
     follow: visibleFollow,

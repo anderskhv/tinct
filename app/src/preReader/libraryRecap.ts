@@ -227,12 +227,14 @@ function placeLabel(book: LibraryBookInfo | undefined, place: LabBookPlace): str
  * are in the same chapter; else the memory anchor. Null when neither store
  * knows the book.
  *
- * A memory anchor is the last word of the page that was read (recorder
- * `pageEnd`), and the reader opens on the page that holds the word it is
- * given — so resuming from it lands a page further on, and every round trip
- * through the library moved the reader forward (QA 2026-10-01). The position
- * record is the reader's exact place; the memory anchor only decides when it
- * is newer and in another chapter.
+ * A memory anchor's place is the word after the last one of the page that
+ * was read (recorder `pageEnd`, exclusive), and the reader opens on the page
+ * that holds the word it is given — so resuming from it lands a page further
+ * on, and every round trip through the library moved the reader forward (QA
+ * 2026-10-01). The position record is the reader's exact place; the memory
+ * anchor only decides when it is newer and in another chapter, or when there
+ * is no position record (a first opening writes none until the first turn):
+ * then Continue resumes on the page that was seen (`memoryResumePlace`).
  */
 export function continueTargetFor(input: {
   book: LibraryBookInfo | undefined
@@ -269,12 +271,26 @@ export function continueTargetFor(input: {
     chapterNumber: session.anchor.chapterNumber,
     chapterLabel: compactChapterTitle(session.anchor.chapterLabel, `Chapter ${session.anchor.chapterNumber}`, session.anchor.editionKey),
     pageIndex: Math.max(0, session.anchor.page - 1),
-    paragraphIndex: session.anchor.paragraphIndex,
-    wordIndex: session.anchor.wordIndex,
+    ...memoryResumePlace(session),
     paragraphCount: chapterParagraphCount(book, session.anchor.chapterNumber),
     source: 'memory',
     at: session.lastActiveAt,
   }
+}
+
+/**
+ * Where Continue resumes from a memory session: on the page the reader last saw, never the one after it (triage
+ * 11 Dec 2026: a book opened and left without a turn came back a page on, Genesis 1:9 instead of 1:1). A session that
+ * never changed page (`started`, `resumed`) holds exactly that page as its range: its first word, the page's start.
+ * One that moved on holds the union of its pages; its anchor's place is exclusive, so the last word read is the word
+ * before it, on the same page.
+ */
+export function memoryResumePlace(session: Pick<ReadingSession, 'state' | 'anchor'>): { paragraphIndex: number; wordIndex: number } {
+  const { anchor } = session
+  if (session.state === 'started' || session.state === 'resumed') {
+    return { paragraphIndex: anchor.range.startParagraphIndex, wordIndex: anchor.range.startWordIndex }
+  }
+  return { paragraphIndex: anchor.paragraphIndex, wordIndex: Math.max(0, anchor.wordIndex - 1) }
 }
 
 /** Paragraphs in a chapter per the catalogue's reading structure; null when it did not say. */
