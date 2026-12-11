@@ -293,3 +293,123 @@
 [data-new-reader="1"] .nr-chat-foot .nr-allowance.is-chat .nr-quiet { margin-top: 10px; }
 /* The phone card used up stands a little taller (F286: 544 of 844 px). */
 [data-new-reader="1"] .nr-chat.is-phone.has-thread[data-allowance="used_up"] { height: 64.45%; }
+
+/* ── The spread beside the docked chat (owner, 11 Dec 2026; DESIGN-RULES.md 10.4a; core/nrBookDock.ts) ─────────────
+   The book is squeezed sideways and slides left; every line of text, the running heads, the folios and the initial are
+   squeezed upright by the same amount about their own middle, so the glyphs keep their shape and every line keeps its
+   height on the page. Only `translate` and `scale` change (composited); nothing is laid out again. */
+[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] {
+  translate: var(--nr-dock-dx, 0px) 0;
+  scale: var(--nr-dock-s, 1) 1;
+  transform-origin: 0 0;
+  transition: translate var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1), scale var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1);
+  will-change: transform, translate, scale;
+}
+[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] :is(.nr-dock-line, .nr-running-head, .nr-folio, .nr-initial, .nr-head-rule, .lab-book-col img, .lab-book-col figure, .lab-book-col hr) {
+  scale: 1 var(--nr-dock-s, 1);
+  transition: scale var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1);
+  will-change: transform, scale;
+}
+[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] :is(.nr-running-head, .nr-folio, .nr-initial, .nr-head-rule, .lab-book-col img, .lab-book-col figure, .lab-book-col hr) {
+  transform-origin: 50% 50%;
+}
+/* The real text stays laid out where it is (selection, clicks, highlights and the place read-out use it) with no ink;
+   its stand-in lines draw it. */
+[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] :is(.lab-book-col, .nr-half-title, .nr-part-title) {
+  -webkit-text-fill-color: transparent;
+  text-decoration-color: transparent;
+}
+[data-new-reader="1"] .lab[data-nr-chat-dock] .nr-dock-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  -webkit-text-fill-color: currentColor;
+}
+[data-new-reader="1"] .lab[data-nr-chat-dock] .nr-dock-line { position: absolute; left: 0; right: 0; transform-origin: 0 50%; will-change: transform, scale; }
+/* The book and its lines stay their own layers for as long as chat is docked, drawn once at full size and shown
+   scaled: the docked page is the closed page, only smaller, letter for letter. (Drawn afresh at the smaller size the
+   browser snaps every letter to a whole pixel and words run together.) */
+[data-new-reader="1"] .lab[data-nr-chat-dock] .nr-dock-w {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  white-space: pre;
+  -webkit-text-fill-color: currentColor;
+}
+/* The page-turn arrows and the line under the book move with the book. */
+[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-turn :is(.lab-page-prev, .lab-page-next, .nr-foot) {
+  transition: translate var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1);
+}
+[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-turn .lab-page-prev { translate: var(--nr-dock-prev, 0px) 0; }
+[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-turn .lab-page-next { translate: var(--nr-dock-next, 0px) 0; }
+[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-turn .nr-foot { translate: var(--nr-dock-foot, 0px) 0; }
+
+/* The bottom chrome spans the window's width over the column's foot: only its own controls take a press. */
+[data-new-reader="1"] .lab[data-nr-chat-dock] :is(.lab-bottom-chrome, .lab-page-turn, .nr-foot) { pointer-events: none; }
+[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-bottom-chrome :is(button, a, [role="button"]) { pointer-events: auto; }
+
+/* The docked chat column: 280 px at the window's right, from under the top bar to the window's foot. It slides in
+   with the book and out the same way (NrChatPanel keeps a quiet copy for the way out). */
+[data-new-reader="1"] .nr-panel-layer[data-nr-chat-place="dock"] > .nr-panel[data-panel="chat"] {
+  top: var(--nr-header-h);
+  bottom: 0;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: none;
+  animation: nr-chat-dock-in var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1) both;
+}
+[data-new-reader="1"] .nr-panel-layer[data-nr-chat-place="dock"] > .nr-panel[data-panel="chat"] .nr-chat { border-radius: 0; }
+[data-new-reader="1"] .nr-panel-layer[data-nr-chat-place="dock"][data-leaving] > .nr-panel[data-panel="chat"] { animation: nr-chat-dock-out var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1) both; pointer-events: none; }
+@keyframes nr-chat-dock-in { from { translate: 100% 0; } to { translate: 0 0; } }
+@keyframes nr-chat-dock-out { from { translate: 0 0; } to { translate: 100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-new-reader="1"] .nr-panel-layer[data-nr-chat-place="dock"] > .nr-panel[data-panel="chat"],
+  [data-new-reader="1"] .nr-panel-layer[data-nr-chat-place="dock"][data-leaving] > .nr-panel[data-panel="chat"] { animation-duration: 1ms; }
+}
+
+/* ── Chat in the margin reader's notes column (owner, 11 Dec 2026; rule 10.4a): "Margin | Chat" at the column's top ── */
+[data-new-reader="1"] .nr-chat-margin {
+  position: fixed;
+  top: 76px;
+  bottom: 16px;
+  z-index: 31;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+[data-new-reader="1"] .nr-chat-margin > * { pointer-events: auto; }
+[data-new-reader="1"] .nr-chat-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 22px;
+  flex: none;
+  height: 30px;
+  border-bottom: 1px solid var(--nr-label-line);
+  font: 400 13px/18px var(--nr-font-ui);
+}
+[data-new-reader="1"] .nr-chat-tab {
+  appearance: none;
+  margin: 0 0 -1px;
+  padding: 0 0 7px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: inherit;
+  color: var(--nr-meta);
+  cursor: pointer;
+}
+[data-new-reader="1"] .nr-chat-tab.is-on { color: var(--nr-accent); border-bottom-color: var(--nr-accent); }
+[data-new-reader="1"] .nr-chat-tab:focus-visible { outline: 1px solid var(--nr-accent); outline-offset: 3px; }
+[data-new-reader="1"] .nr-chat-margin-close { margin-left: auto; padding-bottom: 7px; font: 16px var(--nr-font-ui); color: var(--nr-placeholder); }
+[data-new-reader="1"] .nr-chat-margin[data-tab="margin"] { bottom: auto; }
+[data-new-reader="1"] .nr-chat-margin-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+[data-new-reader="1"] .nr-chat-margin-body[hidden] { display: none; }
+[data-new-reader="1"] .nr-chat.is-margin { flex: 1 1 auto; min-height: 0; background: transparent; }
+[data-new-reader="1"] .nr-chat.is-margin .nr-chat-thread { padding: 14px 0 0; }
+[data-new-reader="1"] .nr-chat.is-margin .nr-chat-foot { padding-left: 0; padding-right: 0; }
+/* While Chat has the column the notes and their cards step aside; Margin brings them back exactly as they stood. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-margin-tab="chat"] :is(.nr-margin-notes, .nr-card.is-column) { visibility: hidden; }
+[data-new-reader="1"] .nr-chat:is(.is-margin, .is-docked).is-empty .nr-chat-foot { margin-top: auto; }
+[data-new-reader="1"] .nr-chat.is-margin .nr-chat-foot { padding-bottom: 0; }

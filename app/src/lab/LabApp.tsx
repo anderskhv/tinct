@@ -1293,7 +1293,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   /** Words one desktop leaf holds, measured from the layout by the paginator. */
   const [desktopLeafCapacity, setDesktopLeafCapacity] = useState<LabLeafCapacity | null>(null)
   const playbackInterruptedRef = useRef<() => boolean>(() => false)
-  const [desktopAskOpen, setDesktopAskOpen] = useState(false)
+  const [desktopAskOpen, setDesktopAskOpenState] = useState(false)
+  // Each opening of chat is counted: the new reader's margin column shows Chat again on every opening (rule 10.4a).
+  const [nrChatShow, setNrChatShow] = useState(0)
+  const setDesktopAskOpen = useCallback((open: boolean) => {
+    if (open) setNrChatShow(count => count + 1)
+    setDesktopAskOpenState(open)
+  }, [])
   // Desktop Chat minimized: hidden, with no orb or tab standing in for it
   // (chat pill removed 2026-10-08). The menu's Librarian row restores it.
   const [desktopChatMinimized, setDesktopChatMinimized] = useState(false)
@@ -1749,7 +1755,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const restoreLabVoiceView = useCallback((snapshot: LabVoiceViewSnapshot) => {
     setVoiceLabView(snapshot.view)
     setPhoneAskOpen(snapshot.phoneAskOpen)
-    setDesktopAskOpen(snapshot.desktopAskOpen)
+    setDesktopAskOpenState(snapshot.desktopAskOpen)
     setTocOpen(snapshot.tocOpen)
     setInTheBookOpen(snapshot.inTheBookOpen)
     setPeekBook(snapshot.peekBook)
@@ -4259,7 +4265,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       setChrome('talking')
       setPeekBook(false)
       // A V2 call draws its own desktop panel; the chat pane stays closed.
-      if (!callOpenRef.current) setDesktopAskOpen(true)
+      // (The raw setter: this effect runs on every voice state, and is not the reader opening chat.)
+      if (!callOpenRef.current) setDesktopAskOpenState(true)
       return
     }
     if (!wasTalking) return
@@ -8180,7 +8187,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             chapterLabels={Object.fromEntries(book.chapters.map(chapter => [chapter.number, chapter.title]))}
             minimized={!showPhoneChrome ? desktopChatMinimized : undefined}
             // The new chat's account read-out: the allowance row and a guest's limit (N-34, N-35). Not a LabAskPane prop.
-            {...(nrChat ? { nrAccount: { signedIn, bookId: book.bookId || 'bible', getToken: async () => authToken ?? await readSupabaseAccessToken() } } : {}) as object}
+            {...(nrChat ? { nrAccount: { signedIn, bookId: book.bookId || 'bible', getToken: async () => authToken ?? await readSupabaseAccessToken() }, nrChatShow } : {}) as object}
             onMinimizedChange={!showPhoneChrome ? setDesktopChatMinimized : undefined}
 
           />}</WithDraft>

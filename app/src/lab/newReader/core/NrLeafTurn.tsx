@@ -1,5 +1,6 @@
 import { Component } from 'react'
 import { runCurl } from './NrLeafCurl'
+import { nrBookDockSync } from './nrBookDock'
 
 /**
  * The page turn on the spread (spec/MOTION.md M-06; DESIGN-RULES.md 5.7). One turn for every source: key, click,
@@ -171,6 +172,8 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     const layer = this.layer
     const wrap = layer?.parentElement
     if (!snapshot || !layer || !wrap) return
+    // Beside the docked chat the new page's stand-in lines are drawn now, so its copy turns down as it will stand.
+    nrBookDockSync(wrap)
     if (snapshot.hold) {
       // The old spread lies over the book, still, until its turn comes.
       const parts = snapshot.spread ? [snapshot.spread] : [snapshot.old.left, snapshot.old.right].filter((part): part is HTMLElement => !!part)
