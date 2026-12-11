@@ -153,3 +153,18 @@ node skin.cjs $PWD/$R/F025-rd-phone2.html 390 844 2 l-F025.png "Coenties Slip@20
 node compose.cjs o-F018.png l-F018.png 1440 900 "Redesign" "Leather" sbs.png 1
 node dual.cjs dfr                                                                     # side-by-side scroll frames
 ```
+
+## Round 8: only the book swapped (`spread-swap/`)
+
+The owner sent a screenshot of the two-page spread and asked for a version where only the book is replaced by the photographed book, with nothing else changed.
+
+| File | What it is |
+|---|---|
+| `spread-swap/27-before-spread.png` | The owner's screenshot (1440×900) |
+| `spread-swap/28-after-spread-leather-book.png` | The same screenshot with the round 3 navy book in place of the drawn book |
+
+`swap.py` maps the navy photo onto the screenshot's book: spine to spine, page block to page block (a separate horizontal scale for each page, under 2% apart), cut to the screenshot's cover outline with its rounded corners. Outside that outline every pixel is the screenshot's own: room, header, arrows, "14% of chapter", the book's shadow. The page content is the screenshot's own too: each page's type area is divided by its own paper (text removed with a max filter) and multiplied into the photographed paper, so text, running heads, folios, margin numbers and underlines keep their exact positions and colours.
+
+```
+python3 -I swap.py 27-before-spread.png ../flat/photos/navy-2.jpg 28-after-spread-leather-book.png
+```
