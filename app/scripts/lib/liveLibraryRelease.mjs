@@ -28,7 +28,7 @@ import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
 const { stampTags, taggedRefs, stampBuild, bundleHash, BRIDGED_ENTRIES } = require('../stamp-lab-entry-tags.cjs')
-const { BRIDGE_URL, staticImports, bridgeDependencies, stampBoot, stampOpeningScript } = require('../stamp-library-bridge-preloads.cjs')
+const { BRIDGE_URL, staticImports, bridgeDependencies, stampBoot, stampOpeningScript, stampNativeBooks } = require('../stamp-library-bridge-preloads.cjs')
 
 const TEXT_FILE = /\.(?:js|mjs|css|html)$/
 const BUILT_ENTRY = /^lab\/[^/]+\.js$/
@@ -149,6 +149,11 @@ export async function liveLibraryRelease({ appRoot, origin, read = sitePath => f
   const opening = /reader-opening-[0-9a-f]{10}\.js/.exec(bootScript ? (await read(bootScript)) ?? '' : '')?.[0]
   if (!opening) throw new Error('/reader names no reader-boot script that names a reader-opening script')
   files['lab/library_2/app.js'] = stampOpeningScript(files['lab/library_2/app.js'], [opening])
+  // catalogue.js names the native app's book module, built content-hashed (stampNativeBooks, 10 Dec 2026): the reader's
+  // page names it among its module preloads.
+  const nativeBooks = /native-books-[\w-]{8}\.js/.exec(readerPage ?? '')?.[0]
+  if (!nativeBooks) throw new Error('/reader names no content-hashed native-books module')
+  files['lab/library_2/catalogue.js'] = stampNativeBooks(files['lab/library_2/catalogue.js'], [nativeBooks])
   const { files: stamped } = stampTags(stampBuild(files, stamp).files, [...entries], stamp)
 
   const pages = await workerPages(appRoot)
