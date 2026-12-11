@@ -5,7 +5,8 @@
  * 7.1, 5.4, 9.2a-phone). The order and the type stay, title · pill; the title is the part that gives way, cut with "…".
  *
  * On the state page server (scripts/reader-states/serve.mjs) with the built books and /api stubbed, in Chromium with
- * the iPhone's viewport and touch, at 390 × 844 and 360 × 780, Notes from Underground, Part 1, chapter 1:
+ * the iPhone's viewport and touch, at 390 × 844, 360 × 780 and 308 × 667 (Anders's iPhone in Safari; owner ruling 11 Dec
+ * 2026: the title may go down to "Notes…" so the chapter stays whole lit), Notes from Underground, Part 1, chapter 1:
  *   1. lit (the bar as the reader opens), quiet (after a page turn) and lit again (a press on the quiet bar), the pill
  *      reads "Part 1, Chapter 1" whole, and the title is cut (its text wider than its box);
  *   2. nothing overlaps: title, dot and pill stand in that order, the pill's words end before ▶ (lit) or the bar's
@@ -60,7 +61,7 @@ async function bar(page) {
 
 const browser = await chromium.launch()
 try {
-  for (const [width, height] of [[390, 844], [360, 780]]) {
+  for (const [width, height] of [[390, 844], [360, 780], [308, 667]]) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' })
     await context.route('**/api/**', route => route.fulfill({ status: 404, body: '' }))
     const page = await context.newPage()

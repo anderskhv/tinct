@@ -251,7 +251,20 @@ export function NrHeader(props: NrHeaderProps) {
     fonts.addEventListener('loadingdone', loaded)
     return () => fonts.removeEventListener('loadingdone', loaded)
   }, [phone])
-  useLayoutEffect(() => { setPillCut(null) }, [pill?.name, pillRoom, pillFonts, shownQuiet])
+  // The title's least room on the phone (owner ruling, Anders, 11 Dec 2026): its first word with "…" ("Notes…") or 48 px,
+  // whichever is smaller, before the chapter's name is cut (core/styles.css --nr-phone-title-least).
+  useLayoutEffect(() => {
+    const header = ref.current
+    const title = header?.querySelector<HTMLElement>('.nr-header-title')
+    if (!phone || !header || !title) return
+    const first = (props.title || '').trim().split(/\s+/)[0] ?? ''
+    const context = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d')
+    if (!first || !context) { header.style.removeProperty('--nr-phone-title-least'); return }
+    context.font = getComputedStyle(title).font
+    const word = Math.ceil(context.measureText(`${first}…`).width)
+    header.style.setProperty('--nr-phone-title-least', `${Math.min(48, word)}px`)
+  }, [phone, props.title, pillFonts])
+  useLayoutEffect(() => { setPillCut(null) }, [pill?.name, pillRoom, pillFonts, shownQuiet, props.title])
   // Measured only when the name, its cut, the window or the bar's other contents change (speed pass, 10 Dec 2026): run
   // after every render, its read of the pill's widths forced a layout on each of the reader's renders (about 330 ms of a
   // throttled phone's open, and part of every page turn and panel).
