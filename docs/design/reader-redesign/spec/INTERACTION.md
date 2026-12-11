@@ -410,7 +410,7 @@ Each row is something the owner's decisions and the frames do not redefine. Buil
 
 ## 24. Phone copy added by the owner's rulings of 11 Dec 2026
 
-The words these rulings put on the phone (DESIGN-RULES.md 10.7–10.10), as the reader shows them:
+The words these rulings put on the phone (DESIGN-RULES.md 10.1, 10.5, 10.6a and 10.7), as the reader shows them:
 
 | Where | Words |
 |---|---|
