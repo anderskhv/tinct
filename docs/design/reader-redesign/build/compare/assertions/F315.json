@@ -204,10 +204,10 @@
    }
   },
   {
-   "name": "top bar in the panel's colour while the panel is open (rule 9.2c) [owner round 1, 9 Dec 2026]",
+   "name": "top bar closed beside the docked chat: not painted, the room shows through [owner rulings 11 Dec 2026, merged in release/bundle-11dec: the docked chat is no panel from the bar (10.4a), so the bar is closed (9.2a)]",
    "selector": "[data-testid=\"nr-header\"]",
    "style": {
-    "background-color": "token:nr-bar"
+    "background-color": "rgba(0, 0, 0, 0)"
    }
   },
   {
