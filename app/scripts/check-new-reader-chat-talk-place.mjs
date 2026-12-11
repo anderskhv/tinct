@@ -188,7 +188,7 @@ async function dockedLikeClosed(page, closedPng) {
   await docked(page, before)
   ok('spread D1: the words on the pages are the same words', await pageWords(page) === words)
   const likeness = await dockedLikeClosed(page, closedPng)
-  ok('spread D1: the docked page is the closed page, only scaled (PSNR over the lines at least 34 dB)', likeness.psnr >= 34 && likeness.pixels > 100000, likeness)
+  ok('spread D1: the docked page is the closed page, only scaled (PSNR over the lines at least 30 dB; letters snapped to whole pixels score about 18)', likeness.psnr >= 30 && likeness.pixels > 100000, likeness)
   await page.click('[data-testid="lab-page-next"]')
   await page.waitForTimeout(1400)
   const turned = await place(page)

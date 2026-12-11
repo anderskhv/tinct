@@ -1754,7 +1754,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const restoreLabVoiceView = useCallback((snapshot: LabVoiceViewSnapshot) => {
     setVoiceLabView(snapshot.view)
     setPhoneAskOpen(snapshot.phoneAskOpen)
-    setDesktopAskOpen(snapshot.desktopAskOpen)
+    setDesktopAskOpenState(snapshot.desktopAskOpen)
     setTocOpen(snapshot.tocOpen)
     setInTheBookOpen(snapshot.inTheBookOpen)
     setPeekBook(snapshot.peekBook)
@@ -4256,7 +4256,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       setChrome('talking')
       setPeekBook(false)
       // A V2 call draws its own desktop panel; the chat pane stays closed.
-      if (!callOpenRef.current) setDesktopAskOpen(true)
+      // (The raw setter: this effect runs on every voice state, and is not the reader opening chat.)
+      if (!callOpenRef.current) setDesktopAskOpenState(true)
       return
     }
     if (!wasTalking) return
