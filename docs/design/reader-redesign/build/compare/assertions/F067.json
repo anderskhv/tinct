@@ -65,11 +65,11 @@
    }
   },
   {
-   "name": "edition in the top bar [owner round 1, 9 Dec 2026]",
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: 30 px from ▶]",
    "selector": "[data-testid=\"nr-header-edition\"]",
    "text": "Original · 1851 ∨",
    "box": {
-    "x": 1159.1,
+    "x": 1173.1,
     "y": 18.5,
     "width": 104.5,
     "height": 19
@@ -251,7 +251,7 @@
    }
   },
   {
-   "name": "the More list [owner ruling 10 Dec 2026]",
+   "name": "the More list [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-more\"]",
    "attrs": {
     "data-compare": "anchored",
@@ -262,7 +262,7 @@
     "x": 244.5,
     "y": 431.5,
     "width": 300,
-    "height": 267.9
+    "height": 218.5
    }
   },
   {
@@ -353,9 +353,9 @@
    "text": "⁂"
   },
   {
-   "name": "More row Evaluate",
+   "name": "More row Fact check [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-more-row\"][data-row=\"evaluate\"]",
-   "text": "⁂ Evaluate Does it still hold? Searches the web"
+   "text": "⁂ Fact check Does it still hold? Searches the web"
   },
   {
    "name": "More row Counterpoint",
@@ -373,9 +373,9 @@
    "text": "Share as image A card with the passage and the book"
   },
   {
-   "name": "More row Define",
+   "name": "no Define row for more than one word (rule 11.2) [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-more-row\"][data-row=\"define\"]",
-   "text": "Define One word at a time"
+   "count": 0
   },
   {
    "name": "no Show page in More on a library book (rule 11.2) [owner ruling 10 Dec 2026]",

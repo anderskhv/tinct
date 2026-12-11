@@ -96,6 +96,8 @@ export function NrBibleContents(props: NrBibleContentsProps) {
     return null
   }, [tree, current])
   const [view, setView] = useState<View>(() => here ? { level: 'book', ...here } : { level: 'top' })
+  // The phone's one list: the book whose chapters stand at its top (null: the reader's own book).
+  const [phoneBook, setPhoneBook] = useState<{ t: number; g: number; b: number } | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const place = bibleChapterLabel(titles.get(current) ?? '')
 
@@ -115,7 +117,7 @@ export function NrBibleContents(props: NrBibleContentsProps) {
     if (!list) return
     // A list that fits is drawn without the fade at its foot (F118: the last group in full ink).
     list.dataset.fits = list.scrollHeight <= list.clientHeight + 1 ? '1' : '0'
-    if (view.level !== 'book' || !holds(view)) { list.scrollTop = 0; list.dataset.top = '1'; return }
+    if (view.level !== 'book' || !holds(view) || (phone && phoneBook)) { list.scrollTop = 0; list.dataset.top = '1'; return }
     const book = tree[view.t].groups[view.g].books[view.b]
     const index = book.chapters.indexOf(current)
     const first = Math.max(0, index - (phone ? 7 : 5))
@@ -123,7 +125,7 @@ export function NrBibleContents(props: NrBibleContentsProps) {
     list.scrollTop = row && first > 0 ? Math.max(0, row.offsetTop - 12) : 0
     list.dataset.top = list.scrollTop > 0 ? '0' : '1'
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, tree, current, phone, lines])
+  }, [view, tree, current, phone, lines, phoneBook])
 
   // A long first line is cut at a word, "…" after it and its ✓ kept, to the room the desktop row leaves before the place's
   // percentage (F121, F123: "…Solomon, which… ✓", "…the burden…"); the phone cuts at the letter as CSS does (F126).
@@ -171,7 +173,9 @@ export function NrBibleContents(props: NrBibleContentsProps) {
       crumbs.push({ label: book.name, shown: book.name, go: view })
     }
   }
-  const showPlace = !!here && !(view.level === 'book' && holds(view))
+  // The phone has no way-back link (owner ruling 11 Dec 2026: "remove the 'back to Proverbs 30' link entirely"); the
+  // pill above names the place, and contents opens at it.
+  const showPlace = !phone && !!here && !(view.level === 'book' && holds(view))
   const crumbLine = <div className="nr-bc-crumb">
     {crumbs.map((crumb, index) => <span key={crumb.label + index} className="nr-bc-crumb-item">
       {index > 0 && <i aria-hidden="true">›</i>}
@@ -179,9 +183,7 @@ export function NrBibleContents(props: NrBibleContentsProps) {
         aria-current={index === crumbs.length - 1 ? 'location' : undefined} onClick={() => setView(crumb.go)}>{crumb.shown}</button>
     </span>)}
     {showPlace && here && <button type="button" className="nr-bc-place" data-testid="nr-contents-your-place" onClick={() => setView({ level: 'book', ...here })}>
-      {phone ? <>↩ <b>{place}</b></> : (() => {
-        return <>{t('nr.bible.yourPlace')} · <b>{place}</b> ↩</>
-      })()}
+      {t('nr.bible.yourPlace')} · <b>{place}</b> ↩
     </button>}
   </div>
 
@@ -210,9 +212,11 @@ export function NrBibleContents(props: NrBibleContentsProps) {
         data-testid="nr-contents-row" data-chapter={number} data-label={label} aria-current={isCurrent ? 'true' : undefined}
         onPointerEnter={() => props.onWarmChapter(number)} onClick={() => props.onSelectChapter(number)}>
         <span className="nr-bc-no" data-testid="nr-contents-row-number">{local}</span>
-        {/* The phone cuts a long line at the letter, "…" in CSS, the ✓ with it (F126, F127): designed clipping, and where the
-            ✓ is cut its box lies on the line's end (COMPARE.md § 9, data-audit). */}
-        <span className="nr-bc-tt" data-audit="clip-ok"><span data-testid="nr-contents-row-title">{cuts[String(number)] ?? label}</span>{isRead && <span className="nr-bc-tick" data-testid="nr-contents-row-tick" data-audit="over-ok">✓</span>}</span>
+        {/* The phone cuts a long line at the letter, "…" in CSS (F126, F127): designed clipping (COMPARE.md § 9, data-audit).
+            The ✓ stands after the cut, never inside it, so every read chapter shows one (owner, 11 Dec 2026: "✓ on only
+            some"). */}
+        <span className="nr-bc-tt" data-audit="clip-ok"><span data-testid="nr-contents-row-title">{cuts[String(number)] ?? label}</span></span>
+        {isRead && <span className="nr-bc-tick" data-testid="nr-contents-row-tick">✓</span>}
         <NrMarkCounts marks={marksOf([number])} />
         <span className="nr-bc-fo">{isCurrent && <span data-testid="nr-contents-row-percent">{props.percent}%</span>}</span>
       </button>
@@ -229,7 +233,7 @@ export function NrBibleContents(props: NrBibleContentsProps) {
         const read = readOf(book.chapters)
         const isCurrent = holds({ t: view.t, g: view.g, b })
         const all = read === book.chapters.length
-        const status = isCurrent ? <b>{place}</b> : all ? t('nr.bible.read') : read ? t('nr.bible.someRead', { n: read, total: book.chapters.length }) : t('nr.bible.chapters', { n: book.chapters.length })
+        const status = isCurrent ? <b>{place}</b> : all ? t('nr.bible.read') : read ? t('nr.bible.chaptersOfRead', { n: read, total: book.chapters.length }) : t('nr.bible.chapters', { n: book.chapters.length })
         return <button type="button" key={book.name} className={`nr-bc-row${all ? ' is-read' : ''}${isCurrent ? ' is-current' : ''}`} data-testid="nr-contents-row" data-label={book.name}
           aria-current={isCurrent ? 'true' : undefined} onClick={() => setView({ level: 'book', t: view.t, g: view.g, b })}>
           <span className="nr-bc-name">{book.name}</span>
@@ -255,18 +259,77 @@ export function NrBibleContents(props: NrBibleContentsProps) {
           <span data-testid="nr-contents-heading-count">{t('nr.bible.books', { n: testament.groups.reduce((sum, group) => sum + group.books.length, 0) })}</span></div>
         {testament.groups.map((group, gi) => {
           const isCurrent = holds({ t: ti, g: gi })
-          const booksRead = group.books.filter(book => readOf(book.chapters) === book.chapters.length).length
+          // Counted in chapters, as a book's row and a book's head count them (owner, 11 Dec 2026: "Gospels 1 of 4 read"
+          // counted only books with every chapter read, so History showed nothing while Acts inside said "23 of 28 read").
+          const groupChapters = allChapters(group)
+          const chaptersRead = readOf(groupChapters)
+          const groupStatus = chaptersRead === groupChapters.length ? t('nr.bible.read') : chaptersRead ? t('nr.bible.chaptersOfRead', { n: chaptersRead, total: groupChapters.length }) : ''
           return <button type="button" key={group.name} className={`nr-bc-row is-group${isCurrent ? ' is-current' : ''}`} data-testid="nr-contents-row" data-label={group.name}
             aria-current={isCurrent ? 'true' : undefined} onClick={() => setView({ level: 'group', t: ti, g: gi })}>
             <span className="nr-bc-name">{group.name}</span>
             <NrMarkCounts marks={marksOf(allChapters(group))} />
             <i className="nr-bc-range" data-testid="nr-contents-row-range">{range(group)}</i>
-            <span className={`nr-bc-status${isCurrent ? ' is-place' : ''}`} data-testid="nr-contents-row-status">{isCurrent ? <b>{place}</b> : booksRead ? t('nr.bible.someRead', { n: booksRead, total: group.books.length }) : ''}</span>
+            <span className={`nr-bc-status${isCurrent ? ' is-place' : ''}`} data-testid="nr-contents-row-status">{isCurrent ? <b>{place}</b> : groupStatus}</span>
             <span className="nr-bc-chev" aria-hidden="true">›</span>
           </button>
         })}
       </section>)}
     </>
+  }
+
+  // ── The phone: one list (owner ruling 11 Dec 2026, mock-up "a": "the current book's chapters first, then all books
+  // grouped by Old/New Testament in one scroll"; "that list also needs to show highlights and notes for each line").
+  // No groups, no crumbs, no "other books", no way-back link: a book's row shows its chapters here, at the top. ───────
+  if (phone) {
+    const shown = phoneBook ?? (here ? { t: here.t, g: here.g, b: here.b } : null)
+    const book = shown ? tree[shown.t]?.groups[shown.g]?.books[shown.b] : null
+    const books = tree.map((testament, ti) => ({ testament, ti, books: testament.groups.flatMap((group, gi) => group.books.map((entry, bi) => ({ entry, key: { t: ti, g: gi, b: bi } }))) }))
+    const status = (chapters: readonly number[], isCurrent: boolean) => {
+      const read = readOf(chapters)
+      if (isCurrent) return <b>{place}</b>
+      return read === chapters.length ? t('nr.bible.read') : read ? t('nr.bible.chaptersOfRead', { n: read, total: chapters.length }) : t('nr.bible.chapters', { n: chapters.length })
+    }
+    return <div className="nr-c-lst nr-bc-lst is-flat" ref={listRef} data-testid="nr-bible-list"
+      onScroll={event => { event.currentTarget.dataset.top = event.currentTarget.scrollTop > 0 ? '0' : '1' }}>
+      <div className="nr-c-lin">
+        {book && <>
+          <div className="nr-bc-heading is-book" data-testid="nr-contents-book-head"><h3 data-testid="nr-contents-book-title">{book.name}</h3>
+            <span data-testid="nr-contents-book-count">{status(book.chapters, false)}</span></div>
+          {book.chapters.map(number => {
+            const title = titles.get(number) ?? ''
+            const local = bibleTitleParts(title)?.number ?? number
+            const label = lines?.[String(number)] ?? bibleChapterLabel(title)
+            const isRead = finished.has(number)
+            const isCurrent = number === current
+            return <button type="button" key={number} className={`nr-bc-ch${isRead ? ' is-read' : ''}${isCurrent ? ' is-current' : ''}`}
+              data-testid="nr-contents-row" data-chapter={number} data-label={label} aria-current={isCurrent ? 'true' : undefined}
+              onPointerEnter={() => props.onWarmChapter(number)} onClick={() => props.onSelectChapter(number)}>
+              <span className="nr-bc-no" data-testid="nr-contents-row-number">{local}</span>
+              <span className="nr-bc-tt" data-audit="clip-ok"><span data-testid="nr-contents-row-title">{label}</span></span>
+              {isRead && <span className="nr-bc-tick" data-testid="nr-contents-row-tick">✓</span>}
+              <NrMarkCounts marks={marksOf([number])} />
+              <span className="nr-bc-fo">{isCurrent && <span data-testid="nr-contents-row-percent">{props.percent}%</span>}</span>
+            </button>
+          })}
+        </>}
+        <div className="nr-bc-front">{props.front}</div>
+        {books.map(({ testament, ti, books: list }) => <section key={testament.name} className="nr-bc-testament">
+          <div className="nr-bc-heading"><h3 data-testid="nr-contents-heading">{testament.name}</h3>
+            <span data-testid="nr-contents-heading-count">{t('nr.bible.books', { n: list.length })}</span></div>
+          {list.map(({ entry, key }) => {
+            const isCurrent = holds(key)
+            const isShown = !!shown && shown.t === key.t && shown.g === key.g && shown.b === key.b
+            return <button type="button" key={entry.name} className={`nr-bc-row${readOf(entry.chapters) === entry.chapters.length ? ' is-read' : ''}${isCurrent ? ' is-current' : ''}`}
+              data-testid="nr-contents-row" data-label={entry.name} aria-current={isCurrent && !(isShown && book?.chapters.includes(current)) ? 'true' : undefined} aria-expanded={isShown}
+              onClick={() => setPhoneBook(holds(key) ? null : key)}>
+              <span className="nr-bc-name">{entry.name}</span>
+              <NrMarkCounts marks={marksOf(entry.chapters)} />
+              <span className={`nr-bc-status${isCurrent ? ' is-place' : ''}`} data-testid="nr-contents-row-status">{status(entry.chapters, isCurrent)}</span>
+            </button>
+          })}
+        </section>)}
+      </div>
+    </div>
   }
 
   return <>

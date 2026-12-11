@@ -55,9 +55,11 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-panel.is-desktop { z-index: 61; }
 /* The control whose panel is open: ink. */
 [data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop [aria-expanded="true"] { color: var(--nr-ink); opacity: 1; }
-/* The phone: the open pill and the open t are ringed (F113, F157); the bar stays the page's paper. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill[aria-expanded="true"] { background: var(--nr-paper); box-shadow: 0 0 0 1px rgba(32,26,19,.18); }
-[data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill[aria-expanded="true"] { background: var(--nr-bubble-pill); box-shadow: none; } /* F116 */
+/* The phone: the open t is ringed (F157); the bar stays the page's paper. */
+/* The pill of the contents that are open keeps its own quiet fill; no white pill with a ring (owner ruling 11 Dec 2026:
+   "the white pill marking the current item looks weird"). Its chevron, turned up, in the accent is the one mark. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill[aria-expanded="true"] { box-shadow: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill[aria-expanded="true"] .nr-pill-chevron { color: var(--nr-accent); }
 /* Only while the t menu itself drops from the bar: no ring, the t turns bold, in ink (T1, owner ruling 9 Dec 2026 (owner round 1)). A card opened from
    it leaves the t plain (F152–F154, F165, F166). */
 [data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t[aria-expanded="true"] { font-weight: 700; color: var(--nr-ink); }
@@ -67,11 +69,13 @@
    browser restyle the whole page on every panel open and close (about 70 ms on a throttled phone; speed pass, 10 Dec 2026).
    :where() keeps the universal's zero specificity, so the cascade is unchanged. */
 [data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.is-phone > :where(.nr-header-back, .nr-header-line, .nr-header-icons) { opacity: 1; }
-/* The t menu hangs from the bar as one surface (W1, owner ruling 9 Dec 2026 (owner round 1)): the bar's hairline stops where the menu's curved join
-   begins, 232 + 16 px from the right edge. */
+/* The t menu hangs from the bar as one surface (W1, owner ruling 9 Dec 2026 (owner round 1)): the bar's hairline runs on
+   into the menu's curved join. The bar stands over the join's first row, so the curve shows from the row under it, some
+   5 px in: the line runs that far into the join's box (232 + 10 px from the right edge), and line and curve meet with
+   no step (owner, 11 Dec 2026, a close-up of the join on a real iPhone: "the edge line is mixed up at the curve"). */
 [data-new-reader="1"][data-nr-open~="drop"]:not([data-nr-open~="full"]) .lab.lab[data-new-reader="1"] .nr-header.is-phone {
   box-shadow: none;
-  background: linear-gradient(var(--nr-bar-line), var(--nr-bar-line)) left bottom / calc(100% - var(--nr-tm-phone-w) - 16px) 1px no-repeat, var(--nr-bar);
+  background: linear-gradient(var(--nr-bar-line), var(--nr-bar-line)) left bottom / calc(100% - var(--nr-tm-phone-w) - 10px) 1px no-repeat, var(--nr-bar);
 }
 
 /* ── Phone panels: the drop under the bar and the bottom card (rules 7.5, 7.6; measurements § 3) ───────────────── */
@@ -206,7 +210,9 @@
 
 /* Contents on the phone: the whole page under the bar (rule 7.6; F113) */
 [data-new-reader="1"] .nr-c.is-phone .nr-c-switch { height: 46px; padding: 0 12px 0 22px; gap: 22px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-c-tab.is-on::after { bottom: -13.5px; }
+/* The open tab's rule stands on the tab bar's own foot; at -13.5 px it fell across the crumb line under it ("Bible ›
+   New Test.", owner, 11 Dec 2026). */
+[data-new-reader="1"] .nr-c.is-phone .nr-c-tab.is-on::after { bottom: -1px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-switch.is-search { padding: 0 12px 0 18px; gap: 12px; }
 /* The phone's search row (F314): the ← in the meta grey, the field 29px after it. */
 [data-new-reader="1"] .nr-c.is-phone .nr-c-switch.is-search .nr-c-back { color: var(--nr-meta); }
@@ -516,7 +522,8 @@
 [data-new-reader="1"] .nr-c-row.is-current::before { left: -11px; margin-top: -6px; width: 2.5px; height: 12px; }
 [data-new-reader="1"] .nr-c-fm { padding-bottom: 6px; margin-bottom: 6px; }
 /* The marks: quiet, the hint grey at the menu's small size, tabular figures; a count of zero is not drawn. */
-[data-new-reader="1"] .nr-c-mk { flex: none; display: inline-flex; align-items: center; gap: 8px; margin-left: 10px; font: 400 var(--nr-menu-type-small)/1 var(--nr-font-ui); font-variant-numeric: tabular-nums; color: var(--nr-hint); }
+[data-new-reader="1"] .nr-c-mk { flex: none; display: inline-flex; align-items: baseline; gap: 0; margin-left: 10px; font: italic 400 var(--nr-menu-type-small)/1 var(--nr-font-book); font-variant-numeric: lining-nums; color: var(--nr-hint); white-space: nowrap; }
+[data-new-reader="1"] .nr-c-mk-sep { white-space: pre; }
 [data-new-reader="1"] .nr-c-mkn { display: inline-flex; align-items: center; gap: 2px; }
 [data-new-reader="1"] .nr-c-mkn > svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 [data-new-reader="1"] .nr-c-quiet { margin: 10px 4px 0; font-size: var(--nr-menu-type-book); }
@@ -569,3 +576,32 @@
 [data-new-reader="1"] .nr-c.is-phone .nr-c-hit-text { font-size: var(--nr-menu-type-book); }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-field input { font-size: 15px; }
 [data-new-reader="1"] .nr-c-mkn > svg.is-highlight { fill: currentColor; fill-opacity: .45; stroke: none; }
+
+/* Notes & highlights on the phone, quieter (owner ruling 11 Dec 2026: "too much going on"): the chapter head names what
+   it holds in words, italic like the contents' counts; no page reference on each entry (the chapter head already says
+   where it is, and the Bible's running page numbers ran to five figures). */
+[data-new-reader="1"] .nr-c.is-phone .nr-c-nhcount { font: italic 400 14px var(--nr-font-book); font-variant-numeric: lining-nums; color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-c.is-phone .nr-c-go { display: none; }
+
+/* Profile (the account cards, src/cards) in the new reader: drawn in the reader's own surfaces, type and corners, like
+   every other panel, not as a grey-and-white settings app (owner ruling 11 Dec 2026: "its card looks jarring compared
+   to every other panel"). The cards' own tokens are mapped to the reader's for each theme (Light, White, Book, Dark,
+   e-ink follow from the tokens); nothing about what the cards show or do changes. */
+[data-new-reader="1"] .tcards.tcards {
+  --tc-ground: var(--nr-bar);
+  --tc-cell: var(--nr-paper);
+  --tc-ink: var(--nr-ink);
+  --tc-sec: var(--nr-meta);
+  --tc-ter: var(--nr-hint);
+  --tc-sep: var(--nr-panel-line);
+  --tc-track: var(--nr-field-line);
+  --tc-bar: var(--nr-meta);
+  --tc-fill: var(--nr-accent);
+  --tc-seg: var(--nr-panel-line);
+  --tc-thumb: var(--nr-paper);
+  --tc-disc: var(--nr-panel-line);
+  --tc-sans: var(--nr-font-ui);
+  --tc-play: var(--nr-font-book);
+}
+[data-new-reader="1"] .tcards.tcards .tc-card { --tc-radius: var(--nr-r-sheet-tool); box-shadow: var(--nr-sh-sheet); }
+[data-new-reader="1"] .tcards.tcards .tc-scrim { background: var(--nr-scrim-sheet); }

@@ -85,32 +85,32 @@
    }
   },
   {
-   "name": "drawn initial",
+   "name": "drawn initial [owner ruling 11 Dec 2026: the initial spans its lines, rule 2.8]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
     "y": 227,
-    "width": 62,
-    "height": 62
+    "width": 69.5,
+    "height": 69.5
    }
   },
   {
    "name": "primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ Primer · Summary",
+   "text": "Primer · Summary",
    "box": {
     "width": 338,
     "height": 21
    }
   },
   {
-   "name": "catch-up card",
+   "name": "catch-up card [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]",
    "box": {
     "x": 0,
-    "y": 626.5,
+    "y": 629.5,
     "width": 390,
-    "height": 217.5
+    "height": 214.5
    }
   },
   {
@@ -153,9 +153,9 @@
    "domText": "⁂ Catch me up"
   },
   {
-   "name": "close (×)",
+   "name": "no × on the phone's card: it is swiped down (rule 7.5a) [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-card-close\"]",
-   "text": "×"
+   "count": 0
   },
   {
    "name": "the ask field",

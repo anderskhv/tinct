@@ -223,8 +223,8 @@ html[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-s
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-compare-cell:first-child > .lab-hearing-line:first-child::before {
   content: '';
   float: left;
-  width: calc(var(--nr-dc-spread, 71px) * 1.15 * var(--nr-scale));
-  height: calc((71px + 8px) * var(--nr-scale));
+  width: calc(var(--dc) * 1.15 * var(--nr-scale));
+  height: calc((var(--dc) + var(--dt)) * var(--nr-scale));
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child,
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-compare-cell:first-child > .lab-hearing-line:first-child { text-indent: 0; }
@@ -240,8 +240,8 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .n
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > .lab-hearing-line::before {
   content: '';
   float: left;
-  width: calc(71px * 1.15 * var(--nr-scale));
-  height: calc((71px + 8px) * var(--nr-scale));
+  width: calc(var(--dc) * 1.15 * var(--nr-scale));
+  height: calc((var(--dc) + var(--dt)) * var(--nr-scale));
 }
 /* The two text blocks (NrCompareRegions): exactly the spread's. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-compare-region {
@@ -256,36 +256,9 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .n
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-compare-region.is-right { left: calc(50% + var(--desktop-gutter) / 2); }
 /* Page labels in the running heads' place: 14px small caps, 18px high (measurements.md "Compare"). */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-running-head { font-size: 14px; height: 18px; line-height: 18px; }
-/* One folio, centred under the gutter. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-page.is-left .nr-folio { transform: translateX(50%); }
-/* The left page's shape (its dip into the gutter, realism/styles.css) clipped the folio at the fold ("1,(", read-through
-   bug 10): in Compare the left page's clip runs on past the fold in the folio's band, and the page stands over the
-   right-hand page so the folio's right half is drawn. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"]:not([data-eink="true"]) .nr-page.is-left {
-  clip-path: polygon(0 0, 88% 0, 93% .3px, 96% .9px, 98% 1.7px, 99.3% 2.5px, 100% 3px, 100% calc(100% - var(--nr-folio-y, 20px) - 24px), 150% calc(100% - var(--nr-folio-y, 20px) - 24px), 150% 100%, 0 100%);
-}
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-page.is-left { z-index: 1; overflow: visible; }
-/* The paragraph marks: "¶n" at the top of each paragraph that opens on the spread, either side of the fold
-   (boxes 34px wide at x 676 and 730 on a 1440 window), 13px figures. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-book.is-aligned-compare .lab-hearing-line[data-nr-number]:not([data-nr-resumed]),
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-book.is-aligned-compare .lab-book-col-compare > .lab-hearing-line[data-nr-number] { position: relative; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-book.is-aligned-compare .lab-book-col:first-child .lab-hearing-line[data-nr-number]:not([data-nr-resumed])::after,
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-book.is-aligned-compare .lab-book-col-compare > .lab-hearing-line[data-nr-number][data-compare-from="0"]::after {
-  content: '¶' attr(data-nr-number);
-  position: absolute;
-  top: 9px;
-  width: 34px;
-  height: 13px;
-  font: 400 13px / 13px var(--nr-font-book);
-  font-variant-numeric: oldstyle-nums;
-  letter-spacing: 0;
-  text-indent: 0;
-  color: var(--nr-meta);
-  opacity: .7;
-  pointer-events: none;
-}
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-book.is-aligned-compare .lab-book-col:first-child .lab-hearing-line[data-nr-number]:not([data-nr-resumed])::after { right: -40px; text-align: right; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-book.is-aligned-compare .lab-book-col-compare > .lab-hearing-line[data-nr-number][data-compare-from="0"]::after { left: -40px; text-align: left; }
+/* A folio at the foot of each page, the same number on both (owner ruling 11 Dec 2026: "page number at the foot of
+   both pages, like spread folios"; it was one folio under the gutter, and a ¶ number either side of the fold, removed
+   by the same ruling). The folio is the spread's own (.nr-folio, core/styles.css). */
 
 /* ── A PDF converting, or a scan that cannot become a Tinct book (F330, F331; the reference's .prep8) ─────────── */
 [data-new-reader="1"] .lab.nr-pdf-status-root { min-height: 100vh; }

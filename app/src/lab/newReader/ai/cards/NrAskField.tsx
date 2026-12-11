@@ -6,9 +6,16 @@
  * The field is a textarea with the placeholder, as production's follow-up field (`PhoneFollow`,
  * marginPhone/LabPhoneCard.tsx): Enter sends, Shift+Enter breaks the line, it grows with the text. Free reading mode
  * offers no dictation or Talk, as production.
+ *
+ * Owner rulings 11 Dec 2026: what is typed stands upright (only the placeholder is italic); a field that opens to be
+ * typed in (Ask) has the caret at once, at the end of anything already in it (type-to-ask's first letter); while the
+ * microphone records, its three buttons become two, a clear stop and send: stop ends the dictation and leaves its
+ * words in the field, send ends it and sends them as soon as they are in. The words show in the field as the dictation
+ * gives them (the browser's own recognition gives them while the reader speaks).
  */
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
+import type { ReaderCopyKey } from '../../../../i18n/readerCopy'
 import { FREE_MODE } from '../../../freeMode/freeModeContext'
 import type { NrAskFieldProps } from '../seam'
 
@@ -17,6 +24,15 @@ export function NrMicIcon() {
 }
 export function NrTalkIcon() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M7 9v6M12 6v12M17 9v6" /></svg>
+}
+export function NrStopIcon() {
+  return <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" /></svg>
+}
+/** Put the caret at the end of a field (focus alone leaves it where the browser last had it, often the start). */
+export function nrCaretToEnd(el: HTMLTextAreaElement | HTMLInputElement) {
+  el.focus({ preventScroll: true })
+  const end = el.value.length
+  try { el.setSelectionRange(end, end) } catch { /* not a text field */ }
 }
 export function NrSendIcon() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" /></svg>
@@ -30,7 +46,8 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
 }) {
   const t = useReaderText()
   const field = useRef<HTMLTextAreaElement>(null)
-  const shownPlaceholder = placeholder ?? t('card.followPlaceholder')
+  const recordingNow = !FREE_MODE && !!onMic && micOn
+  const shownPlaceholder = recordingNow ? t('nr.dict.listening') : placeholder ?? t('card.followPlaceholder')
   // The field grows with what is typed, from one line; the frame's single line is its resting height (CSS min-height).
   useLayoutEffect(() => {
     const el = field.current
@@ -39,8 +56,10 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
     // border-box: the content's height plus the two 1px borders; CSS min-height keeps one line's height.
     el.style.height = `${Math.min(120, el.scrollHeight + 2)}px`
   }, [value, big]) // a field that stops being big (a guest's kept question, F277) is measured again
+  // The card it stands in may still be hidden while it finds its place: NrAiCard puts the caret here once it is shown
+  // (data-nr-autofocus). Here for a field that is already visible.
   useLayoutEffect(() => {
-    if (autoFocus) field.current?.focus({ preventScroll: true })
+    if (autoFocus && field.current) nrCaretToEnd(field.current)
   }, [autoFocus])
   const send = () => {
     const text = value.trim()
@@ -49,23 +68,42 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
   }
   const mic = FREE_MODE ? undefined : onMic
   const talk = FREE_MODE ? undefined : onTalk
-  return <div className={`nr-ask${big ? ' is-big' : ''}`} onClick={event => { if (!(event.target as Element).closest?.('button')) field.current?.focus({ preventScroll: true }) }}>
+  // Send pressed while dictating: the dictation ends, and its words are sent once they are in the field.
+  const sendAfterMic = useRef(false)
+  const latest = useRef({ value, disabled, onSend })
+  latest.current = { value, disabled, onSend }
+  useEffect(() => {
+    if (micOn || !sendAfterMic.current) return
+    sendAfterMic.current = false
+    const { value: text, disabled: off, onSend: sendNow } = latest.current
+    if (text.trim() && !off) sendNow(text.trim())
+  }, [micOn, value])
+  const recording = recordingNow
+  return <div className={`nr-ask${big ? ' is-big' : ''}${recording ? ' is-recording' : ''}`} onClick={event => { if (!(event.target as Element).closest?.('button')) field.current?.focus({ preventScroll: true }) }}>
     <textarea
       ref={field}
+      data-nr-autofocus={autoFocus ? '' : undefined}
       className="nr-ask-input"
       data-testid="nr-card-input"
       rows={1}
       autoComplete="off"
       enterKeyHint="send"
       placeholder={shownPlaceholder}
-      aria-label={label ?? shownPlaceholder}
+      aria-label={label ?? placeholder ?? t('card.followPlaceholder')}
       value={value}
       onChange={event => onChange(event.target.value)}
       onKeyDown={event => {
         if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send() }
       }}
     />
-    <span className="nr-ask-buttons">
+    {recording ? <span className="nr-ask-buttons">
+      <button type="button" className="nr-ask-button is-stop" data-testid="nr-card-input-button" data-button="stop"
+        aria-label={t('nr.ai.stopDictation' as ReaderCopyKey)} aria-pressed="true"
+        onPointerDown={event => event.preventDefault()} onClick={mic}><NrStopIcon /></button>
+      <button type="button" className="nr-ask-button" data-testid="nr-card-input-button" data-button="send"
+        aria-label={t('card.send')}
+        onPointerDown={event => event.preventDefault()} onClick={() => { sendAfterMic.current = true; mic?.() }}><NrSendIcon /></button>
+    </span> : <span className="nr-ask-buttons">
       {(mic || !FREE_MODE) && <button type="button" className="nr-ask-button" data-testid="nr-card-input-button" data-button="mic"
         aria-label={t('bar.dictate')} aria-pressed={micOn} disabled={!mic}
         onPointerDown={event => event.preventDefault()} onClick={mic}><NrMicIcon /></button>}
@@ -75,6 +113,6 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
       <button type="button" className="nr-ask-button" data-testid="nr-card-input-button" data-button="send"
         aria-label={t('card.send')} aria-disabled={!value.trim() || disabled}
         onPointerDown={event => event.preventDefault()} onClick={send}><NrSendIcon /></button>
-    </span>
+    </span>}
   </div>
 }

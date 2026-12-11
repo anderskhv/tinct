@@ -65,11 +65,11 @@
    }
   },
   {
-   "name": "edition in the top bar [owner round 1, 9 Dec 2026]",
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: 30 px from ▶]",
    "selector": "[data-testid=\"nr-header-edition\"]",
    "text": "Original · 1851 ∨",
    "box": {
-    "x": 1159.1,
+    "x": 1173.1,
     "y": 18.5,
     "width": 104.5,
     "height": 19
@@ -114,7 +114,7 @@
   {
    "name": "primer line [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ Primer · Summary",
+   "text": "Primer · Summary",
    "box": {
     "width": 744,
     "height": 21

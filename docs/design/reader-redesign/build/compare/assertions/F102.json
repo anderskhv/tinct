@@ -65,11 +65,11 @@
    }
   },
   {
-   "name": "edition in the top bar [owner round 1, 9 Dec 2026]",
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: 30 px from ▶]",
    "selector": "[data-testid=\"nr-header-edition\"]",
    "text": "Original · 1851 ∨",
    "box": {
-    "x": 1159.1,
+    "x": 1173.1,
     "y": 18.5,
     "width": 104.5,
     "height": 19
@@ -277,14 +277,14 @@
    "count": 0
   },
   {
-   "name": "ask card [book margins, 10 Dec 2026]",
+   "name": "ask card [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"]",
    "attrs": {
     "data-compare": "anchored",
-    "data-anchor-line": "last"
+    "data-anchor-line": null
    },
    "anchored": {
-    "dy": 38
+    "dy": -135
    },
    "box": {
     "x": 762,

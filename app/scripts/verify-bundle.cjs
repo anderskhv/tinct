@@ -132,6 +132,18 @@ if (packCheck.problems.length) {
 }
 console.log(`✓ chapter packs: ${packCheck.editions} editions in ${packCheck.packs} packs; dist holds ${packCheck.total} files`)
 
+// Book text is asked for under each file's content tag (scripts/edition-versions.ts) and kept by the browser for a
+// year: every tag must name exactly the bytes dist serves, or a reader would keep old text.
+const { checkEditionVersions } = require('./check-edition-versions.cjs')
+const versionCheck = checkEditionVersions(distDir, { headScript: !androidBundle })
+if (versionCheck.problems.length) {
+  console.error('\n✗ EDITION VERSION CHECK FAILED:')
+  for (const line of versionCheck.problems.slice(0, 30)) console.error('  •', line)
+  console.error('\nRe-run `npm run build` (it writes the tags). Do NOT deploy.\n')
+  process.exit(1)
+}
+console.log(`✓ edition versions: ${versionCheck.files} files and ${versionCheck.packs} packs tagged by their content (${versionCheck.mapName})`)
+
 // The state page's harness (scripts/reader-states/, docs/design/reader-redesign/build/STATE-PAGE.md § 2)
 // never reaches dist: no page, script or stylesheet may carry its fixture global.
 const FIXTURE_GLOBAL = '__tinct' + 'Fixture'

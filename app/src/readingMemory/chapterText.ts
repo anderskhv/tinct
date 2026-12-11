@@ -1,4 +1,6 @@
 import { CHAPTER_SHARDED_EDITION_IDS } from '../data/editionShardRegistry'
+import { editionFileVersion } from '../data/editionUrls'
+import { loadEditionVersions } from '../data/editionVersions'
 import { chapterFileOf, chapterFromFile, legacyChapterFile, type ChapterFileEntry } from '../data/chapterPacks'
 import { isUserBookId } from '../lab/userBook/userBookId'
 import { registeredUserBook } from '../lab/userBook/userBookSource'
@@ -48,13 +50,20 @@ export async function loadChapterText(input: {
   }
   const fetchImpl = input.fetchImpl ?? (typeof fetch === 'function' ? (url: string) => fetch(url) : null)
   if (!fetchImpl) return null
-  const suffix = input.version ? `?v=${encodeURIComponent(input.version)}` : ''
+  // Each file under the content tag the build gives it (src/data/editionVersions.ts; a pack's from its manifest), as
+  // the reader's own loaders ask, so the copy they read serves this too; else `version`, else untagged.
+  const versions = await loadEditionVersions()
+  const tagged = (map: unknown, key: string) => {
+    const tag = editionFileVersion(map, key, input.version || '')
+    return tag ? `?v=${encodeURIComponent(tag)}` : ''
+  }
+  let packVersions: unknown = null
   const fallbackTitle = `Chapter ${input.chapterNumber}`
   const directory = `/data/editions-chapters/${input.bookId}-${input.editionKey}/`
   if ((CHAPTER_SHARDED_EDITION_IDS as readonly string[]).includes(`${input.bookId}-${input.editionKey}`)) {
     const read = async (file: string): Promise<ResolvedChapterText | null> => {
       try {
-        const res = await fetchImpl(`${directory}${file}${suffix}`)
+        const res = await fetchImpl(`${directory}${file}${tagged(packVersions, file)}`)
         if (!res.ok) return null
         const data = chapterFromFile(await res.json(), input.chapterNumber)
         const paragraphs = paragraphsOf(data)
@@ -66,8 +75,9 @@ export async function loadChapterText(input: {
     // The manifest names the file that holds the chapter (a pack, src/data/chapterPacks.ts).
     let file: string | null = null
     try {
-      const res = await fetchImpl(`${directory}manifest.json${suffix}`)
-      const manifest = res.ok ? await res.json() as { chapters?: unknown } : null
+      const res = await fetchImpl(`${directory}manifest.json${tagged(versions, `editions-chapters/${input.bookId}-${input.editionKey}/manifest.json`)}`)
+      const manifest = res.ok ? await res.json() as { chapters?: unknown; fileVersions?: unknown } : null
+      packVersions = manifest?.fileVersions ?? null
       const entry = Array.isArray(manifest?.chapters)
         ? (manifest.chapters as ChapterFileEntry[]).find(item => item?.number === input.chapterNumber)
         : undefined
@@ -79,7 +89,7 @@ export async function loadChapterText(input: {
     if (chapter) return chapter
   }
   try {
-    const res = await fetchImpl(`/data/editions/${input.bookId}-${input.editionKey}.json${suffix}`)
+    const res = await fetchImpl(`/data/editions/${input.bookId}-${input.editionKey}.json${tagged(versions, `editions/${input.bookId}-${input.editionKey}.json`)}`)
     if (!res.ok) return null
     const data = await res.json() as { chapters?: unknown }
     if (!Array.isArray(data?.chapters)) return null

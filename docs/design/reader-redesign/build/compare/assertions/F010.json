@@ -37,8 +37,8 @@
    }
   },
   {
-   "name": "still in the title page sequence (rule 15.3)",
-   "selector": "[data-testid=\"nr-title-page\"]"
+   "name": "the introduction's pages follow the title page (rule 15.3) [owner ruling 11 Dec 2026, the welcome page]",
+   "selector": "[data-testid=\"nr-intro-flow\"]"
   },
   {
    "name": "no top bar on the title page (rule 15.2)",
@@ -71,17 +71,17 @@
    }
   },
   {
-   "name": "the section head \"STRUCTURE\" (rule 15.5) (no author block above it, owner ruling 10 Dec 2026) [round 2: merged rulings]",
+   "name": "the section head \"STRUCTURE\" (rule 15.5) (no author block above it, owner ruling 10 Dec 2026) [round 2: merged rulings] [owner ruling 11 Dec 2026, the welcome page]",
    "selector": "[data-testid=\"nr-intro-section\"][data-section=\"structure\"]",
    "text": "Structure",
    "domText": "Structure",
    "style": {
-    "font-size": "13.5px",
-    "color": "token:nr-meta"
+    "font-size": "19.95px",
+    "color": "token:nr-ink"
    },
    "box": {
-    "y": 54,
-    "height": 18
+    "y": 476.2,
+    "height": 24.9
    }
   },
   {

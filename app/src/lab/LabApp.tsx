@@ -19,6 +19,7 @@ import { useDesktopDockPlacement } from './labAudioDock'
 import { isAudioHeld } from '../data/audioAvailability'
 import { useCharacterCards } from '../services/characters/useCharacterCards'
 import { useLabAutoOffline } from './useLabAutoOffline'
+import { useLabLibraryWarm } from './useLabLibraryWarm'
 import { offlineEditionKeys } from './labOfflineBook'
 import { useChapterFootnotes, type PlacedFootnote } from './labFootnotes'
 import { LabFootnote, type OpenFootnote } from './LabFootnote'
@@ -167,6 +168,7 @@ import {
   labLibraryIntroductionUrl,
   bibleEditions,
   labFontFamilyCss,
+  labFontMetrics,
   labReadingFont,
   labDesktopDefaultFontSize,
   labReadingFontSize,
@@ -218,7 +220,7 @@ import { useLabDictation } from './useLabDictation'
 import { cardInMargin, cardShownMessages } from './marginPreview/marginPreviewCards'
 import { buildDictationKeyterms } from './labDictationKeyterms'
 import { LabAskPane } from './LabAskPane'
-import { LabNativePaginator, shrinkNativePageAfterPaint } from './LabNativePaginator'
+import { LabNativePaginator, shrinkNativePageAfterPaint, type LabNativeMapProgressReader } from './LabNativePaginator'
 import { LabChapterCover } from './LabChapterCover'
 import { LabVoiceActionPanel } from './LabVoiceActionPanel'
 import { LabVoiceCall } from './LabVoiceCall.tsx'
@@ -253,7 +255,7 @@ import { SelectionPopup, type PopupMode, type SelectionInfo } from '../component
 import { useDefine } from '../components/reader/useDefine'
 import { defaultPopupMode } from '../components/reader/selectionPopupMode'
 import type { ChatConversation, HighlightColor } from '../types'
-import { buildHighlightRange, type LabHighlight, type LabHighlightRange } from './labHighlights'
+import { buildHighlightRange, isLabChapterNote, labHighlightContinued, type LabHighlight, type LabHighlightColor, type LabHighlightRange } from './labHighlights'
 import { TRY_DEMO, TRY_DEMO_DESKTOP_FONT_SIZE, tryDemoTell, useTryDemo, type TryDemoHandles } from './tryDemo/tryDemo'
 import { MarginFirstHint, marginStartCard } from './marginFirstHint'
 import { FREE_MODE, FREE_MODE_COMMANDS, FREE_MODE_HOME, FREE_MODE_HOME_NAME, FREE_MODE_REF, freeModeAllowsAccountPrompt, freeModeBothMain, freeModeEditionFor, freeModeEditions, freeModeMenuRows, freeModeSourceLine, otherFreeModeEdition, withFreeMode } from './freeMode/freeMode'
@@ -341,6 +343,8 @@ const LAB_FIRST_REVEAL_MS = 400
 const LISTEN_PILLS_SETTLE_MS = 500
 /** Longest a page turn waits for the rest of a head-first chapter map before using the one it has. */
 const LAB_HEAD_FIRST_HOLD_MS = 3000
+/** How often a held page turn asks the paginator whether the page it wants is laid out yet. */
+const LAB_HEAD_FIRST_POLL_MS = 60
 /** Whether the map on screen is a head-first map whose rest is still being laid out (LabNativePaginator `headFirst`). */
 function headFirstPending(since: number): boolean {
   return since > 0 && performance.now() - since < LAB_HEAD_FIRST_HOLD_MS
@@ -1292,7 +1296,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   /** Words one desktop leaf holds, measured from the layout by the paginator. */
   const [desktopLeafCapacity, setDesktopLeafCapacity] = useState<LabLeafCapacity | null>(null)
   const playbackInterruptedRef = useRef<() => boolean>(() => false)
-  const [desktopAskOpen, setDesktopAskOpen] = useState(false)
+  const [desktopAskOpen, setDesktopAskOpenState] = useState(false)
+  // Each opening of chat is counted: the new reader's margin column shows Chat again on every opening (rule 10.4a).
+  const [nrChatShow, setNrChatShow] = useState(0)
+  const setDesktopAskOpen = useCallback((open: boolean) => {
+    if (open) setNrChatShow(count => count + 1)
+    setDesktopAskOpenState(open)
+  }, [])
   // Desktop Chat minimized: hidden, with no orb or tab standing in for it
   // (chat pill removed 2026-10-08). The menu's Librarian row restores it.
   const [desktopChatMinimized, setDesktopChatMinimized] = useState(false)
@@ -1500,8 +1510,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // full map arrives or the existing provisional-map deadline expires.
   const headFirstTurnRef = useRef(false)
   const headFirstTurnTimerRef = useRef<number | null>(null)
+  // How many leading pages of the head-first map on screen are exactly laid out (the rest are the column flow's
+  // stand-ins), the paginator's reader of the pages it has closed since, and when the turn now held began waiting.
+  // A turn takes a page only once it is exact (owner, 11 Dec 2026, on a real iPhone: a page turned onto a stand-in
+  // showed a line too few, then changed under the reader when the full map came in).
+  const nativeExactPagesRef = useRef(Infinity)
+  const nativeMapProgressRef = useRef<LabNativeMapProgressReader | null>(null)
+  const headFirstHoldSinceRef = useRef(0)
   const cancelHeadFirstTurn = useCallback(() => {
     headFirstTurnRef.current = false
+    headFirstHoldSinceRef.current = 0
     if (headFirstTurnTimerRef.current !== null) window.clearTimeout(headFirstTurnTimerRef.current)
     headFirstTurnTimerRef.current = null
   }, [])
@@ -1748,7 +1766,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const restoreLabVoiceView = useCallback((snapshot: LabVoiceViewSnapshot) => {
     setVoiceLabView(snapshot.view)
     setPhoneAskOpen(snapshot.phoneAskOpen)
-    setDesktopAskOpen(snapshot.desktopAskOpen)
+    setDesktopAskOpenState(snapshot.desktopAskOpen)
     setTocOpen(snapshot.tocOpen)
     setInTheBookOpen(snapshot.inTheBookOpen)
     setPeekBook(snapshot.peekBook)
@@ -2342,9 +2360,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setSuperMenuOpen(false); setNrEditionOpen(false); setCompareFromLayout(false); setNrSheetOrigin('edition'); setSuperSheet('compareEdition')
   }
   // The single layout the reader came to Compare from, so leaving Compare returns to it (the owner's ruling of 10 Dec
-  // 2026, item 3). A book opened straight in Compare leaves it for the margin reader.
-  const nrBeforeCompareRef = useRef<'margin' | 'two-page'>('margin')
-  if (!desktopCompareActive) nrBeforeCompareRef.current = privateDesktopClassic ? 'two-page' : 'margin'
+  // 2026, item 3). When it is not known (a book opened straight in Compare, or a reload in Compare) it is the two-page
+  // spread (owner ruling 11 Dec 2026: "Return to the previous layout; when unsure, two-page"; it was the margin reader).
+  // It is taken when the reader turns Compare on (chooseSharedDesktopLayout), never from a render: a render with Compare
+  // not yet on (its text still on its way) had set it to the margin reader.
+  const nrBeforeCompareRef = useRef<'margin' | 'two-page'>('two-page')
   // In Compare the edition panel's rows read one edition: Compare closes at the reader's place (the layout switch
   // carries it) and the chosen edition is read alone, as production's Main version choice keeps the paragraph.
   const nrReadOneEdition = (key: string) => {
@@ -2358,6 +2378,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     const classic = layout === 'two-page'
     const compare = layout === 'compare'
+    if (compare && !desktopCompareActive) nrBeforeCompareRef.current = privateDesktopClassic ? 'two-page' : 'margin'
     storeDesktopReaderLayout(compareViewBookId, layout)
     if (privateDesktopClassic === classic && desktopCompareActive === compare) { setSuperSheet(null); return }
     rememberCompareView(compare)
@@ -3324,6 +3345,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     hasVerseLines: bookEditions.some(edition => edition.hasVerseLines),
     enabled: firstPageShown && !privateBook && !ownPdf && !isUserBookId(offlineBookId),
   })
+  // Back to the library opens at once, and offline: its exact address (the one the library button below goes to)
+  // is kept by the service worker once the first page is up (useLabLibraryWarm.ts).
+  useLabLibraryWarm(firstPageShown && typeof window !== 'undefined'
+    ? privateLibraryDestination(privateBook ? USER_BOOKS_SHELF_URL : `${LAB_LIBRARY_URL}${readerPreviewSearch(window.location.search)}`, sharedReader)
+    : null)
   // Author footnotes, for the edition actually on the page; other editions never request any.
   const chapterFootnotes = useChapterFootnotes(firstPageShown && !privateBook ? book.bookId : undefined, readerEditionKey, book.chapterNumber, readerParagraphs)
   const [openFootnote, setOpenFootnote] = useState<OpenFootnote | null>(null)
@@ -3337,7 +3363,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   /** The chapter-end Note pill's editor: a private note on the whole chapter. */
   const [chapterNoteEditor, setChapterNoteEditor] = useState<{ bookId: string; chapterNumber: number; left: number; top: number; bottom: number } | null>(null)
   const openChapterNoteRef = useRef<(chapterNumber: number, pill: DOMRect) => void>(() => {})
-  const [selectionPopup, setSelectionPopup] = useState<(SelectionInfo & { chapterRanges?: ChapterSelectionPart[]; range?: LabHighlightRange; editionKey?: string; side?: 'compare'; defineText?: string; chapterNumber?: number; chapterLabel?: string; paragraphs?: string[]; openedAt?: number }) | null>(null)
+  const [selectionPopup, setSelectionPopup] = useState<(SelectionInfo & { chapterRanges?: ChapterSelectionPart[]; range?: LabHighlightRange; editionKey?: string; side?: 'compare'; defineText?: string; chapterNumber?: number; chapterLabel?: string; paragraphs?: string[]; openedAt?: number; joinsHighlightId?: string }) | null>(null)
   const selectionPopupRef = useRef(selectionPopup)
   selectionPopupRef.current = selectionPopup
   const [popupMode, setPopupMode] = useState<PopupMode>('colors')
@@ -3420,7 +3446,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const listenStartRef = useRef(listen.start)
   listenStartRef.current = listen.start
 
-  const applyNativePages = useCallback((incoming: ChapterHearingPage[], measuredContent?: string[], partial = false, shellHeight?: number) => {
+  const applyNativePages = useCallback((incoming: ChapterHearingPage[], measuredContent?: string[], partial = false, shellHeight?: number, exact?: number) => {
     if (measuredContent && measuredContent !== nativeContentRef.current) return
     // Every session, a deep link's included, adopts the measured map verbatim.
     const next = withComparePassage(incoming, nativeContentRef.current)
@@ -3435,7 +3461,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       !measuredPaging
       || next.length === 0
     ) return
-    if (partial) {
+    // More of a head-first map laid out exactly (a page turn read it from the paginator): taken only while the page
+    // on screen and every page before it stay as they are, so nothing the reader sees moves.
+    const growing = partial && (exact ?? 1) > 1
+    if (growing) {
+      const current = readingPagesRef.current
+      const index = readingPageIndexRef.current
+      if (nativeHeadOnlyRef.current <= 0 || (exact ?? 1) <= nativeExactPagesRef.current || index >= (exact ?? 1)
+        || !sameChapterPages(current.slice(0, index + 1), next.slice(0, index + 1))) return
+    } else if (partial) {
       // A head-first map shows its opening page only. Any other place to
       // land on (a saved word, a page, the chapter's end, the word being
       // spoken) waits for the full map, so the reader never lands on a
@@ -3444,8 +3478,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       const atOpening = !wanted || pageIndexForPlace(next, wanted.paragraphIndex, wanted.wordIndex) === 0
       if (!atOpening || (restorePageRef.current ?? 0) > 0 || chapterLandingRef.current === 'end' || openAtEndRef.current) return
     }
-    nativeHeadOnlyRef.current = partial ? performance.now() : 0
-    if (partial) setNativeHeadContent(measuredContent ?? nativeContentRef.current)
+    nativeExactPagesRef.current = partial ? (exact ?? 1) : Infinity
+    if (!growing) nativeHeadOnlyRef.current = partial ? performance.now() : 0
+    if (growing) { /* the head-first map stays on screen, longer by its exact pages */ }
+    else if (partial) setNativeHeadContent(measuredContent ?? nativeContentRef.current)
     else {
       setNativeMeasuredContent(measuredContent ?? nativeContentRef.current)
       setNativeHeadContent(null)
@@ -4250,7 +4286,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       setChrome('talking')
       setPeekBook(false)
       // A V2 call draws its own desktop panel; the chat pane stays closed.
-      if (!callOpenRef.current) setDesktopAskOpen(true)
+      // (The raw setter: this effect runs on every voice state, and is not the reader opening chat.)
+      if (!callOpenRef.current) setDesktopAskOpenState(true)
       return
     }
     if (!wasTalking) return
@@ -4683,6 +4720,31 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     && (nextOpeningPage.continuation || nextLabChapter(book.chapters, nextChapterNumber!) != null)
     ? { title: nextOpeningCurrent.title, chapterNumber: nextChapterNumber!, paragraphs: nextOpeningCurrent.paragraphs, page: nextOpeningPage.page }
     : undefined
+  // Turning back into the chapter before (owner, 11 Dec 2026: "turning back to a chapter-opening page shows a blank
+  // page for ~1 s"): the chapter turned back from is the next chapter there, and when that chapter ends on a left-hand
+  // page its opening faces it on the right. That opening used to be fetched and laid out again only after the turn
+  // arrived, so the right-hand page stood empty for about a second. The chapter being left is already laid out, by the
+  // same rules the next-opening paginator uses: its first page and the page after it are handed over before the turn,
+  // under the keys the chapter before will look them up by. The paginator still measures it there and keeps the same
+  // page; with the switch off nothing is handed over.
+  const nrRetreatOpeningRef = useRef<(previous: number) => void>(() => {})
+  nrRetreatOpeningRef.current = previous => {
+    if (!nr || !desktopSpread || desktopCompareActive || book.chaptersProvisional || openingOnRight) return
+    const pagesNow = readingPagesRef.current
+    if (!pagesNow.length || nativeMeasuredContent !== readerParagraphs || desktopMeasuredKey !== desktopLayoutKey) return
+    const bookId = book.bookId || 'bible'
+    const title = book.chapters.find(chapter => chapter.number === book.chapterNumber)?.title ?? null
+    const key = nextOpeningCacheKey({
+      desktopSpread, bookId, readerEditionKey, shownEditionKey, nextChapterNumber: book.chapterNumber, nextChapterTitle: title,
+      nextOpensBibleBook: book.bookTitle === LAB_COPY.bookTitle && bibleBookOpeningTitle(book.chapters, book.chapterNumber) != null,
+      chaptersProvisional: book.chaptersProvisional,
+    })
+    if (!key || !title) return
+    const layoutKey = `${layoutKeyFor(readerEditionKey, previous)}:${desktopCompareActive}:${book.bookId}${nrPane ? `:nr-${nrPane}` : ''}:next:${key}`
+    const paragraphs = readerParagraphs
+    setNextOpening({ key, title, paragraphs })
+    setNextOpeningPage({ key: layoutKey, paragraphs, page: pagesNow[0], continuation: pageAnchorOf(pagesNow[1]) })
+  }
   const showReaderRail = !frontispieceVisible && !fullscreen && (desktopPaging || labShowReaderRail({
     // The new reader's chat is a bottom card over the page; the line under the page stays (rule 5.8; F188).
     phoneAsk: nr ? false : phoneAsk,
@@ -5326,6 +5388,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // words, so tapping it always exposes Delete highlight first.
     // The new reader: a word the reader dragged over is a selection like any other, its bar with Define in More
     // (rule 11.2; F096); a click on a word still defines it, as production does.
+    // A fresh selection that starts at the top of a page, right where a plain highlight ends at the foot of the page
+    // before, continues that highlight: the two pages' parts save as one continuous range (owner, 11 Dec 2026, on a
+    // real iPhone: "you can't highlight across a page boundary"). The highlight it continues is replaced by the joined
+    // one when the reader marks it (markSelection); nothing is written before.
+    const joined = !existing && intent !== 'lookup' && !comparison && !context ? labHighlightContinued(
+      highlightsApi.highlights.filter(mark => mark.chapterNumber === selectedChapter && !isLabChapterNote(mark) && !mark.note?.trim() && !mark.groupId && (!mark.editionKey || mark.editionKey === editionKey)),
+      range, pageAnchorOf(readingPagesRef.current[readingPageIndexRef.current]), index => tokenizeHearingWords(paragraphs[index] || '').length) : null
+    const joinedRange = joined ? buildHighlightRange(paragraphs, { paragraphIndex: joined.paragraphIndex, wordIndex: joined.fromWord },
+      { paragraphIndex: range.endParagraphIndex, wordIndex: Math.max(range.fromWord, range.toWord - 1) }) : null
+    const chosen = joinedRange ?? subject
     const mode = existing ? 'main' as const : character ? 'character' as const : nr && intent !== 'lookup' ? 'main' as const : defaultPopupMode(subject.text)
     setPopupMode(mode)
     setNoteInput(highlight?.note || '')
@@ -5350,10 +5422,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const nextSelection: NonNullable<typeof selectionPopup> = {
       x: Math.max(24, Math.min(window.innerWidth - 24, clientX)),
       y: shouldFloatAbove ? floatingY : showBelow ? anchorY + 12 : anchorY - 12,
-      text: intent === 'lookup' ? highlight?.groupText || subject.text : subject.text,
-      paragraphIndex: subject.paragraphIndex,
-      startOffset: subject.fromWord,
-      endOffset: subject.toWord,
+      text: intent === 'lookup' ? highlight?.groupText || subject.text : chosen.text,
+      paragraphIndex: chosen.paragraphIndex,
+      startOffset: chosen.fromWord,
+      endOffset: chosen.toWord,
       defineText: clickedWordText,
       showBelow,
       mobilePlacement: shouldFloatAbove ? 'above-selection' : 'bottom',
@@ -5364,7 +5436,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       namesakes: namesakes ?? undefined,
       editionKey,
       side,
-      range: subject,
+      range: chosen,
+      ...(joined && joinedRange ? { joinsHighlightId: joined.id } : {}),
       chapterNumber: selectedChapter,
       chapterLabel: context?.chapterLabel ?? book.chapterLabel,
       paragraphs,
@@ -5374,6 +5447,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setSelectionPopup(nextSelection)
   }, [nr, define, highlightsApi, primaryCharacters, compareCharacters, book, prefs.primaryEdition, prefs.compareEdition, mobileCompareActive, initialResolving, frontispieceVisible, phoneAskOpen])
 
+  // Marks a selection; a selection that continues a highlight from the page before replaces it with the joined one.
+  const markSelection = (selection: { range?: LabHighlightRange; editionKey?: string; chapterNumber?: number; joinsHighlightId?: string }, color: LabHighlightColor) => {
+    const created = highlightsApi.addOrReuse(selection.range!, color, selection.editionKey, selection.chapterNumber)
+    if (selection.joinsHighlightId && selection.joinsHighlightId !== created.id) highlightsApi.remove(selection.joinsHighlightId, { undoable: false })
+    return created
+  }
   const selectAcrossChapters = (parts: ChapterSelectionPart[], x: number, y: number) => {
     if(parts.length<2)return
     const first=parts[0]
@@ -5550,6 +5629,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const handleDesktopCompare = useCallback(() => {
     if (!desktopCompareEnabled) return
     const nextActive = !desktopCompareActive
+    if (nextActive) nrBeforeCompareRef.current = privateDesktopClassic ? 'two-page' : 'margin'
     readerStateRef.current = {
       ...readerStateRef.current,
       pageIndex: readingPageIndexRef.current,
@@ -5557,7 +5637,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     setDesktopCompareActive(nextActive)
     notePlace('mode-change')
-  }, [desktopCompareActive, desktopCompareEnabled, notePlace])
+  }, [desktopCompareActive, desktopCompareEnabled, notePlace, privateDesktopClassic])
   // The reader's own toggles (the Show compare switch, the swipe, the bar,
   // the commands) are remembered for the book; a jump that leaves Compare is not.
   const toggleMobileCompareByReader = useCallback(() => {
@@ -5903,20 +5983,40 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       if (next != null) void goToChapter(next, 'start')
       return
     }
-    // Briefly prefer the full measured map, then use the existing provisional
-    // map (which covers every source word). A queued tap also needs this timer.
-    if (headFirstPending(nativeHeadOnlyRef.current)) {
-      headFirstTurnRef.current = true
-      if (headFirstTurnTimerRef.current === null) {
-        headFirstTurnTimerRef.current = window.setTimeout(() => {
-          headFirstTurnTimerRef.current = null
-          if (!headFirstTurnRef.current) return
-          headFirstTurnRef.current = false
-          goNextRef.current()
-        }, Math.max(0, LAB_HEAD_FIRST_HOLD_MS - (performance.now() - nativeHeadOnlyRef.current)))
+    // A head-first map on screen: the page turned to must be laid out exactly. The paginator's pages closed so far
+    // are taken at once when they reach it; otherwise the turn waits for them (polling the paginator) or for the full
+    // map, never longer than LAB_HEAD_FIRST_HOLD_MS, then uses the stand-in map (which covers every source word).
+    // Without a reader of the paginator's progress, the turn waits as long as the map is fresh. A queued tap also
+    // needs this timer.
+    if (nativeHeadOnlyRef.current > 0) {
+      const at = Math.max(0, Math.min(readingPageIndexRef.current, readingPagesRef.current.length - 1))
+      const needed = at + (desktopSpread ? (openingOnRight ? 2 : 3) : 2)
+      const progress = nativeMapProgressRef.current
+      if (needed > nativeExactPagesRef.current && progress) {
+        const read = progress()
+        if (read && read.exact > nativeExactPagesRef.current) applyNativePages(read.pages, read.paragraphs, true, read.shellHeight, read.exact)
       }
-      return
+      const now = performance.now()
+      // With the paginator's reader the turn waits from the moment it was asked, also while the reader has nothing to
+      // give (its rest was restarted): the full map, or the next closed page, ends the wait.
+      const waiting = needed > nativeExactPagesRef.current && (progress
+        ? now - (headFirstHoldSinceRef.current || now) < LAB_HEAD_FIRST_HOLD_MS
+        : headFirstPending(nativeHeadOnlyRef.current))
+      if (waiting) {
+        if (!headFirstHoldSinceRef.current) headFirstHoldSinceRef.current = now
+        headFirstTurnRef.current = true
+        if (headFirstTurnTimerRef.current === null) {
+          headFirstTurnTimerRef.current = window.setTimeout(() => {
+            headFirstTurnTimerRef.current = null
+            if (!headFirstTurnRef.current) return
+            headFirstTurnRef.current = false
+            goNextRef.current()
+          }, progress ? LAB_HEAD_FIRST_POLL_MS : Math.max(0, LAB_HEAD_FIRST_HOLD_MS - (performance.now() - nativeHeadOnlyRef.current)))
+        }
+        return
+      }
     }
+    headFirstHoldSinceRef.current = 0
     countContinueTurn()
     quietDesktopAfterTurn()
     if (chapterCoverTitle) {
@@ -5964,7 +6064,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       // The new spread turns into the next chapter as it turns any page (NrLeafTurn).
       if (desktopSpread) requestNrChapterTurn(target, 'next')
     } else nrTurnPastEndRef.current?.()
-  }, [book.chapterNumber, book.chapters, book.paragraphs.length, browseToChapter, chapterCoverTitle, goToChapter, goToPage, listen.playing, markChapterFinished, temporaryHold, desktopSpread, quietDesktopAfterTurn, nextChapterOpening, nextOpeningPage, openingOnRight, continuousReader, requestNrChapterTurn, countContinueTurn])
+  }, [book.chapterNumber, book.chapters, book.paragraphs.length, browseToChapter, chapterCoverTitle, goToChapter, goToPage, listen.playing, markChapterFinished, temporaryHold, desktopSpread, quietDesktopAfterTurn, nextChapterOpening, nextOpeningPage, openingOnRight, continuousReader, requestNrChapterTurn, countContinueTurn, applyNativePages])
 
   goNextRef.current = goNext
 
@@ -6026,6 +6126,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // The new reader: back from chapter 1's first page is the introduction's last page (rule 15.2; null switched off).
     if (prev == null && nrTurnBackRef.current?.()) return
     if (prev != null) {
+      nrRetreatOpeningRef.current(prev)
       if (listen.playing) void browseToChapter(prev, 'end')
       else void goToChapter(prev, 'end')
       // The new spread turns back into the chapter before as it turns any page (NrLeafTurn).
@@ -7473,10 +7574,20 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     else if (callOpen) endCall()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [marginPhone, chapterNotes, superSheet])
-  // A new book or chapter closes the card, as it does a selection.
+  // A new book or chapter closes the card, as it does a selection. Not in the new reader's margin reader when only the
+  // chapter changed: there the reader scrolls from one chapter into the next, and its open card is carried with its
+  // passage (owner ruling 11 Dec 2026: the Summary card "vanishes on scroll for good").
+  const cardsClosedFor = useRef({ bookId: book.bookId, user: authUser?.id, signedIn })
   useLayoutEffect(() => {
-    desktopDraftsRef.current = {}; desktopNoteConversionRef.current.clear(); nrAskCardsRef.current = []; desktopUnitAnchorsRef.current.clear(); desktopUnitPositionsRef.current.clear()
-    setMarginUndo(null); setNotebookCard(null); setNotebookFlash(null); setDraft(''); setPhoneNote(''); setPhoneCard(null); setDesktopLiveCards([]); setDesktopOpenId(null); setDesktopContinuationId(null); setDesktopChapterCards([]); setDesktopCatchup(false); setChapterNotes(null)
+    const was = cardsClosedFor.current
+    cardsClosedFor.current = { bookId: book.bookId, user: authUser?.id, signedIn }
+    const scrolledOn = !!nrAiRef.current && continuousReader && was.bookId === book.bookId && was.user === authUser?.id && was.signedIn === signedIn
+    desktopDraftsRef.current = {}; desktopNoteConversionRef.current.clear(); desktopUnitAnchorsRef.current.clear(); desktopUnitPositionsRef.current.clear()
+    setMarginUndo(null); setNotebookCard(null); setNotebookFlash(null); setDesktopLiveCards([]); setDesktopOpenId(null); setDesktopContinuationId(null); setDesktopChapterCards([]); setDesktopCatchup(false)
+    if (scrolledOn) return
+    nrAskCardsRef.current = []
+    setDraft(''); setPhoneNote(''); setPhoneCard(null); setChapterNotes(null)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [book.bookId, book.chapterNumber, authUser?.id, signedIn, authUser?.id ? undefined : authToken])
   // The card's passage stays underlined on the page while the card is open (the card does not quote it).
   const phoneCardPassage = phoneCard && 'passage' in phoneCard ? phoneCard.passage : null
@@ -7530,13 +7641,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         setPhoneAskOpen(showPhoneChrome); setDesktopAskOpen(!showPhoneChrome)
       } })
   }
-  const phoneCardTurns = (openedAt: number) => ask.turns.filter(turn => !turn.shownExplanation && (continuousReader ? turn.conversationId === `mc_react_${openedAt}` || turn.conversationId === `mc_react_quiz_${openedAt}` : (turn.timestamp ?? 0) >= openedAt))
+  // A card's own turns. The new reader takes them by the card's conversation in every layout, never Talk's: on the spread
+  // every turn since the card opened was taken, so a Talk held while a card was open wrote its transcript into the card
+  // (owner report 11 Dec 2026: a card "popped up on its own" with the Talk transcript, anchored to a line).
+  const phoneCardTurns = (openedAt: number) => ask.turns.filter(turn => !turn.shownExplanation && (continuousReader || nrAiRef.current
+    ? (turn.conversationId === `mc_react_${openedAt}` || turn.conversationId === `mc_react_quiz_${openedAt}`) && !(nrAiRef.current && turn.source === 'voice')
+    : (turn.timestamp ?? 0) >= openedAt))
   const phoneBarHighlight = (color: HighlightColor) => {
     const selection = selectionPopup
     if (!selection) return
     if (selection.existingHighlightId) { highlightsApi.setColor(selection.existingHighlightId, color); return }
     if (!selection.range) return
-    const created = selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, color, selection.editionKey)[0] : highlightsApi.addOrReuse(selection.range, color, selection.editionKey, selection.chapterNumber)
+    const created = selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, color, selection.editionKey)[0] : markSelection(selection, color)
     setSelectionPopup(current => current ? { ...current, existingHighlightId: created.id, existingNote: created.note } : current)
   }
   const phoneBarNote = () => {
@@ -7545,7 +7661,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     let id = selection.existingHighlightId
     let created = false
     if (!id && selection.range) {
-      const mark = selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, lastHighlightColor(), selection.editionKey)[0] : highlightsApi.addOrReuse(selection.range, lastHighlightColor(), selection.editionKey, selection.chapterNumber)
+      const mark = selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, lastHighlightColor(), selection.editionKey)[0] : markSelection(selection, lastHighlightColor())
       id = mark.id
       created = !mark.note
     }
@@ -7607,7 +7723,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       ? highlightsApi.allHighlights.find(item => item.id === selection.existingHighlightId)
       : undefined
     if (!mark && selection.range) {
-      mark = selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, lastHighlightColor(), selection.editionKey)[0] : highlightsApi.addOrReuse(selection.range, lastHighlightColor(), selection.editionKey, selection.chapterNumber)
+      mark = selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, lastHighlightColor(), selection.editionKey)[0] : markSelection(selection, lastHighlightColor())
     }
     dismissSelectionPopup()
     if (!mark) return
@@ -7652,7 +7768,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // An AI card's kind as the margin names it, in sentence case and the reader's language (owner ruling 10 Dec 2026: no
   // all caps; the label was the kind's id drawn in small capitals).
   const nrKindLabel = (kind: string) => {
-    const known: Record<string, ReaderCopyKey> = { explain: 'card.explain', simplify: 'card.simplify', factcheck: 'card.factcheck', counterpoint: 'card.counterpoint', define: 'card.define', ask: 'card.ask', primer: 'card.primer', summary: 'card.summary' }
+    const known: Record<string, ReaderCopyKey> = { explain: 'card.explain', simplify: 'card.simplify', factcheck: 'nr.more.factcheck' as ReaderCopyKey, counterpoint: 'card.counterpoint', define: 'card.define', ask: 'card.ask', primer: 'card.primer', summary: 'card.summary' }
     return known[kind] ? ui(known[kind]) : kind.charAt(0).toUpperCase() + kind.slice(1)
   }
   const nrMarginNoteItems = nrMarking && continuousReader ? (() => {
@@ -7725,7 +7841,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // closePhoneCard: `current.created && !note`). A highlight the reader had keeps its place, whatever the note does.
     const before = new Set(highlightsApi.allHighlights.map(mark => mark.id))
     let id = selection.existingHighlightId
-    if (!id && selection.range) id = (selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, lastHighlightColor(), selection.editionKey)[0] : highlightsApi.addOrReuse(selection.range, lastHighlightColor(), selection.editionKey, selection.chapterNumber)).id
+    if (!id && selection.range) id = (selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, lastHighlightColor(), selection.editionKey)[0] : markSelection(selection, lastHighlightColor())).id
     if (!id) return
     dismissSelectionPopup()
     setNrNoteOpen({ id, part: 0, created: !before.has(id) })
@@ -8129,18 +8245,19 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             chapterLabels={Object.fromEntries(book.chapters.map(chapter => [chapter.number, chapter.title]))}
             minimized={!showPhoneChrome ? desktopChatMinimized : undefined}
             // The new chat's account read-out: the allowance row and a guest's limit (N-34, N-35). Not a LabAskPane prop.
-            {...(nrChat ? { nrAccount: { signedIn, bookId: book.bookId || 'bible', getToken: async () => authToken ?? await readSupabaseAccessToken() } } : {}) as object}
+            {...(nrChat ? { nrAccount: { signedIn, bookId: book.bookId || 'bible', getToken: async () => authToken ?? await readSupabaseAccessToken() }, nrChatShow } : {}) as object}
             onMinimizedChange={!showPhoneChrome ? setDesktopChatMinimized : undefined}
 
           />}</WithDraft>
   )
 
 
-  // The new reader's Talk (newReader/ai/talk; N-38, N-39): the call's view and production's handlers. A guest whose two
-  // minutes are used sees it in the Talk panel, not in the account sheet.
+  // The new reader's Talk (newReader/ai/talk; N-38, N-39): the call's view and production's handlers, drawn as the
+  // narration ribbon's row in every layout (owner ruling 11 Dec 2026, option A refined; DESIGN-RULES.md 12.5a). A guest
+  // whose two minutes are used sees it in the ribbon, not in the account sheet.
   const nrTalkTrial = !!nrChat && accountPrompt?.action === 'voice'
-  const nrTalkElement = (phone: boolean) => nrChat && <nrChat.NrTalkPanel
-    phone={phone}
+  const nrTalkRow = (layout: NrLayout) => nrChat && <nrChat.NrTalkRibbon
+    layout={layout}
     view={callView}
     getAssistantLevel={ask.getAssistantLevel}
     reducedMotion={reducedMotion}
@@ -8150,9 +8267,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     onReconnect={reconnectCall}
     talkSpeed={ask.talkSpeed}
     onTalkSpeedChange={ask.setTalkSpeed}
-    minimized={callMinimized && !nrTalkTrial}
-    onMinimize={() => setCallMinimized(true)}
-    onExpand={() => setCallMinimized(false)}
     turns={ask.turns}
     moved={nrTalkMove ? { chapter: nrTalkMove.chapter, onUndo: () => {
       const from = nrTalkMove.from
@@ -8524,6 +8638,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   // A saved AI card opened again from its margin number (R-110): the same answer, never asked again.
   const [nrSavedCard, setNrSavedCard] = useState<string | null>(null)
+  // Talk closes the new reader's passage cards (owner ruling 11 Dec 2026: Talk must never leave or open a card): the
+  // conversation is the Talk panel's; a card's question was kept for it before the call (nrTalkAbout).
+  useEffect(() => {
+    if (!callOpen || !nrAiRef.current) return
+    setNrSavedCard(null)
+    const open = phoneCardRef.current
+    if (open && (open.kind === 'explain' || open.kind === 'simplify' || open.kind === 'factcheck' || open.kind === 'counterpoint' || open.kind === 'define' || open.kind === 'ask')) closePhoneCard()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [callOpen])
   // The saved AI card whose card is open: one opened again from its number, or a new card once its answer is saved.
   const nrOpenAiCardId = (): string | null => !nrAi ? null : nrSavedCard
     ?? (phoneCard && nrPassageKindOf(phoneCard) ? ask.conversations.find(item => item.id === desktopCardId(phoneCard))?.card?.id ?? null : null)
@@ -9129,7 +9252,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrInitialLines: 2 | 3 = (() => {
     if (!nr || typeof window === 'undefined') return 3
     const width = window.innerWidth
-    const side = nrLayout === 'phone' ? 62 : nrLayout === 'margin' || nrLayout === 'sideways' ? 79 : 71
+    // The three-line side follows the text (rule 2.8, owner ruling 11 Dec 2026): two line heights and a capital at the
+    // layout's text size (tokens --nr-text-*-size), the line height and the face's capital height.
+    const text = nrLayout === 'phone' ? 19 : nrLayout === 'margin' ? 21.5 : nrLayout === 'sideways' ? 17.5 : 19.5
+    const side = (2 * 1.5 * labLineHeight(prefs.lineSpacing) / 1.48 + labFontMetrics(readingFont).cap) * text
     const block = nrLayout === 'phone' ? width - 52
       // The margin reader's measure (core/styles.css; owner ruling 10 Dec 2026): 744 px, less where the window is narrow.
       : nrLayout === 'margin' ? Math.min(744, Math.max(620, width - Math.min(112, Math.max(64, width * 104 / 1440)) - 30 - Math.min(300, Math.max(240, 300 - (1440 - width))) - 22 - 192))
@@ -9325,9 +9451,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     right: { runningHead: nrChapterName(nrLoadingChapter.title), folio: labPageFolio(nrLeftFolio + 1) },
   } : nr && nrLayout === 'compare' && (!initialResolving || nrFinding) ? {
     // Compare (S7, rule 16.1; F323-F325): each page labelled with its edition in the running head's place, on every
-    // page, and one folio, centred under the gutter.
-    left: { runningHead: nrCompareLabel(readerEditionKey), folio: labPageFolio(nrLeftFolio), folioAtGutter: true },
-    right: { runningHead: nrCompareLabel(prefs.compareEdition), folio: null },
+    // page, and the same folio at the foot of both pages (owner ruling 11 Dec 2026; it was one folio under the gutter).
+    left: { runningHead: nrCompareLabel(readerEditionKey), folio: labPageFolio(nrLeftFolio) },
+    right: { runningHead: nrCompareLabel(prefs.compareEdition), folio: labPageFolio(nrLeftFolio) },
   } : nr && nrLayout === 'spread' && (!initialResolving || nrFinding) ? {
     left: { blank: nrChapterOneOnRight, runningHead: nrLeftHasHead ? null : nrBookTitle, folio: labPageFolio(nrLeftFolio) },
     right: { runningHead: nrRightHasHead || nrHalfTitleNext ? null : nrRightRunningHead,
@@ -9622,11 +9748,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     ? audioBarActive || (phoneBarPossible && !phoneAsk && nrRibbonLine)
     : desktopAudioBarActive || nrRibbonLine)
   nrRibbonUpRef.current = nrRibbonUp
+  // Talk is the narration ribbon (owner ruling 11 Dec 2026, option A, "Yes A", refined: same frame, size, place and
+  // motion in every layout, phone included): while Talk runs the ribbon holds Talk's row, the foot line steps aside as
+  // for narration, and narration's row comes back when Talk ends (production's hand-over: paused, then resumed).
+  const nrTalkUp = !!nrChat && !!nr && !frontispieceVisible && (showPhoneChrome ? marginPhone && (callOpen || nrTalkTrial) : (desktopVoiceOpen || nrTalkTrial))
   // Where the ribbon lies: along the book's foot on the spread, under the sheet in the margin reader (measurements.md § 2).
   const [nrBookBox, setNrBookBox] = useState<{ left: number; width: number; bottom: number } | null>(null)
   const [nrSheetBox, setNrSheetBox] = useState<{ left: number; width: number } | null>(null)
   useLayoutEffect(() => {
-    if (!nrRibbonUp) return
+    if (!nrRibbonUp && !nrTalkUp) return
     const measure = () => {
       const bookBox = document.querySelector('[data-testid="nr-book"]')?.getBoundingClientRect()
       setNrBookBox(prev => !bookBox ? null : prev && prev.left === bookBox.left && prev.width === bookBox.width && prev.bottom === bookBox.bottom ? prev
@@ -9730,8 +9860,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     ? { time: listen.chapterTime, duration: listen.chapterDuration, estimated: listen.chapterDurationEstimated }
     : { ...nr.estimatedChapterClock(listenSource.paragraphs,
       listenSource.bookId === (book.bookId || 'bible') && listenSource.chapterNumber === book.chapterNumber ? placeRef.current : null), estimated: true }
-  const nrRibbon = nr && nrRibbonUp ? <nr.NrRibbon
+  // The toggle between narration and Talk (rule 12.5a): ▶ in Talk's row ends the call and plays the book from the place
+  // (resuming it where Talk paused it); Talk's mark in narration's row opens Talk, which pauses narration as today.
+  const nrTalkToNarration = () => {
+    setCallMinimized(false)
+    ask.setMicMuted(false)
+    restoreCallAnchor()
+    resumeListenAfterAsk(true)
+  }
+  const nrRibbonToggle = nrTalkUp
+    ? (nrTalkTrial ? null : { to: 'narration' as const, onPress: nrTalkToNarration })
+    : nrChat && !FREE_MODE ? { to: 'talk' as const, onPress: () => { setSpeedPopoverOpen(false); handleTalk() } } : null
+  const nrRibbon = nr && (nrRibbonUp || nrTalkUp) ? <nr.NrRibbon
     layout={nrLayout}
+    talk={nrTalkUp ? nrTalkRow(nrLayout) : undefined}
+    toggle={nrRibbonToggle}
     // Only a wait to start shows the spinner and Cancel (R-136). Once the voice has sounded, the gap between two
     // sentence groups, and the look-ahead's "next recording not here yet" (buffering), keep Pause: the button pauses
     // then anyway (triage 11 Dec 2026, bug 16a: "Cancel" flashed at every group change).
@@ -9866,6 +10009,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-audio-speed={String(listen.speed)}
       style={{
         ['--lab-font-reader' as string]: labFontFamilyCss(readingFont),
+        ['--lab-font-ascent' as string]: String(labFontMetrics(readingFont).ascent),
+        ['--lab-font-descent' as string]: String(labFontMetrics(readingFont).descent),
+        ['--lab-font-cap' as string]: String(labFontMetrics(readingFont).cap),
         ['--lab-font-size' as string]: String(readingFontSize),
         ['--lab-text-align' as string]: readingAlignment,
         ['--lab-line-height' as string]: String(labLineHeight(prefs.lineSpacing)),
@@ -9933,7 +10079,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {nrFrontLand && <button type="button" className="nr-title-back" data-testid="nr-title-back" aria-label={ui('top.backToLibrary')} onClick={nrLeave}>←</button>}
       {nrEndShown && showPhoneChrome && nrEndPage}
       {/* The audio ribbon (S5): a child of the reader root, above the page and its sheets (N-41). */}
-      {nr && nrRibbonUp && nrRibbon}
+      {nrRibbon}
       {nr && !showPhoneChrome && <nr.NrFullScreenHint fullscreen={fullscreen} />}
       {nr && !showPhoneChrome && <nr.NrTooltip />}
       {!frontispieceVisible && nr && !(fullscreen && !showPhoneChrome) && !nrBarHidden && <nr.NrHeader
@@ -9975,6 +10121,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           aa: nrSheetOrigin === 'aa' && (superSheet === 'reading' || superSheet === 'advanced' || superSheet === 'font' || superSheet === 'compareEdition') }}
         // While the ribbon is up the ▶ is ■ and closes it (rule 13.4, N-43); at the end of the book ▶ again, as "replay" (N-46).
         play={FREE_MODE || (privateBook && !ownNarration) ? null : nrBookEnded ? { label: ui('nr.ribbon.replay'), icon: 'play', onPress: nrReplay }
+          : nrTalkUp ? { label: ui('nr.ribbon.stop'), icon: 'stop', onPress: () => { if (nrTalkTrial) closeAccountPrompt(); if (callOpen) endCall() } }
           : nrRibbonUp ? { label: ui('nr.ribbon.stop'), icon: 'stop', onPress: nrStopNarration } : {
           label: narrationInfo?.loading ? ui('top.loadingAudio') : listen.pending ? ui('top.cancelAudio') : listen.playing ? ui('top.pause') : ui('top.play'),
           disabled: narrationInfo?.loading === true,
@@ -9989,7 +10136,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         }}
         t={{ open: superMenuOpen || (superSheet !== null && superSheet !== 'account' && nrSheetOrigin === 'menu')
             // S4: chat and Talk are the t's panels too (F179: the t in ink while chat is open).
-            || (!!nrChat && !showPhoneChrome && (desktopVoiceOpen ? !callMinimized : desktopAskOpen)), spin: superFirstView, onSpinEnd: handleFirstViewEnd,
+            // Talk lives in the bar at the foot (rule 12.5a), not under the t: the t is open for chat only.
+            || (!!nrChat && !showPhoneChrome && !desktopVoiceOpen && desktopAskOpen), spin: superFirstView, onSpinEnd: handleFirstViewEnd,
           onToggle: () => {
             // One panel at a time (R-068); the t closes whatever it opened (R-069).
             setNrEditionOpen(false)
@@ -10820,6 +10968,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               // of its chapter is laid out (applyNativePages takes it only
               // when that page is where the reader lands).
               headFirst={!firstPageShown && !mobileCompareActive}
+              progressRef={nativeMapProgressRef}
               onPages={applyNativePages}
             />
           )}
@@ -10905,7 +11054,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           {nr && nrLayout === 'phone' && <nr.NrPageSlide turn={pageTurn} />}
         </div>
         )}
-        {nrChat && !showPhoneChrome && (desktopVoiceOpen || nrTalkTrial) && nrTalkElement(false)}
         {desktopVoiceOpen && !callMinimized && !nrChat && (
           <LabVoiceDesktopPanel
             view={callView}
@@ -11015,7 +11163,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             // S6: a quiet line takes the progress text's place (R-154); the title pages and the phone's End have no foot.
             // While the audio ribbon is up it takes the foot's place (rules 5.8, 7.3): the line is not drawn at all.
             // Free mode on the phone (S7b, rule 7.11): the switch "original · modern" stands at the foot beside the line.
-            nrBarHidden || (nrEndShown && showPhoneChrome) || nrRibbonUp ? null : <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
+            nrBarHidden || (nrEndShown && showPhoneChrome) || nrRibbonUp || nrTalkUp ? null : <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
               hidden={!footProgressLabel} off={fullscreen && !showPhoneChrome}
               extra={modernReadyShown ? <nr.NrModernReady onSwitch={modernSwitchBack} /> : nrUndoLine ?? nrNoticeLine ?? (nrFootHint ? <nr.NrFootHint /> : undefined)} />
               {showPhoneChrome && FREE_MODE && <nr.NrFreeSwitch phone editions={bookEditions} current={prefs.primaryEdition} both={false} onChoose={chooseFreeModeView} />}</>
@@ -11518,7 +11666,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           {askPaneElement}
         </LabPhoneCard>
       )}
-      {marginPhone && (callFullScreen || nrTalkTrial) && nrTalkElement(true)}
       {marginPhone && callFullScreen && !nrChat && (
         <LabPhoneCard label={phoneCardLabel(ui('card.talk'))} kind="talk" onClose={endCall}>
           <PhoneTalkFrame>{orbSize => (
@@ -11588,7 +11735,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             if (selectionPopup.existingHighlightId) {
               highlightsApi.setColor(selectionPopup.existingHighlightId, color)
             } else if (selectionPopup.range) {
-              const created = selectionPopup.chapterRanges ? highlightsApi.addGroup(selectionPopup.chapterRanges,color,selectionPopup.editionKey)[0] : highlightsApi.addOrReuse(selectionPopup.range, color, selectionPopup.editionKey, selectionPopup.chapterNumber)
+              const created = selectionPopup.chapterRanges ? highlightsApi.addGroup(selectionPopup.chapterRanges,color,selectionPopup.editionKey)[0] : markSelection(selectionPopup, color)
               setSelectionPopup(current => current ? { ...current, existingHighlightId: created.id } : current)
             }
           }}
@@ -11616,7 +11763,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onUpdateHighlightNote={(id, note) => highlightsApi.setNote(id, note)}
           onRequestNote={(color) => {
             if (!selectionPopup.existingHighlightId && selectionPopup.range) {
-              const created = selectionPopup.chapterRanges ? highlightsApi.addGroup(selectionPopup.chapterRanges,color ?? 'gold',selectionPopup.editionKey)[0] : highlightsApi.addOrReuse(selectionPopup.range, color ?? 'gold', selectionPopup.editionKey, selectionPopup.chapterNumber)
+              const created = selectionPopup.chapterRanges ? highlightsApi.addGroup(selectionPopup.chapterRanges,color ?? 'gold',selectionPopup.editionKey)[0] : markSelection(selectionPopup, color ?? 'gold')
               setSelectionPopup(current => current ? {
                 ...current,
                 existingHighlightId: created.id,

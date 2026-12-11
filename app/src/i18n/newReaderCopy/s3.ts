@@ -17,6 +17,8 @@ export const NR_COPY_S3 = {
   'nr.color.gold': { en: 'Soft ochre', da: 'Blød okker' },
   // More's hint lines the design words anew (F064, F066, F068).
   'nr.more.shareHint': { en: 'A card with the passage and the book', da: 'Et kort med tekststykket og bogen' },
+  // Owner ruling 11 Dec 2026: the new reader's "Evaluate" reads "Fact check" (the selection's More, the card, the notes).
+  'nr.more.factcheck': { en: 'Fact check', da: 'Faktatjek' },
   'nr.more.defineOneWord': { en: 'One word at a time', da: 'Ét ord ad gangen' },
   'nr.more.pageHint': { en: 'Where this sits in the printed book', da: 'Hvor det står i den trykte bog' },
   // The note card (DESIGN-RULES.md 11.6; F077, F084).

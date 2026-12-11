@@ -84,13 +84,13 @@
    }
   },
   {
-   "name": "summary card",
+   "name": "summary card [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"summary\"]",
    "box": {
     "x": 0,
-    "y": 520.5,
+    "y": 537.3,
     "width": 390,
-    "height": 323.75
+    "height": 306.7
    }
   },
   {
@@ -142,19 +142,16 @@
    }
   },
   {
-   "name": "close (×), production's name \"Close card\" (readerCopy card.close)",
+   "name": "no × on the phone's card: it is swiped down (rule 7.5a) [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"summary\"] [data-testid=\"nr-card-close\"]",
-   "text": "×",
-   "attrs": {
-    "aria-label": "Close card"
-   }
+   "count": 0
   },
   {
-   "name": "the answer",
+   "name": "the answer [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"summary\"] [data-testid=\"nr-card-answer\"]",
    "text": "Ishmael goes to sea whenever he feels grim: it is his “substitute for pistol and ball”. Everyone, he says, is drawn to water, where we see “the ungraspable phantom of life”. He sails only as a paid common sailor, never as a passenger. This time he picks a whaling voyage, pulled by the idea of the great whale.",
    "style": {
-    "font-size": "17.5px",
+    "font-size": "16.5px",
     "color": "token:nr-ink",
     "font-family~": "EB Garamond"
    }

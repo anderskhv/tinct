@@ -30,7 +30,16 @@
   box-shadow: var(--nr-sh-card);
   animation: nr-card-grow 300ms cubic-bezier(.2, .8, .2, 1) both;
   transform-origin: var(--nr-arrow-x, 40px) 0;
+  /* Its answer scrolls inside it once it reaches the page's edge, its field kept in view (owner ruling 11 Dec 2026). */
+  display: flex;
+  flex-direction: column;
 }
+[data-new-reader="1"] .nr-card:is(.is-page, .is-column) > .nr-card-head { flex: none; }
+[data-new-reader="1"] .nr-card:is(.is-page, .is-column) > .nr-card-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+/* The field stays at the foot of a card that scrolls (on the page, in the notes column, the phone's sheet), under the
+   latest answer. */
+[data-new-reader="1"] .nr-card:is(.is-page, .is-column, .is-sheet) .nr-card-body .nr-ask { position: sticky; bottom: 0; z-index: 1; background: var(--nr-card); box-shadow: 0 -10px 0 0 var(--nr-card); }
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-body .nr-ask { background: var(--nr-sheet); box-shadow: 0 -10px 0 0 var(--nr-sheet), 0 24px 0 0 var(--nr-sheet); }
 [data-new-reader="1"] .nr-card.is-page[data-side="above"] { transform-origin: var(--nr-arrow-x, 40px) 100%; }
 [data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) > .nr-card-arrow {
   position: absolute;
@@ -45,12 +54,13 @@
 [data-new-reader="1"][data-theme="dark"] .nr-card[data-side="below"] > .nr-card-arrow { box-shadow: -1px -1px 0 0 rgba(255,255,255,.08); }
 [data-new-reader="1"][data-theme="dark"] .nr-card[data-side="above"] > .nr-card-arrow { box-shadow: 1px 1px 0 0 rgba(255,255,255,.08); }
 [data-new-reader="1"][data-eink="true"] .nr-card[data-side] > .nr-card-arrow { box-shadow: none; }
+/* Solid from the first frame: a card opening over others never shows them through it (owner ruling 11 Dec 2026). It
+   grows out of its passage, or arrives in the column, by moving alone. */
 @keyframes nr-card-grow {
-  0% { transform: scale(.04); opacity: 0; }
-  40% { opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
+  0% { transform: scale(.04); }
+  100% { transform: scale(1); }
 }
-@keyframes nr-card-arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes nr-card-arrive { from { transform: translateY(6px); } to { transform: none; } }
 @keyframes nr-card-rise { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes nr-card-dim { from { opacity: 0; } }
 
@@ -65,6 +75,8 @@
   background: var(--nr-card);
   box-shadow: var(--nr-sh-card-margin);
   animation: nr-card-arrive 180ms cubic-bezier(.3, 1.4, .5, 1) both;
+  display: flex;
+  flex-direction: column;
 }
 
 /* A desktop panel from the t (catch me up on the spread, F187): the card is the panel's paper, in S2's frame. */
@@ -106,6 +118,7 @@
   right: 0;
   bottom: 0;
   z-index: 330;
+  /* Sized to its answer, up to the top bar (owner ruling 11 Dec 2026: the Explain sheet was "far too small"). */
   max-height: calc(100% - var(--nr-phone-top-h));
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -116,9 +129,9 @@
   box-shadow: var(--nr-sh-sheet);
   animation: nr-card-rise 280ms cubic-bezier(.2, .8, .2, 1) both;
 }
-/* The page lifted above a passage card's sheet so the passage stays in view (NrAiCard; bug 13 of the read-through). */
-[data-new-reader="1"][data-nr-sheet-lift] .lab[data-new-reader="1"].is-phone > .lab-body > .lab-page-wrap { transform: translateY(calc(-1 * var(--nr-sheet-lift, 0px))); transition: transform 280ms cubic-bezier(.2, .8, .2, 1); }
-@media (prefers-reduced-motion: reduce) { [data-new-reader="1"][data-nr-sheet-lift] .lab[data-new-reader="1"].is-phone > .lab-body > .lab-page-wrap { transition: none; } }
+/* The page under a sheet stays exactly as it was (owner ruling 11 Dec 2026): it is no longer lifted above the sheet. */
+/* Swiped down, the sheet follows the finger (NrAiCard); its grab is the swipe's handle. */
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-grab { touch-action: none; }
 /* Catch me up is a tool sheet, not an answer: 22px corners (D-142; F191, F192). */
 [data-new-reader="1"] .nr-card.is-sheet[data-kind="catch-up"] { border-top-left-radius: var(--nr-r-sheet-tool); border-top-right-radius: var(--nr-r-sheet-tool); }
 /* A passage card's sheet keeps its 28px corners with its field in focus (rule 17.5 as F106 draws it: the ask sheet with
@@ -200,9 +213,10 @@
 [data-new-reader="1"] .nr-card.is-sheet .nr-card-label:not(:has(> .nr-card-label-mark)) { padding-left: 7px; }
 
 /* ── The answer ────────────────────────────────────────────────────────────────────────────────────────────── */
+/* The card's text a little smaller and closer than the frames' 16.5/24.26 (owner ruling 11 Dec 2026). */
 [data-new-reader="1"] .nr-card-answer {
   margin-top: 6px;
-  font: 400 var(--nr-type-card-body-size) / var(--nr-type-card-body-line) var(--nr-font-book);
+  font: 400 15.5px / 22.5px var(--nr-font-book);
   letter-spacing: 0;
   color: var(--nr-ink);
 }
@@ -216,11 +230,11 @@
   color: var(--nr-accent);
 }
 [data-new-reader="1"] .nr-card-answer h4:first-child { margin-top: 2px; }
-[data-new-reader="1"] .nr-card.is-column .nr-card-answer { font-size: 15.5px; line-height: 22.01px; color: var(--nr-ink-note); }
+[data-new-reader="1"] .nr-card.is-column .nr-card-answer { font-size: 15px; line-height: 21px; color: var(--nr-ink-note); }
 [data-new-reader="1"] .nr-card.is-column .nr-card-answer p { margin: 7px 0 4px; }
 [data-new-reader="1"] .nr-card.is-column .nr-card-answer h4 { margin: 10px 0 0; font-size: 12px; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-card.is-column .nr-card-answer h4 + p { margin-top: 2px; }
-[data-new-reader="1"] .nr-card.is-sheet .nr-card-answer { font-size: 17.5px; line-height: 1.45; }
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-answer { font-size: 16.5px; line-height: 1.4; }
 
 /* ── The ask field (rule 11.10) ────────────────────────────────────────────────────────────────────────────── */
 [data-new-reader="1"] .nr-ask { position: relative; margin-top: 10px; }
@@ -235,7 +249,8 @@
   border-radius: var(--nr-r-field);
   background: var(--nr-field-fill);
   box-shadow: none;
-  font: italic 400 16px var(--nr-font-book);
+  /* What is typed stands upright; only the placeholder is italic (owner ruling 11 Dec 2026). */
+  font: normal 400 16px var(--nr-font-book);
   line-height: 21px;
   letter-spacing: 0;
   color: var(--nr-ink-note);
@@ -243,7 +258,7 @@
   overflow: hidden;
   outline: none;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] textarea.nr-ask-input::placeholder { font-size: 15.5px; color: var(--nr-placeholder); opacity: 1; }
+[data-new-reader="1"] .lab[data-new-reader="1"] textarea.nr-ask-input::placeholder { font-size: 15.5px; font-style: italic; color: var(--nr-placeholder); opacity: 1; }
 [data-new-reader="1"] .lab[data-new-reader="1"] textarea.nr-ask-input:focus-visible { border-color: var(--nr-field-line); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column textarea.nr-ask-input { font-size: 15px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column textarea.nr-ask-input::placeholder { font-size: 14.5px; }
@@ -278,6 +293,9 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] button.nr-ask-button:disabled { cursor: default; }
 [data-new-reader="1"] .lab[data-new-reader="1"] button.nr-ask-button[aria-pressed="true"] { color: var(--nr-accent); }
 [data-new-reader="1"] .nr-ask-button svg { display: block; width: 18px; height: 18px; }
+/* Recording (owner ruling 11 Dec 2026): stop, in the accent, then send; the field keeps the room of three buttons. */
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-ask-button.is-stop { color: var(--nr-accent); }
+[data-new-reader="1"] .nr-ask.is-recording .nr-ask-buttons { gap: 8px; }
 
 /* A card's own quiet line where its answer would be (a failure without part c's line). */
 [data-new-reader="1"] .nr-card-quiet { margin: 6px 0 0; font: italic 400 15px/21.75px var(--nr-font-book); color: var(--nr-meta); }
@@ -327,9 +345,10 @@
 [data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"][data-theme="dark"] .lab-card-passage-line { background: rgba(214,170,90,.1); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-hearing-line:has([data-nr-ai-open]) .lab-card-passage-line { display: none; }
 
-/* The link that opened a primer or summary card shows it is open (F055, F056, F059, F060): its line underlined. */
-[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="phone"]) .nr-primer-line.is-on .nr-primer-run,
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-line .nr-head-link.is-on { box-shadow: inset 0 -1.5px 0 0 var(--nr-accent); }
+/* The link that opened a primer or summary card shows it is open (F055, F056, F059, F060): that link alone is
+   underlined, so opening Primer never looks like Summary opened too (owner ruling 11 Dec 2026). */
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="phone"]) .nr-primer-line.is-on .nr-head-link[aria-expanded="true"],
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-line .nr-head-link.is-on { box-shadow: inset 0 -1px 0 0 currentColor; }
 
 /* ── Ask: the quoted passage, the question (measurements.md "Card: ask") ───────────────────────────────────── */
 [data-new-reader="1"] :is(.nr-card-question, .nr-card-quote) { margin: 6px 0 0; font: italic 400 15px/1.4 var(--nr-font-book); }

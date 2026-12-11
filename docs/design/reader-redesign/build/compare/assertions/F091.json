@@ -65,11 +65,11 @@
    }
   },
   {
-   "name": "edition in the top bar [owner round 1, 9 Dec 2026]",
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: 30 px from ▶]",
    "selector": "[data-testid=\"nr-header-edition\"]",
    "text": "Original · 1851 ∨",
    "box": {
-    "x": 1159.1,
+    "x": 1173.1,
     "y": 18.5,
     "width": 104.5,
     "height": 19
@@ -182,20 +182,20 @@
    }
   },
   {
-   "name": "define card (above its line: no room under it, rule 5.6) [book margins, 10 Dec 2026]",
+   "name": "define card (above its line: no room under it, rule 5.6) [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"define\"]",
    "attrs": {
     "data-compare": "anchored",
     "data-anchor-line": null
    },
    "anchored": {
-    "dy": -247
+    "dy": -242
    },
    "box": {
     "x": 890,
     "y": 557,
     "width": 420,
-    "height": 235
+    "height": 229.5
    }
   },
   {
@@ -234,12 +234,12 @@
    }
   },
   {
-   "name": "the answer",
+   "name": "the answer [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"define\"] [data-testid=\"nr-card-answer\"]",
    "text": "reveries here daydreams: being lost in thought, as if asleep with open eyes. 2 a fanciful idea or notion. 3 in music, a dreamy instrumental piece.",
    "style": {
-    "font-size": "token:nr-type-card-body-size",
-    "line-height": "token:nr-type-card-body-line",
+    "font-size": "15.5px",
+    "line-height": "22.5px",
     "color": "token:nr-ink",
     "font-family~": "EB Garamond"
    }

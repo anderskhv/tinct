@@ -48,11 +48,11 @@
    }
   },
   {
-   "name": "edition in the top bar [owner round 1, 9 Dec 2026]",
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: 30 px from ▶]",
    "selector": "[data-testid=\"nr-header-edition\"]",
    "text": "Berean Standard ∨",
    "box": {
-    "x": 1150.0,
+    "x": 1164.0,
     "y": 18.5,
     "width": 113.75,
     "height": 19
@@ -175,9 +175,9 @@
    "count": 1
   },
   {
-   "name": "row Proverbs: status",
+   "name": "row Proverbs: status [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Proverbs\"] [data-testid=\"nr-contents-row-status\"]",
-   "text": "11 of 31 read",
+   "text": "11 of 31 chapters read",
    "style": {
     "font-style": "italic",
     "color": "token:nr-meta"

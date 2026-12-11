@@ -48,11 +48,11 @@
    }
   },
   {
-   "name": "edition in the top bar [owner round 1, 9 Dec 2026]",
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: 30 px from ▶]",
    "selector": "[data-testid=\"nr-header-edition\"]",
    "text": "Berean Standard ∨",
    "box": {
-    "x": 1150.0,
+    "x": 1164.0,
     "y": 18.5,
     "width": 113.75,
     "height": 19
@@ -185,9 +185,9 @@
    "count": 1
   },
   {
-   "name": "row The Pentateuch: status",
+   "name": "row The Pentateuch: status [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-label=\"The Pentateuch\"] [data-testid=\"nr-contents-row-status\"]",
-   "text": "1 of 5 read",
+   "text": "50 of 187 chapters read",
    "style": {
     "font-style": "italic",
     "color": "token:nr-meta"
@@ -207,9 +207,9 @@
    "count": 1
   },
   {
-   "name": "row Historical Books: status",
+   "name": "row Historical Books: status [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Historical Books\"] [data-testid=\"nr-contents-row-status\"]",
-   "text": "1 of 12 read",
+   "text": "4 of 249 chapters read",
    "style": {
     "font-style": "italic",
     "color": "token:nr-meta"
@@ -276,9 +276,9 @@
    "count": 1
   },
   {
-   "name": "row The Gospels: status",
+   "name": "row The Gospels: status [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-label=\"The Gospels\"] [data-testid=\"nr-contents-row-status\"]",
-   "text": "2 of 4 read",
+   "text": "37 of 89 chapters read",
    "style": {
     "font-style": "italic",
     "color": "token:nr-meta"
@@ -432,6 +432,42 @@
   }
  ],
  "accept": [
+  {
+   "rect": [
+    664,
+    252,
+    298,
+    20
+   ],
+   "reason": "rule 10.1, 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, marks counted in words; the range beside them gives way"
+  },
+  {
+   "rect": [
+    846,
+    288,
+    116,
+    18
+   ],
+   "reason": "rule 10.1, 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, marks counted in words; the range beside them gives way"
+  },
+  {
+   "rect": [
+    668,
+    320,
+    190,
+    20
+   ],
+   "reason": "rule 10.1, 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, marks counted in words; the range beside them gives way"
+  },
+  {
+   "rect": [
+    644,
+    456,
+    318,
+    20
+   ],
+   "reason": "rule 10.1, 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, marks counted in words; the range beside them gives way"
+  },
   {
    "rect": [
     440,

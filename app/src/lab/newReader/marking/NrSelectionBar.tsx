@@ -1,8 +1,9 @@
 /**
  * The new reader's selection bar (slice S3; DESIGN-RULES.md 7.10, 11.1–11.5; INTERACTION.md R-087–R-099; frames
  * F063–F072). A paper card: ⁂ Ask · Explain · Simplify · ··· · the highlighter · the note pencil. A saved highlight's
- * bar shows the five colour dots (the current one ringed) and the word "Remove". On the phone it has two rows,
- * actions above, the dots and the pencil below from the start.
+ * bar shows the five colour dots (the current one ringed) and the word "Remove". On the phone a new selection's bar is
+ * that one row too (owner ruling 11 Dec 2026: "the normal pop-up only", not a second row of colours and the pencil);
+ * the dots come in a second row only once the passage is highlighted, to recolour or remove it.
  *
  * Where the bar stands is production's rule, unchanged (R-088): deskBarPlace on desktop, the phone bar's rule
  * (LabPhoneBar) on the phone, measured on the painted words. Every action calls the handler production's bar calls.
@@ -37,7 +38,8 @@ export interface NrSelectionBarProps {
   fallback: { x: number; y: number }
   /** Desktop: where the pointer let go (production's deskBarPlace takes the bar to that side). */
   cursor?: { x: number; y: number }
-  onAsk: () => void
+  /** Ask; `seed` is the first character typed over the selection (type-to-ask), which goes into the Ask field. */
+  onAsk: (seed?: string) => void
   onExplain: () => void
   onSimplify: () => void
   onEvaluate: () => void
@@ -60,7 +62,8 @@ export interface NrSelectionBarProps {
   onDismiss?: () => void
   /** Production's in-place Ask field on the desktop bar (the shared reader): the bar shows it when Ask is pressed. */
   askField?: (close: () => void) => ReactNode
-  /** Typing over the selection starts a question (the shared reader's type-to-ask). */
+  /** Typing over the selection starts a question (the shared reader's type-to-ask): Ask opens with what was typed in its
+   * field (owner ruling 11 Dec 2026, as production). */
   typeToAsk?: boolean
   /** Container props owned by SelectionPopup (keyboard trap, dismissal guards). */
   containerProps?: Record<string, unknown>
@@ -225,21 +228,30 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
     const type = (event: KeyboardEvent) => {
       const shortcut = deskBarShortcut(event, typeToAsk)
       if (shortcut && available(event.target) && shortcutRef.current(shortcut)) { event.preventDefault(); event.stopPropagation(); return }
-      if (!typeToAsk || !props.askField) return
+      if (!typeToAsk) return
       if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey
         || Array.from(event.key).length !== 1 || !event.key.trim() || !available(event.target)) return
       event.preventDefault()
       event.stopPropagation()
       seedRef.current = event.key
-      openAsk()
+      openAsk(event.key)
+    }
+    // IME keydowns are Process/229; only the committed composition is text (production's SelectionDeskBar).
+    const compose = (event: CompositionEvent) => {
+      if (!typeToAsk || !event.data || !available(event.target)) return
+      event.preventDefault()
+      event.stopPropagation()
+      seedRef.current = event.data
+      openAsk(event.data)
     }
     window.addEventListener('keydown', type, true)
-    return () => window.removeEventListener('keydown', type, true)
+    window.addEventListener('compositionend', compose, true)
+    return () => { window.removeEventListener('keydown', type, true); window.removeEventListener('compositionend', compose, true) }
   }, [phone, typeToAsk, askOpen, moreOpen, place])
   const seedRef = useRef('')
 
-  function openAsk() {
-    if (phone || !props.askField) { props.onAsk(); return }
+  function openAsk(seed?: string) {
+    if (phone || !props.askField) { props.onAsk(seed); return }
     if (ref.current) { ref.current.style.minWidth = `${ref.current.getBoundingClientRect().width}px` }
     setMoreOpen(false)
     setAskOpen(true)
@@ -302,13 +314,13 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
       <Icon name="highlight" /><span className={`nr-sel-hl-dot is-${color}`} aria-hidden="true" />
     </button>
   )
-  // Rule 11.4: on desktop a new selection shows the highlighter alone; once highlighted, or a saved highlight, the
-  // dots. On the phone the dots from the start.
-  const showDots = phone || saved || marked
+  // Rule 11.4: a new selection shows the highlighter alone; once highlighted, or a saved highlight, the dots. The phone
+  // is one row like the desktop bar until then (owner ruling 11 Dec 2026), the dots and "Remove" a row of their own.
+  const showDots = saved || marked
   const body = phone
     ? <>
-      <div className="nr-sel-row">{actions}</div>
-      <div className="nr-sel-row">{dots}{sep}{note}{saved && remove}</div>
+      <div className="nr-sel-row">{actions}{sep}{showDots ? null : highlighter}{note}</div>
+      {showDots && <div className="nr-sel-row">{dots}{saved && <>{sep}{remove}</>}</div>}
     </>
     : <>
       {actions}

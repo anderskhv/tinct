@@ -387,6 +387,19 @@ export function provisionalPagesAfter(preflight: ChapterHearingPage[], start: La
   return pages
 }
 
+/**
+ * A head-first map's rest, read while it is still being laid out: the pages closed so far, exact, then the column
+ * flow's stand-ins for the rest. `exact` counts the leading pages that are final (the full map starts with the same
+ * pages). Null once the rest is published or given up.
+ */
+export interface LabNativeMapProgress {
+  pages: ChapterHearingPage[]
+  paragraphs: string[]
+  exact: number
+  shellHeight: number
+}
+export type LabNativeMapProgressReader = () => LabNativeMapProgress | null
+
 /** A head-first map needs at least this many pages: the chapter's end fitting (fitChapterEnd) only ever changes its last page. */
 const HEAD_FIRST_MIN_PAGES = 3
 
@@ -405,6 +418,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
   keepPages,
   keepShellHeight,
   headFirst = false,
+  progressRef,
   onPages,
 }: {
   chapterTitle: string
@@ -440,6 +454,13 @@ export const LabNativePaginator = memo(function LabNativePaginator({
    * Read when the chapter is measured, not one of its triggers.
    */
   headFirst?: boolean
+  /**
+   * While the rest of a head-first map is laid out, a reader of the pages it has closed so far (null otherwise). A
+   * page turn reads it instead of waiting for the whole chapter or turning onto a stand-in page (owner, 11 Dec 2026, on
+   * a real iPhone: "a line appears then disappears; the bottom of the page has too little text"). Reading it changes
+   * nothing: it publishes no map and does not pause the layout.
+   */
+  progressRef?: { current: LabNativeMapProgressReader | null }
   /** `shellHeight`: how tall the reader's shell was when these pages were laid out (0: not measured). */
   onPages: (pages: ChapterHearingPage[], paragraphs?: string[], partial?: boolean, shellHeight?: number) => void
 }) {
@@ -659,9 +680,10 @@ export const LabNativePaginator = memo(function LabNativePaginator({
             measured.delete(layout)
           } else {
             const preflight = pages
-            const opening: { page: ChapterHearingPage | null } = { page: null }
+            const opening: { page: ChapterHearingPage | null; closed: readonly ChapterHearingPage[] } = { page: null, closed: [] }
             const steps = measuredDesktopPageSteps(lengths, fits, wordBreaks, Infinity, paragraphs, undefined, lineStarts, tailGap, closed => {
               if (!opening.page && closed.length) opening.page = closed[0]
+              opening.closed = closed
             })
             const headOnly = headFirstRef.current && !publishedPages && preflight.length >= HEAD_FIRST_MIN_PAGES
             const layoutAt = performance.now()
@@ -676,6 +698,18 @@ export const LabNativePaginator = memo(function LabNativePaginator({
                 onPages(head, paragraphs, true, shellHeight)
                 traceMap?.('head', head, true)
                 traceLayout('head', layoutAt)
+                // The pages closed so far are final (the layout only adds pages after them): a turn can take them.
+                if (progressRef) {
+                  const reader: LabNativeMapProgressReader = () => {
+                    if (cancelled || !rest || publishedPages !== head) return null
+                    const exact = opening.closed.slice()
+                    const resume = labResumeAfterPage(exact[exact.length - 1], lengths)
+                    if (!exact.length || !resume) return null
+                    const pages = [...exact, ...provisionalPagesAfter(preflight, resume)]
+                    return chapterPagesCover(paragraphs, pages) ? { pages, paragraphs, exact: exact.length, shellHeight } : null
+                  }
+                  progressRef.current = reader
+                }
               }
               const layoutMap = measured
               // The same layout carries on from the page it closed, on the
@@ -796,7 +830,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
       observer?.disconnect()
       document.fonts?.removeEventListener?.('loadingdone', onFonts)
     }
-  }, [chapterTitle, paragraphs, layoutKey, fillPages, chapterActions, hasNextChapter, onPages, hyphenLang, hyphensReady, keepPages, keepShellHeight])
+  }, [chapterTitle, paragraphs, layoutKey, fillPages, chapterActions, hasNextChapter, onPages, hyphenLang, hyphensReady, keepPages, keepShellHeight, progressRef])
 
   return (
     <div ref={hostRef} className="lab-page-measure lab-native-page-measure" aria-hidden="true" data-testid="lab-native-page-measure">

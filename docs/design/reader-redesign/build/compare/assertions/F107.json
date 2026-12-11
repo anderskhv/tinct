@@ -75,13 +75,13 @@
    }
   },
   {
-   "name": "ask card",
+   "name": "ask card [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"]",
    "box": {
     "x": 0,
-    "y": 582.5,
+    "y": 592.6,
     "width": 390,
-    "height": 261.5
+    "height": 251.4
    }
   },
   {
@@ -122,12 +122,9 @@
    }
   },
   {
-   "name": "close (×), production's name \"Close card\" (readerCopy card.close)",
+   "name": "no × on the phone's card: it is swiped down (rule 7.5a) [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-close\"]",
-   "text": "×",
-   "attrs": {
-    "aria-label": "Close card"
-   }
+   "count": 0
   },
   {
    "name": "your question above the answer",
@@ -139,11 +136,11 @@
    }
   },
   {
-   "name": "the answer",
+   "name": "the answer [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-answer\"]",
    "text": "The pull water has on anyone left to wander. Set a daydreamer walking, he says, and “he will infallibly lead you to water”. It is the chapter’s claim that “meditation and water are wedded for ever”.",
    "style": {
-    "font-size": "17.5px",
+    "font-size": "16.5px",
     "color": "token:nr-ink",
     "font-family~": "EB Garamond"
    }

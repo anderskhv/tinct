@@ -37,8 +37,8 @@
    }
   },
   {
-   "name": "still in the title page sequence (rule 15.3)",
-   "selector": "[data-testid=\"nr-title-page\"]"
+   "name": "the introduction's pages follow the title page (rule 15.3) [owner ruling 11 Dec 2026, the welcome page]",
+   "selector": "[data-testid=\"nr-intro-flow\"]"
   },
   {
    "name": "no top bar on the title page (rule 15.2)",

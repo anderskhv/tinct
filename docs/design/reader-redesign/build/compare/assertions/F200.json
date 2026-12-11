@@ -65,11 +65,11 @@
    }
   },
   {
-   "name": "edition in the top bar [owner round 1, 9 Dec 2026]",
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: 30 px from ▶]",
    "selector": "[data-testid=\"nr-header-edition\"]",
    "text": "Original · 1851 ∨",
    "box": {
-    "x": 1159.1,
+    "x": 1173.1,
     "y": 18.5,
     "width": 104.5,
     "height": 19
@@ -171,26 +171,6 @@
    }
   },
   {
-   "name": "Talk",
-   "selector": "[data-testid=\"nr-talk\"]",
-   "box": {
-    "x": 1080,
-    "y": 56,
-    "width": 360,
-    "height": 374
-   }
-  },
-  {
-   "name": "join between the bar and the panel",
-   "selector": "[data-testid=\"nr-panel-join\"]",
-   "box": {
-    "x": 1064,
-    "y": 56,
-    "width": 16,
-    "height": 16
-   }
-  },
-  {
    "name": "dot between book title and chapter",
    "selector": "[data-testid=\"nr-header-sep\"]",
    "text": "·"
@@ -209,66 +189,37 @@
    }
   },
   {
-   "name": "top bar in the panel's colour while the panel is open (rule 9.2c) [owner round 1, 9 Dec 2026]",
-   "selector": "[data-testid=\"nr-header\"]",
-   "style": {
-    "background-color": "token:nr-bar"
-   }
-  },
-  {
-   "name": "panel paper, same colour as the bar (rule 9.2c) [owner round 1, 9 Dec 2026]",
-   "selector": "[data-testid=\"nr-talk\"]",
-   "style": {
-    "background-color": "token:nr-bar",
-    "border-bottom-left-radius": "token:nr-r-panel",
-    "border-top-left-radius": "0px"
-   }
-  },
-  {
-   "name": "talk label [owner ruling 10 Dec 2026]",
-   "selector": "[data-testid=\"nr-talk\"] [data-testid=\"nr-talk-label\"]",
-   "text": "⁂ Talk",
-   "domText": "⁂ Talk"
-  },
-  {
-   "name": "minimise",
-   "selector": "[data-testid=\"nr-talk\"] [data-testid=\"nr-talk-minimise\"]",
-   "text": "–"
-  },
-  {
-   "name": "Talk status",
+   "name": "Talk status [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
    "selector": "[data-testid=\"nr-talk-status\"]",
    "text": "Speaking",
    "style": {
     "font-style": "italic",
-    "color": "token:nr-ink"
+    "color": "token:nr-on-cloth"
    }
   },
   {
-   "name": "Talk control \"Mute\"",
+   "name": "Talk control \"Mute\" [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
    "selector": "[data-testid=\"nr-talk-mute\"]",
-   "text": "Mute"
+   "attrs": {
+    "aria-label": "Mute"
+   }
   },
   {
-   "name": "Talk control \"1× Speed\"",
+   "name": "Talk control \"1×\" [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
    "selector": "[data-testid=\"nr-talk-speed\"]",
-   "text": "1× Speed"
+   "text": "1×"
   },
   {
-   "name": "Talk control \"End\"",
+   "name": "Talk control \"End\" [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
    "selector": "[data-testid=\"nr-talk-end\"]",
-   "text": "End"
+   "attrs": {
+    "aria-label": "End"
+   }
   },
   {
-   "name": "the line under the book stays while a panel is open (rule 5.8) [book margins, 10 Dec 2026]",
+   "name": "the line under the book steps aside while Talk's ribbon is up (rule 5.8) [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
    "selector": "[data-testid=\"nr-progress\"]",
-   "box": {
-    "x": 0,
-    "y": 870,
-    "width": 1440,
-    "height": 18
-   },
-   "text": "14% of chapter"
+   "count": 0
   },
   {
    "name": "right page: no padding, no line while a panel is open (rule 2.3)",
@@ -278,18 +229,39 @@
     "padding-bottom": "0px",
     "border-bottom-width": "0px"
    }
+  },
+  {
+   "name": "Talk is the narration ribbon, in its frame and place [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-ribbon\"]",
+   "attrs": {
+    "data-mode": "talk"
+   },
+   "box": {
+    "x": 64,
+    "y": 849,
+    "width": 1312,
+    "height": 34
+   }
+  },
+  {
+   "name": "Talk's row inside the ribbon [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-ribbon\"] [data-testid=\"nr-talk\"]",
+   "count": 1
+  },
+  {
+   "name": "no Talk panel or card [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"talk\"], .nr-talk-layer",
+   "count": 0
+  },
+  {
+   "name": "the toggle back to narration (▶) [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-ribbon-toggle\"]",
+   "attrs": {
+    "data-to": "narration"
+   }
   }
  ],
  "accept": [
-  {
-   "rect": [
-    560,
-    848,
-    320,
-    26
-   ],
-   "reason": "ERRATA (rule 5.8): the line under the book stays while a panel is open; the picture leaves it out"
-  },
   {
    "rect": [
     720,

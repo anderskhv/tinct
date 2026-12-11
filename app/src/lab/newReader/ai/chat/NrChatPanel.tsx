@@ -1,6 +1,11 @@
 /**
- * Chat in the new reader (slice S4 part b; NEW-BEHAVIOUR.md N-32, N-40; DESIGN-RULES.md 9.2–9.2c, 10.4, 11.10, 12.1;
- * frames F178, F179, F183, F184, F188, F189, F193–F197, F209–F212, F256, F257, F315).
+ * Chat in the new reader (slice S4 part b; NEW-BEHAVIOUR.md N-32, N-40; DESIGN-RULES.md 9.2–9.2c, 10.4, 10.4a, 11.10,
+ * 12.1; frames F178, F179, F183, F184, F188, F189, F193–F197, F209–F212, F256, F257, F315).
+ *
+ * Where it stands on the desktop (owner, 11 Dec 2026, rule 10.4a): on the two-page spread a 280 px column docked at the
+ * window's right under the top bar, the book shrinking and sliding left beside it (core/nrBookDock.ts); in the margin
+ * reader in the notes column itself, under a "Margin | Chat" toggle that gives the column back to the notes; in
+ * Compare and the other desktop layouts the 440 px panel hanging from the t, as before.
  *
  * LabApp draws this in place of production's `LabAskPane` with exactly the same props (FLAG.md § 5: the engines stay in
  * LabApp; this is a new face on `useLabAsk`, `useLabDictation` and the book's chat history). Desktop and the margin
@@ -31,10 +36,28 @@ import { NrAiFailureLine, NrGuestLimitLine } from '../states/NrQuietLine'
 import { nrOfflineNotice, nrReadOnline } from '../states/nrAiNotice'
 import { nrGuestLimited, nrGuestLimitHrefs, nrKeepQuestion, nrTakeKeptQuestion } from '../states/nrGuestLimit'
 import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
+import { NR_DOCK_WIDTH, nrBookDockClose, nrBookDockOpen } from '../../core/nrBookDock'
 
 export type NrChatPanelProps = ComponentProps<typeof LabAskPane> & {
   /** The reader's account as the new chat needs it (LabApp): the allowance row (N-35) and a guest's limit (N-34). */
   nrAccount?: { signedIn: boolean; bookId: string; getToken: () => Promise<string | null | undefined> }
+  /** Counts the reader's openings of chat (LabApp): each one shows Chat again in the margin reader's toggle. */
+  nrChatShow?: number
+}
+
+/** Where the desktop chat stands (rule 10.4a): docked beside the spread, in the margin reader's notes column, or the
+ *  panel hanging from the t (Compare and the other layouts). */
+export type NrChatPlace = 'phone' | 'dock' | 'margin' | 'panel'
+export function nrChatPlace(layout: string | undefined, phone: boolean): NrChatPlace {
+  if (phone) return 'phone'
+  return layout === 'spread' ? 'dock' : layout === 'margin' ? 'margin' : 'panel'
+}
+
+/** The margin reader's notes column (NrMarginNotes: 30 px right of the sheet, at most 300 px, 22 px from the edge). */
+function marginColumn(windowWidth: number): { left: number; width: number } {
+  const sheet = document.querySelector<HTMLElement>('.lab[data-new-reader="1"] [data-testid="nr-sheet"]')?.getBoundingClientRect()
+  const left = sheet && sheet.width > 0 ? sheet.right + 30 : windowWidth - 22 - 300
+  return { left, width: Math.max(220, Math.min(300, windowWidth - 22 - left)) }
 }
 
 /** The desktop panel's width when it opens (N-32). */
@@ -110,7 +133,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
     turns, typedLoading, typedStatus = null, draft, onDraftChange, onSubmit, onMic, onVoiceMode, onRetry, notice: noticeProp, onDone,
     dictationState = 'idle', conversationState, onStopVoice, composerPlaceholder, inputRef, historyStatus = 'ready',
     focusTurnId, minimized: minimizedProp, onMinimizedChange, desktopCompanion, phoneSheet = false, embeddedPhoneCard = false,
-    onKeyboardOpenChange, attachment, onRemoveAttachment, nrAccount,
+    onKeyboardOpenChange, attachment, onRemoveAttachment, nrAccount, nrChatShow,
   } = props
   const t = useReaderText()
   // Production's lines (dictation, an answer's failure) in the reader's language (readerCopyAi.ts).
@@ -118,6 +141,10 @@ export function NrChatPanel(props: NrChatPanelProps) {
   const seam = useNewReaderSeam()
   const phone = !desktopCompanion && (phoneSheet || embeddedPhoneCard || seam?.layout === 'phone')
   const size = useWindowSize()
+  const place = nrChatPlace(seam?.layout, phone)
+  // The margin reader's toggle: Chat (this thread) or Margin (the notes back in their column). Every opening shows Chat.
+  const [marginTab, setMarginTab] = useState<'chat' | 'margin'>('chat')
+  useEffect(() => { setMarginTab('chat') }, [nrChatShow])
   const [minimizedOwn, setMinimizedOwn] = useState(false)
   const minimized = minimizedProp ?? minimizedOwn
   const setMinimized = (value: boolean) => { if (minimizedProp === undefined) setMinimizedOwn(value); onMinimizedChange?.(value) }
@@ -227,7 +254,8 @@ export function NrChatPanel(props: NrChatPanelProps) {
   const doneRef = useRef(onDone)
   doneRef.current = onDone
   useEffect(() => {
-    if (phone || minimized) return
+    // The docked column and the margin column read alongside the book: a press on the page turns or selects as always.
+    if (phone || minimized || place === 'dock' || place === 'margin') return
     const outside = (event: PointerEvent) => {
       const target = event.target
       if (!doneRef.current || !(target instanceof Node) || panelRef.current?.contains(target)) return
@@ -238,7 +266,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
     }
     window.addEventListener('pointerdown', outside, { capture: true, passive: false })
     return () => window.removeEventListener('pointerdown', outside, true)
-  }, [phone, minimized])
+  }, [phone, minimized, place])
 
   const submit = () => {
     if (typedLoading) return
@@ -329,10 +357,10 @@ export function NrChatPanel(props: NrChatPanelProps) {
     attachment={attachment ? { text: cutQuote(attachment.text), onRemove: onRemoveAttachment } : null}
   />
 
-  const body = <section ref={panelRef} className={`nr-chat${phone ? ' is-phone' : ' is-desktop'}${empty ? ' is-empty' : ' has-thread'}`}
+  const body = <section ref={panelRef} className={`nr-chat${phone ? ' is-phone' : ' is-desktop'}${place === 'margin' ? ' is-margin' : place === 'dock' ? ' is-docked' : ''}${empty ? ' is-empty' : ' has-thread'}`}
     data-testid="nr-chat" data-allowance={allowance?.state} aria-label={t('menu.chat')}>
     {phone && <div className="nr-chat-grab" aria-hidden="true"><span /></div>}
-    {head}
+    {place !== 'margin' && head}
     {thread}
     <div className="nr-chat-foot">
       <NrAllowanceBlock allowance={allowance} getToken={nrAccount?.getToken} place="chat" />
@@ -341,8 +369,49 @@ export function NrChatPanel(props: NrChatPanelProps) {
     </div>
   </section>
 
-  // Open on a desktop layout, the bar takes its open look as for any panel from the t (F179: the shadow, the line at .55).
-  useNrPanelOpen(!phone && !minimized ? 'desktop icons' : null)
+  // Open as the panel from the t, the bar takes its open look as for any panel (the shadow, the line at .55).
+  // The docked column and the margin column are not panels from the t: the bar keeps its own look and the page its arrows.
+  useNrPanelOpen(!phone && !minimized && place === 'panel' ? 'desktop icons' : null)
+
+  // ── Docked beside the spread: the book slides left as the column slides in, and back as it leaves ──
+  const dockRef = useRef<HTMLDivElement | null>(null)
+  const docked = place === 'dock' && !minimized
+  useLayoutEffect(() => {
+    if (!docked) return
+    nrBookDockOpen()
+    const layer = dockRef.current
+    const parent = layer?.parentElement ?? null
+    return () => {
+      nrBookDockClose()
+      // The column leaves the way it came: a quiet copy slides out while the book runs back.
+      if (!layer || !parent || !parent.isConnected) return
+      const copy = layer.cloneNode(true) as HTMLElement
+      for (const element of [copy, ...copy.querySelectorAll<HTMLElement>('*')]) { element.removeAttribute('id'); element.removeAttribute('data-testid') }
+      copy.setAttribute('aria-hidden', 'true')
+      copy.setAttribute('inert', '')
+      copy.setAttribute('data-leaving', '')
+      parent.append(copy)
+      const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.setTimeout(() => copy.remove(), reduced ? 0 : 560)
+    }
+  }, [docked])
+
+  // ── In the margin reader's column: the notes step aside while Chat is shown, and come back exactly as they were ──
+  const inMargin = place === 'margin' && !minimized
+  useLayoutEffect(() => {
+    if (!inMargin) return
+    const root = document.querySelector<HTMLElement>('.lab[data-new-reader="1"]')
+    if (!root) return
+    root.setAttribute('data-nr-margin-tab', marginTab)
+    return () => root.removeAttribute('data-nr-margin-tab')
+  }, [inMargin, marginTab])
+  const [column, setColumn] = useState(() => (typeof document === 'undefined' ? { left: 1070, width: 300 } : marginColumn(size.width)))
+  useLayoutEffect(() => {
+    if (!inMargin) return
+    const next = marginColumn(size.width)
+    setColumn(current => current.left === next.left && current.width === next.width ? current : next)
+  }, [inMargin, size.width, size.height])
+
   if (phone) {
     return <div className="nr-chat-layer is-phone">
       <div className="nr-chat-scrim" aria-hidden="true" onClick={() => onDone?.()} />
@@ -350,6 +419,32 @@ export function NrChatPanel(props: NrChatPanelProps) {
     </div>
   }
   if (minimized) return null
+  if (place === 'margin') {
+    const tab = (name: 'margin' | 'chat', label: string) => <button type="button" role="tab" aria-selected={marginTab === name}
+      className={`nr-chat-tab${marginTab === name ? ' is-on' : ''}`} data-testid={`nr-chat-tab-${name}`} data-tab={name}
+      onClick={() => setMarginTab(name)}>{label}</button>
+    return <div className="nr-chat-margin" data-testid="nr-chat-margin" data-tab={marginTab}
+      style={{ left: column.left, width: column.width }}>
+      <div className="nr-chat-tabs" role="tablist" aria-label={t('menu.chat')}>
+        {tab('margin', 'Margin')}
+        {tab('chat', t('menu.chat'))}
+        <button type="button" className="nr-chat-tool nr-chat-margin-close" data-testid="nr-chat-close" aria-label={t('sheet.close')}
+          onPointerDown={event => event.preventDefault()} onClick={() => { fieldRef.current?.blur(); onDone?.() }}>×</button>
+      </div>
+      <div className="nr-chat-margin-body" hidden={marginTab !== 'chat'}>{body}</div>
+    </div>
+  }
+  if (place === 'dock') {
+    const x = Math.max(0, size.width - NR_DOCK_WIDTH)
+    // A column under the bar, not a panel hanging from it: no join, a straight left edge, from under the bar's hairline
+    // to the window's foot.
+    return <div className="nr-panel-layer" data-nr-from="line" data-nr-chat-place="dock" ref={dockRef}>
+      <div className="nr-panel is-desktop is-flush-right is-docked" data-testid="nr-panel" data-panel="chat" role="dialog" aria-label={t('menu.chat')}
+        style={{ left: x, width: size.width - x }}>
+        <div className="nr-panel-body">{body}</div>
+      </div>
+    </div>
+  }
   const height = empty ? undefined : Math.max(240, size.height - 56 - NR_CHAT_FOOT)
   const x = Math.max(0, size.width - NR_CHAT_WIDTH)
   return <div className="nr-panel-layer" data-nr-from="line"><NrPanelShell panel="chat" x={x} width={size.width - x} windowWidth={size.width} height={height} label={t('menu.chat')}>

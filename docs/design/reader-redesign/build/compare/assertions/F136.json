@@ -145,19 +145,19 @@
    "text": "Download"
   },
   {
-   "name": "chapter row 1",
+   "name": "chapter row 1 [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-chapter\"][data-chapter=\"1\"]",
-   "text": "1 Loomings 4"
+   "text": "1 Loomings 2 highlights · 1 note · 1 AI card"
   },
   {
-   "name": "chapter row 2",
+   "name": "chapter row 2 [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-chapter\"][data-chapter=\"2\"]",
-   "text": "2 The Carpet-Bag 2"
+   "text": "2 The Carpet-Bag 1 highlight · 1 note"
   },
   {
-   "name": "chapter row 3",
+   "name": "chapter row 3 [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-chapter\"][data-chapter=\"3\"]",
-   "text": "3 The Spouter-Inn 1"
+   "text": "3 The Spouter-Inn 1 highlight"
   },
   {
    "name": "entries in the list",
@@ -165,47 +165,66 @@
    "count": 7
   },
   {
-   "name": "entry 1 [owner ruling 10 Dec 2026]",
+   "name": "entry 1 [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
    "index": 0,
-   "text": "Highlight There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs p. 2"
+   "text": "Highlight There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs"
   },
   {
-   "name": "entry 2 [owner ruling 10 Dec 2026]",
+   "name": "entry 2 [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
    "index": 1,
-   "text": "Note “fixed in ocean reveries” He makes running away to sea sound like a cure. Narcissus is the key: we go to the water to look at ourselves. p. 2"
+   "text": "Note “fixed in ocean reveries” He makes running away to sea sound like a cure. Narcissus is the key: we go to the water to look at ourselves."
   },
   {
-   "name": "entry 3 [owner ruling 10 Dec 2026]",
+   "name": "entry 3 [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
    "index": 2,
-   "text": "⁂Explain “lath and plaster” The stuff of indoor walls: people shut in all week at work. p. 2"
+   "text": "⁂Explain “lath and plaster” The stuff of indoor walls: people shut in all week at work."
   },
   {
-   "name": "entry 4 [owner ruling 10 Dec 2026]",
+   "name": "entry 4 [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
    "index": 3,
-   "text": "Highlight meditation and water are wedded for ever p. 3"
+   "text": "Highlight meditation and water are wedded for ever"
   },
   {
-   "name": "entry 5 [owner ruling 10 Dec 2026]",
+   "name": "entry 5 [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
    "index": 4,
-   "text": "Highlight I stuffed a shirt or two into my old carpet-bag, tucked it under my arm, and started for Cape Horn and the Pacific p. 11"
+   "text": "Highlight I stuffed a shirt or two into my old carpet-bag, tucked it under my arm, and started for Cape Horn and the Pacific"
   },
   {
-   "name": "entry 6 [owner ruling 10 Dec 2026]",
+   "name": "entry 6 [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
    "index": 5,
-   "text": "Note “It was a Saturday night in December” A cold arrival; everything about New Bedford is shut. p. 11"
+   "text": "Note “It was a Saturday night in December” A cold arrival; everything about New Bedford is shut."
   },
   {
-   "name": "entry 7 [owner ruling 10 Dec 2026]",
+   "name": "entry 7 [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
    "index": 6,
-   "text": "Highlight a long, limber, portentous, black mass of something hovering in the centre of the picture p. 17"
+   "text": "Highlight a long, limber, portentous, black mass of something hovering in the centre of the picture"
   }
  ],
- "accept": []
+ "accept": [
+  {
+   "rect": [
+    114.0,
+    54.0,
+    180.0,
+    36.0
+   ],
+   "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries"
+  },
+  {
+   "rect": [
+    262.0,
+    66.0,
+    16.0,
+    12.0
+   ],
+   "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries"
+  }
+ ]
 }

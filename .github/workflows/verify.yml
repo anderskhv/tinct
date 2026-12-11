@@ -644,6 +644,11 @@ jobs:
       - name: One AI action, one request, while the answer streams (Explain, Define, Ask; three layouts; signed in and out)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-ai-one-request.mjs
+      # Live words while dictating, signed in (Anders, 11 Dec 2026): a fake browser recognition's interim results show
+      # in the Ask field as spoken, the stubbed xAI transcript replaces them on stop; without recognition, as before.
+      - name: Dictation shows the words live, signed in (spread, phone; with and without browser recognition)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-dictation-live.mjs
       # Production read-through, 10 Dec 2026 (bugs 1 and 3): the Explain card's × in the notes column takes its click,
       # no empty note is ever saved by a margin click, and every text in the margin meets WCAG AA in all four themes.
       - name: Margin reader cards (the card's ×, empty notes, a covered note, contrast in four themes)
@@ -675,6 +680,16 @@ jobs:
       - name: The phone's page turn shows the page complete and still (M-07)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-phone-turn.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/phone-turn
+      # Owner, 11 Dec 2026, on a real iPhone: "a line appears then disappears; the bottom of the page has too little
+      # text". From a chapter's first page, each turn lands on an exactly laid-out page and nothing changes it after
+      # (DESIGN-RULES.md 7.1c; Chromium with the iPhone 13 profile).
+      - name: The phone's page turns land on exact pages (7.1c)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-exact-turns.mjs
+      # Owner, 11 Dec 2026, on a real iPhone: "you can't highlight across a page boundary" (DESIGN-RULES.md 11.4a).
+      - name: A phone highlight runs across a page boundary as one range (11.4a)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-cross-page-highlight.mjs
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') }}
         working-directory: .

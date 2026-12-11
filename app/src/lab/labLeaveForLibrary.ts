@@ -37,3 +37,47 @@ export function leaveForLibrary(url: string, win: Window = window): void {
   win.requestAnimationFrame(() => { veil.style.opacity = '1' })
   win.setTimeout(() => win.location.assign(url), LEAVE_FADE_MS)
 }
+
+/** After the first page: the reader's own requests (neighbour chapters, the book saved offline) go first. */
+export const LIBRARY_WARM_DELAY_MS = 6000
+
+/**
+ * Back to the library opens at once, and offline: the service worker keeps
+ * the exact library address this reader goes back to, with the files the page
+ * names (public/sw.js WARM_LIBRARY), asked for once the browser is idle. The
+ * kept page is refreshed on every visit (stale-while-revalidate), and a new
+ * deploy's worker starts a new copy. The page is the same for every visitor:
+ * the shelves come from this device's storage and the account, never from it.
+ * Returns the cancel.
+ */
+export function warmLibrary(url: string, win: Window = window, delayMs = LIBRARY_WARM_DELAY_MS): () => void {
+  let timer: number | undefined
+  let idle: number | undefined
+  let cancelled = false
+  try {
+    const nav = win.navigator as Navigator & { connection?: { saveData?: boolean } }
+    const container = nav?.serviceWorker
+    if (!container || nav.connection?.saveData || nav.onLine === false) return () => {}
+    // A page shown inside another (a preview) warms nothing.
+    if (win.top !== win) return () => {}
+    const href = new URL(url, win.location.href).href
+    const send = () => {
+      if (cancelled) return
+      container.ready.then(registration => {
+        if (!cancelled) registration.active?.postMessage({ type: 'WARM_LIBRARY', url: href })
+      }).catch(() => { /* no worker: the library loads from the network as before */ })
+    }
+    timer = win.setTimeout(() => {
+      if (typeof win.requestIdleCallback === 'function') idle = win.requestIdleCallback(send, { timeout: 5000 })
+      else send()
+    }, delayMs)
+  } catch {
+    return () => {}
+  }
+  return () => {
+    cancelled = true
+    win.clearTimeout(timer)
+    if (idle !== undefined && typeof win.cancelIdleCallback === 'function') win.cancelIdleCallback(idle)
+  }
+}
+

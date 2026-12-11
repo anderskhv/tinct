@@ -207,7 +207,10 @@ for (const layout of LAYOUTS) {
           const sides = []
           if (!leftEdge) sides.push([m.panel.x - 2, m.panel.x - 14])
           if (!rightEdge) sides.push([m.panel.x + m.panel.w + 2, m.panel.x + m.panel.w + 14])
-          const paperAt = [m.columns[1] ?? m.panel.x + m.panel.w / 2, top + 20]
+          // The panel's paper, read 2px under its top edge in a clear column (the same pixel the 9.2c probes above read).
+          // It was read 20px down, where the t menu's first row may stand once the edition part moved 14px right to sit
+          // 30px from ▶ (owner ruling 11 Dec 2026), and the sample landed on the row's ink.
+          const paperAt = [m.columns[1] ?? m.panel.x + m.panel.w / 2, top + 2]
           const curve = await pixels(page, [paperAt, ...sides.flatMap(([inX, outX]) => [[inX, m.panel.y + 3], [outX, m.panel.y + 15]])])
           const paper = curve[0]
           for (let i = 0; i < sides.length; i++) {

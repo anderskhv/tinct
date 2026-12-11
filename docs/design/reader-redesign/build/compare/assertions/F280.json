@@ -54,15 +54,9 @@
    }
   },
   {
-   "name": "progress line",
+   "name": "the line under the book steps aside while Talk's ribbon is up (rule 5.8) [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
    "selector": "[data-testid=\"nr-progress\"]",
-   "text": "page 1 of 20 · 0% of chapter",
-   "box": {
-    "x": 0,
-    "y": 801,
-    "width": 390,
-    "height": 17
-   }
+   "count": 0
   },
   {
    "name": "text region",
@@ -85,32 +79,22 @@
    }
   },
   {
-   "name": "drawn initial",
+   "name": "drawn initial [owner ruling 11 Dec 2026: the initial spans its lines, rule 2.8]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
     "y": 227,
-    "width": 62,
-    "height": 62
+    "width": 69.5,
+    "height": 69.5
    }
   },
   {
    "name": "primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ Primer · Summary",
+   "text": "Primer · Summary",
    "box": {
     "width": 338,
     "height": 21
-   }
-  },
-  {
-   "name": "Talk",
-   "selector": "[data-testid=\"nr-talk\"]",
-   "box": {
-    "x": 0,
-    "y": 338,
-    "width": 390,
-    "height": 506
    }
   },
   {
@@ -139,26 +123,7 @@
    "domText": "Summary"
   },
   {
-   "name": "phone sheet",
-   "selector": "[data-testid=\"nr-talk\"]",
-   "style": {
-    "background-color": "token:nr-sheet",
-    "border-top-left-radius": "token:nr-r-sheet-tool"
-   }
-  },
-  {
-   "name": "talk label [owner ruling 10 Dec 2026]",
-   "selector": "[data-testid=\"nr-talk\"] [data-testid=\"nr-talk-label\"]",
-   "text": "⁂ Talk",
-   "domText": "⁂ Talk"
-  },
-  {
-   "name": "close (×)",
-   "selector": "[data-testid=\"nr-talk\"] [data-testid=\"nr-talk-close\"]",
-   "text": "×"
-  },
-  {
-   "name": "quiet line (rule 12.2) [owner ruling 10 Dec 2026]",
+   "name": "quiet line (rule 12.2) [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a] [owner rulings 11 Dec 2026, merged in release/bundle-11dec: Talk is the narration ribbon (12.5a), the phone's ribbon a compact band on the page's paper (13.1a)]",
    "selector": "[data-testid=\"nr-notice\"][data-notice=\"guest-limit\"]",
    "text": "create a free account to keep talking · Create one · Sign in",
    "style": {
@@ -168,7 +133,7 @@
    }
   },
   {
-   "name": "Talk status",
+   "name": "Talk status [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a] [owner rulings 11 Dec 2026, merged in release/bundle-11dec: Talk is the narration ribbon (12.5a), the phone's ribbon a compact band on the page's paper (13.1a)]",
    "selector": "[data-testid=\"nr-talk-status\"]",
    "text": "That was today’s two minutes of Talk",
    "style": {
@@ -177,11 +142,39 @@
    }
   },
   {
-   "name": "Talk control \"Close\"",
+   "name": "Talk control \"Close\" [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
    "selector": "[data-testid=\"nr-talk-close\"]",
-   "text": "Close",
-   "index": 1
+   "attrs": {
+    "aria-label": "Close"
+   }
+  },
+  {
+   "name": "Talk is the narration ribbon, in its frame and place [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a] [owner rulings 11 Dec 2026, merged in release/bundle-11dec: Talk is the narration ribbon (12.5a), the phone's ribbon a compact band on the page's paper (13.1a)]",
+   "selector": "[data-testid=\"nr-ribbon\"]",
+   "attrs": {
+    "data-mode": "talk"
+   },
+   "box": {
+    "x": 0,
+    "y": 792,
+    "width": 390,
+    "height": 52
+   }
+  },
+  {
+   "name": "Talk's row inside the ribbon [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-ribbon\"] [data-testid=\"nr-talk\"]",
+   "count": 1
+  },
+  {
+   "name": "no Talk panel or card [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"talk\"], .nr-talk-layer",
+   "count": 0
+  },
+  {
+   "name": "no toggle while a guest has no Talk left [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-ribbon-toggle\"]",
+   "count": 0
   }
- ],
- "accept": []
+ ]
 }

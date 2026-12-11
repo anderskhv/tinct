@@ -84,8 +84,8 @@ function SearchGlyph() {
 function CloseGlyph() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
 }
-function Marked({ text, query }: { text: string; query: string }) {
-  const at = query ? text.toLocaleLowerCase().indexOf(query.toLocaleLowerCase()) : -1
+function Marked({ text, query, find }: { text: string; query: string; find?: (text: string) => number }) {
+  const at = !query ? -1 : find ? find(text) : text.toLocaleLowerCase().indexOf(query.toLocaleLowerCase())
   return at < 0 ? <>{text}</> : <>{text.slice(0, at)}<mark>{text.slice(at, at + query.length)}</mark>{text.slice(at + query.length)}</>
 }
 
@@ -133,7 +133,9 @@ export function NrContents(props: NrContentsProps) {
   const chapterNotes = useMemo(() => (props.chapterNotes ?? []).filter(h => h.bookId === bookId), [props.chapterNotes, bookId])
 
   // The edition's whole text, for search (production loads it the same way, LabContentsV2).
-  const needsText = open && searching
+  // Notes & highlights too, when a mark stored no words of its own: each highlight shows its first line (owner ruling
+  // 11 Dec 2026: "show the first line of the highlighted text").
+  const needsText = open && (searching || (tab === 'notes' && props.highlights.some(h => !h.text && !isLabChapterNote(h))))
   useEffect(() => {
     if (!needsText || data) return
     let cancelled = false
@@ -178,10 +180,16 @@ export function NrContents(props: NrContentsProps) {
   ]
 
   // ── Search ─────────────────────────────────────────────────────────────────────────────────────────────────────
-  const results = useMemo(() => searchContents(query, chapters, data, chats, highlights), [query, chapters, data, chats, highlights])
+  const results = useMemo(() => searchContents(query, chapters, data, chats, highlights, { words: true }), [query, chapters, data, chats, highlights])
   const counts = useMemo(() => searching && data ? nrWordCounts(data.chapters.flatMap(chapter => [chapter.title, ...chapter.paragraphs])) : null, [searching, data])
   const paragraphText = (place: ContentsPlace) => data?.chapters.find(chapter => chapter.number === place.chapterNumber)?.paragraphs[place.paragraphIndex] ?? ''
   const placeName = (title: string) => title.replace(/\s+[—–]\s+/, ' · ')
+  // A chat hit shows where it matched: its question when that matches, else the first message that does.
+  const chatMatchText = (chat: ChatConversation) => {
+    const question = contentsQuestion(chat)
+    if (!results.at || results.at(question) >= 0) return question
+    return chat.messages.find(message => results.at!(message.content) >= 0)?.content ?? question
+  }
   const trimmed = query.trim()
   const historyLine = props.historyStatus === 'loading' ? t('contents.historyLoading') : props.historyStatus === 'unavailable' ? t('contents.historyLocal') : null
   // S7 (F132, F133): in the Bible a reference ("Prov 28") goes to its chapter.
@@ -226,7 +234,7 @@ export function NrContents(props: NrContentsProps) {
           return <button type="button" key={chapter.number} className="nr-c-row is-title-hit" data-testid="nr-search-title-row" data-chapter={chapter.number}
             onClick={() => props.onSelectChapter(chapter.number)}>
             <span className="nr-c-no"><span data-testid="nr-contents-row-number">{parts.number}</span></span>
-            <span className="nr-c-tt" data-audit="clip-ok"><span data-testid="nr-contents-row-title"><Marked text={parts.name} query={trimmed} /></span></span>
+            <span className="nr-c-tt" data-audit="clip-ok"><span data-testid="nr-contents-row-title"><Marked text={parts.name} query={trimmed} find={results.at} /></span></span>
             <span className="nr-c-ld" aria-hidden="true" />
             <span className="nr-c-fo"><span data-testid="nr-contents-row-page">{page}</span></span>
           </button>
@@ -242,17 +250,19 @@ export function NrContents(props: NrContentsProps) {
         {passages.slice(0, passageLimit).map(place => <button type="button" key={place.chapterNumber + ':' + place.paragraphIndex} className="nr-c-hit" data-testid="nr-search-hit"
           onClick={() => props.onOpenPassage(place)}>
           <span className="nr-c-hit-place" data-testid="nr-search-hit-place">{placeName(place.title)}</span>
-          <span className="nr-c-hit-text" data-testid="nr-search-hit-text"><Marked text={nrSearchExcerpt(paragraphText(place) || place.text, trimmed)} query={trimmed} /></span>
+          <span className="nr-c-hit-text" data-testid="nr-search-hit-text"><Marked text={nrSearchExcerpt(paragraphText(place) || place.text, trimmed, results.at)} query={trimmed} find={results.at} /></span>
         </button>)}
         {passages.length > passageLimit && <button type="button" className="nr-c-smore is-centre" data-testid="nr-search-show-more"
           onClick={() => setPassageLimit(limit => limit + SHOW_STEP)}>{t('nr.search.showMore', { n: passages.length - passageLimit })}</button>}
       </div>)
     }
     if (chatHits.length) {
+      // Their own head, so the passages' "show more" plainly belongs to "In the text" above (owner, 11 Dec 2026).
       lines.push(<div key="chats" className="nr-search-group" data-testid="nr-search-group" data-group="chats">
+        <div className="nr-c-shd"><span data-testid="nr-search-group-head">{t('nr.search.chats')}</span><span className="nr-c-shd-count" data-testid="nr-search-group-count">{chatHits.length}</span></div>
         {chatHits.slice(0, SHOW_STEP).map(chat => <button type="button" key={chat.id} className="nr-c-hit" data-testid="nr-search-hit" onClick={() => props.onContinueConversation(chat)}>
           <span className="nr-c-hit-place" data-testid="nr-search-hit-place">{placeName(chapterTitle(chat.chapterNumber))}</span>
-          <span className="nr-c-hit-text" data-testid="nr-search-hit-text"><Marked text={nrSearchExcerpt(contentsQuestion(chat), trimmed)} query={trimmed} /></span>
+          <span className="nr-c-hit-text" data-testid="nr-search-hit-text"><Marked text={nrSearchExcerpt(chatMatchText(chat), trimmed, results.at)} query={trimmed} find={results.at} /></span>
         </button>)}
       </div>)
     }
@@ -326,6 +336,17 @@ export function NrContents(props: NrContentsProps) {
       {item.answer && <span className={`nr-c-nn is-ai${item.question ? ' is-after' : ''}`}>{item.answer}</span>}
     </> }
   }
+  // What a chapter holds, in words: "2 highlights · 1 note · 1 AI card" (owner ruling 11 Dec 2026: a bare "3" did not
+  // say what it counted).
+  const kindsLine = (items: ReadonlyArray<{ kind: string }>) => {
+    const count = (kind: string) => items.filter(item => item.kind === kind).length
+    const h = count('highlight'), n = count('note'), a = count('ai')
+    return [
+      h ? (h === 1 ? t('nr.contents.highlightOne') : t('nr.contents.highlightCount', { n: h })) : '',
+      n ? (n === 1 ? t('nr.contents.noteOne') : t('nr.contents.noteCount', { n })) : '',
+      a ? (a === 1 ? t('nr.notes.aiOne') : t('nr.notes.aiCount', { n: a })) : '',
+    ].filter(Boolean).join(' · ')
+  }
   const renderEntry = (entry: (typeof entries)[number]) => {
     const parts = entryParts(entry)
     return <button type="button" key={entry.id} className="nr-c-entry" data-testid="nr-entry" data-kind={entry.kind}
@@ -363,6 +384,7 @@ export function NrContents(props: NrContentsProps) {
         onShow={key => { setShowOther(key); props.onShowEdition?.(key) }} />}
       {nrMarking ? <nrMarking.NrNotesList entries={entries.map(entry => ({ ...entry, markId: entry.highlight?.id ?? null,
           color: entry.highlight && entry.kind === 'highlight' && !entry.highlight.note?.trim() && !isPointNote(entry.highlight) && !isLabChapterNote(entry.highlight) ? entry.highlight.color : null }))}
+        countLine={kindsLine}
         chapterParts={n => { const parts = nrRowParts(chapterTitle(n), n); return { number: String(parts.number ?? ''), name: String(parts.name ?? '') } }}
         renderEntry={entry => renderEntry(entry)}
         onRemove={props.onRemoveHighlight ? entry => entry.highlight ? props.onRemoveHighlight!(entry.highlight) : null : undefined}
@@ -370,14 +392,14 @@ export function NrContents(props: NrContentsProps) {
         renderFlat={decorate => groupsOf(entries.slice(0, notesLimit)).map(group => <section key={group.chapter} className="nr-c-nhgroup">
           <div className="nr-c-nhh" data-testid="nr-notes-chapter" data-chapter={group.chapter}><span className="nr-c-no">{nrRowParts(chapterTitle(group.chapter), group.chapter).number}</span>
             <i>{nrRowParts(chapterTitle(group.chapter), group.chapter).name}</i>
-            <span className="nr-c-nhcount">{entries.filter(entry => entry.chapter === group.chapter).length}</span></div>
+            <span className="nr-c-nhcount">{kindsLine(entries.filter(entry => entry.chapter === group.chapter))}</span></div>
           {group.items.map(entry => <div key={entry.id}>{decorate({ ...entry, markId: entry.highlight?.id ?? null,
             color: entry.highlight && entry.kind === 'highlight' && !entry.highlight.note?.trim() && !isPointNote(entry.highlight) && !isLabChapterNote(entry.highlight) ? entry.highlight.color : null })}</div>)}
         </section>)} />
       : groups.map(group => <section key={group.chapter} className="nr-c-nhgroup" data-testid="nr-notes-chapter" data-chapter={group.chapter}>
         <div className="nr-c-nhh"><span className="nr-c-no">{nrRowParts(chapterTitle(group.chapter), group.chapter).number}</span>
           <i>{nrRowParts(chapterTitle(group.chapter), group.chapter).name}</i>
-          <span className="nr-c-nhcount">{entries.filter(entry => entry.chapter === group.chapter).length}</span></div>
+          <span className="nr-c-nhcount">{kindsLine(entries.filter(entry => entry.chapter === group.chapter))}</span></div>
         {group.items.map(entry => renderEntry(entry))}
       </section>)}
       {entries.length > notesLimit && (!nrMarking || entries.length <= nrMarking.NR_NOTES_FOLD) && <button type="button" className="nr-c-smore is-centre" onClick={() => setNotesLimit(limit => limit + SHOW_STEP)}>{t('nr.notes.showMore', { n: entries.length - notesLimit })}</button>}

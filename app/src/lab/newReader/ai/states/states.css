@@ -267,6 +267,9 @@
 [data-new-reader="1"] .nr-catch-up-text.is-reserved {
   min-height: 2.9em;
 }
+/* The entry filling now (owner ruling 11 Dec 2026: "each visible as it fills"): the wait's dots in its slot. */
+[data-new-reader="1"] .nr-catch-up-text.is-filling { min-height: 2.9em; display: flex; align-items: center; }
+[data-new-reader="1"] .nr-catch-up-text.is-filling .nr-wait-dots { height: auto; }
 [data-new-reader="1"] .nr-catch-up-entry.is-here .nr-catch-up-text {
   font-style: italic;
   font-size: 15.5px;

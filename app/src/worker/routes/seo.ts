@@ -6,7 +6,7 @@ import { htmlEscape } from '../lib/html'
 import { jsonLd } from '../../seo/structuredData'
 import { isPublicBookId } from '../../../public/lab/public-books.js'
 import { composeBookLibraryPage, prefillLibraryHero, readGeneratedBookPage, type GeneratedBookPage } from '../lib/bookLibraryPage'
-import { withStaticCache } from '../lib/staticCache'
+import { dataJsonCacheControl, withStaticCache } from '../lib/staticCache'
 import { PLAY_BOOK_PAGE_PREFIX, isFirstScene, isScenePage, playBookPagePath, scenePageForChapter } from '../lib/scenePages'
 import { DANISH_UNIT_RE, NUDANSK_LINK_PREFIX, nudanskBookForSlug } from '../../seo/nudanskLinks'
 import { DANISH_PACK_PREFIX, danishBookPagePath, danishPageEntry } from '../lib/danishPages'
@@ -639,12 +639,6 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
         })
       }
 
-      // Onboarding JSONs do change as we iterate on book content. Edition
-      // JSONs are stable once published. Differentiate the cache TTL so
-      // onboarding updates land within minutes instead of being stuck behind
-      // a 30-day immutable header (Anders, 2026-04-29 — old content was
-      // served for hours after a deploy).
-      const isOnboarding = url.pathname.startsWith('/data/onboarding/')
       // No Cache API copy: its key never changed between deploys, so an edited
       // edition (Apology's modern text, #703, 2 Nov 2026) was served stale for up
       // to 30 days and failed the release's publication check. Static assets are
@@ -659,15 +653,9 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
       const contentType = assetResp.headers.get('content-type') || ''
       if (assetResp.ok && contentType.includes('application/json')) {
         const cacheable = new Response(assetResp.body, assetResp)
-        if (isOnboarding) {
-          // 5 minutes at the edge; revalidate after that. Onboarding content
-          // can be tweaked frequently and we want updates visible quickly.
-          cacheable.headers.set('Cache-Control', 'public, max-age=300, must-revalidate')
-        } else {
-          // 30 days for editions/threads — these almost never change after
-          // publish. SW + content-hashing handle invalidation on the client.
-          cacheable.headers.set('Cache-Control', 'public, max-age=2592000, immutable')
-        }
+        // Long and immutable only for a tagged address: a content tag (book text since 11 Dec 2026) a year, another
+        // tag thirty days; onboarding five minutes; an untagged file revalidates (lib/staticCache.ts dataJsonCacheControl).
+        cacheable.headers.set('Cache-Control', dataJsonCacheControl(url))
         cacheable.headers.delete('Access-Control-Allow-Origin')
         cacheable.headers.set('X-Robots-Tag', 'noindex, noarchive')
         return cacheable

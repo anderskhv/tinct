@@ -59,8 +59,8 @@ How each frame is compared:
 
 | `compare` | Frames |
 |---|---|
-| `pixel` | 106 |
-| `structural` | 236: F002, F005–F008, F013, F014, F017, F019–F024, F028, F029, F032–F038, F042, F044, F047–F049, F051, F054–F060, F063, F066, F067, F069–F071, F077, F078, F082–F085, F088, F091, F094, F095, F097, F098, F102, F103, F108, F112, F115, F122, F123, F129, F130, F135, F137, F138, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F181, F183–F191, F193–F222, F224, F225, F228–F232, F235, F238–F243, F246, F248–F252, F255–F265, F267–F273, F275, F278–F282, F284–F290, F292–F296, F298–F301, F304, F305, F307–F310, F315–F321, F323–F329, F332–F345, F347–F349 |
+| `pixel` | 95 |
+| `structural` | 247: F002, F005–F008, F013, F014, F017, F019–F024, F028, F029, F032–F038, F042, F044, F047–F049, F051, F054–F060, F062–F072, F077, F078, F082–F085, F088, F090, F091, F093–F095, F097, F098, F102, F103, F106–F108, F112, F115, F122, F123, F129, F130, F135, F137, F138, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F181, F183–F222, F224, F225, F228–F232, F235, F238–F243, F246, F248–F252, F255–F265, F267–F273, F275, F277–F282, F284–F290, F292–F296, F298–F301, F304, F305, F307–F310, F315–F321, F323–F329, F332–F345, F347–F349 |
 | `manual` | 9: F001, F003, F074–F076, F100, F346, F350, F351 |
 
 The owner's sample (`owner_sample`): twelve frames per slice that the owner looks at on the committed contact sheet ([`../build/COMPARE.md`](../build/COMPARE.md) § 7).
@@ -401,6 +401,7 @@ Caption on the board: Then the title page, full screen
 | The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
 | The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
+| The phone's title page with the introduction beginning under it on the same page | Owner ruling 11 Dec 2026 (the welcome mock-up): the title page is the book's first page on its own — author, title, subtitle, edition pills, difficulty, the opening line, "Primer · Summary" in page-ink grey italic, "swipe to turn", and the account line small at the foot for a reader not signed in; the introduction follows as ordinary pages from page ii, so its pages break one page later. The pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 15.3 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -737,6 +738,7 @@ Caption on the board: Title page
 | The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
 | The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
+| The phone's title page with the introduction beginning under it on the same page | Owner ruling 11 Dec 2026 (the welcome mock-up): the title page is the book's first page on its own — author, title, subtitle, edition pills, difficulty, the opening line, "Primer · Summary" in page-ink grey italic, "swipe to turn", and the account line small at the foot for a reader not signed in; the introduction follows as ordinary pages from page ii, so its pages break one page later. The pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 15.3 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -806,6 +808,7 @@ Caption on the board: Structure
 | The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
 | The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
+| The phone's title page with the introduction beginning under it on the same page | Owner ruling 11 Dec 2026 (the welcome mock-up): the title page is the book's first page on its own — author, title, subtitle, edition pills, difficulty, the opening line, "Primer · Summary" in page-ink grey italic, "swipe to turn", and the account line small at the foot for a reader not signed in; the introduction follows as ordinary pages from page ii, so its pages break one page later. The pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 15.3 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -867,6 +870,7 @@ Caption on the board: People and ideas
 | The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
 | The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
+| The phone's title page with the introduction beginning under it on the same page | Owner ruling 11 Dec 2026 (the welcome mock-up): the title page is the book's first page on its own — author, title, subtitle, edition pills, difficulty, the opening line, "Primer · Summary" in page-ink grey italic, "swipe to turn", and the account line small at the foot for a reader not signed in; the introduction follows as ordinary pages from page ii, so its pages break one page later. The pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 15.3 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -926,6 +930,7 @@ Caption on the board: People and ideas, continued
 | The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
 | The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
+| The phone's title page with the introduction beginning under it on the same page | Owner ruling 11 Dec 2026 (the welcome mock-up): the title page is the book's first page on its own — author, title, subtitle, edition pills, difficulty, the opening line, "Primer · Summary" in page-ink grey italic, "swipe to turn", and the account line small at the foot for a reader not signed in; the introduction follows as ordinary pages from page ii, so its pages break one page later. The pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 15.3 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -1109,6 +1114,7 @@ Caption on the board: Not signed in, phone
 |---|---|---|
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
 | The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
+| The phone's title page with the introduction beginning under it on the same page | Owner ruling 11 Dec 2026 (the welcome mock-up): the title page is the book's first page on its own — author, title, subtitle, edition pills, difficulty, the opening line, "Primer · Summary" in page-ink grey italic, "swipe to turn", and the account line small at the foot for a reader not signed in; the introduction follows as ordinary pages from page ii, so its pages break one page later. The pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 15.3 |
 
 **Code.**
 - app/src/lab/LabSavePlaceBox.tsx:205-223 (production account lines live at the chapter end and as Welcome back, not on a title page)
@@ -1167,6 +1173,7 @@ Caption on the board: Offline, phone
 |---|---|---|
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
 | The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
+| The phone's title page with the introduction beginning under it on the same page | Owner ruling 11 Dec 2026 (the welcome mock-up): the title page is the book's first page on its own — author, title, subtitle, edition pills, difficulty, the opening line, "Primer · Summary" in page-ink grey italic, "swipe to turn", and the account line small at the foot for a reader not signed in; the introduction follows as ordinary pages from page ii, so its pages break one page later. The pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 15.3 |
 
 **Code.**
 - app/src/lab/LabSavePlaceBox.tsx:205-223 (production account lines live at the chapter end and as Welcome back, not on a title page)
@@ -1227,6 +1234,12 @@ Caption on the board: Offline, phone
 Caption on the board: First visit: one hint above the text
 
 **Shows.** Margin reader at the top of chapter 1 on a first visit: paper sheet with the cloth border on the left and top; a grey italic hint line at the top of the sheet above the book title; then title, "CHAPTER 1.", "Loomings.", "⁂ primer · summary", engraved initial C and the text. The notes column on the right is empty. Header fully visible.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1187 continuousReader, :1200 bookScroll, :8290 <BookScrollReader>
@@ -1289,6 +1302,7 @@ Caption on the board: Reading: the top bar fades
 | The frame shows | Build | Rule |
 |---|---|---|
 | The margin reader's top bar fully lit while reading | The top bar hides (slides up and fades, band and hairline with it) on a downward scroll and returns on an upward scroll (Owner ruling 9 Dec 2026 (owner round 1)); hidden, it leaves only a thin blurred line at the top like the foot's: the reading window rises to 14px under the top and fades in over 30px (owner ruling 10 Dec 2026, item 6) | rule 6.8, MOTION M-09 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1187 continuousReader, :1200 bookScroll, :8290 <BookScrollReader>
@@ -1419,6 +1433,7 @@ Caption on the board: First visit: chapter 1 on the right page
 | The frame shows | Build | Rule |
 |---|---|---|
 | The first-visit hint at the top of the right page, above the book title, in `#6a6256` | The hint sits directly under the "⁂ primer · summary" line, centred on the page, in the pale AI grey of the hint, `--nr-hint` (`#8a8273`, as F017) | rule 5.3b |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1214-1215 desktopPaging / desktopSpread, :8540 <LabDesktopPaginator>
@@ -1475,6 +1490,12 @@ Caption on the board: First visit: chapter 1 on the right page
 Caption on the board: Header visible
 
 **Shows.** Two-page spread, pages 2-3 of chapter 1, header visible: ← at the left, centred "Moby-Dick · Chapter 1 — Loomings · original · 1851 ∨", and ▶, Aa, t at the right. Running heads "moby-dick" (left) and "loomings" (right), folios 2 and 3, small note numbers in the outer margins (pale for AI, gold for the reader's), thin underlines on anchored passages, "14% of chapter" under the book.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1214-1215 desktopPaging / desktopSpread, :8540 <LabDesktopPaginator>
@@ -2138,6 +2159,7 @@ Caption on the board: Tablet upright: a card
 | The frame shows | Build | Rule |
 |---|---|---|
 | A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/labDesktopLayout.ts:55-80
@@ -3321,6 +3343,7 @@ Caption on the board: Primer under the chapter head
 | The frame shows | Build | Rule |
 |---|---|---|
 | The page at full strength behind an open card | The rest of the spread fades to opacity .78 while a card is open | rule 5.6, MOTION M-15 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/LabChapterNotesSheet.tsx (Primer card / sheet)
@@ -3388,6 +3411,12 @@ Caption on the board: Margin reader: primer in the margin
 
 **Shows.** Margin reader, top of chapter 1: "primer · summary" underlined; the primer card sits in the notes column level with the chapter head (same content and ask field).
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+
 **Code.**
 - app/src/lab/LabChapterNotesSheet.tsx (Primer card / sheet)
 - app/src/lab/LabApp.tsx:6310 openChapterNotes(), :997-998 chapterNotes / desktopChapterCards, :7678 <LabChapterNotesSheet>
@@ -3452,6 +3481,12 @@ Caption on the board: Margin reader: primer in the margin
 Caption on the board: Phone
 
 **Shows.** Phone, chapter 1: the page and the top bar are dimmed by the scrim; a bottom card with a grab handle shows "⁂ primer", ×, the three sections and the ask field.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/LabChapterNotesSheet.tsx (Primer card / sheet)
@@ -3584,6 +3619,7 @@ Caption on the board: Summary
 | The frame shows | Build | Rule |
 |---|---|---|
 | The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/LabChapterEnd.tsx:30-50 (Summary, Quiz me, Next chapter →, finished card, save-place box)
@@ -3646,6 +3682,12 @@ Caption on the board: Summary
 Caption on the board: Summary in the margin
 
 **Shows.** Margin reader at the end of chapter 1: ⁂, "summary · next chapter →" with "summary" underlined; the summary card sits in the notes column level with the chapter end; below, the next sheet starts chapter 2.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/LabChapterEnd.tsx:30-50 (Summary, Quiz me, Next chapter →, finished card, save-place box)
@@ -3752,7 +3794,7 @@ Caption on the board: Chapter end
 <a id="f062"></a>
 ### F062 — k-summary-p
 
-[picture](../frames/05-chapter/F062-k-summary-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/05-chapter/F062-k-summary-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Summary
 
@@ -3763,6 +3805,7 @@ Caption on the board: Summary
 | The frame shows | Build | Rule |
 |---|---|---|
 | Body text set ragged-right | Justified, as on every other phone page (F245 shows the same page justified) | rule 2.4 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/LabChapterEnd.tsx:30-50 (Summary, Quiz me, Next chapter →, finished card, save-place box)
@@ -3876,7 +3919,7 @@ Caption on the board: Spread
 <a id="f064"></a>
 ### F064 — sel-margin
 
-[picture](../frames/06-marking/F064-sel-margin.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F064-sel-margin.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: Margin reader
 
@@ -3889,6 +3932,8 @@ Caption on the board: Margin reader
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 | "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/components/reader/SelectionPopup.tsx:460-481 (desktop bar state and More rows), :464-468 moreRows
@@ -3961,7 +4006,7 @@ Caption on the board: Margin reader
 <a id="f065"></a>
 ### F065 — sel-phone
 
-[picture](../frames/06-marking/F065-sel-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: pixel · owner's sample
+[picture](../frames/06-marking/F065-sel-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: structural · owner's sample
 
 Caption on the board: Phone: two rows
 
@@ -3974,6 +4019,7 @@ Caption on the board: Phone: two rows
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Colour dots in reverse order | Soft ochre first, then production's colours in production's order (as F067, F072) | rule 11.4 |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneBar.tsx:170 lab-phone-bar, :180-205 buttons (lab-pbar-*), :209-212 More menu (lab-phone-more, lab-pmore-{id})
@@ -4028,6 +4074,7 @@ Caption on the board: One fixed list
 |---|---|---|
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 | "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/components/reader/SelectionPopup.tsx:460-481 (desktop bar state and More rows), :464-468 moreRows
@@ -4113,6 +4160,7 @@ Caption on the board: A saved highlight: Simplify and Remove
 |---|---|---|
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 | "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/components/reader/SelectionPopup.tsx:460-481 (desktop bar state and More rows), :464-468 moreRows
@@ -4190,7 +4238,7 @@ Caption on the board: A saved highlight: Simplify and Remove
 <a id="f068"></a>
 ### F068 — more-phone
 
-[picture](../frames/06-marking/F068-more-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: pixel · owner's sample
+[picture](../frames/06-marking/F068-more-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: structural · owner's sample
 
 Caption on the board: Phone
 
@@ -4202,6 +4250,7 @@ Caption on the board: Phone
 |---|---|---|
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 | "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneBar.tsx:170 lab-phone-bar, :180-205 buttons (lab-pbar-*), :209-212 More menu (lab-phone-more, lab-pmore-{id})
@@ -4469,7 +4518,7 @@ Caption on the board: Margin reader
 <a id="f072"></a>
 ### F072 — hl-phone
 
-[picture](../frames/06-marking/F072-hl-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: pixel · owner's sample
+[picture](../frames/06-marking/F072-hl-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: structural · owner's sample
 
 Caption on the board: Phone
 
@@ -4481,6 +4530,7 @@ Caption on the board: Phone
 |---|---|---|
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneBar.tsx:170 lab-phone-bar, :180-205 buttons (lab-pbar-*), :209-212 More menu (lab-phone-more, lab-pmore-{id})
@@ -4871,6 +4921,7 @@ Caption on the board: Margin reader
 | The frame shows | Build | Rule |
 |---|---|---|
 | "YOUR NOTE" and "EXPLAIN" in small capitals; no delete | The card as drawn (owner ruling 10 Dec 2026, "design is correct here over prod"), with "Note" and "Explain" in sentence case and delete in the foot before "⁂ ask". Tools in system UI 700 13.5px | rule 11.6, 2.6 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7214-7229 note / chapter-note card body (PhoneNoteBody), :6614-6663 note save and close, :6678 desktopCardId
@@ -5307,6 +5358,12 @@ Caption on the board: Margin reader
 
 **Shows.** Margin reader after a highlight was removed: at the foot of the sheet, centred, "highlight removed · undo".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+
 **Code.**
 - app/src/lab/LabApp.tsx:335-336 MARGIN_UNDO_MS = 6000, :959-962, :9039 `source-margin-undo` "Deleted. Undo", :9040 `lab-undo-notice`
 - app/src/lab/labHighlightUndo.ts:47-55 labHighlightUndoMessage()
@@ -5424,6 +5481,7 @@ Caption on the board: Under the passage
 | The frame shows | Build | Rule |
 |---|---|---|
 | The page at full strength behind an open card | The rest of the spread fades to opacity .78 while a card is open | rule 5.6, MOTION M-15 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7195 ResponseCard (LabDesktopCard on desktop, LabPhoneCard on phone), :7456 margin card content, :8985 <LabPhoneCard>, :9043
@@ -5486,6 +5544,12 @@ Caption on the board: In the margin
 
 **Shows.** Margin reader: the same explain answer as an open card in the notes column level with its passage; folded notes above and below show number, label and one grey line.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+
 **Code.**
 - app/src/lab/LabApp.tsx:7195 ResponseCard (LabDesktopCard on desktop, LabPhoneCard on phone), :7456 margin card content, :8985 <LabPhoneCard>, :9043
 - app/src/lab/sharedReader/LabDesktopCard.tsx:67-74
@@ -5541,11 +5605,17 @@ Caption on the board: In the margin
 <a id="f090"></a>
 ### F090 — ex-phone
 
-[picture](../frames/06-marking/F090-ex-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F090-ex-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Phone
 
 **Shows.** Phone: explain as a bottom card: grab handle, "explain", ×, the answer "Indoor walls: people shut in at work all week.", the ask field. The page and top bar are dimmed; the anchor words "lath and plaster" are underlined.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7195 ResponseCard (LabDesktopCard on desktop, LabPhoneCard on phone), :7456 margin card content, :8985 <LabPhoneCard>, :9043
@@ -5605,6 +5675,7 @@ Caption on the board: The sense that fits first
 | The frame shows | Build | Rule |
 |---|---|---|
 | A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/components/reader/useDefine.ts, DefinitionFallback.tsx, contextualLookup.ts
@@ -5668,6 +5739,13 @@ Caption on the board: Margin reader
 
 **Shows.** Margin reader: the same define card in the notes column level with the word; no number, no bin.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+
 **Code.**
 - app/src/components/reader/useDefine.ts, DefinitionFallback.tsx, contextualLookup.ts
 - app/src/lab/LabApp.tsx:6854 openPhoneCard({ kind: "define" … }), :8993 ask.saveCard(… kind: "define") (production saves a define card), :9015
@@ -5718,11 +5796,17 @@ Caption on the board: Margin reader
 <a id="f093"></a>
 ### F093 — define-p
 
-[picture](../frames/06-marking/F093-define-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F093-define-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: Phone: the card stays below the word
 
 **Shows.** Phone: define as a bottom card (grab handle, ×, "reveries", the three senses, "Ask about this word"); the word stays visible above the card with its first-pass marker.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/components/reader/useDefine.ts, DefinitionFallback.tsx, contextualLookup.ts
@@ -5783,6 +5867,7 @@ Caption on the board: Evaluate looks it up
 | The frame shows | Build | Rule |
 |---|---|---|
 | Two wait lines one under the other ("I’ll look that up." and, greyer, "Still looking, back in a moment."), and no dots | Production's form: the three wait dots, and under them one status line; a new line takes the earlier one's place (`../spec/MOTION.md` M-28; `app/src/lab/LabAskPane.tsx:678-681`). The frame is taken when the last line stands: "Still looking, back in a moment." | `../spec/MOTION.md` M-28 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/labCompanion.ts:53-55 (web-search wait lines), :300-309
@@ -5848,6 +5933,7 @@ Caption on the board: The answer, with sources
 | The frame shows | Build | Rule |
 |---|---|---|
 | A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7195 ResponseCard (LabDesktopCard on desktop, LabPhoneCard on phone), :7456 margin card content, :8985 <LabPhoneCard>, :9043
@@ -5924,6 +6010,8 @@ Caption on the board: Counterpoint in the margin
 | The frame shows | Build | Rule |
 |---|---|---|
 | "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7195 ResponseCard (LabDesktopCard on desktop, LabPhoneCard on phone), :7456 margin card content, :8985 <LabPhoneCard>, :9043
@@ -6264,6 +6352,7 @@ Caption on the board: Typing a question
 | The frame shows | Build | Rule |
 |---|---|---|
 | The page at full strength behind an open card | The rest of the spread fades to opacity .78 while a card is open | rule 5.6, MOTION M-15 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/components/reader/SelectionDeskBar.tsx:222 onComposeAsk, :351-360 in-place ask field (lab-dbar-ask-send)
@@ -6330,6 +6419,7 @@ Caption on the board: The answer
 | The frame shows | Build | Rule |
 |---|---|---|
 | A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/components/reader/SelectionDeskBar.tsx:222 onComposeAsk, :351-360 in-place ask field (lab-dbar-ask-send)
@@ -6394,6 +6484,13 @@ Caption on the board: Typing in the margin
 
 **Shows.** Margin reader: the ask card in the notes column level with the selected sentence, holding the quoted sentence and the typed question; folded notes above it.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+
 **Code.**
 - app/src/components/reader/SelectionDeskBar.tsx:222 onComposeAsk, :351-360 in-place ask field (lab-dbar-ask-send)
 - app/src/lab/LabAskPane.tsx
@@ -6453,6 +6550,13 @@ Caption on the board: The answer beside the passage
 
 **Shows.** Margin reader after sending: the "⁂ ask" card with the question, the answer and the "Ask a follow-up" field in the notes column.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+
 **Code.**
 - app/src/components/reader/SelectionDeskBar.tsx:222 onComposeAsk, :351-360 in-place ask field (lab-dbar-ask-send)
 - app/src/lab/LabAskPane.tsx
@@ -6508,11 +6612,17 @@ Caption on the board: The answer beside the passage
 <a id="f106"></a>
 ### F106 — ph-ask-type
 
-[picture](../frames/07-ask/F106-ph-ask-type.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/07-ask/F106-ph-ask-type.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Typing
 
 **Shows.** Phone: the ask bottom card: "ask", ×, the quoted sentence, the field with the typed question; the selected sentence stays visible above with the first-pass marker.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/components/reader/SelectionDeskBar.tsx:222 onComposeAsk, :351-360 in-place ask field (lab-dbar-ask-send)
@@ -6557,11 +6667,17 @@ Caption on the board: Typing
 <a id="f107"></a>
 ### F107 — ph-ask-ans
 
-[picture](../frames/07-ask/F107-ph-ask-ans.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/07-ask/F107-ph-ask-ans.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: The answer
 
 **Shows.** Phone after sending: bottom card "⁂ ask", ×, question in italic grey, the answer, the "Ask a follow-up" field.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/components/reader/SelectionDeskBar.tsx:222 onComposeAsk, :351-360 in-place ask field (lab-dbar-ask-send)
@@ -6675,6 +6791,13 @@ Caption on the board: The answer arriving
 
 **Shows.** Margin reader: the "⁂ ask" card mid-answer: the question, then the answer text arriving with a caret after "he will infallibly"; no ask field until the answer is complete.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+
 **Code.**
 - app/src/lab/marginPhone/LabPhoneCards.tsx:126-146 PhoneStreamAnswer status "loading" -> <PhoneWait/>, "streaming" -> partial answer
 - app/src/lab/marginPhone/LabPhoneCard.tsx (PhoneWait)
@@ -6730,6 +6853,12 @@ Caption on the board: The answer arriving
 Caption on the board: Phone
 
 **Shows.** Phone: the "⁂ ask" bottom card waiting: the question in italic grey and three dots; no field yet; the card is short and the page shows above it.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneCards.tsx:126-146 PhoneStreamAnswer status "loading" -> <PhoneWait/>, "streaming" -> partial answer
@@ -7588,6 +7717,7 @@ Caption on the board: Psalms, at your place
 |---|---|---|
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
 | The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
+| The edition part ("Original · 1851 ∨") 44px from ▶ | Owner ruling 11 Dec 2026: 30px from ▶, the icons' own spacing, still right-aligned; the centred title does not move. The edition panel under it (F295) moves with it | rule 9.1 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -8039,7 +8169,13 @@ Caption on the board: Proverbs, spread
 
 Caption on the board: Top level
 
-**Shows.** Phone, Bible contents top level, full page: top bar "The Bible · [Psalm 23 ∧]"; tabs; crumb "Bible" and "↩ Psalm 23"; Title page, Introduction; OLD TESTAMENT (39 books) groups with statuses; NEW TESTAMENT (27 books) groups.
+**Shows.** Phone, the Bible's contents after tapping Ruth (owner ruling 11 Dec 2026, mock-up "a"): Ruth's four chapters at the top, each read with ✓; the title page and introduction; then "Old Testament · 39 books" with every book as a row and its status ("read", "{n} of {total} chapters read", "{n} chapters"; Psalms names "Psalm 23"), and the New Testament after it. As first drawn: the top level with groups, crumbs and "↩ Psalm 23" (ERRATA.md).
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's Bible contents in levels: a breadcrumb ("Bible", "Old Test.", "Wisdom & Poetry"), the testaments' groups as rows, a group's books, and the way back "↩ Psalm 23" | Owner ruling 11 Dec 2026 (mock-up "a": "the current book's chapters first, then all books grouped by Old/New Testament in one scroll"; "remove the 'back to Proverbs 30' link entirely"; "that list also needs to show highlights and notes for each line"): one list, the reader's book's chapters, then the title page and introduction, then every book under its testament heading; tapping a book shows its chapters at the top of the list; no groups, no breadcrumb, no "other books", no way-back link; a row with marks counts them in words. F124 and F125 now tap Ruth and Job (`../states/fixture-changes.json`); the four pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 10.5 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -8127,9 +8263,9 @@ Caption on the board: Top level
 **Fixture.**
 
 ```json
-{"id": "F124", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Bible\"]"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}], "pagination": {"frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
+{"id": "F124", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Ruth\"]"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-chapter=\"236\"]"}], "pagination": {"frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
 ```
-- Contents opens in the Psalms (rule 10.5). The steps then click the first breadcrumb, "Bible", which opens the top view; the last step waits for a row of that view.
+- Owner ruling 11 Dec 2026 (mock-up "a"): the phone's Bible contents is one list with no levels, so there is no crumb to click. Contents opens at Psalm 23; the steps tap the row of Ruth, whose chapters then head the list; the last step waits for its last chapter's row.
 
 <a id="f125"></a>
 ### F125 — bib-grp-p
@@ -8138,7 +8274,13 @@ Caption on the board: Top level
 
 Caption on the board: A group
 
-**Shows.** Phone, a group: crumbs "Bible › Old Test. › Wisdom & Poetry", "↩ Psalm 23"; Job (read), Psalms (current, "Psalm 23"), Proverbs (11 of 31 read), Ecclesiastes (12 chapters), Song of Solomon (8 chapters); then "Major Prophets ›".
+**Shows.** Phone, the Bible's contents after tapping Job (owner ruling 11 Dec 2026, mock-up "a"): Job's 42 chapters at the top, each read with ✓, chapter 1 counting its highlight in words; below them the title page, the introduction and every book under its testament. As first drawn: the group Wisdom & Poetry with crumbs and "↩ Psalm 23" (ERRATA.md).
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's Bible contents in levels: a breadcrumb ("Bible", "Old Test.", "Wisdom & Poetry"), the testaments' groups as rows, a group's books, and the way back "↩ Psalm 23" | Owner ruling 11 Dec 2026 (mock-up "a": "the current book's chapters first, then all books grouped by Old/New Testament in one scroll"; "remove the 'back to Proverbs 30' link entirely"; "that list also needs to show highlights and notes for each line"): one list, the reader's book's chapters, then the title page and introduction, then every book under its testament heading; tapping a book shows its chapters at the top of the list; no groups, no breadcrumb, no "other books", no way-back link; a row with marks counts them in words. F124 and F125 now tap Ruth and Job (`../states/fixture-changes.json`); the four pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 10.5 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -8218,9 +8360,9 @@ Caption on the board: A group
 **Fixture.**
 
 ```json
-{"id": "F125", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "open": {"panel": "contents"}}}
+{"id": "F125", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Job\"]"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-chapter=\"478\"]"}], "open": {"panel": "contents"}}}
 ```
-- Contents opens in the Psalms (rule 10.5). The steps then click the breadcrumb "Wisdom & Poetry", which opens that group's view; the last step waits for a row of that view. On the phone the crumb prints "Wisdom"; its `data-label` is the full name.
+- Owner ruling 11 Dec 2026 (mock-up "a"): the phone's Bible contents is one list with no levels, so there is no crumb to click. Contents opens at Psalm 23; the steps tap the row of Job, whose chapters then head the list; the last step waits for its last chapter's row.
 
 <a id="f126"></a>
 ### F126 — bib-ps-p
@@ -8236,6 +8378,7 @@ Caption on the board: Psalms
 | The frame shows | Build | Rule |
 |---|---|---|
 | A read chapter whose title is cut with "…" has no ✓ (F126 row 20; F127 rows 18, 21, 22, 25) | Every read chapter shows its ✓, and a marked chapter its ochre dash. The title is cut earlier to leave room for them | rule 10.1 |
+| The phone's Bible contents in levels: a breadcrumb ("Bible", "Old Test.", "Wisdom & Poetry"), the testaments' groups as rows, a group's books, and the way back "↩ Psalm 23" | Owner ruling 11 Dec 2026 (mock-up "a": "the current book's chapters first, then all books grouped by Old/New Testament in one scroll"; "remove the 'back to Proverbs 30' link entirely"; "that list also needs to show highlights and notes for each line"): one list, the reader's book's chapters, then the title page and introduction, then every book under its testament heading; tapping a book shows its chapters at the top of the list; no groups, no breadcrumb, no "other books", no way-back link; a row with marks counts them in words. F124 and F125 now tap Ruth and Job (`../states/fixture-changes.json`); the four pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 10.5 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -8342,6 +8485,7 @@ Caption on the board: Proverbs 28
 | The frame shows | Build | Rule |
 |---|---|---|
 | A read chapter whose title is cut with "…" has no ✓ (F126 row 20; F127 rows 18, 21, 22, 25) | Every read chapter shows its ✓, and a marked chapter its ochre dash. The title is cut earlier to leave room for them | rule 10.1 |
+| The phone's Bible contents in levels: a breadcrumb ("Bible", "Old Test.", "Wisdom & Poetry"), the testaments' groups as rows, a group's books, and the way back "↩ Psalm 23" | Owner ruling 11 Dec 2026 (mock-up "a": "the current book's chapters first, then all books grouped by Old/New Testament in one scroll"; "remove the 'back to Proverbs 30' link entirely"; "that list also needs to show highlights and notes for each line"): one list, the reader's book's chapters, then the title page and introduction, then every book under its testament heading; tapping a book shows its chapters at the top of the list; no groups, no breadcrumb, no "other books", no way-back link; a row with marks counts them in words. F124 and F125 now tap Ruth and Job (`../states/fixture-changes.json`); the four pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 10.5 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -9066,6 +9210,12 @@ Caption on the board: Spread
 Caption on the board: Phone
 
 **Shows.** Phone: notes & highlights as the full page under the top bar: tabs, filter row with "Copy all · Download", the chapter groups and entries in larger type; the list runs off the foot of the screen.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| On the phone, a highlight in notes & highlights as a colour mark with its passage set in the colour | Owner ruling 11 Dec 2026 (on #1058): each highlight shows the first line of its passage, cut with "…" on one line, in the book's font, beside its colour mark. The picture is redrawn under the bar from the build (`../UPDATES.md` update 13) | rule 10.7 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:31 NOTEBOOK_FILTERS (AI, Highlights, Notes, All), :34 NOTEBOOK_EMPTY, :432 "Copy all" / "Download", :440-442 filter buttons (contents-notebook-{value}), :452-454 notebook rows, delete and "Undo"
@@ -12097,6 +12247,7 @@ Caption on the board: Talk
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -12216,6 +12367,12 @@ Caption on the board: Chapter 1: you are here
 Caption on the board: Chapter 4: the story so far
 
 **Shows.** Margin reader in chapter 4: the catch-me-up card with entries for chapters 1, 2 and 3 (two to five lines each), then "you are here · Chapter 4 — The Counterpane, 34% in" and the ask field.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/lab/LabCatchUpSheet.tsx:204-266 (lab-catch-up, -body, -entry, -fold, -here, -chat, -talk, -close)
@@ -12412,6 +12569,7 @@ Caption on the board: Talk
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -12727,6 +12885,12 @@ Caption on the board: Talk
 
 **Shows.** Phone: Talk as a bottom card (about 60% height): "⁂ talk ×", large orb, "Listening", Mute / 1× Speed / End.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
+
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
 - app/src/lab/LabVoiceCall.tsx:114-140 phone call (lab-call, lab-call-status, lab-call-notice)
@@ -12785,6 +12949,12 @@ Caption on the board: Catch me up
 
 **Shows.** Phone: catch me up as a short bottom card: "⁂ catch me up ×", "you are here · Chapter 1 — Loomings, at the start", "Ask a follow-up".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+
 **Code.**
 - app/src/lab/LabCatchUpSheet.tsx:204-266 (lab-catch-up, -body, -entry, -fold, -here, -chat, -talk, -close)
 - app/src/lab/LabApp.tsx:999 desktopCatchup, :6995 onCatchUp, :7443 desktopCatchupShown
@@ -12833,7 +13003,7 @@ Caption on the board: Catch me up
 <a id="f192"></a>
 ### F192 — p-cu-4
 
-[picture](../frames/09-asking/F192-p-cu-4.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F192-p-cu-4.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Catch me up, chapter 4
 
@@ -12844,6 +13014,7 @@ Caption on the board: Catch me up, chapter 4
 | The frame shows | Build | Rule |
 |---|---|---|
 | The card's place line disagrees with the foot line: "at the start" over "14% of chapter" (F186); "34% in" over "19% of chapter" (F192) | One figure for one measure: the place line prints the foot line's percentage (the pinned `chapterPercent`): "Chapter 1 — Loomings, 14% in" (F186), "19% in" (F192). "at the start" is the wording at 0% | rule 5.8 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/LabCatchUpSheet.tsx:204-266 (lab-catch-up, -body, -entry, -fold, -here, -chat, -talk, -close)
@@ -13264,6 +13435,7 @@ Caption on the board: Connecting, AI voice stated
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -13337,6 +13509,7 @@ Caption on the board: Thinking
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -13406,6 +13579,7 @@ Caption on the board: Speaking
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -13474,6 +13648,7 @@ Caption on the board: Microphone off
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -13544,6 +13719,7 @@ Caption on the board: Minimised
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -13589,7 +13765,7 @@ Caption on the board: Minimised
 **Fixture.**
 
 ```json
-{"id": "F202", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "talk": {"status": "listening", "minimised": true}, "steps": [{"do": "key", "key": "t"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"talk": true}}}
+{"id": "F202", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "talk": {"status": "listening"}, "steps": [{"do": "key", "key": "t"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"talk": true}}}
 ```
 - Talk is the small bar: `talk.minimised`.
 
@@ -13606,6 +13782,7 @@ Caption on the board: Talk moves the book, with undo
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 | The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
@@ -13677,6 +13854,12 @@ Caption on the board: Connecting
 
 **Shows.** Phone Talk card while connecting: faint orb, "Connecting to AI…", "you are talking with an AI voice", Mute / 1× Speed / End.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
+
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
 - app/src/lab/LabVoiceCall.tsx:114-140 phone call (lab-call, lab-call-status, lab-call-notice)
@@ -13736,6 +13919,12 @@ Caption on the board: Thinking
 
 **Shows.** Phone Talk card: "Thinking".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
+
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
 - app/src/lab/LabVoiceCall.tsx:114-140 phone call (lab-call, lab-call-status, lab-call-notice)
@@ -13793,6 +13982,12 @@ Caption on the board: Speaking
 
 **Shows.** Phone Talk card: orb at full ink, "Speaking".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
+
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
 - app/src/lab/LabVoiceCall.tsx:114-140 phone call (lab-call, lab-call-status, lab-call-notice)
@@ -13849,6 +14044,12 @@ Caption on the board: Speaking
 Caption on the board: Microphone off
 
 **Shows.** Phone Talk card muted: faint orb, "Microphone off", ink-filled mic disc with "Unmute".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
@@ -13912,6 +14113,7 @@ Caption on the board: Minimised
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
@@ -13956,7 +14158,7 @@ Caption on the board: Minimised
 **Fixture.**
 
 ```json
-{"id": "F208", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "listening", "minimised": true}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"talk": true}}}
+{"id": "F208", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "listening"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"talk": true}}}
 ```
 - Talk is the small bar: `talk.minimised`.
 
@@ -16746,6 +16948,12 @@ Caption on the board: Busy
 
 **Shows.** Margin reader with three earlier margin cards (your note, explain, ask) and an open "⁂ ask" card: the question "What magic does he mean?", then "The answer service is busy. Please try again shortly." and "try again".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+
 **Code.**
 - app/src/lab/labCompanion.ts:297-311 class LabChatError ("The answer service is busy. Please try again shortly." :306, "The answer was interrupted. Please try again." :309)
 - app/src/i18n/readerCopy.ts:186-188 card.tryAgain "Try again", card.retry "Retry", card.loadFailed "The answer could not be loaded. Please try again."
@@ -16811,6 +17019,12 @@ Caption on the board: Interrupted, phone
 
 **Shows.** Phone with a bottom card "⁂ ask ×": the question "What magic does he mean?", then "The answer was interrupted. Please try again." and "try again"; the sentence "There is magic in it." stays marked on the page; foot "page 4 of 20 · 16% of chapter".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+
 **Code.**
 - app/src/lab/labCompanion.ts:297-311 class LabChatError ("The answer service is busy. Please try again shortly." :306, "The answer was interrupted. Please try again." :309)
 - app/src/i18n/readerCopy.ts:186-188 card.tryAgain "Try again", card.retry "Retry", card.loadFailed "The answer could not be loaded. Please try again."
@@ -16864,6 +17078,12 @@ Caption on the board: Interrupted, phone
 Caption on the board: Kept on this device only
 
 **Shows.** Two-page spread with an explain card that has its answer ("Indoor walls: people shut in at work all week."), and under it the italic line "Kept on this device only: it could not be saved to your account." with the actions "retry saving" and "copy".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/useLabAsk.ts:456 notice "This card could not be saved on this device. Copy it before leaving the reader."
@@ -17077,6 +17297,7 @@ Caption on the board: Connection lost: reconnect
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | Talk heading "Connection lost" | Production's "Disconnected" | rule 12.1 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
@@ -17152,6 +17373,7 @@ Caption on the board: Microphone blocked
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -17224,6 +17446,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | Talk heading "Connection lost" | Production's "Disconnected" | rule 12.1 |
 
 **Code.**
@@ -17288,6 +17511,12 @@ Caption on the board: Phone
 Caption on the board: Phone, microphone
 
 **Shows.** Phone bottom card "⁂ talk ×" with no orb: "Microphone access is blocked", "Allow the microphone for this site in your browser settings, then tap Talk again.", red disc "Close".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
@@ -18216,6 +18445,13 @@ Caption on the board: Margin reader
 
 **Shows.** Margin reader, signed out: the same ask card in the margin column under three earlier cards, with the kept question and the account line.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+
 **Code.**
 - app/src/lab/labAccountPrompt.ts:28-35 LAB_AI_ACTIONS_KEY "tinct:lab-ai-actions", LAB_FREE_AI_ACTIONS = 10; gateLabAiAction()
 - app/src/lab/LabAccountPrompt.tsx:24-73 LabAccountSheet (`lab-account-sheet`, `lab-account-dismiss`)
@@ -18275,11 +18511,17 @@ Caption on the board: Margin reader
 <a id="f277"></a>
 ### F277 — lim-guest-p
 
-[picture](../frames/12-limits/F277-lim-guest-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/12-limits/F277-lim-guest-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Phone
 
 **Shows.** Phone, signed out: bottom card "ask ×" with the quote, the kept question and the account line; foot "page 4 of 20 · 16% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/labAccountPrompt.ts:28-35 LAB_AI_ACTIONS_KEY "tinct:lab-ai-actions", LAB_FREE_AI_ACTIONS = 10; gateLabAiAction()
@@ -18414,6 +18656,7 @@ Caption on the board: Talk: two minutes
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -18480,6 +18723,12 @@ Caption on the board: Talk, phone
 
 **Shows.** Phone bottom card "⁂ talk ×", signed out, after the trial: the same heading, line and "Close" disc.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
+
 **Code.**
 - app/src/lab/labAccountPrompt.ts:28-35 LAB_AI_ACTIONS_KEY "tinct:lab-ai-actions", LAB_FREE_AI_ACTIONS = 10; gateLabAiAction()
 - app/src/lab/LabAccountPrompt.tsx:24-73 LabAccountSheet (`lab-account-sheet`, `lab-account-dismiss`)
@@ -18545,6 +18794,7 @@ Caption on the board: Running low
 | The frame shows | Build | Rule |
 |---|---|---|
 | "AI use" row with no padding | Padding 6px 0, as in the t menu | rule 2.3 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY (label "AI use", resets "Resets {date}", low "Running low.", usedUpUntil "AI features are paused until {date}. Reading and listening carry on.", topUp "$5", topUpMore "$10", topUpAction "Buy a $5 top-up", topUpMoreAction "Buy a $10 top-up", topUpFailed "Could not open checkout. Try again.")
@@ -18684,6 +18934,7 @@ Caption on the board: Phone
 | The frame shows | Build | Rule |
 |---|---|---|
 | "AI use" row with no padding | Padding 6px 0, as in the t menu | rule 2.3 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY (label "AI use", resets "Resets {date}", low "Running low.", usedUpUntil "AI features are paused until {date}. Reading and listening carry on.", topUp "$5", topUpMore "$10", topUpAction "Buy a $5 top-up", topUpMoreAction "Buy a $10 top-up", topUpFailed "Could not open checkout. Try again.")
@@ -19281,6 +19532,7 @@ Caption on the board: Margin reader
 | The frame shows | Build | Rule |
 |---|---|---|
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/data/bookRegistry.ts:132-183 BIBLE (editions bsb-en "Berean Standard Bible", kjv-en "King James Version (1611)", web-en "World English Bible", webc-en "World English Bible, Catholic Edition")
@@ -21268,6 +21520,7 @@ Caption on the board: Aligned paragraphs
 | The frame shows | Build | Rule |
 |---|---|---|
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
+| "¶n" at the gutter edge of each page at each paragraph's first line; one folio, centred under the gutter | Owner ruling 11 Dec 2026: no paragraph numbers; the same folio at the foot of each page, centred on it, as the spread's folios | rule 16.1 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:759 desktopCompareActive, :1158-1160 desktopCompareEnabled (`prefs.compareOpen && prefs.primaryEdition !== prefs.compareEdition`), :2048 layout choice, :7074 command x "Compare editions"
@@ -21332,6 +21585,7 @@ Caption on the board: Chapter opening
 | The frame shows | Build | Rule |
 |---|---|---|
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
+| "¶n" at the gutter edge of each page at each paragraph's first line; one folio, centred under the gutter | Owner ruling 11 Dec 2026: no paragraph numbers; the same folio at the foot of each page, centred on it, as the spread's folios | rule 16.1 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:759 desktopCompareActive, :1158-1160 desktopCompareEnabled (`prefs.compareOpen && prefs.primaryEdition !== prefs.compareEdition`), :2048 layout choice, :7074 command x "Compare editions"
@@ -21401,6 +21655,7 @@ Caption on the board: Next spread
 | The frame shows | Build | Rule |
 |---|---|---|
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
+| "¶n" at the gutter edge of each page at each paragraph's first line; one folio, centred under the gutter | Owner ruling 11 Dec 2026: no paragraph numbers; the same folio at the foot of each page, centred on it, as the spread's folios | rule 16.1 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:759 desktopCompareActive, :1158-1160 desktopCompareEnabled (`prefs.compareOpen && prefs.primaryEdition !== prefs.compareEdition`), :2048 layout choice, :7074 command x "Compare editions"
@@ -21466,6 +21721,7 @@ Caption on the board: Not available for two versions
 | Compare greyed for the two versions, with "Compare isn’t available for these two versions: their paragraphs don’t line up." at the foot | No greyed row and no reason line: since the owner's ruling of 9 Dec 2026 (owner round 1, item 11) Compare never offers a pair whose paragraphs do not line up, and a stored one falls back to None. Compare is offered for the book's partner (Q-S7-43) | rule 15.6 |
 | The page dimmed behind the Advanced panel (F177) and the Appearance panel (F326) | Appearance, Advanced and Font do not dim the page. The frame is compared `structural` | rule 9.3 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| "¶n" at the gutter edge of each page at each paragraph's first line; one folio, centred under the gutter | Owner ruling 11 Dec 2026: no paragraph numbers; the same folio at the foot of each page, centred on it, as the spread's folios | rule 16.1 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:364-450 layer "reading" (layout choices lab-v2-layout-{layout}, whole-book scroll lab-v2-book-scroll, themes lab-v2-theme-{theme}, size lab-v2-size, lab-v2-advanced)
@@ -21617,6 +21873,7 @@ Caption on the board: Both: Compare
 |---|---|---|
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
 | The ordinary Compare header in free mode | The free-mode header: the switch with "both" underlined in place of "· compare ∨"; no ▶, no Aa | `../states/NEW-BEHAVIOUR.md` N-66 |
+| "¶n" at the gutter edge of each page at each paragraph's first line; one folio, centred under the gutter | Owner ruling 11 Dec 2026: no paragraph numbers; the same folio at the foot of each page, centred on it, as the spread's folios | rule 16.1 |
 
 **Code.**
 - app/src/lab/freeMode/freeMode.ts:1-30 (what free mode is: `/reader?book={id}&mode=free`), :114 FREE_MODE, :208-217 source line ("Modern English made with AI from {author}’s original")
@@ -21748,6 +22005,7 @@ Caption on the board: Preparing it
 | The frame shows | Build | Rule |
 |---|---|---|
 | Header "Field notes, 2026 · Preparing ∨" | "Field notes, 2026 · Preparing", no ∨ | rule 4.8 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/lab/userBook/UserBookReader.tsx (own-book reader shell; :415-420 conversion errors)
@@ -21813,6 +22071,7 @@ Caption on the board: A scan: its pages only
 |---|---|---|
 | "This PDF has no recognised text, so it opens as its original pages only." | Production's sentence: "This PDF needs recognised text before it can become a Tinct book. You can keep reading its original pages." | rule 12.1 |
 | Header "Your books · Survey 1911 (scan) ∨" | "Survey 1911 (scan) · Original pages", no ∨: the title slot holds the PDF's title and the second part names the state | rule 4.8 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/lab/userBook/UserBookReader.tsx (own-book reader shell; :415-420 conversion errors)

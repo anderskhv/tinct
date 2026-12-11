@@ -16,6 +16,7 @@ import {
   CHAPTER_PACK_FORMAT,
   CHAPTER_PACK_TARGET_BYTES,
 } from '../src/data/chapterPacks'
+import { contentTag } from './edition-versions'
 
 export interface PackPlanChapter {
   number: number
@@ -117,10 +118,15 @@ export function packEditionDirectory(directory: string, target = CHAPTER_PACK_TA
     files.set(name, `{"format":${JSON.stringify(CHAPTER_PACK_FORMAT)},"bookId":${JSON.stringify(manifest.bookId)},"editionKey":${JSON.stringify(manifest.editionKey)},"chapters":{${body}}}\n`)
     for (const number of numbers) packOf.set(number, name)
   }
+  // Each pack's content tag: the reader asks for a pack under it, so an unchanged pack keeps its address across
+  // deploys and a changed one gets a new address (and changes this manifest, and so the manifest's own tag).
+  const fileVersions: Record<string, string> = {}
+  for (const [name, text] of files) fileVersions[name] = contentTag(text)
   const served = {
     ...manifest,
     format: CHAPTER_MANIFEST_FORMAT_V2,
     chapters: manifest.chapters.map(({ path: _path, ...entry }) => ({ ...entry, pack: packOf.get(entry.number)! })),
+    fileVersions,
   }
   files.set('manifest.json', `${JSON.stringify(served)}\n`)
   return { files, chapters: manifest.chapters.length }

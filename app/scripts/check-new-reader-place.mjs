@@ -324,6 +324,55 @@ for (const layout of LAYOUTS) {
     ok(`${layout.name} S4 catch me up: no page error`, errors.length === 0, errors)
     await context.close()
   }
+  // Owner rulings 11 Dec 2026: an Explain card on a passage, opened, then closed as each layout closes it (a click
+  // outside it on desktop; on the phone, whose sheet has no ×, Escape for the scrim and the swipe), keeps the place, and
+  // the page does not move on screen while the card is up (the phone's sheet no longer lifts the page).
+  {
+    const { context, page, errors } = await opened(layout)
+    await page.waitForFunction(() => document.documentElement.getAttribute('data-nr-marking') !== 'loading', null, { timeout: 30000 }).catch(() => {})
+    await page.waitForTimeout(800)
+    const before = await read(page)
+    const firstWordTop = () => page.evaluate(() => {
+      const word = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')].find(el => { const r = el.getBoundingClientRect(); return r.width && r.top > 100 && r.bottom < innerHeight })
+      return word ? `${word.dataset.paragraphIndex}:${word.dataset.wordIndex}@${Math.round(word.getBoundingClientRect().top)}` : null
+    })
+    const shownBefore = await firstWordTop()
+    const at = await page.evaluate(() => {
+      const words = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')].filter(el => { const r = el.getBoundingClientRect(); return r.width && r.top > 140 && r.bottom < innerHeight - 160 })
+      const a = words[4], b = words[8]
+      if (!a || !b) return null
+      const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect()
+      return { x0: ra.left + 2, y0: (ra.top + ra.bottom) / 2, x1: rb.right - 2, y1: (rb.top + rb.bottom) / 2 }
+    })
+    if (layout.phone) {
+      await page.evaluate(() => {
+        const words = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')].filter(el => { const r = el.getBoundingClientRect(); return r.width && r.top > 140 && r.bottom < innerHeight - 160 })
+        const range = document.createRange(); range.setStart(words[4], 0); range.setEnd(words[8], words[8].childNodes.length)
+        getSelection().removeAllRanges(); getSelection().addRange(range)
+        words[8].dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
+      })
+    } else if (at) {
+      await page.mouse.move(at.x0, at.y0); await page.mouse.down(); await page.mouse.move(at.x1, at.y1, { steps: 6 }); await page.mouse.up()
+    }
+    await page.waitForSelector('[data-testid="nr-selection-explain"]', { timeout: 8000 }).catch(() => {})
+    await page.locator('[data-testid="nr-selection-explain"]').first().click({ timeout: 8000 }).catch(() => {})
+    const shown = await page.waitForSelector('[data-testid="nr-card"][data-kind="explain"]', { timeout: 15000 }).then(() => true, () => false)
+    await page.waitForTimeout(900)
+    const shownOpen = await firstWordTop()
+    const during = await read(page)
+    if (layout.phone) await page.keyboard.press('Escape')
+    else await page.mouse.click(at ? at.x0 : 700, layout.name === 'spread' ? 120 : 160)
+    const closed = await page.waitForFunction(() => !document.querySelector('[data-testid="nr-card"][data-kind="explain"]'), null, { timeout: 5000 }).then(() => true, () => false)
+    await page.waitForTimeout(900)
+    const after = await read(page)
+    ok(`${layout.name} 11 Dec explain card: it opened`, shown)
+    ok(`${layout.name} 11 Dec explain card: the page does not move while it is up`, shownBefore === shownOpen, { before: shownBefore, open: shownOpen })
+    ok(`${layout.name} 11 Dec explain card: ${layout.phone ? 'Escape' : 'a click outside it'} closes it`, closed)
+    ok(`${layout.name} 11 Dec explain card: open and closed, the reader is where it was`, during.place === before.place && after.place === before.place && after.chapter === before.chapter, { before: before.place, during: during.place, after: after.place })
+    ok(`${layout.name} 11 Dec explain card: the stored place did not move`, JSON.stringify(after.stored) === JSON.stringify(before.stored), { before: before.stored, after: after.stored })
+    ok(`${layout.name} 11 Dec explain card: no page error`, errors.length === 0, errors)
+    await context.close()
+  }
 }
 
 await browser.close()

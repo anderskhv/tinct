@@ -7,6 +7,12 @@
  * One line takes the place of label, scrubber and time when there is something to say: "back to the voice", the end of
  * the book, the guest's five minutes, a narration failure, no audio, offline (N-44, N-46, N-47). Every control calls the
  * handler production's dock and phone bar call; the ribbon holds no playback state of its own.
+ *
+ * Talk is this ribbon too (owner ruling, Anders, 11 Dec 2026, option A refined: Talk looks and sits exactly like the
+ * narration ribbon, in every layout; DESIGN-RULES.md 12.5a). With `talk` the same frame, place and motion hold Talk's
+ * row (ai/talk/NrTalkRibbon.tsx) instead of narration's. The last control is the toggle between the two: Talk's mark
+ * in narration's ribbon, ▶ in Talk's; LabApp's handlers keep production's hand-over (narration pauses while Talk runs
+ * and resumes after).
  */
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
@@ -60,6 +66,21 @@ export interface NrRibbonProps {
   bookBox?: { left: number; width: number; bottom: number } | null
   /** The margin reader: the sheet's left edge and width (the ribbon is 6 px wider on the left). */
   sheetBox?: { left: number; width: number } | null
+  /** Talk's row (rule 12.5a): while Talk runs the ribbon holds it in place of narration's. */
+  talk?: ReactNode
+  /** The toggle between narration and Talk, the row's last control: where it goes and what it does. */
+  toggle?: { to: 'talk' | 'narration'; onPress: () => void } | null
+}
+
+/** Talk's mark for the toggle: a small ring of dots, the dotted orb drawn still. */
+function TalkMarkIcon({ size }: { size: number }) {
+  const dots = Array.from({ length: 10 }, (_, i) => {
+    const angle = (i / 10) * Math.PI * 2
+    return <circle key={i} cx={12 + Math.cos(angle) * 7.5} cy={12 + Math.sin(angle) * 7.5} r={1.25} />
+  })
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+    {dots}<circle cx="12" cy="12" r="2.6" />
+  </svg>
 }
 
 const SKIP_DESKTOP = 30
@@ -164,6 +185,22 @@ export function NrRibbon(props: NrRibbonProps) {
       </span>)}
     </span> : null
 
+  const toggle = props.toggle ? <button type="button" className={`nr-ribbon-toggle is-to-${props.toggle.to}`} data-testid="nr-ribbon-toggle"
+    data-to={props.toggle.to} aria-label={props.toggle.to === 'talk' ? t('menu.talk') : t('nr.ribbon.aiNarration')}
+    title={props.toggle.to === 'talk' ? t('menu.talk') : t('nr.ribbon.aiNarration')} onClick={props.toggle.onPress}>
+    {props.toggle.to === 'talk' ? <TalkMarkIcon size={phone ? 22 : 20} /> : <DiscIcon playing={false} loading={false} size={phone ? 16 : 14} />}
+  </button> : null
+
+  if (props.talk) {
+    return <div ref={ref} className={`nr-ribbon is-${props.layout} is-talk`} data-testid="nr-ribbon" data-mode="talk" role="region"
+      aria-label={t('menu.talk')} style={place}>
+      <div className="nr-ribbon-row">
+        {props.talk}
+        {toggle}
+      </div>
+    </div>
+  }
+
   const chip = <span className={`nr-ribbon-chipwrap${props.trayOpen ? ' is-open' : ''}`}>
     {props.trayOpen && <NrSpeedTray speed={props.speed} phone={phone} onChoose={props.onChooseSpeed} onClose={props.onCloseTray} />}
     <button type="button" className="nr-ribbon-speed" data-testid="nr-ribbon-speed" aria-expanded={props.trayOpen} aria-haspopup="dialog"
@@ -202,6 +239,7 @@ export function NrRibbon(props: NrRibbonProps) {
       <button type="button" className="nr-ribbon-settings" data-testid="nr-ribbon-settings" aria-label={t('menu.audioSettings')} onClick={props.onSettings}>
         <SettingsIcon size={phone ? 22 : 20} />
       </button>
+      {toggle}
     </div>
   </div>
 }

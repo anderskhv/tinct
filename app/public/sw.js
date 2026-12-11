@@ -8,14 +8,27 @@
 //       deployed dist/sw.js is stamped after build with the exact current
 //       bundle/font URLs and a cache name derived from those URLs.
 //   - Editions (/data/editions/*.json and /data/editions-chapters/*.json):
-//       Stale-while-revalidate. Serve cached immediately for speed, but
-//       always fetch in the background and replace the cached copy. Means
-//       a corrupt or partial cached entry self-heals on the next load.
-//       Offline, a file cached under another build's ?v= answers too.
+//       Under a content tag (?v=<10 hex of the file's sha256>, the build's
+//       edition-versions map, scripts/edition-versions.ts) the address names
+//       one text: a cached copy is served as is, never asked for again.
+//       Any other ?v= (the build version): stale-while-revalidate. Serve
+//       cached immediately for speed, but always fetch in the background and
+//       replace the cached copy, so a corrupt or partial cached entry
+//       self-heals on the next load.
+//       Offline, a file cached under another ?v= answers too.
 //       A request that includes the `fresh=1` query param skips the cache
 //       entirely and forces a network fetch — used by the loader as an
 //       explicit retry when it sees malformed data.
 //   - Audio (Worker): cache-first. Files are immutable per chapter.
+//   - Library (/library): stale-while-revalidate, so going back to the
+//       library from the reader is instant, and it opens offline. The page is
+//       the same for every visitor (the shelves come from this device's
+//       storage and the account, never from the cached page). The reader asks
+//       for it at idle (WARM_LIBRARY, src/lab/labLeaveForLibrary.ts); the
+//       page's own files are kept as the library loads them, content-tagged
+//       ones cache-first, every other one network-first. The cache is named
+//       per deploy (stamped like the app shell's), so a new deploy's library
+//       replaces the old copy when the new worker activates.
 //
 // Cache version is bumped to v2 to evict any v1 entries that were poisoned
 // under the previous cache-first-no-revalidate policy.
@@ -26,6 +39,8 @@
 // old JS bundle hash) and forces a fresh fetch on next navigation.
 const CACHE_NAME = 'tinct-offline-v3'
 const APP_SHELL_CACHE_NAME = 'tinct-app-shell-dev'
+// Stamped with the same digest as APP_SHELL_CACHE_NAME (scripts/stamp-sw-app-shell.cjs).
+const LIBRARY_CACHE_NAME = 'tinct-library-dev'
 const APP_SHELL_PRECACHE_URLS = []
 // Bundles the reader imports only on demand (stamped like the list above).
 // Fetched at install after the list above, and again (any missing) whenever a
@@ -49,6 +64,12 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
+  if (isSameOrigin && event.request.mode === 'navigate' && isLibraryPage(url)) {
+    if (event.resultingClientId) libraryClientIds.add(event.resultingClientId)
+    event.respondWith(handleLibraryPage(event))
+    return
+  }
+
   if (isSameOrigin && isLibraryNavigation(event.request, url)) {
     event.respondWith(handleLibraryNavigation(event.request, event.preloadResponse))
     return
@@ -56,6 +77,11 @@ self.addEventListener('fetch', (event) => {
 
   if (isSameOrigin && APP_SHELL_PRECACHE_SET.has(url.pathname) && url.pathname !== READER_SHELL_URL) {
     event.respondWith(handlePrecachedAppAsset(event.request))
+    return
+  }
+
+  if (isSameOrigin && event.clientId && isLibraryAssetRequest(event.request, url)) {
+    event.respondWith(handleLibraryAsset(event, url))
     return
   }
 
@@ -121,10 +147,11 @@ function isAppShellNavigation(request, url) {
   return false
 }
 
-// The library and the home page need the network. Offline, they send the
-// reader to the cached reader page, which opens the book last read at its
-// saved place. A library ?book= link is not carried over: /reader?book=bible
-// opens Genesis 1 until the cloud record answers, which it cannot offline.
+// The home page needs the network, and so does a library this device has no
+// copy of yet (handleLibraryPage). Offline, they send the reader to the cached
+// reader page, which opens the book last read at its saved place. A library
+// ?book= link is not carried over: /reader?book=bible opens Genesis 1 until the
+// cloud record answers, which it cannot offline.
 function isLibraryNavigation(request, url) {
   if (request.mode !== 'navigate') return false
   return url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/library' || url.pathname === '/library/'
@@ -150,6 +177,10 @@ async function handleLibraryNavigation(request, preloadResponse) {
   } catch {
     // Offline: fall back below.
   }
+  return offlineToReader()
+}
+
+async function offlineToReader() {
   const cache = await caches.open(APP_SHELL_CACHE_NAME)
   if (!(await cache.match(READER_SHELL_URL))) {
     return new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
@@ -160,6 +191,149 @@ async function handleLibraryNavigation(request, preloadResponse) {
       + '<meta http-equiv="refresh" content="0;url=' + target + '"><script>location.replace(' + JSON.stringify(target) + ')</script>',
     { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },
   )
+}
+
+// The library page (/library, any ?query; the #hash never reaches here).
+function isLibraryPage(url) {
+  return url.pathname === '/library' || url.pathname === '/library/'
+}
+
+// Pages (by client id) that are the library: their files are kept for offline
+// (handleLibraryAsset). Filled as the library is navigated to; a worker that
+// restarted asks the client itself.
+const libraryClientIds = new Set()
+
+// The library's own files: its scripts, styles, data and paintings, the
+// fonts and the bundles it imports. Never the API, book text or audio (their
+// own rules above), nor the search catalogue (megabytes, and the library
+// searches without it), nor a ranged or media request.
+function isLibraryAssetRequest(request, url) {
+  if (request.method !== 'GET' || request.headers.has('range')) return false
+  if (request.destination === 'video' || request.destination === 'audio') return false
+  if (url.pathname.startsWith('/lab/addbook/data/')) return false
+  return url.pathname.startsWith('/lab/') || url.pathname.startsWith('/covers/') || url.pathname.startsWith('/fonts/') || url.pathname.startsWith('/assets/')
+}
+
+// An address that names one content for good: a build content tag (?v=<10
+// hex>) or a content-hashed file name. Kept cache-first; any other address is
+// asked of the network first and the cached copy answers only offline.
+const CONTENT_TAG = /^[0-9a-f]{10}$/
+function namesOneContent(url) {
+  return CONTENT_TAG.test(url.searchParams.get('v') || '')
+    || /^\/assets\/[\w.-]+-[\w-]{8,}\.[a-z0-9]+$/.test(url.pathname)
+    || /^\/fonts\/[0-9a-f]{8}-[\w-]+\.woff2$/.test(url.pathname)
+}
+
+// A response this cache may keep: a whole, same-origin 200 that the server did
+// not mark personal or unstorable. (The library page itself is no-store for the
+// browser's own cache, and is kept here on purpose: it is the same for everyone.)
+function keepable(response) {
+  if (!response || response.status !== 200 || response.type !== 'basic') return false
+  return !/\b(?:private|no-store)\b/i.test(response.headers.get('Cache-Control') || '')
+}
+
+async function isLibraryClient(clientId) {
+  if (libraryClientIds.has(clientId)) return true
+  try {
+    const client = self.clients && self.clients.get ? await self.clients.get(clientId) : null
+    if (client && isLibraryPage(new URL(client.url))) {
+      libraryClientIds.add(clientId)
+      return true
+    }
+  } catch {
+    // Not knowable: treated as another page.
+  }
+  return false
+}
+
+async function handleLibraryAsset(event, url) {
+  const request = event.request
+  if (!(await isLibraryClient(event.clientId))) return fetch(request)
+  const cache = await caches.open(LIBRARY_CACHE_NAME)
+  if (namesOneContent(url)) {
+    const cached = await cache.match(request.url)
+    if (cached) return cached
+  }
+  try {
+    const response = await fetch(request)
+    if (keepable(response)) event.waitUntil(cache.put(request.url, response.clone()).catch(() => {}))
+    return response
+  } catch (error) {
+    const cached = await cache.match(request.url)
+    if (cached) return cached
+    throw error
+  }
+}
+
+// The library page: the kept copy at once (the reader warmed it, or an earlier
+// visit kept it), refreshed from the network in the background, so the next
+// visit has the newest. With no copy, the network; offline with no copy of this
+// address, any library copy, else the reader (offlineToReader).
+async function handleLibraryPage(event) {
+  const request = event.request
+  const cache = await caches.open(LIBRARY_CACHE_NAME)
+  const cached = await cache.match(request.url)
+  const network = networkNavigation(request, event.preloadResponse).then(async response => {
+    if (keepablePage(response)) await cache.put(request.url, await unredirected(response.clone()))
+    // The server no longer serves this address as a page (a redirect, a refusal): the copy goes.
+    else if (response.type === 'opaqueredirect' || response.status >= 300) await cache.delete(request.url)
+    return response
+  })
+  if (cached) {
+    event.waitUntil(network.catch(() => {}))
+    return cached
+  }
+  try {
+    return await network
+  } catch {
+    // Offline: fall back below.
+  }
+  const anyCopy = await cache.match('/library') || await cache.match(request.url, { ignoreSearch: true })
+  if (anyCopy) return anyCopy
+  return offlineToReader()
+}
+
+function keepablePage(response) {
+  return !!response && response.status === 200 && response.type === 'basic'
+    && (response.headers.get('Content-Type') || '').includes('text/html')
+}
+
+// The reader asks for the library page at idle (WARM_LIBRARY): kept, with the
+// files the page names (its scripts, styles and preloads), so going back is
+// instant and works offline even before a first library visit.
+async function warmLibrary(href) {
+  let target
+  try { target = new URL(href, self.location.origin) } catch { return }
+  if (target.origin !== self.location.origin || !isLibraryPage(target)) return
+  target.hash = ''
+  const cache = await caches.open(LIBRARY_CACHE_NAME)
+  const response = await fetch(target.href, { credentials: 'same-origin', priority: 'low' })
+  if (!keepablePage(response)) return
+  const html = await response.clone().text()
+  await cache.put(target.href, await unredirected(response))
+  const base = new URL((html.match(/<base\s[^>]*href=["']([^"']+)["']/i) || [])[1] || target.pathname, target.href)
+  const files = new Set()
+  for (const match of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)=["']([^"']+)["']/gi)) {
+    let file
+    try { file = new URL(match[1], base) } catch { continue }
+    if (file.origin !== self.location.origin || !/\.(?:js|css)$/.test(file.pathname)) continue
+    if (!isLibraryAssetRequest({ method: 'GET', headers: new Headers(), destination: '' }, file)) continue
+    files.add(file.href)
+  }
+  const queue = [...files]
+  const take = async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) {
+      const url = new URL(next)
+      if (namesOneContent(url) && await cache.match(next)) continue
+      try {
+        const file = await fetch(next, { credentials: 'same-origin', priority: 'low' })
+        if (keepable(file)) await cache.put(next, file)
+      } catch {
+        // The library asks for it again itself.
+      }
+    }
+  }
+  await Promise.all([take(), take(), take(), take()])
 }
 
 async function handleAppShellNavigation(request, preloadResponse) {
@@ -188,7 +362,7 @@ async function handleAppShellNavigation(request, preloadResponse) {
 // older build made those imports fail ("Your shelves could not load", a
 // reader that never starts). Fixed names are network-first; the cache is the
 // offline fallback.
-const CONTENT_HASHED = /-[A-Za-z0-9_-]{8,}\.(?:js|css|woff2)$/
+const CONTENT_HASHED = /-[A-Za-z0-9_-]{8,}\.(?:js|css|woff2|json)$/
 
 async function handlePrecachedAppAsset(request) {
   const cache = await caches.open(APP_SHELL_CACHE_NAME)
@@ -293,6 +467,8 @@ async function handleEdition(request, forceFresh) {
   }
 
   const cached = await cache.match(canonicalRequest)
+  // A content tag names one text (scripts/edition-versions.ts): the cached copy is it, no need to ask again.
+  if (cached && CONTENT_TAG.test(canonicalUrl.searchParams.get('v') || '')) return cached
   const networkPromise = fetch(canonicalRequest).then(response => {
     if (response.ok) {
       const stored = cache.put(canonicalRequest, response.clone())
@@ -310,9 +486,10 @@ async function handleEdition(request, forceFresh) {
 
   const network = await networkPromise
   if (network) return network
-  // Offline, and nothing under this ?v=: a deploy changed the build version
-  // since the book was saved (every build stamps a new one). The copy saved
-  // under the earlier version is the same file, almost always the same text.
+  // Offline, and nothing under this ?v=: the book was saved under another tag
+  // (a build version before content tags, or an earlier text). Offline, the
+  // copy this device has is better than no book; online the exact address is
+  // always read from the network above.
   const anyVersion = await cache.match(canonicalRequest, { ignoreSearch: true })
   if (anyVersion) return anyVersion
   return offlineFallback()
@@ -338,7 +515,7 @@ self.addEventListener('activate', (event) => {
       ? self.registration.navigationPreload.enable().catch(() => {})
       : null,
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME && k !== APP_SHELL_CACHE_NAME).map(k => caches.delete(k)))
+      Promise.all(keys.filter(k => k !== CACHE_NAME && k !== APP_SHELL_CACHE_NAME && k !== LIBRARY_CACHE_NAME).map(k => caches.delete(k)))
     ),
   ]).then(() => self.clients.claim()))
 })
@@ -403,6 +580,12 @@ async function unredirected(response) {
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') {
     self.skipWaiting()
+    return
+  }
+
+  // The reader, at idle: keep the library page it goes back to (warmLibrary).
+  if (event.data?.type === 'WARM_LIBRARY') {
+    event.waitUntil(warmLibrary(event.data.url).catch(() => {}))
     return
   }
 
