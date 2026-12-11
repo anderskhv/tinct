@@ -22,7 +22,20 @@ export interface NrMarginNoteItem {
   fromWord: number
 }
 
-interface Placed { top: number; left: number; width: number }
+interface Placed { top: number; left: number; width: number; height: number }
+interface Box { top: number; bottom: number; left: number; right: number }
+
+function openCardBox(): Box | null {
+  const card = Array.from(document.querySelectorAll<HTMLElement>('.lab[data-new-reader="1"] .nr-card.is-column')).find(el => el.getClientRects().length)
+  if (!card) return null
+  const { top, bottom, left, right } = card.getBoundingClientRect()
+  return { top, bottom, left, right }
+}
+
+function sameBox(next: Box | null) {
+  return (current: Box | null) => current && next && Math.abs(current.top - next.top) < .5 && Math.abs(current.bottom - next.bottom) < .5
+    && Math.abs(current.left - next.left) < .5 && Math.abs(current.right - next.right) < .5 ? current : !current && !next ? current : next
+}
 
 const GAP = 8
 
@@ -40,8 +53,9 @@ function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>,
     const left = sheet.right + 30
     const width = Math.max(0, Math.min(300, window.innerWidth - 22 - left))
     const top = Math.max(line.top - 2, floor)
-    out.set(item.id, { top, left, width })
-    floor = top + (heights.get(item.id) ?? fallback) + GAP
+    const height = heights.get(item.id) ?? fallback
+    out.set(item.id, { top, left, width, height })
+    floor = top + height + GAP
   }
   return out
 }
@@ -50,6 +64,9 @@ function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>,
  * 30px right of the sheet. */
 export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = false }: { items: readonly NrMarginNoteItem[]; onOpen: (id: string) => void; openId?: string | null; /** S4: the open card is a new AI card, not one opened again (F096). */ openNew?: boolean; bare?: boolean }) {
   const [placed, setPlaced] = useState<Map<string, Placed>>(new Map())
+  // The AI card open in the column (S4, rule 6.6) is drawn in the page's layer, under this column: a note it covers
+  // would paint over it and take the clicks meant for it (read-through 10 Dec 2026, bug 1: its × could not be clicked).
+  const [cover, setCover] = useState<Box | null>(null)
   const key = items.map(item => `${item.id}:${item.number}:${item.chapterNumber}:${item.paragraphIndex}:${item.fromWord}:${item.text.length}`).join(',')
   useLayoutEffect(() => {
     let frame = 0
@@ -62,9 +79,10 @@ export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = f
       }
       const got = place(items, heights, bare ? 6 : 40)
       setPlaced(current => {
-        if (current.size === got.size && [...got].every(([id, at]) => { const was = current.get(id); return was && was.top === at.top && was.left === at.left && was.width === at.width })) return current
+        if (current.size === got.size && [...got].every(([id, at]) => { const was = current.get(id); return was && was.top === at.top && was.left === at.left && was.width === at.width && was.height === at.height })) return current
         return got
       })
+      setCover(sameBox(openCardBox()))
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure) }
     measure()
@@ -98,7 +116,8 @@ export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = f
         if (el) heights.set(item.id, el.offsetHeight)
       }
       const got = place(items, heights, bare ? 6 : 40)
-      setPlaced(current => [...got].every(([id, at]) => { const was = current.get(id); return was && was.top === at.top && was.left === at.left && was.width === at.width }) && current.size === got.size ? current : got)
+      setPlaced(current => [...got].every(([id, at]) => { const was = current.get(id); return was && was.top === at.top && was.left === at.left && was.width === at.width && was.height === at.height }) && current.size === got.size ? current : got)
+      setCover(sameBox(openCardBox()))
     })
     return () => cancelAnimationFrame(frame)
   })
@@ -110,15 +129,17 @@ export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = f
         const at = placed.get(item.id)
         // A note outside the window is not compared (it has no place a picture could show), nor a new AI card's line
         // while that card stands in its place (F096).
-        const shown = !!at && at.top < window.innerHeight && at.top > -200 && !(openId === item.id && item.kind === 'ai' && openNew)
+        const covered = !!at && !!cover && !(openId === item.id && item.kind === 'ai') && at.top < cover.bottom && at.top + at.height > cover.top
+          && at.left < cover.right && at.left + at.width > cover.left
+        const shown = !!at && at.top < window.innerHeight && at.top > -200 && !(openId === item.id && item.kind === 'ai' && openNew) && !covered
         if (bare) return (
-          <button type="button" key={item.id} className={`nr-margin-number is-right is-${item.kind === 'note' ? 'mine' : 'ai'}${openId === item.id ? ' is-open' : ''}${openId === item.id && openNew ? ' is-new' : ''}`}
+          <button type="button" key={item.id} className={`nr-margin-number is-right is-${item.kind === 'note' ? 'mine' : 'ai'}${openId === item.id ? ' is-open' : ''}${openId === item.id && openNew ? ' is-new' : ''}${covered ? ' is-covered' : ''}`}
             data-testid="nr-margin-number" data-number={item.number} data-kind={item.kind} data-compare={shown ? 'anchored' : undefined} data-anchor={item.id}
             style={at ? { left: at.left, top: at.top + 7 } : { left: 0, top: -9999, visibility: 'hidden' }}
             onClick={() => onOpen(item.id)}>{item.number}</button>
         )
         return (
-          <button type="button" key={item.id} className={`nr-margin-note is-${item.kind === 'note' ? 'mine' : 'ai'}${openId === item.id ? ' is-open' : ''}${openId === item.id && openNew ? ' is-new' : ''}`}
+          <button type="button" key={item.id} className={`nr-margin-note is-${item.kind === 'note' ? 'mine' : 'ai'}${openId === item.id ? ' is-open' : ''}${openId === item.id && openNew ? ' is-new' : ''}${covered ? ' is-covered' : ''}`}
             data-testid="nr-margin-note" data-number={item.number} data-kind={item.kind} data-compare={shown ? 'anchored' : undefined} data-anchor={item.id}
             style={at ? { top: at.top, left: at.left, width: at.width } : { top: -9999, left: 0, width: 300, visibility: 'hidden' }}
             onClick={() => onOpen(item.id)}>

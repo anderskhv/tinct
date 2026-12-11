@@ -262,7 +262,7 @@
     "aria-pressed": "true"
    },
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-ink"
    },
    "box": {
@@ -271,44 +271,44 @@
    }
   },
   {
-   "name": "scope \"Book\" [owner ruling 10 Dec 2026]",
+   "name": "scope \"Book\" [owner ruling 10 Dec 2026] [read-through 10 Dec 2026, bug 18: sentence case, rule 2.6]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"book\"]",
    "text": "Book",
    "attrs": {
     "aria-pressed": "false"
    },
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 615,
+    "x": 604.5,
     "y": 105
    }
   },
   {
-   "name": "scope \"Chats\" [owner ruling 10 Dec 2026]",
+   "name": "scope \"Chats\" [owner ruling 10 Dec 2026] [read-through 10 Dec 2026, bug 18: sentence case, rule 2.6]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"chats\"]",
    "text": "Chats",
    "attrs": {
     "aria-pressed": "false"
    },
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 666.8,
+    "x": 646.9,
     "y": 105
    }
   },
   {
-   "name": "group head \"chapter titles\" (measurements: uppercase; QUESTIONS prep-S2 Q2) [owner ruling 10 Dec 2026]",
+   "name": "group head \"chapter titles\" in sentence case (rule 2.6) [read-through 10 Dec 2026, bug 18]",
    "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-group-head\"]",
-   "text": "CHAPTER TITLES",
+   "text": "Chapter titles",
    "domText": "Chapter titles",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
@@ -396,7 +396,7 @@
    "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-more-chapters\"]",
    "text": "10 more chapters",
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-meta"
    },
    "box": {
@@ -405,12 +405,12 @@
    }
   },
   {
-   "name": "group head \"in the text\" (measurements: uppercase; QUESTIONS prep-S2 Q2) [owner ruling 10 Dec 2026]",
+   "name": "group head \"in the text\" in sentence case (rule 2.6) [read-through 10 Dec 2026, bug 18]",
    "selector": "[data-testid=\"nr-search-group\"][data-group=\"text\"] [data-testid=\"nr-search-group-head\"]",
-   "text": "IN THE TEXT",
+   "text": "In the text",
    "domText": "In the text",
    "style": {
-    "text-transform": "uppercase"
+    "text-transform": "none"
    },
    "box": {
     "x": 573.3,
@@ -440,7 +440,7 @@
    "index": 0,
    "text": "Chapter 1 · Loomings",
    "style": {
-    "font-variant-caps": "small-caps"
+    "font-variant-caps": "normal"
    }
   },
   {
@@ -455,7 +455,7 @@
    "index": 1,
    "text": "Chapter 1 · Loomings",
    "style": {
-    "font-variant-caps": "small-caps"
+    "font-variant-caps": "normal"
    }
   },
   {
@@ -470,7 +470,7 @@
    "index": 2,
    "text": "Chapter 2 · The Carpet-Bag",
    "style": {
-    "font-variant-caps": "small-caps"
+    "font-variant-caps": "normal"
    }
   },
   {
@@ -480,15 +480,15 @@
    "text": "…Tyre of this Carthage;—the place where the first dead American whale was stranded. Where else but from Nantucket did those…"
   },
   {
-   "name": "\"show more\" (ERRATA: 776 remaining) [owner ruling 10 Dec 2026]",
+   "name": "\"show more\" (ERRATA: 776 remaining) [owner ruling 10 Dec 2026] [read-through 10 Dec 2026, bug 18: sentence case, rule 2.6]",
    "selector": "[data-testid=\"nr-search-show-more\"]",
    "text": "show more · 776 remaining",
    "style": {
     "color": "token:nr-accent",
-    "font-variant-caps": "small-caps"
+    "font-variant-caps": "normal"
    },
    "box": {
-    "x": 674,
+    "x": 703.2,
     "y": 551
    }
   },
@@ -573,6 +573,51 @@
     40
    ],
    "reason": "rule 9.1: one header in every state; the play, Aa and t controls stand where F017 puts them (S1), the panel frames draw them up to 13.5px further left (QUESTIONS Q-S2-03)"
+  },
+  {
+   "rect": [
+    562,
+    96,
+    180,
+    30
+   ],
+   "reason": "rule 2.6 (read-through 10 Dec 2026, bug 18): contents search labels in sentence case with no letter-spacing; the picture draws them in small capitals"
+  },
+  {
+   "rect": [
+    562,
+    140,
+    240,
+    22
+   ],
+   "reason": "rule 2.6 (read-through 10 Dec 2026, bug 18): contents search labels in sentence case with no letter-spacing; the picture draws them in small capitals"
+  },
+  {
+   "rect": [
+    588,
+    281,
+    240,
+    22
+   ],
+   "reason": "rule 2.6 (read-through 10 Dec 2026, bug 18): contents search labels in sentence case with no letter-spacing; the picture draws them in small capitals"
+  },
+  {
+   "rect": [
+    562,
+    312,
+    240,
+    22
+   ],
+   "reason": "rule 2.6 (read-through 10 Dec 2026, bug 18): contents search labels in sentence case with no letter-spacing; the picture draws them in small capitals"
+  },
+  {
+   "rect": [
+    600,
+    544,
+    300,
+    22
+   ],
+   "reason": "rule 2.6 (read-through 10 Dec 2026, bug 18): contents search labels in sentence case with no letter-spacing; the picture draws them in small capitals"
   }
  ]
 }

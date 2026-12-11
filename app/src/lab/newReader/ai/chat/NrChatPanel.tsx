@@ -202,6 +202,15 @@ export function NrChatPanel(props: NrChatPanelProps) {
         if (bottom > node.scrollTop + node.clientHeight) node.scrollTop = Math.max(0, question.offsetTop - 24)
       }
     }
+    // The answer to the newest question comes into view as it arrives, as far as it can with its question still at
+    // the top (read-through 10 Dec 2026, bug 13: on the phone the new answer stood cut off at the thread's foot).
+    const question = [...node.querySelectorAll<HTMLElement>('[data-testid="nr-chat-question"]')].pop()
+    const answer = last?.role === 'assistant' ? [...node.querySelectorAll<HTMLElement>('[data-testid="nr-chat-answer"]')].pop() : undefined
+    if (question && answer && answer.offsetTop > question.offsetTop) {
+      const showAnswer = answer.offsetTop + answer.offsetHeight + 16 - node.clientHeight
+      const want = Math.min(showAnswer, Math.max(0, question.offsetTop - 24))
+      if (want > node.scrollTop) node.scrollTop = want
+    }
     lastIdRef.current = last?.id ?? null
   }, [turns, waiting])
 

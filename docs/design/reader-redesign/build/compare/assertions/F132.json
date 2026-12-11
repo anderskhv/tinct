@@ -114,9 +114,9 @@
    }
   },
   {
-   "name": "group GO TO",
+   "name": "group Go to",
    "selector": "[data-testid=\"nr-search-group\"][data-group=\"go-to\"] [data-testid=\"nr-search-group-title\"]",
-   "text": "GO TO",
+   "text": "Go to",
    "domText": "Go to"
   },
   {
@@ -158,7 +158,7 @@
   {
    "name": "group of verses",
    "selector": "[data-testid=\"nr-search-group\"][data-group=\"verses\"] [data-testid=\"nr-search-group-title\"]",
-   "text": "VERSES IN PROVERBS 28",
+   "text": "Verses in Proverbs 28",
    "domText": "Verses in Proverbs 28"
   },
   {
@@ -331,6 +331,9 @@
     550
    ],
    "reason": "erratum F117-F121, F132 (NEW-BEHAVIOUR N-57, rule 6.2): a psalm's lines are set as verse, the turned and second lines indented (measurements.md \"Bible: verse and poetry setting\"); the older drawing sets every line flush left"
-  }
- ]
+  },
+    {"rect": [562, 96, 180, 30], "reason": "rule 2.6 (read-through 10 Dec 2026, bug 18): contents search labels in sentence case with no letter-spacing; the picture draws them in small capitals"},
+    {"rect": [555, 140, 70, 24], "reason": "rule 2.6 (read-through 10 Dec 2026, bug 18): contents search labels in sentence case with no letter-spacing; the picture draws them in small capitals"},
+    {"rect": [555, 280, 200, 22], "reason": "rule 2.6 (read-through 10 Dec 2026, bug 18): contents search labels in sentence case with no letter-spacing; the picture draws them in small capitals"}
+  ]
 }

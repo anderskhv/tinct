@@ -56,7 +56,9 @@
 
 /* In the margin reader's notes column (rule 6.6; F056, F089). */
 [data-new-reader="1"] .nr-card.is-column {
-  z-index: var(--nr-z-margin-card);
+  /* Above production's margin rail (z-index 5 in the same page layer), whose blank room took the clicks meant for the
+     card's × and started a note instead (read-through 10 Dec 2026, bug 1). */
+  z-index: var(--nr-z-card);
   width: var(--nr-notes-card-w);
   padding: 13px 16px 12px;
   border-radius: var(--nr-r-card);
@@ -114,6 +116,9 @@
   box-shadow: var(--nr-sh-sheet);
   animation: nr-card-rise 280ms cubic-bezier(.2, .8, .2, 1) both;
 }
+/* The page lifted above a passage card's sheet so the passage stays in view (NrAiCard; bug 13 of the read-through). */
+[data-new-reader="1"][data-nr-sheet-lift] .lab[data-new-reader="1"].is-phone > .lab-body > .lab-page-wrap { transform: translateY(calc(-1 * var(--nr-sheet-lift, 0px))); transition: transform 280ms cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { [data-new-reader="1"][data-nr-sheet-lift] .lab[data-new-reader="1"].is-phone > .lab-body > .lab-page-wrap { transition: none; } }
 /* Catch me up is a tool sheet, not an answer: 22px corners (D-142; F191, F192). */
 [data-new-reader="1"] .nr-card.is-sheet[data-kind="catch-up"] { border-top-left-radius: var(--nr-r-sheet-tool); border-top-right-radius: var(--nr-r-sheet-tool); }
 /* A passage card's sheet keeps its 28px corners with its field in focus (rule 17.5 as F106 draws it: the ask sheet with

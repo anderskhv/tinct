@@ -1174,14 +1174,31 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const [nrTurnHold, setNrTurnHold] = useState<{ direction: 'next' | 'previous'; nonce: number } | null>(null)
   const nrChapterTurnRef = useRef<{ chapter: number; direction: 'next' | 'previous' } | null>(null)
   const nrChapterTurnOnRef = useRef(false)
+  // While the old spread is held and then turns, the bar's chapter and the foot's figures stay those of the spread on
+  // screen; they change as the leaf comes down (read-through 10 Dec 2026, bug 18: the header and "% of chapter" named
+  // the new chapter while the old spread still stood). Each render leaves its own in `nrShownChromeRef`.
+  const nrShownChromeRef = useRef<{ chapter: string; foot: unknown } | null>(null)
+  const [nrHeldChrome, setNrHeldChrome] = useState<{ chapter: string; foot: unknown } | null>(null)
+  const nrHeldChromeTimer = useRef(0)
+  const releaseNrHeldChrome = useCallback((after = 0) => {
+    window.clearTimeout(nrHeldChromeTimer.current)
+    if (!after) { setNrHeldChrome(null); return }
+    nrHeldChromeTimer.current = window.setTimeout(() => setNrHeldChrome(null), after)
+  }, [])
+  useEffect(() => () => window.clearTimeout(nrHeldChromeTimer.current), [])
   const cancelNrChapterTurn = useCallback(() => {
     if (!nrChapterTurnRef.current) return
     nrChapterTurnRef.current = null
     setNrTurnHold(null)
-  }, [])
+    releaseNrHeldChrome()
+  }, [releaseNrHeldChrome])
   const requestNrChapterTurn = useCallback((chapter: number, direction: 'next' | 'previous') => {
     if (!nrChapterTurnOnRef.current) return
     nrChapterTurnRef.current = { chapter, direction }
+    setNrHeldChrome(current => current ?? nrShownChromeRef.current)
+    // At the latest when NrLeafTurn lifts a hold no turn followed (its HOLD_MS), the bar names the chapter shown.
+    window.clearTimeout(nrHeldChromeTimer.current)
+    nrHeldChromeTimer.current = window.setTimeout(() => setNrHeldChrome(null), 2600)
     setNrTurnHold(current => ({ direction, nonce: (current?.nonce ?? 0) + 1 }))
   }, [])
   // The new reader: a chapter whose text is still on its way after 400 ms (N-11; NrLoadingLeaf). Null with the switch off.
@@ -3383,6 +3400,20 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const transportOpenRef = useRef(false)
   const mapTransportOpenRef = useRef<boolean | null>(null)
   const keepPlayingChapterRef = useRef<number | null>(null)
+  // The voice going on into the next chapter: until it speaks a word there, the voice's word is still the last one of
+  // the chapter before (useLabListen keeps it through the hand-over), and must not move or save the new chapter's
+  // place (AGENTS.md: a signal from chapter N never applies to chapter N+1). Read-through 10 Dec 2026, bug 12: on the
+  // phone ch 30's last word, 3:37, turned ch 31 to its paragraph 3 and back, and was taken as ch 31's place.
+  const followBeforeChapterRef = useRef<{ paragraphIndex: number; wordIndex: number } | null>(null)
+  const followFromChapterBefore = (follow: { kind: string; paragraphIndex?: number; wordIndex?: number }): boolean => {
+    if (keepPlayingChapterRef.current != null) return true
+    const before = followBeforeChapterRef.current
+    if (!before) return false
+    if (follow.kind === 'none') return false
+    if (follow.paragraphIndex === before.paragraphIndex && (follow.kind !== 'word' || follow.wordIndex === before.wordIndex)) return true
+    followBeforeChapterRef.current = null
+    return false
+  }
   const listenStartRef = useRef(listen.start)
   listenStartRef.current = listen.start
 
@@ -4896,7 +4927,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const readingFootLabel = modern.originalNote && footProgressLabel ? `${MODERN_WAIT_COPY.originalLabel} · ${footProgressLabel}` : footProgressLabel
 
   useEffect(() => {
-    if (!showHearing || listen.pending) return
+    if (!showHearing || listen.pending || followFromChapterBefore(listen.follow)) return
     const follow = listen.follow
     if (continuousReader) {
       if (browseWhileListeningRef.current) return
@@ -4975,7 +5006,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [listen.follow, listen.pending, readingPages, readingPageIndex, showHearing, showPhoneChrome, desktopSpread, openingOnRight, listen.clipIndex, listen.currentTime, continuousReader])
 
   useEffect(() => {
-    if (!showHearing || listen.pending || !listen.playing || browseWhileListeningRef.current) return
+    if (!showHearing || listen.pending || !listen.playing || browseWhileListeningRef.current || followFromChapterBefore(listen.follow)) return
     const follow = listen.follow
     if (follow.kind !== 'word' && follow.kind !== 'paragraph') return
     if (!showPhoneChrome && (followOnReadingPage(follow, readingPages, readingPageIndexRef.current) || desktopSpread && !openingOnRight && followOnReadingPage(follow, readingPages, readingPageIndexRef.current + 1))) return
@@ -4999,7 +5030,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     place: placeRef.current,
     following: showHearing && !listen.pending,
     browsing: browseWhileListeningRef.current,
-    changingChapter: keepPlayingChapterRef.current != null,
+    changingChapter: keepPlayingChapterRef.current != null || followFromChapterBefore(listen.follow),
     listening: { bookId: listenSource.bookId, chapterNumber: listenSource.chapterNumber },
     shown: { bookId: book.bookId || 'bible', chapterNumber: book.chapterNumber },
   })
@@ -5759,6 +5790,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const target = keepPlayingChapterRef.current
     if (target == null || target !== book.chapterNumber) return
     keepPlayingChapterRef.current = null
+    const before = listen.follow
+    followBeforeChapterRef.current = before.kind === 'word' ? { paragraphIndex: before.paragraphIndex, wordIndex: before.wordIndex }
+      : before.kind === 'paragraph' ? { paragraphIndex: before.paragraphIndex, wordIndex: -1 } : null
     setReturnTo('hearing')
     returnToRef.current = 'hearing'
     setChrome('hearing')
@@ -7692,7 +7726,29 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     setNrNoteOpen(null)
   }
-  const marginCatchUp = catchUpAvailable(book.chapters, book.chapterNumber)
+  // Whatever closes a note card the pencil or a margin click made (its ×, Escape, another card or number opened over it,
+  // the chooser, the page being left), a card closed with no text leaves no mark behind: an empty note is never saved
+  // (read-through 10 Dec 2026, bug 1). nrCloseNote does this for its own paths; this catches every other one.
+  const nrNoteWasOpen = useRef(nrNoteOpen)
+  const nrDropEmptyCreated = useRef<(open: { id: string; created?: boolean } | null) => void>(() => {})
+  nrDropEmptyCreated.current = open => {
+    if (!open?.created) return
+    const mark = highlightsApi.allHighlights.find(item => item.id === open.id)
+    if (mark && !mark.note?.trim()) highlightsApi.remove(open.id, { undoable: false })
+  }
+  useEffect(() => {
+    const was = nrNoteWasOpen.current
+    nrNoteWasOpen.current = nrNoteOpen
+    if (was && was.id !== nrNoteOpen?.id) nrDropEmptyCreated.current(was)
+  }, [nrNoteOpen])
+  useEffect(() => {
+    if (!nrMarking) return
+    // Synchronously, so the marks are stored again before the page goes (useLabHighlights stores them after a render).
+    const leave = () => flushSync(() => nrDropEmptyCreated.current(nrNoteWasOpen.current))
+    window.addEventListener('pagehide', leave)
+    return () => window.removeEventListener('pagehide', leave)
+  }, [nrMarking])
+  const marginCatchUp =catchUpAvailable(book.chapters, book.chapterNumber)
   // The start actions (approved mockup, Anders 9 Nov 2026). The whole book: Primer (a Tinct book's introduction),
   // Summary (every chapter, through the catch-up timeline). The reading angle (AI settings, the field focused) is the
   // t menu's Reading angle and the first chapter's end since 16 Nov 2026.
@@ -8887,6 +8943,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (desktopOpenId) { toggleMargin(desktopOpenId, desktopLiveCards.find(card => desktopCardId(card) === desktopOpenId)); return }
     // An open note card closes first, as an open rail card does.
     if (nrMarking && nrNoteOpen) { nrCloseNote(); return }
+    // So does the new reader's AI card in the notes column (an Explain, an Ask, one opened again from its number): a
+    // click in the margin beside it only closes it, never starts a note (read-through 10 Dec 2026, bug 1: a click meant
+    // for the card's × fell through to the margin and left an empty note on the line at that height).
+    if (nrAi && nrSavedCard) { setNrSavedCard(null); return }
+    if (nrAi && phoneCard && nrPassageKindOf(phoneCard)) { closePhoneCard(); return }
     const words = [...(marginHost?.querySelectorAll<HTMLElement>('[data-testid="lab-word"], [data-book-scroll-chapter] [data-testid="lab-opening-word"]') ?? [])]
     const word = words.find(word => word.getBoundingClientRect().bottom >= clientY) ?? words[words.length - 1]
     if (!word) return
@@ -9245,11 +9306,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       nrChapterTurnRef.current = null
       setNrTurnHold(null)
       setPageTurn(current => ({ direction: pending.direction, nonce: (current?.nonce ?? 0) + 1 }))
+      // The leaf takes 620 ms to come down (NrLeafTurn; a fade 200 ms, none on e-ink): the new chapter's names follow it.
+      releaseNrHeldChrome(document.documentElement.dataset.eink === 'true' ? 0 : window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 200 : 620)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [book.chapterNumber, readingPages, readingPageIndex])
-  const nrFootNumbers = nr ? {
+  const nrLiveFootNumbers = nr ? {
     mode: readerProgressMode,
     page: chapterProgress.currentPage,
     pages: chapterProgress.totalPages,
@@ -9301,6 +9364,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrLibraryBook = !!nrOpening && !privateBook && !FREE_MODE && !TRY_DEMO && (book.bookId || 'bible') !== 'bible'
   const nrAtBookStart = book.chapters.length > 0 && book.chapterNumber === book.chapters[0].number
   const nrFrontShown = nrLibraryBook && nrFront?.mode === 'open'
+  const nrLiveHeaderChapter = !nr ? '' : nrFrontShown ? ui('nr.title.introduction')
+    : nr.headerChapterLabel(nrBibleLabel(nrEdgeLabel(nrHeaderChapterTitle || (nrFinding ? book.chapterTitle : '')))).replace(/(\p{L})'(\p{L})/gu, '$1\u2019$2')
+  const nrHeaderChapter = nrHeldChrome ? nrHeldChrome.chapter : nrLiveHeaderChapter
+  const nrFootNumbers = nrHeldChrome ? nrHeldChrome.foot as typeof nrLiveFootNumbers : nrLiveFootNumbers
+  nrShownChromeRef.current = nr ? { chapter: nrHeaderChapter, foot: nrFootNumbers } : null
   const nrFrontLand = nrLibraryBook && nrFront?.mode === 'land'
   // The front matter's surface: one page at a time on the phone and one pane; the two-page spread; and in the margin
   // reader and Compare (and e-ink there) the reader's own layout, the title page's sheet over the next page's, scrolling
@@ -9611,7 +9679,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     playing={listen.playing && !listen.pending}
     loading={!!(listen.pending || listen.loading || listen.buffering)}
     narration={ui('nr.ribbon.aiNarration')}
-    chapter={nr.runningHeadName(nrNarratedTitle)}
+    // The Bible names the chapter as the bar does ("Psalm 121", not "Psalms 121"; read-through 10 Dec 2026, bug 16).
+    chapter={!privateBook && (book.bookId || 'bible') === 'bible' ? nrBibleLabel(nrNarratedTitle) : nr.runningHeadName(nrNarratedTitle)}
     time={nr.chapterTimeText(listen.chapterTime, listen.chapterDuration, listen.chapterDurationEstimated)}
     share={nr.chapterShare(listen.chapterTime, listen.chapterDuration)}
     slider={{
@@ -9813,8 +9882,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         // The printed apostrophe in a unit's title (F301: "The Drama’s Done"; DESIGN-RULES.md 9.1).
         // On the front matter (the title page, the author block, the introduction) the bar names the section the reader is
         // in, "Introduction", not chapter 1 behind it (owner ruling 10 Dec 2026), in every layout that shows the bar there.
-        chapter={nrFrontShown ? ui('nr.title.introduction')
-          : nr.headerChapterLabel(nrBibleLabel(nrEdgeLabel(nrHeaderChapterTitle || (nrFinding ? book.chapterTitle : '')))).replace(/(\p{L})'(\p{L})/gu, '$1\u2019$2')}
+        chapter={nrHeaderChapter}
         edition={nrEdition}
         controlsLit={readerControlsVisible}
         // An AI card lights the bar, except on the phone held sideways, which reads with no bar (F027: the card open
