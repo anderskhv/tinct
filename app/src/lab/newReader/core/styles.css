@@ -253,6 +253,9 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-play { display: flex; align-items: center; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-play svg { display: block; width: 15px; height: 15px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t { font: 500 19px var(--nr-font-book); line-height: normal; position: relative; }
+/* The t's tap target (owner, 11 Dec 2026, on a real iPhone: "needed several presses"): an invisible 44 × 53 px area round
+   the glyph, wider towards the screen's edge, so a thumb anywhere near the t opens the menu; the glyph does not move. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t::before { content: ''; position: absolute; inset: -14px -20px -14px -16px; z-index: 1; }
 
 /* ── The spread (measurements.md "Two-page spread"; "Geometry as formulas of the window") ──────────────────────── */
 

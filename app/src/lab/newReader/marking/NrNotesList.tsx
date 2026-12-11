@@ -50,6 +50,8 @@ export interface NrNotesListProps<E extends NrNotesEntry> {
   entries: readonly E[]
   /** The chapter's number and name as the contents rows show them. */
   chapterParts: (chapter: number) => { number: string; name: string }
+  /** What a chapter's entries are, in words ("2 highlights · 1 note"); their bare number without it. */
+  countLine?: (entries: readonly E[]) => string
   /** S2's entry (its quote, note and page). */
   renderEntry: (entry: E) => ReactNode
   /** Remove an entry: returns how to bring it back, or null when it cannot be removed here. */
@@ -109,7 +111,7 @@ export function NrNotesList<E extends NrNotesEntry>(props: NrNotesListProps<E>) 
           <button type="button" className="nr-notes-chapter-row" aria-expanded={unfolded} onClick={toggle}>
             <span className="nr-notes-chapter-no">{parts.number}</span>
             <span className="nr-notes-chapter-title" data-testid="nr-notes-chapter-title">{parts.name}</span>
-            <span className="nr-notes-chapter-count" data-testid="nr-notes-chapter-count">{items.length}</span>
+            <span className="nr-notes-chapter-count" data-testid="nr-notes-chapter-count">{props.countLine ? props.countLine(items) : items.length}</span>
             <span className="nr-notes-chapter-caret" aria-hidden="true">{unfolded ? '▾' : '▸'}</span>
           </button>
           {unfolded && <>

@@ -90,7 +90,9 @@
   right: var(--nr-phone-side);
   top: 54px;
   width: auto;
-  height: calc(100vh - 144px);
+  /* The visible window, not 100vh (Safari's large viewport): a 100vh window ran under Safari's toolbars and a line
+     was cut at their edge (owner, 11 Dec 2026, Notes from Underground's title page). */
+  height: calc(var(--lab-vvh, 100svh) - 144px);
   font-size: var(--nr-text-phone-size);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-clip { position: absolute; inset: 0; overflow: hidden; }
@@ -136,7 +138,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(100vh - 43px);
+  top: calc(var(--lab-vvh, 100svh) - 43px);
   height: 17px;
   text-align: center;
   font: 400 13px / 17px var(--nr-font-book);
@@ -147,6 +149,9 @@
 /* ── The title page (rule 15.3; measurements.md "Title page and author block") ─────────────────────────────────── */
 
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp { text-align: center; padding-top: 4px; break-inside: avoid; }
+/* A book's title, author and subtitle are never hyphenated (owner ruling 11 Dec 2026: "don't hyphenate book titles";
+   chapter titles may); a long title breaks between its words. */
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-tp-title, .nr-tp-author, .nr-tp-subtitle) { hyphens: manual; -webkit-hyphens: manual; overflow-wrap: normal; text-wrap: balance; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-author {
   font: 400 14px var(--nr-font-book);
   line-height: normal;
@@ -208,7 +213,8 @@
   margin: 14px auto 0;
   text-align: center;
   font-size: 14px;
-  letter-spacing: .14em;
+  /* Set as words, not spaced out (owner, 11 Dec 2026: the line was over-letterspaced). */
+  letter-spacing: .01em;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole .nr-ast { font-size: 1em; margin-right: .5em; letter-spacing: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole .nr-sep { color: inherit; }
@@ -289,14 +295,16 @@
   margin: 9px auto 0;
   background: radial-gradient(50% 50% at 50% 50%, var(--nr-ink) 0, var(--nr-ink) 50%, color-mix(in srgb, var(--nr-ink) 50%, transparent) 82%, transparent 100%);
 }
+/* A section head ("Structure", "People and ideas") at the text's own size, so it reads as a head over the body, not a
+   caption under it (owner, 11 Dec 2026: "far too small"). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-intro-section {
-  margin: 16px 0 8px;
+  margin: 20px 0 8px;
   text-align: center;
-  font: 500 13.5px / 1.2 var(--nr-font-book);
+  font: italic 500 1.05em / 1.25 var(--nr-font-book);
   letter-spacing: 0;
   padding-left: 0;
   text-transform: none;
-  color: var(--nr-meta);
+  color: var(--nr-ink);
   break-after: avoid;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-intro-p { margin: 0; text-indent: 0; }

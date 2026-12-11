@@ -24,6 +24,7 @@ export const NR_COPY_S2 = {
   'nr.search.text': { en: 'In the text', da: 'I teksten' },
   'nr.search.moreChapters': { en: '{n} more chapters', da: '{n} kapitler mere' },
   'nr.search.passages': { en: '{n} passages', da: '{n} steder' },
+  'nr.search.chats': { en: 'In chats and notes', da: 'I samtaler og noter' },
   'nr.search.showMore': { en: 'show more · {n} remaining', da: 'vis flere · {n} tilbage' },
   'nr.search.noMatchesFor': { en: 'No matches for “{query}”.', da: 'Ingen resultater for “{query}”.' },
   'nr.search.suggest': { en: 'search for {word}', da: 'søg efter {word}' },
@@ -60,6 +61,10 @@ export const NR_COPY_S2 = {
   'nr.notes.type.chat': { en: 'Chat', da: 'Chat' },
   'nr.contents.highlightCount': { en: '{n} highlights', da: '{n} fremhævninger' },
   'nr.contents.noteCount': { en: '{n} notes', da: '{n} noter' },
+  'nr.contents.highlightOne': { en: '1 highlight', da: '1 fremhævning' },
+  'nr.contents.noteOne': { en: '1 note', da: '1 note' },
+  'nr.notes.aiCount': { en: '{n} AI cards', da: '{n} AI-kort' },
+  'nr.notes.aiOne': { en: '1 AI card', da: '1 AI-kort' },
   // Reading now (R-063; N-19; F141–F145).
   'nr.reading.label': { en: 'Reading now', da: 'Læser nu' },
   'nr.reading.yourPdf': { en: '(your PDF)', da: '(din PDF)' },

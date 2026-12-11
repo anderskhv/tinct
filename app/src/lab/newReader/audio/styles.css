@@ -74,16 +74,28 @@
 [data-new-reader="1"] .nr-ribbon.is-spread .nr-ribbon-row,
 [data-new-reader="1"] .nr-ribbon.is-compare .nr-ribbon-row { inset: 0; padding: 0 18px; }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-ribbon="spread"], [data-nr-ribbon="compare"]) { --nr-board-ribbon: 41px; }
-/* The phone: the screen's foot, 84 high, the controls row 44 high at 12 (F215). */
+/* The phone: a compact band at the screen's foot in the reader's own colours, never the book's cloth (owner ruling 11
+   Dec 2026: the cover's dark red was "jarring" on the phone and Safari tinted its bottom bar with it). 52 px for the
+   controls row (44 px, at 4), plus the home indicator's room; a hairline sets it off from the page. The page colour
+   at the screen's foot keeps Safari's bar (and theme-color) the page's colour. */
 [data-new-reader="1"] .nr-ribbon.is-phone {
+  --nr-cloth-top: var(--nr-paper);
+  --nr-cloth-bottom: var(--nr-paper);
+  --nr-cloth-flat: var(--nr-paper);
+  --nr-on-cloth: var(--nr-ink);
+  --nr-on-cloth-2: var(--nr-meta);
+  --nr-on-cloth-3: var(--nr-field-line);
   left: 0;
   right: 0;
   bottom: 0;
-  height: 84px;
-  background: linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
+  height: calc(52px + env(safe-area-inset-bottom, 0px));
+  background: var(--nr-paper);
+  box-shadow: 0 -1px 0 var(--nr-field-line);
 }
-[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-row { left: 0; right: 0; top: 12px; height: 44px; padding: 0 16px; gap: 10px; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-ribbon:is(.is-margin, .is-sideways, .is-phone) { background: var(--nr-cloth-flat); }
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-row { left: 0; right: 0; top: 4px; height: 44px; padding: 0 14px; gap: 10px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-ribbon:is(.is-margin, .is-sideways) { background: var(--nr-cloth-flat); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-play { color: var(--nr-paper); }
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-mid { gap: 4px; }
 
 [data-new-reader="1"] .nr-ribbon-skip,
 [data-new-reader="1"] .nr-ribbon-settings { display: inline-grid; place-items: center; flex: none; color: var(--nr-on-cloth); }
@@ -100,7 +112,7 @@
   place-items: center;
   flex: none;
 }
-[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-play { width: 38px; height: 38px; }
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-play { width: 34px; height: 34px; }
 [data-new-reader="1"] .nr-ribbon-play svg { display: block; }
 /* The press lands on the disc, never its icon: the icon swaps as the voice loads or stalls, and a press whose node is replaced before release is no click (lab.css, .lab-v2-play). */
 [data-new-reader="1"] .nr-ribbon-play > * { pointer-events: none; }
@@ -156,7 +168,7 @@
 
 /* The phone's middle: label over the scrubber over the time, centred (F215). */
 [data-new-reader="1"] .nr-ribbon-mid { flex: 1; display: grid; gap: 7px; min-width: 0; }
-[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-label { display: block; text-align: center; font-size: 11.5px; letter-spacing: .16em; margin-bottom: -3px; line-height: normal; }
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-label { display: block; text-align: center; font-size: 12px; letter-spacing: 0; margin-bottom: -2px; line-height: normal; }
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-gap,
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-dot,
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-chapter { font-size: inherit; letter-spacing: inherit; color: inherit; margin: 0; }
@@ -233,9 +245,10 @@
   gap: 2px 7px;
   white-space: normal;
   text-align: center;
-  line-height: 1.35;
-  font-size: 12.5px;
-  letter-spacing: .08em;
+  line-height: 1.3;
+  font-size: 13px;
+  /* Words, not spaced out, so a message fits the compact band in two lines (owner ruling 11 Dec 2026). */
+  letter-spacing: 0;
 }
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-line.is-end .nr-ribbon-message { flex-basis: 100%; text-align: center; }
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-line.is-end > .nr-ribbon-message + .nr-ribbon-action-wrap .nr-ribbon-line-dot { display: none; }

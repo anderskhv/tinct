@@ -141,10 +141,10 @@ export const NR_EXCERPT_AFTER = 55
  * before the match and ends with the last word that ends at most 55 characters after it, with "…" at an end that is
  * not the paragraph's own.
  */
-export function nrSearchExcerpt(text: string, query: string): string {
+export function nrSearchExcerpt(text: string, query: string, find?: (text: string) => number): string {
   const clean = text.replace(/\s+/g, ' ').trim()
   const wanted = query.trim().toLocaleLowerCase()
-  const at = wanted ? clean.toLocaleLowerCase().indexOf(wanted) : -1
+  const at = !wanted ? -1 : find ? find(clean) : clean.toLocaleLowerCase().indexOf(wanted)
   if (at < 0) {
     const cut = clean.slice(0, NR_EXCERPT_BEFORE + NR_EXCERPT_AFTER)
     return cut.length < clean.length ? cut.replace(/\s+\S*$/, '') + '…' : clean

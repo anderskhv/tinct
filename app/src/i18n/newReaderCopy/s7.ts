@@ -67,6 +67,8 @@ export const NR_COPY_S7 = {
   'nr.bible.read': { en: 'read', da: 'læst' },
   'nr.bible.chaptersRead': { en: '{n} chapters · {m} read', da: '{n} kapitler · {m} læst' },
   'nr.bible.someRead': { en: '{n} of {total} read', da: '{n} af {total} læst' },
+  'nr.bible.chaptersOfRead': { en: '{n} of {total} chapters read', da: '{n} af {total} kapitler læst' },
+  'nr.bible.backTo': { en: 'back to {place}', da: 'tilbage til {place}' },
   'nr.bible.otherBooks': { en: 'other books ∨', da: 'andre bøger ∨' },
   'nr.bible.goTo': { en: 'Go to', da: 'Gå til' },
   'nr.bible.versesIn': { en: 'Verses in {title}', da: 'Vers i {title}' },
