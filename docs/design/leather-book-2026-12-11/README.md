@@ -60,3 +60,25 @@ What changed from round 2:
 - **Type.** Reading size: about 54 characters a line, never shrunk to fit; paragraphs that do not fit carry over to the next spread, on both pages together. Ink is darker and crisper.
 
 Same pipeline as round 2 (`./run.sh <photo id>`).
+
+## Round 4: page turn (`turn/`)
+
+The owner asked for a short video of page turns on the round 3 navy book, and whether it would be slower than the redesign's turn.
+
+| File | What it shows |
+|---|---|
+| `turn/13-turn-600ms.mp4` | Two forward turns (pages 15–16 → 17–18 → 19–20), each at the redesign's `600 ms`, 1920×1080, 60 fps |
+| `turn/14-turn-slowed-1800ms.mp4` | The same turns slowed to `1800 ms`, to show the leaf in detail |
+| `turn/13-turn-poster.jpg` | One frame mid-turn |
+
+**Speed.** Not slower. The turn uses the same total as the redesign's M-06 (`600 ms`, easing `turn`, cubic-bezier(.45,0,.55,1)). M-06 runs it as two flat `scaleX` halves of `300 ms`; here it is one continuous leaf over `600 ms`, eased once. The interrupt rule (a new turn finishes the running one at once) and reduced motion (`200 ms` cross-fade) would carry over unchanged.
+
+**What it would cost in the app.** The leaf is not CSS `scaleX`: it bends, magnifies as it rises, shades by angle and throws a shadow. In the browser that means drawing the leaf with WebGL or a canvas (a strip mesh hinged at the spine), with the two pages captured as textures at the start of each turn. That runs at 60 fps on current phones and laptops, but costs more battery and memory than M-06, and older phones would need the M-06 fallback. The text itself stays live DOM text whenever the book is at rest; only the leaf is a picture, and only for the `600 ms` it is moving. Each binding adds one photographed background (a few hundred KB as WebP), loaded once and cached.
+
+**How it is made.** `spreads.sh` lays out three consecutive spreads from `rows2.json` on the round 3 navy photo (Act 1, Scene 4, paragraphs 7–30; the Queen Mab speech is split at sentence ends by `splitmab.py` so a page can end inside it). `turn.py` renders the frames: the leaf is a strip hinged at the spine whose angle runs 0 → π on the `turn` easing, with the outer half trailing so the paper bends; each column of the leaf carries a column of the photographed page (front: old right page; back: new left page); a camera above the middle of the frame magnifies the leaf as it rises; the page underneath darkens under a soft shadow. The videos are encoded with ffmpeg (H.264, CRF 18).
+
+```
+cd turn && ./spreads.sh
+python3 -I turn.py ../flat/geom/navy-2.json fr600 600 sp1.jpg sp2.jpg sp3.jpg
+ffmpeg -framerate 60 -i fr600/%05d.png -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart 13-turn-600ms.mp4
+```
