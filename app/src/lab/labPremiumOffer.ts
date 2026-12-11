@@ -19,6 +19,10 @@ export type SubscriptionInfo = {
   intervals?: unknown
   /** The Stripe subscription, when the account has one (null for Premium by grant). */
   stripe?: { status?: string } | null
+  /** Invite links are on (worker/routes/referrals.ts). */
+  referrals?: boolean
+  /** Premium by referral's end, while it runs. */
+  referral_premium_until?: string | null
 }
 
 /**

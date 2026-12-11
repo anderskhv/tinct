@@ -15,6 +15,7 @@ import {
   LAB_AUTH_CALLBACK_PATH,
 } from './lab/labSignInProviders'
 import { reconcileLabDeviceIdentity } from './lab/labDeviceIdentity'
+import { claimPendingReferral } from './lab/labReferral'
 import { rememberEmptyLibrary } from './lab/libraryRoom'
 import { displayProfileStylesReady } from './lab/displayProfileStyles'
 import { supabase } from './services/supabase'
@@ -175,6 +176,8 @@ async function completeSignIn(session: Session, newAccount = false, method: stri
     // A ticked box at sign-up: saved on the new account before leaving (bounded; lab/signUpConsent.ts).
     // A returning reader's choice stays theirs: ticking at sign-in changes nothing, as before.
     if (social) await recordSignupConsent(session.access_token, consent)
+    // Made through an invite link (tinct_ref cookie): the Worker decides the reward (lab/labReferral.ts). Bounded.
+    await claimPendingReferral(session.access_token)
   }
   // One step (Anders, 24 Nov 2026): a new account goes straight back to where the reader was, the same
   // book, place and edition, as a returning one does; no profile step and no welcome card. The profile is

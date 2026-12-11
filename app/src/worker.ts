@@ -96,6 +96,7 @@ import { regionGate, regionResponse, shareRegion } from './worker/lib/regionGate
 import { withEdgeHtmlCache } from './worker/lib/edgeHtmlCache'
 import { withWorkersDevNoindex, workersDevRobotsResponse } from './worker/lib/workersDev'
 import { resetJwksCacheForTest, verifySupabaseJwtLocally } from './worker/lib/supabaseJwt'
+import { REFERRAL_CLAIM_PATH, REFERRAL_PATH, handleReferralClaim, handleReferralLink, referralLanding } from './worker/routes/referrals'
 
 
 interface Env {
@@ -185,6 +186,8 @@ interface Env {
   SOCIAL_PROFILES?: string
   /** "1" (with SOCIAL_PROFILES "1"): social ship 3, follows, leaderboard, @profiles (routes/social.ts). Off by default. */
   SOCIAL_FRIENDS?: string
+  /** "1": invite links and their Premium (routes/referrals.ts), once 20261211_referrals.sql has run. Off by default. */
+  REFERRALS?: string
   ASSETS: { fetch: (request: Request) => Promise<Response> }
   /** This Worker version (wrangler.jsonc version_metadata): keys the SEO pages' edge cache, so a deploy starts it empty. */
   CF_VERSION_METADATA?: { id: string }
@@ -509,6 +512,9 @@ const worker = {
       case '/api/create-portal': return handleCreatePortal(request, env, verifyUser)
       case '/api/cancel-subscription': return handleCancelSubscription(request, env, verifyUser)
       case '/api/subscription-info': return handleSubscriptionInfo(request, env, verifyUser)
+      // Invite links (backlog item A): the reader's link, and the claim a new account makes once.
+      case REFERRAL_PATH: return handleReferralLink(request, env, verifyUser)
+      case REFERRAL_CLAIM_PATH: return handleReferralClaim(request, env, ctx, verifyUser, checkRateLimit)
       case '/api/ai-allowance': return handleAiAllowance(request, env, verifyUser, allowanceGate)
       case '/api/report-issue': return handleReportIssue(request, env, ctx, verifyUser, sendEmail, { checkRateLimit, reserveGuestSpend })
       case '/api/report-status': return handleReportStatus(request, env)
@@ -541,6 +547,12 @@ const worker = {
       case '/api/edition-patches': return handleEditionPatches(request, env, checkRateLimit)
       case '/api/audio-manifest': return handleAudioManifest(request, env)
       case '/api/audio-file': return handleAudioFile(request, env)
+    }
+
+    // An invite link (`/?ref=CODE`): the code goes into a cookie and the home page loads without it, never cached.
+    if (url.pathname === '/') {
+      const invite = referralLanding(request, url, env)
+      if (invite) return invite
     }
 
     // The SEO pages (book, chapter, scene, shelf and Danish pages, the hubs) come from the edge cache when this

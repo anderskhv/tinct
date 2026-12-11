@@ -76,6 +76,10 @@
     // only together with SOCIAL_PROFILES "1", and only after supabase/migrations/20261008_social.sql
     // has run. Off: no route, page, marker or event exists.
     "SOCIAL_FRIENDS": "1",
+    // Invite links (src/worker/routes/referrals.ts): tinct.app/?ref=CODE, 3 months of Premium for both readers.
+    // "1" turns them on, only after supabase/migrations/20261211_referrals.sql has run and Anders has written the
+    // wording. Off: no route, no cookie, and the account menu shows no Invite row.
+    "REFERRALS": "0",
     // Lifecycle emails (src/worker/lifecycle, docs/lifecycle-emails/README.md). "1" turns the
     // engine on (welcome, keep-reading, next-book; replaces the 09:00 trial-day emails); only the
     // tinct{n}@fastmail.com test aliases receive anything while isLifecycleTestRecipient gates.

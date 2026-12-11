@@ -675,6 +675,7 @@ describe('Premium for life by grant (Anders, 26 Nov 2026: the launch readers)', 
     const res = await fetchEntitlementProfile(env, userId, 'stripe_customer_id')
     expect(res.ok).toBe(true)
     expect(urls).toEqual([
+      `https://example.supabase.co/rest/v1/profiles?id=eq.${userId}&select=subscription_status,subscription_period_end,created_at,period_start,stripe_customer_id,premium_grant,premium_granted_at,referral_premium_until`,
       `https://example.supabase.co/rest/v1/profiles?id=eq.${userId}&select=subscription_status,subscription_period_end,created_at,period_start,stripe_customer_id,premium_grant,premium_granted_at`,
       `https://example.supabase.co/rest/v1/profiles?id=eq.${userId}&select=subscription_status,subscription_period_end,created_at,period_start,stripe_customer_id`,
     ])
@@ -713,5 +714,67 @@ describe('premium grant migration (20261126_premium_grant.sql)', () => {
     const check = readFileSync(new URL('../../../scripts/check-premium-grant-sql.sh', import.meta.url), 'utf8')
     expect(check).toContain('supabase/migrations/20261126_premium_grant.sql')
     expect(check).toContain('set local role authenticated')
+  })
+})
+
+describe('Premium by referral (11 Dec 2026, 20261211_referrals.sql)', () => {
+  const env = { SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'service-role' }
+  const userId = '11111111-1111-4111-8111-111111111111'
+  // Signed up 20 Nov 2026: the trial is extended to 4 Jan 2027; claim_referral starts the 3 months there.
+  const base = { subscription_status: null, subscription_period_end: null, created_at: '2026-11-20T09:00:00Z' }
+  const referred = { ...base, referral_premium_until: '2027-04-04T00:00:00Z' }
+
+  it('comes after the trial and is Premium until it ends, never a subscription', () => {
+    expect(premiumSource(referred, new Date('2026-12-20T00:00:00Z'))).toBe('trial')
+    for (const at of ['2027-01-04T00:00:00Z', '2027-02-15T00:00:00Z', '2027-04-03T23:59:59Z']) {
+      const now = new Date(at)
+      expect(premiumSource(referred, now)).toBe('referral')
+      expect(premiumTier(referred, now)).toBe('premium')
+      expect(hasPremiumAccess(referred, now)).toBe(true)
+      expect(isSubscribed(referred, now)).toBe(false)
+    }
+    expect(premiumSource(referred, new Date('2027-04-04T00:00:00Z'))).toBeNull()
+    expect(hasPremiumAccess(referred, new Date('2027-05-01T00:00:00Z'))).toBe(false)
+  })
+
+  it('gives Premium\'s allowance in months counted back from its end, never reaching into the trial', () => {
+    const at = (value: string) => billingPeriod(referred, new Date(value))
+    expect(at('2027-01-10T00:00:00Z')).toEqual({ kind: 'referral', start: new Date('2027-01-04T00:00:00Z'), end: new Date('2027-02-04T00:00:00Z'), allowanceMicros: 3_000_000 })
+    expect(at('2027-03-10T00:00:00Z')).toEqual({ kind: 'referral', start: new Date('2027-03-04T00:00:00Z'), end: new Date('2027-04-04T00:00:00Z'), allowanceMicros: 3_000_000 })
+    // A month that started inside the trial starts at the trial's end instead.
+    const offset = { ...base, referral_premium_until: '2027-04-20T00:00:00Z' }
+    expect(billingPeriod(offset, new Date('2027-01-10T00:00:00Z'))).toMatchObject({ kind: 'referral', start: new Date('2027-01-04T00:00:00Z'), end: new Date('2027-01-20T00:00:00Z') })
+    expect(billingPeriod(referred, new Date('2027-05-01T00:00:00Z'))).toMatchObject({ kind: 'standard', allowanceMicros: 0 })
+  })
+
+  it('never displaces a subscription or a lifetime grant', () => {
+    const paying = { subscription_status: 'active', subscription_period_end: '2027-02-03T08:00:00Z', created_at: '2026-01-03T08:00:00Z', referral_premium_until: '2027-06-01T00:00:00Z' }
+    const now = new Date('2027-01-10T00:00:00Z')
+    expect(premiumSource(paying, now)).toBe('subscription')
+    expect(billingPeriod(paying, now)).toEqual(billingPeriod({ ...paying, referral_premium_until: null }, now))
+    const granted = { ...referred, premium_grant: 'launch-2026-11', premium_granted_at: '2026-11-26T10:00:00Z' }
+    expect(premiumSource(granted, new Date('2027-02-01T00:00:00Z'))).toBe('grant')
+  })
+
+  it('leaves every account without one exactly as before', () => {
+    for (const at of ['2026-12-20T00:00:00Z', '2027-02-01T00:00:00Z']) {
+      const now = new Date(at)
+      expect(billingPeriod({ ...base, referral_premium_until: null }, now)).toEqual(billingPeriod(base, now))
+      expect(premiumSource({ ...base, referral_premium_until: 'not a date' }, now)).toBe(premiumSource(base, now))
+    }
+  })
+
+  it('reads the referral column with the grant\'s, and without it before its migration', async () => {
+    const urls: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      urls.push(url)
+      return url.includes('referral_premium_until') ? Response.json({ code: '42703' }, { status: 400 }) : Response.json([{ ...base, premium_grant: null, premium_granted_at: null }])
+    }))
+    expect(await loadPremiumTier(env, userId, new Date('2027-02-01T00:00:00Z'))).toBe('none')
+    expect(urls).toHaveLength(2)
+    expect(urls[1]).toContain('premium_grant,premium_granted_at')
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json([referred])))
+    expect(await loadPremiumTier(env, userId, new Date('2027-02-01T00:00:00Z'))).toBe('premium')
   })
 })

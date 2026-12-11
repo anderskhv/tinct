@@ -24,6 +24,8 @@ export type BillingEnv = SupabaseEnv & {
   STRIPE_PRICE_TOPUP_10?: string
   /** 'on' once Stripe Tax is set up: Checkout then works out VAT / sales tax from the billing address. */
   STRIPE_AUTOMATIC_TAX?: string
+  /** "1": invite links are on (routes/referrals.ts); subscription-info says so, and the account menu shows Invite. */
+  REFERRALS?: string
 }
 
 const WEBHOOK_TOLERANCE_SECONDS = 300 // 5 minutes
@@ -598,6 +600,7 @@ export async function handleSubscriptionInfo(request: Request, env: BillingEnv, 
     period_start: typeof profile.period_start === 'string' ? profile.period_start : null,
     premium_grant: typeof profile.premium_grant === 'string' ? profile.premium_grant : null,
     premium_granted_at: typeof profile.premium_granted_at === 'string' ? profile.premium_granted_at : null,
+    referral_premium_until: typeof profile.referral_premium_until === 'string' ? profile.referral_premium_until : null,
   }
   // Premium for life by grant (lib/aiAllowance.ts hasLifetimeGrant): no trial
   // end, no first-month line and no plans on sale. A live Stripe subscription
@@ -633,5 +636,8 @@ export async function handleSubscriptionInfo(request: Request, env: BillingEnv, 
     // A lifetime grant with no live Stripe subscription has nothing to manage or cancel.
     stripe: lifetime && !paid ? null : stripeSubscription,
     intervals: lifetime ? [] : availablePremiumIntervals(env),
+    // Invite links (routes/referrals.ts): whether to offer one, and Premium by referral's end while it runs.
+    referrals: env.REFERRALS === '1',
+    referral_premium_until: entitlement.referral_premium_until && Date.parse(entitlement.referral_premium_until) > now.getTime() ? entitlement.referral_premium_until : null,
   }, 200, request)
 }

@@ -422,6 +422,7 @@ describe('Premium for life by grant (launch readers, 26 Nov 2026)', () => {
     }))
     const body = await (await handleSubscriptionInfo(new Request('https://tinct.app/api/subscription-info'), { ...stripeEnv, STRIPE_SECRET_KEY: '' }, user)).json()
     expect(body).toMatchObject({ premium: true, lifetime: false, first_month_free_until: '2027-01-04T00:00:00.000Z' })
-    expect(urls.filter(url => url.includes('/rest/v1/profiles?'))).toHaveLength(2)
+    // With the referral column, then the grant's, then neither (20261211_referrals.sql, 20261126_premium_grant.sql).
+    expect(urls.filter(url => url.includes('/rest/v1/profiles?'))).toHaveLength(3)
   })
 })
