@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: [head]
+        ref: [head, nof2, nof12]
         shard: [1, 2]
     name: f4 (${{ matrix.ref }} ${{ matrix.shard }})
     defaults:
@@ -28,6 +28,13 @@ jobs:
         run: |
           cp .github/diag/f4probe.mjs /tmp/f4probe.mjs
           git fetch -q --depth=1 origin main && git checkout -q FETCH_HEAD -- app && git status --short | head
+      - name: Revert a finding
+        if: ${{ matrix.ref != 'head' }}
+        working-directory: .
+        run: |
+          git config user.email diag@example.invalid; git config user.name diag
+          git revert --no-commit ${{ matrix.ref == 'nof2' && '549174c541' || 'b4b8d11820' }}
+          git status --short
       - uses: ./.github/actions/prepare
         with:
           browsers: chromium
@@ -40,4 +47,4 @@ jobs:
       - name: F4 folios over time after the turn back, x6
         run: |
           [ -f /tmp/f4probe.mjs ] || cp ../.github/diag/f4probe.mjs /tmp/f4probe.mjs
-          node /tmp/f4probe.mjs dist 1 6
+          node /tmp/f4probe.mjs dist 1 8
