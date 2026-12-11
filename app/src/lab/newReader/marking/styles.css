@@ -313,6 +313,14 @@
    stands in its line's place, number and all (F096). Morning review: the two pictures differ on the number. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes .nr-margin-note.is-ai.is-open :is(.nr-margin-note-label, .nr-margin-note-text) { opacity: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes :is(.nr-margin-note, .nr-margin-number).is-ai.is-open.is-new { opacity: 0; }
+/* What the open card covers takes no clicks (read-through 10 Dec 2026, bug 1: the new card's hidden line lay over the
+   card's ×): the open line passes them through to the card, its number beside the card still answers; a new card's
+   line and number are not there at all; a note under the card steps aside (NrMarginNotes `is-covered`). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes .nr-margin-note.is-ai.is-open { pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes .nr-margin-note.is-ai.is-open:not(.is-new) .nr-margin-note-number { pointer-events: auto; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes :is(.nr-margin-note, .nr-margin-number).is-ai.is-open.is-new,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes :is(.nr-margin-note, .nr-margin-number).is-covered { pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes :is(.nr-margin-note, .nr-margin-number).is-covered { visibility: hidden; }
 /* An AI card's number is lit while its card is open, a new card's once its answer is saved (rule 5.5a, R-110; F095). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-ai.is-open { color: var(--nr-note-ai-open); }
 /* Held sideways, the number whose card is open is ringed (F027; reference .snum.on): a 22px circle in the accent on
@@ -412,7 +420,7 @@
   margin-left: auto;
   font: 400 13.5px var(--nr-font-book);
   letter-spacing: 0;
-  text-transform: lowercase; /* "ask" in lower case, as F079 draws it (owner ruling 10 Dec 2026) */
+  /* "⁂ Ask" in sentence case, as the selection bar has it (read-through 10 Dec 2026, bug 18; it was set in lower case after F079) */
   color: var(--nr-accent);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-ast { letter-spacing: 0; }
@@ -707,7 +715,7 @@
   background: none;
   text-align: left;
   font: 400 15.5px/21.7px var(--nr-font-book);
-  color: #a39b8b;
+  color: var(--nr-note-margin);
   cursor: pointer;
   pointer-events: auto;
 }
@@ -718,21 +726,19 @@
   width: 16px;
   font: 500 13px/17px var(--nr-font-book);
   letter-spacing: 1.04px;
-  color: #9fb0b6;
+  color: var(--nr-note-ai);
   font-style: normal;
   font-variant-numeric: tabular-nums;
 }
 /* In the margin reader the number stands 16px left of the note's text, where F018, F079, F089, F104 and F105 draw it
    (x 1103–1108 at 1440; owner ruling 10 Dec 2026 on F079, "design is correct here over prod"; it stood 8px further left). */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-margin-note-number { left: -16px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note-label { display: block; font: 400 12px/16px var(--nr-font-book); letter-spacing: 0; font-variant-caps: normal; color: #b0a796; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note-label { display: block; font: 400 12px/16px var(--nr-font-book); letter-spacing: 0; font-variant-caps: normal; color: var(--nr-note-label); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note-text { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note.is-mine { font-size: 16.5px; line-height: 23.1px; font-style: italic; color: #2a251e; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note.is-mine .nr-margin-note-number { color: #a67c12; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note.is-mine .nr-margin-note-label { color: #8a6a1f; font-style: normal; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note.is-mine { font-size: 16.5px; line-height: 23.1px; font-style: italic; color: var(--nr-ink-note); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note.is-mine .nr-margin-note-number { color: var(--nr-note-mine); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note.is-mine .nr-margin-note-label { color: var(--nr-note-mine-label); font-style: normal; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note.is-mine .nr-margin-note-text { white-space: normal; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; }
-/* Dark: the reader's own note in the dark theme's ink; the Book theme's #2a251e all but vanished on the dark room. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-margin-note.is-mine { color: var(--nr-ink); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; }
 [data-new-reader="1"][data-nr-margin-notes="1"] .lab[data-new-reader="1"] .source-margin-item.is-folded,
 [data-new-reader="1"][data-nr-margin-notes="1"] .lab[data-new-reader="1"] .source-margin-leaders { display: none; }
@@ -753,7 +759,7 @@
   color: var(--nr-ink);
   cursor: pointer;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chooser-number { font-weight: 500; color: #9fb0b6; margin-right: 4px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chooser-number { font-weight: 500; color: var(--nr-note-ai); margin-right: 4px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chooser-row.is-note .nr-chooser-number { color: var(--nr-note-mine); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chooser-kind { font-size: 12px; letter-spacing: 0; font-variant-caps: normal; color: var(--nr-meta); margin-right: 6px; }
 

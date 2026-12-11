@@ -241,7 +241,7 @@
   {
    "name": "note tools: bold, italic, list, ask",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-note-tools\"]",
-   "text": "B I • ⁂ ask"
+   "text": "B I • ⁂ Ask"
   },
   {
    "name": "note card padding (rule 2.3, as F077)",
@@ -324,9 +324,9 @@
    }
   },
   {
-   "name": "\"ask\" in lower case, as F079 draws it (rule 11.6) [owner ruling 10 Dec 2026]",
+   "name": "\"⁂ Ask\" in sentence case, as the selection bar has it (rule 2.6, 11.6) [read-through 10 Dec 2026, bug 18]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-tool=\"ask\"]",
-   "text": "⁂ ask",
+   "text": "⁂ Ask",
    "style": {
     "font-variant-caps": "normal"
    }
