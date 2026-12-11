@@ -348,7 +348,7 @@
 /* The link that opened a primer or summary card shows it is open (F055, F056, F059, F060): that link alone is
    underlined, so opening Primer never looks like Summary opened too (owner ruling 11 Dec 2026). */
 [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="phone"]) .nr-primer-line.is-on .nr-head-link[aria-expanded="true"],
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-line .nr-head-link.is-on { box-shadow: inset 0 -1.5px 0 0 var(--nr-accent); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-line .nr-head-link.is-on { box-shadow: inset 0 -1px 0 0 currentColor; }
 
 /* ── Ask: the quoted passage, the question (measurements.md "Card: ask") ───────────────────────────────────── */
 [data-new-reader="1"] :is(.nr-card-question, .nr-card-quote) { margin: 6px 0 0; font: italic 400 15px/1.4 var(--nr-font-book); }
