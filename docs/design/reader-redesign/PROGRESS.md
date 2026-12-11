@@ -251,146 +251,247 @@ Removed: `nr.audio.everyVoiceAi` ("Every voice is AI narration." / "Alle stemmer
 
 ## For the owner
 
-Written on the morning of 9 Dec 2026, for Anders. Where things stand after the night, what you can try, and what only you can decide. The detail behind each line is in the slice records named below. Records on a branch that is not merged yet are read with `git show <branch>:docs/design/reader-redesign/progress/<file>`.
+Written on 11 Dec 2026 for Anders. It replaces the version of 9 Dec. Read sections 1, 2, 5 and 6 first (about five minutes). Sections 3, 4 and 7 are full lists, folded away. Section 9 lists the audit marks.
 
-*Since then (10 Dec 2026):* S3 (#986) and its fixes after release (#1010), and owner round 1 (#997, #999, #1000, #1005 chrome, #1006 book) are merged to `main`. Their records are `progress/S3.md`, `progress/owner-round-1.md` and the owner-round-1 sections above. The rest of this section is as written on 9 Dec.
+**Where it stands.** All eight slices and owner rounds 1 to 4 of 9–10 Dec are on `main`. The new reader is switched off for everyone except devices where you turn it on. The full compare of 10 Dec passes: 342 frames pass, 0 fail, 9 compared by eye (`progress/acceptance/`). Two project checks are not met yet:
 
-**In one paragraph.** S0, S1, S2, S5 and S6 are live with the switch off, and so is S5's ribbon fix (#988). Nobody sees the new reader unless they turn it on. S3 (selecting, highlights, notes) is ready and reviewed. It waits only for your go-ahead, because the permission system stopped agents from merging. S4 (AI) and S7 (editions, Bible, edges) are built in part and not ready. The project is not done. The full 351-frame compare, the audit at every theme and size, and the read-through on production (`SLICES.md`, "Acceptance — the whole project", items 1–4) have not been run.
+- **The audit** (Dark, largest and smallest text) finds 0 problems in Dark but cannot run 77 steps at the other two sizes. That needs your choice (section 6, item 3).
+- **The production read-through** found 18 bugs and lost the place once, on a Bible edition change. 15 are fixed and on `main` (#1043, #1040). Bug 15 is left for you, and bugs 14 and 17 are still open (section 6). The margin reader's Psalm steps have not been repeated since the fix. The record is in #1037.
 
-### 1. How to turn the switch on
+### 1. Turning the new reader on and off
 
-Once per device and browser (`build/FLAG.md` § 4). The switch then stays on across visits, sign-in and sign-out.
+Do it once per device and browser.
 
-| Where | Turn on | Turn off |
+| Where | On | Off |
 |---|---|---|
-| Desktop or phone browser | Open `https://tinct.app/reader?newReader=1` | Open `https://tinct.app/reader?newReader=0` |
-| Home-screen web app | Android: open the link in Chrome first, then the app. iPhone: tap the link from inside the home-screen app (send it to yourself in a note, "Open in Tinct") | Same with `newReader=0` |
-| Android app | Install the review build: the artifact `tinct-android-review` from run 48278639294 (https://github.com/anderskhv/tinct/actions/runs/48278639294), built from S6's app code with the e-ink check fixed (PR #995). It has the switch on and installs beside the Play Store app. The review runs listed in the table below for S1, S2, S5 and S6 hold no APK (their e-ink step failed first; corrected 9 Dec) | Use the Play Store app |
+| Desktop or phone browser | `https://tinct.app/reader?newReader=1&sharedReader=1` | `https://tinct.app/reader?newReader=0` |
+| Home-screen web app | Android: open the link in Chrome first, then the app. iPhone: tap the link from inside the home-screen app (send it to yourself in a note) | The same, with `newReader=0` |
+| Android app | No current review build. The newest one (run 48278639294, 9 Dec) has none of rounds 1–4, and later builds fail at the APK step. Use the phone's browser | Use the Play Store app |
 
-A private window always starts with the switch off. Use `https://tinct.app/reader?newReader=1` as its address. You can tell you are in the new reader because the header has no notebook button. If a page still looks old, open a private window first. In Chrome with DevTools open, right-click reload and choose "Empty Cache and Hard Reload". In Safari, use Develop, Empty Caches. With the switch on, the reader root carries `data-build`. After S6 it reads `mxfx8lxw`.
+- **What is remembered:** `newReader=1` or `0` is saved on that device and browser. It stays through visits, sign-in and sign-out. `sharedReader=1` is not saved. Production already has the shared reader on, so it only makes the link safe.
+- **Everyone else:** production builds have the new reader off. Nobody sees it unless they open the link. Turning it on for everyone is your decision (section 5).
+- **A private window** starts with the switch off. Use the full link as its address.
+- **To tell which reader you are in:** the new reader's top bar has no notebook button.
+- **If something looks old:** close the tab and open the link again. If that fails, use a private window. In Chrome with DevTools open, right-click reload and choose "Empty Cache and Hard Reload". In Safari, choose Develop, then Empty Caches.
 
-### 2. Live now, with the switch off
+### 2. Ten things most worth your eyes
 
-Each release went out alone. Each deploy run was green, with every `checks` group passing and `rollback` skipped. Each one passed the production checks R3–R9: switch off unchanged (20 of 20), the switch on and the place kept (22 of 22), and the test account deleted afterwards.
+1. **Room round the book.** Desktop spread, Moby-Dick chapter 1. The board stands 24 px under the bar, with an equal band and the foot line at the bottom. A page holds 20 lines at 1440 × 900. Look closely at the linen board in the Book theme.
+2. **The page curl.** Same place: press → and watch one leaf curl over the spine. Read on past the end of chapter 1. The page turns into chapter 2 instead of jumping, and the bar and % change only when the leaf lands.
+3. **The opening.** From the library, tap a book you have never opened. Desktop: the cover lifts into the closed book and opens on the title page, facing chapter 1. Margin reader: a stack of sheets lands and its front sheet curls over. Phone: the cover fills the screen and swings away, then you page through the title page, Structure, People & ideas and the introduction. The author block is skipped.
+4. **The phone page.** Phone, Moby-Dick chapter 1. The bar is the page's own paper and greys out after the first turn. A page has two more lines than before (25 on a 390 × 844 screen).
+5. **Compare.** Desktop: press the edition part of the bar, then "Read both side by side". The chooser comes pre-filled, so one press on Compare opens it. Leave by the same panel's last line, "Read one edition".
+6. **Notes and Ask in the margin.** Spread: click in a page's outer margin to start a note. The card reads "Note" with a ×, and delete and "⁂ Ask" are at its foot. Then select a passage and Ask a question. The answer gets a margin number, survives a reload, and reopens from that number.
+7. **Contents and Notes & highlights.** Open Contents: no dotted leaders, the current chapter in bold with its %, quiet counts of your marks. Open Notes & highlights: each entry has a small label (Note, Highlight, ⁂ Explain). Every menu now has the t menu's size.
+8. **The Bible's editions.** Any layout, Psalm 23 in Berean Standard. Switch to King James and reload: you should be on the same verse. Then Compare Berean Standard with World English. Psalm lines start at the text edge, ragged right.
+9. **Your own book.** Add an EPUB or paste a text with chapters. Above chapter 1 you get "⁂ the whole book · primer · summary", as a library book has on its title page. Separately, a book joins Continue in the library only after 3 page turns. Turn 2, go back and it is not there. Turn 3 and it is.
+10. **Speed.** Phone: turn pages and open panels; both should feel instant. Rest 2 seconds near a chapter's end, then turn: the next chapter is already laid out. Measured gains: phone first frame 193 → 113 ms, panels 130–210 → 20–70 ms, crossing a chapter about 1.7 → 0.35 s.
 
-| Slice | PR | Merge commit | Deploy run | Frames (pass / fail / manual) | Android review build |
-|---|---|---|---|---|---|
-| S0 foundations | #978 | `8b8814c` | 48022582005 | judges no frames. Boot 342 of 342, old reader 18 of 18 | 48025245997 |
-| S1 core reading | #980 | `df05a4f` | 48177995027 | 13 / 0 / 3 | 48183701354 |
-| S2 panels | #981 | `54e150c` | 48206266474 | 41 / 0 / 0 | 48211984875 |
-| S5 audio | #984 | `9e001b3` | 48224354442 | 41 / 8 / 0 of 49 at release | 48228170331 |
-| S5 ribbon fix | #988 | `ad8fa30` | 48299220560 | S5 now 42 / 7 / 0 of 49 (F246 passes) | not dispatched (no APK in the review runs; the APK is from 48278639294) |
-| S6 title page, opening, The End | #985 | `6369413` | 48269874350 | 25 / 13 / 3 of 41 | 48274538639 (no APK; the APK is from 48278639294, PR #995) |
+### 3. Every accepted difference from the design package
 
-S5's seven failures, in short: the voice does not read the next chapter's title yet (F236; you ruled on 9 Dec that titles are read aloud, Q-S5-03, and it is being built in #990, `narration/chapter-titles`, green, awaiting release). F168 is over the accept cap (Q-S5-20). F238 needs a fixture path (Q-S5-23). F221, F235, F243 and F244 follow S1's page breaks and chapter head (Q-S5-21). The list is in `progress/S5.md`, "Frames that fail".
+Each one is a place where the build differs from the designer's picture on purpose. The full rulings are in `ERRATA.md`, `UPDATES.md` and `build/COMPARE.md` § 5.
 
-#988's production checks passed: R3 the deploy's bundle, R4 20 of 20, R5 and R7–R9 22 of 22 (test account deleted), R6 the audio check 24 of 24. R6's first run, right after the deploy, failed once: ▶ did not start the check's stand-in voice in time on the phone and the desktop. The next two runs passed in full with the same requests, and the same build passes locally. The cause was not found; it is recorded in `progress/S5.md`, "Release of the ribbon fix (#988)".
+<details>
+<summary>Your rulings that replace the pictures (9–10 Dec)</summary>
 
-### 3. Ready, waiting for your release approval
+- Top bar: the round-1 bar ("Original · 1851 ∨" in sentence case, the panel's colour, no line under it). The margin reader's bar hides while you scroll down (F018). The dimmed header never moves (F022).
+- Phone bar: the page's paper, greying out after the first turn. 25 phone frames repainted (update 7).
+- t menu 232 px with 35 px rows. One control in a panel head (← or ×). Sentence-case section labels. Reading now in 52 px rows (update 3).
+- Spread book: the largest the window allows, then the margins of 10 Dec (`H − 145` × `W − 128`, 20 lines). Chapter head with no book title, over a short tapered rule (update 4, Q-OR1-01).
+- The book made real: a photographic linen board in Book, Light and White, a paper block in Dark, a faint fold on the phone.
+- The page turn is one leaf curling over the spine (M-06, variant C). A turn into another chapter turns the page.
+- Margin reader: text 744 px wide on a 936 px sheet, notes closer to it. The chapter head is 84 px below the sheet's top.
+- Phone page: two more lines (text block from y 102).
+- Opening: the cover lifts into the closed book. The spread lands on the title page facing chapter 1. The phone lands on the title page and pages forward. The margin reader's stack of sheets. "Introduction" in the bar while you are in the front matter.
+- No author block after the title page, for now (update 6). The library's flap is the old design and is unchanged.
+- Speed is one row ("Speed" and a pill, neighbours peeking). Audio settings reads "Audiobook · Original". Book settings says "Edition" (F168–F170, F228–F232, F250, F251, F161, F162, F165).
+- Layouts: Two-page first in Aa. The default is the spread on the desktop and the margin reader for your own PDF (F326, F146, F147).
+- Compare is never greyed out. The edition panel is in sentence case. The compare flow is as in item 5 of section 2. Free mode's "Both" puts your main edition on the left (F328, Q-S7-22).
+- No capitals anywhere in chrome or cards ("Note", "Explain", "Primer · Summary", "Undo").
+- One note card everywhere: "Note" and ×, delete in the foot before "⁂ Ask" (F079, F081). Show page is in More only for your own PDF.
+- Menus at the t menu's scale. Contents with no leaders or bar, and counts of your marks. Notes & highlights entries labelled (update 5).
+- F310: the note field has no quoted line. F333: production's PDF notes column.
+- Your margin numbers are a darker gold and "Note" is a darker label, to pass WCAG AA (updates 11, 12).
+- A note card dims the spread like every card (rule 5.6, over F084's picture).
+- No first-visit hint after the first Explain (F054; your ruling of 16 Nov).
 
-#986 is reviewed, has green CI and changes nothing with the switch off. The agents' merges were blocked by the permission system. Nobody worked around that block.
+</details>
 
-| PR | What it brings (switch on) | Frames | Review | Head |
-|---|---|---|---|---|
-| #986 S3 | The selection bar, highlight colours, notes and margin numbers, remove with undo, the long notes list, share as image | 12 / 0 / 3 | Independent review "ready after fixes". It found one data-loss bug: closing an empty note card deleted an existing highlight. That bug is fixed, and the marking check now proves the highlight survives a reload (38 of 38) | `3c4561c1dd` |
-| #983 records | The release records and production screenshots of S1, S2 and S5, their `DECISIONS.md` rows, and this section. Two check changes: R8 presses the new bar's t, and the panels check takes `TINCT_ORIGIN` | none | none needed | this branch |
+<details>
+<summary>Where production's words or behaviour win over the picture</summary>
 
-**Recommended order:** S3 (#986), then #983 (#988 is live). Release one at a time. Wait for each deploy to go green before the next. Each branch merges `main` again and re-runs CI before it goes out.
+- Words: "Disconnected" (F258, F260), "audio couldn't start · retry" (F264), "switch" (F300), the PDF sentence (F331), "daily narration limit reached" with no link (F262). The Bible editions' full names (F293, F294).
+- The End counts the edition's real chapters ("136 chapters"). Hours listened show only when recorded (F301–F303).
+- Previous and next page buttons stay under the spread, restyled. Book text is hyphenated as production does it.
+- A chat thread stands at its newest line (F189, F196, F257, F286). Earlier messages fold only beyond 40 (F178, F197). The wait shows three dots and one status line (F094, F195).
+- Contents search shows the rows production finds (F128–F130). The long notes list shows the fixture's generated entries (F137, F138).
+- An AI answer is saved when it arrives, so its margin number appears at once (F033, F054, F091, F095, F103). A note is saved as you type it, in gold (F078).
+- Modern English is sold only for a book you added (F167, F298–F300). A PDF's own pages are drawn as the PDF (F333, F334).
+- The keyboard is the phone's own and is not drawn (F308–F310).
 
+</details>
 
-### 4. Not finished
+<details>
+<summary>Where the picture was wrong and the rule wins</summary>
 
-- **S4 AI (#987, head `4bee43b856`): 32 of 125 frames pass.** Another 49 fail only on prepared checks that need your approval to correct (Q-S4-17, Q-S4-18, Q-S4-18b, Q-S4-27, Q-S4-34, Q-S4-37). With those corrections about 80 would pass. The rest are differences still being built: cards placed in the margin reader, guest-limited Ask, the phone chat field. Some frames also needed S3's parts, which were merged into S4 only late in the night. Chat, Talk, dictation and AI settings are built. The record is progress/S4.md on `reader-redesign/s4-ai`.
-- **S7 editions, Bible, Compare, own PDFs and edges (#982, head `f71c45754a`): 22 of 64 pass.** Most of the rest is built. Those frames wait on S3 and S4 (S7 is already merged with them on the prep branches `reader-redesign/s7-s3-prep` and `reader-redesign/s7-s4-prep`). Others wait on assertion corrections you have not approved, or on your decisions (Q-S7-22, Q-S7-41). The records are progress/S7.md and progress/S7b.md on `reader-redesign/s7-editions`.
-- S4 and S7 were planned to go out together (bundle C). They cannot be released before S3 is on `main`.
+- Cloth colours come from the cloth table (Moby-Dick is sea-green). Sea motifs on initials are for Moby-Dick only.
+- Dark uses its own tokens, with no teal (F114–F118, F216–F218, F230, F232).
+- Small drawing slips: the primer ⁂ size, the head rule's opacity, the book's shadow, the focus ring, the "AI use" row's padding.
+- One format for every edition part (style · year), pill ("1 · Loomings ∨"), foot line ("page 1 of 8 · 0% of letter") and primer line ("⁂ primer · summary").
+- ■ stops narration where pictures drew ‖. "back to the library". A Bible header names the translation.
+- Every read chapter shows its ✓, even when its title is cut. A wash covers whole words only. No trail before the voice starts.
+- Each frame shows its own book, chapter and edition where the picture borrowed Moby-Dick (F139, F144, F177, F197, F293, F294, F301, F302, F335–F337).
+- Phone text is justified on every page (F061, F062). A long chapter argument shows two lines (F339, F340).
+- Chapter sides follow the real pagination (F008, F272, F287, F339 and the chapter-end frames).
+- One percentage per place (F186, F192). The chooser lists only notes that start on the clicked line (F082). A card that is still waiting is a fresh one (F108, F252, F268).
+- A chapter that opens on the left gets its head and initial there (F122, F123). Bible sheets follow the rules (F117–F121, F132).
 
-### 5. Decisions only you can make
+</details>
 
-Most likely to matter to you first.
+<details>
+<summary>Frames judged by their measured parts, not their picture</summary>
 
-1. **Q-S5-03, answered.** On 9 Dec you ruled that chapter titles are read aloud. It is being built in #990 (`narration/chapter-titles`), green, awaiting release.
-2. **Q-S6-02.** On the title page, show production's cover with its title band (built now), or the painting alone, as the frames show (F002, F005, F006, F013, F014)?
-3. **Q-S7-22.** In free mode's "Both" (F328), which edition goes on the left: the reader's main edition (built), or always the original (the frame)?
-4. **PR #979.** After a sign-out, the device still keeps the signed-out reader's place (`tinct-lab-position`). This is on production today, switch on or off. Merge the fix?
-5. **Q-S3-15.** On `main` today, `ownTextMarksSync` can write the highlight store before it is first read, and the one-time clean-up can then delete real one-word gold highlights. Should it be fixed as a separate PR?
-6. **Q-S6-15.** F100: the public page of a shared passage is the Worker's page for every visitor. Restyle it now, or when the new reader becomes the default?
-7. **Q-S4-33.** Does a note card fade the page? F078 says yes, F084 draws no fade. S3 now dims it.
-8. **Q-S7b-13.** A part's length is shown only as "about 1 hour", the one wording the package gives. What wording should other lengths use?
-9. **F309 (Q-S4-38, erratum F309).** Should the sheets get a signal that the phone keyboard is up, so the chat sheet can take its 14px corners? The state page has no keyboard to show it.
-10. **Q-S7-41.** S1's start-time check (V3: switch on no slower than off × 1.10) is noisy. The same code measured ×1.06 to ×1.11 on different runners. Should the method or the limit change?
-11. **Q-S5-20.** F168 fails only because two accepted errata together pass the accept cap. Mark the frame structural, or redraw it?
-12. **Q-S6-19.** F301 (the last page of the book): add an accepted region, or judge it by eye?
-13. **Q-S2-23, Q-S5-21.** S1's typesetting does not always match the pictures: a widow "me.", a page that starts mid-word ("ish Cato"), and page breaks a few words later than drawn. Fix S1's paginator to match?
-14. **Prepared checks that cannot pass as written.** Approve the corrections? Each one is spelled out in its question.
-    - S7b: Q-S7b-14 (eight files for F327 and F338–F344, plus accept regions for F327 and F329). On 8 Dec, Q-S7-21 records these as not approved.
-    - S7: Q-S7-27 (F177, F326, F293, F294 name panel test ids S2 never used), Q-S7-28 (header widths copied from Moby-Dick for the Bible), Q-S7-29 (a running head and a foot that rules 5.3 and 5.8 leave out), Q-S7-35 (F296's card offset), Q-S7-37 (F034's margin-number x), Q-S7-38 and Q-S7-40 (the quiz frames F335–F337 and other S7 files should use the card ids and labels S4 ships).
-    - S4: Q-S4-17 and Q-S4-27 (primer-line checks where no chapter head is on the page), Q-S4-18 and Q-S4-18b (the settings hint's colour, labels in capitals by CSS), Q-S4-29 (accept regions for the margin reader's 44px head), Q-S4-34 (checks that contradict an erratum or an earlier slice's passing frame), Q-S4-37 (a saved AI card from the notes column, F089's words).
-    - S5: Q-S5-23 (F238 needs a fixture path in which the voice turns the page itself).
+236 of the 351 frames are `structural` in the final run: the report shows the picture, but only the checks pass or fail. The reasons:
 
-### 6. What to look at first
+- 75 frames are judged this way because your round-1 rulings redrew most of their picture (Q-OR1-06). Every spread frame is one of them, F054 included since 10 Dec.
+- Stills from the middle of a motion (F023, F238, F243, F305).
+- Your rulings that remove dimming (F177, F326) or the speed list (F168–F170, F231, F232, F250, F251).
+- Pages whose side depends on the pagination (F008, F048, F058, F059, F203, F240–F242, F272, F287, F289, F339, F343, F348, F349).
+- Content from another source: search and the notes list (F130, F137, F138), the chat thread (F189, F196, F257, F286), added books (F167, F298–F300), PDF pages (F333, F334), the quiz's own book (F335–F337), the keyboard (F308–F310).
 
-**Contact sheets.** Each one shows every judged frame of its slice, the design beside the build. Start with each slice's twelve owner-sample frames.
+</details>
 
-| Slice | Contact sheet | Where |
-|---|---|---|
-| S1 | `progress/contact-S1.jpg` | `main` |
-| S2 | `progress/contact-S2.jpg` | `main` |
-| S5 | `progress/contact-S5.jpg` | `main` |
-| S6 | `progress/contact-S6.jpg` | `reader-redesign/s6-opening` |
-| S3 | `progress/contact-S3.jpg` | `reader-redesign/s3-marking` |
-| S4 | `progress/contact-S4.jpg` (its owner twelve first: F018, F036, F069, F087, F097, F135, F180, F190, F201, F211, F261, F282) | `reader-redesign/s4-ai` |
-| S7, S7b | `progress/contact-S7.jpg`, `progress/contact-S7b.jpg` | `reader-redesign/s7-editions` |
+<details>
+<summary>Pictures replaced from the built reader</summary>
 
-**With the switch on, on production now.** Try each of these on desktop and on the phone:
+- Updates 3, 5, 6 and 7 redrew only the regions your rulings changed, from the built reader: the bar, the panels, the title page and the phone page. Every other pixel is still the designer's.
+- Update 10, with your approval after side-by-side sheets: F039–F041, F043, F045, F046, F050, F052–F054, F101, F223, F226, F227, F233, F234, F236, F237, F245, F247, F266, F302, F303 replaced whole.
 
-- Open Moby-Dick, turn pages (keys, clicks, swipes), and look at the chapter heads with their initials.
-- Switch layouts (spread, margin reader) in Aa and check you keep your place.
-- Open contents, search it, and open notes & highlights.
-- Open reading now, the t menu, Aa (themes and text size), and Book settings with the main version.
-- Press ▶ for the ribbon. Change speed, open Audio settings and pause. On the phone, the page slides.
+</details>
 
-**After S6 and S3 are released:**
+The audit marks (designed clipping and overlaps) are listed in section 9.
 
-- Tap a book you have never opened in the library. You should see the motion, then the title page. Turn into chapter 1.
-- Reopen a book you are reading. It should go straight to your place.
-- Read to the last page of a short book to see The End.
-- Select a passage. Highlight it in each colour, write a note, remove it and undo.
-- Try share as image.
+### 4. Every fixture change (`states/fixture-changes.json`)
 
-### 7. New Danish strings to check
+There are 77 entries. Each one changes how a frame's state is reached, never what it should look like. Entries with the same reason are grouped.
 
-Every new string has English and Danish (your ruling, Q-001). The lists, slice by slice:
+<details>
+<summary>All 77 entries</summary>
 
-| Slice | Strings | Copy file | List |
+- F291, F111, F114, F128, F131, F134, F137, F139, F141, F311, F313, F182, F039, F052, F302, F237, F236, F117–F121, F132: the margin reader's scroll now names its chapter. Reason: the whole-book scroll found an earlier chapter's paragraph first.
+- F117–F121, F132, F182, F234–F236: a focus step brings the bar back before a click. Reason: the margin bar now hides on scroll (round 1).
+- F018: the last 25 px are scrolled as a separate step. Reason: the bar hides only on the reader's own scrolling.
+- F061, F062: the place names the paragraph's last word. Reason: its start falls a page before the chapter's end.
+- F272: the route holds back chapter 3, not 2. Reason: production loads three chapters at once.
+- F023, F238: the turn is caught at 0.66, later 0.432. Reason: the frame's moment of the flat turn, then of the curled turn.
+- F243: the phone slide (M-07) is caught at 0.45. Reason: the fixture named the spread's turn.
+- F150, F151, F154: Advanced settings opens before Font. Reason: Font lives under Advanced.
+- F159, F160: wait 6 s for the follow-request dot. Reason: production asks after 4 s.
+- F142–F145: wait for Reading now's rows to be named. Reason: their names arrive with the catalogue.
+- F007: turn back from the landing. Reason: the introduction is one turn back (round 1).
+- F015, F016: open at the landing and turn back to the title page. Reason: the phone's opening of round 1.
+- F290: open Matthew 1 and turn back. Reason: that is how Malachi's end faces Matthew's half-title.
+- F297: the place is page 2, not page 3. Reason: the phone's page map breaks earlier.
+- F255: wait about 20 s for the failed account write. Reason: production batches account writes.
+- F254: wait for the "interrupted" line. Reason: production retries once first.
+- F089, F079, F086, mark set moby-ch1-a, F027: notes and answers carry the frames' own words.
+- F082: note 2 starts one word earlier, at "by". Reason: the larger book moved the line.
+- F305: the place is page 1. Reason: the larger book moved the mark.
+- F084: the note starts at "tied to counters". Reason: on the smaller book of 10 Dec it still crosses the fold.
+- F070, F094, F095: the place is page 3. Reason: their passage moved to the next spread.
+- F072, F073: the highlights moved onto one page. Reason: the phone page has two more lines.
+- F081: the place is page 1. Reason: the same.
+- F233: the scroll puts the spoken word half under the ribbon. Reason: the wider margin text.
+- F330: wait for the second conversion stage. F335: wait for the arrival motion to end. F336, F337: the harness answers the quiz, and the steps wait for the verdict.
+
+</details>
+
+### 5. Waiting for your release go-ahead
+
+No slice is "ready, waiting for release": S0–S7 and rounds 1–4 are live, switched off. These are waiting for you:
+
+| PR | What it changes | Who sees it | State |
 |---|---|---|---|
-| S1 (live) | 10 | `app/src/i18n/newReaderCopy/s1.ts` | this file, "S1 for the owner (details)" |
-| S2 (live) | 64 | `app/src/i18n/newReaderCopy/s2.ts` and `readerCopy.ts` | `progress/S2.md`, "S2 for the owner" |
-| S5 (live) | 24 | `app/src/i18n/newReaderCopy/s5.ts` | `progress/S5.md`, "Danish strings added" |
-| S6 (#985) | 34 rows ("Finder dit sted…", "Velkommen tilbage", "Slut", the counts of The End) | newReaderCopy/s6.ts on `reader-redesign/s6-opening` | progress/S6.md there, "For the owner" |
-| S3 (#986) | 21 rows, plus a few in `readerCopy.ts` ("Blød okker", "fortryd", the note tools "Formatering, Fed, Kursiv, Punktopstilling", "poster" in the count line) | newReaderCopy/s3.ts on `reader-redesign/s3-marking` | progress/S3.md there, "For the owner" and "Review fixes" |
-| S4 (#987) | part a 3, part b 20, part c 9, plus production's AI strings now shown in Danish | newReaderCopy/s4a.ts, s4b.ts, s4c.ts and readerCopyAi.ts on `reader-redesign/s4-ai` | progress/S4.md there, "S4 for the owner", "Part b" and "Part c" |
-| S7, S7b (#982) | 40 rows (Modern English being written, own PDFs, the Bible's contents and search), plus one in S7b: "{n} kapitler · cirka {h} time" | newReaderCopy/s7.ts and s7b.ts on `reader-redesign/s7-editions` | progress/S7.md and progress/S7b.md there, "For the owner" |
-| #988 | none | — | — |
+| #1044 | Speed quick wins: hashed book files, a smarter offline worker, character cards checked later, Compare's second edition loaded after the first page | New reader, plus invisible request changes for everyone | CI was still running at the time of writing. Risk low to medium (the offline worker) |
+| #990 | Narration reads each chapter's title aloud (your ruling of 9 Dec) | Everyone | Green |
+| #979 | Sign-out leaves no reading place in the browser (`privacy.html` promises this) | Everyone | Two CI jobs red. Needs `main` merged in and a rerun |
+| #1037 | The read-through record and screenshots (docs only) | Nobody | Green |
 
-**Accepted differences and fixture changes** are listed per slice in the same places. S1's are in "S1 for the owner (details)" in this file. The rest are in each record's "For the owner" or "Accepted differences" part. Every fixture change is also an entry of `states/fixture-changes.json`, with its reason.
+Several PRs of round 2 (#1016–#1032) still show as open on GitHub. Their work reached `main` inside #1014, so they can be closed.
 
-### 8. Honest notes
+**Turning the new reader on for everyone (step R1 of `build/FLAG.md` § 9) is your decision.** Beyond the looks, R1 removes the features in `DESIGN-RULES.md` § 14: the notebook button, the Cast gallery, Quiz me in books, the "Ask about this chapter" bar, the minimap, listen-from-here discs, reading-angle cards and acclaim quotes, "Show compare" and Premium marks. Danish readers keep Danish: every new string has a Danish entry (Q-001).
 
-- **The project is not done.** Only S0, S1, S2, S5 (with #988) and S6 are on `main`. The whole-project acceptance has not been met: the full 351-frame compare and its report, `compare.cjs --audit-all`, and the read-through of one Moby-Dick chapter and one Psalm on production in three layouts. Nothing in this record should be read as "done".
-- **Three container restarts overnight**, at about 23:58, 00:48 and 04:37 UTC. Every builder was resumed and told to commit and push often. Earlier, from 13:05 to 21:08 UTC on 8 Dec, all builders were paused at your request (credits).
-- **Bundles became single-slice releases.** The plan was bundle B (S2, S3, S5 and S6 together). Instead S2 and S5 each went out alone as soon as they were ready, and S6 and #988 followed the same way; S3 is queued the same way. This is stricter than the plan: one change per deploy, each with its own production checks.
-- **Test and check changes are flagged in each PR.** No reading-position test was changed. Changes made:
-  - The copy test was widened three times: S2's placeholders, S5's production-status rows, and S6's 16 rows, each with its source.
-  - `check-new-reader-production.mjs` R8 now presses the new bar's t.
-  - `check-new-reader-panels.mjs` now takes `TINCT_ORIGIN`.
-  - The state page's `harness.js` holds the old reader's audio still, so O09 compares the same every time.
-  - Assertion files were edited only with a reason in the record. Six S7b corrections were approved by you on 8 Dec.
-- **Two review catches, both fixed before any release:**
-  - S6 had removed a failing position check. It was restored and the root cause fixed.
-  - S6 had edited the compare judge. That edit was reverted.
-- **Assertion edits refused at 21:20 UTC.** The permission system refused edits to prepared assertion files. They were not worked around: those frames are reported as failing, and the corrections wait for you (section 5, item 14).
-- **One builder ran a broad stop of other builds.** During the night the S7 builder stopped every vite build on the machine, which may have interrupted other builders' runs.
-- **No paid AI or narration calls.** The records report none. The checks used canned answers and a stand-in voice. Production checks deleted their test accounts.
+### 6. Your decisions, most important first
+
+1. **Turning it on for everyone.** See section 5. I recommend waiting for item 3 below and the repeated Psalm read-through.
+2. **The speed items** of the performance review that #1044 left out:
+   - (a) Data addresses carry the build version, so every deploy makes readers download books again.
+   - (b) 72 books are not split into chapters, so their first page waits for the whole book. This is a book-pipeline decision.
+   - (c) About 120 KB (compressed) of the first download is not needed for the first page. Split it?
+   - (d) An offline copy of `/library` would make "back to the library" instant. It means the worker keeps a short-lived copy of the page, which is a design decision.
+3. **The audit's 77 steps** (50 at the largest text size, 27 at the smallest). Each one pins a page or scroll measured at the normal size, so at another size the thing it clicks is not there. Two choices:
+   - Let the agents change those fixtures' places. That means 77 more entries in section 4.
+   - Or add a harness rule that keeps each step's target in view at any size. The fixtures stay as they are.
+   Neither changes the reader.
+4. **Compare's page number** is centred on the fold, so the left page cuts it in half, as the design draws it (F323–F325, F328). Say if you want it whole; it then moves off the page.
+5. **The chat panel on the desktop** (read-through bug 15). In the margin reader it covers 40 px of blank sheet, with no text under it. On the spread it covers most of the right page, as F184 draws it. No change was made, because where chat sits is your call.
+6. **A clean-up on `main` can delete real one-word gold highlights** (Q-S3-15). `ownTextMarksSync` can write before it first reads. Fix it as its own PR?
+7. **Read-through bugs not yet fixed.** Bug 14: opening the Bible from the library shows blank linen for several seconds. Bug 17, typography: a paragraph wraps beside the initial, some pages end short, folios carry a thousands comma ("1,436"), a mark's underline breaks while the voice plays. Tell us if any of these should come before release.
+8. **The shared-passage page** (Q-S6-15). Every visitor sees the Worker's page. Restyle it now, or when the new reader becomes the default?
+9. **Part lengths** (Q-S7b-13). Only "about 1 hour" has wording. What should "about {n} minutes" and "about {n} hours" say? Until then, other lengths show the chapter count alone.
+10. **Your own book's title page and the phone's library flap.** Nothing is open. An own book has no title page, and its whole-book line stands above chapter 1. The flap belongs to the old design and is unchanged. Say if you want either changed.
+
+### 7. Everything else in `QUESTIONS.md`
+
+Every other entry records a choice already made or ruled on. None waits for you. One line each, the ones you are likeliest to care about first.
+
+<details>
+<summary>Decided entries</summary>
+
+- Q-001: the new reader keeps the Danish interface (your ruling of 8 Dec).
+- Q-010: slices after S1 were built in parallel and released one at a time (your ruling).
+- Q-OR1-01: your round-1 rulings on size, chapter head and realism are built as ruled.
+- Q-ACC-01: 23 pictures replaced from the build, and F054 made structural (your approval of 10 Dec).
+- Q-PH-1: once the cover motion starts it finishes. The closed book waits up to 4 s for the reader (confirmed 10 Dec).
+- Q-OR1-13: the margin reader and Compare open in their own layout, never a spread (your ruling of 10 Dec).
+- Q-OR1-14: the landing's title page leaves out the opening line. It stays on the phone, margin and Compare title pages.
+- Q-OR1-15: your own books open with a short fade and rise, not the cover motion.
+- Q-OR1-02: on a very wide window the book stops at 1712 px wide.
+- Q-OR1-03: full screen, the title page and chapter 1 share one centred book, so nothing is laid out again.
+- Q-OR1-04: the audio ribbon stands 5 px under the pages. In Dark it is a strip of charcoal cloth.
+- Q-OR1-05: no chapter head carries the book's title, your own books included.
+- Q-OR1-07: the page stacks grow with book progress in 26 steps. A phone page's spine side alternates.
+- Q-OR1-08: the finest drawings wait until the reader is ready, so opening is not slower.
+- Q-OR1-09: only the board and the deep shadows get their own layer, so text stays sharp.
+- Q-OR1-10: the foot line darkens one step on hover, with no underline.
+- Q-OR1-11: the reader draws the whole opening, and the library fades into it.
+- Q-OR1-12: hover prefetches the reader but never pre-runs it, so no place can be written early.
+- Q-S1-02: chapter 1 starts on the right-hand page, facing a blank page.
+- Q-S1-04: the chapter's last page shows the end line and the account line.
+- Q-S1-06: the quiet account line is centred on the text column.
+- Q-S1-10: a chapter name over 64 characters is an argument. Bars use the unit alone, and running heads end in "…".
+- Q-S1-11: the reader is marked ready only once the first-visit state is known.
+- Q-S1-05, Q-S1-14: the mid-turn still is held at its moment, whatever the machine's speed.
+- Q-S1-03, Q-S1-16: the chapter head's boxes and F272's loading bars match the pictures.
+- Q-OR1-06: 75 frames are judged by parts after round 1 (see section 3).
+- Q-OR1-16: the opening hand-off check allows 3 % small and 0.3 % large pixel differences.
+- Q-002: production test accounts are made and deleted by script.
+- Q-008: the Android review build is marked as the new reader.
+- Q-009: sign-out keeps the switch. A unit test and production check R8 prove it.
+- Q-S1-01: the new reader meets production in one small file, `newReaderSeam.ts`.
+- Q-S1-13: the copy test requires a Danish entry for every new string.
+- Q-003 to Q-007, Q-S1-07 to Q-S1-09, Q-S1-12, Q-S1-15: how the state page and checks hold things still (offline files, the clock, chapter packs, own PDFs, waits, a phone held sideways, letter keys, the Chromium that judges, hyphenation while measuring).
+
+</details>
+
+Per-slice questions are in `progress/S2-questions.md` to `progress/S7b-questions.md`. The Danish strings each slice added are listed in its record in `progress/`.
+
+### 8. Where the detail is
+
+- The full compare: `progress/acceptance/` (`results.json`, `index.html`, `contact-sheet.jpg`).
+- The read-through: the file READ-THROUGH.md in the acceptance folder on #1037 (`nr/acceptance-readthrough`), not yet on `main`.
+- Each slice's record and contact sheet: S1 in this file, the others in `progress/S2.md` … `progress/S7b.md`, and `progress/contact-S*.jpg`. Owner round 1 and the opening: `progress/owner-round-1.md`, `progress/owner-opening.md`.
+- Every ruling with its date: `DECISIONS.md` (repository root), rows of 9–10 Dec 2026.
 
 ### 9. Audit marks (`build/COMPARE.md` § 9)
 
