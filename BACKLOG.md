@@ -2,7 +2,17 @@
 
 > **Language scope — 2026-09-21:** English is the current delivery strategy. Danish is no longer a launch, publication, translation, audio, QA or marketing requirement; older Danish tasks below are superseded. Keep future localization straightforward without starting another language rollout. See [the approved language strategy](STRATEGY.md#language-scope). Existing assets and historical findings are preserved; this note does not change shipped behavior.
 
-**Last updated:** 2026-10-20
+**Last updated:** 2026-12-11
+
+---
+
+## Now — paid traffic (added 2026-12-11)
+
+Assigned by Anders, 11 Dec 2026. Decision row in DECISIONS.md (11 Dec).
+
+A. **Referral codes (now).** Every signed-in reader gets a personal invite link (`tinct.app/?ref=CODE`) in the account menu. A new account made through it gives both readers 3 months of Premium; an inviter who already pays gets the same 3 months as a Stripe credit or a longer period. The referrer is stored on the new account and `referral_signup` is logged with the attribution. Abuse guards on the server: one reward per new account, no self-referral, about 10 rewarded referrals per inviter per month. Anders writes the public wording (placeholders until then). Needs Anders: the schema change and the privacy line. Replaces the "one-tap mutual invite link (needs a privacy line)" idea below.
+B. **Guest AI usage check (now; report only).** Signed-out AI actions per device since launch in buckets 0, 1, 2, 3, 4-9, 10+, and how many devices hit `anon_limit_reached` and then signed up; then whether a 3-vs-10 free-action A/B is worth running. Query and decision rule: [docs/growth/guest-ai-usage-check.md](docs/growth/guest-ai-usage-check.md). No A/B is built.
+C. **Annual-first offer (February; waiting for Anders).** $50 a year, card required, shown first on the adult landing pages only. Waits for the first paid-cohort data; not before February 2027.
 
 ---
 
@@ -18,7 +28,7 @@ In order. Decisions are in DECISIONS.md (20 Oct rows).
 6. **Talk and Cast in margin view.**
 7. **Paste any text** — "+ Add → Paste text": keep formatting from clipboard HTML or Markdown (headings, lists, emphasis, quotes, links); strip page chrome by rule with start/end trim handles; title/author prefilled; stored as a private own book read in margin view with sections, marks, primer and quiz. Proposed: fixed-width allowed only inside pasted preformatted blocks; rule-based clean-up first (AI clean-up later if needed). One privacy-notice line. ~1–2 days.
 8. **Library card OCR progress** (ownOcrShelf.ts / library_2).
-9. **Later / on request** — phone scroll mode (Advanced: Pages / Scroll, ~2–3 days); page flips in margin view (~1 week); latency measurement vs Gloss; one-tap mutual invite link (needs a privacy line).
+9. **Later / on request** — phone scroll mode (Advanced: Pages / Scroll, ~2–3 days); page flips in margin view (~1 week); latency measurement vs Gloss; one-tap mutual invite link (now item A under Paid traffic above).
 
 ---
 
