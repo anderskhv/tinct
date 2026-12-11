@@ -1,0 +1,42 @@
+name: diag-snappy-f4
+# Temporary diagnostic (never merged): which speed finding makes check-new-reader-spread-bible F4 fail on the runner.
+on:
+  push:
+    branches: ['diag/snappy-quick-f4']
+permissions:
+  contents: read
+jobs:
+  f4:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        revert: [none, 549174c541, bd2f9ffcec, 141c761ecf, b4b8d11820, b4b37ec740, cbd6744723]
+    name: f4 (revert ${{ matrix.revert }})
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 30
+      - name: Revert one finding
+        if: ${{ matrix.revert != 'none' }}
+        working-directory: .
+        run: |
+          git config user.email diag@example.invalid; git config user.name diag
+          git revert --no-commit ${{ matrix.revert }}
+          git status --short
+      - uses: ./.github/actions/prepare
+        with:
+          browsers: chromium
+      - name: Font setup
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-inter
+          sudo cp scripts/reader-states/fontconfig/*.conf /etc/fonts/conf.d/
+          fc-cache -f
+      - name: spread-bible x3
+        run: |
+          for i in 1 2 3; do node scripts/check-new-reader-spread-bible.mjs 2>&1 | grep -E "F4|checks passed" || true; done
