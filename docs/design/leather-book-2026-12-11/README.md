@@ -41,3 +41,22 @@ How:
 `./run.sh <photo id>` runs steps 3 and 4 (about three minutes each). Needs OpenCV and SciPy (`pip install opencv-python-headless scipy`).
 
 What this means for the product: a real reader would not warp live text every frame. The likely route is a fixed set of photographed (or painted) spreads per binding, with the page's geometry known in advance, and the text drawn into that geometry with a WebGL or CSS mesh. The look is achievable; it is a different rendering approach from today's flat pages.
+
+## Round 3: flat and readable (`flat/`)
+
+The owner liked round 2 but asked for readability first: pages that are not too curved, and a background that does not draw the eye.
+
+| Image | Book | Surface |
+|---|---|---|
+| `flat/9-flat-navy-on-slate.jpg` | Navy | Dark slate cloth |
+| `flat/10-flat-brown-calf-on-walnut.jpg` | Brown calf | Dark walnut |
+| `flat/11-flat-green-morocco-on-felt.jpg` | Green morocco | Charcoal felt |
+| `flat/12-flat-oxblood-on-green.jpg` | Oxblood | Dark green leather |
+
+What changed from round 2:
+
+- **Photographs.** A lay-flat binding lying open: both pages almost flat, a faint shadow at the spine, the book filling the frame on a dark, plain surface in shadow, with soft even light across both pages (`jobs.json`).
+- **Bend.** The roll into the spine is a third of round 2's (radius 0.05 of the page), and the edges' curl is weaker and fades faster toward mid-page, so lines read straight.
+- **Type.** Reading size: about 54 characters a line, never shrunk to fit; paragraphs that do not fit carry over to the next spread, on both pages together. Ink is darker and crisper.
+
+Same pipeline as round 2 (`./run.sh <photo id>`).
