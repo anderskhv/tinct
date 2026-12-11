@@ -2830,7 +2830,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     root.setAttribute('data-theme', resolvedTheme)
     root.style.colorScheme = resolvedDarkMode ? 'dark' : 'light'
-    themeColor.content = LAB_THEME_PAPER[resolvedTheme]
+    // The new reader's phone page is its own paper (--nr-paper, newReader/tokens.css, read on the document for this
+    // theme): the window under and round the shell (Safari's toolbars, the home indicator) and Safari's toolbar tint
+    // take that, so nothing below the text is another shade (owner, 11 Dec 2026, iPhone: "bottom should be same color
+    // as the rest"). The desktop keeps its room colour.
+    const nrPaper = showPhoneChrome && root.getAttribute('data-new-reader') === '1' ? getComputedStyle(root).getPropertyValue('--nr-paper').trim() : ''
+    themeColor.content = nrPaper || LAB_THEME_PAPER[resolvedTheme]
     root.style.backgroundColor = themeColor.content
     document.body.style.backgroundColor = themeColor.content
     return () => {
@@ -2842,7 +2847,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       else if (previousThemeColor == null) themeColor.removeAttribute('content')
       else themeColor.content = previousThemeColor
     }
-  }, [resolvedDarkMode, resolvedTheme])
+  }, [resolvedDarkMode, resolvedTheme, showPhoneChrome])
 
   useEffect(() => {
     if (source) {

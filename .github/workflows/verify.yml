@@ -689,6 +689,12 @@ jobs:
       - name: The phone's page turns land on exact pages (7.1c)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-exact-turns.mjs
+      # Owner, 11 Dec 2026, iPhone Safari: "the last lines appearing and disappearing"; "bottom should be same color as
+      # the rest". Safari's 100vh (the large viewport) taller than the window: pages fit the window, the slide shows the
+      # page that stays, nothing under the page is another shade.
+      - name: The phone's last lines stay through a turn; the foot is the page's paper
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-phone-lastline.mjs
       # Owner, 11 Dec 2026, on a real iPhone: "you can't highlight across a page boundary" (DESIGN-RULES.md 11.4a).
       - name: A phone highlight runs across a page boundary as one range (11.4a)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
