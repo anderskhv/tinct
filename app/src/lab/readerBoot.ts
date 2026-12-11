@@ -128,8 +128,10 @@ export function readerBootResume(search: string, raw: string | null, sessions: A
 }
 
 export interface ReaderBootPreloadOptions {
-  /** The build's `__BUILD_VERSION__`, as the loaders append it. */
+  /** The build's `__BUILD_VERSION__`: the tag of a file the versions map does not name. */
   version: string
+  /** The build's edition-versions map (`files`, src/data/editionVersions.ts): each file's content tag, as the loaders ask. */
+  versions?: unknown
   /** `CHAPTER_SHARDED_EDITION_IDS`: `${bookId}-${editionKey}` values. */
   shardedEditionIds: readonly string[]
   /** `tinct:chapter-sharded-editions` is "0": the loader reads whole books. */
@@ -148,16 +150,17 @@ export interface ReaderBootPreloadOptions {
  */
 export function readerBootPreloads(handoff: ReaderBootHandoff, options: ReaderBootPreloadOptions): string[] {
   const { bookId, primaryEditionKey: key } = handoff
-  const { version } = options
-  if (bookId === READER_BOOT_BIBLE_ID) return [editionShardManifestUrl(bookId, key, version)]
+  const { version, versions } = options
+  const manifest = editionShardManifestUrl(bookId, key, version, versions)
+  if (bookId === READER_BOOT_BIBLE_ID) return [manifest]
   const patches = options.noPatches ? [] : [editionPatchesPath(bookId, key)]
   if (options.shardedEditionIds.includes(`${bookId}-${key}`)) {
     // A reader who switched the window off may be on the whole-book path;
     // guess nothing rather than download a book twice.
     if (options.shardWindowDisabled) return []
-    return [editionShardManifestUrl(bookId, key, version), ...patches]
+    return [manifest, ...patches]
   }
-  return [editionWholeUrl(bookId, key, version), ...patches]
+  return [editionWholeUrl(bookId, key, version, versions), ...patches]
 }
 
 /**
@@ -179,7 +182,7 @@ export function readerBootChapterPreloads(handoff: ReaderBootHandoff, manifest: 
     const file = entry && (entry.pack || entry.path)
     if (typeof file === 'string' && !files.includes(file)) files.push(file)
   }
-  return files.map(file => editionShardUrl(bookId, key, file, options.version))
+  return files.map(file => editionShardUrl(bookId, key, file, options.version, manifest))
 }
 
 /**
@@ -189,13 +192,13 @@ export function readerBootChapterPreloads(handoff: ReaderBootHandoff, manifest: 
  * or there is none, the book's default is Modern English and no other main edition was chosen.
  * `margin=0`: none; nor the Bible (its default is not Modern English). Kept small: it runs in the reader's head script, whose size is tested.
  */
-export function readerBootMarginPreview(search: string, stored: (key: string) => string | null, prefs: string | null, primaryExceptions: Readonly<Record<string, string>>, version: string, noPatches = false): string[] {
+export function readerBootMarginPreview(search: string, stored: (key: string) => string | null, prefs: string | null, primaryExceptions: Readonly<Record<string, string>>, version: string, noPatches = false, versions?: unknown): string[] {
   const params = new URLSearchParams(search), bookId = params.get('book') || '', flag = params.get('margin')
   if (flag === '0' || (flag !== '1' && stored('tinct:margin-preview') !== '1') || !ID.test(bookId)) return []
   try {
     const place = (JSON.parse(stored('tinct-lab-position') || '{}').books || {})[bookId]
     const key = place ? place.primaryEditionKey || '' : ((primaryExceptions[bookId] && primaryExceptions[bookId] !== 'modern-en') || /"primaryEdition":"(?!modern-en")/.test(prefs || '')) ? '' : 'modern-en'
-    return ID.test(key) ? [editionWholeUrl(bookId, key, version), ...(noPatches ? [] : [editionPatchesPath(bookId, key)])] : []
+    return ID.test(key) ? [editionWholeUrl(bookId, key, version, versions), ...(noPatches ? [] : [editionPatchesPath(bookId, key)])] : []
   } catch {
     return []
   }

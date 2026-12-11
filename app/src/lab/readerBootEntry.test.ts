@@ -1,5 +1,5 @@
 import { JSDOM } from 'jsdom'
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildReaderBootScript } from '../../scripts/readerBootScript'
 import { CHAPTER_SHARDED_EDITION_IDS } from '../data/editionShardRegistry'
 import { READER_BOOT_DEFAULT_FACE_URL, readerBootHandoff, readerBootPreloads } from './readerBoot'
@@ -49,7 +49,10 @@ describe('reader boot script', () => {
     // script into the page when the library has handed one over (+about 160; the opening itself is a separate file).
     // The new reader's first-page bundles, asked for beside the app bundle when the switch is on, and no patches for the new
     // reader only (speed pass, 10 Dec 2026: +about 460).
-    expect(script.length).toBeLessThan(10800)
+    // Content-tagged book text (11 Dec 2026, approved by Anders): the head script reads the build's edition-versions
+    // map first and asks for the text under each file's own tag, so an unchanged book stays in the browser's cache
+    // across deploys (+about 420; main was at 10,726).
+    expect(script.length).toBeLessThan(11300)
   })
 
   it('asks for the new reader\'s first-page bundles the build names only when the switch is on', () => {
@@ -223,5 +226,60 @@ describe('reader boot script', () => {
       expect(calls).toEqual([])
       expect((window as unknown as Record<string, unknown>).__tinctPositionPrefetch).toBeUndefined()
     }
+  })
+})
+
+describe('reader boot script with content-tagged book text (11 Dec 2026)', () => {
+  const MAP_URL = '/assets/edition-versions-0123456789.json'
+  const MAP = { format: 'tinct-edition-versions-v1', files: {
+    'editions/candide-modern-en.json': 'aaaaaaaaaa',
+    'editions-chapters/moby-dick-modern-en/manifest.json': 'bbbbbbbbbb',
+  } }
+  const MANIFEST = { chapters: [{ number: 11, pack: 'p0010.json' }, { number: 12, pack: 'p0012.json' }], fileVersions: { 'p0010.json': 'cccccccccc', 'p0012.json': 'dddddddddd' } }
+  let tagged = ''
+  beforeAll(() => { tagged = buildReaderBootScript('v-test', process.cwd(), {}, '/lab/reader-opening.js', MAP_URL).source })
+  const fetched: string[] = []
+  function install() {
+    fetched.length = 0
+    ;(window as unknown as { fetch: unknown }).fetch = (url: string) => {
+      fetched.push(url)
+      const body = url === MAP_URL ? MAP : url.includes('/manifest.json') ? MANIFEST : {}
+      return Promise.resolve({ ok: true, json: () => Promise.resolve(body) })
+    }
+  }
+  const hrefs = () => preloads().filter(link => link.as === 'fetch').map(link => link.getAttribute('href'))
+
+  it('asks for each file under the tag the build gives its content, and hands the map request to the app', async () => {
+    page('/reader?book=candide&chapter=3&sharedReader=1&newReader=1')
+    install()
+    window.eval(tagged)
+    expect(fetched).toEqual([MAP_URL])
+    const slot = (window as unknown as Record<string, Promise<unknown>>).__tinctEditionVersions
+    expect(await slot).toEqual(MAP)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(hrefs()).toEqual(['/data/editions/candide-modern-en.json?v=aaaaaaaaaa'])
+  })
+
+  it('reads a chapter manifest under its tag, then its packs under the tags the manifest records', async () => {
+    page('/reader?sharedReader=1&newReader=1')
+    sessionStorage.setItem('tinct:lab-reader-handoff', HANDOFF)
+    install()
+    window.eval(tagged)
+    await vi.waitFor(() => expect(hrefs()).toEqual([
+      '/data/editions-chapters/moby-dick-modern-en/manifest.json?v=bbbbbbbbbb',
+      '/data/editions-chapters/moby-dick-modern-en/p0012.json?v=dddddddddd',
+      '/data/editions-chapters/moby-dick-modern-en/p0010.json?v=cccccccccc',
+    ]))
+  })
+
+  it('keeps the build version for a file the map does not name, or with no map', async () => {
+    page('/reader?book=war-and-peace&margin=1&sharedReader=1&newReader=1')
+    install()
+    window.eval(tagged)
+    await vi.waitFor(() => expect(hrefs()).toEqual(['/data/editions/war-and-peace-modern-en.json?v=v-test']))
+    page('/reader?book=candide&chapter=3&sharedReader=1&newReader=1')
+    ;(window as unknown as { fetch: unknown }).fetch = () => Promise.reject(new TypeError('offline'))
+    window.eval(tagged)
+    await vi.waitFor(() => expect(hrefs()).toEqual(['/data/editions/candide-modern-en.json?v=v-test']))
   })
 })

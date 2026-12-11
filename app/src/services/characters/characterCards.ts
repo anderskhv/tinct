@@ -1,4 +1,5 @@
 import { editionWholeUrl } from '../../data/editionUrls'
+import { loadEditionVersions } from '../../data/editionVersions'
 import { CHAPTER_SHARDED_EDITION_IDS } from '../../data/editionShardRegistry'
 export interface PassagePoint { chapterNumber: number; paragraphIndex: number; offset: number }
 interface Snapshot { availableAt: PassagePoint; name: string; subtitle: string; body: string }
@@ -255,11 +256,13 @@ function loadAsset(url: string): Promise<CharacterAsset | null> {
  * Either tag changes when the text can, so neither is an immutable old copy.
  */
 const SHARDED = new Set<string>(CHAPTER_SHARDED_EDITION_IDS)
-function editionTextUrl(bookId: string, editionKey: string): string {
-  const version = bookId === 'bible' || SHARDED.has(`${bookId}-${editionKey}`)
+async function editionTextUrl(bookId: string, editionKey: string): Promise<string> {
+  // Since 11 Dec 2026 the file's content tag (editionVersions.ts) where the build's map names it: the reader's own
+  // address for a whole-book edition, and stable across releases for any edition while its text is unchanged.
+  const fallback = bookId === 'bible' || SHARDED.has(`${bookId}-${editionKey}`)
     ? characterReleases[bookId].revision
     : typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : 'dev'
-  return editionWholeUrl(bookId, editionKey, version)
+  return editionWholeUrl(bookId, editionKey, fallback, await loadEditionVersions())
 }
 /** `remember` (the new reader): the check's verdict is kept per text version, so it runs once per version (verifyCharacters). */
 export function loadCharacters(bookId?: string, editionKey?: string, remember = false): Promise<VerifiedCharacters | null> {
@@ -267,7 +270,7 @@ export function loadCharacters(bookId?: string, editionKey?: string, remember = 
   const key = `${bookId}:${editionKey}`
   if (!loads.has(key)) loads.set(key, (async () => {
     try {
-      const [asset, source] = await Promise.all([loadAsset(`${characterAssetPath(bookId, editionKey)}?v=${characterReleases[bookId].revision}`), fetch(editionTextUrl(bookId, editionKey))])
+      const [asset, source] = await Promise.all([loadAsset(`${characterAssetPath(bookId, editionKey)}?v=${characterReleases[bookId].revision}`), editionTextUrl(bookId, editionKey).then(url => fetch(url))])
       if (!asset || !source.ok) return null
       return await verifyCharacters(asset, bookId, editionKey, await source.arrayBuffer(), remember)
     } catch { return null }

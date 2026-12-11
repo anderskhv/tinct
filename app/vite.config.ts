@@ -1,6 +1,7 @@
 import { BOOKS } from './src/data/bookRegistry'
 import { buildNativeBooks } from './scripts/android/native-books'
 import { packAllEditions, writePackedEditions, type PackedEdition } from './scripts/chapter-packs'
+import { buildEditionVersions, editionVersionsAsset } from './scripts/edition-versions'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import type { IncomingMessage, ServerResponse } from 'http'
@@ -29,6 +30,10 @@ const entryPrefaces = new Map(JSON.parse(serializedPreReaderCatalogue).books.fla
 // The served chapter files, computed once per build (the native catalogue and dist share them).
 let packedEditionsCache: Map<string, PackedEdition> | null = null
 const packedEditions = () => (packedEditionsCache ??= packAllEditions(path.resolve(process.cwd(), 'public')))
+// Each edition file's content tag (scripts/edition-versions.ts), as one content-named asset. Builds only: the dev server
+// serves the source files under the 'dev' version.
+let editionVersionsCache: ReturnType<typeof editionVersionsAsset> | null = null
+const editionVersions = () => (editionVersionsCache ??= editionVersionsAsset(buildEditionVersions(path.resolve(process.cwd(), 'public'), packedEditions())))
 
 /**
  * The new reader's state page on the dev server (docs/design/reader-redesign/build/STATE-PAGE.md § 2): the fixture
@@ -106,11 +111,13 @@ export default defineConfig(({ mode, command }) => {
   const readerBootDefaults = { sharedReader: env.VITE_SHARED_READER_DEFAULT === '1', newReader: env.VITE_NEW_READER_DEFAULT === '1' }
   let readerOpeningBuild: ReturnType<typeof buildReaderOpeningScript> | null = null
   const readerOpening = () => (readerOpeningBuild ??= buildReaderOpeningScript(process.cwd()))
-  const readerBoot = () => (readerBootBuild ??= buildReaderBootScript(buildVersion, process.cwd(), readerBootDefaults, `/${readerOpening().fileName}`))
+  const editionVersionsUrl = command === 'build' ? `/${editionVersions().fileName}` : ''
+  const readerBoot = () => (readerBootBuild ??= buildReaderBootScript(buildVersion, process.cwd(), readerBootDefaults, `/${readerOpening().fileName}`, editionVersionsUrl))
 
   return {
   define: {
     __BUILD_VERSION__: JSON.stringify(buildVersion),
+    __EDITION_VERSIONS_URL__: JSON.stringify(editionVersionsUrl),
   },
   base: isCapacitor ? './' : '/',
   build: {
@@ -188,6 +195,15 @@ export default defineConfig(({ mode, command }) => {
       },
     },
     {
+      // Each edition file's content tag (scripts/edition-versions.ts): the reader asks for book text under it.
+      name: 'edition-versions',
+      apply: 'build',
+      generateBundle() {
+        const asset = editionVersions()
+        this.emitFile({ type: 'asset', fileName: asset.fileName, source: asset.source })
+      },
+    },
+    {
       // The reader's files the library warms while it is idle (scripts/readerWarmList.ts; library_2/app.js warmReader).
       name: 'reader-warm',
       apply: () => !isCapacitor,
@@ -197,7 +213,8 @@ export default defineConfig(({ mode, command }) => {
         const list = readerWarmList(bundle as unknown as Record<string, WarmChunk>, fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8'))
         // The reader's head script first: it blocks the reader's first frame (the book opening's too), and it is not in
         // the bundle's graph (speed pass, 10 Dec 2026: a cold fetch of it cost a round trip after the tap).
-        list.files.unshift(`/${readerBoot().fileName}`)
+        // The edition-versions map next: the head script reads it before it can start the book's text.
+        list.files.unshift(`/${readerBoot().fileName}`, editionVersionsUrl)
         this.emitFile({ type: 'asset', fileName: 'lab/reader-warm.json', source: JSON.stringify(list) })
       },
     },

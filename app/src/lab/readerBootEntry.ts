@@ -31,6 +31,10 @@ import { SHARED_READER_DEFAULT, SHARED_READER_PARAM } from './sharedReader/share
 declare const __READER_BOOT_PRIMARY_EXCEPTIONS__: Readonly<Record<string, string>>
 /** Inlined by scripts/readerBootScript.ts: the book opening's own script (readerOpeningEntry.ts). */
 declare const __READER_OPENING_SRC__: string
+/** Inlined by scripts/readerBootScript.ts: the build's edition-versions map (src/data/editionVersions.ts); '' in dev. */
+declare const __EDITION_VERSIONS_URL__: string
+/** EDITION_VERSIONS_PREFETCH in src/data/editionVersions.ts: the app reuses this request. */
+const EDITION_VERSIONS_PREFETCH = '__tinctEditionVersions'
 
 function read(storage: () => Storage, key: string): string | null {
   try {
@@ -114,25 +118,36 @@ try {
     const handoff = readerBootHandoff(read(() => sessionStorage, READER_BOOT_HANDOFF_KEY))
       ?? readerBootDeepLink(location.search, __READER_BOOT_PRIMARY_EXCEPTIONS__)
       ?? readerBootResume(location.search, read(() => localStorage, 'tinct-lab-position'), entries, CHAPTER_SHARDED_EDITION_IDS)
-    if (handoff) {
-      const options = {
-        version: __BUILD_VERSION__,
-        shardedEditionIds: CHAPTER_SHARDED_EDITION_IDS,
-        shardWindowDisabled: read(() => localStorage, 'tinct:chapter-sharded-editions') === '0',
-        noPatches: root.getAttribute('data-new-reader') === '1',
+    // Each edition file's content tag (the build's map): the text is asked for under it, as the loaders ask, so an
+    // unchanged book is read from the browser's cache across deploys. One request, reused by the app.
+    const preloadText = (versions: unknown) => {
+      if (handoff) {
+        const options = {
+          version: __BUILD_VERSION__,
+          versions,
+          shardedEditionIds: CHAPTER_SHARDED_EDITION_IDS,
+          shardWindowDisabled: read(() => localStorage, 'tinct:chapter-sharded-editions') === '0',
+          noPatches: root.getAttribute('data-new-reader') === '1',
+        }
+        const hrefs = readerBootPreloads(handoff, options)
+        for (const href of hrefs) preload(href, 'fetch')
+        // The manifest names the file (a pack) holding the opening chapter: read it, then start that file.
+        if (/\/manifest\.json/.test(hrefs[0])) {
+          fetch(hrefs[0]).then(res => res.json())
+            .then(manifest => readerBootChapterPreloads(handoff, manifest, options).forEach(href => preload(href, 'fetch')))
+            .catch(() => { /* the loader asks again */ })
+        }
+      } else {
+        // The margin preview reads its whole edition (marginPreviewLoad): started here, not after the app bundle.
+        for (const href of readerBootMarginPreview(location.search, key => read(() => localStorage, key), prefs, __READER_BOOT_PRIMARY_EXCEPTIONS__, __BUILD_VERSION__, root.getAttribute('data-new-reader') === '1', versions)) preload(href, 'fetch')
       }
-      const hrefs = readerBootPreloads(handoff, options)
-      for (const href of hrefs) preload(href, 'fetch')
-      // The manifest names the file (a pack) holding the opening chapter: read it, then start that file.
-      if (/\/manifest\.json/.test(hrefs[0])) {
-        fetch(hrefs[0]).then(res => res.json())
-          .then(manifest => readerBootChapterPreloads(handoff, manifest, options).forEach(href => preload(href, 'fetch')))
-          .catch(() => { /* the loader asks again */ })
-      }
-    } else {
-      // The margin preview reads its whole edition (marginPreviewLoad): started here, not after the app bundle.
-      for (const href of readerBootMarginPreview(location.search, key => read(() => localStorage, key), prefs, __READER_BOOT_PRIMARY_EXCEPTIONS__, __BUILD_VERSION__, root.getAttribute('data-new-reader') === '1')) preload(href, 'fetch')
     }
+    if (__EDITION_VERSIONS_URL__) {
+      const versionsRequest: Promise<{ files?: unknown } | null> = fetch(__EDITION_VERSIONS_URL__)
+        .then(res => (res.ok ? res.json() : null)).catch(() => null)
+      ;(window as unknown as Record<string, unknown>)[EDITION_VERSIONS_PREFETCH] = versionsRequest
+      versionsRequest.then(data => preloadText(data && data.files)).catch(() => { /* the loader asks again */ })
+    } else preloadText(null)
     if (readerBootUsesDefaultFace(prefs)) preload(READER_BOOT_DEFAULT_FACE_URL, 'font')
     // The signed-in reader's cloud position, started before the bundle runs.
     // A reader's own book (?userBook=) never reads the account's position.

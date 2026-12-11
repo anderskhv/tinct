@@ -71,6 +71,7 @@ export function buildReaderBootScript(
   root = process.cwd(),
   defaults: { sharedReader?: boolean; newReader?: boolean } = {},
   openingSrc = '/lab/reader-opening.js',
+  editionVersionsUrl = '',
 ): { source: string; fileName: string } {
   // Encode common edition suffixes once in the synchronous head script. The
   // loader keeps the generated registry; only its build-time representation
@@ -102,6 +103,8 @@ export function buildReaderBootScript(
       __BUILD_VERSION__: JSON.stringify(buildVersion),
       __READER_BOOT_PRIMARY_EXCEPTIONS__: JSON.stringify(readerBootPrimaryExceptions(root)),
       __READER_OPENING_SRC__: JSON.stringify(openingSrc),
+      // The build's edition-versions map (scripts/edition-versions.ts); '' on the dev server (build versions only).
+      __EDITION_VERSIONS_URL__: JSON.stringify(editionVersionsUrl),
       // The build defaults of the two reader switches (sharedReaderFlag.ts, newReader/newReaderFlag.ts), baked in
       // as the app bundle bakes them, so the head script decides as main.tsx does.
       'import.meta.env.VITE_SHARED_READER_DEFAULT': JSON.stringify(defaults.sharedReader ? '1' : ''),

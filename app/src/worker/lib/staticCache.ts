@@ -23,6 +23,8 @@
  *   stale-while-revalidate. The 2× covers (`name@2x.webp`, the picture the
  *   book opening draws) included, at the address the static assets redirect
  *   `@` to and serve them at (`name%402x.webp`) as well.
+ * - The edition-versions map (`/assets/edition-versions-<hash>.json`, scripts/edition-versions.ts), named like the
+ *   head scripts by 10 hex of its content: a year, immutable.
  * - Avatar crops (`/lab/library_2/assets/avatars/<name>-<hash>.webp`,
  *   scripts/build-avatar-crops.mjs) carry their content hash in the name: a
  *   year, immutable, like the bundles.
@@ -47,6 +49,8 @@ const IMMUTABLE = 'public, max-age=31536000, immutable'
 const HASHED_BUNDLE = /^\/assets\/[\w.-]+-[\w-]{8}\.(?:js|css|woff2?|svg|png|jpe?g|webp|avif)$/
 // The reader's head scripts (scripts/readerBootScript.ts): named by 10 hex of their content hash.
 const READER_HEAD_SCRIPT = /^\/assets\/reader-(?:boot|opening)-[0-9a-f]{10}\.js$/
+// The build's edition-versions map (scripts/edition-versions.ts): named by 10 hex of its content hash.
+const EDITION_VERSIONS_MAP = /^\/assets\/edition-versions-[0-9a-f]{10}\.json$/
 const AVATAR_CROP = /^\/lab\/library_2\/assets\/avatars\/[a-z0-9-]+-[0-9a-f]{8}\.webp$/
 // Code and styles only: JSON under /lab is data (the catalogue changes with every book release) and keeps revalidating.
 const TAGGED_CODE = /^\/(?:lab|omarchy)\/[\w\-./]+\.(?:js|css)$/
@@ -63,13 +67,34 @@ export function staticCacheControl(url: URL, status: number, contentType: string
   if (status !== 200) return null
   if ((contentType || '').includes('text/html')) return null
   const path = url.pathname
-  if (HASHED_BUNDLE.test(path) || READER_HEAD_SCRIPT.test(path) || AVATAR_CROP.test(path)) return IMMUTABLE
+  if (HASHED_BUNDLE.test(path) || READER_HEAD_SCRIPT.test(path) || EDITION_VERSIONS_MAP.test(path) || AVATAR_CROP.test(path)) return IMMUTABLE
   if (READING_PAGE_ASSET.test(path) && CONTENT_TAG.test(url.searchParams.get('v') || '')) return IMMUTABLE
   if (path === FONT_CSS && CONTENT_TAG.test(url.searchParams.get('v') || '')) return IMMUTABLE
   if (FONT_FILE.test(path)) return IMMUTABLE
   if (TAGGED_CODE.test(path) && /^[\w.-]+$/.test(url.searchParams.get('v') || '')) return ONE_DAY
   if (IMAGE_DIRS.some(pattern => pattern.test(path))) return ONE_DAY
   return null
+}
+
+const EDITION_CONTENT_TAG = /^[0-9a-f]{10}$/
+
+/**
+ * The browser's policy for a JSON file under /data/ (worker/routes/seo.ts serves them):
+ * - onboarding: five minutes, then revalidate (it is edited as books are tuned);
+ * - a content tag (`?v=<first 10 hex of the file's sha256>`, scripts/edition-versions.ts): the address names those
+ *   bytes and no others, so a year, immutable. Book text is asked for this way since 11 Dec 2026, so an unchanged
+ *   book is not downloaded again after a deploy;
+ * - any other tag (the build version, a package revision): thirty days, immutable, as before content tags. Each such
+ *   tag is new whenever the file can change;
+ * - no tag: revalidate on every use, so an untagged file is never served stale (it was thirty days, immutable, until
+ *   11 Dec 2026).
+ */
+export function dataJsonCacheControl(url: URL): string {
+  if (url.pathname.startsWith('/data/onboarding/')) return 'public, max-age=300, must-revalidate'
+  const tag = url.searchParams.get('v') || ''
+  if (EDITION_CONTENT_TAG.test(tag)) return IMMUTABLE
+  if (tag) return 'public, max-age=2592000, immutable'
+  return 'public, max-age=0, must-revalidate'
 }
 
 /** The response with the static policy applied, or the same response when none applies. */

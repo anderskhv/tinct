@@ -7,8 +7,9 @@ import { ensurePublicBook, isPublicBookId } from '../utils/publicBooks'
 import { loadPublicModernEdition, modernChapterPending, modernChapterWritten, MODERN_EDITION_KEY } from './labModernEdition'
 import { getBook } from '../data/bookRegistry'
 import { migrateWithheldEdition } from '../data/withheldEditions'
-import { loadEditionWindow, loadEditionChapterList, readEditionChapterEntry } from '../data/editionLoader'
+import { loadEditionWindow, loadEditionChapterList, noteEditionManifest, readEditionChapterEntry } from '../data/editionLoader'
 import { editionShardManifestUrl } from '../data/editionUrls'
+import { dataFileVersion, editionBuildVersion, loadEditionVersions } from '../data/editionVersions'
 import { followParagraphFromManifest, type FollowParagraph, type ManifestParagraph } from './labFollow'
 import { labAudioManifestUrl, type LabAudioTitleClip } from './labListen'
 import { hasRecordedAudio } from '../data/audioAvailability'
@@ -276,7 +277,7 @@ function spoilerSafeCast(characters: ThreadCharacter[], chapterNumber: number): 
 
 async function loadThreadsJson(): Promise<{ characters?: ThreadCharacter[] }> {
   if (threadsJsonCache) return threadsJsonCache
-  const threadsResp = await fetch(`/data/editions/${LAB_BOOK_ID}-threads.json?v=${encodeURIComponent(labBuildVersion())}`).catch(() => null)
+  const threadsResp = await fetch(`/data/editions/${LAB_BOOK_ID}-threads.json?v=${encodeURIComponent(await dataFileVersion(`editions/${LAB_BOOK_ID}-threads.json`))}`).catch(() => null)
   const threadsJson = threadsResp && 'ok' in threadsResp && threadsResp.ok
     ? await threadsResp.json() as { characters?: ThreadCharacter[] }
     : { characters: [] }
@@ -292,7 +293,7 @@ async function loadBookThreadsJson(bookId: string): Promise<{ characters?: Threa
   if (cached) return cached
   // A book without a Cast file would only log a 404; nothing to ask for.
   if (!bookHasThreads(bookId)) return { characters: [] }
-  const response = await fetch(`/data/editions/${bookId}-threads.json?v=${encodeURIComponent(labBuildVersion())}`).catch(() => null)
+  const response = await fetch(`/data/editions/${bookId}-threads.json?v=${encodeURIComponent(await dataFileVersion(`editions/${bookId}-threads.json`))}`).catch(() => null)
   let data: { characters?: ThreadCharacter[] } = { characters: [] }
   if (response?.ok) {
     try {
@@ -365,14 +366,10 @@ export function resetLabThreadsCache(): void {
   threadsJsonCache = null
 }
 
-function labBuildVersion(): string {
-  return typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : 'dev'
-}
-
 async function loadBibleManifest(editionKey = LAB_EDITION_KEY): Promise<BibleManifest> {
   const cached = bibleManifestCache.get(editionKey)
   if (cached) return cached
-  const url = editionShardManifestUrl(LAB_BOOK_ID, editionKey, labBuildVersion())
+  const url = editionShardManifestUrl(LAB_BOOK_ID, editionKey, editionBuildVersion(), await loadEditionVersions())
   const res = await fetch(url)
   if (!res.ok) throw new Error(`bible manifest HTTP ${res.status}`)
   const data = await res.json() as { chapters?: BibleManifest['chapters']; sections?: Section[] }
@@ -380,6 +377,8 @@ async function loadBibleManifest(editionKey = LAB_EDITION_KEY): Promise<BibleMan
     throw new Error('bible manifest empty')
   }
   const manifest = { chapters: data.chapters, sections: data.sections }
+  // Its packs are read under the content tags it records (editionLoader readEditionChapterEntry).
+  noteEditionManifest(LAB_BOOK_ID, editionKey, data)
   bibleManifestCache.set(editionKey, manifest)
   return manifest
 }
@@ -552,7 +551,7 @@ function verseLineSidecar(bookId: string, editions: Edition[]) {
   if (!editions.some(edition => edition.hasVerseLines)) return null
   let pending = verseLineSidecars.get(bookId)
   if (!pending) {
-    pending = loadVerseLines(bookId, labBuildVersion())
+    pending = dataFileVersion(`editions/${bookId}-lines.json`).then(version => loadVerseLines(bookId, version))
     verseLineSidecars.set(bookId, pending)
   }
   return pending
