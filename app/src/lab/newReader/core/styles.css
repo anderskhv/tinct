@@ -94,13 +94,19 @@
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header > * { pointer-events: auto; }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-header { color: var(--nr-chrome-paper); }
-/* Rules 9.2a, 9.2c (owner ruling 9 Dec 2026 (owner round 1), scenario 5): in every layout and theme the bar is one tinted band, a little off the room,
-   with a 1px hairline under it. It is the same colour closed and open; a panel never changes it. On the spread the band
-   lies over the dark room, so its words are the paper chrome's, as in the margin reader. */
+/* Rule 9.2a (owner ruling 11 Dec 2026, extending 9.2a-phone to the desktop): in every desktop layout and theme the closed
+   bar is the colour of the surface it sits on, with no band and no hairline: the margin reader's room, or on the spread
+   and in Compare no paint at all, so the room itself shows through (its lamp, its pool of light and the board's shadow:
+   painting the room's gradient again left a 1-3 level step at the bar's foot, owner, 11 Dec 2026: "I still spot an edge").
+   While a panel hangs from it, bar and panel are one surface in --nr-bar with the hairline outlining both (rule 9.2c;
+   below, "The bar stays as it is while a panel is open"). Its words are the paper chrome's in every layout. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop {
   color: var(--nr-chrome-paper);
-  background: var(--nr-bar);
-  box-shadow: inset 0 -1px 0 var(--nr-bar-line);
+  background: var(--nr-room-margin);
+  box-shadow: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-header.is-desktop {
+  background: transparent;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-back {
   position: absolute;
@@ -121,9 +127,11 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-chapter { font: italic 400 16px var(--nr-font-book); line-height: normal; opacity: .85; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-chapter .nr-header-chevron { font-style: normal; font-size: 12px; opacity: .7; margin-left: 8px; }
 /* The edition part stands beside the icons, in sentence case ("Modern English ∨"), and fades with them; the centre holds
-   only "Book · Chapter", so the title is centred and never moves (rules 9.1, 6.8; owner ruling 9 Dec 2026 (owner round 1)). */
+   only "Book · Chapter", so the title is centred and never moves (rules 9.1, 6.8; owner ruling 9 Dec 2026 (owner round 1)).
+   It stands the icons' own 30 px from ▶, the flex gap alone (owner ruling 11 Dec 2026: it stood 44 px off, about 100
+   device pixels on a Retina screen, while the icons are 30 px apart). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-edition {
-  margin-right: 14px;
+  margin-right: 0;
   font: 400 16px var(--nr-font-book);
   line-height: normal;
   white-space: nowrap;
@@ -1010,7 +1018,8 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   box-shadow: var(--nr-bar-shadow);
   clip-path: inset(0 -140px -140px -140px);
 }
-/* The bar stays as it is while a panel is open: same band, same hairline (the panel covers the hairline where they meet). */
+/* While a panel is open the bar is the panel's band, --nr-bar, with its hairline (the panel covers the hairline where they
+   meet): bar and panel are one surface (rule 9.2c), as on the phone. Closed, the bar is the surface's own colour (9.2a). */
 [data-new-reader="1"][data-nr-open~="desktop"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-desktop {
   background: var(--nr-bar);
   box-shadow: inset 0 -1px 0 var(--nr-bar-line);

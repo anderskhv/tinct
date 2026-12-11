@@ -17,7 +17,8 @@
  *       (Psalm 23 BSB "Psalm of David.", Genesis 1 KJV "n the beginning", Psalm 23 WEB "Psalm by David."; bug 5)
  *   B2  no "<<" or ">>" is drawn, in the World English Bible or in its Compare column (bug 10)
  *   B3  a psalm's verse lines are set left, with their hanging indent, and the lines beside the initial clear it (bug 11)
- *   B4  Compare's one folio under the gutter is whole (bug 10: "1,(")
+ *   B4  Compare's folios are whole (bug 10: "1,("): since the owner's ruling of 11 Dec 2026 the same folio stands at the
+ *       foot of both pages (it was one folio under the gutter)
  */
 import { chromium } from '@playwright/test'
 import path from 'node:path'
@@ -211,17 +212,22 @@ for (const [label, chapter, edition, starts] of [
     await layout(page, 'compare')
     const compare = await page.evaluate(() => {
       const column = document.querySelector('[data-testid="lab-compare-col"]')
-      const folio = document.querySelector('[data-testid="nr-folio-left"]')
-      const box = folio?.getBoundingClientRect()
-      const range = document.createRange()
-      if (folio) range.selectNodeContents(folio)
-      const text = range.getBoundingClientRect()
-      // Hit-testing follows the clip: the folio's last figure must be the folio, not the page beside it. The book is
+      // Hit-testing follows the clip: each folio's last figure must be the folio, not the page beside it. The book is
       // furniture (no pointer events), so they are lent to it for the test.
-      const lent = [folio, folio?.closest('.nr-page'), folio?.closest('.nr-book')].filter(Boolean)
-      lent.forEach(element => { element.style.pointerEvents = 'auto' })
-      const hit = !!box && document.elementsFromPoint(text.right - 2, text.top + text.height / 2).includes(folio)
-      lent.forEach(element => { element.style.pointerEvents = '' })
+      const whole = folio => {
+        const box = folio?.getBoundingClientRect()
+        const range = document.createRange()
+        if (folio) range.selectNodeContents(folio)
+        const text = range.getBoundingClientRect()
+        const lent = [folio, folio?.closest('.nr-page'), folio?.closest('.nr-book')].filter(Boolean)
+        lent.forEach(element => { element.style.pointerEvents = 'auto' })
+        const hit = !!box && document.elementsFromPoint(text.right - 2, text.top + text.height / 2).includes(folio)
+        lent.forEach(element => { element.style.pointerEvents = '' })
+        return hit
+      }
+      const folio = document.querySelector('[data-testid="nr-folio-left"]')
+      const folioRight = document.querySelector('[data-testid="nr-folio-right"]')
+      const hit = whole(folio) && whole(folioRight)
       // The text drawn: a letter set at size 0 (the initial's) is not drawn.
       let drawn = ''
       const walk = node => {
@@ -231,10 +237,10 @@ for (const [label, chapter, edition, starts] of [
         node.childNodes.forEach(walk)
       }
       if (column) walk(column)
-      return { brackets: /<<|>>/.test(column?.innerText ?? ''), start: drawn.replace(/\s+/g, ' ').trim().slice(0, 24), folio: folio?.textContent, hit }
+      return { brackets: /<<|>>/.test(column?.innerText ?? ''), start: drawn.replace(/\s+/g, ' ').trim().slice(0, 24), folio: folio?.textContent, folioRight: folioRight?.textContent, hit }
     })
     ok('B2: Compare: the World English column draws no brackets, and its initial letter once', !compare.brackets && /^Psalm by David/.test(compare.start), compare)
-    ok('B4: Compare: the folio under the gutter is whole', !!compare.folio && compare.hit === true, compare)
+    ok('B4: Compare: the same folio at the foot of both pages, each whole (owner ruling 11 Dec 2026)', !!compare.folio && compare.folio === compare.folioRight && compare.hit === true, compare)
   }
   ok(`B: ${label}: no page errors`, errors.length === 0, errors)
   await context.close()

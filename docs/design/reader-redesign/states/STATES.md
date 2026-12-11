@@ -1228,6 +1228,12 @@ Caption on the board: First visit: one hint above the text
 
 **Shows.** Margin reader at the top of chapter 1 on a first visit: paper sheet with the cloth border on the left and top; a grey italic hint line at the top of the sheet above the book title; then title, "CHAPTER 1.", "Loomings.", "⁂ primer · summary", engraved initial C and the text. The notes column on the right is empty. Header fully visible.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+
 **Code.**
 - app/src/lab/LabApp.tsx:1187 continuousReader, :1200 bookScroll, :8290 <BookScrollReader>
 - app/src/lab/sharedReader/BookScrollReader.tsx, sharedReader/bookScroll.css, sharedReader/continuousReader.css
@@ -1289,6 +1295,7 @@ Caption on the board: Reading: the top bar fades
 | The frame shows | Build | Rule |
 |---|---|---|
 | The margin reader's top bar fully lit while reading | The top bar hides (slides up and fades, band and hairline with it) on a downward scroll and returns on an upward scroll (Owner ruling 9 Dec 2026 (owner round 1)); hidden, it leaves only a thin blurred line at the top like the foot's: the reading window rises to 14px under the top and fades in over 30px (owner ruling 10 Dec 2026, item 6) | rule 6.8, MOTION M-09 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1187 continuousReader, :1200 bookScroll, :8290 <BookScrollReader>
@@ -1419,6 +1426,7 @@ Caption on the board: First visit: chapter 1 on the right page
 | The frame shows | Build | Rule |
 |---|---|---|
 | The first-visit hint at the top of the right page, above the book title, in `#6a6256` | The hint sits directly under the "⁂ primer · summary" line, centred on the page, in the pale AI grey of the hint, `--nr-hint` (`#8a8273`, as F017) | rule 5.3b |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1214-1215 desktopPaging / desktopSpread, :8540 <LabDesktopPaginator>
@@ -1475,6 +1483,12 @@ Caption on the board: First visit: chapter 1 on the right page
 Caption on the board: Header visible
 
 **Shows.** Two-page spread, pages 2-3 of chapter 1, header visible: ← at the left, centred "Moby-Dick · Chapter 1 — Loomings · original · 1851 ∨", and ▶, Aa, t at the right. Running heads "moby-dick" (left) and "loomings" (right), folios 2 and 3, small note numbers in the outer margins (pale for AI, gold for the reader's), thin underlines on anchored passages, "14% of chapter" under the book.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1214-1215 desktopPaging / desktopSpread, :8540 <LabDesktopPaginator>
@@ -3889,6 +3903,7 @@ Caption on the board: Margin reader
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 | "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/components/reader/SelectionPopup.tsx:460-481 (desktop bar state and More rows), :464-468 moreRows
@@ -4871,6 +4886,7 @@ Caption on the board: Margin reader
 | The frame shows | Build | Rule |
 |---|---|---|
 | "YOUR NOTE" and "EXPLAIN" in small capitals; no delete | The card as drawn (owner ruling 10 Dec 2026, "design is correct here over prod"), with "Note" and "Explain" in sentence case and delete in the foot before "⁂ ask". Tools in system UI 700 13.5px | rule 11.6, 2.6 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7214-7229 note / chapter-note card body (PhoneNoteBody), :6614-6663 note save and close, :6678 desktopCardId
@@ -5307,6 +5323,12 @@ Caption on the board: Margin reader
 
 **Shows.** Margin reader after a highlight was removed: at the foot of the sheet, centred, "highlight removed · undo".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+
 **Code.**
 - app/src/lab/LabApp.tsx:335-336 MARGIN_UNDO_MS = 6000, :959-962, :9039 `source-margin-undo` "Deleted. Undo", :9040 `lab-undo-notice`
 - app/src/lab/labHighlightUndo.ts:47-55 labHighlightUndoMessage()
@@ -5485,6 +5507,12 @@ Caption on the board: Under the passage
 Caption on the board: In the margin
 
 **Shows.** Margin reader: the same explain answer as an open card in the notes column level with its passage; folded notes above and below show number, label and one grey line.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7195 ResponseCard (LabDesktopCard on desktop, LabPhoneCard on phone), :7456 margin card content, :8985 <LabPhoneCard>, :9043
@@ -5667,6 +5695,12 @@ Caption on the board: The sense that fits first
 Caption on the board: Margin reader
 
 **Shows.** Margin reader: the same define card in the notes column level with the word; no number, no bin.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/components/reader/useDefine.ts, DefinitionFallback.tsx, contextualLookup.ts
@@ -5924,6 +5958,7 @@ Caption on the board: Counterpoint in the margin
 | The frame shows | Build | Rule |
 |---|---|---|
 | "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7195 ResponseCard (LabDesktopCard on desktop, LabPhoneCard on phone), :7456 margin card content, :8985 <LabPhoneCard>, :9043
@@ -6394,6 +6429,12 @@ Caption on the board: Typing in the margin
 
 **Shows.** Margin reader: the ask card in the notes column level with the selected sentence, holding the quoted sentence and the typed question; folded notes above it.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+
 **Code.**
 - app/src/components/reader/SelectionDeskBar.tsx:222 onComposeAsk, :351-360 in-place ask field (lab-dbar-ask-send)
 - app/src/lab/LabAskPane.tsx
@@ -6452,6 +6493,12 @@ Caption on the board: Typing in the margin
 Caption on the board: The answer beside the passage
 
 **Shows.** Margin reader after sending: the "⁂ ask" card with the question, the answer and the "Ask a follow-up" field in the notes column.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/components/reader/SelectionDeskBar.tsx:222 onComposeAsk, :351-360 in-place ask field (lab-dbar-ask-send)
@@ -6674,6 +6721,12 @@ Caption on the board: Waiting
 Caption on the board: The answer arriving
 
 **Shows.** Margin reader: the "⁂ ask" card mid-answer: the question, then the answer text arriving with a caret after "he will infallibly"; no ask field until the answer is complete.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneCards.tsx:126-146 PhoneStreamAnswer status "loading" -> <PhoneWait/>, "streaming" -> partial answer
@@ -7588,6 +7641,7 @@ Caption on the board: Psalms, at your place
 |---|---|---|
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
 | The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
+| The edition part ("Original · 1851 ∨") 44px from ▶ | Owner ruling 11 Dec 2026: 30px from ▶, the icons' own spacing, still right-aligned; the centred title does not move. The edition panel under it (F295) moves with it | rule 9.1 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -12217,6 +12271,12 @@ Caption on the board: Chapter 4: the story so far
 
 **Shows.** Margin reader in chapter 4: the catch-me-up card with entries for chapters 1, 2 and 3 (two to five lines each), then "you are here · Chapter 4 — The Counterpane, 34% in" and the ask field.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+
 **Code.**
 - app/src/lab/LabCatchUpSheet.tsx:204-266 (lab-catch-up, -body, -entry, -fold, -here, -chat, -talk, -close)
 - app/src/lab/LabApp.tsx:999 desktopCatchup, :6995 onCatchUp, :7443 desktopCatchupShown
@@ -16746,6 +16806,12 @@ Caption on the board: Busy
 
 **Shows.** Margin reader with three earlier margin cards (your note, explain, ask) and an open "⁂ ask" card: the question "What magic does he mean?", then "The answer service is busy. Please try again shortly." and "try again".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+
 **Code.**
 - app/src/lab/labCompanion.ts:297-311 class LabChatError ("The answer service is busy. Please try again shortly." :306, "The answer was interrupted. Please try again." :309)
 - app/src/i18n/readerCopy.ts:186-188 card.tryAgain "Try again", card.retry "Retry", card.loadFailed "The answer could not be loaded. Please try again."
@@ -18216,6 +18282,12 @@ Caption on the board: Margin reader
 
 **Shows.** Margin reader, signed out: the same ask card in the margin column under three earlier cards, with the kept question and the account line.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+
 **Code.**
 - app/src/lab/labAccountPrompt.ts:28-35 LAB_AI_ACTIONS_KEY "tinct:lab-ai-actions", LAB_FREE_AI_ACTIONS = 10; gateLabAiAction()
 - app/src/lab/LabAccountPrompt.tsx:24-73 LabAccountSheet (`lab-account-sheet`, `lab-account-dismiss`)
@@ -19281,6 +19353,7 @@ Caption on the board: Margin reader
 | The frame shows | Build | Rule |
 |---|---|---|
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/data/bookRegistry.ts:132-183 BIBLE (editions bsb-en "Berean Standard Bible", kjv-en "King James Version (1611)", web-en "World English Bible", webc-en "World English Bible, Catholic Edition")
@@ -21268,6 +21341,7 @@ Caption on the board: Aligned paragraphs
 | The frame shows | Build | Rule |
 |---|---|---|
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
+| "¶n" at the gutter edge of each page at each paragraph's first line; one folio, centred under the gutter | Owner ruling 11 Dec 2026: no paragraph numbers; the same folio at the foot of each page, centred on it, as the spread's folios | rule 16.1 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:759 desktopCompareActive, :1158-1160 desktopCompareEnabled (`prefs.compareOpen && prefs.primaryEdition !== prefs.compareEdition`), :2048 layout choice, :7074 command x "Compare editions"
@@ -21332,6 +21406,7 @@ Caption on the board: Chapter opening
 | The frame shows | Build | Rule |
 |---|---|---|
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
+| "¶n" at the gutter edge of each page at each paragraph's first line; one folio, centred under the gutter | Owner ruling 11 Dec 2026: no paragraph numbers; the same folio at the foot of each page, centred on it, as the spread's folios | rule 16.1 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:759 desktopCompareActive, :1158-1160 desktopCompareEnabled (`prefs.compareOpen && prefs.primaryEdition !== prefs.compareEdition`), :2048 layout choice, :7074 command x "Compare editions"
@@ -21401,6 +21476,7 @@ Caption on the board: Next spread
 | The frame shows | Build | Rule |
 |---|---|---|
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
+| "¶n" at the gutter edge of each page at each paragraph's first line; one folio, centred under the gutter | Owner ruling 11 Dec 2026: no paragraph numbers; the same folio at the foot of each page, centred on it, as the spread's folios | rule 16.1 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:759 desktopCompareActive, :1158-1160 desktopCompareEnabled (`prefs.compareOpen && prefs.primaryEdition !== prefs.compareEdition`), :2048 layout choice, :7074 command x "Compare editions"
@@ -21466,6 +21542,7 @@ Caption on the board: Not available for two versions
 | Compare greyed for the two versions, with "Compare isn’t available for these two versions: their paragraphs don’t line up." at the foot | No greyed row and no reason line: since the owner's ruling of 9 Dec 2026 (owner round 1, item 11) Compare never offers a pair whose paragraphs do not line up, and a stored one falls back to None. Compare is offered for the book's partner (Q-S7-43) | rule 15.6 |
 | The page dimmed behind the Advanced panel (F177) and the Appearance panel (F326) | Appearance, Advanced and Font do not dim the page. The frame is compared `structural` | rule 9.3 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| "¶n" at the gutter edge of each page at each paragraph's first line; one folio, centred under the gutter | Owner ruling 11 Dec 2026: no paragraph numbers; the same folio at the foot of each page, centred on it, as the spread's folios | rule 16.1 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:364-450 layer "reading" (layout choices lab-v2-layout-{layout}, whole-book scroll lab-v2-book-scroll, themes lab-v2-theme-{theme}, size lab-v2-size, lab-v2-advanced)
@@ -21617,6 +21694,7 @@ Caption on the board: Both: Compare
 |---|---|---|
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
 | The ordinary Compare header in free mode | The free-mode header: the switch with "both" underlined in place of "· compare ∨"; no ▶, no Aa | `../states/NEW-BEHAVIOUR.md` N-66 |
+| "¶n" at the gutter edge of each page at each paragraph's first line; one folio, centred under the gutter | Owner ruling 11 Dec 2026: no paragraph numbers; the same folio at the foot of each page, centred on it, as the spread's folios | rule 16.1 |
 
 **Code.**
 - app/src/lab/freeMode/freeMode.ts:1-30 (what free mode is: `/reader?book={id}&mode=free`), :114 FREE_MODE, :208-217 source line ("Modern English made with AI from {author}’s original")
@@ -21748,6 +21826,7 @@ Caption on the board: Preparing it
 | The frame shows | Build | Rule |
 |---|---|---|
 | Header "Field notes, 2026 · Preparing ∨" | "Field notes, 2026 · Preparing", no ∨ | rule 4.8 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/lab/userBook/UserBookReader.tsx (own-book reader shell; :415-420 conversion errors)
@@ -21813,6 +21892,7 @@ Caption on the board: A scan: its pages only
 |---|---|---|
 | "This PDF has no recognised text, so it opens as its original pages only." | Production's sentence: "This PDF needs recognised text before it can become a Tinct book. You can keep reading its original pages." | rule 12.1 |
 | Header "Your books · Survey 1911 (scan) ∨" | "Survey 1911 (scan) · Original pages", no ∨: the title slot holds the PDF's title and the second part names the state | rule 4.8 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/lab/userBook/UserBookReader.tsx (own-book reader shell; :415-420 conversion errors)
