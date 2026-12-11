@@ -106,11 +106,16 @@ function desktopLayout(bookId: string): ReturnType<typeof openingDesktopLayout> 
   return openingDesktopLayout(stored('tinct:reader-desktop-layout', bookId), location.search, stored('tinct:reader-compare-view', `desktop:${bookId}`))
 }
 
-/** The cloth of a board, as realism/styles.css draws it (without the weave SVG, which waits for the reader). */
-function clothBackground(top: string, bottom: string): string {
+/**
+ * The covering of a board, as realism/styles.css draws it before the reader is ready (its photo waits for the reader).
+ * On the desktop the book is bound in leather (owner, Anders, 11 Dec 2026: realism/styles.css "The leather book"):
+ * the cover colour under the lamp's sheen, with no weave. A tablet keeps the cloth's weave.
+ */
+export const LEATHER_QUERY = '(hover: hover) and (pointer: fine)'
+function clothBackground(top: string, bottom: string, leather: boolean): string {
   return `background:linear-gradient(100deg, rgba(255,240,210,.08), rgba(255,240,210,0) 45%),`
-    + `repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 .5px, rgba(0,0,0,0) .5px 1.5px),`
-    + `repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 .5px, rgba(0,0,0,0) .5px 1.5px),`
+    + (leather ? '' : `repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 .5px, rgba(0,0,0,0) .5px 1.5px),`
+      + `repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 .5px, rgba(0,0,0,0) .5px 1.5px),`)
     + `linear-gradient(180deg, ${top}, ${bottom});`
 }
 
@@ -170,6 +175,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   const style = reveal.style
   const W = window.innerWidth
   const H = window.innerHeight
+  const leather = window.matchMedia(LEATHER_QUERY).matches
   const view: OpeningView = W >= 900 && !window.matchMedia(options.phoneQuery).matches ? (desktopLayout(record.bookId) === 'two-page' ? 'spread' : 'sheet') : 'page'
   // Too slow to start: the motion's first frame could not be drawn within 1.5 s of the tap.
   const slow = () => openingTooLate(Date.now() - record.at, false)
@@ -313,7 +319,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       + `box-shadow:inset -1px 0 0 rgba(0,0,0,.10),inset 0 -1px 0 rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.5);transform-origin:${art.x + art.w / 2}px 50%;will-change:transform;`, parent)
     coverImg(`position:absolute;left:${art.x}px;top:0;width:${art.w}px;height:${art.h}px;display:block;`, parent)
     // The spine's cloth comes round onto the front board (quarter binding): light themes only.
-    const hinge = geo.board ? el(`position:absolute;left:0;top:0;width:11px;height:${front.h}px;${clothBackground(cloth.top, cloth.bottom)}`
+    const hinge = geo.board ? el(`position:absolute;left:0;top:0;width:11px;height:${front.h}px;${clothBackground(cloth.top, cloth.bottom, leather)}`
       + 'box-shadow:inset -1px 0 0 rgba(0,0,0,.28),inset 1px 0 0 rgba(255,255,255,.08);will-change:transform,opacity;', parent) : null
     return { ground, hinge }
   }
@@ -346,10 +352,10 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     const edgeW = closed.w - front.w, tailH = closed.h - front.h
     const thickness: HTMLElement[] = []
     const foreEdge = el(`position:absolute;left:${front.w}px;top:0;width:${edgeW}px;height:${closed.h}px;will-change:transform,opacity;`
-      + (geo.board ? `${clothBackground(cloth.top, cloth.bottom)}border-radius:0 4px 4px 0;` : ''), book)
+      + (geo.board ? `${clothBackground(cloth.top, cloth.bottom, leather)}border-radius:0 4px 4px 0;` : ''), book)
     el(`position:absolute;left:0;top:${geo.board ? OPENING_BOOK.square : 0}px;width:${OPENING_BOOK.toCome}px;height:${front.h - (geo.board ? OPENING_BOOK.square : 0) + OPENING_BOOK.tail}px;${leavesBackground(theme, true)}`, foreEdge)
     const tail = el(`position:absolute;left:0;top:${front.h}px;width:${closed.w}px;height:${tailH}px;transform-origin:${art.x + art.w / 2}px 0;will-change:transform,opacity;`
-      + (geo.board ? `${clothBackground(cloth.top, cloth.bottom)}border-radius:0 0 4px 0;` : ''), book)
+      + (geo.board ? `${clothBackground(cloth.top, cloth.bottom, leather)}border-radius:0 0 4px 0;` : ''), book)
     el(`position:absolute;left:0;top:0;width:${front.w + OPENING_BOOK.toCome}px;height:${OPENING_BOOK.tail}px;${leavesBackground(theme, false)}`, tail)
     thickness.push(foreEdge, tail)
     // A still copy of the closed front board under the turning one: it stands for it while the turning board draws its

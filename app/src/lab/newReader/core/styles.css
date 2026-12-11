@@ -896,6 +896,25 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   background: var(--nr-sheet-spine), var(--nr-paper);
   box-shadow: 0 0 0 1px rgba(32,26,19,.08);
 }
+/* The leather book on the desktop (owner, Anders, 11 Dec 2026; realism/styles.css "The leather book"): once the reader
+   is ready, the band down the spine and along the top is the book's leather in its cover colour, and the sheet is the
+   grained paper, lifted by the grain's mean so ink/paper contrast is unchanged on average (rule 2.10). The spine
+   shade, the gaps (6.2), the fades and the room are as they were. Dark, e-ink, the phone held sideways and a tablet
+   keep today's sheet. */
+@media (hover: hover) and (pointer: fine) {
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::before {
+    background: var(--nr-leather) 0 0 / 280px 280px, linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
+    background-blend-mode: overlay, normal;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::after {
+    background: var(--nr-sheet-spine), var(--nr-paper-grain) 0 0 / 512px 512px, var(--nr-paper-lift);
+    background-blend-mode: normal, multiply;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-settled="true"][data-theme="white"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::after {
+    background: var(--nr-sheet-spine), linear-gradient(rgba(255,255,255,.8), rgba(255,255,255,.8)), var(--nr-paper-grain) 0 0 / 512px 512px, var(--nr-paper);
+    background-blend-mode: normal, normal, multiply;
+  }
+}
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::before {
   background: #000;
   top: calc(var(--nr-sheet-room) - 1px);

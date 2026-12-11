@@ -555,6 +555,29 @@ jobs:
       - name: The book opening hands over to the reader (owner round 1, item 11)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-opening.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/opening
+      # The leather book on the desktop (owner, Anders, 11 Dec 2026; docs/design/leather-book-2026-12-11/handoff): ink/paper
+      # contrast on the text columns within 2 % in every theme (2.10), the leather and paper grain fetched only after
+      # settle with no layout shift (V3) and never on a handheld, in Dark or e-ink, and the turning leaf on the same paper.
+      - name: The leather book's gates (2.10 contrast, textures after settle, the leaf's paper)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-leather.mjs --after http://127.0.0.1:3210 --only gates --out artifacts/new-reader/leather
+      # When the book's look itself changes (newReader/realism/), against the base build: nothing outside the book's
+      # surfaces moves (masked pixel diff, desktop layouts at 1440 × 900 and 1280 × 800 in every theme; the phone and
+      # tablet identical in full), the page turn adds no long frames on the spread and in Compare, and the CPU time to the
+      # ready mark does not rise (V3).
+      - name: The leather book against the base build (masked pixel diff, turn frame timing, ready time)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        working-directory: .
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- app/src/lab/newReader/realism; then echo "The book's look (newReader/realism/) is unchanged: nothing to diff."; exit 0; fi
+          git worktree add --detach ../tinct-leather-base HEAD^1
+          (cd ../tinct-leather-base/app && npm ci --no-audit --no-fund && CI=true npm run build)
+          node app/scripts/reader-states/serve.mjs --dist ../tinct-leather-base/app/dist --port 3213 > /tmp/serve-3213.log 2>&1 &
+          for i in $(seq 1 50); do curl -sf -o /dev/null http://127.0.0.1:3213/reader && break; sleep 0.2; done
+          cd app
+          node scripts/check-new-reader-leather.mjs --after http://127.0.0.1:3210 --before http://127.0.0.1:3213 --only diff --out artifacts/new-reader/leather-diff
+          node scripts/check-new-reader-leather.mjs --after http://127.0.0.1:3210 --before http://127.0.0.1:3213 --only turns --out artifacts/new-reader/leather-turns
+          node scripts/check-new-reader-leather.mjs --after http://127.0.0.1:3210 --before http://127.0.0.1:3213 --only ready --out artifacts/new-reader/leather-ready
       - name: Every fixture boots
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --boot --out artifacts/new-reader/boot
