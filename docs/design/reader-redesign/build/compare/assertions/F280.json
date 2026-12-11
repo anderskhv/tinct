@@ -54,15 +54,9 @@
    }
   },
   {
-   "name": "progress line",
+   "name": "the line under the book steps aside while Talk's ribbon is up (rule 5.8) [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
    "selector": "[data-testid=\"nr-progress\"]",
-   "text": "page 1 of 20 · 0% of chapter",
-   "box": {
-    "x": 0,
-    "y": 801,
-    "width": 390,
-    "height": 17
-   }
+   "count": 0
   },
   {
    "name": "text region",
@@ -104,16 +98,6 @@
    }
   },
   {
-   "name": "Talk",
-   "selector": "[data-testid=\"nr-talk\"]",
-   "box": {
-    "x": 0,
-    "y": 338,
-    "width": 390,
-    "height": 506
-   }
-  },
-  {
    "name": "dot between book title and chapter pill",
    "selector": "[data-testid=\"nr-header-sep\"]",
    "text": "·"
@@ -139,49 +123,58 @@
    "domText": "Summary"
   },
   {
-   "name": "phone sheet",
-   "selector": "[data-testid=\"nr-talk\"]",
-   "style": {
-    "background-color": "token:nr-sheet",
-    "border-top-left-radius": "token:nr-r-sheet-tool"
-   }
-  },
-  {
-   "name": "talk label [owner ruling 10 Dec 2026]",
-   "selector": "[data-testid=\"nr-talk\"] [data-testid=\"nr-talk-label\"]",
-   "text": "⁂ Talk",
-   "domText": "⁂ Talk"
-  },
-  {
-   "name": "close (×)",
-   "selector": "[data-testid=\"nr-talk\"] [data-testid=\"nr-talk-close\"]",
-   "text": "×"
-  },
-  {
-   "name": "quiet line (rule 12.2) [owner ruling 10 Dec 2026]",
+   "name": "quiet line (rule 12.2) [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
    "selector": "[data-testid=\"nr-notice\"][data-notice=\"guest-limit\"]",
    "text": "create a free account to keep talking · Create one · Sign in",
    "style": {
     "font-style": "italic",
-    "color": "token:nr-meta",
+    "color": "token:nr-on-cloth-2",
     "font-family~": "EB Garamond"
    }
   },
   {
-   "name": "Talk status",
+   "name": "Talk status [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
    "selector": "[data-testid=\"nr-talk-status\"]",
    "text": "That was today’s two minutes of Talk",
    "style": {
     "font-style": "italic",
-    "color": "token:nr-ink"
+    "color": "token:nr-on-cloth"
    }
   },
   {
-   "name": "Talk control \"Close\"",
+   "name": "Talk control \"Close\" [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
    "selector": "[data-testid=\"nr-talk-close\"]",
-   "text": "Close",
-   "index": 1
+   "attrs": {
+    "aria-label": "Close"
+   }
+  },
+  {
+   "name": "Talk is the narration ribbon, in its frame and place [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-ribbon\"]",
+   "attrs": {
+    "data-mode": "talk"
+   },
+   "box": {
+    "x": 0,
+    "y": 760,
+    "width": 390,
+    "height": 84
+   }
+  },
+  {
+   "name": "Talk's row inside the ribbon [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-ribbon\"] [data-testid=\"nr-talk\"]",
+   "count": 1
+  },
+  {
+   "name": "no Talk panel or card [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"talk\"], .nr-talk-layer",
+   "count": 0
+  },
+  {
+   "name": "no toggle while a guest has no Talk left [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-ribbon-toggle\"]",
+   "count": 0
   }
- ],
- "accept": []
+ ]
 }

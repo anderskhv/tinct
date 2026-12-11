@@ -6,7 +6,9 @@
  *   C1  opening and closing chat keeps the place (spread, margin reader, phone);
  *   C2  opening Talk and ending the call keeps the place (spread, margin reader, phone);
  *   C3  Talk's "next chapter" moves the book to chapter 2, and "undo" brings back the place before the move (F203);
- *   C4  minimising and reopening Talk keeps the place.
+ *   C4  Talk is the narration ribbon in every layout (owner ruling 11 Dec 2026, option A refined; DESIGN-RULES.md
+ *       12.5a: it was minimising and reopening Talk's panel or card, which no longer exist), and the place holds
+ *       while it is up.
  * The place is the reader's own read-out (`lab-root` data-chapter and data-place); a paged layout may show the end of
  * the previous paragraph first, so a place is compared by chapter and paragraph.
  *
@@ -82,18 +84,22 @@ for (const layout of LAYOUTS) {
     await advance(page, layout)
     const before = await place(page)
     if (layout.phone) await fromMenu(page, 'talk'); else await page.keyboard.press('t')
-    await shown(page, 'nr-talk')
+    await shown(page, 'nr-talk-status')
     await page.waitForSelector('[data-testid="nr-talk-status"]', { timeout: 30000 })
-    await page.click('[data-testid="nr-talk-minimise"]')
     await page.waitForTimeout(400)
     const minimised = await place(page)
-    await page.click(layout.phone ? '[data-testid="nr-talk-open"]' : '[data-testid="nr-talk-minimise"]')
+    const surface = await page.evaluate(() => ({
+      ribbon: document.querySelector('[data-testid="nr-ribbon"]')?.getAttribute('data-mode'),
+      inRibbon: !!document.querySelector('[data-testid="nr-ribbon"] [data-testid="nr-talk-status"]'),
+      panel: !!document.querySelector('[data-testid="nr-panel"][data-panel="talk"], .nr-talk-layer'),
+    }))
+    ok(`${layout.name} C4: Talk is the narration ribbon, not a panel or card`, surface.ribbon === 'talk' && surface.inRibbon && !surface.panel, surface)
     await page.waitForSelector('[data-testid="nr-talk-end"]', { timeout: 30000 })
     await page.click('[data-testid="nr-talk-end"]')
-    await gone(page, 'nr-talk')
+    await gone(page, 'nr-talk-status')
     await page.waitForTimeout(600)
     const after = await place(page)
-    ok(`${layout.name} C4: minimising and reopening Talk keeps the place`, same(before, minimised), { before, minimised })
+    ok(`${layout.name} C4: Talk in the ribbon keeps the place`, same(before, minimised), { before, minimised })
     ok(`${layout.name} C2: Talk ends where it began`, before.paragraph !== null && same(before, after), { before, after })
     ok(`${layout.name} C2: no page error`, errors.length === 0, errors)
     await context.close()
