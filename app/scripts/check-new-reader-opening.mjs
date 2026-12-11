@@ -46,7 +46,7 @@ const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] }
  * A fresh browser profile with the new reader on, the spread chosen for the book (or, with `chosen: false`, no layout
  * stored at all), a theme, and optionally a place.
  */
-async function open({ view, theme = 'light', hold = null, reduced = false, switchOn = true, place = null, chosen = true }) {
+async function open({ view, theme = 'light', hold = null, reduced = false, switchOn = true, place = null, chosen = true, book = BOOK }) {
   const desk = view !== 'phone'
   const layout = !chosen ? null : view === 'margin' ? 'margin' : view === 'compare' ? 'compare' : 'two-page'
   const context = await browser.newContext({
@@ -73,7 +73,7 @@ async function open({ view, theme = 'light', hold = null, reduced = false, switc
         new MutationObserver(seen).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-nr-front'] })
       }
     } catch { /* storage is optional */ }
-  }, [BOOK, theme, hold, switchOn, place, layout])
+  }, [book, theme, hold, switchOn, place, layout])
   const page = await context.newPage()
   await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, route => route.abort())
   await page.goto(`${BASE}/library?sharedReader=1${switchOn ? '&newReader=1' : ''}`, { waitUntil: 'domcontentloaded' })
@@ -366,6 +366,74 @@ for (const [view, delay, expect] of [['phone', 1300, 'cover'], ['desk', 1300, 'c
     check('reduced motion: lands on the title page facing chapter 1', await visible(page, '[data-testid="nr-front-landing"]'))
   } catch (error) {
     check('reduced motion: ran', false, String(error).slice(0, 300))
+  }
+  await close()
+}
+
+// 6. Triage of 11 Dec 2026. Bug 14: the Bible has no landing, so the opening must leave at once instead of waiting for
+//    its 6 s give-up (OPENING_GIVE_UP_MS) on a page that was ready in under a second. And the return after a glance:
+//    a book opened from the library and left without a turn comes back on the page that was seen, not the one after it
+//    (the Bible came back at Genesis 1:9, Frankenstein a page into its letter).
+/** A book's cover on the library's shelves, scrolled into view and clicked; resolves once the reader's URL commits. */
+async function tapBook(page, book) {
+  const cover = page.locator(`canvas[data-book="${book}"]`).first()
+  await cover.scrollIntoViewIfNeeded()
+  await page.waitForTimeout(300)
+  const box = await cover.boundingBox()
+  const tappedAt = Date.now()
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await page.waitForURL(/\/reader/, { waitUntil: 'commit', timeout: 20000 })
+  return tappedAt
+}
+/** The first and last chapter word on each page in view (the title page has none). */
+const pagesInView = page => page.evaluate(() => {
+  const seen = el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && getComputedStyle(el).visibility !== 'hidden' }
+  const words = [...document.querySelectorAll('[data-testid="lab-word"]')].filter(seen)
+  const key = w => w ? { p: Number(w.dataset.paragraphIndex), w: Number(w.dataset.wordIndex) } : null
+  const left = words.filter(w => w.getBoundingClientRect().left < innerWidth / 2), right = words.filter(w => w.getBoundingClientRect().left >= innerWidth / 2)
+  return { chapter: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-chapter') ?? null, first: key(words[0]),
+    left: left.length ? [key(left[0]), key(left.at(-1))] : null, right: right.length ? [key(right[0]), key(right.at(-1))] : null }
+})
+const textOnScreen = () => !document.getElementById('nr-opening') && !document.documentElement.hasAttribute('data-nr-book-opening')
+  && document.querySelector('[data-testid="lab-root"]')?.dataset.readerReady === 'true'
+  && [...document.querySelectorAll('[data-testid="nr-text"], [data-testid="nr-chapter-head"]')].some(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 })
+for (const book of ['bible', BOOK]) {
+  const name = `${book} first opening, two-page view`
+  const { page, close } = await open({ view: 'desk', book, chosen: false })
+  try {
+    const tappedAt = await tapBook(page, book)
+    await page.waitForFunction(textOnScreen, null, { timeout: 30000, polling: 25 })
+    const shownAfter = Date.now() - tappedAt
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 }).catch(() => {})
+    const trace = await page.evaluate(() => { const t = window.__tinctOpeningLast; return t ? { mode: t.mode, ready: t.ready != null, settled: t.settled ?? null, overlayMs: t.end != null && t.t0 != null ? Math.round(t.end - t.t0) : null } : null })
+    if (book === 'bible') {
+      // The give-up is 6 s; a reader that is ready in about a second must not be hidden behind it (triage bug 14).
+      // (Under 1 s on a desktop; the bound leaves a slow runner room and still sits far below the give-up.)
+      check(`${name}: the opening leaves without waiting for its 6 s give-up; text on screen in ${shownAfter} ms (< 4000 ms)`,
+        shownAfter < 4000 && !!trace && trace.overlayMs !== null && trace.overlayMs < 4000, JSON.stringify({ shownAfter, trace }))
+    } else {
+      console.log(`  ${name}: text on screen ${shownAfter} ms after the tap (control, report only) ${JSON.stringify(trace)}`)
+    }
+    await page.waitForTimeout(2500)
+    const seen = await pagesInView(page)
+    const placeBefore = await page.evaluate(book => { try { return JSON.parse(localStorage.getItem('tinct-lab-position') || 'null')?.books?.[book] ?? null } catch { return null } }, book)
+    // Back to the library without turning a page, and the same cover again.
+    await page.goBack()
+    await page.waitForURL(/\/library/, { waitUntil: 'commit', timeout: 20000 })
+    await page.waitForFunction(() => document.documentElement.classList.contains('library-ready'), null, { timeout: 30000 }).catch(() => {})
+    await page.waitForTimeout(1200)
+    await tapBook(page, book)
+    await page.waitForFunction(textOnScreen, null, { timeout: 30000, polling: 25 })
+    await page.waitForTimeout(2500)
+    const back = await pagesInView(page)
+    const same = (a, b) => !!a && !!b && a.p === b.p && a.w === b.w
+    const firstSeen = seen.right?.[0] ?? seen.first
+    const backPages = [back.left, back.right].filter(Boolean)
+    check(`${book} glance and return: no place was written by the glance (the return comes from the reading log)`, placeBefore === null, JSON.stringify(placeBefore))
+    check(`${book} glance and return: it comes back on the page that was seen, chapter ${seen.chapter}, from ${JSON.stringify(firstSeen)}`,
+      back.chapter === seen.chapter && backPages.some(pair => same(pair[0], firstSeen)), JSON.stringify({ seen, back }))
+  } catch (error) {
+    check(`${name}: ran`, false, String(error).slice(0, 300))
   }
   await close()
 }

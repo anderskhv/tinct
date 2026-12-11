@@ -256,7 +256,8 @@ Written on 11 Dec 2026 for Anders. It replaces the version of 9 Dec. Read sectio
 **Where it stands.** All eight slices and owner rounds 1 to 4 of 9–10 Dec are on `main`. The new reader is switched off for everyone except devices where you turn it on. The full compare of 10 Dec passes: 342 frames pass, 0 fail, 9 compared by eye (`progress/acceptance/`). Two project checks are not met yet:
 
 - **The audit** (Dark, largest and smallest text) finds 0 problems in Dark but cannot run 77 steps at the other two sizes. That needs your choice (section 6, item 3).
-- **The production read-through** found 18 bugs and lost the place once, on a Bible edition change. 15 are fixed and on `main` (#1043, #1040). Bug 15 is left for you, and bugs 14 and 17 are still open (section 6). The margin reader's Psalm steps have not been repeated since the fix. The record is in #1037.
+- **The production read-through** found 18 bugs and lost the place once, on a Bible edition change. 15 are fixed and on `main` (#1043, #1040). Bug 15 is left for you, and bugs 14 and 17 are still open (section 6). The record is in #1037.
+- **The second production read-through** (`READ-THROUGH-2.md`) failed on the margin reader, on two new bugs in the Psalm steps. Both are now fixed: bug A (a Psalm opened at its first word showed the top of the Book of Psalms, and the first scroll moved the place to Psalm 1) was fixed in #1048, and bug B (verse lines beside the initial drawn under it) is confirmed fixed on production (triage, 11 Dec 2026: `check-new-reader-margin-bible.mjs` against tinct.app, 20 of 20). The triage (`BUG-TRIAGE.md` on `nr/bug-triage`) found bug 14 to be a 6 s blank on the Bible's first opening; it, the narration ribbon's "Cancel" flash (16a) and a return that skipped a page are fixed on `nr/triage-fixes`.
 
 ### 1. Turning the new reader on and off
 
