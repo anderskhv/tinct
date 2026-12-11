@@ -113,21 +113,29 @@ function measure(root: HTMLElement): Word[] {
       const top0 = rects[0].top
       const last = rects[rects.length - 1]
       if (last.top <= top0 + 2) { push(value.slice(start, end), rects[0], style); continue }
-      // A word hyphenated at the line's end: its two halves, the first with the hyphen the browser draws.
-      let cut = -1
-      for (let i = start + 1; i < end; i++) {
-        const char = rectOf(node, i, i + 1)[0]
-        // The first letter reported on the next line is one past the break (the browser's hyphen belongs to the letter
-        // before it), as measured on the real page.
-        if (char && char.top > top0 + 2) { cut = i - 1; break }
+      // A word the browser broke across lines (after a dash, a hyphen or a slash, at a soft hyphen or a zero-width
+      // space): cut it exactly where the browser did. Each letter stands on the line of its last box. A letter that
+      // also reports a box on the line before is the first one after a hyphen the browser drew itself (a soft hyphen,
+      // or hyphenation): the browser counts that hyphen's box with it. Only then is a "-" added; a dash, a hard hyphen
+      // or a slash the line ends with is the text's own and stays as it is (F184: "them—" | "leagues", 11 Dec 2026).
+      const parts: { from: number; top: number; drawnHyphen: boolean }[] = []
+      for (let i = start; i < end; i++) {
+        const boxes = rectOf(node, i, i + 1)
+        if (!boxes.length) continue
+        const top = boxes[boxes.length - 1].top
+        const part = parts[parts.length - 1]
+        if (part && Math.abs(top - part.top) <= 2) continue
+        parts.push({ from: i, top, drawnHyphen: !!part && boxes.some(box => Math.abs(box.top - part.top) <= 2) })
       }
-      if (cut <= start) cut = -1
-      if (cut < 0) { push(value.slice(start, end), rects[0], style); continue }
-      const head = value.slice(start, cut).replace(/­$/, '')
-      const headRect = rectOf(node, start, cut)[0]
-      const tailRect = rectOf(node, cut, end).find(rect => rect.top > top0 + 2)
-      if (headRect) push(/[-‐–—/]$/.test(head) ? head : `${head}-`, headRect, style)
-      if (tailRect) push(value.slice(cut, end), tailRect, style)
+      if (parts.length < 2) { push(value.slice(start, end), rects[0], style); continue }
+      parts[0].from = start
+      for (const [k, part] of parts.entries()) {
+        const to = parts[k + 1]?.from ?? end
+        const rect = rectOf(node, part.from, to).find(box => Math.abs(box.top - part.top) <= 2)
+        if (!rect) continue
+        const text = value.slice(part.from, to)
+        push(parts[k + 1]?.drawnHyphen ? `${text.replace(/­$/, '')}-` : text, rect, style)
+      }
     }
   }
   range.detach()
