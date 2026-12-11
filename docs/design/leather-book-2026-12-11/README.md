@@ -19,3 +19,25 @@ This split matters for building it: the text stays live (selectable, reflowing, 
 
 - `./one.sh <id>` paints one material from `jobs.json` into `materials/` (needs `XAI_API_KEY`; uses curl, because Node's fetch drops the large responses through the proxy).
 - `python3 make.py` writes one HTML page per variant; `node render.cjs calf-walnut oxblood-green morocco-felt navy-linen` screenshots them into `shots/` at 2x.
+
+## Round 2: photographic (`photographic/`)
+
+The owner found round 1 still looked digital. Round 2 starts from a photograph instead of building the book in CSS.
+
+| Image | Book | Desk |
+|---|---|---|
+| `photographic/5-photo-brown-calf-on-walnut.jpg` | Brown calf | Walnut, lamplight |
+| `photographic/6-photo-oxblood-on-tooled-desk.jpg` | Oxblood calf, deckled page block | Green tooled-leather desk |
+| `photographic/7-photo-green-morocco-on-felt.jpg` | Green morocco | Charcoal felt, daylight |
+| `photographic/8-photo-navy-on-linen.jpg` | Navy pebble-grain | Linen, daylight |
+
+How:
+
+1. Grok paints an overhead photograph of an open book with blank pages (`jobs.json`, two per material; the best one of each pair is used, the originals are in `photos/`).
+2. `geom2.py` finds each page: the spine as the darkest line, the outer edges from a fill of the page, and the top and bottom edges traced column by column, so the dip into the gutter is kept (`geom/`).
+3. `textpages.py` and `text.cjs` typeset the passage flat, as two pages with the paragraphs aligned, shrinking the type until it fits.
+4. `warp.py` bends the text onto each page: a loft between the traced top and bottom edges, a quarter-cylinder roll into the spine (print foreshortens near the gutter), the edges' curl fading toward mid-page, then prints it into the paper (multiplied, warm black, slight ink spread and uneven density), so it takes the photo's own light and shadow.
+
+`./run.sh <photo id>` runs steps 3 and 4 (about three minutes each). Needs OpenCV and SciPy (`pip install opencv-python-headless scipy`).
+
+What this means for the product: a real reader would not warp live text every frame. The likely route is a fixed set of photographed (or painted) spreads per binding, with the page's geometry known in advance, and the text drawn into that geometry with a WebGL or CSS mesh. The look is achievable; it is a different rendering approach from today's flat pages.
