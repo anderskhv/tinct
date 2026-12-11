@@ -12,8 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: [head, main]
-        shard: [1, 2, 3]
+        ref: [head]
+        shard: [1, 2]
     name: f4 (${{ matrix.ref }} ${{ matrix.shard }})
     defaults:
       run:

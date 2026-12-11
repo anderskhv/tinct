@@ -15,6 +15,7 @@ const spread = page => page.evaluate(() => {
 for (let r = 0; r < runs; r++) {
   const context = await readerContext(browser, origin, { viewport: { width: 1440, height: 900 }, init: { handoff: handoffAt('moby-dick', 42, 0, 0, 'original-en') } })
   const page = await context.newPage()
+  const t00 = Date.now(); page.on('console', m => { if (m.text().startsWith('F4DIAG')) console.log(`  [${Date.now() - t00}] ${m.text()}`) })
   const cdp = await context.newCDPSession(page)
   await cdp.send('Emulation.setCPUThrottlingRate', { rate })
   await page.goto(`${origin}/reader?layout=desktop&view=two-page&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })

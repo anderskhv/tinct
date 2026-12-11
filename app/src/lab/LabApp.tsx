@@ -9217,6 +9217,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // Read on from a facing opening, the page holding the next word stands on the left-hand page after the opening's.
     const offset = nrFacingFirstLeft != null ? 1 - nrFacingFirstLeft : 0
     const key = `${book.bookId || 'bible'}|${capacityKey}|${phoneWordsPerPage}|${bookWordCount ?? ''}|${book.chapters.length}`
+    if ((window as any).__f4key !== key) { console.log('F4DIAG key', key, 'chapter', book.chapterNumber, 'settled', pagesSettled, 'pages', readingPages.length, 'leaf', JSON.stringify(desktopLeafCapacity)); (window as any).__f4key = key }
     const start = nr.nrChapterStartFolio(chain, {
       key, chapter: book.chapterNumber,
       previous: prevLabChapter(book.chapters, book.chapterNumber) ?? null, next: nextLabChapter(book.chapters, book.chapterNumber) ?? null,
@@ -9227,6 +9228,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       const atStart = openingOnRight || readingPageIndex <= Math.max(0, nrFacingFirstLeft ?? 0)
       const atEnd = openingOnRight ? readingPages.length === 1 : readingPageIndex >= readingPages.length - 2
       nr.nrNoteFolioView(chain, { key, chapter: book.chapterNumber, start, pageCount: readingPages.length, offset, atStart, atEnd })
+      { const sig = `${book.chapterNumber}|${start}|${readingPages.length}|${atStart}|${atEnd}|${readingPageIndex}`; if ((window as any).__f4view !== sig) { (window as any).__f4view = sig; console.log('F4DIAG view', sig, 'viewBefore', JSON.stringify(chain.view)) } }
     }
     if (openingOnRight) return start - 1
     // A left-hand page is even, whatever the chapter's opening was (a facing opening read in another edition).
