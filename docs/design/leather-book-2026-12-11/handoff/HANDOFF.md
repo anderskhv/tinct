@@ -69,7 +69,7 @@ Load both the way `board-cloth.webp` is loaded today:
 2. **Nothing else moves.** Pixel-diff the before/after screenshots with the book's surfaces masked out. These must come back identical:
    - Book, Light, White, Dark and e-ink, each for the spread, Compare and the margin reader, at 1440×900 and 1280×800;
    - every phone and tablet frame, in full.
-3. **Cost.** The textures are fetched only after settle. CPU time to the ready mark must not rise (TESTS.md V3), and there must be no layout shift when the textures arrive.
+3. **Cost.** The textures are fetched only after settle. CPU time to the ready mark must not rise (TESTS.md V3), and there must be no layout shift when the textures arrive. The 600 ms page turn must keep its frame timing with the grain on the leaf: no dropped frames compared with today, measured on the spread and in Compare.
 4. **Reading position.** The existing tests pass (`npm test`). Nothing in position code should have changed.
 5. **Eyes.** Screenshot every theme × layout and compare against the target images below.
 
