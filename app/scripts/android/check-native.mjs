@@ -79,6 +79,14 @@ try {
  const turnMs=Date.now()-started
  await device.screenshot({path:output+'/native-offline-reader.png'})
  console.log(JSON.stringify({nativeVisual:{name:'offline-reader',jpeg:(await page.screenshot({type:'jpeg',quality:40,scale:'css'})).toString('base64')}}))
+ // Continue lists a book only after three page turns in it (owner ruling 10 Dec 2026, DECISIONS.md): turn two more
+ // pages with the device's page key, so the restart below returns to a library whose reading table lists Frankenstein.
+ for(let turn=2;turn<=3;turn++){
+  const at=await page.getByTestId('lab-root').getAttribute('data-place')
+  await device.shell('input keyevent 93')
+  await page.waitForFunction(at=>document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-place')!==at,at)
+  await page.waitForTimeout(400)
+ }
  await page.waitForTimeout(1500)
  const stored=await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([key])=>/position|prefs|eink/.test(key))))
  stage('force-close')
