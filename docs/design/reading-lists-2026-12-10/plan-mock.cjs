@@ -103,6 +103,8 @@ async function page(p, cov) {
     const books = await setup(p);
     for (const id in books) { if (books[id].cov) CACHE[id] = CACHE[id] || books[id].cov; else books[id].cov = CACHE[id] || null; }
     const cov = Object.fromEntries(Object.entries(books).map(([k, v]) => [k, v.cov]));
+    // books the page scrape missed: use the repo's cover file
+    for (const id of new Set(PLAN.flatMap(r => r.ids))) if (!cov[id]) { const f = path.join(__dirname, '../../../app/public/covers/v2', id + '.webp'); if (fs.existsSync(f)) cov[id] = 'data:image/webp;base64,' + fs.readFileSync(f).toString('base64'); else console.log('no cover', id); }
     const M = model(books);
     await home(p, M, cov);
     const top = await p.evaluate(dev => { const f = [...document.querySelectorAll('section.shelf')].find(s => s.querySelector('h2')?.textContent.trim() === 'Featured'); const l = document.querySelector('#lists-row'); return dev === 'desk' ? l.getBoundingClientRect().bottom + scrollY - 870 : l.getBoundingClientRect().top + scrollY - 330; }, dev);

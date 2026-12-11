@@ -24,7 +24,7 @@ The plan the original request asked for: Mortimer Adler's ten-year reading plan 
 | `5-plan-page-desktop.png` | The plan's page. Year 1 is open: 21 numbered readings, each with the part to read (Books I–II, Book I, Matthew and Acts…), a time estimate and a state. Years 2–10 are folded rows, each showing its span ("Homer to Whitehead"), a strip of covers and how many readings are in Tinct. |
 | `6-plan-phone.png` | The same on a phone: library row, plan header, Year 1 rows, folded years. |
 
-**What the data shows.** 62 of the plan's 217 readings are in Tinct today; 14 are still in copyright. Years 1 and 2 are well covered (12 of 21 each). From year 3 on it is mostly gaps: 6, 6, 4, 5, 6, 6, 3 and 2 readings a year. Following the plan only works if content fills those gaps or the plan shows them honestly, as the mock-up does: missing and copyright readings keep their place, greyed out, so the order stays Adler's.
+**What the data shows.** 69 of the plan's 217 readings are in Tinct today (checked against the registry on `main`); 12 of the missing ones are still in copyright. Years 1 and 2 are well covered (15 and 13 of 21). From year 3 on it is mostly gaps: 2 to 7 readings a year. Following the plan only works if content fills those gaps or the plan shows them honestly, as the mock-up does: missing and copyright readings keep their place, greyed out, so the order stays Adler's. **`MISSING.md` lists every missing work by author and period**, with the readings each one unlocks.
 
 **Design points.**
 - A reading is usually a part of a book, so each row carries a `part` (Books I–II, ch. 15–16, Federalist nos. 1–10…). Some readings join two works (*Apology* and *Crito*).
