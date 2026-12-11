@@ -9654,6 +9654,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return () => { window.clearTimeout(timer); document.removeEventListener('pointerdown', tap, true) }
   }, [nrLineLeaves])
   const nrNarratedTitle = book.chapters.find(chapter => chapter.number === listenSource.chapterNumber)?.title ?? book.chapterTitle
+  // The ribbon's clock. After an edition change the voice's clips are dropped until the next Play (useLabListen's tuple
+  // reset): the clock is then estimated from the narrated text at the place Play starts from, as production estimates
+  // a clip not yet in (read-through 2, bug E: the ribbon had lost its time and bar).
+  const nrClock = !nr || listen.chapterDuration > 0
+    ? { time: listen.chapterTime, duration: listen.chapterDuration, estimated: listen.chapterDurationEstimated }
+    : { ...nr.estimatedChapterClock(listenSource.paragraphs,
+      listenSource.bookId === (book.bookId || 'bible') && listenSource.chapterNumber === book.chapterNumber ? placeRef.current : null), estimated: true }
   const nrRibbon = nr && nrRibbonUp ? <nr.NrRibbon
     layout={nrLayout}
     playing={listen.playing && !listen.pending}
@@ -9661,14 +9668,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     narration={ui('nr.ribbon.aiNarration')}
     // The Bible names the chapter as the bar does ("Psalm 121", not "Psalms 121"; read-through 10 Dec 2026, bug 16).
     chapter={!privateBook && (book.bookId || 'bible') === 'bible' ? nrBibleLabel(nrNarratedTitle) : nr.runningHeadName(nrNarratedTitle)}
-    time={nr.chapterTimeText(listen.chapterTime, listen.chapterDuration, listen.chapterDurationEstimated)}
-    share={nr.chapterShare(listen.chapterTime, listen.chapterDuration)}
+    time={nr.chapterTimeText(nrClock.time, nrClock.duration, nrClock.estimated)}
+    share={nr.chapterShare(nrClock.time, nrClock.duration)}
     slider={{
       min: 0,
-      max: Math.max(1, Math.round(listen.chapterDuration)),
-      now: Math.round(listen.chapterTime),
+      max: Math.max(1, Math.round(nrClock.duration)),
+      now: Math.round(nrClock.time),
       // Said as the ribbon shows it ("2:28 / 14:12"), so it needs no words in any language.
-      text: nr.chapterTimeText(listen.chapterTime, listen.chapterDuration, listen.chapterDurationEstimated) ?? '',
+      text: nr.chapterTimeText(nrClock.time, nrClock.duration, nrClock.estimated) ?? '',
       onSeek: fraction => listen.seekChapter(Math.max(0, Math.min(1, fraction)) * listen.chapterDuration),
       onKey: key => listen.seekChapter(key === 'ArrowLeft' ? Math.max(0, listen.chapterTime - (showPhoneChrome ? 15 : 30)) : Math.min(listen.chapterDuration, listen.chapterTime + (showPhoneChrome ? 15 : 30))),
     }}

@@ -472,6 +472,9 @@ function wire(view, table, demo, keepBookId, options={}) {
   async function continueReading(index = current) {
     const b = table.reading[index];
     if (!b || document.body.classList.contains('leaving')) return;
+    // The reader is leaving for the book: the hero's "so far" summary still waiting to be asked for is not
+    // (read-through 2, bug D: a paid /api/lab-recap went out as the Bible opened).
+    clearTimeout(summaryTimer);
     if(options.onOpen){try{await options.onOpen(b.bookId,b.linked?'linked':'reading',books[index].querySelector('.rt-front img'));}catch{options.onError?.('This book could not open. Please try again.');}return;}
     document.body.classList.add('leaving');
     const destination = demo || !view.api ? Promise.resolve(`/library?book=${encodeURIComponent(b.bookId)}&view=book-detail`) : view.api.readerDestination(b.bookId, null);

@@ -101,6 +101,44 @@ export const LAB_CHAT_REFRESH_DEBOUNCE_MS = 400
  * own upstream waits at 30 s, which is too long to stare at a skeleton.
  */
 export const EXPLAIN_STALL_MS = 20_000
+/** A speculative Explain dropped by a closed bar is given up after this grace, unless the same words are selected again. */
+export const EXPLAIN_DISCARD_GRACE_MS = 2_000
+/** An Explain answer is reused for the same passage this long after it was asked for. */
+const EXPLANATION_REUSE_MS = 60_000
+/** Passages whose Explain answers are held at once (the oldest answered go first). */
+const EXPLANATIONS_HELD = 8
+
+interface ExplanationEntry {
+  time: number
+  text: string
+  promise: Promise<string>
+  listeners: Set<(text: string) => void>
+  speculative: boolean
+  abort: AbortController
+  settled: boolean
+  discardTimer?: ReturnType<typeof setTimeout>
+}
+
+/**
+ * What makes two Explain calls the same request: who asks, with which settings, about which words of which paragraph of
+ * which chapter and edition, for which action. Not the paragraph array: the callers each hold their own copy of the
+ * chapter (the selection's, the reader's, the card's), and the answer is about the same words either way.
+ */
+export function explanationKey(input: {
+  viewerId: string | null | undefined
+  readingAngle: string | undefined
+  aiSettings: unknown
+  bookId: string
+  chapterNumber: number | undefined
+  editionKey: string
+  paragraphIndex: number
+  text: string
+  intent?: string
+  quiz?: unknown
+}): string {
+  return JSON.stringify([input.viewerId ?? null, COMPANION_MODEL, input.readingAngle ?? null, input.aiSettings, input.bookId, input.chapterNumber ?? null,
+    input.editionKey, input.paragraphIndex, input.text.replace(/\s+/g, ' ').trim(), input.intent ?? null, input.quiz ?? null])
+}
 
 function nextId() {
   return `lab_ask_${Date.now()}_${++labAskId}`
@@ -1284,14 +1322,34 @@ export function useLabAsk(options: UseLabAskOptions) {
     for (const turn of added) recordTurn({ ...turn, timestamp: turn.timestamp!, source: 'text', isComplete: true }, chapterNumber, paragraphIndex)
   }, [recordTurn])
 
-  const explanationRef = useRef<{ key: string; time: number; text: string; promise: Promise<string>; listeners: Set<(text: string) => void>; speculative: boolean; abort: AbortController } | null>(null)
+  /**
+   * Explain answers by passage (read-through 2, bug C: one Explain sent two or three paid requests). Every call for the
+   * same passage and action joins the request already made for it, in flight or answered in the last minute, whichever
+   * path built it (the speculation on a settled selection, the popup's, the card's): the key names the passage by book,
+   * chapter, edition, paragraph and words, not by the paragraph array each caller happens to hold. Several passages
+   * can be held at once, so a second selection no longer pushes the first out.
+   */
+  const explanationsRef = useRef(new Map<string, ExplanationEntry>())
   /** Drop a prefetch nobody asked to see: the popup closed on Highlight,
-   *  Copy or a dismiss. A fetch the reader did open is left to finish. */
+   *  Copy or a dismiss. A fetch the reader did open is left to finish, and an
+   *  answer already in is kept for a reselection of the same words. The fetch
+   *  is given up only after a short grace, so selecting the same words again
+   *  (the bar closed and reopened around a selection) joins it instead of
+   *  asking afresh. */
   const discardSpeculativeExplanation = useCallback(() => {
-    const entry = explanationRef.current
-    if (!entry || !entry.speculative) return
-    entry.abort.abort()
-    explanationRef.current = null
+    const entries = explanationsRef.current
+    for (const [key, entry] of entries) {
+      if (!entry.speculative || entry.settled || entry.discardTimer) continue
+      entry.discardTimer = setTimeout(() => {
+        entry.discardTimer = undefined
+        if (!entry.speculative || entry.settled) return
+        entry.abort.abort()
+        if (entries.get(key) === entry) entries.delete(key)
+      }, EXPLAIN_DISCARD_GRACE_MS)
+    }
+  }, [])
+  useEffect(() => () => {
+    for (const entry of explanationsRef.current.values()) clearTimeout(entry.discardTimer)
   }, [])
   const explainSelection = useCallback(async (input: {
     text: string
@@ -1322,9 +1380,14 @@ export function useLabAsk(options: UseLabAskOptions) {
     if ((!text && !textless) || (input.speculative && !signedIn)) throw new LabChatError('unavailable')
     const requestBookId = chatBookIdRef.current
     const requestChapter = input.chapterNumber ?? optionsRef.current.chapterNumber
-    const key = JSON.stringify([viewerId, COMPANION_MODEL, labReadingAngle(requestBookId), readAiSettings(), requestBookId, requestChapter, input.editionKey, input.paragraphIndex, input.paragraphs, text, input.intent, input.quiz])
-    const cached = explanationRef.current
-    if (cached?.key === key && Date.now() - cached.time < 60_000) {
+    const key = explanationKey({ viewerId, readingAngle: labReadingAngle(requestBookId), aiSettings: readAiSettings(), bookId: requestBookId, chapterNumber: requestChapter, editionKey: input.editionKey, paragraphIndex: input.paragraphIndex, text, intent: input.intent, quiz: input.quiz })
+    const entries = explanationsRef.current
+    for (const [held, entry] of entries) if (entry.settled && Date.now() - entry.time >= EXPLANATION_REUSE_MS) entries.delete(held)
+    const cached = entries.get(key)
+    if (cached && (!cached.settled || Date.now() - cached.time < EXPLANATION_REUSE_MS)) {
+      // The same words asked again: the pending discard (the bar closed and reopened) is called off.
+      clearTimeout(cached.discardTimer)
+      cached.discardTimer = undefined
       // The reader asked for it: this is the moment the action is charged,
       // whether or not the answer was already fetched on speculation.
       if (!input.speculative && cached.speculative) {
@@ -1339,9 +1402,21 @@ export function useLabAsk(options: UseLabAskOptions) {
     // never charged. Only a tap on Explain goes through the gate.
     if (!input.speculative && !gateAiAction('chat')) throw new LabChatError('unavailable')
     if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new LabChatError('unavailable')
-    if (explanationRef.current?.speculative) explanationRef.current.abort.abort()
-    const entry = { key, time: Date.now(), text: '', promise: Promise.resolve(''), listeners: new Set([onDelta]), speculative: !!input.speculative, abort: new AbortController() }
-    explanationRef.current = entry
+    // Another passage's speculation nobody opened is given up for this one (the reader has moved on).
+    for (const [held, entry] of entries) {
+      if (!entry.speculative || entry.settled) continue
+      clearTimeout(entry.discardTimer)
+      entry.abort.abort()
+      entries.delete(held)
+    }
+    const entry: ExplanationEntry = { time: Date.now(), text: '', promise: Promise.resolve(''), listeners: new Set([onDelta]), speculative: !!input.speculative, abort: new AbortController(), settled: false }
+    entries.set(key, entry)
+    // Bounded: the oldest answers go first.
+    while (entries.size > EXPLANATIONS_HELD) {
+      const oldest = [...entries].find(([, held]) => held.settled)
+      if (!oldest) break
+      entries.delete(oldest[0])
+    }
     // A request that stops making progress (no headers, no new text) is
     // given up: aborted and rejected, so the card shows Try again and the
     // retry fetches afresh instead of joining the stalled one (15 Oct 2026).
@@ -1387,7 +1462,9 @@ export function useLabAsk(options: UseLabAskOptions) {
             ? { intent: input.intent, context, ...(text && input.intent !== 'quiz_check' ? { selection: text } : {}), ...(input.intent === 'quiz_check' && input.quiz ? { quiz: input.quiz } : {}) }
             : { intent: input.intent === 'define' ? 'define' : 'explain', context, selection: text, ...(input.speculative ? { speculative: true } : {}) } satisfies CompanionRequest),
         }),
-      })
+        // A speculation nobody has opened is asked once: if it fails, the reader's tap asks again (one request, not
+        // two). Once a tap has joined it, it recovers as a tapped Explain does.
+      }, { retry: () => !entry.speculative })
       progress()
       if (!response.ok) throw await labChatErrorFrom(response)
       const answer = await readAnthropicResponse(response, value => { progress(); entry.text = value; entry.listeners.forEach(listener => listener(value)) },
@@ -1397,12 +1474,11 @@ export function useLabAsk(options: UseLabAskOptions) {
       return answer
     })()
     work.catch(() => { /* settled through the race below */ })
-    entry.promise = Promise.race([work, stall]).finally(() => clearTimeout(stallTimer))
+    entry.promise = Promise.race([work, stall]).finally(() => { clearTimeout(stallTimer); clearTimeout(entry.discardTimer); entry.discardTimer = undefined })
+    // A failed request is forgotten at once, so Try again (or the tap after a failed speculation) asks afresh.
+    entry.promise.then(() => { entry.settled = true }, () => { if (entries.get(key) === entry) entries.delete(key) })
     try {
       return noteExplained(await entry.promise)
-    } catch (error) {
-      if (explanationRef.current === entry) explanationRef.current = null
-      throw error
     } finally { entry.listeners.clear() }
   }, [askContextNow, gateAiAction, privateBook, sessionToken, signedIn, viewerId])
 

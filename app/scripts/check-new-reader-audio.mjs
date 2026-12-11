@@ -432,6 +432,25 @@ try {
     await page.keyboard.press('Escape')
     await page.waitForTimeout(300)
   }
+  // E (read-through 2, 11 Dec 2026): the paused ribbon keeps its clock and bar across an edition change. The voice's
+  // clips belong to the old edition and are dropped until the next Play; the clock is then the estimate for the new
+  // edition's text at the reader's place ("~"), never blank.
+  {
+    const ribbon = () => page.evaluate(() => ({ time: document.querySelector('[data-testid="nr-ribbon-time"]')?.textContent ?? null,
+      label: document.querySelector('[data-testid="nr-ribbon-label"]')?.textContent ?? null }))
+    const paused = await ribbon()
+    const other = EDITION === 'modern-en' ? 'original-en' : 'modern-en'
+    await page.mouse.move(720, 20)
+    await page.click('[data-testid="nr-header-edition"]')
+    const listed = await page.waitForSelector(`[data-testid="nr-edition-row"][data-edition="${other}"]`, { timeout: 15000 }).then(() => true, () => false)
+    if (listed) await page.click(`[data-testid="nr-edition-row"][data-edition="${other}"]`)
+    await page.waitForTimeout(2500)
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(800)
+    const changed = { ...(await ribbon()), edition: await page.evaluate(() => document.querySelector('[data-testid="nr-header-edition"]')?.textContent ?? null) }
+    ok('desktop E: paused, the ribbon shows its clock', /^\d+:\d\d \/ ~?\d+:\d\d$/.test(paused.time || ''), paused)
+    ok('desktop E: after an edition change the paused ribbon still shows a clock (estimated) and its label', listed && /^\d+:\d\d \/ ~\d+:\d\d$/.test(changed.time || '') && !!changed.label, { listed, other, changed })
+  }
   ok('desktop: no page errors', errors.length === 0, errors)
   await context.close()
 
