@@ -9452,7 +9452,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useEffect(() => {
     if (nrLandingReady && nrOpening) nrOpening.openingReady(nrFirstFront ? nrFrontSurface : nrLandingLeaf ? 'spread' : 'page')
   }, [nrLandingReady, nrOpening, nrFirstFront, nrFrontSurface, nrLandingLeaf])
-  const nrOpeningLands = nrFront?.mode === 'land' || nrFirstFront
+  // The same book condition as the landing itself (`nrLibraryBook`): the Bible has no landing, so its opening must leave
+  // at once rather than wait for a "ready" that never comes (its 6 s give-up; triage 11 Dec 2026, bug 14).
+  const nrOpeningLands = nrFrontLand || nrFirstFront
   useEffect(() => {
     if (nrOpening && !nrOpeningLands) nrOpening.openingAbort()
   }, [nrOpening, nrOpeningLands])
@@ -9730,8 +9732,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       listenSource.bookId === (book.bookId || 'bible') && listenSource.chapterNumber === book.chapterNumber ? placeRef.current : null), estimated: true }
   const nrRibbon = nr && nrRibbonUp ? <nr.NrRibbon
     layout={nrLayout}
-    playing={listen.playing && !listen.pending}
-    loading={!!(listen.pending || listen.loading || listen.buffering)}
+    // Only a wait to start shows the spinner and Cancel (R-136). Once the voice has sounded, the gap between two
+    // sentence groups, and the look-ahead's "next recording not here yet" (buffering), keep Pause: the button pauses
+    // then anyway (triage 11 Dec 2026, bug 16a: "Cancel" flashed at every group change).
+    playing={listen.playing && !listen.starting}
+    loading={listen.starting}
     narration={ui('nr.ribbon.aiNarration')}
     // The Bible names the chapter as the bar does ("Psalm 121", not "Psalms 121"; read-through 10 Dec 2026, bug 16).
     chapter={!privateBook && (book.bookId || 'bible') === 'bible' ? nrBibleLabel(nrNarratedTitle) : nr.runningHeadName(nrNarratedTitle)}
