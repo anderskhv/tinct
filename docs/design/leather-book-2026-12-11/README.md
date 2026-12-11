@@ -82,3 +82,26 @@ cd turn && ./spreads.sh
 python3 -I turn.py ../flat/geom/navy-2.json fr600 600 sp1.jpg sp2.jpg sp3.jpg
 ffmpeg -framerate 60 -i fr600/%05d.png -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart 13-turn-600ms.mp4
 ```
+
+## Round 5: single page (`single/`)
+
+The owner asked for a single-page view in the same style: the layout the redesign uses on a phone held upright, a tablet held upright and a narrow desktop window.
+
+| File | What it shows |
+|---|---|
+| `single/15-single-phone.jpg` | Phone (9:16): one right-hand page close up, a sliver of the facing page and the spine shadow on the left, the page stack on the right; about 40 characters a line |
+| `single/16-single-tablet.jpg` | Tablet (3:4): the same view with more of the binding; about 58 characters a line |
+| `single/17-single-phone-turn-320ms.mp4` | Two page turns on the phone at the redesign's phone page change (M-07, `320 ms`, easing `turn`) |
+| `single/18-single-phone-turn-slowed-1000ms.mp4` | The same turns slowed to `1000 ms` |
+
+- **Photographs.** Grok close-ups of the right-hand page of the navy lay-flat book, page almost flat, soft even light, dark plain surround (`jobs.json`; used: `phone-2`, `tablet-1`).
+- **Type.** One edition per page (the original here), running head "ROMEO AND JULIET", folio at the foot. Stage directions marked `_like this_` in the edition data are set in italic. Paragraphs that do not fit go to the next page; the type is never shrunk.
+- **Turn.** The page lifts from the outer edge and turns over the spine to the left, leaving the frame; the next page is underneath. Same leaf model as round 4 (`turn1.py`); the back of the leaf is the blank paper. At `320 ms` it is no slower than M-07.
+
+```
+cd single
+python3 -I geom1.py photos/phone-2.jpg geom/phone-2.json
+./page.sh phone-2 40 0 3            # comp/phone-2-p1.jpg .. p3.jpg
+./page.sh tablet-1 58 0 1
+python3 -I turn1.py geom/phone-2.json photos/phone-2.jpg fr320 320 comp/phone-2-p1.jpg comp/phone-2-p2.jpg comp/phone-2-p3.jpg
+```
