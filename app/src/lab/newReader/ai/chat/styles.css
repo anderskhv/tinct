@@ -369,6 +369,13 @@
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"]:is([data-nr-chat-dock], :has(.nr-panel-layer[data-nr-chat-place="dock"])) .nr-header.is-desktop {
   transition: background-color 300ms ease, box-shadow 300ms ease;
 }
+/* Dark: --nr-bar (#222327) is lighter than the page (#1e1f22), so beside the docked column the book no longer stood out
+   from the chrome. While chat is docked, and while the column leaves, bar, column and join take --nr-bar-docked,
+   darker than the page as in the light themes (owner ruling, Anders, 11 Dec 2026: "B"; rule 9.2c). Dark's own --nr-bar
+   and the panels from Aa and t are unchanged. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"])[data-nr-layout="spread"]:has(.nr-panel-layer[data-nr-chat-place="dock"]) {
+  --nr-bar: var(--nr-bar-docked);
+}
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"]:has(.nr-panel-layer[data-nr-chat-place="dock"]:not([data-leaving])) .nr-header.is-desktop {
   background-color: var(--nr-bar);
   box-shadow: inset 0 -1px 0 var(--nr-bar-line);

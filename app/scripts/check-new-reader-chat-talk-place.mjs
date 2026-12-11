@@ -18,7 +18,8 @@
  *   D3  the column hangs from the bar (owner ruling, Anders, 11 Dec 2026: "Option 1 alt, ending at page bottom"; rules
  *       9.2a, 10.4a) in Book, Light and Dark at 900 and 760 high: it ends level with the book's bottom edge (±2 px), the
  *       bar is --nr-bar while chat is docked, no pixel differs between the bar and the column's top across their seam,
- *       and the bar is unpainted again once chat has closed;
+ *       and the bar is unpainted again once chat has closed; in Dark the page stays the lightest surface: bar and column
+ *       are --nr-bar-docked, one colour, and the page is at least 5 L* lighter (owner ruling, Anders, 11 Dec 2026: "B");
  *   M1  in the margin reader chat takes the notes column under "Margin | Chat": the notes step aside, "Margin" brings
  *       them back at exactly their boxes, opening chat from the t menu shows Chat again, closing gives the column back.
  * The place is the reader's own read-out (`lab-root` data-chapter and data-place); a paged layout may show the end of
@@ -267,6 +268,31 @@ for (const theme of ['book', 'light', 'dark']) {
     ok(`${label} the concave join on the column's left (9.2b)`, await page.locator('[data-testid="nr-panel"][data-panel="chat"] [data-testid="nr-panel-join"]').count() === 1)
     const open = await bar()
     ok(`${label} the bar is --nr-bar while chat is docked (9.2a, 9.2c)`, open.now === open.token, open)
+    if (theme === 'dark') {
+      const surfaces = await page.evaluate(() => {
+        const lightness = colour => {
+          const [r, g, b] = colour.match(/[\d.]+/g).slice(0, 3).map(value => {
+            const c = Number(value) / 255
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+          })
+          const y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+          return y > 0.008856 ? 116 * Math.cbrt(y) - 16 : 903.3 * y
+        }
+        const style = selector => getComputedStyle(document.querySelector(selector)).backgroundColor
+        const docked = getComputedStyle(document.querySelector('.lab[data-new-reader="1"]')).getPropertyValue('--nr-bar-docked').trim()
+        const probe = document.createElement('div')
+        probe.style.background = docked
+        document.body.append(probe)
+        const token = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        const bar = style('[data-testid="nr-header"]')
+        const column = style('[data-testid="nr-panel"][data-panel="chat"]')
+        const paper = style('[data-testid="nr-page-right"]')
+        return { bar, column, paper, token, difference: Math.round((lightness(paper) - lightness(bar)) * 100) / 100 }
+      })
+      ok(`${label} bar and column are --nr-bar-docked, one colour [owner ruling 11 Dec 2026: "B"]`, surfaces.bar === surfaces.token && surfaces.column === surfaces.token, surfaces)
+      ok(`${label} the page is the lightest surface: at least 5 L* lighter than bar and column [owner ruling 11 Dec 2026: "B"]`, surfaces.difference >= 5, surfaces)
+    }
     // Over the column, from the bar's icons down to the chat's head: one surface, every pixel the same.
     const seam = await page.screenshot({ clip: { x: 1170, y: 42, width: 260, height: 24 } })
     const spread = await page.evaluate(async src => {
