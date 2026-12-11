@@ -47,6 +47,7 @@ describe('static asset caching (worker/lib/staticCache)', () => {
     expect(staticCacheControl(at('/read/chapter-page.css?v=3f9a01bc2d'), 200, 'text/css')).toBe(year)
     expect(staticCacheControl(at('/read/scene-page.js?v=0123456789'), 200, js)).toBe(year)
     expect(staticCacheControl(at('/read/scene-layout.js?v=abcdef0123'), 200, js)).toBe(year)
+    expect(staticCacheControl(at('/read/landing.js?v=0a1b2c3d4e'), 200, js)).toBe(year)
     // Only the build's tag (10 hex of the content hash): untagged, hand-tagged or other /read files keep revalidating.
     expect(staticCacheControl(at('/read/chapter-page.css'), 200, 'text/css')).toBeNull()
     expect(staticCacheControl(at('/read/chapter-page.css?v=20261202'), 200, 'text/css')).toBeNull()

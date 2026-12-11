@@ -4,7 +4,7 @@ import { createListenReporter, LISTEN_REPORT_EVERY_SECONDS, LISTEN_REPORT_MAX_SE
 import { NARRATION_LISTEN_MAX_SECONDS } from './worker/routes/narration'
 import { gateLabAiAction } from './lab/labAccountPrompt'
 import * as funnelModule from './utils/funnel'
-import { createLibraryFunnel, BEAT_MS as LIBRARY_BEAT_MS } from '../public/lab/library_2/funnel.js'
+import { createLibraryFunnel, captureTouch, storedAttribution, BEAT_MS as LIBRARY_BEAT_MS } from '../public/lab/library_2/funnel.js'
 
 function harness(overrides: Partial<FunnelDeps> = {}) {
   const sent: Array<{ body: { deviceId: string; sessionId: string; surface: string; path: string; events: Array<{ name: string; props: Record<string, unknown> }> }; token: string | null }> = []
@@ -188,6 +188,21 @@ describe('library funnel client (public/lab/library_2/funnel.js)', () => {
     }
     return { deps, sent, clock }
   }
+
+  // 11 Dec 2026: an ad's landing on /library?book=… (the adult-classics campaign) kept no touch and sent no gclid.
+  it('keeps the landing\'s campaign touch on the device, in the reader\'s format, with the click id', () => {
+    const map = new Map<string, string>()
+    const store = { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => { map.set(k, v) } }
+    captureTouch(store, { search: '?book=odyssey&utm_source=google&utm_campaign=adult-classics&utm_term=odyssey&gclid=G-1&own=private', pathname: '/library', referrer: 'https://www.google.com/', now: '2026-12-11T10:00:00Z' })
+    const touch = { landing_path: '/library?book=odyssey', landing_referrer: 'https://www.google.com/', first_seen_at: '2026-12-11T10:00:00Z', last_seen_at: '2026-12-11T10:00:00Z', utm_source: 'google', utm_campaign: 'adult-classics', utm_term: 'odyssey', gclid: 'G-1' }
+    expect(storedAttribution(store)).toEqual({ first_touch: touch, last_touch: touch })
+    // A later visit with no tags and no referrer keeps the touch; a new campaign replaces the last touch only.
+    captureTouch(store, { search: '', pathname: '/library', referrer: '' })
+    expect(storedAttribution(store).last_touch).toEqual(touch)
+    captureTouch(store, { search: '?utm_campaign=nofear-shakespeare', pathname: '/library', referrer: '', now: '2026-12-12T10:00:00Z' })
+    expect(storedAttribution(store).first_touch).toEqual(touch)
+    expect(storedAttribution(store).last_touch).toEqual({ utm_campaign: 'nofear-shakespeare', landing_path: '/library', first_seen_at: '2026-12-11T10:00:00Z', last_seen_at: '2026-12-12T10:00:00Z' })
+  })
 
   it('records the pageview and landing_view once per tab session, then the visible time on hide', () => {
     const { deps, sent, clock } = libraryHarness()

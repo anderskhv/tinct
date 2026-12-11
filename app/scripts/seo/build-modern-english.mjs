@@ -21,7 +21,11 @@ const page = await import(pathToFileURL(rendererFile).href)
 rmSync(rendererFile, { force: true })
 
 const versioned = (path) => `${path}?v=${createHash('sha256').update(readFileSync(join(root, 'public', path))).digest('hex').slice(0, 10)}`
-const assets = { css: versioned('/lab/modern-english/modern-english.css'), js: versioned('/lab/modern-english/modern-english.js') }
+const assets = {
+  css: versioned('/lab/modern-english/modern-english.css'), js: versioned('/lab/modern-english/modern-english.js'),
+  // First-party landing analytics (src/seo/landingPageClient.ts), built to /read/landing.js by build-scene-pages.mjs.
+  analytics: versioned('/read/landing.js'),
+}
 // The English page and its Danish sibling (/nudansk, Anders 26 Nov 2026), from the same renderer.
 for (const [locale, file, list] of [['en', 'modern-english.html', page.modernEnglishBooks()], ['da', 'nudansk.html', page.nudanskBooks()]]) {
   writeFileSync(join(root, 'public', file), page.renderModernEnglishPage(assets, list, locale))

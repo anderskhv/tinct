@@ -13,15 +13,15 @@ import type { Session } from '@supabase/supabase-js'
 
 const reads = vi.hoisted(() => ({ analytics: 0, ads: 0 }))
 
-// The dashboard's own analytics read, and the Ads campaign report's (the one filtered by .eq on the
-// campaign), are counted apart: neither may reload on a token refresh.
+// The dashboard's own analytics read, and the Ads campaign report's (the one filtered by .not on the
+// campaign: rows that name any campaign), are counted apart: neither may reload on a token refresh.
 vi.mock('../services/supabase', () => {
   const query = () => {
     let ads = false
     const builder = {
       select: () => builder,
       gte: () => builder,
-      eq: () => { ads = true; return builder },
+      not: () => { ads = true; return builder },
       order: () => builder,
       limit: () => {
         if (ads) reads.ads += 1

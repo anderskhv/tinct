@@ -46,7 +46,7 @@ export const READER_CSS_PLACEHOLDER = '<!--tinct:reader-css-->'
  * Replaced at build time by the versioned address of a reading page asset (scripts/seo/build-scene-pages.mjs): the
  * scripts public/read/scene-*.js and the shared stylesheet public/read/chapter-page.css (readingPageCss()).
  */
-export const sceneAssetPlaceholder = (name: 'scene-page.js' | 'scene-layout.js' | 'chapter-page.css') => `__TINCT_SCENE_ASSET_${name}__`
+export const sceneAssetPlaceholder = (name: 'scene-page.js' | 'scene-layout.js' | 'chapter-page.css' | 'landing.js') => `__TINCT_SCENE_ASSET_${name}__`
 
 export interface EditionChapter { number: number; title: string; paragraphs: string[] }
 export interface Edition { chapters: EditionChapter[] }

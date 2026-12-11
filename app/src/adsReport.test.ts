@@ -6,7 +6,7 @@ vi.mock('./utils/funnel', () => ({
   trackFunnelOnce: (name: string, props?: unknown) => { tracked.push([name, props]) },
 }))
 const { gateLabAiAction, LAB_AI_ACTIONS_KEY, LAB_FREE_AI_ACTIONS } = await import('./lab/labAccountPrompt')
-const { adsReport, ADS_NOFEAR_CAMPAIGN } = await import('./utils/adsReport')
+const { adsReport, adsCampaigns, landingPage, ADS_NOFEAR_CAMPAIGN } = await import('./utils/adsReport')
 const { recordSignupAttribution, signupAttributionMetadata } = await import('./utils/signupAttribution')
 
 function memory(seed: Record<string, string> = {}) {
@@ -55,11 +55,11 @@ describe('the account keeps the campaign that brought it (attr_* metadata)', () 
 // Item 3: ads_nofear, grouped by keyword and by ad.
 describe('the ads_nofear report', () => {
   let at = 0
-  const row = (session: string, name: string, payload: Record<string, unknown> = {}, term = 'hamlet modern english', content = 'a-1', campaign = ADS_NOFEAR_CAMPAIGN) => ({
+  const row = (session: string, name: string, payload: Record<string, unknown> = {}, term = 'hamlet modern english', content = 'a-1', campaign = ADS_NOFEAR_CAMPAIGN, landing = '/read/hamlet/act-1-scene-5?utm_source=google') => ({
     event_type: name === 'pageview' ? 'pageview' : 'event',
     session_id: session,
     created_at: new Date(Date.UTC(2026, 11, 10, 10, 0, at++)).toISOString(),
-    payload: { ...(name === 'pageview' ? {} : { type: name }), device_id: `device-${session}`, ...payload, attribution: { last_touch: { utm_campaign: campaign, utm_term: term, utm_content: content } } },
+    payload: { ...(name === 'pageview' ? {} : { type: name }), device_id: `device-${session}`, ...payload, attribution: { last_touch: { utm_campaign: campaign, utm_term: term, utm_content: content, landing_path: landing } } },
   })
 
   it('landings, second scenes, AI actions, the guest limit and signups', () => {
@@ -79,5 +79,28 @@ describe('the ads_nofear report', () => {
     expect(report.total).toEqual({ key: 'All', landings: 3, secondScenePct: 33.3, aiActionsPerLanding: 0.7, guestLimitPct: 33.3, signups: 1, signupsPer100: 33.3 })
     expect(report.byTerm.map(line => [line.key, line.landings, line.secondScenePct, line.signups])).toEqual([['hamlet modern english', 2, 50, 1], ['no fear shakespeare', 1, 0, 0]])
     expect(report.byContent.map(line => [line.key, line.landings])).toEqual([['a-1', 2], ['b-2', 1]])
+  })
+
+  // 11 Dec 2026: the January campaign adult-classics lands on /library?book=…, /modern-english and a shelf hub; the
+  // panel compares every campaign side by side, then one campaign by keyword, ad and landing page.
+  it('compares campaigns side by side, and splits one by landing page', () => {
+    const adult = (session: string, name: string, landing: string, payload: Record<string, unknown> = {}) => row(session, name, payload, 'classics in modern english', 'c-1', 'adult-classics', landing)
+    const rows = [
+      row('n1', 'pageview', { book: 'hamlet', chapter: 5 }), row('n1', 'scene_view', { book_id: 'hamlet', chapter: 6 }),
+      adult('a1', 'pageview', '/library?book=odyssey&utm_source=google&gclid=G1'), adult('a1', 'scene_view', '/library?book=odyssey&utm_source=google&gclid=G1', { book_id: 'odyssey', chapter: 1 }), adult('a1', 'signup_completed', '/library?book=odyssey&utm_source=google&gclid=G1'),
+      adult('a2', 'pageview', '/library?book=beowulf&utm_source=google'),
+      adult('a3', 'pageview', '/modern-english?utm_source=google'), adult('a3', 'ai_action', '/modern-english?utm_source=google', { guest: true }),
+      adult('a4', 'pageview', '/read/shelf/stoics?utm_source=google'),
+      { ...row('x1', 'pageview'), payload: { attribution: { last_touch: { utm_source: 'newsletter' } } } },
+    ]
+    const campaigns = adsCampaigns(rows)
+    expect(campaigns.map(line => [line.key, line.landings, line.signups, line.aiActionsPerLanding])).toEqual([['adult-classics', 4, 1, 0.3], [ADS_NOFEAR_CAMPAIGN, 1, 0, 0]])
+    expect(campaigns[1].secondScenePct).toBe(100)
+    const adultReport = adsReport(rows, 'adult-classics')
+    expect(adultReport.byLanding.map(line => [line.key, line.landings, line.signups])).toEqual([
+      ['/library?book=beowulf', 1, 0], ['/library?book=odyssey', 1, 1], ['/modern-english', 1, 0], ['/read/shelf/stoics', 1, 0],
+    ])
+    expect(adsReport(rows).byLanding.map(line => line.key)).toEqual(['/read/hamlet/act-1-scene-5'])
+    expect(landingPage({})).toBe('(none)')
   })
 })

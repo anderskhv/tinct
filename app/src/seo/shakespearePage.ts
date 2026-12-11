@@ -166,7 +166,7 @@ export interface ShakespearePageAssets {
   about: string
   css: string
   js: string
-  /** The first-party analytics module (src/seo/landingPageClient.ts, built to /lab/shakespeare/landing.js). */
+  /** The first-party analytics module (src/seo/landingPageClient.ts, built to /read/landing.js). */
   analytics?: string
 }
 

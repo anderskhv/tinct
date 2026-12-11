@@ -56,6 +56,9 @@ async function browserScript(entry, format) {
 const scripts = {
   'scene-page.js': await browserScript('src/seo/scenePageClient.ts', 'esm'),
   'scene-layout.js': await browserScript('src/seo/sceneLayout.ts', 'iife'),
+  // The landing pages' first-party analytics (src/seo/landingPageClient.ts): /shakespeare, /modern-english and the
+  // shelf hubs send a pageview with the visitor's attribution touch, as the scene pages do (11 Dec 2026).
+  'landing.js': await browserScript('src/seo/landingPageClient.ts', 'esm'),
   // The reading pages' shared stylesheet (scene, chapter and Danish pages), linked rather than inlined in each page.
   'chapter-page.css': renderer.readingPageCss(),
 }

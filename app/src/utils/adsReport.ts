@@ -1,5 +1,6 @@
 /**
- * The Google Ads campaign report (`ads_nofear`; Google Ads brief, 10 Dec 2026), read from Tinct's own
+ * The Google Ads campaign report (`ads_nofear`; Google Ads brief, 10 Dec 2026; any campaign since 11 Dec, so
+ * `nofear-shakespeare` and the January `adult-classics` compare side by side), read from Tinct's own
  * analytics_events: no Google tag, no cookies. Every row carries the device's stored attribution touch
  * (payload.attribution.last_touch, utils/attribution.ts), so a row belongs to the campaign when that touch
  * names it, whatever page or session the row came from.
@@ -39,6 +40,8 @@ export interface AdsReport {
   total: AdsReportLine
   byTerm: AdsReportLine[]
   byContent: AdsReportLine[]
+  /** By the landing page of the session's touch (its path and book; the tags and the rest of the query left out). */
+  byLanding: AdsReportLine[]
 }
 
 type Touch = Record<string, unknown>
@@ -65,6 +68,21 @@ function deviceKey(row: AdsRow): string {
   return typeof device === 'string' && device ? device : row.session_id
 }
 
+/** The campaign a row belongs to: its stored touch's utm_campaign, or null. */
+export function campaignOf(row: AdsRow): string | null {
+  const campaign = lastTouch(row)?.utm_campaign
+  return typeof campaign === 'string' && campaign ? campaign : null
+}
+
+/** A touch's landing page: `/library?book=odyssey`, `/read/shelf/stoics`, `/modern-english`. */
+export function landingPage(touch: Touch): string {
+  const raw = typeof touch.landing_path === 'string' ? touch.landing_path : ''
+  if (!raw.startsWith('/')) return '(none)'
+  const url = new URL(raw, 'https://tinct.app')
+  const book = url.searchParams.get('book')
+  return url.pathname + (book ? `?book=${book}` : '')
+}
+
 const round1 = (value: number) => Math.round(value * 10) / 10
 const label = (value: unknown) => typeof value === 'string' && value ? value : '(none)'
 
@@ -73,14 +91,15 @@ export function adsReport(rows: AdsRow[], campaign = ADS_NOFEAR_CAMPAIGN): AdsRe
   const sorted = rows
     .filter(row => row.payload?.internal !== true && lastTouch(row)?.utm_campaign === campaign)
     .sort((a, b) => a.created_at.localeCompare(b.created_at))
-  type Session = { term: string; content: string; landed: boolean; scenes: Set<string>; ai: number; limit: boolean }
+  type Keys = { term: string; content: string; landing: string }
+  type Session = Keys & { landed: boolean; scenes: Set<string>; ai: number; limit: boolean }
   const sessions = new Map<string, Session>()
-  const signups = new Map<string, { term: string; content: string }>()
+  const signups = new Map<string, Keys>()
   for (const row of sorted) {
     const touch = lastTouch(row)!
     let session = sessions.get(row.session_id)
     if (!session) {
-      session = { term: label(touch.utm_term), content: label(touch.utm_content), landed: false, scenes: new Set(), ai: 0, limit: false }
+      session = { term: label(touch.utm_term), content: label(touch.utm_content), landing: landingPage(touch), landed: false, scenes: new Set(), ai: 0, limit: false }
       sessions.set(row.session_id, session)
     }
     const name = eventName(row)
@@ -89,10 +108,10 @@ export function adsReport(rows: AdsRow[], campaign = ADS_NOFEAR_CAMPAIGN): AdsRe
     if (scene) session.scenes.add(scene)
     if (name === 'ai_action') session.ai += 1
     if (name === 'anon_limit_reached') session.limit = true
-    if (name === 'signup_completed' && !signups.has(deviceKey(row))) signups.set(deviceKey(row), { term: label(touch.utm_term), content: label(touch.utm_content) })
+    if (name === 'signup_completed' && !signups.has(deviceKey(row))) signups.set(deviceKey(row), { term: label(touch.utm_term), content: label(touch.utm_content), landing: landingPage(touch) })
   }
   const landed = [...sessions.values()].filter(session => session.landed)
-  const line = (key: string, pick: (s: { term: string; content: string }) => boolean): AdsReportLine => {
+  const line = (key: string, pick: (s: Keys) => boolean): AdsReportLine => {
     const mine = landed.filter(pick)
     const landings = mine.length
     const signupCount = [...signups.values()].filter(pick).length
@@ -106,9 +125,17 @@ export function adsReport(rows: AdsRow[], campaign = ADS_NOFEAR_CAMPAIGN): AdsRe
       signupsPer100: landings ? round1(100 * signupCount / landings) : 0,
     }
   }
-  const keys = (field: 'term' | 'content') => [...new Set([...landed.map(s => s[field]), ...[...signups.values()].map(s => s[field])])]
-  const byField = (field: 'term' | 'content') => keys(field)
+  const keys = (field: keyof Keys) => [...new Set([...landed.map(s => s[field]), ...[...signups.values()].map(s => s[field])])]
+  const byField = (field: keyof Keys) => keys(field)
     .map(key => line(key, s => s[field] === key))
     .sort((a, b) => b.landings - a.landings || a.key.localeCompare(b.key))
-  return { total: line('All', () => true), byTerm: byField('term'), byContent: byField('content') }
+  return { total: line('All', () => true), byTerm: byField('term'), byContent: byField('content'), byLanding: byField('landing') }
+}
+
+/** Every campaign in `rows`, one line each (its total, keyed by the campaign), most landings first. */
+export function adsCampaigns(rows: AdsRow[]): AdsReportLine[] {
+  const names = [...new Set(rows.map(campaignOf).filter((name): name is string => !!name))]
+  return names
+    .map(name => ({ ...adsReport(rows, name).total, key: name }))
+    .sort((a, b) => b.landings - a.landings || a.key.localeCompare(b.key))
 }

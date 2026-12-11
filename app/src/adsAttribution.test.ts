@@ -62,8 +62,8 @@ describe('a Google Ads landing is recorded with its keyword (item 1)', () => {
 
   it('/shakespeare loads that script; the page\'s own script still calls nothing', () => {
     const build = readFileSync('scripts/seo/build-shakespeare.mjs', 'utf8')
-    expect(build).toContain("src/seo/landingPageClient.ts")
-    expect(build).toContain("analytics: versioned('/lab/shakespeare/landing.js')")
+    expect(build).toContain("analytics: versioned('/read/landing.js')")
+    expect(readFileSync('scripts/seo/build-scene-pages.mjs', 'utf8')).toContain("'landing.js': await browserScript('src/seo/landingPageClient.ts', 'esm')")
   })
 })
 
@@ -73,5 +73,16 @@ describe('the events behind the report (item 2)', () => {
     expect(FUNNEL_EVENT_NAMES.has('scene_view')).toBe(true)
     const [row] = buildAnalyticsRows({ deviceId: 'device-1234', sessionId: 'session-1234', surface: 'page', events: [{ name: 'ai_action', props: { guest: true, feature: 'chat' } }] }, 'ua', null)!
     expect(row.payload).toMatchObject({ type: 'ai_action', guest: true, feature: 'chat', surface: 'page' })
+  })
+})
+
+// 11 Dec 2026: a second campaign's touch replaced utm_campaign but kept the first campaign's keyword, ad and gclid.
+describe('a new campaign touch does not inherit the older campaign\'s tags', () => {
+  it('drops the older tags when the new touch has its own; a referrer-only visit keeps them', async () => {
+    const { withoutOlderCampaign } = await import('./utils/attribution')
+    const older = { utm_campaign: 'adult-classics', utm_term: 'odyssey', gclid: 'G-1', landing_path: '/library?book=odyssey', first_seen_at: 'x' }
+    expect(withoutOlderCampaign(older, { utm_campaign: 'nofear-shakespeare' })).toEqual({ landing_path: '/library?book=odyssey', first_seen_at: 'x' })
+    expect(withoutOlderCampaign(older, { landing_referrer: 'https://www.google.com/' })).toBe(older)
+    expect(withoutOlderCampaign(null, { utm_campaign: 'nofear-shakespeare' })).toBeNull()
   })
 })

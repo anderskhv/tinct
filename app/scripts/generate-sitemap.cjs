@@ -889,10 +889,14 @@ function loadLastmodState() {
   try { return JSON.parse(fs.readFileSync(LASTMOD_STATE, 'utf8')) } catch { return {} }
 }
 
+/** The versioned addresses of the reading and landing pages' shared script and stylesheet, which a code change rewrites. */
+const SHARED_ASSET_URL = /\/read\/(?:scene-[a-z]+\.js|landing\.js|chapter-page\.css)\?v=[0-9a-f]+/g
+
 function contentLastmod(state, next, loc, ...files) {
   const hash = require('crypto').createHash('sha256')
   for (const file of files) {
-    try { hash.update(fs.readFileSync(file)) } catch { hash.update(`missing:${path.basename(file)}`) }
+    // A page's own content; for HTML, not the shared landing script's address (11 Dec 2026).
+    try { hash.update(file.endsWith('.html') ? fs.readFileSync(file, 'utf8').replace(SHARED_ASSET_URL, '') : fs.readFileSync(file)) } catch { hash.update(`missing:${path.basename(file)}`) }
   }
   const digest = hash.digest('hex').slice(0, 16)
   const lastmod = state[loc]?.hash === digest ? state[loc].lastmod : BUILD_DATE
@@ -904,7 +908,7 @@ function contentLastmod(state, next, loc, ...files) {
 function sceneLastmod(state, next, loc, file) {
   let html = ''
   try { html = fs.readFileSync(file, 'utf8') } catch { html = `missing:${path.basename(file)}` }
-  const digest = require('crypto').createHash('sha256').update(html.replace(/\/read\/(?:scene-[a-z]+\.js|chapter-page\.css)\?v=[0-9a-f]+/g, '')).digest('hex').slice(0, 16)
+  const digest = require('crypto').createHash('sha256').update(html.replace(SHARED_ASSET_URL, '')).digest('hex').slice(0, 16)
   const lastmod = state[loc]?.hash === digest ? state[loc].lastmod : BUILD_DATE
   next[loc] = { hash: digest, lastmod }
   return lastmod
@@ -912,7 +916,7 @@ function sceneLastmod(state, next, loc, file) {
 
 /** As sceneLastmod, for a chapter page's HTML. */
 function textLastmod(state, next, loc, html) {
-  const digest = require('crypto').createHash('sha256').update(html.replace(/\/read\/(?:scene-[a-z]+\.js|chapter-page\.css)\?v=[0-9a-f]+/g, '').replace(/<link\b[^>]*href="\/assets\/[^"]+\.css"[^>]*>/g, '')).digest('hex').slice(0, 16)
+  const digest = require('crypto').createHash('sha256').update(html.replace(SHARED_ASSET_URL, '').replace(/<link\b[^>]*href="\/assets\/[^"]+\.css"[^>]*>/g, '')).digest('hex').slice(0, 16)
   const lastmod = state[loc]?.hash === digest ? state[loc].lastmod : BUILD_DATE
   next[loc] = { hash: digest, lastmod }
   return lastmod

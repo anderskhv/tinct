@@ -440,7 +440,8 @@ describe('worker SEO routing', () => {
     it('keeps signed-in readers on their library with the book in focus', async () => {
       const resp = await worker.fetch(new Request('https://tinct.app/read/wuthering-heights?utm_source=x', { headers: { Cookie: 'tinct_auth=1' } }), env as never, ctx)
       expect(resp.status).toBe(302)
-      expect(resp.headers.get('Location')).toBe('/library?book=wuthering-heights')
+      // The link's campaign tags go along (11 Dec 2026), so the library landing keeps its attribution.
+      expect(resp.headers.get('Location')).toBe('/library?book=wuthering-heights&utm_source=x')
     })
 
     it('gives the homepage one <h1>, about Tinct; the featured book is a section heading', async () => {
@@ -673,6 +674,51 @@ describe('worker static routing helpers', () => {
     expect(resp.status).toBe(403)
     expect(resp.headers.get('X-Robots-Tag')).toContain('noindex')
     expect(assetFetches).toBe(0)
+  })
+})
+
+// Paid traffic and shared links (11 Dec 2026): /read/hamlet?utm_source=google&gclid=… answered 302 to
+// /library?book=hamlet and the tags were gone, so the landing had no campaign. Every redirect on an ad or
+// shared-link path carries the request's query; the book named by the path wins over a `book` in the query.
+describe('redirects keep the campaign tags and share refs', () => {
+  const ADS = 'utm_source=google&utm_medium=cpc&utm_campaign=adult-classics&utm_term=odyssey+modern+english&utm_content=ad-1&gclid=EAIaIQ'
+  const go = async (path: string, cookie = '') => {
+    const resp = await worker.fetch(new Request(`https://tinct.app${path}`, { headers: cookie ? { Cookie: cookie } : {} }), routerEnv() as never, ctx)
+    return { status: resp.status, location: resp.headers.get('Location') }
+  }
+  const params = (location: string | null) => Object.fromEntries(new URL(location!, 'https://tinct.app').searchParams)
+
+  it('/read/{book} for a signed-in reader: the library with the book and every tag', async () => {
+    const { status, location } = await go(`/read/hamlet?${ADS}`, 'tinct_auth=1')
+    expect(status).toBe(302)
+    expect(location).toBe(`/library?book=hamlet&${ADS}`)
+  })
+
+  it('the book in the path wins over a book in the query; a share ref passes through unchanged', async () => {
+    const { location } = await go('/read/hamlet?book=macbeth&ref=hl-abc123&utm_source=x', 'tinct_auth=1')
+    expect(location).toBe('/library?book=hamlet&ref=hl-abc123&utm_source=x')
+    expect(params(location).ref).toBe('hl-abc123')
+  })
+
+  it('an in-app /read/{book} link keeps its own meaning, and the tags', async () => {
+    const detail = await go(`/read/odyssey?from=app&${ADS}`)
+    expect(detail.location).toBe(`/library?book=odyssey&view=book-detail&${ADS}`)
+    const chapter = await go(`/read/odyssey?chapter=4&edition=modern-en&compare=original-en&split=1&${ADS}`)
+    expect(chapter.location).toBe(`/reader?book=odyssey&edition=modern-en&chapter=4&${ADS}`)
+  })
+
+  it('an added book, a bare book link, the /notes link and a retired book page', async () => {
+    expect((await go(`/read/pd-pg-1672?${ADS}`)).location).toBe(`/library?book=pd-pg-1672&${ADS}`)
+    expect((await go(`/odyssey?${ADS}`)).location).toBe(`/library?book=odyssey&${ADS}`)
+    expect((await go('/notes?ref=hl-1&start=9.9')).location).toBe('/library?book=notes-from-underground&start=1.2&edition=modern-en&compare=original-en&direct=reader&ref=hl-1')
+    const retired = await go(`/read/odyssey/summary?${ADS}`)
+    expect(retired.status).toBe(301)
+    expect(retired.location).toBe(`/read/odyssey?${ADS}`)
+  })
+
+  it('no query, no change', async () => {
+    expect((await go('/read/hamlet', 'tinct_auth=1')).location).toBe('/library?book=hamlet')
+    expect((await go('/odyssey')).location).toBe('/library?book=odyssey')
   })
 })
 

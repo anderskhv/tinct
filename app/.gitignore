@@ -25,6 +25,7 @@ public/read/*/act-*-prologue.html
 public/read/*/prologue.html
 public/read/scene-page.js
 public/read/scene-layout.js
+public/read/landing.js
 # Chapter pages (in packs), their stylesheet and the shelf hubs, generated in prebuild by scripts/seo/build-chapter-pages.mjs
 public/seo/chapter-packs/
 # The Danish book, chapter and scene pages (/nudansk/{slug}, src/seo/danishPages.ts), in packs, from the same script
@@ -36,5 +37,4 @@ public/modern-english.html
 public/nudansk.html
 # The Shakespeare page, generated in prebuild by scripts/seo/build-shakespeare.mjs
 public/shakespeare.html
-public/lab/shakespeare/landing.js
 public/seo/book-pages/
