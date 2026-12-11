@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Margin reader, leather</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=block" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1440px;height:900px;overflow:hidden;background:#29292b url(cloth.jpg) center/cover fixed}
+:root{--ink:#1a1712;--meta:#6a6256;--accent:#1f4a5c;--hd:#e8e1d1;--hd-dim:#8f897f;--yours:#c29a2e;--ai:#9fb0b6}
+.hdr{position:absolute;top:0;left:0;width:1440px;height:56px;z-index:5;font:400 16px/56px "EB Garamond",serif;color:var(--hd)}
+.hdr .ctl{position:absolute;top:0;transition:none}
+.hdr .ttl{position:absolute;left:0;width:1440px;text-align:center}
+.hdr .bk{font-weight:600;font-size:17px} .hdr .chn{font-style:italic} .hdr .ed{font-size:13px;letter-spacing:.14em}
+.hdr .dot{color:var(--hd-dim);margin:0 7px}
+.mrs{position:absolute;top:56px;left:0;width:1440px;height:830px;overflow-y:scroll;scrollbar-width:none;
+  mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 16px),transparent)}
+.mrs::-webkit-scrollbar{display:none}
+.mrc{position:relative;padding-top:36px;padding-bottom:200px}
+.mpage{position:relative;margin-left:104px;width:984px;padding:84px 182px 56px;margin-bottom:28px;
+  background:url(paper.jpg) 0 0/984px auto repeat-y;
+  box-shadow:0 1px 2px rgba(0,0,0,.5),0 6px 22px rgba(0,0,0,.45)}
+.mpage.endsheet{padding-bottom:64px}
+/* leather: down the spine side and along the top of each sheet */
+.mpage::before{content:"";position:absolute;left:-10px;top:-7px;width:10px;bottom:0;background:url(leather.jpg) 0 0/400px auto;box-shadow:inset -1px 0 1px rgba(0,0,0,.5)}
+.mpage::after{content:"";position:absolute;left:-10px;top:-7px;right:0;height:7px;background:url(leather.jpg) 0 0/400px auto;box-shadow:inset 0 -1px 1px rgba(0,0,0,.5)}
+/* the paper's shade near the spine, as in the frames, plus a faint warm falloff at the outer edge */
+.shade{position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(90deg,rgba(60,45,25,.20),rgba(60,45,25,.07) 30px,rgba(60,45,25,0) 70px),
+  linear-gradient(270deg,rgba(60,45,25,.06),rgba(60,45,25,0) 24px)}
+.op{font:400 21.5px/1.5 "EB Garamond",serif;color:var(--ink);text-align:justify;hyphens:auto;font-kerning:normal}
+.op p{text-indent:1.2em} .op p.sd{font-style:italic;text-indent:0;padding-left:2.4em}
+.sp{font-variant:small-caps;letter-spacing:.05em;font-size:1.04em}
+.ch{text-align:center;margin-bottom:46px}
+.cn{font:600 32px/1.2 "EB Garamond",serif;letter-spacing:.08em;color:var(--ink)}
+.ct{font:italic 400 22px/1.4 "EB Garamond",serif;color:#3c372f;margin-top:10px}
+.cl{font:400 12.5px/1 "EB Garamond",serif;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-top:22px}
+.ast{font-size:15px;margin-right:6px;letter-spacing:0} .ast.big{font-size:22px;color:var(--accent);margin:0 0 14px}
+.end{text-align:center;margin-top:34px} .end .cl{margin-top:0}
+.u-ai{text-decoration:underline;text-decoration-color:var(--ai);text-underline-offset:4px;text-decoration-thickness:1px}
+.u-yours{text-decoration:underline;text-decoration-color:var(--yours);text-underline-offset:4px;text-decoration-thickness:1px}
+.mnotes{position:absolute;left:1118px;top:0;width:300px}
+.mn{position:absolute;left:0;width:300px;padding-left:16px}
+.mn .k{position:absolute;left:-24px;top:1px;width:16px;font:400 13px/1 "EB Garamond",serif;text-align:right}
+.mn .lb{font:400 10.5px/1 "EB Garamond",serif;letter-spacing:.18em;text-transform:uppercase;margin-bottom:8px}
+.mn .tx{font:400 16px/1.45 "EB Garamond",serif;color:#cfc8b8}
+.mn.ai .k,.mn.ai .lb{color:var(--ai)} .mn.ai .tx{color:#b9b3a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn.yours .k,.mn.yours .lb{color:var(--yours)} .mn.yours .tx{font-style:italic;color:#e3dccb}
+</style></head><body>
+<div class="hdr" id="hdr">
+  <div class="ctl" style="left:30px;font-size:22px">&#8592;</div>
+  <div class="ttl"><span class="bk">Romeo and Juliet</span><span class="dot">·</span><span class="chn" id="chn">Act 1, Scene 4 — A Street</span><span class="dot ctl2">·</span><span class="ed ctl2">ORIGINAL ∨</span></div>
+  <div class="ctl" style="left:1306px;font-size:15px">&#9654;</div>
+  <div class="ctl" style="left:1352px;font-size:19px">Aa</div>
+  <div class="ctl" style="left:1400px;font-size:19px">t</div>
+</div>
+<div class="mrs" id="mrs"><div class="mrc" id="mrc"><section class="mpage endsheet"><div class="ch"><div class="cn">ACT 1, SCENE 4.</div><div class="ct">A Street.</div><div class="cl"><span class="ast">⁂</span> primer · summary</div></div><div class="op"><p class="sd">[Enter Romeo, Mercutio, Benvolio, with five or six Maskers;]</p><p class="sd">Torch-bearers and others.</p><p><span class="sp">Romeo.</span> What, shall this speech be spoke for our excuse? Or shall we on without apology?</p><p><span class="sp">Benvolio.</span> The date is out of such prolixity: We’ll have no Cupid hoodwink’d with a scarf, Bearing a Tartar’s painted bow of lath, Scaring the ladies like a crow-keeper; Nor no without-book prologue, faintly spoke After the prompter, for our entrance: But let them measure us by what they will, We’ll measure them a measure, and be gone.</p><p><span class="sp">Romeo.</span> Give me a torch, I am not for this ambling; Being but heavy I will bear the light.</p><p><span class="sp">Mercutio.</span> Nay, gentle Romeo, we must have you dance.</p><p><span class="sp">Romeo.</span> Not I, believe me, you have dancing shoes, With nimble soles, I have a soul of lead So stakes me to the ground I cannot move.</p><p><span class="sp">Mercutio.</span> You are a lover, borrow Cupid’s wings, And soar with them above a common bound.</p><p><span class="sp">Romeo.</span> I am too sore enpierced with his shaft To soar with his light feathers, and so bound, I cannot bound a pitch above dull woe. Under love’s heavy burden do I sink.</p><p><span class="sp">Mercutio.</span> And, to sink in it, should you burden love; Too great oppression for a tender thing.</p><p><span class="sp">Romeo.</span> Is love a tender thing? It is too rough, Too rude, too boisterous; and it pricks like thorn.</p><p><span class="sp">Mercutio.</span> If love be rough with you, be rough with love; Prick love for pricking, and you beat love down. Give me a case to put my visage in: [<i>Putting on a mask.</i>] A visor for a visor. What care I What curious eye doth quote deformities? Here are the beetle-brows shall blush for me.</p><p><span class="sp">Benvolio.</span> Come, knock and enter; and no sooner in But every man betake him to his legs.</p><p><span class="sp">Romeo.</span> A torch for me: let wantons, light of heart, Tickle the senseless rushes with their heels; For I am proverb’d with a grandsire phrase, I’ll be a candle-holder and look on, The game was ne’er so fair, and I am done.</p><p><span class="sp">Mercutio.</span> Tut, dun’s the mouse, the constable’s own word: If thou art dun, we’ll draw thee from the mire Or save your reverence love, wherein thou stickest Up to the ears. Come, we burn daylight, ho.</p><p><span class="sp">Romeo.</span> Nay, that’s not so.</p><p><span class="sp">Mercutio.</span> I mean sir, in delay We waste our lights in vain, light lights by day. Take our good meaning, for our judgment sits Five times in that ere once in our five wits.</p><p><span class="sp">Romeo.</span> And we mean well in going to this mask; But ’tis no wit to go.</p><p><span class="sp">Mercutio.</span> Why, may one ask?</p><p><span class="sp">Romeo.</span> I dreamt a dream tonight.</p><p><span class="sp">Mercutio.</span> And so did I.</p><p><span class="sp">Romeo.</span> Well what was yours?</p><p><span class="sp">Mercutio.</span> That dreamers often lie.</p><p><span class="sp">Romeo.</span> In bed asleep, while they do dream things true.</p><p><span class="sp">Mercutio.</span> O, then, I see Queen Mab hath been with you. She is the fairies’ midwife, and she comes In shape no bigger than an agate-stone On the fore-finger of an alderman, Drawn with a team of little atomies Over men’s noses as they lie asleep: Her waggon-spokes made of long spinners’ legs; The cover, of the wings of grasshoppers; Her traces, of the smallest spider’s web; The collars, of the moonshine’s watery beams; Her whip of cricket’s bone; the lash, of film; Her waggoner, a small grey-coated gnat, Not half so big as a round little worm Prick’d from the lazy finger of a maid: Her chariot is an empty hazelnut, Made by the joiner squirrel or old grub, Time out o’ mind the fairies’ coachmakers. And in this state she gallops night by night Through lovers’ brains, and then they dream of love; O’er courtiers’ knees, that dream on curtsies straight; O’er lawyers’ fingers, who straight dream on fees; O’er ladies’ lips, who straight on kisses dream, Which oft the angry Mab with blisters plagues, Because their breaths with sweetmeats tainted are: Sometime she gallops o’er a courtier’s nose, And then dreams he of smelling out a suit; And sometime comes she with a tithe-pig’s tail, Tickling a parson’s nose as a lies asleep, Then dreams he of another benefice: Sometime she driveth o’er a soldier’s neck, And then dreams he of cutting foreign throats, Of breaches, ambuscados, Spanish blades, Of healths five fathom deep; and then anon Drums in his ear, at which he starts and wakes; And, being thus frighted, swears a prayer or two, And sleeps again. This is that very Mab That plats the manes of horses in the night; And bakes the elf-locks in foul sluttish hairs, Which, once untangled, much misfortune bodes: This is the hag, when maids lie on their backs, That presses them, and learns them first to bear, Making them women of good carriage: This is she,—</p><p><span class="sp">Romeo.</span> Peace, peace, Mercutio, peace, Thou talk’st of nothing.</p><p><span class="sp">Mercutio.</span> True, I talk of dreams, Which are the children of an idle brain, Begot of nothing but vain fantasy, Which is as thin of substance as the air, And more inconstant than the wind, who woos Even now the frozen bosom of the north, And, being anger’d, puffs away from thence, Turning his side to the dew-dropping south.</p><p><span class="sp">Benvolio.</span> This wind you talk of blows us from ourselves: Supper is done, and we shall come too late.</p><p><span class="sp">Romeo.</span> I fear too early: for my mind misgives Some consequence yet hanging in the stars, Shall bitterly begin his fearful date With this night’s revels; and expire the term Of a despised life, clos’d in my breast By some vile forfeit of untimely death. But he that hath the steerage of my course Direct my suit. On, lusty gentlemen!</p><p><span class="sp">Benvolio.</span> Strike, drum.</p><p class="sd">[Exeunt.]</p></div><div class="end"><div class="ast big">⁂</div><div class="cl">summary · next chapter →</div></div></section><section class="mpage"><div class="ch"><div class="cn">ACT 1, SCENE 5.</div><div class="ct">A Hall in Capulet&#x27;s House.</div><div class="cl"><span class="ast">⁂</span> primer · summary</div></div><div class="op"><p class="sd">Musicians waiting. Enter Servants.</p><p><span class="sp">First Servant.</span> Where’s Potpan, that he helps not to take away? He shift a trencher! He scrape a trencher!</p><p><span class="sp">Second Servant.</span> When good manners shall lie all in one or two men’s hands, and they unwash’d too, ’tis a foul thing.</p><p><span class="sp">First Servant.</span> Away with the join-stools, remove the court-cupboard, look to the plate. Good thou, save me a piece of marchpane; and as thou loves me, let the porter let in Susan Grindstone and Nell. Antony and Potpan!</p><p><span class="sp">Second Servant.</span> Ay, boy, ready.</p><p><span class="sp">First Servant.</span> You are looked for and called for, asked for and sought for, in the great chamber.</p><p><span class="sp">Second Servant.</span> We cannot be here and there too. Cheerly, boys. Be brisk awhile, and the longer liver take all.</p><p class="sd">[Exeunt.]</p><p class="sd">[Enter Capulet, &amp;c. with the Guests and Gentlewomen to the Maskers.]</p><p><span class="sp">Capulet.</span> Welcome, gentlemen, ladies that have their toes Unplagu’d with corns will have a bout with you. Ah my mistresses, which of you all Will now deny to dance? She that makes dainty, She I’ll swear hath corns. Am I come near ye now? Welcome, gentlemen! I have seen the day That I have worn a visor, and could tell A whispering tale in a fair lady’s ear, Such as would please; ’tis gone, ’tis gone, ’tis gone, You are welcome, gentlemen! Come, musicians, play. A hall, a hall, give room! And foot it, girls.</p><p class="sd">[Music plays, and they dance.]</p><p><span class="sp">Capulet.</span> More light, you knaves; and turn the tables up, And quench the fire, the room is grown too hot. Ah sirrah, this unlook’d-for sport comes well. Nay sit, nay sit, good cousin Capulet, For you and I are past our dancing days; How long is’t now since last yourself and I Were in a mask? CAPULET’S COUSIN. By’r Lady, thirty years.</p></div></section><div class="mnotes" id="mnotes"></div></div></div>
+<script>
+// paper shade layer in every sheet
+document.querySelectorAll('.mpage').forEach(s => { const d = document.createElement('div'); d.className = 'shade'; s.prepend(d); });
+// two notes, each level with its passage (note top = top of the passage's first line box - 2px)
+const NOTES = [
+  {find: 'Queen Mab', cls: 'ai', lb: 'explain', tx: 'Mercutio’s fairy queen, tiny as an agate stone, who drives through sleepers’ brains and brings them the dreams they wish for.'},
+  {find: 'Some consequence yet hanging in the stars', cls: 'yours', lb: 'your note', tx: 'Romeo feels the ending coming before the party even starts.'},
+];
+function mark(find, cls) {
+  const w = document.createTreeWalker(document.querySelector('.mpage'), NodeFilter.SHOW_TEXT);
+  let n; while ((n = w.nextNode())) { const i = n.data.indexOf(find); if (i >= 0) {
+    const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + find.length);
+    const s = document.createElement('span'); s.className = 'u-' + cls; r.surroundContents(s); return s; } }
+}
+document.fonts.ready.then(() => {
+  const col = document.getElementById('mnotes'), base = document.getElementById('mrc').getBoundingClientRect().top;
+  NOTES.forEach((nt, i) => { const s = mark(nt.find, nt.cls); const top = s.getClientRects()[0].top - base - 2;
+    const d = document.createElement('div'); d.className = 'mn ' + nt.cls; d.style.top = top + 'px';
+    d.innerHTML = `<div class="k">${i + 1}</div><div class="lb">${nt.lb}</div><div class="tx">${nt.tx}</div>`; col.appendChild(d); });
+  window.READY = true;
+});
+// quiet: 0 = lit, 1 = quiet (M-09): controls fade out, the title dims
+window.setQuiet = q => { document.querySelectorAll('.hdr .ctl,.hdr .ctl2').forEach(e => e.style.opacity = 1 - q);
+  const t = document.querySelector('.hdr .ttl'); t.style.opacity = 1 - .55 * q; };
+</script></body></html>

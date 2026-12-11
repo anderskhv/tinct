@@ -85,7 +85,7 @@ ffmpeg -framerate 60 -i fr600/%05d.png -c:v libx264 -crf 18 -pix_fmt yuv420p -mo
 
 ## Round 5: single page (`single/`)
 
-The owner asked for a single-page view in the same style: the layout the redesign uses on a phone held upright, a tablet held upright and a narrow desktop window.
+The owner asked for a single-page view in the same style. These are the redesign's **paged** one-page layouts: phone upright, tablet upright and a narrow desktop window (DESIGN-RULES 4.2, 4.3, 4.5; MOTION M-07). The **scrolling** single column, the margin reader, is round 6.
 
 | File | What it shows |
 |---|---|
@@ -104,4 +104,27 @@ python3 -I geom1.py photos/phone-2.jpg geom/phone-2.json
 ./page.sh phone-2 40 0 3            # comp/phone-2-p1.jpg .. p3.jpg
 ./page.sh tablet-1 58 0 1
 python3 -I turn1.py geom/phone-2.json photos/phone-2.jpg fr320 320 comp/phone-2-p1.jpg comp/phone-2-p2.jpg comp/phone-2-p3.jpg
+```
+
+## Round 6: the scrolling single column (`scroll/`)
+
+The owner pointed out that the single-column view scrolls. In the redesign that is the margin reader (DESIGN-RULES 6; MOTION M-08): the default layout on a wide desktop window, and the layout of a phone held sideways. It is one native scroll through the whole book, with each chapter on its own sheet and a notes column on the right. Nothing is animated while the reader scrolls.
+
+| File | What it shows |
+|---|---|
+| `scroll/19-scroll-reading.jpg` | Reading mid-scene, header quiet, an Explain note level with its passage (1440×900 at 2×) |
+| `scroll/20-scroll-chapter-sheets.jpg` | The end of Act 1 Scene 4 (chapter-end line) and the next sheet, Scene 5, below it; header lit, your note in gold |
+| `scroll/21-scroll-video.mp4` | About 12 s: four trackpad flicks with native-style momentum from mid-scene to the next sheet; the header goes quiet after 24px down (`240 ms`) and returns at the chapter-end line (`140 ms`), per M-09 (1920×1200, 60 fps) |
+
+- **Geometry is the frame's** (`tokens/measurements.md`, "Margin reader: 1440 x 900"): header 56px; sheet x 104, width 984, padding 84/182/56 (64 on a sheet that ends a chapter); text 620px from x 286 in EB Garamond 21.5px, line height 1.5; 28px between sheets; notes column x 1118, width 300.
+- **Materials.** Three Grok photographs, flattened and graded (`textures.py`): paper as a strip that tiles downwards (graded to the round 3 page colour), navy leather for the border down the spine side and along the top of each sheet (rule 6.4), dark slate linen for the room. The sheet casts a soft shadow on the cloth and darkens slightly toward the spine.
+- **Changes from the frames.** The room is dark cloth instead of `#e4ddcd`, so the header and the notes column are set light on dark. The top and bottom fades of the scroll area are shortened to 12px and 16px, because a long fade reads as a dark band on a dark room.
+- **No warping.** The paper here is flat, so this view needs no picture of the text. It is plain HTML and CSS: three background images (about 2 MB as JPEG at this size, much less as WebP) over live text. It scrolls natively and costs the same as the current margin reader. `scroll.html` is the working page.
+
+```
+cd scroll
+python3 -I textures.py
+python3 -I make.py ../../../../app/public/data/editions/romeo-and-juliet-original-en.json scroll.html
+node still.cjs 19.png "Queen Mab hath@330" 1 2
+node rec.cjs fr && ffmpeg -framerate 60 -i fr/%05d.jpg -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart 21-scroll-video.mp4
 ```
