@@ -168,3 +168,16 @@ The owner sent a screenshot of the two-page spread and asked for a version where
 ```
 python3 -I swap.py 27-before-spread.png ../flat/photos/navy-2.jpg 28-after-spread-leather-book.png
 ```
+
+### Round 8b: the margin reader, same treatment
+
+| File | What it is |
+|---|---|
+| `spread-swap/29-before-margin-reader.jpg` | The owner's screenshot of the margin reader (the Bible, Genesis 1; 2419×1512) |
+| `spread-swap/30-after-margin-reader-leather.png` | The same screenshot with the photographed materials on the sheet |
+
+`swapmr.py`: the sheet's flat paper becomes the photographed paper (round 6 texture, the round 3 page colour); the screenshot's own spine shade and its fade into the room at the bottom are kept (modelled per column and per row and re-applied). The border keeps this book's binding colour (the Bible's oxblood) and takes the grain of the photographed leather. Everything on the sheet is the screenshot's own, multiplied in. Room, header and layout are untouched.
+
+```
+python3 -I swapmr.py 29-before-margin-reader.jpg ../scroll/paper.jpg ../scroll/leather.jpg 30-after-margin-reader-leather.png
+```
