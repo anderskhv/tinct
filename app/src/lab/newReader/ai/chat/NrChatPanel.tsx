@@ -436,11 +436,12 @@ export function NrChatPanel(props: NrChatPanelProps) {
   }
   if (place === 'dock') {
     const x = Math.max(0, size.width - NR_DOCK_WIDTH)
-    // A column under the bar, not a panel hanging from it: no join, a straight left edge, from under the bar's hairline
-    // to the window's foot.
+    // A column hanging from the bar (owner ruling 11 Dec 2026, "Option 1 alt, ending at page bottom"): flush with the
+    // window's right edge, the concave join on its left (rule 9.2b), ending level with the book's bottom edge.
     return <div className="nr-panel-layer" data-nr-from="line" data-nr-chat-place="dock" ref={dockRef}>
       <div className="nr-panel is-desktop is-flush-right is-docked" data-testid="nr-panel" data-panel="chat" role="dialog" aria-label={t('menu.chat')}
         style={{ left: x, width: size.width - x }}>
+        <span className="nr-panel-join is-left" data-testid="nr-panel-join" aria-hidden="true" />
         <div className="nr-panel-body">{body}</div>
       </div>
     </div>

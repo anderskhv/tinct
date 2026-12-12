@@ -186,8 +186,17 @@ function rebuild(wrap: HTMLElement) {
   for (const root of textRoots(wrap)) build(root)
 }
 
+/** Where the docked chat column ends: level with the book's bottom edge (its board, or Dark's paper block), as a
+ *  distance from the window's foot. The dock moves the book only sideways, so the edge is the same open or closed. */
+function setFoot(root: HTMLElement, wrap: HTMLElement) {
+  const edge = wrap.querySelector<HTMLElement>('.nr-book > .nr-cloth') ?? wrap
+  const bottom = edge.getBoundingClientRect().bottom
+  root.style.setProperty('--nr-dock-bottom', `${Math.max(0, Math.round(window.innerHeight - bottom))}px`)
+}
+
 function setVars(root: HTMLElement, wrap: HTMLElement, open: boolean) {
   const style = root.style
+  setFoot(root, wrap)
   if (!open) {
     style.setProperty('--nr-dock-s', '1')
     style.setProperty('--nr-dock-dx', '0px')
@@ -307,7 +316,7 @@ export function nrBookDockRelease() {
   current.observer?.disconnect()
   window.removeEventListener('resize', current.onResize)
   current.root.removeAttribute('data-nr-chat-dock')
-  for (const name of ['--nr-dock-s', '--nr-dock-dx', '--nr-dock-prev', '--nr-dock-next', '--nr-dock-foot', '--nr-dock-ms']) current.root.style.removeProperty(name)
+  for (const name of ['--nr-dock-bottom', '--nr-dock-s', '--nr-dock-dx', '--nr-dock-prev', '--nr-dock-next', '--nr-dock-foot', '--nr-dock-ms']) current.root.style.removeProperty(name)
   for (const layer of current.wrap.querySelectorAll('.nr-dock-lines')) layer.remove()
 }
 

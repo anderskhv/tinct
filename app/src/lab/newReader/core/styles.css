@@ -229,14 +229,53 @@
   visibility: hidden;
   transition: opacity 160ms ease, visibility 0s linear 160ms;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-line { height: 42px; gap: 8px; min-width: 0; flex: 0 1 auto; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title { font: 600 17px var(--nr-font-book); line-height: normal; flex: none; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-dot { color: var(--nr-meta); font: 400 16px var(--nr-font-book); }
+/* The chapter leads; the title gives way first (owner ruling, Anders, 11 Dec 2026, on Notes from Underground: "more
+   'Notes From...' and then more space for chapter"; DESIGN-RULES.md 7.1). The order and the type stay: title · pill.
+   Lit, the pill never shrinks: it may take the whole line but the title's least room and the dot's
+   (--nr-phone-title-least: the title's first word with "…" or 48 px, whichever is smaller, set by NrHeader; owner
+   ruling, Anders, 11 Dec 2026: "Notes…" before the chapter is cut), and its name is cut a word at a time only past that
+   (NrHeader); the title takes what is left, cut with "…". Quiet, nothing moves: NrHeader holds the title at the width it had lit (`data-title-held`), the hidden ▶ and t
+   leave the flow where they stood, and the pill's box stays as it is while the line counts it shorter by its hidden ∨,
+   the ∨'s gap and its right padding (--nr-phone-pill-tail): the room they give back goes to the chapter's name, so a
+   name cut while lit reads further, or whole, while reading. The lit bar may cut more; it never jumps. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone { --nr-phone-title-least: 48px; --nr-phone-dot-room: 19px; --nr-phone-pill-tail: 42px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-line { height: 42px; gap: 8px; min-width: 0; flex: 1 1 0%; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title {
+  font: 600 17px var(--nr-font-book);
+  line-height: normal;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: left;
+  position: relative;
+}
+/* A title too long for its box is cut in the text itself, at the last letter that fits with no space before the "…"
+   (NrHeader cutTitle; never the browser's letter-by-letter "Notes …"). The full title stays the button's text and
+   sets its width, unseen; the cut is drawn over it. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title[data-shown] .nr-header-title-text { color: transparent; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title[data-shown]::after {
+  content: attr(data-shown);
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-dot { color: var(--nr-meta); font: 400 16px var(--nr-font-book); flex: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-header-icons { position: absolute; right: 22px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-header-pill { margin-right: calc(-1 * var(--nr-phone-pill-tail)); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet:not([data-title-held]) .nr-header-pill {
+  max-width: calc(100% - var(--nr-phone-title-least) - var(--nr-phone-dot-room) + var(--nr-phone-pill-tail));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet[data-title-held] .nr-header-title { flex: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet[data-title-held] .nr-header-pill { flex: 0 1 auto; max-width: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill {
   display: flex;
   gap: 18px;
   align-items: center;
+  flex: none;
   min-width: 0;
+  max-width: calc(100% - var(--nr-phone-title-least) - var(--nr-phone-dot-room));
   padding: 4px 14px;
   border-radius: var(--nr-r-pill);
   background: var(--nr-bubble-pill, rgba(32,26,19,.07));
@@ -253,6 +292,15 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-play { display: flex; align-items: center; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-play svg { display: block; width: 15px; height: 15px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t { font: 500 19px var(--nr-font-book); line-height: normal; position: relative; }
+/* The smallest phones (Anders's iPhone, 308 px; owner ruling 11 Dec 2026): a slightly closer bar, so "Notes… · Part 1,
+   Chapter 1 ∨ ▶ t" fits lit. The pill's inner gap and padding, the line's gaps and the icons' gap close up a little;
+   the type does not change. */
+@media (max-width: 340px) {
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone { --nr-phone-dot-room: 15px; --nr-phone-pill-tail: 31px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-line { gap: 6px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill { gap: 10px; padding: 4px 12px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-icons { gap: 20px; }
+}
 /* The t's tap target (owner, 11 Dec 2026, on a real iPhone: "needed several presses"): an invisible 44 × 53 px area round
    the glyph, wider towards the screen's edge, so a thumb anywhere near the t opens the menu; the glyph does not move. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t::before { content: ''; position: absolute; inset: -14px -20px -14px -16px; z-index: 1; }
@@ -422,7 +470,7 @@
   position: fixed;
   left: 0;
   right: 0;
-  top: calc(100vh - 43px);
+  top: calc(var(--lab-vvh, 100svh) - 43px);
   height: 17px;
   z-index: 3;
   display: flex;
@@ -986,11 +1034,15 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
      more below them: production's clearance the paginators keep at a page's foot (LAB_OVERFLOW_CLEAR_PX).
      Owner ruling 10 Dec 2026 ("looks like there could be a few more lines on each page - we want to use the screen real
      estate we have"): the block starts 10 px under the bar (it was 20) and runs to 12 px above the progress line (which
-     stands at H − 43; it was 62 px above it), so a page holds about two lines more at the same type size. */
+     stands at H − 43; it was 62 px above it), so a page holds about two lines more at the same type size.
+     H is the visible window (--lab-vvh, the shell's own height), never 100vh: on iOS Safari 100vh is the large
+     viewport, toolbars retracted, so the page was laid out a few lines taller than the reader sees, the slide showed
+     those lines and the page then lost them as it landed (owner, 11 Dec 2026: "the last lines appearing and
+     disappearing"; scripts/check-new-reader-phone-lastline.mjs). */
   --nr-phone-top: 52px;
   --nr-phone-bottom: 55px;
   --nr-phone-line: calc(var(--nr-text-phone-line) * var(--nr-scale) * var(--lab-line-height, 1.48) / 1.48);
-  --nr-phone-block: round(down, calc(100vh - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom)), var(--nr-phone-line));
+  --nr-phone-block: round(down, calc(var(--lab-vvh, 100svh) - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom)), var(--nr-phone-line));
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] {
   position: fixed;

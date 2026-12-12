@@ -712,10 +712,22 @@ jobs:
       - name: The phone's page turns land on exact pages (7.1c)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-exact-turns.mjs
+      # Owner, 11 Dec 2026, iPhone Safari: "the last lines appearing and disappearing"; "bottom should be same color as
+      # the rest". Safari's 100vh (the large viewport) taller than the window: pages fit the window, the slide shows the
+      # page that stays, nothing under the page is another shade.
+      - name: The phone's last lines stay through a turn; the foot is the page's paper
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-phone-lastline.mjs
       # Owner, 11 Dec 2026, on a real iPhone: "you can't highlight across a page boundary" (DESIGN-RULES.md 11.4a).
       - name: A phone highlight runs across a page boundary as one range (11.4a)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-cross-page-highlight.mjs
+      # Owner ruling, Anders, 11 Dec 2026, on Notes from Underground ("Notes from Underground · Part…"): "more 'Notes
+      # From...' and then more space for chapter". At 390, 360, 340 and 308 px, lit and quiet, the chapter reads whole and the title
+      # gives way, nothing overlaps and nothing moves between lit and quiet (DESIGN-RULES.md 7.1).
+      - name: The phone's top bar puts the chapter first (7.1)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-phone-header.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/phone-header
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') }}
         working-directory: .

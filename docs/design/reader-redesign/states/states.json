@@ -56789,11 +56789,11 @@
    ],
    "copy_rulings": [
     "\"⁂ primer · summary\" under every chapter head.",
-    "Pill \"3 · A Case of… ∨\" (rule 7.1)."
+    "Pill \"3 · A Case of Identity ∨\", the short title cut first, \"Sherlock Ho…\" (rule 7.1; owner ruling, Anders, 11 Dec 2026)."
    ],
    "content": [
     "Sherlock Holmes",
-    "3 · A Case of…",
+    "3 · A Case of Identity",
     "THE ADVENTURES OF SHERLOCK HOLMES",
     "CHAPTER 3.",
     "A Case of Identity.",
@@ -56802,7 +56802,7 @@
    "changes": [
     "A long book title breaks onto two centred lines at a word boundary, balanced; it is never shrunk or truncated on the page.",
     "Top bar: the book title is its short form, \"Sherlock Holmes\", from the `short` entry of the display-title table (`../build/DATA.md` § 9). A book with no `short` entry shows its title, cut with \"…\" where the bar is too narrow (designer default).",
-    "Pill: number first, then the name, truncating the name only: \"3 · A Case of… ∨\" (../DESIGN-RULES.md 7.1). The frame's pill has no number; the rule wins."
+    "Pill: number first, then the name, whole: \"3 · A Case of Identity ∨\"; the book's short title gives way first, \"Sherlock Ho…\" (../DESIGN-RULES.md 7.1; owner ruling, Anders, 11 Dec 2026: the chapter leads). The frame's pill has no number; the rule wins."
    ],
    "data_needs": [
     "none",
@@ -56847,7 +56847,7 @@
     },
     {
      "shows": "Phone pill \"A Case of Id… ∨\" with no number",
-     "build": "\"3 · A Case of… ∨\"",
+     "build": "\"3 · A Case of Identity ∨\", the book's short title cut first: \"Sherlock Ho… · 3 · A Case of Identity ∨\" (owner ruling, Anders, 11 Dec 2026: the chapter leads)",
      "rule": "rule 7.1"
     }
    ]

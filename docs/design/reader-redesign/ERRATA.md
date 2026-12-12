@@ -76,7 +76,7 @@ The compare script must not fail a frame for a difference listed here. `build/CO
 | F298, F299 | Edition label "Tinct Modern English · AI" | "modern english · ai" | 15.6 |
 | F301–F303 | "135 chapters · 41 highlights · 12 notes · 9 hours listened" | The chapter count is the number of entries in the edition's contents (the fixture's Moby-Dick: "136 chapters"). "9 hours listened" stands only when production records listening time for the book and the figure is above zero | 15.10 |
 | F339, F340 | Header and pill "Book 17 — Telemachus and his mother meet…"; F340 sets the argument in five lines | "Book 17" alone (phone pill "Book 17 ∨"); the argument shows two lines, then "…", and opens on a click | 16.3 |
-| F341 | Phone pill "A Case of Id… ∨" with no number | "3 · A Case of… ∨" | 7.1 |
+| F341 | Phone pill "A Case of Id… ∨" with no number | "3 · A Case of Identity ∨", the book's short title cut first: "Sherlock Ho… · 3 · A Case of Identity ∨" (owner ruling, Anders, 11 Dec 2026: the chapter leads) | 7.1 |
 | F345 | Phone foot "1 / 8 of letter · 0%" | "page 1 of 8 · 0% of letter" | 7.3 |
 | F329 | Phone foot "1 / 15" in free mode | "page 1 of 15 · 0% of chapter", at the right of the "ORIGINAL · MODERN" band | 7.3 |
 | F327 | Free mode header still shows "· original · 1851 ∨" | No edition part in free mode; the switch "original · modern · both" names the edition. The header string that remains is centred as a whole, like every header string | `states/NEW-BEHAVIOUR.md` N-66 (designer default) |

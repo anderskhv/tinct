@@ -171,19 +171,19 @@
    }
   },
   {
-   "name": "chat [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a]",
+   "name": "chat: from under the bar to the book's bottom edge (858 at 900 high, the board's foot) [owner ruling 11 Dec 2026, Anders: \"Option 1 alt, ending at page bottom\": the docked chat hangs from the bar (9.2a, 10.4a)]",
    "selector": "[data-testid=\"nr-chat\"]",
    "box": {
     "x": 1160,
     "y": 56,
     "width": 280,
-    "height": 844
+    "height": 802
    }
   },
   {
-   "name": "no join: the chat column stands under the bar, no seam [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a]",
+   "name": "the concave join on the column's left (rule 9.2b) [owner ruling 11 Dec 2026, Anders: \"Option 1 alt, ending at page bottom\": the docked chat hangs from the bar (9.2a, 10.4a)]",
    "selector": "[data-testid=\"nr-panel-join\"]",
-   "count": 0
+   "count": 1
   },
   {
    "name": "dot between book title and chapter",
@@ -204,18 +204,18 @@
    }
   },
   {
-   "name": "top bar closed beside the docked chat: not painted, the room shows through [owner rulings 11 Dec 2026, merged in release/bundle-11dec: the docked chat is no panel from the bar (10.4a), so the bar is closed (9.2a)]",
+   "name": "top bar in the column's colour while chat is docked: bar and column one surface (rules 9.2a, 9.2c) [owner ruling 11 Dec 2026, Anders: \"Option 1 alt, ending at page bottom\": the docked chat hangs from the bar (9.2a, 10.4a)]",
    "selector": "[data-testid=\"nr-header\"]",
    "style": {
-    "background-color": "rgba(0, 0, 0, 0)"
+    "background-color": "token:nr-bar"
    }
   },
   {
-   "name": "panel paper, same colour as the bar (rule 9.2c) [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a]",
+   "name": "panel paper, same colour as the bar (rule 9.2c) [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 11 Dec 2026, Anders: \"Option 1 alt, ending at page bottom\": the docked chat hangs from the bar (9.2a, 10.4a)] foot corner rounded away from the window edge (9.2b)",
    "selector": "[data-testid=\"nr-chat\"]",
    "style": {
     "background-color": "token:nr-bar",
-    "border-bottom-left-radius": "0px",
+    "border-bottom-left-radius": "16px",
     "border-top-left-radius": "0px"
    }
   },
