@@ -313,20 +313,15 @@ export function NrBibleContents(props: NrBibleContentsProps) {
               const label = bibleChapterLabel(title)
               const isRead = finished.has(number)
               const isCurrent = number === current
-              const marks = marksOf([number])
-              const marked = marks.highlights > 0 || marks.notes > 0
-              return <button type="button" key={number} className={`nr-bc-ch is-phone-row${isRead ? ' is-read' : ''}${isCurrent ? ' is-current' : ''}${marked ? ' has-marks' : ''}`}
+              return <button type="button" key={number} className={`nr-bc-ch${isRead ? ' is-read' : ''}${isCurrent ? ' is-current' : ''}`}
                 data-testid="nr-contents-row" data-chapter={number} data-label={label} aria-current={isCurrent ? 'true' : undefined}
                 onPointerEnter={() => props.onWarmChapter(number)} onClick={() => props.onSelectChapter(number)}>
                 <span className="nr-bc-no" data-testid="nr-contents-row-number">{local}</span>
-                {/* The title and, under it, the reader's counts in words: a row never ends its title for them. */}
-                <span className="nr-bc-tx">
-                  <span className="nr-bc-tl">
-                    <span className="nr-bc-tt" data-audit="clip-ok"><span data-testid="nr-contents-row-title">{label}</span></span>
-                    {isRead && <span className="nr-bc-tick" data-testid="nr-contents-row-tick">✓</span>}
-                  </span>
-                  <NrMarkCounts marks={marks} />
-                </span>
+                {/* One line: the title (cut with an ellipsis first when the row is short), then the reader's counts in words,
+                    which are never cut, then the ✓ or the % (owner, 12 Dec 2026). */}
+                <span className="nr-bc-tt" data-audit="clip-ok"><span data-testid="nr-contents-row-title">{label}</span></span>
+                <NrMarkCounts marks={marksOf([number])} />
+                {isRead && <span className="nr-bc-tick" data-testid="nr-contents-row-tick">✓</span>}
                 <span className="nr-bc-fo">{isCurrent && <span data-testid="nr-contents-row-percent">{props.percent}%</span>}</span>
               </button>
             })}
@@ -408,6 +403,8 @@ function NrBibleJumps({ jumps, listRef }: { jumps: readonly NrJump[]; listRef: {
     const chips = [...row.querySelectorAll<HTMLElement>('[data-on="true"]')]
     const chip = chips[chips.length - 1]
     if (!chip) return
+    // At the top of the list the row is at its own start (the same wherever it came from).
+    if (chip.dataset.jumpTo === 'book') { row.scrollLeft = 0; return }
     const room = row.getBoundingClientRect(), box = chip.getBoundingClientRect()
     if (box.left < room.left + 12) row.scrollLeft -= room.left + 12 - box.left
     else if (box.right > room.right - 12) row.scrollLeft += box.right - (room.right - 12)

@@ -20,7 +20,7 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 1. The phone's page box is 3px taller than its block of whole lines, so a last line whose ink ends a pixel under the block's foot is no longer left to the next page: every full page holds the block's whole lines (rule 7.1e).
 2. AI settings on the phone is a bottom card however it is opened (the t menu: ← at its head; Profile's row: ×), swiped down, closed by its scrim, Escape and the system Back; today's full-screen dialog is not drawn under the new reader (rule 7.5b).
-3. The phone's Bible contents has a row of quick jumps under the tabs (the shown book, each testament, each group) and titles its chapter rows by the chapter ("Proverbs 24"), with the reader's counts in words under the title (rule 10.5).
+3. The phone's Bible contents has a row of quick jumps under the tabs (the shown book, each testament, each group) and titles its chapter rows by the chapter ("Proverbs 24"), with the reader's counts in words to the right of the title on the same row, then the ✓ or the % (rule 10.5).
 4. A phone card's grab and label row stand at the top of its sheet while the answer scrolls under them, so a card with a follow-up can be swiped away (rule 7.5a).
 
 **The pictures.** No designer redrew them. As in update 13, F124–F127 were redrawn from `compare.cjs --snapshot` of the built reader, picture y 184 to the foot, full width, every other pixel staying the designer's. All stay `pixel`. ERRATA.md has a row.

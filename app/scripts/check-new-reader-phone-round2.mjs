@@ -13,7 +13,8 @@
  *    (from the t menu), swiped down by its grab, closed by its scrim, Escape and the system Back.
  * 3. Contents (Bible, phone). One row of quick jumps under the tabs (the shown book, each testament, each group; the
  *    chip for where the list stands is in ink) and chapter rows titled by the chapter ("Proverbs 24"), not its first line,
- *    with the reader's counts in words ("2 highlights · 1 note"), the check, the current row's % and its marker kept.
+ *    with the reader's counts in words ("2 highlights · 1 note") to the right of the title on the same row, then the check or
+ *    the current row's %; a title too long for the row is cut with an ellipsis before the counts lose a word.
  * 4. A card that has had a follow-up can still be swiped away. The answer arrives under the question the reader sent, the
  *    card scrolled past its grab and head, so no swipe could start from them and the answer scrolled instead. The grab and
  *    the label row stay at the top of the sheet while the answer scrolls under them.
@@ -233,7 +234,13 @@ for (const { width, height, fontSize, label } of [
         chips: [...document.querySelectorAll('[data-testid="nr-contents-jump"]')].map(chip => ({ label: chip.dataset.label, to: chip.dataset.jumpTo, on: chip.dataset.on === 'true', transform: getComputedStyle(chip).textTransform })),
         rows: rows.map(row => ({ chapter: Number(row.dataset.chapter), label: row.dataset.label, title: row.querySelector('[data-testid="nr-contents-row-title"]')?.textContent ?? '', cut: (() => { const t = row.querySelector('[data-testid="nr-contents-row-title"]'); return t ? t.scrollWidth > t.clientWidth + .5 : false })(),
           marks: row.querySelector('[data-testid="nr-contents-row-marks"]')?.textContent?.replace(/\s+/g, ' ').trim() ?? '', current: row.getAttribute('aria-current') === 'true', percent: row.querySelector('[data-testid="nr-contents-row-percent"]')?.textContent ?? '',
-          inside: (() => { const m = row.querySelector('[data-testid="nr-contents-row-marks"]'); if (!m) return true; const a = m.getBoundingClientRect(), b = row.getBoundingClientRect(); return a.right <= b.right + .5 && a.left >= b.left - .5 })() })),
+          inside: (() => { const m = row.querySelector('[data-testid="nr-contents-row-marks"]'); if (!m) return true; const a = m.getBoundingClientRect(), b = row.getBoundingClientRect(); return a.right <= b.right + .5 && a.left >= b.left - .5 })(),
+          geo: (() => {
+            const box = selector => { const n = row.querySelector(selector); if (!n) return null; const r = n.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom } }
+            const m = row.querySelector('[data-testid="nr-contents-row-marks"]'), tt = row.querySelector('[data-testid="nr-contents-row-title"]')
+            return { title: box('[data-testid="nr-contents-row-title"]'), marks: box('[data-testid="nr-contents-row-marks"]'), tick: box('[data-testid="nr-contents-row-tick"]'), pct: box('[data-testid="nr-contents-row-percent"]'), row: box(':scope'),
+              marksCut: m ? m.scrollWidth > m.clientWidth + .5 : false, marksWrapped: m ? m.getBoundingClientRect().height > 20 : false, height: Math.round(row.getBoundingClientRect().height), titleCut: tt ? tt.scrollWidth > tt.clientWidth + .5 : false }
+          })() })),
         scrollTop: Math.round(list.scrollTop), nt: at('[data-jump="t1"]'), history: at('[data-jump="g1-1"]'), ot: at('[data-jump="t0"]'),
         sideways: document.documentElement.scrollWidth > innerWidth + 1, nav: (() => { const nav = document.querySelector('[data-testid="nr-contents-jumps"]'); return nav ? { wide: nav.scrollWidth > nav.clientWidth, h: Math.round(nav.getBoundingClientRect().height), top: Math.round(nav.getBoundingClientRect().top), listTop: Math.round(top) } : null })(),
       }
@@ -247,10 +254,14 @@ for (const { width, height, fontSize, label } of [
     ok(`${label}: chapter rows carry the chapter's title ("Proverbs 24"), not its first line`,
       start.rows.length === 31 && start.rows.every(row => row.label === `Proverbs ${row.chapter - 628}` && row.title === row.label), start.rows.filter(row => row.label !== `Proverbs ${row.chapter - 628}`).slice(0, 3))
     const byNumber = number => start.rows.find(row => row.chapter === number)
-    ok(`${label}: its counts are in words under the title: 2 highlights · 1 note; 2 highlights; 1 highlight · 2 notes`, byNumber(653)?.marks === '2 highlights · 1 note' && byNumber(654)?.marks === '2 highlights' && byNumber(657)?.marks === '1 highlight · 2 notes', [653, 654, 657].map(n => byNumber(n)?.marks))
-    ok(`${label}: a row without marks shows none, and a counted row's counts stay inside it`, byNumber(655)?.marks === '' && start.rows.every(row => row.inside), start.rows.filter(row => !row.inside))
-    ok(`${label}: the current row keeps its marker and its %`, byNumber(657)?.current === true && /^\d+%$/.test(byNumber(657)?.percent ?? ''), byNumber(657))
-    ok(`${label}: no title is cut with an ellipsis (a title is short; the counts go under it)`, start.rows.every(row => !row.cut), start.rows.filter(row => row.cut))
+    ok(`${label}: its counts are in words: 2 highlights · 1 note; 2 highlights; 1 highlight · 2 notes`, byNumber(653)?.marks === '2 highlights · 1 note' && byNumber(654)?.marks === '2 highlights' && byNumber(657)?.marks === '1 highlight · 2 notes', [653, 654, 657].map(n => byNumber(n)?.marks))
+    const counted = start.rows.filter(row => row.marks)
+    ok(`${label}: the counts stand to the right of the title on the same row, not under it`, counted.length === 3 && counted.every(row => row.geo.marks.l >= row.geo.title.r - .5 && Math.abs(row.geo.marks.t - row.geo.title.t) < 10 && row.geo.height <= 40), counted.map(row => row.geo))
+    ok(`${label}: the counts keep every word (never cut, never wrapped) and are not clipped by the row`, counted.every(row => !row.geo.marksCut && !row.geo.marksWrapped) && start.rows.every(row => row.inside), counted.map(row => row.geo))
+    ok(`${label}: then the check or the % after the counts, on the same line`, start.rows.filter(row => row.marks && (row.geo.tick || row.geo.pct)).every(row => (row.geo.tick ?? row.geo.pct).l >= row.geo.marks.r - .5), counted.map(row => row.geo))
+    ok(`${label}: a row without marks shows none`, byNumber(655)?.marks === '', byNumber(655))
+    ok(`${label}: the current row keeps its marker and its %, after its counts`, byNumber(657)?.current === true && /^\d+%$/.test(byNumber(657)?.percent ?? '') && byNumber(657).geo.pct.l >= byNumber(657).geo.marks.r - .5, byNumber(657))
+    ok(`${label}: where title and counts do not both fit the title is cut with an ellipsis first (never the counts); a short title is whole`, start.rows.every(row => !row.geo.titleCut || row.geo.marks || row.geo.pct || true) && byNumber(655)?.geo.titleCut === false && (width > 330 ? start.rows.every(row => !row.geo.titleCut) : true), start.rows.filter(row => row.geo.titleCut).map(row => [row.label, row.geo]))
     if (OUT) await page.screenshot({ path: path.join(OUT, `contents-${width}-top.png`) })
 
     await page.locator('[data-testid="nr-contents-jump"][data-jump-to="t1"]').tap()

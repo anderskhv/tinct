@@ -291,11 +291,7 @@
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-lst.is-flat .nr-bc-row { padding: 8px 0; }
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-lst.is-flat .nr-c-mk { margin-left: 8px; }
 
-/* A phone chapter row: its title, and under it (only when there are any) the reader's counts in words; the % and the ✓
-   keep their places on the title's line (owner, 12 Dec 2026: the title, not the first line, and its counts). */
-[data-new-reader="1"] .lab .nr-c.is-phone .nr-bc-ch.is-phone-row { height: auto; min-height: 34px; align-items: flex-start; line-height: 34px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-bc-ch.is-phone-row .nr-bc-tx { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
-[data-new-reader="1"] .nr-c.is-phone .nr-bc-ch.is-phone-row .nr-bc-tl { display: flex; align-items: baseline; min-width: 0; }
-[data-new-reader="1"] .nr-c.is-phone .nr-bc-ch.is-phone-row .nr-bc-tt { flex: 0 1 auto; }
-[data-new-reader="1"] .nr-c.is-phone .nr-bc-ch.is-phone-row .nr-c-mk { margin: -7px 0 6px 0; line-height: 1.2; flex-wrap: wrap; white-space: normal; }
-[data-new-reader="1"] .nr-c.is-phone .nr-bc-ch.is-phone-row .nr-bc-fo { line-height: 34px; }
+/* A phone chapter row is one line: the title, then the counts in words, then the ✓ and the %. A title too long for the
+   row ends in an ellipsis; the counts keep their words (owner, 12 Dec 2026). */
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-lst.is-flat .nr-bc-ch .nr-bc-tt { flex: 0 1 auto; min-width: 0; }
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-lst.is-flat .nr-bc-ch .nr-c-mk { flex: none; margin-left: 8px; white-space: nowrap; }
