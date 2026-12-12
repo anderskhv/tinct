@@ -22978,6 +22978,11 @@
      "shows": "The phone's Bible contents in levels: a breadcrumb (\"Bible\", \"Old Test.\", \"Wisdom & Poetry\"), the testaments' groups as rows, a group's books, and the way back \"↩ Psalm 23\"",
      "build": "Owner ruling 11 Dec 2026 (mock-up \"a\": \"the current book's chapters first, then all books grouped by Old/New Testament in one scroll\"; \"remove the 'back to Proverbs 30' link entirely\"; \"that list also needs to show highlights and notes for each line\"): one list, the reader's book's chapters, then the title page and introduction, then every book under its testament heading; tapping a book shows its chapters at the top of the list; no groups, no breadcrumb, no \"other books\", no way-back link; a row with marks counts them in words. F124 and F125 now tap Ruth and Job (`../states/fixture-changes.json`); the four pictures are redrawn from the build (`../UPDATES.md` update 13)",
      "rule": "rule 10.5"
+    },
+    {
+     "shows": "The phone's Bible contents with chapter rows titled by the first line of each chapter (\"O LORD, who may abide in Your tent?\") and their counts after the title on the same line, and nothing between the tabs and the list",
+     "build": "Owner ruling 12 Dec 2026 (\"I miss the quick navigation at the top that the production table of contents has, for example Bible, NT, History, Acts\"; \"chapter rows should not show the first line of each chapter, show the chapter title instead, plus how many highlights and how many notes\"): one row of quick jumps under the tabs (the shown book, each testament, each group; a chip scrolls the list to that heading and the chips for where the list stands are in ink), chapter rows titled by the chapter (\"Psalm 15\", \"Proverbs 28\"), the counts in words to the right of the title on the same line, then the ✓ or the % (a long title is cut with an ellipsis before the counts lose a word). The rows' checks name `data-label=\"Psalm 15\"` where they named the first line; the four pictures are redrawn from the build (`../UPDATES.md` update 15). The desktop's first-line rows (F117–F123) are unchanged",
+     "rule": "rule 10.5"
     }
    ]
   },
@@ -23256,6 +23261,11 @@
     {
      "shows": "The phone's Bible contents in levels: a breadcrumb (\"Bible\", \"Old Test.\", \"Wisdom & Poetry\"), the testaments' groups as rows, a group's books, and the way back \"↩ Psalm 23\"",
      "build": "Owner ruling 11 Dec 2026 (mock-up \"a\": \"the current book's chapters first, then all books grouped by Old/New Testament in one scroll\"; \"remove the 'back to Proverbs 30' link entirely\"; \"that list also needs to show highlights and notes for each line\"): one list, the reader's book's chapters, then the title page and introduction, then every book under its testament heading; tapping a book shows its chapters at the top of the list; no groups, no breadcrumb, no \"other books\", no way-back link; a row with marks counts them in words. F124 and F125 now tap Ruth and Job (`../states/fixture-changes.json`); the four pictures are redrawn from the build (`../UPDATES.md` update 13)",
+     "rule": "rule 10.5"
+    },
+    {
+     "shows": "The phone's Bible contents with chapter rows titled by the first line of each chapter (\"O LORD, who may abide in Your tent?\") and their counts after the title on the same line, and nothing between the tabs and the list",
+     "build": "Owner ruling 12 Dec 2026 (\"I miss the quick navigation at the top that the production table of contents has, for example Bible, NT, History, Acts\"; \"chapter rows should not show the first line of each chapter, show the chapter title instead, plus how many highlights and how many notes\"): one row of quick jumps under the tabs (the shown book, each testament, each group; a chip scrolls the list to that heading and the chips for where the list stands are in ink), chapter rows titled by the chapter (\"Psalm 15\", \"Proverbs 28\"), the counts in words to the right of the title on the same line, then the ✓ or the % (a long title is cut with an ellipsis before the counts lose a word). The rows' checks name `data-label=\"Psalm 15\"` where they named the first line; the four pictures are redrawn from the build (`../UPDATES.md` update 15). The desktop's first-line rows (F117–F123) are unchanged",
      "rule": "rule 10.5"
     }
    ]
@@ -23538,6 +23548,11 @@
      "shows": "The phone's Bible contents in levels: a breadcrumb (\"Bible\", \"Old Test.\", \"Wisdom & Poetry\"), the testaments' groups as rows, a group's books, and the way back \"↩ Psalm 23\"",
      "build": "Owner ruling 11 Dec 2026 (mock-up \"a\": \"the current book's chapters first, then all books grouped by Old/New Testament in one scroll\"; \"remove the 'back to Proverbs 30' link entirely\"; \"that list also needs to show highlights and notes for each line\"): one list, the reader's book's chapters, then the title page and introduction, then every book under its testament heading; tapping a book shows its chapters at the top of the list; no groups, no breadcrumb, no \"other books\", no way-back link; a row with marks counts them in words. F124 and F125 now tap Ruth and Job (`../states/fixture-changes.json`); the four pictures are redrawn from the build (`../UPDATES.md` update 13)",
      "rule": "rule 10.5"
+    },
+    {
+     "shows": "The phone's Bible contents with chapter rows titled by the first line of each chapter (\"O LORD, who may abide in Your tent?\") and their counts after the title on the same line, and nothing between the tabs and the list",
+     "build": "Owner ruling 12 Dec 2026 (\"I miss the quick navigation at the top that the production table of contents has, for example Bible, NT, History, Acts\"; \"chapter rows should not show the first line of each chapter, show the chapter title instead, plus how many highlights and how many notes\"): one row of quick jumps under the tabs (the shown book, each testament, each group; a chip scrolls the list to that heading and the chips for where the list stands are in ink), chapter rows titled by the chapter (\"Psalm 15\", \"Proverbs 28\"), the counts in words to the right of the title on the same line, then the ✓ or the % (a long title is cut with an ellipsis before the counts lose a word). The rows' checks name `data-label=\"Psalm 15\"` where they named the first line; the four pictures are redrawn from the build (`../UPDATES.md` update 15). The desktop's first-line rows (F117–F123) are unchanged",
+     "rule": "rule 10.5"
     }
    ]
   },
@@ -23810,6 +23825,11 @@
     {
      "shows": "The phone's Bible contents in levels: a breadcrumb (\"Bible\", \"Old Test.\", \"Wisdom & Poetry\"), the testaments' groups as rows, a group's books, and the way back \"↩ Psalm 23\"",
      "build": "Owner ruling 11 Dec 2026 (mock-up \"a\": \"the current book's chapters first, then all books grouped by Old/New Testament in one scroll\"; \"remove the 'back to Proverbs 30' link entirely\"; \"that list also needs to show highlights and notes for each line\"): one list, the reader's book's chapters, then the title page and introduction, then every book under its testament heading; tapping a book shows its chapters at the top of the list; no groups, no breadcrumb, no \"other books\", no way-back link; a row with marks counts them in words. F124 and F125 now tap Ruth and Job (`../states/fixture-changes.json`); the four pictures are redrawn from the build (`../UPDATES.md` update 13)",
+     "rule": "rule 10.5"
+    },
+    {
+     "shows": "The phone's Bible contents with chapter rows titled by the first line of each chapter (\"O LORD, who may abide in Your tent?\") and their counts after the title on the same line, and nothing between the tabs and the list",
+     "build": "Owner ruling 12 Dec 2026 (\"I miss the quick navigation at the top that the production table of contents has, for example Bible, NT, History, Acts\"; \"chapter rows should not show the first line of each chapter, show the chapter title instead, plus how many highlights and how many notes\"): one row of quick jumps under the tabs (the shown book, each testament, each group; a chip scrolls the list to that heading and the chips for where the list stands are in ink), chapter rows titled by the chapter (\"Psalm 15\", \"Proverbs 28\"), the counts in words to the right of the title on the same line, then the ✓ or the % (a long title is cut with an ellipsis before the counts lose a word). The rows' checks name `data-label=\"Psalm 15\"` where they named the first line; the four pictures are redrawn from the build (`../UPDATES.md` update 15). The desktop's first-line rows (F117–F123) are unchanged",
      "rule": "rule 10.5"
     }
    ]
