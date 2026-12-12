@@ -251,6 +251,56 @@ for (const layout of LAYOUTS) {
   }
 }
 
+// Dark, the panels that leave the page undimmed (rule 9.3): Aa, Advanced and Font on the desktop layouts take --nr-bar-docked
+// for bar, panel and joins, so the panel stands out from the page (owner approval, Anders, 11 Dec 2026: "go"; rule 9.2c).
+const lightness = colour => {
+  const [r, g, b] = colour.match(/[\d.]+/g).slice(0, 3).map(value => {
+    const c = Number(value) / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  const y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return y > 0.008856 ? 116 * Math.cbrt(y) - 16 : 903.3 * y
+}
+for (const layout of LAYOUTS.filter(entry => !entry.phone)) {
+  const { context, page, errors } = await openReader(layout, 'dark')
+  const label0 = `${layout.name} dark`
+  const read = async name => {
+    const label = `${label0} ${name}`
+    ok(`${label}: panel is open`, await waitPanel(page, true))
+    await page.waitForTimeout(500)
+    const m = await measure(page)
+    const tokens = await page.evaluate(() => {
+      const root = document.querySelector('.lab[data-new-reader="1"]')
+      const resolve = value => { const probe = document.createElement('div'); probe.style.background = value; root.append(probe); const out = getComputedStyle(probe).backgroundColor; probe.remove(); return out }
+      const style = getComputedStyle(root)
+      return { docked: resolve(style.getPropertyValue('--nr-bar-docked').trim()), paper: resolve(style.getPropertyValue('--nr-paper').trim()), panel: document.querySelector('[data-testid="nr-panel"]').dataset.panel }
+    })
+    ok(`${label}: the panel is ${name}`, tokens.panel === name.toLowerCase(), tokens)
+    ok(`${label}: bar, panel and every join are --nr-bar-docked, one colour`, m.bar.bg === tokens.docked && m.panel.bg === tokens.docked && m.joins.every(join => join.bg === tokens.docked), { bar: m.bar.bg, panel: m.panel.bg, joins: m.joins.map(join => join.bg), docked: tokens.docked })
+    const top = Math.round(m.panel.y)
+    const probes = m.columns.flatMap(x => (m.reach === 20 ? [-20, -8, -2, 2, 8] : [-8, -2, 2, 8]).map(dy => [x, top + dy]))
+    const seen = probes.length ? await pixels(page, probes) : []
+    ok(`${label}: no seam: the pixels above and below the panel's top edge are the same`, m.columns.length === 3 && seen.every(px => same(px, seen[0])), seen)
+    const difference = Math.round((lightness(tokens.paper) - lightness(m.bar.bg)) * 100) / 100
+    ok(`${label}: the page is at least 5 L* lighter than bar and panel`, difference >= 5, { paper: tokens.paper, bar: m.bar.bg, difference })
+  }
+  ok(`${label0}: Aa opens`, await openPanel(page, 'nr-header-aa'))
+  await read('aa')
+  await page.locator('[data-testid="nr-panel"] [data-row="advanced"]').click()
+  await read('advanced')
+  await page.locator('[data-testid="nr-panel"] .nr-s-row:has-text("Font")').first().click()
+  await read('font')
+  await page.keyboard.press('Escape')
+  ok(`${label0}: closed again`, await waitPanel(page, false))
+  // Closed, and with the t menu (which dims the page), Dark's own --nr-bar is unchanged.
+  ok(`${label0}: the t menu keeps Dark's --nr-bar (#222327), not --nr-bar-docked`, await openPanel(page, 'nr-header-t') && await page.waitForTimeout(500).then(() => true) && await page.evaluate(() => {
+    const bar = getComputedStyle(document.querySelector('[data-testid="nr-header"]')).backgroundColor
+    return bar === 'rgb(34, 35, 39)'
+  }))
+  ok(`${label0}: no page error`, errors.length === 0, errors)
+  await context.close()
+}
+
 await browser.close()
 close()
 const failed = results.filter(pass => !pass).length
