@@ -14,7 +14,7 @@
  *      grain. Frame times and long tasks during 600 ms turns (six a round, Book, 1440 × 900) are printed; with
  *      --before, three rounds on each build, interleaved, and the grain must add no long frames: frames over 33 ms
  *      after ≤ before + max(3, 25 %), the 95th percentile within 4 ms, long-task time ≤ before × 1.25 + 50 ms.
- *   3b. With --before: CPU time to the ready mark (TESTS.md V3), median of nine interleaved loads on each build, for the
+ *   3b. With --before: CPU time to the ready mark (TESTS.md V3), median of fifteen interleaved loads on each build, for the
  *      spread, Compare and the margin reader: after ≤ before × 1.05 + 15 ms (the textures come after settle).
  *   4. With --before <base>: nothing else moved. Every case below is shot on both builds:
  *        - the desktop's spread, Compare and margin reader (and its front matter) in Book, Light, White, Dark and
@@ -376,14 +376,14 @@ if (BEFORE && (!ONLY || ONLY === 'ready')) {
   const median = list => { const v = [...list].sort((x, y) => x - y); return v[Math.floor(v.length / 2)] }
   for (const layout of DESKTOP.slice(0, 3)) {
     const samples = { before: [], after: [] }
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 15; i++) {
       samples.before.push(await readyCost(BEFORE, layout, THEMES[0]))
       samples.after.push(await readyCost(AFTER, layout, THEMES[0]))
     }
     const sum = side => ({ cpuMs: median(samples[side].map(s => s.cpuMs)), scriptMs: median(samples[side].map(s => s.scriptMs)), layoutMs: median(samples[side].map(s => s.layoutMs)), wallMs: median(samples[side].map(s => s.wallMs)) })
     const b = sum('before'), a = sum('after')
     rows.push({ layout: layout.layout, before: b, after: a, samples })
-    check(`V3 ${layout.layout}: CPU time to the ready mark does not rise (median of 9 interleaved loads; after ≤ before × 1.05 + 15 ms)`, a.cpuMs <= b.cpuMs * 1.05 + 15,
+    check(`V3 ${layout.layout}: CPU time to the ready mark does not rise (median of 15 interleaved loads; after ≤ before × 1.05 + 15 ms)`, a.cpuMs <= b.cpuMs * 1.05 + 15,
       `before ${JSON.stringify(b)}, after ${JSON.stringify(a)}`)
   }
   fs.writeFileSync(path.join(OUT, 'ready.json'), JSON.stringify(rows, null, 1))
