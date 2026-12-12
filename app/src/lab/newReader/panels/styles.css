@@ -415,6 +415,16 @@
 
 /* Every theme's desktop panel casts --nr-bar-shadow (owner ruling 9 Dec 2026 (owner round 1)); the dark value of Q-S2-17 is retired. */
 
+/* Dark: Aa, Advanced and Font leave the page undimmed (rule 9.3), and --nr-bar (#222327) is lighter than the page (#1e1f22),
+   so the panel barely separated from the book, as the docked chat did. While one of the three is open on a desktop layout,
+   bar, panel and joins take --nr-bar-docked, darker than the page, so the page stays the lightest surface and bar and panel
+   stay one colour (owner ruling, Anders, 11 Dec 2026: "go"; rule 9.2c). The panels draw no exit animation, so there is no
+   leaving state to cover. Dark's own --nr-bar, the t menu (which dims the page), the phone and the other themes are
+   unchanged. With docked chat open as well, the chat rule sets the same token. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]):not([data-nr-layout="phone"]):has(.nr-panel.is-desktop:is([data-panel="aa"], [data-panel="advanced"], [data-panel="font"])) {
+  --nr-bar: var(--nr-bar-docked);
+}
+
 /* While a desktop panel is open the spread's page buttons step aside: the panel is one object with the bar (rules 9.2,
    9.2b), so a click on it never turns the page (F147, F149, F158). */
 [data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .lab-page-turn .lab-page-turn-btn { visibility: hidden; }
