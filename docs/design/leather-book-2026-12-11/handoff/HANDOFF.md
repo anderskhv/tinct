@@ -24,6 +24,8 @@ These override the rest of this handoff where they differ.
 3. **Frame timing during page turns is a gate** (Gates, 3): the grained turning leaf must add no long frames during the 600 ms turn, on the spread and in Compare, measured before and after.
 4. **The pages come first.** On seeing the target (Moby-Dick, pages 2–3, picture 28): "The thing that I really care about is that the book will look like this… it doesn't have that sort of board on the background, but it has more natural looking pages. That's the key thing, much more than the texture behind." So: warm paper with a subtle real grain, the pages curving into the gutter with soft shading on both inner edges, a gentle light-to-shadow falloff across each page, page-stack edges at the fore-edges, a soft shadow where the book sits; the board only a thin edge of the cover colour around the pages (it is 9 px, as today). Geometry and every glyph's pixel stay as they are (5.2), and the deep shades stay in the margins (2.10).
 
+5. **Pushed further (Anders, 12 Dec 2026):** "Push further. I want the book itself and the page turn buttons to look exactly like this. Keep the background, top menu, highlights, etc. the same." Second reference: Moby-Dick pages 2-3 with the right-hand arrow (`anders-target-2-book-and-arrow.jpg`, in this folder). Built: the Book theme's desktop page is Light's brighter, cooler paper; a deeper gutter valley; cooler, deeper stacks in fine leaves; the desktop page-turn buttons are a dark grey tab flush at the window's edge with a white chevron (DESIGN-RULES 5.1, 5.8). Kept at today's geometry (ruling 6): the stacks' width, because a wider fore-edge moves the board's outline and the opening's closed book.
+
 ## Scope
 
 | In | Out (unchanged) |
