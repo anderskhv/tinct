@@ -474,7 +474,7 @@
   }
   /* The paper, grained, once the reader is ready. */
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-theme="dark"]):not([data-eink="true"]) .nr-page {
-    background: var(--nr-paper-grain) 0 0 / 512px 512px, var(--nr-paper-lift);
+    background: var(--nr-paper-grain) 0 0 / 512px 512px, var(--nr-page-lift, var(--nr-paper-lift));
     background-blend-mode: multiply;
   }
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:is([data-nr-layout="spread"], [data-nr-layout="compare"])[data-theme="white"]:not([data-eink="true"]) .nr-page {
@@ -494,7 +494,7 @@
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-theme="dark"]):not([data-eink="true"]) .nr-page.is-left .nr-page-shade {
     background:
       linear-gradient(270deg, rgba(var(--nr-fold-rgb), .30) 0, rgba(var(--nr-fold-rgb), .12) 2px, rgba(var(--nr-fold-rgb), 0) 6px),
-      linear-gradient(270deg, rgba(var(--nr-fold-rgb), .26) 0, rgba(var(--nr-fold-rgb), .245) 8%, rgba(var(--nr-fold-rgb), .21) 22%, rgba(var(--nr-fold-rgb), .165) 38%, rgba(var(--nr-fold-rgb), .11) 54%, rgba(var(--nr-fold-rgb), .06) 70%, rgba(var(--nr-fold-rgb), .024) 84%, rgba(var(--nr-fold-rgb), .006) 94%, rgba(var(--nr-fold-rgb), 0) 100%),
+      linear-gradient(270deg, rgba(var(--nr-fold-rgb), .364) 0, rgba(var(--nr-fold-rgb), .343) 8%, rgba(var(--nr-fold-rgb), .294) 22%, rgba(var(--nr-fold-rgb), .231) 38%, rgba(var(--nr-fold-rgb), .154) 54%, rgba(var(--nr-fold-rgb), .084) 70%, rgba(var(--nr-fold-rgb), .034) 84%, rgba(var(--nr-fold-rgb), .008) 94%, rgba(var(--nr-fold-rgb), 0) 100%),
       linear-gradient(270deg, var(--nr-fold-warm), rgba(0,0,0,0)),
       linear-gradient(90deg, var(--nr-page-lamp), rgba(255,255,255,0)),
       linear-gradient(90deg, rgba(var(--nr-fold-rgb), .06) 0, rgba(var(--nr-fold-rgb), .02) 6px, rgba(var(--nr-fold-rgb), 0) 22px),
@@ -520,4 +520,89 @@
     background-size: 9px 100%, 14px 100%, var(--nr-m-in) 100%, 100% 100%, var(--nr-m-out) 100%, 100% 10px, 100% 10px;
     background-position: left top, left top, left top, left top, right top, left top, left bottom;
   }
+
+  /* "Push further" (owner, Anders, 12 Dec 2026, on the pictures of the book and its arrow: "I want the book itself and
+     the page turn buttons to look exactly like this"). The Book theme's page is the brighter, cooler paper of Light
+     (#f6f3ec; the grain's lift #faf7f0), flat from the first frame so the opening hands over to it. It is the page
+     alone: the theme's --nr-paper (cards, bars, the margin reader's sheets) stays, and the ink on it is only darker
+     against it (contrast 14.6 to 17.0 : 1). The stacks at the fore-edges are cooler grey, deeper toward the board and
+     laid in fine leaves (the same width as before: the board and the block do not move). Dark's are unchanged. */
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="book"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) {
+    --nr-page-paper: #f6f3ec;
+    --nr-page-lift: #faf7f0;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="book"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .nr-page {
+    background-color: var(--nr-page-paper);
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-theme="dark"]):not([data-eink="true"]) {
+    --nr-stack-edge: #e9e6dd;
+    --nr-stack-edge-2: #c2beb2;
+    --nr-stack-edge-3: #d3cfc4;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-theme="dark"]):not([data-eink="true"]) .nr-block::after {
+    background-image:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 .9px, rgba(30,26,20,.14) .9px 1.8px, rgba(255,255,255,0) 1.8px 2.9px),
+      repeating-linear-gradient(90deg, rgba(30,26,20,.10) 0 .7px, rgba(255,255,255,.10) .7px 1.5px, rgba(255,255,255,0) 1.5px 4.1px),
+      linear-gradient(90deg, rgba(52,46,36,.05) 0, rgba(52,46,36,.2) 40%, rgba(52,46,36,.40) 100%),
+      var(--nr-leaves-to-come, none),
+      linear-gradient(270deg, rgba(var(--nr-fold-rgb), .16), rgba(var(--nr-fold-rgb), 0) 70%),
+      linear-gradient(180deg, var(--nr-stack-edge-3), var(--nr-stack-edge-2));
+    background-size: 100% 100%;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-theme="dark"]):not([data-eink="true"]) .nr-block::before {
+    background-image:
+      repeating-linear-gradient(270deg, rgba(255,255,255,.16) 0 .9px, rgba(30,26,20,.14) .9px 1.8px, rgba(255,255,255,0) 1.8px 2.9px),
+      repeating-linear-gradient(270deg, rgba(30,26,20,.10) 0 .7px, rgba(255,255,255,.10) .7px 1.5px, rgba(255,255,255,0) 1.5px 4.1px),
+      linear-gradient(270deg, rgba(52,46,36,.05) 0, rgba(52,46,36,.2) 40%, rgba(52,46,36,.40) 100%),
+      var(--nr-leaves-read, none),
+      linear-gradient(90deg, rgba(var(--nr-fold-rgb), .1), rgba(var(--nr-fold-rgb), 0) 70%),
+      linear-gradient(180deg, var(--nr-stack-edge), var(--nr-stack-edge-2));
+    background-size: 100% 100%;
+  }
+
+  /* The page-turn buttons (the same owner message): a dark grey, semi-transparent tab flush at the window's edge,
+     vertically centred (the button's own place, 28 x 48 px, is the hit area; the tab is 28 x 40 inside it), rounded on
+     the side facing the book, with a thin white chevron. It reads on the light rooms (grey, about 100) and on Dark's
+     (a step lighter than the room). Hover darkens it; keyboard focus rings it inside. A page that has no page before or
+     after draws no button (LabApp), and a button that is disabled would stand at 35 %. No motion but the fill's 140 ms,
+     none with reduced motion. E-ink keeps its lines (rule 3.1b). The logic, the hit area and the place stay. */
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn {
+    position: fixed;
+    width: 28px;
+    height: 48px;
+    border-radius: 0;
+    background: none;
+    color: rgba(255,255,255,.94);
+    outline: none;
+    transition: none;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn::before {
+    content: '';
+    position: absolute;
+    inset: 4px 0;
+    background: rgba(46,46,50,.72);
+    transition: background-color 140ms ease;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev { left: 0; }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-next { right: 0; }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev::before { border-radius: 0 6px 6px 0; }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-next::before { border-radius: 6px 0 0 6px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn svg {
+    position: relative;
+    width: 30px;
+    height: 30px;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn svg path { stroke-width: 1.1; }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn:hover::before { background: rgba(28,28,32,.86); }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn:focus-visible::before {
+    background: rgba(28,28,32,.86);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.9);
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn:is(:disabled, [aria-disabled="true"]) {
+    opacity: .35;
+    pointer-events: none;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-turn .lab-page-turn-btn::before { transition: none; }
 }

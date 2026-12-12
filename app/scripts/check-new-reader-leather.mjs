@@ -116,11 +116,17 @@ async function open(base, { state, theme, viewport, scale = 1, touch = false, tr
   return { context, page, requests }
 }
 
-/** The book's own surfaces, in CSS px: the board and the page block (spread, Compare), the sheets and their band. */
+/** The page-turn buttons of the desktop's spread and Compare (their tabs, owner, Anders, 12 Dec 2026), in CSS px. */
+async function buttonRects(page) {
+  return page.evaluate(() => [...document.querySelectorAll('.lab-page-turn-btn')].map(el => el.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0).map(r => [r.left - 2, r.top - 2, r.width + 4, r.height + 4]))
+}
+
+/** The book's own surfaces, in CSS px: the board and the page block (spread, Compare), the sheets and their band, and the buttons. */
 async function bookRects(page) {
   return page.evaluate(() => {
     const out = []
     const add = (r, l, t, rr, b) => { if (r.width > 0 && r.height > 0) out.push([r.left - l, r.top - t, r.width + l + rr, r.height + t + b]) }
+    for (const el of document.querySelectorAll('.lab-page-turn-btn')) add(el.getBoundingClientRect(), 2, 2, 2, 2)
     for (const el of document.querySelectorAll('.nr-cloth')) add(el.getBoundingClientRect(), 1, 1, 1, 1)
     for (const el of document.querySelectorAll('.nr-book')) add(el.getBoundingClientRect(), 14, 12, 14, 16)
     for (const el of document.querySelectorAll('.book-scroll-chapter, .nr-front-sheet, .nr-end-page.is-sheet')) add(el.getBoundingClientRect(), 8, 7, 2, 2)
@@ -131,7 +137,8 @@ async function bookRects(page) {
 // Hides every background and shadow of the book's surfaces, in both builds: what is left must be the same picture.
 const STRIP = `.nr-cloth, .nr-cloth::after, .nr-block, .nr-block::before, .nr-block::after, .nr-book::before, .nr-book::after,
   .nr-page, .nr-page-shade, .book-scroll-chapter::before, .book-scroll-chapter::after, .nr-front-sheet::before,
-  .nr-front-sheet::after, .nr-end-page.is-sheet { background: none !important; box-shadow: none !important; -webkit-mask: none !important; mask: none !important; }`
+  .nr-front-sheet::after, .nr-end-page.is-sheet, .lab-page-turn-btn, .lab-page-turn-btn::before { background: none !important; box-shadow: none !important; -webkit-mask: none !important; mask: none !important; }
+  .lab-page-turn-btn svg { visibility: hidden !important; }`
 
 async function shoot(page, file) {
   await page.screenshot({ path: file, animations: 'disabled', caret: 'hide' })
@@ -182,7 +189,8 @@ if (!ONLY || ONLY === 'gates' || ONLY === 'contrast') {
         const probe = document.createElement('div')
         document.body.append(probe)
         const colour = name => { probe.style.color = style.getPropertyValue(name).trim(); return getComputedStyle(probe).color }
-        const out = { paper: colour('--nr-paper'), ink: colour('--nr-ink'), columns: [] }
+        // The page's own flat paper: the Book theme's page on the desktop is brighter than the theme's --nr-paper (12 Dec 2026).
+        const out = { paper: colour('--nr-paper'), page: style.getPropertyValue('--nr-page-paper').trim() ? colour('--nr-page-paper') : null, ink: colour('--nr-ink'), columns: [] }
         probe.remove()
         const sheet = document.createElement('style')
         // The ink goes (its colour, its underlines, its marks, the initials' drawings); the paper and every box stay.
@@ -205,8 +213,10 @@ if (!ONLY || ONLY === 'gates' || ONLY === 'contrast') {
       const file = path.join(OUT, `contrast-${layout.layout}-${theme.name}.png`)
       await shoot(page, file)
       const img = await raw(file)
-      const paper = parseRgb(info.paper), ink = parseRgb(info.ink)
+      const paper = parseRgb(info.page || info.paper), ink = parseRgb(info.ink)
       const flat = contrast(paper, ink)
+      // A page paper of its own is never a loss of contrast: the ink against it is at least what it was against the theme's paper.
+      if (info.page) check(`2.10 ${layout.layout} ${theme.name}: the page's own paper gives the ink at least the contrast of the theme's paper`, flat >= contrast(parseRgb(info.paper), ink), `${flat.toFixed(2)}:1 against ${contrast(parseRgb(info.paper), ink).toFixed(2)}:1`)
       let worstMean = 0, worstBand = 0
       for (const [x, y, w, h] of info.columns) {
         // The column's mean colour, and the mean colour of each 24 px band across it (the falloff, the gutter).
@@ -399,11 +409,12 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
       for (const theme of THEMES) {
         const name = `${layout.layout}-${theme.name}-${size.width}x${size.height}`
         const files = {}
-        let masks = []
+        let masks = [], tabs = []
         for (const [side, base] of [['before', BEFORE], ['after', AFTER]]) {
           const { context, page } = await open(base, { state: layout.state, theme, viewport: size })
           files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))
           masks = masks.concat(await bookRects(page))
+          tabs = tabs.concat(await buttonRects(page))
           await page.addStyleTag({ content: STRIP })
           await page.waitForTimeout(150)
           files[`${side}Strip`] = await shoot(page, path.join(shots, `${name}-${side}-stripped.png`))
@@ -411,9 +422,10 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         }
         const outside = await diff(files.before, files.after, masks)
         const stripped = await diff(files.beforeStrip, files.afterStrip)
-        // Dark and e-ink keep today's book: the whole picture is the same.
-        const full = GRAINED.has(theme.name) ? null : await diff(files.before, files.after)
-        if (full) check(`${name}: identical in full (${theme.name} keeps today's book)`, full.differ === 0, `${full.differ} px differ${full.box ? ` in ${full.box}` : ''}`)
+        // Dark and e-ink keep today's book: the whole picture is the same; Dark's page-turn tabs are new (12 Dec 2026), e-ink's
+        // buttons are not (3.1b).
+        const full = GRAINED.has(theme.name) ? null : await diff(files.before, files.after, theme.name === 'dark' ? tabs : [])
+        if (full) check(`${name}: identical in full (${theme.name} keeps today's book${theme.name === 'dark' ? ', but for the page-turn tabs' : ''})`, full.differ === 0, `${full.differ} px differ${full.box ? ` in ${full.box}` : ''}`)
         rows.push({ name, outside, stripped, full })
         check(`${name}: identical outside the book's surfaces`, outside.differ === 0, `${outside.differ} px differ of ${outside.compared} (masked ${outside.maskedPct} %)${outside.box ? ` in ${outside.box}` : ''}`)
         check(`${name}: identical with the surfaces stripped (every glyph on the same pixel)`, stripped.differ === 0, `${stripped.differ} px differ${stripped.box ? ` in ${stripped.box}` : ''}`)

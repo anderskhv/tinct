@@ -81,6 +81,10 @@ interface OpeningHold { readyAt?: number }
 type Mode = 'cover' | 'settle' | 'fade'
 
 const STAGE_ID = 'nr-opening'
+/** The Book theme's page on the desktop (the page of Light; realism/styles.css --nr-page-paper). */
+const SPREAD_PAPER_LEATHER = '#f6f3ec'
+/** The desktop's stacks are cooler grey than the cloth book's (realism/styles.css). */
+const LEATHER_LEAVES = ['#e9e6dd', '#c2beb2', '#d3cfc4'] as const
 const PAGE_LEAVES = {
   light: ['#ebe4d5', '#d3c8b1', '#ddd4c2'],
   book: ['#e4dac6', '#cbbfa6', '#d6ccb6'],
@@ -120,8 +124,8 @@ function clothBackground(top: string, bottom: string, leather: boolean): string 
 }
 
 /** The pages' edges seen from the fore-edge or the tail: leaves, lit side lighter (realism/styles.css stacks). */
-function leavesBackground(theme: OpeningTheme, vertical: boolean): string {
-  const [edge, edge2, edge3] = PAGE_LEAVES[theme]
+function leavesBackground(theme: OpeningTheme, vertical: boolean, leather = false): string {
+  const [edge, edge2, edge3] = leather && theme !== 'dark' ? LEATHER_LEAVES : PAGE_LEAVES[theme]
   const along = vertical ? 90 : 180
   return `background:repeating-linear-gradient(${along}deg, rgba(255,255,255,${theme === 'dark' ? '.04' : '.22'}) 0 .75px, rgba(0,0,0,${theme === 'dark' ? '.18' : '.07'}) .75px 1.5px),`
     + `linear-gradient(${vertical ? 180 : 90}deg, ${edge3}, ${edge2});background-color:${edge};`
@@ -184,6 +188,8 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   let mode: Mode = options.reduced ? 'fade' : record.motion === 'cover' && !slow() ? 'cover' : 'settle'
   const theme = record.theme
   const room = OPENING_ROOM[theme]
+  // The Book theme's page on the desktop is the brighter, cooler paper of Light (realism/styles.css, owner, Anders, 12 Dec 2026).
+  const spreadPaper = view === 'spread' && leather && theme === 'book' ? SPREAD_PAPER_LEATHER : room.paper
   html.setAttribute('data-nr-book-opening', view)
   const trace: OpeningTrace = { view, mode, viewTransition: false, t0: null, ready: null, swing: null, end: null, settled: null }
   ;(window as unknown as { __tinctOpeningLast?: OpeningTrace }).__tinctOpeningLast = trace
@@ -353,10 +359,10 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     const thickness: HTMLElement[] = []
     const foreEdge = el(`position:absolute;left:${front.w}px;top:0;width:${edgeW}px;height:${closed.h}px;will-change:transform,opacity;`
       + (geo.board ? `${clothBackground(cloth.top, cloth.bottom, leather)}border-radius:0 4px 4px 0;` : ''), book)
-    el(`position:absolute;left:0;top:${geo.board ? OPENING_BOOK.square : 0}px;width:${OPENING_BOOK.toCome}px;height:${front.h - (geo.board ? OPENING_BOOK.square : 0) + OPENING_BOOK.tail}px;${leavesBackground(theme, true)}`, foreEdge)
+    el(`position:absolute;left:0;top:${geo.board ? OPENING_BOOK.square : 0}px;width:${OPENING_BOOK.toCome}px;height:${front.h - (geo.board ? OPENING_BOOK.square : 0) + OPENING_BOOK.tail}px;${leavesBackground(theme, true, leather)}`, foreEdge)
     const tail = el(`position:absolute;left:0;top:${front.h}px;width:${closed.w}px;height:${tailH}px;transform-origin:${art.x + art.w / 2}px 0;will-change:transform,opacity;`
       + (geo.board ? `${clothBackground(cloth.top, cloth.bottom, leather)}border-radius:0 0 4px 0;` : ''), book)
-    el(`position:absolute;left:0;top:0;width:${front.w + OPENING_BOOK.toCome}px;height:${OPENING_BOOK.tail}px;${leavesBackground(theme, false)}`, tail)
+    el(`position:absolute;left:0;top:0;width:${front.w + OPENING_BOOK.toCome}px;height:${OPENING_BOOK.tail}px;${leavesBackground(theme, false, leather)}`, tail)
     thickness.push(foreEdge, tail)
     // A still copy of the closed front board under the turning one: it stands for it while the turning board draws its
     // inside once, unseen (the warm-up), and goes when the swing starts.
@@ -434,7 +440,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     const artMiddle = `${art.x + art.w / 2}px ${art.y + art.h / 2}px`
     // Under the paper (the margin reader's room, bar included): the reader's page, shaded until the board has swung away.
     const shade = el(`position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;will-change:opacity;background:linear-gradient(90deg,rgba(20,14,6,.28),rgba(20,14,6,.1));`, roomLayer)
-    const paper = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;background:${view === 'sheet' ? room.margin : room.paper};will-change:opacity;`, roomLayer)
+    const paper = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;background:${view === 'sheet' ? room.margin : spreadPaper};will-change:opacity;`, roomLayer)
     const persp = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;perspective:${view === 'sheet' ? 2400 : 1100}px;perspective-origin:${b.x + b.w / 2}px ${b.y + b.h / 2}px;`, bookLayer)
     const book = el(`position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;transform-origin:0 0;transform-style:preserve-3d;will-change:transform;`, persp)
     const lifted = el(`position:absolute;left:0;top:0;width:${b.w}px;height:${b.h}px;opacity:0;transform-origin:${artMiddle};will-change:transform,opacity;box-shadow:0 10px 24px rgba(8,4,2,.24),0 28px 56px -10px rgba(8,4,2,.3);`, book)
@@ -492,7 +498,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     // The loose sheets under the front one, joined at the spine: their edges show a little at the fore-edge and the foot.
     const edges = el(`position:absolute;left:0;top:0;width:${b.w}px;height:${b.h}px;opacity:0;transform-origin:${artMiddle};will-change:transform,opacity;`, book)
     for (const [dx, dy] of [[4, 3], [2, 1.5]]) {
-      el(`position:absolute;left:0;top:0;width:${b.w + dx}px;height:${b.h + dy}px;background:${room.paper};box-shadow:0 0 0 .5px rgba(32,26,19,.18);`, edges)
+      el(`position:absolute;left:0;top:0;width:${b.w + dx}px;height:${b.h + dy}px;background:${spreadPaper};box-shadow:0 0 0 .5px rgba(32,26,19,.18);`, edges)
     }
     // The front sheet, flat (lift, landing, rest): the cover on its own ground, drawn down to the art at the first frame.
     const face = (parent: HTMLElement, left: number) => {
@@ -522,7 +528,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       const front = el(`position:absolute;inset:0;overflow:hidden;`, strip)
       face(front, k * sw)
       shades.push(el('position:absolute;inset:0;background:#000;opacity:0;will-change:opacity;', front))
-      const back = el(`position:absolute;inset:0;background:${room.paper};transform:rotateY(180deg);`, strip)
+      const back = el(`position:absolute;inset:0;background:${spreadPaper};transform:rotateY(180deg);`, strip)
       shades.push(el('position:absolute;inset:0;background:#000;opacity:0;will-change:opacity;', back))
       leaves.push(front, back)
       stripEls.push(strip)
