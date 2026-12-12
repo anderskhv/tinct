@@ -263,10 +263,39 @@
 
 /* The phone's one list (owner ruling 11 Dec 2026, mock-up "a"): no crumb line above it, so it starts under the tabs; the
    shown book's name heads its chapters; every chapter and book row counts its marks in words (NrMarkCounts). */
-[data-new-reader="1"] .nr-c.is-phone .nr-c-lst.nr-bc-lst.is-flat { top: 46px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-lst.nr-bc-lst.is-flat { top: calc(46px + var(--nr-jumps-h)); }
+/* The quick jumps under the tabs (owner, 12 Dec 2026): one row of chips in the contents' own hairline-and-ink language,
+   sentence case, scrolling sideways without a bar. The shown part of the list stands in ink with a teal underline;
+   a chip is a 36px target in a 40px row. */
+[data-new-reader="1"] .nr-c.is-phone { --nr-jumps-h: 42px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-jumps {
+  position: absolute; left: 0; right: 0; top: 46px; height: var(--nr-jumps-h); box-sizing: border-box;
+  display: flex; align-items: center; gap: 6px; padding: 0 22px; overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+  border-bottom: 1px solid var(--nr-panel-line);
+}
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-jumps::-webkit-scrollbar { display: none; }
+[data-new-reader="1"] .lab .nr-c.is-phone .nr-bc-jump {
+  flex: none; height: 30px; padding: 0 12px; border: 1px solid var(--nr-panel-line); border-radius: 15px; background: transparent;
+  font: 400 14px/28px var(--nr-font-book); letter-spacing: 0; text-transform: none; font-variant: normal; white-space: nowrap; color: var(--nr-meta);
+  position: relative;
+}
+[data-new-reader="1"] .lab .nr-c.is-phone .nr-bc-jump::before { content: ''; position: absolute; left: -2px; right: -2px; top: -6px; bottom: -6px; } /* a 42px target */
+[data-new-reader="1"] .lab .nr-c.is-phone .nr-bc-jump.is-testament { font-style: italic; }
+[data-new-reader="1"] .lab .nr-c.is-phone .nr-bc-jump.is-on { color: var(--nr-ink); border-color: var(--nr-accent); }
+[data-new-reader="1"] .lab .nr-c.is-phone .nr-bc-jump:focus-visible { outline: 2px solid var(--nr-accent); outline-offset: 1px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-heading.is-book { margin-top: 10px; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-heading.is-book > h3 { font: 500 20px var(--nr-font-book); font-style: normal; color: var(--nr-ink); }
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-heading.is-book > span { font-style: italic; }
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-front { margin-top: 14px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-lst.is-flat .nr-bc-row { padding: 8px 0; }
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-lst.is-flat .nr-c-mk { margin-left: 8px; }
+
+/* A phone chapter row: its title, and under it (only when there are any) the reader's counts in words; the % and the ✓
+   keep their places on the title's line (owner, 12 Dec 2026: the title, not the first line, and its counts). */
+[data-new-reader="1"] .lab .nr-c.is-phone .nr-bc-ch.is-phone-row { height: auto; min-height: 34px; align-items: flex-start; line-height: 34px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-ch.is-phone-row .nr-bc-tx { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-ch.is-phone-row .nr-bc-tl { display: flex; align-items: baseline; min-width: 0; }
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-ch.is-phone-row .nr-bc-tt { flex: 0 1 auto; }
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-ch.is-phone-row .nr-c-mk { margin: -7px 0 6px 0; line-height: 1.2; flex-wrap: wrap; white-space: normal; }
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-ch.is-phone-row .nr-bc-fo { line-height: 34px; }

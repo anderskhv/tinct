@@ -657,10 +657,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrChat = nrAi
   const nrAiRef = useRef(nrAi)
   nrAiRef.current = nrAi
-  const [nrAiSettings, setNrAiSettings] = useState<{ tab: 'general' | 'this-book'; focusAngle: boolean } | null>(null)
+  // `from`: the t menu (the panel's ← leads back to it) or anywhere else (Profile's AI settings row, a reading angle entry): × only.
+  const [nrAiSettings, setNrAiSettings] = useState<{ tab: 'general' | 'this-book'; focusAngle: boolean; from: 'menu' | 'direct' } | null>(null)
+  const nrOnRef = useRef(!!nr)
   // The new reader's panels (newReader/panels, slice S2), and which control opened the settings panel: the t menu (its
   // panels have ← back to it), Aa, or the header's edition control. Null and unused with the switch off.
   const nrp = nr ? newReaderPanels() : null
+  nrOnRef.current = !!nr
   // S7's panel-only parts (editions/later.ts): asked for once the first page is up (below), never before it.
   const nrLater = useNewReaderLater()
   // The panels arrive just after the first page (they never wait it, V3). Until they have, no panel of either kind is
@@ -1229,6 +1232,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useBackCloses(tocOpen, () => setTocOpen(false))
   useBackCloses(superMenuOpen, () => setSuperMenuOpen(false))
   useBackCloses(superSheet !== null, () => setSuperSheet(null))
+  // The new reader's AI settings card: Android Back (and Escape, in its frame) closes it, as every other card.
+  useBackCloses(nrAiSettings !== null, () => setNrAiSettings(null))
   // The account cards (src/cards, CARDS-BRIEF.md) open over the reader while the
   // layer is 'account', so every overlay guard above applies to them; the
   // reader never unloads. An old account link arrives as ?card=<name>.
@@ -1258,6 +1263,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       start,
       dark: resolvedDarkMode,
       deskTop: 76,
+      // Profile's AI settings row: the new reader's card, not today's full-screen dialog (12 Dec 2026).
+      onOpenAiSettings: nrOnRef.current ? () => openAiSettingsRef.current(false, 'direct') : undefined,
       onClose: () => setSuperSheet(layer => (layer === 'account' ? null : layer)),
     })).then(opened => {
       if (opened || !live) return
@@ -7209,9 +7216,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   // AI settings: its own dialog (openAiSettingsLayer), from the t menu's row and the desktop command alike.
   // `angle`: a "Set reading angle" entry opens on This book with the caret in the reading angle (Anders, 11 Nov 2026).
-  const openAiSettings = useCallback((angle = false) => {
-    // The new reader (newReader/ai/settings, part c of S4): a sub-panel of the t menu in S2's frame (F171–F176).
-    if (nrAiRef.current) { setNrAiSettings({ tab: angle ? 'this-book' : 'general', focusAngle: angle }); return }
+  const openAiSettings = useCallback((angle = false, from: 'menu' | 'direct' = 'menu') => {
+    // The new reader (newReader/ai/settings, part c of S4): a sub-panel of the t menu in S2's frame (F171–F176), a card
+    // on the phone. Never today's full-screen dialog under the new reader, even before the panel's code has arrived: the
+    // panel is drawn the moment it does (12 Dec 2026: Profile's AI settings row opened that dialog, with no card and no way out).
+    if (nrOnRef.current) { setNrAiSettings({ tab: angle ? 'this-book' : 'general', focusAngle: angle, from }); return }
     void import('./openAiSettingsLayer').then(layer => layer.openAiSettingsLayer({
       dark: resolvedDarkMode, phone: showPhoneChrome, userId: authUser?.id ?? null,
       book: { id: book.bookId || 'bible', title: book.bookTitle || '' },
@@ -7219,6 +7228,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       dictation: { signedIn, getAuthToken: () => authToken ?? readSupabaseAccessToken() },
     }))
   }, [resolvedDarkMode, showPhoneChrome, authUser?.id, book.bookId, book.bookTitle, signedIn, authToken])
+  const openAiSettingsRef = useRef(openAiSettings)
+  openAiSettingsRef.current = openAiSettings
   const handleSuperMenuSelect = useCallback((id: LabSuperMenuId, from: 'menu' | 'elsewhere' = 'menu') => {
     setSuperMenuOpen(false)
     // Sprog: its choices, in the settings sheet (free mode keeps it too: /nudansk opens there).
@@ -7944,7 +7955,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   const openOwnBookPrimerRef = useRef(openOwnBookPrimer)
   openOwnBookPrimerRef.current = openOwnBookPrimer
-  const openReadingAngle = () => { closePhoneCard(); setChapterNotes(null); setBookAction(null); setSuperSheet(null); openAiSettings(true) }
+  const openReadingAngle = () => { closePhoneCard(); setChapterNotes(null); setBookAction(null); setSuperSheet(null); openAiSettings(true, 'direct') }
   const openReadingAngleRef = useRef(openReadingAngle)
   openReadingAngleRef.current = openReadingAngle
   // A chapter's Summary is a summary of that chapter, the whole of it, wherever the reader is in it (Anders,
@@ -8147,7 +8158,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       { id: 'settings', label: 'Aa', key: 's', run: () => handleSuperMenuSelect('text') },
       { id: 'audio', label: 'Audio settings', key: 'v', run: () => handleSuperMenuSelect('audio') },
       { id: 'account', label: 'Profile', key: 'a', run: () => handleSuperMenuSelect('account') },
-      { id: 'ai-settings', label: 'AI settings', run: () => openAiSettings() },
+      { id: 'ai-settings', label: 'AI settings', run: () => openAiSettings(false, 'direct') },
       { id: 'fullscreen', label: 'Toggle full screen', key: 'f', run: () => { void toggleFullscreen() } },
       { id: 'undo-highlight', label: 'Undo last highlight or note change', enabled: highlightsApi.canUndo, run: () => { highlightUndoRef.current() } },
     ].filter(command => !privateBook || !USER_BOOK_HIDDEN_COMMANDS.has(command.id) || (command.id === 'listen' && ownNarration) || (command.id === 'editions' && ownEditions))
@@ -10366,7 +10377,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         place={showPhoneChrome ? { kind: 'sheet' } : { kind: 'desktop', x: window.innerWidth - 540, width: 540 }}
         scrim={showPhoneChrome ? 'sheet' : 'menu'} from="icons" label={ui('menu.aiSettings')} onClose={() => setNrAiSettings(null)}>
         <nrp.NrPanelHead title={ui('menu.aiSettings')} backLabel={ui('nr.panel.back')} closeLabel={ui('sheet.close')}
-          onBack={() => { setNrAiSettings(null); setSuperMenuOpen(true) }} onClose={() => setNrAiSettings(null)} />
+          onBack={nrAiSettings.from === 'menu' ? () => { setNrAiSettings(null); setSuperMenuOpen(true) } : null} onClose={() => setNrAiSettings(null)} />
         <nrAi.NrAiSettings book={privateBook ? null : { id: book.bookId || 'bible', title: nrBookTitle }} tab={nrAiSettings.tab} focusAngle={nrAiSettings.focusAngle}
           dictation={{ signedIn, getAuthToken: async () => authToken ?? await readSupabaseAccessToken() }} phone={showPhoneChrome} />
       </nrp.NrPanelFrame>}
