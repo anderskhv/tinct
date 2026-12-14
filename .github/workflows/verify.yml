@@ -705,6 +705,12 @@ jobs:
       - name: The phone's top bar puts the chapter first (7.1)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-phone-header.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/phone-header
+      # Owner, Anders, 12 Dec 2026, iPhone Safari (Proverbs 29, dark): one more line fits on each page; AI settings was no
+      # card and had no way out; Contents misses its quick navigation and should title chapters, not first lines; a card
+      # could not be swiped away after a follow-up (DESIGN-RULES.md 7.1e, 7.5a, 7.5b, 10.5; Chromium, iPhone 13 profile, real touch).
+      - name: The phone's second round (lines per page, AI settings card, Contents jumps, a card after a follow-up)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-phone-round2.mjs
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') }}
         working-directory: .

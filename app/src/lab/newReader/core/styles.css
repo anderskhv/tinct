@@ -1024,13 +1024,20 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   --nr-phone-bottom: 55px;
   --nr-phone-line: calc(var(--nr-text-phone-line) * var(--nr-scale) * var(--lab-line-height, 1.48) / 1.48);
   --nr-phone-block: round(down, calc(var(--lab-vvh, 100svh) - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom)), var(--nr-phone-line));
+  /* The page's hidden layout may hold a last line whose ink ends this far under the block: the block holds whole lines
+     and its foot stands 12px above the progress line, but a page counts a line as fitting only if its ink ends above
+     the page box's foot less the 24px clearance, and a last line whose ink ended a pixel under the block's foot (font
+     metrics at 110%) was left to the next page: a whole blank line above the progress line (owner, 12 Dec 2026, iPhone,
+     Proverbs 29 at 110%: "I think one more line fits"). 3px is under what the after-paint check allows (the bar's top
+     less the same 24px leaves 5.4px), so the line that now fits is never cut after it lands (DESIGN-RULES 7.1e). */
+  --nr-phone-tolerance: 3px;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] {
   position: fixed;
   left: var(--nr-phone-side);
   width: calc(100vw - 2 * var(--nr-phone-side));
   top: calc(var(--nr-safe-top) + var(--nr-phone-top));
-  height: calc(var(--nr-phone-block) + 24px);
+  height: calc(var(--nr-phone-block) + 24px + var(--nr-phone-tolerance));
   margin: 0;
   padding: 0;
   z-index: 2;
