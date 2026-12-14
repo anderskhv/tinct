@@ -475,27 +475,25 @@
   }
 
   /* Once the photographic plate canvas has drawn on desktop spread/Compare (including Dark boardless),
-     it replaces the CSS board, stacks, tail and page shades while keeping DOM text untouched above it. */
+     it replaces the CSS board, stacks, tail and page shades while keeping .nr-book::after's table shadow
+     (z-index: -3), the compositing layer structure (.nr-cloth / .nr-book::after), and DOM text untouched. */
   [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"] > .nr-book-plate {
     display: block;
-    filter: drop-shadow(0 1px 2px rgba(40,30,15,.32)) drop-shadow(0 14px 28px rgba(40,30,15,.22));
+    filter: drop-shadow(0 1px 2px rgba(40,30,15,.22));
   }
   [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"] > .nr-book-plate {
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)) drop-shadow(0 18px 36px rgba(0,0,0,.55));
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,.45));
   }
   [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"]::before,
-  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"]::after,
   [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"] > .nr-block,
   [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"] > .nr-page > .nr-page-shade {
     display: none;
   }
   /* Hide the CSS cloth board's paint except while the spread/Compare audio ribbon sits on its bottom extension;
-     keep its layout box (visibility: hidden) so nrBookDock and checks can still measure the book's bottom edge. */
+     keep its layout box and compositing layer intact so nrBookDock, checks and glyph AA remain identical. */
   [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]):not([data-nr-ribbon="spread"]):not([data-nr-ribbon="compare"]) .nr-book[data-nr-plate="ready"] > .nr-cloth {
-    visibility: hidden;
     background: none;
     box-shadow: none;
-    will-change: auto;
   }
   [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]):not([data-nr-ribbon="spread"]):not([data-nr-ribbon="compare"]) .nr-book[data-nr-plate="ready"] > .nr-cloth::after {
     display: none;
@@ -505,7 +503,6 @@
   }
   [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"] > .nr-page {
     background: transparent;
-    clip-path: none;
   }
 
   /* Page-turn buttons (owner, Anders, 12 & 14 Dec 2026): translucent dark grey tabs sitting directly over the outer

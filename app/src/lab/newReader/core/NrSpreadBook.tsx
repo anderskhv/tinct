@@ -29,6 +29,7 @@ function isDesktopPlateEligible(book: HTMLElement): { eligible: boolean; root: H
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return { eligible: false, root, dark: false }
   if (!window.matchMedia(DESKTOP_PLATE_QUERY).matches) return { eligible: false, root, dark: false }
   if (root.dataset.eink === 'true' || document.documentElement.dataset.eink === 'true') return { eligible: false, root, dark: false }
+  if (document.documentElement.hasAttribute('data-nr-book-opening')) return { eligible: false, root, dark: false }
   const layout = root.dataset.nrLayout
   const inFrontSpread = !!book.closest('.nr-front.is-spread')
   if (layout !== 'spread' && layout !== 'compare' && !inFrontSpread) return { eligible: false, root, dark: false }
@@ -53,6 +54,8 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     if (!book || !canvas) return
     let cancelled = false
     let rafId: number | null = null
+    let postOpeningTimer: number | null = null
+    let sawOpening = document.documentElement.hasAttribute('data-nr-book-opening')
 
     const clearPlate = () => {
       delete book.dataset.nrPlate
@@ -92,6 +95,25 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     }
 
     const schedule = () => {
+      const openingNow = document.documentElement.hasAttribute('data-nr-book-opening')
+      if (openingNow) {
+        sawOpening = true
+        if (postOpeningTimer !== null) { window.clearTimeout(postOpeningTimer); postOpeningTimer = null }
+        clearPlate()
+        return
+      }
+      if (sawOpening) {
+        // Hold the plate briefly past the opening overlay's 2-RAF handover frame so the turning cover lands cleanly
+        // onto the CSS book it matches, then draw the photographic plate once the reader has settled.
+        sawOpening = false
+        if (postOpeningTimer !== null) window.clearTimeout(postOpeningTimer)
+        postOpeningTimer = window.setTimeout(() => {
+          postOpeningTimer = null
+          if (!cancelled) schedule()
+        }, 180)
+        return
+      }
+      if (postOpeningTimer !== null) return
       if (rafId !== null) return
       rafId = window.requestAnimationFrame(() => {
         rafId = null
@@ -105,7 +127,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(schedule) : null
     if (mo) {
       if (root) mo.observe(root, { attributes: true, attributeFilter: ['data-nr-settled', 'data-theme', 'data-eink', 'data-nr-layout', 'style'] })
-      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-eink', 'style'] })
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-eink', 'data-nr-book-opening', 'style'] })
     }
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null
     if (ro) ro.observe(book)
@@ -113,6 +135,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     return () => {
       cancelled = true
       if (rafId !== null) window.cancelAnimationFrame(rafId)
+      if (postOpeningTimer !== null) window.clearTimeout(postOpeningTimer)
       mo?.disconnect()
       ro?.disconnect()
     }
