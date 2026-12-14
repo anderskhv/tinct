@@ -476,13 +476,10 @@
 
   /* Once the photographic plate canvas has drawn on desktop spread/Compare (including Dark boardless),
      it replaces the CSS board, stacks, tail and page shades while keeping .nr-book::after's table shadow
-     (z-index: -3), the compositing layer structure (.nr-cloth / .nr-book::after), and DOM text untouched. */
+     (z-index: -3), the compositing layer structure (.nr-cloth / .nr-book::after), and DOM text untouched.
+     Avoid filter: drop-shadow here so 600 ms page turns do not re-blur the full-viewport canvas per frame. */
   [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"] > .nr-book-plate {
     display: block;
-    filter: drop-shadow(0 1px 2px rgba(40,30,15,.22));
-  }
-  [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"] > .nr-book-plate {
-    filter: drop-shadow(0 1px 2px rgba(0,0,0,.45));
   }
   [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"]::before,
   [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"] > .nr-block,

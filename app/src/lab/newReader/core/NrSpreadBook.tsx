@@ -47,6 +47,10 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
 }) {
   const bookRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const lastDrawKeyRef = useRef<string>('')
+  const progressRef = useRef<number>(progress)
+  progressRef.current = progress
+  const progressStep = Math.round(Math.max(0, Math.min(1, progress)) * 50)
 
   useEffect(() => {
     const book = bookRef.current
@@ -59,6 +63,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
 
     const clearPlate = () => {
       delete book.dataset.nrPlate
+      lastDrawKeyRef.current = ''
       const ctx = canvas.getContext?.('2d')
       if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height)
     }
@@ -79,16 +84,23 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
         const paper = style.getPropertyValue('--nr-paper').trim() || (check.dark ? '#1e1f22' : '#ede8dc')
         const coverTop = style.getPropertyValue('--nr-cloth-top').trim() || '#3b3329'
         const coverBottom = style.getPropertyValue('--nr-cloth-bottom').trim() || '#2d271f'
+        const bw = book.clientWidth
+        const bh = book.clientHeight
+        const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1
+        const step = Math.round(Math.max(0, Math.min(1, progressRef.current)) * 50)
+        const key = `${bw}x${bh}@${dpr}|${paper}|${coverTop}|${coverBottom}|${check.dark ? 0 : 1}|${step}`
+        if (book.dataset.nrPlate === 'ready' && lastDrawKeyRef.current === key) return
         // Ensure canvas has layout dimensions before reading clientWidth/clientHeight.
         book.dataset.nrPlate = 'ready'
         drawBookPlate(canvas, plate, {
-          pageBox: { x: PLATE_PAD, y: PLATE_PAD, w: book.clientWidth, h: book.clientHeight },
+          pageBox: { x: PLATE_PAD, y: PLATE_PAD, w: bw, h: bh },
           paper,
           coverTop,
           coverBottom,
-          progress,
+          progress: progressRef.current,
           drawBoard: !check.dark,
         })
+        lastDrawKeyRef.current = key
       } catch {
         if (!cancelled) clearPlate()
       }
@@ -121,7 +133,17 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
       })
     }
 
-    schedule()
+    // If the plate is already drawn and only the quantized progress step changed (a page turn), defer the redraw
+    // until after the 600 ms turn finishes so the turn never shares a frame with a full-viewport canvas redraw.
+    let progressTimer: number | null = null
+    if (book.dataset.nrPlate === 'ready') {
+      progressTimer = window.setTimeout(() => {
+        progressTimer = null
+        if (!cancelled) schedule()
+      }, 650)
+    } else {
+      schedule()
+    }
 
     const root = book.closest<HTMLElement>('.lab[data-new-reader="1"]')
     const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(schedule) : null
@@ -136,10 +158,11 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
       cancelled = true
       if (rafId !== null) window.cancelAnimationFrame(rafId)
       if (postOpeningTimer !== null) window.clearTimeout(postOpeningTimer)
+      if (progressTimer !== null) window.clearTimeout(progressTimer)
       mo?.disconnect()
       ro?.disconnect()
     }
-  }, [progress])
+  }, [progressStep])
 
   return <div ref={bookRef} className="nr-book" data-testid="nr-book" data-motion={motion} aria-hidden="true"
     style={{ '--nr-book-progress': String(progress) } as CSSProperties}>
