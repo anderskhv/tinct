@@ -2,6 +2,32 @@
 
 **Status.** On 11 Dec 2026 the owner (Anders) approved this as the **default look of the book**. Building it is a separate coding task. It needs an explicit assignment from Anders (CLAUDE.md: a design handoff does not authorise code, merge or deploy).
 
+## How to build it: draw the photograph, don't imitate it (added 14 Dec 2026)
+
+**The spread and Compare should not be rebuilt from CSS gradients.** Draw the photographed book itself under the text, with the working reference in [`../plate/`](../plate/). Open `../plate/index.html` over http (for example `npx serve ..`), resize the window, and switch theme and cover.
+
+| File | What |
+|---|---|
+| `../plate/pages-shade.webp` (84 KB) | The photographed page block (pages, page stacks, gutter, the head's dip), greyscale + alpha. A multiply map: white = the theme's `--nr-paper` unchanged. Under the text only the grain is left: ±1.8%, within 2.10. |
+| `../plate/board-shade.webp` (81 KB) | The photographed leather board, greyscale + alpha. An overlay map: 128 = the book's cover colour unchanged. |
+| `../plate/plate.json` | Where the board, the page block and the spine lie in those images, and the nine-slice insets. |
+| `../plate/book-plate.js` | About 60 lines, no dependencies. `drawBook(canvas, plate, { pageBox, paper, coverTop, coverBottom })` draws the book into a `<canvas>` that lies under the pages' DOM text. |
+| `../plate/build-plate.py` | Rebuilds the three files above from `../flat/photos/green-2.jpg`. |
+
+How it works:
+- Colour isn't baked into the images. The board takes `--nr-book-cloth-top/-bottom` (deepened in Dark) and the pages take the theme's paper, so one pair of images serves all 128 books and every theme but e-ink.
+- Each half of the book is drawn as a nine-slice. The board edges, page stacks, gutter and head dip keep their true size, and only the flat middle of each page stretches. That is why it holds at 1280×800, 1440×900 and 1920×1080 (images 40–44).
+- The text is never on the canvas. The canvas sits under `.nr-page`, so the text layer, its colour and its positions are exactly as today.
+- Redraw only on resize, theme change or book change, after `data-nr-settled`. Until then today's plain book shows.
+- The shadow is a CSS `drop-shadow` on the canvas, lighter in the light themes and deeper in Dark.
+
+In the app, the canvas replaces what `realism/styles.css` draws for the spread and Compare: board, stacks, fold and shadows. The page elements' own backgrounds become transparent where the canvas shows paper. The margin reader and the turning leaf keep the tile approach below (`leather-grain.webp`, `paper-grain.webp`), because a scrolling column and a moving leaf aren't a fixed plate. The opening scene can call the same `drawBook`.
+
+One difference to know: the photograph's page stacks have a fixed thickness. Today's stacks grow and shrink with reading progress (`--nr-book-progress`). If that should be kept, vary the outer inset with progress; ask Anders.
+
+![Book theme, 1440×900](../plate/40-plate-book-1440.jpg)
+![Dark, 1440×900](../plate/41-plate-dark-1440.jpg)
+
 ## The one rule
 
 **Only the physical book changes.** It gets photographed materials: leather boards, paper with a real grain, and pages that turn on the same paper. Everything else stays exactly as production has it today:
@@ -94,6 +120,6 @@ Not drawn: Dark and Compare. Derive them from the table above. Compare is the sa
 >
 > Only the physical book changes: leather board in each book's cover colour, photographed paper grain, the turning leaf on the same paper, on the desktop spread, Compare and the margin reader, in every theme except e-ink (lines, unchanged). Dark gains a board, in the cover colour deepened, with dark paper.
 >
-> Nothing else may change: room, chrome, panels, type, layout, motion and position logic. Phone and tablet stay pixel-identical. Work in `realism/styles.css`, the margin reader's sheet rules in `core/styles.css`, and the opening scene, using `leather-grain.webp` and `paper-grain.webp` from the handoff folder, loaded after `data-nr-settled`.
+> Nothing else may change: room, chrome, panels, type, layout, motion and position logic. Phone and tablet stay pixel-identical. For the spread and Compare, draw the photographed book with `docs/design/leather-book-2026-12-11/plate/book-plate.js` and its two images (port that working reference; don't imitate the photo with CSS gradients). For the margin reader's sheet and the turning leaf, use `leather-grain.webp` and `paper-grain.webp` from the handoff folder. Load everything after `data-nr-settled`. The opening scene uses the same drawer.
 >
 > Pass every gate in the handoff: 2.10 contrast, a masked pixel diff showing nothing else moved, no ready-time regression, `npm test`, and screenshots of every theme × layout. Then follow the repository's normal release rules.
