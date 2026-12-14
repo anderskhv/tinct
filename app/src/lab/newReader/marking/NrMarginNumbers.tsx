@@ -34,6 +34,9 @@ export function numberMarks<T extends Pick<NrNumbered, 'paragraphIndex' | 'fromW
 interface Placed { id: string; kind: 'note' | 'ai'; number: number; left: number; top: number; side: 'left' | 'right'; part: number }
 
 function inRange(item: NrNumbered, paragraph: number, word: number): boolean {
+  if (item.paragraphIndex === item.endParagraphIndex && item.fromWord === item.toWord) {
+    return paragraph === item.paragraphIndex && word === item.fromWord
+  }
   if (paragraph < item.paragraphIndex || paragraph > item.endParagraphIndex) return false
   if (paragraph === item.paragraphIndex && word < item.fromWord) return false
   if (paragraph === item.endParagraphIndex && word >= item.toWord) return false

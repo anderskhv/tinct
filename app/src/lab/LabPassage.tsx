@@ -524,6 +524,23 @@ function wordPlaceFromTarget(target: EventTarget | null): LabWordPlace | null {
     const paragraphIndex = Number(el.getAttribute('data-fragment-paragraph')), wordIndex = Number(el.getAttribute('data-fragment-word'))
     return Number.isInteger(paragraphIndex) && Number.isInteger(wordIndex) ? { paragraphIndex, wordIndex } : null
   }
+  if (!el && target instanceof Element) {
+    // Allow starting or extending a highlight across the drop-cap initial letter (owner ruling, Anders, 14 Dec 2026).
+    const initial = target.closest('.nr-initial')
+    const head = initial?.closest('.nr-chapter-head')
+    const container = head?.parentElement
+    if (container) {
+      const firstLine = container.querySelector('.lab-hearing-stage > .lab-hearing-line:first-child, .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child')
+      const words = firstLine ? Array.from(firstLine.querySelectorAll<HTMLElement>('[data-testid="lab-word"]')) : []
+      const firstReal = words.find(word => !word.querySelector('.lab-verse-mark')) ?? words[0]
+      if (firstReal) {
+        const paragraphIndex = Number(firstReal.getAttribute('data-paragraph-index'))
+        const wordIndex = Number(firstReal.getAttribute('data-word-index'))
+        if (Number.isInteger(paragraphIndex) && Number.isInteger(wordIndex)) return { paragraphIndex, wordIndex }
+      }
+    }
+    return null
+  }
   if (!el) return null
   const paragraphIndex = Number(el.getAttribute('data-paragraph-index'))
   const wordIndex = Number(el.getAttribute('data-word-index'))

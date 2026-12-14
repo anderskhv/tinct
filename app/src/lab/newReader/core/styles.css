@@ -180,22 +180,20 @@
   transition: color 240ms ease;
 }
 /* The title keeps its weight, so "Book · Chapter" stays exactly where it stood (owner ruling 9 Dec 2026 (owner round 1)). */
-/* The margin reader: the whole bar (band, hairline and words) slides up by its own height and fades on a downward
-   scroll, and comes back exactly as it was on an upward one (rule 6.8, M-09; owner ruling 9 Dec 2026 (owner round 1), option i). */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-header.is-desktop { transition: transform 140ms ease, opacity 140ms ease; }
+/* The margin reader (owner ruling, Anders, 14 Dec 2026): hard-hide the top bar completely on downward scroll with no
+   gradual transparency, and run the sheet edge-to-edge top-to-bottom with no top or bottom fade/bar. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-header.is-desktop { transition: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-header.is-desktop.is-quiet {
   transform: translateY(-100%);
   opacity: 0;
-  transition: transform 240ms ease, opacity 240ms ease;
+  pointer-events: none;
+  transition: none;
 }
-/* Hidden, the bar leaves only a very thin blurred line at the top, the same as the foot's: the sheet's window rises to
-   14 px under the window's top and fades out over its top 30 px, as it does at its foot (the owner's ruling of 10 Dec
-   2026, item 6). NrHeader sets `data-nr-thin` and, in the same frame, moves the window's scroll by the window's move,
-   so no line of text moves on screen; hence no transition here. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-thin="1"] .lab-page-wrap[data-nr-surface] {
-  top: 14px;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 30px, #000 calc(100% - 30px), transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0, #000 30px, #000 calc(100% - 30px), transparent 100%);
+  top: 0;
+  bottom: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 /* The phone's top bar: T + 42 px, padding T 22px 0 (measurements.md "Phone upright"). */
@@ -320,19 +318,18 @@
    the reader's do. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]),
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread {
-  --nr-book-h: calc(100vh - 145px);
+  /* Taller two-page spread (owner ruling, Anders, 14 Dec 2026: "Book should be slightly taller... use total space
+     vertically"): header 56px + 10px above = 66px top, 42px below for bottom edge + foot line -> H - 108px tall. */
+  --nr-book-h: calc(100vh - 108px);
   --nr-book-w: min(1712px, calc(100vw - 128px));
   --nr-book-x: calc((100vw - var(--nr-book-w)) / 2);
-  --nr-book-y: 89px;
-  /* One more line on every page (owner, 10 Dec 2026: "we shud prolly fit one more line here"): the page's head and
-     foot margins are tighter (were .097 / .09 of the page height, at most 78 / 72 px), and the running head and the
-     folio stand a furniture gap (10–16 px, about one line's leading) from the text block, nearer the page's edge. */
-  --nr-page-pad-top: clamp(36px, calc(var(--nr-book-h) * .077), 66px);
-  --nr-page-pad-bottom: clamp(34px, calc(var(--nr-book-h) * .068), 60px);
+  --nr-book-y: 66px;
+  --nr-page-pad-top: clamp(32px, calc(var(--nr-book-h) * .068), 58px);
+  --nr-page-pad-bottom: clamp(30px, calc(var(--nr-book-h) * .060), 52px);
   --nr-page-furniture-gap: clamp(10px, calc(var(--nr-book-h) * .019), 16px);
   --nr-running-head-y: calc(var(--nr-page-pad-top) - 17px - var(--nr-page-furniture-gap));
   --nr-folio-y: calc(var(--nr-page-pad-bottom) - 17px - var(--nr-page-furniture-gap));
-  --nr-foot-gap: 26px;
+  --nr-foot-gap: 17px;
   /* Book text 10 % larger on a window at least 860 px high (the line keeps about its old length). */
   --nr-window-scale: 1;
 }
@@ -859,27 +856,25 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 /* ── The margin reader (measurements.md "Margin reader"; rules 6.1–6.10; N-07) ────────────────────────────────── */
 
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) {
-  /* The notes column narrows first (300 px at 1440 and wider, never under 240 px); then the sheet. */
+  /* The notes column narrows first (at least 240 px); margin cards expand to fill all width right of the sheet. */
   --nr-notes-col: clamp(240px, calc(300px - (1440px - 100vw)), 300px);
   --nr-sheet-left: clamp(64px, calc(100vw * 104 / 1440), 112px);
-  /* The sheet keeps 96 px of paper either side of the measure, so the notes stand close to the text (owner ruling
-     10 Dec 2026: "less space between margin notes/explains and the text itself"; was 182 px, a 984 px sheet). */
-  --nr-sheet-avail: calc(100vw - var(--nr-sheet-left) - 30px - var(--nr-notes-col) - 22px);
-  --nr-sheet-width: min(calc(var(--nr-measure) + 192px), var(--nr-sheet-avail));
-  --nr-sheet-side: calc((var(--nr-sheet-width) - var(--nr-measure)) / 2);
+  --nr-sheet-avail: calc(100vw - var(--nr-sheet-left) - 30px - var(--nr-notes-col) - 24px);
+  --nr-sheet-width: min(calc(var(--nr-measure-base, var(--nr-measure)) + 192px), var(--nr-sheet-avail));
+  --nr-sheet-side: clamp(44px, calc(((var(--nr-sheet-width) - var(--nr-measure)) / 2) * var(--lab-reader-margin-scale, 1)), calc(var(--nr-sheet-width) * .26));
 }
-/* The desktop margin reader's text is 20 % wider than the book's measure (744 px), taken from the room right of the notes
-   (owner ruling 10 Dec 2026: "make the text / page 20% wider and the margin on the right gives up that space"). Where
-   the window is too narrow for it and its 96 px of paper, the text gives way first, never under the measure. */
+/* The desktop margin reader's text is 20 % wider than the book's measure (744 px at default margins), and responds
+   to Aa -> Margins (--lab-reader-margin-scale: narrow widens text, wide narrows text with deeper side margins). */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] {
-  --nr-measure: min(744px, max(620px, calc(var(--nr-sheet-avail) - 192px)));
+  --nr-measure-base: min(744px, max(620px, calc(var(--nr-sheet-avail) - 192px)));
+  --nr-measure: var(--nr-measure-base);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .lab-page-wrap[data-nr-surface] {
   position: fixed;
   left: 0;
   right: 0;
   top: var(--nr-header-h);
-  bottom: 14px;
+  bottom: 0;
   height: auto;
   margin: 0;
   padding: 0;
@@ -887,8 +882,8 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   background: none;
   border: 0;
   box-shadow: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 30px), transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 30px), transparent 100%);
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) { --continuous-paper-pad: 0px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader {

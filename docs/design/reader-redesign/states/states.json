@@ -6202,7 +6202,7 @@
    "errata": [
     {
      "shows": "The margin reader's top bar fully lit while reading",
-     "build": "The top bar hides (slides up and fades, band and hairline with it) on a downward scroll and returns on an upward scroll (Owner ruling 9 Dec 2026 (owner round 1)); hidden, it leaves only a thin blurred line at the top like the foot's: the reading window rises to 14px under the top and fades in over 30px (owner ruling 10 Dec 2026, item 6)",
+     "build": "The top bar hides immediately (no gradual fade) on a downward scroll and returns on an upward scroll; hidden, the reading window spans top to bottom (`top: 0; bottom: 0; mask-image: none`) with no top or bottom bar or blur fade (owner ruling 14 Dec 2026, superseding 10 Dec 14px/30px blur-line fade)",
      "rule": "rule 6.8, MOTION M-09"
     },
     {
@@ -12659,7 +12659,7 @@
     },
     "state": {
      "place": {
-      "page": 3
+      "page": 1
      },
      "steps": [
       {
@@ -16825,7 +16825,7 @@
     },
     "state": {
      "place": {
-      "page": 3
+      "page": 1
      },
      "ai": {
       "kind": "evaluate",
@@ -17053,7 +17053,7 @@
     },
     "state": {
      "place": {
-      "page": 3
+      "page": 1
      },
      "ai": {
       "kind": "evaluate",

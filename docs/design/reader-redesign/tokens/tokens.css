@@ -1,3 +1,7 @@
+/* The new reader's tokens (docs/design/reader-redesign/build/FLAG.md § 5), copied from
+   docs/design/reader-redesign/tokens/tokens.css with the same values; tokens.newReader.test.ts holds them equal.
+   Loaded only with the new-reader chunk (newReaderStyles.ts), so a reader with the switch off never gets it. */
+
 /* tokens.css
    What this file is: every colour, type size, spacing, radius, shadow and layer value of the new reader, as CSS custom properties.
    When to read it: before writing any style. It is the single source: do not write a value that is not here or in measurements.md.
@@ -39,13 +43,13 @@
   --nr-chrome-open: #4a443a;
   --nr-tick: #7d8a72;
   --nr-placeholder: #9a9183;
-  --nr-note-margin: #a39b8b;
-  --nr-note-label: #b0a796;
+  --nr-note-margin: #6e6759;
+  --nr-note-label: #7a7263;
   --nr-quiet-link-room: #1f4a5c;
   --nr-quiet-sep-room: #635b50;
 
   /* Colour: notes */
-  --nr-note-ai: #9fb0b6;
+  --nr-note-ai: #6c8087;
   --nr-note-mine: #7c5c0d;  /* the same gold, darker: WCAG AA (4.5:1) for the 13px margin numbers on the margin room and the page (margin-number contrast, 10 Dec 2026; was #a67c12) */
   --nr-note-mine-label: #7a5c17;  /* WCAG AA on the margin room (read-through 10 Dec 2026, bug 3; was #8a6a1f) */
   --nr-note-mine-rule: #e0b437;
@@ -352,11 +356,11 @@
   --nr-chrome-open: #9c9890;
   --nr-tick: #a19d95;
   --nr-placeholder: #8f8b84;  /* (designer default) */
-  --nr-note-margin: #7b7872;
-  --nr-note-label: #7b7872;
+  --nr-note-margin: #9c9890;
+  --nr-note-label: #9c9890;
   --nr-quiet-link-room: #b3aea4;  /* (designer default) */
   --nr-quiet-sep-room: #8f8b84;  /* (designer default) */
-  --nr-note-ai: #8f8b84;
+  --nr-note-ai: #a4a098;
   --nr-note-mine: #c2bba9;
   --nr-note-mine-label: #c2bba9;  /* (designer default) */
   --nr-note-mine-rule: #8f8778;

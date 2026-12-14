@@ -174,8 +174,8 @@ export function NrContents(props: NrContentsProps) {
     listTopRef.current = listRef.current.scrollTop <= 0
   }, [open, tab, searching, rows, phone])
 
-  const front: Array<{ which: 'title' | 'introduction'; label: string; onOpen?: () => void }> = [
-    { which: 'title', label: t('nr.contents.titlePage'), onOpen: props.onOpenIntroduction },
+  // Single flush-left Introduction row (owner ruling, Anders, 14 Dec 2026: "not have title page and introduction, just one of them... call it introduction").
+  const front: Array<{ which: 'introduction'; label: string; onOpen?: () => void }> = [
     { which: 'introduction', label: t('nr.contents.introduction'), onOpen: props.onOpenIntroduction },
   ]
 
@@ -410,7 +410,6 @@ export function NrContents(props: NrContentsProps) {
   const frontRows = <div className="nr-c-fm">
     {front.map(item => <button type="button" key={item.which} className="nr-c-row is-front" data-testid="nr-contents-row" data-label={item.label}
       onClick={() => { item.onOpen?.(); onClose() }} disabled={!item.onOpen}>
-      <span className="nr-c-no" />
       <span className="nr-c-tt" data-audit="clip-ok"><i data-testid="nr-contents-row-title">{item.label}</i></span>
       <span className="nr-c-fo"><span data-testid="nr-contents-row-page">{nrFrontPageLabel(item.which, pin)}</span></span>
     </button>)}

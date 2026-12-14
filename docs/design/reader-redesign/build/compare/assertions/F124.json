@@ -197,19 +197,9 @@
    "count": 1
   },
   {
-   "name": "row Title page",
-   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Title page\"]",
-   "count": 1
-  },
-  {
    "name": "row Introduction",
    "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Introduction\"]",
    "count": 1
-  },
-  {
-   "name": "page of the title page",
-   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Title page\"] [data-testid=\"nr-contents-row-page\"]",
-   "text": "iii"
   },
   {
    "name": "page of the introduction",

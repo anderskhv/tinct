@@ -71,8 +71,8 @@ const QUIET_AFTER_IDLE_MS = 3000
 const SCROLL_QUIET_PX = 24
 const SCROLL_LIT_PX = 8
 const TOP_ZONE_PX = 56
-/** The margin reader's window top while the bar is hidden: the thin line, as at the foot (core/styles.css). */
-const THIN_TOP_PX = 14
+/** The margin reader's window top while the bar is hidden: 0px (top-to-bottom paper, owner ruling 14 Dec 2026). */
+const THIN_TOP_PX = 0
 /** A scroll this soon after the reader's own wheel, touch or key is the reader's (smooth scrolling runs on after it). */
 const SCROLL_INPUT_MS = 900
 

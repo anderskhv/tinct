@@ -49,7 +49,7 @@ const server = http.createServer((req, res) => {
 })
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 const origin = `http://127.0.0.1:${server.address().port}`
-const browser = await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio'] }))
+const browser = await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio'], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) }))
 const results = []
 const ok = (label, pass, detail) => { results.push(pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 400) : ''}`) }
 
@@ -179,7 +179,7 @@ async function wheel(page, dy, times = 6) {
   await wheel(page, 120)
   const hidden = await read(page)
   ok('CF5: after Compare, a downward scroll hides the bar', hidden.quiet === 'true' && hidden.headerBottom <= 0, hidden)
-  ok('CF5: the window rises to the thin line at the top (14 px), faded as at the foot', hidden.surfaceTop === 14 && /rgba\(0, 0, 0, 0\) 0px, rgb\(0, 0, 0\) 30px/.test(hidden.surfaceMask || ''), hidden)
+  ok('CF5: the window spans top to bottom (0 px, no blur mask; owner ruling 14 Dec 2026)', hidden.surfaceTop === 0 && (!hidden.surfaceMask || hidden.surfaceMask === 'none'), hidden)
   await shot(page, 'after-5-collapsed-bar')
   await wheel(page, -60, 2)
   const back = await read(page)

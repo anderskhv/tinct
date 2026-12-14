@@ -9,6 +9,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
+import { consumeDismissGesture } from '../../../utils/consumeDismissGesture'
 
 export interface NrChoice {
   id: string
@@ -70,9 +71,20 @@ export function NrChooser({ choices, onPick, onClose }: NrChooserProps) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); onClose() } }
+    const outside = (event: PointerEvent) => {
+      if (event.button > 0) return
+      const target = event.target instanceof Element ? event.target : null
+      if (!target || ref.current?.contains(target)) return
+      if (!target.closest('[data-testid="nr-header"]')) consumeDismissGesture(event)
+      onClose()
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  })
+    window.addEventListener('pointerdown', outside, { capture: true, passive: false })
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointerdown', outside, true)
+    }
+  }, [onClose])
 
   if (!first) return null
   return (

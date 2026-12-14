@@ -14,6 +14,22 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 ---
 
+## Update 16 — 14 December 2026 — desktop polish: taller spread, squared full-height chat, top-to-bottom margin reader, full-width margin cards, flush-left Introduction, inline note Ask
+
+**What changed.** Owner rulings of 14 December 2026 (Anders, desktop feedback; PR `nr/desktop-polish-2026-12-14`):
+
+1. Two-page spread taller (`H − 108`, y 66, 792px at 1440×900; rule 5.2), returning `m6` ("meditation and water are wedded for ever") to spread 1 (`F070`, `F094`, `F095` return to `place: { page: 1 }`).
+2. Margin-click notes create point notes with no line highlight (rule 11.3); arrow keys turn pages beside docked chat; mouse-dismissing panels never leaves a keyboard focus ring on `Aa`.
+3. Docked spread chat is squared (`border-radius: 0`, no curved join, no shadow), full height to window bottom (`bottom: 0`), minimal lines (1px left hairline only, no head bottom border), `×` only (no `–` minimise), with clean scaled highlights and zero doubled text on squeezed pages (rule 10.4a).
+4. Margin reader runs top-to-bottom with hard-hidden top bar on downward scroll (no top/bottom bar or gradual fade; rule 6.8), full-width cards/notes to 24px from right edge (rule 6.5), no `Margin | Chat` toggle (rule 10.4a), persistent Primers/Summaries & slightly darker collapsed AI notes (rule 6.6), no visible scrollbars with subtle bottom fade (rule 6.6a), `Aa → Margins` scaling (rule 6.5), and native scroll portaling into `.continuous-reader` (rule 6.6a).
+5. Across all interfaces: clean verse-number highlights, selectable/highlightable drop-cap opening words (rule 11.3), inline Ask inside Note cards (rule 11.6), first-click-away dismiss gesture consumption (rule 11.6), and one flush-left `Introduction` row in Contents (rules 10.1, 10.6).
+
+**The pictures.** The 38 `pixel` frames whose visual layout changed under these rulings (`F018, F079, F086, F089, F092, F096, F104, F105, F109, F111, F113, F114, F116–F121, F124, F127, F128, F131, F132, F134, F139, F141, F146, F148, F150, F155, F161, F163, F182, F253, F276, F291, F311, F313`) were redrawn from `compare.cjs --snapshot` of the built reader. All stay `pixel`.
+
+**Assertions and fixtures.** Superseded assertions in `build/compare/assertions/` were updated to the 14 Dec built values (taller spread boxes, squared full-height chat without join/minimise, margin chat without `Margin | Chat` toggle, full-width margin cards, single flush-left `Introduction` row without `Title page`, and `m6`/`m1–m4` back on page 1 spread). `F070`, `F094` and `F095` return to `place: { page: 1 }` in `states/states.json` (their temporary 10 Dec entries removed from `states/fixture-changes.json`).
+
+---
+
 ## Update 15 — 12 December 2026 — the phone's second round: one more line, a card for AI settings, Contents' quick jumps and titles, a card swiped after a follow-up
 
 **What changed.** Owner rulings of 12 December 2026 (Anders, on his iPhone, Safari, Proverbs 29, dark; PR `nr/phone-round-2`):

@@ -9,14 +9,16 @@
  * Where (measurements.md § 2 "Card: your note, spread"): 400px wide, its right edge 8px past the text column's right
  * edge, 12px from the passage; the 17px arrow points at the passage.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { createNoteEditor, type NoteEditorHandle, type NoteEditorState } from '../../notes/noteEditor'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
+import { consumeDismissGesture } from '../../../utils/consumeDismissGesture'
 
 export interface NrNoteCardProps {
-  /** Where it opens: under its passage on the spread; in the notes column of the margin reader (F079: 14px inside the
-   * column, 290px wide, 15px above the passage's first line); as a bottom card on the phone (F081). */
+  /** Where it opens: under its passage on the spread; in the notes column of the margin reader (full width to right
+   * edge, portaled in .continuous-reader so it scrolls 1:1); as a bottom card on the phone (F081). */
   layout?: 'spread' | 'margin' | 'phone'
   markId: string
   number: number | null
@@ -32,6 +34,8 @@ export interface NrNoteCardProps {
   onClose: () => void
   onDelete: () => void
   onAsk?: () => void
+  /** Inline Ask UI rendered inside the note card itself (owner ruling, Anders, 14 Dec 2026). */
+  askInline?: ReactNode
   /** S7 (rule 15.9; F296): "made in the original · 1851" when the note was written in another edition. */
   madeIn?: string | null
 }
@@ -40,6 +44,9 @@ const CARD_W = 400
 const GAP = 12
 
 function inRange(props: NrNoteCardProps, paragraph: number, word: number): boolean {
+  if (props.paragraphIndex === props.endParagraphIndex && props.fromWord === props.toWord) {
+    return paragraph === props.paragraphIndex && word === props.fromWord
+  }
   if (paragraph < props.paragraphIndex || paragraph > props.endParagraphIndex) return false
   if (paragraph === props.paragraphIndex && word < props.fromWord) return false
   if (paragraph === props.endParagraphIndex && word >= props.toWord) return false
@@ -53,8 +60,12 @@ export function NrNoteCard(props: NrNoteCardProps) {
   const editor = useRef<NoteEditorHandle | null>(null)
   const change = useRef(props.onChange)
   change.current = props.onChange
+  const closeRef = useRef(props.onClose)
+  closeRef.current = props.onClose
   const [, setState] = useState<NoteEditorState>({ bold: false, italic: false, bullet: false })
-  const [place, setPlace] = useState<{ left: number; top: number; above: boolean; arrow: number } | null>(null)
+  const [place, setPlace] = useState<{ left: number; top: number; width?: number; scroll?: boolean; above: boolean; arrow: number } | null>(null)
+  const [scrollHost] = useState<HTMLElement | null>(() => props.layout === 'margin' && typeof document !== 'undefined'
+    ? document.querySelector<HTMLElement>('.lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader') : null)
 
   useLayoutEffect(() => {
     const el = field.current
@@ -66,8 +77,6 @@ export function NrNoteCard(props: NrNoteCardProps) {
   }, [])
   useEffect(() => { if (editor.current && editor.current.getValue() !== props.value) editor.current.setValue(props.value) }, [props.value])
   // A new note opens with the cursor in it (R-094); a saved one opens to be read.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  // (Once the card has its place: a hidden card cannot take focus.)
   const focused = useRef(false)
   useEffect(() => {
     if (!place || focused.current) return
@@ -82,7 +91,8 @@ export function NrNoteCard(props: NrNoteCardProps) {
       if (!card) return
       const columns = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="nr-text"]')).filter(column => column.getBoundingClientRect().width > 0)
       const parts = columns.map(column => Array.from(column.querySelectorAll<HTMLElement>('[data-testid="lab-word"]'))
-        .filter(word => inRange(props, Number(word.dataset.paragraphIndex), Number(word.dataset.wordIndex))))
+        .filter(word => Number(word.closest('[data-chapter]')?.getAttribute('data-chapter') ?? props.chapterNumber) === props.chapterNumber
+          && inRange(props, Number(word.dataset.paragraphIndex), Number(word.dataset.wordIndex))))
         .map((words, index) => ({ words, column: columns[index] }))
         .filter(part => part.words.length)
       const part = parts[Math.min(props.part, parts.length - 1)]
@@ -93,11 +103,24 @@ export function NrNoteCard(props: NrNoteCardProps) {
       if (props.layout === 'phone') { setPlace({ left: 0, top: window.innerHeight - card.offsetHeight, above: false, arrow: 40 }); return }
       if (props.layout === 'margin') {
         const sheet = (part.words[0].closest('[data-testid="nr-sheet"]') ?? part.column).getBoundingClientRect()
-        setPlace({ left: sheet.right + 30 + 14, top: first.top - 15, above: false, arrow: 40 })
+        const viewLeft = sheet.right + 26
+        const colWidth = Math.max(240, Math.round(window.innerWidth - 24 - viewLeft))
+        if (scrollHost) {
+          const box = scrollHost.getBoundingClientRect()
+          setPlace({
+            left: viewLeft - box.left + scrollHost.scrollLeft,
+            top: first.top - 15 - box.top + scrollHost.scrollTop,
+            width: colWidth,
+            scroll: true,
+            above: false,
+            arrow: 40,
+          })
+          return
+        }
+        setPlace({ left: viewLeft, top: first.top - 15, width: colWidth, above: false, arrow: 40 })
         return
       }
       const column = part.column.getBoundingClientRect()
-      // The page the passage is on: the leaf under the column (the pages are drawn apart from the text).
       const middle = column.left + column.width / 2
       const page = Array.from(document.querySelectorAll('[data-testid="nr-page-left"], [data-testid="nr-page-right"]'))
         .map(leaf => leaf.getBoundingClientRect()).find(leaf => leaf.width && middle >= leaf.left && middle <= leaf.right)
@@ -117,33 +140,51 @@ export function NrNoteCard(props: NrNoteCardProps) {
     const observer = typeof ResizeObserver === 'function' && ref.current ? new ResizeObserver(schedule) : null
     if (ref.current) observer?.observe(ref.current)
     return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', schedule); observer?.disconnect() }
-  }, [props.markId, props.part, props.paragraphIndex, props.fromWord, props.endParagraphIndex, props.toWord, props.layout])
+  }, [props.markId, props.part, props.paragraphIndex, props.fromWord, props.endParagraphIndex, props.toWord, props.chapterNumber, props.layout, scrollHost])
 
-  // While a card is open the rest of the spread dims (rule 5.6, M-15; "a card" names your note too). The root says so;
-  // the fade itself is one rule for every card (styles.css here, ai/cards/cards.css for S4's cards).
   useEffect(() => {
     const root = document.documentElement
     root.setAttribute('data-nr-card-open', '')
-    // Unmounted, the card has left the page: the root keeps the mark only while another card is open.
     return () => { if (!document.querySelector('[data-testid="nr-card"]')) root.removeAttribute('data-nr-card-open') }
   }, [])
 
-  // Escape closes the card back into its number (rule 5.6).
+  // Escape and first click outside close the note card and consume the click so it never opens Define (owner ruling 14 Dec 2026).
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); props.onClose() } }
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); closeRef.current() } }
+    const outside = (event: PointerEvent) => {
+      if (props.layout === 'phone' || event.button > 0) return
+      const target = event.target instanceof Element ? event.target : null
+      if (!target || ref.current?.contains(target)) return
+      if (target.closest('[data-testid="nr-margin-number"], [data-testid="nr-margin-note"], .nr-margin-notes, [data-testid="nr-header"]')) return
+      if (target === scrollHost && event.clientX > scrollHost.getBoundingClientRect().left + scrollHost.clientWidth) return
+      consumeDismissGesture(event)
+      closeRef.current()
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  })
+    window.addEventListener('pointerdown', outside, { capture: true, passive: false })
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointerdown', outside, true)
+    }
+  }, [props.layout, scrollHost])
 
   const run = (name: 'bold' | 'italic' | 'bullet') => () => editor.current?.command(name)
   const hold = (event: { preventDefault(): void }) => event.preventDefault()
-  return (<>
-    {/* The phone's card dims page and bar under one scrim (rule 7.7); a press on it closes the card. */}
-    {props.layout === 'phone' && <div className="nr-scrim is-more" aria-hidden="true" onPointerDown={event => { event.preventDefault(); props.onClose() }} />}
+  const card = (
     <div ref={ref} className={`nr-card nr-note-card is-${props.layout ?? 'spread'}${place?.above ? ' is-above' : ' is-below'}`} data-testid="nr-card" data-kind="note"
       data-compare={props.layout === 'phone' ? undefined : 'anchored'} data-anchor={props.markId} data-anchor-line={props.layout === 'margin' ? undefined : 'last'}
       role="dialog" aria-label={t('nr.note.label' as ReaderCopyKey)}
-      style={{ left: place?.left ?? 0, top: place?.top ?? -9999, visibility: place ? undefined : 'hidden', ['--nr-arrow-x' as string]: `${place?.arrow ?? 40}px` }}>
+      style={{
+        left: place?.left ?? 0,
+        top: place?.top ?? -9999,
+        ...(place?.width ? { width: place.width } : {}),
+        ...(place?.scroll ? { position: 'absolute' as const } : {}),
+        visibility: place ? undefined : 'hidden',
+        ['--nr-arrow-x' as string]: `${place?.arrow ?? 40}px`,
+      }}
+      onPointerDown={event => event.stopPropagation()}
+      onPointerUp={event => event.stopPropagation()}
+      onClick={event => event.stopPropagation()}>
       <i className="nr-card-arrow" aria-hidden="true" />
       {props.layout === 'phone' && <div className="nr-mark-grab" aria-hidden="true" />}
       <div className="nr-card-head">
@@ -168,6 +209,13 @@ export function NrNoteCard(props: NrNoteCardProps) {
           <span className="nr-note-ast" aria-hidden="true">⁂</span> <span>{t('bar.ask')}</span>
         </button>}
       </div>
+      {props.askInline && <div className="nr-note-ask-inline" data-testid="nr-note-ask-inline">{props.askInline}</div>}
     </div>
+  )
+  if (props.layout === 'margin' && scrollHost) return createPortal(card, scrollHost)
+  return (<>
+    {/* The phone's card dims page and bar under one scrim (rule 7.7); a press on it closes the card. */}
+    {props.layout === 'phone' && <div className="nr-scrim is-more" aria-hidden="true" onPointerDown={event => { event.preventDefault(); props.onClose() }} />}
+    {card}
   </>)
 }

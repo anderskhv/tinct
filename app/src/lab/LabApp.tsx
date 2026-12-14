@@ -1068,7 +1068,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const [desktopOpenId, setDesktopOpenId] = useState<string | null>(null)
   // The new reader (newReader/marking, slice S3): the note card open on the spread (its mark and the page part it
   // opened from), and the quiet undo line after a removal (R-111).
-  const [nrNoteOpen, setNrNoteOpen] = useState<{ id: string; part: number; created?: boolean } | null>(null)
+  const [nrNoteOpen, setNrNoteOpen] = useState<{ id: string; part: number; created?: boolean; ask?: boolean; askAt?: number } | null>(null)
   // The chooser over a stack of margin numbers (newReader/marking NrChooser; F082): the ids it lists, or null.
   const [nrChoice, setNrChoice] = useState<string[] | null>(null)
   // What opens a margin number's card (set where the numbers are drawn; the chooser's rows open through it).
@@ -6151,12 +6151,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // overlays keep their keys; the chapter cover handles its own arrows and
   // marks the event handled, so it never double-turns here.
   const keyboardPageTurnsBlocked = (Boolean(temporaryHold) && !holdRecovery) || tocOpen || phoneAskOpen || inTheBookOpen || speedPopoverOpen || selectionPopup != null || chapterNoteEditor != null
+  const dockedAskAllowsKeys = Boolean(nr && desktopSpread && desktopAskOpen)
   useLayoutEffect(() => {
-    if (continuousReader || keyboardPageTurnsBlocked || desktopAskOpen || callOpen || bookSwitcherOpen || superMenuOpen || superSheet !== null || accountPrompt !== null) cancelHeadFirstTurn()
-  }, [continuousReader, keyboardPageTurnsBlocked, desktopAskOpen, callOpen, bookSwitcherOpen, superMenuOpen, superSheet, accountPrompt, cancelHeadFirstTurn])
+    if (continuousReader || keyboardPageTurnsBlocked || (desktopAskOpen && !dockedAskAllowsKeys) || callOpen || bookSwitcherOpen || superMenuOpen || superSheet !== null || accountPrompt !== null) cancelHeadFirstTurn()
+  }, [continuousReader, keyboardPageTurnsBlocked, desktopAskOpen, dockedAskAllowsKeys, callOpen, bookSwitcherOpen, superMenuOpen, superSheet, accountPrompt, cancelHeadFirstTurn])
   useEffect(() => {
     if (continuousReader) return
-    if (keyboardPageTurnsBlocked || desktopAskOpen || callOpen || bookSwitcherOpen || superMenuOpen || superSheet !== null || accountPrompt !== null) return
+    if (keyboardPageTurnsBlocked || (desktopAskOpen && !dockedAskAllowsKeys) || callOpen || bookSwitcherOpen || superMenuOpen || superSheet !== null || accountPrompt !== null) return
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || document.documentElement.dataset.tinctCommandsOpen === 'true') return
       const direction = labKeyboardPageDirection(event.key)
@@ -6172,7 +6173,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [goNext, goPrev, keyboardPageTurnsBlocked, desktopAskOpen, callOpen, bookSwitcherOpen, superMenuOpen, superSheet, accountPrompt])
+  }, [goNext, goPrev, keyboardPageTurnsBlocked, desktopAskOpen, dockedAskAllowsKeys, callOpen, bookSwitcherOpen, superMenuOpen, superSheet, accountPrompt])
 
   // Ctrl+Z / Cmd+Z undoes the reader's last highlight or note action in this
   // book (useLabHighlights undo). A focused field keeps its native undo. The
@@ -7784,7 +7785,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // An AI card's kind as the margin names it, in sentence case and the reader's language (owner ruling 10 Dec 2026: no
   // all caps; the label was the kind's id drawn in small capitals).
   const nrKindLabel = (kind: string) => {
-    const known: Record<string, ReaderCopyKey> = { explain: 'card.explain', simplify: 'card.simplify', factcheck: 'nr.more.factcheck' as ReaderCopyKey, counterpoint: 'card.counterpoint', define: 'card.define', ask: 'card.ask', primer: 'card.primer', summary: 'card.summary' }
+    const known: Record<string, ReaderCopyKey> = { explain: 'card.explain', simplify: 'card.simplify', factcheck: 'nr.more.factcheck' as ReaderCopyKey, counterpoint: 'card.counterpoint', define: 'card.define', ask: 'card.ask', primer: 'card.primer', summary: 'card.summary', recap: 'card.summary' }
     return known[kind] ? ui(known[kind]) : kind.charAt(0).toUpperCase() + kind.slice(1)
   }
   const nrMarginNoteItems = nrMarking && continuousReader ? (() => {
@@ -7862,12 +7863,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     dismissSelectionPopup()
     setNrNoteOpen({ id, part: 0, created: !before.has(id) })
   } : undefined
-  // A click in the spread's outer margin beside a line (newReader/marking NrSpreadMarginNote; owner request 10 Dec 2026,
-  // as the margin reader's blank margin starts a note): the line's words get the pencil's note card, made exactly as the
-  // pencil makes it on a selection of those words (the same row, the same `created` rule when it is closed empty).
+  // A click in the spread's or margin reader's blank margin beside a line (owner ruling, Anders, 14 Dec 2026:
+  // "if I click at a certain point in the margin or in the two-page spread to make a note... it should make no
+  // highlight at all, it should just start me on my note"): anchor as a point note (fromWord === toWord) so zero
+  // words are highlighted or underlined while the note card and margin number still anchor right beside that line.
   const nrMarginLineNote = (line: { paragraphIndex: number; fromWord: number; endParagraphIndex: number; endWord: number }) => {
-    const range = buildHighlightRange(readerParagraphs, { paragraphIndex: line.paragraphIndex, wordIndex: line.fromWord }, { paragraphIndex: line.endParagraphIndex, wordIndex: line.endWord })
-    if (!range) return
+    const range: LabHighlightRange = { paragraphIndex: line.paragraphIndex, fromWord: line.fromWord, endParagraphIndex: line.paragraphIndex, toWord: line.fromWord, text: '' }
     const before = new Set(highlightsApi.allHighlights.map(mark => mark.id))
     const mark = highlightsApi.addOrReuse(range, lastHighlightColor(), readerEditionKey, book.chapterNumber)
     setSelectionPopup(null)
@@ -8676,7 +8677,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const madeInKey = stored?.card?.anchor?.editionKey && stored.card.anchor.editionKey !== readerEditionKey ? stored.card.anchor.editionKey : null
     const savedCard = saved?.card
     if (!saved || !savedCard?.anchor) return null
-    const kind = savedCard.kind === 'factcheck' ? 'evaluate' : (['explain', 'simplify', 'counterpoint', 'ask'] as const).find(name => name === savedCard.kind)
+    const kind = savedCard.kind === 'factcheck' ? 'evaluate'
+      : savedCard.kind === 'recap' ? 'summary'
+      : (['explain', 'simplify', 'counterpoint', 'ask', 'primer', 'summary'] as const).find(name => name === savedCard.kind)
     if (!kind) return null
     const messages = saved.messages.filter(message => message.content?.trim())
     const firstAnswer = messages.findIndex(message => message.role === 'assistant')
@@ -10613,6 +10616,25 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         placement={nrAi.nrCardPlacement(nrLayout)}
         anchor={nrChapterCardAnchor(nrChapterCard)}
         onClose={() => setChapterNotes(null)}
+        onReady={continuousReader ? beats => {
+          const text = chapterNotesText(chapterNotes.title, beats)
+          if (!text.trim()) return
+          const id = `unit_${nrChapterCard.kind}_${nrChapterCard.chapterNumber}_${readerEditionKey}`
+          const existing = ask.conversations.find(item => item.card?.id === id)
+          if (existing?.messages.find(message => message.role === 'assistant')?.content === text) return
+          const anchorPara = nrChapterCard.at === 'end' ? Math.max(0, book.paragraphs.length - 1) : 0
+          ask.saveCard({
+            source: userBook ? { kind: 'own-text', bookId: userBook.bookId, ownHex: userBook.hex, converter: userBook.edition.converter, editionKey: ownSourceEditionKey(userBook.edition) as 'own' | 'own-en' | 'own-da' } : { kind: 'catalogue', bookId: book.bookId || 'bible' },
+            id,
+            kind: nrChapterCard.kind === 'primer' ? 'primer' : 'recap',
+            chapterNumber: nrChapterCard.chapterNumber,
+            anchor: { editionKey: readerEditionKey, chapterNumber: nrChapterCard.chapterNumber, paragraphIndex: anchorPara, fromWord: 0, endParagraphIndex: anchorPara, toWord: 0 },
+            text: '',
+            turns: [{ role: 'assistant', content: text }],
+            at: existing?.card?.at ?? Date.now(),
+            u: Date.now(),
+          })
+        } : undefined}
         readToken={readSupabaseAccessToken}
         field={beats => <WithDraft store={draftStore}>{draft => <nrAi.NrAskField big={nrLayout === 'phone'} value={draft}
           onChange={text => { dictation.stop(); setDraft(text) }}
@@ -11626,12 +11648,35 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onChange={note => highlightsApi.setNote(mark.id, note)}
           onClose={nrCloseNote}
           onDelete={() => { const marks = nrMarksOf(mark.id); highlightsApi.remove(mark.id); setNrNoteOpen(null); nrRemoved('note', marks) }}
-          onAsk={sharedReader && !FREE_MODE ? () => {
-            setNrNoteOpen(null)
-            setAskAttachment({ bookId: book.bookId || 'bible', text: mark.text || '', sourceLocation: { chapterNumber: mark.chapterNumber, chapterLabel: book.chapterLabel, paragraphIndex: mark.paragraphIndex } })
+          onAsk={sharedReader && !FREE_MODE && nrAi ? () => {
             setDraft('')
-            setDesktopAskOpen(true)
+            setNrNoteOpen(current => current ? { ...current, ask: true, askAt: current.askAt ?? Date.now() } : current)
           } : undefined}
+          askInline={nrNoteOpen.ask && nrAi ? (() => {
+            const noteTurns = phoneCardTurns(nrNoteOpen.askAt ?? 0).filter(turn => turn.content.trim())
+            const lastIsUser = noteTurns[noteTurns.length - 1]?.role === 'user'
+            const passageContext = mark.text?.trim() || book.paragraphs[mark.paragraphIndex] || ''
+            return <>
+              {noteTurns.map((turn, i) => turn.role === 'user'
+                ? <p key={turn.id} className="nr-card-question" data-testid="nr-card-question">{turn.content}</p>
+                : <nrAi.NrAnswer key={turn.id} text={turn.content} streaming={ask.typedLoading && i === noteTurns.length - 1} />)}
+              {ask.typedLoading && lastIsUser && <nrAi.NrWait />}
+              <WithDraft store={draftStore}>{draft => <nrAi.NrAskField autoFocus big={nrLayout === 'phone'} value={draft}
+                onChange={text => { dictation.stop(); setDraft(text) }}
+                onSend={question => {
+                  dictation.stop()
+                  const prompt = mark.note?.trim() ? `${question}\n\n(Reader's note: ${mark.note.trim()})` : question
+                  void ask.sendTyped(prompt, undefined, undefined, {
+                    highlightedText: passageContext,
+                    sourceLocation: { chapterNumber: mark.chapterNumber, chapterLabel: book.chapterLabel, paragraphIndex: mark.paragraphIndex },
+                    onAccepted: () => setDraft(''),
+                  })
+                }}
+                onMic={handleMic} micOn={dictation.state !== 'idle'}
+                onTalk={() => { dictation.stop(); ask.primeVoice(); requestAnimationFrame(() => handleTalk()) }}
+                disabled={ask.typedLoading} />}</WithDraft>
+            </>
+          })() : undefined}
         />
       })()}
       {nrPaged && nrMarking && nrChoice && (() => {

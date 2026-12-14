@@ -42,6 +42,21 @@
 [data-new-reader="1"] .lab[data-new-reader="1"]:not(.is-night) .lab-passage.has-text-range-highlights .lab-hearing-line:not(:has(> :is(.lab-highlight-fill, .lab-highlight-seam))) > .lab-highlight-stroke {
   z-index: auto;
 }
+/* Verse numbers inside highlights (owner ruling, Anders, 14 Dec 2026: "Across all interfaces: highlights don't look
+   great on verse numbers"): lab.css paints an opaque solid !important background on :has(> .lab-verse-mark) on top of
+   the brushstroke; clear it so highlights wash smoothly across verse numbers in one pass. */
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-passage, .lab-opening-passage).has-text-range-highlights .lab-hearing-word[class*="is-hl-"]:has(> .lab-verse-mark),
+[data-new-reader="1"] .lab[data-new-reader="1"].is-night :is(.lab-passage, .lab-opening-passage).has-text-range-highlights .lab-hearing-word[class*="is-hl-"]:has(> .lab-verse-mark),
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-passage, .lab-opening-passage).has-applied-selection.has-text-range-highlights .lab-hearing-word.is-selecting[class*="is-hl-"]:has(> .lab-verse-mark) {
+  background: transparent !important;
+}
+/* Drop-cap initial highlight feedback (owner ruling, Anders, 14 Dec 2026): when the chapter's first word is selected
+   or highlighted, tint the drop-cap frame subtly so the reader sees the initial letter is included. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:has(~ .lab-hearing-stage > .lab-hearing-line:first-child [data-testid="lab-word"][data-paragraph-index="0"]:is(.is-selecting, [class*="is-hl-"]):not(:has(> .lab-verse-mark)):first-of-type) .nr-initial,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:has(~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child [data-testid="lab-word"][data-paragraph-index="0"]:is(.is-selecting, [class*="is-hl-"]):not(:has(> .lab-verse-mark)):first-of-type) .nr-initial {
+  box-shadow: 0 0 0 3px var(--nr-hl-ochre);
+  border-radius: 2px;
+}
 
 /* ── A note's underline (rule 5.5, R-107; the reference's `.anc.mine`) ─────────────────────────────────────────── */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-underline {
@@ -52,7 +67,7 @@
   background: linear-gradient(transparent 90%, var(--nr-note-mine-underline) 90%, var(--nr-note-mine-underline) 97%, transparent 97%);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-underline.is-open {
-  background: linear-gradient(transparent 6%, color-mix(in srgb, var(--nr-note-mine-open) 12%, transparent) 6%, color-mix(in srgb, var(--nr-note-mine-open) 12%, transparent) 90%, var(--nr-note-mine-open) 90%, var(--nr-note-mine-open) 97%, transparent 97%);
+  background: linear-gradient(transparent 90%, var(--nr-note-mine-open) 90%, var(--nr-note-mine-open) 97%, transparent 97%);
 }
 /* The mark's first word (LabPassage): an inline wrapper with no box of its own. */
 [data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="nr-mark"] { cursor: pointer; }
@@ -689,12 +704,9 @@
    and the first words; yours gold and italic, the AI's pale on one line. Production's folded rail items give way to it
    (the column marks the root while it is drawn: no :has() over the reader); an open card stays production's. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes { position: fixed; inset: 0 auto auto 0; z-index: 30; pointer-events: none; }
-/* The notes column fades with the sheet at its top and foot (the sheet's own mask, core styles; F018, F086 draw the last
-   entry fading out over the sheet's last 30px). The notes stay where they are: the box only carries the mask. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-margin-notes {
-  inset: var(--nr-header-h) 0 14px 0;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 30px), transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 30px), transparent 100%);
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes.is-in-scroll { position: absolute; inset: 0 auto auto 0; z-index: 6; pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-margin-notes:not(.is-in-scroll) {
+  inset: var(--nr-header-h) 0 0 0;
 }
 /* Sideways the sheet runs the window's full height and fades only at its foot (core styles); the column follows it,
    so a number near the top stays whole (F026 draws number 2 at y 34). */
@@ -718,6 +730,9 @@
   color: var(--nr-note-margin);
   cursor: pointer;
   pointer-events: auto;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes.is-in-scroll .nr-margin-note {
+  position: absolute;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note-number {
   position: absolute;
@@ -790,14 +805,19 @@
   background-image: linear-gradient(transparent 90%, var(--nr-note-ai-underline) 90%, var(--nr-note-ai-underline) 96%, transparent 96%) !important;
 }
 
-/* The note card in the margin reader's notes column (F079) and as the phone's bottom card (F081). */
-/* The margin reader's card is F079's (owner ruling 10 Dec 2026, "design is correct here over prod"): 290 wide, 128
-   high with a two-line note, no gold rule at its edge, the note 9px under the head on 23px lines, the tools 11px under it. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin { width: 290px; padding: 13px 16px 12px; }
+/* The note card in the margin reader's notes column (full width right of the sheet, owner ruling 14 Dec 2026) and on the phone. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin { min-width: 240px; padding: 13px 16px 12px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-margin { box-shadow: var(--nr-sh-card); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin .nr-note-body { margin-top: 9px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin .nr-note-input { line-height: 23px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin .nr-note-tools { margin-top: 11px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-note-ask-inline {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--nr-label-line);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-note-ask-inline .nr-card-question { margin-top: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-note-ask-inline .nr-ask { margin-top: 8px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin .nr-card-arrow,
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone .nr-card-arrow { display: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone {

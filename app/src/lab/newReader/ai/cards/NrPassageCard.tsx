@@ -25,7 +25,7 @@ import { NrStreamCaret, NrWait } from '../states/NrWait'
 import { NrCardFailure } from './NrCardFailure'
 import { nrAiNotice, nrReadOnline, type NrAiAction } from '../states/nrAiNotice'
 
-export type NrPassageKind = 'explain' | 'simplify' | 'evaluate' | 'counterpoint' | 'define' | 'ask'
+export type NrPassageKind = 'explain' | 'simplify' | 'evaluate' | 'counterpoint' | 'define' | 'ask' | 'primer' | 'summary'
 
 /** Inline Markdown of an answer: **bold** and *italic*. */
 export function NrInline({ text }: { text: string }) {
@@ -153,10 +153,12 @@ export function nrPassageCardWidth(kind: NrPassageKind, answered: boolean, pane?
   if (kind === 'define') return 420
   // Ask widens once its question is asked (F103 answered, F275 refused at the guest limit: both 440).
   if (kind === 'ask') return answered ? 440 : 420
+  if (kind === 'primer') return 430
+  if (kind === 'summary') return 440
   return answered ? 460 : 440
 }
 
-const LABEL = { explain: 'bar.explain', simplify: 'bar.simplify', evaluate: 'nr.more.factcheck' as ReaderCopyKey, counterpoint: 'more.counterpoint', define: 'more.define', ask: 'bar.ask' } as const
+const LABEL = { explain: 'bar.explain', simplify: 'bar.simplify', evaluate: 'nr.more.factcheck' as ReaderCopyKey, counterpoint: 'more.counterpoint', define: 'more.define', ask: 'bar.ask', primer: 'card.primer', summary: 'card.summary' } as const
 
 export function NrPassageCard({ kind, placement, anchor, passage, request, onReady, word, dictionary, turns = [], pending = false, waitLine, field, failure, after, under, onClose, account, turnFailure, kept = false, pane = null }: NrPassageCardProps) {
   const t = useReaderText()

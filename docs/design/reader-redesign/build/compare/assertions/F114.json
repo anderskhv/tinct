@@ -246,45 +246,24 @@
    "selector": "[data-testid=\"nr-panel-close\"]"
   },
   {
-   "name": "front-matter row \"Title page\" [owner ruling 10 Dec 2026]",
-   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Title page\"] [data-testid=\"nr-contents-row-title\"]",
-   "text": "Title page",
-   "style": {
-    "font-style": "italic"
-   },
-   "box": {
-    "x": 599.3,
-    "y": 105.8
-   }
-  },
-  {
-   "name": "\"Title page\" page number [owner ruling 10 Dec 2026]",
-   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Title page\"] [data-testid=\"nr-contents-row-page\"]",
-   "text": "iii",
-   "box": {
-    "x": 959.3,
-    "y": 109
-   }
-  },
-  {
-   "name": "front-matter row \"Introduction\" [owner ruling 10 Dec 2026]",
+   "name": "front-matter row \"Introduction\" [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Introduction\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Introduction",
    "style": {
     "font-style": "italic"
    },
    "box": {
-    "x": 599.3,
-    "y": 135.8
+    "x": 573.3,
+    "y": 106.5
    }
   },
   {
-   "name": "\"Introduction\" page number [owner ruling 10 Dec 2026]",
+   "name": "\"Introduction\" page number [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Introduction\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "iv",
    "box": {
     "x": 958.4,
-    "y": 139
+    "y": 109
    }
   },
   {
@@ -295,7 +274,7 @@
    }
   },
   {
-   "name": "chapter 1 number [owner ruling 10 Dec 2026]",
+   "name": "chapter 1 number [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "1",
    "style": {
@@ -303,11 +282,11 @@
    },
    "box": {
     "x": 573.3,
-    "y": 178.8
+    "y": 148.8
    }
   },
   {
-   "name": "chapter 1 title [owner ruling 10 Dec 2026]",
+   "name": "chapter 1 title [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Loomings",
    "style": {
@@ -316,11 +295,11 @@
    },
    "box": {
     "x": 599.3,
-    "y": 178.8
+    "y": 149.5
    }
   },
   {
-   "name": "chapter 1 is read: check mark after the title (rule 10.1) [owner ruling 10 Dec 2026]",
+   "name": "chapter 1 is read: check mark after the title (rule 10.1) [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-tick\"]",
    "text": "✓",
    "style": {
@@ -328,16 +307,16 @@
    },
    "box": {
     "x": 661.6,
-    "y": 183
+    "y": 153
    }
   },
   {
-   "name": "chapter 1 first page [owner ruling 10 Dec 2026]",
+   "name": "chapter 1 first page [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "1",
    "box": {
     "x": 960.1,
-    "y": 182
+    "y": 152
    }
   },
   {
@@ -348,7 +327,7 @@
    }
   },
   {
-   "name": "chapter 2 number [owner ruling 10 Dec 2026]",
+   "name": "chapter 2 number [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "2",
    "style": {
@@ -356,11 +335,11 @@
    },
    "box": {
     "x": 573.3,
-    "y": 208.8
+    "y": 178.8
    }
   },
   {
-   "name": "chapter 2 title [owner ruling 10 Dec 2026]",
+   "name": "chapter 2 title [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Carpet-Bag",
    "style": {
@@ -369,11 +348,11 @@
    },
    "box": {
     "x": 599.3,
-    "y": 208.8
+    "y": 179.5
    }
   },
   {
-   "name": "chapter 2 is read: check mark after the title (rule 10.1) [owner ruling 10 Dec 2026]",
+   "name": "chapter 2 is read: check mark after the title (rule 10.1) [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-tick\"]",
    "text": "✓",
    "style": {
@@ -381,16 +360,16 @@
    },
    "box": {
     "x": 694.2,
-    "y": 213
+    "y": 183
    }
   },
   {
-   "name": "chapter 2 first page [owner ruling 10 Dec 2026]",
+   "name": "chapter 2 first page [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "11",
    "box": {
     "x": 953,
-    "y": 212
+    "y": 182
    }
   },
   {
@@ -401,7 +380,7 @@
    }
   },
   {
-   "name": "chapter 3 number [owner ruling 10 Dec 2026]",
+   "name": "chapter 3 number [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "3",
    "style": {
@@ -409,11 +388,11 @@
    },
    "box": {
     "x": 573.3,
-    "y": 238.8
+    "y": 208.8
    }
   },
   {
-   "name": "chapter 3 title [owner ruling 10 Dec 2026]",
+   "name": "chapter 3 title [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Spouter-Inn",
    "style": {
@@ -422,11 +401,11 @@
    },
    "box": {
     "x": 599.3,
-    "y": 238.8
+    "y": 209.5
    }
   },
   {
-   "name": "chapter 3 is read: check mark after the title (rule 10.1) [owner ruling 10 Dec 2026]",
+   "name": "chapter 3 is read: check mark after the title (rule 10.1) [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-tick\"]",
    "text": "✓",
    "style": {
@@ -434,16 +413,16 @@
    },
    "box": {
     "x": 699.3,
-    "y": 243
+    "y": 213
    }
   },
   {
-   "name": "chapter 3 first page [owner ruling 10 Dec 2026]",
+   "name": "chapter 3 first page [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "17",
    "box": {
     "x": 953,
-    "y": 242
+    "y": 212
    }
   },
   {
@@ -455,7 +434,7 @@
    }
   },
   {
-   "name": "chapter 4 number [owner ruling 10 Dec 2026]",
+   "name": "chapter 4 number [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"4\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "4",
    "style": {
@@ -463,11 +442,11 @@
    },
    "box": {
     "x": 573.3,
-    "y": 268.8
+    "y": 238.8
    }
   },
   {
-   "name": "chapter 4 title [owner ruling 10 Dec 2026]",
+   "name": "chapter 4 title [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"4\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Counterpane",
    "style": {
@@ -476,7 +455,7 @@
    },
    "box": {
     "x": 599.3,
-    "y": 268.8
+    "y": 239.5
    }
   },
   {
@@ -485,7 +464,7 @@
    "count": 0
   },
   {
-   "name": "chapter 4 percentage (current chapter) [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
+   "name": "chapter 4 percentage (current chapter) [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"4\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "34%",
    "style": {
@@ -493,7 +472,7 @@
    },
    "box": {
     "x": 942.1,
-    "y": 272
+    "y": 242
    }
   },
   {
@@ -504,7 +483,7 @@
    }
   },
   {
-   "name": "chapter 5 number [owner ruling 10 Dec 2026]",
+   "name": "chapter 5 number [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"5\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "5",
    "style": {
@@ -512,11 +491,11 @@
    },
    "box": {
     "x": 573.3,
-    "y": 298.8
+    "y": 268.8
    }
   },
   {
-   "name": "chapter 5 title [owner ruling 10 Dec 2026]",
+   "name": "chapter 5 title [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"5\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Breakfast",
    "style": {
@@ -525,7 +504,7 @@
    },
    "box": {
     "x": 599.3,
-    "y": 298.8
+    "y": 269.5
    }
   },
   {
@@ -534,12 +513,12 @@
    "count": 0
   },
   {
-   "name": "chapter 5 first page [owner ruling 10 Dec 2026]",
+   "name": "chapter 5 first page [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"5\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "49",
    "box": {
     "x": 953,
-    "y": 302
+    "y": 272
    }
   },
   {
@@ -550,7 +529,7 @@
    }
   },
   {
-   "name": "chapter 6 number [owner ruling 10 Dec 2026]",
+   "name": "chapter 6 number [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"6\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "6",
    "style": {
@@ -558,11 +537,11 @@
    },
    "box": {
     "x": 573.3,
-    "y": 328.8
+    "y": 298.8
    }
   },
   {
-   "name": "chapter 6 title [owner ruling 10 Dec 2026]",
+   "name": "chapter 6 title [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"6\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Street",
    "style": {
@@ -571,7 +550,7 @@
    },
    "box": {
     "x": 599.3,
-    "y": 328.8
+    "y": 299.5
    }
   },
   {
@@ -580,12 +559,12 @@
    "count": 0
   },
   {
-   "name": "chapter 6 first page [owner ruling 10 Dec 2026]",
+   "name": "chapter 6 first page [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"6\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "53",
    "box": {
     "x": 953,
-    "y": 332
+    "y": 302
    }
   },
   {
@@ -596,7 +575,7 @@
    }
   },
   {
-   "name": "chapter 7 number [owner ruling 10 Dec 2026]",
+   "name": "chapter 7 number [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"7\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "7",
    "style": {
@@ -604,11 +583,11 @@
    },
    "box": {
     "x": 573.3,
-    "y": 358.8
+    "y": 328.8
    }
   },
   {
-   "name": "chapter 7 title [owner ruling 10 Dec 2026]",
+   "name": "chapter 7 title [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"7\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Chapel",
    "style": {
@@ -617,7 +596,7 @@
    },
    "box": {
     "x": 599.3,
-    "y": 358.8
+    "y": 329.5
    }
   },
   {
@@ -626,12 +605,12 @@
    "count": 0
   },
   {
-   "name": "chapter 7 first page [owner ruling 10 Dec 2026]",
+   "name": "chapter 7 first page [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"7\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "57",
    "box": {
     "x": 953,
-    "y": 362
+    "y": 332
    }
   },
   {
@@ -642,7 +621,7 @@
    }
   },
   {
-   "name": "chapter 8 number [owner ruling 10 Dec 2026]",
+   "name": "chapter 8 number [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"8\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "8",
    "style": {
@@ -650,11 +629,11 @@
    },
    "box": {
     "x": 573.3,
-    "y": 388.8
+    "y": 358.8
    }
   },
   {
-   "name": "chapter 8 title [owner ruling 10 Dec 2026]",
+   "name": "chapter 8 title [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"8\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Pulpit",
    "style": {
@@ -663,7 +642,7 @@
    },
    "box": {
     "x": 599.3,
-    "y": 388.8
+    "y": 359.5
    }
   },
   {
@@ -672,12 +651,12 @@
    "count": 0
   },
   {
-   "name": "chapter 8 first page [owner ruling 10 Dec 2026]",
+   "name": "chapter 8 first page [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"8\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "61",
    "box": {
     "x": 953,
-    "y": 392
+    "y": 362
    }
   },
   {
@@ -688,7 +667,7 @@
    }
   },
   {
-   "name": "chapter 9 number [owner ruling 10 Dec 2026]",
+   "name": "chapter 9 number [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"9\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "9",
    "style": {
@@ -696,11 +675,11 @@
    },
    "box": {
     "x": 573.3,
-    "y": 418.8
+    "y": 388.8
    }
   },
   {
-   "name": "chapter 9 title [owner ruling 10 Dec 2026]",
+   "name": "chapter 9 title [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"9\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Sermon",
    "style": {
@@ -709,7 +688,7 @@
    },
    "box": {
     "x": 599.3,
-    "y": 418.8
+    "y": 389.5
    }
   },
   {
@@ -718,12 +697,12 @@
    "count": 0
   },
   {
-   "name": "chapter 9 first page [owner ruling 10 Dec 2026]",
+   "name": "chapter 9 first page [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"9\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "65",
    "box": {
     "x": 953,
-    "y": 422
+    "y": 392
    }
   },
   {
@@ -734,7 +713,7 @@
    }
   },
   {
-   "name": "chapter 10 number [owner ruling 10 Dec 2026]",
+   "name": "chapter 10 number [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"10\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "10",
    "style": {
@@ -742,11 +721,11 @@
    },
    "box": {
     "x": 573.3,
-    "y": 448.8
+    "y": 418.8
    }
   },
   {
-   "name": "chapter 10 title [owner ruling 10 Dec 2026]",
+   "name": "chapter 10 title [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"10\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "A Bosom Friend",
    "style": {
@@ -755,7 +734,7 @@
    },
    "box": {
     "x": 599.3,
-    "y": 448.8
+    "y": 419.5
    }
   },
   {
@@ -764,12 +743,12 @@
    "count": 0
   },
   {
-   "name": "chapter 10 first page [owner ruling 10 Dec 2026]",
+   "name": "chapter 10 first page [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"10\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "81",
    "box": {
     "x": 953,
-    "y": 452
+    "y": 422
    }
   },
   {
@@ -780,7 +759,7 @@
    }
   },
   {
-   "name": "chapter 11 number [owner ruling 10 Dec 2026]",
+   "name": "chapter 11 number [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"11\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "11",
    "style": {
@@ -788,11 +767,11 @@
    },
    "box": {
     "x": 573.3,
-    "y": 478.8
+    "y": 448.8
    }
   },
   {
-   "name": "chapter 11 title [owner ruling 10 Dec 2026]",
+   "name": "chapter 11 title [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"11\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Nightgown",
    "style": {
@@ -801,7 +780,7 @@
    },
    "box": {
     "x": 599.3,
-    "y": 478.8
+    "y": 449.5
    }
   },
   {
@@ -810,12 +789,12 @@
    "count": 0
   },
   {
-   "name": "chapter 11 first page [owner ruling 10 Dec 2026]",
+   "name": "chapter 11 first page [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"11\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "89",
    "box": {
     "x": 953,
-    "y": 482
+    "y": 452
    }
   },
   {
@@ -826,7 +805,7 @@
    }
   },
   {
-   "name": "chapter 12 number [owner ruling 10 Dec 2026]",
+   "name": "chapter 12 number [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"12\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "12",
    "style": {
@@ -834,11 +813,11 @@
    },
    "box": {
     "x": 573.3,
-    "y": 508.8
+    "y": 478.8
    }
   },
   {
-   "name": "chapter 12 title [owner ruling 10 Dec 2026]",
+   "name": "chapter 12 title [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"12\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Biographical",
    "style": {
@@ -847,7 +826,7 @@
    },
    "box": {
     "x": 599.3,
-    "y": 508.8
+    "y": 479.5
    }
   },
   {
@@ -856,12 +835,12 @@
    "count": 0
   },
   {
-   "name": "chapter 12 first page [owner ruling 10 Dec 2026]",
+   "name": "chapter 12 first page [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"12\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "93",
    "box": {
     "x": 953,
-    "y": 512
+    "y": 482
    }
   },
   {
@@ -872,7 +851,7 @@
    }
   },
   {
-   "name": "chapter 13 number [owner ruling 10 Dec 2026]",
+   "name": "chapter 13 number [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"13\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "13",
    "style": {
@@ -880,11 +859,11 @@
    },
    "box": {
     "x": 573.3,
-    "y": 538.8
+    "y": 508.8
    }
   },
   {
-   "name": "chapter 13 title [owner ruling 10 Dec 2026]",
+   "name": "chapter 13 title [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"13\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Wheelbarrow",
    "style": {
@@ -893,7 +872,7 @@
    },
    "box": {
     "x": 599.3,
-    "y": 538.8
+    "y": 509.5
    }
   },
   {
@@ -902,12 +881,12 @@
    "count": 0
   },
   {
-   "name": "chapter 13 first page [owner ruling 10 Dec 2026]",
+   "name": "chapter 13 first page [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"13\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "97",
    "box": {
     "x": 953,
-    "y": 542
+    "y": 512
    }
   },
   {
@@ -918,7 +897,7 @@
    }
   },
   {
-   "name": "chapter 14 number [owner ruling 10 Dec 2026]",
+   "name": "chapter 14 number [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"14\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "14",
    "style": {
@@ -926,11 +905,11 @@
    },
    "box": {
     "x": 573.3,
-    "y": 568.8
+    "y": 538.8
    }
   },
   {
-   "name": "chapter 14 title [owner ruling 10 Dec 2026]",
+   "name": "chapter 14 title [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"14\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Nantucket",
    "style": {
@@ -939,7 +918,7 @@
    },
    "box": {
     "x": 599.3,
-    "y": 568.8
+    "y": 539.5
    }
   },
   {
@@ -948,12 +927,12 @@
    "count": 0
   },
   {
-   "name": "chapter 14 first page [owner ruling 10 Dec 2026]",
+   "name": "chapter 14 first page [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"14\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "105",
    "box": {
     "x": 945.8,
-    "y": 572
+    "y": 542
    }
   },
   {
@@ -964,7 +943,7 @@
    }
   },
   {
-   "name": "chapter 15 number [owner ruling 10 Dec 2026]",
+   "name": "chapter 15 number [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"15\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "15",
    "style": {
@@ -972,11 +951,11 @@
    },
    "box": {
     "x": 573.3,
-    "y": 598.8
+    "y": 568.8
    }
   },
   {
-   "name": "chapter 15 title [owner ruling 10 Dec 2026]",
+   "name": "chapter 15 title [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"15\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Chowder",
    "style": {
@@ -985,7 +964,7 @@
    },
    "box": {
     "x": 599.3,
-    "y": 598.8
+    "y": 569.5
    }
   },
   {
@@ -994,12 +973,12 @@
    "count": 0
   },
   {
-   "name": "chapter 15 first page [owner ruling 10 Dec 2026]",
+   "name": "chapter 15 first page [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"15\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "109",
    "box": {
     "x": 945.8,
-    "y": 602
+    "y": 572
    }
   },
   {
@@ -1010,7 +989,7 @@
    }
   },
   {
-   "name": "chapter 16 number [owner ruling 10 Dec 2026]",
+   "name": "chapter 16 number [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"16\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "16",
    "style": {
@@ -1018,11 +997,11 @@
    },
    "box": {
     "x": 573.3,
-    "y": 628.8
+    "y": 598.8
    }
   },
   {
-   "name": "chapter 16 title [owner ruling 10 Dec 2026]",
+   "name": "chapter 16 title [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"16\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Ship",
    "style": {
@@ -1031,7 +1010,7 @@
    },
    "box": {
     "x": 599.3,
-    "y": 628.8
+    "y": 599.5
    }
   },
   {
@@ -1040,12 +1019,12 @@
    "count": 0
   },
   {
-   "name": "chapter 16 first page [owner ruling 10 Dec 2026]",
+   "name": "chapter 16 first page [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"16\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "115",
    "box": {
     "x": 945.8,
-    "y": 632
+    "y": 602
    }
   },
   {
@@ -1056,7 +1035,7 @@
    }
   },
   {
-   "name": "chapter 17 number [owner ruling 10 Dec 2026]",
+   "name": "chapter 17 number [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"17\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "17",
    "style": {
@@ -1064,11 +1043,11 @@
    },
    "box": {
     "x": 573.3,
-    "y": 658.8
+    "y": 628.8
    }
   },
   {
-   "name": "chapter 17 title [owner ruling 10 Dec 2026]",
+   "name": "chapter 17 title [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"17\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Ramadan",
    "style": {
@@ -1077,7 +1056,7 @@
    },
    "box": {
     "x": 599.3,
-    "y": 658.8
+    "y": 629.5
    }
   },
   {
@@ -1086,12 +1065,12 @@
    "count": 0
   },
   {
-   "name": "chapter 17 first page [owner ruling 10 Dec 2026]",
+   "name": "chapter 17 first page [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"17\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "137",
    "box": {
     "x": 945.8,
-    "y": 662
+    "y": 632
    }
   },
   {
@@ -1102,7 +1081,7 @@
    }
   },
   {
-   "name": "chapter 18 number [owner ruling 10 Dec 2026]",
+   "name": "chapter 18 number [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"18\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "18",
    "style": {
@@ -1110,11 +1089,11 @@
    },
    "box": {
     "x": 573.3,
-    "y": 688.8
+    "y": 658.8
    }
   },
   {
-   "name": "chapter 18 title [owner ruling 10 Dec 2026]",
+   "name": "chapter 18 title [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"18\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "His Mark",
    "style": {
@@ -1123,7 +1102,7 @@
    },
    "box": {
     "x": 599.3,
-    "y": 688.8
+    "y": 659.5
    }
   },
   {
@@ -1132,12 +1111,12 @@
    "count": 0
   },
   {
-   "name": "chapter 18 first page [owner ruling 10 Dec 2026]",
+   "name": "chapter 18 first page [owner ruling 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"18\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "147",
    "box": {
     "x": 945.8,
-    "y": 692
+    "y": 662
    }
   },
   {
