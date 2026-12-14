@@ -130,6 +130,29 @@
    "count": 0
   },
   {
+   "name": "one row of quick jumps under the tabs (rule 10.5) [owner ruling 12 Dec 2026]",
+   "selector": "[data-testid=\"nr-contents-jumps\"]",
+   "count": 1
+  },
+  {
+   "name": "quick jump to the shown book, first, in sentence case (rule 10.5, 2.6) [owner ruling 12 Dec 2026]",
+   "selector": "[data-testid=\"nr-contents-jump\"][data-jump-to=\"book\"]",
+   "text": "Ruth",
+   "style": {
+    "text-transform": "none"
+   }
+  },
+  {
+   "name": "quick jump to the New Testament (rule 10.5) [owner ruling 12 Dec 2026]",
+   "selector": "[data-testid=\"nr-contents-jump\"][data-label=\"New Testament\"]",
+   "count": 1
+  },
+  {
+   "name": "quick jump to a group: History (rule 10.5) [owner ruling 12 Dec 2026]",
+   "selector": "[data-testid=\"nr-contents-jump\"][data-label=\"History\"]",
+   "count": 1
+  },
+  {
    "name": "row Genesis: read [owner ruling 11 Dec 2026, mock-up a]",
    "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Genesis\"] [data-testid=\"nr-contents-row-status\"]",
    "text": "read",

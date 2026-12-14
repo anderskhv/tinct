@@ -14,6 +14,21 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 ---
 
+## Update 15 — 12 December 2026 — the phone's second round: one more line, a card for AI settings, Contents' quick jumps and titles, a card swiped after a follow-up
+
+**What changed.** Owner rulings of 12 December 2026 (Anders, on his iPhone, Safari, Proverbs 29, dark; PR `nr/phone-round-2`):
+
+1. The phone's page box is 3px taller than its block of whole lines, so a last line whose ink ends a pixel under the block's foot is no longer left to the next page: every full page holds the block's whole lines (rule 7.1e).
+2. AI settings on the phone is a bottom card however it is opened (the t menu: ← at its head; Profile's row: ×), swiped down, closed by its scrim, Escape and the system Back; today's full-screen dialog is not drawn under the new reader (rule 7.5b).
+3. The phone's Bible contents has a row of quick jumps under the tabs (the shown book, each testament, each group) and titles its chapter rows by the chapter ("Proverbs 24"), with the reader's counts in words to the right of the title on the same row, then the ✓ or the % (rule 10.5).
+4. A phone card's grab and label row stand at the top of its sheet while the answer scrolls under them, so a card with a follow-up can be swiped away (rule 7.5a).
+
+**The pictures.** No designer redrew them. As in update 13, F124–F127 were redrawn from `compare.cjs --snapshot` of the built reader, picture y 184 to the foot, full width, every other pixel staying the designer's. All stay `pixel`. ERRATA.md has a row.
+
+**Assertions.** F126 and F127's chapter-row checks take `data-label="Psalm N"` / `data-label="Proverbs N"` where they named the chapter's first line; all four add the quick jumps (the row, the shown book's chip first in sentence case, "New Testament", the group "History"). The frames of the phone's pages and cards (S1, S2, S4) pass unchanged.
+
+---
+
 ## Update 14 — 11 December 2026 — the phone's top bar puts the chapter first
 
 **What changed.** Owner ruling, Anders, 11 December 2026, on Notes from Underground, whose phone bar read "Notes from Underground · Part…" (he rejected four mock-ups that dropped, moved or shrank the title: "Neither. I think more 'Notes From...' and then more space for chapter"). The order and the type stay, title · pill. When space is short the title is cut first, with "…", down to its first word ("Notes…") or 48 px, whichever is smaller (Anders approved option E with this tweak the same day), cut in the text itself with no space or stop before the "…" (never the browser's "Notes …"); at 340 px and under the bar closes up a little (the pill's padding and inner gap, the line's and the icons' gaps), so his 308 px iPhone reads "Notes… · Part 1, Chapter 1" lit and quiet; the chapter takes the rest and reads whole where it fits; only past that is the name cut, a word at a time, never the number. The quiet bar gives the room of the hidden ▶, t and ∨ to the chapter, and nothing in the bar moves between lit and quiet: the title keeps the width it had lit. Phone only; the desktop header is unchanged. Rules 5.4, 7.1 and 9.2a-phone of `DESIGN-RULES.md`.

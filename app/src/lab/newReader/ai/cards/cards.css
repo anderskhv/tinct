@@ -122,7 +122,7 @@
   max-height: calc(100% - var(--nr-phone-top-h));
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 12px 22px 24px;
+  padding: 0 22px 24px;
   padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   border-radius: var(--nr-r-sheet-answer) var(--nr-r-sheet-answer) 0 0;
   background: var(--nr-sheet);
@@ -136,7 +136,19 @@
 [data-new-reader="1"] .nr-card.is-sheet[data-kind="catch-up"] { border-top-left-radius: var(--nr-r-sheet-tool); border-top-right-radius: var(--nr-r-sheet-tool); }
 /* A passage card's sheet keeps its 28px corners with its field in focus (rule 17.5 as F106 draws it: the ask sheet with
    the typed question). The 14px keyboard corners of erratum F309 / D-142 are the chat tool sheet's, not a card's (Q-S4-38). */
-[data-new-reader="1"] .nr-card-grab { width: 38px; height: 5px; margin: 0 auto 12px; border-radius: 3px; background: var(--nr-grab); }
+/* The phone's grab and label row stand at the top of the sheet while its answer scrolls under them, so a card that has
+   scrolled (a follow-up brings its question to the top of the view) can still be swiped down from where it is drawn and
+   shows its way out (owner, 12 Dec 2026: "after asking a follow-up the card can no longer be scrolled away"). The sheet's
+   own top padding (--nr-sheet-pt) is the grab's box's, so nothing at rest moves. */
+[data-new-reader="1"] .nr-card.is-sheet { --nr-sheet-pt: 12px; --nr-sheet-gap: 12px; --nr-sheet-grab-h: calc(var(--nr-sheet-pt) + 5px + var(--nr-sheet-gap)); }
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-grab {
+  position: sticky; top: 0; z-index: 2; box-sizing: content-box;
+  height: 5px; margin: 0 -22px; padding: var(--nr-sheet-pt) 0 var(--nr-sheet-gap);
+  background: var(--nr-sheet);
+}
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-grab::after { content: ""; display: block; width: 38px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--nr-grab); }
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-head { position: sticky; top: var(--nr-sheet-grab-h); z-index: 2; background: var(--nr-sheet); box-shadow: 0 6px 0 0 var(--nr-sheet); }
+[data-new-reader="1"] .nr-card:not(.is-sheet) .nr-card-grab { width: 38px; height: 5px; margin: 0 auto 12px; border-radius: 3px; background: var(--nr-grab); }
 
 @media (prefers-reduced-motion: reduce) {
   [data-new-reader="1"] :is(.nr-card, .nr-card-scrim) { animation: nr-card-dim 200ms linear both; }

@@ -41,6 +41,8 @@ export interface OpenCardsOptions {
   /** Desktop panel top: 76 over the reader (default), 68 over the library. */
   deskTop?: number
   onClose?: () => void
+  /** Profile › AI settings: the page's own AI settings (the new reader's card) instead of the full-screen dialog. */
+  onOpenAiSettings?: () => void
   /** Tests: a session instead of Supabase's. */
   session?: CardsSession
   /** Tests: the Leaderboard / Find readers switch instead of the page marker. */
@@ -247,6 +249,7 @@ export async function openAccountCards(options: OpenCardsOptions): Promise<boole
     // Profile › AI settings (approved mock, 10 Nov 2026): the cards close and the settings open over the page.
     openAiSettings: () => {
       stack?.closeAll()
+      if (options.onOpenAiSettings) { options.onOpenAiSettings(); return }
       void import('../lab/openAiSettingsLayer').then(layer => layer.openAiSettingsLayer({ dark: options.dark, userId: session.userId }))
     },
     resetPassword: async () => {

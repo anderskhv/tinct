@@ -323,10 +323,10 @@
 /* The phone's card (F191, F192: .psheet.r5): 10px 22px 26px, the grab 10px over a small-caps label row on a hairline,
    the field 4px further down. */
 [data-new-reader="1"] .nr-card.is-sheet[data-kind="catch-up"] {
-  padding-top: 10px;
+  --nr-sheet-pt: 10px; --nr-sheet-gap: 10px;
+  padding-top: 0;
   padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px));
 }
-[data-new-reader="1"] .nr-card.is-sheet[data-kind="catch-up"] .nr-card-grab { margin-bottom: 10px; }
 [data-new-reader="1"] .nr-card.is-sheet[data-kind="catch-up"] .nr-card-head {
   padding-bottom: 10px;
   border-bottom: 1px solid rgba(106,98,86,.14);
