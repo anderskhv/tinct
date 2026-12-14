@@ -287,7 +287,19 @@ for (const theme of ['book', 'light', 'dark']) {
         probe.remove()
         const bar = style('[data-testid="nr-header"]')
         const column = style('[data-testid="nr-panel"][data-panel="chat"]')
-        const paper = style('[data-testid="nr-page-right"]')
+        let paper = style('[data-testid="nr-page-right"]')
+        if (paper === 'rgba(0, 0, 0, 0)' || paper === 'transparent') {
+          const plate = document.querySelector('.nr-book[data-nr-plate="ready"] > canvas.nr-book-plate')
+          const pageEl = document.querySelector('[data-testid="nr-page-right"]')
+          if (plate && pageEl) {
+            const pr = plate.getBoundingClientRect()
+            const er = pageEl.getBoundingClientRect()
+            const sx = Math.round(((er.left + er.width / 2 - pr.left) / pr.width) * plate.width)
+            const sy = Math.round(((er.top + er.height / 2 - pr.top) / pr.height) * plate.height)
+            const px = plate.getContext('2d')?.getImageData(sx, sy, 1, 1).data
+            if (px && px[3] > 0) paper = `rgb(${px[0]}, ${px[1]}, ${px[2]})`
+          }
+        }
         return { bar, column, paper, token, difference: Math.round((lightness(paper) - lightness(bar)) * 100) / 100 }
       })
       ok(`${label} bar and column are --nr-bar-docked, one colour [owner ruling 11 Dec 2026: "B"]`, surfaces.bar === surfaces.token && surfaces.column === surfaces.token, surfaces)

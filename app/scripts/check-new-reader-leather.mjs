@@ -71,7 +71,7 @@ const HANDHELD = [
   { layout: 'tablet-flat', state: 'F034', viewport: { width: 1366, height: 1024 }, scale: 1 },
 ]
 const SIZES = [{ width: 1440, height: 900 }, { width: 1280, height: 800 }]
-const TEXTURE = /(leather-grain|paper-grain)[^/]*\.webp/
+const TEXTURE = /(pages-shade|board-shade|leather-grain|paper-grain)[^/]*\.webp/
 
 /** Opens a state with a theme at a window; returns the page once it is settled and still. */
 async function open(base, { state, theme, viewport, scale = 1, touch = false, trace = false }) {
@@ -103,6 +103,15 @@ async function open(base, { state, theme, viewport, scale = 1, touch = false, tr
   const error = await page.evaluate(() => document.documentElement.dataset.stateError || null)
   if (error) throw new Error(`${state} ${theme.name}: state page error ${error}`)
   await page.waitForFunction(() => document.querySelector('.lab[data-new-reader="1"][data-nr-settled="true"]'), null, { timeout: 30000 }).catch(() => {})
+  if (!touch && theme.name !== 'eink') {
+    await page.waitForFunction(() => {
+      const root = document.querySelector('.lab[data-new-reader="1"]')
+      const layout = root?.getAttribute('data-nr-layout')
+      if (layout !== 'spread' && layout !== 'compare') return true
+      const book = root?.querySelector('.nr-book')
+      return !book || book.getAttribute('data-nr-plate') === 'ready'
+    }, null, { timeout: 15000 }).catch(() => {})
+  }
   await page.waitForLoadState('networkidle').catch(() => {})
   await page.evaluate(async () => {
     if (document.fonts && document.fonts.ready) await document.fonts.ready
@@ -116,26 +125,27 @@ async function open(base, { state, theme, viewport, scale = 1, touch = false, tr
   return { context, page, requests }
 }
 
-/** The page-turn buttons of the desktop's spread and Compare (their tabs, owner, Anders, 12 Dec 2026), in CSS px. */
+/** The page-turn buttons of the desktop's spread and Compare (their tabs, owner, Anders, 12 & 14 Dec 2026), in CSS px. */
 async function buttonRects(page) {
-  return page.evaluate(() => [...document.querySelectorAll('.lab-page-turn-btn')].map(el => el.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0).map(r => [r.left - 2, r.top - 2, r.width + 4, r.height + 4]))
+  return page.evaluate(() => [...document.querySelectorAll('.lab-page-turn-btn')].map(el => el.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0).map(r => [r.left - 4, r.top - 4, r.width + 8, r.height + 8]))
 }
 
-/** The book's own surfaces, in CSS px: the board and the page block (spread, Compare), the sheets and their band, and the buttons. */
+/** The book's own surfaces, in CSS px: the board, plate canvas + drop-shadow, page block, sheets, and buttons. */
 async function bookRects(page) {
   return page.evaluate(() => {
     const out = []
     const add = (r, l, t, rr, b) => { if (r.width > 0 && r.height > 0) out.push([r.left - l, r.top - t, r.width + l + rr, r.height + t + b]) }
-    for (const el of document.querySelectorAll('.lab-page-turn-btn')) add(el.getBoundingClientRect(), 2, 2, 2, 2)
+    for (const el of document.querySelectorAll('.lab-page-turn-btn')) add(el.getBoundingClientRect(), 4, 4, 4, 4)
     for (const el of document.querySelectorAll('.nr-cloth')) add(el.getBoundingClientRect(), 1, 1, 1, 1)
-    for (const el of document.querySelectorAll('.nr-book')) add(el.getBoundingClientRect(), 14, 12, 14, 16)
+    for (const el of document.querySelectorAll('.nr-book')) add(el.getBoundingClientRect(), 48, 28, 48, 54)
     for (const el of document.querySelectorAll('.book-scroll-chapter, .nr-front-sheet, .nr-end-page.is-sheet')) add(el.getBoundingClientRect(), 8, 7, 2, 2)
     return out
   })
 }
 
-// Hides every background and shadow of the book's surfaces, in both builds: what is left must be the same picture.
-const STRIP = `.nr-cloth, .nr-cloth::after, .nr-block, .nr-block::before, .nr-block::after, .nr-book::before, .nr-book::after,
+// Hides every background, canvas plate, and shadow of the book's surfaces, in both builds: what is left must be identical.
+const STRIP = `.nr-book-plate { display: none !important; visibility: hidden !important; }
+  .nr-cloth, .nr-cloth::after, .nr-block, .nr-block::before, .nr-block::after, .nr-book::before, .nr-book::after,
   .nr-page, .nr-page-shade, .book-scroll-chapter::before, .book-scroll-chapter::after, .nr-front-sheet::before,
   .nr-front-sheet::after, .nr-end-page.is-sheet, .lab-page-turn-btn, .lab-page-turn-btn::before { background: none !important; box-shadow: none !important; -webkit-mask: none !important; mask: none !important; }
   .lab-page-turn-btn svg { visibility: hidden !important; }`
@@ -247,20 +257,25 @@ if (!ONLY || ONLY === 'gates' || ONLY === 'contrast') {
 }
 if (!ONLY || ONLY === 'gates') {
 
-  // ── 2. The textures wait for settle; nothing shifts; none on a handheld, in Dark or e-ink ─────────────────────────
+  // ── 2. The textures wait for settle; nothing shifts; none on a handheld or in e-ink ────────────────────────────────
   for (const layout of DESKTOP.slice(0, 3)) {
     for (const theme of THEMES) {
       const { context, page, requests } = await open(AFTER, { state: layout.state, theme, viewport: SIZES[0], trace: true })
       const timing = await page.evaluate(() => ({
         settledAt: window.__leather.settledAt,
         shifts: window.__leather.shifts,
-        textures: performance.getEntriesByType('resource').filter(entry => /(leather-grain|paper-grain)[^/]*\.webp/.test(entry.name)).map(entry => ({ name: entry.name.replace(/^.*\//, ''), at: Math.round(entry.startTime) })),
+        textures: performance.getEntriesByType('resource').filter(entry => /(pages-shade|board-shade|leather-grain|paper-grain)[^/]*\.webp/.test(entry.name)).map(entry => ({ name: entry.name.replace(/^.*\//, ''), at: Math.round(entry.startTime) })),
         leaf: null,
       }))
-      const expected = GRAINED.has(theme.name) ? (layout.layout === 'margin' ? 2 : 2) : 0
+      const isSpread = layout.layout === 'spread' || layout.layout === 'compare'
+      const expected = theme.name === 'eink'
+        ? 0
+        : isSpread
+          ? (theme.name === 'dark' ? 1 : 2)
+          : (GRAINED.has(theme.name) ? 2 : 0)
       const early = timing.textures.filter(entry => timing.settledAt === null || entry.at < timing.settledAt)
       const shiftAfter = timing.shifts.filter(entry => timing.settledAt !== null && entry.at >= timing.settledAt).reduce((s, e) => s + e.value, 0)
-      check(`textures ${layout.layout} ${theme.name}: ${expected ? 'leather and paper grain fetched as files, after settle' : 'no texture fetched'}`,
+      check(`textures ${layout.layout} ${theme.name}: ${expected ? `${expected} plate/grain asset(s) fetched as files, after settle` : 'no texture fetched'}`,
         timing.textures.length === expected && early.length === 0 && (expected === 0 || requests.length === expected),
         `settled at ${timing.settledAt === null ? '—' : Math.round(timing.settledAt)} ms; ${JSON.stringify(timing.textures)}`)
       check(`textures ${layout.layout} ${theme.name}: no layout shift after settle`, shiftAfter === 0, `layout shift after settle ${shiftAfter}`)
@@ -270,7 +285,7 @@ if (!ONLY || ONLY === 'gates') {
   for (const hand of HANDHELD) {
     for (const theme of [THEMES[0], THEMES[1]]) {
       const { context, page } = await open(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true })
-      const textures = await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => /(leather-grain|paper-grain)[^/]*\.webp/.test(entry.name)).length)
+      const textures = await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => /(pages-shade|board-shade|leather-grain|paper-grain)[^/]*\.webp/.test(entry.name)).length)
       check(`textures ${hand.layout} ${theme.name}: none fetched (the handheld keeps the cloth book)`, textures === 0, `${textures} texture request(s)`)
       await context.close()
     }
@@ -422,10 +437,11 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         }
         const outside = await diff(files.before, files.after, masks)
         const stripped = await diff(files.beforeStrip, files.afterStrip)
-        // Dark and e-ink keep today's book: the whole picture is the same; Dark's page-turn tabs are new (12 Dec 2026), e-ink's
-        // buttons are not (3.1b).
-        const full = GRAINED.has(theme.name) ? null : await diff(files.before, files.after, theme.name === 'dark' ? tabs : [])
-        if (full) check(`${name}: identical in full (${theme.name} keeps today's book${theme.name === 'dark' ? ', but for the page-turn tabs' : ''})`, full.differ === 0, `${full.differ} px differ${full.box ? ` in ${full.box}` : ''}`)
+        // E-ink everywhere and Dark on the margin reader keep today's look in full; desktop spread/Compare in Dark draw
+        // the boardless photographic plate (owner ruling 14 Dec 2026) and edge tabs, verified by outside + stripped diffs.
+        const isSpread = layout.layout === 'spread' || layout.layout === 'compare'
+        const full = (theme.name === 'eink' || (theme.name === 'dark' && !isSpread)) ? await diff(files.before, files.after, []) : null
+        if (full) check(`${name}: identical in full (${theme.name} keeps today's look)`, full.differ === 0, `${full.differ} px differ${full.box ? ` in ${full.box}` : ''}`)
         rows.push({ name, outside, stripped, full })
         check(`${name}: identical outside the book's surfaces`, outside.differ === 0, `${outside.differ} px differ of ${outside.compared} (masked ${outside.maskedPct} %)${outside.box ? ` in ${outside.box}` : ''}`)
         check(`${name}: identical with the surfaces stripped (every glyph on the same pixel)`, stripped.differ === 0, `${stripped.differ} px differ${stripped.box ? ` in ${stripped.box}` : ''}`)

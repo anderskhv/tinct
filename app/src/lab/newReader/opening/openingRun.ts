@@ -81,8 +81,6 @@ interface OpeningHold { readyAt?: number }
 type Mode = 'cover' | 'settle' | 'fade'
 
 const STAGE_ID = 'nr-opening'
-/** The Book theme's page on the desktop (the page of Light; realism/styles.css --nr-page-paper). */
-const SPREAD_PAPER_LEATHER = '#f6f3ec'
 /** The desktop's stacks are cooler grey than the cloth book's (realism/styles.css). */
 const LEATHER_LEAVES = ['#e9e6dd', '#c2beb2', '#d3cfc4'] as const
 const PAGE_LEAVES = {
@@ -188,8 +186,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   let mode: Mode = options.reduced ? 'fade' : record.motion === 'cover' && !slow() ? 'cover' : 'settle'
   const theme = record.theme
   const room = OPENING_ROOM[theme]
-  // The Book theme's page on the desktop is the brighter, cooler paper of Light (realism/styles.css, owner, Anders, 12 Dec 2026).
-  const spreadPaper = view === 'spread' && leather && theme === 'book' ? SPREAD_PAPER_LEATHER : room.paper
+  const spreadPaper = room.paper
   html.setAttribute('data-nr-book-opening', view)
   const trace: OpeningTrace = { view, mode, viewTransition: false, t0: null, ready: null, swing: null, end: null, settled: null }
   ;(window as unknown as { __tinctOpeningLast?: OpeningTrace }).__tinctOpeningLast = trace
