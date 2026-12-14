@@ -28,7 +28,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist'))
 const PAID = /\/api\/(?:lab-chat|chat|lab-chapter-notes|lab-catch-up|lab-recap|lab-voice-[^/]+|voice-session|narration\/.*|dictation|audio-file|audio-manifest)(?:$|\?)/
 const { origin, close } = await serveDist(DIST).catch(error => { console.error(`check-new-reader-panels: ${error.message}`); process.exit(2) })
-const browser = await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio'] }))
+const browser = await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio'], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) }))
 const results = []
 const ok = (label, pass, detail) => { results.push(pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}${detail !== undefined && !pass ? ' ' + JSON.stringify(detail).slice(0, 400) : ''}`) }
 

@@ -9123,16 +9123,23 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (nrAi && nrSavedCard) { setNrSavedCard(null); return }
     if (nrAi && phoneCard && nrPassageKindOf(phoneCard)) { closePhoneCard(); return }
     const words = [...(marginHost?.querySelectorAll<HTMLElement>('[data-testid="lab-word"], [data-book-scroll-chapter] [data-testid="lab-opening-word"]') ?? [])]
-    const word = words.find(word => word.getBoundingClientRect().bottom >= clientY) ?? words[words.length - 1]
+    let word: HTMLElement | undefined
+    let rect: DOMRect | undefined
+    for (const candidate of words) {
+      const hit = Array.from(candidate.getClientRects()).find(box => box.width > 0 && box.bottom >= clientY)
+      if (hit) { word = candidate; rect = hit; break }
+    }
+    if (!word) {
+      word = words[words.length - 1]
+      rect = word ? Array.from(word.getClientRects()).find(box => box.width > 0) ?? word.getClientRects()[0] : undefined
+    }
     if (!word) return
     const paragraphIndex = Number(word.dataset.paragraphIndex), fromWord = Number(word.dataset.wordIndex)
     if (!Number.isFinite(paragraphIndex) || !Number.isFinite(fromWord)) return
     const owner = Number(word.closest<HTMLElement>('[data-book-scroll-chapter]')?.dataset.bookScrollChapter ?? book.chapterNumber)
     if (nrMarking) {
-      // The new reader (owner, 10 Dec 2026): S3's note card in the notes column, on the line beside the click, made as
-      // the pencil makes it (as on the spread, NrSpreadMarginNote): a real range of that line's words, never a point.
-      // Word indexes are paragraph-local, so the line is read before a neighbouring chapter is adopted.
-      const rect = word.getClientRects()[0]
+      // The new reader (owner ruling 14 Dec 2026): S3's note card in the notes column on the clicked line,
+      // anchored as a highlight-free point note on the line's first word.
       if (!rect) return
       const mid = (rect.top + rect.bottom) / 2
       const line = words.filter(item => item.dataset.paragraphIndex === word.dataset.paragraphIndex && item.closest('[data-book-scroll-chapter]') === word.closest('[data-book-scroll-chapter]')

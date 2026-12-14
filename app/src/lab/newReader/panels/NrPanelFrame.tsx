@@ -91,7 +91,12 @@ export function NrPanelFrame({ panel, place, scrim, label, onClose, focus, from 
     try { openerKeyboard.current = !!active && active !== document.body && active.matches(':focus-visible') } catch { openerKeyboard.current = false }
     const root = inner.current?.closest<HTMLElement>('[data-testid="nr-panel"]') ?? inner.current
     const target = (focus && root?.querySelector<HTMLElement>(focus)) || root?.querySelector<HTMLElement>(FOCUSABLE)
-    target?.focus({ preventScroll: true })
+    if (openerKeyboard.current) {
+      target?.focus({ preventScroll: true })
+    } else if (root) {
+      if (!root.hasAttribute('tabindex')) root.tabIndex = -1
+      root.focus({ preventScroll: true })
+    }
     return () => {
       const back = opener.current
       if (back && back.isConnected && back !== document.body && (closedByKey.current || openerKeyboard.current)) {
