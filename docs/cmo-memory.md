@@ -1,6 +1,6 @@
 # CMO memory: Tinct marketing state
 
-**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 11 Dec 2026.
+**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 15 Dec 2026.
 
 ## How Anders likes to work
 - **Plain language, short answers,** a clear recommendation rather than a survey of options. "Explain like I'm 13" when he asks.
@@ -50,6 +50,12 @@ Checked live on desktop and phone: the redesigned page (#968) works (demo cycles
 - **Research limit:** Reddit blocks this session (direct fetch 403, web search refuses reddit.com). Past threads were not read. Anders's browser agent can collect them (last 8 threads: each comment's score, replies, offer, free/paid, AI mentioned; plus sub searches for "No Fear Shakespeare", "modern translation", "AI").
 - **Comment drafted for 11 Dec:** from u/readwithanders, links `tinct.app/shakespeare?utm_source=reddit`, 26 plays, no account, no ads, one real line pair (Romeo and Juliet 2.2), AI stated plainly, $5 option in one clause, ends with a question to teachers. After posting: check in a private window that the comment is visible. Log the result here.
 - **Competitor found:** polytranslator.com/shakespeare: six plays and the sonnets, free, side by side, no account, printable PDF per play, calls itself "a free No Fear Shakespeare alternative", says translations are "written in-house" (no AI mention). Tinct's edge: 26 plays, plain AI disclosure, ask-about-any-line. Their edge: printable PDFs, which teachers want. They compete on the same ad keywords.
+
+## State on main and next SEO steps (15 Dec 2026)
+- **Two memories exist.** Another agent keeps `docs/cmo-memory.md` on main (last updated 10 Dec); this branch's file has entries main lacks (outreach, the No Fear ads plan, /about review, competitor, social advice). `git merge origin/main` refuses (unrelated histories). Needs a docs-only PR onto main with Anders's go-ahead.
+- **Shipped on main since 7 Dec (verified live 15 Dec):** sitemap index (core 156, priority 1,265, chapters 610, nudansk 1,127 = 3,158 URLs); IndexNow runs in green deploys (ran 15 Dec 06:48); chapter/scene titles "{Book} {Unit}: {heading}"; homepage title "Tinct: classics in modern English beside the original" with cover and hub links; `sameAs` for Instagram, TikTok, YouTube; wave 4 allowlist (Iliad, Republic, Divine Comedy, Symposium, Meditations, Jungle Book, A Little Princess, The Manual); new photographic reader. GSC on 10 Dec: 286 indexed vs 4,520 not. First directory/blog batch sent (AlternativeTo, The Reader Life, A Humble Place, MindRoar, Open Culture).
+- **Not shipped:** the account box at the end of scene/chapter pages (still "No account needed"); a reading-time page.
+- **Next SEO steps given 15 Dec, ranked:** (1) no more structural changes until the read-out; baseline now, read-out ~29 Dec (GSC indexed count, impressions by page type, Bing URLs known, Copilot citations); (2) outreach batch 2 (Online Books Page, Gettysburg library, three Substacks: all five pages opened and real), after fixing the drafts so they say the modern English is drafted with AI; (3) a "War and Peace in 365 days" page before 1 Jan: Tinct's edition has exactly 365 chapters; (4) Show HN Tue 5 or Wed 6 Jan, after the account box ships; (5) more Shakespeare scene pages (5 of 26 plays) after the read-out. Product Hunt stays on hold.
 
 ## Proposed focus (1 Dec 2026, awaiting Anders's decision)
 **Go where a reading schedule already exists; stop buying one-time visitors.** Evidence: ads (~DKK 1,400, 0 accounts), Reddit (923 views, 0 replies) and X reach people once; the only repeat reading seen is Anders's own three kids.
