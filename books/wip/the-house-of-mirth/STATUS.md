@@ -6,7 +6,7 @@ Updated 2026-12-15. Branch `claude/issue-1080-20261215-1255`. Content stage only
 |---|---|
 | Source (Standard Ebooks, cross-checked with Gutenberg #284) | Done: `SOURCE.md` |
 | `original-en` | Done: `editions/the-house-of-mirth-original-en.json` (29 chapters, 1,891 paragraphs; sha256 `05bfc8d6...`) |
-| `modern-en` | Done: `editions/the-house-of-mirth-modern-en.json` (29 chapters, 1,891 paragraphs, sha256 `70148fff49a913fdfd127cd89b79c8dc646e064292cdadabb156b72e326838be`). Whole-book similarity gate PASS (weighted 0.725, limit 0.75; 0/29 LIGHT or MECHANICAL; 0.5% identical long paragraphs); truncation audit 0 findings. Evidence in `qa/`. Per-chapter sources kept in `modern-en-chapters/`. |
+| `modern-en` | Done: `editions/the-house-of-mirth-modern-en.json` (29 chapters, 1,891 paragraphs, sha256 `220c141c71563898395f60cb7a61aa0c1d045fb3ef6d932ed9f3ad95f7a8e45a`). Whole-book similarity gate PASS (weighted 0.726, limit 0.75; 0/29 LIGHT or MECHANICAL; 0.5% identical long paragraphs); truncation audit 0 findings. On 15 Dec 2026, while translating to Danish, three misaligned paragraphs were found and repaired (ch14 ¶14, ch21 ¶22 and ¶28); a token-overlap alignment check over all chapters now shows no other misalignment. Evidence in `qa/`. Per-chapter sources kept in `modern-en-chapters/`. |
 | `modern-da` | Not started |
 | Onboarding, primer, author block, hook, opening line (EN, DA) | Not started |
 | Integration notes | Not started |
