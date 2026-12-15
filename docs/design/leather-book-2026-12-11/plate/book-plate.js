@@ -116,15 +116,16 @@ export function drawBook(canvas, plate, { pageBox, paper, coverTop, coverBottom,
   ctx.clearRect(0, 0, W, H)
   const tint = shadowColour(room) || 'rgb(0,0,0)'
   if (shadow > 0 && shadowReach != null) {
-    // The app's short shadow is drawn from the board's own outline: two soft copies of it (a close contact shadow and
-    // a wider one), each a little lower than the board. They follow its rounded corners exactly and fade evenly, so
-    // there is no band along the sides and no square end at the corners. The photo's shadow squeezed into a few px
-    // did both. Everything lies within about shadowReach under the foot; at the head and sides it is less.
+    // The app's short shadow is drawn from the board's own outline: three soft copies of it (a close contact shadow, a
+    // wider one, and a faint wide shade on the room), each a little lower than the board. They follow its rounded
+    // corners exactly and fade evenly, so there is no band along the sides and no square end at the corners (the
+    // photo's shadow squeezed into a few px did both). The first two end within about shadowReach under the foot; the
+    // third is faint enough (under 1% on the room behind the foot line) to run past it.
     const r = shadowReach * dpr
     const [shape, sx] = surface(); paint(sx, plate.board)
     const [c, x] = surface(), OFF = W + 4 * r          // draw the shape off-canvas and keep only its shadow
     const rgb = tint.match(/\d+/g).join(',')
-    for (const [blur, dy, a] of [[r * .45, r * .18, .42], [r * 1.1, r * .45, .24]]) {
+    for (const [blur, dy, a] of [[r * .45, r * .18, .5], [r * 1.1, r * .45, .28], [r * 4, r * .5, .16]]) {
       x.shadowColor = `rgba(${rgb},${a * shadow})`; x.shadowBlur = blur; x.shadowOffsetX = OFF; x.shadowOffsetY = dy
       x.drawImage(shape, -OFF, 0)
     }
