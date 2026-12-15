@@ -18,7 +18,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
-import { computeShadowReach, drawBookPlate, loadBookPlate, type LoadedPlate, type PlatePageBox } from '../realism/bookPlate'
+import { computeShadowReach, drawBookPlate, loadBookPlate, PLATE_GEO, plateOverhangs, type LoadedPlate, type PlatePageBox } from '../realism/bookPlate'
 import { leatherCoverForBook } from '../realism/covers'
 import {
   registerPlateDockController,
@@ -102,6 +102,28 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     const root = book.closest<HTMLElement>('.lab[data-new-reader="1"]')
     if (root) setPlateRoot(root)
   }, [])
+
+  // Publish exact left/right leather board overhangs synchronously before first paint (zero post-settle CLS) so
+  // `.lab-page-prev` and `.lab-page-next` sit flush with the book's outer leather edge at every reading progress.
+  useLayoutEffect(() => {
+    const book = bookRef.current
+    if (!book) return
+    const root = book.closest<HTMLElement>('.lab[data-new-reader="1"]')
+    if (!root) return
+    const bw = book.clientWidth
+    const bh = book.clientHeight
+    if (bw <= 0 || bh <= 0) return
+    const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1
+    const overhangs = plateOverhangs({ geo: PLATE_GEO }, { x: PLATE_PAD, y: PLATE_PAD, w: bw, h: bh }, { progress: progressRef.current, dpr })
+    const leftPx = `${Math.round(overhangs.left)}px`
+    const rightPx = `${Math.round(overhangs.right)}px`
+    if (root.style.getPropertyValue('--nr-plate-left-overhang') !== leftPx) {
+      root.style.setProperty('--nr-plate-left-overhang', leftPx)
+    }
+    if (root.style.getPropertyValue('--nr-plate-right-overhang') !== rightPx) {
+      root.style.setProperty('--nr-plate-right-overhang', rightPx)
+    }
+  }, [progressStep])
 
   // Compute the untransformed page box in canvas CSS coordinates for a given dock transform (s, dx).
   const pageBoxAt = (s: number, dx: number): PlatePageBox | null => {

@@ -224,10 +224,14 @@ function setVars(root: HTMLElement, wrap: HTMLElement, open: boolean): { scale: 
   const prev = centre('[data-testid="lab-page-prev"]')
   const next = centre('[data-testid="lab-page-next"]')
   const foot = centre('.lab-page-turn > .nr-foot')
-  // Left tab stands at the window's left edge; right tab stands on the chat panel's left edge (step 6b, clear of the
-  // leather board); the foot line stays centred under the docked book.
-  style.setProperty('--nr-dock-prev', prev == null ? '0px' : `${12 - prev}px`)
-  style.setProperty('--nr-dock-next', next == null ? '0px' : `${windowWidth - NR_DOCK_WIDTH + 12 - next}px`)
+  const dark = root.dataset.theme === 'dark' || document.documentElement.dataset.theme === 'dark'
+  const leftOverhang = dark ? 0 : (parseFloat(style.getPropertyValue('--nr-plate-left-overhang')) || 17)
+  const rightOverhang = dark ? 0 : (parseFloat(style.getPropertyValue('--nr-plate-right-overhang')) || 17)
+  // Both tabs stay flush with the docked book's own outer edges (never inside the chat panel); the foot stays centred.
+  const prevTargetCentre = Math.max(0, NR_DOCK_GAP - leftOverhang) + 12
+  const nextTargetCentre = NR_DOCK_GAP + width * scale + rightOverhang - 12
+  style.setProperty('--nr-dock-prev', prev == null ? '0px' : `${prevTargetCentre - prev}px`)
+  style.setProperty('--nr-dock-next', next == null ? '0px' : `${nextTargetCentre - next}px`)
   style.setProperty('--nr-dock-foot', foot == null ? '0px' : `${NR_DOCK_GAP + width * scale / 2 - foot}px`)
   return { scale, dx }
 }
