@@ -2,8 +2,8 @@
 
 ## Status
 - original-en: complete (34 units; unit 1 Introduction, units 2-34 Chapters I-XXXIII).
-- modern-en: units 1-34 done (Introduction, through Chapter XXXIII). Next: unit 35.
-- modern-da, onboarding, taxonomy.md, INTEGRATION.md: not started.
+- modern-en: COMPLETE, units 1-34 (Introduction, through Chapter XXXIII). Final gate PASS.
+- Next: modern-da (books/DANISH.md), then onboarding and introduction pieces (EN + DA), taxonomy.md, INTEGRATION.md, then the PR. None started.
 - Latest gate (units 1-34): PASS, 0.685 weighted; see review/gate-units-1-34.txt.
 - Parts: parts/modern-en.NN.json, NN = unit number. Paragraph counts match the source exactly.
 
