@@ -70,97 +70,97 @@
    }
   },
   {
-   "name": "the book [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "name": "the book [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-book\"]",
    "box": {
     "x": 64,
-    "y": 89,
+    "y": 66,
     "width": 1312,
-    "height": 755
+    "height": 792
    }
   },
   {
-   "name": "left page [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "name": "left page [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-page-left\"]",
    "box": {
     "x": 64,
-    "y": 89,
+    "y": 66,
     "width": 656,
-    "height": 755
+    "height": 792
    }
   },
   {
-   "name": "right page [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "name": "right page [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-page-right\"]",
    "box": {
     "x": 720,
-    "y": 89,
+    "y": 66,
     "width": 656,
-    "height": 755
+    "height": 792
    }
   },
   {
-   "name": "left running head [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "name": "left running head [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-running-head-left\"]",
    "box": {
     "x": 64,
-    "y": 115.8,
+    "y": 87.8,
     "width": 656,
     "height": 17
    }
   },
   {
-   "name": "right running head [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "name": "right running head [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-running-head-right\"]",
    "box": {
     "x": 720,
-    "y": 115.8,
+    "y": 87.8,
     "width": 656,
     "height": 17
    }
   },
   {
-   "name": "left folio [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "name": "left folio [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-folio-left\"]",
    "box": {
     "x": 64,
-    "y": 807,
+    "y": 825.5,
     "width": 656,
     "height": 17
    }
   },
   {
-   "name": "right folio [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "name": "right folio [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-folio-right\"]",
    "box": {
     "x": 720,
-    "y": 807,
+    "y": 825.5,
     "width": 656,
     "height": 17
    }
   },
   {
-   "name": "text region 1 [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "name": "text region 1 [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 138,
-    "y": 147.1,
+    "y": 119.8,
     "width": 532,
-    "height": 645.5
+    "height": 690.6
    },
    "attrs": {
     "data-compare": "flow"
    }
   },
   {
-   "name": "text region 2 [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "name": "text region 2 [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-text\"]",
    "index": 1,
    "box": {
     "x": 770,
-    "y": 147.1,
+    "y": 119.8,
     "width": 532,
-    "height": 645.5
+    "height": 690.6
    },
    "attrs": {
     "data-compare": "flow"
@@ -258,9 +258,9 @@
    "count": 0
   },
   {
-   "name": "the line under the book stays (erratum F177, rule 5.8) [owner round 1, 9 Dec 2026]",
+   "name": "the line under the book stays (erratum F177, rule 5.8) [owner round 1, 9 Dec 2026] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-progress\"]",
-   "text": "10% of chapter"
+   "text": "11% of chapter"
   },
   {
    "name": "book text face and size (rule 2.1, 2.9) [owner round 1, 9 Dec 2026]",

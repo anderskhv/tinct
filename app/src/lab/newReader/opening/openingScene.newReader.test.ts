@@ -54,13 +54,13 @@ describe('the book opening\'s timing (owner ruling 9 Dec 2026, item 11 option A,
 describe('one geometry for the closed book, the still frame and the landing', () => {
   it('is the reader\'s largest book, centred with no bar (core/styles.css)', () => {
     const core = css('core/styles.css')
-    expect(core).toContain('--nr-book-h: calc(100vh - 145px);')
+    expect(core).toContain('--nr-book-h: calc(100vh - 108px);')
     expect(core).toContain('--nr-book-w: min(1712px, calc(100vw - 128px));')
     expect(core).toContain('--nr-book-x: calc((100vw - var(--nr-book-w)) / 2);')
     expect(core).toMatch(/\[data-nr-front="tail"\][^{]*,[\s\S]*?\{ --nr-book-y: round\(down, calc\(\(100vh - var\(--nr-book-h\)\) \/ 2\), 1px\); \}/)
     for (const [W, H] of [[1440, 900], [1280, 720], [1000, 640], [1920, 1080], [2560, 1440]]) {
       const geo = spreadOpening(W, H, 'light')
-      const w = Math.min(1712, W - 128), h = H - 145
+      const w = Math.min(1712, W - 128), h = H - 108
       expect(geo.book).toEqual({ x: (W - w) / 2, y: Math.floor((H - h) / 2), w, h })
       expect(geo.spine).toBe(W / 2)
       expect(geo.front.w).toBe(w / 2)
@@ -75,17 +75,17 @@ describe('one geometry for the closed book, the still frame and the landing', ()
     expect(OPENING_BOOK.read).toBe(1.5)
     expect(OPENING_BOOK.toCome).toBe(10)
   })
-  it('matches the prototype at 1440 × 900 (its book stood 14 px lower, under a hidden bar)', () => {
+  it('matches the prototype at 1440 × 900 (taller spread, owner ruling 14 Dec 2026)', () => {
     const light = spreadOpening(1440, 900, 'light')
-    // Book margins (owner ruling 10 Dec 2026, #1019): the book is H − 145 high and W − 128 wide.
-    expect(light.closed).toEqual({ x: 720, y: 63, w: 675, h: 778 })
-    expect(light.front).toEqual({ w: 656, h: 764 })
+    // Taller spread (owner ruling 14 Dec 2026): the book is H − 108 high (792 at 900) and W − 128 wide.
+    expect(light.closed).toEqual({ x: 720, y: 45, w: 675, h: 815 })
+    expect(light.front).toEqual({ w: 656, h: 801 })
     expect(light.leaf.x).toBeCloseTo(53.5, 5)
-    expect(light.art.w).toBeCloseTo(764 * 2 / 3, 5)
+    expect(light.art.w).toBeCloseTo(801 * 2 / 3, 5)
     const dark = spreadOpening(1440, 900, 'dark')
     expect(dark.board).toBe(false)
-    expect(dark.closed).toEqual({ x: 720, y: 72, w: 666, h: 760 })
-    expect(dark.front).toEqual({ w: 656, h: 755 })
+    expect(dark.closed).toEqual({ x: 720, y: 54, w: 666, h: 797 })
+    expect(dark.front).toEqual({ w: 656, h: 792 })
     expect(dark.leaf.x).toBeCloseTo(62.5, 5)
   })
   it('starts on the shelf\'s cover exactly, with one uniform scale', () => {
@@ -114,12 +114,12 @@ describe('one geometry for the closed book, the still frame and the landing', ()
     expect(pageOpening(768, 1024).art).toEqual({ x: (768 - 1024 * 2 / 3) / 2, y: 0, w: 1024 * 2 / 3, h: 1024 })
   })
 
-  it('opens the margin reader onto its title page\'s sheet (owner ruling 10 Dec 2026)', () => {
-    // core/styles.css "The margin reader" at 1440 × 900: the sheet at x 104, its paper from 56 + 36 px down, 936 wide:
-    // the 744 px text with 96 px of paper either side (owner rulings 10 Dec 2026, #1027; was 984).
-    expect(sheetBox(1440, 900)).toEqual({ x: 104, y: 92, w: 936, h: 900 - 14 - 92 })
+  it('opens the margin reader onto its title page\'s sheet (owner ruling 10 & 14 Dec 2026)', () => {
+    // core/styles.css "The margin reader" at 1440 × 900: the sheet at x 104, its paper from 56 + 36 px down, 936 wide,
+    // running cleanly to the bottom of the window (foot 0, owner ruling 14 Dec 2026).
+    expect(sheetBox(1440, 900)).toEqual({ x: 104, y: 92, w: 936, h: 900 - 92 })
     // Narrower: the notes column gives way first (240 px at least), then the text and the sheet.
-    expect(sheetBox(1280, 720)).toEqual({ x: 1280 * 104 / 1440, y: 92, w: 1280 - 1280 * 104 / 1440 - 30 - 240 - 22, h: 720 - 14 - 92 })
+    expect(sheetBox(1280, 720)).toEqual({ x: 1280 * 104 / 1440, y: 92, w: 1280 - 1280 * 104 / 1440 - 30 - 240 - 24, h: 720 - 92 })
     const geo = sheetOpening(1440, 900)
     expect(geo.book).toEqual(sheetBox(1440, 900))
     expect(geo.art.h).toBeCloseTo(geo.book.h, 5)

@@ -53,11 +53,11 @@ export function nrChatPlace(layout: string | undefined, phone: boolean): NrChatP
   return layout === 'spread' ? 'dock' : layout === 'margin' ? 'margin' : 'panel'
 }
 
-/** The margin reader's notes column (NrMarginNotes: 30 px right of the sheet, at most 300 px, 22 px from the edge). */
+/** The margin reader's notes column (owner ruling, Anders, 14 Dec 2026: full width to 24 px from the window's right edge). */
 function marginColumn(windowWidth: number): { left: number; width: number } {
   const sheet = document.querySelector<HTMLElement>('.lab[data-new-reader="1"] [data-testid="nr-sheet"]')?.getBoundingClientRect()
-  const left = sheet && sheet.width > 0 ? sheet.right + 30 : windowWidth - 22 - 300
-  return { left, width: Math.max(220, Math.min(300, windowWidth - 22 - left)) }
+  const left = sheet && sheet.width > 0 ? sheet.right + 30 : Math.max(0, windowWidth - 24 - 300)
+  return { left, width: Math.max(220, windowWidth - 24 - left) }
 }
 
 /** The desktop panel's width when it opens (N-32). */
@@ -142,9 +142,6 @@ export function NrChatPanel(props: NrChatPanelProps) {
   const phone = !desktopCompanion && (phoneSheet || embeddedPhoneCard || seam?.layout === 'phone')
   const size = useWindowSize()
   const place = nrChatPlace(seam?.layout, phone)
-  // The margin reader's toggle: Chat (this thread) or Margin (the notes back in their column). Every opening shows Chat.
-  const [marginTab, setMarginTab] = useState<'chat' | 'margin'>('chat')
-  useEffect(() => { setMarginTab('chat') }, [nrChatShow])
   const [minimizedOwn, setMinimizedOwn] = useState(false)
   const minimized = minimizedProp ?? minimizedOwn
   const setMinimized = (value: boolean) => { if (minimizedProp === undefined) setMinimizedOwn(value); onMinimizedChange?.(value) }
@@ -296,7 +293,6 @@ export function NrChatPanel(props: NrChatPanelProps) {
   const head = <div className="nr-chat-head">
     <NrAiLabel testId="nr-chat-label">{t('menu.chat')}</NrAiLabel>
     <span className="nr-chat-tools">
-      {!phone && <button type="button" className="nr-chat-tool" data-testid="nr-chat-minimise" aria-label={t('ai.chatMinimize')} onClick={() => setMinimized(true)}>–</button>}
       <button type="button" className="nr-chat-tool" data-testid="nr-chat-close" aria-label={t('sheet.close')}
         onPointerDown={event => event.preventDefault()} onClick={() => { fieldRef.current?.blur(); onKeyboardOpenChange?.(false); onDone?.() }}>×</button>
     </span>
@@ -360,7 +356,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
   const body = <section ref={panelRef} className={`nr-chat${phone ? ' is-phone' : ' is-desktop'}${place === 'margin' ? ' is-margin' : place === 'dock' ? ' is-docked' : ''}${empty ? ' is-empty' : ' has-thread'}`}
     data-testid="nr-chat" data-allowance={allowance?.state} aria-label={t('menu.chat')}>
     {phone && <div className="nr-chat-grab" aria-hidden="true"><span /></div>}
-    {place !== 'margin' && head}
+    {head}
     {thread}
     <div className="nr-chat-foot">
       <NrAllowanceBlock allowance={allowance} getToken={nrAccount?.getToken} place="chat" />
@@ -396,16 +392,16 @@ export function NrChatPanel(props: NrChatPanelProps) {
     }
   }, [docked])
 
-  // ── In the margin reader's column: the notes step aside while Chat is shown, and come back exactly as they were ──
+  // ── In the margin reader's column: Chat takes the right column cleanly and disappears on close (owner, 14 Dec 2026) ──
   const inMargin = place === 'margin' && !minimized
   useLayoutEffect(() => {
     if (!inMargin) return
     const root = document.querySelector<HTMLElement>('.lab[data-new-reader="1"]')
     if (!root) return
-    root.setAttribute('data-nr-margin-tab', marginTab)
+    root.setAttribute('data-nr-margin-tab', 'chat')
     return () => root.removeAttribute('data-nr-margin-tab')
-  }, [inMargin, marginTab])
-  const [column, setColumn] = useState(() => (typeof document === 'undefined' ? { left: 1070, width: 300 } : marginColumn(size.width)))
+  }, [inMargin])
+  const [column, setColumn] = useState(() => (typeof document === 'undefined' ? { left: 1070, width: 346 } : marginColumn(size.width)))
   useLayoutEffect(() => {
     if (!inMargin) return
     const next = marginColumn(size.width)
@@ -420,28 +416,18 @@ export function NrChatPanel(props: NrChatPanelProps) {
   }
   if (minimized) return null
   if (place === 'margin') {
-    const tab = (name: 'margin' | 'chat', label: string) => <button type="button" role="tab" aria-selected={marginTab === name}
-      className={`nr-chat-tab${marginTab === name ? ' is-on' : ''}`} data-testid={`nr-chat-tab-${name}`} data-tab={name}
-      onClick={() => setMarginTab(name)}>{label}</button>
-    return <div className="nr-chat-margin" data-testid="nr-chat-margin" data-tab={marginTab}
+    return <div className="nr-chat-margin" data-testid="nr-chat-margin" data-tab="chat"
       style={{ left: column.left, width: column.width }}>
-      <div className="nr-chat-tabs" role="tablist" aria-label={t('menu.chat')}>
-        {tab('margin', 'Margin')}
-        {tab('chat', t('menu.chat'))}
-        <button type="button" className="nr-chat-tool nr-chat-margin-close" data-testid="nr-chat-close" aria-label={t('sheet.close')}
-          onPointerDown={event => event.preventDefault()} onClick={() => { fieldRef.current?.blur(); onDone?.() }}>×</button>
-      </div>
-      <div className="nr-chat-margin-body" hidden={marginTab !== 'chat'}>{body}</div>
+      <div className="nr-chat-margin-body">{body}</div>
     </div>
   }
   if (place === 'dock') {
     const x = Math.max(0, size.width - NR_DOCK_WIDTH)
-    // A column hanging from the bar (owner ruling 11 Dec 2026, "Option 1 alt, ending at page bottom"): flush with the
-    // window's right edge, the concave join on its left (rule 9.2b), ending level with the book's bottom edge.
+    // Square full-height docked chat column (owner ruling, Anders, 14 Dec 2026): flush right, full height to window
+    // bottom, square corners (no curved join, ONLY for chat), minimal lines (top-bar hairline + left vertical border).
     return <div className="nr-panel-layer" data-nr-from="line" data-nr-chat-place="dock" ref={dockRef}>
       <div className="nr-panel is-desktop is-flush-right is-docked" data-testid="nr-panel" data-panel="chat" role="dialog" aria-label={t('menu.chat')}
         style={{ left: x, width: size.width - x }}>
-        <span className="nr-panel-join is-left" data-testid="nr-panel-join" aria-hidden="true" />
         <div className="nr-panel-body">{body}</div>
       </div>
     </div>

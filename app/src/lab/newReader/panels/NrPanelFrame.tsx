@@ -79,16 +79,29 @@ export function NrPanelFrame({ panel, place, scrim, label, onClose, focus, from 
   const openKey = [place.kind, from, place.kind === 'drop' && place.full ? 'full' : ''].filter(Boolean).join(' ')
   useNrPanelOpen(openKey)
 
-  // Focus moves in on open (R-071, R-175) and returns to the opener on close (R-070).
+  // Focus moves in on open (R-071, R-175) and returns to the opener on keyboard close (R-070).
+  // When opened/closed by mouse pointer, avoid programmatically focusing the trigger (which leaves a visible
+  // focus ring box around Aa / t in Chromium and Safari; owner report, Anders, 14 Dec 2026).
   const opener = useRef<HTMLElement | null>(null)
+  const openerKeyboard = useRef(false)
+  const closedByKey = useRef(false)
   useLayoutEffect(() => {
-    opener.current = document.activeElement as HTMLElement | null
+    const active = document.activeElement as HTMLElement | null
+    opener.current = active
+    try { openerKeyboard.current = !!active && active !== document.body && active.matches(':focus-visible') } catch { openerKeyboard.current = false }
     const root = inner.current?.closest<HTMLElement>('[data-testid="nr-panel"]') ?? inner.current
     const target = (focus && root?.querySelector<HTMLElement>(focus)) || root?.querySelector<HTMLElement>(FOCUSABLE)
-    target?.focus({ preventScroll: true })
+    if (openerKeyboard.current) {
+      target?.focus({ preventScroll: true })
+    } else if (root) {
+      if (!root.hasAttribute('tabindex')) root.tabIndex = -1
+      root.focus({ preventScroll: true })
+    }
     return () => {
       const back = opener.current
-      if (back && back.isConnected && back !== document.body) back.focus({ preventScroll: true })
+      if (back && back.isConnected && back !== document.body && (closedByKey.current || openerKeyboard.current)) {
+        back.focus({ preventScroll: true })
+      }
     }
   }, [])
 
@@ -97,7 +110,7 @@ export function NrPanelFrame({ panel, place, scrim, label, onClose, focus, from 
     const key = (event: KeyboardEvent) => {
       const root = inner.current?.closest<HTMLElement>('[data-testid="nr-panel"]')
       if (!root) return
-      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeRef.current(); return }
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closedByKey.current = true; closeRef.current(); return }
       if (event.key !== 'Tab') return
       const controls = [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(node => node.getClientRects().length)
       if (!controls.length) return
@@ -113,9 +126,10 @@ export function NrPanelFrame({ panel, place, scrim, label, onClose, focus, from 
   const body = <div ref={inner} className={`nr-panel-inner${className ? ' ' + className : ''}`}>{children}</div>
   // A click outside closes the panel and does nothing else (R-069, R-072, R-073): on the scrim when there is one,
   // else on a clear layer over the page (never over the bar, whose controls keep working).
+  const pointerClose = () => { closedByKey.current = false; openerKeyboard.current = false; closeRef.current() }
   const catcher = scrim
-    ? <div className={`nr-scrim is-${scrim} is-${place.kind}`} data-testid="nr-scrim" aria-hidden="true" onClick={() => closeRef.current()} />
-    : <div className={`nr-catcher is-${place.kind}`} aria-hidden="true" onClick={() => closeRef.current()} />
+    ? <div className={`nr-scrim is-${scrim} is-${place.kind}`} data-testid="nr-scrim" aria-hidden="true" onClick={pointerClose} />
+    : <div className={`nr-catcher is-${place.kind}`} aria-hidden="true" onClick={pointerClose} />
 
   if (place.kind === 'desktop') {
     return <div className="nr-panel-layer" data-nr-from={from}>

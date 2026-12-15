@@ -76,114 +76,114 @@
    }
   },
   {
-   "name": "the book [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a]",
+   "name": "the book [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-book\"]",
    "box": {
     "x": 28.0,
-    "y": 89,
+    "y": 66,
     "width": 1104.0,
-    "height": 755
+    "height": 792
    }
   },
   {
-   "name": "left page [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a]",
+   "name": "left page [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-page-left\"]",
    "box": {
     "x": 28.0,
-    "y": 89,
+    "y": 66,
     "width": 552.0,
-    "height": 755
+    "height": 792
    }
   },
   {
-   "name": "right page [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a]",
+   "name": "right page [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-page-right\"]",
    "box": {
     "x": 580.0,
-    "y": 89,
+    "y": 66,
     "width": 552.0,
-    "height": 755
+    "height": 792
    }
   },
   {
-   "name": "left running head [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a]",
+   "name": "left running head [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-running-head-left\"]",
    "text": "moby-dick",
    "box": {
     "x": 28.0,
-    "y": 117.1,
+    "y": 89.1,
     "width": 552.0,
     "height": 14.3
    }
   },
   {
-   "name": "right running head [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a]",
+   "name": "right running head [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-running-head-right\"]",
    "text": "loomings",
    "box": {
     "x": 580.0,
-    "y": 117.1,
+    "y": 89.1,
     "width": 552.0,
     "height": 14.3
    }
   },
   {
-   "name": "left folio [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a]",
+   "name": "left folio [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-folio-left\"]",
    "text": "2",
    "box": {
     "x": 28.0,
-    "y": 808.3,
+    "y": 826.9,
     "width": 552.0,
     "height": 14.3
    }
   },
   {
-   "name": "right folio [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a]",
+   "name": "right folio [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-folio-right\"]",
    "text": "3",
    "box": {
     "x": 580.0,
-    "y": 808.3,
+    "y": 826.9,
     "width": 552.0,
     "height": 14.3
    }
   },
   {
-   "name": "text region 1 [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a]",
+   "name": "text region 1 [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 90.3,
-    "y": 147.1,
+    "y": 119.8,
     "width": 447.7,
-    "height": 645.5
+    "height": 690.6
    }
   },
   {
-   "name": "text region 2 [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a]",
+   "name": "text region 2 [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-text\"]",
    "index": 1,
    "box": {
     "x": 622.1,
-    "y": 147.1,
+    "y": 119.8,
     "width": 447.7,
-    "height": 645.5
+    "height": 690.6
    }
   },
   {
-   "name": "chat: from under the bar to the book's bottom edge (858 at 900 high, the board's foot) [owner ruling 11 Dec 2026, Anders: \"Option 1 alt, ending at page bottom\": the docked chat hangs from the bar (9.2a, 10.4a)]",
+   "name": "chat: from under the bar to the book's bottom edge (858 at 900 high, the board's foot) [owner ruling 11 Dec 2026, Anders: \"Option 1 alt, ending at page bottom\": the docked chat hangs from the bar (9.2a, 10.4a)] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-chat\"]",
    "box": {
     "x": 1160,
     "y": 56,
     "width": 280,
-    "height": 802
+    "height": 844
    }
   },
   {
-   "name": "the concave join on the column's left (rule 9.2b) [owner ruling 11 Dec 2026, Anders: \"Option 1 alt, ending at page bottom\": the docked chat hangs from the bar (9.2a, 10.4a)]",
+   "name": "no concave join on squared docked chat (ONLY for chat; owner ruling 14 Dec 2026)",
    "selector": "[data-testid=\"nr-panel-join\"]",
-   "count": 1
+   "count": 0
   },
   {
    "name": "dot between book title and chapter",
@@ -211,11 +211,11 @@
    }
   },
   {
-   "name": "panel paper, same colour as the bar (rule 9.2c) [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 11 Dec 2026, Anders: \"Option 1 alt, ending at page bottom\": the docked chat hangs from the bar (9.2a, 10.4a)] foot corner rounded away from the window edge (9.2b)",
+   "name": "panel paper, same colour as the bar (rule 9.2c) [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 11 Dec 2026, Anders: \"Option 1 alt, ending at page bottom\": the docked chat hangs from the bar (9.2a, 10.4a)] foot corner rounded away from the window edge (9.2b) [owner ruling 14 Dec 2026: squared chat]",
    "selector": "[data-testid=\"nr-chat\"]",
    "style": {
     "background-color": "token:nr-bar",
-    "border-bottom-left-radius": "16px",
+    "border-bottom-left-radius": "0px",
     "border-top-left-radius": "0px"
    }
   },
@@ -226,9 +226,9 @@
    "domText": "⁂ Chat"
   },
   {
-   "name": "minimise",
+   "name": "no minimise button on chat (× only; owner ruling 14 Dec 2026)",
    "selector": "[data-testid=\"nr-chat\"] [data-testid=\"nr-chat-minimise\"]",
-   "text": "–"
+   "count": 0
   },
   {
    "name": "close (×)",
@@ -286,11 +286,11 @@
    }
   },
   {
-   "name": "the line under the book stays while a panel is open (rule 5.8) [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a]",
+   "name": "the line under the book stays while a panel is open (rule 5.8) [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026]",
    "selector": "[data-testid=\"nr-progress\"]",
    "box": {
     "x": -140.0,
-    "y": 870,
+    "y": 875,
     "width": 1440,
     "height": 18
    },

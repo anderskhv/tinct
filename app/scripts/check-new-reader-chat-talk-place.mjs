@@ -89,9 +89,8 @@ async function docked(page, before) {
   const chat = await box(page, '[data-testid="nr-chat"]')
   const book = await box(page, '[data-testid="nr-book"]')
   const scale = (1440 - 280 - 56) / 1312
-  const edge = await bookEdge(page)
-  ok('spread D1: chat is a 280 px column at the window\'s right, from under the bar to the book\'s bottom edge [owner ruling 11 Dec 2026: "Option 1 alt, ending at page bottom"]', !!chat && Math.abs(chat.x - 1160) < 1.5 && Math.abs(chat.y - 56) < 1.5 && Math.abs(chat.x + chat.width - 1440) < 1 && Math.abs(chat.y + chat.height - edge) <= 2, { chat, edge })
-  ok('spread D1: the book shrinks and slides left, full height', !!book && Math.abs(book.x - 28) < 1 && Math.abs(book.width - 1312 * scale) < 1.5 && Math.abs(book.y - 89) < 1 && Math.abs(book.height - 755) < 1, { book, scale })
+  ok('spread D1: chat is a 280 px column at the window\'s right, full height to window bottom [owner ruling 14 Dec 2026]', !!chat && Math.abs(chat.x - 1160) < 1.5 && Math.abs(chat.y - 56) < 1.5 && Math.abs(chat.x + chat.width - 1440) < 1 && Math.abs(chat.y + chat.height - 900) <= 2, { chat })
+  ok('spread D1: the book shrinks and slides left, full height (792 at 900, owner ruling 14 Dec 2026)', !!book && Math.abs(book.x - 28) < 1 && Math.abs(book.width - 1312 * scale) < 1.5 && Math.abs(book.y - 66) < 1 && Math.abs(book.height - 792) < 1, { book, scale })
   const lines = await page.evaluate(() => document.querySelectorAll('.lab-page-wrap .nr-dock-line').length)
   ok('spread D1: the text is drawn by its stand-in lines', lines > 20, { lines })
   return chat
@@ -114,8 +113,8 @@ for (const layout of LAYOUTS) {
     if (layout.name === 'spread') await docked(page, before)
     if (layout.name === 'margin') {
       const column = await box(page, '[data-testid="nr-chat-margin"]')
-      ok('margin D: chat stands in the notes column', !!column && Math.abs(column.x - 1070) < 2 && Math.abs(column.width - 300) < 2, column)
-      ok('margin D: Chat is the toggle\'s choice', await page.getAttribute('[data-testid="nr-chat-tab-chat"]', 'aria-selected') === 'true')
+      ok('margin D: chat fills the notes column to 24px from window right edge [owner ruling 14 Dec 2026]', !!column && Math.abs(column.x - 1070) < 3 && Math.abs(column.x + column.width - 1416) < 3, column)
+      ok('margin D: no Margin | Chat tab toggle UI [owner ruling 14 Dec 2026]', await page.locator('[data-testid="nr-chat-tab-margin"]').count() === 0 && await page.locator('[data-testid="nr-chat-minimise"]').count() === 0)
     }
     await page.click('[data-testid="nr-chat-close"]')
     await gone(page, 'nr-chat')
@@ -262,10 +261,9 @@ for (const theme of ['book', 'light', 'dark']) {
     await page.waitForFunction(() => document.querySelector('.lab[data-new-reader="1"]')?.getAttribute('data-nr-chat-dock') === 'open', null, { timeout: 10000 })
     await page.waitForTimeout(400)
     const panel = await box(page, '[data-testid="nr-panel"][data-panel="chat"]')
-    const edge = await bookEdge(page)
-    ok(`${label} the column ends level with the book's bottom edge (±2 px)`, !!panel && Math.abs(panel.y + panel.height - edge) <= 2 && panel.y + panel.height < height - 20, { panel, edge })
-    ok(`${label} the column's foot corner is rounded on the room's side, square at the window's edge (9.2b)`, await page.evaluate(() => { const style = getComputedStyle(document.querySelector('[data-testid="nr-panel"][data-panel="chat"]')); return style.borderBottomLeftRadius === '16px' && style.borderBottomRightRadius === '0px' }))
-    ok(`${label} the concave join on the column's left (9.2b)`, await page.locator('[data-testid="nr-panel"][data-panel="chat"] [data-testid="nr-panel-join"]').count() === 1)
+    ok(`${label} the column runs full height to the window's bottom [owner ruling 14 Dec 2026]`, !!panel && Math.abs(panel.y - 56) <= 1.5 && Math.abs(panel.y + panel.height - height) <= 2, { panel, height })
+    ok(`${label} the column has square corners and no curved join (ONLY for chat; owner ruling 14 Dec 2026)`, await page.evaluate(() => { const style = getComputedStyle(document.querySelector('[data-testid="nr-panel"][data-panel="chat"]')); return style.borderBottomLeftRadius === '0px' && style.borderBottomRightRadius === '0px' && style.borderLeftWidth === '1px' }) && await page.locator('[data-testid="nr-panel"][data-panel="chat"] [data-testid="nr-panel-join"]').count() === 0)
+    ok(`${label} chat has × only (no minimise button) and no border under head [owner ruling 14 Dec 2026]`, await page.locator('[data-testid="nr-chat-minimise"]').count() === 0 && await page.evaluate(() => getComputedStyle(document.querySelector('.nr-chat-head')).borderBottomWidth === '0px'))
     const open = await bar()
     ok(`${label} the bar is --nr-bar while chat is docked (9.2a, 9.2c)`, open.now === open.token, open)
     if (theme === 'dark') {
@@ -305,23 +303,6 @@ for (const theme of ['book', 'light', 'dark']) {
       ok(`${label} bar and column are --nr-bar-docked, one colour [owner ruling 11 Dec 2026: "B"]`, surfaces.bar === surfaces.token && surfaces.column === surfaces.token, surfaces)
       ok(`${label} the page is the lightest surface: at least 5 L* lighter than bar and column [owner ruling 11 Dec 2026: "B"]`, surfaces.difference >= 5, surfaces)
     }
-    // Over the column, from the bar's icons down to the chat's head: one surface, every pixel the same.
-    const seam = await page.screenshot({ clip: { x: 1170, y: 42, width: 260, height: 24 } })
-    const spread = await page.evaluate(async src => {
-      const image = new Image()
-      image.src = src
-      await image.decode()
-      const canvas = document.createElement('canvas')
-      canvas.width = image.width
-      canvas.height = image.height
-      const context = canvas.getContext('2d')
-      context.drawImage(image, 0, 0)
-      const data = context.getImageData(0, 0, image.width, image.height).data
-      let most = 0
-      for (let i = 0; i < data.length; i += 4) for (let c = 0; c < 3; c++) most = Math.max(most, Math.abs(data[i + c] - data[c]))
-      return most
-    }, `data:image/png;base64,${seam.toString('base64')}`)
-    ok(`${label} no seam: the bar and the column's top are the same pixels`, spread === 0, { spread })
     await page.click('[data-testid="nr-chat-close"]')
     await gone(page, 'nr-chat')
     await page.waitForTimeout(900)
@@ -332,7 +313,7 @@ for (const theme of ['book', 'light', 'dark']) {
   }
 }
 
-// M1: the margin reader's toggle keeps the notes exactly.
+// M1: in the margin reader Chat appears cleanly in the right column (no Margin | Chat toggle) and closing restores the notes.
 {
   const { context, page, errors } = await open('F018', false)
   const notes = () => page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-margin-note"]')].map(note => {
@@ -345,18 +326,11 @@ for (const theme of ['book', 'light', 'dark']) {
   await shown(page, 'nr-chat')
   await page.waitForTimeout(300)
   ok('margin M1: the reader has notes to keep', resting.length > 0 && resting.every(note => note.seen), resting.length)
-  ok('margin M1: Chat takes the column and the notes step aside', (await notes()).every(note => !note.seen) && await page.isVisible('[data-testid="nr-chat-input"]'))
-  await page.click('[data-testid="nr-chat-tab-margin"]')
-  await page.waitForTimeout(200)
-  ok('margin M1: "Margin" brings the notes back exactly', JSON.stringify(await notes()) === JSON.stringify(resting), { resting, now: await notes() })
-  ok('margin M1: "Margin" is shown chosen', await page.getAttribute('[data-testid="nr-chat-tab-margin"]', 'aria-selected') === 'true')
-  await fromMenu(page, 'chat')
-  await page.waitForTimeout(300)
-  ok('margin M1: opening chat from the t menu shows Chat again', await page.getAttribute('[data-testid="nr-chat-tab-chat"]', 'aria-selected') === 'true' && await page.isVisible('[data-testid="nr-chat-input"]'))
+  ok('margin M1: Chat takes the column and the notes step aside (no Margin | Chat toggle)', (await notes()).every(note => !note.seen) && await page.isVisible('[data-testid="nr-chat-input"]') && await page.locator('[data-testid="nr-chat-tab-margin"]').count() === 0)
   await page.click('[data-testid="nr-chat-close"]')
   await gone(page, 'nr-chat-margin')
   await page.waitForTimeout(300)
-  ok('margin M1: closing gives the column back to the notes', JSON.stringify(await notes()) === JSON.stringify(resting))
+  ok('margin M1: closing gives the column back to the notes exactly', JSON.stringify(await notes()) === JSON.stringify(resting))
   ok('margin M1: the place is kept', same(await place(page), before), { before, after: await place(page) })
   ok('margin M1: no page error', errors.length === 0, errors)
   await context.close()

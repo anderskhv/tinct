@@ -13,14 +13,17 @@
 }
 [data-new-reader="1"] .nr-chat.is-desktop { height: 100%; border-radius: inherit; }
 [data-new-reader="1"] .nr-panel[data-panel="chat"] .nr-panel-body { overflow: hidden; }
+/* Square corners ONLY for chat on desktop (owner ruling, Anders, 14 Dec 2026); Aa/t/Contents keep curved joins. */
+[data-new-reader="1"] .nr-panel.is-desktop[data-panel="chat"] { border-radius: 0; }
+[data-new-reader="1"] .nr-panel.is-desktop[data-panel="chat"] > .nr-panel-join { display: none; }
 
-/* The head: "⁂ chat" in small caps, – and × at its right (reference .lb2). */
+/* The head: "⁂ Chat" with × at its right, no extra divider line (minimal lines, owner ruling 14 Dec 2026). */
 [data-new-reader="1"] .nr-chat-head {
   display: flex;
   align-items: baseline;
   flex: none;
-  padding: 15px 20px 10px;
-  border-bottom: 1px solid var(--nr-label-line);
+  padding: 15px 20px 8px;
+  border-bottom: 0;
   font: 400 var(--nr-type-label-panel-size) var(--nr-font-book);
   letter-spacing: 0;
   font-variant-caps: normal;
@@ -314,10 +317,21 @@
   transform-origin: 50% 50%;
 }
 /* The real text stays laid out where it is (selection, clicks, highlights and the place read-out use it) with no ink;
-   its stand-in lines draw it. */
-[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] :is(.lab-book-col, .nr-half-title, .nr-part-title) {
+   its stand-in lines draw it. Keep ::selection and highlighted spans transparent too so glyphs never double up over
+   .nr-dock-w, and scale highlight strokes/underlines vertically with the docked lines (owner report, 14 Dec 2026). */
+[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] :is(.lab-book-col, .nr-half-title, .nr-part-title),
+[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] :is(.lab-book-col, .nr-half-title, .nr-part-title) .lab-hearing-word {
   -webkit-text-fill-color: transparent;
   text-decoration-color: transparent;
+}
+[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] :is(.lab-book-col, .nr-half-title, .nr-part-title) ::selection {
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] .lab-book-col :is(.lab-highlight-stroke, .lab-highlight-fill, .lab-highlight-seam, .nr-note-underline) {
+  scale: 1 var(--nr-dock-s, 1);
+  transform-origin: 50% 50%;
+  transition: scale var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1);
 }
 [data-new-reader="1"] .lab[data-nr-chat-dock] .nr-dock-lines {
   position: absolute;
@@ -349,30 +363,25 @@
 [data-new-reader="1"] .lab[data-nr-chat-dock] :is(.lab-bottom-chrome, .lab-page-turn, .nr-foot) { pointer-events: none; }
 [data-new-reader="1"] .lab[data-nr-chat-dock] .lab-bottom-chrome :is(button, a, [role="button"]) { pointer-events: auto; }
 
-/* The docked chat column (owner ruling, Anders, 11 Dec 2026: "Option 1 alt, ending at page bottom"; rules 9.2a, 10.4a):
-   280 px at the window's right, hanging from the bar as the Aa and t panels do: the desktop shell's own look (--nr-bar,
-   its hairline down the open side and along the foot, the concave join on the left, the foot corner rounded on the
-   window side away from the edge, its shadow on the room only). It is flush with the window's right edge and ends level
-   with the book's bottom edge (--nr-dock-bottom, measured from the book by core/nrBookDock.ts), not at the window's foot.
-   It slides in with the book and out the same way (NrChatPanel keeps a quiet copy for the way out); the slide carries
-   the join and the shadow fully out of the window. */
+/* The docked chat column (owner ruling, Anders, 14 Dec 2026: full height to window bottom, square corners ONLY for
+   chat, minimal lines — single top-bar hairline + left vertical border, no curved join, × only). */
 [data-new-reader="1"] .nr-panel-layer[data-nr-chat-place="dock"] > .nr-panel[data-panel="chat"] {
-  bottom: var(--nr-dock-bottom, 0px);
+  top: var(--nr-header-h);
+  bottom: 0;
+  border-radius: 0;
+  border-width: 0 0 0 1px;
+  box-shadow: none;
   animation: nr-chat-dock-in var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1) both;
 }
 [data-new-reader="1"] .nr-panel-layer[data-nr-chat-place="dock"][data-leaving] > .nr-panel[data-panel="chat"] { animation: nr-chat-dock-out var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1) both; pointer-events: none; }
 @keyframes nr-chat-dock-in { from { translate: calc(100% + 48px) 0; } to { translate: 0 0; } }
 @keyframes nr-chat-dock-out { from { translate: 0 0; } to { translate: calc(100% + 48px) 0; } }
-/* While chat is docked the bar is the column's own surface: --nr-bar with its hairline, as for a panel hanging from it
-   (rules 9.2a, 9.2c). It fades in over 300 ms as the column slides in, and back to the room (unpainted, 9.2a) while the
-   column leaves. Only the desktop spread docks chat; the margin reader's Chat tab and Compare's panel are unchanged. */
+/* While chat is docked the bar takes --nr-bar with its single hairline, fading in/out with the column. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"]:is([data-nr-chat-dock], :has(.nr-panel-layer[data-nr-chat-place="dock"])) .nr-header.is-desktop {
   transition: background-color 300ms ease, box-shadow 300ms ease;
 }
 /* Dark: --nr-bar (#222327) is lighter than the page (#1e1f22), so beside the docked column the book no longer stood out
-   from the chrome. While chat is docked, and while the column leaves, bar, column and join take --nr-bar-docked,
-   darker than the page as in the light themes (owner ruling, Anders, 11 Dec 2026: "B"; rule 9.2c). Dark's own --nr-bar
-   and the panels from Aa and t are unchanged. */
+   from the chrome. While chat is docked, and while the column leaves, bar and column take --nr-bar-docked. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"])[data-nr-layout="spread"]:has(.nr-panel-layer[data-nr-chat-place="dock"]) {
   --nr-bar: var(--nr-bar-docked);
 }
@@ -386,47 +395,38 @@
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"]:is([data-nr-chat-dock], :has(.nr-panel-layer[data-nr-chat-place="dock"])) .nr-header.is-desktop { transition: none; }
 }
 
-/* ── Chat in the margin reader's notes column (owner, 11 Dec 2026; rule 10.4a): "Margin | Chat" at the column's top ── */
+/* ── Chat in the margin reader's notes column (owner ruling, Anders, 14 Dec 2026: no Margin | Chat toggle; chat
+   appears cleanly in the right column with ⁂ Chat + × and disappears on close, never overlapping scrolled text) ── */
 [data-new-reader="1"] .nr-chat-margin {
   position: fixed;
-  top: 76px;
+  top: 68px;
   bottom: 16px;
   z-index: 31;
   display: flex;
   flex-direction: column;
   pointer-events: none;
 }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-thin="1"] .nr-chat-margin {
+  top: 16px;
+}
 [data-new-reader="1"] .nr-chat-margin > * { pointer-events: auto; }
-[data-new-reader="1"] .nr-chat-tabs {
+[data-new-reader="1"] .nr-chat-margin-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
-  align-items: flex-end;
-  gap: 22px;
-  flex: none;
-  height: 30px;
-  border-bottom: 1px solid var(--nr-label-line);
-  font: 400 13px/18px var(--nr-font-ui);
+  flex-direction: column;
 }
-[data-new-reader="1"] .nr-chat-tab {
-  appearance: none;
-  margin: 0 0 -1px;
-  padding: 0 0 7px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  font: inherit;
-  color: var(--nr-meta);
-  cursor: pointer;
+[data-new-reader="1"] .nr-chat.is-margin {
+  flex: 1 1 auto;
+  min-height: 0;
+  background: transparent;
 }
-[data-new-reader="1"] .nr-chat-tab.is-on { color: var(--nr-accent); border-bottom-color: var(--nr-accent); }
-[data-new-reader="1"] .nr-chat-tab:focus-visible { outline: 1px solid var(--nr-accent); outline-offset: 3px; }
-[data-new-reader="1"] .nr-chat-margin-close { margin-left: auto; padding-bottom: 7px; font: 16px var(--nr-font-ui); color: var(--nr-placeholder); }
-[data-new-reader="1"] .nr-chat-margin[data-tab="margin"] { bottom: auto; }
-[data-new-reader="1"] .nr-chat-margin-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-[data-new-reader="1"] .nr-chat-margin-body[hidden] { display: none; }
-[data-new-reader="1"] .nr-chat.is-margin { flex: 1 1 auto; min-height: 0; background: transparent; }
-[data-new-reader="1"] .nr-chat.is-margin .nr-chat-thread { padding: 14px 0 0; }
-[data-new-reader="1"] .nr-chat.is-margin .nr-chat-foot { padding-left: 0; padding-right: 0; }
-/* While Chat has the column the notes and their cards step aside; Margin brings them back exactly as they stood. */
+[data-new-reader="1"] .nr-chat.is-margin .nr-chat-head {
+  padding: 2px 0 10px;
+}
+[data-new-reader="1"] .nr-chat.is-margin .nr-chat-thread { padding: 6px 0 0; }
+[data-new-reader="1"] .nr-chat.is-margin .nr-chat-foot { padding-left: 0; padding-right: 0; padding-bottom: 0; }
+/* While Chat has the column the notes and their cards step aside; closing Chat restores them. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-margin-tab="chat"] :is(.nr-margin-notes, .nr-card.is-column) { visibility: hidden; }
 [data-new-reader="1"] .nr-chat:is(.is-margin, .is-docked).is-empty .nr-chat-foot { margin-top: auto; }
-[data-new-reader="1"] .nr-chat.is-margin .nr-chat-foot { padding-bottom: 0; }

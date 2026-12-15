@@ -264,7 +264,7 @@ export interface SpreadOpening {
 
 export function spreadOpening(width: number, height: number, theme: OpeningTheme): SpreadOpening {
   const w = Math.min(1712, width - 128)
-  const h = height - 145
+  const h = height - 108
   const x = (width - w) / 2
   const y = Math.floor((height - h) / 2) // core/styles.css centres the book on a whole pixel: round(down, …, 1px)
   const board = theme !== 'dark'
@@ -316,11 +316,11 @@ export function pageOpening(width: number, height: number): PageOpening {
  * then the sheet) and the part of its first sheet a reader sees: from the room above it (the bar, then 36 px) to the foot
  * of the scrolling window (14 px from the bottom). Compare's front matter stands on the same sheet.
  */
-export const OPENING_SHEET = { header: 56, topGap: 36, foot: 14 } as const
+export const OPENING_SHEET = { header: 56, topGap: 36, foot: 0 } as const
 export function sheetBox(width: number, height: number): OpeningRect {
   const notes = Math.min(300, Math.max(240, 300 - (1440 - width)))
   const left = Math.min(112, Math.max(64, width * 104 / 1440))
-  const avail = width - left - 30 - notes - 22
+  const avail = width - left - 30 - notes - 24
   // The margin reader: its text 20 % wider (744 px, never under 620) with 96 px of paper either side (owner rulings
   // 10 Dec 2026, #1027). Compare's front matter stands on the same sheet (opening/styles.css .nr-front.is-sheet).
   const measure = Math.min(744, Math.max(620, avail - 192))

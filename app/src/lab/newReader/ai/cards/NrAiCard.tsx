@@ -24,6 +24,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { NrPanelFrame } from '../../panels/NrPanelFrame'
+import { consumeDismissGesture } from '../../../../utils/consumeDismissGesture'
 
 /** The cards on a page or panel now open (one, or two while one hands over). */
 const OPEN_CARDS = new Set<object>()
@@ -106,7 +107,7 @@ export interface NrAiCardProps {
   asked?: number
 }
 
-type Place = { left: number; top: number; side?: 'below' | 'above'; arrow?: number; max?: number; scroll?: boolean }
+type Place = { left: number; top: number; width?: number; side?: 'below' | 'above'; arrow?: number; max?: number; scroll?: boolean }
 
 /** The lowest y a card on the page may rise to: under the top bar (or the window's top when the bar is hidden). */
 function pageTop(): number {
@@ -197,6 +198,8 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       // Room for an answer: a card opened low in the window opens higher, so an answer has room under its head.
       const room = Math.min(COLUMN_ROOM, columnBottom - columnTop)
       const left = right + 26, top = Math.max(columnTop, Math.min(lines.first.top - (anchor?.columnLead ?? 12), columnBottom - Math.max(card.offsetHeight, room)))
+      // Full width to 24px from the window's right edge (owner ruling, Anders, 14 Dec 2026).
+      const colWidth = Math.max(240, Math.round(window.innerWidth - 24 - left))
       // Its height is what the window had under it when it opened: past that its answer scrolls inside it, its field in
       // view at its foot (owner ruling 11 Dec 2026).
       const max = Math.max(160, columnBottom - top)
@@ -206,11 +209,11 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       if (scrollHost) {
         // From the window's coordinates to the scrolling text's.
         const box = scrollHost.getBoundingClientRect()
-        setPlace({ left: left - box.left + scrollHost.scrollLeft, top: top - box.top + scrollHost.scrollTop, scroll: true, max })
+        setPlace({ left: left - box.left + scrollHost.scrollLeft, top: top - box.top + scrollHost.scrollTop, width: colWidth, scroll: true, max })
         return
       }
-      const next = { left, top }
-      setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 ? current : next)
+      const next = { left, top, width: colWidth }
+      setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.width === next.width ? current : next)
       return
     }
     const number = anchor?.fromNumber?.()
@@ -305,7 +308,8 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     scroller.scrollTo({ top, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   })
 
-  // Any click outside the card closes it (owner ruling 11 Dec 2026). The phone's sheet has its scrim; a panel its frame.
+  // Any click outside the card closes it and consumes the gesture so the first click away never opens a new card
+  // (e.g. Define; owner ruling, Anders, 14 Dec 2026). Header controls keep working.
   useEffect(() => {
     if (placement !== 'page' && placement !== 'column') return
     const outside = (event: PointerEvent) => {
@@ -314,11 +318,32 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       if (!target || ref.current?.contains(target) || target.closest(NOT_OUTSIDE)) return
       // The scroll bar of the margin reader's window is not outside the card.
       if (target === scrollHost && event.clientX > scrollHost.getBoundingClientRect().left + scrollHost.clientWidth) return
+      if (!target.closest('[data-testid="nr-header"]')) consumeDismissGesture(event)
       close.current()
     }
-    window.addEventListener('pointerdown', outside, true)
+    window.addEventListener('pointerdown', outside, { capture: true, passive: false })
     return () => window.removeEventListener('pointerdown', outside, true)
   }, [placement, scrollHost])
+
+  // Subtle bottom fade inside scrolling cards (no scrollbar; owner ruling, Anders, 14 Dec 2026).
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const syncOverflow = useCallback(() => {
+    const el = bodyRef.current
+    if (!el) return
+    const more = el.scrollHeight - el.scrollTop - el.clientHeight > 4
+    if (more) el.setAttribute('data-overflow-bottom', '1')
+    else el.removeAttribute('data-overflow-bottom')
+  }, [])
+  useLayoutEffect(() => {
+    if (placement !== 'page' && placement !== 'column') return
+    const el = bodyRef.current
+    if (!el) return
+    syncOverflow()
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(syncOverflow)
+    observer?.observe(el)
+    el.addEventListener('scroll', syncOverflow, { passive: true })
+    return () => { observer?.disconnect(); el.removeEventListener('scroll', syncOverflow) }
+  }, [placement, syncOverflow, place, children, after, folded])
 
   // The phone's sheet: sized to its answer up to the top bar, over the page, which stays exactly as it was (owner ruling
   // 11 Dec 2026; it was lifted above the sheet, read-through 10 Dec bug 13). Swiped down, it goes.
@@ -381,7 +406,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   }, [])
 
   const style = placement === 'sheet' || placement === 'panel' ? undefined : {
-    width: placement === 'page' ? width : undefined,
+    width: placement === 'page' ? width : place?.width,
     left: place?.left ?? 0,
     top: place?.top ?? 0,
     visibility: place ? undefined : 'hidden' as const,
@@ -417,7 +442,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       {/* The phone's sheet has no ×: it is swiped down, or closed by its scrim and Escape (owner ruling 11 Dec 2026). */}
       {placement !== 'sheet' && <button type="button" className="nr-card-close" data-testid="nr-card-close" aria-label={t('card.close')} onClick={() => close.current()}>×</button>}
     </div>
-    {!folded && <div className="nr-card-body">
+    {!folded && <div ref={bodyRef} className="nr-card-body">
       {lead}
       {children}
       {!askFirst && <NrAllowanceBlock allowance={allowance} getToken={account?.getToken} />}

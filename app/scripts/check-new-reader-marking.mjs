@@ -17,7 +17,7 @@ import { handoffAt, readerContext, readerReady, serveDist } from './lib/newReade
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const dist = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist'))
 const { origin, close } = await serveDist(dist)
-const browser = await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio'] }))
+const browser = await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio'], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) }))
 const results = []
 // Ready, and the marking module in (it loads after the first page, V3; the root says data-nr-marking="loading" until
 // then, as the state page waits for it).
@@ -270,9 +270,10 @@ for (const layout of LAYOUTS) {
   await page.waitForTimeout(700)
   let marks = await stored(page)
   const note = marks.find(mark => mark.note === 'From the margin')
-  ok('spread margin: the note is on the clicked line, saved as the pencil saves it', !!note && marks.length === 1 && note.chapterNumber === 2
-    && note.paragraphIndex === geo.from.p && note.fromWord === geo.from.w && note.endParagraphIndex === geo.to.p && note.toWord === geo.to.w + 1
-    && typeof note.color === 'string' && !!note.text?.trim() && note.editionKey === 'original-en', { note, line: { from: geo.from, to: geo.to } })
+  const paintedStrokes = await page.locator('.lab-highlight-stroke, .nr-note-underline').count()
+  ok('spread margin: the note anchors on the clicked line as a highlight-free point note [owner ruling 14 Dec 2026]', !!note && marks.length === 1 && note.chapterNumber === 2
+    && note.paragraphIndex === geo.from.p && note.fromWord === geo.from.w && note.endParagraphIndex === geo.from.p && note.toWord === geo.from.w
+    && paintedStrokes === 0 && note.editionKey === 'original-en', { note, paintedStrokes, line: { from: geo.from, to: geo.to } })
   const numberAt = () => page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-margin-number"][data-kind="note"]')].map(el => { const r = el.getBoundingClientRect(); return { top: r.top, left: r.left } }))
   let numbers = await numberAt()
   ok('spread margin: its gold number stands beside the line', numbers.length === 1 && Math.abs(numbers[0].top - geo.y) < 20 && numbers[0].left > geo.text.right, numbers)
@@ -365,9 +366,10 @@ for (const layout of LAYOUTS) {
   await page.waitForTimeout(800)
   let marks = await stored(page)
   const note = marks.find(mark => mark.note === 'Margin reader note')
-  ok('margin reader: the note is a range of the clicked line\'s words, saved as the pencil saves it', !!note && marks.length === 1 && note.chapterNumber === 2
-    && note.paragraphIndex === geo.p && note.endParagraphIndex === geo.p && note.fromWord === geo.from && note.toWord === geo.to + 1 && note.toWord > note.fromWord
-    && !!note.text?.trim() && typeof note.color === 'string', { note, line: geo })
+  const paintedStrokes = await page.locator('.lab-highlight-stroke, .nr-note-underline').count()
+  ok('margin reader: the note anchors on the clicked line as a highlight-free point note [owner ruling 14 Dec 2026]', !!note && marks.length === 1 && note.chapterNumber === 2
+    && note.paragraphIndex === geo.p && note.endParagraphIndex === geo.p && note.fromWord === geo.from && note.toWord === geo.from
+    && paintedStrokes === 0, { note, paintedStrokes, line: geo })
   ok('margin reader: the note stands numbered in the notes column', await page.locator('[data-testid="nr-margin-note"][data-kind="note"]').count() === 1)
   // A blank-margin note closed empty leaves nothing.
   await page.mouse.click(geo.x, geo.y + 120)
