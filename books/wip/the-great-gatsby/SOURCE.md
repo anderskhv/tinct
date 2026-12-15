@@ -34,7 +34,7 @@ Decision: keep the Gutenberg #64317 reading as the pin. `Vladmir` and `Dumbell` 
 
 Parsed outside the repo (a throwaway script, not committed; the shared parsers were not used or changed) into `editions/the-great-gatsby-original-en.json`.
 
-- Front matter (title page, table of contents, dedication "Once again to Zelda", the Thomas Parke d'Invilliers epigraph) is removed from the chapters. It is preserved in `onboarding/OPENING-APPARATUS.md`.
+- Front matter (title page, table of contents, dedication "Once again to Zelda", the Thomas Parke d'Invilliers epigraph) is removed from the chapters. It is preserved in `OPENING-APPARATUS.md`.
 - Nine chapters, from the Roman numerals I to IX. Titles are "Chapter 1" to "Chapter 9". `sections` is empty.
 - Hard line wraps are joined. A paragraph is a block of text between blank lines.
 - Chapter 9 keeps the schedule in young Gatz's *Hopalong Cassidy* as one paragraph with `\n` (7 lines), and the "General Resolves" as one paragraph with `\n` (7 lines). The Wolfshiem letter is kept as prose paragraphs, as printed.
@@ -58,4 +58,4 @@ Parsed outside the repo (a throwaway script, not committed; the shared parsers w
 | 8 | 120 |
 | 9 | 163 |
 
-`original-en` SHA-256: see `PACKAGE.md` (recorded last, after any fixes).
+`original-en` SHA-256: `868d593207465f14bbf4020dc0870e6e94fd550acb97a43207ff55f6e6a9d38f` (25 hyphen-row scene breaks normalised to `* * *`).
