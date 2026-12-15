@@ -449,6 +449,28 @@
   z-index: -2;
   pointer-events: none;
 }
+/* Step 9: sibling plate host outside .lab-page-wrap so the photographed book never inherits the chat dock's scaleX. */
+[data-new-reader="1"] .nr-book-plate-host {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+}
+[data-new-reader="1"] .nr-book-plate-host > .nr-book-plate {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+[data-new-reader="1"] .nr-book-plate-host > .nr-plate-strip {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  pointer-events: none;
+  will-change: transform;
+}
 [data-new-reader="1"] .lab[data-new-reader="1"] {
   --nr-paper-lift: #f1ece0;
 }
@@ -477,9 +499,10 @@
 
   /* Once the photographic plate canvas has drawn on desktop spread/Compare (including Dark boardless),
      it replaces the CSS board, stacks, tail, page shades, and table shadow (.nr-book::after — the plate draws
-     shadow-shade.webp itself) while keeping .nr-cloth's layout box and DOM text untouched.
+     its own outline shadow) while keeping .nr-cloth's layout box and DOM text untouched.
      Avoid filter: drop-shadow here so 600 ms page turns do not re-blur the full-viewport canvas per frame. */
-  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"] > .nr-book-plate {
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"] > .nr-book-plate,
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book-plate-host[data-nr-plate="ready"] > .nr-book-plate {
     display: block;
   }
   [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"]::before,
@@ -509,9 +532,9 @@
     background: transparent;
   }
 
-  /* Page-turn buttons (owner, Anders, 12 & 14 Dec 2026): translucent dark grey tabs sitting directly over the outer
-     sides of the book (not floating detached in the room margin), vertically centred on the book, rounded on the side
-     facing inward, with a delicate thin white chevron. E-ink keeps its lines (3.1b); handhelds keep their buttons. */
+  /* Page-turn buttons (STEPS.md step 6b): keep each tab's inner edge at least 6 px outside the leather board
+     (0.0224 * h on the left, 0.025 * h on the right, plus 24 px tab width → 30 px). When chat is docked,
+     nrBookDock moves the right tab onto the panel's left edge so it never overlaps the leather. */
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn {
     position: fixed;
     top: calc(var(--nr-book-y, 89px) + var(--nr-book-h, 755px) / 2);
@@ -533,21 +556,22 @@
     transition: background-color 140ms ease;
   }
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev {
-    left: max(0px, calc(var(--nr-book-x, 64px) - var(--nr-plate-left-overhang, 17px)));
+    left: max(0px, calc(var(--nr-book-x, 64px) - var(--nr-book-h, 755px) * 0.0224 - 30px));
     right: auto;
   }
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-next {
     left: auto;
-    right: max(0px, calc(var(--nr-book-x, 64px) - var(--nr-plate-right-overhang, 17px)));
+    right: max(0px, calc(var(--nr-book-x, 64px) - var(--nr-book-h, 755px) * 0.025 - 30px));
   }
   [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev {
-    left: max(0px, calc(var(--nr-book-x, 64px) - 10px));
+    left: max(0px, calc(var(--nr-book-x, 64px) - 30px));
   }
   [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-next {
-    right: max(0px, calc(var(--nr-book-x, 64px) - 10px));
+    right: max(0px, calc(var(--nr-book-x, 64px) - 30px));
   }
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev::before { border-radius: 0 5px 5px 0; }
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-next::before { border-radius: 5px 0 0 5px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-chat-dock][data-nr-layout="spread"]:not([data-eink="true"]) .lab-page-turn .lab-page-next::before { border-radius: 0 5px 5px 0; }
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn svg {
     position: relative;
     width: 15px;

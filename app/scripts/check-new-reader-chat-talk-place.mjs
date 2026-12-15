@@ -287,7 +287,7 @@ for (const theme of ['book', 'light', 'dark']) {
         const column = style('[data-testid="nr-panel"][data-panel="chat"]')
         let paper = style('[data-testid="nr-page-right"]')
         if (paper === 'rgba(0, 0, 0, 0)' || paper === 'transparent') {
-          const plate = document.querySelector('.nr-book[data-nr-plate="ready"] > canvas.nr-book-plate')
+          const plate = document.querySelector('canvas.nr-book-plate')
           const pageEl = document.querySelector('[data-testid="nr-page-right"]')
           if (plate && pageEl) {
             const pr = plate.getBoundingClientRect()

@@ -141,8 +141,6 @@ const progress = q.has('progress') ? +q.get('progress') : undefined
 const FOOT_GAP = 14            // the foot line's 18 px box stands 14 px under the pages (centre 23 px, as in the app)
 const autoReach = (h) => { const [, gy0, , gy1] = plate.geo.pages; return Math.max(4, FOOT_GAP + 3 - (plate.geo.size[1] - gy1) / (gy1 - gy0) * h - 2) }
 const reachParam = q.get('reach')
-// Dark deepens the cover colour (about 60% of it, mixed with black).
-const deepen = (hex) => '#' + hex.slice(1).match(/../g).map((h) => Math.round(parseInt(h, 16) * .6).toString(16).padStart(2, '0')).join('')
 // beside the chat: the page box keeps its height, narrows by s and slides by dx (dock.js); the plate is drawn for it
 const dockState = { s: 1, dx: 0, drawn: { s: 1, dx: 0 } }
 const book = document.getElementById('book'), canvas = document.getElementById('plate'), foot = document.getElementById('foot')
@@ -151,9 +149,9 @@ function draw(s = dockState.drawn.s, dx = dockState.drawn.dx) {
   root.dataset.theme = theme.value
   const css = getComputedStyle(root)
   let [top, bottom] = cover.value.split(',')
-  if (theme.value === 'dark') { top = deepen(top); bottom = deepen(bottom) }
   const shadowReach = reachParam === 'photo' ? undefined : reachParam ? +reachParam : autoReach(book.clientHeight)
-  drawBook(canvas, plate, { pageBox: pageBoxAt(s, dx), paper: css.getPropertyValue('--paper').trim(), coverTop: top, coverBottom: bottom, progress, shadowReach, room: getComputedStyle(document.body).backgroundColor })
+  drawBook(canvas, plate, { pageBox: pageBoxAt(s, dx), paper: css.getPropertyValue('--paper').trim(), coverTop: top, coverBottom: bottom, progress, shadowReach, room: getComputedStyle(document.body).backgroundColor,
+    board: theme.value !== 'dark' })   // Dark has no board (Anders, 15 Dec: boardless Dark stands)
   foot.style.top = (book.offsetTop + book.clientHeight + FOOT_GAP) + 'px'
   document.body.dataset.ready = '1'
 }

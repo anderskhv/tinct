@@ -23,6 +23,8 @@
  * the end state at once.
  */
 
+import { getPlateDockController } from '../realism/plateDock'
+
 export const NR_DOCK_WIDTH = 280
 export const NR_DOCK_GAP = 28
 export const NR_DOCK_MS = 500
@@ -194,7 +196,7 @@ function setFoot(root: HTMLElement, wrap: HTMLElement) {
   root.style.setProperty('--nr-dock-bottom', `${Math.max(0, Math.round(window.innerHeight - bottom))}px`)
 }
 
-function setVars(root: HTMLElement, wrap: HTMLElement, open: boolean) {
+function setVars(root: HTMLElement, wrap: HTMLElement, open: boolean): { scale: number; dx: number } {
   const style = root.style
   setFoot(root, wrap)
   if (!open) {
@@ -203,7 +205,7 @@ function setVars(root: HTMLElement, wrap: HTMLElement, open: boolean) {
     style.setProperty('--nr-dock-prev', '0px')
     style.setProperty('--nr-dock-next', '0px')
     style.setProperty('--nr-dock-foot', '0px')
-    return
+    return { scale: 1, dx: 0 }
   }
   // Measured with the book at rest: read the untransformed boxes.
   const left = wrap.offsetLeft
@@ -222,10 +224,12 @@ function setVars(root: HTMLElement, wrap: HTMLElement, open: boolean) {
   const prev = centre('[data-testid="lab-page-prev"]')
   const next = centre('[data-testid="lab-page-next"]')
   const foot = centre('.lab-page-turn > .nr-foot')
-  // The arrows stand in the middle of the room beside the book; the line under the book stays centred under it.
-  style.setProperty('--nr-dock-prev', prev == null ? '0px' : `${NR_DOCK_GAP / 2 - prev}px`)
-  style.setProperty('--nr-dock-next', next == null ? '0px' : `${windowWidth - NR_DOCK_WIDTH - NR_DOCK_GAP / 2 - next}px`)
+  // Left tab stands at the window's left edge; right tab stands on the chat panel's left edge (step 6b, clear of the
+  // leather board); the foot line stays centred under the docked book.
+  style.setProperty('--nr-dock-prev', prev == null ? '0px' : `${12 - prev}px`)
+  style.setProperty('--nr-dock-next', next == null ? '0px' : `${windowWidth - NR_DOCK_WIDTH + 12 - next}px`)
   style.setProperty('--nr-dock-foot', foot == null ? '0px' : `${NR_DOCK_GAP + width * scale / 2 - foot}px`)
+  return { scale, dx }
 }
 
 function stop(current: Dock) {
@@ -256,7 +260,8 @@ export function nrBookDockOpen(): boolean {
     // Opened again while closing: run back to the open state from where it is.
     stop(dock)
     dock.phase = 'opening'
-    setVars(root, wrap, true)
+    const target = setVars(root, wrap, true)
+    getPlateDockController(root)?.animateDock({ s: target.scale, dx: target.dx }, reducedMotion())
     finishOpening(dock)
     return true
   }
@@ -270,12 +275,14 @@ export function nrBookDockOpen(): boolean {
   root.setAttribute('data-nr-chat-dock', 'live')
   // The stand-ins and the hidden text are in place at rest first, so the swap shows nothing; then the slide.
   void wrap.offsetWidth
-  setVars(root, wrap, true)
+  const target = setVars(root, wrap, true)
+  getPlateDockController(root)?.animateDock({ s: target.scale, dx: target.dx }, instant)
   watch(current)
   current.onResize = () => {
     if (dock !== current || current.phase === 'closing') return
     root.style.setProperty('--nr-dock-ms', '0ms')
-    setVars(root, wrap, true)
+    const resized = setVars(root, wrap, true)
+    getPlateDockController(root)?.redrawImmediate({ s: resized.scale, dx: resized.dx })
     rebuild(wrap)
   }
   window.addEventListener('resize', current.onResize)
@@ -303,6 +310,7 @@ export function nrBookDockClose() {
   current.root.style.setProperty('--nr-dock-ms', instant ? '0ms' : `${NR_DOCK_MS}ms`)
   current.root.setAttribute('data-nr-chat-dock', 'live')
   setVars(current.root, current.wrap, false)
+  getPlateDockController(current.root)?.animateDock({ s: 1, dx: 0 }, instant)
   current.timer = window.setTimeout(() => { if (dock === current) nrBookDockRelease() }, instant ? 0 : NR_DOCK_MS + 40)
 }
 
@@ -310,6 +318,7 @@ export function nrBookDockClose() {
 export function nrBookDockRelease() {
   const current = dock
   if (!current) return
+  const wasClosing = current.phase === 'closing'
   dock = null
   stop(current)
   if (current.frame !== null) window.cancelAnimationFrame(current.frame)
@@ -318,6 +327,7 @@ export function nrBookDockRelease() {
   current.root.removeAttribute('data-nr-chat-dock')
   for (const name of ['--nr-dock-bottom', '--nr-dock-s', '--nr-dock-dx', '--nr-dock-prev', '--nr-dock-next', '--nr-dock-foot', '--nr-dock-ms']) current.root.style.removeProperty(name)
   for (const layer of current.wrap.querySelectorAll('.nr-dock-lines')) layer.remove()
+  if (!wasClosing) getPlateDockController(current.root)?.redrawImmediate({ s: 1, dx: 0 })
 }
 
 /** Bring the stand-in lines up to date now (the page turn copies the new page in the same commit). */
