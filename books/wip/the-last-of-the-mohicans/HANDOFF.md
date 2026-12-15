@@ -2,9 +2,9 @@
 
 ## Status
 - original-en: complete (34 units; unit 1 Introduction, units 2-34 Chapters I-XXXIII).
-- modern-en: units 1-25 done (Introduction, through Chapter XXIV). Next: unit 26.
+- modern-en: units 1-26 done (Introduction, through Chapter XXV). Next: unit 27.
 - modern-da, onboarding, taxonomy.md, INTEGRATION.md: not started.
-- Latest gate (units 1-25): PASS, 0.674 weighted; see review/gate-units-1-25.txt.
+- Latest gate (units 1-26): PASS, 0.672 weighted; see review/gate-units-1-26.txt.
 - Parts: parts/modern-en.NN.json, NN = unit number. Paragraph counts match the source exactly.
 
 ## Needs a human pass
@@ -25,3 +25,4 @@ None so far. (No passage has been halted since the first stop at Chapter IV; Cha
 - Chapter XXII (Gamut found, Heyward's disguise) kept as Cooper wrote it, phrasing modernised only. Hawkeye's remark on the "wicked fabrication of the whites" and the Delaware schism kept. Epigraph "Abibl" is Cooper's garbled Shakespeare, kept as in the source.
 - Chapter XXIII (Uncas's run, Reed-that-bends) kept as Cooper wrote it, phrasing modernised only. Violence, 'savage' and 'squaw' stay as in the original.
 - Chapter XXIV (Magua's return, the Huron council, the bear in the cave) kept as Cooper wrote it, phrasing modernised only. 'Savage', 'squaw', 'red-skin' and 'Yengee' stay in character voice; French and Delaware names kept.
+- Chapter XXV (Hawkeye as the bear, Alice found, Magua bound) kept as Cooper wrote it, phrasing modernised only. 'Savage', 'red-skin', 'squaw' and 'Yengeese' stay in character voice; Hawkeye's dialect flattened only lightly.
