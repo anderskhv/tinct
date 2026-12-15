@@ -171,7 +171,7 @@ Follow the [adding-book guide](README.md), [audio architecture](../docs/audioboo
 
 Opening prewarming and real-provider checks follow their separately approved scope and budget. A new book does not automatically join the featured-ten preparation job. Preserve legacy assets pending separately authorized cleanup. Record changed paragraph coordinates in release packets; do not prescribe retired-engine regeneration.
 
-Danish translation, narration and onboarding remain out of scope unless Anders reopens them.
+English by default; modern Danish when the request asks for it, following [books/DANISH.md](DANISH.md). Danish narration generation stays out of scope unless Anders asks.
 
 ## Registry And Publishing
 

@@ -10,6 +10,7 @@ Before writing, read the current versions of:
 
 1. `books/README.md` — adding-book strategy, edition sourcing and reader defaults.
 2. `STRATEGY.md` — language scope and edition selection.
+3. `books/DANISH.md` — only when the request asks for modern Danish ("also modern Danish").
 3. `AGENTS.md`, `books/AGENTS.md` and `books/CLAUDE.md` — applicable content rules.
 4. `docs/workflow-boundaries.md` — ownership and handoff.
 
