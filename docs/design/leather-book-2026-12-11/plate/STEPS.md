@@ -43,6 +43,8 @@ Two differences between the screenshot and image 13 are **not** bugs. They are o
 
 ## 2. Port the drawer (steps 1–6)
 
+**Re-copy if you ported before 15 Dec, late afternoon.** The three layers and `plate.json` were rebuilt. The leather's edge was cut as a hard mask, so the book's nearly level edges came out as 1 px stairs that read as a jagged, dashed rim on a light room. A pale seam also ran between the pages and the board. Both are fixed at the source: the outline is straightened, the edges are anti-aliased, and the seam is filled with leather. Copy `pages-shade.webp`, `board-shade.webp`, `shadow-shade.webp` and `plate.json` again; nothing else changes, and the drawer reads the new geometry by itself.
+
 **Step 1. Copy the files.** Copy `shadow-shade.webp`, `plate.json` and `covers.json` into `app/src/lab/newReader/realism/`, replacing `plate.json`. The new `plate.json` only *adds* keys, so the existing geometry is unchanged.
 
 **Step 2. Load the shadow.** Have `loadBookPlate()` also load `shadow-shade.webp`, cached like the others. Keep `normalizePagesShade()` and `PAGES_SHADE_GAIN = 1.026`: they are correct. The reference leaves them out, so its paper reads about 2.5% darker than the token.

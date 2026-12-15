@@ -34,8 +34,24 @@ book = (green | pages) & win
 book = cv2.morphologyEx(book.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8)) > 0
 book = fill(largest(book))
 book = cv2.morphologyEx(book.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)) > 0
-a_book = cv2.GaussianBlur(book.astype(np.float32), (0, 0), .8)
-a_pages = cv2.GaussianBlur(pages.astype(np.float32), (0, 0), .8)
+# Straighten the board's outline. The leather's dark rim has lumps and dashes 2-4 px proud of the edge; on dark felt or
+# over a deep shadow they vanish, but on a light room behind a short contact shadow they read as a jagged edge. Smooth
+# the outline (lumps and waves narrower than ~16 px go, notches fill, the corners stay round) and fill the filled-in notches with
+# the leather around them.
+smooth_b = cv2.GaussianBlur(book.astype(np.float32), (0, 0), 8)
+straight = smooth_b > .5
+added = straight & ~book
+G8 = np.clip(G, 0, 255).astype(np.uint8)
+G[added] = cv2.inpaint(G8, added.astype(np.uint8), 6, cv2.INPAINT_TELEA)[added]
+book = straight
+# Anti-aliased edges. A hard mask turns the book's nearly level edges (it lies a hair off square) into 1 px stairs
+# with long flat runs, which read as dashes along the leather. Take the alpha from a smooth field instead: its 0.5
+# line is straight to a fraction of a pixel, and the ramp across it is ~1.5 px wide.
+def ramp(smooth, width=1.5):
+    gy, gx = np.gradient(smooth); slope = np.maximum(np.hypot(gx, gy), 1e-3)
+    return np.clip((smooth - .5) / (slope * width) + .5, 0, 1).astype(np.float32)
+a_book = ramp(smooth_b)
+a_pages = ramp(cv2.GaussianBlur(pages.astype(np.float32), (0, 0), 3))
 ys, xs = np.nonzero(book); bx0, bx1, by0, by1 = int(xs.min()), int(xs.max()) + 1, int(ys.min()), int(ys.max()) + 1
 ys, xs = np.nonzero(pages); px0, px1, py0, py1 = int(xs.min()), int(xs.max()) + 1, int(ys.min()), int(ys.max()) + 1
 # spine: the darkest column of the gutter, middle rows
@@ -56,8 +72,15 @@ r = r * (1 - f) + flat * f
 # board shade (overlay)
 board_only = book & ~cv2.dilate(pages.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
 bref = np.median(np.concatenate([G[500:1000, bx0 + 8:px0 - 6].ravel(), G[500:1000, px1 + 6:bx1 - 8].ravel()]))  # the side boards, mid-height
+# Where the pages' edge meets the board, the photo's pixels are part paper. Overlaid with the cover colour they draw a
+# pale line along the page block; fill that band (4 px out from the pages' edge) with the leather beside it.
+P8 = pages.astype(np.uint8)
+seam = (cv2.dilate(P8, np.ones((9, 9), np.uint8)) > 0) & ~(cv2.erode(P8, np.ones((5, 5), np.uint8)) > 0) & book
+L = (book & ~(cv2.dilate(P8, np.ones((9, 9), np.uint8)) > 0)).astype(np.float32)        # leather only, no paper
+leather = cv2.GaussianBlur(G * L, (0, 0), 5) / np.maximum(cv2.GaussianBlur(L, (0, 0), 5), 1e-3)
+G[seam] = leather[seam]
 v = np.clip(128 * G / bref, 0, 255)
-v[cv2.erode(pages.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0] = 128      # neutral under the pages: no halo at their edge
+v[cv2.erode(P8, np.ones((5, 5), np.uint8)) > 0] = 128      # neutral under the pages: no halo at their edge
 
 # cast shadow: the photo's shadow along each edge, as a fraction of open felt (as in ../flat/neutral.py)
 PAD = 240
