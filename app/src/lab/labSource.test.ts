@@ -152,6 +152,29 @@ describe('loadLabSource', () => {
     expect(paragraphKind('A Compare Heading')).toBe('heading')
   })
 
+  it('the new reader: with compareWhen the Compare edition is not even asked for until the gate opens', async () => {
+    vi.stubGlobal('__BUILD_VERSION__', 'dev')
+    const requested: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      requested.push(url)
+      if (url.includes('sense-and-sensibility-modern-en.json')) return new Response(JSON.stringify({ chapters: [{ number: 1, title: 'Chapter 1', paragraphs: ['A parrot.'] }] }), { status: 200 })
+      if (url.includes('sense-and-sensibility-original-en.json')) return new Response(JSON.stringify({ chapters: [{ number: 1, title: 'Chapter 1', paragraphs: ['A parrot, caged.'] }] }), { status: 200 })
+      if (url.includes('-threads.json')) return new Response('{"characters":[]}', { status: 200 })
+      return new Response('{}', { status: 404 })
+    }))
+    let open: () => void = () => {}
+    const source = await loadLabBookSource({
+      bookId: 'sense-and-sensibility', primaryEditionKey: 'modern-en', compareEditionKey: 'original-en',
+      chapterNumber: 1, readingFirst: true, compareAfterFirstPage: true, compareWhen: new Promise<void>(resolve => { open = resolve }),
+    })
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(requested.some(url => url.includes('sense-and-sensibility-original-en.json'))).toBe(false)
+    open()
+    expect(await source.compareLater).toEqual(['A parrot, caged.'])
+    expect(requested.some(url => url.includes('sense-and-sensibility-original-en.json'))).toBe(true)
+  })
+
   it('registers the subheadings, list items and links a built-in chapter records, as for a reader’s own book', async () => {
     vi.stubGlobal('__BUILD_VERSION__', 'dev')
     vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {

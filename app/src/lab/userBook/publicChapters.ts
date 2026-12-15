@@ -52,6 +52,13 @@ export function publicChapters(chapters: UserBookChapter[]): PublicChapterUpload
     const captions = new Map((chapter.figures ?? []).map(figure => [figure.id, figure.caption ?? '']))
     const paragraphs: string[] = []
     const kinds: NonNullable<PublicChapterUpload['kinds']> = []
+    // Rules 13: a dedication, and the part pages a chapter opens under, are drawn beside the text in a reader's own
+    // copy; a published edition keeps them as its opening paragraphs, as before rules 13 (a part's title a heading).
+    for (const line of chapter.front?.lines ?? []) { paragraphs.push(line); kinds.push(null) }
+    for (const divider of chapter.dividers ?? []) {
+      paragraphs.push(divider.title); kinds.push('heading')
+      for (const line of divider.lines ?? []) { paragraphs.push(line); kinds.push(null) }
+    }
     chapter.paragraphs.forEach((text, index) => {
       if (isFigureToken(text)) {
         const caption = (captions.get(text.slice(FIGURE_MARK.length)) ?? '').trim()

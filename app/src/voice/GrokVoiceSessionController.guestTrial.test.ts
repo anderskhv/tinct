@@ -99,6 +99,18 @@ describe('guest Talk trial in the session controller', () => {
     expect(trial.mock.calls.map(call => call[0])).toEqual(['refused'])
   })
 
+  it('a spent guest day asks the guest to sign in; a provider pause is "AI is resting" (Talk start)', async () => {
+    for (const [cause, copy] of [['guest_ceiling', 'Free AI for guests is used up for today. Sign in to keep going.'], ['provider_budget', 'AI is resting — try again later.']] as const) {
+      const { controller } = setup({ status: 503, body: { error: 'x', code: 'ai_resting', cause } })
+      const started = controller.start(guest)
+      await vi.advanceTimersByTimeAsync(0)
+      await started.catch(() => {})
+      expect(sockets).toHaveLength(0)
+      expect(controller.getSnapshot().error).toBe(copy)
+      vi.useRealTimers(); vi.unstubAllGlobals()
+    }
+  })
+
   it('leaves a signed-in reader unchanged: the account route, the xAI secret, no time limit', async () => {
     const { controller, fetchMock, trial } = setup({ status: 200, body: { value: 'xai-secret', model: 'grok-voice-latest' } })
     const socket = await connect(controller, reader)

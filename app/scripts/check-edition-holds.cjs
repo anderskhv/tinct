@@ -12,13 +12,15 @@ const origin = process.env.TEST_ORIGIN || 'http://127.0.0.1:5197'
 let server
 if (!process.env.TEST_ORIGIN) {
   const hub=fs.readFileSync('dist/read/index.html','utf8')
-  const sitemap=fs.readFileSync('dist/sitemap.xml','utf8')
+  const sitemap=require('./lib/sitemapFiles.cjs').readSitemapXml('dist/sitemap.xml')
   for(const id of manifest.wholeBooks){
     assert.ok(!hub.includes('/read/'+id),id+' absent from static discovery')
     assert.ok(!sitemap.includes('/read/'+id),id+' absent from sitemap')
   }
-  // The offered Danish editions (OFFERED_DANISH_EDITIONS) stay out of static discovery and the sitemap.
-  for(const text of [hub,sitemap,fs.readFileSync('dist/read/to-the-lighthouse/book.html','utf8')])assert.ok(!/modern-da|Moderne Dansk|lang="da"/.test(text),'Danish edition absent from static discovery')
+  // The offered Danish editions (OFFERED_DANISH_EDITIONS) stay out of the English book pages, the hub and the sitemap as
+  // editions. Since 1 Dec 2026 a book's own Danish page (/nudansk/{slug}, src/seo/danishPages.ts) is named by an
+  // hreflang="da" alternate and listed in the sitemap; that is not the edition, so hreflang is not counted here.
+  for(const text of [hub,sitemap,fs.readFileSync('dist/read/to-the-lighthouse/book.html','utf8')])assert.ok(!/modern-da|Moderne Dansk|(?<!href)lang="da"/.test(text),'Danish edition absent from static discovery')
   server = http.createServer((req,res) => {
     const url = new URL(req.url, origin)
     const file = path.resolve('dist', '.' + (['/reader'].includes(url.pathname) ? '/app.html' : url.pathname))
@@ -77,8 +79,7 @@ if (!process.env.TEST_ORIGIN) {
    }
   }
   // Positive case: every offered Danish edition (OFFERED_DANISH_EDITIONS) is not held and opens.
-  for (const [bookId,width] of offeredDanish.map(key=>key.split('/')[0]).flatMap(b=>[390,1440].map(w=>[b,w]))) {
-   const editionKey='modern-da'
+  for (const [bookId,editionKey,width] of offeredDanish.map(key=>key.split('/')).flatMap(([b,k])=>[390,1440].map(w=>[b,k,w]))) {
    const context=await (width < 900 ? browsers.phone : browsers.desktop).newContext({serviceWorkers:'block',viewport:{width,height:900},isMobile:width<900,hasTouch:width<900})
    const page=await context.newPage(),errors=[]
    page.on('pageerror',e=>errors.push(e.message))

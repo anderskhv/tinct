@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { describe, expect, it } from 'vitest'
 import worker from './worker'
 import { BOOKS } from './data/bookRegistry'
@@ -6,6 +7,8 @@ import manifest from './data/chapterPages.generated.json'
 import notes from './data/editionNotes.generated.json'
 import { SEO_INDEX_ALLOWLIST } from './data/seoIndexAllowlist'
 import { chapterPageMarker, renderChapterPages, renderShelfHubs } from './seo/chapterPages'
+
+const require = createRequire(import.meta.url)
 
 // Chapter pages and shelf hubs (Anders, 16 Nov 2026): /read/{bookId}/chapter-N and /read/shelf/{shelf}, served
 // as static HTML to everyone. The packs are rendered here from the editions, as the build writes them.
@@ -29,9 +32,9 @@ function packsOf(id: string): Map<string, string> {
   })
   return packs
 }
-const packs = new Map([...packsOf('moby-dick'), ...packsOf('odyssey'), ...packsOf('the-art-of-war')])
+const packs = new Map([...packsOf('moby-dick'), ...packsOf('odyssey'), ...packsOf('imitation-of-christ')])
 const hubs = renderShelfHubs({
-  books: [{ id: 'crime-and-punishment', title: 'Crime and Punishment', modern: true, cover: null }, { id: 'meditations', title: 'Meditations', modern: true, cover: null }],
+  books: [{ id: 'crime-and-punishment', title: 'Crime and Punishment', modern: true, cover: null }, { id: 'niels-lyhne', title: 'Niels Lyhne', modern: true, cover: null }],
   indexableBooks: new Set(['crime-and-punishment']),
 })
 const library = readFileSync('public/lab/library_2/index.html', 'utf8')
@@ -67,11 +70,13 @@ describe('chapter pages', () => {
     expect(resp.headers.get('Cache-Control')).toBe('public, max-age=300, stale-while-revalidate=86400')
     const html = await resp.text()
     expect(html).not.toMatch(/name="robots"/)
-    expect(html).toContain('<title>Moby Dick, Chapter 2 of 135: full text in modern English | Tinct</title>')
+    expect(html).toContain('<title>Moby Dick Chapter 2: The Carpet-Bag | Tinct</title>')
+    expect(html).toContain('<h1 class="chapter-name"><span class="sr-only">Moby Dick, </span>Chapter 2: The Carpet-Bag</h1>')
+    expect(html).toContain('<meta name="description" content="I stuffed a shirt or two into my old carpet-bag')
     expect(html).toContain('<link rel="canonical" href="https://tinct.app/read/moby-dick/chapter-2">')
     expect(text(html)).toContain('I stuffed a shirt or two into my old carpet-bag')
     expect(html).toContain('class="chapter-col chapter-col-original"')
-    expect(html).toContain('<meta property="og:image" content="https://tinct.app/brand/20260921/books/moby-dick.jpg">')
+    expect(html).toContain('<meta property="og:image" content="https://tinct.app/brand/20261201/books/moby-dick.jpg">')
     expect(html.match(/<!--tinct:chapter-page/g)).toBeNull()
   })
 
@@ -83,10 +88,17 @@ describe('chapter pages', () => {
     }
   })
 
-  it('serve the first chapter with the book page as its canonical', async () => {
-    const html = await (await get('/read/moby-dick/chapter-1')).text()
-    expect(html).toContain('<link rel="canonical" href="https://tinct.app/read/moby-dick">')
-    expect(html).toContain('<title>Moby Dick, Chapter 1 of 135: full text in modern English | Tinct</title>')
+  // Since 2 Dec 2026 chapter 1 redirects to the book page, which shows it (it answered with the book page as its
+  // canonical, and noindex for a book off the allowlist): one 301, the query kept, signed in or not.
+  it.each(['/read/moby-dick/chapter-1', '/read/moby-dick/chapter-1/', '/read/moby-dick/chapter-1.html', '/read/Moby-Dick/Chapter-1', '/read/moby-dick/chapter-01', '/read/imitation-of-christ/chapter-1'])('send the first chapter %s to the book page', async path => {
+    const book = path.split('/')[2].toLowerCase()
+    for (const headers of [{ 'User-Agent': GOOGLEBOT }, { Cookie: 'tinct_auth=1' }]) {
+      const resp = await get(`${path}?utm_source=test&gclid=x`, headers)
+      expect(resp.status).toBe(301)
+      expect(resp.headers.get('Location')).toBe(`/read/${book}?utm_source=test&gclid=x`)
+      expect(resp.headers.get('Cache-Control')).toBe('public, max-age=86400')
+    }
+    expect((await get(path)).headers.get('Location')).toBe(`/read/${book}`)
   })
 
   it('serve the Odyssey (wave 2) as indexable', async () => {
@@ -97,12 +109,14 @@ describe('chapter pages', () => {
   })
 
   it('serve another book\'s chapter live, but noindex, follow (header and meta tag)', async () => {
-    const resp = await get('/read/the-art-of-war/chapter-2')
+    // A book off the allowlist (the Art of War was this fixture until Wave 3, 1 Dec 2026).
+    expect(SEO_INDEX_ALLOWLIST).not.toContain('imitation-of-christ')
+    const resp = await get('/read/imitation-of-christ/chapter-2')
     expect(resp.status).toBe(200)
     expect(resp.headers.get('X-Robots-Tag')).toBe('noindex, follow')
     const html = await resp.text()
     expect(html).toContain('<meta name="robots" content="noindex, follow">')
-    expect(text(html)).toContain(edition('the-art-of-war', 'modern-en').chapters[1].paragraphs[0].slice(0, 30))
+    expect(text(html)).toContain(edition('imitation-of-christ', 'modern-en').chapters[1].paragraphs[0].slice(0, 30))
   })
 
   it('are the same page signed in', async () => {
@@ -118,10 +132,10 @@ describe('chapter pages', () => {
     }
   })
 
-  it.each(['/read/moby-dick/chapter-1/', '/read/moby-dick/chapter-1.html', '/read/Moby-Dick/Chapter-1', '/read/moby-dick/chapter-01'])('send %s to the one address', async path => {
+  it.each(['/read/moby-dick/chapter-2/', '/read/moby-dick/chapter-2.html', '/read/Moby-Dick/Chapter-2', '/read/moby-dick/chapter-02'])('send %s to the one address', async path => {
     const resp = await get(`${path}?utm_source=test&gclid=x`)
     expect(resp.status).toBe(301)
-    expect(resp.headers.get('Location')).toBe('/read/moby-dick/chapter-1?utm_source=test&gclid=x')
+    expect(resp.headers.get('Location')).toBe('/read/moby-dick/chapter-2?utm_source=test&gclid=x')
   })
 
   it('never serve a pack to a visitor', async () => {
@@ -138,17 +152,35 @@ describe('chapter pages', () => {
   })
 })
 
+describe('Danish first chapters (2 Dec 2026)', () => {
+  it('send the first chapter or scene to the Danish book page in one hop, keeping the query; other chapters stay', async () => {
+    for (const [path, target] of [
+      ['/nudansk/frankenstein/kapitel-1?ref=x', '/nudansk/frankenstein?ref=x'],
+      ['/nudansk/frankenstein/Kapitel-1.html', '/nudansk/frankenstein'],
+      ['/nudansk/hamlet/akt-1-scene-1', '/nudansk/hamlet'],
+      ['/nudansk/romeo-og-julie/prolog', '/nudansk/romeo-og-julie'],
+    ]) {
+      const resp = await get(path)
+      expect(resp.status, path).toBe(301)
+      expect(resp.headers.get('Location'), path).toBe(target)
+    }
+    expect((await get('/nudansk/frankenstein/kapitel-2')).status).not.toBe(301)
+    expect((await get('/nudansk/hamlet/akt-1-scene-2')).status).not.toBe(301)
+  })
+})
+
 describe('book pages', () => {
   // Since 19 Nov 2026 (docs/seo-brief-2026-11-19.md §1) /read/{bookId} opens straight into the first chapter, under
-  // the book's header (title, author, structure pill), with the chapter list below; it was the library page.
-  it('open into the first chapter signed out, both texts in the HTML, the structure pill and the chapter list', async () => {
+  // the book's title and author (since 2 Dec 2026 no structure pill, Anders), with the chapter list below; it was the library page.
+  it('open into the first chapter signed out, both texts in the HTML, title and author and the chapter list', async () => {
     const resp = await get('/read/moby-dick')
     expect(resp.status).toBe(200)
     expect(resp.headers.get('X-Robots-Tag')).toBeNull()
     const html = await resp.text()
     expect(html).toContain('<title>Read Moby Dick online free, in modern English | Tinct</title>')
     expect(html).toContain('<link rel="canonical" href="https://tinct.app/read/moby-dick">')
-    expect(html).toContain('<span class="book-structure" id="book-structure">135 chapters + epilogue</span>')
+    expect(html).toContain('<h1 class="book-head-title">Moby Dick</h1>\n<p class="book-head-author">Herman Melville</p>')
+    expect(html).not.toContain('book-structure')
     expect(html).toContain("<strong>How this edition was made.</strong> Tinct's modern English is drafted with AI from Herman Melville's original text, then checked by a separate AI review against it. The original is one tap away, and if you spot a mistake, tell us.")
     expect(html).toContain('<p class="chapter-col-head">Modern English</p>')
     expect(html).toContain('<p class="chapter-col-head" lang="en">Original (1851)</p>')
@@ -160,7 +192,7 @@ describe('book pages', () => {
   })
 
   it('stay indexable for a book whose chapters are not', async () => {
-    const resp = await get('/read/the-art-of-war')
+    const resp = await get('/read/imitation-of-christ')
     expect(resp.status).toBe(200)
     expect(resp.headers.get('X-Robots-Tag')).toBeNull()
     expect(await resp.text()).not.toMatch(/name="robots"/)
@@ -179,7 +211,8 @@ describe('shelf hubs', () => {
     expect(indexable.status).toBe(200)
     expect(indexable.headers.get('X-Robots-Tag')).toBeNull()
     expect(await indexable.text()).toContain('<h1>The Russians in modern English</h1>')
-    const other = await get('/read/shelf/stoics')
+    // Wave 4 (10 Dec 2026) made the Stoics indexable (Meditations, The Manual); the Nordic novels have no indexed book.
+    const other = await get('/read/shelf/nordic-novels')
     expect(other.status).toBe(200)
     expect(other.headers.get('X-Robots-Tag')).toBe('noindex, follow')
     expect((await get('/read/shelf/no-such-shelf')).status).toBe(404)
@@ -188,8 +221,48 @@ describe('shelf hubs', () => {
 })
 
 describe('the sitemap', () => {
-  const sitemap = readFileSync('public/sitemap.xml', 'utf8')
-  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1])
+  // /sitemap.xml is an index of four child sitemaps (10 Dec 2026); the pages are in the children.
+  const CHILDREN = ['sitemap-core.xml', 'sitemap-priority.xml', 'sitemap-chapters.xml', 'sitemap-nudansk.xml']
+  const child = Object.fromEntries(CHILDREN.map(name => [name, readFileSync(`public/${name}`, 'utf8')]))
+  const locsOf = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1])
+  const sitemap = CHILDREN.map(name => child[name]).join('\n')
+  const locs = locsOf(sitemap)
+
+  it('is an index of four child sitemaps that together list every page once, with lastmod only', () => {
+    const index = readFileSync('public/sitemap.xml', 'utf8')
+    expect(index).toContain('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
+    expect(locsOf(index)).toEqual(CHILDREN.map(name => `https://tinct.app/${name}`))
+    expect(new Set(locs).size).toBe(locs.length)
+    expect(sitemap).not.toMatch(/<changefreq>|<priority>/)
+    expect((sitemap.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g) || []).length).toBe(locs.length)
+    // Every page keeps its content-hash lastmod record (scripts/seo/sitemap-lastmod.json).
+    expect(Object.keys(JSON.parse(readFileSync('scripts/seo/sitemap-lastmod.json', 'utf8'))).sort()).toEqual([...locs].sort())
+    expect(readFileSync('public/robots.txt', 'utf8')).toMatch(/^Sitemap: https:\/\/tinct\.app\/sitemap\.xml$/m)
+  })
+
+  it('puts each page in the right child', () => {
+    const core = locsOf(child['sitemap-core.xml'])
+    const priority = locsOf(child['sitemap-priority.xml'])
+    const chapters = locsOf(child['sitemap-chapters.xml'])
+    const nudansk = locsOf(child['sitemap-nudansk.xml'])
+    // Core: static pages, the hub, the shelf hubs, every book page and the /nudansk hub; no chapter or scene page.
+    for (const loc of ['https://tinct.app/', 'https://tinct.app/about', 'https://tinct.app/read/', 'https://tinct.app/nudansk', 'https://tinct.app/read/odyssey', 'https://tinct.app/read/shelf/shakespeare-tragedy']) expect(core, loc).toContain(loc)
+    expect(core.filter(loc => /^https:\/\/tinct\.app\/read\/[a-z0-9-]+\/[^/]+$/.test(loc) && !loc.includes('/read/shelf/'))).toEqual([])
+    expect(core.filter(loc => loc.startsWith('https://tinct.app/nudansk/'))).toEqual([])
+    // Priority: the chapter and scene pages of the books with proven demand; chapters: every other English one.
+    const { PRIORITY_BOOKS } = require('../scripts/generate-sitemap.cjs') as { PRIORITY_BOOKS: Set<string> }
+    const bookOf = (loc: string) => loc.match(/^https:\/\/tinct\.app\/read\/([a-z0-9-]+)\/[^/]+$/)?.[1]
+    expect(priority.length).toBeGreaterThan(500)
+    for (const loc of priority) expect(PRIORITY_BOOKS.has(bookOf(loc)!), loc).toBe(true)
+    expect(chapters.length).toBeGreaterThan(100)
+    for (const loc of chapters) expect(bookOf(loc) && !PRIORITY_BOOKS.has(bookOf(loc)!), loc).toBe(true)
+    expect(priority).toContain('https://tinct.app/read/odyssey/chapter-8')
+    expect(priority).toContain('https://tinct.app/read/hamlet/act-1-scene-5')
+    expect(chapters).toContain('https://tinct.app/read/anna-karenina/chapter-2')
+    // Nudansk: every /nudansk/{book} page, and nothing else.
+    expect(nudansk.length).toBeGreaterThan(80)
+    for (const loc of nudansk) expect(loc.startsWith('https://tinct.app/nudansk/'), loc).toBe(true)
+  })
 
   it('lists chapter pages only for the allowlisted books with a known source, every chapter of each', () => {
     const chapterLocs = locs.filter(loc => /\/chapter-\d+$/.test(loc))
@@ -197,8 +270,14 @@ describe('the sitemap', () => {
     const indexable = Object.entries(books).filter(([, entry]) => entry.indexable).map(([id]) => id)
     expect([...listed].sort()).toEqual(indexable.sort())
     expect(indexable.every(id => SEO_INDEX_ALLOWLIST.includes(id))).toBe(true)
-    expect(listed.size).toBe(18)
-    expect(listed.has('ivan-ilyich')).toBe(false)
+    expect(listed.size).toBe(35)
+    // 10 Dec 2026: Wave 4.
+    for (const id of ['iliad', 'the-republic', 'divine-comedy', 'symposium', 'meditations', 'jungle-book', 'a-little-princess', 'the-manual']) expect(listed.has(id), id).toBe(true)
+    // 1 Dec 2026: Ivan Ilyich and Wave 3 listed, the Histories' 1,524 chapter pages not (its book page is).
+    expect(listed.has('ivan-ilyich')).toBe(true)
+    expect(listed.has('the-prince')).toBe(true)
+    expect(listed.has('the-histories')).toBe(false)
+    expect(locs).toContain('https://tinct.app/read/the-histories')
     expect(listed.has('odyssey')).toBe(true)
     // The first chapter is the book page, which is listed instead (docs/seo-brief-2026-11-19.md §1).
     for (const id of indexable) {
@@ -212,5 +291,25 @@ describe('the sitemap', () => {
   it('lists only the indexable shelf hubs', () => {
     const hubLocs = locs.filter(loc => loc.includes('/read/shelf/')).map(loc => loc.split('/').pop())
     expect(hubLocs.sort()).toEqual(Object.entries(manifest.hubs as Record<string, boolean>).filter(([, indexable]) => indexable).map(([id]) => id).sort())
+    // A shelf of plays with (indexable) scene pages is indexable, and listed (2 Dec 2026).
+    expect(hubLocs).toContain('shakespeare-tragedy')
+  })
+
+  it('leaves out every address of a country-restricted book, English and Danish (2 Dec 2026: US Googlebot got 451)', () => {
+    const restricted = BOOKS.filter(book => book.restrictedCountries?.length).map(book => book.id)
+    expect(restricted).toContain('master-and-margarita')
+    for (const id of restricted) {
+      expect(locs.filter(loc => loc.includes(`/read/${id}`)), id).toEqual([])
+    }
+    expect(locs.filter(loc => loc.includes('/nudansk/mesteren-og-margarita'))).toEqual([])
+    expect(locs).toContain('https://tinct.app/read/anna-karenina')
+  })
+
+  it('lists no first chapter or first scene: they redirect to the book page', () => {
+    expect(locs.filter(loc => /\/chapter-1$|\/kapitel-1$/.test(loc))).toEqual([])
+    for (const id of ['hamlet', 'macbeth', 'julius-caesar', 'othello']) expect(locs, id).not.toContain(`https://tinct.app/read/${id}/act-1-scene-1`)
+    expect(locs).not.toContain('https://tinct.app/read/romeo-and-juliet/prologue')
+    expect(locs).not.toContain('https://tinct.app/nudansk/hamlet/akt-1-scene-1')
+    expect(locs).toContain('https://tinct.app/read/hamlet/act-1-scene-2')
   })
 })

@@ -49,7 +49,7 @@ describe('chat upstream failure handling', () => {
     vi.stubGlobal('fetch', fetchMock)
     const response = await fetchChatUpstream('key', {})
     expect(response.status).toBe(503)
-    expect(await response.json()).toEqual({ type: 'error', error: { type: 'ai_resting', message: 'AI is resting — try again later.' } })
+    expect(await response.json()).toEqual({ type: 'error', error: { type: 'ai_resting', message: 'AI is resting — try again later.', cause: 'provider_budget' } })
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
@@ -60,7 +60,7 @@ describe('chat upstream failure handling', () => {
     await vi.advanceTimersByTimeAsync(350)
     const response = await promise
     expect(response.status).toBe(503)
-    expect(await response.json()).toMatchObject({ error: { type: 'ai_resting' } })
+    expect(await response.json()).toMatchObject({ error: { type: 'ai_resting', cause: 'provider_rate_limit' } })
   })
 
   it.each([400, 401, 403, 404, 413])('does not retry non-transient %i or expose credentials', async status => {

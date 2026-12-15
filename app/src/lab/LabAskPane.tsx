@@ -1,5 +1,5 @@
 import { consumeDismissGesture } from '../utils/consumeDismissGesture'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Ref, type MutableRefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Ref, type MutableRefObject, type ReactNode } from 'react'
 import { LAB_DESKTOP_PANES, labVoicePhaseLabel } from './labChrome'
 import { LabWait } from './LabWait'
 import { useReaderWindow } from './useReaderWindow'
@@ -31,11 +31,13 @@ interface LabAskPaneProps {
   onRemoveAttachment?: () => void
   onDraftChange: (value: string) => void
   onSubmit: (value: string) => void
-  onMic: () => void
+  /** Dictation; left out where the reader offers none (free reading mode). */
+  onMic?: () => void
   /** Absent: no voice conversation is offered (a reader's own book). */
   onVoiceMode?: () => void
   onRetry?: () => void
-  notice?: string | null
+  /** A string, or the reader's own node (a spent guest day's line with its sign-in link). */
+  notice?: ReactNode
   onDone?: () => void
   phoneSheet?: boolean
   embeddedPhoneCard?: boolean
@@ -88,6 +90,15 @@ export function labAskTurnUnanswered(turns: LabAskTurn[], index: number, typedLo
 
 function isNearBottom(node: HTMLElement): boolean {
   return node.scrollHeight - node.scrollTop - node.clientHeight <= LAB_ASK_FOLLOW_PX
+}
+
+/**
+ * The blank writing space a clean open puts under the thread. On the phone sheet, at least the screen's height: the
+ * sheet slides up rather than resizing, so the thread's own height can be measured short and leave earlier messages
+ * in view (Anders, 1 Dec 2026). The desktop panel really resizes, and its observer refits the space.
+ */
+export function cleanOpenSpace(threadHeight: number, screenHeight: number): number {
+  return Math.max(threadHeight, screenHeight)
 }
 
 /** iOS reports fractional scroll positions: within a pixel is "where we put it". */
@@ -348,7 +359,7 @@ export function LabAskPane({
       // Open on a clean window: one screen of writing space above the
       // composer, the whole thread immediately above it, reached by scrolling up.
       if (!focusTurnId && !typedLoading && spacerRef.current) {
-        spacerRef.current.style.height = `${node.clientHeight}px`
+        spacerRef.current.style.height = `${cleanOpenSpace(node.clientHeight, phoneSheet && typeof window !== 'undefined' ? window.innerHeight : 0)}px`
         cleanOpenRef.current = true
       }
       pinToBottom(node)
@@ -368,7 +379,7 @@ export function LabAskPane({
     didPositionThreadRef.current = true
     repinRef.current = false
     lastTurnIdRef.current = lastTurn?.id ?? null
-  }, [desktopCompanion, focusTurnId, hidden, holdQuestion, pinToBottom, turns, typedLoading])
+  }, [desktopCompanion, focusTurnId, hidden, holdQuestion, phoneSheet, pinToBottom, turns, typedLoading])
 
   const focusedTurnRef = useRef<string | null>(null)
   useLayoutEffect(() => {
@@ -409,7 +420,7 @@ export function LabAskPane({
         return
       }
       const resizedClean = cleanOpenRef.current && (pinnedScrollTopRef.current !== null || nearBottomRef.current)
-      if (resizedClean && spacerRef.current) spacerRef.current.style.height = `${current.clientHeight}px`
+      if (resizedClean && spacerRef.current) spacerRef.current.style.height = `${cleanOpenSpace(current.clientHeight, phoneSheet && typeof window !== 'undefined' ? window.innerHeight : 0)}px`
       // A newly opened desktop window also needs its blank writing space
       // kept below history while the panel reaches its final size.
       if (resizedClean || !desktopCompanion && (pinnedScrollTopRef.current !== null || nearBottomRef.current)) pinToBottom(current)
@@ -418,7 +429,7 @@ export function LabAskPane({
     return () => observer.disconnect()
     // anchorRow reads refs only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [desktopCompanion, empty, holdQuestion, pinToBottom])
+  }, [desktopCompanion, empty, holdQuestion, phoneSheet, pinToBottom])
 
   const submit = () => {
     if (typedLoading) return
@@ -541,7 +552,7 @@ export function LabAskPane({
             dangerouslySetInnerHTML={{ __html: ICONS.close }}
           />
         ) : null}
-        {(!canSend || dictationState !== 'idle') && (
+        {onMic && (!canSend || dictationState !== 'idle') && (
           <button
             type="button"
             className="tc-mark tc-mic"

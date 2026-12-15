@@ -8,7 +8,7 @@ Not live. Based on the approved mockup (`docs/terms-mockup.html` on `claude/grac
 Last updated [date of publication]
 
 ## 1. The service
-Tinct is a reading platform for classic and public-domain literature, operated by Anders K. Hvelplund, Copenhagen, Denmark (contact@tinct.app). It offers editions of texts, audio narration, reading tools and AI features: a reading companion you can chat with, and Talk, a voice conversation. We may change features over time. If a change materially reduces what you've paid for, we'll tell you in advance and you may cancel.
+Tinct is a reading platform for classic and public-domain literature, operated by Tinct ApS (CVR 46867645), Luftmarinegade 130, 1432 København K, Denmark (contact@tinct.app). It offers editions of texts, audio narration, reading tools and AI features: a reading companion you can chat with, and Talk, a voice conversation. We may change features over time. If a change materially reduces what you've paid for, we'll tell you in advance and you may cancel.
 
 ## 2. Who can use Tinct
 Anyone can read the public library, at any age, without an account.
@@ -62,7 +62,7 @@ They aren't medical, legal, financial, psychological, religious or any other pro
 Check anything that matters against the text and reliable sources. You are responsible for how you use AI answers, including under your school's rules on AI.
 
 ## 6. The public library and Tinct's materials
-If you're reading from outside the US and EU, you're responsible for checking that a text is in the public domain where you are. Tinct's modern editions, introductions, narration, design and software belong to Tinct. You may use them for your own reading, but you may not copy, scrape, redistribute or resell them, or use them to train AI models. Modern editions and narration are prepared with AI and editorial review, so they may contain errors. Please report any you find.
+If you're reading from outside the US and EU, you're responsible for checking that a text is in the public domain where you are. Tinct's modern editions, introductions, narration, design and software belong to Tinct. You may use them for your own reading, but you may not copy, scrape, redistribute or resell them, or use them to train AI models. Modern editions are drafted with AI and checked by a separate AI review, and narration is made with AI, so both may contain errors. Please report any you find.
 
 ## 7. Acceptable use
 Don't share or resell your account, use bots or scrapers, get around usage limits or payment, or use the AI features to produce unlawful or harmful content.

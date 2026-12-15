@@ -2,16 +2,17 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { LabAccountSheet, LabSecondBookNudge } from './LabAccountPrompt.tsx'
+import { LabAccountSheet } from './LabAccountPrompt.tsx'
 import { LabApp } from './LabApp'
-import { LAB_AI_ACTIONS_KEY, LAB_FREE_AI_ACTIONS, LAB_SECOND_BOOK_NUDGE_KEY, LAB_TALK_TRIAL_KEY } from './labAccountPrompt'
+import { LAB_AI_ACTIONS_KEY, LAB_FREE_AI_ACTIONS, LAB_TALK_TRIAL_KEY } from './labAccountPrompt'
+import { LAB_SAVE_PLACE_KEY } from './labSavePlace'
 import { LAB_COPY } from './labCopy'
 import { fallbackLabSource, resetLabBibleManifestCache, resetLabChapterTextCache } from './labSource'
 
 const DEVICE_KEYS = [
   LAB_AI_ACTIONS_KEY,
   LAB_TALK_TRIAL_KEY,
-  LAB_SECOND_BOOK_NUDGE_KEY,
+  LAB_SAVE_PLACE_KEY,
   'tinct-lab-prefs',
   'tinct-lab-position',
   'tinct:reading-memory',
@@ -78,19 +79,29 @@ function sendTyped(text: string) {
 }
 
 describe('LabAccountSheet', () => {
+  it('leaves the book\'s title for the sign-in sheet as the reader goes to it', async () => {
+    const { signInBookTitle } = await import('./signInEntry')
+    sessionStorage.clear()
+    render(<LabAccountSheet open action="chat" returnTo="/reader" onClose={vi.fn()} bookTitle="Frankenstein" />)
+    expect(signInBookTitle()).toBeNull()
+    fireEvent.click(screen.getByTestId('lab-account-sign-in'))
+    expect(signInBookTitle()).toBe('Frankenstein')
+  })
+
   it('renders the copy, the two sign-in links with the return target, and nothing when closed', () => {
     const onClose = vi.fn()
     const { rerender } = render(<LabAccountSheet open action="chat" returnTo="/reader?voice=v2" onClose={onClose} />)
     const sheet = screen.getByTestId('lab-account-sheet')
     expect(sheet.getAttribute('data-action')).toBe('chat')
     expect(screen.getByRole('dialog').getAttribute('aria-labelledby')).toBe('lab-account-title')
-    expect(screen.getByText(LAB_COPY.accountEyebrow)).toBeTruthy()
+    expect(sheet.querySelector('.lab-account-eyebrow')).toBeNull()
     expect(screen.getByRole('heading', {name: 'Create a free account to keep using AI'})).toBeTruthy()
     expect(screen.getByText(LAB_COPY.accountBody)).toBeTruthy()
     expect(sheet.textContent).not.toMatch(/\d+ free AI/)
-    expect(screen.getByTestId('lab-account-create').getAttribute('href')).toBe('/sign-in?mode=create&returnTo=%2Freader%3Fvoice%3Dv2')
+    // `from` tells the sign-in sheet what opened it (Anders, 24 Nov 2026): Keep your place for AI, Talk and Catch me up.
+    expect(screen.getByTestId('lab-account-create').getAttribute('href')).toBe('/sign-in?mode=create&returnTo=%2Freader%3Fvoice%3Dv2&from=save_place')
     expect(screen.getByTestId('lab-account-create').textContent).toBe(LAB_COPY.accountCreate)
-    expect(screen.getByTestId('lab-account-sign-in').getAttribute('href')).toBe('/sign-in?returnTo=%2Freader%3Fvoice%3Dv2')
+    expect(screen.getByTestId('lab-account-sign-in').getAttribute('href')).toBe('/sign-in?returnTo=%2Freader%3Fvoice%3Dv2&from=save_place')
     expect(screen.getByTestId('lab-account-sign-in').textContent).toBe(LAB_COPY.accountSignIn)
     rerender(<LabAccountSheet open={false} action="chat" returnTo="/reader" onClose={onClose} />)
     expect(screen.queryByTestId('lab-account-sheet')).toBeNull()
@@ -111,18 +122,20 @@ describe('LabAccountSheet', () => {
   })
 })
 
-it('shares one prompt between listening and AI: same eyebrow, body tail and buttons in the same order', () => {
+it('shares one prompt between listening and AI: no eyebrow, same body tail and buttons in the same order', () => {
   const onClose = vi.fn()
   const { rerender } = render(<LabAccountSheet open action="audio" returnTo="/reader" onClose={onClose} desktop />)
   const audio = screen.getByTestId('lab-account-sheet')
-  expect(screen.getByText('Free account')).toBeTruthy()
+  expect(screen.queryByText('Free account')).toBeNull()
   expect(screen.getByRole('heading', {name: 'Create a free account to keep listening'})).toBeTruthy()
-  expect(audio.textContent).toContain('Listen on, and use all of Tinct’s AI features. Your first month of AI is free. You can also keep reading without an account.')
+  expect(audio.textContent).toContain('Listen on, and use all of Tinct’s AI features. Your first month of Premium is free, no card. You can also keep reading without an account.')
   expect(audio.textContent).not.toMatch(/\d+ free AI/)
   const order = (root: HTMLElement) => Array.from(root.querySelectorAll('a.lab-account-primary, .lab-account-secondary')).map(node => node.textContent)
   expect(order(audio)).toEqual(['Create free account', 'Keep reading', 'Sign in'])
   expect(screen.getByTestId('lab-account-create').className).toBe('lab-account-primary')
-  expect(screen.getByTestId('lab-account-create').getAttribute('href')).toBe('/sign-in?mode=create&returnTo=%2Freader')
+  // Audio is the keep listening prompt: the sign-in sheet says Keep listening (24 Nov 2026).
+  expect(screen.getByTestId('lab-account-create').getAttribute('href')).toBe('/sign-in?mode=create&returnTo=%2Freader&from=listen')
+  expect(screen.getByTestId('lab-account-sign-in').getAttribute('href')).toBe('/sign-in?returnTo=%2Freader&from=listen')
   expect(screen.getByTestId('lab-account-sign-in').className).toBe('lab-account-secondary')
   // The quiet text button carries the same class as the Sign in link.
   expect(screen.getByRole('button', {name: 'Keep reading'}).className).toBe('lab-account-secondary')
@@ -135,18 +148,6 @@ it('closes on a single tap of Keep reading', () => {
   render(<LabAccountSheet open action="audio" returnTo="/reader" onClose={onClose} />)
   fireEvent.click(screen.getByRole('button', {name: 'Keep reading'}))
   expect(onClose).toHaveBeenCalledOnce()
-})
-
-describe('LabSecondBookNudge', () => {
-  it('is one line with a create-account link and a dismiss', () => {
-    const onDismiss = vi.fn()
-    render(<LabSecondBookNudge returnTo="/reader" onDismiss={onDismiss} />)
-    const nudge = screen.getByTestId('lab-second-book-nudge')
-    expect(nudge.textContent).toContain(`${LAB_COPY.secondBookNudge}${LAB_COPY.secondBookNudgeLink}`)
-    expect(screen.getByTestId('lab-second-book-nudge-link').getAttribute('href')).toBe('/sign-in?mode=create&returnTo=%2Freader')
-    fireEvent.click(screen.getByLabelText(LAB_COPY.secondBookNudgeDismiss))
-    expect(onDismiss).toHaveBeenCalledTimes(1)
-  })
 })
 
 describe('lab account prompt in the reader', () => {
@@ -300,17 +301,5 @@ describe('lab account prompt in the reader', () => {
     await waitFor(() => expect((fetchMock.mock.calls as unknown[][]).some(call => String(call[0]).includes('/api/lab-voice-session'))).toBe(true))
     expect(screen.queryByTestId('lab-account-sheet')).toBeNull()
     expect(localStorage.getItem(LAB_AI_ACTIONS_KEY)).toBeNull()
-  })
-
-  it('never nudges when another book is opened', () => {
-    localStorage.setItem('tinct-lab-position', JSON.stringify({ books: {}, finished: { odyssey: [1, 2] }, lastSettledBookId: null, lastSettledAt: 0, updatedAt: 1, deviceId: 'd' }))
-    render(<LabApp pathname="/lab/desktop" source={fallbackLabSource()} authToken={null} />)
-    expect(screen.queryByTestId('lab-second-book-nudge')).toBeNull()
-  })
-
-  it('does not nudge on the first book', () => {
-    render(<LabApp pathname="/lab/desktop" source={fallbackLabSource()} authToken={null} />)
-    expect(screen.queryByTestId('lab-second-book-nudge')).toBeNull()
-    expect(localStorage.getItem(LAB_SECOND_BOOK_NUDGE_KEY)).toBeNull()
   })
 })

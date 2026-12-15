@@ -18,7 +18,7 @@ import {
   type OwnTextRepairItem,
   type OwnTextRepairResponse,
 } from '../../ownTextRepair'
-import { aiRestingBody, estimateAiCostMicros, type ReserveGuestSpend } from '../lib/aiSpend'
+import { aiRestingBody, estimateAiCostMicros, providerRestingCause, type ReserveGuestSpend } from '../lib/aiSpend'
 import { createAiMeter, ledgerGuestKey, type LedgerEnv } from '../lib/aiUsage'
 import { corsHeaders, jsonResponse } from '../lib/responses'
 import { isValidUUID } from '../lib/security'
@@ -113,7 +113,7 @@ export async function handleOwnTextRepair(request: Request, env: OwnTextRepairEn
 
   const content = `Paragraphs (JSON):\n${JSON.stringify(parsed.items)}`
   const estimate = estimateAiCostMicros({ inputChars: OWN_TEXT_REPAIR_SYSTEM_PROMPT.length + content.length, maxTokens: MAX_TOKENS })
-  if (!deps.reserveGuestSpend || !await deps.reserveGuestSpend(estimate)) return jsonResponse(aiRestingBody(), 503, request)
+  if (!deps.reserveGuestSpend || !await deps.reserveGuestSpend(estimate)) return jsonResponse(aiRestingBody(deps.reserveGuestSpend ? 'guest_ceiling' : 'ceiling_unavailable'), 503, request)
   const meter = createAiMeter(env, ctx, { userId: user.id, guest: ledgerGuestKey(request) }, { feature: 'ocr', bookId: 'userbook', model: RECAP_FAST_MODEL })
   try {
     const response = await (deps.fetchAnthropic ?? defaultFetchAnthropic)({
@@ -125,7 +125,7 @@ export async function handleOwnTextRepair(request: Request, env: OwnTextRepairEn
       tool_choice: { type: 'tool', name: REPAIR_TOOL.name },
     }, apiKey)
     if (!response.ok) {
-      if (response.status === 402 || response.status === 429) return jsonResponse(aiRestingBody(), 503, request)
+      if (response.status === 402 || response.status === 429) return jsonResponse(aiRestingBody(providerRestingCause(response.status)), 503, request)
       return jsonResponse({ error: 'Repair unavailable' }, 502, request)
     }
     const message = await response.json() as AnthropicMessage

@@ -93,6 +93,8 @@ import { handleReadingTime } from './worker/routes/readingTime'
 import { handleGoogleAuth, isGoogleAuthPath } from './worker/routes/googleAuth'
 import { BEAT_MIN_GAP_MS } from './readingTime/model'
 import { regionGate, regionResponse, shareRegion } from './worker/lib/regionGate'
+import { withEdgeHtmlCache } from './worker/lib/edgeHtmlCache'
+import { withWorkersDevNoindex, workersDevRobotsResponse } from './worker/lib/workersDev'
 import { resetJwksCacheForTest, verifySupabaseJwtLocally } from './worker/lib/supabaseJwt'
 
 
@@ -184,6 +186,8 @@ interface Env {
   /** "1" (with SOCIAL_PROFILES "1"): social ship 3, follows, leaderboard, @profiles (routes/social.ts). Off by default. */
   SOCIAL_FRIENDS?: string
   ASSETS: { fetch: (request: Request) => Promise<Response> }
+  /** This Worker version (wrangler.jsonc version_metadata): keys the SEO pages' edge cache, so a deploy starts it empty. */
+  CF_VERSION_METADATA?: { id: string }
 }
 
 /**
@@ -393,6 +397,9 @@ const worker = {
         // Fail closed like the rate limiter: without the coordinator nothing is imported.
         countDaily: async (key, limit) => { try { return windows ? await windows.getByName(`rl:${key}`).hit(limit, 86_400_000) : false } catch { return false } },
         acquireLock: async bookId => { try { return windows ? await windows.getByName(`rl:public-book-lock:${bookId}`).hit(1, 600_000) : false } catch { return false } },
+        // An add that downloaded nothing gives back its daily counts and its lock (routes/publicBooks.ts prepare).
+        uncountDaily: async key => { try { await windows?.getByName(`rl:${key}`).unhit() } catch { /* the count stays */ } },
+        releaseLock: async bookId => { try { await windows?.getByName(`rl:public-book-lock:${bookId}`).unhit() } catch { /* the lock runs out */ } },
         premiumAccess: userId => loadPremiumAccess(env, userId),
         waitUntil: promise => ctx.waitUntil(promise),
       })
@@ -462,7 +469,7 @@ const worker = {
     if (url.pathname === '/api/narration/own/ensure') return handleOwnEnsure(request, env, ctx, { verifyUser, verifySiteAdmin, checkRateLimit })
     if (url.pathname === '/api/narration/own/audio') return handleOwnAudio(request, env, Date.now())
     // Catch me up on a reader's own book: one chapter per request, recap kept privately (ownCatchUp.ts).
-    if (url.pathname === '/api/own-catch-up') return handleOwnCatchUp(request, env, ctx, { verifyUser, checkRateLimit, reserveGuestSpend, allowsAi: allowsAi('catch_up') })
+    if (url.pathname === '/api/own-catch-up') return handleOwnCatchUp(request, env, ctx, { verifyUser, checkRateLimit, allowsAi: allowsAi('catch_up') })
     // Scanning errors in a converted own PDF: flagged paragraphs only, fixed by small edits (ownTextRepair.ts).
     if (url.pathname === '/api/own-text-repair') return handleOwnTextRepair(request, env, ctx, { verifyUser, checkRateLimit, reserveGuestSpend })
     if (url.pathname.startsWith('/api/narration/')) {
@@ -486,13 +493,13 @@ const worker = {
       case '/api/lab-position': return handleLabPosition(request, env, verifyUser)
       case '/api/lab-chat-history': return handleLabChatHistory(request, env, verifyUser)
       case '/api/recap-preparation': return handleRecapPreparation(request, env, verifyUser)
-      case '/api/lab-recap': return handleLabRecap(request, env, ctx, checkRateLimit, { reserveGuestSpend, resolveUser: ledgerUser(env), allowsAi: allowsAi('recap'), prepared: async target => {
+      case '/api/lab-recap': return handleLabRecap(request, env, ctx, checkRateLimit, { holdGuestSpend, resolveUser: ledgerUser(env), allowsAi: allowsAi('recap'), prepared: async target => {
         if (!env.RECAP_PREPARATION) return null
         const user = await verifyUser(env, request)
         return user && isValidUUID(user.id) ? env.RECAP_PREPARATION.getByName(user.id).lookup(target) : null
       } })
-      case '/api/lab-catch-up': return handleLabCatchUp(request, env, ctx, checkRateLimit, { reserveGuestSpend, resolveUser: ledgerUser(env), allowsAi: allowsAi('catch_up') })
-      case '/api/lab-chapter-notes': return handleLabChapterNotes(request, env, ctx, checkRateLimit, { reserveGuestSpend, resolveUser: ledgerUser(env), allowsAi: allowsAi('chapter_notes') })
+      case '/api/lab-catch-up': return handleLabCatchUp(request, env, ctx, checkRateLimit, { holdGuestSpend, resolveUser: ledgerUser(env), allowsAi: allowsAi('catch_up') })
+      case '/api/lab-chapter-notes': return handleLabChapterNotes(request, env, ctx, checkRateLimit, { holdGuestSpend, resolveUser: ledgerUser(env), allowsAi: allowsAi('chapter_notes') })
       case '/api/balance': return handleBalance(request, env, verifyUser)
       case '/api/create-checkout': return handleCreateCheckout(request, env, verifyUser, ctx)
       case '/api/webhook': return handleWebhook(request, env, ctx, {
@@ -536,7 +543,10 @@ const worker = {
       case '/api/audio-file': return handleAudioFile(request, env)
     }
 
-    const page = await handleSeoAndStaticRequest(request, env, ctx)
+    // The SEO pages (book, chapter, scene, shelf and Danish pages, the hubs) come from the edge cache when this
+    // version already rendered them there (lib/edgeHtmlCache.ts); every other request is rendered as before.
+    const edgeCache = (globalThis as { caches?: { default?: Cache } }).caches?.default ?? null
+    const page = await withEdgeHtmlCache(request, ctx, { cache: edgeCache, version: env.CF_VERSION_METADATA?.id }, () => handleSeoAndStaticRequest(request, env, ctx))
     return social ? withSocialMarkers(page, request, friends ? FRIENDS_META : '') : page
   },
 
@@ -563,20 +573,25 @@ const worker = {
   },
 }
 
+async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  try {
+    // Books not served in the request's country (lib/regionGate.ts): decided per request, never stored.
+    const gated = await regionGate(request, env)
+    if (gated instanceof Response) return gated
+    return await regionResponse(request, await worker.fetch(gated ?? request, env, ctx))
+  } catch (error) {
+    if (!(error instanceof AuthUnavailableError)) throw error
+    console.warn(JSON.stringify({ event: 'auth_unavailable', reason: error.reason }))
+    const response = jsonResponse({ error: error.message, reason: 'auth_unavailable' }, 503, request)
+    response.headers.set('Cache-Control', 'no-store')
+    return response
+  }
+}
+
 export default {
   ...worker,
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    try {
-      // Books not served in the request's country (lib/regionGate.ts): decided per request, never stored.
-      const gated = await regionGate(request, env)
-      if (gated instanceof Response) return gated
-      return await regionResponse(request, await worker.fetch(gated ?? request, env, ctx))
-    } catch (error) {
-      if (!(error instanceof AuthUnavailableError)) throw error
-      console.warn(JSON.stringify({ event: 'auth_unavailable', reason: error.reason }))
-      const response = jsonResponse({ error: error.message, reason: 'auth_unavailable' }, 503, request)
-      response.headers.set('Cache-Control', 'no-store')
-      return response
-    }
+    // The *.workers.dev address stays out of search indexes (lib/workersDev.ts); tinct.app is unaffected.
+    return workersDevRobotsResponse(request) ?? withWorkersDevNoindex(request, await serve(request, env, ctx))
   },
 }

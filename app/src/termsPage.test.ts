@@ -28,8 +28,10 @@ describe('/terms', () => {
   })
 
   it('carries none of the draft-only notes', () => {
-    expect(main).not.toMatch(/draft|for Anders|Not live|\[date|mockup|Changes from the mockup/i)
-    expect(html).toContain('Last updated: 8 October 2026')
+    // "draft" as a word: §6 says modern editions are "drafted with AI" (1 Dec 2026).
+    expect(main).not.toMatch(/\bdraft\b|for Anders|Not live|\[date|mockup|Changes from the mockup/i)
+    expect(main).toContain('Modern editions are drafted with AI and checked by a separate AI review, and narration is made with AI, so both may contain errors.')
+    expect(html).toContain('Last updated: 7 December 2026')
   })
 
   it('numbers the sections 1-10 and anchors each one, so "Terms §4" can link to #section-4', () => {
@@ -49,7 +51,7 @@ describe('/terms', () => {
     for (const tag of privacy.match(/<link rel="(?:preload|stylesheet|icon)"[^>]*>/g)!) expect(html).toContain(tag)
     expect(html).toContain('<meta name="theme-color" content="#ece7db">')
     const footer = block(html, '<footer', '</footer>')
-    for (const href of ['/read', '/about', '/privacy', 'mailto:contact@tinct.app']) expect(footer).toContain(`href="${href}"`)
+    for (const href of ['/read/', '/about', '/privacy', 'mailto:contact@tinct.app']) expect(footer).toContain(`href="${href}"`)
   })
 
   it('is self-canonical and indexable, with one h1 and no script (CSP script-src self)', () => {
@@ -63,9 +65,9 @@ describe('/terms', () => {
 
   // Published on its own since 2026-10-08, whatever the AI allowance switch says.
   it('is in the sitemap, built and committed', () => {
-    const { buildSitemap } = require('../scripts/generate-sitemap.cjs') as { buildSitemap(books: unknown[], state: object, next: object): string }
-    expect(buildSitemap([], {}, {})).toContain('<loc>https://tinct.app/terms</loc>')
-    expect(readFileSync('public/sitemap.xml', 'utf8')).toContain('<loc>https://tinct.app/terms</loc>')
+    const { buildSitemaps } = require('../scripts/generate-sitemap.cjs') as { buildSitemaps(books: unknown[], state: object, next: object): Record<string, string> }
+    expect(buildSitemaps([], {}, {})['sitemap-core.xml']).toContain('<loc>https://tinct.app/terms</loc>')
+    expect(readFileSync('public/sitemap-core.xml', 'utf8')).toContain('<loc>https://tinct.app/terms</loc>')
   })
 })
 
@@ -84,10 +86,12 @@ describe('own books and the AI features', () => {
   it('privacy: names what of an own book each AI feature sends, where the recap is kept, and no training', () => {
     expect(privacyText).not.toContain('Only the passages you ask about are sent to the AI companion, as with any question.')
     expect(privacyText).toContain('Your place in a PDF or EPUB you added (the chapter and paragraph in its source text, or the page of a PDF when you read its original pages, and how far through you are, never its title or text) is kept privately in your account too, so it opens where you left off on your other devices; it is deleted with the book.')
-    expect(privacyText).toContain('When you use the AI features on a book you added, the relevant text is sent to the provider that powers the feature, as with any book: the passages you ask about, the text around a selection you ask to explain, the chapter being read aloud, the passage you are on while a Talk conversation is open, and, for Catch me up, the chapters you have read so far, one at a time. The recap and narration are kept privately in your account, only for you, and deleted when you remove the book. Nothing from your own books is used to train AI models.')
+    expect(privacyText).toContain('When you use the AI features on a book you added, the relevant text is sent to the provider that powers the feature, as with any book: the passages you ask about, the text around a selection you ask to explain, the chapter being read aloud, the passage you are on while a Talk conversation is open, and, for Catch me up, the chapters you have read so far, one chapter per request (for the whole book\'s Summary, every chapter, several at a time). The recap, the Summary\'s notes on each chapter and the narration are kept privately in your account, only for you, and deleted when you remove the book. Nothing from your own books is used to train AI models.')
     // The rest of the own-books paragraph stays.
     expect(privacyText).toContain('If you choose Listen, the text being read is sent to xAI to make the audio')
-    expect(privacy).toContain('Last updated: 11 November 2026')
+    // Continue lists a book after three page turns (10 Dec 2026): an own book joining Currently reading is synced as a shelf choice.
+    expect(privacyText).toContain('Your shelf choices for uploaded books (Read later, removal from Currently reading, and joining Currently reading once you have turned a few pages) are synced privately through Supabase using an opaque book identifier, the choice and its time, without the title or text.')
+    expect(privacy).toContain('Last updated: 11 December 2026')
     // Explain a figure (9 Nov 2026): a box dragged on an own PDF's page goes to Anthropic as a picture, like a passage's.
     expect(privacyText).toContain('a picture of the passage, figure or page area you select for an action in the margin of a PDF you added (including a box you drag with Explain a figure), are sent to Anthropic')
     // Crops of an own PDF's formulas, figures and tables for its Tinct text (16 Oct 2026): made and kept on the device.
@@ -99,6 +103,18 @@ describe('own books and the AI features', () => {
     expect(privacy).toContain('Uploaded photos are not reviewed before other readers see them: they show at once wherever your picture or background is shown, and Tinct can remove a photo that breaks our Terms.')
   })
 
+  // Shared AI cards (9 Dec 2026): library summaries are kept in R2 for every reader; nothing about who asked; never personal ones.
+  it('privacy: shared summaries of library books are stored for every reader, from the text alone, never with own instructions', () => {
+    expect(privacyText).toContain('The summaries, recaps and chapter notes Tinct writes for the books in its library are made from the book’s text alone and are stored with Cloudflare so that every reader can be shown the same one; they hold nothing about who asked for them. A card written with your own AI instructions is never shared this way.')
+    expect(privacyText).toContain('and for the summaries of library books that every reader shares, on a global network.')
+  })
+
+  // Live words while dictating (Anders, 11 Dec 2026: "live word - I approve the changes privacy note").
+  it('privacy: signed-in dictation shows live words through the browser\'s own speech recognition', () => {
+    expect(privacyText).toContain('While you dictate, the words also appear in the field as you speak, using your browser’s built-in speech recognition, which may process the audio on your device or send it to the browser maker (for example Apple in Safari or Google in Chrome) under their terms; Tinct does not receive or store that audio.')
+    expect(privacyText).toContain('Dictation in the chat sends your recording to xAI to be turned into text, under Zero Data Retention; Tinct does not keep the audio.')
+  })
+
   // AI settings (approved line, Anders, 10 Nov 2026): own instructions and reading angles go with the account and the AI requests.
   it('privacy: own AI instructions and reading angles are stored with the account and sent as context', () => {
     expect(privacyText).toContain('If you write your own instructions for Tinct’s AI or set a reading angle for a book, we store them with your account so they apply on every device, and send them with your AI requests as context. You can change or delete them at any time in AI settings.')
@@ -106,13 +122,22 @@ describe('own books and the AI features', () => {
 
   // Findable profiles and follow requests (Anders, 19 Oct 2026; an in-app notice instead of an email).
   it('privacy: Friends profiles are findable by name and picture; reading only to accepted friends; Only me unfindable', () => {
-    expect(privacy).toContain('Last updated: 11 November 2026')
+    expect(privacy).toContain('Last updated: 11 December 2026')
     expect(privacyText).toContain('A Friends or Everyone profile can be found by other signed-in readers in Find readers, by your name or link; the results show only your name and picture.')
     expect(privacyText).toContain('With Friends, what you read, your reading time and your place on the leaderboard are shown only to accepted friends: readers you follow who follow you back.')
     expect(privacyText).toContain('When someone follows you, it is a request: until you follow them back, they see only your name and picture.')
     expect(privacyText).toContain('Only me keeps you unfindable: nobody can find your profile or see your reading, and a reader you follow sees only your name and link.')
     // Follow requests already shown are remembered in the browser (src/social/followRequests.ts, 20 Oct 2026).
     expect(privacyText).toContain('and which follow requests this browser has already shown you.')
+  })
+
+  // One-step sign-up and option B (Anders, 24 Nov 2026): no profile step, new accounts Only me, social only for
+  // profiles set up before 24 Nov 2026.
+  it('privacy: new accounts start Only me with no profile step; social only for profiles set up before 24 November 2026', () => {
+    expect(privacyText).toContain('A new account’s profile is set to Only me and is not on the leaderboard, and there is no profile step when you sign up.')
+    expect(privacyText).toContain('Profile pages, followers, Find readers and the leaderboard are available only to readers who set up a profile before 24 November 2026.')
+    expect(privacyText).toContain('Without one, nobody can find, follow or see your profile, and you do not see anyone else’s.')
+    expect(privacyText).not.toMatch(/preselected|Pressing Continue with Public|Skip saves none/)
   })
 
   // The library header keeps a small copy of the reader's own picture on the device (src/cards/avatarCache.ts, 19 Oct 2026).
@@ -195,7 +220,9 @@ describe('privacy: onboarding v3', () => {
   const text = readFileSync('public/privacy.html', 'utf8').replace(/<[^>]+>/g, '')
   it('names sign-in codes, where reading emails are agreed, and the two edition choices', () => {
     expect(text).toContain('You sign in with Google or with a 6-digit code we email you; entering the code also confirms that the address is yours.')
-    expect(text).toContain('you can choose in Settings, off by default, to receive emails about your reading')
+    // Changed 2 Dec 2026 (Anders): the unticked box at sign-up is back, beside the Settings switch.
+    expect(text).toContain('you can choose, off by default, to receive emails about your reading: where you left off and suggestions of what to read next from Tinct\'s library, at most a few times a month. You can switch them on when you sign up, with a box that starts unticked, or later in Settings, and off at any time.')
+    expect(text).not.toContain('you can choose in Settings, off by default, to receive emails about your reading')
     expect(text).toContain('whether new books open in a Modern translation (AI-generated, in today’s language) or the Original')
     expect(text).toContain('Supabase also sends sign-in codes and password-reset emails, delivered through Brevo.')
     expect(text).not.toContain('human originals and translations')

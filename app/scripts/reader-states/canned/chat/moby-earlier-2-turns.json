@@ -1,0 +1,69 @@
+{
+  "what": "Two exchanges of earlier chat, one in chapter 3 (\"Why does the landlord keep joking about the harpooneer?\") and one in chapter 9 (\"What is the whole book about, in one line?\"), each with its answer. The words are the sample text of F178 and F197.",
+  "conversations": [
+    {
+      "id": "chat-ch3",
+      "bookId": "moby-dick",
+      "chapterNumber": 3,
+      "paragraphIndex": 12,
+      "startTimestamp": 1764921600000,
+      "endTimestamp": 1764921608000,
+      "messages": [
+        {
+          "id": "chat-ch3-q1",
+          "role": "user",
+          "content": "Why does the landlord keep joking about the harpooneer?",
+          "timestamp": 1764921600000,
+          "bookId": "moby-dick",
+          "chapterNumber": 3,
+          "paragraphIndex": 12,
+          "source": "text"
+        },
+        {
+          "id": "chat-ch3-a1",
+          "role": "assistant",
+          "content": "He is teasing Ishmael: the “dark complexioned” bedfellow is out selling a shrunken head, and Peter Coffin enjoys his guest’s alarm.",
+          "timestamp": 1764921608000,
+          "bookId": "moby-dick",
+          "chapterNumber": 3,
+          "paragraphIndex": 12,
+          "isComplete": true,
+          "source": "text"
+        }
+      ],
+      "preview": "Why does the landlord keep joking about the harpooneer?"
+    },
+    {
+      "id": "chat-ch9",
+      "bookId": "moby-dick",
+      "chapterNumber": 9,
+      "paragraphIndex": 4,
+      "startTimestamp": 1765094400000,
+      "endTimestamp": 1765094408000,
+      "messages": [
+        {
+          "id": "chat-ch9-q1",
+          "role": "user",
+          "content": "What is the whole book about, in one line?",
+          "timestamp": 1765094400000,
+          "bookId": "moby-dick",
+          "chapterNumber": 9,
+          "paragraphIndex": 4,
+          "source": "text"
+        },
+        {
+          "id": "chat-ch9-a1",
+          "role": "assistant",
+          "content": "A man’s private war on a whale, told by a sailor who survives it: obsession, and what it costs everyone aboard.",
+          "timestamp": 1765094408000,
+          "bookId": "moby-dick",
+          "chapterNumber": 9,
+          "paragraphIndex": 4,
+          "isComplete": true,
+          "source": "text"
+        }
+      ],
+      "preview": "What is the whole book about, in one line?"
+    }
+  ]
+}

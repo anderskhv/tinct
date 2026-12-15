@@ -957,6 +957,35 @@ describe('Account and Change password (Anders, 10 October 2026)', () => {
     expect(byTest('account-manage')).toBeNull()
   })
 
+  it('Premium for life by grant: "Free Premium", no Manage, no plans on sale', async () => {
+    subscription = { premium: true, lifetime: true, subscription_status: null, stripe: null, intervals: [], first_month_free_until: null }
+    await open('settings')
+    expect(byTest('settings-account')?.textContent).toContain('Free Premium')
+    click(byTest('settings-account'))
+    expect(top().dataset.card).toBe('account')
+    expect(byTest('account-plan')?.textContent).toBe('Free Premium')
+    expect(CARDS_COPY.premiumForLife).toBe('Free Premium')
+    expect(byTest('account-manage')).toBeNull()
+    expect(byTest('account-plan-month')).toBeNull()
+    expect(byTest('account-plan-year')).toBeNull()
+    expect(top().textContent).not.toMatch(/Monthly|Yearly|Get Premium|first month free|Cancel subscription/)
+  })
+
+  it('Premium for life never offers a plan, even if a plan is on sale', async () => {
+    subscription = { premium: true, lifetime: true, subscription_status: null, stripe: null, intervals: ['month', 'year'] }
+    await open('account')
+    expect(byTest('account-plan')?.textContent).toBe('Free Premium')
+    expect(byTest('account-plan-month')).toBeNull()
+    expect(byTest('account-plan-year')).toBeNull()
+  })
+
+  it('Premium for life with a live Stripe subscription as well: still the life plan, and Manage to cancel the payments', async () => {
+    subscription = { premium: true, lifetime: true, subscription_status: 'active', stripe: { status: 'active', currentPeriodEnd: '2026-12-20T00:00:00.000Z', cancelAtPeriodEnd: false }, intervals: [] }
+    await open('account')
+    expect(byTest('account-plan')?.textContent).toBe('Free Premium')
+    expect(byTest('account-manage')).toBeTruthy()
+  })
+
   it('Premium with a Stripe subscription: Manage', async () => {
     subscription = { subscription_status: 'active', stripe: { status: 'active', currentPeriodEnd: '2026-11-05T00:00:00.000Z', cancelAtPeriodEnd: false } }
     await open('account')
@@ -1009,8 +1038,10 @@ describe('AI credits (Anders, 14 October 2026)', () => {
     return { env, stack }
   }
 
-  it('below 90% used: only AI credits, its percentage and bar; no Top up row', () => {
-    for (const used of [0, 0.5, 0.89]) {
+  // Top up from 50% used (Anders, 9 Dec 2026, owner round 1; 90% before): the new reader's t menu row "62% ›" opens
+  // these cards, which must then offer it.
+  it('below 50% used: only AI credits, its percentage and bar; no Top up row', () => {
+    for (const used of [0, 0.3, 0.49]) {
       const { stack } = youOnly({ allowance: allowance(used) })
       expect(byTest('you-ai-credits')?.textContent).toContain(`${Math.round(used * 100)}% ${CARDS_COPY.usedThisMonth}`)
       expect(byTest('you-top-up')).toBeNull()
@@ -1020,8 +1051,8 @@ describe('AI credits (Anders, 14 October 2026)', () => {
     }
   })
 
-  it('at 90% and at 100%: Top up, "or wait until" the reset date, and the existing top-up menu', () => {
-    for (const used of [0.9, 1]) {
+  it('from 50% to 100%: Top up, "or wait until" the reset date, and the existing top-up menu', () => {
+    for (const used of [0.5, 0.62, 0.9, 1]) {
       const { stack } = youOnly({ allowance: allowance(used) })
       const topUp = byTest('you-top-up')!
       expect(topUp.textContent).toBe(`${CARDS_COPY.topUp}${CARDS_COPY.orWaitUntil('13 Nov')}`)
@@ -1077,6 +1108,27 @@ describe('AI credits (Anders, 14 October 2026)', () => {
     const resets = byTest('you-ai-resets')!
     expect(resets.textContent).toBe(CARDS_COPY.resets(dayMonthShort(view.resetsAt)))
     if (new Date(view.resetsAt!).getTimezoneOffset() <= 0) expect(resets.textContent).toBe('Resets 14 Nov')
+    expect(byTest('you-get-premium')).toBeNull()
+    stack.closeAll()
+  })
+
+  it('Premium for life sees what Premium sees: Top up from half the month used, never Get Premium', () => {
+    for (const used of [0.3, 0.62, 0.95]) {
+      const premium = youOnly({ plan: 'premium', allowance: allowance(used) })
+      const premiumRows = [byTest('you-top-up')?.textContent ?? null, byTest('you-get-premium')]
+      expect(Boolean(premiumRows[0])).toBe(used >= 0.5)
+      premium.stack.closeAll()
+      const life = youOnly({ plan: 'premium', lifetime: true, allowance: allowance(used) })
+      expect([byTest('you-top-up')?.textContent ?? null, byTest('you-get-premium')]).toEqual(premiumRows)
+      expect(byTest('you-get-premium')).toBeNull()
+      expect(top().textContent).toContain('Free Premium')
+      life.stack.closeAll()
+    }
+  })
+
+  it('a free reader between 50% and 90% used is offered neither Top up nor Get Premium (Get Premium stays at 90%)', () => {
+    const { stack } = youOnly({ plan: 'free', intervals: ['month', 'year'], allowance: allowance(0.62) })
+    expect(byTest('you-top-up')).toBeNull()
     expect(byTest('you-get-premium')).toBeNull()
     stack.closeAll()
   })
@@ -1648,5 +1700,53 @@ describe('a reader\'s profile shows at once and answers a tap at once (21 Octobe
     await flush()
     expect(byTest('profile-follow')?.textContent).toBe('Friends')
     expect(top().querySelector('.tc-status')?.textContent).toBe(CARDS_COPY.actionFailed)
+  })
+})
+
+describe('an account that never set up a profile (Anders, 24 Nov 2026: option B)', () => {
+  const never = () => ownProfile({ name: 'Reader', handle: 'reader4780', visibility: 'only_me', effectiveVisibility: 'only_me', onLeaderboard: false, setUp: false, socialEnabled: false, needsSetup: true, setUpBeforeFindable: false })
+
+  it('You shows no profile, leaderboard, Find readers or requests; Your reading, AI settings and Settings stay', async () => {
+    profile = never()
+    await open('you')
+    expect(top().dataset.card).toBe('you')
+    for (const id of ['you-leaderboard', 'you-find', 'you-requests', 'you-name', 'you-background', 'you-leaderboard-skeleton', 'you-find-skeleton']) expect(byTest(id), id).toBeNull()
+    // The account's own name, not the profile's; the picture cannot be changed.
+    expect(top().querySelector('.tc-nm')?.textContent).toContain('Anders')
+    expect(top().querySelector('.tc-nm')?.textContent).not.toContain('Reader')
+    expect((byTest('you-picture') as HTMLButtonElement).disabled).toBe(true)
+    expect(byTest('you-picture')!.querySelector('.tc-cam')).toBeNull()
+    expect(byTest('you-reading')).toBeTruthy()
+    expect(byTest('you-settings')).toBeTruthy()
+  })
+
+  it('Settings keeps account, Premium, reading emails and languages, without the profile section', async () => {
+    profile = never()
+    await open('settings')
+    expect(top().dataset.card).toBe('settings')
+    for (const id of ['settings-visibility', 'settings-show-reading', 'settings-show-time', 'settings-leaderboard', 'info-profile', 'info-leaderboard']) expect(byTest(id), id).toBeNull()
+    for (const id of ['settings-language-en', 'settings-new-books', 'settings-reading-emails', 'settings-account', 'settings-sign-out']) expect(byTest(id), id).toBeTruthy()
+    click(byTest('settings-language-da'))
+    await flush()
+    expect(posts.filter(post => post.url === '/api/profile').map(post => Object.keys(post.body))).toEqual([['readingLanguages']])
+  })
+
+  it('an old Leaderboard or Find readers link opens You instead', async () => {
+    profile = never()
+    await open('leaderboard')
+    expect(top().dataset.card).toBe('you')
+    closeAccountCards()
+    // Known on this device now: not opened at all.
+    await open('find')
+    expect(top().dataset.card).toBe('you')
+    expect(document.querySelectorAll('.tc-card').length).toBe(1)
+  })
+
+  it('a profile set up before keeps every row', async () => {
+    await open('you')
+    for (const id of ['you-leaderboard', 'you-find', 'you-background']) expect(byTest(id), id).toBeTruthy()
+    expect((byTest('you-picture') as HTMLButtonElement).disabled).toBe(false)
+    click(byTest('you-settings'))
+    expect(byTest('settings-visibility')).toBeTruthy()
   })
 })

@@ -27,16 +27,17 @@
   const storedFields = theme => theme === 'white' ? { theme: 'light', paper: 'white', darkMode: false } : { theme, paper: undefined, darkMode: theme === 'dark' };
 
   function parse(raw) { try { const v = JSON.parse(raw || 'null'); return v && typeof v === 'object' ? v : null } catch { return null } }
-  // The stored theme for this layout, as labPrefs.ts reads it ('system' when none is stored).
+  // The stored theme for this layout, as labPrefs.ts reads it: Light when none is stored (30 Nov 2026; was System,
+  // which opened a new reader's PDF dark on a dark device). A stored 'system' still follows the device.
   function storedTheme(raw, layout) {
     const src = parse(raw);
-    if (!src) return 'system';
+    if (!src) return 'light';
     if (src.version === 2 && src.shared && typeof src.shared === 'object') {
       const a = src[layout === 'phone' ? 'phone' : 'desktop'];
-      return a && isTheme(a.theme) ? themeOf(a) : 'system';
+      return a && isTheme(a.theme) ? themeOf(a) : 'light';
     }
     if (isTheme(src.theme)) return themeOf(src);
-    return Object.keys(src).length ? (src.darkMode === true ? 'dark' : 'light') : 'system';
+    return src.darkMode === true ? 'dark' : 'light';
   }
   // The theme the viewer paints: 'light' | 'book' | 'dark' | 'eink'.
   function resolveTheme(raw, layout, systemDark, eink) {

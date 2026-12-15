@@ -21,6 +21,8 @@ import { isEditionWithheld } from '../../data/withheldEditions'
 import { SERIES_MAX_CARDS, buildPassage, isValidShareRange, type ShareContent, type ShareFormat, type ShareLook, type ShareOptions, type ShareRange } from '../../share/shareLayout'
 import type { Book } from '../../types'
 import { createBookRetrieval, type AssetsBinding } from '../lib/bookRetrieval'
+import { bookPageEntry, chapterPageEntry } from '../lib/chapterPages'
+import { isFirstScene, scenePageForChapter } from '../lib/scenePages'
 import { htmlEscape } from '../lib/html'
 import { jsonResponse } from '../lib/responses'
 import { privateToCountry, regionRefusalJson, regionRefusalPage, type ShareRegion } from '../lib/regionGate'
@@ -167,6 +169,19 @@ function readerHref(record: Pick<ShareRecord, 'id' | 'bookId' | 'editionKey' | '
   return `/reader?${params}`
 }
 
+/**
+ * The public page of the quoted passage, which crawlers can follow (Anders, 10 Dec 2026): /reader is robots-blocked,
+ * so the link names /read/{book}/act-N-scene-M or /read/{book}/chapter-N, and the book page for the book's first
+ * chapter or scene (its canonical). A book with no public pages keeps the reader's address. People still go straight
+ * to the passage in the reader (share-open.js reads `data-reader`).
+ */
+export function publicPassageHref(bookId: string, chapter: number): string | null {
+  const scene = scenePageForChapter(bookId, chapter)
+  if (scene) return isFirstScene(bookId, scene.slice(scene.lastIndexOf('/') + 1)) ? `/read/${bookId}` : scene
+  if (chapterPageEntry(bookId, chapter)) return chapter === 1 ? `/read/${bookId}` : `/read/${bookId}/chapter-${chapter}`
+  return bookPageEntry(bookId) ? `/read/${bookId}` : null
+}
+
 function excerpt(text: string, max = 110): string {
   if (text.length <= max) return text
   const cut = text.slice(0, max)
@@ -189,6 +204,7 @@ export function shareLinkPage(input: { origin: string; record: ShareRecord; text
   const description = `${input.bookTitle}, ${input.author} · ${input.chapterLabel}${licence ? ` · ${licence}` : ''}`
   const og = `${url}/og.png`
   const href = readerHref(record)
+  const link = publicPassageHref(record.bookId, record.chapterNumber) ?? href
   const e = htmlEscape
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
     + `<title>${e(title)} — ${e(input.bookTitle)}</title>`
@@ -204,7 +220,7 @@ export function shareLinkPage(input: { origin: string; record: ShareRecord; text
       ? `<blockquote>${input.quote.map(paragraph => `<p>${e(paragraph)}</p>`).join('')}</blockquote>`
       // The page image has a fixed size; the quote card's height follows its text.
       : `<img src="${e(`${url}/image.png`)}" alt="${e(title)}"${record.context ? ` width="${record.format === 'phone' ? 1080 : 1600}" height="${record.format === 'phone' ? 1350 : 1000}"` : ''}>`)
-    + `<a href="${e(href)}">${e(input.bookTitle)}</a>`
+    + `<a href="${e(link)}">${e(input.bookTitle)}</a>`
     + (input.credit || input.licence
       ? `<p class="credit">${e([input.author, input.chapterLabel, input.credit].filter(Boolean).join(' · '))}`
         + (input.licence ? `<br>${e(input.licence.attribution)}, <a href="${e(input.licence.licenceUrl)}" rel="license noopener">${e(input.licence.licence)}</a>` : '')

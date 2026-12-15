@@ -40,10 +40,14 @@ import {
   type LabPlaybackSkip,
 } from './labAsk'
 import { useReadingAngle } from './labReadingAngle'
-import { readAiSettings, withAiPrefs } from './labAiPrefs'
+import { readAiSettings, useAiSettings, withAiPrefs } from './labAiPrefs'
+import { aiReplyLanguage } from '../aiSettings'
+import { resolveReplyLanguage } from '../companion/replyLanguage'
 import {
   LabChatError,
-  labChatErrorType,
+  aiRestingCause,
+  labChatErrorFrom,
+  isGuestAiCause,
   readAnthropicResponse,
 } from './labCompanion'
 import { buildLabReadingTrail, openingLineOf, recordTrailVisit, type LabReadingTrailEntry, type LabTrailVisit } from './labReadingTrail'
@@ -97,6 +101,44 @@ export const LAB_CHAT_REFRESH_DEBOUNCE_MS = 400
  * own upstream waits at 30 s, which is too long to stare at a skeleton.
  */
 export const EXPLAIN_STALL_MS = 20_000
+/** A speculative Explain dropped by a closed bar is given up after this grace, unless the same words are selected again. */
+export const EXPLAIN_DISCARD_GRACE_MS = 2_000
+/** An Explain answer is reused for the same passage this long after it was asked for. */
+const EXPLANATION_REUSE_MS = 60_000
+/** Passages whose Explain answers are held at once (the oldest answered go first). */
+const EXPLANATIONS_HELD = 8
+
+interface ExplanationEntry {
+  time: number
+  text: string
+  promise: Promise<string>
+  listeners: Set<(text: string) => void>
+  speculative: boolean
+  abort: AbortController
+  settled: boolean
+  discardTimer?: ReturnType<typeof setTimeout>
+}
+
+/**
+ * What makes two Explain calls the same request: who asks, with which settings, about which words of which paragraph of
+ * which chapter and edition, for which action. Not the paragraph array: the callers each hold their own copy of the
+ * chapter (the selection's, the reader's, the card's), and the answer is about the same words either way.
+ */
+export function explanationKey(input: {
+  viewerId: string | null | undefined
+  readingAngle: string | undefined
+  aiSettings: unknown
+  bookId: string
+  chapterNumber: number | undefined
+  editionKey: string
+  paragraphIndex: number
+  text: string
+  intent?: string
+  quiz?: unknown
+}): string {
+  return JSON.stringify([input.viewerId ?? null, COMPANION_MODEL, input.readingAngle ?? null, input.aiSettings, input.bookId, input.chapterNumber ?? null,
+    input.editionKey, input.paragraphIndex, input.text.replace(/\s+/g, ' ').trim(), input.intent ?? null, input.quiz ?? null])
+}
 
 function nextId() {
   return `lab_ask_${Date.now()}_${++labAskId}`
@@ -107,6 +149,8 @@ export interface LabAskAttachment {
   sourceLocation?: { chapterNumber: number; chapterLabel: string; paragraphIndex: number }
   /** null starts ordinary chat; a string continues an existing saved discussion. */
   conversationId?: string | null
+  /** An Ask: start its own conversation, so earlier chat is neither shown nor sent as context (Anders, 1 Dec 2026). */
+  fresh?: boolean
   highlightedText?: string
   onAccepted?: () => void
   /** The picture to send with the question (signed in only), drawn as the companion takes pictures. */
@@ -361,6 +405,27 @@ export function useLabAsk(options: UseLabAskOptions) {
     if (!decision.allowed) optionsRef.current.onAccountPrompt?.({ action, text })
     return decision.allowed
   }, [signedIn])
+  // Cards whose account copy is not confirmed yet, by card id (NEW-BEHAVIOUR N-36, INTERACTION R-116). A card the
+  // device holds but whose account commit failed is "kept on this device only" (the new reader says so under the
+  // card) until a later commit or sync holds it. Reading only: nothing here changes what is written or when.
+  const accountPendingCardsRef = useRef(new Map<string, { bookId: string; viewerId: string; conversation: ChatConversation }>())
+  const [accountFailedCards, setAccountFailedCards] = useState<ReadonlySet<string>>(() => new Set())
+  const settleAccountCards = useCallback((bookId: string, viewer: string, conversations: ChatConversation[], outcome: 'held' | 'failed') => {
+    const touched: string[] = []
+    for (const [cardId, entry] of accountPendingCardsRef.current) {
+      if (entry.bookId !== bookId || entry.viewerId !== viewer) continue
+      if (!sameChatConversations(mergeChatConversations(conversations, [entry.conversation]), conversations)) continue
+      if (outcome === 'held') accountPendingCardsRef.current.delete(cardId)
+      touched.push(cardId)
+    }
+    if (!touched.length) return
+    setAccountFailedCards(prev => {
+      if (outcome === 'failed' ? touched.every(id => prev.has(id)) : !touched.some(id => prev.has(id))) return prev
+      const next = new Set(prev)
+      for (const id of touched) { if (outcome === 'failed') next.add(id); else next.delete(id) }
+      return next
+    })
+  }, [])
   // Signed in: the same versioned `user_data` row the classic reader
   // writes (commit_user_data with an expected rev). One writer per account.
   const cloudWriter = useMemo(() => {
@@ -369,7 +434,11 @@ export function useLabAsk(options: UseLabAskOptions) {
     if (!cloud) return null
     const writer = createLabChatCloudWriter(cloud, undefined, {
       coalesceMs: LAB_CHAT_COMMIT_COALESCE_MS,
+      onCommitFailed: (bookId, conversations) => {
+        if (cloudWriterRef.current === writer) settleAccountCards(bookId, viewerId, conversations, 'failed')
+      },
       onCloudHolds: (bookId, conversations) => {
+        if (cloudWriterRef.current === writer) settleAccountCards(bookId, viewerId, conversations, 'held')
         const failed = failedCardHistoryRef.current
         if (cloudWriterRef.current !== writer || viewerRef.current !== viewerId || chatBookIdRef.current !== bookId
           || failed?.bookId !== bookId || failed.viewerId !== viewerId) return
@@ -378,7 +447,7 @@ export function useLabAsk(options: UseLabAskOptions) {
       },
     })
     return writer
-  }, [viewerId, privateBook])
+  }, [viewerId, privateBook, settleAccountCards])
   const cloudWriterRef = useRef(cloudWriter)
   cloudWriterRef.current = cloudWriter
   // Turns waiting for their shared commit leave with the page: hide, pagehide,
@@ -492,8 +561,19 @@ export function useLabAsk(options: UseLabAskOptions) {
     if (!next.some(item => item.card?.id === card.id && !item.card.gone && item.card.u >= card.u)) return failCardSave('stale-card')
     // An identical in-memory card may be a failed write. Retry persistence
     // instead of reporting success merely because the upsert was a no-op.
-    return storeCardHistory(bookId, next, true)
+    const saved = storeCardHistory(bookId, next, true)
+    const viewer = viewerRef.current
+    const conversation = next.find(item => item.card?.id === card.id)
+    if (saved && viewer && cloudWriterRef.current && conversation) accountPendingCardsRef.current.set(card.id, { bookId, viewerId: viewer, conversation })
+    return saved
   }, [storeCardHistory, failCardSave])
+  /** The new reader's "retry saving" (R-116): the same versioned account write, sent now. */
+  const retryCardAccountSave = useCallback((cardId: string) => {
+    const entry = accountPendingCardsRef.current.get(cardId)
+    const writer = cloudWriterRef.current
+    if (!entry || !writer || entry.viewerId !== viewerRef.current) return
+    writer.push(entry.bookId, entry.bookId === chatBookIdRef.current ? conversationsRef.current : [entry.conversation], { now: true })
+  }, [])
   const revealConversation = useCallback((id: string) => {
     const row = conversationsRef.current.find(item => item.id === id && item.bookId === chatBookIdRef.current)
     if (!row) return null
@@ -647,13 +727,17 @@ export function useLabAsk(options: UseLabAskOptions) {
     return () => { live = false }
   }, [storyBookId])
   const storyChapters = story && story.bookId === storyBookId ? story.chapters : null
+  // Talk answers in the reader's Sprog, resolved against the edition as the Worker does for typed answers.
+  const [aiSettings] = useAiSettings()
+  const replyChoice = aiReplyLanguage(aiSettings)
   // Reference material only: the Tinct prompt itself lives in grokConfig.ts.
   const talkPrompt = useMemo(
     () => buildLabTalkPrompt(askContext,
       (selectedConversationTurns ?? turns).map(turn => ({ ...turn, content: chapterChatHistoryContent(turn) })),
       storyChapters,
+      resolveReplyLanguage(askContext.bookId, askContext.editionKey, replyChoice),
     ),
-    [askContext, selectedConversationTurns, turns, storyChapters],
+    [askContext, selectedConversationTurns, turns, storyChapters, replyChoice],
   )
   const talkReference = talkPrompt.reference
   const tinctVoiceTools = useTinctVoiceTools(options.voiceToolAdapter)
@@ -893,7 +977,7 @@ export function useLabAsk(options: UseLabAskOptions) {
     const requestBookId = chapterRequest?.action.bookId ?? retry?.userTurn.bookId ?? chatBookIdRef.current
     if (!text || sendingRef.current || requestBookId !== chatBookIdRef.current) return
     let requestConversationId = (retry ? retry.userTurn.conversationId : attachment?.conversationId !== undefined ? attachment.conversationId : optionsRef.current.conversationId) ?? null
-    const startConversation = !retry && !requestConversationId && !!attachment?.sourceLocation
+    const startConversation = !retry && !requestConversationId && (!!attachment?.sourceLocation || !!attachment?.fresh)
     if (startConversation) requestConversationId = `conv_${nextId()}`
     const discussion = requestConversationId ? conversationsRef.current.find(row => row.id === requestConversationId && row.bookId === requestBookId) : null
     const visibleContext = askContextNow([])
@@ -963,7 +1047,10 @@ export function useLabAsk(options: UseLabAskOptions) {
     if (!retry) attachment?.onAccepted?.()
     setNotice(null)
 
-    const fail = (message: string, detail?: { type: string; status?: number; attempts?: number; partial?: boolean }) => {
+    // Signed in or not, for the failure event: the session as this send began, then the token it resolved.
+    let signedIn = Boolean(options.authToken !== undefined ? options.authToken : sessionToken)
+    // Codes only, never message text: `resting_cause` is the server's closed list (aiSpend.ts AI_RESTING_CAUSES).
+    const fail = (message: string, detail?: { type: string; status?: number; attempts?: number; partial?: boolean; restingCause?: string | null }) => {
       if (!stillHere()) return
       setNotice(message)
       setFailedTyped({ text, chapterRequest, context: requestContext, userTurn, attachment: attachment ?? retry?.attachment })
@@ -974,6 +1061,8 @@ export function useLabAsk(options: UseLabAskOptions) {
         http_status: detail.status ?? null,
         attempts: detail.attempts ?? 1,
         had_partial_answer: detail.partial === true,
+        resting_cause: detail.restingCause ?? null,
+        signed_in: signedIn,
       }, viewerId)
     }
     // The reading trail and any personal-history evidence are read-only and do
@@ -990,10 +1079,11 @@ export function useLabAsk(options: UseLabAskOptions) {
       let chapterTarget: string[] | undefined
       if (chapterRequest) {
         try { chapterTarget = await loadChapterChatTarget(chapterRequest) }
-        catch { fail('Couldn’t load the chapter. Please try again.'); return }
+        catch { fail('Couldn’t load the chapter. Please try again.', { type: 'chapter_load' }); return }
       }
       if (!stillHere()) return
       const authToken = await resolveLabVoiceToken({ override: options.authToken, sessionToken, readSession: readSupabaseAccessToken })
+      signedIn = Boolean(authToken)
       if (!stillHere()) return
       // A card can be saved immediately before send, ahead of React rendering.
       // Use the same current-writer snapshot captured with this request’s source.
@@ -1080,12 +1170,14 @@ export function useLabAsk(options: UseLabAskOptions) {
             return
           }
           if (!response.ok) {
-            const data = await response.json().catch(() => ({})) as { error?: { message?: string; type?: string } | string }
+            const data = await response.json().catch(() => ({})) as { error?: { message?: string; type?: string; cause?: string } | string }
             const type = typeof data.error === 'object' && data.error?.type ? data.error.type : `http_${response.status}`
-            const message = type === 'ai_resting' ? LAB_COPY.aiResting
+            const restingCause = type === 'ai_resting' ? aiRestingCause(data) : null
+            // A spent guest day asks the guest to sign in; a provider pause stays "AI is resting".
+            const message = type === 'ai_resting' ? (isGuestAiCause(restingCause) && !authToken ? LAB_COPY.guestAiUsedUp : LAB_COPY.aiResting)
               : typeof data.error === 'string' ? data.error : data.error?.message || LAB_COPY.askUnavailable
             if (attempt === 1 && (response.status === 502 || response.status === 504)) { firstFailureType = type; continue }
-            fail(message, { type, status: response.status, attempts: attempt })
+            fail(message, { type, status: response.status, attempts: attempt, restingCause })
             return
           }
           rawReply = await readAnthropicResponse(response, (next) => {
@@ -1204,7 +1296,7 @@ export function useLabAsk(options: UseLabAskOptions) {
         window.setTimeout(() => optionsRef.current.onResumeListen?.(), 0)
       }
     } catch (error) {
-      fail(error instanceof LabChatError ? error.message : LAB_COPY.askUnavailable)
+      fail(error instanceof LabChatError ? error.message : LAB_COPY.askUnavailable, { type: 'client_error' })
     } finally {
       sendingRef.current = false
       setTypedLoading(false)
@@ -1230,14 +1322,34 @@ export function useLabAsk(options: UseLabAskOptions) {
     for (const turn of added) recordTurn({ ...turn, timestamp: turn.timestamp!, source: 'text', isComplete: true }, chapterNumber, paragraphIndex)
   }, [recordTurn])
 
-  const explanationRef = useRef<{ key: string; time: number; text: string; promise: Promise<string>; listeners: Set<(text: string) => void>; speculative: boolean; abort: AbortController } | null>(null)
+  /**
+   * Explain answers by passage (read-through 2, bug C: one Explain sent two or three paid requests). Every call for the
+   * same passage and action joins the request already made for it, in flight or answered in the last minute, whichever
+   * path built it (the speculation on a settled selection, the popup's, the card's): the key names the passage by book,
+   * chapter, edition, paragraph and words, not by the paragraph array each caller happens to hold. Several passages
+   * can be held at once, so a second selection no longer pushes the first out.
+   */
+  const explanationsRef = useRef(new Map<string, ExplanationEntry>())
   /** Drop a prefetch nobody asked to see: the popup closed on Highlight,
-   *  Copy or a dismiss. A fetch the reader did open is left to finish. */
+   *  Copy or a dismiss. A fetch the reader did open is left to finish, and an
+   *  answer already in is kept for a reselection of the same words. The fetch
+   *  is given up only after a short grace, so selecting the same words again
+   *  (the bar closed and reopened around a selection) joins it instead of
+   *  asking afresh. */
   const discardSpeculativeExplanation = useCallback(() => {
-    const entry = explanationRef.current
-    if (!entry || !entry.speculative) return
-    entry.abort.abort()
-    explanationRef.current = null
+    const entries = explanationsRef.current
+    for (const [key, entry] of entries) {
+      if (!entry.speculative || entry.settled || entry.discardTimer) continue
+      entry.discardTimer = setTimeout(() => {
+        entry.discardTimer = undefined
+        if (!entry.speculative || entry.settled) return
+        entry.abort.abort()
+        if (entries.get(key) === entry) entries.delete(key)
+      }, EXPLAIN_DISCARD_GRACE_MS)
+    }
+  }, [])
+  useEffect(() => () => {
+    for (const entry of explanationsRef.current.values()) clearTimeout(entry.discardTimer)
   }, [])
   const explainSelection = useCallback(async (input: {
     text: string
@@ -1255,6 +1367,8 @@ export function useLabAsk(options: UseLabAskOptions) {
      */
     intent?: 'define' | 'simplify' | 'factcheck' | 'counterpoint' | 'quiz' | 'quiz_check'
     quiz?: { question: string; expected: string; why?: string; answer: string; turns?: import('../companion/companionRequest').QuizTurn[] }
+    /** The stream's status lines before the answer's first word (the new reader's wait line, M-28). Optional; today's reader passes none. */
+    onStatus?: (text: string) => void
   }, onDelta: (text: string) => void): Promise<string> => {
     const text = input.text.trim()
     const textless = input.intent === 'quiz' || input.intent === 'quiz_check'
@@ -1266,9 +1380,14 @@ export function useLabAsk(options: UseLabAskOptions) {
     if ((!text && !textless) || (input.speculative && !signedIn)) throw new LabChatError('unavailable')
     const requestBookId = chatBookIdRef.current
     const requestChapter = input.chapterNumber ?? optionsRef.current.chapterNumber
-    const key = JSON.stringify([viewerId, COMPANION_MODEL, labReadingAngle(requestBookId), readAiSettings(), requestBookId, requestChapter, input.editionKey, input.paragraphIndex, input.paragraphs, text, input.intent, input.quiz])
-    const cached = explanationRef.current
-    if (cached?.key === key && Date.now() - cached.time < 60_000) {
+    const key = explanationKey({ viewerId, readingAngle: labReadingAngle(requestBookId), aiSettings: readAiSettings(), bookId: requestBookId, chapterNumber: requestChapter, editionKey: input.editionKey, paragraphIndex: input.paragraphIndex, text, intent: input.intent, quiz: input.quiz })
+    const entries = explanationsRef.current
+    for (const [held, entry] of entries) if (entry.settled && Date.now() - entry.time >= EXPLANATION_REUSE_MS) entries.delete(held)
+    const cached = entries.get(key)
+    if (cached && (!cached.settled || Date.now() - cached.time < EXPLANATION_REUSE_MS)) {
+      // The same words asked again: the pending discard (the bar closed and reopened) is called off.
+      clearTimeout(cached.discardTimer)
+      cached.discardTimer = undefined
       // The reader asked for it: this is the moment the action is charged,
       // whether or not the answer was already fetched on speculation.
       if (!input.speculative && cached.speculative) {
@@ -1283,9 +1402,21 @@ export function useLabAsk(options: UseLabAskOptions) {
     // never charged. Only a tap on Explain goes through the gate.
     if (!input.speculative && !gateAiAction('chat')) throw new LabChatError('unavailable')
     if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new LabChatError('unavailable')
-    if (explanationRef.current?.speculative) explanationRef.current.abort.abort()
-    const entry = { key, time: Date.now(), text: '', promise: Promise.resolve(''), listeners: new Set([onDelta]), speculative: !!input.speculative, abort: new AbortController() }
-    explanationRef.current = entry
+    // Another passage's speculation nobody opened is given up for this one (the reader has moved on).
+    for (const [held, entry] of entries) {
+      if (!entry.speculative || entry.settled) continue
+      clearTimeout(entry.discardTimer)
+      entry.abort.abort()
+      entries.delete(held)
+    }
+    const entry: ExplanationEntry = { time: Date.now(), text: '', promise: Promise.resolve(''), listeners: new Set([onDelta]), speculative: !!input.speculative, abort: new AbortController(), settled: false }
+    entries.set(key, entry)
+    // Bounded: the oldest answers go first.
+    while (entries.size > EXPLANATIONS_HELD) {
+      const oldest = [...entries].find(([, held]) => held.settled)
+      if (!oldest) break
+      entries.delete(oldest[0])
+    }
     // A request that stops making progress (no headers, no new text) is
     // given up: aborted and rejected, so the card shows Try again and the
     // retry fetches afresh instead of joining the stalled one (15 Oct 2026).
@@ -1331,22 +1462,23 @@ export function useLabAsk(options: UseLabAskOptions) {
             ? { intent: input.intent, context, ...(text && input.intent !== 'quiz_check' ? { selection: text } : {}), ...(input.intent === 'quiz_check' && input.quiz ? { quiz: input.quiz } : {}) }
             : { intent: input.intent === 'define' ? 'define' : 'explain', context, selection: text, ...(input.speculative ? { speculative: true } : {}) } satisfies CompanionRequest),
         }),
-      })
+        // A speculation nobody has opened is asked once: if it fails, the reader's tap asks again (one request, not
+        // two). Once a tap has joined it, it recovers as a tapped Explain does.
+      }, { retry: () => !entry.speculative })
       progress()
-      if (!response.ok) throw new LabChatError(await labChatErrorType(response))
+      if (!response.ok) throw await labChatErrorFrom(response)
       const answer = await readAnthropicResponse(response, value => { progress(); entry.text = value; entry.listeners.forEach(listener => listener(value)) },
-        { requireComplete: !!optionsRef.current.sharedReader })
+        { requireComplete: !!optionsRef.current.sharedReader, ...(input.onStatus ? { onStatus: (status: string) => { progress(); if (!entry.text.trim()) input.onStatus?.(status) } } : {}) })
       // Reject before caching so Try again makes a fresh request.
       if (input.intent === 'define' && !parseContextualLookup(answer)) throw new LabChatError('unavailable')
       return answer
     })()
     work.catch(() => { /* settled through the race below */ })
-    entry.promise = Promise.race([work, stall]).finally(() => clearTimeout(stallTimer))
+    entry.promise = Promise.race([work, stall]).finally(() => { clearTimeout(stallTimer); clearTimeout(entry.discardTimer); entry.discardTimer = undefined })
+    // A failed request is forgotten at once, so Try again (or the tap after a failed speculation) asks afresh.
+    entry.promise.then(() => { entry.settled = true }, () => { if (entries.get(key) === entry) entries.delete(key) })
     try {
       return noteExplained(await entry.promise)
-    } catch (error) {
-      if (explanationRef.current === entry) explanationRef.current = null
-      throw error
     } finally { entry.listeners.clear() }
   }, [askContextNow, gateAiAction, privateBook, sessionToken, signedIn, viewerId])
 
@@ -1366,6 +1498,12 @@ export function useLabAsk(options: UseLabAskOptions) {
     saveCard,
     cardSaveFailure,
     cardAccountSaved: cardAccountSaved && failedCardHistoryRef.current?.viewerId === viewerId && failedCardHistoryRef.current?.bookId === chatBookId,
+    /** The account did not take this card's commit and nothing has held it since (N-36): it is on this device only. */
+    cardAccountFailed: (cardId: string) => {
+      const entry = accountPendingCardsRef.current.get(cardId)
+      return accountFailedCards.has(cardId) && entry?.viewerId === viewerId && entry.bookId === chatBookId
+    },
+    retryCardAccountSave,
     revealConversation,
     deleteCard,
     historyStatus,

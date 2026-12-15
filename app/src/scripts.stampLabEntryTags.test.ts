@@ -147,6 +147,15 @@ describe('stamp-lab-entry-tags', () => {
 })
 
 describe('check-lab-bundle', () => {
+  // The Android build (base './') writes Vite's preload list relative to the importing module (30 Nov 2026: the
+  // signed APK workflow read "./x.js" in assets/ as /x.js and refused a sound bundle).
+  it('reads preload entries relative to the module on the Android build, and to the root on the web build', () => {
+    const android = 'const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./LabMarkdown-1.js","./index-2.css"])))=>i.map(i=>d[i]);'
+    expect(moduleReferences('assets/MarginPreview-0.js', android)).toEqual(['assets/LabMarkdown-1.js', 'assets/index-2.css'])
+    const web = 'const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/LabMarkdown-1.js"])))=>i.map(i=>d[i]);'
+    expect(moduleReferences('assets/MarginPreview-0.js', web)).toEqual(['assets/LabMarkdown-1.js'])
+  })
+
   it('reads static, side-effect, dynamic, URL and preload-list imports, resolved against the module', () => {
     const source = 'import{a}from"../assets/a-1.js";import"../assets/b-2.js";import("./c.js?v=1");new URL("../assets/w-3.mjs",import.meta.url);'
       + 'const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/d-4.js","assets/e-5.css"])))=>i.map(i=>d[i]);const t="see from \\"ws\\""'

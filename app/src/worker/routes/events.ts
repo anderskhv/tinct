@@ -47,6 +47,8 @@ export const FUNNEL_EVENT_NAMES = new Set<string>([
   'ai_first_use', 'anon_limit_reached', 'signup_started', 'signup_completed',
   'member_ai_use', 'checkout_started', 'checkout_completed',
   'book_intro_viewed', 'audio_failed', 'audio_slow_start', 'talk_failed',
+  // A signed-out reader's listening trial (lab/useLabListenTrial.ts): its start and its end at five minutes.
+  'listen_trial_started', 'listen_trial_ended',
   'share_sheet_opened', 'share_created', 'share_completed', 'share_link_opened', 'share_link_signup',
   'cards_open_failed', 'cards_open_stuck',
   // The PDF reader's margin: a card whose request or drawing failed in the page (reader.js reportCardError;
@@ -55,8 +57,17 @@ export const FUNNEL_EVENT_NAMES = new Set<string>([
   // A static scene page (/read/{bookId}/{scene}) handing over to the reader: the action and the scene, never the
   // passage or question.
   'scene_handoff',
+  // The save-your-place box for signed-out readers (lab/labSavePlace.ts): where it was (`moment`: chapter_end or
+  // return) and the chapters of the book finished on the device, nothing else.
+  'save_place_prompt_shown', 'save_place_prompt_clicked',
 ])
 const SOCIAL_EVENTS = new Set<string>(SOCIAL_EVENT_NAMES)
+
+/**
+ * signup_completed's `entry`: what opened the sign-in sheet (lab/signInEntry.ts; Anders, 24 Nov 2026).
+ * One of these three words or nothing: never free text, never anything about the reader.
+ */
+export const SIGNUP_ENTRIES = new Set<string>(['save_place', 'listen', 'general'])
 
 export const EVENTS_MAX_BODY_BYTES = 16_384
 export const EVENTS_MAX_BATCH = 20
@@ -142,6 +153,7 @@ export function buildAnalyticsRows(body: unknown, userAgent: string, userId: str
     const props = cleanProps(item.props)
     // `internal` is only ever true: a stray false or string never marks or unmarks a row.
     delete props.internal
+    if (item.name === 'signup_completed' && 'entry' in props && !SIGNUP_ENTRIES.has(String(props.entry))) delete props.entry
     const internal = options.internal === true || (item.props as { internal?: unknown } | null | undefined)?.internal === true
     const mark = internal ? { internal: true } : {}
     const common = {

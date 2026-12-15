@@ -15,7 +15,9 @@
  */
 const LIBRARY_BASE = '/lab/library_2/'
 const PUBLIC_ASSET = /^\/(?:lab|omarchy|assets|covers)\/[A-Za-z0-9/_.-]+(?:\?v=[A-Za-z0-9_.-]+)?$/
-const PUBLIC_IMAGE = /^\/(?:lab\/library_2\/assets|covers)\/[A-Za-z0-9/_-]+\.(?:jpg|png|webp)$/i
+const PUBLIC_IMAGE = /^\/(?:lab\/library_2\/assets|covers)\/[A-Za-z0-9/_@-]+\.(?:jpg|png|webp)$/i
+/** The only query an image URL may carry: the covers' version tag (book-cover.js COVER_ART_TAG). */
+const IMAGE_TAG = /^\?v=[A-Za-z0-9_.-]+$/
 
 /** The URLs the library page loads: its modulepreloads, stylesheets and scripts, resolved against its base. */
 export function libraryPageAssets(html: string): string[] {
@@ -53,7 +55,7 @@ function publicImage(value: unknown): string | null {
   if (typeof value !== 'string') return null
   try {
     const url = new URL(value, location.origin + LIBRARY_BASE)
-    return url.origin === location.origin && !url.search && PUBLIC_IMAGE.test(url.pathname) ? url.pathname : null
+    return url.origin === location.origin && (!url.search || IMAGE_TAG.test(url.search)) && PUBLIC_IMAGE.test(url.pathname) ? url.pathname + url.search : null
   } catch {
     return null
   }

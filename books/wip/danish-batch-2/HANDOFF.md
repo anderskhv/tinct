@@ -44,3 +44,7 @@ Dialogue »…« with ›…‹ inside; spaced ` — `; Mr./Mrs./Miss/Sir/Lady/L
 - Each packet's remaining style notes (stiff phrasings, long sentences) are in the scratch results and were not acted on.
 - No onboarding, characters, or audio for Danish. These editions are text only.
 - The ten books' English packages (taxonomy, onboarding, integration) are unchanged.
+
+## Integration correction, 30 Nov 2026
+
+- `sense-and-sensibility-modern-da.json`, chapter 44, paragraph 35 (Willoughby): the English stresses *I* and *she* ("because _I_ was dissolute, _she_ must be a saint"); the Danish had lost the second. Restored as "at _hun_, fordi _jeg_ var udsvævende". No other change. SHA-256 `6120dd8f823fc02496950863a0dcade09e463238a03db8535657981fcdce13e5` → `c5b343234b0addb88c888bc0cdcbb7e0395a48ce887bc495e1d31936ebb2d9a9` (SHA256SUMS.txt updated).

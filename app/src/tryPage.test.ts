@@ -34,11 +34,12 @@ describe('/about is the Try page, and /try redirects to it', () => {
     expect(response.headers.get('Cache-Control')).toBe('public, max-age=300, stale-while-revalidate=86400')
     expect(response.headers.get('Content-Security-Policy')).toContain("script-src 'self'")
     const html = await response.text()
-    expect(html).toContain('<h1 class="try-headline">Read and listen anywhere, with help always at hand.</h1>')
+    expect(html).toContain('<h1 class="try-headline">No text is beyond you.</h1>')
     expect(page).toContain('<link rel="canonical" href="https://tinct.app/about">')
     expect(page).toContain('<meta property="og:url" content="https://tinct.app/about">')
-    expect(page).toContain('<title>About Tinct — No text is beyond you</title>')
-    expect(page).toContain('<meta property="og:title" content="About Tinct — No text is beyond you">')
+    // The title by search intent since 1 Dec 2026 (SEO audit).
+    expect(page).toContain('<title>Tinct Reading App — Modern Classics, AI Margin Help &amp; Audio</title>')
+    expect(page).toContain('<meta property="og:title" content="Tinct Reading App — Modern Classics, AI Margin Help &amp; Audio">')
     expect(page.match(/<h1\b/g)).toHaveLength(1)
   })
 
@@ -61,8 +62,8 @@ describe('/about is the Try page, and /try redirects to it', () => {
   })
 
   it('/about is in the sitemap; /try is not in the sitemap, robots.txt or the llms files', () => {
-    expect(readFileSync('public/sitemap.xml', 'utf8')).toContain('<loc>https://tinct.app/about</loc>')
-    for (const file of ['public/sitemap.xml', 'public/robots.txt', 'public/llms.txt', 'public/llms-full.txt']) {
+    expect(readFileSync('public/sitemap-core.xml', 'utf8')).toContain('<loc>https://tinct.app/about</loc>')
+    for (const file of ['public/sitemap.xml', 'public/sitemap-core.xml', 'public/sitemap-priority.xml', 'public/sitemap-chapters.xml', 'public/sitemap-nudansk.xml', 'public/robots.txt', 'public/llms.txt', 'public/llms-full.txt']) {
       expect(readFileSync(file, 'utf8'), file).not.toMatch(/tinct\.app\/try\b|["'(\s]\/try\b/)
     }
   })
@@ -107,7 +108,9 @@ describe('/about content', () => {
   })
 
   it('has the footer of the public pages, with /copyright', () => {
-    for (const href of ['/library', '/privacy', '/terms', 'mailto:contact@tinct.app', '/copyright']) expect(page).toContain(`href="${href}"`)
+    for (const href of ['/read/', '/privacy', '/terms', 'mailto:contact@tinct.app', '/copyright']) expect(page).toContain(`href="${href}"`)
+    // The crawl graph (1 Dec 2026): the library is / (the app) or /read/ (the hub), never /library (noindex).
+    expect(page).not.toMatch(/href="\/library/)
   })
 
   it('never uses mono and keeps sentence case on buttons', () => {
@@ -174,30 +177,27 @@ describe('the reader in demo mode', () => {
 
 })
 
-describe('the reader plays itself (Anders, 19 Nov 2026)', () => {
-  const frames = [...script.matchAll(/\['(\d\d)', (\d), \d+\]/g)].map(match => ({ file: match[1], step: Number(match[2]) }))
-
-  it('shows four steps in the order the frames play them, and asks the visitor to do nothing', () => {
-    const titles = [...script.matchAll(/\{ title: '((?:[^'\\]|\\.)*)'|\{ title: "([^"]+)"/g)].map(match => match[1] ?? match[2])
-    expect(titles).toEqual(['Explain anything', "Read it in today's words", 'Hear it as you read', 'Get the gist in a minute'])
-    expect(page).toContain('<span data-try-title>Explain anything</span>')
-    expect(frames.map(frame => frame.step)).toEqual([...frames.map(frame => frame.step)].sort())
-    expect(new Set(frames.map(frame => frame.step))).toEqual(new Set([0, 1, 2, 3]))
+describe('the interactive reader preview (2 Dec 2026 redesign)', () => {
+  it('shows four active-reading moments and three sample texts (classic, Bible, PDF)', () => {
+    const steps = [...page.matchAll(/data-try-step="(\d)"/g)].map(match => Number(match[1]))
+    expect(steps).toEqual([0, 1, 2, 3])
+    expect(page).toContain('Explain it in the margin.')
+    expect(page).toContain('Argue with it.')
+    expect(page).toContain('Switch to modern English.')
+    expect(page).toContain('Listen in sync, or Talk.')
+    const books = [...page.matchAll(/data-try-book="([a-z]+)"/g)].map(match => match[1])
+    expect(books).toEqual(['meditations', 'romans', 'turing'])
     expect(page).not.toMatch(/data-try-item|data-try-hint|data-try-limit|<iframe/)
   })
 
-  it('has a desktop and a phone frame for every moment it plays', () => {
-    for (const { file } of frames) for (const kind of ['desktop', 'phone']) {
-      expect(statSync(`public/lab/try/frames/${kind}-${file}.webp`).size, `${kind}-${file}`).toBeGreaterThan(1000)
+  it('links the hero and shelf to the library, Meditations, real books and /byob', () => {
+    expect([...page.matchAll(/href="(\/reader\?[^"]+)"/g)].map(match => match[1])).toEqual(['/reader?book=meditations&amp;chapter=1'])
+    expect(page).toContain('href="/" data-try-start>Start reading free</a>')
+    expect(page).toContain('href="/byob"')
+    for (const cover of ['bible', 'odyssey', 'hamlet', 'meditations']) {
+      expect(page).toContain(`/covers/v2/${cover}.webp`)
+      expect(statSync(`public/covers/v2/${cover}.webp`).size, cover).toBeGreaterThan(1000)
     }
-  })
-
-  it('opens Meditations Book 2 from the frames, and the library from its action', () => {
-    expect([...page.matchAll(/href="(\/reader\?[^"]+)"/g)].map(match => match[1])).toEqual(['/reader?book=meditations&amp;chapter=2'])
-    expect(page).toContain('href="/library" data-try-start>Start reading</a>')
-    expect(page).not.toContain('try-closing')
-    expect(page).toContain('<a class="try-pill try-pill--cream try-only-phone" href="/library">Start reading</a>')
-    expect(page).toContain('<a class="try-phone-more" href="#pricing">')
   })
 
   it('calls nothing and scrolls nothing', () => {

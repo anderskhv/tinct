@@ -312,3 +312,22 @@ export function labHighlightGapCssClass(
   if (joinsSavedHighlight && color) parts.push(COLOR_CLASS[color] || 'is-hl-warm')
   return parts.join(' ')
 }
+
+/**
+ * The plain highlight a fresh selection continues across a page boundary, or null (owner, 11 Dec 2026, on a real
+ * iPhone: "you can't highlight across a page boundary"). The selection starts on the first word of the page in view
+ * (`pageStart`), and the highlight ends on the word right before it: the last word of the page before, in the same
+ * paragraph or at the end of the paragraph before. `wordCount` gives a paragraph's number of words.
+ */
+export function labHighlightContinued<T extends Pick<LabHighlight, 'paragraphIndex' | 'fromWord' | 'endParagraphIndex' | 'toWord'>>(
+  marks: readonly T[],
+  range: LabHighlightRange,
+  pageStart: { paragraphIndex: number; wordIndex: number } | null | undefined,
+  wordCount: (paragraphIndex: number) => number,
+): T | null {
+  if (!pageStart || range.paragraphIndex !== pageStart.paragraphIndex || range.fromWord !== pageStart.wordIndex) return null
+  if (range.paragraphIndex === 0 && range.fromWord === 0) return null
+  return marks.find(mark => range.fromWord > 0
+    ? mark.endParagraphIndex === range.paragraphIndex && mark.toWord === range.fromWord
+    : mark.endParagraphIndex === range.paragraphIndex - 1 && mark.toWord >= wordCount(range.paragraphIndex - 1)) ?? null
+}

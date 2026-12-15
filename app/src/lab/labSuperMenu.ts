@@ -6,7 +6,10 @@
  * and Play already sits in the top bar. No section headers, no sub-labels.
  */
 
-export type LabSuperMenuId = 'librarian' | 'conversation' | 'chat' | 'talk' | 'summarize' | 'catchup' | 'snip' | 'notebook' | 'text' | 'editions' | 'audio' | 'ai' | 'angle' | 'library' | 'account'
+import type { LanguageCode } from '../i18n/languages'
+import { readerText, type ReaderCopyKey } from '../i18n/readerCopy'
+
+export type LabSuperMenuId = 'librarian' | 'conversation' | 'chat' | 'talk' | 'summarize' | 'catchup' | 'snip' | 'notebook' | 'language' | 'text' | 'editions' | 'audio' | 'ai' | 'angle' | 'library' | 'account'
 /** Explain a figure (`snip`) is added by the Original PDF reader itself (PdfOriginalReaderShell), never by labSuperMenuRows. */
 
 export interface LabSuperMenuRow {
@@ -56,28 +59,56 @@ export const LAB_AI_SETTINGS_LABEL = 'AI settings'
  * flow) and says whether this book has one.
  */
 export const LAB_READING_ANGLE_LABEL = 'Reading angle'
-export function readingAngleRow(angle: string): LabSuperMenuRow {
-  return { id: 'angle', label: LAB_READING_ANGLE_LABEL, chevron: true, detail: angle.trim() ? angle.trim() : 'Not set' }
+export function readingAngleRow(angle: string, lang: LanguageCode = 'en'): LabSuperMenuRow {
+  return { id: 'angle', label: readerText(lang, 'menu.readingAngle'), chevron: true, detail: angle.trim() ? angle.trim() : readerText(lang, 'menu.notSet') }
 }
 
-const SETTINGS_ROWS: LabSuperMenuRow[] = [
-  ...LAB_SETTINGS_GROUPS.map((group, index) => ({ id: group.id, label: group.label, chevron: true, ...(index === 0 ? { ruleBefore: true } : {}) })),
-  { id: 'ai', label: LAB_AI_SETTINGS_LABEL, chevron: true },
-]
+/**
+ * Sprog (Danish step 1, Anders 1 Dec 2026): the language of Tinct's answers, for readers who read in a language
+ * besides English (labLanguageNotice.ts decides who). Its own row with a rule before it, ahead of the settings groups,
+ * as on the approved mockup; the detail is the current choice ("Følg bogen", "Dansk", "English"). The label is one of
+ * the fixed Danish strings (i18n/languages.ts REPLY_LANGUAGE_MENU, kept in step by labSuperMenu.test.ts).
+ */
+export const LAB_LANGUAGE_LABEL = 'Sprog'
+export function languageRow(detail: string): LabSuperMenuRow {
+  return { id: 'language', label: LAB_LANGUAGE_LABEL, chevron: true, detail, ruleBefore: true }
+}
+
+/**
+ * Each row's name in the copy table (Danish step 2, i18n/readerCopy.ts). The English column holds the names above
+ * (LAB_SETTINGS_GROUPS, LAB_NOTEBOOK_LABEL, LAB_AI_SETTINGS_LABEL), which reader.js keeps in step with.
+ */
+const ROW_COPY: Partial<Record<LabSuperMenuId, ReaderCopyKey>> = {
+  chat: 'menu.chat', talk: 'menu.talk', summarize: 'menu.summarize', catchup: 'menu.catchUp', notebook: 'menu.notebook',
+  text: 'menu.appearance', editions: 'menu.bookSettings', audio: 'menu.audioSettings', ai: 'menu.aiSettings',
+  angle: 'menu.readingAngle', library: 'menu.library', account: 'menu.profile', snip: 'menu.explainFigure',
+}
+/** A menu row's name in the reader's interface language. */
+export function labSuperMenuLabel(id: LabSuperMenuId, lang: LanguageCode = 'en'): string {
+  const key = ROW_COPY[id]
+  return key ? readerText(lang, key) : ''
+}
+
+function settingsRows(lang: LanguageCode): LabSuperMenuRow[] {
+  return [
+    ...LAB_SETTINGS_GROUPS.map((group, index) => ({ id: group.id, label: labSuperMenuLabel(group.id, lang), chevron: true, ...(index === 0 ? { ruleBefore: true } : {}) })),
+    { id: 'ai', label: labSuperMenuLabel('ai', lang), chevron: true },
+  ]
+}
 
 /**
  * The phone's t menu (iPhone feedback, 20 Oct 2026; the settings groups of 22 Oct): Chat · Talk on one row;
  * Summarize, Catch me up and Notebook (the Contents' highlights and notes); Aa, Book settings and Audio settings;
  * then Library and Profile. The phone has no top-bar Aa or Notebook, so everything is here.
  */
-function phoneRows(privateBook: boolean): LabSuperMenuRow[] {
+function phoneRows(privateBook: boolean, lang: LanguageCode): LabSuperMenuRow[] {
   return [
     { id: 'conversation', label: '', modes: ['chat', 'talk'] },
-    { id: 'catchup', label: 'Catch me up' },
-    { id: 'notebook', label: LAB_NOTEBOOK_LABEL },
-    ...SETTINGS_ROWS,
-    { id: 'library', label: privateBook ? 'Your books' : 'Library', ruleBefore: true },
-    { id: 'account', label: 'Profile', chevron: true },
+    { id: 'catchup', label: labSuperMenuLabel('catchup', lang) },
+    { id: 'notebook', label: labSuperMenuLabel('notebook', lang) },
+    ...settingsRows(lang),
+    { id: 'library', label: privateBook ? readerText(lang, 'menu.yourBooks') : labSuperMenuLabel('library', lang), ruleBefore: true },
+    { id: 'account', label: labSuperMenuLabel('account', lang), chevron: true },
   ]
 }
 
@@ -85,8 +116,12 @@ function phoneRows(privateBook: boolean): LabSuperMenuRow[] {
  * Chapter actions (Catch me up, approved 2026-09-30, sits right under
  * Summarize), the settings groups, then library (phone only) and account.
  */
-export function labSuperMenuRows({ phone = false, privateBook = false, ownPdf = false, sharedReader = false, summarize = false, readingAngle }: {
+export function labSuperMenuRows({ phone = false, privateBook = false, ownPdf = false, sharedReader = false, summarize = false, readingAngle, language, lang = 'en' }: {
   phone?: boolean; privateBook?: boolean; ownPdf?: boolean
+  /** The reader's interface language (i18n/useReaderCopy.ts): the rows' names. English by default. */
+  lang?: LanguageCode
+  /** Sprog's current choice: adds the Sprog row before the settings groups. Absent: no row (an English-only reader). */
+  language?: string
   /** The open book's reading angle ('' for none): adds the Reading angle row after AI settings. Absent: no row. */
   readingAngle?: string
   /**
@@ -97,16 +132,17 @@ export function labSuperMenuRows({ phone = false, privateBook = false, ownPdf = 
   /** Shared source identity; Notebook uses its dedicated desktop button. */
   sharedReader?: boolean
 } = {}): LabSuperMenuRow[] {
-  const all: LabSuperMenuRow[] = phone ? phoneRows(privateBook) : [
+  const all: LabSuperMenuRow[] = phone ? phoneRows(privateBook, lang) : [
     // Match the phone: two explicit actions, with their existing destinations.
     { id: 'conversation', label: '', modes: ['chat', 'talk'] },
-    { id: 'catchup', label: 'Catch me up' },
-    ...SETTINGS_ROWS,
+    { id: 'catchup', label: labSuperMenuLabel('catchup', lang) },
+    ...settingsRows(lang),
     // Desktop has the back arrow at the top left instead of a Library row (2026-10-01).
-    { id: 'account', label: 'Profile', chevron: true, ruleBefore: true },
+    { id: 'account', label: labSuperMenuLabel('account', lang), chevron: true, ruleBefore: true },
   ]
-  const withSummary = summarize ? all.flatMap(row => row.id === 'conversation' ? [row, { id: 'summarize' as const, label: 'Summarize' }] : [row]) : all
-  const rows = readingAngle !== undefined ? withSummary.flatMap(row => row.id === 'ai' ? [row, readingAngleRow(readingAngle)] : [row]) : withSummary
+  const withSummary = summarize ? all.flatMap(row => row.id === 'conversation' ? [row, { id: 'summarize' as const, label: labSuperMenuLabel('summarize', lang) }] : [row]) : all
+  const withAngle = readingAngle !== undefined ? withSummary.flatMap(row => row.id === 'ai' ? [row, readingAngleRow(readingAngle, lang)] : [row]) : withSummary
+  const rows = language !== undefined ? withAngle.flatMap(row => row.id === 'text' ? [languageRow(language), row] : [row]) : withAngle
   // A reader's own book (userBook/): Chat, Talk and Catch me up as for any
   // book (2026-10-08; its recap is built from this device's text, one chapter
   // at a time). Book settings appears only for separate source choices (PDF

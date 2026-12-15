@@ -221,7 +221,7 @@ describe('AI settings on the chapter-notes cards (Summary and Primer)', () => {
 
   it('without settings: the shared card, its prompt, bound and key unchanged', async () => {
     const fetchAnthropic = model(); const c = cache(); const pending: Promise<unknown>[] = []
-    const response = await handleLabChapterNotes(notes({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, { waitUntil: (p: Promise<unknown>) => { pending.push(p) } } as unknown as ExecutionContext, async () => true, { cache: c, fetchAnthropic, reserveGuestSpend: async () => true })
+    const response = await handleLabChapterNotes(notes({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, { waitUntil: (p: Promise<unknown>) => { pending.push(p) } } as unknown as ExecutionContext, async () => true, { cache: c, fetchAnthropic, holdGuestSpend: async () => ({ release: async () => {}, settle: async () => {} }) })
     expect(response.status).toBe(200)
     const [payload] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
     expect(payload.system).toBe(CHAPTER_NOTES_SYSTEM.end)
@@ -234,7 +234,7 @@ describe('AI settings on the chapter-notes cards (Summary and Primer)', () => {
   it('Standard: a shorter card shared by every reader without instructions; a reader with instructions has their own', async () => {
     const run = async (ai: unknown) => {
       const fetchAnthropic = model(); const c = cache(); const pending: Promise<unknown>[] = []
-      const response = await handleLabChapterNotes(notes({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end', ai }), env, { waitUntil: (p: Promise<unknown>) => { pending.push(p) } } as unknown as ExecutionContext, async () => true, { cache: c, fetchAnthropic, reserveGuestSpend: async () => true })
+      const response = await handleLabChapterNotes(notes({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end', ai }), env, { waitUntil: (p: Promise<unknown>) => { pending.push(p) } } as unknown as ExecutionContext, async () => true, { cache: c, fetchAnthropic, holdGuestSpend: async () => ({ release: async () => {}, settle: async () => {} }) })
       const [payload] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
       const beatsOut = ((await response.json()) as { beats: unknown[] }).beats
       await Promise.all(pending)
@@ -266,5 +266,28 @@ describe('AI settings on the chapter-notes cards (Summary and Primer)', () => {
       // A shorter card is still the primer: role in the book first, "How it's built", "Watch for" last.
       expect(system).toMatch(/the first beat is still the chapter's role in its book, the second is still titled "How it's built", and the last is still titled "Watch for"/)
     }
+  })
+})
+
+describe('AI settings: Sprog, the reply language (Danish step 1, 1 Dec 2026)', () => {
+  it('is kept as replyLanguage: Følg bogen is the default and sends nothing; a language rides with every action', () => {
+    expect(normalizeAiSettings({ replyLanguage: 'da' }).replyLanguage).toBe('da')
+    expect(normalizeAiSettings({ replyLanguage: 'en' }).replyLanguage).toBe('en')
+    expect('replyLanguage' in normalizeAiSettings({ replyLanguage: 'book' })).toBe(false)
+    expect('replyLanguage' in normalizeAiSettings({ replyLanguage: 'klingon' })).toBe(false)
+    // The removed "Answer in" (`language`) is still ignored; Sprog is its own field.
+    expect('replyLanguage' in normalizeAiSettings({ language: 'da' })).toBe(false)
+    const danish = { ...defaultAiSettings(), replyLanguage: 'da' as const }
+    expect(aiPrefsForAction(danish, 'explain')).toEqual({ length: 'standard', row: 'explain', replyLanguage: 'da' })
+    expect(aiPrefsForAction(danish, null)).toEqual({ replyLanguage: 'da' })
+    expect(aiPrefsForAction(defaultAiSettings(), null)).toBeUndefined()
+    // A shared card's signature is about length and instructions only: the language goes into keys resolved.
+    expect(aiPrefsSignature({ replyLanguage: 'da' })).toBe('')
+  })
+
+  it('the Worker reads ai.replyLanguage and nothing else as the choice', () => {
+    expect(parseCompanionRequest({ intent: 'ask', context, ai: { replyLanguage: 'da' } })!.ai).toEqual({ replyLanguage: 'da' })
+    expect(parseCompanionRequest({ intent: 'ask', context, ai: { replyLanguage: 'book' } })!.ai).toBeUndefined()
+    expect(parseCompanionRequest({ intent: 'ask', context, ai: { replyLanguage: 'sv' } })!.ai).toBeUndefined()
   })
 })

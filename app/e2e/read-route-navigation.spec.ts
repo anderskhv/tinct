@@ -61,12 +61,13 @@ test.afterAll(async () => {
   await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
 })
 
+// Since 1 Dec 2026 a signed-out /read redirects (301) to /read/, the hub's one address.
 for (const pathname of ['/read', '/read/']) {
-  test(`direct browser navigation to ${pathname} renders the legacy library without redirecting`, async ({ page }) => {
+  test(`direct browser navigation to ${pathname} renders the library hub at /read/`, async ({ page }) => {
     const response = await page.goto(`${origin}${pathname}`, { waitUntil: 'domcontentloaded' })
 
     expect(response?.status()).toBe(200)
-    expect(new URL(page.url()).pathname).toBe(pathname)
+    expect(new URL(page.url()).pathname).toBe('/read/')
     await expect(page.getByRole('heading', { level: 1, name: 'The Library' })).toBeVisible()
   })
 }

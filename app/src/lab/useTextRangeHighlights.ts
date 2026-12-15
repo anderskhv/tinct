@@ -1,5 +1,7 @@
 import { lexicalWords } from './labLookupWord'
+import { CARE_INKS, CARE_INKS_NIGHT, careSeed, careStroke, careStrokeBox } from './careHighlight'
 import { useId, useLayoutEffect, useRef, type RefObject } from 'react'
+import { newReaderMarking } from './newReaderMarkingSeam'
 
 type PaintRect = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom' | 'height'>
 /** Full-sized line fragments; raised verse glyphs do not grow the band. */
@@ -32,7 +34,29 @@ export function highlightSeams(rects: PaintRect[], fontSize: number, pixel = 1):
   })
 }
 
-type Run = { line: Element; color: string; range: Range }
+/**
+ * One run of words in one line element: a saved highlight's (its id), or the selection in progress (`selecting`).
+ * `first` and `last` are its first and last word elements, and `stamps` what they held when the run was taken.
+ */
+type Run = { line: Element; color: string; range: Range; id: string | null; selecting: boolean; first: Element; last: Element; stamps: [string, string] }
+
+/** What a word element holds: which word, which mark, and its text as nodes. A range is bounded by these elements. */
+function wordStamp(word: Element): string {
+  return `${word.getAttribute('data-paragraph-index') ?? word.getAttribute('data-fragment-paragraph')}:${word.getAttribute('data-word-index') ?? word.getAttribute('data-fragment-word')}`
+    + `:${word.getAttribute('data-highlight-id') ?? ''}:${word.childNodes.length}:${word.textContent ?? ''}`
+}
+
+/**
+ * Whether a run still covers the words it was taken over. A range is bounded by word elements, and a reflow (a text
+ * size, a font, an edition, a page laid out again) can keep those elements and give them other words, or other text
+ * nodes: the range then covers what they hold now. Production read-through, 10 Dec 2026, bug 2: after a text size
+ * change on the phone a note's underline lay over "were fabricated, saith tradi-|tion, of the tusks of th", ending
+ * inside a word, while its own words were elsewhere on the page.
+ */
+export function runCurrent(run: Pick<Run, 'first' | 'last' | 'stamps' | 'range'>): boolean {
+  return run.range.startContainer.isConnected && run.range.endContainer.isConnected && run.first.isConnected && run.last.isConnected
+    && wordStamp(run.first) === run.stamps[0] && wordStamp(run.last) === run.stamps[1]
+}
 const COLORS = {
   warm: ['gold', '#f5e6c8', '#5c4a2e'], rose: ['rose', '#f5d0d0', '#5c3030'],
   sage: ['sage', '#cde3b4', '#4a5c2e'], sky: ['sky', '#d0e0f5', '#2e3a5c'],
@@ -50,6 +74,10 @@ type Mounted = {
   runs: Run[]
   layers: HTMLElement[]
   registry: Registry
+  /** The paper the last paint drew for: careful-hand strokes on paper or on Night, or today's flat fills (e-ink). */
+  careful: CarePaper | null
+  /** Takes the runs again from the words on the page and publishes them (when a reflow has left them stale). */
+  rescan: () => void
 }
 
 /**
@@ -75,11 +103,21 @@ export const RANGE_HIGHLIGHT_PREFIX = 'tinct-mark'
 const contributions = new Map<string, Record<string, Range[]>>()
 let sharedStyle: HTMLStyleElement | null = null
 
-/** The rules on `.lab` itself (` `: on every element inside it as well). */
+/** The named highlight of a colour: a saved highlight's, or (`selecting`) the selection in progress. */
+export function rangeHighlightName(color: string, selecting = false): string {
+  return `${RANGE_HIGHLIGHT_PREFIX}-${selecting ? 'sel-' : ''}${color}`
+}
+
+/**
+ * The rules on `.lab` itself (` `: on every element inside it as well). The selection keeps today's flat colour on
+ * every paper. A saved highlight keeps it on e-ink only: on Light, Book, White and Night papers it is drawn as
+ * careful-hand strokes behind the text (paintRanges), so its flat colour is off there (1 Dec 2026).
+ */
 function sharedRules(scope: '' | ' '): string {
   return Object.entries(COLORS).map(([color, [token, light, dark]]) => {
-    const name = `${RANGE_HIGHLIGHT_PREFIX}-${color}`
-    return `.lab${scope}::highlight(${name}){background-color:var(--highlight-${token},${light});color:inherit}.lab.is-night${scope}::highlight(${name}){background-color:var(--highlight-${token},${dark})}`
+    const selection = rangeHighlightName(color, true), saved = rangeHighlightName(color)
+    return `.lab${scope}::highlight(${selection}){background-color:var(--highlight-${token},${light});color:inherit}.lab.is-night${scope}::highlight(${selection}){background-color:var(--highlight-${token},${dark})}`
+      + `.lab${scope}::highlight(${saved}){background-color:transparent;color:inherit}html[data-eink="true"] .lab${scope}::highlight(${saved}){background-color:var(--highlight-${token},${light})}html[data-eink="true"] .lab.is-night${scope}::highlight(${saved}){background-color:var(--highlight-${token},${dark})}`
   }).join('\n')
 }
 
@@ -93,7 +131,7 @@ function inheritsHighlightStyle(): boolean {
     word.textContent = 'x'
     root.append(word)
     document.body.append(root)
-    const shown = getComputedStyle(word, `::highlight(${RANGE_HIGHLIGHT_PREFIX}-warm)`).backgroundColor
+    const shown = getComputedStyle(word, `::highlight(${rangeHighlightName('warm', true)})`).backgroundColor
     root.remove()
     return !!shown && shown !== 'transparent' && shown !== 'rgba(0, 0, 0, 0)'
   } catch {
@@ -113,13 +151,15 @@ function ensureSharedStyle(): void {
   if (!inheritsHighlightStyle()) sharedStyle.textContent = sharedRules(' ')
 }
 
-/** Register the union of every passage's ranges for the colours `colors` (all when omitted). */
-function publish(registry: Registry, colors: readonly string[] = Object.keys(COLORS)): void {
+/** Every named highlight: each colour's saved and selection names. Keys of a passage's ranges are these names. */
+const NAMES = Object.keys(COLORS).flatMap(color => [rangeHighlightName(color), rangeHighlightName(color, true)])
+
+/** Register the union of every passage's ranges for the names `names` (all when omitted). */
+function publish(registry: Registry, names: readonly string[] = NAMES): void {
   const HighlightClass = (globalThis as unknown as { Highlight: new (...ranges: Range[]) => unknown }).Highlight
-  for (const color of colors) {
-    const name = `${RANGE_HIGHLIGHT_PREFIX}-${color}`
+  for (const name of names) {
     const all: Range[] = []
-    for (const ranges of contributions.values()) if (ranges[color]) all.push(...ranges[color])
+    for (const ranges of contributions.values()) if (ranges[name]) all.push(...ranges[name])
     if (all.length) registry.set(name, new HighlightClass(...all))
     else registry.delete(name)
   }
@@ -149,7 +189,7 @@ export function useTextRangeHighlights(ref: RefObject<HTMLElement | null>, layou
     if (!mounted) {
       ensureSharedStyle()
       root.classList.add('has-text-range-highlights')
-      const created: Mounted = { root, observer: null, onReflow: () => {}, frame: 0, signature: '', layoutKey, inputs: null, runs: [], layers: [], registry }
+      const created: Mounted = { root, observer: null, onReflow: () => {}, frame: 0, signature: '', layoutKey, inputs: null, runs: [], layers: [], registry, careful: null, rescan: () => {} }
       // Continued-tail alignment and reflow move the rows: measure them again.
       created.onReflow = () => schedulePaint(created)
       created.observer = typeof ResizeObserver === 'function' ? new ResizeObserver(created.onReflow) : null
@@ -164,59 +204,31 @@ export function useTextRangeHighlights(ref: RefObject<HTMLElement | null>, layou
     // The passage knows precisely which source, page, marks and selected
     // source words can change range membership. Skip even the DOM scan when
     // a popup, transport tick or unrelated reader chrome rerenders it.
-    if (inputs && mounted.layoutKey === layoutKey && mounted.inputs?.length === inputs.length
-      && inputs.every((input, index) => Object.is(input, mounted.inputs![index]))
-      && mounted.runs.every(run => run.range.startContainer.isConnected && run.range.endContainer.isConnected)) return
-    mounted.inputs = inputs ? [...inputs] : null
-    const ranges: Record<string, Range[]> = {}
-    const runs: Run[] = []
-    const signature: string[] = []
-    // Never join separate paragraphs, Compare columns or facing pages.
-    for (const line of root.querySelectorAll('.lab-hearing-line')) {
-      const opening = line.closest('.lab-opening-passage')
-      if (opening && opening !== root) continue
-      let color: string | undefined
-      let range: Range | undefined
-      for (const word of line.querySelectorAll('[data-testid="lab-word"], [data-testid="lab-opening-word"], [data-fragment-word]')) {
-        const saved = Object.keys(COLORS).find(key => word.classList.contains(`is-hl-${key}`))
-        const next = word.classList.contains('is-selecting') ? appliedSelection && saved ? saved : 'warm' : saved
-        if (!next) { color = undefined; range = undefined; continue }
-        const lookup = word.classList.contains('is-selecting') ? word.getAttribute('data-selection-word') : null
-        if (lookup) {
-          const walker = document.createTreeWalker(word, NodeFilter.SHOW_TEXT)
-          let child: Node | null, lexical: Range | undefined
-          while ((child = walker.nextNode())) {
-            const part = lexicalWords(child.textContent || '').find(part => part.text === lookup)
-            if (!part) continue
-            lexical = document.createRange()
-            lexical.setStart(child, part.start); lexical.setEnd(child, part.end)
-            break
-          }
-          if (lexical) {
-            ;(ranges[next] ??= []).push(lexical)
-            runs.push({ line, color: next, range: lexical })
-            signature.push(`lookup:${lookup}:${word.getAttribute('data-paragraph-index')}:${word.getAttribute('data-word-index')}`)
-            color = undefined; range = undefined
-            continue
-          }
-        }
-        if (next !== color || !range) {
-          range = document.createRange()
-          range.setStart(word, 0)
-          ;(ranges[next] ??= []).push(range)
-          runs.push({ line, color: next, range })
-          signature.push('|')
-        }
-        range.setEnd(word, word.childNodes.length)
-        signature.push(`${next}:${word.getAttribute('data-paragraph-index') ?? word.getAttribute('data-fragment-paragraph')}:${word.getAttribute('data-word-index') ?? word.getAttribute('data-fragment-word')}`)
-        color = next
-      }
+    // A change of paper (Night, e-ink) redraws: strokes in paper inks on Light, Book and White, in Night inks on
+    // Night, and fills on e-ink.
+    const careful = carePaper(root)
+    const paperChanged = mounted.careful !== null && mounted.careful !== careful
+    mounted.careful = careful
+    // A reflow that keeps the inputs can still give the words' elements other words (runCurrent): the runs are taken again.
+    const current = mounted
+    current.rescan = () => {
+      const scanned = scanRuns(current.root, appliedSelection)
+      if (scanned.key === current.signature && current.runs.every(runCurrent)) return
+      current.signature = scanned.key
+      current.runs = scanned.runs
+      const before = contributions.get(prefix) ?? {}
+      contributions.set(prefix, scanned.ranges)
+      publish(registry, NAMES.filter(name => before[name]?.length || scanned.ranges[name]?.length))
     }
-    const key = signature.join(',')
-    const current = mounted.runs.every(run => run.range.startContainer.isConnected && run.range.endContainer.isConnected)
+    if (!paperChanged && inputs && mounted.layoutKey === layoutKey && mounted.inputs?.length === inputs.length
+      && inputs.every((input, index) => Object.is(input, mounted.inputs![index]))
+      && mounted.runs.every(runCurrent)) return
+    mounted.inputs = inputs ? [...inputs] : null
+    const { ranges, runs, key } = scanRuns(root, appliedSelection)
+    const isCurrent = mounted.runs.every(runCurrent)
     // Nothing highlighted, before or now: nothing to register or paint.
     if (!runs.length && !mounted.runs.length) return
-    const rangesChanged = key !== mounted.signature || !current
+    const rangesChanged = key !== mounted.signature || !isCurrent
     const layoutChanged = mounted.layoutKey !== layoutKey
     // Popup and narration state can rerender a chapter without moving a single
     // text node. Its painted layers are positioned inside their own lines, so
@@ -226,11 +238,11 @@ export function useTextRangeHighlights(ref: RefObject<HTMLElement | null>, layou
       mounted.runs = runs
       const before = contributions.get(prefix) ?? {}
       contributions.set(prefix, ranges)
-      // Only the colours this passage had or has now change.
-      publish(registry, Object.keys(COLORS).filter(color => before[color]?.length || ranges[color]?.length))
+      // Only the names this passage had or has now change.
+      publish(registry, NAMES.filter(name => before[name]?.length || ranges[name]?.length))
     }
     mounted.layoutKey = layoutKey
-    if (!rangesChanged && !layoutChanged) return
+    if (!rangesChanged && !layoutChanged && !paperChanged) return
     // Paint immediately so a render never exposes an unpainted frame, and
     // again after the later layout effects have placed the lines.
     paintRanges(mounted)
@@ -238,9 +250,76 @@ export function useTextRangeHighlights(ref: RefObject<HTMLElement | null>, layou
   })
 }
 
+/** Every run of marked or selected words in `root`'s lines, the ranges by highlight name, and their signature. */
+function scanRuns(root: HTMLElement, appliedSelection: boolean): { ranges: Record<string, Range[]>; runs: Run[]; key: string } {
+  const ranges: Record<string, Range[]> = {}
+  const runs: Run[] = []
+  const signature: string[] = []
+  // Never join separate paragraphs, Compare columns or facing pages.
+  for (const line of root.querySelectorAll('.lab-hearing-line')) {
+    const opening = line.closest('.lab-opening-passage')
+    if (opening && opening !== root) continue
+    let color: string | undefined
+    let range: Range | undefined
+    let run: Run | undefined
+    let runId: string | null = null
+    let runSelecting = false
+    for (const word of line.querySelectorAll('[data-testid="lab-word"], [data-testid="lab-opening-word"], [data-fragment-word]')) {
+      const saved = Object.keys(COLORS).find(key => word.classList.contains(`is-hl-${key}`))
+      const selecting = word.classList.contains('is-selecting')
+      const next = selecting ? appliedSelection && saved ? saved : 'warm' : saved
+      if (!next) { color = undefined; range = undefined; continue }
+      const id = selecting ? null : word.getAttribute('data-highlight-id')
+      const name = rangeHighlightName(next, selecting)
+      const lookup = word.classList.contains('is-selecting') ? word.getAttribute('data-selection-word') : null
+      if (lookup) {
+        const walker = document.createTreeWalker(word, NodeFilter.SHOW_TEXT)
+        let child: Node | null, lexical: Range | undefined
+        while ((child = walker.nextNode())) {
+          const part = lexicalWords(child.textContent || '').find(part => part.text === lookup)
+          if (!part) continue
+          lexical = document.createRange()
+          lexical.setStart(child, part.start); lexical.setEnd(child, part.end)
+          break
+        }
+        if (lexical) {
+          ;(ranges[name] ??= []).push(lexical)
+          const stamp = wordStamp(word)
+          runs.push({ line, color: next, range: lexical, id, selecting, first: word, last: word, stamps: [stamp, stamp] })
+          signature.push(`lookup:${lookup}:${word.getAttribute('data-paragraph-index')}:${word.getAttribute('data-word-index')}`)
+          color = undefined; range = undefined
+          continue
+        }
+      }
+      if (next !== color || !range || !run || id !== runId || selecting !== runSelecting) {
+        range = document.createRange()
+        range.setStart(word, 0)
+        ;(ranges[name] ??= []).push(range)
+        const stamp = wordStamp(word)
+        run = { line, color: next, range, id, selecting, first: word, last: word, stamps: [stamp, stamp] }
+        runs.push(run)
+        signature.push('|')
+      }
+      runId = id
+      runSelecting = selecting
+      range.setEnd(word, word.childNodes.length)
+      run.last = word
+      run.stamps[1] = wordStamp(word)
+      signature.push(`${name}:${id ?? ''}:${word.getAttribute('data-paragraph-index') ?? word.getAttribute('data-fragment-paragraph')}:${word.getAttribute('data-word-index') ?? word.getAttribute('data-fragment-word')}${word.hasAttribute('data-nr-open') ? ':o' : ''}${word.hasAttribute('data-nr-note') ? ':n' : ''}`)
+      color = next
+    }
+  }
+  return { ranges, runs, key: signature.join(',') }
+}
+
 function schedulePaint(mounted: Mounted): void {
   cancelAnimationFrame(mounted.frame)
-  mounted.frame = requestAnimationFrame(() => paintRanges(mounted))
+  mounted.frame = requestAnimationFrame(() => {
+    // A reflow after the passage's last render (pages laid out again, a font arriving) may have given the run's words
+    // to other text: take the runs again before measuring them.
+    if (!mounted.runs.every(runCurrent)) mounted.rescan()
+    paintRanges(mounted)
+  })
 }
 
 /**
@@ -281,15 +360,59 @@ function coversWhole(range: Range, el: Element): boolean {
   } catch { return false }
 }
 
+/**
+ * The careful-hand papers: Light, Book and White, and Night with its own inks (Anders, 1 Dec 2026). E-ink keeps
+ * today's flat fills.
+ */
+export type CarePaper = 'paper' | 'night' | 'flat'
+export function carePaper(root: Element): CarePaper {
+  if (root.ownerDocument.documentElement.getAttribute('data-eink') === 'true') return 'flat'
+  return root.closest('.is-night') ? 'night' : 'paper'
+}
+export function drawsCarefulHand(root: Element): boolean {
+  return carePaper(root) !== 'flat'
+}
+
+type PaintRow = { left: number; top: number; width: number; height: number; seam: boolean }
+
 function paintRanges(mounted: Mounted): void {
   const { root } = mounted
   mounted.layers.splice(0).forEach(layer => layer.remove())
   if (!root.isConnected || !mounted.runs.length) return
-  for (const { line, color, range } of mounted.runs) {
+  const careful = drawsCarefulHand(root)
+  // The new reader (newReaderMarkingSeam.ts) draws the same strokes in its own inks; null with the switch off.
+  const nr = root.closest('.lab[data-new-reader="1"]') ? newReaderMarking() : null
+  // A saved highlight's line fragments, in reading order, so each knows its index within the highlight and whether
+  // it is the highlight's first (the tip lands) or last (the tip lifts).
+  const strokes: Array<{ id: string; line: Element; box: DOMRect; fontSize: number; color: string; row: PaintRow; firstPass?: boolean }> = []
+  for (const { line, color, range, id, selecting } of mounted.runs) {
     if (typeof range.getClientRects !== 'function' || !line.isConnected) continue
     const box = line.getBoundingClientRect(), fontSize = parseFloat(getComputedStyle(line).fontSize)
     const rects = [...range.getClientRects(), ...generatedHyphenRects(line, range)]
-    const paint = [...highlightRows(rects, fontSize).map(r => ({ left: r.left, top: r.top, width: r.right - r.left, height: r.bottom - r.top, seam: false })), ...highlightSeams(rects, fontSize, 1 / (window.devicePixelRatio || 1)).map(r => ({ ...r, seam: true }))]
+    const rows = highlightRows(rects, fontSize).map(r => ({ left: r.left, top: r.top, width: r.right - r.left, height: r.bottom - r.top, seam: false }))
+    if (careful && id && !selecting) {
+      // The new reader draws a passage that has a note with its underline, not the marker (newReader/marking/marks.ts).
+      if (nr?.lineHasNote(line, id)) {
+        const open = !!line.querySelector(`[data-highlight-id="${CSS.escape(id)}"][data-nr-open]`)
+        for (const row of rows) { const layer = nr.noteUnderlineLayer(row, box, id, open); line.append(layer); mounted.layers.push(layer) }
+        continue
+      }
+      for (const row of rows) strokes.push({ id, line, box, fontSize, color, row })
+      continue
+    }
+    // The new reader draws a selection as the marker's thin first pass (DESIGN-RULES.md 11.3; NEW-BEHAVIOUR.md N-26).
+    // A selection over a saved highlight (the reader clicked it) keeps that highlight's full stroke.
+    if (careful && selecting && nr) {
+      const start = range.startContainer instanceof Element ? range.startContainer : range.startContainer.parentElement
+      const savedId = start?.closest('[data-highlight-id]')?.getAttribute('data-highlight-id') ?? null
+      if (savedId && nr.lineHasNote(line, savedId)) {
+        for (const row of rows) { const layer = nr.noteUnderlineLayer(row, box, savedId, true); line.append(layer); mounted.layers.push(layer) }
+        continue
+      }
+      for (const row of rows) strokes.push({ id: savedId ?? 'nr-first-pass', line, box, fontSize, color, row, firstPass: !savedId })
+      continue
+    }
+    const paint: PaintRow[] = [...rows, ...highlightSeams(rects, fontSize, 1 / (window.devicePixelRatio || 1)).map(r => ({ ...r, seam: true }))]
     for (const seam of paint) {
       const layer = document.createElement('span')
       layer.className = seam.seam ? 'lab-highlight-seam' : 'lab-highlight-fill'
@@ -301,6 +424,25 @@ function paintRanges(mounted: Mounted): void {
       mounted.layers.push(layer)
     }
   }
+  // One stroke per line fragment at its true size (careHighlight.ts, the handoff's stroke() and draw()).
+  const lastIndex = new Map<string, number>()
+  strokes.forEach(({ id }, index) => lastIndex.set(id, index))
+  const fragmentIndex = new Map<string, number>()
+  strokes.forEach(({ id, line, box, fontSize, color, row, firstPass }, index) => {
+    const k = fragmentIndex.get(id) ?? 0
+    fragmentIndex.set(id, k + 1)
+    const inks = carePaper(root) === 'night' ? CARE_INKS_NIGHT : CARE_INKS
+    const ink = nr?.markerInk(root, color, firstPass) ?? inks[color as keyof typeof inks] ?? inks.warm
+    const at = careStrokeBox({ left: row.left - box.left, top: row.top - box.top, bottom: row.top + row.height - box.top, width: row.width }, fontSize)
+    const layer = document.createElement('span')
+    layer.className = 'lab-highlight-stroke'
+    layer.setAttribute('aria-hidden', 'true')
+    layer.dataset.highlightId = id
+    Object.assign(layer.style, { left: `${at.left}px`, top: `${at.top}px` })
+    layer.innerHTML = careStroke(at.width, at.height, ink, careSeed(id, k), k === 0, lastIndex.get(id) === index)
+    line.append(layer)
+    mounted.layers.push(layer)
+  })
 }
 
 function unmount(mounted: Mounted | null, prefix: string): void {
@@ -313,5 +455,5 @@ function unmount(mounted: Mounted | null, prefix: string): void {
   mounted.root.classList.remove('has-text-range-highlights')
   const had = contributions.get(prefix)
   contributions.delete(prefix)
-  if (had) publish(mounted.registry, Object.keys(COLORS).filter(color => had[color]?.length))
+  if (had) publish(mounted.registry, NAMES.filter(name => had[name]?.length))
 }

@@ -105,20 +105,10 @@ try {
       }
       await end.page.getByTestId('lab-unit-quiz').waitFor({ state: 'visible' })
       const actions = (await end.page.getByTestId('lab-chapter-end').textContent()).replace(/\s+/g, '')
-      assert.match(actions, /Recap.*Quizme.*Note/)
+      // The chapter end keeps Summary and Quiz me; its Note pill was removed (Anders, 1 Dec 2026).
+      assert.match(actions, /Summary.*Quizme/)
+      assert.doesNotMatch(actions, /Note/)
       evidence.screenshots.push(await screenshot(end.page, `${name}-1maccabees16-end`))
-      await end.page.getByTestId('lab-chapter-note-open').click()
-      assert.equal(await end.page.getByTestId('lab-phone-card').getAttribute('data-kind'), 'chapter-note')
-      assert.equal(await end.page.locator('.lab-chapter-note-editor').count(), 0)
-      evidence.screenshots.push(await screenshot(end.page, `${name}-chapter-note`))
-      await end.page.getByTestId('lab-phone-card-note').focus()
-      await end.page.evaluate(() => window.__phoneParityKeyboard(310, 80))
-      const dock = await end.page.getByTestId('lab-phone-card-dock').boundingBox()
-      const card = await end.page.getByTestId('lab-phone-card').boundingBox()
-      const visibleBottom = await end.page.evaluate(() => visualViewport.offsetTop + visualViewport.height)
-      assert(dock && card && card.y + card.height <= visibleBottom + 2, 'note card remains above simulated keyboard')
-      evidence.keyboard = { simulated: true, visibleBottom, cardBottom: card.y + card.height }
-      evidence.screenshots.push(await screenshot(end.page, `${name}-chapter-note-viewport-simulated`))
       evidence.errors.push(...end.errors)
     } finally { await end.context.close() }
 

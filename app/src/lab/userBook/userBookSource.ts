@@ -12,7 +12,7 @@ import { PDF_PAGES_EDITION_KEY } from './pdfEditions'
 import { EPUB_MARGIN_EDITION_KEY, PHONE_MAX_WIDTH } from './epubView'
 import { isUserBookId } from './userBookId'
 import { userBookLanguage } from './userBookLanguage'
-import { registerBookOpening, registerChapterStructure } from '../labParagraphStyle'
+import { registerBookOpening, registerChapterDividers, registerChapterStructure } from '../labParagraphStyle'
 import { bookFigures } from '../labFigures'
 import { registerShakespeareSpeakers } from '../labVerseLines'
 
@@ -100,10 +100,12 @@ export function registerUserBook(bookId: string, given: UserBookEdition): void {
   // conversion recorded beside each chapter's paragraphs; the book opens under
   // its own title, above the first chapter's heading.
   for (const chapter of edition.chapters) registerChapterStructure(chapter)
+  // Rules 13: a part's title page stands above the heading of the chapter it opens.
+  for (const chapter of edition.chapters) registerChapterDividers(chapter.title, chapter.dividers)
   // A play's speakers ("NORA. …") are set as labels, as in Tinct's own plays.
   if (edition.speakers) for (const chapter of edition.chapters) registerShakespeareSpeakers(chapter.paragraphs)
   const first = edition.chapters[0]
-  if (first) registerBookOpening(first.title, { title: edition.title, subtitle: edition.subtitle, author: edition.author })
+  if (first) registerBookOpening(first.title, { title: edition.title, subtitle: edition.subtitle, author: edition.author, ...(first.front ? { front: first.front } : {}) })
 }
 
 export function registeredUserBook(bookId: string): UserBookEdition | null {

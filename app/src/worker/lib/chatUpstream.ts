@@ -150,7 +150,7 @@ export async function fetchChatUpstream(apiKey: string, payload: Record<string, 
     const type = providerErrorType(body)
     if (isProviderBudgetError(response.status, body)) {
       logChatFailure('http', 'provider_budget', response, { attempt, retry: false })
-      return Response.json(aiRestingBody(), { status: 503 })
+      return Response.json(aiRestingBody('provider_budget'), { status: 503 })
     }
     const delay = retryDelay(response)
     const retry = allowRetry && attempt === 1 && RETRY_STATUSES.has(response.status) && delay !== null
@@ -163,7 +163,7 @@ export async function fetchChatUpstream(apiKey: string, payload: Record<string, 
       continue
     }
     // A provider limit that outlasts the retry is shown as the calm resting state.
-    if (response.status === 429) return Response.json(aiRestingBody(), { status: 503 })
+    if (response.status === 429) return Response.json(aiRestingBody('provider_rate_limit'), { status: 503 })
     // Provider authentication failures are not the reader's authentication failures.
     const status = response.status === 429 || response.status === 529 ? 503 : 502
     return Response.json(safeChatError(type), { status })

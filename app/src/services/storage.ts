@@ -101,6 +101,10 @@ const PRESERVED_KEYS: ReadonlySet<string> = new Set([
   // a property of the device, not of the reader, so signing out keeps it.
   // Added 2026-10-06.
   'tinct:internal',
+  // The new reader's switch (`?newReader=1`, lab/newReader/newReaderFlag.ts):
+  // a property of the device, not of the reader, so signing out keeps it.
+  // Added 2026-12-08 (docs/design/reader-redesign/build/FLAG.md).
+  'tinct:new-reader',
 ])
 
 /**

@@ -119,7 +119,8 @@ narration from the account's spend object (`own-user:<id>` in the
 
 `r2.ownBookRecaps` counts the Catch me up recaps of the reader's own books
 (objects and bytes under `u/<id>/recaps/`: one per finished chapter and one
-for the chapter in progress, per book, routes/ownCatchUp.ts), never the text.
+for the chapter in progress, per book, plus the whole book's Summary, one note
+per chapter and its overview, routes/ownCatchUp.ts), never the text.
 `r2.ownBookCovers` lists the small image of each own book's cover kept with
 the account copy (`u/<id>/covers/<bookHex>`: book hex, size, when stored;
 JPEG or WebP, at most 64 KB), without the bytes; the reader sees each one on
@@ -227,6 +228,13 @@ The October 2026 profile flow adds `reader_profiles.reading_languages` and a
 `user_data` receipt at `premium-first-month-2026-10` containing only the grant
 start and expiry. Existing full-row export and account deletion cover both.
 The receipt labels the promotion; it never grants access.
+
+Premium for life by grant (November 2026, `app/supabase/migrations/20261126_premium_grant.sql`)
+adds `profiles.premium_grant` (the grant's name, e.g. `launch-2026-11`) and
+`profiles.premium_granted_at`. The export reads the profile row whole
+(`select=*`), so `supabase.profiles` carries both; deleting the auth user
+cascades the profile row, grant included, and `verify:cascade` confirms no
+profile row is left. Nothing about the grant is held in Stripe.
 
 Uploaded-book shelf visibility uses the existing owner-only `user_data` keys
 `library-shelf:userbook-<opaque-id>` (choice and action time, no title or text).

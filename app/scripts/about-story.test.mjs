@@ -12,7 +12,9 @@ test('published story is the approved bookshelf variant, not the reader', () => 
   assert.match(html.replace(/<[^>]*>/g, ' '), /We live in the\s+age of/);
   assert.match(html, /cinematic/);
   assert.match(html, /https:\/\/tinct.app\/story/);
-  assert.doesNotMatch(html, /noindex|noarchive|nofollow/);
+  // Out of the index since 1 Dec 2026 (not in the sitemap); its links are still followed.
+  assert.match(html, /<meta name="robots" content="noindex, follow">/);
+  assert.doesNotMatch(html, /noarchive|nofollow/);
   assert.doesNotMatch(html, /assets\/index-/);
 });
 

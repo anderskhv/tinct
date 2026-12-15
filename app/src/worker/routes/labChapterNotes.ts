@@ -4,8 +4,11 @@
  *
  * The client names only the book, edition, chapter, kind and (for "so far")
  * the reader's paragraph. The Worker fetches the text itself, asks the model
- * for that kind (CHAPTER_NOTES_MODEL) for 2–4 titled beats as JSON, and caches the result: it depends
- * only on the text, so every reader at the same place shares it. Generation
+ * for that kind (CHAPTER_NOTES_MODEL) for 2–4 titled beats as JSON, and keeps the result: it depends
+ * only on the text, so every reader at the same place shares it. Lookup: the edge cache, then the durable
+ * shared store (lib/sharedAiCards.ts, R2), then the model; a new card goes to both. A card made with the
+ * reader's own instructions stays out of the shared store. Before all of them, a pre-made card shipped with the
+ * edition (premadeSummaries.ts) answers the default request (Standard length, nothing of the reader's own). Generation
  * alone is rate-limited and reserved against the signed-out daily AI ceiling,
  * exactly as `/api/lab-catch-up`.
  */
@@ -20,14 +23,18 @@ import {
   type ChapterNotesResponse,
 } from '../../chapterNotes'
 import { aiPrefsPromptLines, aiShorterLength, parseAiRequestPrefs, type AiRequestPrefs } from '../../aiSettings'
+import { replyLanguageLine, resolveReplyLanguage, type ReplyLanguage } from '../../companion/replyLanguage'
 import { createBookRetrieval, parseBookRef, type AssetsBinding, type BookRetrieval, type ChapterEntry, type ChapterText, type SectionNode } from '../lib/bookRetrieval'
-import { AI_RESTING_TYPE, aiRestingBody, estimateAiCostMicros, type ReserveGuestSpend } from '../lib/aiSpend'
+import { AI_RESTING_CAUSES, AI_RESTING_TYPE, aiRestingBody, createSpendTally, estimateAiCostMicros, gateSharedAiGeneration, providerRestingCause, type AiRestingCause, type HoldGuestSpend } from '../lib/aiSpend'
 import { allowanceUsedBody } from '../lib/aiAllowance'
 import { jsonResponse } from '../lib/responses'
 import { fetchChatUpstream } from '../lib/chatUpstream'
 import { createAiMeter, ledgerGuestKey, type LedgerEnv } from '../lib/aiUsage'
 import type { RecapCache } from './labRecap'
 import { bookAssets } from './publicBooks'
+import { loadPremadeSummaries } from '../lib/premadeSummaries'
+import { premadeChapterCard, premadeServes } from '../../premadeSummaries'
+import { chapterNotesShareable, readSharedCard, sharedCardPath, sharedCardStore, writeSharedCard, type SharedCardStore } from '../lib/sharedAiCards'
 
 export type LabChapterNotesEnv = LedgerEnv & {
   ANTHROPIC_API_KEY?: string
@@ -42,9 +49,15 @@ type CheckRateLimit = (key: string, kv?: KVNamespace, maxRequests?: number) => P
 
 export interface LabChapterNotesDeps {
   cache?: RecapCache | null
+  /** The durable shared store (lib/sharedAiCards.ts); defaults to AUDIO_BUCKET. */
+  store?: SharedCardStore | null
   fetchAnthropic?: (payload: Record<string, unknown>, apiKey: string) => Promise<Response>
   createRetrieval?: typeof createBookRetrieval
-  reserveGuestSpend?: ReserveGuestSpend
+  /**
+   * Daily ceiling for signed-out AI: a hold settled to the call's real cost. Absent = a guest is refused (fail
+   * closed). A signed-in reader (resolveUser) never takes one.
+   */
+  holdGuestSpend?: HoldGuestSpend
   resolveUser?: (request: Request) => Promise<string | null>
   /** The AI allowance (lib/aiAllowance.ts): false refuses generation for a signed-in reader whose allowance is used up. */
   allowsAi?: (request: Request) => Promise<boolean>
@@ -158,14 +171,18 @@ export const CHAPTER_NOTES_LENGTH_LINES: Readonly<Record<ChapterNotesKind, Reado
 })
 const PRIMER_LAST_BEAT = 'The card keeps the primer\'s order: the first beat is still the chapter\'s role in its book, the second is still titled "How it\'s built", and the last is still titled "Watch for". The spoiler rule above still holds.'
 
-/** The kind's system prompt with the reader's settings after it (unchanged for Detailed without instructions). */
-export function chapterNotesSystem(kind: ChapterNotesKind, ai: AiRequestPrefs | undefined): string {
+/**
+ * The kind's system prompt with the reader's settings after it (unchanged for Detailed without instructions), then
+ * the reply-language line when the card is not English on an English edition (replyLanguage.ts).
+ */
+export function chapterNotesSystem(kind: ChapterNotesKind, ai: AiRequestPrefs | undefined, reply?: ReplyLanguage): string {
   const base = CHAPTER_NOTES_SYSTEM[kind]
-  if (!ai) return base
   const length = aiShorterLength(ai)
+  const language = replyLanguageLine(reply)
   const lines = [
     ...(length ? [CHAPTER_NOTES_LENGTH_LINES[kind][length], ...(kind === 'primer' ? [PRIMER_LAST_BEAT] : [])] : []),
     ...aiPrefsPromptLines(ai, { length: false }),
+    ...(language ? [language] : []),
   ]
   return lines.length ? `${base}\n${lines.join('\n')}` : base
 }
@@ -272,11 +289,14 @@ function logChapterNotesFailure(reason: 'upstream' | 'unparseable' | 'exception'
   console.warn(JSON.stringify({ event: 'chapter_notes_failed', reason, kind, status: status ?? null }))
 }
 
-async function isRestingResponse(response: Response): Promise<boolean> {
-  if (response.status === 402 || response.status === 429) return true
-  if (response.status !== 503) return false
-  const body = await response.clone().json().catch(() => null) as { error?: { type?: unknown } } | null
-  return body?.error?.type === AI_RESTING_TYPE
+/** A provider budget or limit (402, 429, or the transport's own 503 ai_resting, whose cause is kept). Null otherwise. */
+async function restingCause(response: Response): Promise<AiRestingCause | null> {
+  if (response.status === 402 || response.status === 429) return providerRestingCause(response.status)
+  if (response.status !== 503) return null
+  const body = await response.clone().json().catch(() => null) as { error?: { type?: unknown; cause?: unknown } } | null
+  if (body?.error?.type !== AI_RESTING_TYPE) return null
+  const cause = body.error.cause
+  return (AI_RESTING_CAUSES as readonly unknown[]).includes(cause) ? cause as AiRestingCause : 'provider_budget'
 }
 
 function defaultCache(): RecapCache | null {
@@ -310,6 +330,12 @@ export async function handleLabChapterNotes(
   }
 
   const origin = new URL(request.url).origin
+  // A card written ahead in the conversation and shipped as a file: no fetch of the text, no store, no model.
+  if ((parsed.kind === 'end' || parsed.kind === 'primer') && premadeServes(parsed.ai)) {
+    const reply = resolveReplyLanguage(parsed.bookId, parsed.editionKey, parsed.ai?.replyLanguage)
+    const premade = premadeChapterCard(await loadPremadeSummaries(env.ASSETS, origin, parsed.bookId, parsed.editionKey, reply), parsed.chapterNumber, parsed.kind)
+    if (premade) return jsonResponse({ beats: premade, kind: parsed.kind, chapterNumber: parsed.chapterNumber, through: null, source: 'static' } satisfies ChapterNotesResponse, 200, request)
+  }
   const retrieval: BookRetrieval = (deps.createRetrieval ?? createBookRetrieval)({
     assets: bookAssets(env), origin, book: { bookId: parsed.bookId, editionKey: parsed.editionKey, chapterNumber: parsed.chapterNumber },
   })
@@ -324,7 +350,9 @@ export async function handleLabChapterNotes(
   } satisfies ChapterNotesResponse, 200, request)
 
   const cache = deps.cache === undefined ? defaultCache() : deps.cache
-  const cacheKey = new Request(`${origin}/__lab-chapter-notes/${chapterNotesCacheKey({ ...parsed, through })}`)
+  const key = chapterNotesCacheKey({ ...parsed, through })
+  const cacheKey = new Request(`${origin}/__lab-chapter-notes/${key}`)
+  const cacheEntry = (beats: ChapterNotesResponse['beats']) => new Response(JSON.stringify({ beats }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CHAPTER_NOTES_CACHE_TTL_SECONDS}` } })
   if (cache) {
     try {
       const hit = await cache.match(cacheKey)
@@ -333,6 +361,14 @@ export async function handleLabChapterNotes(
         if (beats) return respond(beats, 'cache')
       }
     } catch { /* a cache failure is never a user-facing failure */ }
+  }
+  // The durable store, for cards every reader shares: a card written in any datacenter, or evicted from this one.
+  const store = chapterNotesShareable(parsed.ai) ? (deps.store === undefined ? sharedCardStore(env) : deps.store) : null
+  const storePath = sharedCardPath('chapter-notes', key)
+  const stored = parseChapterNotesBeats(await readSharedCard(store, storePath))
+  if (stored) {
+    if (cache) ctx.waitUntil(cache.put(cacheKey, cacheEntry(stored)).catch(() => {}))
+    return respond(stored, 'store')
   }
 
   if (!await checkRateLimit(`lab-chapter-notes-model:${ip}`, env.RATE_LIMIT, CHAPTER_NOTES_GENERATE_RATE_LIMIT_PER_MINUTE)) {
@@ -352,18 +388,21 @@ export async function handleLabChapterNotes(
   }
   const where = parsed.bookTitle ? `${parsed.bookTitle}, ${chapter.title}` : chapter.title
   const content = `Location: ${where}.\n\n${passage}\n\nWrite the card as JSON.`
-  const system = chapterNotesSystem(parsed.kind, parsed.ai)
+  // The card's language: the reader's Sprog, else the edition's on the allowlist.
+  const system = chapterNotesSystem(parsed.kind, parsed.ai, resolveReplyLanguage(parsed.bookId, parsed.editionKey, parsed.ai?.replyLanguage))
   const model = CHAPTER_NOTES_MODEL[parsed.kind]
   // No length setting raises the bound: Detailed is the prompt as written.
   const maxTokens = CHAPTER_NOTES_MAX_TOKENS[parsed.kind]
   const estimate = estimateAiCostMicros({ inputChars: system.length + content.length, maxTokens })
-  // Cached and prepared entries above cost nothing and are always served.
-  if (deps.allowsAi && !await deps.allowsAi(request)) return jsonResponse(allowanceUsedBody(), 402, request)
-  if (!deps.reserveGuestSpend || !await deps.reserveGuestSpend(estimate)) return jsonResponse(aiRestingBody(), 503, request)
-  const meter = createAiMeter(env, ctx, {
-    guest: ledgerGuestKey(request),
-    resolveUser: deps.resolveUser ? () => deps.resolveUser!(request) : undefined,
-  }, { feature: 'chapter_notes', bookId: parsed.bookId, model })
+  // Cached and prepared entries above cost nothing and are always served. A signed-in reader draws on their own
+  // allowance only; a guest holds on the guest ceiling (aiSpend.ts gateSharedAiGeneration).
+  const gate = await gateSharedAiGeneration(request, deps, estimate)
+  if (!gate.ok) return 'allowanceUsed' in gate ? jsonResponse(allowanceUsedBody(), 402, request) : jsonResponse(aiRestingBody(gate.cause), 503, request)
+  const held = gate
+  // Keep only what the call really cost (the meter's own prices); a failure that metered nothing gives it all back.
+  const spent = createSpendTally()
+  const meter = createAiMeter(env, ctx, { userId: gate.userId, guest: ledgerGuestKey(request) },
+    { feature: 'chapter_notes', bookId: parsed.bookId, model, onCostUsd: spent.add })
   try {
     const response = await (deps.fetchAnthropic ?? defaultFetchAnthropic)({
       model,
@@ -374,7 +413,8 @@ export async function handleLabChapterNotes(
       ...(model === RECAP_FAST_MODEL ? {} : { output_config: { effort: 'low' as const } }),
     }, apiKey)
     if (!response.ok) {
-      if (await isRestingResponse(response)) return jsonResponse(aiRestingBody(), 503, request)
+      const resting = await restingCause(response)
+      if (resting) return jsonResponse(aiRestingBody(resting), 503, request)
       logChapterNotesFailure('upstream', parsed.kind, response.status)
       return jsonResponse({ error: 'Notes unavailable' }, 502, request)
     }
@@ -388,14 +428,14 @@ export async function handleLabChapterNotes(
       logChapterNotesFailure('unparseable', parsed.kind)
       return jsonResponse({ error: 'Notes unavailable' }, 502, request)
     }
-    if (cache) {
-      const stored = new Response(JSON.stringify({ beats }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CHAPTER_NOTES_CACHE_TTL_SECONDS}` } })
-      ctx.waitUntil(cache.put(cacheKey, stored).catch(() => {}))
-    }
+    if (cache) ctx.waitUntil(cache.put(cacheKey, cacheEntry(beats)).catch(() => {}))
+    writeSharedCard(store, ctx, storePath, { beats })
     return respond(beats, 'model')
   } catch {
     logChapterNotesFailure('exception', parsed.kind)
     return jsonResponse({ error: 'Notes unavailable' }, 502, request)
+  } finally {
+    ctx.waitUntil(held.hold.settle(spent.micros()))
   }
 }
 

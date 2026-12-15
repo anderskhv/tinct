@@ -36,6 +36,7 @@ import { PdfOriginalReaderShell } from '../sharedReader/pdf/PdfOriginalReaderShe
 import { discoverOriginalPdfHeadings } from './pdfOriginalHeadings'
 import { pdfReaderViewUrl } from './pdfReaderHandoff'
 import { usePdfOriginalServices } from './usePdfOriginalServices'
+import { newReaderCore } from '../newReaderSeam'
 
 // The margin reader's frame and its shell, loaded only for a book that opens there.
 const MarginOwnBook = lazy(() => import('../marginPreview/MarginPreview').then(module => ({ default: module.MarginOwnBook })))
@@ -121,13 +122,15 @@ function pageParam(): number | null {
   } catch { return null }
 }
 
-export function UserBookReader({ hex, owner, phone = false, sharedReader = false, open = openUserBook, forward = replaceLocation, reconcile = reconcilePlace }: {
+export function UserBookReader({ hex, owner, phone = false, sharedReader = false, newReader = false, open = openUserBook, forward = replaceLocation, reconcile = reconcilePlace }: {
   hex: string
   owner?: string | null
   /** The phone's reader (main.tsx: the same surface test as Tinct's books). A desktop shows the margin reader here. */
   phone?: boolean
   /** Explicit private entry; this book's text uses the shared React reader even when its old desktop preference is Margin. */
   sharedReader?: boolean
+  /** The new reader's switch (newReader/newReaderFlag.ts), passed to LabApp as sharedReader is. */
+  newReader?: boolean
   open?: (hex: string, options: { onProgress?: (progress: PdfConversionProgress) => void; owner?: string | null; page?: number | null; epubView?: EpubView; desktop?: boolean; sharedReader?: boolean }) => Promise<UserBookOpenResult>
   forward?: (url: string) => void
   /** Bring this device's place in line with the account's (bounded; never rejects the open). */
@@ -150,6 +153,10 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
   const [unclaimedEpubMarks, setUnclaimedEpubMarks] = useState(0)
   const [legacyEpubItems, setLegacyEpubItems] = useState<LegacyOwnEpubItem[]>([])
   const [pdfPages, setPdfPages] = useState<number | undefined>()
+  // The new reader draws a conversion, and a PDF that cannot become a Tinct book, as a sheet (S7; F330, F331) until
+  // the reader opens the pages. Null with the switch off: today's viewer draws them.
+  const [pdfSheetClosed, setPdfSheetClosed] = useState(false)
+  const NrPdfStatus = newReader ? newReaderCore()?.NrPdfStatus : undefined
   const identity: ReaderIdentity = { hex, owner: owner ?? null, sharedReader }
   const matches = state.status !== 'opening' && state.hex === hex && state.owner === identity.owner && state.sharedReader === sharedReader
   const [pdfServiceStatus, setPdfServiceStatus] = useState('')
@@ -376,7 +383,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
     return () => registerFigureAssets(null)
   }, [images])
 
-  if (matches && state.status === 'ready') return <LabApp userBook={state.book} marginPhone={marginPhone || undefined} sharedReader={sharedReader || undefined} legacyOwnEpubItems={legacyEpubItems} ownCardController={state.cards} ownNotebookRecovery={sharedReader && owner && (recoverableCards + unclaimedEpubMarks + recoverableMarks > 0) ? <details className="lab-own-notebook-recovery"><summary>Review older saved entries</summary>
+  if (matches && state.status === 'ready') return <LabApp userBook={state.book} marginPhone={marginPhone || undefined} sharedReader={sharedReader || undefined} newReader={newReader || undefined} legacyOwnEpubItems={legacyEpubItems} ownCardController={state.cards} ownNotebookRecovery={sharedReader && owner && (recoverableCards + unclaimedEpubMarks + recoverableMarks > 0) ? <details className="lab-own-notebook-recovery"><summary>Review older saved entries</summary>
     {sharedReader && owner && recoverableCards > 0 && <div role="status" className="lab-own-cards-recovery">
       <p>{recoverableCards} older {recoverableCards === 1 ? 'conversation is' : 'conversations are'} not yet linked to an account. If {recoverableCards === 1 ? 'it is' : 'they are'} yours, attach {recoverableCards === 1 ? 'it' : 'them'} to this account.</p>
       <button type="button" onClick={() => { if (adoptUnassignedOwnTextCards(hex, owner, state.fileId)) window.location.reload() }}>Attach older conversations</button>
@@ -390,7 +397,12 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
       <button type="button" onClick={() => { if (adoptUnassignedOwnTextMarks(hex, owner)) window.location.reload() }}>Attach older highlights</button>
     </div>}
   </details> : null} />
-  if (matches && state.status === 'original' && owner && sharedReader) return <PdfOriginalReaderShell key={`${owner}:${hex}`} bookId={`userbook-${hex}`} owner={owner} title={state.title} services={pdfServices ?? undefined} serviceStatus={pdfServiceStatus} onRetryServices={() => setPdfServiceRetry(n => n + 1)} scanOutline={state.scanOutline}
+  if (matches && state.status === 'original' && owner && sharedReader && NrPdfStatus && !pdfSheetClosed && (textBusy || textError)) return <NrPdfStatus
+    title={state.title} pages={state.scanOutline?.pages ?? pdfPages ?? null}
+    stage={textBusy ? textProgress?.stage ?? 'loading' : null} error={textBusy ? null : textError ?? null}
+    theme={document.documentElement.dataset.theme || 'book'}
+    onOpenPages={() => setPdfSheetClosed(true)} booksHref={USER_BOOKS_SHELF_URL} />
+  if (matches && state.status === 'original' && owner && sharedReader) return <PdfOriginalReaderShell key={`${owner}:${hex}`} bookId={`userbook-${hex}`} owner={owner} title={state.title} services={pdfServices ?? undefined} serviceStatus={pdfServiceStatus} onRetryServices={() => setPdfServiceRetry(n => n + 1)} scanOutline={state.scanOutline} newReader={newReader}
     bytes={() => loadOwnedPdfBytes(hex, owner)} initialPlace={state.place} initialZoom={readPdfOriginalZoom(hex, owner)} onZoom={zoom => notePdfOriginalZoom(hex, owner, zoom)}
     onBeforeLeave={place => { notePdfOriginalPlace(hex, owner, place, pdfPages, true) }}
     onDocument={setPdfPages} onVisiblePlace={place => notePdfOriginalPlace(hex, owner, place, pdfPages)}

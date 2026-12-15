@@ -32,7 +32,7 @@ Canonical new-book flow:
 1. Claude finds and validates the public-domain source.
 2. Claude parses the original text. For non-English works, keep the original-language text when available.
 3. Claude adds a public-domain human English translation for non-English originals.
-4. Claude creates `modern-en`.
+4. Claude creates `modern-en`. English by default; modern Danish when the request asks for it, following [books/DANISH.md](../books/DANISH.md).
 5. Hand off accepted text with exact hashes, review evidence and character-card impact. For approved repairs to published editions, the integration step publishes the text with required character compatibility; legacy Kokoro audio or manifests are not a release prerequisite.
 6. New-book registry publication still requires its agreed content, onboarding, taxonomy and runtime availability contract. Audio work is separately scoped under the current [audiobook architecture](audiobook-architecture-2026-09-21.md); a text repair does not authorize synthesis or provider changes.
 

@@ -30,7 +30,8 @@ describe('every way into a book being read checks the answer', () => {
     const app = lib('app.js')
     expect(app).toContain("open.onclick=()=>openInReader({id:row.bookId});")
     expect(app).toContain('void openInReader(book);')
-    expect(app).toContain("if(!opensReader(href))throw new Error('Reader unavailable');location.assign(href);")
+    // Checked, then followed (with the new reader's sharedReader=1 when its switch is on: libraryEntryReaderHref.test.ts).
+    expect(app).toContain("if(!opensReader(href))throw new Error('Reader unavailable');stopReaderWarm();location.assign(readerHref(href));")
     expect(app).toContain("notice('This book could not open. Please try again.')")
     // No unchecked hand-off is left: each readerDestination answer is tested before it is followed.
     expect(app).not.toMatch(/readerDestination\([^)]*\),new Promise\(r=>setTimeout\(r,240\)\)\]\);location\.assign\(href\)/)

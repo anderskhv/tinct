@@ -47,7 +47,7 @@ export const VOICE_CONNECT_ATTEMPTS = 2
 const VOICE_CONNECT_RETRY_DELAY_MS = 1_000
 
 /** `/api/voice-session`, or a guest's `/api/lab-voice-session` (a relay ticket and its limit). */
-type VoiceSessionReply = { value?: string; model?: string; error?: string; code?: string; relay?: string; max_seconds?: number }
+type VoiceSessionReply = { value?: string; model?: string; error?: string; code?: string; cause?: string; relay?: string; max_seconds?: number }
 
 /** A setup failure worth one more try: the network or the provider, not the reader's account. */
 class RetryableVoiceSetupError extends Error {}
@@ -480,8 +480,8 @@ export class GrokVoiceSessionController {
       if (data.code === TALK_TRIAL_USED_CODE) throw new GuestTrialRefusedError(data.error || 'Talk trial used')
       if (response.status === 401) this.callbacks.onNeedAuth?.()
       if (response.status === 402) this.callbacks.onInsufficientBalance?.()
-      // A daily ceiling or provider limit: calm and final for this attempt.
-      if (data.code === 'ai_resting') throw new Error(LAB_COPY.aiResting)
+      // A spent guest day says sign in; a provider limit is calm (both final for this attempt).
+      if (data.code === 'ai_resting') throw new Error(data.cause === 'guest_ceiling' ? LAB_COPY.guestAiUsedUp : LAB_COPY.aiResting)
       const message = data.error || 'Voice could not start. Please try again.'
       // The account's own limits are final; the provider or the network may recover.
       throw response.status >= 500 || response.status === 408 ? new RetryableVoiceSetupError(message) : new Error(message)

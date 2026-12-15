@@ -1,0 +1,26 @@
+{
+ "about": "Coordinates in the two images (both are the board's bounding box of the source photo). Nine-slice insets are measured from the edges of each half: outer = the fore-edge side, inner = the spine side.",
+ "size": [
+  2245,
+  1366
+ ],
+ "board": [
+  0,
+  0,
+  2245,
+  1366
+ ],
+ "pages": [
+  30,
+  10,
+  2211,
+  1348
+ ],
+ "spine": 1124,
+ "insets": {
+  "outer": 170,
+  "inner": 180,
+  "top": 140,
+  "bottom": 130
+ }
+}

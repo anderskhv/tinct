@@ -200,7 +200,7 @@ async function main() {
         assert(await account.isVisible(), 'the sign-in link is shown')
         assert.equal(await account.innerText(), 'Sign in or join')
         assert.equal(await page.locator('.drop-title').isVisible(), name === 'desktop', 'the drag box shows on desktop only')
-        assert.equal(await page.locator('#foot-library a').getAttribute('href'), '/library')
+        assert.equal(await page.locator('#foot-library a').getAttribute('href'), '/')
         assert.equal(await page.locator('#rights').isVisible(), false, 'signed out, the rights line is on sign-in')
         assert.equal(await page.locator('video').count(), 0, 'no recording on the page')
         const room = await page.evaluate(() => { const r = document.querySelector('.room').getBoundingClientRect(), p = document.querySelector('.page').getBoundingClientRect(); return { roomW: r.width, pageTop: p.top, pageLeft: p.left, vw: innerWidth, vh: innerHeight } })

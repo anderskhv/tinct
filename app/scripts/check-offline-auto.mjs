@@ -173,7 +173,8 @@ try {
         await page.goto(`${origin}/reader?book=${bookId}&chapter=1`, { waitUntil: 'domcontentloaded' })
         await ready(page)
         await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 45000 })
-        builtVersion ??= await page.evaluate(() => [...performance.getEntriesByType('resource')].map(e => new URL(e.name).searchParams.get('v')).find(Boolean))
+        // The build version: the first ?v= that is not a content tag (book text and the fonts are content-tagged since 11 Dec 2026).
+        builtVersion ??= await page.evaluate(() => [...performance.getEntriesByType('resource')].map(e => new URL(e.name).searchParams.get('v')).find(v => v && !/^[0-9a-f]{10}$/.test(v)))
         // Read page 1, turn to page 2.
         await page.waitForTimeout(1500)
         await turn(page)
@@ -257,7 +258,9 @@ try {
         await ready(page).catch(async () => { await page.screenshot({ path: `${output}/${label}-deploy-failure.png` }); throw new Error('after a deploy, offline reload never showed the reader') })
         assert.equal((await state(page)).chapter, placeNewBuild.chapter, 'after a deploy: offline reload keeps the chapter')
         const versions = await page.evaluate(() => [...new Set(performance.getEntriesByType('resource').map(e => new URL(e.name)).filter(u => u.pathname.startsWith('/data/editions-chapters/')).map(u => u.searchParams.get('v')))])
-        assert.deepEqual(versions, [deployedVersion], 'after a deploy, the offline reader runs the new build: ' + versions)
+        // Book text is asked for under each file's content tag (scripts/edition-versions.ts), the same before and after a
+        // deploy that did not change it, so the copies saved before the deploy answer exactly.
+        assert(versions.length > 0 && versions.every(v => /^[0-9a-f]{10}$/.test(v)), 'after a deploy, the offline reader asks for the text under its content tags: ' + versions)
         await contentsTo(page, book.farChapter - 2, label + '-c', book.byLink)
         await page.screenshot({ path: `${output}/${label}-4-offline-after-deploy.png` })
         assert.deepEqual(errors.filter(e => !/Failed to fetch|Load failed|NetworkError|network connection/i.test(e)), [], 'no page errors')

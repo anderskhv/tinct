@@ -37,6 +37,7 @@
 import type { Section } from './types'
 import type { LabRecapRequest } from './recapSummary'
 import { contentsBooks } from './lab/labContents'
+import { replyLanguageKeyFor, type ReplyLanguageChoice } from './companion/replyLanguage'
 
 export const CATCH_UP_ROUTE = '/api/lab-catch-up'
 export const CATCH_UP_PROMPT_VERSION = 'catch-up-v5'
@@ -98,6 +99,11 @@ export interface CatchUpRequest {
    * past the reader's place is ever summarised or sent.
    */
   placeChapter?: number
+  /**
+   * The reader's Sprog when it names a language (aiSettings.ts AiRequestPrefs); absent for Følg bogen. The
+   * Worker resolves the entry's language from it and the edition on its allowlist (companion/replyLanguage.ts).
+   */
+  ai?: { replyLanguage?: Exclude<ReplyLanguageChoice, 'book'> }
 }
 
 export interface CatchUpResponse {
@@ -108,9 +114,19 @@ export interface CatchUpResponse {
   chapters: number[]
   complete: boolean
   version: string
-  source: 'static' | 'cache' | 'model'
+  /** `store`: the durable shared store (worker/lib/sharedAiCards.ts), the edge cache having missed. */
+  source: 'static' | 'cache' | 'store' | 'model'
   /** The model found nothing to summarise: `summary` is empty, the entry is not shown and nothing is cached. */
   empty?: boolean
+}
+
+/**
+ * The whole book's Summary asks first for the entries already written (`{ stored: true }` to the same route): the
+ * book's file, one read however long the book, filtered by the same guards as one entry. Never generates.
+ */
+export interface CatchUpStoredResponse {
+  entries: Record<string, string>
+  version: string
 }
 
 function slug(value: string): string {
@@ -410,8 +426,26 @@ export function catchUpPlan(input: {
 }
 
 /** Cache key for one entry; the prompt version is part of it so a prompt change never serves a stale entry. */
-export function catchUpCacheKey(input: { bookId: string; editionKey: string; unitId: string; throughChapter?: number | null }): string {
-  return `${CATCH_UP_PROMPT_VERSION}/${input.bookId}/${input.editionKey}/${input.unitId}/${input.throughChapter ?? 'end'}`
+export function catchUpCacheKey(input: { bookId: string; editionKey: string; unitId: string; throughChapter?: number | null; replyLanguage?: ReplyLanguageChoice }): string {
+  // The entry's language (Danish step 1): no segment for English on an English edition, so those entries keep their
+  // keys; `reply-<code>` otherwise (companion/replyLanguage.ts replyLanguageKey).
+  const language = replyLanguageKeyFor(input.bookId, input.editionKey, input.replyLanguage)
+  return `${CATCH_UP_PROMPT_VERSION}/${input.bookId}/${input.editionKey}/${input.unitId}/${input.throughChapter ?? 'end'}${language ? `/${language}` : ''}`
+}
+
+/**
+ * The book's file of written entries (worker/lib/sharedAiCards.ts `catch-up-book`): one per book, edition, language
+ * and prompt version, so a prompt change retires it with the entries. Whole units only.
+ */
+export function catchUpBookKey(input: { bookId: string; editionKey: string; replyLanguage?: ReplyLanguageChoice }): string {
+  const language = replyLanguageKeyFor(input.bookId, input.editionKey, input.replyLanguage)
+  return `${CATCH_UP_PROMPT_VERSION}/${input.bookId}/${input.editionKey}/book${language ? `/${language}` : ''}`
+}
+
+/** What the book's file holds: each written whole unit's entry, by unit id. */
+export interface CatchUpBookFile {
+  version: string
+  entries: Record<string, string>
 }
 
 /** Key inside a pre-written static recap file: the unit id, or `unit@chapter` for a partial unit. */

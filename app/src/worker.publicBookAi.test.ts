@@ -45,7 +45,7 @@ function setup() {
 
 const ctx = { waitUntil: () => {} } as unknown as ExecutionContext
 const allow = async () => true
-const spend = async () => true
+const spend = async () => ({ release: async () => {}, settle: async () => {} })
 const post = (route: string, body: unknown) => new Request(`https://tinct.app${route}`, {
   method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.9' },
 })
@@ -62,7 +62,7 @@ describe('AI chapter features for an added (pd-) book', () => {
     const { env } = setup()
     const fetchAnthropic = textAnswer(JSON.stringify({ beats: [{ title: 'The question', text: 'What rhetoric is.' }, { title: 'The speakers', text: 'Socrates meets Gorgias.' }] }))
     const response = await handleLabChapterNotes(post('/api/lab-chapter-notes', { bookId: BOOK, editionKey: 'original-en', chapterNumber: 1, kind: 'primer', bookTitle: 'Gorgias' }),
-      env, ctx, allow, { cache: null, fetchAnthropic, reserveGuestSpend: spend })
+      env, ctx, allow, { cache: null, fetchAnthropic, holdGuestSpend: spend })
     expect(response.status).toBe(200)
     expect(await response.json()).toMatchObject({ kind: 'primer', beats: [{ title: 'The question' }, { title: 'The speakers' }] })
     expect(userContent(fetchAnthropic)).toContain('doubts have arisen')
@@ -72,7 +72,7 @@ describe('AI chapter features for an added (pd-) book', () => {
     const { env } = setup()
     const fetchAnthropic = textAnswer(JSON.stringify({ beats: [{ title: 'Late', text: 'Callicles teases Socrates.' }, { title: 'Feast', text: 'Socrates answers.' }] }))
     const response = await handleLabChapterNotes(post('/api/lab-chapter-notes', { bookId: BOOK, editionKey: 'original-en', chapterNumber: 2, kind: 'end' }),
-      env, ctx, allow, { cache: null, fetchAnthropic, reserveGuestSpend: spend })
+      env, ctx, allow, { cache: null, fetchAnthropic, holdGuestSpend: spend })
     expect(response.status).toBe(200)
     expect(userContent(fetchAnthropic)).toContain('late for a fray')
   })
@@ -83,7 +83,7 @@ describe('AI chapter features for an added (pd-) book', () => {
     const plan = catchUpPlan({ bookId: BOOK, editionKey: 'original-en', bookTitle: 'Gorgias', units: catchUpUnits({ title: 'Gorgias', chapters, bible: false }), chapters, chapterNumber: 2, paragraphIndex: 0 })
     expect(plan.map(entry => entry.title)).toEqual(['Introduction'])
     const fetchAnthropic = entryAnswer('An editor introduces the dialogue on rhetoric.')
-    const response = await handleLabCatchUp(post('/api/lab-catch-up', plan[0].request), env, ctx, allow, { cache: null, fetchAnthropic, reserveGuestSpend: spend })
+    const response = await handleLabCatchUp(post('/api/lab-catch-up', plan[0].request), env, ctx, allow, { cache: null, fetchAnthropic, holdGuestSpend: spend })
     expect(response.status).toBe(200)
     expect(await response.json()).toMatchObject({ summary: 'An editor introduces the dialogue on rhetoric.', title: 'Introduction' })
     const content = userContent(fetchAnthropic)
@@ -95,7 +95,7 @@ describe('AI chapter features for an added (pd-) book', () => {
     const { env } = setup()
     const fetchAnthropic = textAnswer('Callicles and Socrates trade a proverb about arriving late.')
     const response = await handleLabRecap(post('/api/lab-recap', { bookId: BOOK, editionKey: 'original-en', chapterNumber: 2, paragraphIndex: 1, previousChapterNumber: 1, bookTitle: 'Gorgias' }),
-      env, ctx, allow, { cache: null, fetchAnthropic, reserveGuestSpend: spend })
+      env, ctx, allow, { cache: null, fetchAnthropic, holdGuestSpend: spend })
     expect(response.status).toBe(200)
     expect(userContent(fetchAnthropic)).toContain('late for a fray')
   })

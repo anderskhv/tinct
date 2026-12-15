@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { useLabAsk, type UseLabAskOptions } from './useLabAsk'
+import { EXPLAIN_DISCARD_GRACE_MS, useLabAsk, type UseLabAskOptions } from './useLabAsk'
 import { LAB_COPY } from './labCopy'
-import { isAiRestingError } from './labCompanion'
+import { isAiRestingError, isGuestAiUsedUpNotice } from './labCompanion'
 import { turnsFromConversations, reconcileTurns } from './labChatHistory'
 import { COMPANION_MAX_TOKENS, buildCompanionSystem, companionBookRef, companionSelectionMessage, parseCompanionRequest } from '../companion/companionRequest'
 
@@ -313,27 +313,35 @@ it('never spends guest allowance or opens an account prompt during speculation',
 })
 
 it('drops a speculative explanation nobody opened and keeps one the reader did', async () => {
-  const fetcher = vi.fn().mockImplementation((_url: string, init: { signal: AbortSignal }) => new Promise((resolve, reject) => {
-    // Like fetch: an already-aborted signal rejects at once, a later abort rejects then.
-    if (init.signal.aborted) { reject(new DOMException('aborted', 'AbortError')); return }
-    init.signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))
-    setTimeout(() => resolve(ok()), 30)
-  }))
-  vi.stubGlobal('fetch', fetcher)
-  const { result } = renderHook(() => useLabAsk(base))
-  const input = { text: 'Of the children of Ammon.', editionKey: 'web-en', paragraphs: base.paragraphs, paragraphIndex: 0 }
-  const speculative = result.current.explainSelection({ ...input, speculative: true }, vi.fn())
-  act(() => result.current.discardSpeculativeExplanation())
-  await expect(speculative).rejects.toThrow()
-  expect(fetcher.mock.calls[0][1].signal.aborted).toBe(true)
-  // Opened: a later discard (the popup closing after Explain) leaves it alone.
-  const opened = result.current.explainSelection(input, vi.fn())
-  act(() => result.current.discardSpeculativeExplanation())
-  await expect(opened).resolves.toBeTruthy()
-  expect(fetcher).toHaveBeenCalledTimes(2)
-  const parsed = parseCompanionRequest(JSON.parse(fetcher.mock.calls[1][1].body).companion)!
-  expect(COMPANION_MAX_TOKENS[parsed.intent]).toBe(450)
-  expect(companionSelectionMessage(parsed)).toContain('at most 25 words')
+  // The bar's dismissal gives the fetch a short grace (a reselection of the same words joins it), then drops it.
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  try {
+    const fetcher = vi.fn().mockImplementation((_url: string, init: { signal: AbortSignal }) => new Promise((resolve, reject) => {
+      // Like fetch: an already-aborted signal rejects at once, a later abort rejects then.
+      if (init.signal.aborted) { reject(new DOMException('aborted', 'AbortError')); return }
+      init.signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))
+      setTimeout(() => resolve(ok()), EXPLAIN_DISCARD_GRACE_MS * 3)
+    }))
+    vi.stubGlobal('fetch', fetcher)
+    const { result } = renderHook(() => useLabAsk(base))
+    const input = { text: 'Of the children of Ammon.', editionKey: 'web-en', paragraphs: base.paragraphs, paragraphIndex: 0 }
+    const speculative = result.current.explainSelection({ ...input, speculative: true }, vi.fn())
+    const dropped = expect(speculative).rejects.toThrow()
+    act(() => result.current.discardSpeculativeExplanation())
+    await act(async () => { await vi.advanceTimersByTimeAsync(EXPLAIN_DISCARD_GRACE_MS) })
+    await dropped
+    expect(fetcher.mock.calls[0][1].signal.aborted).toBe(true)
+    // Opened: a later discard (the popup closing after Explain) leaves it alone.
+    const opened = result.current.explainSelection(input, vi.fn())
+    act(() => result.current.discardSpeculativeExplanation())
+    await act(async () => { await vi.advanceTimersByTimeAsync(EXPLAIN_DISCARD_GRACE_MS * 3) })
+    await expect(opened).resolves.toBeTruthy()
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    expect(fetcher.mock.calls[1][1].signal.aborted).toBe(false)
+    const parsed = parseCompanionRequest(JSON.parse(fetcher.mock.calls[1][1].body).companion)!
+    expect(COMPANION_MAX_TOKENS[parsed.intent]).toBe(450)
+    expect(companionSelectionMessage(parsed)).toContain('at most 25 words')
+  } finally { vi.useRealTimers() }
 })
 
 it('records a displayed explanation once and sends it as context for the next question', async () => {
@@ -431,6 +439,29 @@ it('shows the calm resting message when the AI ceiling or a provider limit is re
   })
   expect(isAiRestingError(caught)).toBe(true)
   expect((caught as Error).message).toBe(LAB_COPY.aiResting)
+})
+
+it('a spent guest day asks a guest to sign in; provider limits stay "AI is resting"; the failure event carries the cause code', async () => {
+  const resting = (cause: string) => new Response(JSON.stringify({ type: 'error', error: { type: 'ai_resting', message: 'x', cause } }), { status: 503, headers: { 'Content-Type': 'application/json' } })
+  const guest = { ...base, signedIn: false, authToken: null }
+  const cases: Array<[string, string]> = [
+    ['guest_ceiling', LAB_COPY.guestAiUsedUp],
+    ['ceiling_unavailable', LAB_COPY.aiResting],
+    ['provider_budget', LAB_COPY.aiResting],
+    ['provider_rate_limit', LAB_COPY.aiResting],
+  ]
+  for (const [cause, copy] of cases) {
+    trackEvent.mockClear()
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => resting(cause)))
+    const { result, unmount } = renderHook(() => useLabAsk(guest))
+    await act(async () => { await result.current.sendTyped('Who speaks here?') })
+    expect(result.current.notice).toBe(copy)
+    expect(isGuestAiUsedUpNotice(result.current.notice)).toBe(cause === 'guest_ceiling')
+    const failed = trackEvent.mock.calls.find(call => call[0] === 'chat_request_failed')
+    expect(failed?.[1]).toMatchObject({ failure_type: 'ai_resting', http_status: 503, resting_cause: cause, signed_in: false })
+    unmount()
+  }
+  expect(LAB_COPY.guestAiUsedUp).toBe('Free AI for guests is used up for today. Sign in to keep going.')
 })
 
 it('exposes the lookup status while the answer has not begun and clears it once text arrives', async () => {
@@ -539,4 +570,18 @@ it('keeps the selected source location when Ask opens away from the visible para
   expect(result.current.turns.find(turn => turn.role === 'user')).toMatchObject({
     chapterNumber: 794, paragraphIndex: 12, conversationId: 'selected-source', highlightedText: 'The exact selected words',
   })
+})
+
+// An Ask is its own conversation: earlier chat is not sent with it (Anders, 1 Dec 2026).
+it('a fresh Ask starts its own conversation and sends none of the earlier chat', async () => {
+  const fetcher = vi.fn(async () => ok())
+  vi.stubGlobal('fetch', fetcher)
+  const { result } = renderHook(() => useLabAsk(base))
+  await act(async () => { await result.current.sendTyped('Should he talk her out of marrying?') })
+  await act(async () => { await result.current.sendTyped('When to flee, when to stay?', undefined, undefined, { conversationId: null, fresh: true, highlightedText: 'and fled to the Lycaonian cities' }) })
+  const second = String((fetcher.mock.calls as unknown as Array<[unknown, { body?: unknown }]>)[1][1]?.body)
+  expect(second).toContain('When to flee, when to stay?')
+  expect(second).not.toContain('talk her out of marrying')
+  const ask = result.current.turns.find(turn => turn.content === 'When to flee, when to stay?')
+  expect(ask?.conversationId).toMatch(/^conv_/)
 })

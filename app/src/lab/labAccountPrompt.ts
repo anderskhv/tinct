@@ -8,6 +8,14 @@
  *   minutes at most (Anders, 16 Oct 2026); after it, or on a second attempt
  *   that day, the account sheet. The Worker enforces both (worker/lib/talkTrial.ts);
  *   this device's day mark only sends a second attempt straight to the sheet.
+ * - Listening: a signed-out reader may listen five minutes a day (UTC) per
+ *   device to the public library's books in the guest voices, Ara and Helios
+ *   (Anders, 25 Nov 2026); narration not yet recorded is made for them within
+ *   those minutes and cached for everyone. At 5:00 the sentence being read
+ *   finishes, the audio pauses and the audio account sheet opens; a second
+ *   Play that day opens the sheet at once (labListenTrial.ts,
+ *   useLabListenTrial.ts). Orion and Eve and own books need an account. The
+ *   Worker enforces the trial (worker/lib/listenTrial.ts, routes/narration.ts).
  * - Opening books never prompts for an account.
  *
  * Paid-tier enforcement is intentionally absent. `LAB_PAID_FEATURES` records
@@ -16,11 +24,10 @@
  */
 
 import { trackFunnel, trackFunnelOnce } from '../utils/funnel'
+import { SIGN_IN_ENTRY_PARAM, type SignInEntry } from './signInEntry'
 
 /** Device counter of AI actions taken while anonymous. In the `tinct:` namespace `clearLocalUserData` wipes. */
 export const LAB_AI_ACTIONS_KEY = 'tinct:lab-ai-actions'
-/** Set once the second-book nudge has been shown on this device. */
-export const LAB_SECOND_BOOK_NUDGE_KEY = 'tinct:lab-second-book-nudge'
 /**
  * AI actions an anonymous reader gets before the account sheet. One shared
  * allowance across Explain and chat; voice requires an account.
@@ -144,11 +151,15 @@ export function markTalkTrialUsed(storage: LabPromptStorage | null = browserStor
   try { storage?.setItem(LAB_TALK_TRIAL_KEY, utcToday(now)) } catch { /* private mode */ }
 }
 
-/** Lab sign-in page URL. The sign-in runtime owns the return-target safety policy. */
-export function labSignInHref(mode: 'create' | 'signin', returnTo: string): string {
+/**
+ * Lab sign-in page URL. The sign-in runtime owns the return-target safety policy. `entry` says what
+ * opened the sheet, for its title and line (signInEntry.ts); general adds nothing.
+ */
+export function labSignInHref(mode: 'create' | 'signin', returnTo: string, entry: SignInEntry = 'general'): string {
   const query = new URLSearchParams()
   if (mode === 'create') query.set('mode', 'create')
   query.set('returnTo', returnTo || '/library')
+  if (entry !== 'general') query.set(SIGN_IN_ENTRY_PARAM, entry)
   return `/sign-in?${query.toString()}`
 }
 
@@ -177,31 +188,4 @@ export function labBooksReadOnDevice(input: {
     if (Array.isArray(chapters) && chapters.length > 0) books.add(bookId)
   }
   return books
-}
-
-export function hasSeenSecondBookNudge(storage: LabPromptStorage | null = browserStorage()): boolean {
-  try { return storage?.getItem(LAB_SECOND_BOOK_NUDGE_KEY) === '1' } catch { return false }
-}
-
-export function markSecondBookNudgeShown(storage: LabPromptStorage | null = browserStorage()): void {
-  try { storage?.setItem(LAB_SECOND_BOOK_NUDGE_KEY, '1') } catch { /* private mode */ }
-}
-
-/**
- * One quiet line when an anonymous reader opens a book that is not the first
- * one read on this device. At most once per device; never when signed in.
- */
-export function shouldShowSecondBookNudge(input: {
-  signedIn: boolean
-  bookId: string
-  booksRead: ReadonlySet<string>
-  storage?: LabPromptStorage | null
-}): boolean {
-  if (input.signedIn) return false
-  const storage = input.storage === undefined ? browserStorage() : input.storage
-  if (hasSeenSecondBookNudge(storage)) return false
-  for (const bookId of input.booksRead) {
-    if (bookId && bookId !== input.bookId) return true
-  }
-  return false
 }

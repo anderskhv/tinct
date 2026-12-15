@@ -52,6 +52,13 @@ describe('robots.txt and /lab', () => {
     expect(googleAllows('/data/editions/moby-dick-modern-en.json')).toBe(false)
   })
 
+  it('keeps crawlers out of the reader app, whose addresses answer noindex, and lets them into every /read page', () => {
+    for (const path of ['/reader', '/reader?book=war-and-peace&chapter=173&edition=modern-en', '/reader?book=apology&mode=free&ref=modern-english', '/reader/'])
+      expect(googleAllows(path), path).toBe(false)
+    for (const path of ['/read/war-and-peace', '/read/war-and-peace/chapter-173', '/read/hamlet/act-1-scene-1', '/read/shelf/young-readers', '/modern-english', '/nudansk', '/shakespeare', '/library', '/'])
+      expect(googleAllows(path), path).toBe(true)
+  })
+
   it('answers a /lab HTML page with noindex, but not its scripts and styles', async () => {
     const page = await get('/lab/design-system.html')
     expect(page.status).toBe(200)

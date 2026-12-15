@@ -29,8 +29,30 @@ export const SEO_INDEX_ALLOWLIST: readonly string[] = [
   'heart-of-darkness',
   // Wave 2 (19 Nov 2026, docs/seo-brief-2026-11-19.md). master-and-margarita waits for Anders to approve its note:
   // the registry names no translator for Tinct's own translation from the Russian.
+  // the-histories left on 1 Dec 2026 (Anders, Search Console audit): its 1,524 chapter pages were about half the
+  // sitemap with no impressions. Its book page, /read/the-histories, stays indexed like every book page.
   'odyssey',
   'oresteia',
-  'the-histories',
   'beowulf',
+  // Wave 3 (1 Dec 2026, Anders): books already getting page-1 impressions in Search Console.
+  'the-art-of-war',
+  'gilgamesh',
+  'the-prince',
+  'the-awakening',
+  'federalist-papers',
+  'descartes-meditations',
+  'antigone',
+  'medea',
+  'nicomachean-ethics',
+  // Wave 4 (10 Dec 2026, Anders): demand already shown in Bing and Copilot (the Republic's chapter list had 273 Copilot
+  // citations; Symposium and the Jungle Book had Bing impressions), before Wave 3 could be judged in Search Console.
+  'iliad',
+  'the-republic',
+  'divine-comedy',
+  'symposium',
+  'meditations',
+  'jungle-book',
+  'a-little-princess',
+  // Added to Wave 4 the same day (Anders): Epictetus's Manual, for his book club, whose section pages will be shared.
+  'the-manual',
 ]

@@ -1,18 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
 import type { Edition } from '../../types'
+import { useReaderText } from '../../i18n/useReaderCopy'
+import type { ReaderCopyKey } from '../../i18n/readerCopy'
 import './freeMode.css'
 
 /**
  * Free reading mode's own pieces of chrome (freeMode.ts; docs/modern-english/free-reader/*.jpg):
  * - the edition switch: Original · Modern · Both beside the t menu on the desktop, Original | Modern in the phone's
  *   bottom band;
- * - the page number alone at the right of that band;
- * - Copy, the one action on a selection.
+ * - the page number alone at the right of that band.
+ * A selection offers what it offers a guest in the normal reader, AI included (freeMode.ts).
  */
 
-type FreeView = 'original-en' | 'modern-en' | 'both'
+type FreeView = 'original-en' | 'modern-en' | 'modern-da' | 'both'
 
-const LABELS: Record<FreeView, string> = { 'original-en': 'Original', 'modern-en': 'Modern', both: 'Both' }
+// Nudansk is the edition's own name in every interface language; the others follow the reader's (i18n/readerCopy.ts).
+const LABELS: Record<FreeView, ReaderCopyKey | 'Nudansk'> = { 'original-en': 'edition.original', 'modern-en': 'edition.modern', 'modern-da': 'Nudansk', both: 'edition.both' }
 
 export function LabFreeModeEditions({ editions, current, both, phone = false, onChoose }: {
   editions: Array<Pick<Edition, 'key'>>
@@ -23,23 +25,26 @@ export function LabFreeModeEditions({ editions, current, both, phone = false, on
   phone?: boolean
   onChoose: (view: FreeView) => void
 }) {
+  const t = useReaderText()
   const keys = new Set(editions.map(edition => edition.key))
-  if (!keys.has('original-en') || !keys.has('modern-en')) return null
-  const views: FreeView[] = ['original-en', 'modern-en', ...(both && !phone ? ['both' as const] : [])]
+  // The modern edition free mode reads: Modern English, or modern Danish when opened from /nudansk.
+  const modern = keys.has('modern-da') ? 'modern-da' : 'modern-en'
+  if (!keys.has('original-en') || !keys.has(modern)) return null
+  const views: FreeView[] = ['original-en', modern, ...(both && !phone ? ['both' as const] : [])]
   return (
-    <span className={`lab-free-editions${phone ? ' is-phone' : ''}`} role="group" aria-label="Edition" data-testid="lab-free-editions">
+    <span className={`lab-free-editions${phone ? ' is-phone' : ''}`} role="group" aria-label={t('top.edition')} data-testid="lab-free-editions">
       {views.map(view => (
         <button key={view} type="button" aria-pressed={current === view} data-view={view}
           onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
-          onClick={event => { event.stopPropagation(); if (current !== view) onChoose(view) }}>{LABELS[view]}</button>
+          onClick={event => { event.stopPropagation(); if (current !== view) onChoose(view) }}>{LABELS[view] === 'Nudansk' ? 'Nudansk' : t(LABELS[view] as ReaderCopyKey)}</button>
       ))}
     </span>
   )
 }
 
-/** The page number alone, from the reader's own progress label ("40 / 266 of book" → "40"). */
+/** The page number alone, from the reader's own progress label ("40 / 266 of book" → "40"; Danish "1.204 / …" → "1.204"). */
 export function freeModeFolio(progressLabel: string): string {
-  return progressLabel.match(/\d[\d,]*/)?.[0] ?? ''
+  return progressLabel.match(/\d(?:[\d,.]*\d)?/)?.[0] ?? ''
 }
 
 /** The phone's bottom band in free mode: the switch in the centre, the page number on the right. */
@@ -53,32 +58,6 @@ export function LabFreeModePhoneBand({ editions, current, progressLabel, onChoos
     <div className="lab-free-band" data-testid="lab-free-band">
       <LabFreeModeEditions editions={editions} current={current} both={false} phone onChoose={onChoose} />
       <span className="lab-free-folio" data-testid="lab-free-folio" aria-label={progressLabel || undefined}>{freeModeFolio(progressLabel)}</span>
-    </div>
-  )
-}
-
-/** Copy, the one thing a selection offers in free mode. Placed above the selection, or below it near the top. */
-export function LabFreeModeCopyBar({ text, x, y, onDone }: { text: string; x: number; y: number; onDone: () => void }) {
-  const [copied, setCopied] = useState(false)
-  const timer = useRef<number | undefined>(undefined)
-  useEffect(() => () => window.clearTimeout(timer.current), [])
-  const copy = async () => {
-    let ok = false
-    try { await navigator.clipboard.writeText(text); ok = true } catch { /* blocked: the browser's own copy still works */ }
-    if (!ok) {
-      try { ok = document.execCommand('copy') } catch { ok = false }
-    }
-    setCopied(ok)
-    timer.current = window.setTimeout(onDone, ok ? 700 : 0)
-  }
-  const width = typeof window === 'undefined' ? 1024 : window.innerWidth
-  const left = Math.min(Math.max(x, 48), width - 48)
-  const below = y < 72
-  return (
-    <div className={`lab-free-copy${below ? ' is-below' : ''}`} role="toolbar" aria-label="Selection" data-testid="lab-free-copy"
-      style={{ left, top: below ? y + 28 : y - 12 }}
-      onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onMouseDown={event => event.preventDefault()}>
-      <button type="button" onClick={() => { void copy() }}>{copied ? 'Copied' : 'Copy'}</button>
     </div>
   )
 }

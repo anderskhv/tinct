@@ -48,6 +48,8 @@ public class NativeNarrationService extends Service {
         starting.add(call);
     }
     static void failStart() { starting.clear(); }
+    /** The voice is playing now (the service runs and its last state says so): volume keys stay volume. */
+    static boolean isPlaying() { return current != null && "playing".equals(state.optString("playbackState")); }
     static void update(JSObject next) {
         state = next;
         if (current != null) current.publish();

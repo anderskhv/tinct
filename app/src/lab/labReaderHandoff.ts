@@ -8,8 +8,10 @@ import { syncLabAudioEdition } from './labPrefs'
 import { libraryResumePlace, resumePlace, type LabBookPlace, type LabPositionState } from './labPosition'
 import { readLabPositionLocal } from './labPositionStore'
 import type { LabSource } from './labSource'
-import { parseSceneHandoff, type SceneHandoff } from './labSceneHandoff'
+import { parseSceneHandoff, sceneHandoffEdition, type SceneHandoff } from './labSceneHandoff'
+import { newReaderEnabled } from './newReader/newReaderFlag'
 import { FREE_MODE_PARAM, FREE_MODE_VALUE, freeModeEditionFor, otherFreeModeEdition } from './freeMode/freeMode'
+import { isEditionWithheld } from '../data/withheldEditions'
 
 export const LAB_READER_HANDOFF_KEY = 'tinct:lab-reader-handoff'
 
@@ -19,10 +21,44 @@ let pageSharedLink: { id: string; ref: string } | null = null
 let pageModernReturn: ModernReturn | null = null
 
 let pageDeepLinkView: LabDeepLinkView | null = null
+let pageLinkedEdition: { bookId: string; editionKey: string } | null = null
 
-/** A static scene page's hand-over (labSceneHandoff.ts): what to do once the deep-linked chapter is open. */
-export type PageSceneHandoff = SceneHandoff & { bookId: string; chapterNumber: number }
+/**
+ * The edition a reader link asks for when it names a book and no chapter: a book opened from the Danish page, or by
+ * a `/nudansk/<title>` link (`ref=nudansk`), is read in modern Danish (Anders, 27 Nov 2026: "from that side, you
+ * should always open them in Danish"). Free mode reads the same `ref` for a guest (freeMode.ts); this is for the
+ * normal reader, which a signed-in visitor gets at the same address. Null for any other link.
+ */
+export function linkedEditionKey(params: URLSearchParams | null): string | null {
+  if (!params?.get('book') || params.has('chapter') || params.has('userBook') || params.has('modern')) return null
+  return params.get('ref') === 'nudansk' ? 'modern-da' : null
+}
+
+/**
+ * The linked edition of the book this page opened, read with the hand-off. The reader opens the book at the
+ * reader's place first, then changes to this edition the way its own edition choice does (LabApp).
+ */
+export function linkedEditionForPage(): { bookId: string; editionKey: string } | null {
+  return pageLinkedEdition
+}
+
+/**
+ * A static scene page's hand-over (labSceneHandoff.ts): what to do once the deep-linked chapter is open. `editionKey`
+ * is the edition the page showed (modern-en, or modern-da from a Danish page), the one a selection's words count in.
+ */
+export type PageSceneHandoff = SceneHandoff & { bookId: string; chapterNumber: number; editionKey: string }
 let pageSceneHandoff: PageSceneHandoff | null = null
+
+/**
+ * The edition a hand-over's words count in. Scene pages hand over in modern-en or modern-da (sceneHandoffEdition); a
+ * link that names the original (`edition=original-en`, the reader's own Explain link into the middle of a book,
+ * reader redesign F054) counts its words in the original, the edition the reader then shows, with the new reader on.
+ */
+function sceneLinkEdition(value: string | null | undefined): string {
+  // New reader only: the old design is frozen (Anders, 10 Dec 2026).
+  if (value === 'original-en' && newReaderEnabled((() => { try { return window.localStorage } catch { return null } })())) return value
+  return sceneHandoffEdition(value)
+}
 
 /** The scene page hand-over this page was opened with, read with the deep link before the address is cleaned. */
 export function sceneHandoffForPage(): PageSceneHandoff | null {
@@ -52,10 +88,14 @@ export function modernReturnForPage(): ModernReturn | null {
  * else its first chapter, in its default edition. Null when the book is not registered
  * (an unknown id opens nothing).
  */
-export function modernReturnHandoff(bookId: string): ReaderHandoffIntent | null {
+export function modernReturnHandoff(bookId: string, linkedEdition?: string | null): ReaderHandoffIntent | null {
   const book = getBook(bookId)
   if (!book) return null
   const primaryEditionKey = defaultPrimaryEditionKey(bookId, book.editions) ?? 'original-en'
+  // The edition the link asks for (linkedEditionKey), when this reader may open it. It is taken here only for a
+  // book with no place on this device; a saved place opens in its own edition and the reader changes edition after.
+  const linked = linkedEdition && book.editions.some(edition => edition.key === linkedEdition)
+    && !isEditionWithheld(bookId, linkedEdition) && !editionHold(bookId, linkedEdition) ? linkedEdition : null
   // The place this device saved in the book (the cloud record still reconciles it once
   // signed in), like the library's own hand-off; else the first chapter. The Bible's
   // places are kept per biblical book (genesis, psalms), never under `bible`.
@@ -70,7 +110,9 @@ export function modernReturnHandoff(bookId: string): ReaderHandoffIntent | null 
   const entry = PRE_READER_CATALOGUE.booksById.get(bookId) as { readingStructure?: { chapters?: Array<{ number?: number }> } } | undefined
   const first = entry?.readingStructure?.chapters?.[0]?.number
   const chapterNumber = Number.isInteger(first) && (first as number) >= 1 ? first as number : 1
-  return createReaderHandoffIntent({ bookId, primaryEditionKey, resumeLatest: true, savedPlace: { bookId, chapterNumber, paragraphIndex: 0, wordIndex: 0, page: 0 } })
+  const start = { bookId, chapterNumber, paragraphIndex: 0, wordIndex: 0, page: 0 }
+  return (linked ? createReaderHandoffIntent({ bookId, primaryEditionKey: linked, resumeLatest: true, savedPlace: start }) : null)
+    ?? createReaderHandoffIntent({ bookId, primaryEditionKey, resumeLatest: true, savedPlace: start })
 }
 
 /**
@@ -153,12 +195,32 @@ export function consumeLabReaderHandoff(storage?: HandoffStorage | null): Reader
     // still protects the current render from malformed or cross-book state.
   }
   try {
-    const candidate = JSON.parse(raw) as ReaderHandoffIntent
+    const candidate = JSON.parse(raw) as ReaderHandoffIntent & { firstOpening?: unknown }
     if (candidate?.kind !== 'open-reader') return null
-    return createReaderHandoffIntent(candidate)
+    const intent = createReaderHandoffIntent(candidate)
+    // The new reader's first opening (NEW-BEHAVIOUR.md N-49): the library hands over a book with no saved place.
+    // Read only by the new reader's title page (firstOpeningForPage); the intent itself is unchanged.
+    // The library's hand-off always names a place: for a book with no place on this device, the first chapter's first
+    // word (readerDestination), and asks for the account's latest place (resumeLatest). Only that start, with the account
+    // consulted, counts as a first opening: a locked hand-off never shows the title page (Q-S6-21).
+    const start = intent?.savedPlace
+    pageFirstOpening = !!intent && candidate.firstOpening === true && intent.resumeLatest === true && !!start
+      && start.paragraphIndex === 0 && start.wordIndex === 0 && (start.page ?? 0) === 0 && start.chapterNumber <= 1
+    return intent
   } catch {
     return null
   }
+}
+
+let pageFirstOpening = false
+
+/**
+ * Whether this page's hand-off was the library's first opening of a book (no saved place): the new reader opens on
+ * its title page (DESIGN-RULES.md 15.1, 15.2). False whenever the switch is off, because only the switched-on library
+ * writes the field.
+ */
+export function firstOpeningForPage(): boolean {
+  return pageFirstOpening
 }
 
 /**
@@ -182,7 +244,7 @@ export function readerHandoffFromUrlParams(params: URLSearchParams | null): Read
   if (!params || !bookId) return null
   if (chapterText === null) {
     if (params.has('modern')) return null
-    return params.get(FREE_MODE_PARAM) === FREE_MODE_VALUE ? freeModeHandoff(bookId) : modernReturnHandoff(bookId)
+    return params.get(FREE_MODE_PARAM) === FREE_MODE_VALUE ? freeModeHandoff(bookId) : modernReturnHandoff(bookId, linkedEditionKey(params))
   }
   if (!/^\d{1,5}$/.test(chapterText)) return null
   const chapterNumber = Number(chapterText)
@@ -234,11 +296,13 @@ export function consumeLabReaderHandoffForPage(): ReaderHandoffIntent | null {
     const shareId = params?.get('share')
     if (pageHandoff && shareId && /^[a-hj-km-np-z2-9]{7}$/.test(shareId)) pageSharedLink = { id: shareId, ref: (params?.get('ref') || '').slice(0, 80) }
     pageDeepLinkView = pageHandoff && params?.has('chapter') ? deepLinkView(params) : null
+    const linkedEdition = !heldBook && !pageModernReturn && params?.get(FREE_MODE_PARAM) !== FREE_MODE_VALUE ? linkedEditionKey(params) : null
+    pageLinkedEdition = linkedEdition && pageHandoff && pageHandoff.bookId === params?.get('book') ? { bookId: pageHandoff.bookId, editionKey: linkedEdition } : null
     // A scene page's action rides on its deep link only: the hash names what to do, the link where.
     const sceneHash = typeof window === 'undefined' ? null : parseSceneHandoff(window.location.hash)
     pageSceneHandoff = sceneHash && !heldBook && pageHandoff && params?.has('chapter') && pageHandoff.bookId === params.get('book')
       && pageHandoff.savedPlace?.chapterNumber === Number(params.get('chapter'))
-      ? { ...sceneHash, bookId: pageHandoff.bookId, chapterNumber: pageHandoff.savedPlace.chapterNumber }
+      ? { ...sceneHash, bookId: pageHandoff.bookId, chapterNumber: pageHandoff.savedPlace.chapterNumber, editionKey: sceneLinkEdition(params.get('edition')) }
       : null
     if (!heldBook && pageHandoff && params?.has('chapter') && readerHandoffFromUrlParams(params)) forgetDeepLinkParams(params)
   }

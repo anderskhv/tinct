@@ -45,7 +45,7 @@ const VERSES_PER_PARAGRAPH = 5
 
 /** Chapter texts of editions whose poetry is stored one line per paragraph. */
 const lineated = new Set<string>()
-const joinCache = new WeakMap<string[], boolean[]>()
+let joinCache = new WeakMap<string[], boolean[]>()
 
 function chapterKey(paragraphs: string[]): string {
   return `${paragraphs.length}\u0001${paragraphs[0] ?? ''}\u0001${paragraphs[paragraphs.length - 1] ?? ''}`
@@ -115,11 +115,45 @@ export function lineatedProseJoins(paragraphs: string[]): boolean[] {
   return joins
 }
 
+/**
+ * The new reader sets a poetry chapter as poetry, one line per stored paragraph (DESIGN-RULES.md 16.2; STATES.md F289
+ * change 6): it turns this on when its code loads (newReader/editions). Off, which is always the case with the new
+ * reader's switch off, every chapter is joined exactly as before.
+ */
+let poetryAsLines = false
+export function setPoetryAsLines(on: boolean): void {
+  if (poetryAsLines === on) return
+  poetryAsLines = on
+  joinCache = new WeakMap<string[], boolean[]>()
+}
+
+/** A paragraph that does not open with a verse number and follows one that does (or another such line). */
+function continuationLines(paragraphs: string[]): boolean[] {
+  let inVerse = false
+  return paragraphs.map(text => {
+    if (verseNumber(text) != null) { inVerse = true; return false }
+    return inVerse
+  })
+}
+
+/** A Bible chapter of a lineated edition where more than half the paragraphs are continuation lines (designer default). */
+export function isPoetryChapter(paragraphs: string[]): boolean {
+  if (!lineated.has(chapterKey(paragraphs))) return false
+  const lines = continuationLines(paragraphs)
+  return lines.filter(Boolean).length * 2 > paragraphs.length
+}
+
+/** In a poetry chapter set as lines: whether paragraph `index` opens a verse ('start') or continues one ('line'). */
+export function poetryLineKind(paragraphs: string[], index: number): 'start' | 'line' | null {
+  if (!poetryAsLines || !isPoetryChapter(paragraphs)) return null
+  return verseNumber(paragraphs[index] ?? '') != null || index === 0 ? 'start' : 'line'
+}
+
 /** Join flags for a chapter; all false for any chapter not registered as lineated. */
 export function proseJoins(paragraphs: string[]): boolean[] {
   let joins = joinCache.get(paragraphs)
   if (!joins) {
-    joins = lineated.has(chapterKey(paragraphs)) ? lineatedProseJoins(paragraphs) : paragraphs.map(() => false)
+    joins = lineated.has(chapterKey(paragraphs)) && !(poetryAsLines && isPoetryChapter(paragraphs)) ? lineatedProseJoins(paragraphs) : paragraphs.map(() => false)
     joinCache.set(paragraphs, joins)
   }
   return joins

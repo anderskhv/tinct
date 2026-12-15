@@ -1,5 +1,6 @@
 package app.tinct.reader;
 
+import android.os.Build;
 import android.os.Bundle;
 import android.view.ActionMode;
 import android.view.KeyEvent;
@@ -52,8 +53,12 @@ public class MainActivity extends BridgeActivity {
                 if ("https".equals(request.getUrl().getScheme()) && "localhost".equals(request.getUrl().getHost())
                     && "GET".equals(request.getMethod()) && request.getUrl().getPath() != null
                     && (request.getUrl().getPath().startsWith("/data/") || request.getUrl().getPath().startsWith("/covers/") || request.getUrl().getPath().startsWith("/lab/prefaces/"))) {
-                    WebResourceResponse cached = NativeBooksStore.get(getApplicationContext()).asset(request.getUrl().getPath());
+                    NativeBooksStore store = NativeBooksStore.get(getApplicationContext());
+                    WebResourceResponse cached = store.asset(request.getUrl().getPath());
                     if (cached != null) return cached;
+                    // A book not on this device yet reads from tinct.app while it downloads (nativeBooks.ts).
+                    WebResourceResponse remote = store.remote(request.getUrl().getPath());
+                    if (remote != null) return remote;
                 }
                 return super.shouldInterceptRequest(view, request);
             }
@@ -70,23 +75,44 @@ public class MainActivity extends BridgeActivity {
                 .invoke(webView, emptyActionMode);
         } catch (Exception ignored) {}
 
+        // On a known e-reader the pages start in e-ink unless the reader chose otherwise (display-profile.js,
+        // readerBoot.ts read this marker only when no display choice is saved).
+        if (isEreader()) {
+            String agent = webView.getSettings().getUserAgentString();
+            if (agent != null && !agent.contains("TinctEink/")) webView.getSettings().setUserAgentString(agent + " TinctEink/1");
+        }
+
         // Keep Capacitor's BridgeWebChromeClient: it completes the original
         // microphone request after Android permission is granted, and owns
         // file selection, JavaScript dialogs and other bridge behavior.
 
     }
 
-    /** Dedicated page keys use the reader's normal keyboard path. Volume stays volume. */
+    /** E-readers by maker (Build.MANUFACTURER / BRAND): Boox is ONYX. */
+    private static final String[] EREADER_MAKERS = { "onyx", "boox", "pocketbook", "kobo", "tolino", "bigme", "meebook", "boyue", "likebook", "ratta", "inkbook", "mobiscribe" };
+    static boolean isEreader() {
+        String maker = (Build.MANUFACTURER + " " + Build.BRAND).toLowerCase(java.util.Locale.ROOT);
+        for (String name : EREADER_MAKERS) if (maker.contains(name)) return true;
+        return false;
+    }
+
+    /**
+     * In the reader, page keys turn pages, and so do the volume keys unless the voice is playing (Anders, 30 Nov 2026:
+     * e-readers such as the Boox Go 7 and page-turn remotes send either). Elsewhere, and while listening, volume stays
+     * volume.
+     */
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         final int code = event.getKeyCode();
-        final boolean pageKey = code == KeyEvent.KEYCODE_PAGE_UP || code == KeyEvent.KEYCODE_PAGE_DOWN;
+        final boolean volumeKey = code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN;
         final WebView view = getBridge() == null ? null : getBridge().getWebView();
         final String url = view == null ? null : view.getUrl();
         final boolean reader = url != null && (url.contains("/reader") || url.contains("/lab/phone"));
+        final boolean pageKey = code == KeyEvent.KEYCODE_PAGE_UP || code == KeyEvent.KEYCODE_PAGE_DOWN
+            || (volumeKey && !NativeNarrationService.isPlaying());
         if (pageKey && reader) {
-            if (event.getAction() == KeyEvent.ACTION_DOWN) {
-                String key = code == KeyEvent.KEYCODE_PAGE_UP ? "PageUp" : "PageDown";
+            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                String key = code == KeyEvent.KEYCODE_PAGE_UP || code == KeyEvent.KEYCODE_VOLUME_UP ? "PageUp" : "PageDown";
                 view.evaluateJavascript(
                     "(document.activeElement||document.body).dispatchEvent(new KeyboardEvent('keydown',{key:'"
                     + key + "',bubbles:true,cancelable:true}))", null);

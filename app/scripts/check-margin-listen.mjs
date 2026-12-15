@@ -21,6 +21,7 @@ import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { build } from 'esbuild'
 import { markInternal } from './lib/internalTraffic.cjs'
+import { readChapter } from './lib/chapterFiles.cjs'
 
 const BOOK = 'frankenstein'
 const EDITION = 'original-en'
@@ -44,9 +45,8 @@ const core = await import(corePath + '?' + Date.now())
 const layouts = new Map()
 async function chapterLayout(chapter) {
   if (layouts.has(chapter)) return layouts.get(chapter)
-  const file = path.join(dist, 'data', 'editions-chapters', `${BOOK}-${EDITION}`, `ch${String(chapter).padStart(4, '0')}.json`)
   let paragraphs = []
-  try { paragraphs = JSON.parse(await fs.readFile(file, 'utf8')).paragraphs || [] } catch { /* none */ }
+  paragraphs = readChapter(dist, `${BOOK}-${EDITION}`, chapter)?.paragraphs || []
   const layout = await Promise.all(paragraphs.map(async (raw, index) => {
     const text = typeof raw === 'string' ? raw : (raw?.text ?? '')
     const tokens = core.narrationTokens(text)
