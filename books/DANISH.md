@@ -62,6 +62,8 @@ A separate run (not the translator) reads every Danish paragraph against modern-
 - **Primer**: `app/public/lab/library_2/primer-data/{id}.da.json`, same shape as the English primer.
 - **Search titles**: Danish titles readers search by (`localTitles`), carried in `app/src/data/danishTitles.ts`. Use a title Tinct's own Danish text uses or a long-established Danish title; never invent one. A title not certain is left out and listed for Anders.
 
+- **Introduction page**: `app/public/lab/library_2/primer-data/{id}.da.json`, the Danish primer for the introduction page, with Danish suggested prerequisites (same `bookId` links as the English file). The rest of the introduction page (hook, `intro-data`, opening, author flap) stays English; see [README.md](README.md#introduction-page).
+
 In the content stage these are drafts in `books/wip/{book}/`; the files go to `app/public/` in the publish step.
 
 ## 5. Publish (integration step)
