@@ -3,7 +3,7 @@
 ## Status
 - original-en: complete (34 units; unit 1 Introduction, units 2-34 Chapters I-XXXIII).
 - modern-en: COMPLETE, units 1-34 (Introduction, through Chapter XXXIII). Final gate PASS.
-- modern-da: IN PROGRESS, units 1-2 done (parts/modern-da.NN.json; GLOSSARY.md written). Check with the temp assembler + books/tools/check-modern-da.py. Next unit 3.
+- modern-da: IN PROGRESS, units 1-3 done (parts/modern-da.NN.json; GLOSSARY.md written). Check by assembling parts into a temp edition and running books/tools/check-modern-da.py. Next unit 4 (Chapter III).
 - Then onboarding and introduction pieces (EN + DA), taxonomy.md, INTEGRATION.md, then the PR. None started.
 - Latest gate (units 1-34): PASS, 0.685 weighted; see review/gate-units-1-34.txt.
 - Parts: parts/modern-en.NN.json, NN = unit number. Paragraph counts match the source exactly.
