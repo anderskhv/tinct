@@ -63,10 +63,11 @@ export function plateStrips(plate, pageBox, { progress, dpr = window.devicePixel
 // progress (optional, 0…1): how far into the book. Shows fewer leaves in the left stack at the start and fewer in the
 //   right stack at the end, by leaving leaves out of the photo (cropping), never by squeezing it.
 // board (default true): false draws no board (a boardless Dark). shadow (default 1): strength of the cast shadow.
-// shadowReach (CSS px, optional): squeezes the shadow into this distance from the board, same depth at the edge.
+// shadowReach (CSS px, optional): the app's case. Draws a soft shadow from the board's outline that ends within about
+//   this distance under the foot (less at the head and sides). Without it, the photograph's full shadow is drawn.
 // room (optional): the colour behind the book ('#e4ddcd' or 'rgb(…)'). The shadow is drawn in that colour, deepened
 //   (each channel to the 6th power, halved), so it darkens the room without greying it. Without it the shadow is black.
-//   The photo's shadow runs ~140 px under the foot; the app's foot line stands 26 px under the book, so use ~22.
+//   Work shadowReach out from the foot line (STEPS.md step 5); the photo's own shadow runs ~140 px under the foot.
 // The room's colour, deepened: each channel (0…1) to the 6th power, halved. #e4ddcd → rgb(55,44,30): a warm deep
 // brown on a warm room, near black on a dark one. null when the colour can't be read (the shadow stays black).
 export function shadowColour(room) {
@@ -86,10 +87,9 @@ export function drawBook(canvas, plate, { pageBox, paper, coverTop, coverBottom,
   const { GW, GH, X, S, top, bottom, Lx, Rx, columns } = layout(geo, pageBox, progress, dpr)
   const { top: t, bottom: b } = geo.insets
   const paint = (ctx, img, pad = 0) => {
-    const P = pad ? (shadowReach == null ? S(pad) : Math.min(S(pad), X(shadowReach))) : 0
+    const P = pad ? S(pad) : 0
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'   // without it the leather shimmers into a weave
-    // rows (and, for the shadow, an extra band on every side: the padding is its own slice, so squeezing it with
-    // shadowReach never moves the shadow's edge away from the board's)
+    // rows (and, for the photo's shadow, an extra band on every side: the padding is its own slice)
     const sy = [0, t, GH - b, GH].map((v) => v + pad), dy = [top, top + S(t), bottom - S(b), bottom]
     const cols = columns.map(([a, z, d0, d1]) => [a + pad, z + pad, d0, d1])
     if (pad) {
@@ -114,24 +114,26 @@ export function drawBook(canvas, plate, { pageBox, paper, coverTop, coverBottom,
   }
   const ctx = canvas.getContext('2d')
   ctx.clearRect(0, 0, W, H)
-  if (shadow > 0 && plate.shadow) {
-    const [full, fx] = surface(); paint(fx, plate.shadow, PAD)
-    // A black shadow on a warm room reads grey. A real one is the room's own colour, deeper: tint it.
-    const tint = shadowColour(room)
-    if (tint) { fx.globalCompositeOperation = 'source-in'; fx.fillStyle = tint; fx.fillRect(0, 0, W, H) }
-    ctx.globalAlpha = shadow
-    if (shadowReach == null) ctx.drawImage(full, 0, 0)
-    else {
-      // Squeezed into a few px, the shadow would stop in a hard edge (a faint box round the book). Soften it by about
-      // its own reach: shrink it k times, draw it back up (bilinear). Works in every browser (no ctx.filter).
-      const k = Math.max(2, Math.round(Math.min(S(PAD), X(shadowReach)) * .75))
-      const small = document.createElement('canvas'); small.width = Math.ceil(W / k); small.height = Math.ceil(H / k)
-      const sx = small.getContext('2d'); sx.imageSmoothingEnabled = true; sx.imageSmoothingQuality = 'high'
-      sx.drawImage(full, 0, 0, small.width, small.height)
-      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'
-      ctx.drawImage(small, 0, 0, small.width * k, small.height * k)
+  const tint = shadowColour(room) || 'rgb(0,0,0)'
+  if (shadow > 0 && shadowReach != null) {
+    // The app's short shadow is drawn from the board's own outline: two soft copies of it (a close contact shadow and
+    // a wider one), each a little lower than the board. They follow its rounded corners exactly and fade evenly, so
+    // there is no band along the sides and no square end at the corners. The photo's shadow squeezed into a few px
+    // did both. Everything lies within about shadowReach under the foot; at the head and sides it is less.
+    const r = shadowReach * dpr
+    const [shape, sx] = surface(); paint(sx, plate.board)
+    const [c, x] = surface(), OFF = W + 4 * r          // draw the shape off-canvas and keep only its shadow
+    const rgb = tint.match(/\d+/g).join(',')
+    for (const [blur, dy, a] of [[r * .45, r * .18, .42], [r * 1.1, r * .45, .24]]) {
+      x.shadowColor = `rgba(${rgb},${a * shadow})`; x.shadowBlur = blur; x.shadowOffsetX = OFF; x.shadowOffsetY = dy
+      x.drawImage(shape, -OFF, 0)
     }
-    ctx.globalAlpha = 1
+    ctx.drawImage(c, 0, 0)
+  } else if (shadow > 0 && plate.shadow) {
+    // The photograph's full shadow (no reach given): deep under the foot, light at the sides.
+    const [full, fx] = surface(); paint(fx, plate.shadow, PAD)
+    fx.globalCompositeOperation = 'source-in'; fx.fillStyle = tint; fx.fillRect(0, 0, W, H)
+    ctx.globalAlpha = shadow; ctx.drawImage(full, 0, 0); ctx.globalAlpha = 1
   }
   if (board) ctx.drawImage(layer(plate.board, (x) => { const g = x.createLinearGradient(0, top, 0, bottom); g.addColorStop(0, coverTop); g.addColorStop(1, coverBottom); return g }, 'overlay'), 0, 0)
   ctx.drawImage(layer(plate.pages, () => paper, 'multiply'), 0, 0)

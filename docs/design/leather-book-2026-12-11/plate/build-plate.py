@@ -139,13 +139,19 @@ Pb = profile([[R[min(H - 1, yb[x] + d), x] for d in range(1, D + 1)] for x in co
 Pt = profile([[R[max(0, yt[x] - d), x] for d in range(1, D + 1)] for x in cols])
 Pl = profile([[R[y, max(0, xl[y] - d)] for d in range(1, D + 1)] for y in rows])
 Pr = profile([[R[y, min(W - 1, xr[y] + d)] for d in range(1, D + 1)] for y in rows])
-sh = np.ones((H + 2 * PAD, W + 2 * PAD), np.float32)   # padded canvas, origin at (-PAD, -PAD)
-for x in range(X0, X1 + 1):
-    a0 = yb[x] + 1 + PAD; sh[a0:a0 + D, x + PAD] *= Pb
-    a1 = yt[x] - 1 + PAD; sh[a1 - D + 1:a1 + 1, x + PAD] *= Pt[::-1]
-for y in range(Y0, Y1 + 1):
-    a0 = xr[y] + 1 + PAD; sh[y + PAD, a0:a0 + D] *= Pr
-    a1 = xl[y] - 1 + PAD; sh[y + PAD, a1 - D + 1:a1 + 1] *= Pl[::-1]
+# Lay the four profiles round the board by distance from it, each pixel taking the profile of the edge it faces.
+# Distance (not per-column runs) rounds the shadow with the board's corners; the edge-by-edge runs made a square box.
+bp = np.zeros((H + 2 * PAD, W + 2 * PAD), np.uint8); bp[PAD:PAD + H, PAD:PAD + W] = book
+od, oi = cv2.distanceTransformWithLabels(1 - bp, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+qy, qx = np.nonzero(bp); nb = np.zeros((oi.max() + 1, 2), np.int32); nb[oi[bp > 0]] = np.stack([qy, qx], 1)
+my, mx = nb[oi, 0] - PAD, nb[oi, 1] - PAD                 # nearest board point, photo coordinates
+ex = np.where(mx < cx, (mx - X0) / (X1 - X0), (X1 - mx) / (X1 - X0)) * (X1 - X0)   # its distance in from the sides
+ey = np.where(my < cy, (my - Y0) / (Y1 - Y0), (Y1 - my) / (Y1 - Y0)) * (Y1 - Y0)   # and from the head or foot
+# weight of the head/foot profile against the side profile: by which edge is nearer, eased over 40 px at the corners
+wv = np.clip((ex - ey) / 40 + .5, 0, 1)
+k = np.clip(np.round(od).astype(np.int32) - 1, 0, D - 1)
+vert = np.where(my < cy, Pt[k], Pb[k]); horz = np.where(mx < cx, Pl[k], Pr[k])
+sh = np.where(bp > 0, 1, np.where(od > D, 1, wv * vert + (1 - wv) * horz)).astype(np.float32)
 sh = cv2.GaussianBlur(sh, (0, 0), 10)
 crop = sh[by0:by1 + 2 * PAD, bx0:bx1 + 2 * PAD]
 z = np.zeros(crop.shape, np.uint8)

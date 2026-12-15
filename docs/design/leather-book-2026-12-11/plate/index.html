@@ -50,7 +50,8 @@ body { background: var(--room); color: var(--ink); font-family: system-ui, sans-
 :root[data-theme="light"] { --panel: #efebe2; --bubble: #e2dccf; --field: #faf8f3; }
 :root[data-theme="white"] { --panel: #f3f3f1; --bubble: #e6e6e3; --field: #ffffff; }
 :root[data-theme="dark"] { --panel: #18191c; --rule: rgba(255,255,255,.09); --bubble: #26272b; --field: #1e1f23; --mark: #c46a5a; }
-.bar { background: var(--panel); border-bottom: 1px solid var(--rule); box-sizing: border-box; z-index: 4; }
+/* the bar is the room: no band, no rule between it and the book (Anders, 15 Dec) */
+.bar { background: transparent; box-sizing: border-box; z-index: 4; }
 .chat { position: fixed; top: 56px; right: 0; bottom: 0; width: 280px; box-sizing: border-box; padding: 22px 18px 16px 24px;
   background: var(--panel); border-left: 1px solid var(--rule); display: flex; flex-direction: column; gap: 18px;
   font-family: 'EB Garamond', serif; transform: translateX(100%); transition: transform 500ms cubic-bezier(.22,.8,.24,1); z-index: 3; }
