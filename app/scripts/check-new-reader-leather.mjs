@@ -132,15 +132,34 @@ async function buttonRects(page) {
 
 /** The book's own surfaces, in CSS px: the board, plate canvas + drop-shadow, page block, sheets, and buttons. */
 async function bookRects(page) {
-  return page.evaluate(() => {
+  const geo = (() => { const g = JSON.parse(fs.readFileSync(new URL('../src/lab/newReader/realism/plate.json', import.meta.url), 'utf8')); return [g.size[1], g.pages[1], g.pages[3]] })()
+  return page.evaluate(geo => {
     const out = []
     const add = (r, l, t, rr, b) => { if (r.width > 0 && r.height > 0) out.push([r.left - l, r.top - t, r.width + l + rr, r.height + t + b]) }
     for (const el of document.querySelectorAll('.lab-page-turn-btn')) add(el.getBoundingClientRect(), 4, 4, 4, 4)
-    for (const el of document.querySelectorAll('.nr-cloth')) add(el.getBoundingClientRect(), 1, 1, 1, 1)
+    // Cast shadows on the room, in both builds. This is the one place a pixel may legitimately differ, so it is the one
+    // place the mask is widened, by exactly each shadow's reach and no more. A canvas or CSS blur has sigma = blur / 2
+    // and is invisible (under half a level of 255, in every channel) beyond z = 3 sigma from its edge: its value there is
+    // 0.5 * erfc(z / sqrt 2) * 255 * alpha = 0.34 * alpha levels. Measured on Dark, the base's shade still lifts a pixel by
+    // one level at 2.97 sigma, so 3 sigma is the smallest round bound that holds; the plate's alpha .16 layer needs less.
+    //  - the base build's CSS drop shadow, realism/styles.css `12px 38px 76px -10px`, alpha .75: reach 3 * 38 = 114 px
+    //    from its shape (the board shrunk by the 10 px spread, shifted 12 px right and 38 px down), so 92 px to the left,
+    //    66 above, 116 to the right and 142 below the cloth board;
+    //  - the plate's third, faint wide layer (STEPS.md step 5) `[blur r*4, offsetY r*.5, alpha .16]`, r = shadowReach from
+    //    the plate's own formula (bookPlate.computeShadowReach): 3 * 2r = 6r on every side, less or plus the r*.5 offset.
+    // Each side takes the wider of the two. With the plate and the shadows stripped nothing differs anywhere (the
+    // "stripped" check below), so a glyph or a bar that moved would still fail; only faint room shade is excused.
+    const [GH, gy0, gy1] = geo
+    const pageH = document.querySelector('.nr-book')?.getBoundingClientRect().height || 0
+    const r = Math.max(4, 14 + 3 - ((GH - gy1) / (gy1 - gy0)) * pageH - 2)
+    const third = { l: 6 * r, t: 6 * r - r * 0.5, rt: 6 * r, b: 6 * r + r * 0.5 }
+    const base = { l: 92, t: 66, rt: 116, b: 142 }
+    const shade = { l: Math.max(base.l, third.l), t: Math.max(base.t, third.t), rt: Math.max(base.rt, third.rt), b: Math.max(base.b, third.b) }
+    for (const el of document.querySelectorAll('.nr-cloth')) add(el.getBoundingClientRect(), shade.l + 1, shade.t + 1, shade.rt + 1, shade.b + 1)
     for (const el of document.querySelectorAll('.nr-book')) add(el.getBoundingClientRect(), 48, 28, 48, 54)
     for (const el of document.querySelectorAll('.book-scroll-chapter, .nr-front-sheet, .nr-end-page.is-sheet')) add(el.getBoundingClientRect(), 8, 7, 2, 2)
     return out
-  })
+  }, geo)
 }
 
 // Hides every background, canvas plate, and shadow of the book's surfaces, in both builds: what is left must be identical.

@@ -7,7 +7,7 @@
  * resting canvas move/stretch by GPU transforms only (the two page middles stretch, the outer edges and gutter only
  * translate); once the slide stops, the plate redraws once in idle time at the new width and swaps in the same task.
  */
-import { plateStrips, type LoadedPlate, type PlatePageBox } from './bookPlate'
+import { plateStrips, type LoadedPlate, type PlatePageBox } from './plateGeometry'
 
 export interface DockTransform {
   s: number

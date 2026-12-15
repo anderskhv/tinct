@@ -18,8 +18,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
-import { computeShadowReach, drawBookPlate, loadBookPlate, PLATE_GEO, plateOverhangs, type LoadedPlate, type PlatePageBox } from '../realism/bookPlate'
-import { leatherCoverForBook } from '../realism/covers'
+import { PLATE_GEO, plateOverhangs, type LoadedPlate, type PlatePageBox } from '../realism/plateGeometry'
 import {
   registerPlateDockController,
   stripMoves,
@@ -39,6 +38,11 @@ export interface NrLeaf {
 const DESKTOP_PLATE_QUERY = '(hover: hover) and (pointer: fine)'
 const PLATE_PAD = 60
 
+/** The heavy half of the plate (canvas drawer, cover table) is its own chunk, fetched once after `data-nr-settled` (TESTS.md V3). */
+type PlateRuntime = typeof import('../realism/plateRuntime')
+let plateRuntimePromise: Promise<PlateRuntime> | null = null
+const loadPlateRuntime = (): Promise<PlateRuntime> => (plateRuntimePromise ??= import('../realism/plateRuntime'))
+
 function isDesktopPlateEligible(book: HTMLElement): { eligible: boolean; root: HTMLElement | null; dark: boolean } {
   const root = book.closest<HTMLElement>('.lab[data-new-reader="1"]')
   if (!root) return { eligible: false, root: null, dark: false }
@@ -53,7 +57,7 @@ function isDesktopPlateEligible(book: HTMLElement): { eligible: boolean; root: H
   return { eligible: root.dataset.nrSettled === 'true', root, dark }
 }
 
-function readDrawParams(root: HTMLElement, dark: boolean) {
+function readDrawParams(root: HTMLElement, dark: boolean, leatherCoverForBook: PlateRuntime['leatherCoverForBook']) {
   const style = getComputedStyle(root)
   const paper = style.getPropertyValue('--nr-paper').trim() || (dark ? '#1e1f22' : '#ede8dc')
   const clothTop = style.getPropertyValue('--nr-cloth-top').trim() || '#3b3329'
@@ -81,6 +85,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
 
   const lastDrawKeyRef = useRef<string>('')
   const loadedPlateRef = useRef<LoadedPlate | null>(null)
+  const plateRuntimeRef = useRef<PlateRuntime | null>(null)
   const progressRef = useRef<number>(progress)
   progressRef.current = progress
   const turnGuardUntilRef = useRef<number>(0)
@@ -149,11 +154,13 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     const book = bookRef.current
     const canvas = canvasRef.current
     if (!book || !canvas) return false
+    const rt = plateRuntimeRef.current
+    if (!rt) return false
     const check = isDesktopPlateEligible(book)
     if (!check.eligible || !check.root) return false
     const box = pageBoxAt(dock.s, dock.dx)
     if (!box) return false
-    const { paper, coverTop, coverBottom, room } = readDrawParams(check.root, check.dark)
+    const { paper, coverTop, coverBottom, room } = readDrawParams(check.root, check.dark, rt.leatherCoverForBook)
     const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1
     const step = Math.round(Math.max(0, Math.min(1, progressRef.current)) * 50)
     const sKey = dock.s.toFixed(4)
@@ -162,14 +169,14 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     if (!force && book.dataset.nrPlate === 'ready' && lastDrawKeyRef.current === key) return false
     book.dataset.nrPlate = 'ready'
     if (hostRef.current) hostRef.current.dataset.nrPlate = 'ready'
-    drawBookPlate(canvas, plate, {
+    rt.drawBookPlate(canvas, plate, {
       pageBox: box,
       paper,
       coverTop,
       coverBottom,
       progress: progressRef.current,
       drawBoard: !check.dark,
-      shadowReach: computeShadowReach(plate.geo, box.h),
+      shadowReach: rt.computeShadowReach(plate.geo, box.h),
       room,
       dpr,
     })
@@ -365,7 +372,9 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
       if (w <= 0 || h <= 0) return
       const drawBoard = !dark
       try {
-        const plate = await loadBookPlate(drawBoard)
+        const rt = await loadPlateRuntime()
+        plateRuntimeRef.current = rt
+        const plate = await rt.loadBookPlate(drawBoard)
         if (cancelled || dockAnimatingRef.current) return
         loadedPlateRef.current = plate
         const check = isDesktopPlateEligible(book)
