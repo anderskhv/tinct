@@ -1,0 +1,12 @@
+  ch    6  sim 0.578  REAL        Chapter V
+  ch    7  sim 0.651  REAL        Chapter VI
+  ch    8  sim 0.646  REAL        Chapter VII
+  ch    9  sim 0.666  REAL        Chapter VIII
+the-last-of-the-mohicans original-en -> modern-en  (9 chapters)
+  weighted similarity : 0.658   (gate: <= 0.75)
+  light+mechanical    : 0/9 = 0.0%   (gate: <= 5%)
+  identical long paras: 8/393 = 2.0%   (gate: <= 5%)
+  buckets: REAL-HEAVY 0  REAL 9  LIGHT 0  MECHANICAL 0
+  wrapped scaffolding : 0   (gate: 0)
+  truncated quotations: 0   (gate: 0)
+GATE PASS

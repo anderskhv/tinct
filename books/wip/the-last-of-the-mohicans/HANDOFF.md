@@ -2,9 +2,9 @@
 
 ## Status
 - original-en: complete (34 units; unit 1 Introduction, units 2-34 Chapters I-XXXIII).
-- modern-en: units 1-8 done (Introduction, Chapters I-VII). Next: unit 9 (Chapter VIII).
+- modern-en: units 1-9 done (Introduction, Chapters I-VIII). Next: unit 10 (Chapter IX).
 - modern-da, onboarding, taxonomy.md, INTEGRATION.md: not started.
-- Latest gate (units 1-8): PASS, weighted 0.657, 0 light/mechanical, 8/335 identical long paragraphs (2.4%). See review/gate-units-1-8.txt.
+- Latest gate (units 1-9): PASS, weighted 0.658, 0 light/mechanical, 8/393 identical long paragraphs (2.0%). See review/gate-units-1-9.txt.
 - Parts: parts/modern-en.NN.json, NN = unit number. Paragraph counts match the source exactly.
 
 ## Needs a human pass
