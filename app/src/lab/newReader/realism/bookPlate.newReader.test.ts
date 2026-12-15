@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import plateGeo from './plate.json'
-import { computeShadowReach, plateStrips, type PlateGeo } from './bookPlate'
+import { computeShadowReach, plateStrips, shadowColour, type PlateGeo } from './bookPlate'
 
 const GEO = plateGeo as unknown as PlateGeo
 
@@ -30,5 +30,13 @@ describe('bookPlate layout and shadow geometry', () => {
     expect(reach1440).toBeLessThanOrEqual(6)
     // Very tall windows clamp safely at 4 px minimum.
     expect(computeShadowReach(GEO, 1600)).toBe(4)
+  })
+
+  it('deepens room colours into warm room-tinted shadows and falls back cleanly on gradients', () => {
+    expect(shadowColour('#e4ddcd')).toBe('rgb(65,54,34)')
+    expect(shadowColour('rgb(228, 221, 205)')).toBe('rgb(65,54,34)')
+    expect(shadowColour('rgba(0, 0, 0, 0)')).toBe('rgb(0,0,0)')
+    expect(shadowColour('radial-gradient(90% 80% at 46% 44%, #1a1b1e, #111214 70%, #0d0e10)')).toBeNull()
+    expect(shadowColour(undefined)).toBeNull()
   })
 })

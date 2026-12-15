@@ -2,18 +2,17 @@
  * Photographic book plate drawer for the desktop two-page spread and Compare
  * (owner, Anders, 15 Dec 2026; ported from docs/design/leather-book-2026-12-11/plate/book-plate.js).
  *
- * Draws the real photographed hardcover book under `.nr-page` onto a `<canvas>` from three greyscale+alpha layers
- * (`shadow-shade.webp`, `board-shade.webp`, and `pages-shade.webp`): colour is applied at draw time from the theme's
- * paper (`--nr-paper`) and the book's cover gradient (`--nr-cloth-top` / `--nr-cloth-bottom`), so one set of images
- * serves every book and every theme. Dark skips the board layer (owner ruling: boardless Dark). Progress crops leaves
- * out of the left/right stack columns rather than squeezing them, and every `drawImage` uses high-quality smoothing so
- * leather never aliases into a weave.
+ * Draws the real photographed hardcover book under `.nr-page` onto a `<canvas>` from two greyscale+alpha layers
+ * (`board-shade.webp` and `pages-shade.webp`): colour is applied at draw time from the theme's paper (`--nr-paper`)
+ * and the book's cover gradient (`--nr-cloth-top` / `--nr-cloth-bottom`), so one set of images serves every book and
+ * every theme. The cast shadow is drawn from the board's own outline (two canvas-blur layers tinted by the room
+ * colour, or from the pages' outline in boardless Dark). Progress crops leaves out of the left/right stack columns
+ * rather than squeezing them, and every `drawImage` uses high-quality smoothing so leather never aliases into a weave.
  *
  * Assets are loaded lazily on first draw (called only after `.lab[data-nr-settled="true"]`, TESTS.md V3).
  */
 import pagesShadeUrl from './pages-shade.webp'
 import boardShadeUrl from './board-shade.webp'
-import shadowShadeUrl from './shadow-shade.webp'
 import plateGeo from './plate.json'
 
 export interface PlateGeo {
@@ -30,7 +29,6 @@ export interface LoadedPlate {
   geo: PlateGeo
   pages: CanvasImageSource
   board: HTMLImageElement | null
-  shadow: HTMLImageElement | null
 }
 
 export interface PlatePageBox {
@@ -51,8 +49,10 @@ export interface DrawBookOptions {
   drawBoard?: boolean
   /** Strength of the cast shadow layer (default 1). */
   shadow?: number
-  /** Squeezes the cast shadow into this distance (CSS px) from the board, softened via downscale/upscale. */
+  /** Cast-shadow reach (CSS px) under the foot: draws two room-tinted canvas-blur shadows from the board outline. */
   shadowReach?: number
+  /** Colour behind the book ('#e4ddcd' or 'rgb(…)'), deepened so the shadow darkens the room without greying it. */
+  room?: string
   dpr?: number
 }
 
@@ -66,7 +66,6 @@ const PAGES_SHADE_GAIN = 1.026
 
 let pagesPromise: Promise<CanvasImageSource> | null = null
 let boardPromise: Promise<HTMLImageElement> | null = null
-let shadowPromise: Promise<HTMLImageElement> | null = null
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -112,14 +111,28 @@ function normalizePagesShade(img: HTMLImageElement): CanvasImageSource {
 /** Lazy-loads the plate images once; skips board-shade.webp when `needBoard` is false (Dark). */
 export async function loadBookPlate(needBoard: boolean): Promise<LoadedPlate> {
   if (!pagesPromise) pagesPromise = loadImage(pagesShadeUrl).then(normalizePagesShade)
-  if (!shadowPromise) shadowPromise = loadImage(shadowShadeUrl)
   if (needBoard && !boardPromise) boardPromise = loadImage(boardShadeUrl)
-  const [pages, board, shadow] = await Promise.all([
+  const [pages, board] = await Promise.all([
     pagesPromise,
     needBoard ? boardPromise! : Promise.resolve(null),
-    shadowPromise,
   ])
-  return { geo: GEO, pages, board, shadow }
+  return { geo: GEO, pages, board }
+}
+
+/**
+ * The room's colour, deepened: each channel (0…1) to the 6th power, halved.
+ * Warm rooms produce a warm deep brown; dark rooms stay near black. Returns null when the colour cannot be parsed.
+ */
+export function shadowColour(room?: string | null): string | null {
+  if (!room) return null
+  const s = String(room).trim()
+  const hex = s.match(/^#([0-9a-f]{6})$/i)?.[1]
+  const v = hex
+    ? [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16))
+    : s.match(/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/)?.slice(1, 4).map(Number)
+  if (!v) return null
+  const deepened = v.map(x => Math.round(255 * (x / 255) ** 6 * 0.5))
+  return `rgb(${deepened.join(',')})`
 }
 
 /**
@@ -202,7 +215,7 @@ export function plateStrips(
 }
 
 export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opts: DrawBookOptions): void {
-  const { geo, pages, board, shadow: shadowImg } = plate
+  const { geo, pages, board } = plate
   const {
     pageBox,
     paper,
@@ -212,34 +225,24 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
     drawBoard = true,
     shadow = 1,
     shadowReach,
+    room,
     dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
   } = opts
   if (pageBox.w <= 0 || pageBox.h <= 0) return
-  const PAD = geo.shadowPad || 0
   const W = Math.round(canvas.clientWidth * dpr)
   const H = Math.round(canvas.clientHeight * dpr)
   if (W <= 0 || H <= 0) return
   if (canvas.width !== W) canvas.width = W
   if (canvas.height !== H) canvas.height = H
 
-  const { GW, GH, X, S, top, bottom, Lx, Rx, columns } = layout(geo, pageBox, progress, dpr)
+  const { GH, S, top, bottom, columns } = layout(geo, pageBox, progress, dpr)
   const { top: t, bottom: b } = geo.insets
 
-  const paint = (ctx: CanvasRenderingContext2D, img: CanvasImageSource, pad = 0) => {
-    const P = pad ? (shadowReach == null ? S(pad) : Math.min(S(pad), X(shadowReach))) : 0
+  const paint = (ctx: CanvasRenderingContext2D, img: CanvasImageSource) => {
     setHighQualitySmoothing(ctx)
-    const sy = [0, t, GH - b, GH].map(v => v + pad)
+    const sy = [0, t, GH - b, GH]
     const dy = [top, top + S(t), bottom - S(b), bottom]
-    const cols: [number, number, number, number][] = columns.map(([a, z, d0, d1]) => [a + pad, z + pad, d0, d1])
-    if (pad) {
-      sy.unshift(0)
-      dy.unshift(top - P)
-      sy.push(GH + 2 * pad)
-      dy.push(bottom + P)
-      cols.unshift([0, pad, Lx - P, Lx])
-      cols.push([GW + pad, GW + 2 * pad, Rx, Rx + P])
-    }
-    for (const [sx0, sx1, dx0, dx1] of cols) {
+    for (const [sx0, sx1, dx0, dx1] of columns) {
       for (let j = 0; j < sy.length - 1; j++) {
         if (sx1 <= sx0 || dx1 <= dx0 || dy[j + 1] <= dy[j]) continue
         ctx.drawImage(img, sx0, sy[j], sx1 - sx0, sy[j + 1] - sy[j], dx0, dy[j], dx1 - dx0, dy[j + 1] - dy[j])
@@ -278,26 +281,30 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
   ctx.clearRect(0, 0, W, H)
   setHighQualitySmoothing(ctx)
 
-  if (shadow > 0 && shadowImg) {
-    ctx.globalAlpha = shadow
-    if (shadowReach == null) {
-      paint(ctx, shadowImg, PAD)
-    } else {
-      // Squeezed into a few px, the shadow would stop in a hard edge (a faint box round the book). Soften it by about
-      // its own reach: draw it, shrink it k times, draw it back up (bilinear). Works in every browser (no ctx.filter).
-      const k = Math.max(2, Math.round(Math.min(S(PAD), X(shadowReach)) * 0.75))
-      const [full, fx] = surface()
-      paint(fx, shadowImg, PAD)
-      const small = document.createElement('canvas')
-      small.width = Math.max(1, Math.ceil(W / k))
-      small.height = Math.max(1, Math.ceil(H / k))
-      const sx = small.getContext('2d')!
-      setHighQualitySmoothing(sx)
-      sx.drawImage(full, 0, 0, small.width, small.height)
-      setHighQualitySmoothing(ctx)
-      ctx.drawImage(small, 0, 0, small.width * k, small.height * k)
+  const tint = shadowColour(room) || 'rgb(0,0,0)'
+  if (shadow > 0 && shadowReach != null) {
+    // Two soft copies of the board's own outline (or the pages' outline in boardless Dark), drawn off-canvas so only
+    // the shadows land on the canvas. They follow the rounded corners exactly and fade evenly into the room colour.
+    const r = shadowReach * dpr
+    const outline = drawBoard && board ? board : pages
+    const [shape, sx] = surface()
+    paint(sx, outline)
+    const [c, x] = surface()
+    const OFF = W + 4 * r
+    const rgb = tint.match(/\d+/g)?.join(',') || '0,0,0'
+    for (const [blur, dy, a] of [
+      [r * 0.45, r * 0.18, 0.42],
+      [r * 1.1, r * 0.45, 0.24],
+    ] as const) {
+      x.shadowColor = `rgba(${rgb},${a * shadow})`
+      x.shadowBlur = blur
+      x.shadowOffsetX = OFF
+      x.shadowOffsetY = dy
+      setHighQualitySmoothing(x)
+      x.drawImage(shape, -OFF, 0)
     }
-    ctx.globalAlpha = 1
+    setHighQualitySmoothing(ctx)
+    ctx.drawImage(c, 0, 0)
   }
 
   if (drawBoard && board) {

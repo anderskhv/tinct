@@ -86,11 +86,15 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
         const paper = style.getPropertyValue('--nr-paper').trim() || (check.dark ? '#1e1f22' : '#ede8dc')
         const coverTop = style.getPropertyValue('--nr-cloth-top').trim() || '#3b3329'
         const coverBottom = style.getPropertyValue('--nr-cloth-bottom').trim() || '#2d271f'
+        const bg = style.backgroundColor
+        const room = bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent'
+          ? bg
+          : style.getPropertyValue('--nr-room-spread').trim()
         const bw = book.clientWidth
         const bh = book.clientHeight
         const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1
         const step = Math.round(Math.max(0, Math.min(1, progressRef.current)) * 50)
-        const key = `${bw}x${bh}@${dpr}|${paper}|${coverTop}|${coverBottom}|${check.dark ? 0 : 1}|${step}`
+        const key = `${bw}x${bh}@${dpr}|${paper}|${coverTop}|${coverBottom}|${room}|${check.dark ? 0 : 1}|${step}`
         if (book.dataset.nrPlate === 'ready' && lastDrawKeyRef.current === key) return
         // Ensure canvas has layout dimensions before reading clientWidth/clientHeight.
         book.dataset.nrPlate = 'ready'
@@ -102,6 +106,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
           progress: progressRef.current,
           drawBoard: !check.dark,
           shadowReach: computeShadowReach(plate.geo, bh),
+          room,
         })
         lastDrawKeyRef.current = key
       } catch {
