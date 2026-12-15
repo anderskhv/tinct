@@ -6,7 +6,7 @@ Updated 2026-12-15. Branch `claude/issue-1080-20261215-1255`. Content stage only
 |---|---|
 | Source (Standard Ebooks, cross-checked with Gutenberg #284) | Done: `SOURCE.md` |
 | `original-en` | Done: `editions/the-house-of-mirth-original-en.json` (29 chapters, 1,891 paragraphs) |
-| `modern-en` | In progress: chapters 1-12 written in `modern-en-chapters/chNN.json` (one JSON array of strings per chapter, paragraph-for-paragraph with original-en). Chapters 13-29 to do. |
+| `modern-en` | In progress: chapters 1-12 written in `modern-en-chapters/chNN.json` (one JSON array of strings per chapter, paragraph-for-paragraph with original-en). Chapters 13-modern-da, onboarding drafts and integration notes still to do. |
 | `modern-da` | Not started (gated on modern-en passing the whole-book similarity gate) |
 | Onboarding, primer, author block, hook, opening line (EN, DA) | Not started |
 | Integration notes | Not started |
