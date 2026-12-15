@@ -17,7 +17,7 @@
 | `../plate/build-plate.py` | Rebuilds the three files above from `../flat/photos/green-2.jpg`. |
 
 How it works:
-- Colour isn't baked into the images. The board takes `--nr-book-cloth-top/-bottom` (deepened in Dark) and the pages take the theme's paper, so one pair of images serves all 128 books and every theme but e-ink.
+- Colour isn't baked into the images. The board takes the book's leather from `plate/cover-map.json` + `covers.json` (Dark has no board) and the pages take the theme's paper, so one pair of images serves all 128 books and every theme but e-ink.
 - Each half of the book is drawn as a nine-slice. The board edges, page stacks, gutter and head dip keep their true size, and only the flat middle of each page stretches. That is why it holds at 1280×800, 1440×900 and 1920×1080 (images 40–44).
 - The text is never on the canvas. The canvas sits under `.nr-page`, so the text layer, its colour and its positions are exactly as today.
 - Redraw only on resize, theme change or book change, after `data-nr-settled`. Until then today's plain book shows.
