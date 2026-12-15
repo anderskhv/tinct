@@ -42,9 +42,27 @@ Open an issue titled `@claude add <book>`, for example `@claude add The Brothers
 5. **Review the whole candidate.** Compare every paragraph with the source, obtain an independent accessibility read, fix confirmed defects and independently recheck changed passages. Run JSON, structure, alignment and truncation checks. Record unresolved issues instead of declaring them accepted.
 6. **Prepare the book package.** Include specific onboarding, metadata, taxonomy and threads where appropriate, plus reviewed character-card material and the impact of changed text on existing mentions.
 6b. **Modern Danish, only if requested.** After `modern-en` passes its similarity gate, follow [DANISH.md](DANISH.md): translate, check with `tools/check-modern-da.py`, independent review with a log, Danish onboarding, primer and search titles.
+6c. **Introduction page.** Draft the library introduction page parts as described in [Introduction page](#introduction-page).
 7. **Hand off accepted content.** Supply the pinned source/baseline, final candidate hash, review and acceptance records, changed-paragraph list and character-card/structure mappings. Commit and push the package so cloud reviewers and the coding agent can access it.
-8. **Integrate and publish.** The coding agent verifies the package against current main, registers the actual editions, handles character references and cache compatibility, runs applicable app checks, and releases through the serialized deployment owner.
+8. **Integrate and publish.** The coding agent places the introduction page files, verifies the package against current main, registers the actual editions, handles character references and cache compatibility, runs applicable app checks, and releases through the serialized deployment owner.
 9. **Verify the reader.** Check book visibility, chapters, edition switching, comparison alignment, onboarding and character links. Verify narration eligibility against the current Grok contract; actual provider generation follows the audio task's authorized scope and budget.
+
+## Introduction page
+
+Every new book gets the full library introduction page (hook question, opening, primer, author flap), not only onboarding. The content stage drafts it in `books/wip/{book}/`; the publish step places the files. Formats follow existing books (`frankenstein`, `pride-and-prejudice`).
+
+| Part | Drafted in `books/wip/{book}/` | Placed at publish |
+|---|---|---|
+| Reviewed copy: `id`, `title`, `author` (name, years, occupation, biography), `hook.text`, `preface.paragraphs` (as `featured-copy.json` entries) | `book-copy.json` | appended to `books/wip/remaining-content-20260929/book-copy.json` (`books[]`) |
+| Hook question | in the copy | `reviewedHooks` in `app/public/lab/library_2/reviewed-introductions.js` (plus `reviewedCast` only if the book uses it) |
+| Intro data | `intro-data/{id}.json` | `app/public/lab/library_2/intro-data/{id}.json` |
+| Primer with suggested prerequisites (`prerequisites[]`: `title`, `text`, optional `bookId` of a library book) | `primer/{id}.en.json` | `app/public/lab/library_2/primer-data/{id}.en.json` |
+| Opening line | `opening` text | an entry in `app/public/lab/library_2/book-openers.json` |
+| Author flap portrait | image + source and licence notes | `app/public/lab/library_2/assets/author-flaps/`, an image row in `author-images.json` (source page, licence, credit line, alt, sha256, `publicPath`) and a `books` row (`bookId`, `imageIds`), plus a line in `assets/author-flaps/ATTRIBUTION.md` |
+
+Portraits must be public domain or free-licence (no noncommercial or no-derivatives), with the credit in `author-images.json` and `ATTRIBUTION.md`. Reuse an existing portrait (by image id) when the author already has one. Never ship a book whose flap would fall back to the book's description.
+
+`app/scripts/check-reviewed-introductions.mjs` (run by `.github/workflows/reviewed-introductions.yml`) reads `books/wip/featured-content-20260929/featured-copy.json` and `books/wip/remaining-content-20260929/book-copy.json`, joined into one list. For every book there it checks that the id is unique, the author block, hook and preface are complete, an `author-images.json` entry exists, then drives the page in a browser: flap biography, portrait count, opening text from `book-openers.json`, and prerequisites from `primer-data/{id}.en.json`. A new book's reviewed copy therefore goes in `book-copy.json`; the check picks it up with no count to update. That workflow only triggers on `remaining-content-20260929/**` and `app/public/lab/library_2/**`, not on `featured-content-20260929/`.
 
 ## Narration when text changes
 
