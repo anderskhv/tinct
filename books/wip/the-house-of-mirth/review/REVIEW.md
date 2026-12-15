@@ -12,6 +12,7 @@ Finding: the translation had turned almost every modern-en em dash into a comma,
 | batch04 | 4 | 37 (log entries; 1 paragraph touched twice) | ok |
 | batch05 | 5 | 31 (log entries) | ok |
 | batch06 | 6 | 36 (log entries) | ok |
+| batch07 | 7 | 48 of 68 (heavy: many small word-level fixes) | ok |
 
 Logs hold whole paragraphs (`before` is the paragraph as translated, `after` as reviewed). Not human or native-speaker review.
 
