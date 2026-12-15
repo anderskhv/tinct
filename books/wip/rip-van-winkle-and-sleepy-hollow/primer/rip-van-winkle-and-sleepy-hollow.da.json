@@ -1,0 +1,68 @@
+{
+ "schemaVersion": 1,
+ "workId": "rip-van-winkle-and-sleepy-hollow",
+ "language": "da",
+ "revision": 1,
+ "origin": "claude-grant",
+ "authoredOn": "2026-12-15",
+ "structure": [
+  {
+   "title": "Kapitel 1–4 · Rip Van Winkle",
+   "text": "En venlig, doven mand undgår både arbejde og sin kone ved at gå ud i bjergene. En dram med fremmede koster ham tyve år, og landsbyen, han vender tilbage til, hører til et nyt land. Sidste kapitel er Knickerbockers note og et Catskill-sagn."
+  },
+  {
+   "title": "Kapitel 5–7 · En skolelærer i dalen",
+   "text": "Irving skildrer dalen, dens spøgelse og den grådige, godtroende Ichabod Crane. Han sætter sit hjerte på Katrina Van Tassel og hendes families gård og møder sin rival Brom Bones."
+  },
+  {
+   "title": "Kapitel 8–12 · Festen, ridturen og efterskriftet",
+   "text": "En høstfest fylder aftenen med mad, dans og spøgelseshistorier. Ridturen hjem er nattens prøve. De to sidste kapitler viser morgenen efter og Knickerbockers efterskrift."
+  }
+ ],
+ "people": [
+  {
+   "name": "Rip Van Winkle",
+   "role": "En landsbyboer, der undgår arbejde",
+   "text": "Alle i landsbyen kan lide ham undtagen hans kone. Han udfører ethvert arbejde for en nabo, bare ikke sit eget."
+  },
+  {
+   "name": "Ichabod Crane",
+   "role": "Skolelærer og sanglærer",
+   "text": "Høj, sulten og overtroisk læser han heksehistorier for fornøjelsen og frygter dem om natten."
+  },
+  {
+   "name": "Brom Bones",
+   "role": "Ichabods rival",
+   "text": "En stærk, larmende rytter, der spiller andre puds og fortæller sin egen spøgelseshistorie."
+  },
+  {
+   "name": "Diedrich Knickerbocker",
+   "role": "Den opdigtede fortæller",
+   "text": "En gammel New York-historiker, som efter sigende efterlod begge fortællinger i sine papirer. Han går i borgen for alt."
+  }
+ ],
+ "prerequisites": [],
+ "context": [
+  {
+   "title": "New York før og efter 1776",
+   "text": "Rip falder i søvn under kong Georg og vågner i USA blandt valg, føderalister og demokrater. At vide, at den amerikanske revolution lå imellem, forklarer, hvorfor hans landsby ikke kender ham.",
+   "level": "recommended"
+  },
+  {
+   "title": "Hollandske bosættere ved Hudson",
+   "text": "New York var først en hollandsk koloni. Navne som Van Winkle og Van Tassel, og doughnuts og crullers, stammer fra den fortid.",
+   "level": "optional"
+  }
+ ],
+ "notice": [
+  {
+   "text": "Se efter, hvilket bevis Knickerbocker giver.",
+   "why": "Hans indledning og slutnote påstår fuld nøjagtighed og fremlægger en erklæring med et kors. Vittigheden ligger i, hvor alvorligt han siger det."
+  },
+  {
+   "text": "Se på maden.",
+   "why": "Ichabod ser Van Tassels gård og ser middagen, før han ser en hustru. Irving opregner retterne i rækkefølge."
+  }
+ ],
+ "opening": "To fortællinger fra Hudsondalen deler en fortæller, der foregiver at være en gammel historiker. I den ene sover en landsbyboer gennem den amerikanske revolution. I den anden rider en skolelærer, der tror på hver eneste spøgelseshistorie, hjem gennem en nat, hvor rytteren måske er virkelig. Irvings komik ligger i den selvsikre måde, hans fortæller beretter om ting, ingen kan efterprøve, og i hvor nøje hver fortælling følger sin helts vaner."
+}

@@ -1,0 +1,68 @@
+{
+ "schemaVersion": 1,
+ "workId": "rip-van-winkle-and-sleepy-hollow",
+ "language": "en",
+ "revision": 1,
+ "origin": "claude-grant",
+ "authoredOn": "2026-12-15",
+ "structure": [
+  {
+   "title": "Chapters 1–4 · Rip Van Winkle",
+   "text": "A kind, idle man avoids both work and his wife by wandering into the mountains. A drink with strangers costs him twenty years, and the village he comes back to belongs to a new country. The last chapter is Knickerbocker’s note and a Catskill legend."
+  },
+  {
+   "title": "Chapters 5–7 · A schoolmaster in the Hollow",
+   "text": "Irving describes the valley, its ghost and the greedy, gullible Ichabod Crane. He sets his heart on Katrina Van Tassel and her family’s farm, and meets his rival Brom Bones."
+  },
+  {
+   "title": "Chapters 8–12 · The party, the ride and the postscript",
+   "text": "A harvest party fills the evening with food, dancing and ghost stories. The ride home is the night’s test. The last two chapters give the morning after and Knickerbocker’s postscript."
+  }
+ ],
+ "people": [
+  {
+   "name": "Rip Van Winkle",
+   "role": "A villager who avoids work",
+   "text": "Everyone in the village likes him except his wife. He will do any job for a neighbor but his own."
+  },
+  {
+   "name": "Ichabod Crane",
+   "role": "Schoolmaster and singing teacher",
+   "text": "Tall, hungry and superstitious, he reads witch stories for pleasure and dreads them at night."
+  },
+  {
+   "name": "Brom Bones",
+   "role": "Ichabod’s rival",
+   "text": "A strong, rowdy rider who plays practical jokes and tells his own ghost story."
+  },
+  {
+   "name": "Diedrich Knickerbocker",
+   "role": "The invented narrator",
+   "text": "An old New York historian who is supposed to have left both tales in his papers. He vouches for everything."
+  }
+ ],
+ "prerequisites": [],
+ "context": [
+  {
+   "title": "New York before and after 1776",
+   "text": "Rip falls asleep under King George and wakes in the United States, among elections, Federalists and Democrats. Knowing that the American Revolution happened in between explains why his village no longer knows him.",
+   "level": "recommended"
+  },
+  {
+   "title": "Dutch settlers on the Hudson",
+   "text": "New York was first a Dutch colony. Names such as Van Winkle and Van Tassel, and the doughnuts and crullers, come from that past.",
+   "level": "optional"
+  }
+ ],
+ "notice": [
+  {
+   "text": "Check what proof Knickerbocker gives.",
+   "why": "His headnote and closing note claim perfect accuracy and offer a certificate signed with a cross. The jokes are in how seriously he says it."
+  },
+  {
+   "text": "Look at the food.",
+   "why": "Ichabod looks at the Van Tassel farm and sees dinner before he sees a wife. Irving lists the dishes in order."
+  }
+ ],
+ "opening": "Two stories from the Hudson valley share a narrator who claims to be an old historian. In one, a villager sleeps through the American Revolution. In the other, a schoolmaster who believes every ghost story rides home through a night where the horseman may or may not be real. Irving’s comedy lies in the confident way his storyteller reports events nobody can check, and in how closely each tale follows the habits of its hero."
+}
