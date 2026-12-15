@@ -2,6 +2,8 @@
 
 **Status.** On 11 Dec 2026 the owner (Anders) approved this as the **default look of the book**. Building it is a separate coding task. It needs an explicit assignment from Anders (CLAUDE.md: a design handoff does not authorise code, merge or deploy).
 
+> **15 Dec 2026: start with [`../plate/STEPS.md`](../plate/STEPS.md).** It has the numbered steps, what the current build gets wrong (measured), six cover colours, a taller book and the book beside the chat panel. Where it differs from the text below, STEPS.md wins: there is now a shadow layer (no CSS `drop-shadow`), and the stacks show progress by cropping.
+
 ## How to build it: draw the photograph, don't imitate it (added 14 Dec 2026)
 
 **The spread and Compare should not be rebuilt from CSS gradients.** Draw the photographed book itself under the text, with the working reference in [`../plate/`](../plate/). Open `../plate/index.html` over http (for example `npx serve ..`), resize the window, and switch theme and cover.

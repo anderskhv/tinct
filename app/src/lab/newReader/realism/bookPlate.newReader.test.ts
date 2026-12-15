@@ -1,25 +1,34 @@
 import { describe, expect, it } from 'vitest'
-import { plateStackScales } from './bookPlate'
+import plateGeo from './plate.json'
+import { computeShadowReach, plateStrips, type PlateGeo } from './bookPlate'
 
-describe('bookPlate dynamic stack scaling', () => {
-  it('varies left and right stacks smoothly with progress while clamping to a realistic photographic range', () => {
-    const start = plateStackScales(0)
-    const mid = plateStackScales(0.5)
-    const end = plateStackScales(1)
+const GEO = plateGeo as unknown as PlateGeo
 
-    expect(start.left).toBeCloseTo(0.62, 5)
-    expect(start.right).toBeCloseTo(1.08, 5)
-    expect(mid.left).toBeCloseTo(0.85, 5)
-    expect(mid.right).toBeCloseTo(0.85, 5)
-    expect(end.left).toBeCloseTo(1.08, 5)
-    expect(end.right).toBeCloseTo(0.62, 5)
-    expect(start.right).toBeGreaterThan(start.left)
-    expect(end.left).toBeGreaterThan(end.right)
+describe('bookPlate layout and shadow geometry', () => {
+  it('keeps page edges stable while cropping stack leaves by reading progress', () => {
+    const pageBox = { x: 60, y: 60, w: 1312, h: 792 }
+    const start = plateStrips({ geo: GEO }, pageBox, { progress: 0, dpr: 2 })
+    const mid = plateStrips({ geo: GEO }, pageBox, { progress: 0.5, dpr: 2 })
+    const end = plateStrips({ geo: GEO }, pageBox, { progress: 1, dpr: 2 })
+
+    // Strip edges are strictly ordered: left margin < left gutter < right gutter < right margin.
+    for (const s of [start, mid, end]) {
+      expect(s[0]).toBeLessThan(s[1])
+      expect(s[1]).toBeLessThan(s[2])
+      expect(s[2]).toBeLessThan(s[3])
+    }
+    // Cropping leaves moves the outer board in/out while the page edges (and thus strip bounds) stay put.
+    expect(start[0]).toBeCloseTo(end[0], 0)
+    expect(start[1]).toBe(end[1])
+    expect(start[2]).toBe(end[2])
+    expect(start[3]).toBeCloseTo(end[3], 0)
   })
 
-  it('clamps out-of-range and non-finite progress safely', () => {
-    expect(plateStackScales(-1)).toEqual(plateStackScales(0))
-    expect(plateStackScales(2)).toEqual(plateStackScales(1))
-    expect(plateStackScales(Number.NaN)).toEqual(plateStackScales(0.5))
+  it('computes shadowReach cleanly above the foot line for H - 108 spreads', () => {
+    const reach1440 = computeShadowReach(GEO, 792)
+    expect(reach1440).toBeGreaterThanOrEqual(4)
+    expect(reach1440).toBeLessThanOrEqual(6)
+    // Very tall windows clamp safely at 4 px minimum.
+    expect(computeShadowReach(GEO, 1600)).toBe(4)
   })
 })

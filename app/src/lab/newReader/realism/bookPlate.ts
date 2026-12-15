@@ -1,17 +1,19 @@
 /**
  * Photographic book plate drawer for the desktop two-page spread and Compare
- * (owner, Anders, 14 Dec 2026; ported from docs/design/leather-book-2026-12-11/plate/book-plate.js).
+ * (owner, Anders, 15 Dec 2026; ported from docs/design/leather-book-2026-12-11/plate/book-plate.js).
  *
- * Draws the real photographed hardcover book under `.nr-page` onto a `<canvas>` from two greyscale+alpha nine-slice
- * maps (`pages-shade.webp` and `board-shade.webp`): colour is applied at draw time from the theme's paper (`--nr-paper`)
- * and the book's cover gradient (`--nr-cloth-top` / `--nr-cloth-bottom`), so one pair of images serves every book and
- * every theme. Dark skips the board layer (owner ruling: boardless Dark). The left/right outer stack insets vary
- * dynamically with reading progress while clamping to a realistic range so the photographed leaves never smear.
+ * Draws the real photographed hardcover book under `.nr-page` onto a `<canvas>` from three greyscale+alpha layers
+ * (`shadow-shade.webp`, `board-shade.webp`, and `pages-shade.webp`): colour is applied at draw time from the theme's
+ * paper (`--nr-paper`) and the book's cover gradient (`--nr-cloth-top` / `--nr-cloth-bottom`), so one set of images
+ * serves every book and every theme. Dark skips the board layer (owner ruling: boardless Dark). Progress crops leaves
+ * out of the left/right stack columns rather than squeezing them, and every `drawImage` uses high-quality smoothing so
+ * leather never aliases into a weave.
  *
  * Assets are loaded lazily on first draw (called only after `.lab[data-nr-settled="true"]`, TESTS.md V3).
  */
 import pagesShadeUrl from './pages-shade.webp'
 import boardShadeUrl from './board-shade.webp'
+import shadowShadeUrl from './shadow-shade.webp'
 import plateGeo from './plate.json'
 
 export interface PlateGeo {
@@ -20,25 +22,41 @@ export interface PlateGeo {
   pages: [number, number, number, number]
   spine: number
   insets: { outer: number; inner: number; top: number; bottom: number }
+  shadowPad?: number
+  stacks: { left: [number, number]; right: [number, number] }
 }
 
 export interface LoadedPlate {
   geo: PlateGeo
   pages: CanvasImageSource
   board: HTMLImageElement | null
+  shadow: HTMLImageElement | null
+}
+
+export interface PlatePageBox {
+  x: number
+  y: number
+  w: number
+  h: number
 }
 
 export interface DrawBookOptions {
-  pageBox: { x: number; y: number; w: number; h: number }
+  pageBox: PlatePageBox
   paper: string
   coverTop: string
   coverBottom: string
-  /** Reading progress 0…1: dynamically scales left/right outer fore-edge stack thickness. */
+  /** Reading progress 0…1: shows fewer leaves in the left stack early and right stack late by cropping, never squeezing. */
   progress?: number
   /** Draw the leather board layer (false in Dark theme, which stays boardless). */
   drawBoard?: boolean
+  /** Strength of the cast shadow layer (default 1). */
+  shadow?: number
+  /** Squeezes the cast shadow into this distance (CSS px) from the board, softened via downscale/upscale. */
+  shadowReach?: number
   dpr?: number
 }
+
+export const FOOT_GAP = 14
 
 const GEO = plateGeo as unknown as PlateGeo
 /** Flat paper pixels in `pages-shade.webp` average ~248.6/255; lifting RGB by 1.026 once on load
@@ -48,6 +66,7 @@ const PAGES_SHADE_GAIN = 1.026
 
 let pagesPromise: Promise<CanvasImageSource> | null = null
 let boardPromise: Promise<HTMLImageElement> | null = null
+let shadowPromise: Promise<HTMLImageElement> | null = null
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -59,6 +78,11 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   })
 }
 
+function setHighQualitySmoothing(ctx: CanvasRenderingContext2D): void {
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
+}
+
 function normalizePagesShade(img: HTMLImageElement): CanvasImageSource {
   const w = img.naturalWidth || img.width
   const h = img.naturalHeight || img.height
@@ -68,6 +92,7 @@ function normalizePagesShade(img: HTMLImageElement): CanvasImageSource {
   c.height = h
   const x = c.getContext('2d')
   if (!x) return img
+  setHighQualitySmoothing(x)
   x.drawImage(img, 0, 0)
   try {
     const data = x.getImageData(0, 0, w, h)
@@ -87,79 +112,137 @@ function normalizePagesShade(img: HTMLImageElement): CanvasImageSource {
 /** Lazy-loads the plate images once; skips board-shade.webp when `needBoard` is false (Dark). */
 export async function loadBookPlate(needBoard: boolean): Promise<LoadedPlate> {
   if (!pagesPromise) pagesPromise = loadImage(pagesShadeUrl).then(normalizePagesShade)
+  if (!shadowPromise) shadowPromise = loadImage(shadowShadeUrl)
   if (needBoard && !boardPromise) boardPromise = loadImage(boardShadeUrl)
-  const [pages, board] = await Promise.all([pagesPromise, needBoard ? boardPromise! : Promise.resolve(null)])
-  return { geo: GEO, pages, board }
+  const [pages, board, shadow] = await Promise.all([
+    pagesPromise,
+    needBoard ? boardPromise! : Promise.resolve(null),
+    shadowPromise,
+  ])
+  return { geo: GEO, pages, board, shadow }
 }
 
 /**
- * Dynamic outer fore-edge stack scale factors for reading progress 0…1 (pure; tested).
- * Clamped to [0.62, 1.08] so both stacks stay visibly photographic at the start and end of a book
- * while clearly reflecting pages read vs. pages to come.
+ * Computes the cast-shadow reach (CSS px) from the book's page height so the shadow stops cleanly above the foot
+ * line's letters (≥ 4.5:1 on clean room colour; STEPS.md step 5).
  */
-export function plateStackScales(progress = 0.5): { left: number; right: number } {
-  const p = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0.5
-  return {
-    left: 0.62 + 0.46 * p,
-    right: 0.62 + 0.46 * (1 - p),
-  }
+export function computeShadowReach(geo: PlateGeo, pageHeight: number, footGap = FOOT_GAP): number {
+  const [, gy0, , gy1] = geo.pages
+  const boardFoot = ((geo.size[1] - gy1) / (gy1 - gy0)) * pageHeight
+  return Math.max(4, footGap + 3 - boardFoot - 2)
+}
+
+interface PlateLayout {
+  GW: number
+  GH: number
+  X: (v: number) => number
+  S: (v: number) => number
+  top: number
+  bottom: number
+  Lx: number
+  Rx: number
+  columns: [number, number, number, number][]
+  strips: [number, number, number, number]
+}
+
+/**
+ * The drawing's columns, in device px, shared between `drawBookPlate` and `plateStrips` so both agree to the pixel.
+ * Each half has one stretched run (the plain middle of the page); board edges, stacks, margin and gutter keep their
+ * true photographic proportions.
+ */
+function layout(geo: PlateGeo, pageBox: PlatePageBox, progress: number | undefined, dpr: number): PlateLayout {
+  const [gx0, gy0, gx1, gy1] = geo.pages
+  const [GW, GH] = geo.size
+  const s = (pageBox.h / (gy1 - gy0)) * dpr
+  const X = (v: number) => Math.round(v * dpr)
+  const S = (v: number) => Math.round(v * s)
+  const top = X(pageBox.y) - S(gy0)
+  const bottom = X(pageBox.y + pageBox.h) + S(GH - gy1)
+  const mid = X(pageBox.x + pageBox.w / 2)
+  // Leaves left out of each stack (image px): none without progress; at most 70% of the stack.
+  const [L0, L1] = geo.stacks.left
+  const [R0, R1] = geo.stacks.right
+  const p = progress == null || !Number.isFinite(progress) ? null : Math.max(0, Math.min(1, progress))
+  const cutL = p == null ? 0 : Math.round((L1 - L0) * 0.7 * (1 - p))
+  const cutR = p == null ? 0 : Math.round((R1 - R0) * 0.7 * p)
+  const left = X(pageBox.x) - S(gx0)
+  const right = X(pageBox.x + pageBox.w) + S(GW - gx1)
+  const { outer, inner } = geo.insets
+  const sp = geo.spine
+  // Source columns → destination columns, per half. A cut drops leaves from inside the stack: the board moves in by
+  // their width and the page edge stays where the app puts it. Only the third run of each half stretches.
+  const Lx = left + S(cutL)
+  const Rx = right - S(cutR)
+  const l2 = Lx + S(L0) + S(outer - L0 - cutL)
+  const r3 = Rx - S(GW - R1) - S(R1 - cutR - (GW - outer))
+  const columns: [number, number, number, number][] = [
+    [0, L0, Lx, Lx + S(L0)], // left board edge
+    [L0 + cutL, outer, Lx + S(L0), l2], // left stack (less the cut) and margin
+    [outer, sp - inner, l2, mid - S(inner)], // left page, stretched
+    [sp - inner, sp, mid - S(inner), mid], // left gutter
+    [sp, sp + inner, mid, mid + S(inner)], // right gutter
+    [sp + inner, GW - outer, mid + S(inner), r3], // right page, stretched
+    [GW - outer, R1 - cutR, r3, Rx - S(GW - R1)], // right margin and stack (less the cut)
+    [R1, GW, Rx - S(GW - R1), Rx], // right board edge
+  ]
+  return { GW, GH, X, S, top, bottom, Lx, Rx, columns, strips: [l2, mid - S(inner), mid + S(inner), r3] }
+}
+
+/**
+ * Where the drawn book may stretch, in CSS px from the canvas's left: `[a, b, c, d]`.
+ * Between `a` and `b`, and between `c` and `d`, lies the plain middle of each page; outside them the board edges,
+ * stacks, margin and gutter keep their true size.
+ */
+export function plateStrips(
+  plate: Pick<LoadedPlate, 'geo'>,
+  pageBox: PlatePageBox,
+  { progress, dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1 }: { progress?: number; dpr?: number } = {},
+): [number, number, number, number] {
+  return layout(plate.geo, pageBox, progress, dpr).strips.map(v => v / dpr) as [number, number, number, number]
 }
 
 export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opts: DrawBookOptions): void {
-  const { geo, pages, board } = plate
-  const { pageBox, paper, coverTop, coverBottom, progress = 0.5, drawBoard = true, dpr = window.devicePixelRatio || 1 } = opts
-  const [gx0, gy0, gx1, gy1] = geo.pages
-  const [GW, GH] = geo.size
+  const { geo, pages, board, shadow: shadowImg } = plate
+  const {
+    pageBox,
+    paper,
+    coverTop,
+    coverBottom,
+    progress,
+    drawBoard = true,
+    shadow = 1,
+    shadowReach,
+    dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
+  } = opts
   if (pageBox.w <= 0 || pageBox.h <= 0) return
-  const s = (pageBox.h / (gy1 - gy0)) * dpr
+  const PAD = geo.shadowPad || 0
   const W = Math.round(canvas.clientWidth * dpr)
   const H = Math.round(canvas.clientHeight * dpr)
   if (W <= 0 || H <= 0) return
   if (canvas.width !== W) canvas.width = W
   if (canvas.height !== H) canvas.height = H
 
-  const X = (v: number) => Math.round(v * dpr)
-  const top = X(pageBox.y) - Math.round(gy0 * s)
-  const bottom = X(pageBox.y + pageBox.h) + Math.round((GH - gy1) * s)
-  const mid = X(pageBox.x + pageBox.w / 2)
-  const stack = plateStackScales(progress)
-
-  const halves = [
-    {
-      sx: [0, geo.spine] as const,
-      dx: [X(pageBox.x) - Math.round(gx0 * s * stack.left), mid] as const,
-      l: geo.insets.outer,
-      r: geo.insets.inner,
-      lScale: stack.left,
-      rScale: 1,
-    },
-    {
-      sx: [geo.spine, GW] as const,
-      dx: [mid, X(pageBox.x + pageBox.w) + Math.round((GW - gx1) * s * stack.right)] as const,
-      l: geo.insets.inner,
-      r: geo.insets.outer,
-      lScale: 1,
-      rScale: stack.right,
-    },
-  ]
-
+  const { GW, GH, X, S, top, bottom, Lx, Rx, columns } = layout(geo, pageBox, progress, dpr)
   const { top: t, bottom: b } = geo.insets
-  const paint = (ctx: CanvasRenderingContext2D, img: CanvasImageSource) => {
-    for (const h of halves) {
-      const sxs = [h.sx[0], h.sx[0] + h.l, h.sx[1] - h.r, h.sx[1]]
-      const dxs = [h.dx[0], h.dx[0] + Math.round(h.l * s * h.lScale), h.dx[1] - Math.round(h.r * s * h.rScale), h.dx[1]]
-      const sys = [0, t, GH - b, GH]
-      const dys = [top, top + Math.round(t * s), bottom - Math.round(b * s), bottom]
-      for (let i = 0; i < 3; i++) {
-        for (let j = 0; j < 3; j++) {
-          const sw = sxs[i + 1] - sxs[i]
-          const sh = sys[j + 1] - sys[j]
-          const dw = dxs[i + 1] - dxs[i]
-          const dh = dys[j + 1] - dys[j]
-          if (sw > 0 && sh > 0 && dw > 0 && dh > 0) {
-            ctx.drawImage(img, sxs[i], sys[j], sw, sh, dxs[i], dys[j], dw, dh)
-          }
-        }
+
+  const paint = (ctx: CanvasRenderingContext2D, img: CanvasImageSource, pad = 0) => {
+    const P = pad ? (shadowReach == null ? S(pad) : Math.min(S(pad), X(shadowReach))) : 0
+    setHighQualitySmoothing(ctx)
+    const sy = [0, t, GH - b, GH].map(v => v + pad)
+    const dy = [top, top + S(t), bottom - S(b), bottom]
+    const cols: [number, number, number, number][] = columns.map(([a, z, d0, d1]) => [a + pad, z + pad, d0, d1])
+    if (pad) {
+      sy.unshift(0)
+      dy.unshift(top - P)
+      sy.push(GH + 2 * pad)
+      dy.push(bottom + P)
+      cols.unshift([0, pad, Lx - P, Lx])
+      cols.push([GW + pad, GW + 2 * pad, Rx, Rx + P])
+    }
+    for (const [sx0, sx1, dx0, dx1] of cols) {
+      for (let j = 0; j < sy.length - 1; j++) {
+        if (sx1 <= sx0 || dx1 <= dx0 || dy[j + 1] <= dy[j]) continue
+        ctx.drawImage(img, sx0, sy[j], sx1 - sx0, sy[j + 1] - sy[j], dx0, dy[j], dx1 - dx0, dy[j + 1] - dy[j])
       }
     }
   }
@@ -168,13 +251,16 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
     const c = document.createElement('canvas')
     c.width = W
     c.height = H
-    return [c, c.getContext('2d')!]
+    const x = c.getContext('2d')!
+    setHighQualitySmoothing(x)
+    return [c, x]
   }
 
   const layer = (img: CanvasImageSource, fill: (x: CanvasRenderingContext2D) => string | CanvasGradient, blend: GlobalCompositeOperation) => {
     const [shape, sx] = surface()
     paint(sx, img)
     const [c, x] = surface()
+    setHighQualitySmoothing(x)
     x.drawImage(shape, 0, 0)
     x.globalCompositeOperation = 'source-in'
     x.fillStyle = fill(x)
@@ -182,6 +268,7 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
     x.globalCompositeOperation = blend
     paint(x, img)
     x.globalCompositeOperation = 'destination-in'
+    setHighQualitySmoothing(x)
     x.drawImage(shape, 0, 0)
     return c
   }
@@ -189,7 +276,32 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
   const ctx = canvas.getContext('2d')
   if (!ctx) return
   ctx.clearRect(0, 0, W, H)
+  setHighQualitySmoothing(ctx)
+
+  if (shadow > 0 && shadowImg) {
+    ctx.globalAlpha = shadow
+    if (shadowReach == null) {
+      paint(ctx, shadowImg, PAD)
+    } else {
+      // Squeezed into a few px, the shadow would stop in a hard edge (a faint box round the book). Soften it by about
+      // its own reach: draw it, shrink it k times, draw it back up (bilinear). Works in every browser (no ctx.filter).
+      const k = Math.max(2, Math.round(Math.min(S(PAD), X(shadowReach)) * 0.75))
+      const [full, fx] = surface()
+      paint(fx, shadowImg, PAD)
+      const small = document.createElement('canvas')
+      small.width = Math.max(1, Math.ceil(W / k))
+      small.height = Math.max(1, Math.ceil(H / k))
+      const sx = small.getContext('2d')!
+      setHighQualitySmoothing(sx)
+      sx.drawImage(full, 0, 0, small.width, small.height)
+      setHighQualitySmoothing(ctx)
+      ctx.drawImage(small, 0, 0, small.width * k, small.height * k)
+    }
+    ctx.globalAlpha = 1
+  }
+
   if (drawBoard && board) {
+    setHighQualitySmoothing(ctx)
     ctx.drawImage(
       layer(
         board,
@@ -205,5 +317,6 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
       0,
     )
   }
+  setHighQualitySmoothing(ctx)
   ctx.drawImage(layer(pages, () => paper, 'multiply'), 0, 0)
 }

@@ -11,7 +11,7 @@
  * running head, no folio).
  */
 import { useEffect, useRef, type CSSProperties } from 'react'
-import { drawBookPlate, loadBookPlate } from '../realism/bookPlate'
+import { computeShadowReach, drawBookPlate, loadBookPlate } from '../realism/bookPlate'
 
 export interface NrLeaf {
   /** Nothing on the leaf: chapter 1's left page before the opening. */
@@ -50,6 +50,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
   const lastDrawKeyRef = useRef<string>('')
   const progressRef = useRef<number>(progress)
   progressRef.current = progress
+  const turnGuardUntilRef = useRef<number>(0)
   const progressStep = Math.round(Math.max(0, Math.min(1, progress)) * 50)
 
   useEffect(() => {
@@ -59,6 +60,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     let cancelled = false
     let rafId: number | null = null
     let postOpeningTimer: number | null = null
+    let progressTimer: number | null = null
     let sawOpening = document.documentElement.hasAttribute('data-nr-book-opening')
 
     const clearPlate = () => {
@@ -99,11 +101,25 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
           coverBottom,
           progress: progressRef.current,
           drawBoard: !check.dark,
+          shadowReach: computeShadowReach(plate.geo, bh),
         })
         lastDrawKeyRef.current = key
       } catch {
         if (!cancelled) clearPlate()
       }
+    }
+
+    const isTurning = () => {
+      if (typeof performance !== 'undefined' && performance.now() < turnGuardUntilRef.current) return true
+      return !!book.closest('.lab-page-wrap')?.querySelector('.nr-leaf-layer .nr-leaf')
+    }
+
+    const deferAfterTurn = (delayMs: number) => {
+      if (progressTimer !== null) window.clearTimeout(progressTimer)
+      progressTimer = window.setTimeout(() => {
+        progressTimer = null
+        if (!cancelled) schedule()
+      }, Math.max(50, Math.round(delayMs)))
     }
 
     const schedule = () => {
@@ -126,21 +142,28 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
         return
       }
       if (postOpeningTimer !== null) return
+      // Never redraw the full-viewport plate while a 600 ms page turn is in flight (even if style/layout observes fire).
+      if (book.dataset.nrPlate === 'ready' && isTurning()) {
+        const remaining = typeof performance !== 'undefined' ? turnGuardUntilRef.current - performance.now() : 650
+        deferAfterTurn(remaining > 0 ? remaining : 200)
+        return
+      }
       if (rafId !== null) return
       rafId = window.requestAnimationFrame(() => {
         rafId = null
+        if (book.dataset.nrPlate === 'ready' && isTurning()) {
+          deferAfterTurn(200)
+          return
+        }
         void paintNow()
       })
     }
 
     // If the plate is already drawn and only the quantized progress step changed (a page turn), defer the redraw
     // until after the 600 ms turn finishes so the turn never shares a frame with a full-viewport canvas redraw.
-    let progressTimer: number | null = null
     if (book.dataset.nrPlate === 'ready') {
-      progressTimer = window.setTimeout(() => {
-        progressTimer = null
-        if (!cancelled) schedule()
-      }, 650)
+      if (typeof performance !== 'undefined') turnGuardUntilRef.current = Math.max(turnGuardUntilRef.current, performance.now() + 650)
+      deferAfterTurn(650)
     } else {
       schedule()
     }

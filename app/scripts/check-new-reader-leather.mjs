@@ -71,7 +71,7 @@ const HANDHELD = [
   { layout: 'tablet-flat', state: 'F034', viewport: { width: 1366, height: 1024 }, scale: 1 },
 ]
 const SIZES = [{ width: 1440, height: 900 }, { width: 1280, height: 800 }]
-const TEXTURE = /(pages-shade|board-shade|leather-grain|paper-grain)[^/]*\.webp/
+const TEXTURE = /(pages-shade|board-shade|shadow-shade|leather-grain|paper-grain)[^/]*\.webp/
 
 /** Opens a state with a theme at a window; returns the page once it is settled and still. */
 async function open(base, { state, theme, viewport, scale = 1, touch = false, trace = false }) {
@@ -264,14 +264,14 @@ if (!ONLY || ONLY === 'gates') {
       const timing = await page.evaluate(() => ({
         settledAt: window.__leather.settledAt,
         shifts: window.__leather.shifts,
-        textures: performance.getEntriesByType('resource').filter(entry => /(pages-shade|board-shade|leather-grain|paper-grain)[^/]*\.webp/.test(entry.name)).map(entry => ({ name: entry.name.replace(/^.*\//, ''), at: Math.round(entry.startTime) })),
+        textures: performance.getEntriesByType('resource').filter(entry => /(pages-shade|board-shade|shadow-shade|leather-grain|paper-grain)[^/]*\.webp/.test(entry.name)).map(entry => ({ name: entry.name.replace(/^.*\//, ''), at: Math.round(entry.startTime) })),
         leaf: null,
       }))
       const isSpread = layout.layout === 'spread' || layout.layout === 'compare'
       const expected = theme.name === 'eink'
         ? 0
         : isSpread
-          ? (theme.name === 'dark' ? 1 : 2)
+          ? (theme.name === 'dark' ? 2 : 3)
           : (GRAINED.has(theme.name) ? 2 : 0)
       const early = timing.textures.filter(entry => timing.settledAt === null || entry.at < timing.settledAt)
       const shiftAfter = timing.shifts.filter(entry => timing.settledAt !== null && entry.at >= timing.settledAt).reduce((s, e) => s + e.value, 0)
@@ -285,7 +285,7 @@ if (!ONLY || ONLY === 'gates') {
   for (const hand of HANDHELD) {
     for (const theme of [THEMES[0], THEMES[1]]) {
       const { context, page } = await open(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true })
-      const textures = await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => /(pages-shade|board-shade|leather-grain|paper-grain)[^/]*\.webp/.test(entry.name)).length)
+      const textures = await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => /(pages-shade|board-shade|shadow-shade|leather-grain|paper-grain)[^/]*\.webp/.test(entry.name)).length)
       check(`textures ${hand.layout} ${theme.name}: none fetched (the handheld keeps the cloth book)`, textures === 0, `${textures} texture request(s)`)
       await context.close()
     }
