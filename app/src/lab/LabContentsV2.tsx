@@ -11,6 +11,7 @@ import { LAB_NOTEBOOK_LABEL } from './labSuperMenu'
 import { isCardTombstone } from './labChatHistory'
 import type { LabChapterStatus } from './labChapterStatus'
 import { contentsExcerpt, contentsQuestion, contentsQuote, searchContents, type ContentsPlace } from './labContents'
+import { notebookAnswerText } from './labNotebookItem'
 import './labContentsV2.css'
 import type { LabFigure } from './labFigures'
 import { LabFigureThumb } from './LabFigure'
@@ -329,10 +330,18 @@ export function LabContentsV2(props: Props) {
   const relevantChats = chats.filter(chat => chapterFilter == null || chat.chapterNumber === chapterFilter).sort((a,b) => b.endTimestamp - a.endTimestamp)
   const listed = [...highlights, ...chapterNotes].filter(h => chapterFilter == null || h.chapterNumber === chapterFilter)
   const relevantHighlights = orderLabHighlights(notesFilter ? labNotesOnly(listed) : listed, order, chapterPlace)
-  const chatRow = (chat: ChatConversation) => <button className="result" key={chat.id} data-testid={'contents-chat-' + chat.id} onClick={() => props.onContinueConversation(chat)}>
-    <small>{chapterTitle(chat.chapterNumber)} · {date(chat.startTimestamp)}</small><p><Match text={contentsExcerpt(contentsQuestion(chat), query)} query={view === 'search' ? query : ''} /></p>
-    <p className="excerpt"><Match text={contentsExcerpt((view === 'search' && query.trim() ? chat.messages.find(m => m.content.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))?.content : null) || chat.messages.find(m => m.role === 'assistant')?.content || chat.summary || '', query)} query={view === 'search' ? query : ''} /></p>
-  </button>
+  const chatMessageText = (message: ChatConversation['messages'][number]) => message.role === 'assistant' ? notebookAnswerText(message.content) : message.content
+  const chatRow = (chat: ChatConversation) => {
+    const matched = view === 'search' && query.trim()
+      ? chat.messages.map(chatMessageText).find(text => text.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) ?? null
+      : null
+    const assistant = chat.messages.find(m => m.role === 'assistant')
+    const excerpt = matched || (assistant ? notebookAnswerText(assistant.content) : '') || chat.summary || ''
+    return <button className="result" key={chat.id} data-testid={'contents-chat-' + chat.id} onClick={() => props.onContinueConversation(chat)}>
+      <small>{chapterTitle(chat.chapterNumber)} · {date(chat.startTimestamp)}</small><p><Match text={contentsExcerpt(contentsQuestion(chat), query)} query={view === 'search' ? query : ''} /></p>
+      <p className="excerpt"><Match text={contentsExcerpt(excerpt, query)} query={view === 'search' ? query : ''} /></p>
+    </button>
+  }
   // The note is the reader's own words, shown whole beneath the book's.
   // A note keeps its formatting (bullets, bold, italic; notes/NoteView.tsx).
   const noteText = (h: LabHighlight) => h.note?.trim() ? <NoteView className="note" testId="contents-note">{h.note.trim()}</NoteView> : null

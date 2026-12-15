@@ -3,7 +3,7 @@ import type { LabChapter } from './labSource'
 import type { LabHighlight } from './labHighlights'
 import { buildLabBibleTree, type LabTreeNode } from './labBibleTree'
 import { tokenizeHearingWords } from './labHearing'
-import { isAppWrittenTurn, notebookAiLine } from './labNotebookItem'
+import { isAppWrittenTurn, notebookAiLine, notebookAnswerText } from './labNotebookItem'
 
 export interface ContentsBook { key: string; title: string; group: string; chapters: LabChapter[] }
 export interface ContentsPlace { chapterNumber: number; paragraphIndex: number; wordIndex: number }
@@ -94,7 +94,10 @@ export function searchContents(query: string, chapters: LabChapter[], data: Edit
   const q = query.trim().toLocaleLowerCase()
   const found: ContentsSearch = { chapters: [], passages: [], chats: [], highlights: [] }
   if (!q) return found
-  const chatTexts = (chat: ChatConversation) => chat.messages.filter(message => message.role !== 'user' || !isAppWrittenTurn(message.content)).map(message => message.content)
+  const chatTexts = (chat: ChatConversation) => chat.messages
+    .filter(message => message.role !== 'user' || !isAppWrittenTurn(message.content))
+    .map(message => message.role === 'assistant' ? notebookAnswerText(message.content) : message.content)
+    .filter(Boolean)
   const at = options.words
     ? contentsWordMatcher(query, function* () {
         for (const ch of chapters) yield ch.title
