@@ -2,9 +2,9 @@
 
 ## Status
 - original-en: complete (34 units; unit 1 Introduction, units 2-34 Chapters I-XXXIII).
-- modern-en: units 1-29 done (Introduction, through Chapter XXVIII). Next: unit 30.
+- modern-en: units 1-30 done (Introduction, through Chapter XXIX). Next: unit 31.
 - modern-da, onboarding, taxonomy.md, INTEGRATION.md: not started.
-- Latest gate (units 1-29): PASS, 0.671 weighted; see review/gate-units-1-29.txt.
+- Latest gate (units 1-30): PASS, 0.674 weighted; see review/gate-units-1-30.txt.
 - Parts: parts/modern-en.NN.json, NN = unit number. Paragraph counts match the source exactly.
 
 ## Needs a human pass
@@ -28,3 +28,4 @@ None so far. (No passage has been halted since the first stop at Chapter IV; Cha
 - Chapter XXV (Hawkeye as the bear, Alice found, Magua bound) kept as Cooper wrote it, phrasing modernised only. 'Savage', 'red-skin', 'squaw' and 'Yengeese' stay in character voice; Hawkeye's dialect flattened only lightly.
 - Chapter XXVI (Uncas freed, the swap with Gamut) kept as Cooper wrote it, phrasing modernised only. 'Savage', 'Mingo' and 'Delaware dog' stay in character voice. Hawkeye's 'non-composser' kept as his word.
 - Chapter XXVIII (Magua's diplomacy with the Delawares, Tamenund's appearance) kept as Cooper wrote it, phrasing modernised only. 'Savage', 'red-skin' and 'squaw' stay in character voice; Delaware and French names kept.
+- Chapter XXIX (the Delaware council, the shooting contest, Magua's and Tamenund's speeches, Cora's plea) kept as Cooper wrote it, phrasing modernised only. Magua's racial legend, Tamenund's remarks on the pale faces, 'red-skin' and 'savage' stay in character voice. Source paragraph 83 (Tamenund's reply) is run on in the original; kept as is.
