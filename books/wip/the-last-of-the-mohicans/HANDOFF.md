@@ -2,9 +2,9 @@
 
 ## Status
 - original-en: complete (34 units; unit 1 Introduction, units 2-34 Chapters I-XXXIII).
-- modern-en: units 1-27 done (Introduction, through Chapter XXVI). Next: unit 28.
+- modern-en: units 1-29 done (Introduction, through Chapter XXVIII). Next: unit 30.
 - modern-da, onboarding, taxonomy.md, INTEGRATION.md: not started.
-- Latest gate (units 1-27): PASS, 0.672 weighted; see review/gate-units-1-27.txt.
+- Latest gate (units 1-29): PASS, 0.671 weighted; see review/gate-units-1-29.txt.
 - Parts: parts/modern-en.NN.json, NN = unit number. Paragraph counts match the source exactly.
 
 ## Needs a human pass
@@ -27,3 +27,4 @@ None so far. (No passage has been halted since the first stop at Chapter IV; Cha
 - Chapter XXIV (Magua's return, the Huron council, the bear in the cave) kept as Cooper wrote it, phrasing modernised only. 'Savage', 'squaw', 'red-skin' and 'Yengee' stay in character voice; French and Delaware names kept.
 - Chapter XXV (Hawkeye as the bear, Alice found, Magua bound) kept as Cooper wrote it, phrasing modernised only. 'Savage', 'red-skin', 'squaw' and 'Yengeese' stay in character voice; Hawkeye's dialect flattened only lightly.
 - Chapter XXVI (Uncas freed, the swap with Gamut) kept as Cooper wrote it, phrasing modernised only. 'Savage', 'Mingo' and 'Delaware dog' stay in character voice. Hawkeye's 'non-composser' kept as his word.
+- Chapter XXVIII (Magua's diplomacy with the Delawares, Tamenund's appearance) kept as Cooper wrote it, phrasing modernised only. 'Savage', 'red-skin' and 'squaw' stay in character voice; Delaware and French names kept.
