@@ -40,7 +40,7 @@ const BOOK = 'frankenstein'
 const results = []
 const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`) }
 
-const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] })
+const browser = await chromium.launch({ headless: true, args: ['--mute-audio'], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) })
 
 /**
  * A fresh browser profile with the new reader on, the spread chosen for the book (or, with `chosen: false`, no layout
