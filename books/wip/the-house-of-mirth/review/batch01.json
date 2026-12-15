@@ -8,10 +8,31 @@
  },
  {
   "chapter": 1,
+  "i": 3,
+  "before": "»Hr. Selden, sikke et held!«",
+  "after": "»Hr. Selden—sikke et held!«",
+  "why": "dash as in modern-en"
+ },
+ {
+  "chapter": 1,
   "i": 5,
   "before": "Selden havde aldrig set hende mere strålende. Hendes lyse hoved stod skarpt frem mod mængdens triste farver og tiltrak mere opmærksomhed, end det ville have gjort i en balsal. Under den mørke hat og sløret havde hun fået sin pigeagtige glathed og klare teint tilbage, den hun var begyndt at miste efter elleve år med sene nætter og utrættelig dans. Var det virkelig elleve år, spekulerede Selden, og havde hun virkelig nået den niogtyveårs fødselsdag, som hendes rivaler gav hende æren for?",
   "after": "Selden havde aldrig set hende mere strålende. Hendes lyse hoved stod skarpt frem mod mængdens triste farver og tiltrak mere opmærksomhed, end det ville have gjort i en balsal. Under den mørke hat og sløret havde hun fået sin pigeagtige glathed og klare teint tilbage, den hun var begyndt at miste efter elleve år med sene nætter og utrættelig dans. Var det virkelig elleve år, spekulerede Selden, og havde hun virkelig nået den niogtyveårs fødselsdag, som hendes rivaler tillagde hende?",
   "why": "calque: 'credited her with'"
+ },
+ {
+  "chapter": 1,
+  "i": 8,
+  "before": "»Å, næsten hvad som helst, selv at sidde på en bænk og snakke med mig. Folk sidder en dans over til en cotillon, så hvorfor ikke sidde et tog over? Her er ikke en tøddel varmere end i fru Van Osburghs vinterhave, og nogle af kvinderne er ikke grimmere.«",
+  "after": "»Å, næsten hvad som helst—selv at sidde på en bænk og snakke med mig. Folk sidder en dans over til en cotillon, så hvorfor ikke sidde et tog over? Her er ikke en tøddel varmere end i fru Van Osburghs vinterhave, og nogle af kvinderne er ikke grimmere.«",
+  "why": "dash as in modern-en"
+ },
+ {
+  "chapter": 1,
+  "i": 14,
+  "before": "»Så mange mennesker kommer til byen om mandagen, at vi er sikre på at løbe ind i en flok kedelige mennesker. Jeg er selvfølgelig gammel som gården, så det burde ikke betyde noget. Men selv om _jeg_ er gammel nok, er du det ikke,« indvendte hun legende. »Jeg dør efter te, men er der ikke et roligere sted?«",
+  "after": "»Så mange mennesker kommer til byen om mandagen—vi løber garanteret ind i en flok kedelige mennesker. Jeg er selvfølgelig gammel som gården, så det burde ikke betyde noget. Men selv om _jeg_ er gammel nok, er du det ikke,« indvendte hun legende. »Jeg dør efter te—men er der ikke et roligere sted?«",
+  "why": "dash as in modern-en"
  },
  {
   "chapter": 1,
@@ -24,8 +45,8 @@
   "chapter": 1,
   "i": 20,
   "before": "De drejede ind på Madison Avenue og begyndte at spadsere nordpå. Mens hun bevægede sig ved siden af ham med sit lange, lette skridt, var Selden sig bevidst, at han nød hendes nærhed på en overdådig måde: formen på hendes lille øre, den sprøde, opadsvungne bølge i hendes hår, der måske, ganske svagt, var kunstigt lysnet, og den tykke frynse af hendes lige sorte øjenvipper. Alt ved hende var på én gang kraftigt og udsøgt, på én gang stærkt og sart. Han havde en forvirret fornemmelse af, at hun måtte have kostet uhyre meget at frembringe, og at mange kedelige, jævne mennesker på en eller anden måde måtte være ofret for at skabe hende. Han vidste, at det, der adskilte hende fra resten af hendes køn, mest lå på overfladen, som var en fin glasur af skønhed og kræsenhed lagt over almindeligt ler. Men den sammenligning efterlod ham utilfreds, for groft materiale lader sig ikke polere højt. Kunne det ikke være, at materialet var fint, og at omstændighederne havde formet det til noget unyttigt?",
-  "after": "De drejede ind på Madison Avenue og begyndte at spadsere nordpå. Mens hun bevægede sig ved siden af ham med sit lange, lette skridt, var Selden bevidst om, at han nød hendes nærhed på en overdådig måde: formen på hendes lille øre, den sprøde, opadsvungne bølge i hendes hår, der måske, ganske svagt, var kunstigt lysnet, og den tykke krans af hendes lige sorte øjenvipper. Alt ved hende var på én gang kraftigt og udsøgt, på én gang stærkt og sart. Han havde en forvirret fornemmelse af, at hun måtte have kostet uhyre meget at frembringe, og at mange kedelige, jævne mennesker på en eller anden måde måtte være ofret for at skabe hende. Han vidste, at det, der adskilte hende fra resten af hendes køn, mest lå på overfladen, som en fin glasur af skønhed og kræsenhed lagt over almindeligt ler. Men den sammenligning efterlod ham utilfreds, for groft materiale lader sig ikke polere højt. Kunne det ikke være, at materialet var fint, og at omstændighederne havde formet det til noget unyttigt?",
-  "why": "grammar: 'som var' broke the comparison"
+  "after": "De drejede ind på Madison Avenue og begyndte at spadsere nordpå. Mens hun bevægede sig ved siden af ham med sit lange, lette skridt, var Selden bevidst om, at han nød hendes nærhed på en overdådig måde: formen på hendes lille øre, den sprøde, opadsvungne bølge i hendes hår—var det måske, ganske svagt, kunstigt lysnet?—og den tykke krans af hendes lige sorte øjenvipper. Alt ved hende var på én gang kraftigt og udsøgt, på én gang stærkt og sart. Han havde en forvirret fornemmelse af, at hun måtte have kostet uhyre meget at frembringe, og at mange kedelige, jævne mennesker på en eller anden måde måtte være ofret for at skabe hende. Han vidste, at det, der adskilte hende fra resten af hendes køn, mest lå på overfladen, som en fin glasur af skønhed og kræsenhed lagt over almindeligt ler. Men den sammenligning efterlod ham utilfreds, for groft materiale lader sig ikke polere højt. Kunne det ikke være, at materialet var fint, og at omstændighederne havde formet det til noget unyttigt?",
+  "why": "dash as in modern-en"
  },
  {
   "chapter": 1,
@@ -36,10 +57,24 @@
  },
  {
   "chapter": 1,
+  "i": 30,
+  "before": "Hendes farve blev dybere, for hun havde stadig evnen til at rødme på præcis det rigtige tidspunkt, men hun tog forslaget lige så let, som han havde fremsat det.",
+  "after": "Hendes farve blev dybere—hun havde stadig evnen til at rødme på præcis det rigtige tidspunkt—men hun tog forslaget lige så let, som han havde fremsat det.",
+  "why": "dash as in modern-en"
+ },
+ {
+  "chapter": 1,
+  "i": 40,
+  "before": "»Å, guvernanter eller enker. Men ikke piger, ikke fattige, ulykkelige giftemodne piger!«",
+  "after": "»Å, guvernanter eller enker. Men ikke piger—ikke fattige, ulykkelige giftemodne piger!«",
+  "why": "dash as in modern-en"
+ },
+ {
+  "chapter": 1,
   "i": 44,
   "before": "»Å, jeg ved, hvem du mener: Gerty Farish.« Hendes smil var lidt ondskabsfuldt. »Men jeg sagde nu ›giftemoden‹. Desuden er hendes sted forfærdeligt, hun har ingen pige, og hun spiser så mærkelig mad. Hendes kokkepige tager også vasketøjet, så alting smager af sæbe. Det kunne jeg ikke holde ud, ved du nok.«",
-  "after": "»Å, jeg ved, hvem du mener: Gerty Farish.« Hendes smil var lidt ondskabsfuldt. »Men jeg sagde nu ›giftemoden‹. Desuden er hendes sted forfærdeligt, hun har ingen pige, og hun spiser så mærkelig mad. Hendes kokkepige vasker også tøjet, så alting smager af sæbe. Det kunne jeg ikke holde ud, ved du nok.«",
-  "why": "meaning: cook does the laundry"
+  "after": "»Å, jeg ved, hvem du mener—Gerty Farish.« Hendes smil var lidt ondskabsfuldt. »Men jeg sagde nu ›giftemoden‹. Desuden er hendes sted forfærdeligt, hun har ingen pige, og hun spiser så mærkelig mad. Hendes kokkepige vasker også tøjet, så alting smager af sæbe. Det kunne jeg ikke holde ud, ved du nok.«",
+  "why": "dash as in modern-en"
  },
  {
   "chapter": 1,
@@ -54,6 +89,13 @@
   "before": "Hun syntes at gætte, hvad han tænkte. »Det var en ond ting at sige om Gerty,« sagde hun til ham med yndig anger. »Jeg glemte, at hun er din kusine. Men vi er jo så forskellige, ser du. Hun kan lide at være god, og jeg kan lide at være glad. Og hun er fri, og det er jeg ikke. Hvis jeg var, tror jeg, jeg kunne være lykkelig selv i hendes lejlighed. Det må være den rene salighed at stille møblerne præcis, hvor man vil have dem, og overlade hvert hæsligt stykke til skraldemanden. Hvis jeg bare kunne indrette min tantes salon om, er jeg sikker på, at jeg ville blive et bedre menneske.«",
   "after": "Hun syntes at gætte, hvad han tænkte. »Det var en ond ting at sige om Gerty,« sagde hun til ham med yndig anger. »Jeg glemte, at hun er din kusine. Men vi er jo så forskellige, ser du. Hun kan lide at være god, og jeg kan lide at være glad. Og hun er fri, og det er jeg ikke. Hvis jeg var, tror jeg, jeg kunne være lykkelig selv i hendes lejlighed. Det må være den rene salighed at stille møblerne præcis, hvor man vil have dem, og overlade hvert hæsligt stykke til skraldemanden. Hvis jeg bare kunne omindrette min tantes salon, er jeg sikker på, at jeg ville blive et bedre menneske.«",
   "why": "wording"
+ },
+ {
+  "chapter": 1,
+  "i": 52,
+  "before": "»Sludder,« sagde hun. »Du kommer slet ikke. Og alligevel kommer vi så godt ud af det, når vi mødes.«",
+  "after": "»Sludder,« sagde hun. »Du kommer slet ikke—og alligevel kommer vi så godt ud af det, når vi mødes.«",
+  "why": "dash as in modern-en"
  },
  {
   "chapter": 1,
@@ -85,10 +127,24 @@
  },
  {
   "chapter": 1,
+  "i": 79,
+  "before": "»Uheldigt, men du kan gøre det bedre end Dillworth.«",
+  "after": "»Uheldigt—men du kan gøre det bedre end Dillworth.«",
+  "why": "dash as in modern-en"
+ },
+ {
+  "chapter": 1,
   "i": 81,
   "before": "»Har jeg tid? Så bare et par smøger.« Hun lænede sig frem og holdt spidsen af sin cigaret mod hans. Imens bemærkede han med en rent upersonlig glæde, hvor jævnt de sorte øjenvipper sad langs de glatte hvide øjenlåg, og hvordan den purpurfarvede skygge under dem smeltede ind i kindens blege klarhed.",
   "after": "»Har jeg tid? Så bare et hiv.« Hun lænede sig frem og holdt spidsen af sin cigaret mod hans. Imens bemærkede han med en rent upersonlig glæde, hvor jævnt de sorte øjenvipper sad langs de glatte hvide øjenlåg, og hvordan den purpurfarvede skygge under dem smeltede ind i kindens blege klarhed.",
   "why": "meaning: 'just a puff'"
+ },
+ {
+  "chapter": 1,
+  "i": 86,
+  "before": "»Og Americana, samler du Americana?«",
+  "after": "»Og Americana—samler du Americana?«",
+  "why": "dash as in modern-en"
  },
  {
   "chapter": 1,
@@ -99,10 +155,38 @@
  },
  {
   "chapter": 1,
+  "i": 98,
+  "before": "»Og at skulle arbejde, gør det dig noget?«",
+  "after": "»Og at skulle arbejde—gør det dig noget?«",
+  "why": "dash as in modern-en"
+ },
+ {
+  "chapter": 1,
+  "i": 101,
+  "before": "»Frygteligt, især når jeg ser alle mine venner haste af sted til dampskibet.«",
+  "after": "»Frygteligt—især når jeg ser alle mine venner haste af sted til dampskibet.«",
+  "why": "dash as in modern-en"
+ },
+ {
+  "chapter": 1,
+  "i": 114,
+  "before": "»Det hører med til jobbet. Det glemmer du! Desuden ville jeg ellers sidde i Richfield Springs og spille bezique med min tante.«",
+  "after": "»Det hører med til jobbet—det glemmer du! Desuden ville jeg ellers sidde i Richfield Springs og spille bezique med min tante.«",
+  "why": "dash as in modern-en"
+ },
+ {
+  "chapter": 1,
   "i": 118,
   "before": "Hun standsede foran kamingesimsen og studerede sig selv i spejlet, mens hun ordnede sløret. Stillingen viste den lange kurve af hendes slanke sider, som gav hendes omrids en slags skovnymfeynde, som om hun var en indfanget dryade, tvunget ind i salonens konventioner. Selden tænkte, at det var den samme stribe af vild frihed i hendes natur, der gav hendes kunstighed så meget smag.",
   "after": "Hun standsede foran kamingesimsen og studerede sig selv i spejlet, mens hun ordnede sløret. Stillingen viste den lange kurve af hendes slanke sider, som gav hendes omrids en slags skovens ynde, som om hun var en indfanget dryade, tvunget ind i salonens konventioner. Selden tænkte, at det var den samme stribe af vild frihed i hendes natur, der gav hendes kunstighed så meget smag.",
   "why": "wording: 'skovnymfeynde' replaced"
+ },
+ {
+  "chapter": 1,
+  "i": 124,
+  "before": "»Farvel så, og held og lykke på Bellomont!« sagde han og åbnede døren for hende.",
+  "after": "»Farvel så—og held og lykke på Bellomont!« sagde han og åbnede døren for hende.",
+  "why": "dash as in modern-en"
  },
  {
   "chapter": 1,
@@ -113,10 +197,17 @@
  },
  {
   "chapter": 1,
+  "i": 129,
+  "before": "»Frøken Bart? Nå, af alle mennesker! Det er _virkelig_ et held,« erklærede han, og hun opfangede et glimt af moret nysgerrighed mellem hans sammenkneben øjenlåg.",
+  "after": "»Frøken Bart? Nå—af alle mennesker! Det er _virkelig_ et held,« erklærede han, og hun opfangede et glimt af moret nysgerrighed mellem hans sammenkneben øjenlåg.",
+  "why": "dash as in modern-en"
+ },
+ {
+  "chapter": 1,
   "i": 130,
   "before": "»Å, hr. Rosedale, hvordan har De det?« sagde hun. Hun indså, at den uimodståelige irritation i hendes ansigt blev besvaret af det pludselige fortrolige smil, han sendte hende.",
-  "after": "»Å, hr. Rosedale, hvordan har De det?« sagde hun. Hun indså, at den uvilkårlige irritation i hendes ansigt blev besvaret af den pludselige fortrolighed i hans smil.",
-  "why": "fidelity to 'sudden familiarity of his smile'"
+  "after": "»Å, hr. Rosedale—hvordan har De det?« sagde hun. Hun indså, at den uvilkårlige irritation i hendes ansigt blev besvaret af den pludselige fortrolighed i hans smil.",
+  "why": "dash as in modern-en"
  },
  {
   "chapter": 1,
