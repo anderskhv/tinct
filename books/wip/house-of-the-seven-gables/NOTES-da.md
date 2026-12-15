@@ -59,3 +59,12 @@ The merged `editions/…-modern-da.json` is not committed until all 22 units exi
 - "knack" is "kneb"; "scowl" stays "panderynk"; "tiptipoldemors mor" for the four-times-great-grandmother (¶27); "peck" kept as a measure (¶45).
 - "Jim Crow" and the elephant kept as in English (¶44). Proverbial "Black Art" is "Sortekunsten".
 - Fixed in my own pass: "bluntheit", "vindueshængsel" (curtain), "knebent", "Engle sliber" (toil).
+
+## Unit 7 (chapter VI) for the reviewer
+
+- Heaviest periodic paragraphs: ¶1 (the garden soil), ¶3 (the fountain and the hens, very long), ¶15 (Holgrave on sunlight), ¶18 (the Judge's daguerreotype), ¶42. Check stiffness and that none runs over 60 words.
+- Holgrave and Phœbe meet as strangers and say De to each other ("frøken Phœbe Pyncheon"); decide later whether it softens to du as they grow close.
+- "Maule's well" is "Maules brønd" (glossary); "Central Street" kept as in English (¶29); "Banshee" kept; "Chanticleer" kept.
+- "water bewitched" (¶32) is "fortryllet vand"; check the joke about the old lady's tea survives.
+- "Daguerreotypisk miniature i et saffianetui" (morocco case, ¶16). "Community system" is "fællesskabssystemet" (¶26).
+- Fixed in my own pass: "et fodtrin", "det tynde slør", "kylling" for "fowl" in ¶7.
