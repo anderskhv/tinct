@@ -4,7 +4,7 @@
 - original-en: complete (34 units; unit 1 Introduction, units 2-34 Chapters I-XXXIII).
 - modern-en: units 1-22 done (Introduction, through Chapter XXI). Next: unit 23.
 - modern-da, onboarding, taxonomy.md, INTEGRATION.md: not started.
-- Latest gate (units 1-23): PASS, 0.677 weighted; see review/gate-units-1-23.txt.
+- Latest gate (units 1-24): PASS, 0.679 weighted; see review/gate-units-1-24.txt.
 - Parts: parts/modern-en.NN.json, NN = unit number. Paragraph counts match the source exactly.
 
 ## Needs a human pass
@@ -23,3 +23,4 @@ None so far. (No passage has been halted since the first stop at Chapter IV; Cha
 - Chapter XX (the canoe chase on Lake George) kept as Cooper wrote it, with phrasing modernised only. "Savages" and "Mingoes" stay in Hawkeye's and narration's voice. French war-names kept in French.
 - Chapter XXI (the beaver village, Gamut found) kept as Cooper wrote it, phrasing modernised only. "Savage" and "Mingo" stay in character voice.
 - Chapter XXII (Gamut found, Heyward's disguise) kept as Cooper wrote it, phrasing modernised only. Hawkeye's remark on the "wicked fabrication of the whites" and the Delaware schism kept. Epigraph "Abibl" is Cooper's garbled Shakespeare, kept as in the source.
+- Chapter XXIII (Uncas's run, Reed-that-bends) kept as Cooper wrote it, phrasing modernised only. Violence, 'savage' and 'squaw' stay as in the original.
