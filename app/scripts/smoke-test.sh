@@ -229,6 +229,38 @@ case "$HOST" in
     fi ;;
 esac
 
+# 11. Google sign-in callback. Google sends scope=https://www.googleapis.com/auth/... in the query string; a zone
+#     redirect rule that matched "www." anywhere in the full URL once sent this callback to googleapis.com and broke
+#     Google sign-in (15 Dec 2026). The Worker must answer 302 to /sign-in?callback=google#... itself.
+echo "11. Google sign-in callback"
+CALLBACK_QUERY='state=smoke&code=smoke&scope=email+profile+https://www.googleapis.com/auth/userinfo.email+openid+https://www.googleapis.com/auth/userinfo.profile&authuser=0&prompt=consent'
+CALLBACK_HEADERS=$(curl -sI "$URL/auth/google/callback?$CALLBACK_QUERY" 2>/dev/null | tr -d '\r')
+CALLBACK_STATUS=$(printf '%s\n' "$CALLBACK_HEADERS" | awk 'NR==1 { print $2 }')
+CALLBACK_LOCATION=$(printf '%s\n' "$CALLBACK_HEADERS" | awk -F': ' 'tolower($1)=="location" { $1=""; sub(/^ /, ""); print }')
+case "$CALLBACK_LOCATION" in
+  /sign-in\?callback=google#*|"$URL"/sign-in\?callback=google#*) CALLBACK_OK=1 ;;
+  *) CALLBACK_OK=0 ;;
+esac
+if [ "$CALLBACK_STATUS" = "302" ] && [ "$CALLBACK_OK" = 1 ]; then
+  pass "/auth/google/callback answers 302 to /sign-in?callback=google#..."
+else
+  fail "/auth/google/callback answered HTTP ${CALLBACK_STATUS:-none} to '${CALLBACK_LOCATION:-no Location}' — Google sign-in is broken"
+fi
+
+# 11b. On tinct.app the www host still redirects to the apex with path and query (http and https).
+if [ "$HOST" = "tinct.app" ]; then
+  for WWW_SCHEME in https http; do
+    WWW_HEADERS=$(curl -sI "$WWW_SCHEME://www.tinct.app/read/?smoke=1" 2>/dev/null | tr -d '\r')
+    WWW_STATUS=$(printf '%s\n' "$WWW_HEADERS" | awk 'NR==1 { print $2 }')
+    WWW_LOCATION=$(printf '%s\n' "$WWW_HEADERS" | awk -F': ' 'tolower($1)=="location" { $1=""; sub(/^ /, ""); print }')
+    if [ "$WWW_STATUS" = "301" ] && [ "$WWW_LOCATION" = "https://tinct.app/read/?smoke=1" ]; then
+      pass "$WWW_SCHEME://www.tinct.app redirects 301 to the apex"
+    else
+      fail "$WWW_SCHEME://www.tinct.app answered HTTP ${WWW_STATUS:-none} to '${WWW_LOCATION:-no Location}'"
+    fi
+  done
+fi
+
 # Summary
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"

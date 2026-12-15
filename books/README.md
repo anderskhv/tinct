@@ -9,7 +9,7 @@ This is the starting guide for adding a book. Follow [book instructions](AGENTS.
 ## Current scope
 
 - Prepare the original/source edition and an authoritative public-domain human English translation where the work is not originally English, then the reviewed modern-English edition.
-- Do not generate Danish translations, Danish narration, or Danish onboarding. Danish is not a publication requirement or an automatically queued next step. Preserve existing assets.
+- English by default; modern Danish when the request asks for it, following [books/DANISH.md](DANISH.md). No Danish narration generation, and Danish is never a publication requirement unless requested. Preserve existing assets.
 - English narration uses Grok streaming with shared caching under the [current audio architecture](../docs/audiobook-architecture-2026-09-21.md) and [Grok release contract](../docs/grok-narration-2026-09-23.md).
 - There is no book-by-book Kokoro, Edge TTS, RunPod or GPU generation step. A complete prerecorded audiobook, legacy manifests and legacy word timings are not prerequisites for adding a book.
 - Opening prewarming is a separately scoped optimization. The approved featured-ten preparation does not automatically authorize prewarming every new book.
@@ -29,6 +29,10 @@ This is the starting guide for adding a book. Follow [book instructions](AGENTS.
 
 For an English-original work such as Virginia Woolf's *To the Lighthouse*, fetch the original English text; there is no separate English human translation to source. The intended reading pair is accepted Tinct Modern E as primary and Woolf's original as Compare. The original is the fetched source, not the only eventual reading edition. Preserve deliberate literary ambiguity and voice in any modernization.
 
+## How to request a book
+
+Open an issue titled `@claude add <book>`, for example `@claude add The Brothers Karamazov`. The body can name the source or translation and any priorities. Add a line **"also modern Danish"** to get a reviewed `modern-da` edition next to `modern-en`, following [DANISH.md](DANISH.md). Without that line the book stays English-only. The request starts the content stage only; integration, merging and release are separately assigned and Anders merges.
+
 ## Adding a book
 
 1. **Choose and scope the book.** Check current inventory and active assignments; finish near-ready content first unless Anders sets another priority. Agree on the source, editions, natural chapter/scene units and taxonomy. Use an isolated branch and one writer per candidate.
@@ -37,6 +41,7 @@ For an English-original work such as Virginia Woolf's *To the Lighthouse*, fetch
 4. **Prepare modern English.** Improve comprehension while preserving meaning, detail, voice, ambiguity and argument. Follow the editorial protocol and resolve flagged passages against the source; automated scores alone do not establish quality.
 5. **Review the whole candidate.** Compare every paragraph with the source, obtain an independent accessibility read, fix confirmed defects and independently recheck changed passages. Run JSON, structure, alignment and truncation checks. Record unresolved issues instead of declaring them accepted.
 6. **Prepare the book package.** Include specific onboarding, metadata, taxonomy and threads where appropriate, plus reviewed character-card material and the impact of changed text on existing mentions.
+6b. **Modern Danish, only if requested.** After `modern-en` passes its similarity gate, follow [DANISH.md](DANISH.md): translate, check with `tools/check-modern-da.py`, independent review with a log, Danish onboarding, primer and search titles.
 7. **Hand off accepted content.** Supply the pinned source/baseline, final candidate hash, review and acceptance records, changed-paragraph list and character-card/structure mappings. Commit and push the package so cloud reviewers and the coding agent can access it.
 8. **Integrate and publish.** The coding agent verifies the package against current main, registers the actual editions, handles character references and cache compatibility, runs applicable app checks, and releases through the serialized deployment owner.
 9. **Verify the reader.** Check book visibility, chapters, edition switching, comparison alignment, onboarding and character links. Verify narration eligibility against the current Grok contract; actual provider generation follows the audio task's authorized scope and budget.
