@@ -2,9 +2,9 @@
 
 ## Status
 - original-en: complete (34 units; unit 1 Introduction, units 2-34 Chapters I-XXXIII).
-- modern-en: units 1-21 done (Introduction, Chapters I-XX). Next: unit 22 (Chapter XXI).
+- modern-en: units 1-22 done (Introduction, through Chapter XXI). Next: unit 23.
 - modern-da, onboarding, taxonomy.md, INTEGRATION.md: not started.
-- Latest gate (units 1-21): PASS, weighted 0.674, 0 light/mechanical, 25/1147 identical long paragraphs (2.2%). See review/gate-units-1-21.txt.
+- Latest gate (units 1-22): PASS, 0.674 weighted; see review/gate-units-1-22.txt.
 - Parts: parts/modern-en.NN.json, NN = unit number. Paragraph counts match the source exactly.
 
 ## Needs a human pass
@@ -21,3 +21,4 @@ None so far. (No passage has been halted since the first stop at Chapter IV; Cha
 - Source Chapter XVIII paragraphs 34 and 35 are duplicates ("Well, boy," demanded the attentive scout). Kept in both editions to preserve counts; decide at integration whether to drop one everywhere. Cooper's historical note on Montcalm (paragraph 2) is kept as Cooper's claim, not verified.
 - Source Chapter XIX paragraphs 59 and 60 are duplicates (60 repeats 59 and continues). Kept in both editions to preserve counts; decide at integration whether to drop 59 everywhere. Hawkeye's "red-skin" and "savage" kept in his voice.
 - Chapter XX (the canoe chase on Lake George) kept as Cooper wrote it, with phrasing modernised only. "Savages" and "Mingoes" stay in Hawkeye's and narration's voice. French war-names kept in French.
+- Chapter XXI (the beaver village, Gamut found) kept as Cooper wrote it, phrasing modernised only. "Savage" and "Mingo" stay in character voice.
