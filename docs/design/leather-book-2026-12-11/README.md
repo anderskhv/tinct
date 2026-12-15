@@ -206,3 +206,11 @@ python3 swapmr2.py 29-before-margin-reader.jpg ../scroll/paper.jpg ../scroll/lea
 ## Handoff (`handoff/`)
 
 The owner made the leather book the default look on 11 Dec 2026. Only the physical book changes, on desktop only (spread, Compare, margin reader). Every theme keeps its own room and chrome, Dark gets dark grained paper and a board, and e-ink stays as lines. `handoff/HANDOFF.md` has the scope, the per-theme table, the gates and a ready prompt for the coding session. `leather-grain.webp` and `paper-grain.webp` are the web-ready seamless tiles; `make-tiles.py` rebuilds them.
+
+## Round 10: the green book on a neutral ground (`flat/13-flat-green-on-neutral-ddd8cd.jpg`)
+
+The owner asked for the round 3 green book (`flat/11-…`) on a neutral background, keeping its shadows, and chose the ground `#ddd8cd` (with the swatch's faint grain). `flat/neutral.py` cuts the book out of the felt. It then measures the photo's shadow along each edge of the book (the median across the whole edge, so the felt's texture and blotches drop out) and lays that shadow back along the same edges on the plain ground: deep under the foot, light at the sides, almost none at the head, as in the photo. Book, text and shadow positions are unchanged.
+
+```
+python3 neutral.py 11-flat-green-morocco-on-felt.jpg out '#ddd8cd'
+```
