@@ -19,8 +19,17 @@ const prerequisites=id=>{const file='public/lab/library_2/primer-data/'+id+'.en.
 assert(prerequisites('divine-comedy').length>0,'the Divine Comedy has suggested prerequisites');assert.equal(prerequisites('frankenstein').length,0,'Frankenstein has none')
 const cases=source.books.filter(book=>available.has(book.id)).map(book=>book.id),report=[]
 const retainedHolds=source.books.filter(book=>!available.has(book.id)).map(book=>book.id)
-assert.equal(source.books.length,101)
-assert.equal(new Set(source.books.map(book=>book.id)).size,101)
+// Any number of books: each id unique, each entry complete (a new book's reviewed copy goes in book-copy.json, so this picks it up).
+assert(source.books.length>0,'copy sources list books')
+assert.equal(new Set(source.books.map(book=>book.id)).size,source.books.length,'every book id in the copy sources is unique')
+for(const book of source.books){
+ const name='copy for '+book.id
+ assert(typeof book.id==='string'&&/^[a-z0-9-]+$/.test(book.id),'book id well-formed: '+book.id)
+ for(const key of ['name','years','occupation','biography'])assert(typeof book.author?.[key]==='string'&&book.author[key].trim(),name+' author.'+key)
+ assert(typeof book.hook?.text==='string'&&book.hook.text.trim(),name+' hook.text')
+ assert(Array.isArray(book.preface?.paragraphs)&&book.preface.paragraphs.length&&book.preface.paragraphs.every(p=>typeof p==='string'&&p.trim()),name+' preface.paragraphs')
+ assert(manifest.books.some(entry=>entry.bookId===book.id),name+' has author-images.json entry')
+}
 console.log('RETAINED_PUBLICATION_HOLDS '+JSON.stringify(retainedHolds))
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex')
 const reviewedFiles=['app.js','styles.css','authors.js','intro-review.css','reviewed-introductions.js','author-images.json',...source.books.map(b=>'intro-data/'+b.id+'.json'),...manifest.images.map(i=>i.publicPath.replace('/lab/library_2/',''))]

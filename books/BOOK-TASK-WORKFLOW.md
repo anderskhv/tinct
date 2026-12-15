@@ -42,6 +42,10 @@ Before committing, inspect the diff: every changed file must be a content artifa
 
 Push the package and record the branch, exact commit, package path, acceptance status and integration requirements for the integration step. “Content accepted / handed off” and “published” are distinct statuses. The integration step (Claude, when assigned) performs integration, required app verification and serialized release.
 
+## Every new book gets an introduction page
+
+Draft it in `books/wip/{book}/` during the content stage: reviewed copy (author block, hook, preface), `intro-data/{id}.json`, `primer/{id}.en.json` with suggested prerequisites, the opening line, and the author portrait with its public-domain or free-licence credit (or the id of the existing portrait to reuse). The integration step places them in `app/public/lab/library_2/` (`reviewed-introductions.js`, `intro-data/`, `primer-data/`, `book-openers.json`, `author-images.json`, `assets/author-flaps/` and its `ATTRIBUTION.md`) and appends the copy to `books/wip/remaining-content-20260929/book-copy.json` so `app/scripts/check-reviewed-introductions.mjs` covers it. Parts, formats and the check are described in [README.md](README.md#introduction-page).
+
 ## Every new book gets a painted cover
 
 A book is not ready to publish with the plain paper cover (Anders, 6 Nov 2026). At integration, make its cover in the series system approved on 30 Nov 2026 with `app/scripts/make-book-cover.mjs` (xAI image model, `XAI_API_KEY`; about $0.04 per painting):
