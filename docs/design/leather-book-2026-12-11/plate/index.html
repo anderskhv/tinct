@@ -152,7 +152,7 @@ function draw(s = dockState.drawn.s, dx = dockState.drawn.dx) {
   let [top, bottom] = cover.value.split(',')
   if (theme.value === 'dark') { top = deepen(top); bottom = deepen(bottom) }
   const shadowReach = reachParam === 'photo' ? undefined : reachParam ? +reachParam : autoReach(book.clientHeight)
-  drawBook(canvas, plate, { pageBox: pageBoxAt(s, dx), paper: css.getPropertyValue('--paper').trim(), coverTop: top, coverBottom: bottom, progress, shadowReach })
+  drawBook(canvas, plate, { pageBox: pageBoxAt(s, dx), paper: css.getPropertyValue('--paper').trim(), coverTop: top, coverBottom: bottom, progress, shadowReach, room: getComputedStyle(document.body).backgroundColor })
   foot.style.top = (book.offsetTop + book.clientHeight + FOOT_GAP) + 'px'
   document.body.dataset.ready = '1'
 }

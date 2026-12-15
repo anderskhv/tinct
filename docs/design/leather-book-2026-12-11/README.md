@@ -225,6 +225,7 @@ On Anders's request (15 Dec 2026), after a screenshot of the current build: step
 - **Six covers** (`covers.json`, `covers/sheet.jpg`): Forest, Oxblood, Navy, Cognac, Black, Plum. Each is calibrated so the side boards show the chosen colour.
 - **Taller book.** One number, `--nr-book-h` (H − 108 since 14 Dec). `?band=` previews other heights, and the plate follows by itself.
 - **Chat dock, as production lays it out.** Anders confirmed production's layout on 15 Dec with a screenshot: the book keeps its full height and narrows beside a 280 px panel in the bar's colour. The photograph is no longer squeezed with the text. During the 500 ms it moves as five strips (edges and gutter move, page middles stretch), and when it stops it is redrawn once in idle time; the swap is invisible. Every frame during the motion took ≤ 16.8 ms (`dock.js`).
+- **Board redrawn for any room (15 Dec, evening).** The leather keeps only its grain from the photograph, laid on an even light measured by distance from the edge. The felt and the photo's shadow no longer show through (the dark notch under the spine, patches in the head's dip). The stacks' grey leaf lines are lighter, and the cast shadow takes the room's colour, deepened, instead of black.
 - **Measured faults in the current build:** weave-like board, squeezed grey stacks, no cast shadow, gutter 119/255 against 206, a pale rim under the head, and a cooler board colour. With chat open, the photo would also be squeezed sideways.
 
 ![Book, Forest](plate/45-book-forest-1440.jpg)

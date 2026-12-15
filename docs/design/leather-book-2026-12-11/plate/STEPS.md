@@ -32,7 +32,7 @@ The agents ported the drawer correctly. The colours of the room (#dfd8ca) and th
 | 1 | The board reads as a regular woven pattern, not leather. | `imageSmoothingQuality` is never set, so the canvas samples the shrunk leather with low quality and it aliases into a weave. | 3 |
 | 2 | The page stacks are grey mush. | `plateStackScales()` **squeezes** the stack columns (0.62 + 0.46p). Squeezed leaves blur into a grey band. | 4 |
 | 3 | The book floats; there is no real shadow. | No cast-shadow layer. Only `.nr-book::after` paints one, and it is weak. | 5 |
-| 4 | The gutter is far too dark and too wide. Its fold bottoms out at **119/255** over a band many px wide; in the target, the fold beside the spine stays at **about 200–212**, with only the 1 px spine line itself at about 157. | Something besides the plate still paints the fold. | 6 |
+| 4 | The gutter is far too dark and too wide. Its fold bottoms out at **119/255** over a band many px wide; in the target, the fold beside the spine stays at **about 200–212**, with only the 1 px spine line itself at about 150–166. | Something besides the plate still paints the fold. | 6 |
 | 5 | A pale rim runs between the board and the top of the pages. | Same cause as 4: a leftover layer (an old border, inset shadow or `.nr-cloth` edge). | 6 |
 | 6 | The board is #243d30 (cooler and lighter) against the photo's #27372c. | The board colour comes from `cloth.json`, which was picked for flat cloth, not for this leather. | 7 |
 | 7 | With chat open, the photo would be squeezed sideways. | `nrBookDock.ts` applies `scaleX(s)` to the page wrap, and the canvas is inside it. The leather edges thin, the grain stretches and the stacks narrow. | 9 |
@@ -43,7 +43,12 @@ Two differences between the screenshot and image 13 are **not** bugs. They are o
 
 ## 2. Port the drawer (steps 1–6)
 
-**Re-copy if you ported before 15 Dec, late afternoon.** The three layers and `plate.json` were rebuilt. The leather's edge was cut as a hard mask, so the book's nearly level edges came out as 1 px stairs that read as a jagged, dashed rim on a light room. A pale seam also ran between the pages and the board. Both are fixed at the source: the outline is straightened, the edges are anti-aliased, and the seam is filled with leather. Copy `pages-shade.webp`, `board-shade.webp`, `shadow-shade.webp` and `plate.json` again; nothing else changes, and the drawer reads the new geometry by itself.
+**Re-copy if you ported before 15 Dec, evening.** The three layers and `plate.json` were rebuilt twice on 15 Dec:
+
+- *Late afternoon:* the leather's edge is anti-aliased and straightened (it was 1 px stairs that read as a jagged, dashed rim on a light room), and the pale seam between the pages and the board is filled with leather.
+- *Evening:* the board's light is redrawn. The photo's own light on the leather carried the felt and the book's shadow into it: a dark block under the spine's foot, dark patches in the head's dip, grey blotches along the rim. The board now keeps only the leather's grain from the photo, laid on an even light measured from the photo by distance from the edge (bright head, dark foot, as before). Nothing of what the book lay on is left, so it sits on any room. The grey leaf lines in the page stacks are also lighter (about half their depth).
+
+Copy `pages-shade.webp`, `board-shade.webp`, `shadow-shade.webp` and `plate.json` again. Also port one small change to `drawBook`: the **`room` option** (step 5). The geometry is unchanged.
 
 **Step 1. Copy the files.** Copy `shadow-shade.webp`, `plate.json` and `covers.json` into `app/src/lab/newReader/realism/`, replacing `plate.json`. The new `plate.json` only *adds* keys, so the existing geometry is unchanged.
 
@@ -76,6 +81,7 @@ The page edges stay where the app puts them. Each half has one stretched run, th
   ```
   On the current H − 108 book that is about 4 px: a tight contact shadow. The value of 22 I gave earlier only fits the old H − 145 book, so don't use it.
 - **Soften the squeezed shadow.** Port the downscale-then-upscale block (`k = …`) as well. Without it, a shadow squeezed into a few px stops in a hard edge that reads as a faint box round the book.
+- **Tint the shadow with the room (`room` option, new 15 Dec).** A black shadow on a warm room reads grey. `drawBook` now paints the shadow in the room's own colour, deepened (`shadowColour()`: each channel to the 6th power, halved; #e4ddcd → rgb(55,44,30)). Pass the room colour behind the book, e.g. `getComputedStyle(document.body).backgroundColor`. Where the room is a gradient (Dark), that reads as transparent and the shadow stays near black, which is right there.
 - **Canvas margin.** It must be at least the board overhang (about 18 px) + reach + 2k. `PLATE_PAD = 60` is enough with the reach above. Only raise it (to 160, with CSS −160/+320) if Anders wants the photograph's full shadow.
 - **Nothing may clip the canvas.** Check every ancestor of `.nr-book-plate` for `overflow: hidden` / `clip` and for `contain: paint`.
 - **Remove `.nr-book::after`** (the old table shadow) once `data-nr-plate="ready"`, so there aren't two shadows.
@@ -85,7 +91,7 @@ The page edges stay where the app puts them. Each half has one stretched run, th
 1. Open the spread at 1440×900 and in DevTools set `.nr-book-plate { visibility: hidden }`. Whatever still shows a gutter or a rim is the culprit.
 2. Toggle `display: none` on the candidates until both are gone: `.nr-page-shade`, `.nr-block`, `.nr-cloth`, `.nr-page` backgrounds and box-shadows, `.lab-book-columns::after`, any `::before`/`::after` on `.lab-page-wrap`, and the leaf-turn layer at rest.
 3. Hide it under `.nr-book[data-nr-plate="ready"]`, next to the existing rules in `realism/styles.css` around lines 436–505.
-4. Check, with the canvas visible, in the Book theme at 1440×900: the 1 px spine line is about 157–165/255, and the fold on either side of it about 200–218. Anything darker than about 190 wider than 2 px means a second painter is still there. (Measured on `45-book-forest-1440.jpg`: spine 157, fold 201–212.)
+4. Check, with the canvas visible, in the Book theme at 1440×900: the 1 px spine line is about 150–166/255 (it varies down the page), and the fold on either side of it about 200–218. Anything darker than about 190 wider than 2 px means a second painter is still there. (Measured on `45-book-forest-1440.jpg`: spine 151 at mid-height, fold 201–213.)
 
 **Step 6b. Keep the page-turn tabs off the leather.** The plate's board stands outside the page box, unlike the old CSS book: about `0.0224 × h` on the left and `0.025 × h` on the right (≈ 18 and 20 px at h 792). Today's tabs at `--nr-book-x − 17px` therefore sit on the board and the right stack. Place each tab so its inner edge stands at least 6 px outside the leather: left tab's right edge ≤ `--nr-book-x − 0.0224·h − 6px`, mirrored on the right. When chat is open, the right tab has no room between the book and the panel (28 px gap, 20 px of board), so stand it on the panel's left edge instead of on the book.
 
@@ -183,7 +189,7 @@ The gap stays 28 as in production. The board and its shadow stand about 15 px ou
 
 ## 6. Checks before you call it done (step 10)
 
-1. **Pictures.** Book, Light, White and Dark at 1280×800, 1440×900 and 1920×1080, next to `45`–`51` here. The leather must read as leather at 100% zoom (no weave), the stacks as separate leaves, the gutter as in step 6's check (spine line ≈ 157–165, fold ≈ 200–218 in Book), and the page-turn tabs clear of the leather (step 6b).
+1. **Pictures.** Book, Light, White and Dark at 1280×800, 1440×900 and 1920×1080, next to `45`–`51` here. The leather must read as leather at 100% zoom (no weave), the stacks as separate leaves, the gutter as in step 6's check (spine line ≈ 150–166, fold ≈ 200–218 in Book), and the page-turn tabs clear of the leather (step 6b).
 2. **Rule 2.10.** Under the text columns the paper must stay within ±2% of `--nr-paper`. Measure the 1st and 99th percentile of luminance across a text-free strip.
 3. **Foot line.** It must reach ≥ 4.5:1 on the room, and the room behind it must equal the open room. Sample the row behind the letters: the reference gives L .689 for both.
 4. **Frame timing.**

@@ -64,8 +64,21 @@ export function plateStrips(plate, pageBox, { progress, dpr = window.devicePixel
 //   right stack at the end, by leaving leaves out of the photo (cropping), never by squeezing it.
 // board (default true): false draws no board (a boardless Dark). shadow (default 1): strength of the cast shadow.
 // shadowReach (CSS px, optional): squeezes the shadow into this distance from the board, same depth at the edge.
+// room (optional): the colour behind the book ('#e4ddcd' or 'rgb(…)'). The shadow is drawn in that colour, deepened
+//   (each channel to the 6th power, halved), so it darkens the room without greying it. Without it the shadow is black.
 //   The photo's shadow runs ~140 px under the foot; the app's foot line stands 26 px under the book, so use ~22.
-export function drawBook(canvas, plate, { pageBox, paper, coverTop, coverBottom, progress, board = true, shadow = 1, shadowReach, dpr = window.devicePixelRatio || 1 }) {
+// The room's colour, deepened: each channel (0…1) to the 6th power, halved. #e4ddcd → rgb(55,44,30): a warm deep
+// brown on a warm room, near black on a dark one. null when the colour can't be read (the shadow stays black).
+export function shadowColour(room) {
+  if (!room) return null
+  let c = String(room).trim().match(/^#([0-9a-f]{6})$/i)?.[1]
+  let v = c ? [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16)) : String(room).match(/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/)?.slice(1, 4).map(Number)
+  if (!v) return null
+  v = v.map((x) => Math.round(255 * (x / 255) ** 6 * .5))
+  return `rgb(${v.join(',')})`
+}
+
+export function drawBook(canvas, plate, { pageBox, paper, coverTop, coverBottom, progress, board = true, shadow = 1, shadowReach, room, dpr = window.devicePixelRatio || 1 }) {
   const { geo } = plate
   const PAD = geo.shadowPad || 0
   const W = Math.round(canvas.clientWidth * dpr), H = Math.round(canvas.clientHeight * dpr)
@@ -102,13 +115,16 @@ export function drawBook(canvas, plate, { pageBox, paper, coverTop, coverBottom,
   const ctx = canvas.getContext('2d')
   ctx.clearRect(0, 0, W, H)
   if (shadow > 0 && plate.shadow) {
+    const [full, fx] = surface(); paint(fx, plate.shadow, PAD)
+    // A black shadow on a warm room reads grey. A real one is the room's own colour, deeper: tint it.
+    const tint = shadowColour(room)
+    if (tint) { fx.globalCompositeOperation = 'source-in'; fx.fillStyle = tint; fx.fillRect(0, 0, W, H) }
     ctx.globalAlpha = shadow
-    if (shadowReach == null) paint(ctx, plate.shadow, PAD)
+    if (shadowReach == null) ctx.drawImage(full, 0, 0)
     else {
       // Squeezed into a few px, the shadow would stop in a hard edge (a faint box round the book). Soften it by about
-      // its own reach: draw it, shrink it k times, draw it back up (bilinear). Works in every browser (no ctx.filter).
+      // its own reach: shrink it k times, draw it back up (bilinear). Works in every browser (no ctx.filter).
       const k = Math.max(2, Math.round(Math.min(S(PAD), X(shadowReach)) * .75))
-      const [full, fx] = surface(); paint(fx, plate.shadow, PAD)
       const small = document.createElement('canvas'); small.width = Math.ceil(W / k); small.height = Math.ceil(H / k)
       const sx = small.getContext('2d'); sx.imageSmoothingEnabled = true; sx.imageSmoothingQuality = 'high'
       sx.drawImage(full, 0, 0, small.width, small.height)

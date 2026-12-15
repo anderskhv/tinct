@@ -79,6 +79,41 @@ seam = (cv2.dilate(P8, np.ones((9, 9), np.uint8)) > 0) & ~(cv2.erode(P8, np.ones
 L = (book & ~(cv2.dilate(P8, np.ones((9, 9), np.uint8)) > 0)).astype(np.float32)        # leather only, no paper
 leather = cv2.GaussianBlur(G * L, (0, 0), 5) / np.maximum(cv2.GaussianBlur(L, (0, 0), 5), 1e-3)
 G[seam] = leather[seam]
+# Redraw the board's light. The photo's own light on the leather carries the felt and the book's shadow into it: a dark
+# block under the spine's foot, dark patches in the head's dip, grey blotches along the rim. Keep only the leather's
+# grain (detail under ~10 px, from the photo) and lay it on a drawn light: the photo's average light at each distance
+# from the board's edge, measured separately along the head, the foot and the two sides. The result has no trace of
+# what the book lay on, so it sits on any room.
+Lm = L > 0
+lo = cv2.GaussianBlur(G * Lm, (0, 0), 4) / np.maximum(cv2.GaussianBlur(Lm.astype(np.float32), (0, 0), 4), 1e-3)
+grain = np.clip(G / np.maximum(lo, 1), .55, 1.6)
+dist, idx = cv2.distanceTransformWithLabels(book.astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+zy, zx = np.nonzero(book == 0); near = np.zeros((idx.max() + 1, 2), np.int32); near[idx[book == 0]] = np.stack([zy, zx], 1)
+ny, nx = near[idx, 0], near[idx, 1]                      # the nearest point outside the board
+cx, cy = (bx0 + bx1) / 2, (by0 + by1) / 2
+# which edge each pixel's light comes from: head 0, foot 1, left 2, right 3 (by the nearest outside point)
+side = np.where(np.abs(ny - cy) / (by1 - by0) > np.abs(nx - cx) / (bx1 - bx0), np.where(ny < cy, 0, 1), np.where(nx < cx, 2, 3))
+DM = 90
+di = np.minimum(dist, DM - 1).astype(np.int32)
+light = np.zeros((H, W), np.float32)
+prof = []
+for k in range(4):
+    sel = Lm & (side == k)
+    p = np.array([np.median(lo[sel & (di == d)]) if (sel & (di == d)).sum() > 50 else np.nan for d in range(DM)])
+    good = ~np.isnan(p); p = np.interp(np.arange(DM), np.nonzero(good)[0], p[good])
+    p = np.convolve(np.pad(p, 2, mode='edge'), np.ones(5) / 5, 'valid')
+    prof.append(p)
+P = np.array(prof)
+# blend the four profiles over the corners (no seam where head meets side)
+w = np.zeros((4, H, W), np.float32)
+for k in range(4): w[k] = cv2.GaussianBlur((side == k).astype(np.float32), (0, 0), 12)
+light = sum(w[k] * P[k][di] for k in range(4)) / np.maximum(w.sum(0), 1e-3)
+light = cv2.GaussianBlur(light, (0, 0), 1)
+# the grain fades out over the outermost 3 px, where the photo's pixels are part felt (no dashed rim)
+fade = np.clip((dist - 1) / 3, 0, 1)
+bd = book & ~(cv2.erode(P8, np.ones((5, 5), np.uint8)) > 0)          # the board, not the pages under it
+G = np.where(bd, light * (1 + (grain - 1) * fade), G)
+print('edge light (head/foot/left/right) at 0/4/12/40 px:', np.round(P[:, [0, 4, 12, 40]] / bref, 2).tolist())
 v = np.clip(128 * G / bref, 0, 255)
 v[cv2.erode(P8, np.ones((5, 5), np.uint8)) > 0] = 128      # neutral under the pages: no halo at their edge
 
@@ -121,6 +156,16 @@ def save(name, grey, alpha):
     c = (slice(by0, by1), slice(bx0, bx1))
     g = np.clip(grey[c] + .5, 0, 255).astype(np.uint8); a = np.clip(alpha[c] * 255 + .5, 0, 255).astype(np.uint8)
     cv2.imwrite(name, cv2.merge([g, g, g, a]), [cv2.IMWRITE_WEBP_QUALITY, 86])
+# The leaves at the fore-edges are grey lines in the photo (shadowed paper edges); multiplied with a warm paper they
+# still read grey. Keep the lines, at a little over half their depth.
+colmed0 = np.median(G[400:1000, :], 0)
+ls = px0
+while ls < px0 + 120 and colmed0[ls] < .955 * ref: ls += 1
+rs = px1 - 1
+while rs > px1 - 120 and colmed0[rs] < .955 * ref: rs -= 1
+st = np.zeros((H, W), np.float32); st[:, px0:ls + 4] = 1; st[:, rs - 3:px1] = 1
+st = cv2.GaussianBlur(st, (0, 0), 2)
+r = r + (1 - r) * .45 * st * (r < 1)
 save('pages-shade.webp', r * 255, a_pages)
 save('board-shade.webp', v, a_book)
 # page stacks: the leaves at each fore-edge, darker than open paper (columns, mid-height)
