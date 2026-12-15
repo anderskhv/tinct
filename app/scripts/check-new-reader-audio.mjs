@@ -704,7 +704,15 @@ try {
         const context = canvas.getContext('2d')
         context.drawImage(bitmap, 0, 0)
         const scale = bitmap.width / innerWidth
-        const at = x => [...context.getImageData(Math.round(x * scale), Math.round(probe.y * scale), 1, 1).data].slice(0, 3)
+        // The mean of a 21 px square, not one pixel: the leather book's paper carries a fine grain (owner ruling, Anders,
+        // 11 Dec 2026), which moves a single pixel by a few levels but not a block's mean; a block's backdrop would.
+        const half = Math.round(10 * scale), side = 2 * half + 1
+        const at = x => {
+          const data = context.getImageData(Math.round(x * scale) - half, Math.round(probe.y * scale) - half, side, side).data
+          const sum = [0, 0, 0]
+          for (let i = 0; i < data.length; i += 4) { sum[0] += data[i]; sum[1] += data[i + 1]; sum[2] += data[i + 2] }
+          return sum.map(v => Math.round(v / (side * side)))
+        }
         return { inside: probe.inside.map(at), outside: at(probe.outside) }
       }, { shot, probe })
     }

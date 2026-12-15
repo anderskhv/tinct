@@ -126,7 +126,7 @@
     /* the lamp's sheen from the upper left */
     linear-gradient(100deg, rgba(255,240,210,.07), rgba(255,240,210,0) 45%),
     /* the cloth photo, once the reader is ready, overlay-blended over the book's colour */
-    var(--nr-board-cloth, none) 0 0 / 150px 150px,
+    var(--nr-board-photo, none) 0 0 / var(--nr-board-photo-size, 150px 150px),
     linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
   background-blend-mode: normal, normal, normal, normal, normal, overlay, normal;
   box-shadow:
@@ -159,9 +159,9 @@
     4px 10px 18px -3px rgba(var(--nr-table-rgb), calc(.32 * var(--nr-table-k))),
     10px 34px 64px -14px rgba(var(--nr-table-rgb), calc(.55 * var(--nr-table-k)));
 }
-/* The cloth photo is fetched once the reader is ready. */
+/* The cloth photo is fetched once the reader is ready (on the desktop the leather replaces it: "The leather book"). */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) {
-  --nr-board-cloth: url('./board-cloth.webp');
+  --nr-board-photo: url('./board-cloth.webp');
 }
 /* The block stands on the board with plain corners: its shadow falls right and down. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-cloth::after {
@@ -430,4 +430,133 @@
    itself"), so the page and its fold run on up to the top of the screen as in production's phone reader. */
 [data-new-reader="1"]:not([data-nr-open]) .lab[data-new-reader="1"][data-nr-layout="phone"]:not([data-eink="true"]) .nr-header.is-phone {
   background: var(--nr-phone-fold), var(--nr-paper);
+}
+
+/* ── Desktop: the photographic book plate (owner, Anders, 14 Dec 2026; docs/design/leather-book-2026-12-11/plate) ──── */
+/* On desktop spread and Compare (not e-ink), NrSpreadBook draws the real photographed book (pages-shade.webp +
+   board-shade.webp, nine-sliced with dynamic realistic reading-progress stack scaling) onto `.nr-book-plate` once
+   `.lab[data-nr-settled="true"]` is set. Colour comes from `--nr-paper` and `--nr-cloth-top/-bottom`; Dark skips the
+   board layer (owner ruling 14 Dec 2026: boardless Dark). The margin reader and the turning leaf (`.nr-leaf .nr-page`)
+   keep the grain tiles (`leather-grain.webp`, `paper-grain.webp`). Handhelds and e-ink stay pixel-identical. */
+[data-new-reader="1"] .nr-book-plate {
+  display: none;
+  position: absolute;
+  left: -60px;
+  top: -60px;
+  width: calc(100% + 120px);
+  height: calc(100% + 120px);
+  z-index: -2;
+  pointer-events: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] {
+  --nr-paper-lift: #f1ece0;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="light"] {
+  --nr-paper-lift: #faf7f0;
+}
+@media (hover: hover) and (pointer: fine) {
+  /* Desktop spread/Compare use the photographic book-plate canvas instead of board-cloth.webp. */
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-theme="dark"]):not([data-eink="true"]) {
+    --nr-board-photo: none;
+  }
+  /* Margin reader sheets keep the leather & paper grain tiles after settle (Book, Light, White). */
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"][data-nr-layout="margin"]:not([data-theme="dark"]):not([data-eink="true"]) {
+    --nr-leather: url('./leather-grain.webp');
+    --nr-paper-grain: url('./paper-grain.webp');
+  }
+  /* Turning leaf on spread/Compare keeps paper-grain.webp (fetched only when a leaf turns, never at idle). */
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-theme="dark"]):not([data-eink="true"]) .nr-leaf .nr-page {
+    background: url('./paper-grain.webp') 0 0 / 512px 512px, var(--nr-paper-lift);
+    background-blend-mode: multiply;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:is([data-nr-layout="spread"], [data-nr-layout="compare"])[data-theme="white"]:not([data-eink="true"]) .nr-leaf .nr-page {
+    background: linear-gradient(rgba(255,255,255,.8), rgba(255,255,255,.8)), url('./paper-grain.webp') 0 0 / 512px 512px, var(--nr-paper);
+    background-blend-mode: normal, multiply;
+  }
+
+  /* Once the photographic plate canvas has drawn on desktop spread/Compare (including Dark boardless),
+     it replaces the CSS board, stacks, tail and page shades while keeping .nr-book::after's table shadow
+     (z-index: -3), the compositing layer structure (.nr-cloth / .nr-book::after), and DOM text untouched.
+     Avoid filter: drop-shadow here so 600 ms page turns do not re-blur the full-viewport canvas per frame. */
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"] > .nr-book-plate {
+    display: block;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"]::before,
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"] > .nr-block,
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"] > .nr-page > .nr-page-shade {
+    display: none;
+  }
+  /* Hide the CSS cloth board's paint except while the spread/Compare audio ribbon sits on its bottom extension;
+     keep its layout box and compositing layer intact so nrBookDock, checks and glyph AA remain identical. */
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]):not([data-nr-ribbon="spread"]):not([data-nr-ribbon="compare"]) .nr-book[data-nr-plate="ready"] > .nr-cloth {
+    background: none;
+    box-shadow: none;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]):not([data-nr-ribbon="spread"]):not([data-nr-ribbon="compare"]) .nr-book[data-nr-plate="ready"] > .nr-cloth::after {
+    display: none;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]):is([data-nr-ribbon="spread"], [data-nr-ribbon="compare"]) .nr-book[data-nr-plate="ready"] > .nr-cloth {
+    z-index: -3;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"] > .nr-page {
+    background: transparent;
+  }
+
+  /* Page-turn buttons (owner, Anders, 12 & 14 Dec 2026): translucent dark grey tabs sitting directly over the outer
+     sides of the book (not floating detached in the room margin), vertically centred on the book, rounded on the side
+     facing inward, with a delicate thin white chevron. E-ink keeps its lines (3.1b); handhelds keep their buttons. */
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn {
+    position: fixed;
+    top: calc(var(--nr-book-y, 89px) + var(--nr-book-h, 755px) / 2);
+    transform: translateY(-50%);
+    width: 24px;
+    height: 48px;
+    border-radius: 0;
+    background: none;
+    color: rgba(255,255,255,.94);
+    outline: none;
+    z-index: 10;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn::before {
+    content: '';
+    position: absolute;
+    inset: 3px 0;
+    background: rgba(44,44,48,.70);
+    box-shadow: 0 2px 6px rgba(0,0,0,.18);
+    transition: background-color 140ms ease;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev {
+    left: max(0px, calc(var(--nr-book-x, 64px) - 17px));
+    right: auto;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-next {
+    left: auto;
+    right: max(0px, calc(var(--nr-book-x, 64px) - 17px));
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev {
+    left: max(0px, calc(var(--nr-book-x, 64px) - 10px));
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-next {
+    right: max(0px, calc(var(--nr-book-x, 64px) - 10px));
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev::before { border-radius: 0 5px 5px 0; }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-next::before { border-radius: 5px 0 0 5px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn svg {
+    position: relative;
+    width: 15px;
+    height: 15px;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn svg path { stroke-width: 1.65; }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn:hover::before { background: rgba(28,28,32,.86); }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn:focus-visible::before {
+    background: rgba(28,28,32,.86);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.9);
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn:is(:disabled, [aria-disabled="true"]) {
+    opacity: .35;
+    pointer-events: none;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-turn .lab-page-turn-btn::before { transition: none; }
 }
