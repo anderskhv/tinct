@@ -6,7 +6,7 @@ Finding: the translation had turned almost every modern-en em dash into a comma,
 
 | Batch | Chapters | Paragraphs changed | Checker |
 |---|---|---|---|
-| batch01 | 1 | 32 | ok |
+| batch01 | 1 | 33 | ok |
 | batch02 | 2 | 10 | ok |
 | batch03 | 3 | 32 | ok |
 
