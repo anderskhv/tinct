@@ -214,3 +214,20 @@ The owner asked for the round 3 green book (`flat/11-…`) on a neutral backgrou
 ```
 python3 neutral.py 11-flat-green-morocco-on-felt.jpg out '#ddd8cd'
 ```
+
+## Round 11: the kit for production, six covers, taller book, chat dock (`plate/`)
+
+On Anders's request (15 Dec 2026), after a screenshot of the current build: step-by-step instructions for the coding agents, six cover colours, and what the build gets wrong. Start at [`plate/STEPS.md`](plate/STEPS.md).
+
+- **The cast shadow is now part of the plate.** `shadow-shade.webp` is cut from the same photograph. Its reach is computed from the foot line, so its letters stay on clean room colour, and the squeezed shadow is softened so it never reads as a box.
+- **Stacks show reading progress by leaving leaves out** of the photograph, never by squeezing them.
+- **`imageSmoothingQuality = 'high'` everywhere.** Without it the leather aliases into a weave.
+- **Six covers** (`covers.json`, `covers/sheet.jpg`): Forest, Oxblood, Navy, Cognac, Black, Plum. Each is calibrated so the side boards show the chosen colour.
+- **Taller book.** One number, `--nr-book-h` (H − 108 since 14 Dec). `?band=` previews other heights, and the plate follows by itself.
+- **Chat dock.** The book shrinks uniformly and slides left over the same 500 ms as the panel (`dock.js`), with one plate redraw at rest. Every frame during the motion took ≤ 16.8 ms. This differs from 10.4a's full-height sideways squeeze, so it needs Anders's OK.
+- **Measured faults in the current build:** weave-like board, squeezed grey stacks, no cast shadow, gutter 119/255 against 206, a pale rim under the head, a cooler board colour, and the dock squeezing the photo sideways.
+
+![Book, Forest](plate/45-book-forest-1440.jpg)
+![Chat open](plate/49-chat-book-forest-1440.jpg)
+![Chat transition](plate/53-chat-transition-strip.jpg)
+![Six covers](plate/covers/sheet.jpg)

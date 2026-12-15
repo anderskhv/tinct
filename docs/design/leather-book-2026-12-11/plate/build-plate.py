@@ -5,6 +5,9 @@
 #                     paper's grain is left there (DESIGN-RULES 2.10: under 2% contrast change).
 #   board-shade.webp  greyscale + alpha. The leather board as an overlay map: 128 = the book's cover colour unchanged;
 #                     lighter at the lit edges, darker in the shadowed foot.
+#   shadow-shade.webp black + alpha. The book's own cast shadow from the photo (deep under the foot, light at the
+#                     sides, almost none at the head), measured along each edge so the felt's texture drops out.
+#                     Same coordinates as the board image, padded by `shadowPad` on every side.
 #   plate.json        where the board, the page block, the spine and the nine-slice insets lie in those images.
 # Usage: python3 build-plate.py ../flat/photos/green-2.jpg
 import sys, json
@@ -56,12 +59,53 @@ bref = np.median(np.concatenate([G[500:1000, bx0 + 8:px0 - 6].ravel(), G[500:100
 v = np.clip(128 * G / bref, 0, 255)
 v[cv2.erode(pages.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0] = 128      # neutral under the pages: no halo at their edge
 
+# cast shadow: the photo's shadow along each edge, as a fraction of open felt (as in ../flat/neutral.py)
+PAD = 240
+keep = ~cv2.dilate(book.astype(np.uint8), np.ones((401, 401), np.uint8)).astype(bool)
+num = cv2.GaussianBlur(np.where(keep, G, 0).astype(np.float32), (0, 0), 120); den = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 120)
+R = cv2.GaussianBlur(G, (0, 0), 2) / np.maximum(num / np.maximum(den, 1e-3), 1)
+D = 220
+def profile(samples):
+    p = np.median(np.array(samples), 0)
+    p = np.minimum.accumulate(p[::-1])[::-1]
+    p = np.clip(p / np.median(p[-40:]), 0, 1)
+    return np.convolve(np.pad(p, 4, mode='edge'), np.ones(9) / 9, 'valid')
+X0, X1, Y0, Y1 = bx0, bx1 - 1, by0, by1 - 1
+yb = {x: np.nonzero(book[:, x])[0].max() for x in range(X0, X1 + 1)}
+yt = {x: np.nonzero(book[:, x])[0].min() for x in range(X0, X1 + 1)}
+xl = {y: np.nonzero(book[y])[0].min() for y in range(Y0, Y1 + 1)}
+xr = {y: np.nonzero(book[y])[0].max() for y in range(Y0, Y1 + 1)}
+cols = range(X0 + int(.08 * (X1 - X0)), X1 - int(.08 * (X1 - X0)), 3)
+rows = range(Y0 + int(.08 * (Y1 - Y0)), Y1 - int(.08 * (Y1 - Y0)), 3)
+Pb = profile([[R[min(H - 1, yb[x] + d), x] for d in range(1, D + 1)] for x in cols])
+Pt = profile([[R[max(0, yt[x] - d), x] for d in range(1, D + 1)] for x in cols])
+Pl = profile([[R[y, max(0, xl[y] - d)] for d in range(1, D + 1)] for y in rows])
+Pr = profile([[R[y, min(W - 1, xr[y] + d)] for d in range(1, D + 1)] for y in rows])
+sh = np.ones((H + 2 * PAD, W + 2 * PAD), np.float32)   # padded canvas, origin at (-PAD, -PAD)
+for x in range(X0, X1 + 1):
+    a0 = yb[x] + 1 + PAD; sh[a0:a0 + D, x + PAD] *= Pb
+    a1 = yt[x] - 1 + PAD; sh[a1 - D + 1:a1 + 1, x + PAD] *= Pt[::-1]
+for y in range(Y0, Y1 + 1):
+    a0 = xr[y] + 1 + PAD; sh[y + PAD, a0:a0 + D] *= Pr
+    a1 = xl[y] - 1 + PAD; sh[y + PAD, a1 - D + 1:a1 + 1] *= Pl[::-1]
+sh = cv2.GaussianBlur(sh, (0, 0), 10)
+crop = sh[by0:by1 + 2 * PAD, bx0:bx1 + 2 * PAD]
+z = np.zeros(crop.shape, np.uint8)
+cv2.imwrite('shadow-shade.webp', cv2.merge([z, z, z, np.clip((1 - crop) * 255 + .5, 0, 255).astype(np.uint8)]), [cv2.IMWRITE_WEBP_QUALITY, 80])
+print('shadow profiles at 0/30/100 px: foot', Pb[[0, 30, 100]].round(2), 'head', Pt[[0, 30, 100]].round(2), 'sides', Pl[[0, 30]].round(2), Pr[[0, 30]].round(2))
+
 def save(name, grey, alpha):
     c = (slice(by0, by1), slice(bx0, bx1))
     g = np.clip(grey[c] + .5, 0, 255).astype(np.uint8); a = np.clip(alpha[c] * 255 + .5, 0, 255).astype(np.uint8)
     cv2.imwrite(name, cv2.merge([g, g, g, a]), [cv2.IMWRITE_WEBP_QUALITY, 86])
 save('pages-shade.webp', r * 255, a_pages)
 save('board-shade.webp', v, a_book)
+# page stacks: the leaves at each fore-edge, darker than open paper (columns, mid-height)
+colmed = np.median(G[400:1000, :], 0)
+sl = px0
+while sl < px0 + 120 and colmed[sl] < .955 * ref: sl += 1
+sr = px1 - 1
+while sr > px1 - 120 and colmed[sr] < .955 * ref: sr -= 1
 geo = {
     'about': 'Coordinates in the two images (both are the board\'s bounding box of the source photo). Nine-slice insets are measured from the edges of each half: outer = the fore-edge side, inner = the spine side.',
     'size': [bx1 - bx0, by1 - by0],
@@ -69,6 +113,8 @@ geo = {
     'pages': [px0 - bx0, py0 - by0, px1 - bx0, py1 - by0],
     'spine': spine - bx0,
     'insets': {'outer': 170, 'inner': 180, 'top': 140, 'bottom': 130},
+    'shadowPad': PAD,
+    'stacks': {'left': [px0 - bx0, int(sl) - bx0], 'right': [int(sr) + 1 - bx0, px1 - bx0]},
 }
 json.dump(geo, open('plate.json', 'w'), indent=1)
 inner = r[py0 + 200:py1 - 200, px0 + 200:spine - 150]

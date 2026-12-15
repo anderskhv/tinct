@@ -20,14 +20,15 @@ body { background: var(--room); color: var(--ink); font-family: system-ui, sans-
 .bar { position: absolute; inset: 0 0 auto 0; height: 56px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; color: var(--ink); }
 .bar b { font-family: 'EB Garamond', serif; font-size: 18px; font-weight: 500; }
 .bar i { font-family: 'EB Garamond', serif; color: var(--meta); font-size: 17px; }
-.foot { position: absolute; left: 0; right: 0; text-align: center; font-size: 12px; color: var(--meta); }
+.foot { position: absolute; left: 0; right: 0; height: 18px; line-height: 18px; text-align: center; font-size: 12px; color: var(--meta); }
 
-/* the book: 5.2 geometry */
-.book { --w: min(1712px, calc(100vw - 128px)); --h: calc(100vh - 145px);
-  position: absolute; left: calc((100vw - var(--w)) / 2); top: 89px; width: var(--w); height: var(--h); }
-.plate { position: absolute; left: -60px; top: -60px; width: calc(100% + 120px); height: calc(100% + 120px); pointer-events: none;
-  filter: drop-shadow(0 1px 2px rgba(40,30,15,.35)) drop-shadow(0 12px 26px rgba(40,30,15,.22)); }
-:root[data-theme="dark"] .plate { filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)) drop-shadow(0 14px 30px rgba(0,0,0,.5)); }
+/* the book: the app's geometry (core/styles.css, owner ruling 14 Dec 2026): 66 px down (bar 56 + 10), H − 108 high
+   (42 px under it for the board's foot and the line under the book), W − 128 wide up to 1712. ?band=N takes N px of
+   the window's height instead of 108 (smaller = taller book; see STEPS.md, "A taller book"). */
+.book { --band: 108px; --w: min(1712px, calc(100vw - 128px)); --h: calc(100vh - var(--band));
+  position: absolute; left: calc((100vw - var(--w)) / 2); top: 66px; width: var(--w); height: var(--h); }
+.plate { position: absolute; left: -160px; top: -160px; width: calc(100% + 320px); height: calc(100% + 320px); pointer-events: none; z-index: -1; }
+.book { z-index: 0; }
 .page { position: absolute; top: 0; height: 100%; width: 50%; box-sizing: border-box;
   padding: clamp(36px, calc(var(--h) * .077), 66px) 74px clamp(34px, calc(var(--h) * .068), 60px) 50px;
   font-family: 'EB Garamond', serif; font-size: 19.5px; line-height: 1.42; }
@@ -42,7 +43,21 @@ body { background: var(--room); color: var(--ink); font-family: system-ui, sans-
 .page p { margin: 0; text-align: justify; hyphens: auto; }
 .page p.v { text-indent: 1em; }
 
-.tools { position: fixed; right: 12px; bottom: 10px; display: flex; gap: 6px; font-size: 12px; z-index: 5; }
+/* the chat panel: 280 px at the window's right under the bar (nrBookDock.ts), same 500 ms and curve as the book */
+:root { --panel: #f3efe6; --rule: rgba(0,0,0,.1); }
+:root[data-theme="light"] { --panel: #fbf9f4; } :root[data-theme="white"] { --panel: #f7f7f5; }
+:root[data-theme="dark"] { --panel: #18191c; --rule: rgba(255,255,255,.09); }
+.chat { position: fixed; top: 56px; right: 0; bottom: 0; width: 280px; box-sizing: border-box; padding: 18px 18px 16px;
+  background: var(--panel); border-left: 1px solid var(--rule); display: flex; flex-direction: column; gap: 12px;
+  transform: translateX(100%); transition: transform 500ms cubic-bezier(.22,.8,.24,1); z-index: 3; font-size: 14px; }
+:root[data-chat="1"] .chat { transform: none; }
+.chat h2 { margin: 0; font-size: 14px; font-weight: 600; }
+.chat .q { align-self: flex-end; max-width: 85%; background: rgba(31,74,92,.1); padding: 8px 11px; border-radius: 12px; line-height: 1.4; }
+.chat .a { line-height: 1.5; color: var(--ink); }
+.chat input { margin-top: auto; font: inherit; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--rule); background: transparent; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .chat { transition: none; } }
+.tools button { font: inherit; padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(128,128,128,.4); background: rgba(255,255,255,.7); }
+.tools { position: fixed; left: 12px; bottom: 10px; display: flex; gap: 6px; font-size: 12px; z-index: 5; }
 .tools select { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid rgba(128,128,128,.4); background: rgba(255,255,255,.7); }
 </style>
 </head>
@@ -79,38 +94,63 @@ body { background: var(--room); color: var(--ink); font-family: system-ui, sans-
   </div>
 </div>
 <div class="foot" id="foot">14% of scene</div>
+<aside class="chat" aria-label="Chat">
+  <h2>Chat · Act 1, Scene 4</h2>
+  <div class="q">Why does Romeo keep saying he can’t soar?</div>
+  <div class="a">He is turning Mercutio’s joke back on him: Cupid’s wings can’t lift a man already pierced by Cupid’s arrow. His love for Rosaline weighs him down.</div>
+  <input placeholder="Ask about this page">
+</aside>
 <div class="tools">
+  <button id="chatBtn" type="button">Chat</button>
   <select id="theme"><option value="">Book</option><option value="light">Light</option><option value="white">White</option><option value="dark">Dark</option></select>
-  <select id="cover">
-    <option value="#38392a,#2b2c21">Romeo and Juliet</option>
-    <option value="#541c1c,#431616">The Bible</option>
-    <option value="#2b392a,#212c21">Moby-Dick</option>
-    <option value="#4a1a30,#391425">Anna Karenina</option>
-    <option value="#1c2a4a,#152139">A Little Princess</option>
-  </select>
+  <select id="cover"></select>
 </div>
 <script type="module">
 import { loadPlate, drawBook } from './book-plate.js'
+import { setDock } from './dock.js'
 const q = new URLSearchParams(location.search)
 const root = document.documentElement, theme = document.getElementById('theme'), cover = document.getElementById('cover')
 if (q.get('theme')) theme.value = q.get('theme')
-if (q.get('cover')) cover.selectedIndex = +q.get('cover')
 const plate = await loadPlate(new URL('./', import.meta.url))
+const { covers } = await (await fetch(new URL('./covers.json', import.meta.url))).json()
+for (const c of covers) cover.add(new Option(c.name, c.top + ',' + c.bottom))
+const picked = covers.find((c) => c.id === q.get('cover'))
+if (picked) cover.value = picked.top + ',' + picked.bottom
+// ?room=ddd8cd sets the room colour (the neutral ground of flat/13); ?progress=0…1 shows the stacks for that place
+if (q.get('room')) document.body.style.background = '#' + q.get('room')
+if (q.get('band')) document.getElementById('book').style.setProperty('--band', +q.get('band') + 'px')
+const progress = q.has('progress') ? +q.get('progress') : undefined
+// The shadow under the book must end above the foot line's letters (4.5:1 on the room). By default it is worked out
+// from the geometry: from the board's foot (the photo's board stands 18 of 1338 page px under the pages) to the top of
+// the foot line's letters, less 2 px. ?reach=N sets it by hand; ?reach=photo lets it run as in the photograph.
+const FOOT_GAP = 14            // the foot line's 18 px box stands 14 px under the pages (centre 23 px, as in the app)
+const autoReach = (h) => { const [, gy0, , gy1] = plate.geo.pages; return Math.max(4, FOOT_GAP + 3 - (plate.geo.size[1] - gy1) / (gy1 - gy0) * h - 2) }
+const reachParam = q.get('reach')
 // Dark deepens the cover colour (about 60% of it, mixed with black).
 const deepen = (hex) => '#' + hex.slice(1).match(/../g).map((h) => Math.round(parseInt(h, 16) * .6).toString(16).padStart(2, '0')).join('')
+let dockScale = 1   // the book's scale beside the chat; the plate is drawn for the size it is shown at
 function draw() {
   root.dataset.theme = theme.value
   const css = getComputedStyle(root), book = document.getElementById('book'), canvas = document.getElementById('plate')
   let [top, bottom] = cover.value.split(',')
   if (theme.value === 'dark') { top = deepen(top); bottom = deepen(bottom) }
-  drawBook(canvas, plate, { pageBox: { x: 60, y: 60, w: book.clientWidth, h: book.clientHeight }, paper: css.getPropertyValue('--paper').trim(), coverTop: top, coverBottom: bottom })
-  document.getElementById('foot').style.top = (89 + book.clientHeight + 26) + 'px'
+  const shadowReach = reachParam === 'photo' ? undefined : reachParam ? +reachParam : autoReach(book.clientHeight)
+  drawBook(canvas, plate, { pageBox: { x: 160, y: 160, w: book.clientWidth, h: book.clientHeight }, paper: css.getPropertyValue('--paper').trim(), coverTop: top, coverBottom: bottom, progress, shadowReach, dpr: devicePixelRatio * dockScale })
+  document.getElementById('foot').style.top = (book.offsetTop + book.clientHeight + FOOT_GAP) + 'px'
   document.body.dataset.ready = '1'
 }
+const foot = document.getElementById('foot')
+const dock = (open, reduced) => {
+  root.dataset.chat = open ? '1' : ''
+  return setDock(document.getElementById('book'), open, { followers: [{ el: foot }], reduced, redraw: (s) => { dockScale = s; draw() } })
+}
+document.getElementById('chatBtn').onclick = () => dock(root.dataset.chat !== '1')
 theme.onchange = cover.onchange = draw
-addEventListener('resize', draw)
+// a resize while docked: draw for the resting size, then dock again at once (no motion)
+addEventListener('resize', () => { dockScale = 1; draw(); if (root.dataset.chat === '1') dock(true, true) })
 await document.fonts.ready
 draw()
+if (q.get('chat') === '1') dock(true, true)
 </script>
 </body>
 </html>
