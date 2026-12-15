@@ -58,6 +58,7 @@ Inline footnote markers (`[1]` … `[16]`) are removed from the paragraphs they 
 - **Franklin's daily schedule** (ch. 19): the hour numerals and text were scrambled by the table. Rebuilt as hours grouped with their entries (5-7 rise; 8-11 work; 12-1 read and dine; 2-5 work; 6-9 evening; 10-4 sleep). This is a reconstruction of the layout, not a change of wording.
 - **The ruled chart of days and virtues** (ch. 18, "Form of the pages"): a grid of dots that cannot be shown as text. Dropped. The heading line and the `TEMPERANCE` caption stay.
 - **The thirteen virtues**: one virtue per line.
+- The stray footnote sign `¹` after "a specimen" in ch. 1 is removed with its note.
 
 ## Franklin's own bracketed date notes
 
