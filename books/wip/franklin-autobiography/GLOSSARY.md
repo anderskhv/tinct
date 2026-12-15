@@ -7,7 +7,7 @@ Source: accepted modern-en (37 chapters, 426 paragraphs). Register: adult memoir
 - Part 1–4: Del 1–4. Chapter titles are translated.
 
 ## Address
-- Narrator to "Dear Son": du (Franklin to William, Vaughan, James: du in the Danish text; the letters between gentlemen use De only where the English is plainly formal, i.e. Abel James and Vaughan to Franklin: *De*, Franklin's own prose to the reader: du).
+- Narrator to "Dear Son": du. Abel James (a Quaker, writes "thee"): *du* to Franklin. Benjamin Vaughan (formal gentleman's letter): *De/Dem/Deres* to Franklin. Quakers use *du* to everyone (the "thee" speech), also to strangers.
 - Governor Keith, Sir William, Mr. Denham, Braddock, Loudoun, Lord Granville and the like to Franklin and back: De (period, formal strangers). Friends, Junto members, Franklin's family: du.
 - Servants/workmen/boys to masters: De where they address a master with respect.
 - Do not shift within a conversation.
@@ -43,3 +43,11 @@ Source: accepted modern-en (37 chapters, 426 paragraphs). Register: adult memoir
 - Verse and prayers keep their line breaks.
 - Franklin's period slips ("Shermy", "Folgier", "Messrs. du Port Royal") kept as in modern-en.
 - Slavery and Native American passages rendered without softening, with the period words for Native Americans as modern-en has them (*indianerne*), and "blacks" → *sorte*, "negrofied" as in modern-en rendered literally.
+
+## Decisions made while translating
+- Gutenberg "Friends" (Quakers) → *Vennerne* in Quaker speech; otherwise *kvækerne*.
+- *Forsamlingen* = the Pennsylvania Assembly; *Huset* = the House; *ejerne* = the proprietaries; *Junto* kept.
+- Latin kept (Cicero, *litera scripta manet*); English book titles kept only where no Danish title exists (*Plain Truth*, *Historical Review*, *Gentleman's Magazine*, *Transactions*).
+- "errata" → *fejl i trykken* (the printer's joke kept).
+- Currency kept (*pund, shilling, pence, pistol, guinea*); *mile* kept as *miles* for exact distances (not converted); *lbs., cwt., quart, gallon, gill* kept as in modern-en.
+- "negrofied" (ch 29) rendered *gjort til neger*, kept unsoftened on purpose like the English.
