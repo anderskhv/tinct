@@ -1,34 +1,47 @@
-# Glossary for modern-da (confirmed by Anders, 15 Dec 2026)
+# Glossary for modern-da (confirmed by Anders, 15 Dec 2026; updated to the choices actually used)
 
-Follows books/DANISH.md. Register: adult novel, natural contemporary Danish with literary voice; Fitzgerald's rhythm and images kept.
+Follows books/DANISH.md. Register: adult novel, natural contemporary Danish with literary voice; Fitzgerald's rhythm and images kept. Reviewers follow this file.
 
 ## Names, places, terms
 
 | English | Danish | Note |
 |---|---|---|
-| Jay Gatsby, Daisy, Tom Buchanan, Nick Carraway, Jordan Baker, Myrtle and George Wilson, Dan Cody, Klipspringer, Owl Eyes | unchanged (Owl Eyes → Uglehøne? no: keep "Owl Eyes") | names kept |
+| Jay Gatsby, Daisy, Tom Buchanan, Nick Carraway, Jordan Baker, Myrtle and George Wilson, Dan Cody, Klipspringer, Michaelis, Owl Eyes | unchanged | names kept ("Owl Eyes" only as the name used in ch3 and ch9; the glasses are "uglebriller") |
 | Meyer Wolfshiem | Meyer Wolfshiem | spelling as printed 1925 |
-| old sport | gamle dreng | Gatsby's tic. Every time he says it, same rendering. Never used by others |
+| old sport | gamle dreng | Gatsby's tic, every time he says it (also to Tom, ch7, where Tom objects to it). Nobody else says it |
 | West Egg / East Egg | West Egg / East Egg | kept |
-| the Valley of Ashes | Askedalen | |
-| Mr. / Mrs. / Miss | hr. / fru / frøken | e.g. hr. Gatsby, fru Buchanan, frøken Baker |
+| the Valley of Ashes | askedalen | lowercase, as in the English edition |
+| Mr. / Mrs. / Miss | hr. / fru / frøken | hr. Gatsby, fru Wilson, frøken Baker |
 | dollars, cents | dollars, cent | money keeps its own unit |
-| Fifth Avenue, Long Island, Plaza Hotel, Yale, Louisville, Chicago | unchanged | |
-| the Sound | Sundet | Long Island Sound; "Long Island Sound" on first use |
-| mile(s), rough | mil only where distance is vague ("miles away" → "mange kilometer væk"); exact numbers kept as "miles" → "miles" is avoided: use kilometer, converted, only if the number is rough | exact stated quantities kept |
+| the Sound (Long Island Sound) | Sundet; "Long Island Sound" on first use | |
 | bootlegger | spritsmugler | |
-| the Dr. T. J. Eckleburg eyes | Dr. T. J. Eckleburgs øjne | |
+| butler | butler | |
 | the green light | det grønne lys | |
-| period slurs and antisemitic/racist remarks | kept as the period's Danish equivalent or loan word, not softened | content note in onboarding |
-| "Chapter N" titles | "Chapter N" as in modern-en (checker needs same titles) | |
+| Dr. T. J. Eckleburg's eyes | doktor T. J. Eckleburgs øjne | |
+| Wolfshiem's "gonnegtion" | gonnektion | mispronunciation kept |
+| Wolfshiem's "Oggsford" | Oggsford | mispronunciation kept |
+| "Chapter N" titles | as in modern-en | checker needs equal titles |
+| The Rise of the Colored Empires, Hopalong Cassidy, newspaper and song titles, firm names | kept in English where they are names; song and waltz titles translated only where a Danish title is natural (Klokken tre om morgenen) | checker flag for the book title in ch1 ¶76 is intended |
+| period slurs ("kike", "negre", "bukke") and the antisemitic and racist remarks | kept as the period's Danish equivalent or loan word, not softened | content note in onboarding. "bucks" is rendered "bukke"; reviewer: flag if a better Danish period word exists |
 
-## du/De (Anders: DANISH.md default)
+## Units
 
-- **du** within the main circle once they know each other: Nick, Gatsby, Daisy, Tom, Jordan, Myrtle and her set (Catherine, the McKees, her sister, Mr. McKee).
-- **De** where the period calls for it: servants and staff to employers and guests (Gatsby's butler and Daisy's/Tom's maids to Nick and others; Gatsby's servants), police and officials, the doctor, the undertaker, first meetings with strangers, Wilson to Tom, Nick to Henry Gatz and Gatz to Nick, strangers at the party (the "Owl Eyes" man to Nick at first, until they have talked for a while: De, then du after they have talked in the library? Keep De), Michaelis to Nick.
-- Nick–Gatsby: De at first meeting at the party ("Jeg synes, vi har mødt hinanden før"), then du once Gatsby asks Nick to lunch and they are in the car together (chapter 3 end). Chapter 3 first conversation: De. After that: du.
-- Nick–Daisy, Nick–Tom, Nick–Jordan: du from the start (cousin / college acquaintance / ch.1 dinner).
-- Gatsby–Daisy: du. Gatsby–Tom: first meeting in ch.7 Tom to Gatsby "Hr. Gatsby" with De, then du in the quarrel? Tom and Gatsby stay De until the Plaza fight, where Tom addresses him with du in contempt; Gatsby keeps "old sport" never to Tom.
-- Wilson–Tom: Wilson says De to Tom; Tom says du to Wilson (employer/class). Wilson–Myrtle: du.
-- Servants (butler, maids): De to the guests; guests to servants du.
-- Narration to the reader: no direct address; where "you" is general, use "man".
+Exact stated quantities converted to metric only where the English number is rough and spoken (miles of distance, speed, yards, feet, acres): 50 mph → firs kilometer i timen; 20 miles → over tredive kilometer; 50 yards → halvtreds meter; 40 acres → seksten hektar; quarter mile → fire hundrede meter. A mile is never rendered "mil" (the Danish mil is 7.5 km). Money, dates, street numbers and times of day are kept (times in 24h only inside Gatsby's schedule in ch9).
+
+## du/De (Anders: DANISH.md default; as applied)
+
+- **du** within the main circle once they know each other: Nick–Daisy, Nick–Tom, Nick–Jordan (from the start), Daisy–Tom, Daisy–Gatsby, Gatsby–Nick (from the first lunch in ch4), Myrtle and her set (Catherine, the McKees, Mr. Wilson's sister) among themselves and to Nick and Tom, Michaelis–Wilson, Wilson–Myrtle. Tom to Wilson, Tom to servants and staff: du.
+- **De** where the period setting calls for it:
+  - Nick–Gatsby throughout ch3 (first meeting and the party), until Gatsby's ch4 car ride from which du.
+  - Tom–Gatsby throughout (including the Plaza quarrel: Tom's De is part of the contempt). Gatsby to Tom: De.
+  - Wilson to Tom: De. Wilson–Gatsby never speak.
+  - Servants and staff to employers and guests (butlers, maids, Daisy's and Gatsby's staff, the gardener to Gatsby, the elevator boy to guests): De (or the third person).
+  - Police and officials: De both ways (the officer to Tom and Gatsby, Tom to the officer, Michaelis to the officer).
+  - Strangers at first meetings: party guests to Nick and Jordan when they have not met (the man in the library: De), Slagle on the phone, Klipspringer and Nick on the phone in ch9, Owl Eyes and Nick in ch9, Mr. Gatz and Nick, Wolfshiem and Nick, Stella and Nick, the ch5 Sloane party to Gatsby.
+  - Daisy to Klipspringer and Klipspringer to Daisy: De.
+- Guests at Gatsby's parties among themselves (the girls in yellow, Lucille, Miss Baedeker, Doctor Civet): du, except Nick to Miss Baedeker (De).
+- Nick as narrator: no direct address to the reader; general "you" is "man" or the second person only where it reads naturally ("man kan se").
+
+## Wolfshiem's letter, schedule and resolutions (ch9)
+
+Kept as a letter (broken business English rendered as plain, slightly stiff Danish) and as 7-line and 7-line blocks with `\n`. "Dumbbell" corrected in modern-en only; Danish: "hanteløvelser".
