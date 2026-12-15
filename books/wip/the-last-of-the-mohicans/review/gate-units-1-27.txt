@@ -24,11 +24,12 @@
   ch   24  sim 0.723  REAL        Chapter XXIII
   ch   25  sim 0.576  REAL        Chapter XXIV
   ch   26  sim 0.631  REAL        Chapter XXV
-the-last-of-the-mohicans original-en -> modern-en  (26 chapters)
+  ch   27  sim 0.654  REAL        Chapter XXVI
+the-last-of-the-mohicans original-en -> modern-en  (27 chapters)
   weighted similarity : 0.672   (gate: <= 0.75)
-  light+mechanical    : 0/26 = 0.0%   (gate: <= 5%)
-  identical long paras: 29/1436 = 2.0%   (gate: <= 5%)
-  buckets: REAL-HEAVY 0  REAL 26  LIGHT 0  MECHANICAL 0
+  light+mechanical    : 0/27 = 0.0%   (gate: <= 5%)
+  identical long paras: 30/1493 = 2.0%   (gate: <= 5%)
+  buckets: REAL-HEAVY 0  REAL 27  LIGHT 0  MECHANICAL 0
   wrapped scaffolding : 0   (gate: 0)
   truncated quotations: 0   (gate: 0)
 GATE PASS
