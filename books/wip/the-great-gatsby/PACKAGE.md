@@ -8,7 +8,7 @@
 | original-en | Done. 9 chapters, 1,629 paragraphs, SHA-256 `868d593207465f14bbf4020dc0870e6e94fd550acb97a43207ff55f6e6a9d38f`. See SOURCE.md. |
 | modern-en | Done. Written by Claude in conversation. SHA-256 `b4cd80742aa72719562349438a9fe523dfebc8578de2a1494cb74c3dbc0ed46a`. 1,629 paragraphs, aligned 1:1, scene breaks and `\n` line counts match. |
 | Similarity gate | PASS: weighted 0.710 (limit 0.75), light+mechanical 0/9, identical long paragraphs 2/913 (0.2%), 0 scaffolding, 0 truncated quotations. Run in a sandbox copy so no protected path was touched. |
-| modern-da | Written by Claude in conversation, chapter by chapter (`batches/chN-modern-da.json`, assembled to `editions/the-great-gatsby-modern-da.json`, SHA-256 `8358e77ee9192a48ddbf78e485fa3793839514b2a34e2f10535ff4695e4f42ad`). 9 chapters, 1,629 paragraphs, aligned 1:1 with modern-en. `check-modern-da.py`: ok for all chapters; ch1 ¶76 flags the English book title *The Rise of the Colored Empires*, kept on purpose. GLOSSARY.md confirmed by Anders and updated to the choices used. |
+| modern-da | Written by Claude in conversation, chapter by chapter (`batches/chN-modern-da.json`, assembled to `editions/the-great-gatsby-modern-da.json`, SHA-256 `79df5a55f1be2fdbb187ef67a22a0861077f4c55f29eb63eeb0d67fef5124c96`). 9 chapters, 1,629 paragraphs, aligned 1:1 with modern-en. `check-modern-da.py`: ok for all chapters; ch1 ¶76 flags the English book title *The Rise of the Colored Empires*, kept on purpose. GLOSSARY.md confirmed by Anders and updated to the choices used. |
 | Danish review log | Independent model review in three separate runs (ch1-3, ch4-6, ch7-9): 249 of 1,629 paragraphs changed (83, 58, 108), logged in `review/*.json`. **A native Danish read is still pending; this is not human review.** Open questions are listed below. |
 | Onboarding, intro, primer, author, opening line (EN+DA) | Drafts in EXTRAS.md, not yet in JSON shape. No acclaim quotes. |
 
@@ -25,7 +25,7 @@
 - Period slurs: 2:107 "kike", the "negre"/"bukke" lines (4:56, 7:346, 7:357), Tom's racist passage 1:76 and 1:79-81. Kept as printed per the glossary; check the period word.
 - "Rot-Gut" as "Rævegift" (4:10), "gonnektion" (4:80), "Guds handling" for "act of God" (6:80), drugstores as "apoteker" (6:114), "Den viser det bare" for "It just shows you" (9:115), "inden for en kilometer af hende" (9:249), "Min finske hushjælp" for "my Finn".
 - 3:76 Gatsby's smile uses a repeated "én" for "you": stiff, left as the translator's voice.
-- Final line (9:162) is "Så vi kæmper videre, som både mod strømmen, uafladeligt båret tilbage i fortiden"; read it aloud.
+- Final line (9:162) is "Så vi kæmper videre, joller mod strømmen, uafladeligt båret tilbage i fortiden"; read it aloud.
 
 ## Process notes
 - Push access in the Claude (grant) run was limited to `claude/issue-1078-20261215-1422`. The 1254 branch (earlier content) had an unrelated history, so its Gatsby folder was copied onto this branch; the PR comes from 1422.
