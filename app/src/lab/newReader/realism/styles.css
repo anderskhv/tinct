@@ -85,6 +85,7 @@
    log): with this rule the text and its paper share one layer, as they do with nothing promoted. Measured over three
    turns at 1440 x 900 on a quiet machine, raster time: Book 912 ms with no layer, 300 ms with the whole book,
    321 ms with this; Dark 378, 310, 314 ms. */
+[data-new-reader="1"] .nr-book > .nr-book-plate,
 [data-new-reader="1"] .nr-book > .nr-cloth,
 [data-new-reader="1"] .nr-book::after { will-change: transform; }
 
@@ -448,6 +449,28 @@
   z-index: -2;
   pointer-events: none;
 }
+/* Step 9: sibling plate host outside .lab-page-wrap so the photographed book never inherits the chat dock's scaleX. */
+[data-new-reader="1"] .nr-book-plate-host {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+}
+[data-new-reader="1"] .nr-book-plate-host > .nr-book-plate {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+[data-new-reader="1"] .nr-book-plate-host > .nr-plate-strip {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  pointer-events: none;
+  will-change: transform;
+}
 [data-new-reader="1"] .lab[data-new-reader="1"] {
   --nr-paper-lift: #f1ece0;
 }
@@ -475,15 +498,22 @@
   }
 
   /* Once the photographic plate canvas has drawn on desktop spread/Compare (including Dark boardless),
-     it replaces the CSS board, stacks, tail and page shades while keeping .nr-book::after's table shadow
-     (z-index: -3), the compositing layer structure (.nr-cloth / .nr-book::after), and DOM text untouched.
+     it replaces the CSS board, stacks, tail, page shades, and table shadow (.nr-book::after — the plate draws
+     its own outline shadow) while keeping .nr-cloth's layout box and DOM text untouched.
      Avoid filter: drop-shadow here so 600 ms page turns do not re-blur the full-viewport canvas per frame. */
-  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"] > .nr-book-plate {
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"] > .nr-book-plate,
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book-plate-host[data-nr-plate="ready"] > .nr-book-plate {
     display: block;
   }
   [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"]::before,
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"]::after,
   [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"] > .nr-block,
   [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"] > .nr-page > .nr-page-shade {
+    display: none;
+  }
+  /* Guard against production v2's .lab-page-wrap::after gutter fold painting over the plate in any theme/load order. */
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-chrome-version="v2"][data-desktop-paging="true"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface]::after {
+    content: none;
     display: none;
   }
   /* Hide the CSS cloth board's paint except while the spread/Compare audio ribbon sits on its bottom extension;
@@ -502,9 +532,9 @@
     background: transparent;
   }
 
-  /* Page-turn buttons (owner, Anders, 12 & 14 Dec 2026): translucent dark grey tabs sitting directly over the outer
-     sides of the book (not floating detached in the room margin), vertically centred on the book, rounded on the side
-     facing inward, with a delicate thin white chevron. E-ink keeps its lines (3.1b); handhelds keep their buttons. */
+  /* Page-turn buttons (owner ruling, Anders, 15 Dec 2026): translucent dark grey tabs sitting flush with the
+     outer leather edge (extending inward across the leather rim onto the page stack), both at rest and when chat
+     is docked — never inside the chat panel. Dark (boardless) sits flush with the outer page edge. */
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn {
     position: fixed;
     top: calc(var(--nr-book-y, 89px) + var(--nr-book-h, 755px) / 2);
@@ -526,18 +556,18 @@
     transition: background-color 140ms ease;
   }
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev {
-    left: max(0px, calc(var(--nr-book-x, 64px) - 17px));
+    left: max(0px, calc(var(--nr-book-x, 64px) - var(--nr-plate-left-overhang, 17px)));
     right: auto;
   }
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-next {
     left: auto;
-    right: max(0px, calc(var(--nr-book-x, 64px) - 17px));
+    right: max(0px, calc(var(--nr-book-x, 64px) - var(--nr-plate-right-overhang, 17px)));
   }
   [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev {
-    left: max(0px, calc(var(--nr-book-x, 64px) - 10px));
+    left: var(--nr-book-x, 64px);
   }
   [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-next {
-    right: max(0px, calc(var(--nr-book-x, 64px) - 10px));
+    right: var(--nr-book-x, 64px);
   }
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev::before { border-radius: 0 5px 5px 0; }
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-next::before { border-radius: 5px 0 0 5px; }
