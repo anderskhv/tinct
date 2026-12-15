@@ -2,9 +2,9 @@
 
 ## Status
 - original-en: complete (34 units; unit 1 Introduction, units 2-34 Chapters I-XXXIII).
-- modern-en: units 1-19 done (Introduction, Chapters I-XVIII). Next: unit 20 (Chapter XIX).
+- modern-en: units 1-20 done (Introduction, Chapters I-XIX). Next: unit 21 (Chapter XX).
 - modern-da, onboarding, taxonomy.md, INTEGRATION.md: not started.
-- Latest gate (units 1-19): PASS, weighted 0.674, 0 light/mechanical, 23/1022 identical long paragraphs (2.3%). See review/gate-units-1-19.txt.
+- Latest gate (units 1-20): PASS, weighted 0.675, 0 light/mechanical, 24/1082 identical long paragraphs (2.2%). See review/gate-units-1-20.txt.
 - Parts: parts/modern-en.NN.json, NN = unit number. Paragraph counts match the source exactly.
 
 ## Needs a human pass
@@ -19,3 +19,4 @@ None so far. (No passage has been halted since the first stop at Chapter IV; Cha
 - Chapter XVI (Munro's family history, Montcalm's interview) keeps Munro's remark on Cora's descent and Heyward's prejudice as Cooper wrote them, with phrasing modernised only. Montcalm's French lines kept in French; stray hyphen in "retirez-vous" line fixed.
 - Chapter XVII (the massacre at Fort William Henry, including the killing of the infant) is kept as Cooper wrote it, with phrasing modernised only. Nothing was halted. Montcalm's French lines kept in French.
 - Source Chapter XVIII paragraphs 34 and 35 are duplicates ("Well, boy," demanded the attentive scout). Kept in both editions to preserve counts; decide at integration whether to drop one everywhere. Cooper's historical note on Montcalm (paragraph 2) is kept as Cooper's claim, not verified.
+- Source Chapter XIX paragraphs 59 and 60 are duplicates (60 repeats 59 and continues). Kept in both editions to preserve counts; decide at integration whether to drop 59 everywhere. Hawkeye's "red-skin" and "savage" kept in his voice.
