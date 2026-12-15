@@ -163,15 +163,22 @@ def save(name, grey, alpha):
     g = np.clip(grey[c] + .5, 0, 255).astype(np.uint8); a = np.clip(alpha[c] * 255 + .5, 0, 255).astype(np.uint8)
     cv2.imwrite(name, cv2.merge([g, g, g, a]), [cv2.IMWRITE_WEBP_QUALITY, 86])
 # The leaves at the fore-edges are grey lines in the photo (shadowed paper edges); multiplied with a warm paper they
-# still read grey. Keep the lines, at a little over half their depth.
+# still read grey. Keep the lines at 70% of their depth.
 colmed0 = np.median(G[400:1000, :], 0)
 ls = px0
 while ls < px0 + 120 and colmed0[ls] < .955 * ref: ls += 1
 rs = px1 - 1
 while rs > px1 - 120 and colmed0[rs] < .955 * ref: rs -= 1
+# The photo lit the left fore-edge and shaded the right, so the left leaves barely show (about 5% off the paper, against
+# 8-15% on the right). Draw the left stack as the right one, mirrored, fading into the left page over 10 px.
+MW = 48
+mir = r[:, px1 - MW:px1][:, ::-1]
+fw = np.clip((np.arange(MW) - (MW - 10)) / 10, 0, 1)[None, :]       # 0 = mirrored, 1 = the left page's own
+r[:, px0:px0 + MW] = mir * (1 - fw) + r[:, px0:px0 + MW] * fw
+ls = px0 + (px1 - 1 - rs)                                            # the left stack is now as wide as the right
 st = np.zeros((H, W), np.float32); st[:, px0:ls + 4] = 1; st[:, rs - 3:px1] = 1
 st = cv2.GaussianBlur(st, (0, 0), 2)
-r = r + (1 - r) * .45 * st * (r < 1)
+r = r + (1 - r) * .3 * st * (r < 1)
 save('pages-shade.webp', r * 255, a_pages)
 save('board-shade.webp', v, a_book)
 # page stacks: the leaves at each fore-edge, darker than open paper (columns, mid-height)
@@ -180,6 +187,7 @@ sl = px0
 while sl < px0 + 120 and colmed[sl] < .955 * ref: sl += 1
 sr = px1 - 1
 while sr > px1 - 120 and colmed[sr] < .955 * ref: sr -= 1
+sl = px0 + (px1 - 1 - sr)          # the left stack is drawn as the right one, mirrored (above)
 geo = {
     'about': 'Coordinates in the two images (both are the board\'s bounding box of the source photo). Nine-slice insets are measured from the edges of each half: outer = the fore-edge side, inner = the spine side.',
     'size': [bx1 - bx0, by1 - by0],

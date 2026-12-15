@@ -533,12 +533,12 @@
     transition: background-color 140ms ease;
   }
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev {
-    left: max(0px, calc(var(--nr-book-x, 64px) - 17px));
+    left: max(0px, calc(var(--nr-book-x, 64px) - var(--nr-plate-left-overhang, 17px)));
     right: auto;
   }
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-next {
     left: auto;
-    right: max(0px, calc(var(--nr-book-x, 64px) - 17px));
+    right: max(0px, calc(var(--nr-book-x, 64px) - var(--nr-plate-right-overhang, 17px)));
   }
   [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev {
     left: max(0px, calc(var(--nr-book-x, 64px) - 10px));

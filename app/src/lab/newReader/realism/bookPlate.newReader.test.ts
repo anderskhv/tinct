@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import plateGeo from './plate.json'
-import { computeShadowReach, plateStrips, shadowColour, type PlateGeo } from './bookPlate'
+import { computeShadowReach, plateOverhangs, plateStrips, shadowColour, type PlateGeo } from './bookPlate'
 
 const GEO = plateGeo as unknown as PlateGeo
 
@@ -22,6 +22,16 @@ describe('bookPlate layout and shadow geometry', () => {
     expect(start[1]).toBe(end[1])
     expect(start[2]).toBe(end[2])
     expect(start[3]).toBeCloseTo(end[3], 0)
+  })
+
+  it('tracks outer board overhangs as stacks crop across reading progress', () => {
+    const pageBox = { x: 60, y: 60, w: 1312, h: 792 }
+    const early = plateOverhangs({ geo: GEO }, pageBox, { progress: 0.14, dpr: 1 })
+    const late = plateOverhangs({ geo: GEO }, pageBox, { progress: 0.9, dpr: 1 })
+    expect(early.left).toBeGreaterThan(4)
+    expect(early.left).toBeLessThan(early.right)
+    expect(late.left).toBeGreaterThan(late.right)
+    expect(late.right).toBeGreaterThan(6)
   })
 
   it('computes shadowReach cleanly above the foot line for H - 108 spreads', () => {

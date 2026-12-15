@@ -10,8 +10,8 @@
  * the furniture is here. A leaf that carries a chapter head has no running head; chapter 1's left leaf is blank (no
  * running head, no folio).
  */
-import { useEffect, useRef, type CSSProperties } from 'react'
-import { computeShadowReach, drawBookPlate, loadBookPlate } from '../realism/bookPlate'
+import { useEffect, useLayoutEffect, useRef, type CSSProperties } from 'react'
+import { computeShadowReach, drawBookPlate, loadBookPlate, PLATE_GEO, plateOverhangs } from '../realism/bookPlate'
 
 export interface NrLeaf {
   /** Nothing on the leaf: chapter 1's left page before the opening. */
@@ -52,6 +52,29 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
   progressRef.current = progress
   const turnGuardUntilRef = useRef<number>(0)
   const progressStep = Math.round(Math.max(0, Math.min(1, progress)) * 50)
+
+  // Compute and publish the plate's left/right board overhangs synchronously before first paint (and before
+  // data-nr-settled="true") so `.lab-page-prev` and `.lab-page-next` sit on the outer book edges from frame 1
+  // with zero post-settle layout shift.
+  useLayoutEffect(() => {
+    const book = bookRef.current
+    if (!book) return
+    const root = book.closest<HTMLElement>('.lab[data-new-reader="1"]')
+    if (!root) return
+    const bw = book.clientWidth
+    const bh = book.clientHeight
+    if (bw <= 0 || bh <= 0) return
+    const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1
+    const overhangs = plateOverhangs({ geo: PLATE_GEO }, { x: PLATE_PAD, y: PLATE_PAD, w: bw, h: bh }, { progress: progressRef.current, dpr })
+    const leftPx = `${Math.round(overhangs.left)}px`
+    const rightPx = `${Math.round(overhangs.right)}px`
+    if (root.style.getPropertyValue('--nr-plate-left-overhang') !== leftPx) {
+      root.style.setProperty('--nr-plate-left-overhang', leftPx)
+    }
+    if (root.style.getPropertyValue('--nr-plate-right-overhang') !== rightPx) {
+      root.style.setProperty('--nr-plate-right-overhang', rightPx)
+    }
+  }, [progressStep])
 
   useEffect(() => {
     const book = bookRef.current
@@ -98,8 +121,9 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
         if (book.dataset.nrPlate === 'ready' && lastDrawKeyRef.current === key) return
         // Ensure canvas has layout dimensions before reading clientWidth/clientHeight.
         book.dataset.nrPlate = 'ready'
+        const pageBox = { x: PLATE_PAD, y: PLATE_PAD, w: bw, h: bh }
         drawBookPlate(canvas, plate, {
-          pageBox: { x: PLATE_PAD, y: PLATE_PAD, w: bw, h: bh },
+          pageBox,
           paper,
           coverTop,
           coverBottom,
@@ -108,6 +132,15 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
           shadowReach: computeShadowReach(plate.geo, bh),
           room,
         })
+        const overhangs = plateOverhangs(plate, pageBox, { progress: progressRef.current, dpr })
+        const leftPx = `${Math.round(overhangs.left)}px`
+        const rightPx = `${Math.round(overhangs.right)}px`
+        if (check.root.style.getPropertyValue('--nr-plate-left-overhang') !== leftPx) {
+          check.root.style.setProperty('--nr-plate-left-overhang', leftPx)
+        }
+        if (check.root.style.getPropertyValue('--nr-plate-right-overhang') !== rightPx) {
+          check.root.style.setProperty('--nr-plate-right-overhang', rightPx)
+        }
         lastDrawKeyRef.current = key
       } catch {
         if (!cancelled) clearPlate()

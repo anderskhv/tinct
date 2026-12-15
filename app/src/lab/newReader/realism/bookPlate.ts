@@ -58,7 +58,8 @@ export interface DrawBookOptions {
 
 export const FOOT_GAP = 14
 
-const GEO = plateGeo as unknown as PlateGeo
+export const PLATE_GEO = plateGeo as unknown as PlateGeo
+const GEO = PLATE_GEO
 /** Flat paper pixels in `pages-shade.webp` average ~248.6/255; lifting RGB by 1.026 once on load
  *  restores exact theme paper brightness under the text columns (Rule 2.10: contrast shift ≤ ±2%
  *  in Book, Light, White and Dark) while keeping the photographed gutter curve and stacks intact. */
@@ -214,6 +215,23 @@ export function plateStrips(
   return layout(plate.geo, pageBox, progress, dpr).strips.map(v => v / dpr) as [number, number, number, number]
 }
 
+/**
+ * Distance (CSS px) the left and right leather boards extend outside `pageBox.x` and `pageBox.x + pageBox.w`,
+ * accounting for reading-progress stack cropping (`cutL` / `cutR`). Used to align `.lab-page-prev` and
+ * `.lab-page-next` symmetrically on the outer edge of the book where the pages fold behind the board.
+ */
+export function plateOverhangs(
+  plate: Pick<LoadedPlate, 'geo'>,
+  pageBox: PlatePageBox,
+  { progress, dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1 }: { progress?: number; dpr?: number } = {},
+): { left: number; right: number } {
+  const { Lx, Rx } = layout(plate.geo, pageBox, progress, dpr)
+  return {
+    left: pageBox.x - Lx / dpr,
+    right: Rx / dpr - (pageBox.x + pageBox.w),
+  }
+}
+
 export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opts: DrawBookOptions): void {
   const { geo, pages, board } = plate
   const {
@@ -283,8 +301,8 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
 
   const tint = shadowColour(room) || 'rgb(0,0,0)'
   if (shadow > 0 && shadowReach != null) {
-    // Two soft copies of the board's own outline (or the pages' outline in boardless Dark), drawn off-canvas so only
-    // the shadows land on the canvas. They follow the rounded corners exactly and fade evenly into the room colour.
+    // Three soft copies of the board's own outline (or the pages' outline in boardless Dark), drawn off-canvas so
+    // only the shadows land on the canvas: a sharp contact shadow, a wider soft one, and a faint wide room shade.
     const r = shadowReach * dpr
     const outline = drawBoard && board ? board : pages
     const [shape, sx] = surface()
@@ -293,8 +311,9 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
     const OFF = W + 4 * r
     const rgb = tint.match(/\d+/g)?.join(',') || '0,0,0'
     for (const [blur, dy, a] of [
-      [r * 0.45, r * 0.18, 0.42],
-      [r * 1.1, r * 0.45, 0.24],
+      [r * 0.45, r * 0.18, 0.5],
+      [r * 1.1, r * 0.45, 0.28],
+      [r * 4, r * 0.5, 0.16],
     ] as const) {
       x.shadowColor = `rgba(${rgb},${a * shadow})`
       x.shadowBlur = blur
