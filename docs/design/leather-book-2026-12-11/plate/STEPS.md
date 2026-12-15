@@ -114,15 +114,13 @@ The page edges stay where the app puts them. Each half has one stretched run, th
 | black | Black | #252423 | #1a1918 |
 | plum | Plum | #3e2438 | #2e1a2a |
 
-`top` and `bottom` go to `coverTop` and `coverBottom`; the drawer lays a top-to-bottom gradient. In Dark, deepen both to 60% (multiply each channel by .6), as `index.html` does. See `covers/sheet.jpg` for all six on the real book.
+`top` and `bottom` go to `coverTop` and `coverBottom`; the drawer lays a top-to-bottom gradient. See `covers/sheet.jpg` for all six on the real book.
 
-How covers map to books is Anders's decision. There are three options:
+**Decided 15 Dec (Anders): each book takes the nearest of the six.** `cover-map.json` maps every book id in `cloth.json` to a leather id (128 books: Cognac 40, Forest 36, Black 30, Plum 10, Navy 7, Oxblood 5). `map-covers.py` built it: CIELAB distance from the mean of each book's cloth top and bottom to each leather's, with lightness at half weight, because the cloth colours are lighter than the leathers and the hue is what identifies the book. Copy `cover-map.json` into `realism/`. Look the book up there and pass that leather's `top`/`bottom` from `covers.json`. A book missing from the map (newly added) falls back to its nearest leather computed the same way at runtime, and `map-covers.py` should be re-run when books are added. `cloth.json` stays as the source of each book's colour, but is no longer drawn directly.
 
-- (a) map each book's `cloth.json` colour to the nearest of the six;
-- (b) a reader setting;
-- (c) a fixed per-book palette.
+**Dark has no board (Anders, 15 Dec: the 14 Dec boardless Dark stands).** Call `drawBook` with `board: false` in Dark. The shadow is then cast by the pages' outline, not the board's. Covers don't show in Dark.
 
-Until he decides, keep `cloth.json` and change nothing here. Item 6 is only a calibration note: `cloth.json` colours read lighter on this leather than on cloth.
+Item 6 explains why: `cloth.json` colours read lighter on this leather than on cloth.
 
 ---
 
@@ -211,11 +209,11 @@ The gap stays 28 as in production. The board and its shadow stand about 15 px ou
 | File | What |
 |---|---|
 | `45-book-forest-1440.jpg` | Book theme on #ddd8cd, Forest, 35% through. |
-| `46-dark-navy-1440.jpg` | Dark, Navy deepened ×.6. |
+| `46-dark-navy-1440.jpg` | Dark: no board, dark paper and stacks. |
 | `47-book-oxblood-late-1440.jpg` | 92% through: left stack full, right stack thin. |
 | `48-light-cognac-1280.jpg` | Light, Cognac, 1280×800. |
 | `49-chat-book-forest-1440.jpg` | Chat open, Book. |
-| `50-chat-dark-navy-1440.jpg` | Chat open, Dark. |
+| `50-chat-dark-navy-1440.jpg` | Chat open, Dark (no board). |
 | `51-chat-white-plum-1920.jpg` | Chat open, White, 1920×1080. |
 | `53-chat-transition-strip.jpg` | Closed → mid-way (230 ms) → open. |
 | `54-chat-book-forest-1440-2x.jpg` | Chat open, Book, at 2× for close inspection. |
@@ -227,4 +225,4 @@ The gap stays 28 as in production. The board and its shadow stand about 15 px ou
 
 ## Paste-ready prompt
 
-> Make the desktop spread and Compare look like `docs/design/leather-book-2026-12-11/flat/13-flat-green-on-neutral-ddd8cd.jpg`. Follow `docs/design/leather-book-2026-12-11/plate/STEPS.md` in order: steps 1–6 port the updated `book-plate.js` into `realism/bookPlate.ts` (shadow layer with computed `shadowReach` and softening, `imageSmoothingQuality = 'high'` everywhere, stacks by cropping instead of `plateStackScales`, keep `PAGES_SHADE_GAIN`), then find and hide whatever still paints the dark gutter and the pale rim over the canvas. Serve `plate/` and compare against `index.html?cover=forest&room=ddd8cd&progress=0.35` side by side at 1280, 1440 and 1920. Step 9 keeps production's chat dock and only stops the photo being squeezed: five strips moved by transforms during the 500 ms, one redraw in idle time when it stops. Do not change cover colours (step 7) or the book's height (step 8) until Anders has answered the questions in those steps. Pass every check in section 6 before reporting done. Design only changes the book; nothing else in the reader moves.
+> Make the desktop spread and Compare look like `docs/design/leather-book-2026-12-11/flat/13-flat-green-on-neutral-ddd8cd.jpg`. Follow `docs/design/leather-book-2026-12-11/plate/STEPS.md` in order: steps 1–6 port the updated `book-plate.js` into `realism/bookPlate.ts` (the three-layer shadow from the board's outline with computed `shadowReach` and the `room` tint, `imageSmoothingQuality = 'high'` everywhere, stacks by cropping instead of `plateStackScales`, keep `PAGES_SHADE_GAIN`), then find and hide whatever still paints the dark gutter and the pale rim over the canvas. Serve `plate/` and compare against `index.html?cover=forest&room=ddd8cd&progress=0.35` side by side at 1280, 1440 and 1920. Step 9 keeps production's chat dock and only stops the photo being squeezed: five strips moved by transforms during the 500 ms, one redraw in idle time when it stops. Covers follow step 7 (nearest of six, `cover-map.json`); Dark has no board. Do not change the book's height (step 8) until Anders has answered that step's question. Pass every check in section 6 before reporting done. Design only changes the book; nothing else in the reader moves.

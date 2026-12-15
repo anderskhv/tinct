@@ -61,7 +61,7 @@ The leather always takes **the book's own cover colour**: `--nr-book-cloth-top` 
 | Theme | Board / border | Paper | Text |
 |---|---|---|---|
 | Book (default), Light, White | Leather grain overlaid on the cover colour, replacing today's linen (`board-cloth.webp`). Same board size, corners, lit edges and contact shadow as now. | Theme's `--nr-paper` × paper grain | unchanged |
-| Dark | **Now has a board** (amends 3.2 / 5.1 "Dark has no board"): the same leather in the cover colour, deepened (about 60% of the colour mixed with `#000`), lying in Dark's own charcoal room | Dark page `#1e1f22` × the same paper grain | unchanged `#cfcac0` |
+| Dark | **No board** (Anders, 15 Dec: the 14 Dec boardless Dark stands; this replaces the 11 Dec "Dark gains a board"): dark pages and stacks only, lying in Dark's own charcoal room | Dark page `#1e1f22` × the same paper grain | unchanged `#cfcac0` |
 | E-ink | **Unchanged**: the book drawn as lines (3.1b). No textures. | unchanged | unchanged |
 
 **Margin reader.**
@@ -89,7 +89,7 @@ Load both the way `board-cloth.webp` is loaded today:
 - **`app/src/lab/newReader/realism/styles.css`**: the whole look of the book (board, stacks, fold, shadows, per theme, e-ink, phone). Its header says it "can be replaced as a whole", and most of the work is here. Keep the phone and e-ink blocks as they are.
 - **`app/src/lab/newReader/core/styles.css`**, at the margin reader's chapter sheets (`.continuous-reader .book-scroll-chapter::before / ::after`, around the comment citing rules 6.2 and 6.4).
 - **`app/src/lab/newReader/opening/`**: the opening scene draws the same board (`openingRun.ts` mentions the spine's cloth). Same materials, same timings.
-- **`docs/design/reader-redesign/DESIGN-RULES.md`**: amend 5.1 and 3.2 (leather board in every theme but e-ink; Dark gets one), and note the leather and paper grain beside the board-cloth photo note.
+- **`docs/design/reader-redesign/DESIGN-RULES.md`**: amend 5.1 and 3.2 (leather board in every theme but e-ink and Dark), and note the leather and paper grain beside the board-cloth photo note.
 
 ## Gates (must pass before it ships)
 
@@ -120,7 +120,7 @@ Not drawn: Dark and Compare. Derive them from the table above. Compare is the sa
 
 > Implement the leather-book look described in `docs/design/leather-book-2026-12-11/handoff/HANDOFF.md` (read it fully, and `docs/design/reader-redesign/DESIGN-RULES.md` 2.10, 3.1b, 3.2, 3.4, 5.1, 5.2, 6.2–6.4).
 >
-> Only the physical book changes: leather board in each book's cover colour, photographed paper grain, the turning leaf on the same paper, on the desktop spread, Compare and the margin reader, in every theme except e-ink (lines, unchanged). Dark gains a board, in the cover colour deepened, with dark paper.
+> Only the physical book changes: leather board in each book's cover colour, photographed paper grain, the turning leaf on the same paper, on the desktop spread, Compare and the margin reader, in every theme except e-ink (lines, unchanged) and Dark (no board, dark paper).
 >
 > Nothing else may change: room, chrome, panels, type, layout, motion and position logic. Phone and tablet stay pixel-identical. For the spread and Compare, draw the photographed book with `docs/design/leather-book-2026-12-11/plate/book-plate.js` and its two images (port that working reference; don't imitate the photo with CSS gradients). For the margin reader's sheet and the turning leaf, use `leather-grain.webp` and `paper-grain.webp` from the handoff folder. Load everything after `data-nr-settled`. The opening scene uses the same drawer.
 >

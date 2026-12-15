@@ -205,7 +205,7 @@ python3 swapmr2.py 29-before-margin-reader.jpg ../scroll/paper.jpg ../scroll/lea
 
 ## Handoff (`handoff/`)
 
-The owner made the leather book the default look on 11 Dec 2026. Only the physical book changes, on desktop only (spread, Compare, margin reader). Every theme keeps its own room and chrome, Dark gets dark grained paper and a board, and e-ink stays as lines. `handoff/HANDOFF.md` has the scope, the per-theme table, the gates and a ready prompt for the coding session. `leather-grain.webp` and `paper-grain.webp` are the web-ready seamless tiles; `make-tiles.py` rebuilds them.
+The owner made the leather book the default look on 11 Dec 2026. Only the physical book changes, on desktop only (spread, Compare, margin reader). Every theme keeps its own room and chrome, Dark gets dark grained paper and no board (15 Dec: boardless Dark stands), and e-ink stays as lines. `handoff/HANDOFF.md` has the scope, the per-theme table, the gates and a ready prompt for the coding session. `leather-grain.webp` and `paper-grain.webp` are the web-ready seamless tiles; `make-tiles.py` rebuilds them.
 
 ## Round 10: the green book on a neutral ground (`flat/13-flat-green-on-neutral-ddd8cd.jpg`)
 
@@ -222,7 +222,7 @@ On Anders's request (15 Dec 2026), after a screenshot of the current build: step
 - **The cast shadow is now part of the plate.** `shadow-shade.webp` is cut from the same photograph. Its reach is computed from the foot line, so its letters stay on clean room colour, and the squeezed shadow is softened so it never reads as a box.
 - **Stacks show reading progress by leaving leaves out** of the photograph, never by squeezing them.
 - **`imageSmoothingQuality = 'high'` everywhere.** Without it the leather aliases into a weave.
-- **Six covers** (`covers.json`, `covers/sheet.jpg`): Forest, Oxblood, Navy, Cognac, Black, Plum. Each is calibrated so the side boards show the chosen colour.
+- **Six covers** (`covers.json`, `covers/sheet.jpg`): Forest, Oxblood, Navy, Cognac, Black, Plum. Each is calibrated so the side boards show the chosen colour. Anders decided on 15 Dec that each book takes the nearest one; `cover-map.json` (built by `map-covers.py`) maps all 128 books.
 - **Taller book.** One number, `--nr-book-h` (H − 108 since 14 Dec). `?band=` previews other heights, and the plate follows by itself.
 - **Chat dock, as production lays it out.** Anders confirmed production's layout on 15 Dec with a screenshot: the book keeps its full height and narrows beside a 280 px panel in the bar's colour. The photograph is no longer squeezed with the text. During the 500 ms it moves as five strips (edges and gutter move, page middles stretch), and when it stops it is redrawn once in idle time; the swap is invisible. Every frame during the motion took ≤ 16.8 ms (`dock.js`).
 - **Board redrawn for any room (15 Dec, evening).** The leather keeps only its grain from the photograph, laid on an even light measured by distance from the edge. The felt and the photo's shadow no longer show through (the dark notch under the spine, patches in the head's dip). The stacks' grey leaf lines are lighter, and the cast shadow takes the room's colour, deepened, instead of black. After Anders's second look, the shadow is drawn from the board's own outline (no square corners, no grey band), and the top bar is the room itself (no band, no rule). Third look: a faint wide shade on the room round the book (the edge stays sharp), and the left page stack mirrors the right one (the photo's lit left edge made its leaves nearly invisible).

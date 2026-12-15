@@ -122,7 +122,7 @@ export function drawBook(canvas, plate, { pageBox, paper, coverTop, coverBottom,
     // photo's shadow squeezed into a few px did both). The first two end within about shadowReach under the foot; the
     // third is faint enough (under 1% on the room behind the foot line) to run past it.
     const r = shadowReach * dpr
-    const [shape, sx] = surface(); paint(sx, plate.board)
+    const [shape, sx] = surface(); paint(sx, board ? plate.board : plate.pages)   // boardless: the pages cast it
     const [c, x] = surface(), OFF = W + 4 * r          // draw the shape off-canvas and keep only its shadow
     const rgb = tint.match(/\d+/g).join(',')
     for (const [blur, dy, a] of [[r * .45, r * .18, .5], [r * 1.1, r * .45, .28], [r * 4, r * .5, .16]]) {
