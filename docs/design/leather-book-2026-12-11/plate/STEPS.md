@@ -32,7 +32,7 @@ The agents ported the drawer correctly. The colours of the room (#dfd8ca) and th
 | 1 | The board reads as a regular woven pattern, not leather. | `imageSmoothingQuality` is never set, so the canvas samples the shrunk leather with low quality and it aliases into a weave. | 3 |
 | 2 | The page stacks are grey mush. | `plateStackScales()` **squeezes** the stack columns (0.62 + 0.46p). Squeezed leaves blur into a grey band. | 4 |
 | 3 | The book floats; there is no real shadow. | No cast-shadow layer. Only `.nr-book::after` paints one, and it is weak. | 5 |
-| 4 | The gutter is far too dark and too wide. At its darkest it is **119/255**, against **206** in the target, and the dark band is several times wider. | Something besides the plate still paints the fold. The plate's own gutter reaches only 206. | 6 |
+| 4 | The gutter is far too dark and too wide. Its fold bottoms out at **119/255** over a band many px wide; in the target, the fold beside the spine stays at **about 200–212**, with only the 1 px spine line itself at about 157. | Something besides the plate still paints the fold. | 6 |
 | 5 | A pale rim runs between the board and the top of the pages. | Same cause as 4: a leftover layer (an old border, inset shadow or `.nr-cloth` edge). | 6 |
 | 6 | The board is #243d30 (cooler and lighter) against the photo's #27372c. | The board colour comes from `cloth.json`, which was picked for flat cloth, not for this leather. | 7 |
 | 7 | With chat open, the photo would be squeezed sideways. | `nrBookDock.ts` applies `scaleX(s)` to the page wrap, and the canvas is inside it. The leather edges thin, the grain stretches and the stacks narrow. | 9 |
@@ -83,7 +83,9 @@ The page edges stay where the app puts them. Each half has one stretched run, th
 1. Open the spread at 1440×900 and in DevTools set `.nr-book-plate { visibility: hidden }`. Whatever still shows a gutter or a rim is the culprit.
 2. Toggle `display: none` on the candidates until both are gone: `.nr-page-shade`, `.nr-block`, `.nr-cloth`, `.nr-page` backgrounds and box-shadows, `.lab-book-columns::after`, any `::before`/`::after` on `.lab-page-wrap`, and the leaf-turn layer at rest.
 3. Hide it under `.nr-book[data-nr-plate="ready"]`, next to the existing rules in `realism/styles.css` around lines 436–505.
-4. Check: with the canvas visible, the gutter's darkest column should measure about 206/255 in the Book theme.
+4. Check, with the canvas visible, in the Book theme at 1440×900: the 1 px spine line is about 157–165/255, and the fold on either side of it about 200–218. Anything darker than about 190 wider than 2 px means a second painter is still there. (Measured on `45-book-forest-1440.jpg`: spine 157, fold 201–212.)
+
+**Step 6b. Keep the page-turn tabs off the leather.** The plate's board stands outside the page box, unlike the old CSS book: about `0.0224 × h` on the left and `0.025 × h` on the right (≈ 18 and 20 px at h 792). Today's tabs at `--nr-book-x − 17px` therefore sit on the board and the right stack. Place each tab so its inner edge stands at least 6 px outside the leather: left tab's right edge ≤ `--nr-book-x − 0.0224·h − 6px`, mirrored on the right. When chat is open, the right tab has no room between the book and the panel (28 px gap, 20 px of board), so stand it on the panel's left edge instead of on the book.
 
 ---
 
@@ -179,7 +181,7 @@ The gap stays 28 as in production. The board and its shadow stand about 15 px ou
 
 ## 6. Checks before you call it done (step 10)
 
-1. **Pictures.** Book, Light, White and Dark at 1280×800, 1440×900 and 1920×1080, next to `45`–`51` here. The leather must read as leather at 100% zoom (no weave), the stacks as separate leaves, and the gutter's darkest column about 206/255 in Book.
+1. **Pictures.** Book, Light, White and Dark at 1280×800, 1440×900 and 1920×1080, next to `45`–`51` here. The leather must read as leather at 100% zoom (no weave), the stacks as separate leaves, the gutter as in step 6's check (spine line ≈ 157–165, fold ≈ 200–218 in Book), and the page-turn tabs clear of the leather (step 6b).
 2. **Rule 2.10.** Under the text columns the paper must stay within ±2% of `--nr-paper`. Measure the 1st and 99th percentile of luminance across a text-free strip.
 3. **Foot line.** It must reach ≥ 4.5:1 on the room, and the room behind it must equal the open room. Sample the row behind the letters: the reference gives L .689 for both.
 4. **Frame timing.**
