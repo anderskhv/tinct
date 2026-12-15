@@ -2,9 +2,9 @@
 
 ## Status
 - original-en: complete (34 units; unit 1 Introduction, units 2-34 Chapters I-XXXIII).
-- modern-en: units 1-32 done (Introduction, through Chapter XXXI). Next: unit 33.
+- modern-en: units 1-33 done (Introduction, through Chapter XXXII). Next: unit 34.
 - modern-da, onboarding, taxonomy.md, INTEGRATION.md: not started.
-- Latest gate (units 1-32): PASS, 0.679 weighted; see review/gate-units-1-32.txt.
+- Latest gate (units 1-33): PASS, 0.682 weighted; see review/gate-units-1-33.txt.
 - Parts: parts/modern-en.NN.json, NN = unit number. Paragraph counts match the source exactly.
 
 ## Needs a human pass
@@ -31,3 +31,4 @@ None so far. (No passage has been halted since the first stop at Chapter IV; Cha
 - Chapter XXIX (the Delaware council, the shooting contest, Magua's and Tamenund's speeches, Cora's plea) kept as Cooper wrote it, phrasing modernised only. Magua's racial legend, Tamenund's remarks on the pale faces, 'red-skin' and 'savage' stay in character voice. Source paragraph 83 (Tamenund's reply) is run on in the original; kept as is.
 - Chapter XXX (Uncas's trial and the tortoise, Tamenund's judgment, Cora given to Magua, Hawkeye's offer) kept as Cooper wrote it, phrasing modernised only. 'Red-skin', 'squaw', 'savage' and the threat of torture by fire stay as in the original; Hawkeye's dialect flattened only lightly.
 - Chapter XXXI (the Delaware war dance, the boy and the rifles, the battle plan) kept as Cooper wrote it, phrasing modernised only. Scalping and 'savage' stay as in the original; Uncas's war song and Hawkeye's 'non-compossers' kept.
+- Chapter XXXII (the battle, the cave, the deaths of Cora, Uncas and Magua) kept as Cooper wrote it, phrasing modernised only. Violence, 'savage' and 'squaw' stay as in the original. Nothing was halted.
