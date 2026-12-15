@@ -6,7 +6,7 @@ Updated 15 Dec 2026. Request: issue #1079. Branch `claude/issue-1079-20261215-15
 | --- | --- |
 | `SOURCE.md`, `raw.txt` | Done. Gutenberg #77, Title/Author validated, SHA-256 recorded. |
 | `editions/…-original-en.json` | Done. 22 units (Preface = chapter 1, Hawthorne's I–XXI = chapters 2–22), 937 paragraphs, 103,015 words. |
-| `modern-en` | **11 of 22 units written** (unit 11, chapter X, gate 0.527 PASS) by hand as `parts/en/NN*.json` (Preface and chapters I–IX). Gate on units 1–9: PASS, weighted similarity 0.680; units 8–10: PASS, 0.584 (limit 0.75), 0 light/mechanical, 0 identical long paragraphs; units 8 and 9 score 0.585 and 0.554. Next: chapter XI "The Arched Window" (unit 12). |
+| `modern-en` | **12 of 22 units written** (unit 11 gate 0.527, unit 12 gate 0.604, both PASS) by hand as `parts/en/NN*.json` (Preface and chapters I–IX). Gate on units 1–9: PASS, weighted similarity 0.680; units 8–10: PASS, 0.584 (limit 0.75), 0 light/mechanical, 0 identical long paragraphs; units 8 and 9 score 0.585 and 0.554. Next: chapter XII "The Daguerreotypist" (unit 13). |
 | merged `modern-en` edition file | Not yet built. It is assembled from `parts/en/` once all 22 units exist, then the whole-book gate runs. Not committed while partial. |
 | `modern-da` | Not started (starts after modern-en passes the whole-book gate). |
 | Onboarding, introduction pieces, primer, Danish extras | Not started. |
