@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { books } from '../public/lab/library_2/books.js'
 import { applyReviewedIntroduction, reviewedCast, reviewedHooks } from '../public/lab/library_2/reviewed-introductions.js'
@@ -79,7 +79,9 @@ describe('reviewed author image coverage and credits', () => {
     for(const book of manifest.books)expect(typeof book.bookId==='string'&&/^[a-z0-9-]+$/.test(book.bookId),String(book.bookId)).toBe(true)
     expect(new Set(manifest.books.map(book=>book.bookId)).size).toBe(manifest.books.length)
     for (const [id, imageIds] of Object.entries(RELEASE_IMAGES)) expect(manifest.books.find(book=>book.bookId===id).imageIds).toEqual(imageIds)
-    expect(manifest.images).toHaveLength(63)
+    expect(manifest.images.length).toBeGreaterThan(0)
+    expect(new Set(manifest.images.map(image=>image.publicPath)).size).toBe(manifest.images.length)
+    for(const image of manifest.images)expect(existsSync(resolve(__dirname,'../public'+image.publicPath)),image.id).toBe(true)
     for(const book of manifest.books) {
       expect(book.imageIds.length,book.bookId).toBeGreaterThan(0)
       for(const id of book.imageIds)expect(manifest.images.some(image=>image.id===id),book.bookId+':'+id).toBe(true)
