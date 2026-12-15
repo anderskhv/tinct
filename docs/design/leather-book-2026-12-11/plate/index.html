@@ -43,19 +43,28 @@ body { background: var(--room); color: var(--ink); font-family: system-ui, sans-
 .page p { margin: 0; text-align: justify; hyphens: auto; }
 .page p.v { text-indent: 1em; }
 
-/* the chat panel: 280 px at the window's right under the bar (nrBookDock.ts), same 500 ms and curve as the book */
-:root { --panel: #f3efe6; --rule: rgba(0,0,0,.1); }
-:root[data-theme="light"] { --panel: #fbf9f4; } :root[data-theme="white"] { --panel: #f7f7f5; }
-:root[data-theme="dark"] { --panel: #18191c; --rule: rgba(255,255,255,.09); }
-.chat { position: fixed; top: 56px; right: 0; bottom: 0; width: 280px; box-sizing: border-box; padding: 18px 18px 16px;
-  background: var(--panel); border-left: 1px solid var(--rule); display: flex; flex-direction: column; gap: 12px;
-  transform: translateX(100%); transition: transform 500ms cubic-bezier(.22,.8,.24,1); z-index: 3; font-size: 14px; }
+/* the chat panel, as production draws it (owner's screenshot, 15 Dec 2026): 280 px at the window's right under the bar,
+   the bar's own colour (DESIGN-RULES 9.2c), a hairline at its left; the question in an italic bubble, the answer in the
+   book face, the field at the foot. Same 500 ms and curve as the book. */
+:root { --panel: #e7e2d6; --rule: rgba(60,50,30,.13); --bubble: #dad3c8; --field: #f5f3e8; --mark: #a3493b; }
+:root[data-theme="light"] { --panel: #efebe2; --bubble: #e2dccf; --field: #faf8f3; }
+:root[data-theme="white"] { --panel: #f3f3f1; --bubble: #e6e6e3; --field: #ffffff; }
+:root[data-theme="dark"] { --panel: #18191c; --rule: rgba(255,255,255,.09); --bubble: #26272b; --field: #1e1f23; --mark: #c46a5a; }
+.bar { background: var(--panel); border-bottom: 1px solid var(--rule); box-sizing: border-box; z-index: 4; }
+.chat { position: fixed; top: 56px; right: 0; bottom: 0; width: 280px; box-sizing: border-box; padding: 22px 18px 16px 24px;
+  background: var(--panel); border-left: 1px solid var(--rule); display: flex; flex-direction: column; gap: 18px;
+  font-family: 'EB Garamond', serif; transform: translateX(100%); transition: transform 500ms cubic-bezier(.22,.8,.24,1); z-index: 3; }
 :root[data-chat="1"] .chat { transform: none; }
-.chat h2 { margin: 0; font-size: 14px; font-weight: 600; }
-.chat .q { align-self: flex-end; max-width: 85%; background: rgba(31,74,92,.1); padding: 8px 11px; border-radius: 12px; line-height: 1.4; }
-.chat .a { line-height: 1.5; color: var(--ink); }
-.chat input { margin-top: auto; font: inherit; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--rule); background: transparent; color: var(--ink); }
+.chat header { display: flex; align-items: center; gap: 8px; font-size: 17px; color: var(--meta); }
+.chat header .mark { color: var(--mark); font-size: 13px; }
+.chat header .x { margin-left: auto; font-size: 18px; color: var(--meta); cursor: pointer; }
+.chat .q { align-self: flex-end; max-width: 86%; background: var(--bubble); padding: 10px 14px; border-radius: 14px; font-style: italic; font-size: 15.5px; line-height: 1.45; }
+.chat .a { font-size: 15.5px; line-height: 1.5; }
+.chat .field { margin-top: auto; display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 12px 0 16px; border-radius: 21px;
+  border: 1px solid var(--rule); background: var(--field); color: var(--meta); font-style: italic; font-size: 15px; }
+.chat .field span { flex: 1; } .chat .field svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; }
 @media (prefers-reduced-motion: reduce) { .chat { transition: none; } }
+.text { position: absolute; inset: 0; }
 .tools button { font: inherit; padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(128,128,128,.4); background: rgba(255,255,255,.7); }
 .tools { position: fixed; left: 12px; bottom: 10px; display: flex; gap: 6px; font-size: 12px; z-index: 5; }
 .tools select { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid rgba(128,128,128,.4); background: rgba(255,255,255,.7); }
@@ -65,6 +74,7 @@ body { background: var(--room); color: var(--ink); font-family: system-ui, sans-
 <div class="bar"><b>Romeo and Juliet</b><i>Act 1 · Scene 4</i></div>
 <div class="book" id="book">
   <canvas class="plate" id="plate"></canvas>
+  <div class="text" id="text">
   <div class="page l">
     <div class="rh">Original</div>
     <p>You are a lover, borrow Cupid’s wings, And soar with them above a common bound.</p>
@@ -92,13 +102,17 @@ body { background: var(--room); color: var(--ink); font-family: system-ui, sans-
     <p class="v">If love plays rough with you, play rough with love. If it pricks you, give it a prick back and beat it down. Give me a mask for my face. [<i>He puts it on.</i>]</p>
     <div class="fo">16</div>
   </div>
+  </div>
 </div>
 <div class="foot" id="foot">14% of scene</div>
 <aside class="chat" aria-label="Chat">
-  <h2>Chat · Act 1, Scene 4</h2>
-  <div class="q">Why does Romeo keep saying he can’t soar?</div>
-  <div class="a">He is turning Mercutio’s joke back on him: Cupid’s wings can’t lift a man already pierced by Cupid’s arrow. His love for Rosaline weighs him down.</div>
-  <input placeholder="Ask about this page">
+  <header><span class="mark">∴</span>Chat<span class="x" id="chatX" aria-label="Close">×</span></header>
+  <div class="q">What does Romeo mean by “I cannot bound a pitch above dull woe”?</div>
+  <div class="a">A <i>pitch</i> is the highest point a falcon climbs to. Mercutio tells him to soar; Romeo answers that love’s arrow has pinned him down, and his sadness is too heavy to rise above.</div>
+  <div class="field"><span>Ask about this scene…</span>
+    <svg viewBox="0 0 16 16"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5"/><path d="M3 8a5 5 0 0 0 10 0M8 13v2"/></svg>
+    <svg viewBox="0 0 16 16"><path d="M3 6v4M6 4v8M9 5.5v5M12 7v2"/></svg>
+    <svg viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg></div>
 </aside>
 <div class="tools">
   <button id="chatBtn" type="button">Chat</button>
@@ -128,26 +142,30 @@ const autoReach = (h) => { const [, gy0, , gy1] = plate.geo.pages; return Math.m
 const reachParam = q.get('reach')
 // Dark deepens the cover colour (about 60% of it, mixed with black).
 const deepen = (hex) => '#' + hex.slice(1).match(/../g).map((h) => Math.round(parseInt(h, 16) * .6).toString(16).padStart(2, '0')).join('')
-let dockScale = 1   // the book's scale beside the chat; the plate is drawn for the size it is shown at
-function draw() {
+// beside the chat: the page box keeps its height, narrows by s and slides by dx (dock.js); the plate is drawn for it
+const dockState = { s: 1, dx: 0, drawn: { s: 1, dx: 0 } }
+const book = document.getElementById('book'), canvas = document.getElementById('plate'), foot = document.getElementById('foot')
+const pageBoxAt = (s, dx) => ({ x: 160 + dx, y: 160, w: book.clientWidth * s, h: book.clientHeight })
+function draw(s = dockState.drawn.s, dx = dockState.drawn.dx) {
   root.dataset.theme = theme.value
-  const css = getComputedStyle(root), book = document.getElementById('book'), canvas = document.getElementById('plate')
+  const css = getComputedStyle(root)
   let [top, bottom] = cover.value.split(',')
   if (theme.value === 'dark') { top = deepen(top); bottom = deepen(bottom) }
   const shadowReach = reachParam === 'photo' ? undefined : reachParam ? +reachParam : autoReach(book.clientHeight)
-  drawBook(canvas, plate, { pageBox: { x: 160, y: 160, w: book.clientWidth, h: book.clientHeight }, paper: css.getPropertyValue('--paper').trim(), coverTop: top, coverBottom: bottom, progress, shadowReach, dpr: devicePixelRatio * dockScale })
-  document.getElementById('foot').style.top = (book.offsetTop + book.clientHeight + FOOT_GAP) + 'px'
+  drawBook(canvas, plate, { pageBox: pageBoxAt(s, dx), paper: css.getPropertyValue('--paper').trim(), coverTop: top, coverBottom: bottom, progress, shadowReach })
+  foot.style.top = (book.offsetTop + book.clientHeight + FOOT_GAP) + 'px'
   document.body.dataset.ready = '1'
 }
-const foot = document.getElementById('foot')
 const dock = (open, reduced) => {
   root.dataset.chat = open ? '1' : ''
-  return setDock(document.getElementById('book'), open, { followers: [{ el: foot }], reduced, redraw: (s) => { dockScale = s; draw() } })
+  return setDock(dockState, open, { book, text: document.getElementById('text'), blocks: [...book.querySelectorAll('.page > *')],
+    canvas, plate, pageBoxAt, draw, progress, followers: [foot], reduced })
 }
 document.getElementById('chatBtn').onclick = () => dock(root.dataset.chat !== '1')
-theme.onchange = cover.onchange = draw
-// a resize while docked: draw for the resting size, then dock again at once (no motion)
-addEventListener('resize', () => { dockScale = 1; draw(); if (root.dataset.chat === '1') dock(true, true) })
+document.getElementById('chatX').onclick = () => dock(false)
+theme.onchange = cover.onchange = () => draw()
+// a resize while docked: dock again at once for the new window (no motion), which redraws the plate
+addEventListener('resize', () => { if (root.dataset.chat === '1') dock(true, true); else draw() })
 await document.fonts.ready
 draw()
 if (q.get('chat') === '1') dock(true, true)

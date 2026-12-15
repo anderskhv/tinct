@@ -14,23 +14,12 @@ export async function loadPlate(base) {
   return { geo, pages, board, shadow }
 }
 
-// canvas: covers the book with room to spare on every side: at least geo.shadowPad × scale (about 140 CSS px on a
-//   755 px-high page), or the shadow is cut off. Its parent must not clip it (no overflow: hidden).
-// pageBox: the app's page block, both pages, in CSS px relative to the canvas's top-left ({ x, y, w, h }).
-// paper: the theme's paper colour. coverTop / coverBottom: the book's leather colour (covers.json or cloth.json).
-// progress (optional, 0…1): how far into the book. Shows fewer leaves in the left stack at the start and fewer in the
-//   right stack at the end, by leaving leaves out of the photo (cropping), never by squeezing it.
-// board (default true): false draws no board (a boardless Dark). shadow (default 1): strength of the cast shadow.
-// shadowReach (CSS px, optional): squeezes the shadow into this distance from the board, same depth at the edge.
-//   The photo's shadow runs ~140 px under the foot; the app's foot line stands 26 px under the book, so use ~22.
-export function drawBook(canvas, plate, { pageBox, paper, coverTop, coverBottom, progress, board = true, shadow = 1, shadowReach, dpr = window.devicePixelRatio || 1 }) {
-  const { geo } = plate
+// The drawing's columns, in device px, exactly as drawBook places them (one function for both, so they agree to the
+// pixel). Each half has one stretched run: the plain middle of the page; everything else keeps its size.
+function layout(geo, pageBox, progress, dpr) {
   const [gx0, gy0, gx1, gy1] = geo.pages
   const [GW, GH] = geo.size
-  const PAD = geo.shadowPad || 0
   const s = pageBox.h / (gy1 - gy0) * dpr                     // device px per image px
-  const W = Math.round(canvas.clientWidth * dpr), H = Math.round(canvas.clientHeight * dpr)
-  canvas.width = W; canvas.height = H
   const X = (v) => Math.round(v * dpr), S = (v) => Math.round(v * s)
   const top = X(pageBox.y) - S(gy0), bottom = X(pageBox.y + pageBox.h) + S(GH - gy1)
   const mid = X(pageBox.x + pageBox.w / 2)
@@ -40,7 +29,7 @@ export function drawBook(canvas, plate, { pageBox, paper, coverTop, coverBottom,
   const cutL = p == null ? 0 : Math.round((L1 - L0) * .7 * (1 - p))
   const cutR = p == null ? 0 : Math.round((R1 - R0) * .7 * p)
   const left = X(pageBox.x) - S(gx0), right = X(pageBox.x + pageBox.w) + S(GW - gx1)
-  const { outer, inner, top: t, bottom: b } = geo.insets, sp = geo.spine
+  const { outer, inner } = geo.insets, sp = geo.spine
   // Source columns → destination columns, per half. A cut drops leaves from inside the stack: the board moves in by
   // their width and the page edge stays where the app puts it. Only the third run of each half stretches.
   const Lx = left + S(cutL), Rx = right - S(cutR)
@@ -56,6 +45,33 @@ export function drawBook(canvas, plate, { pageBox, paper, coverTop, coverBottom,
     [GW - outer, R1 - cutR, r3, Rx - S(GW - R1)],     // right margin and stack (less the cut)
     [R1, GW, Rx - S(GW - R1), Rx],                    // right board edge
   ]
+  return { GW, GH, X, S, top, bottom, Lx, Rx, columns, strips: [l2, mid - S(inner), mid + S(inner), r3] }
+}
+
+// Where the drawn book may stretch, in CSS px from the canvas's left: [a, b, c, d]. Between a and b, and between c and
+// d, lies the plain middle of each page (the only runs drawBook stretches); outside them the board edges, stacks, margin
+// and gutter keep their size. Used to narrow or widen the book smoothly (dock.js) without redrawing it every frame.
+// Pass the same progress and dpr the drawing was (or will be) made with.
+export function plateStrips(plate, pageBox, { progress, dpr = window.devicePixelRatio || 1 } = {}) {
+  return layout(plate.geo, pageBox, progress, dpr).strips.map((v) => v / dpr)
+}
+
+// canvas: covers the book with room to spare on every side: at least geo.shadowPad × scale (about 140 CSS px on a
+//   755 px-high page), or the shadow is cut off. Its parent must not clip it (no overflow: hidden).
+// pageBox: the app's page block, both pages, in CSS px relative to the canvas's top-left ({ x, y, w, h }).
+// paper: the theme's paper colour. coverTop / coverBottom: the book's leather colour (covers.json or cloth.json).
+// progress (optional, 0…1): how far into the book. Shows fewer leaves in the left stack at the start and fewer in the
+//   right stack at the end, by leaving leaves out of the photo (cropping), never by squeezing it.
+// board (default true): false draws no board (a boardless Dark). shadow (default 1): strength of the cast shadow.
+// shadowReach (CSS px, optional): squeezes the shadow into this distance from the board, same depth at the edge.
+//   The photo's shadow runs ~140 px under the foot; the app's foot line stands 26 px under the book, so use ~22.
+export function drawBook(canvas, plate, { pageBox, paper, coverTop, coverBottom, progress, board = true, shadow = 1, shadowReach, dpr = window.devicePixelRatio || 1 }) {
+  const { geo } = plate
+  const PAD = geo.shadowPad || 0
+  const W = Math.round(canvas.clientWidth * dpr), H = Math.round(canvas.clientHeight * dpr)
+  canvas.width = W; canvas.height = H
+  const { GW, GH, X, S, top, bottom, Lx, Rx, columns } = layout(geo, pageBox, progress, dpr)
+  const { top: t, bottom: b } = geo.insets
   const paint = (ctx, img, pad = 0) => {
     const P = pad ? (shadowReach == null ? S(pad) : Math.min(S(pad), X(shadowReach))) : 0
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'   // without it the leather shimmers into a weave

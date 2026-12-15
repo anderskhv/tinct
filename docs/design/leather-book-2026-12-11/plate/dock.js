@@ -1,57 +1,109 @@
-// The book beside the chat panel. When chat opens on the right, the whole book (plate canvas, pages, text, running
-// heads, folios) shrinks UNIFORMLY and slides into the room left of the panel; the line under the book follows.
+// The book beside the chat panel, as production does it (core/nrBookDock.ts, DESIGN-RULES 10.4a, owner 11 Dec 2026,
+// confirmed 15 Dec with a screenshot): chat slides in at the window's right, 280 px wide, and in the same 500 ms the
+// book keeps its full height and narrows into the room that is left, its left page edge 28 px from the window.
 //
-// Why uniform and not sideways (scaleX): the book is a photograph. Squeezed sideways, its leather edges get thinner,
-// the grain stretches, the stacks narrow and the letters go thin, and every fix for that (stand-in lines, redraws per
-// frame) costs work and frames. A uniform scale is one compositor transform: nothing is laid out again (no page, line
-// or reading place can move), clicks, selection and highlights keep working, and it runs at full frame rate.
+// The text does what production's does: the text layer is squeezed sideways by s and every block is squeezed upright
+// by the same s about its own middle, so the letters keep their shape and nothing is laid out again. (Production does
+// this per line with stand-in lines; this reference does it per block, which is close enough to show the motion.)
 //
-// Only transforms change during the 500 ms. The plate is redrawn ONCE, after the book has stopped, at the size it is
-// now shown (devicePixelRatio × scale), so the leather is pixel-sharp at rest; it is never redrawn during the motion.
+// The photographed book must NOT be squeezed with the text: its leather edges would thin, its stacks narrow and its
+// grain stretch. It is narrowed the way drawBook itself narrows it, in five strips: the left edge (board, stack,
+// margin), the left page middle, the gutter, the right page middle and the right edge. During the motion the strips
+// are copies of the resting plate, moved and stretched by transforms only (the two page middles stretch, the other
+// three only move), so the motion runs on the compositor. When the book has stopped, the plate is redrawn once, in
+// idle time, at its new width, and replaces the strips in the same task. Nothing about the book's look changes at
+// the swap: the redraw stretches exactly the same runs.
 
-// gap: room between the PAGE BOX and the window edge / the panel. The board, stacks and shadow stand ~15 px outside the
-// page box, so production's 28 leaves the leather almost touching the panel; 44 leaves ~29 px of room either side.
-export const DOCK = { panel: 280, gap: 44, ms: 500, ease: 'cubic-bezier(.22,.8,.24,1)', min: .6 }
+import { plateStrips } from './book-plate.js'
 
-// Pure: where the book stands beside an open panel. box = the book's resting box in window px { left, top, w, h }.
-// Returns the uniform scale s and the slide (dx, dy) for `transform: translate(dx, dy) scale(s)` with origin 0 0:
-// the book is centred in the room left of the panel and keeps its middle line, so the room above and below it
-// stays equal. s never goes above 1 (a wide window keeps the book as it is) or below `min`.
-export function dockGeometry(box, windowW, o = DOCK) {
+export const DOCK = { panel: 280, gap: 28, ms: 500, ease: 'cubic-bezier(.22,.8,.24,1)' }
+
+// Pure, same as production's nrDockGeometry: the scale of the page block's width and its slide.
+export function dockGeometry(left, width, windowW, o = DOCK) {
   const room = windowW - o.panel - 2 * o.gap
-  const s = Math.max(o.min, Math.min(1, room / box.w))
-  const left = (windowW - o.panel - box.w * s) / 2
-  const top = box.top + (box.h - box.h * s) / 2
-  return { s, dx: left - box.left, dy: top - box.top }
+  return { s: Math.max(.4, Math.min(1, room / width)), dx: o.gap - left }
 }
 
-// Opens or closes the dock. book: the element holding the plate canvas and the pages (it must not be the element
-// whose size the plate drawer reads from, or that size must be read untransformed: clientWidth/clientHeight are).
-// followers: elements that move with the book's foot (the progress line), each { el, at: 'foot' }.
-// redraw(scale): called once when the book has come to rest, to redraw the plate for that scale.
-export function setDock(book, open, { followers = [], redraw, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
-  const box = { left: book.offsetLeft, top: book.offsetTop, w: book.offsetWidth, h: book.offsetHeight }
-  const { s, dx, dy } = open ? dockGeometry(box, innerWidth) : { s: 1, dx: 0, dy: 0 }
-  const moving = [book, ...followers.map((f) => f.el)]
+// Pure: where the five strips of the plate stand, from one page box to another (CSS px from the canvas's left).
+// Returns [x0, x1, y0, y1] per strip: the strip [x0, x1] of the resting canvas is drawn at [y0, y1].
+export function stripMoves(plate, fromBox, toBox, canvasWidth, opts = {}, overlap = 2) {
+  const a = [0, ...plateStrips(plate, fromBox, opts), canvasWidth]
+  const m = plateStrips(plate, toBox, opts)
+  const b = [m[0] - (a[1] - a[0]), ...m, m[3] + (a[5] - a[4])]      // the outer strips only move
+  return [0, 1, 2, 3, 4].map((i) => {
+    const k = (b[i + 1] - b[i]) / (a[i + 1] - a[i])
+    const o = i % 2 ? overlap : 0                                    // page middles overlap their neighbours: no seam
+    const x0 = Math.max(0, a[i] - o), x1 = Math.min(canvasWidth, a[i + 1] + o)
+    return [x0, x1, b[i] + (x0 - a[i]) * k, b[i] + (x1 - a[i]) * k]
+  })
+}
+
+// state: { s, dx } where the book is going, { drawn } what the canvas shows (both updated). book: the page block (its box is the resting page box). text: the layer holding both
+// pages' text. blocks: text blocks squeezed upright (paragraphs, speaker names, running heads, folios).
+// canvas: the plate canvas; pageBoxAt(s, dx): the page box drawBook takes for that state (canvas px).
+// draw(s, dx): redraws the plate for that state; progress: the same progress the plate is drawn with. followers: elements kept centred under the book (the foot line).
+export function setDock(state, open, { book, text, blocks, canvas, plate, pageBoxAt, draw, progress, followers = [], reduced = matchMedia('(prefers-reduced-motion: reduce)').matches }) {
+  const from = state.drawn || { s: 1, dx: 0 }                        // what the canvas shows now
+  const to = open ? dockGeometry(book.offsetLeft, book.offsetWidth, innerWidth) : { s: 1, dx: 0 }
+  Object.assign(state, to)
   const t = reduced ? 'none' : `transform ${DOCK.ms}ms ${DOCK.ease}`
-  for (const el of moving) { el.style.transition = t; el.style.willChange = 'transform' }
-  book.style.transformOrigin = '0 0'
-  book.style.transform = open ? `translate(${dx}px, ${dy}px) scale(${s})` : ''
-  // the foot line: keeps its own size, stays centred under the book and the same distance under its foot
-  const footShift = (box.h * s + dy) - box.h
-  const centreShift = dx + box.w * s / 2 - box.w / 2
-  for (const f of followers) f.el.style.transform = open ? `translate(${centreShift}px, ${footShift}px)` : ''
-  const settle = () => {
-    for (const el of moving) { el.style.willChange = ''; el.style.transition = '' }  // text re-rasterises sharp
-    // The redraw is the one heavy step (~100 ms in software Chromium): give it an idle moment so it never shares a
-    // frame with the last of the motion (the book's or the panel's).
-    const later = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 300 }) : (f) => setTimeout(f, 120)
-    if (redraw) later(() => redraw(s))
+  const w = book.offsetWidth
+  const resting = to.s === 1 && to.dx === 0
+
+  // the text: squeezed sideways, every block upright again (letters keep their shape)
+  text.style.transformOrigin = '0 0'
+  for (const el of [text, ...blocks, ...followers]) { el.style.transition = t; el.style.willChange = 'transform' }
+  text.style.transform = resting ? '' : `translateX(${to.dx}px) scaleX(${to.s})`
+  for (const el of blocks) el.style.transform = resting ? '' : `scaleY(${to.s})`
+  for (const el of followers) el.style.transform = resting ? '' : `translateX(${to.dx + w * (to.s - 1) / 2}px)`
+
+  // the plate: five strips cut from the resting canvas, moved and stretched to where the new drawing will put them
+  document.querySelectorAll('.plate-strip').forEach((el) => el.remove())
+  const strips = []
+  if (!reduced) {
+    const ratio = canvas.width / canvas.clientWidth
+    const moves = stripMoves(plate, pageBoxAt(from.s, from.dx), pageBoxAt(to.s, to.dx), canvas.clientWidth, { progress, dpr: ratio })
+    moves.forEach(([x0, x1], i) => {
+      const strip = document.createElement('canvas')
+      strip.className = canvas.className + ' plate-strip'
+      strip.width = Math.max(1, Math.round((x1 - x0) * ratio)); strip.height = canvas.height
+      const sx = strip.getContext('2d')
+      sx.drawImage(canvas, Math.round(x0 * ratio), 0, strip.width, canvas.height, 0, 0, strip.width, canvas.height)
+      if (i % 2) {
+        // keep the overlap only where the book is opaque (board and pages): in the shadow above and below it the two
+        // strips would lay the see-through shadow twice and draw a dark tick, so there they only meet
+        const [, gy0, , gy1] = plate.geo.pages, box = pageBoxAt(from.s, from.dx), k = box.h / (gy1 - gy0)
+        const y0 = Math.ceil((box.y - gy0 * k) * ratio) + 1, y1 = Math.floor((box.y + box.h + (plate.geo.size[1] - gy1) * k) * ratio) - 1
+        const ov = Math.round(2 * ratio)
+        for (const x of [0, strip.width - ov]) { sx.clearRect(x, 0, ov, y0); sx.clearRect(x, y1, ov, canvas.height - y1) }
+      }
+      Object.assign(strip.style, { left: `calc(${getComputedStyle(canvas).left} + ${x0}px)`, width: `${x1 - x0}px`, transformOrigin: '0 0', zIndex: i % 2 ? '-2' : '-1' })
+      canvas.after(strip); strips.push(strip)
+    })
+    canvas.style.visibility = 'hidden'
+    strips[0].getBoundingClientRect()                                // commit the start before the transition
+    moves.forEach(([x0, x1, y0, y1], i) => {
+      strips[i].style.transition = t
+      strips[i].style.transform = `translateX(${y0 - x0}px) scaleX(${(y1 - y0) / (x1 - x0)})`
+    })
   }
-  if (reduced) { settle(); return s }
+
+  const settle = () => {
+    for (const el of [text, ...blocks, ...followers]) { el.style.willChange = ''; el.style.transition = '' }
+    // the one heavy step (~100 ms in software Chromium): in idle time, never in a frame of the motion
+    const later = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 300 }) : (f) => setTimeout(f, 120)
+    const run = () => {
+      if (state.s !== to.s || state.dx !== to.dx) return             // a newer dock took over
+      draw(to.s, to.dx); state.drawn = { ...to }
+      canvas.style.visibility = ''
+      for (const strip of strips) strip.remove()                     // same task as the redraw: no frame between
+    }
+    if (reduced) run(); else later(run)
+  }
+  if (reduced) { settle(); return to }
   let done = false
-  const end = (e) => { if (e && (e.target !== book || e.propertyName !== 'transform')) return; if (done) return; done = true; book.removeEventListener('transitionend', end); settle() }
-  book.addEventListener('transitionend', end)
-  setTimeout(end, DOCK.ms + 80)   // a transition that never ran (same value) sends no transitionend
-  return s
+  const end = (e) => { if (e && (e.target !== text || e.propertyName !== 'transform')) return; if (done) return; done = true; text.removeEventListener('transitionend', end); settle() }
+  text.addEventListener('transitionend', end)
+  setTimeout(end, DOCK.ms + 80)
+  return to
 }

@@ -224,8 +224,8 @@ On Anders's request (15 Dec 2026), after a screenshot of the current build: step
 - **`imageSmoothingQuality = 'high'` everywhere.** Without it the leather aliases into a weave.
 - **Six covers** (`covers.json`, `covers/sheet.jpg`): Forest, Oxblood, Navy, Cognac, Black, Plum. Each is calibrated so the side boards show the chosen colour.
 - **Taller book.** One number, `--nr-book-h` (H − 108 since 14 Dec). `?band=` previews other heights, and the plate follows by itself.
-- **Chat dock.** The book shrinks uniformly and slides left over the same 500 ms as the panel (`dock.js`), with one plate redraw at rest. Every frame during the motion took ≤ 16.8 ms. This differs from 10.4a's full-height sideways squeeze, so it needs Anders's OK.
-- **Measured faults in the current build:** weave-like board, squeezed grey stacks, no cast shadow, gutter 119/255 against 206, a pale rim under the head, a cooler board colour, and the dock squeezing the photo sideways.
+- **Chat dock, as production lays it out.** Anders confirmed production's layout on 15 Dec with a screenshot: the book keeps its full height and narrows beside a 280 px panel in the bar's colour. The photograph is no longer squeezed with the text. During the 500 ms it moves as five strips (edges and gutter move, page middles stretch), and when it stops it is redrawn once in idle time; the swap is invisible. Every frame during the motion took ≤ 16.8 ms (`dock.js`).
+- **Measured faults in the current build:** weave-like board, squeezed grey stacks, no cast shadow, gutter 119/255 against 206, a pale rim under the head, and a cooler board colour. With chat open, the photo would also be squeezed sideways.
 
 ![Book, Forest](plate/45-book-forest-1440.jpg)
 ![Chat open](plate/49-chat-book-forest-1440.jpg)

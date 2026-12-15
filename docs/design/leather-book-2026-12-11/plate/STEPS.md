@@ -6,14 +6,14 @@ For the coding agent. This is a design handoff. Building it is a coding task tha
 
 - `index.html?cover=forest&room=ddd8cd&progress=0.35`: the target
 - `…&theme=dark&cover=navy`: Dark
-- `…&chat=1`: the book beside the chat panel. The **Chat** button bottom left animates it.
+- `…&chat=1`: the book beside the chat panel, laid out as production does it. The **Chat** button bottom left animates it.
 
 Every number below was measured on the reference or on Anders's screenshot of the current build (the Bible, Proverbs 29, 2000×1250).
 
 | File | What it is |
 |---|---|
 | `book-plate.js` | The drawer: `loadPlate(base)` and `drawBook(canvas, plate, opts)`. About 100 lines, no dependencies. Production's `realism/bookPlate.ts` is a port of an older version. |
-| `dock.js` | The book beside the chat: `dockGeometry()` (pure) and `setDock()`. |
+| `dock.js` | The book beside the chat, as production lays it out: `dockGeometry()`, `stripMoves()` (both pure) and `setDock()`. |
 | `plate.json` | Geometry of the images. New keys: `shadowPad` (240) and `stacks` (the leaf columns). |
 | `pages-shade.webp`, `board-shade.webp` | Unchanged from before. |
 | `shadow-shade.webp` (41 KB) | **New.** The book's own cast shadow, cut from the same photograph: black with alpha, padded 240 px on every side. |
@@ -35,7 +35,7 @@ The agents ported the drawer correctly. The colours of the room (#dfd8ca) and th
 | 4 | The gutter is far too dark and too wide. At its darkest it is **119/255**, against **206** in the target, and the dark band is several times wider. | Something besides the plate still paints the fold. The plate's own gutter reaches only 206. | 6 |
 | 5 | A pale rim runs between the board and the top of the pages. | Same cause as 4: a leftover layer (an old border, inset shadow or `.nr-cloth` edge). | 6 |
 | 6 | The board is #243d30 (cooler and lighter) against the photo's #27372c. | The board colour comes from `cloth.json`, which was picked for flat cloth, not for this leather. | 7 |
-| 7 | The chat dock squeezes the photo sideways. | `nrBookDock.ts` applies `scaleX(s)` to the page wrap, and the canvas is inside it. The leather edges thin, the grain stretches and the stacks narrow. | 9 |
+| 7 | With chat open, the photo would be squeezed sideways. | `nrBookDock.ts` applies `scaleX(s)` to the page wrap, and the canvas is inside it. The leather edges thin, the grain stretches and the stacks narrow. | 9 |
 
 Two differences between the screenshot and image 13 are **not** bugs. They are owner decisions outside "only the book changes": the picture has more room round the book, and its type is different (bolder serif, black small caps). Leave both alone.
 
@@ -135,58 +135,47 @@ After changing the height: redraw happens by itself (the ResizeObserver on `.nr-
 
 ## 5. The book beside the chat panel (step 9)
 
-**What it should do.** Chat slides in from the right: 280 px wide, under the bar, over 500 ms on `cubic-bezier(.22,.8,.24,1)`, as today. In the same 500 ms the whole book **shrinks uniformly and slides left** into the room that is left. Closing runs it back. See `53-chat-transition-strip.jpg` (closed, mid-way, open) and `49`–`51`.
+**What it should look like.** Exactly as production does it today: the screenshot Anders approved on 15 Dec, and DESIGN-RULES 10.4a.
 
-**Why uniform, not sideways.** The book is a photograph. A sideways squeeze thins the leather edges, stretches the grain, narrows the stacks and makes the letters thin, which is why the current dock needs stand-in text lines. A uniform `scale(s)` is one compositor transform, and it keeps all of this intact:
+- Chat slides in at the window's right: 280 px wide, under the bar, in the bar's own colour, over 500 ms on `cubic-bezier(.22,.8,.24,1)`.
+- In the same 500 ms the book **keeps its full height and gets narrower**, so its left page edge stands 28 px from the window.
+- The text keeps production's stand-in lines. They don't change.
 
-- no page, line or reading place moves, because nothing is laid out again;
-- selection, highlights and clicks work unchanged;
-- it runs at full frame rate. Measured on the reference at 1440×900: **every frame during the 500 ms ≤ 16.8 ms, opening and closing.**
+**The only change is the photograph.** Today it sits inside the squeezed wrap, so it gets squeezed too: the leather edges thin, the grain stretches and the stacks narrow. It must narrow the way the drawer itself narrows a book instead, with the board, stacks, margins and gutter at their true size and only the plain middle of each page narrower.
 
-**The scale at common window sizes** (gap 44 px from the page box to the window edge and to the panel):
+See:
+- `49`–`51` and `54` (the 2× version) for the open book;
+- `53-chat-transition-strip.jpg` for closed → mid-way → open.
 
-| Window | s | Book height when docked |
-|---|---|---|
-| 1280×800 | .79 | 548 px |
-| 1440×900 | .82 | 647 px |
-| 1920×1080 | .91 | 881 px |
-| ≥ 2080 wide | 1 | unchanged |
+The reference does all of this: `index.html?chat=1`, and the **Chat** button for the motion.
 
-At 1440 the text goes from 21.45 to about 17.5 px.
+**How: five strips while it moves, one redraw when it stops.** These steps live in `core/nrBookDock.ts` and `core/NrSpreadBook.tsx`.
 
-**Owner decision.** `DESIGN-RULES.md` 10.4a (11 Dec) has the book keep its full height while chat is open. Uniform scaling makes it shorter, as the table shows. Ask Anders before building it. If he wants full height kept, see *Keeping today's sideways dock* below.
+1. **Take the canvas out of the squeeze.** `.nr-book-plate` must not inherit the wrap's `scaleX`. Either move the canvas out of the page wrap into a sibling layer at the same place, or undo the squeeze on it with `transform: scaleX(1/s)` about the wrap's origin. Moving it is cleaner.
+2. **Get the strip edges.** Port `plateStrips()` from `book-plate.js`. It shares one `layout()` with `drawBook`, so its numbers match the drawing to the device pixel; keep it that way. It returns four x's that cut the plate into five strips: left edge (board, stack, margin) | left page middle | gutter | right page middle | right edge.
+3. **On open or close,** do what `setDock()` in `dock.js` does:
+   1. Copy each strip of the canvas into its own small canvas: five `drawImage`s, a few ms.
+   2. Put the strips exactly where the canvas was, and hide the canvas.
+   3. Give each strip `transform: translateX(…) scaleX(…)` to the place where the new drawing will put it (`stripMoves()` is the pure function; port it and its test). The two page middles stretch; the other three only move.
+   4. Use the same 500 ms and curve as the panel and the text.
 
-How to build it in `core/nrBookDock.ts`:
+   The motion is then transforms only, on the compositor. On the reference at 1440×900, every frame of the 500 ms took ≤ 16.8 ms, opening and closing.
+4. **Avoid seams.** The page-middle strips overlap their neighbours by 2 px, but only across the rows where the book is opaque. In the shadow above and below the book the strips only meet. Where they overlapped there, the see-through shadow was laid twice and drew a dark tick.
+5. **When it stops, redraw once in idle time and swap in the same task.** After `transitionend`, in `requestIdleCallback` (300 ms timeout):
+   1. Redraw the canvas with `pageBox` = the docked page box (same height, width × s, left moved by dx).
+   2. Show the canvas.
+   3. Remove the strips.
 
-1. **Geometry.** Replace `nrDockGeometry()` with the formula in `dock.js` → `dockGeometry()`:
-   ```ts
-   const room = windowW - panel - 2 * gap              // panel 280, gap 44 (measured from the page box)
-   const s = Math.max(.6, Math.min(1, room / box.w))
-   const left = (windowW - panel - box.w * s) / 2      // centred in the room left of the panel
-   const top = box.top + (box.h - box.h * s) / 2       // keeps its middle line: equal room above and below
-   return { s, dx: left - box.left, dy: top - box.top }
-   ```
-   Gap 44, not 28: the board, stacks and shadow stand about 15 px outside the page box, so 28 leaves the leather almost touching the panel. Update `nrBookDock.test.ts` to the new formula.
-2. **Transform.** Set `transform-origin: 0 0; transform: translate(dx, dy) scale(s)` on the page wrap (`[data-testid="lab-page-wrap"][data-nr-surface="spread"]`). It holds `.nr-book` (canvas and pages), the text and the leaf-turn layer. Use the same duration and curve as the panel.
-3. **Delete the sideways machinery.** That means the stand-in lines (`.nr-dock-line`), the transparent-text fill, and the per-element upright squeezes of running heads, folios, initials and figures. A uniform scale keeps glyphs and pictures in shape by itself. Then grep `src/` for every removed name (CLAUDE.md: grep after deletion), including `NrLeafTurn`, which copies the stand-ins.
-4. **The foot line and the arrows move but do not scale.** Translate the foot line so it stays centred under the book and the same distance under its foot (`setDock` shows the two numbers). Keep the existing arrow placement: previous in the room at the left, next in the room between the book and the panel.
-5. **Only during the motion,** set `will-change: transform`, and remove it on `transitionend`, so the text re-rasterises sharp at rest.
-6. **Redraw the plate once, at rest, in idle time.** Transforms don't fire the ResizeObserver, so nothing redraws during the motion; keep it that way.
-   - After `transitionend`, in `requestIdleCallback` (with a 300 ms timeout), redraw with `dpr = devicePixelRatio × s`. The canvas then has one backing pixel per screen pixel at the docked size.
-   - Add `s` to the draw key in `NrSpreadBook.tsx`. A simple route is to publish it as `--nr-dock-s` on the root, which the MutationObserver already watches through `style`.
-   - That redraw is the one heavy step: about 100 ms in software Chromium. It must never share a frame with the motion.
-7. **Window resize while docked:** recompute and apply with no transition. **Reduced motion:** jump to the end state.
-8. **Things that measure positions.** `getBoundingClientRect()` returns the transformed box, so popovers placed from it are right. Code that adds `offsetLeft`/`offsetTop` or `clientX` without the scale will be off by `s`; grep the highlight menu, the selection handles and the tap-a-word lookup.
-9. **Page turns while docked** happen inside the wrap at the docked size, with no extra work. Keep the 650 ms progress-redraw wait.
+   The redraw is the one heavy step: about 100 ms in software Chromium. It must never share a frame with the motion. The swap is invisible: strips and redraw differ by ≤ 1 level on 99% of pixels, the rest being single leather-edge pixels where the grain was sampled once instead of twice. Add `s` and `dx` to the draw key in `NrSpreadBook.tsx`. They are already published as `--nr-dock-s` and `--nr-dock-dx`, and the MutationObserver watches the root's `style`.
+6. **Measure from the resting box.** The ResizeObserver sees no change while docked (transforms don't fire it), so read `--nr-dock-s` and `--nr-dock-dx` and pass the docked `pageBox` to the drawer yourself.
+7. **Edge cases:**
+   - **Window resize while docked:** dock again with no motion, which redraws at once.
+   - **Reduced motion:** no strips; redraw at once.
+   - **A new dock while one is running:** drop the old strips and start from what the canvas shows. The reference keeps `state.drawn` for this.
+   - **Page turn while docked:** the leaf turns over the docked plate, and the 650 ms progress-redraw wait still applies.
+8. **The rest stays as production has it:** the stand-in lines, the arrows, and the foot line staying centred under the book.
 
-**Keeping today's sideways dock (if Anders keeps 10.4a).** Take the canvas **out** of the squeezed wrap and redraw it at the docked width. The nine-slice keeps the edges true and narrows only the page middles. Don't redraw per frame:
-
-- before the motion, pre-draw the docked plate on a second canvas and crossfade the two over the 500 ms (both are only opacity);
-- or snap the plate at the start and let the text squeeze catch up.
-
-This is noticeably more work than the uniform scale and still needs the stand-in lines.
-
----
+The gap stays 28 as in production. The board and its shadow stand about 15 px outside the page box, so the leather ends about 20 px from the panel, as in Anders's screenshot.
 
 ## 6. Checks before you call it done (step 10)
 
@@ -196,8 +185,9 @@ This is noticeably more work than the uniform scale and still needs the stand-in
 4. **Frame timing.**
    - Page turn: every frame ≤ 16.8 ms, and no plate redraw inside the 600 ms.
    - Chat open and close: every frame ≤ 16.8 ms over the 500 ms, and exactly one redraw afterwards.
+   - The strip-to-redraw swap: freeze the idle callback, screenshot, run it, screenshot again; 99% of pixels must be within 1 level.
    - Use a `requestAnimationFrame` delta logger: record each frame's time from the click, and list the frames over 20 ms.
-5. **Reading place.** Before and after docking, the first word of every line and the highlighted ranges must be identical (rules on position: CLAUDE.md invariants).
+5. **Reading place.** Before and after docking, the first word of every line and the highlighted ranges must be identical (rules on position: CLAUDE.md invariants). The dock's text handling is production's own; this change touches only the plate.
 6. `npm test`, then `npm run build`, then the build with only committed files.
 
 ---
@@ -214,6 +204,7 @@ This is noticeably more work than the uniform scale and still needs the stand-in
 | `50-chat-dark-navy-1440.jpg` | Chat open, Dark. |
 | `51-chat-white-plum-1920.jpg` | Chat open, White, 1920×1080. |
 | `53-chat-transition-strip.jpg` | Closed → mid-way (230 ms) → open. |
+| `54-chat-book-forest-1440-2x.jpg` | Chat open, Book, at 2× for close inspection. |
 | `covers/sheet.jpg` | The six covers on the photograph. |
 
 `40`–`44` are from before the shadow layer and are kept for the record.
@@ -222,4 +213,4 @@ This is noticeably more work than the uniform scale and still needs the stand-in
 
 ## Paste-ready prompt
 
-> Make the desktop spread and Compare look like `docs/design/leather-book-2026-12-11/flat/13-flat-green-on-neutral-ddd8cd.jpg`. Follow `docs/design/leather-book-2026-12-11/plate/STEPS.md` in order: steps 1–6 port the updated `book-plate.js` into `realism/bookPlate.ts` (shadow layer with computed `shadowReach` and softening, `imageSmoothingQuality = 'high'` everywhere, stacks by cropping instead of `plateStackScales`, keep `PAGES_SHADE_GAIN`), then find and hide whatever still paints the dark gutter and the pale rim over the canvas. Serve `plate/` and compare against `index.html?cover=forest&room=ddd8cd&progress=0.35` side by side at 1280, 1440 and 1920. Do not change cover colours (step 7), the book's height (step 8) or the chat dock (step 9) until Anders has answered the questions in those steps. Pass every check in section 6 before reporting done. Design only changes the book; nothing else in the reader moves.
+> Make the desktop spread and Compare look like `docs/design/leather-book-2026-12-11/flat/13-flat-green-on-neutral-ddd8cd.jpg`. Follow `docs/design/leather-book-2026-12-11/plate/STEPS.md` in order: steps 1–6 port the updated `book-plate.js` into `realism/bookPlate.ts` (shadow layer with computed `shadowReach` and softening, `imageSmoothingQuality = 'high'` everywhere, stacks by cropping instead of `plateStackScales`, keep `PAGES_SHADE_GAIN`), then find and hide whatever still paints the dark gutter and the pale rim over the canvas. Serve `plate/` and compare against `index.html?cover=forest&room=ddd8cd&progress=0.35` side by side at 1280, 1440 and 1920. Step 9 keeps production's chat dock and only stops the photo being squeezed: five strips moved by transforms during the 500 ms, one redraw in idle time when it stops. Do not change cover colours (step 7) or the book's height (step 8) until Anders has answered the questions in those steps. Pass every check in section 6 before reporting done. Design only changes the book; nothing else in the reader moves.
