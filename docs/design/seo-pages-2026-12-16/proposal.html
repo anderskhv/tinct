@@ -1,0 +1,120 @@
+<title>Tinct public pages</title>
+<meta name="claude:search" content="A design proposal for Tinct's public book, chapter and shelf pages, restyled in the leather-book look: paper leaves on leather boards, gilt title bands and hardcovers on a shelf. Screenshots on desktop and phone in light and dark, with live mockups, per-book leather colours and the speed budget. A design review page, like a studio presentation board.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ddd8cd,#111214);--paper:light-dark(#efeadf,#1d1e21);--ink:light-dark(#1a1712,#d4cfc5);--meta:light-dark(#6a6256,#9c9890);--rule:light-dark(rgba(60,45,20,.18),rgba(255,255,255,.12));--leather:#6a4024;--leather2:#52311c;--gold:#d9b465}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.55 'EB Garamond',Georgia,serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+header{background:linear-gradient(180deg,var(--leather),var(--leather2));color:var(--gold);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 3rem)}
+header .in{border:1px solid rgba(217,180,101,.6);outline:1px solid rgba(217,180,101,.25);outline-offset:4px;padding:28px clamp(16px,4vw,48px)}
+h1{font:500 clamp(34px,5vw,52px)/1.05 'Playfair Display',Georgia,serif;margin:0 0 12px}
+header p{margin:0;max-width:44em;color:#f1e2bd;font-size:19px}
+h2{font:500 clamp(26px,3vw,34px)/1.1 'Playfair Display',Georgia,serif;margin:0 0 10px}
+p{max-width:44em}
+.meta{color:var(--meta)}
+figure{margin:0}
+img{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 10px 30px -14px rgba(0,0,0,.5)}
+figcaption{font-size:15px;color:var(--meta);margin-top:8px;font-style:italic}
+.hero{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:clamp(16px,2.5vw,32px);align-items:end}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;margin-top:24px}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin-top:24px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--ink);color:var(--paper);text-decoration:none;font-size:16px}
+.links a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+section+section{border-top:1px solid var(--rule)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:18px}
+.sw{border-radius:4px;color:var(--gold);padding:14px;min-height:96px;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:inset 0 0 0 1px rgba(217,180,101,.4)}
+.sw b{font-weight:500;font-size:19px}.sw span{font-size:14px;opacity:.85}
+.bars{display:grid;gap:10px;margin-top:18px;max-width:760px}
+.bar{display:grid;grid-template-columns:10em minmax(0,1fr) 5em;gap:12px;align-items:center;font-size:16px}
+.bar i{display:block;height:14px;border-radius:2px;background:var(--meta);opacity:.45}
+.bar.new i{background:var(--leather);opacity:1}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+ul{padding-left:1.2em;max-width:44em}li{margin:.3em 0}
+@media(max-width:700px){.hero{grid-template-columns:1fr 1fr}.hero figure:first-child{grid-column:1/-1}.bar{grid-template-columns:7em minmax(0,1fr) 4em}}
+</style>
+
+<header class="band"><div class="in">
+<h1>Tinct's public pages, bound in leather</h1>
+<p>The book, chapter and shelf pages Google and Bing see, set as one leaf of the book on its own leather — the same paper, Garamond and binding as the new reader. Words, links, structured data, the edition switch and Continue reading are unchanged; fonts drop from about 297 KB to 55 KB.</p>
+</div></header>
+
+<section class="band"><div class="in">
+<div class="hero">
+<figure><img src="stills/book-desk-light.jpg" alt="Book page on desktop, light: a paper leaf on a cognac leather board, the title in gold on a leather band"><figcaption>Book page · /read/pride-and-prejudice · desktop, Light</figcaption></figure>
+<figure><img src="stills/book-phone-light.jpg" alt="Book page on phone, light"><figcaption>Phone, Light</figcaption></figure>
+</div>
+<div class="links"><a href="mock/book.html">Open the book page</a><a href="mock/chapter.html">Chapter page</a><a href="mock/shelf.html">Shelf hub</a><a href="mock/book.html?theme=dark">Book page in Dark</a></div>
+<p class="meta">The mockups are the live pages of 16 December with only their stylesheet swapped; the edition pills work.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Book page: a title page, then chapter 1</h2>
+<p>A leather band across the head of the leaf with a gilt fillet; title blocked in gold, author in gold italic. Below it the book's one-line blurb (already in the library data), shelves, the ⁂, and the first chapter with a drop cap. The page ends with Continue in the book's leather, the chapter turns and a three-column contents.</p>
+<div class="two">
+<figure><img src="stills/book-desk-dark.jpg" alt="Book page on desktop, dark"><figcaption>Dark: the boards deepen, the gold stays</figcaption></figure>
+<figure><img src="stills/book-end-light.jpg" alt="End of the book page: Continue button, turns, contents"><figcaption>The end of chapter 1: Continue, Recap, turns, contents</figcaption></figure>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Chapter page: the same leaf, a slimmer band</h2>
+<p>Book title and author on a short band, then the chapter head as the reader sets it. Both view widens the leaf to two paragraph-aligned columns. Continue reading hands off to the reader at the next chapter, in the same leather.</p>
+<div class="two">
+<figure><img src="stills/chapter-desk-light.jpg" alt="Chapter page desktop light"><figcaption>Chapter 2 · Light</figcaption></figure>
+<figure><img src="stills/chapter-both-light.jpg" alt="Chapter page in Both view"><figcaption>Both: modern and original side by side</figcaption></figure>
+<figure><img src="stills/chapter-end-light.jpg" alt="End of chapter page with Continue reading button"><figcaption>Continue reading: Chapter 3 of 61, place saved on the device</figcaption></figure>
+<figure><img src="stills/chapter-desk-dark.jpg" alt="Chapter page desktop dark"><figcaption>Chapter 2 · Dark</figcaption></figure>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Shelf hub: hardcovers on a shelf</h2>
+<p>Each cover painting set into its own leather board with a gilt fillet and a groove by the spine, standing on a ledge — the library's proposed look, without its canvas. Playfair only for the heading.</p>
+<div class="two">
+<figure><img src="stills/shelf-desk-light.jpg" alt="Shelf hub light"><figcaption>/read/shelf/english-novels · Light</figcaption></figure>
+<figure><img src="stills/shelf-desk-dark.jpg" alt="Shelf hub dark"><figcaption>Dark</figcaption></figure>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>On a phone, the leaf fills the screen</h2>
+<p>No board; the leather band stays as the head. Text at 19 px, ragged right; the ask box docked at the bottom as today.</p>
+<div class="phones">
+<figure><img src="stills/book-phone-dark.jpg" alt="Book page phone dark"><figcaption>Book · Dark</figcaption></figure>
+<figure><img src="stills/chapter-phone-light.jpg" alt="Chapter page phone light"><figcaption>Chapter · Light</figcaption></figure>
+<figure><img src="stills/chapter-phone-dark.jpg" alt="Chapter page phone dark"><figcaption>Chapter · Dark</figcaption></figure>
+<figure><img src="stills/shelf-phone-light.jpg" alt="Shelf phone light"><figcaption>Shelf · Light</figcaption></figure>
+<figure><img src="stills/shelf-phone-dark.jpg" alt="Shelf phone dark"><figcaption>Shelf · Dark</figcaption></figure>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Each book wears its own binding</h2>
+<p>Two values per book, <i>--leather</i> and <i>--leather-2</i>, from the reader's cover map (128 books). Every leather surface derives from them; Dark deepens them in CSS. The title-page line is the existing library blurb, so no new copy.</p>
+<div class="swatches" id="sw"></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Fonts drop from about 297 KB to 55 KB</h2>
+<p>EB Garamond subset to Latin (roman 400–600 variable, italic 400); Playfair 500 only on hubs. A size-matched Georgia fallback keeps the text from jumping as the font arrives. No images above the text: the leather is a gradient and a 1.3 KB grain.</p>
+<div class="bars" id="bars"></div>
+<ul>
+<li>One stylesheet, <i>seo.css</i>, 29 KB (7 KB gzipped), replaces the 90 KB app bundle CSS and chapter-page.css.</li>
+<li>Suggested: with no saved theme, follow the system's light or dark setting (today it always opens Light).</li>
+<li>The hand-off: Continue opens the reader's direct-link opening, a closed book in this same leather — no extra animation on the public page.</li>
+</ul>
+<p class="meta">Spec, porting notes and the builder: docs/design/seo-pages-2026-12-16/README.md on branch claude/native-app-layer.</p>
+</div></section>
+
+<script>{
+const L=[['Cognac','#6a4024','#52311c','Pride and Prejudice'],['Forest','#2a3a2f','#233127','Frankenstein, Heart of Darkness'],['Black','#252423','#1a1918','Jane Eyre, Great Expectations'],['Navy','#1f2b45','#172036','Wuthering Heights'],['Plum','#3e2438','#2e1a2a',''],['Oxblood','#4e1d1c','#3c1615','']];
+document.getElementById('sw').innerHTML=L.map(([n,a,b,e])=>`<div class="sw" style="background:linear-gradient(180deg,${a},${b})"><b>${n}</b><span>${a} · ${b}</span>${e?`<span>${e}</span>`:''}</div>`).join('');
+const B=[['Fonts today',297,''],['Book & chapter',55,'new'],['Shelf hubs',74,'new'],['CSS today',90,''],['seo.css',29,'new']];
+document.getElementById('bars').innerHTML=B.map(([n,v,c])=>`<div class="bar ${c}"><span>${n}</span><i style="width:${v/297*100}%"></i><span>${v} KB</span></div>`).join('');
+}</script>

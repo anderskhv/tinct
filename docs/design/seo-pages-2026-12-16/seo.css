@@ -1,0 +1,296 @@
+/* Tinct's public pages in the leather-book look: the book page (/read/{book}), the chapter pages
+   (/read/{book}/chapter-N) and the shelf hubs (/read/shelf/{shelf}).
+   One stylesheet replaces the app bundle (index-*.css, ~90 KB) and chapter-page.css on these pages. It styles the markup
+   the build writes today (src/seo/chapterPages.tsx, scenePages.tsx); the markup's text, headings, order, links and
+   structured data do not change. Per page it needs two custom properties on .lab (or on a hub's <li>): --leather and
+   --leather-2, the book's binding (plate/covers.json via plate/cover-map.json).
+   No images above the text, no canvas: the leather is a gradient with an 1.3 KB SVG grain tile. */
+
+/* ——— fonts: two files on book and chapter pages (55 KB), one more on hubs (19 KB) ——————————————————————— */
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 400 600; font-display: swap;
+  src: url(mock/assets/fonts/ebg-roman-400-600.woff2) format('woff2'); }
+@font-face { font-family: 'EB Garamond'; font-style: italic; font-weight: 400; font-display: swap;
+  src: url(mock/assets/fonts/ebg-italic-400.woff2) format('woff2'); }
+@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 500; font-display: swap;
+  src: url(mock/assets/fonts/playfair-500.woff2) format('woff2'); }
+/* Fallbacks metric-matched to EB Garamond, so swapping fonts in does not move the text */
+@font-face { font-family: 'Garamond fallback'; src: local('Georgia'), local('Times New Roman');
+  size-adjust: 86%; ascent-override: 104%; descent-override: 31%; line-gap-override: 0%; }
+
+/* ——— tokens ——————————————————————————————————————————————————————————————————————————————————————————— */
+:root {
+  --serif: 'EB Garamond', 'Garamond fallback', Georgia, serif;
+  --ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --room: #ddd8cd;            /* the neutral reading room of the leather-book design (flat/13) */
+  --paper: #efeadf;
+  --ink: #1a1712;
+  --meta: #6a6256;
+  --rule: rgba(60, 45, 20, .16);
+  --field: #f7f4ec;
+  --gold-hi: #f4e2a8; --gold: #c9a14f; --gold-lo: #a9832f;
+  --leather: #2a3a2f; --leather-2: #233127;      /* overridden per book */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  --room: #111214; --paper: #1d1e21; --ink: #d4cfc5; --meta: #9c9890; --rule: rgba(255, 255, 255, .1); --field: #232428;
+  --gold-hi: #e6d29a; --gold: #b89448; --gold-lo: #8f7232;
+  color-scheme: dark;
+}
+/* the board is worked out where the book's leather is set (.lab, a hub's <li>), so each book gets its own */
+:root, .tinct-scene .lab, .tinct-hub li { --board: linear-gradient(180deg, var(--leather), var(--leather-2)); --board-edge: var(--leather-2); }
+/* the boards deepen in Dark, as the reader's do */
+html[data-theme="dark"], html[data-theme="dark"] .lab, html[data-theme="dark"].tinct-hub li {
+  --board: linear-gradient(180deg, color-mix(in srgb, var(--leather) 62%, #000), color-mix(in srgb, var(--leather-2) 62%, #000));
+  --board-edge: color-mix(in srgb, var(--leather-2) 62%, #000); }
+html[data-theme="white"] { --room: #e6e5e1; --paper: #ffffff; --field: #fff; }
+html[data-theme="book"]  { --room: #d6cbb4; --paper: #ece1cb; }
+
+/* ——— the room and the reset the app bundle used to provide —————————————————————————————————————— */
+html.tinct-scene, html.tinct-hub { background: var(--room); -webkit-text-size-adjust: 100%; }
+html.tinct-scene body, html.tinct-hub body { margin: 0; background: var(--room); color: var(--ink); font: 400 16px/1.5 var(--ui);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.tinct-scene *, .tinct-hub * { box-sizing: border-box; }
+.tinct-scene a, .tinct-hub a { color: inherit; }
+.tinct-scene button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.tinct-scene :focus-visible, .tinct-hub :focus-visible { outline: 2px solid color-mix(in srgb, var(--leather) 70%, var(--ink)); outline-offset: 3px; border-radius: 3px; }
+.tinct-scene .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.tinct-scene .lab { position: relative; min-height: 100svh; background: var(--room); color: var(--ink); }
+
+/* ——— the top bar: the reader's, quiet (title · chapter in the middle, controls at the right) ————————————————— */
+.tinct-scene .lab-header { position: sticky; top: 0; z-index: 70; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  height: 56px; padding: 0 max(16px, env(safe-area-inset-left)) 0 max(16px, env(safe-area-inset-right));
+  background: color-mix(in srgb, var(--room) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.tinct-scene .lab-v2-library-back { display: inline-grid; place-items: center; width: 40px; height: 40px; color: var(--meta); border-radius: 50%; }
+.tinct-scene .lab-v2-library-back:hover { color: var(--ink); }
+.tinct-scene .lab-header-brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; }
+.tinct-scene .lab-header-work { margin: 0; overflow: hidden; text-overflow: ellipsis; }
+.tinct-scene .lab-header-book { font: 500 17px/1 var(--serif); color: var(--ink); text-decoration: none; }
+.tinct-scene .lab-title-sep { color: var(--meta); opacity: .6; }
+.tinct-scene .lab-header-chapter { display: inline-flex; align-items: baseline; gap: 6px; font: italic 400 17px/1 var(--serif); color: var(--meta); text-decoration: none; }
+.tinct-scene .chapter-of { color: var(--meta); opacity: .75; }
+.tinct-scene .lab-header-chevron { font: 400 11px/1 var(--ui); opacity: .6; }
+.tinct-scene .lab-header-controls { justify-self: end; display: flex; align-items: center; gap: 4px; }
+.tinct-scene .lab-header-notebook, .tinct-scene .lab-v2-aa, .tinct-scene .lab-super { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--meta); }
+.tinct-scene .lab-header-notebook:hover, .tinct-scene .lab-v2-aa:hover, .tinct-scene .lab-super:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.tinct-scene .lab-v2-aa { font: 500 17px/1 var(--serif); }
+.tinct-scene .lab-super > span { display: grid; place-items: center; grid-area: 1 / 1; }
+.tinct-scene .lab-super-disc { display: none; }
+.tinct-scene .lab-super-mark { width: 26px; height: 26px; }
+
+/* The text switch: the title page's edition pills (one chosen, filled in ink) */
+.tinct-scene .chapter-view-switch { display: inline-flex; gap: 6px; }
+.tinct-scene .chapter-view-switch button { position: relative; min-height: 30px; padding: 4px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  font: 400 14.5px/1.2 var(--serif); color: var(--meta); white-space: nowrap; }
+.tinct-scene .chapter-view-switch button::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; margin-top: -22px; }
+.tinct-scene .chapter-view-switch button:hover { color: var(--ink); border-color: var(--ink); }
+.tinct-scene .lab[data-view="modern"] .chapter-view-switch [data-view="modern"],
+.tinct-scene .lab[data-view="original"] .chapter-view-switch [data-view="original"],
+.tinct-scene .lab[data-view="both"] .chapter-view-switch [data-view="both"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.tinct-scene .chapter-view-switch.is-desk { margin-right: 10px; }
+.tinct-scene .chapter-view-switch.is-phone { display: none; }
+
+/* ——— the page: one leaf of the book, set on its leather board ——————————————————————————————————————— */
+.tinct-scene .source-minimap { display: none; }
+.tinct-scene .lab-body { padding: 18px 24px 72px; }
+.tinct-scene .continuous-reader { position: relative; max-width: 780px; margin: 0 auto; }
+.tinct-scene .continuous-reader-paper { position: relative; min-width: 0; }
+/* the board shows round the leaf (light CSS: a border in the binding's colour with its grain), page edges at the fore-edge */
+.tinct-scene .continuous-reader-window { position: relative; padding: 0 0 56px; background: var(--paper);
+  border-radius: 3px 2px 2px 3px;
+  box-shadow:
+    0 0 0 11px var(--board-edge),
+    0 0 0 12px color-mix(in srgb, var(--board-edge) 60%, #000),
+    0 18px 40px -18px rgba(20, 14, 6, .55), 0 3px 10px rgba(20, 14, 6, .18); }
+.tinct-scene .continuous-reader-window::before { content: ''; position: absolute; inset: -12px; z-index: -1; border-radius: 6px;
+  background: var(--grain), var(--board); background-blend-mode: overlay, normal; }
+/* the stacked page edges at the fore-edge, inside the board, as on the open book */
+.tinct-scene .continuous-reader-window::after { content: ''; position: absolute; top: 4px; bottom: 4px; right: -7px; width: 7px; border-radius: 0 2px 2px 0;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--paper) 92%, #000) 0 1px, var(--paper) 1px 2.4px); }
+
+/* ——— the head: a title band of leather, then the title page ————————————————————————————————————————— */
+.tinct-scene .lab-book { padding: 0; }
+.tinct-scene .book-head { position: relative; margin: 0; padding: 0 64px 34px; text-align: center; }
+/* the band: the binding's leather across the head of the page, a gilt fillet and a blind rule inside it */
+.tinct-scene .book-head::before { content: ''; display: block; height: 118px; margin: 0 -64px 0; border-radius: 3px 2px 0 0;
+  background: var(--grain), var(--board); background-blend-mode: overlay, normal;
+  box-shadow: inset 0 -1px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,240,210,.12); }
+.tinct-scene .book-head::after { content: ''; position: absolute; left: 14px; right: 14px; top: 14px; height: 90px; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--gold) 80%, transparent); box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px color-mix(in srgb, var(--gold) 30%, transparent); }
+/* the title and author are blocked in gold on the band (the book page) */
+.tinct-scene .book-head-title { margin: -118px 0 0; height: 76px; display: flex; align-items: flex-end; justify-content: center; padding: 0 40px 4px;
+  font: 500 clamp(30px, 3.6vw, 44px)/1.05 var(--serif); letter-spacing: .005em; text-wrap: balance;
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold) 55%, var(--gold-lo)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0,0,0,.45)); position: relative; z-index: 1; }
+.tinct-scene .book-head-author { margin: 2px 0 0; height: 36px; position: relative; z-index: 1; font: italic 400 18px/1.2 var(--serif); color: color-mix(in srgb, var(--gold-hi) 82%, var(--leather)); }
+/* below the band: the title page (as the reader's: quiet lines, centred, the edition pills) */
+.tinct-scene .book-head-blurb { margin: 30px auto 0; max-width: 30em; font: italic 400 20px/1.4 var(--serif); color: var(--ink); text-wrap: balance; }
+.tinct-scene .book-head-facts { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 10px; margin: 18px 0 0; font: 400 13.5px/1.5 var(--ui); color: var(--meta); }
+.tinct-scene .book-head-facts a { color: var(--meta); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
+.tinct-scene .book-head-facts a:hover { color: var(--ink); }
+.tinct-scene .book-head-includes { margin: 6px 0 0; font: 400 13.5px/1.5 var(--ui); color: var(--meta); }
+.tinct-scene .book-resume { display: inline-block; margin: 14px 0 0; font: 500 14px/1.4 var(--ui); color: var(--ink); text-underline-offset: 3px; }
+.tinct-scene .book-resume[hidden] { display: none; }
+/* the ⁂ between the title page and the text (drawn, so it needs no glyph from the font) */
+.tinct-scene .book-head + .chapter-pairs::before, .tinct-scene .book-head + .lab-hearing-stage::before { content: ''; display: block; width: 26px; height: 22px; margin: 0 auto 34px;
+  background: radial-gradient(circle, var(--meta) 1.9px, transparent 2.5px) 50% 0 / 10px 10px no-repeat,
+              radial-gradient(circle, var(--meta) 1.9px, transparent 2.5px) 0 100% / 10px 10px no-repeat,
+              radial-gradient(circle, var(--meta) 1.9px, transparent 2.5px) 100% 100% / 10px 10px no-repeat; opacity: .8; }
+.tinct-scene .lab[data-view="both"] .book-head + .chapter-pairs::before { display: none; }
+
+/* the chapter pages: a slimmer band with the book's title, then the chapter head as the reader sets it */
+.tinct-scene .lab:not([data-book-page]) .book-head::before { height: 80px; }
+.tinct-scene .lab:not([data-book-page]) .book-head::after { top: 10px; height: 60px; }
+.tinct-scene .lab:not([data-book-page]) .book-head-title { margin-top: -80px; height: 46px; padding-bottom: 0; font-size: 24px; }
+.tinct-scene .lab:not([data-book-page]) .book-head-author { position: absolute; left: 0; right: 0; top: 47px; height: auto; font-size: 14px; letter-spacing: .02em; }
+.tinct-scene .chapter-name { margin: 82px 0 0; font: 600 18px/1.3 var(--serif); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+.tinct-scene .chapter-name::after { content: '.'; }
+
+/* ——— the text: EB Garamond, a book's measure, indented paragraphs, a drop cap on prose ———————————————— */
+.tinct-scene .chapter-pairs { position: relative; padding: 0 64px; }
+.tinct-scene .lab-hearing-line { margin: 0; font: 400 20px/1.58 var(--serif); hyphens: auto; -webkit-hyphens: auto; text-align: justify; text-wrap: pretty; scroll-margin-top: 96px; color: var(--ink); }
+.tinct-scene .lab-hearing-line + .lab-hearing-line { text-indent: 1.4em; }
+.tinct-scene .chapter-col-head + .lab-hearing-line { text-indent: 0; display: flow-root; }
+.tinct-scene .chapter-col-head + .lab-hearing-line::first-letter { float: left; font-size: 3.72em; line-height: .84; padding: .07em .09em 0 0; font-weight: 500; color: var(--ink); }
+.tinct-scene .lab-hearing-line em { font-style: italic; }
+.tinct-scene .chapter-col-head { display: none; margin: 0 0 14px; font: 400 12px/1.4 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--meta); }
+.tinct-scene .lab[data-view="modern"] .chapter-col-original, .tinct-scene .lab[data-view="original"] .chapter-col-modern { display: none; }
+/* Both: the two texts side by side, paragraph by paragraph, on a wider leaf */
+.tinct-scene .lab[data-view="both"] .continuous-reader { max-width: 1120px; }
+.tinct-scene .lab[data-view="both"] .scene-margin { display: none; }
+.tinct-scene .lab[data-view="both"] .chapter-pairs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: row dense; column-gap: 56px; }
+.tinct-scene .lab[data-view="both"] .chapter-pairs::after { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--rule); }
+.tinct-scene .lab[data-view="both"] .chapter-col { display: contents; }
+.tinct-scene .lab[data-view="both"] .chapter-col-head { display: block; }
+.tinct-scene .lab[data-view="both"] .chapter-col-modern > * { grid-column: 1; }
+.tinct-scene .lab[data-view="both"] .chapter-col-original > * { grid-column: 2; }
+.tinct-scene .lab[data-view="both"] .lab-hearing-line { font-size: 17.5px; text-indent: 0; margin-bottom: .5em; text-align: left; }
+.tinct-scene .lab[data-view="both"] .chapter-col-original .lab-hearing-line { color: color-mix(in srgb, var(--ink) 78%, var(--paper)); }
+.tinct-scene .lab[data-view="both"] .lab-hearing-line::first-letter { float: none; font-size: inherit; font-weight: inherit; padding: 0; }
+
+/* ——— the end of the chapter: the way on, in the book's leather ——————————————————————————————————————— */
+.tinct-scene .chapter-continue, .tinct-scene .lab-chapter-end, .tinct-scene .scene-turns, .tinct-scene .chapter-note,
+.tinct-scene .book-chapters, .tinct-scene .book-related { margin-left: 64px; margin-right: 64px; }
+.tinct-scene .chapter-continue { margin-top: 48px; text-align: center; }
+.tinct-scene .chapter-continue-link { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 26px; border-radius: 4px; text-decoration: none;
+  font: 500 17px/1.2 var(--serif); letter-spacing: .01em; color: var(--gold-hi);
+  background: var(--grain), var(--board); background-blend-mode: overlay, normal;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent), inset 0 0 0 4px var(--leather-2), inset 0 0 0 5px color-mix(in srgb, var(--gold) 28%, transparent), 0 2px 6px rgba(20,14,6,.25); }
+.tinct-scene .chapter-continue-link:hover { filter: brightness(1.1); }
+.tinct-scene .chapter-saved { margin: 10px 0 0; font: italic 400 15px/1.4 var(--serif); color: var(--meta); }
+.tinct-scene .chapter-saved[hidden] { display: none; }
+.tinct-scene .lab-chapter-end { margin-top: 22px; text-align: center; }
+.tinct-scene .lab-chapter-end-actions { display: inline-flex; gap: 22px; }
+.tinct-scene .lab-chapter-recap { font: italic 400 17px/1.4 var(--serif); color: var(--meta); text-decoration: none; }
+.tinct-scene .lab-chapter-recap:hover { color: var(--ink); }
+.tinct-scene .lab-chapter-primer-mark { font-style: normal; font-size: .8em; margin-right: .3em; opacity: .8; }
+.tinct-scene .scene-turns { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--rule); }
+.tinct-scene .scene-turns > :first-child { justify-self: start; }
+.tinct-scene .scene-turns > :last-child { justify-self: end; }
+.tinct-scene .scene-turns a { font: 400 17px/1.4 var(--serif); color: var(--meta); text-decoration: none; padding: 8px 0; }
+.tinct-scene .scene-turns a:hover { color: var(--ink); }
+.tinct-scene .scene-turns .scene-contents { font-style: italic; }
+.tinct-scene .chapter-note { margin-top: 30px; padding: 16px 18px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 4%, transparent); font: 400 13.5px/1.55 var(--ui); color: var(--meta); }
+.tinct-scene .chapter-note strong { font-weight: 600; color: var(--ink); }
+
+/* the book page's contents: set as a book's contents page */
+.tinct-scene .book-chapters { margin-top: 56px; }
+.tinct-scene .book-chapters h2 { margin: 0 0 22px; text-align: center; font: 600 17px/1.3 var(--serif); letter-spacing: .18em; text-transform: uppercase; color: var(--ink); }
+.tinct-scene .book-chapters h2::after { content: ''; display: block; width: 40px; height: 1px; margin: 14px auto 0; background: var(--gold); }
+.tinct-scene .book-chapters ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 28px; }
+.tinct-scene .book-chapters li { border-bottom: 1px solid var(--rule); }
+.tinct-scene .book-chapters a { display: block; padding: 9px 0 7px; font: 400 17px/1.3 var(--serif); color: var(--ink); text-decoration: none; }
+.tinct-scene .book-chapters a:hover { color: color-mix(in srgb, var(--leather) 60%, var(--ink)); }
+.tinct-scene .book-chapters a[aria-current] { font-style: italic; color: var(--meta); }
+.tinct-scene .book-related { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 40px; font: 400 13.5px/1.6 var(--ui); color: var(--meta); }
+.tinct-scene .book-related a { font: italic 400 16px/1.5 var(--serif); color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
+
+/* ——— the margin beside the page (desktop): the reader's hint and ask ————————————————————————————————— */
+.tinct-scene .scene-margin { position: absolute; top: 0; bottom: 0; left: calc(100% + 56px); width: 240px; padding-top: 150px; font: 400 14px/1.5 var(--ui); color: var(--meta); }
+.tinct-scene .lab-first-hint-text { margin: 0 0 10px; }
+.tinct-scene .lab-start-acts a { font: italic 400 16px/1.4 var(--serif); color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
+.tinct-scene .scene-ask-form { margin: 18px 0 0; }
+.tinct-scene .lab-pcard-follow-box { display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 14px; border-radius: 999px; background: var(--field); border: 1px solid var(--rule); }
+.tinct-scene .lab-pcard-follow-input { flex: 1; min-width: 0; height: 26px; resize: none; border: 0; outline: 0; background: none; padding: 4px 0 0; font: italic 400 16px/1.2 var(--serif); color: var(--ink); }
+.tinct-scene .lab-pcard-follow-input::placeholder { color: var(--meta); }
+.tinct-scene .lab-pcard-send { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: var(--meta); }
+.tinct-scene .lab-picon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tinct-scene .scene-dock { display: none; }
+.tinct-scene .scene-margin > * { position: sticky; top: 92px; }
+@media (max-width: 1420px) { .tinct-scene .scene-margin { display: none; } }
+
+/* ——— the footer ————————————————————————————————————————————————————————————————————————————————————— */
+.site-foot { padding: 26px 20px 34px; font: 400 13px/1.5 var(--ui); color: var(--meta); }
+.site-foot ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin: 0; padding: 0; }
+.site-foot a { color: inherit; text-decoration: none; }
+.site-foot a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ——— phone: the page fills the screen; the band and the board edge stay as a thin leather head ————————————— */
+.tinct-scene .lab.is-phone .lab-header { grid-template-columns: minmax(0, 1fr) auto; height: 52px; }
+.tinct-scene .lab.is-phone :is(.lab-v2-library-back, .lab-header-notebook, .lab-v2-aa, .scene-margin, .chapter-view-switch.is-desk) { display: none; }
+.tinct-scene .lab.is-phone .lab-header-brand { justify-self: start; }
+.tinct-scene .lab.is-phone .lab-header-chapter-label { overflow: hidden; text-overflow: ellipsis; }
+.tinct-scene .lab.is-phone .lab-body { padding: 0; }
+.tinct-scene .lab.is-phone .continuous-reader { display: block; }
+.tinct-scene .lab.is-phone .continuous-reader-paper { margin: 0; }
+.tinct-scene .lab.is-phone .continuous-reader-window { border-radius: 0; box-shadow: none; padding-bottom: 40px; }
+.tinct-scene .lab.is-phone .continuous-reader-window::before, .tinct-scene .lab.is-phone .continuous-reader-window::after { display: none; }
+.tinct-scene .lab.is-phone .book-head { padding: 0 22px 26px; }
+.tinct-scene .lab.is-phone .book-head::before { margin: 0 -22px; height: 104px; border-radius: 0; }
+.tinct-scene .lab.is-phone .book-head::after { left: 10px; right: 10px; top: 10px; height: 84px; }
+.tinct-scene .lab.is-phone .book-head-title { margin-top: -104px; height: 64px; padding: 0 20px 2px; font-size: clamp(26px, 7.4vw, 32px); }
+.tinct-scene .lab.is-phone .book-head-author { height: 34px; font-size: 16px; }
+.tinct-scene .lab.is-phone:not([data-book-page]) .book-head::before { height: 72px; }
+.tinct-scene .lab.is-phone:not([data-book-page]) .book-head::after { top: 9px; height: 54px; }
+.tinct-scene .lab.is-phone:not([data-book-page]) .book-head-title { margin-top: -72px; height: 42px; font-size: 20px; }
+.tinct-scene .lab.is-phone:not([data-book-page]) .book-head-author { top: 42px; font-size: 13px; }
+.tinct-scene .lab.is-phone .chapter-name { margin-top: 60px; font-size: 16px; }
+.tinct-scene .lab.is-phone .book-head-blurb { margin-top: 24px; font-size: 18.5px; }
+.tinct-scene .lab.is-phone .chapter-view-switch.is-phone { display: flex; justify-content: center; margin: 22px auto 0; }
+.tinct-scene .lab.is-phone .chapter-pairs { padding: 0 22px; }
+.tinct-scene .lab.is-phone .lab-hearing-line { font-size: 19px; line-height: 1.55; text-align: left; }
+.tinct-scene .lab.is-phone :is(.chapter-continue, .lab-chapter-end, .scene-turns, .chapter-note, .book-chapters, .book-related) { margin-left: 22px; margin-right: 22px; }
+.tinct-scene .lab.is-phone .chapter-continue-link { width: 100%; justify-content: center; }
+.tinct-scene .lab.is-phone .book-chapters ol { grid-template-columns: 1fr 1fr; }
+.tinct-scene .lab.is-phone .site-foot { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+.tinct-scene .lab.is-phone .scene-dock { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; margin: 0; padding: 10px max(14px, env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--paper) 94%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-top: 1px solid var(--rule); }
+
+/* ——— shelf hubs: the library's hardcovers (the painting set into the leather) standing on a shelf ———————————— */
+html.tinct-hub { --room: #ddd8cd; }
+html.tinct-hub[data-theme="dark"] { --room: #111214; }
+.tinct-hub .hub-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px max(20px, 3vw); }
+.tinct-hub .hub-logo { font: 400 30px/1 var(--serif); letter-spacing: -1.2px; color: var(--ink); text-decoration: none; }
+.tinct-hub .hub-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 22px; font: 400 14.5px/1.4 var(--ui); }
+.tinct-hub .hub-links a { color: var(--meta); text-decoration: none; }
+.tinct-hub .hub-links a:hover { color: var(--ink); }
+.tinct-hub main { max-width: 1200px; margin: 0 auto; padding: 28px max(20px, 3vw) 80px; }
+.tinct-hub h1 { margin: 0; font: 500 clamp(30px, 4.2vw, 48px)/1.12 'Playfair Display', var(--serif); letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+.tinct-hub .hub-sub { margin: 10px 0 44px; font: italic 400 20px/1.4 var(--serif); color: var(--meta); }
+.tinct-hub .hub-books { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 54px 30px; }
+.tinct-hub .hub-books li { position: relative; container-type: inline-size; }
+/* the shelf: a ledge under each row of books (each book carries its piece, so a row reads as one shelf) */
+.tinct-hub .hub-books li::before { content: ''; position: absolute; left: -15px; right: -15px; top: calc(150cqw + 1px); height: 12px; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--room) 78%, #fff) 0 2px, color-mix(in srgb, var(--room) 86%, #000) 2px 9px, color-mix(in srgb, var(--room) 70%, #000) 9px);
+  box-shadow: 0 6px 10px -6px rgba(20, 14, 6, .45); }
+.tinct-hub .hub-books a { position: relative; display: grid; align-content: start; gap: 0; color: var(--ink); text-decoration: none; }
+/* the hardcover: leather board round the painting, a gilt fillet, a French groove by the spine */
+.tinct-hub .hub-books img, .tinct-hub .hub-cover-blank { position: relative; z-index: 1; display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: contain;
+  padding: 9% 9% 13% 13%; border-radius: 2px 4px 4px 2px;
+  background: var(--grain), linear-gradient(90deg, rgba(0,0,0,.28) 0 4.5%, rgba(255,240,210,.1) 4.5% 5.6%, transparent 5.6%), var(--board);
+  background-blend-mode: overlay, normal, normal;
+  outline: 1px solid color-mix(in srgb, var(--gold) 75%, transparent); outline-offset: calc(-9cqw + 4px);
+  box-shadow: inset 0 1px 0 rgba(255,240,210,.16), inset 0 -2px 3px rgba(0,0,0,.3), 0 1px 1px rgba(0,0,0,.25), 6px 0 14px -8px rgba(20,14,6,.55); }
+.tinct-hub .hub-books a:hover img { transform: translateY(-4px); transition: transform .2s; }
+.tinct-hub .hub-books .tui-book-title { margin-top: 26px; font: 500 18px/1.22 var(--serif); }
+.tinct-hub .hub-meta { margin-top: 4px; font: 400 13px/1.4 var(--ui); color: var(--meta); }
+.tinct-hub .hub-blurb { margin-top: 8px; font: italic 400 16px/1.38 var(--serif); color: var(--meta); }
+.tinct-hub .hub-books a:hover .tui-book-title { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+@media (max-width: 520px) {
+  .tinct-hub .hub-books { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 22px; }
+  .tinct-hub .hub-books li::before { left: -11px; right: -11px; }
+  .tinct-hub .hub-top { padding: 14px 18px; }
+  .tinct-hub .hub-links { font-size: 13.5px; gap: 4px 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .tinct-hub .hub-books a:hover img { transform: none; } }
