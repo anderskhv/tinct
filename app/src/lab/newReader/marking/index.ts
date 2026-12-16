@@ -4,6 +4,8 @@
  * on, through `../../newReaderMarkingSeam.ts`; LabApp keeps every store and handler and draws these at its branch
  * points.
  */
+// The CSS of the surfaces this module alone mounts arrives with it (styles.lazy.css says which rules).
+import './styles.lazy.css'
 import { ensureHighlightOverride } from './highlightOverride'
 import { nrInstallDismissGuard } from './nrDismissGuard'
 

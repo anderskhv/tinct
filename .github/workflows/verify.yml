@@ -717,6 +717,12 @@ jobs:
       - name: 'Cards, notes and settings (one-shot D, 16 Dec 2026: hairline above the Ask field, a note opens at the click, the bullet, settings cards swipe away, contents search focus and Escape, the phone chat card)'
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-cards-notes.mjs
+      # The CSS of surfaces only a lazy module mounts (the selection bar, note card, AI cards) loads with that module, not
+      # in the eager stylesheet (S1 V2's 120 KB budget unchanged): with the marking and AI chunks held back 3 s, each
+      # surface has its full computed style the moment it appears (one-shot release, 16 Dec 2026).
+      - name: Lazy modules' surfaces arrive styled (selection bar, note card, Explain card; chunks held back)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-lazy-css.mjs
       - name: Word card is the Explain card (computed surface, label, body in Book and Dark; desktop and phone)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-word-card.mjs

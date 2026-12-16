@@ -3,6 +3,8 @@
  * `loadNewReaderAi`). One folder per part: `cards/` (a), `chat/` (b), `settings/` (c). Its styles are `styles.css`,
  * loaded with the others (`../newReaderStyles.ts`).
  */
+// The CSS of the cards this module alone mounts arrives with it (cards/cards.lazy.css says which rules).
+import './cards/cards.lazy.css'
 export * from './cards'
 export * from './chat'
 export * from './states'
