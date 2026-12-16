@@ -25,6 +25,8 @@ export const SHARED_AI_CARDS_PREFIX = 'ai-cards'
  * read, not hundreds (labCatchUp.ts).
  */
 export type SharedCardRoute = 'chapter-notes' | 'catch-up' | 'catch-up-book' | 'recap'
+  /** A whole book's card being written (bookNotes.ts): a short-lived marker, never a card. */
+  | 'chapter-notes-pending'
 
 /** The subset of R2 the store needs; injectable for tests. */
 export interface SharedCardStore {
@@ -35,6 +37,8 @@ export interface SharedCardStore {
    * null to leave the object as it is.
    */
   update(path: string, change: (current: unknown | null) => unknown | null): Promise<void>
+  /** Removes the object (a book card's pending marker); absent where the store cannot. */
+  delete?(path: string): Promise<void>
 }
 
 /** Tries of one update before giving up: a lost entry is put back by the next reader who is served it. */
@@ -44,7 +48,7 @@ export function sharedCardPath(route: SharedCardRoute, cacheKey: string): string
   return `${SHARED_AI_CARDS_PREFIX}/${route}/${cacheKey}.json`
 }
 
-type BucketLike = Pick<R2Bucket, 'get' | 'put'>
+type BucketLike = Pick<R2Bucket, 'get' | 'put'> & Partial<Pick<R2Bucket, 'delete'>>
 
 export function r2SharedCardStore(bucket: BucketLike): SharedCardStore {
   return {
@@ -70,6 +74,7 @@ export function r2SharedCardStore(bucket: BucketLike): SharedCardStore {
         await new Promise(resolve => setTimeout(resolve, 20 + Math.floor(Math.random() * 80)))
       }
     },
+    ...(bucket.delete ? { async delete(path: string) { await bucket.delete!(path) } } : {}),
   }
 }
 

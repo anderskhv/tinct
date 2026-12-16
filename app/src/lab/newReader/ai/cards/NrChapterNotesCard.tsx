@@ -110,16 +110,18 @@ export interface NrChapterNotesCardProps {
   /** Part c's line for a failure, a limit or an allowance at zero, with production's retry. */
   failure?: (state: Extract<NrChapterNotesState, { state: 'error' }>, retry: () => void) => ReactNode
   account?: NrAiCardProps['account']
+  /** A whole book's card (scope `book:<name>`): the book's name before the label, "Colossians · Primer". */
+  scopeLabel?: string
 }
 
 /** Widths on a page, from the frames (measurements.md § 2: primer F055 430, summary F059 440). */
 const PAGE_WIDTH = { primer: 430, summary: 440 } as const
 
-export function NrChapterNotesCard({ request, kind, placement, anchor, onClose, readToken, own, onReady, field, thread, failure, account }: NrChapterNotesCardProps) {
+export function NrChapterNotesCard({ request, kind, placement, anchor, onClose, readToken, own, onReady, field, thread, failure, account, scopeLabel }: NrChapterNotesCardProps) {
   const t = useReaderText()
   const { result, retry } = useNrChapterNotes(request, { readToken, own, onReady })
   const beats = result.state === 'ok' ? result.beats : null
-  return <NrAiCard kind={kind} placement={placement} label={t(kind === 'primer' ? 'card.primer' : 'card.summary')} mark
+  return <NrAiCard kind={kind} placement={placement} label={`${scopeLabel ? `${scopeLabel} · ` : ''}${t(kind === 'primer' ? 'card.primer' : 'card.summary')}`} mark
     anchor={anchor} width={PAGE_WIDTH[kind]} onClose={onClose} busy={result.state === 'loading'} account={account}
     field={field?.(beats)}>
     {result.state === 'ok' ? <NrChapterNotesBody kind={kind} beats={result.beats} />

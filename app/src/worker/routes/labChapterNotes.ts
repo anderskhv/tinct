@@ -17,7 +17,10 @@ import { recapCoverageThrough } from '../../recapSummary'
 import {
   CHAPTER_NOTES_CACHE_TTL_SECONDS,
   CHAPTER_NOTES_ROUTE,
+  bookScope,
+  bookScopeName,
   chapterNotesCacheKey,
+  type BookNotesKind,
   parseChapterNotesBeats,
   type ChapterNotesKind,
   type ChapterNotesResponse,
@@ -35,6 +38,18 @@ import { bookAssets } from './publicBooks'
 import { loadPremadeSummaries } from '../lib/premadeSummaries'
 import { premadeChapterCard, premadeServes } from '../../premadeSummaries'
 import { chapterNotesShareable, readSharedCard, sharedCardPath, sharedCardStore, writeSharedCard, type SharedCardStore } from '../lib/sharedAiCards'
+import {
+  BOOK_NOTES_MAX_TOKENS,
+  BOOK_NOTES_RETRY_AFTER_MS,
+  COLLECTION_BOOK_IDS,
+  bookNotesContent,
+  bookNotesSystem,
+  collectionBook,
+  joinBookNotes,
+  leadBookNotes,
+  pendingLive,
+  pendingMarker,
+} from '../lib/bookNotes'
 
 export type LabChapterNotesEnv = LedgerEnv & {
   ANTHROPIC_API_KEY?: string
@@ -195,6 +210,8 @@ export interface ParsedChapterNotesRequest {
   paragraphIndex: number
   bookTitle: string | null
   ai?: AiRequestPrefs
+  /** `book:<name>`: a whole biblical book's card (lib/bookNotes.ts); `chapterNumber` is then one of its chapters. */
+  scope?: string
 }
 
 export function parseChapterNotesRequest(raw: unknown): ParsedChapterNotesRequest | null {
@@ -211,7 +228,14 @@ export function parseChapterNotesRequest(raw: unknown): ParsedChapterNotesReques
   if (paragraphIndex < 0) return null
   const bookTitle = typeof value.bookTitle === 'string' && value.bookTitle.trim() ? value.bookTitle.trim().slice(0, MAX_TITLE_CHARS) : null
   const ai = parseAiRequestPrefs(value.ai)
-  return { bookId: book.bookId, editionKey: book.editionKey, chapterNumber: book.chapterNumber, kind, paragraphIndex, bookTitle, ...(ai ? { ai } : {}) }
+  // A whole book's card: a collection's book only (the Bible's), Primer or the whole-chapter summary only.
+  let scope: string | undefined
+  if (value.scope !== undefined && value.scope !== null) {
+    const name = bookScopeName(value.scope)
+    if (!name || kind === 'sofar' || !COLLECTION_BOOK_IDS.has(book.bookId)) return null
+    scope = bookScope(name)
+  }
+  return { bookId: book.bookId, editionKey: book.editionKey, chapterNumber: book.chapterNumber, kind, paragraphIndex, bookTitle, ...(ai ? { ai } : {}), ...(scope ? { scope } : {}) }
 }
 
 function cleanParagraph(text: string): string {
@@ -244,8 +268,7 @@ function sectionPath(sections: SectionNode[] | undefined, chapterNumber: number,
   return null
 }
 
-/** Collections whose innermost section is itself a book: the Bible's Luke is "the book" of Luke 14, never the whole Bible. */
-const COLLECTION_BOOK_IDS: ReadonlySet<string> = new Set(['bible'])
+/* COLLECTION_BOOK_IDS (lib/bookNotes.ts): the Bible's Luke is "the book" of Luke 14, never the whole Bible. */
 
 /**
  * Where a chapter sits, for a primer's first beat: the book it belongs to and
@@ -330,6 +353,7 @@ export async function handleLabChapterNotes(
   }
 
   const origin = new URL(request.url).origin
+  if (parsed.scope) return handleBookNotes(request, env, ctx, checkRateLimit, deps, parsed, ip, origin)
   // A card written ahead in the conversation and shipped as a file: no fetch of the text, no store, no model.
   if ((parsed.kind === 'end' || parsed.kind === 'primer') && premadeServes(parsed.ai)) {
     const reply = resolveReplyLanguage(parsed.bookId, parsed.editionKey, parsed.ai?.replyLanguage)
@@ -437,6 +461,140 @@ export async function handleLabChapterNotes(
   } finally {
     ctx.waitUntil(held.hold.settle(spent.micros()))
   }
+}
+
+/**
+ * A whole biblical book's card (`scope: "book:<name>"`; lib/bookNotes.ts). The chapter card's lookups (edge cache,
+ * shared store), rate limits, model, guardrails and accounting (allowance, guest ceiling, meter), with the book's
+ * own prompt and text, and one generation per card however many readers ask at once.
+ */
+async function handleBookNotes(
+  request: Request,
+  env: LabChapterNotesEnv,
+  ctx: ExecutionContext,
+  checkRateLimit: CheckRateLimit,
+  deps: LabChapterNotesDeps,
+  parsed: ParsedChapterNotesRequest,
+  ip: string,
+  origin: string,
+): Promise<Response> {
+  const name = bookScopeName(parsed.scope)
+  const kind = parsed.kind as BookNotesKind
+  if (!name || (kind !== 'primer' && kind !== 'end')) return jsonResponse({ error: 'Invalid chapter notes request' }, 400, request)
+  const retrieval: BookRetrieval = (deps.createRetrieval ?? createBookRetrieval)({
+    assets: bookAssets(env), origin, book: { bookId: parsed.bookId, editionKey: parsed.editionKey, chapterNumber: parsed.chapterNumber },
+  })
+  const index = await retrieval.editionIndex().catch(() => null)
+  if (!index) return jsonResponse({ error: 'Chapter not available' }, 404, request)
+  // The book's chapters come from the edition's own tree, never from the request; the request's chapter must be one.
+  const book = collectionBook(index, name)
+  if (!book) return jsonResponse({ error: 'Unknown book' }, 400, request)
+  if (!book.chapters.includes(parsed.chapterNumber)) return jsonResponse({ error: 'Chapter not in book' }, 400, request)
+  const scope = bookScope(name)
+  const respond = (beats: ChapterNotesResponse['beats'], source: ChapterNotesResponse['source']) => jsonResponse({
+    beats, kind, chapterNumber: book.chapters[0], through: null, source, scope,
+  } satisfies ChapterNotesResponse, 200, request)
+
+  const cache = deps.cache === undefined ? defaultCache() : deps.cache
+  const key = chapterNotesCacheKey({ ...parsed, through: null, scope })
+  const cacheKey = new Request(`${origin}/__lab-chapter-notes/${key}`)
+  const cacheEntry = (beats: ChapterNotesResponse['beats']) => new Response(JSON.stringify({ beats }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CHAPTER_NOTES_CACHE_TTL_SECONDS}` } })
+  if (cache) {
+    try {
+      const hit = await cache.match(cacheKey)
+      if (hit) {
+        const beats = parseChapterNotesBeats(await hit.json())
+        if (beats) return respond(beats, 'cache')
+      }
+    } catch { /* a cache failure is never a user-facing failure */ }
+  }
+  const store = chapterNotesShareable(parsed.ai) ? (deps.store === undefined ? sharedCardStore(env) : deps.store) : null
+  const storePath = sharedCardPath('chapter-notes', key)
+  const stored = parseChapterNotesBeats(await readSharedCard(store, storePath))
+  if (stored) {
+    if (cache) ctx.waitUntil(cache.put(cacheKey, cacheEntry(stored)).catch(() => {}))
+    return respond(stored, 'store')
+  }
+
+  // Single flight. Here: wait on the generation already running for this card, uncharged.
+  const join = async (running: Promise<ChapterNotesResponse['beats'] | null>) => {
+    const beats = await running
+    return beats ? respond(beats, 'cache') : jsonResponse({ error: 'Notes unavailable' }, 502, request)
+  }
+  const running = joinBookNotes(key)
+  if (running) return join(running)
+  // Elsewhere (another isolate or datacenter): a live marker says the card is being written; ask again shortly.
+  const pendingPath = sharedCardPath('chapter-notes-pending', key)
+  const pending = () => jsonResponse({ pending: true, retryAfterMs: BOOK_NOTES_RETRY_AFTER_MS, kind, scope }, 202, request)
+  if (pendingLive(await readSharedCard(store, pendingPath))) return pending()
+
+  if (!await checkRateLimit(`lab-chapter-notes-model:${ip}`, env.RATE_LIMIT, CHAPTER_NOTES_GENERATE_RATE_LIMIT_PER_MINUTE)) {
+    return jsonResponse({ error: 'Rate limit exceeded. Try again in a minute.' }, 429, request)
+  }
+
+  // Looked at again after the awaits above, in the same tick as the claim below, so two requests here never both lead.
+  const runningNow = joinBookNotes(key)
+  if (runningNow) return join(runningNow)
+  return leadBookNotes(key, async () => {
+    const none = (result: Response) => ({ beats: null, result })
+    // Claimed before the text is read, so a second click a moment later waits instead of generating.
+    let claimed = false
+    if (store) { try { await store.put(pendingPath, pendingMarker()); claimed = true } catch { /* no marker: this isolate's flight still holds */ } }
+    let made: ChapterNotesResponse['beats'] | null = null
+    try {
+      const chapters = (await retrieval.chaptersText(book.chapters)).filter((chapter): chapter is ChapterText => !!chapter && chapter.paragraphs.length > 0)
+      if (chapters.length === 0) return none(jsonResponse({ error: 'Chapter not available' }, 404, request))
+      const content = bookNotesContent({ book, collectionTitle: parsed.bookTitle, chapters })
+      const system = bookNotesSystem(kind, parsed.ai, resolveReplyLanguage(parsed.bookId, parsed.editionKey, parsed.ai?.replyLanguage))
+      // A chapter Primer's model, for both: written once per book and served to every reader.
+      const model = CHAPTER_NOTES_MODEL.primer
+      const maxTokens = BOOK_NOTES_MAX_TOKENS[kind]
+      const estimate = estimateAiCostMicros({ inputChars: system.length + content.length, maxTokens })
+      const gate = await gateSharedAiGeneration(request, deps, estimate)
+      if (!gate.ok) return none('allowanceUsed' in gate ? jsonResponse(allowanceUsedBody(), 402, request) : jsonResponse(aiRestingBody(gate.cause), 503, request))
+      const spent = createSpendTally()
+      const meter = createAiMeter(env, ctx, { userId: gate.userId, guest: ledgerGuestKey(request) },
+        { feature: 'chapter_notes', bookId: parsed.bookId, model, onCostUsd: spent.add })
+      try {
+        const response = await (deps.fetchAnthropic ?? defaultFetchAnthropic)({
+          model, max_tokens: maxTokens, system, messages: [{ role: 'user', content }], output_config: { effort: 'low' as const },
+        }, apiKeyOf(env))
+        if (!response.ok) {
+          const resting = await restingCause(response)
+          if (resting) return none(jsonResponse(aiRestingBody(resting), 503, request))
+          logChapterNotesFailure('upstream', kind, response.status)
+          return none(jsonResponse({ error: 'Notes unavailable' }, 502, request))
+        }
+        const message = await response.json() as AnthropicMessage
+        meter.anthropic(message.usage)
+        const text = message.stop_reason === 'refusal' ? '' : (message.content ?? []).filter(block => block?.type === 'text').map(block => block.text ?? '').join('')
+        const json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)
+        try { made = parseChapterNotesBeats(JSON.parse(json)) } catch { made = null }
+        if (!made) {
+          logChapterNotesFailure('unparseable', kind)
+          return none(jsonResponse({ error: 'Notes unavailable' }, 502, request))
+        }
+        if (cache) ctx.waitUntil(cache.put(cacheKey, cacheEntry(made)).catch(() => {}))
+        return { beats: made, result: respond(made, 'model') }
+      } catch {
+        logChapterNotesFailure('exception', kind)
+        return none(jsonResponse({ error: 'Notes unavailable' }, 502, request))
+      } finally {
+        ctx.waitUntil(gate.hold.settle(spent.micros()))
+      }
+    } finally {
+      // The card first, then the marker goes: a reader in between finds one or the other, never neither.
+      const card = made
+      if (store) ctx.waitUntil((async () => {
+        if (card) await store.put(storePath, { beats: card }).catch(() => {})
+        if (claimed) await store.delete?.(pendingPath).catch(() => {})
+      })())
+    }
+  })
+}
+
+function apiKeyOf(env: LabChapterNotesEnv): string {
+  return env.ANTHROPIC_API_KEY ?? ''
 }
 
 export { CHAPTER_NOTES_ROUTE }

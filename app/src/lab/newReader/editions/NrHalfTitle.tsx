@@ -1,8 +1,9 @@
 /**
  * A biblical book's half-title page on the spread (NEW-BEHAVIOUR.md N-58; STATES.md F290): the testament in spaced
  * capitals (first book of a testament only), the book's name at title size, a 60 px hairline, its full title in
- * italic, "{n} chapters" in small caps, and the ordinary line "⁂ primer · summary", whose two links open the primer
- * and the summary of the book's chapter 1 (rule 8.2; erratum F290). Not a place: it lies over a leaf that has no
+ * italic, "{n} chapters" in small caps, and the ordinary line "⁂ primer · summary", whose two links open the whole
+ * book's primer and summary (scope `book:<name>`; Anders, 16 Dec 2026, superseding rule 8.2's "chapter 1" and erratum
+ * F290: "pressing Primer on the title page of Colossians opened chapter 1's Primer"). Not a place: it lies over a leaf that has no
  * text, the right-hand page when the book before ends on a left-hand page, else the left-hand page facing chapter 1.
  * On the phone and in the margin reader (`side` "top") it is the top of the book's first page or sheet, above chapter
  * 1's head (N-58), drawn in measuring copies too so the pages are laid out with it.
@@ -15,8 +16,9 @@ export function NrHalfTitle({ book, side, measuring = false, onPrimer, onSummary
   side: 'left' | 'right' | 'top'
   /** A hidden measuring copy: the same markup, without the test ids. */
   measuring?: boolean
-  onPrimer: (chapterNumber: number) => void
-  onSummary: (chapterNumber: number) => void
+  /** The book's first chapter and its name: the whole book's card. */
+  onPrimer: (chapterNumber: number, bookName: string) => void
+  onSummary: (chapterNumber: number, bookName: string) => void
 }) {
   const t = useReaderText()
   const full = bibleFullTitle(book.name)
@@ -31,14 +33,14 @@ export function NrHalfTitle({ book, side, measuring = false, onPrimer, onSummary
     <div className="nr-primer-line nr-half-title-primer" data-testid={id('nr-primer-line')}>
       <span className="nr-ast" aria-hidden="true">⁂</span>{' '}
       <button type="button" className="nr-head-link" data-testid={id('nr-primer-line-primer')}
-        aria-label={t('start.primerFor', { title: `${book.name} 1` })}
+        aria-label={t('start.primerFor', { title: book.name })}
         onPointerDown={stop} onPointerUp={stop}
-        onClick={event => { event.stopPropagation(); onPrimer(book.first) }}>{t('card.primer')}</button>
+        onClick={event => { event.stopPropagation(); onPrimer(book.first, book.name) }}>{t('card.primer')}</button>
       <span className="nr-sep" aria-hidden="true"> · </span>
       <button type="button" className="nr-head-link" data-testid={id('nr-primer-line-summary')}
-        aria-label={t('start.summaryOf', { title: `${book.name} 1` })}
+        aria-label={t('start.summaryOf', { title: book.name })}
         onPointerDown={stop} onPointerUp={stop}
-        onClick={event => { event.stopPropagation(); onSummary(book.first) }}>{t('card.summary')}</button>
+        onClick={event => { event.stopPropagation(); onSummary(book.first, book.name) }}>{t('card.summary')}</button>
     </div>
   </section>
 }

@@ -155,6 +155,7 @@ import { OWN_BOOK_PRIMER_CHAPTER, type OwnChapterNotesSource } from './userBook/
 import { LabChapterNotesSheet } from './LabChapterNotesSheet'
 import { CHAPTER_SUMMARY_KIND, chapterNotesText, chapterNotesTitle, saveExplanation, storedChapterNotes } from './labChapterNotes'
 import type { ChapterNotesBeat, ChapterNotesKind, ChapterNotesRequest } from '../chapterNotes'
+import { bookScope, bookScopeName, bookScopeSlug } from '../chapterNotes'
 import { LAB_V2_VERSION_PILL_MS, labPrefsForMainEdition, type LabV2SheetLayer } from './labV2Sheet'
 import { formatModernPrice, markPendingPurchase, MODERN_EDITION_KEY, MODERN_PREMIUM_REQUIRED, startModernCheckout, useLabModernEdition, type ModernVisible } from './labModernEdition'
 import { LabModernReadyNotice, LabModernWait, MODERN_WAIT_COPY } from './LabModernWait'
@@ -1141,7 +1142,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // AI settings' This book reads the open book here (its own lengths ride on this book's requests: labAiPrefs.ts).
   useEffect(() => { setAiSettingsBook(book.bookId || 'bible'); return () => setAiSettingsBook(null) }, [book.bookId])
   // Summarize, chapter-end summary and Primer: a card of beats, kept out of the chat feed.
-  const [chapterNotes, setChapterNotes] = useState<{ request: ChapterNotesRequest; title: string; own?: OwnChapterNotesSource; railAnchor?: MarginSourceAnchor; /** The chapter pill's Summary: the chapter-end request under the pill's name, at the chapter's start. */ as?: 'summary'; /** Summary opened from the chapter's end (11 Nov 2026): the same card, beside the chapter end. */ atEnd?: boolean; /** Opened from a Bible book's title page: the card hangs on that page's own link (its scope is still the chapter's: no book-level Primer is made for one book of the Bible). */ titlePage?: boolean } | null>(null)
+  const [chapterNotes, setChapterNotes] = useState<{ request: ChapterNotesRequest; title: string; own?: OwnChapterNotesSource; railAnchor?: MarginSourceAnchor; /** The chapter pill's Summary: the chapter-end request under the pill's name, at the chapter's start. */ as?: 'summary'; /** Summary opened from the chapter's end (11 Nov 2026): the same card, beside the chapter end. */ atEnd?: boolean; /** Opened from a Bible book's title page: the card hangs on that page's own link, and is the whole book's (its request's `scope`, `book:<name>`; 16 Dec 2026). */ titlePage?: boolean } | null>(null)
   const [desktopChapterCards, setDesktopChapterCards] = useState<Array<NonNullable<typeof chapterNotes>>>([])
   const [desktopCatchup, setDesktopCatchup] = useState(false)
   // The whole book's Primer or Summary, from the book's start actions (approved mockup, Anders 9 Nov 2026).
@@ -7289,7 +7290,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   // Free reading mode: the AI cards this page has already counted against the device's free actions (freeModeAiRows.ts).
   const freeModeAiMadeRef = useRef(new Set<string>())
-  const openChapterNotes = useCallback((kind: ChapterNotesKind, chapterNumber = book.chapterNumber, from: 'pill' | 'menu' = 'menu', as?: 'summary', at?: 'end', titlePage?: boolean) => {
+  const openChapterNotes = useCallback((kind: ChapterNotesKind, chapterNumber = book.chapterNumber, from: 'pill' | 'menu' = 'menu', as?: 'summary', at?: 'end', titlePage?: boolean, wholeBook?: string) => {
     if (initialResolving || book.chaptersProvisional) return
     const chapter = book.chapters.find(item => item.number === chapterNumber)
     // A reader's own book: Primer and Recap are made from this device's text of the chapter (userBook/ownChapterNotes.ts),
@@ -7301,7 +7302,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       if (kind !== 'primer' && chapterNumber === book.chapterNumber) handleChapterChat('discuss')
       return
     }
-    const label = (chapter?.title || `Chapter ${chapterNumber}`).split(/\s+[—–:]\s+/)[0]
+    // A biblical book's title page: the whole book's card ("Primer · Colossians"), scope `book:<name>` (16 Dec 2026).
+    const label = wholeBook ?? (chapter?.title || `Chapter ${chapterNumber}`).split(/\s+[—–:]\s+/)[0]
     // The sheets carry the names the page uses for them: the heading's ✧ Primer, the chapter end's ✧ Recap (Anders, 10 Oct 2026).
     // 'sofar' is the chapter pill's Summary (start actions, 9 Nov 2026).
     // The chapter pill's Summary is the whole chapter, the chapter end's Recap under the pill's own name (Anders, 11 Nov 2026).
@@ -7309,6 +7311,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const request: ChapterNotesRequest = {
       bookId: book.bookId || 'bible', editionKey: readerEditionKey, chapterNumber, kind, bookTitle: book.bookTitle,
       ...(kind === 'sofar' ? { paragraphIndex: Math.max(0, placeRef.current.paragraphIndex) } : {}),
+      ...(wholeBook && kind !== 'sofar' ? { scope: bookScope(wholeBook) } : {}),
     }
     dictation.stop()
     setSuperMenuOpen(false)
@@ -7318,7 +7321,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (FREE_MODE) {
       const ai = aiPrefsFor(kind === 'primer' ? 'primer' : 'summary')
       const outcome = pressFreeModeAiRow({
-        key: freeModeAiRowKey(kind === 'end' ? 'summary' : kind, request), made: freeModeAiMadeRef.current,
+        key: `${request.scope ? `${request.scope}:` : ''}${freeModeAiRowKey(kind === 'end' ? 'summary' : kind, request)}`, made: freeModeAiMadeRef.current,
         held: !!storedChapterNotes(ai ? { ...request, ai } : request),
       })
       if (outcome === 'account') { setAccountPrompt({ action: 'chat' }); return }
@@ -9560,8 +9563,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           const biblical = nr.bibleBookOf(book.sections, chapterNumber)
           return biblical && nr.opensBibleBook(biblical, chapterNumber)
             ? <nr.NrHalfTitle book={biblical} side="top" measuring={measuring}
-              onPrimer={number => openChapterNotesRef.current('primer', number, 'pill', undefined, undefined, true)}
-              onSummary={number => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true)} />
+              onPrimer={(number, name) => openChapterNotesRef.current('primer', number, 'pill', undefined, undefined, true, name)}
+              onSummary={(number, name) => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true, name)} />
             : null
         }
       // An own book of two or more chapters: "⁂ the whole book · primer · summary" above its first chapter's head, in the
@@ -10854,13 +10857,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         request={chapterNotes.request}
         kind={nrChapterCard.kind}
         own={chapterNotes.own}
+        scopeLabel={bookScopeName(chapterNotes.request.scope) ?? undefined}
         placement={nrAi.nrCardPlacement(nrLayout)}
         anchor={nrChapterCardAnchor(nrChapterCard)}
         onClose={() => setChapterNotes(null)}
         onReady={continuousReader ? beats => {
           const text = chapterNotesText(chapterNotes.title, beats)
           if (!text.trim()) return
-          const id = `unit_${nrChapterCard.kind}_${nrChapterCard.chapterNumber}_${readerEditionKey}`
+          // A whole book's card is its own entry, never chapter 1's.
+          const wholeBook = bookScopeName(chapterNotes.request.scope)
+          const id = `unit_${nrChapterCard.kind}_${wholeBook ? `${bookScopeSlug(wholeBook)}_` : ''}${nrChapterCard.chapterNumber}_${readerEditionKey}`
           const existing = ask.conversations.find(item => item.card?.id === id)
           if (existing?.messages.find(message => message.role === 'assistant')?.content === text) return
           const anchorPara = nrChapterCard.at === 'end' ? Math.max(0, book.paragraphs.length - 1) : 0
@@ -11323,9 +11329,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             </div>
           )}
           {nrSpreadLeaves && nr && nrBibleBook && nrOpensBibleBook && nrChapterOneOnRight && !nrSingle && <nr.NrHalfTitle book={nrBibleBook} side="left"
-            onPrimer={number => openChapterNotesRef.current('primer', number, 'pill', undefined, undefined, true)} onSummary={number => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true)} />}
+            onPrimer={(number, name) => openChapterNotesRef.current('primer', number, 'pill', undefined, undefined, true, name)} onSummary={(number, name) => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true, name)} />}
           {nrSpreadLeaves && nr && nrHalfTitleNext && !nrSingle && <nr.NrHalfTitle book={nrHalfTitleNext} side="right"
-            onPrimer={number => openChapterNotesRef.current('primer', number, 'pill', undefined, undefined, true)} onSummary={number => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true)} />}
+            onPrimer={(number, name) => openChapterNotesRef.current('primer', number, 'pill', undefined, undefined, true, name)} onSummary={(number, name) => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true, name)} />}
           {nrSpreadLeaves && nr && nrPartHere && nrOpensPart && nrChapterOneOnRight && !nrSingle && <nr.NrPartTitle part={nrPartHere} bookId={book.bookId || 'bible'} editionKey={readerEditionKey} />}
           {nrSpreadLeaves && nr && <nr.NrLeafTurn turn={pageTurn} hold={nrTurnHold} />}
           {nr && nrFailKind && <nr.NrLoadError kind={nrFailKind} backChapter={book.chapterNumber} ownBook={privateBook}
