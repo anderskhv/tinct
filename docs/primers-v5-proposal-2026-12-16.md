@@ -613,6 +613,28 @@ To test the prompt rather than my reading of it, run both prompts through the pr
 - **Scoring:** each card is checked against the v5 self-check (stands alone, names introduced, no story events, no banned verbs, English only), automatically where possible and by eye for the rest.
 
 
+## Keeping consecutive primers from repeating
+
+**The risk.** A reader going through War and Peace's first six chapters (all one party) would get six "Why it's here" beats that each open "War and Peace opens at one evening party in Petersburg…". Each card is built to stand alone, so each restates the book's premise.
+
+**The balance.** "Stands alone" means a stranger can follow the card. It does not mean re-explaining the book every time. The premise belongs in the book's first chapter, and briefly in the first chapter of a new book or part. After that, each card opens with what is new in its own chapter.
+
+**How it is implemented:**
+
+1. **A rule in the prompt.** "The reader has very likely read the previous chapter's primer. Restate what the book is only in its first chapter, or in the first chapter of a new book or part. Otherwise open "Why it's here" with what is specific to this chapter: who is new, what changes, what this chapter does that the last one did not. Never begin with the book's title or the words 'This chapter'."
+2. **The previous primer as context.** When the previous chapter's primer is already stored (same prompt version and length), the Worker sends its text under PREVIOUS PRIMER, marked "do not repeat its points or wording". It costs one read from the shared store. If none is stored, nothing is sent and nothing waits: there is no chain of generations.
+3. **Position facts the Worker already has.** "First chapter of the book", "first chapter of Book Two" and "chapter 4 of 25 in Book One" are sent as facts, so the model knows when restating the premise is right.
+4. **Introductions stay per card.** A person is still introduced in a few words on every card ("Prince Andrei, a young officer"), because a reader may jump in anywhere. That costs a few words, not a sentence.
+
+**How it is tested.** The eval generates whole runs of consecutive chapters, in order, so rule 2 is exercised:
+
+- **The runs:** War and Peace Book One, chapters 1–8 (the party, then Moscow); Galatians 1–6; The Manual, sections 1–8; Moby-Dick 1–6.
+- **Measured on each run, at Standard length:**
+  - identical first three words in the "Why" beat of two chapters: at most one pair per run;
+  - word-trigram overlap between consecutive "Why" beats below 15%;
+  - the book's premise phrase (for War and Peace, "evening party" or "July 1805") outside the first chapter: zero.
+- **Read by eye.** Each run is read straight through as a reader would see it. The automatic measures catch copying; only reading catches a card that says the same thing in other words.
+
 ## Faults in today's live cards
 
 These turned up while fetching the "before" cards:
