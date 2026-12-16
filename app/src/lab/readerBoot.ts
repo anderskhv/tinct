@@ -68,13 +68,16 @@ export function readerBootHandoff(raw: string | null): ReaderBootHandoff | null 
   }
 }
 
+/** Most books' default edition (editionDefaults.ts, Anders 16 Dec 2026): the English original. The build's exception table names the rest. */
+export const READER_BOOT_DEFAULT_PRIMARY = 'original-en'
+
 /**
  * The book, edition and chapter a public deep link opens
  * (`/reader?book=<id>&chapter=<n>[&edition=<key>]`, see
  * `readerHandoffFromUrlParams`), for the boot preload; null when the boot
  * cannot know it exactly and the app is left to ask. `primaryExceptions` is
- * the build's table of books whose new-reader default is not Modern English,
- * or that have no English original to name (`readerBootPrimaryExceptions`,
+ * the build's table of books whose default is not the English original
+ * (`READER_BOOT_DEFAULT_PRIMARY`), or that have no Modern English to name (`readerBootPrimaryExceptions`,
  * computed from `defaultPrimaryEditionKey`); an empty value means nothing is
  * offered to open. A link without a chapter
  * resumes the reader's own place, so it is the app's to resolve.
@@ -96,14 +99,14 @@ export function readerBootDeepLink(search: string, primaryExceptions: Readonly<R
   const named = params.get('edition')
   const exception = Object.prototype.hasOwnProperty.call(primaryExceptions, bookId)
   // A named edition is taken only where the boot knows the book has it: the
-  // two English editions of a book whose default is Modern English, and the
+  // two English editions of a book whose default is its English original, and the
   // Bible's four versions. Any other name may be missing or withdrawn, and the
   // app falls back; guess nothing.
   const knownByName = bookId === READER_BOOT_BIBLE_ID
     ? READER_BOOT_BIBLE_EDITIONS.includes(named ?? '')
     : !exception && (named === 'modern-en' || named === 'original-en')
   const primaryEditionKey = named === null
-    ? (exception ? primaryExceptions[bookId] : 'modern-en')
+    ? (exception ? primaryExceptions[bookId] : READER_BOOT_DEFAULT_PRIMARY)
     : (knownByName ? named : '')
   if (!primaryEditionKey || !ID.test(primaryEditionKey)) return null
   return { bookId, primaryEditionKey, chapterNumber }
@@ -189,15 +192,15 @@ export function readerBootChapterPreloads(handoff: ReaderBootHandoff, manifest: 
  * The margin preview's text (`/reader?book=<id>&margin=1`, or the device's opt-in `tinct:margin-preview`; round 3):
  * the whole edition and its patches, as `marginPreviewLoad` reads them, started before the app bundle runs. Only
  * when the boot can be sure of the edition (`marginPreviewEditionKey`): the book's place on this device names it,
- * or there is none, the book's default is Modern English and no other main edition was chosen.
- * `margin=0`: none; nor the Bible (its default is not Modern English). Kept small: it runs in the reader's head script, whose size is tested.
+ * or there is none, the book's default is its English original and no other main edition was chosen.
+ * `margin=0`: none; nor the Bible (its default is not the English original). Kept small: it runs in the reader's head script, whose size is tested.
  */
 export function readerBootMarginPreview(search: string, stored: (key: string) => string | null, prefs: string | null, primaryExceptions: Readonly<Record<string, string>>, version: string, noPatches = false, versions?: unknown): string[] {
   const params = new URLSearchParams(search), bookId = params.get('book') || '', flag = params.get('margin')
   if (flag === '0' || (flag !== '1' && stored('tinct:margin-preview') !== '1') || !ID.test(bookId)) return []
   try {
     const place = (JSON.parse(stored('tinct-lab-position') || '{}').books || {})[bookId]
-    const key = place ? place.primaryEditionKey || '' : ((primaryExceptions[bookId] && primaryExceptions[bookId] !== 'modern-en') || /"primaryEdition":"(?!modern-en")/.test(prefs || '')) ? '' : 'modern-en'
+    const key = place ? place.primaryEditionKey || '' : ((primaryExceptions[bookId] && primaryExceptions[bookId] !== READER_BOOT_DEFAULT_PRIMARY) || /"primaryEdition":"(?!original-en")/.test(prefs || '')) ? '' : READER_BOOT_DEFAULT_PRIMARY
     return ID.test(key) ? [editionWholeUrl(bookId, key, version, versions), ...(noPatches ? [] : [editionPatchesPath(bookId, key)])] : []
   } catch {
     return []

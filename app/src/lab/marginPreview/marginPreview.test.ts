@@ -111,12 +111,12 @@ describe('the book as the margin reader’s text', () => {
     expect(marginPreviewStart(place({ primaryEditionKey: 'original-en', paragraphIndex: 1, wordIndex: 3 }), chapters, opts)).toMatchObject({ paragraphIndex: 1, wordIndex: 0 })
     expect(marginPreviewStart(place({ primaryEditionKey: 'original-en', paragraphIndex: 1 }), chapters, { ...opts, aligned: k => k !== 'original-en' })).toMatchObject({ paragraphIndex: 0 })
   })
-  it('reads the main edition: the saved place’s, else the chosen one, else the default (Modern English)', () => {
+  it('reads the main edition: the saved place’s, else the chosen one, else the default (the original, 16 Dec 2026)', () => {
     const book = getBook('frankenstein')!
-    expect(marginPreviewEditionKey(book)).toBe('modern-en')
+    expect(marginPreviewEditionKey(book)).toBe('original-en')
     expect(marginPreviewEditionKey(book, { prefsEdition: 'original-en' })).toBe('original-en')
     expect(marginPreviewEditionKey(book, { placeEdition: 'original-en', prefsEdition: 'modern-en' })).toBe('original-en')
-    expect(marginPreviewEditionKey(book, { placeEdition: 'no-such', prefsEdition: 'bsb-en' })).toBe('modern-en')
+    expect(marginPreviewEditionKey(book, { placeEdition: 'no-such', prefsEdition: 'bsb-en' })).toBe('original-en')
     expect(normalReaderHref('to-the-lighthouse')).toBe('/reader?book=to-the-lighthouse&margin=0')
   })
 })

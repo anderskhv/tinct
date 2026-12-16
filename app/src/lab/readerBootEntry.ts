@@ -27,7 +27,7 @@ import { NEW_READER_KEY, NEW_READER_PARAM, newReaderOnFor } from './newReader/ne
 import { OPENING_RECORD_KEY } from './newReader/opening/openingScene'
 import { SHARED_READER_DEFAULT, SHARED_READER_PARAM } from './sharedReader/sharedReaderFlag'
 
-/** Inlined by scripts/readerBootScript.ts: books whose deep-link default is not modern-en. */
+/** Inlined by scripts/readerBootScript.ts: books whose deep-link default is not original-en. */
 declare const __READER_BOOT_PRIMARY_EXCEPTIONS__: Readonly<Record<string, string>>
 /** Inlined by scripts/readerBootScript.ts: the book opening's own script (readerOpeningEntry.ts). */
 declare const __READER_OPENING_SRC__: string
