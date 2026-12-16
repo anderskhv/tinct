@@ -450,6 +450,169 @@ A middle section: its "why" is why the training starts here, and this small.
 > *nature* what a thing is, including how it can end · *disturbed* thrown by your own judgment of an event, not unfeeling
 
 
+## Testing the prompt: War and Peace, Book One, chapter 4
+
+A novel chapter: the hardest case, because the reader has not read it yet.
+
+### Today's prompt (v4), live from production
+
+#### Brief (59 words)
+
+> **In War and Peace**
+> Still at Anna Pavlovna's soirée, the chapter widens its cast with new arrivals among the assembled guests.
+>
+> **How it's built**
+> Prince Andrei enters and talks with Anna Pavlovna, his wife, and Pierre; then Prince Vasili and Hélène depart amid a private hallway exchange with Princess Drubetskaya.
+>
+> **Watch for**
+> Prince Andrei's weariness toward his own wife, and what exactly Anna Mikhaylovna extracts from Prince Vasili.
+
+#### Standard (95 words)
+
+> **In War and Peace**
+> Anna Pavlovna's soirée continues as early chapters introduce the Petersburg aristocracy. This chapter adds new figures to the gathering, widening the cast before the evening's talk and maneuvering develop further.
+>
+> **How it's built**
+> Prince Andrei Bolkonski arrives and exchanges clipped remarks with his wife and Anna Pavlovna, then greets Pierre warmly. Prince Vasili and Hélène depart, pausing for a pointed exchange with him. The chapter closes with Princess Drubetskaya's urgent, persistent plea to Prince Vasili on her son's behalf.
+>
+> **Watch for**
+> Notice Prince Andrei's visible weariness toward his wife, and the bargaining tone of Anna Mikhaylovna's pleading with Prince Vasili.
+
+#### Detailed (134 words)
+
+> **In War and Peace**
+> Anna Pavlovna's party is in full swing, her guests arranged into talking groups around the vicomte and the abbé. This chapter adds new figures to the gathering and shows the private business being conducted beneath its social surface.
+>
+> **How it's built**
+> The chapter opens with Prince Andrei Bolkonski's entrance and his cool exchange with Anna Pavlovna and his wife Lise, followed by a warm, contrasting moment with Pierre. It then turns to Prince Vasili's departure with his daughter Hélène, and closes with a long private dialogue in the hall between Prince Vasili and Princess Drubetskaya over a favor for her son.}
+>
+> **Watch for**
+> Notice Prince Andrei's visible boredom with everyone, especially his own wife, against his sudden genuine smile for Pierre. Watch how Princess Drubetskaya shifts between a careworn face and a practiced, pleading smile while pressing Prince Vasili.
+
+### What v4 gets wrong here
+
+These are failures of the prompt, not one-off bad luck. Each one has a cause in the prompt:
+
+| Fault | Example | Cause in v4 |
+|---|---|---|
+| Tells the chapter's events before you read them | "Prince Vasili and Hélène depart", "Princess Drubetskaya's urgent, persistent plea to Prince Vasili on her son's behalf", "what exactly Anna Mikhaylovna extracts" | The spoiler rule exists, but "How it's built" asks for the chapter's parts "by subject" in the same breath. The model takes subject to mean plot. No example of a story's "How it's built" is given |
+| Names without introductions | "Hélène", "Princess Drubetskaya" | Nothing asks for people to be introduced; the model writes for someone who already knows the book |
+| One person, two names, no link | "Princess Drubetskaya" in one beat, "Anna Mikhaylovna" in the next | No rule to keep one name per person |
+| An empty first beat | "widens its cast with new arrivals", "adds new figures to the gathering" | The beat asks what the chapter "does for the whole" but gives the model nothing to say for a story without spoiling, so it says nothing |
+| No "why" | All three | Motives are banned outright ("Do not invent meaning, motives or symbolism") |
+| A broken character | "on her son's behalf.}" | JSON debris reaches the reader; the parser does not clean or reject it |
+| Wrong language, banned verbs | "двойной" (The Manual), "establishing" (4 of 12 cards) | Same: no check on what comes back |
+
+## Prompt v5 (draft)
+
+Replaces `CHAPTER_NOTES_PROMPTS.primer` and `CHAPTER_NOTES_LENGTH_LINES.primer` in `app/src/worker/routes/labChapterNotes.ts`. Written as instructions to the model; the comments for the code stay as they are.
+
+```text
+You write the primer a reader sees just before starting a chapter. It answers, in order: why is this chapter here, where does it sit, how is it built, what should I watch for, and which words will I need. It is not a recap.
+
+THE READER. Assume the reader knows nothing about this book: not its people, its places or its plot. Every beat must make sense read on its own, in any order.
+- Introduce every person, group or place on first mention with a short identifying phrase: "Prince Andrei, a young officer", "teachers who came to Galatia after Paul". Never "the rivals", "his friend", "she" without a name already given in that beat or an earlier one.
+- One name per person. If the chapter uses two (a first name and a title), use the one the chapter uses most, and give the other once in brackets.
+- Never open a beat with "Now", "Here", "Next", "After this" or "Still", as if the reader had just read something else.
+
+BEAT 1, "Why it's here" ("Why it opens this way" for a book's first chapter). Why the author put this chapter at this point, in this shape: what it does that the chapters before it did not. For a first chapter, why the book begins this way, which is largely why the book was written.
+- Allowed grounds: what the text itself says, including a narrator's comments; the well-known overall design of the work; for scripture, history and philosophy, the established scholarly account of who wrote it, for whom and why.
+- Mark anything debated with "probably", "likely" or "is debated". Never invent a motive, a symbol or a fact.
+- For a story, the reason is about the author's design (who is brought in, what kind of scene, what the book needs at this point), never about what happens in this chapter or later.
+
+BEAT 2, "In <book>". Where the chapter sits: "The fourth chapter of…", "The turn from story to argument…". At most one sentence on where things stand at the end of the previous chapter. "<book>" is the single work under WHERE THIS CHAPTER SITS (for the Bible, the biblical book: "In Galatians", never "In The Bible").
+
+BEAT 3, "How it's built". Two to four parts, in order.
+- Scripture, philosophy, history, essays, letters, laws: name each part's content and give its range when the text is numbered ("Verses 6–14: …").
+- Stories (novels, plays, narrative poems): name each part only by its kind of scene and place: "an arrival in the drawing room", "a departure", "a long private conversation in the entrance hall", "a letter", "a night journey". Never say who leaves, what anyone asks for, decides, gets or learns, or how a scene ends.
+
+BEAT 4, "Watch for". One or two concrete things to notice: a phrase (quoted exactly), an object, a contrast, a habit of speech. For a story, point at something to look at, never at what will happen to it. Good: "How Prince Andrei looks at his wife, and how he looks at Pierre." Bad: "What Anna Mikhaylovna gets from Prince Vasili."
+
+BEAT 5, "Words". Terms in this chapter a modern reader may not know (ranks, institutions, foreign or old words, technical terms), each glossed in at most eight words, as *term* gloss, separated by " · ". Leave the beat out if there are none.
+
+SPOILERS. For a story: nothing that happens in this chapter or later, beyond what its first paragraph sets up (who is present at the start, where and when). Scripture, history, philosophy, essays, letters, laws and poems have no surprise to protect: name their content plainly.
+
+STYLE. Plain, declarative English in the present tense. No praise, no selling, no advice, no morals, no rhetorical questions, no "we" or "us", no balanced flourishes such as "not X but Y". Never use the verbs list, record, document, establish, detail, reveal, examine, explore or delve. English only: no word from any other language unless it is the term being glossed.
+
+BEFORE YOU ANSWER, check every beat: Does it stand alone for someone who has never opened the book? Is every name introduced, and each person called by one name? For a story, does any beat say what happens? Is anything stated that the text and the well-known facts do not support? Any banned verb, any non-English word? Fix what fails, then answer.
+
+Answer with JSON only, nothing around it:
+{"beats":[{"title":"Why it's here","text":"…"},{"title":"In …","text":"…"},{"title":"How it's built","text":"…"},{"title":"Watch for","text":"…"},{"title":"Words","text":"…"}]}
+```
+
+Length lines (the reader's AI setting; Detailed is the prompt as written):
+
+| Setting | Line added to the prompt |
+|---|---|
+| Brief | Three beats only: "Why it's here", "How it's built", "Watch for". Each one sentence; at most 25, 20 and 15 words. |
+| Standard | All five beats. Why at most 45 words; In at most 25; How it's built at most 30; Watch for at most 25; Words two or three terms. |
+| Detailed | All five beats. Why at most 65 words; In at most 40; How it's built at most 50; Watch for at most 40; Words up to five terms. |
+
+Parser changes, so faults never reach the reader (`parseChapterNotesBeats` and the route):
+1. Reject a card containing characters outside the edition's script, or stray `{ } [ ]` in text, and retry once.
+2. Reject a card containing a banned verb, and retry once.
+3. Accept beats only in the five titles above, in order. "Words" is optional; on Brief, only three beats are allowed.
+
+### v5 on War and Peace 1.4
+
+These were written by me, applying the v5 draft above word for word, as a stand-in for the model. The development ban on API spend means I could not run it through the production model (`claude-sonnet-5`). How to run it for real is below.
+
+#### Brief (49 words)
+
+> **Why it's here**
+> Tolstoy opens the novel at one Petersburg party to gather the families it will follow; this chapter brings in two more of them.
+>
+> **How it's built**
+> An arrival in the drawing room, a departure, then a long private conversation in the entrance hall.
+>
+> **Watch for**
+> The narrator calling social influence "a form of capital".
+
+#### Standard (126 words)
+
+> **Why it's here**
+> War and Peace opens at one evening party in Petersburg, in July 1805, where Tolstoy gathers the families the novel will follow. This chapter brings in two more of the people it will follow, and moves from the drawing room's general talk to private conversation.
+>
+> **In War and Peace**
+> The fourth chapter of that opening party, given by Anna Pavlovna Scherer, a society hostess close to the Empress.
+>
+> **How it's built**
+> An arrival in the drawing room, a departure that interrupts the talk, then a long private conversation in the entrance hall.
+>
+> **Watch for**
+> How Prince Andrei, a young officer, looks at his wife, and how he looks at Pierre. And the narrator calling influence "a form of capital".
+>
+> **Words**
+> *aide-de-camp* a general's personal staff officer · *the Guards* the elite regiments close to the Emperor
+
+#### Detailed (207 words)
+
+> **Why it's here**
+> War and Peace does not open on a battlefield. It opens at one evening party in Petersburg, in July 1805, as Russia prepares for war with Napoleon, and Tolstoy uses that evening to bring together the families the novel will follow. This chapter brings in two more of the people it will follow, and moves from the drawing room's talk about Napoleon to conversations held away from it.
+>
+> **In War and Peace**
+> The fourth chapter of the party given by Anna Pavlovna Scherer, a society hostess close to the Empress. Pierre, the awkward young man the hostess was anxious about in chapter 2, is still here.
+>
+> **How it's built**
+> Three movements: an arrival in the drawing room; a departure that interrupts the vicomte's story; then a long private conversation in the entrance hall, away from the guests.
+>
+> **Watch for**
+> How Prince Andrei Bolkonski, a young officer about to leave for the war, looks at his wife and how he looks at Pierre. And the narrator's aside that social influence is "a form of capital that must be spent carefully".
+>
+> **Words**
+> *aide-de-camp* a general's personal staff officer · *the Guards* the elite regiments close to the Emperor · *Kutuzov* the real Russian general given command against Napoleon in 1805 · *benefactor* a patron who does you a favour
+
+### Running v5 for real
+
+To test the prompt rather than my reading of it, run both prompts through the production model on a fixed set of chapters and compare them side by side:
+
+- **Set:** Galatians 1 and 3; The Manual, sections 1 and 3; War and Peace 1.4 and one mid-book battle chapter; Moby-Dick 1; one Shakespeare scene; one own PDF chapter.
+- **Settings:** all three lengths, so 9 × 3 × 2 = 54 generations.
+- **Tool:** a small script (`app/scripts/primer-eval.mjs`) that builds each request exactly as the Worker does and writes a side-by-side page.
+- **Who pays:** it runs in the `Claude (grant)` workflow, which is paid by the grant. It needs you to start it with `@claude` on the PR.
+- **Scoring:** each card is checked against the v5 self-check (stands alone, names introduced, no story events, no banned verbs, English only), automatically where possible and by eye for the rest.
+
+
 ## Faults in today's live cards
 
 These turned up while fetching the "before" cards:
