@@ -102,7 +102,9 @@ for (const layout of LAYOUTS) {
     const at = await aWord(page)
     await click(page, false, at)
     await page.waitForTimeout(900)
-    ok(`${layout.name}: a click on a word with nothing open defines it at once`, await defineOpen(page), at)
+    const drawn = await page.evaluate(() => document.querySelector('[data-testid="nr-card"][data-kind="define"]') ? 'define card' : document.querySelector('.selection-popup') ? 'define popover' : null)
+    ok(`${layout.name}: a click on a word with nothing open defines it at once`, await defineOpen(page), { ...at, drawn })
+    if (OUT) await page.screenshot({ path: path.join(OUT, `define-plain-${layout.name.replace(/\W+/g, '-')}.png`) })
     ok(`${layout.name}: no page error (plain click)`, errors.length === 0, errors)
     await context.close()
   }
