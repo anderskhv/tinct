@@ -48,4 +48,44 @@ describe('notebookAiItem', () => {
     expect(searchContents('grounded reflection', [], null, [conversation], []).chats).toHaveLength(0)
     expect(searchContents('restlessness', [], null, [conversation], []).chats).toHaveLength(1)
   })
+  it('unwraps structured Define JSON (definition, person, place) into readable prose', () => {
+    const def = chat(
+      [message('assistant', JSON.stringify({ kind: 'definition', definition: 'Noun. A long wandering journey. Here, it describes his search.' }))],
+      { id: 'd1', kind: 'define', chapterNumber: 1, text: 'odyssey', at: 1, u: 1 },
+    )
+    expect(notebookAiItem(def)).toEqual({
+      kind: 'define',
+      passage: 'odyssey',
+      answer: 'Noun. A long wandering journey. Here, it describes his search.',
+    })
+    const person = chat(
+      [message('assistant', JSON.stringify({ kind: 'person', name: 'Ishmael', importance: 'major', subtitle: 'The narrator.', body: 'A young sailor joining the Pequod.' }))],
+      { id: 'd2', kind: 'define', chapterNumber: 1, text: 'Ishmael', at: 1, u: 1 },
+    )
+    expect(notebookAiItem(person).answer).toBe('The narrator. A young sailor joining the Pequod.')
+    const place = chat(
+      [message('assistant', JSON.stringify({ kind: 'place', name: 'Nantucket', description: 'A whaling island off Massachusetts.' }))],
+      { id: 'd3', kind: 'define', chapterNumber: 1, text: 'Nantucket', at: 1, u: 1 },
+    )
+    expect(notebookAiItem(place).answer).toBe('A whaling island off Massachusetts.')
+    expect(searchContents('definition', [], null, [def], []).chats).toHaveLength(0)
+    expect(searchContents('wandering', [], null, [def], []).chats).toHaveLength(1)
+  })
+  it('unwraps structured Primer and Quiz JSON and hides empty JSON envelopes', () => {
+    const primer = chat(
+      [message('assistant', JSON.stringify({ kind: 'textbook', role: 'In Moby-Dick', gist: 'Introduces Ishmael and why he goes to sea.', sections: [{ title: 'Watch for', items: [{ text: 'Water imagery', cite: '{p. 1}' }] }] }))],
+      { id: 'p1', kind: 'primer', chapterNumber: 1, at: 1, u: 1 },
+    )
+    expect(notebookAiItem(primer)).toEqual({ kind: 'primer', answer: 'Introduces Ishmael and why he goes to sea.' })
+    const quiz = chat(
+      [message('assistant', JSON.stringify({ questions: [{ q: 'Why does Ishmael go to sea?', answer: 'To cure his melancholy.' }] }))],
+      { id: 'q1', kind: 'quiz', chapterNumber: 1, at: 1, u: 1 },
+    )
+    expect(notebookAiItem(quiz)).toEqual({ kind: 'quiz', answer: 'Why does Ishmael go to sea?' })
+    const opaque = chat(
+      [message('assistant', '{"unknown":123}')],
+      { id: 'o1', kind: 'explain', chapterNumber: 1, text: 'passage', at: 1, u: 1 },
+    )
+    expect(notebookAiItem(opaque)).toEqual({ kind: 'explain', passage: 'passage' })
+  })
 })
