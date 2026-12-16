@@ -153,11 +153,17 @@ async function runHalf(browser, delayed) {
   await readerReady(page)
   // Turn back as soon as the title page can be turned to (the page waits for its module), then once more if needed.
   const shown = async () => page.locator(SURFACES.half).count()
+  // The turn is pressed only while the title page is not up, checked and pressed in one step in the page, so a press
+  // never lands on the title page itself (its own back turn goes on to the chapter before).
+  const turnBackUnlessShown = () => page.evaluate(selector => {
+    if (document.querySelector(selector)) return
+    for (const type of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(type, { key: 'ArrowLeft', code: 'ArrowLeft', bubbles: true, cancelable: true }))
+  }, SURFACES.half)
   for (let i = 0; i < 60 && !await shown(); i++) {
+    if (i % 8 === 0) await turnBackUnlessShown()
     await page.waitForTimeout(250)
-    if (i % 8 === 0) await page.keyboard.press('ArrowLeft')
   }
-  const chapter = await page.evaluate(() => document.querySelector('[data-testid="nr-chapter-head"]')?.getAttribute('data-chapter'))
+  const chapter = await page.evaluate(() => document.querySelector('[data-testid="nr-chapter-head"]')?.getAttribute('data-chapter') ?? document.querySelector('.lab')?.getAttribute('data-chapter'))
   await page.waitForTimeout(300)
   const first = await page.evaluate(() => window.__firstStyle)
   await context.close()
