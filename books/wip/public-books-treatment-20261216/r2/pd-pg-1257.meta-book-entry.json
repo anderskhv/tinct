@@ -13,10 +13,10 @@
     "key": "original-en",
     "language": "en",
     "style": "original",
-    "label": "Original",
+    "label": "Translation",
     "aligned": false,
     "hasAudio": false,
-    "year": 1865
+    "year": null
    }
   ]
  },
@@ -71,13 +71,13 @@
     "key": "original-en",
     "language": "en",
     "style": "original",
-    "label": "Original",
+    "label": "Translation",
     "translator": null,
-    "year": 1865,
+    "year": null,
     "aligned": false,
     "group": "human",
-    "provenance": "published-edition",
-    "provenanceLabel": "Published public-domain edition",
+    "provenance": "human-translation",
+    "provenanceLabel": "Human translation (translator not named)",
     "availability": {
      "chapterText": true,
      "audio": false,
