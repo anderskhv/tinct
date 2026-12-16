@@ -166,5 +166,12 @@ The merged `editions/…-modern-da.json` is not committed until all 22 units exi
 
 - Written in one pass, fixed a few slips (a typo in the posies paragraph, "blegt fantom"), checker ok. Not re-read in full after that; slips may remain.
 - Heaviest paragraphs: ¶1, ¶2, ¶38 (the Italian boy), ¶41, ¶45, ¶52, ¶53.
-- "Øreforretning" is used for "penny shop" in this chapter (earlier chapters say centbutik: harmonise). "Hr. Holgrave" and De from Uncle Venner. "Bjørneklo" for hogweed; "byens marskal" for city marshal.
+- "Centbutik" for "penny shop" (harmonised with the glossary). "Hr. Holgrave" and De from Uncle Venner. "Bjørneklo" for hogweed; "byens marskal" for city marshal.
 - Kept: the Italian boy and monkey wording, "den unge franskmand" as the men's mistake.
+
+## Unit 21 (chapter XX, The Flower of Eden): reviewer list
+
+- Address decision: Holgrave and Phœbe say De up to ¶28, then switch to du at ¶29 ("Jeg elsker dig") and keep du. Check that the switch reads as intended. Clifford says du to Hepzibah and "jer" to Phœbe and Holgrave.
+- Heaviest paragraphs: ¶0, ¶1, ¶15, ¶18, ¶20, ¶25, ¶38. Some sentences may run past 60 words.
+- "Tilpas" for "at ease" (¶34), "jorddrøm" for "earth-dream" (¶39) need a native check.
+- Not re-read in full after the checker run.
