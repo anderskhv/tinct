@@ -42,7 +42,19 @@ export function storedChapterNotes(request: ChapterNotesRequest): ChapterNotesBe
  */
 export type ChapterNotesResult = { ok: true; beats: ChapterNotesBeat[] } | { ok: false; status: number; allowanceUsed?: true; resting?: true; guest?: true }
 
-export async function fetchChapterNotes(request: ChapterNotesRequest, options: { fetchImpl?: FetchLike; readToken?: () => Promise<string | null> } = {}): Promise<ChapterNotesResult> {
+/**
+ * A whole book's card being written for another reader (202 `pending`, worker/lib/bookNotes.ts): ask again after the
+ * Worker's wait, this many times at most (about the time one card takes to write), then the card's failure and Retry.
+ */
+export const CHAPTER_NOTES_PENDING_TRIES = 15
+
+function pendingWait(body: unknown): number | null {
+  if (!body || typeof body !== 'object' || (body as { pending?: unknown }).pending !== true) return null
+  const wait = (body as { retryAfterMs?: unknown }).retryAfterMs
+  return typeof wait === 'number' && Number.isFinite(wait) ? Math.min(10_000, Math.max(250, wait)) : 2_000
+}
+
+export async function fetchChapterNotes(request: ChapterNotesRequest, options: { fetchImpl?: FetchLike; readToken?: () => Promise<string | null>; sleep?: (ms: number) => Promise<void> } = {}): Promise<ChapterNotesResult> {
   const stored = storedChapterNotes(request)
   if (stored) return { ok: true, beats: stored }
   const fetchImpl = options.fetchImpl ?? (typeof fetch === 'function' ? (url: string, init: RequestInit) => fetch(url, init) : null)
@@ -50,7 +62,16 @@ export async function fetchChapterNotes(request: ChapterNotesRequest, options: {
   try {
     // The session goes along so a signed-in reader's card draws on their own allowance, never the guest ceiling.
     const token = options.readToken ? await options.readToken().catch(() => null) : null
-    const response = await fetchImpl(CHAPTER_NOTES_ROUTE, { method: 'POST', headers: { 'Content-Type': 'application/json', ...allowanceAuthHeaders(token), ...internalTrafficHeaders() }, body: JSON.stringify(request) })
+    const ask = () => fetchImpl(CHAPTER_NOTES_ROUTE, { method: 'POST', headers: { 'Content-Type': 'application/json', ...allowanceAuthHeaders(token), ...internalTrafficHeaders() }, body: JSON.stringify(request) })
+    const sleep = options.sleep ?? ((ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms)))
+    let response = await ask()
+    for (let tries = 0; response.status === 202 && tries < CHAPTER_NOTES_PENDING_TRIES; tries++) {
+      const wait = pendingWait(await response.json().catch(() => null))
+      if (wait === null) break
+      await sleep(wait)
+      response = await ask()
+    }
+    if (response.status === 202) return { ok: false, status: 202 }
     if (!response.ok) {
       if (await isAllowanceUsedResponse(response)) return { ok: false, status: response.status, allowanceUsed: true }
       if (response.status === 503) { const refusal = await aiRefusalOfResponse(response); if (refusal) return { ok: false, status: response.status, ...(refusal === 'guest' ? { guest: true as const } : { resting: true as const }) } }
