@@ -1013,6 +1013,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     void fetchNarrationPilotInfo().then((info) => { if (!cancelled) setNarrationInfo(info) })
     return () => { cancelled = true }
   }, [privateBook])
+  /** The voices request failed (HTTP error, network, timeout): narration is unreachable, not absent. */
+  const narrationUnreachable = !!narrationInfo && !narrationInfo.loading && !narrationInfo.enabled && /^(?:http_\d+|network|timeout)$/.test(narrationInfo.reason ?? '')
+  const narrationRetryPlayRef = useRef(false)
+  const retryNarrationInfo = useCallback(() => {
+    narrationRetryPlayRef.current = true
+    setAudioUnavailableNotice(false)
+    void fetchNarrationPilotInfo().then((info) => {
+      setNarrationInfo(info)
+      if (!info.enabled) { narrationRetryPlayRef.current = false; setAudioUnavailableNotice(true) }
+    })
+  }, [])
   // Ten shared anonymous AI interactions; opening or reading books never prompts.
   const signedIn = authToken !== undefined ? Boolean(authToken) : (Boolean(authUser) || likelyAuthenticated)
   // Signed out, Orion and Eve play as Ara or Helios (cache-only openings); the stored choice stays.
@@ -1743,6 +1754,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const chapterNumberRef = useRef(book.chapterNumber)
   chapterNumberRef.current = book.chapterNumber
   const startHearingRef = useRef<() => void>(() => {})
+  // Retry after the narration service was unreachable: Play once the voices have arrived (the render with them is in).
+  useEffect(() => {
+    if (!narrationRetryPlayRef.current || !narrationInfo?.enabled) return
+    narrationRetryPlayRef.current = false
+    const timer = window.setTimeout(() => startHearingRef.current(), 0)
+    return () => window.clearTimeout(timer)
+  }, [narrationInfo])
   const resumeListenRef = useRef<(forceAudio?: boolean) => void>(() => {})
   const setSpeedRef = useRef<(rate: number) => void>(() => {})
   const listenSpeedRef = useRef(1)
@@ -1966,6 +1984,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     playbackUnavailable: listenPlaybackUnavailable,
     bookId: listenSource.bookId,
     bookTitle: book.bookTitle,
+    // The lock screen's second line (F1): the author, never for an own book.
+    author: privateBook ? undefined : getBook(listenSource.bookId || book.bookId || 'bible')?.author,
     chapterTitle: book.chapterLabel,
     // An own book has no cover on the server; asking for one would name it.
     coverSrc: privateBook ? undefined : coverArtSrc(book.bookId || 'bible'),
@@ -9850,6 +9870,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     if (audioUnavailableNotice) {
       if (audioHeld && !isAudioHeld(book.bookId || 'bible', audioEditionKey)) return { kind: 'unavailable', text: ui('nr.ribbon.noChapterAudio') }
+      // The narration service could not be reached (its voices request failed): the edition is not without audio, the
+      // start failed. Say so and offer Retry, never "No audio for this edition yet" (desktop audit 16 Dec 2026, item 4).
+      if (narrationUnreachable && streamedNarrationEdition) return { kind: 'error', text: ui('nr.ribbon.couldNotStart'), actions: [{ kind: 'retry', label: ui('card.retry'), onPress: retryNarrationInfo }] }
       return nrEditionWithoutAudio()
     }
     return null
@@ -9885,9 +9908,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // reset): the clock is then estimated from the narrated text at the place Play starts from, as production estimates
   // a clip not yet in (read-through 2, bug E: the ribbon had lost its time and bar).
   const nrClock = !nr || listen.chapterDuration > 0
-    ? { time: listen.chapterTime, duration: listen.chapterDuration, estimated: listen.chapterDurationEstimated }
-    : { ...nr.estimatedChapterClock(listenSource.paragraphs,
-      listenSource.bookId === (book.bookId || 'bible') && listenSource.chapterNumber === book.chapterNumber ? placeRef.current : null), estimated: true }
+    ? { time: listen.chapterTime, duration: listen.chapterDuration }
+    : nr.estimatedChapterClock(listenSource.paragraphs,
+      listenSource.bookId === (book.bookId || 'bible') && listenSource.chapterNumber === book.chapterNumber ? placeRef.current : null)
   // The toggle between narration and Talk (rule 12.5a): ▶ in Talk's row ends the call and plays the book from the place
   // (resuming it where Talk paused it); Talk's mark in narration's row opens Talk, which pauses narration as today.
   const nrTalkToNarration = () => {
@@ -9911,14 +9934,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     narration={ui('nr.ribbon.aiNarration')}
     // The Bible names the chapter as the bar does ("Psalm 121", not "Psalms 121"; read-through 10 Dec 2026, bug 16).
     chapter={!privateBook && (book.bookId || 'bible') === 'bible' ? nrBibleLabel(nrNarratedTitle) : nr.runningHeadName(nrNarratedTitle)}
-    time={nr.chapterTimeText(nrClock.time, nrClock.duration, nrClock.estimated)}
+    time={nr.chapterTimeText(nrClock.time, nrClock.duration)}
     share={nr.chapterShare(nrClock.time, nrClock.duration)}
     slider={{
       min: 0,
       max: Math.max(1, Math.round(nrClock.duration)),
       now: Math.round(nrClock.time),
       // Said as the ribbon shows it ("2:28 / 14:12"), so it needs no words in any language.
-      text: nr.chapterTimeText(nrClock.time, nrClock.duration, nrClock.estimated) ?? '',
+      text: nr.chapterTimeText(nrClock.time, nrClock.duration) ?? '',
       onSeek: fraction => listen.seekChapter(Math.max(0, Math.min(1, fraction)) * listen.chapterDuration),
       onKey: key => listen.seekChapter(key === 'ArrowLeft' ? Math.max(0, listen.chapterTime - (showPhoneChrome ? 15 : 30)) : Math.min(listen.chapterDuration, listen.chapterTime + (showPhoneChrome ? 15 : 30))),
     }}
@@ -10150,7 +10173,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         // While the ribbon is up the ▶ is ■ and closes it (rule 13.4, N-43); at the end of the book ▶ again, as "replay" (N-46).
         play={FREE_MODE || (privateBook && !ownNarration) ? null : nrBookEnded ? { label: ui('nr.ribbon.replay'), icon: 'play', onPress: nrReplay }
           : nrTalkUp ? { label: ui('nr.ribbon.stop'), icon: 'stop', onPress: () => { if (nrTalkTrial) closeAccountPrompt(); if (callOpen) endCall() } }
-          : nrRibbonUp ? { label: ui('nr.ribbon.stop'), icon: 'stop', onPress: nrStopNarration } : {
+          // ■ only while the voice is actually going (playing, starting or resting between chapters): a ribbon up only to
+          // say there is no audio, or paused, keeps ▶ (desktop audit 16 Dec 2026, item 4).
+          : nrRibbonUp && (listen.playing || listen.pending || listen.resting) ? { label: ui('nr.ribbon.stop'), icon: 'stop', onPress: nrStopNarration } : {
           label: narrationInfo?.loading ? ui('top.loadingAudio') : listen.pending ? ui('top.cancelAudio') : listen.playing ? ui('top.pause') : ui('top.play'),
           disabled: narrationInfo?.loading === true,
           busy: !!(narrationInfo?.loading || listen.pending),

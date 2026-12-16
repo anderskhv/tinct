@@ -709,6 +709,12 @@ jobs:
         env:
           TINCT_PHONE_CHROMIUM: '1'
         run: node scripts/check-new-reader-audio.mjs
+      # Desktop audit 16 Dec 2026, item 4 (one-shot F3): Play on the spread leaves the pages paper (no cloth veil over the
+      # plate), the header is ■ only while the voice is going, and an unreachable narration service says "Audio couldn't
+      # start · Retry". Run with the narration answered here and with every /api/ failing.
+      - name: Play on the spread, no veil and ▶/■ that tells the truth (F3)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-play-veil.mjs
       # Owner, 10 Dec 2026, on a real iPhone: the phone's page turn lost its last line for a moment and the text jumped.
       # The slide's first and last frames against the page before and after, the copy's words against the page's, and
       # the page standing still after the turn (Chromium with the iPhone's viewport and touch, 390 × 844 and 390 × 664).
