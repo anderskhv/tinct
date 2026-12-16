@@ -250,7 +250,7 @@ import { boxOnScreen, firstSentenceStartOnPage, firstSentenceStartOnScreen, sent
 import { isChapterFirstReadingPage } from './labHearing'
 import { isPlayText, isPlayBook } from './labVerseLines'
 import { paragraphSetRagged } from './labParagraphStyle'
-import { adjacentPageIndex, applyPaintShrink, canUseLabPageBudget, chapterHearingPages, chapterPageSegments, chapterPageTail, clampedChapterProgress, cutPageTailTo, followOnReadingPage, growPageByFirstOmittedWord, growPageByWords, growPaintedPageIfSlack, labChapterProgress, labNavPageList, labPageBudgetFromMetrics, leftoverWordCount, listeningSentenceStart, pageAnchorOf, pageIndexForPlace, reflowAfterCut, restorePageIndexForAnchor, sameChapterPages, snapShrinkEndToSentence, spreadIndexForPlace, tokenizeHearingWords, type ChapterHearingPage } from './labHearing'
+import { adjacentPageIndex, applyPaintShrink, canUseLabPageBudget, chapterHearingPages, chapterPageSegments, chapterPageTail, clampedChapterProgress, cutPageTailTo, followOnReadingPage, growPageByFirstOmittedWord, growPageByWords, growPaintedPageIfSlack, labChapterPageStartPercent, labChapterProgress, labNavPageList, labPageBudgetFromMetrics, leftoverWordCount, listeningSentenceStart, pageAnchorOf, pageIndexForPlace, reflowAfterCut, restorePageIndexForAnchor, sameChapterPages, snapShrinkEndToSentence, spreadIndexForPlace, tokenizeHearingWords, type ChapterHearingPage } from './labHearing'
 import { SelectionPopup, type PopupMode, type SelectionInfo } from '../components/reader/SelectionPopup'
 import { useDefine } from '../components/reader/useDefine'
 import { defaultPopupMode } from '../components/reader/selectionPopupMode'
@@ -4800,7 +4800,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     paragraphIndex: showHearing && listen.follow.kind === 'word' ? listen.follow.paragraphIndex : shownTail?.paragraphIndex,
     wordIndex: showHearing && listen.follow.kind === 'word' ? listen.follow.wordIndex : shownTail?.to,
   })
-  const chapterProgress = clampedChapterProgress(rawChapterProgress)
+  // The new reader's figure is the share read before the visible page (labChapterPageStartPercent): page 1 reads 0 %.
+  // Narration following a word keeps its own (the word it is on).
+  const nrPageStartPercent = nr && !(showHearing && listen.follow.kind === 'word') && readingPages.length > 0
+    ? labChapterPageStartPercent({ paragraphs: readerParagraphs, pages: readingPages, pageIndex: readingPageIndex,
+      reachesEnd: nrRightPageTail != null || readingPageIndex >= readingPages.length - 1 })
+    : null
+  const chapterProgress = clampedChapterProgress(nrPageStartPercent == null ? rawChapterProgress : { ...rawChapterProgress, percent: nrPageStartPercent })
   askPageRef.current = { pageNumber: chapterProgress.currentPage, totalPages: chapterProgress.totalPages }
   // Talk on the lock screen: the book's cover and title while a call is open,
   // then back to the chapter details narration shows.

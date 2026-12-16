@@ -526,7 +526,7 @@ jobs:
       - uses: ./.github/actions/prepare
         id: prepare
         with:
-          browsers: chromium
+          browsers: chromium webkit
       # The design frames were drawn with Inter as the system font and unhinted greyscale text;
       # the runner's stock fontconfig hints text and falls back to DejaVu, which moves glyphs by
       # half a pixel and changes the width of "←". Give the runner the frames' font setup.
@@ -761,6 +761,12 @@ jobs:
       - name: The phone's second round (lines per page, AI settings card, Contents jumps, a card after a follow-up)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-phone-round2.mjs
+      # Owner, Anders, 16 Dec 2026 (one-shot, group E): iOS's blue selection over a highlight; 44 px hit areas on touch;
+      # pinch zoom; the t menu on a phone held sideways; a quiet loading line on a slow connection; the margin reader's
+      # top bar flickering while he read (WebKit and Chromium).
+      - name: Touch, access and the short phone (selection, hit areas, zoom, sideways menu, loading line, flicker)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-touch.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/touch
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') }}
         working-directory: .

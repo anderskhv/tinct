@@ -188,7 +188,7 @@ async function wheel(page, dy, times = 6) {
   // CF6: the text stays still on screen as the bar hides and returns. The reader's own scroll is made a known amount
   // (a wheel event marks it as the reader's, then the scroller moves exactly that far), so whatever else a line moves
   // is the bar's doing, and that must be 0 px: hiding on a 30 px scroll down moves every line by exactly -30 px,
-  // returning at the pointer moves none, returning on a 10 px scroll up moves every line by exactly +10 px.
+  // returning at the pointer moves none, returning on a 50 px scroll up moves every line by exactly +50 px (40 px brings it back since 16 Dec 2026, rule 6.8; it was 10 px of 8).
   await page.mouse.move(720, 520)
   await page.waitForTimeout(400)
   const lines = () => page.evaluate(() => {
@@ -224,11 +224,11 @@ async function wheel(page, dy, times = 6) {
   await readerScroll(30)
   await page.waitForTimeout(700)
   const hid2 = await lines()
-  await readerScroll(-10)
+  await readerScroll(-50)
   await page.waitForTimeout(700)
   const back2 = await lines()
-  const upMove = moved(hid2, back2, 10)
-  ok('CF6: the bar returning on a 10 px scroll up moves no line beyond the scroll (0 px)', hid2.thin === '1' && back2.quiet === 'false' && back2.thin === null && upMove < 0.01, { bar: upMove, hidden: hid2.ys.slice(0, 3), shown: back2.ys.slice(0, 3) })
+  const upMove = moved(hid2, back2, 50)
+  ok('CF6: the bar returning on a 50 px scroll up moves no line beyond the scroll (0 px)', hid2.thin === '1' && back2.quiet === 'false' && back2.thin === null && upMove < 0.01, { bar: upMove, hidden: hid2.ys.slice(0, 3), shown: back2.ys.slice(0, 3) })
   ok('CF1-6: no page error', errors.length === 0, errors)
   await context.close()
 }

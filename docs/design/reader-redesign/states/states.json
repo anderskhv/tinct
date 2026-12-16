@@ -32791,6 +32791,16 @@
      "shows": "The right page has padding 6px 0 and a 1px bottom line while a panel is open",
      "build": "No padding, no line",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "Clear probe columns over a panel, kept 10 px from every pseudo-element that has content",
+     "build": "The probe skips a pseudo-element that marks itself as a hit area (nr-hit, access/styles.css), the invisible 44 px hit area of a touch screen's controls; a pseudo that draws (the phone t's ring) still counts. One-shot group E, 16 Dec 2026 (owner brief: tap targets of at least 44 px without changing how the controls look).",
+     "rule": "rule 9.2c"
+    },
+    {
+     "shows": "The line under the book reads \"11% of chapter\"",
+     "build": "\"5% of chapter\": the share read before the visible page, so page 1 of a chapter reads 0 % and a chapter's last page 100 % (it counted the whole visible page: 79 % and 92 % on page 1 of a short chapter). On this spread of Hamlet the share before the left-hand page is 5 %. Owner brief via the books audit, 16 Dec 2026.",
+     "rule": "rule 5.8"
     }
    ]
   },
