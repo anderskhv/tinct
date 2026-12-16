@@ -12,9 +12,10 @@
     "key": "original-en",
     "language": "en",
     "style": "original",
-    "label": "Original",
+    "label": "Harding (1899)",
     "aligned": true,
-    "hasAudio": false
+    "hasAudio": false,
+    "year": 1899
    },
    {
     "key": "modern-en",
@@ -77,13 +78,13 @@
     "key": "original-en",
     "language": "en",
     "style": "original",
-    "label": "Original",
-    "translator": null,
-    "year": null,
+    "label": "Harding (1899)",
+    "translator": "John W. Harding",
+    "year": 1899,
     "aligned": true,
     "group": "human",
-    "provenance": "published-edition",
-    "provenanceLabel": "Published public-domain edition",
+    "provenance": "human-translation",
+    "provenanceLabel": "Human translation by John W. Harding",
     "availability": {
      "chapterText": true,
      "audio": false,

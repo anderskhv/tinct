@@ -1,7 +1,7 @@
 {
  "book": {
   "id": "pd-ws-en-q62656433-1vl0imw",
-  "title": "Shakespeare's Sonnets (1923) Yale",
+  "title": "Shakespeare's Sonnets",
   "author": "William Shakespeare",
   "description": "The 154 sonnets, in the Yale edition of 1923: to a fair young man, to a dark lady, on time, beauty and the poet's own verse.",
   "wordCount": 11136,
@@ -12,15 +12,16 @@
     "key": "original-en",
     "language": "en",
     "style": "original",
-    "label": "Original",
+    "label": "Original (1609)",
     "aligned": false,
-    "hasAudio": false
+    "hasAudio": false,
+    "year": 1609
    }
   ]
  },
  "entry": {
   "id": "pd-ws-en-q62656433-1vl0imw",
-  "title": "Shakespeare's Sonnets (1923) Yale",
+  "title": "Shakespeare's Sonnets",
   "author": "William Shakespeare",
   "summary": "The 154 sonnets, in the Yale edition of 1923: to a fair young man, to a dark lady, on time, beauty and the poet's own verse.",
   "blurb": "The 154 sonnets, in the Yale edition of 1923: to a fair young man, to a dark lady, on time, beauty and the poet's own verse.",
@@ -69,9 +70,9 @@
     "key": "original-en",
     "language": "en",
     "style": "original",
-    "label": "Original",
+    "label": "Original (1609)",
     "translator": null,
-    "year": null,
+    "year": 1609,
     "aligned": false,
     "group": "human",
     "provenance": "published-edition",

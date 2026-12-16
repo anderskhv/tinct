@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { checkClassification, checkEdition, checkPackageFrontMatter, changedTargets } from './check-book-treatment.mjs'
+import { checkClassification, checkEdition, checkPackageFrontMatter, checkRepairCopies, changedTargets } from './check-book-treatment.mjs'
 
 const errors = findings => findings.filter(finding => finding.level === 'error').map(finding => finding.rule)
 const chapter = (number, title, paragraphs) => ({ number, title, paragraphs })
@@ -84,4 +84,21 @@ test('a change is read for edition files and packages only', () => {
   const { editions, packages } = changedTargets(['app/src/lab/LabApp.tsx', 'docs/x.md', 'app/public/data/editions/no-such-book-original-en.json'])
   assert.equal(editions.size, 0)
   assert.equal(packages.length, 0)
+})
+
+test('a public-book repair fails when its r2/ copies disagree with metadata.json on title or author', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'repair-r2-'))
+  try {
+    mkdirSync(join(dir, 'r2'))
+    const book = { id: 'pd-pg-1257', title: 'The Three Musketeers', author: 'Alexandre Dumas' }
+    const stale = { id: 'pd-pg-1257', title: 'The three musketeers', author: 'Alexandre Dumas' }
+    writeFileSync(join(dir, 'r2', 'pd-pg-1257.meta-book-entry.json'), JSON.stringify({ book: stale, entry: stale }))
+    writeFileSync(join(dir, 'r2', 'index-entries.json'), JSON.stringify({ entries: [stale] }))
+    const found = checkRepairCopies(dir, [book])
+    assert.equal(found.length, 3)
+    assert.ok(found.every(f => f.rule === 'r2-agreement' && f.level === 'error'))
+    writeFileSync(join(dir, 'r2', 'pd-pg-1257.meta-book-entry.json'), JSON.stringify({ book, entry: book }))
+    writeFileSync(join(dir, 'r2', 'index-entries.json'), JSON.stringify({ entries: [book] }))
+    assert.deepEqual(checkRepairCopies(dir, [book]), [])
+  } finally { rmSync(dir, { recursive: true, force: true }) }
 })
