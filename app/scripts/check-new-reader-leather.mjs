@@ -444,7 +444,8 @@ if (BEFORE && (!ONLY || ONLY === 'ready')) {
  * Where the spread's book stands (DESIGN-RULES.md 5.2) is a layout decision, gated by its own checks
  * (check-new-reader-desktop-book.mjs P1, the Compare assertions, check-new-reader-chat-talk-place.mjs). This diff
  * compares the book's look, so the base build is shot with this build's book geometry: the spread's --nr-book-y,
- * --nr-book-h and --nr-foot-gap, read off this build, are set on the base build's spread and Compare (not in full
+ * --nr-book-h, --nr-foot-gap and page margins (--nr-page-pad-top, --nr-page-pad-bottom), read off this build, are set
+ * on the base build's spread and Compare (not in full
  * screen or on the title page's landing, which centre the book). Where both builds agree it changes nothing.
  * (Owner, Anders, 16 Dec 2026: "slightly closer to the bottom, slightly further from the top"; ERRATA.md.)
  */
@@ -453,7 +454,7 @@ async function geometryOf(base) {
   const tokens = await page.evaluate(() => {
     const root = document.querySelector('.lab[data-new-reader="1"]')
     const style = root && getComputedStyle(root)
-    return Object.fromEntries(['--nr-book-y', '--nr-book-h', '--nr-foot-gap'].map(name => [name, style?.getPropertyValue(name).trim() ?? '']))
+    return Object.fromEntries(['--nr-book-y', '--nr-book-h', '--nr-foot-gap', '--nr-page-pad-top', '--nr-page-pad-bottom'].map(name => [name, style?.getPropertyValue(name).trim() ?? '']))
   })
   await context.close()
   return tokens
