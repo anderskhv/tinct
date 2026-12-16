@@ -101,7 +101,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
         <li><b>Real page edges</b>As the book turns you see its fore-edge: the front board's edge, the page block set in by the overhang, then the back board's edge. It fades to nothing as the book lands flat.</li>
         <li><b>No jump at landing</b>The reader's closed book fades up under the flying one, with the same cover at the same size and position. Then the flying copy fades off it, so only the shadow changes.</li>
         <li><b>The green stays</b>The flyleaf's back is marbled too. When it turns it lies on the pastedown, so the first spread is endpaper | chapter page.</li>
-        <li><b>Header with the room</b>The reader's title line fades in with the room instead of showing sharp over the blurred shelf.</li>
+        <li><b>Header with the room, quiet</b>The reader's title line fades in with the room and stays in its quiet, faded state, as after a page turn on the phone, not in full. It comes up in full when you reach for it.</li>
         <li><b>Today's edition page, unchanged</b>The flyleaf carries today's title page as it is. See below.</li>
         <li><b>The progress line just appears</b>The line under the book (“14% of scene”) takes no part in the animation. It is simply there once the first page lies open.</li>
       </ul>
@@ -135,14 +135,15 @@ code{font-size:.92em;overflow-wrap:anywhere}
   <h2>Scroll mode: the lower roller rolls away</h2>
   <div class="two">
     <figure class="player"><video src="media/p/lib-scroll.mp4" poster="media/p/lib-scroll-poster.jpg" muted playsinline preload="metadata"></video>
-      <figcaption>Opening: the book tips back onto the top roller, and the lower roller unrolls the sheet down the screen and off the bottom.</figcaption></figure>
+      <figcaption>Opening: the book tips back onto the top roller, and the lower roller unrolls the sheet down the screen and off the bottom. The sheet starts with today's title page; the top bar arrives quiet.</figcaption></figure>
     <figure class="player"><video src="media/p/scroll-end.mp4" poster="media/p/scroll-end-poster.jpg" muted playsinline preload="metadata"></video>
       <figcaption>End of the chapter: scrolling on, the lower roller comes up under the last line and the sheet stops there. The next chapter waits below it.</figcaption></figure>
   </div>
   <figure class="player" style="max-width:820px"><video src="media/p/scroll-read.mp4" poster="media/p/scroll-read-poster.jpg" muted playsinline preload="metadata"></video>
-    <figcaption>Reading: the top bar fades away as you scroll down and comes back the moment you scroll up. The top roller never moves.</figcaption></figure>
+    <figcaption>Reading: the top bar starts quiet, fades away as you scroll down and comes back in full the moment you scroll up. The top roller never moves.</figcaption></figure>
   <ul>
-    <li>Once you start scrolling, the top bar (title line and the Book/Scroll switch) fades away over 240 ms. It comes back over 240 ms as soon as you scroll up.</li>
+    <li>The sheet opens on today's title page, unchanged (author, title, edition pills, difficulty, account line), with the chapter below it.</li>
+    <li>The top bar arrives quiet: the title line faint and the Book/Scroll switch away, as after a page turn on the phone. Once you start scrolling it fades away over 240 ms. It comes back in full, with the switch, over 240 ms as soon as you scroll up.</li>
     <li>The top roller stays put. The lower roller belongs to the end of the chapter: it sits 56 px under the last line and moves with the text.</li>
     <li>While you read it is out of sight, and the sheet runs off the bottom of the screen with no fade.</li>
     <li>At the end it stops about 190 px above the bottom of the screen. The next chapter's name sits 30 px under it.</li>
@@ -160,13 +161,13 @@ code{font-size:.92em;overflow-wrap:anywhere}
       <ul class="fixed">
         <li><b>The book lifts off the shelf</b>520–1350 ms. The card comes up to the middle of the screen at its own 2:3 shape, never stretched. On the way it turns about 22° so you see its page edges, with a shadow that grows as it rises. The shelf dims and blurs behind it.</li>
         <li><b>The board swings open</b>1450–2450 ms. The cover opens on its spine, toward you, as the book glides right and settles back. Past upright you see the marbled endpaper in the book's own leather, and the board's shadow sweeps off the page.</li>
-        <li><b>A small open book</b>Around 2450–2650 ms you see a spread: marbled endpaper on the left, today's reader page on the right, top bar included.</li>
+        <li><b>A small open book</b>Around 2450–2650 ms you see a spread: marbled endpaper on the left, today's title page on the right, with its edition picker.</li>
         <li><b>Into the page</b>2650–3450 ms. The right-hand page comes up to fill the screen, and the endpaper slides off to the left. The page is scaled evenly, so its text never stretches, and the top bar is part of the page from the first moment.</li>
-        <li><b>The progress line just appears</b>“page 1 of 2 · 95% of chapter” is no part of the animation. It is there once the page has landed.</li>
-        <li><b>The reader is unchanged</b>The last frame is today's phone reader, pixel for pixel.</li>
+        <li><b>You land on the edition page</b>The first page is today's title page with the edition pills, as it is. There is no top bar on it, only the quiet ←, so nothing arrives “selected”. The folio at its foot is no part of the animation; it is simply there once the page has landed. Swiping on shows the Prologue with the top bar faded, as today after a page turn.</li>
+        <li><b>The reader is unchanged</b>The last frame is today's phone title page, pixel for pixel.</li>
       </ul>
       <div class="phones" style="grid-template-columns:repeat(2,minmax(0,160px))">
-        <figure><img src="media/p/phone-today.jpg" alt="Today's phone reader, Romeo and Juliet prologue" loading="lazy"><figcaption>The end frame: today's reader</figcaption></figure>
+        <figure><img src="media/p/phone-today.jpg" alt="Today's phone title page for Romeo and Juliet, with the edition pills" loading="lazy"><figcaption>The end frame: today's title page</figcaption></figure>
       </div>
     </div>
   </div>

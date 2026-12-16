@@ -361,6 +361,7 @@ S.open = {
   setup(v) {
     this.v = v; setSpread('start')
     if (v !== 'after' && v !== 'return') return
+    $('.bar').style.opacity = QUIET                     // the header is quiet on arrival, as after a page turn
     const lw = G.W / 2 + G.ov.r, lh = G.H + G.ov.t + G.ov.b
     this.lw = lw; this.lh = lh
     this.ret = v === 'return'
@@ -649,7 +650,7 @@ S.fromlib = {
     const under = v === 'before' ? (t >= 1520 ? 1 : 0) : seg(t, 1440, 1520)
     for (const e2 of [K.book, fx]) e2.style.opacity = v === 'scroll' ? 0 : under >= 1 ? '' : under
     if (v === 'scroll') return this.scrollFrame(t, lift, p, e, arc)
-    $('.bar').style.opacity = v === 'before' ? (t >= 1520 ? 1 : 0) : E.inOut(seg(t, 1250, 1600))   // the reader's header comes with the room
+    $('.bar').style.opacity = v === 'before' ? (t >= 1520 ? 1 : 0) : QUIET * E.inOut(seg(t, 1250, 1600))   // the header comes with the room, quiet, as after a page turn
     // the flying book
     const fly = t >= 500 && t < (v === 'before' ? 1820 : 1660)
     this.wrap.style.display = fly ? '' : 'none'
@@ -696,7 +697,7 @@ S.phonemorph = {
     const w = Math.min(W * .8, (H * .66) * A.w / A.h), h = w * A.h / A.w
     this.R = { x: (W - w) / 2, y: (H - h) / 2 - H * .02, w, h }
     this.root = el('div', 'pho')
-    this.root.innerHTML = `<div class="sh"></div><div class="sheet"><div class="in"><img class="pg" src="library/phone-reader.jpg"><div class="patch"></div></div><div class="cast"></div></div>
+    this.root.innerHTML = `<div class="sh"></div><div class="sheet"><div class="in"><img class="pg" src="library/phone-title.jpg"><div class="patch"></div></div><div class="cast"></div></div>
       <div class="bk"><div class="fore"></div><div class="board"><canvas class="f"></canvas><div class="dk"></div><div class="b"></div><div class="bdk"></div></div></div>`
     document.body.append(this.root)
     const q = (c) => this.root.querySelector(c); Object.assign(this, { sh: q('.sh'), sheet: q('.sheet'), inner: q('.in'), patch: q('.patch'), cast: q('.cast'), bk: q('.bk'), fore: q('.fore'), board: q('.board'), cv: q('.f'), dk: q('.dk'), back: q('.b'), bdk: q('.bdk') })
@@ -752,7 +753,8 @@ S.phonemorph = {
     this.inner.style.transform = `scale(${(S.w / W).toFixed(4)})`
     // the board's shadow falls across the page while it stands over it
     this.cast.style.opacity = (o > 0 && ang > -90 ? .5 * sn : 0).toFixed(3)
-    // the line at the foot ("page 1 of 2 · 95% of chapter") is no part of the opening: it is simply there at the end
+    // you land on today's title page (the edition picker; no top bar there, only the quiet ←). Its folio at the foot is
+    // no part of the opening: it is simply there at the end
     this.patch.style.display = t >= 3550 ? 'none' : ''
     this.layer.style.opacity = g >= 1 ? 0 : 1
   },
@@ -774,6 +776,7 @@ async function buildScroll() {
   scrollEl.innerHTML = `
     <div class="sheet" style="left:${g.sx}px;width:${g.sw}px;top:${g.top + g.d / 2}px;bottom:0">
       <div class="paperview"><div class="content">
+        <div class="flyleaf tp">${flyleafHTML().replace(/<span class="nr-(back|next)">.<\/span>/g, '')}</div>
         <div class="head"><div class="ct">Act 1, Scene 4</div><div class="cs">A Street</div></div>
         <div class="row lab"><div>Modern English</div><div>Shakespeare’s original</div></div>${SCENE}
         <div class="end">End of Act 1, Scene 4</div><div class="spacer"></div></div></div>
@@ -806,6 +809,7 @@ function placeEnd(at) {
 }
 // Reading in scroll mode (Anders, 16 Dec 2026): the top roller stays where it is; the top bar (title line and the
 // Book/Scroll switch) fades away as you scroll down and comes back as soon as you scroll up.
+const QUIET = .5   // the top bar's quiet state: what a page turn leaves on the phone (title · chapter, faint)
 S.scrollread = {
   dur: 4800,
   setup(v) { this.v = v; setScroll(0); scrollEl.style.opacity = 1; return this.dur },
@@ -813,8 +817,10 @@ S.scrollread = {
     cursor()
     const y = 340 * E.out(seg(t, 300, 1200)) + 330 * E.out(seg(t, 1500, 2400)) - 260 * E.out(seg(t, 2900, 3700))
     setScroll(y)
-    const bar = 1 - E.inOut(seg(t, 320, 560)) + E.inOut(seg(t, 2920, 3160))       // down: away; up: back
-    for (const e of [$('.bar'), scrollEl.querySelector('.modes')]) { e.style.opacity = bar.toFixed(3); e.style.transform = `translateY(${(-6 * (1 - bar)).toFixed(2)}px)` }
+    // it starts quiet (as it arrived); down: away; up: back in full, with the Book/Scroll switch
+    const up = E.inOut(seg(t, 2920, 3160)), bar = QUIET * (1 - E.inOut(seg(t, 320, 560))) + up
+    $('.bar').style.opacity = bar.toFixed(3); scrollEl.querySelector('.modes').style.opacity = up.toFixed(3)
+    for (const e of [$('.bar'), scrollEl.querySelector('.modes')]) e.style.transform = `translateY(${(-6 * (1 - Math.max(bar, up))).toFixed(2)}px)`
   },
 }
 // The end of the chapter: you scroll on, the lower roller comes up under the last line and the sheet stops there; the
@@ -854,8 +860,9 @@ S.fromlib.scrollFrame = function (t, lift, p, e, arc) {
   // until the end of the chapter
   const yb = lerp(g.top, innerHeight + 70, un); placeEnd(yb)
   for (const gr of scrollEl.querySelectorAll('.grain')) gr.style.backgroundPositionY = (gr.parentElement === rb ? -(yb - g.top) : 0) + 'px'
-  scrollEl.querySelector('.notes').style.opacity = scrollEl.querySelector('.modes').style.opacity = E.out(seg(t, 2450, 2900))
-  $('.bar').style.opacity = seg(t, 1300, 1800)
+  scrollEl.querySelector('.notes').style.opacity = E.out(seg(t, 2450, 2900))
+  $('.bar').style.opacity = QUIET * seg(t, 1300, 1800)   // the top bar arrives quiet, as after a page turn; the switch stays away
+  scrollEl.querySelector('.modes').style.opacity = 0
 }
 
 // Stills only (before / after): a pool of light in the room, the headband at the spine.
@@ -942,7 +949,7 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .pho .sheet { position: absolute; overflow: hidden; background: rgb(246,243,236) }
 .pho .sheet .in { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; transform-origin: 0 0 }
 .pho .sheet .pg { width: 100%; height: 100%; display: block; max-width: none }
-.pho .sheet .patch { position: absolute; left: 100px; top: 793px; width: 190px; height: 30px; background: rgb(246,243,236) }
+.pho .sheet .patch { position: absolute; left: 175px; top: 798px; width: 40px; height: 24px; background: rgb(246,243,236) }
 .pho .sheet .cast { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,12,4,.55), rgba(20,12,4,.18) 45%, rgba(20,12,4,0) 85%) }
 .pho .bk { position: absolute; transform-style: preserve-3d }
 .pho .board { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d }
@@ -1007,6 +1014,7 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .finis .fl { font-size: 26px; color: var(--ink); opacity: .75 }
 .finis .fn { font-variant: small-caps; letter-spacing: .3em; font-size: 15px; margin-top: .4em; color: var(--ink) }
 .finis .fd { font: 12px system-ui, sans-serif; margin-top: .9em; letter-spacing: .02em }
+.scrollmode-root .flyleaf.tp { height: auto; padding: 56px 0 72px; margin-bottom: 40px; border-bottom: 1px solid rgba(60,45,20,.16) } .scrollmode-root .flyleaf.tp .flyleaf { height: auto }
 .flyleaf { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; text-align: center; color: var(--ink) }
 .flyleaf .nr-back { position: absolute; left: 4px; top: 6px; font: 400 22px system-ui, sans-serif; color: var(--meta) }
 .flyleaf .nr-tp-author { font-size: 14px; letter-spacing: .26em; padding-left: .26em; text-transform: uppercase; color: var(--meta) }

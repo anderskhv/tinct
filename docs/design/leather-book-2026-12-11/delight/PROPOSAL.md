@@ -29,6 +29,11 @@ This is not a release task by itself. Build it as separate PRs in the order belo
 9. **The progress line is no part of any opening.** "14% of scene" under the book (and "page 1 of 2 · 95% of chapter"
    on the phone) does not fade, move or slide with the book. It is hidden during the animation and simply there at
    the end (Anders, 16 Dec).
+10. **Every opening lands quiet and on the edition page** (Anders, 16 Dec: "start with the top menu faded out as it
+   is when you flip a page on mobile, not selected… and it should also [be] the edition picker page — same for scroll
+   reader"). The top bar arrives in its quiet state (title line at half strength, controls away) and comes up in full
+   only when reached for or on scrolling up. The phone lands on today's title page (no top bar there, only ←); Scroll
+   mode's sheet starts with today's title page above the chapter; Book mode's flyleaf is today's title page.
 
 ## Layout by device
 
@@ -165,9 +170,9 @@ Reference: `S.phonemorph` (`media/p/phone-open.mp4`, 390 × 844). The end state 
 | 520–1350 | **lift and flight**: the book goes from the card's rect to the middle of the screen at its **own 2:3 shape** (width min(80% W, 66% H × 2/3), centred, 2% H above centre); arc up 22 px · sin(πp); turn `rotateY(−22°·sin(πp))` so you see the fore-edge; scale +3% on lift, +4% · sin(πp); shadow under it grows with the lift | `(.35,0,.15,1)` |
 | 520–1300 | the shelf: brightness 1 → .38, blur 0 → 4 px | linear |
 | 1450–2450 | **the board swings open** on its spine, toward you, 0 → −180° (perspective 1100 px). At the same time the book glides right and settles back (scale 1 → .92 W / 2 w), so the hinge ends at the screen's centre. The front darkens with the angle (.55 · sin); past 90° the back shows the **marbled endpaper** in the book's leather; while the board stands over the page its shadow falls across it (.5 · sin) | `(.45,0,.25,1)`; glide inOut |
-| 2450–2650 | **a small open book**: endpaper \| today's reader page (top bar included) | — |
+| 2450–2650 | **a small open book**: endpaper \| today's title page (the edition picker) | — |
 | 2650–3450 | **into the page**: the right page grows to the full screen (x, y, w, h each interpolated); the endpaper, hung from the page's left edge, slides off to the left; the spread's shadow fades | `(.35,0,.15,1)` |
-| 3550 | the progress line ("page 1 of 2 · 95% of chapter") appears, at once | — |
+| 3550 | you are on today's title page; its folio ("i") appears, at once. Swiping on shows the Prologue with the top bar faded, as today | — |
 
 - The cover is **redrawn at its size** (`drawCover`, inset style); never scale a cover bitmap to a new shape.
 - The page inside is the real reader, laid out at full screen size and scaled evenly (page width / screen width),
