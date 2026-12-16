@@ -651,13 +651,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nr = newReader ? newReaderCore() : null
   // An Escape that an input method is still composing (isComposing, keyCode 229) belongs to the IME, which cancels the
   // composition with it: no chat, card, panel or sheet closes on it. Window capture, registered before any surface's
-  // own Escape listener, so one guard covers them all, in both readers (Anders, 16 Dec 2026: "escape should always
-  // close the fields").
+  // own Escape listener, so one guard covers them all (Anders, 16 Dec 2026: "escape should always close the fields").
+  // The new reader only: today's reader is frozen in this release and keeps its own Escape handling.
   useEffect(() => {
+    if (!newReader) return
     const ime = (event: KeyboardEvent) => { if (event.key === 'Escape' && (event.isComposing || event.keyCode === 229)) event.stopImmediatePropagation() }
     window.addEventListener('keydown', ime, true)
     return () => window.removeEventListener('keydown', ime, true)
-  }, [])
+  }, [newReader])
   // Slice S4's AI cards, chat, Talk and settings (newReader/ai): asked for after the core, null until they arrive.
   const nrAi = useNewReaderAi(!!nr)
   // Chat and Talk (newReader/ai/chat, S4 part b): drawn in place of LabAskPane and the voice surfaces with the same
