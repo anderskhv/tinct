@@ -136,7 +136,10 @@ it('reports and seeks the whole chapter timeline to Media Session', async () => 
   expect(h.result.current.clipIndex).toBe(1)
   expect(h.audio.currentTime).toBe(2)
   expect(setPositionState).toHaveBeenCalledWith(expect.objectContaining({ duration: 10 }))
-  // The now-playing details name the voice as synthetic (AI Act art. 50).
-  expect((navigator.mediaSession as unknown as { metadata: { artist: string } }).metadata.artist).toBe('bible · AI narration')
+  // The now-playing details name the voice as synthetic (AI Act art. 50). One track per chapter, "Book · Chapter" over
+  // the author (F1, Anders 16 Dec 2026); this harness names no author, so the second line is the disclosure alone.
+  const metadata = (navigator.mediaSession as unknown as { metadata: { title: string; artist: string } }).metadata
+  expect(metadata.title).toMatch(/^bible · /)
+  expect(metadata.artist).toBe('AI narration')
   Reflect.deleteProperty(navigator, 'mediaSession')
 })
