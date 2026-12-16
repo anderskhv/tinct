@@ -31,7 +31,7 @@ import { trackFunnel, trackFunnelOnce } from './utils/funnel'
 import { productionPlaces, withProductionPlaces } from './preReader/productionPositions'
 import { migrateWithheldEdition } from './data/withheldEditions'
 import { newBookPrimaryEditionKey, isMachineMadeOriginal } from './data/editionDefaults'
-import { newBooksOpenIn, readingLanguages } from './social/socialClient'
+import { newBooksOpenIn, newBooksOpenInChosen, readingLanguages } from './social/socialClient'
 import { recapCacheKey, type LabRecapRequest } from './recapSummary'
 import { readStoredRecapSummary, recapSummaryPermission, requestLabRecapSummary, storeRecapSummary } from './preReader/recapSummaryClient'
 import { LAB_CATALOGUE_URL, readReaderOrigin, writeReaderOrigin } from '../public/lab/library-model.js'
@@ -361,8 +361,11 @@ async function openingEdition(
   const preferred = preferredEdition && !editionHold(bookId, preferredEdition) ? preferredEdition : null
   // "New books open in" (profiles, social ship 2): only a book this reader has
   // never opened, and only without an explicit pick. Null while profiles are off.
-  const preferredDefault = !place && !choice?.explicit && (newBooksOpenIn() === 'human' || readingLanguages().includes('da'))
-    ? newBookPrimaryEditionKey(bookId, readable.map(edition => ({ key: edition.key, style: edition.style ?? '', language: edition.language ?? '' })) as never, newBooksOpenIn(), readingLanguages()) ?? null
+  // 'modern' is also the column's default, so it counts only when the reader
+  // picked it on this device; otherwise the catalogue default (Original) opens.
+  const newBooks = newBooksOpenIn()
+  const preferredDefault = !place && !choice?.explicit && (newBooks === 'human' || (newBooks === 'modern' && newBooksOpenInChosen()) || readingLanguages().includes('da'))
+    ? newBookPrimaryEditionKey(bookId, readable.map(edition => ({ key: edition.key, style: edition.style ?? '', language: edition.language ?? '' })) as never, newBooks, readingLanguages()) ?? null
     : null
   const order = choice?.explicit ? [preferred, saved] : [saved, preferredDefault, preferred]
   const edition = order.find(key => key && readable.some(item => item.key === key)) ?? defaultEditionKey(book, Boolean(place && !place.editionKey))

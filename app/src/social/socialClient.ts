@@ -224,6 +224,27 @@ export function rememberNewBooksOpenIn(value: NewBooksOpenIn | null): void {
   } catch { /* private mode */ }
 }
 
+/**
+ * Set when the reader picks "New books open in" in Settings on this device.
+ * The profile column defaults to 'modern', so without it a stored 'modern'
+ * cannot be told from a real choice: the library opens Modern English for
+ * 'modern' only when this is set, else the catalogue default (Original).
+ * Device-local, and wiped on sign-out with the value it qualifies; following
+ * the reader across devices would need a profile column (Anders, 16 Dec 2026).
+ */
+export const NEW_BOOKS_CHOSEN_KEY = 'tinct:new-books-open-in-chosen'
+
+export function rememberNewBooksOpenInChosen(chosen: boolean): void {
+  try {
+    if (chosen) localStorage.setItem(NEW_BOOKS_CHOSEN_KEY, '1')
+    else localStorage.removeItem(NEW_BOOKS_CHOSEN_KEY)
+  } catch { /* private mode */ }
+}
+
+export function newBooksOpenInChosen(): boolean {
+  try { return localStorage.getItem(NEW_BOOKS_CHOSEN_KEY) === '1' } catch { return false }
+}
+
 /** The reader's default for books they have not opened yet; null when profiles are off or unset. */
 export function newBooksOpenIn(doc: Document | null = typeof document === 'undefined' ? null : document): NewBooksOpenIn | null {
   if (!socialProfilesOn(doc)) return null

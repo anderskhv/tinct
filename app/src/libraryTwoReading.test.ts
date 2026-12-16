@@ -720,6 +720,28 @@ describe('the introduction picker shows the edition Begin reading opens', () => 
     }
   })
 
+  // The profile column defaults to 'modern', so a stored 'modern' only counts once the reader picked it in
+  // Settings on this device (tinct:new-books-open-in-chosen); otherwise the catalogue default, Original, opens.
+  it('a stored Modern opens Modern only when the reader chose it on this device', async () => {
+    const originalFirst = books.map(book => ({ ...book, defaultEditionKey: 'original-en' }))
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ books: originalFirst }))))
+    localStorage.setItem('tinct:new-books-open-in', 'modern')
+    let api = await import('./libraryTwoReading')
+    expect(await api.initialEdition('frankenstein')).toBe('original-en')
+    expect(await opened(api, 'frankenstein', 'original-en')).toBe('original-en')
+    vi.resetModules()
+    const social = await import('./social/socialClient')
+    social.rememberNewBooksOpenInChosen(true)
+    expect(localStorage.getItem('tinct:new-books-open-in-chosen')).toBe('1')
+    api = await import('./libraryTwoReading')
+    expect(await api.initialEdition('frankenstein')).toBe('modern-en')
+    expect(await opened(api, 'frankenstein', 'modern-en')).toBe('modern-en')
+    // Sign-out wipes the choice with the value it qualifies: the next account starts from the default.
+    const { clearLocalUserData } = await import('./services/storage')
+    clearLocalUserData()
+    expect(localStorage.getItem('tinct:new-books-open-in-chosen')).toBeNull()
+  })
+
   it('a Danish reading language shows and opens the offered Danish edition', async () => {
     localStorage.setItem('tinct:reading-languages', JSON.stringify(['en', 'da']))
     const api = await import('./libraryTwoReading')

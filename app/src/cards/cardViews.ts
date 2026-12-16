@@ -35,7 +35,7 @@ import {
 import { boardHiddenLine, boardRows, chapterFraction, followBackCount, followButton, followingYouRows, leaderboardAllowed, privacyChange, readerCardView, relationAfter, type PrivacyFields } from './cardsRules'
 import { CardStack, ICONS, el, group, heading, navBar, row, type CardHandle, type CardSpec } from './cardStack'
 import { COVER_BOOK_IDS, EMAIL_CONSENT_TEXT, LIBRARY_BACKGROUND, PICTURE_SETS, backgroundView, pictureView, type BackgroundKind, type NewBooksOpenIn, type PictureKind, type Relation, type Visibility } from '../social/profileRules'
-import { photoInMemory, photoUploadMessage, preparePhoto, privateImageUrl, rememberNewBooksOpenIn, rememberReadingLanguages, uploadProfileImage } from '../social/socialClient'
+import { photoInMemory, photoUploadMessage, preparePhoto, privateImageUrl, rememberNewBooksOpenIn, rememberNewBooksOpenInChosen, newBooksOpenInChosen, rememberReadingLanguages, uploadProfileImage } from '../social/socialClient'
 import { PHOTO_COPY } from '../social/photoFile'
 import { photoAccept } from '../social/photoAccept'
 import { markRequestsSeen, pendingRequests, requestsLine } from '../social/followRequests'
@@ -1306,15 +1306,19 @@ export function settingsCard(env: CardsEnv): CardSpec {
         body.append(group(row({ label: CARDS_COPY.languages, className: 'is-seg', extra: [el('span', { className: 'tc-chips', role: 'group', 'aria-label': CARDS_COPY.languages },
           chip('English', languages.includes('en'), () => chooseLanguage('en'), 'settings-language-en'),
           chip('Dansk', languages.includes('da'), () => chooseLanguage('da'), 'settings-language-da'))] }))!)
+        // An unchosen 'modern' is the column default: books open in Original, so Settings shows Original.
+        const shownNewBooks: NewBooksOpenIn = profile.newBooksOpenIn === 'modern' && !newBooksOpenInChosen() ? 'human' : profile.newBooksOpenIn
         const chooseNewBooks = (value: NewBooksOpenIn) => {
           const before = env.data.profile
           if (!before) return
+          const chosenBefore = newBooksOpenInChosen()
           env.data.profile = { ...before, newBooksOpenIn: value }
           rememberNewBooksOpenIn(value)
+          rememberNewBooksOpenInChosen(true)
           env.changed()
-          void post({ newBooksOpenIn: value }, () => { env.data.profile = before; rememberNewBooksOpenIn(before.newBooksOpenIn) })
+          void post({ newBooksOpenIn: value }, () => { env.data.profile = before; rememberNewBooksOpenIn(before.newBooksOpenIn); rememberNewBooksOpenInChosen(chosenBefore) })
         }
-        body.append(group(row({ label: CARDS_COPY.newBooksOpenIn, className: 'is-seg', extra: [segmented<NewBooksOpenIn>(CARDS_COPY.newBooksOpenIn, [{ value: 'modern', label: CARDS_COPY.modern }, { value: 'human', label: CARDS_COPY.original }], profile.newBooksOpenIn, chooseNewBooks, { testid: 'settings-new-books' })] }))!,
+        body.append(group(row({ label: CARDS_COPY.newBooksOpenIn, className: 'is-seg', extra: [segmented<NewBooksOpenIn>(CARDS_COPY.newBooksOpenIn, [{ value: 'modern', label: CARDS_COPY.modern }, { value: 'human', label: CARDS_COPY.original }], shownNewBooks, chooseNewBooks, { testid: 'settings-new-books' })] }))!,
           el('p', { className: 'tc-foot', text: CARDS_COPY.newBooksFoot }))
         // Reading emails: asked here now, not on the sign-in sheet (onboarding v3). Never on by default.
         const chooseEmails = () => {
