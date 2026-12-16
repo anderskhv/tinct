@@ -5,7 +5,11 @@
 //      only says there is no audio, and not once the voice is paused.
 //   3. when the narration service cannot be reached the ribbon says the audio could not start, with Retry, not
 //      "No audio for this edition yet".
-// Two runs on a built app (dist/), Frankenstein, Modern English, desktop 1440×900 at 2×:
+// Runs on a built app (dist/) for two leathers, each on the desktop spread at 1440×900 and 1920×1080, 2×:
+//   Frankenstein, Modern English (forest); the Bible, Berean Standard, Philippians 1 (oxblood: Anders's production
+//   screenshot of 16 Dec 2026 showed the leather over both pages there). With the voice playing the page is also
+//   turned and measured again, and the ribbon's words are checked for letter-spacing (rule 2.6).
+// Each in two modes:
 //   - "failing": every /api/ answers 503 (the narration service unreachable, as in the audit);
 //   - "available": narration is answered here from the chapter text (ready sentence groups, a silent player).
 // Nothing reaches production and no media is fetched or played.
@@ -24,13 +28,19 @@ const { chromium } = playwright.chromium ? playwright : playwright.default
 const dist = path.resolve(process.env.TINCT_DIST || 'dist')
 const output = path.resolve(process.env.TINCT_PLAY_VEIL_OUTPUT || 'artifacts/new-reader/play-veil')
 await fs.mkdir(output, { recursive: true })
-const BOOK = 'frankenstein', EDITION = 'modern-en', WPS = 3
+const WPS = 3
+// Each book on its own leather (realism/cover-map.json). `query` opens it; the Bible by deep link at Philippians 1.
+const BOOKS = [
+  { book: 'frankenstein', leather: 'forest', query: 'book=frankenstein' },
+  { book: 'bible', leather: 'oxblood', query: 'book=bible&chapter=1104&edition=bsb-en' },
+]
+const VIEWPORTS = [{ width: 1440, height: 900 }, { width: 1920, height: 1080 }]
 
 const corePath = path.join(output, 'narrationCore.mjs')
 await build({ entryPoints: [path.resolve('src/narration/narrationCore.ts')], bundle: true, format: 'esm', platform: 'node', outfile: corePath, logLevel: 'error' })
 const core = await import(`${corePath}?${Date.now()}`)
-const chapterParagraphs = n => {
-  try { return ((readChapter(dist, `${BOOK}-${EDITION}`, n) || {}).paragraphs || []).map(p => typeof p === 'string' ? p : p?.text ?? '') } catch { return [] }
+const chapterParagraphs = (bookId, editionKey, n) => {
+  try { return ((readChapter(dist, `${bookId}-${editionKey}`, n) || {}).paragraphs || []).map(p => typeof p === 'string' ? p : p?.text ?? '') } catch { return [] }
 }
 
 let mode = 'failing'
@@ -45,7 +55,7 @@ const server = createServer(async (req, res) => {
       if (url.pathname === '/api/narration/voices') return json(200, { enabled: true, provider: 'grok', model: 'mock', voices: [{ key: 'f', label: 'Ara', persona: 'female' }, { key: 'm', label: 'Helios', persona: 'male' }] })
       if (url.pathname === '/api/narration/ensure') {
         const request = JSON.parse(body || '{}')
-        const source = chapterParagraphs(Number(request.chapter))
+        const source = chapterParagraphs(request.bookId, request.editionKey, Number(request.chapter))
         return json(200, { generated: 0, paragraphs: (request.paragraphs || []).map(item => {
           const text = core.narrationTextForParagraph(source[item.index] || ''), words = text ? text.split(' ') : []
           const chunks = core.chunkNarrationText(source[item.index] || '').map(chunk => {
@@ -131,39 +141,54 @@ const header = page => page.evaluate(() => {
 })
 const ribbon = page => page.evaluate(() => (document.querySelector('[data-testid="nr-ribbon"]')?.innerText || '').replace(/\s+/g, ' ').trim())
 const playing = page => page.evaluate(() => document.querySelector('.lab')?.dataset.playing === 'true')
+// Rule 2.6: no letter-spacing. Every element in the ribbon that holds text of its own, with its computed letter-spacing.
+const ribbonSpacing = page => page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-ribbon"] *')]
+  .filter(el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))
+  .map(el => ({ text: el.textContent.trim().slice(0, 40), spacing: getComputedStyle(el).letterSpacing }))
+  .filter(item => item.spacing !== 'normal' && parseFloat(item.spacing) !== 0))
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-gpu-rasterization', '--ignore-gpu-blocklist'] })
 try {
-  for (const run of ['failing', 'available']) {
-    mode = run
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, serviceWorkers: 'block' })
+  for (const { book, leather, query } of BOOKS) for (const viewport of VIEWPORTS) for (const mode_ of ['failing', 'available']) {
+    mode = mode_
+    const run = `${book} (${leather}) ${viewport.width}×${viewport.height} ${mode_}`
+    const shot = name => path.join(output, `${book}-${viewport.width}-${mode_}-${name}.png`)
+    const context = await browser.newContext({ viewport, deviceScaleFactor: 2, serviceWorkers: 'block' })
     await context.addInitScript(silentAudio)
     const page = await context.newPage()
     page.on('pageerror', error => console.log('pageerror', error.message))
-    await page.goto(`${origin}/reader?newReader=1&sharedReader=1&book=${BOOK}`, { waitUntil: 'load', timeout: 60000 })
+    await page.goto(`${origin}/reader?newReader=1&sharedReader=1&${query}`, { waitUntil: 'load', timeout: 60000 })
     await page.waitForFunction(() => document.querySelector('.lab')?.dataset.nrSettled === 'true', null, { timeout: 30000 }).catch(() => {})
     await page.waitForTimeout(1500)
-    const before = await leftPageLuminance(page, path.join(output, `${run}-0-before.png`))
-    await page.mouse.move(700, 20); await page.waitForTimeout(400)
+    const before = await leftPageLuminance(page, shot('0-before'))
+    await page.mouse.move(viewport.width / 2, 20); await page.waitForTimeout(400)
     await page.click('[data-testid="nr-header"] button[aria-label="Play"]')
     await page.waitForTimeout(2500)
-    await page.mouse.move(700, 20); await page.waitForTimeout(400)
-    const after = await leftPageLuminance(page, path.join(output, `${run}-1-play.png`))
+    await page.mouse.move(viewport.width / 2, 20); await page.waitForTimeout(400)
+    const after = await leftPageLuminance(page, shot('1-play'))
     const text = await ribbon(page), control = await header(page), voice = await playing(page)
     ok(`${run}: Play leaves the pages paper, no veil (luminance before ${before?.toFixed(0)}, after ${after?.toFixed(0)})`, before != null && after != null && after > 170 && Math.abs(after - before) < 25, { before, after })
-    if (run === 'failing') {
-      ok('failing: the ribbon says the audio could not start, with Retry, not that the edition has none', /couldn.t start/i.test(text) && /Retry/.test(text) && !/No audio for this edition/.test(text), { text })
-      ok('failing: nothing plays and the header keeps ▶', !voice && control === 'Play', { voice, control })
+    ok(`${run}: the ribbon's words have no letter-spacing (rule 2.6)`, (await ribbonSpacing(page)).length === 0, await ribbonSpacing(page))
+    if (mode_ === 'failing') {
+      ok(`${run}: the ribbon says the audio could not start, with Retry, not that the edition has none`, /couldn.t start/i.test(text) && /Retry/.test(text) && !/No audio for this edition/.test(text), { text })
+      ok(`${run}: nothing plays and the header keeps ▶`, !voice && control === 'Play', { voice, control })
     } else {
-      ok('available: the voice plays and the header shows ■', voice && control === 'Stop', { voice, control, text })
+      ok(`${run}: the voice plays and the header shows ■`, voice && control === 'Stop', { voice, control, text })
+      // Anders's screenshot (16 Dec 2026) was a later spread, deep into the chapter: turn the page while the voice
+      // plays and measure again.
+      await page.keyboard.press('ArrowRight')
+      await page.waitForTimeout(1500)
+      await page.mouse.move(viewport.width / 2, 20); await page.waitForTimeout(400)
+      const turned = await leftPageLuminance(page, shot('1b-turned'))
+      ok(`${run}: a page turned while the voice plays stays paper (luminance ${turned?.toFixed(0)})`, turned != null && turned > 170, { turned })
       await page.click('[data-testid="nr-ribbon"] button[aria-label="Pause"]')
       await page.waitForTimeout(800)
-      await page.mouse.move(700, 20); await page.waitForTimeout(400)
+      await page.mouse.move(viewport.width / 2, 20); await page.waitForTimeout(400)
       const pausedControl = await header(page)
-      ok('available: paused, the header is ▶ again', !(await playing(page)) && pausedControl === 'Play', { control: pausedControl })
-      const paused = await leftPageLuminance(page, path.join(output, `${run}-2-paused.png`))
-      ok(`available: paused, still no veil (luminance ${paused?.toFixed(0)})`, paused != null && paused > 170, { paused })
-      ok('available: the ribbon\'s time has no "~"', !/~/.test(await ribbon(page)), { text: await ribbon(page) })
+      ok(`${run}: paused, the header is ▶ again`, !(await playing(page)) && pausedControl === 'Play', { control: pausedControl })
+      const paused = await leftPageLuminance(page, shot('2-paused'))
+      ok(`${run}: paused, still no veil (luminance ${paused?.toFixed(0)})`, paused != null && paused > 170, { paused })
+      ok(`${run}: the ribbon's time has no "~"`, !/~/.test(await ribbon(page)), { text: await ribbon(page) })
     }
     await context.close()
   }
