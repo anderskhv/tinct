@@ -14,6 +14,9 @@
  *      (≤ 3 % of pixels differ at all, ≤ 0.3 % by more than 96 levels); it lands on the title page; no place is written
  *      while it is up; the overlay goes.
  *   3. Reduced motion: a cross-fade (no book).  4. The leather cannot load: no book, the reader directly.
+ *   5. Back to the library (phoneReturn.ts): the opening in reverse, `phone-return` frames 3900 → 380 against the same
+ *      timeline; its last frame against the library that loads (the shelf's picture, library_2/shelf-picture.js). In
+ *      WebKit (no view transition) the shelf behind the book is that picture.  6. Reduced motion: no return motion.
  *
  *   node scripts/check-new-reader-phone-opening.mjs [--base http://127.0.0.1:3210] [--out artifacts/new-reader/phone-opening]
  *     [--engines chromium,webkit] [--no-parity]
@@ -204,6 +207,7 @@ const visible = (page, selector) => page.evaluate(sel => [...document.querySelec
 async function appRun(engine) {
   const browser = await launch(engine)
   const shots = []
+  const returnShots = []
   try {
     const { context, page, card, errors } = await open(browser, engine)
     await page.waitForFunction(() => window.__tinctOpeningLast && (window.__tinctOpeningLast.ready != null || window.__tinctOpeningLast.end != null), null, { timeout: 60000 })
@@ -211,6 +215,7 @@ async function appRun(engine) {
     check(`${engine}: the phone opening runs (the book lifts, not settled)`, trace.view === 'page' && trace.mode === 'cover' && !trace.settled && trace.end == null, JSON.stringify(trace))
     check(`${engine}: it registers with the manual clock as 'phone'`, await page.evaluate(() => window.__tinctAnim?.dur('phone') === 3900))
     const placeDuring = await placeOf(page)
+    const openingBackdrop = await page.evaluate(() => { const room = document.querySelector('#nr-opening > div'); return room?.firstElementChild?.tagName ?? null })
     const { W, H } = await page.evaluate(() => ({ W: innerWidth, H: innerHeight }))
     let worst = 0, where = ''
     for (const t of APP_TIMES) {
@@ -255,6 +260,39 @@ async function appRun(engine) {
     check(`${engine}: it lands on the title page`, await visible(page, '[data-testid="nr-title-page"]'))
     check(`${engine}: no place written while the opening was up`, placeDuring === null, JSON.stringify(placeDuring))
     check(`${engine}: no page errors`, errors.length === 0, errors.join(' | ').slice(0, 300))
+    if (!trace.viewTransition) check(`${engine}: without a view transition the shelf behind the book is the library's own picture (shelf-picture.js), not the paper`, openingBackdrop === 'IMG', openingBackdrop)
+
+    // 5. Back to the library: the opening in reverse (3900 → 380 ms), then the library.
+    await page.locator('[data-testid="nr-title-back"]').first().tap()
+    await page.waitForFunction(() => window.__tinctAnim?.dur('phone-return') === 3900, null, { timeout: 20000 })
+    let back = 0, at = ''
+    for (const t of [...APP_TIMES].reverse().concat([450, 380])) {
+      await page.evaluate(t => window.__tinctAnim.frame('phone-return', t), t)
+      const got = await page.evaluate(() => {
+        const s = n => document.querySelector(`#nr-phone-return .pho ${n}`)?.style
+        const n = v => parseFloat(v)
+        const bk = s('.bk'), board = s('.board'), root = document.querySelector('#nr-phone-return .pho')
+        return { shown: root.style.display !== 'none', box: { x: n(bk.left), y: n(bk.top), w: n(bk.width), h: n(bk.height) }, ang: n(/rotateY\(([-\d.e]+)deg\)/.exec(board.transform)?.[1]) }
+      })
+      const f = motion.phoneFrame(t, card, W, H)
+      const d = !f.shown ? (got.shown ? 1e9 : 0) : Math.max(...['x', 'y', 'w', 'h'].map(k => Math.abs(got.box[k] - f.box[k])), Math.abs(got.ang - f.ang))
+      if (d > back) { back = d; at = `@${t}: ${JSON.stringify(got)}` }
+      await page.waitForTimeout(40)
+      returnShots.push(await page.screenshot())
+    }
+    check(`${engine}: back to the library, the book's box and the board's angle are the opening's in reverse at 26 moments`, back < 1e-3, `worst ${back.toExponential(2)} ${back > 1e-3 ? at : ''}`)
+    const backLast = returnShots[returnShots.length - 1]
+    await page.evaluate(() => window.__tinctPhoneReturnGo())
+    await page.waitForURL(/\/library/, { timeout: 20000 })
+    await page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {})
+    await page.waitForTimeout(1200)
+    const library = await page.screenshot()
+    fs.writeFileSync(path.join(OUT, `${engine}-return-last-frame.png`), backLast)
+    fs.writeFileSync(path.join(OUT, `${engine}-return-library.png`), library)
+    const seam = await diff(browser, backLast, library, path.join(OUT, `${engine}-return-seam-diff.png`))
+    // The picture is drawn from the page's parts (shelf-picture.js), not taken by the browser: its scene has moved on, the
+    // page's dots and shadows are not in it. A gross failure (another layout, another book, no shelf) is well above this.
+    check(`${engine}: the return ends on the shelf the library then shows (its picture against the library, blurred 3 px: mean < 12/255)`, seam.mean < 12, `mean ${seam.mean.toFixed(2)}, worst block ${seam.worst.toFixed(1)}`)
     await context.close()
   } catch (error) {
     check(`${engine}: ran`, false, String(error).slice(0, 400))
@@ -276,16 +314,32 @@ async function appRun(engine) {
     check(`${engine}: when the leather cannot load, no book: the reader appears`, trace.mode === 'settle' && !(await page.evaluate(() => !!document.getElementById('nr-opening'))) && await visible(page, '[data-testid="nr-title-page"]'), JSON.stringify(trace))
     await context.close()
   } catch (error) { check(`${engine}: a missing leather ran`, false, String(error).slice(0, 300)) }
+  // 6. Reduced motion: no return motion, the library directly.
+  try {
+    const { context, page } = await open(browser, engine, { reduced: true })
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 60000 })
+    await page.waitForTimeout(600)
+    await page.locator('[data-testid="nr-title-back"]').first().tap()
+    await page.waitForURL(/\/library/, { timeout: 20000 })
+    check(`${engine}: reduced motion leaves for the library with no return motion`, true)
+    await context.close()
+  } catch (error) { check(`${engine}: reduced motion return ran`, false, String(error).slice(0, 300)) }
   await browser.close()
-  return shots
+  return { shots, returnShots }
 }
 
 const ref = args.includes('--no-parity') ? null : await parity()
 const rows = []
-for (const engine of ENGINES) { const shots = await appRun(engine); if (shots.length) rows.push({ label: `app ${engine}`, pics: shots, times: APP_TIMES }) }
+const returnRows = []
+for (const engine of ENGINES) {
+  const { shots, returnShots } = await appRun(engine)
+  if (shots.length) rows.push({ label: `app ${engine}`, pics: shots, times: APP_TIMES })
+  if (returnShots.length) returnRows.push({ label: `return ${engine}`, pics: returnShots, times: [...APP_TIMES].reverse().concat([450, 380]) })
+}
 if (rows.length) {
   const browser = await chromium.launch({ headless: true })
   await sheet(browser, rows, path.join(OUT, 'app-sheet.png'), 110)
+  if (returnRows.length) await sheet(browser, returnRows, path.join(OUT, 'return-sheet.png'), 110)
   // The reference at the app's moments, above the app (its page is the mock-up's; the app's is the reader's own).
   if (ref) {
     const { origin, close } = await serveDesign()

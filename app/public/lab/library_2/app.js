@@ -1,4 +1,5 @@
 import {shelfBookCount} from './shelf-count.js';
+import {shelfPicture} from './shelf-picture.js?v=20261216phone';
 import { reviewedHooks, reviewedCast } from './reviewed-introductions.js?v=20261120shelf';
 import {periodGroups,inPeriod,populatedShelves,collectionReels,compositionYears,homeRows,menuShelves} from './browse-groups.js?v=20261120shelf';
 import '/lab/display-profile.js';
@@ -506,6 +507,10 @@ async function openNewReaderBook(book,canvas){
  const eink=document.documentElement.dataset.eink==='true';
  if(!first||!canvas||eink){document.body.classList.add('leaving');location.assign(href);return;}
  holdScene(true);
+ // The phone (step 6): a picture of the shelf as it stands, without the tapped cover, for the reader's page to dim behind
+ // the book where no view transition holds the library's own (WebKit), and behind the book on the way back (phoneReturn.ts).
+ const phoneShelf=newOpeningPhone(innerWidth)&&!reduced.matches?await shelfPicture({skip:canvas,scale:Math.min(2,devicePixelRatio||1)}):null;
+ if(phoneShelf){let card=null;try{card=canvas.toDataURL('image/png');}catch{}try{sessionStorage.setItem('tinct:phone-shelf',JSON.stringify({v:1,bookId:book.id,rect:rectOf(canvas),cover:coverSource(book,COVER_OPEN_PX).src,picture:phoneShelf,card,vw:innerWidth,vh:innerHeight,at:Date.now()}));}catch{}}
  const W=innerWidth,H=innerHeight,source=rectOf(canvas),theme=newOpeningTheme();
  // The phone's opening (step 6) draws its book in a layer of its own over the library's held picture. WebKit (every iPhone
  // browser) did not draw that layer while the transition held the picture (Playwright WebKit, 16 Dec 2026): there the
@@ -540,7 +545,8 @@ async function openNewReaderBook(book,canvas){
  const copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;try{copy.getContext('2d').drawImage(canvas,0,0);}catch{}
  copy.style.cssText=`position:absolute;left:${source.x}px;top:${source.y}px;width:${source.w}px;height:${source.h}px;`;layer.append(copy);
  document.body.append(layer);undo.push(()=>layer.remove());
- const dim=reduced.matches?0:240;
+ // With the shelf's picture the reader's first frame is the shelf itself: no dimming to the paper first.
+ const dim=reduced.matches||phoneShelf?0:240;
  if(!dim){location.assign(href);return;}
  room.animate([{opacity:0},{opacity:1}],{duration:dim,easing:'ease-out',fill:'forwards'}).finished.then(()=>location.assign(href),()=>location.assign(href));
 }

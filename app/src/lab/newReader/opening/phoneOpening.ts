@@ -58,6 +58,16 @@ export interface PhoneScene {
   stop: () => void
 }
 
+/** What the library keeps of the shelf at a phone's tap (library_2/app.js): its picture without the tapped cover, the cover. */
+export interface PhoneShelf { v: 1; bookId: string; rect: { x: number; y: number; w: number; h: number }; cover: string; picture: string | null; card: string | null; vw: number; vh: number; at: number }
+export const PHONE_SHELF_KEY = 'tinct:phone-shelf'
+export function readPhoneShelf(bookId: string, W: number, H: number): PhoneShelf | null {
+  try {
+    const shelf = JSON.parse(sessionStorage.getItem(PHONE_SHELF_KEY) || 'null') as PhoneShelf | null
+    return shelf && shelf.v === 1 && shelf.bookId === bookId && Math.abs(shelf.vw - W) < 1 && Math.abs(shelf.vh - H) < 1 && shelf.rect ? shelf : null
+  } catch { return null }
+}
+
 const image = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => {
   const img = new Image()
   img.decoding = 'async'
@@ -89,6 +99,7 @@ export function phoneScene(host: PhoneSceneHost): PhoneScene {
   let folios: HTMLElement[] = []
   let copied = false
   let backdrop: HTMLElement | null = null
+  let shelfImage: HTMLImageElement | null = null
   let shelfAnim: Animation | null = null
 
   const shelf = (filter: string, opacity: number) => {
@@ -109,7 +120,9 @@ export function phoneScene(host: PhoneSceneHost): PhoneScene {
   }
 
   const prepared = (async () => {
-    const [art, leather] = await Promise.all([image(record.cover), image(PHONE_LEATHER_SRC)])
+    const picture = host.vt() ? null : readPhoneShelf(record.bookId, W, H)?.picture
+    const [art, leather] = await Promise.all([image(record.cover), image(PHONE_LEATHER_SRC),
+      picture ? image(picture).then(img => { shelfImage = img }, () => {}) : null])
     const cloth = clothFor(record.bookId)
     const colours = leatherCoverForBook(record.bookId, cloth.top, cloth.bottom)
     const A = record.rect, R = phoneBookRect(A, W, H)
@@ -145,9 +158,10 @@ export function phoneScene(host: PhoneSceneHost): PhoneScene {
   const startScene = () => {
     if (!view) return
     if (!host.vt()) {
-      // No view transition: the library dimmed to its paper before it left; the scene dims that paper as the shelf.
-      backdrop = document.createElement('div')
-      backdrop.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;background:${host.paper};`
+      // No view transition (WebKit): the library's picture of its shelf (shelf-picture.js), dimmed and blurred as the
+      // design dims the shelf; without one, the paper the library dimmed to.
+      backdrop = shelfImage ?? document.createElement('div')
+      backdrop.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;background:${host.paper};display:block;`
       host.roomLayer.append(backdrop)
     }
     host.bookLayer.append(view.root)
