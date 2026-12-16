@@ -820,9 +820,12 @@ jobs:
         run: node scripts/check-new-reader-spread-crosspage.mjs
       # Anders, 16 Dec 2026, production, Safari, the Bible (BSB): "I refreshed the page and the highlights changed into
       # some less pleasant colors". Saved highlights, under today's names and the old reader's, are drawn in the new
-      # reader's inks after a load and a refresh, with the marking chunk held back, in the spread and the margin reader.
-      - name: Saved highlights keep the new reader's inks through a refresh
+      # reader's inks after a load and a refresh, with the marking chunk held back, in the spread and the margin reader;
+      # and in the text's first frame (within 100 ms), with the marking chunk held back 3 s. Chromium and WebKit.
+      - name: Saved highlights keep the new reader's inks through a refresh, from the first paint
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        env:
+          TINCT_WEBKIT: '1'
         run: node scripts/check-new-reader-highlight-inks.mjs
       # Owner ruling, Anders, 11 Dec 2026, on Notes from Underground ("Notes from Underground · Part…"): "more 'Notes
       # From...' and then more space for chapter". At 390, 360, 340 and 308 px, lit and quiet, the chapter reads whole and the title
