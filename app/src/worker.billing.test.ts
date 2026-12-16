@@ -282,7 +282,7 @@ describe('billing routes', () => {
         const url = String(input)
         if (url.includes('/rest/v1/profiles') && init?.method === 'PATCH') { patches.push(JSON.parse(String(init.body))); return new Response(null, { status: 204 }) }
         if (url.includes('/rest/v1/profiles')) return Response.json([{ subscription_period_end: previousPeriodEnd }])
-        if (url.startsWith('https://api.stripe.com/v1/subscriptions/sub_year')) return Response.json({ id: 'sub_year', current_period_end: yearEnd })
+        if (url.startsWith('https://api.stripe.com/v1/subscriptions/sub_year')) return Response.json({ id: 'sub_year', items: { data: [{ current_period_end: yearEnd }] } })
         return Response.json({}, { status: 201 })
       }))
       const payload = JSON.stringify(event)
@@ -303,7 +303,7 @@ describe('billing routes', () => {
     it('handles renewal, cancellation and failed payment as for monthly', async () => {
       const renewed = await deliver({
         type: 'customer.subscription.updated',
-        data: { object: { id: 'sub_year', status: 'active', current_period_end: yearEnd, metadata: { supabase_user_id: userId, interval: 'year' } } },
+        data: { object: { id: 'sub_year', status: 'active', items: { data: [{ current_period_end: yearEnd }] }, metadata: { supabase_user_id: userId, interval: 'year' } } },
       }, '2026-10-06T00:00:00.000Z')
       expect(renewed.response.status).toBe(200)
       expect(renewed.patches[0]).toMatchObject({ subscription_status: 'active', subscription_period_end: '2027-10-06T00:00:00.000Z', messages_used_this_period: 0 })
@@ -373,7 +373,7 @@ describe('Premium for life by grant (launch readers, 26 Nov 2026)', () => {
   const now = new Date('2026-12-10T12:00:00Z')
   const user = async () => ({ id: '11111111-1111-4111-8111-111111111111', email: 'synthetic@example.com' })
   const granted = { created_at: '2026-11-25T09:00:00Z', subscription_status: null, subscription_period_end: null, premium_grant: 'launch-2026-11', premium_granted_at: '2026-11-26T10:00:00Z' }
-  const stripeList = (status: string, end: string) => ({ data: [{ id: 'sub_1', status, current_period_end: Date.parse(end) / 1000, cancel_at_period_end: false }] })
+  const stripeList = (status: string, end: string) => ({ data: [{ id: 'sub_1', status, items: { data: [{ current_period_end: Date.parse(end) / 1000 }] }, cancel_at_period_end: false }] })
   async function info(profile: Record<string, unknown>, stripe?: object) {
     vi.useFakeTimers(); vi.setSystemTime(now)
     const urls: string[] = []
@@ -403,7 +403,7 @@ describe('Premium for life by grant (launch readers, 26 Nov 2026)', () => {
 
   it('keeps a live Stripe subscription on a grant account manageable', async () => {
     const { body } = await info({ ...granted, stripe_customer_id: 'cus_1', subscription_status: 'active', subscription_period_end: '2026-12-20T00:00:00Z' }, stripeList('active', '2026-12-20T00:00:00Z'))
-    expect(body).toMatchObject({ premium: true, lifetime: true, stripe: { status: 'active' }, intervals: [] })
+    expect(body).toMatchObject({ premium: true, lifetime: true, stripe: { status: 'active', currentPeriodEnd: '2026-12-20T00:00:00.000Z' }, intervals: [] })
   })
 
   it('leaves an account without a grant exactly as before', async () => {
@@ -423,5 +423,128 @@ describe('Premium for life by grant (launch readers, 26 Nov 2026)', () => {
     const body = await (await handleSubscriptionInfo(new Request('https://tinct.app/api/subscription-info'), { ...stripeEnv, STRIPE_SECRET_KEY: '' }, user)).json()
     expect(body).toMatchObject({ premium: true, lifetime: false, first_month_free_until: '2027-01-04T00:00:00.000Z' })
     expect(urls.filter(url => url.includes('/rest/v1/profiles?'))).toHaveLength(2)
+  })
+})
+
+/**
+ * The account and webhook run on Stripe API 2025-08-27.basil, where a
+ * subscription's current_period_end lives on its items, not on the
+ * subscription (Anders, 16 Dec 2026). Every mock here uses that shape; one
+ * legacy-shape case keeps the top-level fallback covered.
+ */
+describe('Stripe API 2025-08-27.basil: period end on subscription items', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const userId = '22222222-2222-4222-8222-222222222222'
+  const user = async () => ({ id: userId, email: 'synthetic@example.com' })
+  const nextEnd = Math.floor(Date.UTC(2027, 0, 15) / 1000)
+  const nextEndIso = '2027-01-15T00:00:00.000Z'
+  const basilSub = (end: number) => ({ id: 'sub_test', object: 'subscription', status: 'active', cancel_at_period_end: false, items: { object: 'list', data: [{ id: 'si_test', current_period_end: end, current_period_start: end - 31 * 86400 }] } })
+
+  type Call = { url: string; method: string; headers: Headers; body: string | null }
+  const stubFetch = (stripeReply: (url: string, method: string) => unknown, profileRow: Record<string, unknown> = {}) => {
+    const calls: Call[] = []
+    const patches: Record<string, unknown>[] = []
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      const method = init?.method ?? 'GET'
+      calls.push({ url, method, headers: new Headers(init?.headers), body: init?.body == null ? null : String(init.body) })
+      if (url.includes('/rest/v1/profiles') && method === 'PATCH') { patches.push(JSON.parse(String(init?.body))); return new Response(null, { status: 204 }) }
+      if (url.includes('/rest/v1/')) return Response.json(url.includes('user_data?') ? [] : [{ stripe_customer_id: 'cus_test', ...profileRow }])
+      if (url.startsWith('https://api.stripe.com/')) return Response.json(stripeReply(url, method))
+      return Response.json({}, { status: 201 })
+    }))
+    return { calls, patches, stripeCalls: () => calls.filter(call => call.url.startsWith('https://api.stripe.com/')) }
+  }
+  const sign = async (payload: string) => {
+    const timestamp = Math.floor(Date.now() / 1000)
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(stripeEnv.STRIPE_WEBHOOK_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+    const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${timestamp}.${payload}`))
+    return `t=${timestamp},v1=${[...new Uint8Array(mac)].map(b => b.toString(16).padStart(2, '0')).join('')}`
+  }
+  const webhook = async (event: unknown) => {
+    const payload = JSON.stringify(event)
+    return handleWebhook(new Request('https://tinct.app/api/webhook', { method: 'POST', body: payload, headers: { 'stripe-signature': await sign(payload) } }), stripeEnv)
+  }
+  const updated = (object: Record<string, unknown>) => ({ type: 'customer.subscription.updated', data: { object: { ...object, metadata: { supabase_user_id: userId } } } })
+  const cancel = () => handleCancelSubscription(new Request('https://tinct.app/api/cancel-subscription', { method: 'POST' }), stripeEnv, user)
+
+  it('saves subscription_period_end from the subscription items at checkout', async () => {
+    const t = stubFetch(() => basilSub(nextEnd))
+    const response = await webhook({ type: 'checkout.session.completed', data: { object: { id: 'cs_test', customer: 'cus_test', subscription: 'sub_test', metadata: { type: 'subscription', supabase_user_id: userId } } } })
+    expect(response.status).toBe(200)
+    expect(t.patches[1]).toEqual({ subscription_period_end: nextEndIso })
+  })
+
+  it('resets messages_used_this_period and saves the new period end on renewal', async () => {
+    const t = stubFetch(() => ({}), { subscription_period_end: '2026-12-15T00:00:00.000Z' })
+    const response = await webhook(updated(basilSub(nextEnd)))
+    expect(response.status).toBe(200)
+    expect(t.patches).toHaveLength(1)
+    expect(t.patches[0]).toMatchObject({ subscription_status: 'active', subscription_period_end: nextEndIso, messages_used_this_period: 0 })
+    expect(typeof t.patches[0].period_start).toBe('string')
+  })
+
+  it('saves the period end on the first update when none is stored yet, and resets the count', async () => {
+    const t = stubFetch(() => ({}), { subscription_period_end: null })
+    await webhook(updated(basilSub(nextEnd)))
+    expect(t.patches[0]).toMatchObject({ subscription_period_end: nextEndIso, messages_used_this_period: 0 })
+  })
+
+  it('does not reset the count when the period has not advanced', async () => {
+    const t = stubFetch(() => ({}), { subscription_period_end: nextEndIso })
+    await webhook(updated(basilSub(nextEnd)))
+    expect(t.patches[0]).toEqual({ subscription_status: 'active', subscription_period_end: nextEndIso })
+  })
+
+  it('still reads a legacy top-level current_period_end (older API versions)', async () => {
+    const t = stubFetch(() => ({}), { subscription_period_end: '2026-12-15T00:00:00.000Z' })
+    await webhook(updated({ id: 'sub_test', status: 'active', current_period_end: nextEnd }))
+    expect(t.patches[0]).toMatchObject({ subscription_period_end: nextEndIso, messages_used_this_period: 0 })
+  })
+
+  it('cancels with the period end read from the items', async () => {
+    const t = stubFetch((_url, method) => method === 'POST' ? { ...basilSub(nextEnd), cancel_at_period_end: true } : { data: [{ id: 'sub_test' }] })
+    const response = await cancel()
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ canceled: true, access_until: nextEndIso })
+    expect(t.patches).toEqual([{ subscription_status: 'canceled', subscription_period_end: nextEndIso }])
+  })
+
+  it('cancels without throwing when Stripe gives no period end anywhere, and still updates the profile', async () => {
+    const t = stubFetch((_url, method) => method === 'POST' ? { id: 'sub_test', status: 'active', cancel_at_period_end: true, items: { data: [{ id: 'si_test' }] } } : { data: [{ id: 'sub_test' }] })
+    const response = await cancel()
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ canceled: true, access_until: null })
+    expect(t.patches).toEqual([{ subscription_status: 'canceled' }])
+  })
+
+  it('sends Stripe-Version 2025-08-27.basil on every Stripe call', async () => {
+    const t = stubFetch((url, method) => {
+      if (url.includes('/subscriptions?')) return { data: [basilSub(nextEnd)] }
+      if (url.endsWith('/billing_portal/sessions')) return { url: 'https://billing.stripe.com/x' }
+      if (url.endsWith('/checkout/sessions')) return { url: 'https://checkout.stripe.com/x' }
+      return method === 'POST' ? { ...basilSub(nextEnd), cancel_at_period_end: true } : basilSub(nextEnd)
+    })
+    const checkoutEnv = { ...stripeEnv, STRIPE_PRICE_PREMIUM: 'price_5' }
+    await handleCreateCheckout(new Request('https://tinct.app/api/create-checkout', { method: 'POST', body: JSON.stringify({ type: 'subscription' }), headers: { 'content-type': 'application/json' } }), checkoutEnv, user)
+    await handleCreatePortal(new Request('https://tinct.app/api/create-portal', { method: 'POST' }), stripeEnv, user)
+    await cancel()
+    const info = await (await handleSubscriptionInfo(new Request('https://tinct.app/api/subscription-info'), stripeEnv, user)).json() as { stripe?: { currentPeriodEnd?: string } }
+    await webhook({ type: 'checkout.session.completed', data: { object: { id: 'cs_test', customer: 'cus_test', subscription: 'sub_test', metadata: { type: 'subscription', supabase_user_id: userId } } } })
+
+    const stripeCalls = t.stripeCalls()
+    expect(stripeCalls.map(call => `${call.method} ${new URL(call.url).pathname}`)).toEqual([
+      'POST /v1/checkout/sessions',
+      'POST /v1/billing_portal/sessions',
+      'GET /v1/subscriptions',
+      'POST /v1/subscriptions/sub_test',
+      'GET /v1/subscriptions',
+      'GET /v1/subscriptions/sub_test',
+    ])
+    for (const call of stripeCalls) {
+      expect(call.headers.get('Stripe-Version')).toBe('2025-08-27.basil')
+      expect(call.headers.get('Authorization')).toBe(`Basic ${btoa(`${stripeEnv.STRIPE_SECRET_KEY}:`)}`)
+    }
+    expect(info.stripe?.currentPeriodEnd).toBe(nextEndIso)
   })
 })
