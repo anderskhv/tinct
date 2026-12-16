@@ -13,6 +13,8 @@
  *    - A highlight is one tap away (the highlighter or a colour), and that tap saves a highlight over the explained words.
  *    - Both marks render: the highlight's stroke and its mark, and the explained passage's mark and whole underline.
  * 2. Tapping (not selecting) the explained passage still opens its explanation (desktop layouts).
+ * 3. The marker hugs the text (owner, 16 Dec 2026: "we should lose these small little hints you can highlight in the
+ *    margin - just let it happen"): no stroke of a selection or a highlight shows past the words it paints.
  *
  * Built dist served on 127.0.0.1; the AI route answers with a canned stream (nothing leaves the machine); every other
  * host stubbed; service workers blocked; headless and muted.
@@ -167,6 +169,28 @@ async function underline(page, a, b) {
   return { ...geometry, pixels, artefacts: pixels.filter(p => p.diff > 30) }
 }
 
+/** Every selection or highlight stroke's visible part lies over the words it paints (no ends past them). */
+const strokesHug = page => page.evaluate(() => {
+  const out = []
+  for (const layer of document.querySelectorAll('[data-testid="nr-text"] .lab-highlight-stroke, [data-testid="nr-text"] .lab-highlight-fill')) {
+    const line = layer.closest('.lab-hearing-line')
+    const id = layer.dataset.highlightId
+    const words = [...line.querySelectorAll('[data-testid="lab-word"]')].filter(word => word.classList.contains('is-selecting') || (id && word.dataset.highlightId === id))
+    if (!words.length) continue
+    const r = layer.getBoundingClientRect()
+    const inset = /inset\(([^)]*)\)/.exec(getComputedStyle(layer).clipPath)?.[1].split(/\s+/).map(parseFloat) ?? [0, 0, 0, 0]
+    const [, right = 0, , left = right] = inset.length === 1 ? [inset[0], inset[0], inset[0], inset[0]] : inset.length === 2 ? [inset[0], inset[1], inset[0], inset[1]] : inset
+    const ink = layer.querySelector('path')?.getBoundingClientRect() ?? r
+    const shownLeft = Math.max(r.left + left, ink.left), shownRight = Math.min(r.right - right, ink.right)
+    const textLeft = Math.min(...words.map(word => word.getBoundingClientRect().left)), textRight = Math.max(...words.map(word => word.getBoundingClientRect().right))
+    const lineBox = line.getBoundingClientRect()
+    if (shownLeft < textLeft - 0.75 || shownRight > textRight + 0.75 || shownLeft < lineBox.left - 0.5 || shownRight > lineBox.right + 0.5) {
+      out.push({ id: id ?? 'selection', past: [+(textLeft - shownLeft).toFixed(1), +(shownRight - textRight).toFixed(1)] })
+    }
+  }
+  return out
+})
+
 const CASES = [
   { name: 'margin reader, Book', query: 'layout=desktop&view=margin', theme: 'book', at: ['bible', 501, 1, 0, 'bsb-en'], phone: false, from: 4, to: 14 },
   { name: 'margin reader, Dark', query: 'layout=desktop&view=margin', theme: 'dark', at: ['moby-dick', 23, 1], phone: false, from: 6, to: 30 },
@@ -218,6 +242,8 @@ for (const c of CASES) {
     const line = await underline(page, a, b)
     ok(`${c.name}: (${attempt}) the explained passage's underline is whole under the selection (every word and space)`, line.bare.length === 0 && line.firstOk, line)
     ok(`${c.name}: (${attempt}) no mark shows in a space between words that the words beside it lack`, line.pixels.length > 0 && line.artefacts.length === 0, { measured: line.pixels.length, artefacts: line.artefacts })
+    const past = await strokesHug(page)
+    ok(`${c.name}: (${attempt}) the selection's marker shows nothing past its words`, past.length === 0, past)
     await shot(`1-selected-${attempt}`)
     if (attempt === 'first') await clear(page, c.phone)
   }
@@ -244,6 +270,8 @@ for (const c of CASES) {
   }), mark?.id ?? '')
   ok(`${c.name}: both marks render: the highlight (its mark and stroke) and the explained passage's mark`, both.highlight && both.stroke > 0 && both.ai, both)
   ok(`${c.name}: the explained passage's underline stays whole over the highlight`, line.bare.length === 0 && line.firstOk, { bare: line.bare, firstOk: line.firstOk })
+  const past = await strokesHug(page)
+  ok(`${c.name}: the highlight's marker shows nothing past its words`, past.length === 0, past)
   await shot('2-highlighted')
 
   ok(`${c.name}: no page error`, errors.length === 0, errors)
