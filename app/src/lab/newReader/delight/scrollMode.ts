@@ -19,6 +19,9 @@ import './scrollMode.css'
 import { manualClock, play, register } from './clock'
 import { QUIET, scrollEndFrame, scrollGeo, scrollOpenFrame, scrollReadFrame, type Rect, type ScrollGeo } from './motion'
 import { ScrollBar, type ScrollBarState } from './scrollBar'
+
+/** The top of the window where the pointer brings the bar back (rule 6.8; NrHeader's TOP_ZONE_PX). */
+const TOP_ZONE_PX = 56
 import { leatherCoverForBook } from '../realism/covers'
 
 /** The rollers' leather: the binding's (realism/covers.ts, the plate's own choice for this book), its top colour. */
@@ -184,12 +187,27 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
   tellHeader('quiet')
   paintBar(bar.value(performance.now()))
 
-  // The bar comes back with the pointer at the top, keyboard focus, a press or a panel (NrHeader decides those).
+  // The bar comes back with the pointer at the top, keyboard focus, a press or a panel (NrHeader decides those; rule 6.8
+  // applies in Scroll, lead's ruling of 16 Dec 2026). Brought back by the pointer, it goes quiet again when the pointer
+  // leaves the top 56 px, unless focus is in the bar or a panel hangs from it; a bar brought back by scrolling up stays.
+  let byPointer = false
   const headerSeen = new MutationObserver(() => {
     const h = header()
     if (opening || !h || h.getAttribute('data-quiet') !== 'false' || bar.state === 'full') return
+    byPointer = true
     bar.go('full', performance.now()); root.setAttribute('data-nr-scroll-bar', 'full'); animateBar()
   })
+  const pointerAway = (event: PointerEvent) => {
+    if (!byPointer || bar.state !== 'full' || event.pointerType === 'touch' || event.clientY <= TOP_ZONE_PX) return
+    const h = header()
+    if (!h || (h.matches(':focus-within') && !!document.activeElement?.matches(':focus-visible'))) return
+    if (document.querySelector('[data-testid="nr-panel"]')) return
+    const now = performance.now()
+    if (bar.moving(now)) return
+    byPointer = false
+    bar.go('quiet', now); tellHeader('quiet'); animateBar()
+  }
+  window.addEventListener('pointermove', pointerAway, { passive: true })
   const watchHeader = () => { const h = header(); if (h) headerSeen.observe(h, { attributes: true, attributeFilter: ['data-quiet'] }) }
   watchHeader()
 
@@ -212,7 +230,7 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; ends() })
     if (replaying || opening) return
     if (!pressed && now - inputAt > SCROLL_INPUT_MS) { bar.forget(y, now); return }
-    if (bar.sample(y, now)) { tellHeader(bar.state); animateBar() }
+    if (bar.sample(y, now)) { byPointer = false; tellHeader(bar.state); animateBar() }
   }
   document.addEventListener('scroll', onScroll, { capture: true, passive: true })
 
@@ -338,6 +356,7 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
       offRead(); offEnd()
       cancelAnimationFrame(raf); cancelAnimationFrame(barRaf)
       document.removeEventListener('scroll', onScroll, { capture: true })
+      window.removeEventListener('pointermove', pointerAway)
       for (const name of INPUTS) window.removeEventListener(name, input, { capture: true })
       for (const name of PRESSES) window.removeEventListener(name, press, { capture: true })
       resize.disconnect(); mutations.disconnect(); headerSeen.disconnect()

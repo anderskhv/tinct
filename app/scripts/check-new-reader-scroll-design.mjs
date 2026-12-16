@@ -147,6 +147,17 @@ async function refPage(study, variant, theme = '') {
   await page.mouse.move(720, 20); await page.mouse.move(740, 24); await page.waitForTimeout(600); await settle('false', 1)
   st = await state()
   check('B1 the pointer at the top edge brings it back', st.quiet === 'false' && st.title === 1, JSON.stringify(st))
+  // Rule 6.8 applies in Scroll (lead's ruling, 16 Dec 2026): brought back by the pointer, the bar goes quiet again when the
+  // pointer leaves the top 56 px (title at .5, controls away); keyboard focus moving into it brings it back in full.
+  await page.mouse.move(720, 400); await page.mouse.move(730, 420); await page.waitForTimeout(700); await settle('true', .5)
+  st = await state()
+  check('B1 the pointer leaving the top puts the bar back to quiet, not away', st.quiet === 'true' && st.title === .5 && st.icons === 0, JSON.stringify(st))
+  await page.evaluate(() => document.querySelector('[data-testid="nr-header-aa"]')?.blur())
+  await page.keyboard.press('Tab')
+  for (let i = 0; i < 12 && !(await page.evaluate(() => !!document.activeElement?.closest('[data-testid="nr-header"]'))); i++) await page.keyboard.press('Tab')
+  await page.waitForTimeout(700); await settle('false', 1)
+  st = await state()
+  check('B1 keyboard focus moving into the bar brings it back in full', st.quiet === 'false' && st.title === 1 && st.icons === 1, JSON.stringify(st))
   await context.close()
 }
 
