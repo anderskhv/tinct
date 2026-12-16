@@ -9728,9 +9728,34 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The same book condition as the landing itself (`nrLibraryBook`): the Bible has no landing, so its opening must leave
   // at once rather than wait for a "ready" that never comes (its 6 s give-up; triage 11 Dec 2026, bug 14).
   const nrOpeningLands = nrFrontLand || nrFirstFront
+  // Book mode, a return from the library (the design's S.fromlib 'return'): the library flew the closed book here; the
+  // board opens onto the reader's own page. Read once, at the first render (openingRun.ts marks the flight in <head>).
+  const [nrFlyReturn, setNrFlyReturn] = useState(() => typeof document !== 'undefined' && document.documentElement.getAttribute('data-nr-delight-opening') === 'flight')
+  const nrFlyReturning = nrFlyReturn && nrDelightBook && !nrOpeningLands
   useEffect(() => {
-    if (nrOpening && !nrOpeningLands) nrOpening.openingAbort()
-  }, [nrOpening, nrOpeningLands])
+    if (nrOpening && !nrOpeningLands && !nrFlyReturning) nrOpening.openingAbort()
+  }, [nrOpening, nrOpeningLands, nrFlyReturning])
+  useEffect(() => {
+    if (!nrFlyReturn) return
+    // Not Book mode after all (another layout, a landing): nothing to open here.
+    if (!nrDelightBook || nrOpeningLands) { if (nrSettledNow) setNrFlyReturn(false); return }
+    if (!nrSettledNow || !nrPageLaidOut) return
+    let gone = false
+    void (async () => {
+      const root = document.querySelector<HTMLElement>('.lab[data-new-reader="1"]')
+      if (!root) return
+      for (let i = 0; i < 240 && !root.querySelector('[data-nr-plate="ready"] > .nr-book-plate'); i++) await new Promise(r => requestAnimationFrame(r))
+      const m = await import('./newReader/delight/readerOpening')
+      const op = await m.readerOpening({ root, bookId: book.bookId || 'bible', reduced: reducedMotion, variant: 'return', onPages: () => {} }).catch(() => null)
+      if (gone) { op?.dispose(); return }
+      setNrFlyReturn(false)
+      nrOpening?.openingReady('spread')
+      if (!op) return
+      await op.open(450)
+      if (!op.manual) op.dispose()
+    })()
+    return () => { gone = true }
+  }, [nrFlyReturn, nrDelightBook, nrOpeningLands, nrSettledNow, nrPageLaidOut, book.bookId, reducedMotion, nrOpening])
   const nrFrontEditions = useMemo(() => !nrOpening || !nr ? [] : bookEditions
     // The Danish edition never appears on the title page (N-48).
     .filter(edition => edition.language !== 'da')
@@ -10110,7 +10135,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-nr-address-lines={nr && nrAddressLines(book.chapterNumber) ? nrAddressLines(book.chapterNumber) : undefined}
       data-nr-front={nrFrontShown ? 'open' : nrFrontLand ? 'tail' : undefined}
       data-nr-landing={nrLandingLeaf ? 'title' : undefined}
-      data-nr-fly={nrFlyShown ?? undefined}
+      data-nr-fly={nrFlyShown ?? (nrFlyReturning ? 'pending' : undefined)}
       // (c) settle (owner ruling 9 Dec 2026, item 11): a book opened at its start with no book opening over it (a direct
       // link, an own book) settles in, fading in and rising 10 px, in place of the plain first fade (MOTION.md M-03).
       data-nr-arrive={nr && firstReveal && nrAtBookStart && readingPageIndex === 0 && typeof document !== 'undefined' && !document.documentElement.hasAttribute('data-nr-book-opening') ? 'settle' : undefined}

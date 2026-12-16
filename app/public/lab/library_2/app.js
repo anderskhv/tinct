@@ -547,6 +547,8 @@ async function openNewReaderBook(book,canvas){
  if(first&&window.__library2Reading?.reading?.some(b=>b.bookId===book.id)){first=false;try{const key='tinct:lab-reader-handoff',handoff=JSON.parse(sessionStorage.getItem(key)||'null');if(handoff){delete handoff.firstOpening;sessionStorage.setItem(key,JSON.stringify(handoff));}}catch{}}
  rememberVisit({featured:featured.id});
  const eink=document.documentElement.dataset.eink==='true';
+ // The leather book flies for a return too (the design's S.fromlib 'return'): the reader opens it onto the reader's page.
+ if(!first&&canvas&&!eink&&leatherShelf()&&!reduced.matches&&opensBookMode(book.id,innerWidth,innerHeight)){holdScene(true);try{await leatherFlight(book,canvas,{source:rectOf(canvas),theme:newOpeningTheme(),vt:typeof window.PageSwapEvent==='function'&&!!window.CSS?.supports?.('view-transition-name: a'),href});return;}catch{}}
  if(!first||!canvas||eink){document.body.classList.add('leaving');location.assign(href);return;}
  holdScene(true);
  const W=innerWidth,H=innerHeight,source=rectOf(canvas),theme=newOpeningTheme();

@@ -140,6 +140,8 @@ export function startOpening(record: OpeningRecord, options: { reduced: boolean;
   const doc = document
   const html = doc.documentElement
   html.setAttribute('data-nr-book-opening', '')
+  // The library flew the leather book here (delight S.fromlib): the reader knows from its first render (LabApp).
+  if (record.delight) html.setAttribute('data-nr-delight-opening', 'flight')
   // The view transition (where the library started one): the library's picture is the page's old image and stays on
   // top, held, until the opening fades it into the new one, the reader with the room drawn over it; the book has a layer
   // of its own above both. Nothing else animates.
@@ -163,6 +165,7 @@ export function startOpening(record: OpeningRecord, options: { reduced: boolean;
       try { vt?.skipTransition() } catch { /* already over */ }
       style.remove()
       html.removeAttribute('data-nr-book-opening')
+      html.removeAttribute('data-nr-delight-opening')
       return
     }
     runOpening(record, options, { vt, style })
@@ -195,6 +198,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   // The reader draws its plate under this overlay (the opening is cut from it) and opens the book from S.open's t = 450,
   // where the library's flight left it (record.delight; library_2/leather-book.js).
   if (delight) html.setAttribute('data-nr-delight-opening', record.delight ? 'flight' : '')
+  else html.removeAttribute('data-nr-delight-opening')
   const trace: OpeningTrace = { view, mode, viewTransition: false, t0: null, ready: null, swing: null, end: null, settled: null }
   ;(window as unknown as { __tinctOpeningLast?: OpeningTrace }).__tinctOpeningLast = trace
 

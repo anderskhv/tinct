@@ -696,13 +696,16 @@
    .nr-delight-fx); chapter 1 waits under the flyleaf. Once the flyleaf has turned: a blank page | page 1. ─────────── */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-fly] .nr-front.is-landing:not(.nr-delight-fx *) .nr-front-title { left: 50%; }
 /* The flyleaf's title page is centred on the page (the design's .flyleaf: no 40 px lift), the whole-book line below. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-fly] .nr-front.is-landing .nr-front-title { padding-bottom: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-fly] .nr-front.is-landing .nr-front-title {
+  /* the design's right-hand .page: its text column (delight/index.html `.page`, `.page.r`) */
+  padding: clamp(36px, calc(var(--nr-book-h) * .077), 66px) var(--nr-margin-outer) clamp(34px, calc(var(--nr-book-h) * .068), 60px) var(--nr-margin-inner);
+}
 /* The book stays where it reads (the bar is there, quiet): the landing is not centred in the window as without a bar. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-fly] .nr-front.is-landing { --nr-book-y: inherit; }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-fly="pending"], [data-nr-fly="flyleaf"]) .nr-foot { visibility: hidden; }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-fly="pending"], [data-nr-fly="flyleaf"]) :is(.lab-page-wrap .lab-book, .nr-folio) { visibility: hidden; }
 /* The flyleaf's back is a clean page (Anders, 16 Dec): no part title on the left page of the opening. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-fly] .nr-part-title { visibility: hidden; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-fly]:not([data-nr-fly="pending"]) .nr-part-title { visibility: hidden; }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-fly="first"], [data-nr-fly="back"]) .nr-front.is-landing:not(.nr-delight-fx *) { visibility: hidden; }
 /* While the opening is made (its pictures cut from the plate) the table is bare: the closed book is its first frame. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-fly="pending"] :is(.lab-page-wrap, .nr-book-plate-host, .nr-front.is-landing) { visibility: hidden; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-fly="pending"] :is(.lab-page-wrap, .nr-book-plate-host, .nr-front.is-landing):not(.nr-delight-fx *) { visibility: hidden; }

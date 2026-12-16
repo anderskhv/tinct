@@ -19,6 +19,8 @@ export interface ReaderOpeningOptions {
   root: HTMLElement
   bookId: string
   reduced: boolean
+  /** 'return': the library flew the book back to the reader's page; the board opens onto it (no endpaper, no flyleaf). */
+  variant?: 'after' | 'return'
   onPages: (pages: FlyleafPages) => void
 }
 
@@ -39,7 +41,8 @@ async function scene(o: ReaderOpeningOptions): Promise<BookOpening | null> {
   const wrap = root.querySelector<HTMLElement>('.lab-page-wrap[data-nr-surface]') ?? root.querySelector<HTMLElement>('.lab-page-wrap')
   const plate = root.querySelector<HTMLCanvasElement>('.nr-book-plate-host[data-nr-plate="ready"] > .nr-book-plate, .nr-book[data-nr-plate="ready"] > .nr-book-plate')
   const title = root.querySelector<HTMLElement>('.nr-front.is-landing .nr-front-title')
-  if (!wrap || !plate || !title) return null
+  const ret = o.variant === 'return'
+  if (!wrap || !plate || (!title && !ret)) return null
   const b = wrap.getBoundingClientRect(), pr = plate.getBoundingClientRect()
   if (b.width <= 0 || pr.width <= 0) return null
   const G = bookGeom({ x: b.left, y: b.top, w: b.width, h: b.height })
@@ -53,16 +56,32 @@ async function scene(o: ReaderOpeningOptions): Promise<BookOpening | null> {
     cover: { art, colours: { top: leather.top, bottom: leather.bottom }, grain },
     // The title page as it lies on the right-hand page, in the landing's own classes so its styles apply.
     titlePage: () => {
+      if (!title) return document.createElement('div')
       const frame = document.createElement('div')
       frame.className = 'nr-front is-spread is-facing is-landing is-on-right'
       frame.style.cssText = 'position:absolute;inset:0;z-index:auto;background:none'
       const copy = title.cloneNode(true) as HTMLElement
       copy.removeAttribute('data-testid')
+      // Only what is drawn: the measuring copies and the next page's column are left out (the board has 24 strips).
+      copy.querySelectorAll('.lab-desktop-measure, .lab-book-col-next, .nr-leaf-layer').forEach((n) => n.remove())
       copy.style.cssText = 'left:0;width:100%'
       frame.append(copy)
       return frame
     },
-    variant: 'after',
+    variant: ret ? 'return' : 'after',
+    // The reader's left page as it lies (its text over the plate's paper): a copy of the page block, cut to the left half.
+    leftPage: () => {
+      const half = document.createElement('div')
+      half.style.cssText = `position:absolute;left:0;top:0;width:${G.mid}px;height:${G.H}px;overflow:hidden`
+      const copy = wrap.cloneNode(true) as HTMLElement
+      copy.querySelectorAll('[data-testid]').forEach((n) => n.removeAttribute('data-testid'))
+      copy.removeAttribute('data-testid')
+      // Only what is drawn: the measuring copies and the next page's column are left out (the board has 24 strips).
+      copy.querySelectorAll('.lab-desktop-measure, .lab-book-col-next, .nr-leaf-layer').forEach((n) => n.remove())
+      copy.style.cssText += ';position:absolute;left:0;top:0;translate:none;clip-path:none;margin:0'
+      half.append(copy)
+      return half
+    },
     moving: [wrap, ...(host ? [host] : []), ...(front ? [front] : [])],
     foot: [...root.querySelectorAll<HTMLElement>('.lab-desktop-page-footers, .nr-folio, .nr-foot')],
     parent: root,
