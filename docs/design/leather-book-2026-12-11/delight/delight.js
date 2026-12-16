@@ -44,18 +44,19 @@ const SPREADS = {
     l: page('Original', sp('Prince', 1) + pv('A glooming peace this morning with it brings; The sun for sorrow will not show his head. Go hence, to have more talk of these sad things; Some shall be pardon’d, and some punishèd: For never was a story of more woe Than this of Juliet and her Romeo.') + '<p class="v" style="margin-top:.6em"><i>[Exeunt.]</i></p>', 132),
     r: page('Modern English · AI', sp('Prince', 1) + pv('This morning brings a gloomy peace. The sun is too sad to show itself. Go now, and talk more about these sad things. Some will be pardoned, and some punished. For there was never a story more full of sorrow than this one of Juliet and her Romeo.') + '<p class="v" style="margin-top:.6em"><i>[They all leave.]</i></p>' +
       '<div class="finis"><div class="fl">❦</div><div class="fn">Finis</div><div class="fd">Finished 16 December 2026</div></div>', 133) },
-  // The flyleaf is where you choose your edition (Anders, 16 Dec 2026): the bookplate, the title, and the two editions,
-  // each shown by the play's opening line in it. Choosing one turns the page. rc: Modern English chosen.
-  flyleaf: { r: flyleafHTML(), rc: flyleafHTML('m') },
+  // The flyleaf carries today's title page, unchanged (Anders, 16 Dec 2026: "we already have a page where you select
+  // editions today, dont redesign that one"): production's .nr-tp from NrFrontMatter.tsx, its sizes from opening/styles.css.
+  // r: as it opens; rc: the pointer over Original (production's hover outline).
+  flyleaf: { r: flyleafHTML(), rc: flyleafHTML('o') },
 }
-function flyleafHTML(chosen) {
-  const ed = (k, name, line) => `<div class="ed ${k}${chosen === k ? ' on' : ''}"><div class="en">${name}</div><div class="eq">${line}</div></div>`
-  return `<div class="flyleaf"><div class="el">Ex libris · <i>A. Reader</i></div>
-    <div class="tt">Romeo and Juliet</div><div class="au">William Shakespeare</div><div class="ru"></div>
-    <div class="ri">Read it in</div>
-    ${ed('m', 'Modern English', 'In beautiful Verona, where our story takes place, two families of equal standing …')}
-    ${ed('o', 'Shakespeare’s original', 'Two households, both alike in dignity, / In fair Verona, where we lay our scene …')}
-    <div class="both">Or both, side by side</div></div>`
+function flyleafHTML(hover) {
+  const pill = (k, name, on) => `<span class="nr-tp-pill ${k}${on ? ' is-on' : ''}${hover === k ? ' is-hover' : ''}">${name}</span>`
+  return `<div class="flyleaf"><span class="nr-back">←</span><div class="nr-tp">
+    <div class="nr-tp-author">William Shakespeare</div><div class="nr-tp-title">Romeo and Juliet</div>
+    <div class="nr-tp-pills">${pill('o', 'Original')}${pill('m', 'Modern English · AI', true)}</div>
+    <div class="nr-tp-difficulty">Difficulty <span class="nr-tp-dots">●●○○○</span></div>
+    <div class="nr-tp-quiet"><i>an account keeps your place on every device</i> · <span class="nr-act">create one</span></div></div>
+    <span class="nr-next">›</span></div>`
 }
 let start                                            // the page's own spread, kept at init
 function setSpread(key) {
@@ -369,19 +370,22 @@ S.open = {
     this.paste = imageFace(inside, lw, lh); this.paste.classList.add('pastedown'); this.paste.style.cssText += `;left:${G.mid - lw}px;top:${-G.ov.t}px`
     fx.prepend(this.paste)
     const lb = leafBox()
-    this.fly = pageLeaf({ front: paperFace(SPREADS.flyleaf.rc, 'r'), back: this.ret ? paperFace(start.l, 'l') : imageFace(endpaperURL(lb.w, lb.h), lb.w, lb.h) })
+    this.fly = pageLeaf({ front: paperFace(SPREADS.flyleaf.r, 'r'), back: this.ret ? paperFace(start.l, 'l') : imageFace(endpaperURL(lb.w, lb.h), lb.w, lb.h) })
     if (this.ret) { const pg = el('div', 'page l', `left:${lw - G.mid}px;top:${G.ov.t}px;width:${G.mid}px;height:${G.H}px`); pg.innerHTML = start.l; this.cover.strips.forEach((st) => st.bk.append(pg.cloneNode(true))); this.paste.append(pg) }
   },
   frame(t) {
     cursor()
     if (this.v === 'before') { K.book.style.visibility = $('#foot').style.visibility = t < 700 ? 'hidden' : ''; return }
     if (this.ret) { const po = seg(t, 600, 1800), shift = G.phone ? 0 : -(G.W / 4) * (1 - E.inOut(po))
-      for (const e of [K.book, fx, K.foot]) e.style.translate = shift + 'px 0'
+      for (const e of [K.book, fx]) e.style.translate = shift + 'px 0'
+      K.foot.style.visibility = po >= 1 ? '' : 'hidden'
       this.cover.root.style.display = po >= 1 ? 'none' : ''; K.book.style.clipPath = po < 1 ? rightHalf() : ''
       this.cover.shiftX = shift; this.cover.set(rigidPhi(po)); this.paste.style.display = 'none'; this.fly.root.style.display = 'none'; setPages(start.l, start.r); return }
     const po = seg(t, 600, 1800), pf = seg(t, 3300, 4020)
     const shift = G.phone ? 0 : -(G.W / 4) * (1 - E.inOut(po))
-    for (const e of [K.book, fx, K.foot]) e.style.translate = shift + 'px 0'
+    for (const e of [K.book, fx]) e.style.translate = shift + 'px 0'
+    // the line under the book is no part of the opening: it is simply there once the first page lies open
+    K.foot.style.visibility = pf >= 1 ? '' : 'hidden'
     this.cover.root.style.display = po >= 1 ? 'none' : ''
     K.book.style.clipPath = po < 1 ? rightHalf() : ''
     this.cover.shiftX = shift
@@ -391,12 +395,14 @@ S.open = {
     this.paste.style.display = po >= 1 ? '' : 'none'
     this.fly.root.style.display = pf > 0 ? '' : 'none'
     if (pf > 0) this.fly.set(pf < 1 ? turnPhi(pf, this.fly.w) : rigidPhi(1))
-    setPages(start.l, pf > 0 ? start.r : t >= 3060 ? SPREADS.flyleaf.rc : SPREADS.flyleaf.r)
-    // the reader chooses Modern English: the cursor comes to it, it takes the mark, and the page turns
-    if (!this.ret && t >= 2050 && pf === 0) {
-      const box = $('.page.r .ed.m', K.book)?.getBoundingClientRect()
-      if (box) { const tx = box.left + box.width * .3 - G.L, ty = box.top + box.height * .45 - G.T
-        cursor(...path(t, [[2050, tx + 230, ty + 260], [2850, tx, ty]]), 'arrow', press(t, 2950)) }
+    const hov = t >= 2350 && t < 2800
+    setPages(start.l, pf > 0 ? start.r : hov ? SPREADS.flyleaf.rc : SPREADS.flyleaf.r)
+    // today's page as it is: the pointer passes over the editions (Modern English is already chosen), then takes the
+    // page's turn tab, and the flyleaf turns
+    if (!this.ret && t >= 1900 && pf === 0) {
+      const o = $('.page.r .nr-tp-pill.o', K.book)?.getBoundingClientRect(), n = $('.page.r .nr-next', K.book)?.getBoundingClientRect()
+      if (o && n) { const X = (b, fx2) => b.left + b.width * fx2 - G.L, Y = (b) => b.top + b.height * .55 - G.T
+        cursor(...path(t, [[1900, X(o, .5) + 200, Y(o) + 240], [2350, X(o, .45), Y(o)], [2800, X(o, .45) + 30, Y(o) + 6], [3150, X(n, .5), Y(n)]]), 'arrow', press(t, 3220)) }
     }
   },
 }
@@ -641,7 +647,7 @@ S.fromlib = {
     // The reader's closed book comes up under the flying one for the last 80 ms; the flying one then fades off it
     // over 140 ms. Both draw the same cover at the same size and place, so only the shadow changes.
     const under = v === 'before' ? (t >= 1520 ? 1 : 0) : seg(t, 1440, 1520)
-    for (const e2 of [K.book, fx, K.foot]) e2.style.opacity = v === 'scroll' ? 0 : under >= 1 ? '' : under
+    for (const e2 of [K.book, fx]) e2.style.opacity = v === 'scroll' ? 0 : under >= 1 ? '' : under
     if (v === 'scroll') return this.scrollFrame(t, lift, p, e, arc)
     $('.bar').style.opacity = v === 'before' ? (t >= 1520 ? 1 : 0) : E.inOut(seg(t, 1250, 1600))   // the reader's header comes with the room
     // the flying book
@@ -681,41 +687,74 @@ S.fromlib = {
 // so you land on the page with the top bar already part of it. The reader at the end is today's phone reader, unchanged.
 const EMPH = bezier(.35, 0, .15, 1)                    // eases out of the card, long gentle settle onto the page
 S.phonemorph = {
-  dur: 1900,
+  dur: 3900,
   setup() {
     S.row.setup('inset'); this.layer = S.row.layer
     const i = ROW.indexOf('romeo-and-juliet'); this.A = cardRect(i); this.card = this.layer.querySelectorAll('canvas')[i]
-    this.win = el('div', 'morph'); this.cv = el('canvas', 'cv'); this.paper = el('div', 'pp'); this.page = el('img', 'pg')
-    this.page.src = 'library/phone-reader.jpg'; this.win.append(this.cv, this.paper, this.page); document.body.append(this.win)
+    const W = innerWidth, H = innerHeight, A = this.A
+    // the book at its own shape (the card's 2:3), as large as the phone lets it stand with a margin round it
+    const w = Math.min(W * .8, (H * .66) * A.w / A.h), h = w * A.h / A.w
+    this.R = { x: (W - w) / 2, y: (H - h) / 2 - H * .02, w, h }
+    this.root = el('div', 'pho')
+    this.root.innerHTML = `<div class="sh"></div><div class="sheet"><div class="in"><img class="pg" src="library/phone-reader.jpg"><div class="patch"></div></div><div class="cast"></div></div>
+      <div class="bk"><div class="fore"></div><div class="board"><canvas class="f"></canvas><div class="dk"></div><div class="b"></div><div class="bdk"></div></div></div>`
+    document.body.append(this.root)
+    const q = (c) => this.root.querySelector(c); Object.assign(this, { sh: q('.sh'), sheet: q('.sheet'), inner: q('.in'), patch: q('.patch'), cast: q('.cast'), bk: q('.bk'), fore: q('.fore'), board: q('.board'), cv: q('.f'), dk: q('.dk'), back: q('.b'), bdk: q('.bdk') })
+    this.fore.style.setProperty('--leather', boardColours('romeo-and-juliet').bottom)
+    this.back.style.backgroundImage = `url(${endpaperURL(w, h)})`
     labelEl.textContent = K.q.get('nolabel') ? '' : 'After'
     return this.dur
   },
+  drawCoverAt(w, h) {
+    const dpr = devicePixelRatio || 1, c = this.cv, cw = Math.round(w * dpr), ch = Math.round(h * dpr)
+    if (c.width === cw && c.height === ch) return
+    c.width = cw; c.height = ch
+    const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0)
+    drawCover(x, w, h, { style: 'inset', art: arts['romeo-and-juliet'], colours: boardColours('romeo-and-juliet'), unit: this.A.h * Math.sqrt(w / this.A.w) })
+  },
   frame(t) {
-    const { A } = this, W = innerWidth, H = innerHeight
+    const { A, R } = this, W = innerWidth, H = innerHeight
     const cx = A.x + A.w / 2, cy = A.y + A.h * .5
     if (t < 560) cursor(...path(t, [[0, cx + 60 - G.L, cy + 150 - G.T], [360, cx - G.L, cy - G.T]]), 'arrow', press(t, 380)); else cursor()
-    const tap = E.out(seg(t, 380, 470)) * (1 - E.out(seg(t, 470, 560)))       // the card gives a little under the finger
-    const p = seg(t, 520, 1170), e = EMPH(p)
-    const sc = 1 - .03 * tap
-    this.card.style.transform = `scale(${sc})`; this.card.style.visibility = t >= 520 ? 'hidden' : ''
-    this.layer.style.filter = `brightness(${(1 - .55 * e).toFixed(3)})`
-    const on = t >= 520
-    this.win.style.display = on ? '' : 'none'
-    if (!on) return
-    const R = { x: lerp(A.x, 0, e), y: lerp(A.y, 0, e), w: lerp(A.w, W, e), h: lerp(A.h, H, e) }
-    Object.assign(this.win.style, { left: R.x + 'px', top: R.y + 'px', width: R.w + 'px', height: R.h + 'px',
-      borderRadius: lerp(3, 0, e) + 'px', boxShadow: `0 ${(14 * Math.sin(Math.PI * p)).toFixed(1)}px ${(36 * Math.sin(Math.PI * p)).toFixed(1)}px rgba(0,0,0,${(.45 * Math.sin(Math.PI * p)).toFixed(3)})` })
-    // the cover at the frame's size: the painting keeps its shape, the leather margin takes the change
-    const dpr = devicePixelRatio || 1, c = this.cv, cw = Math.round(R.w * dpr), ch = Math.round(R.h * dpr)
-    if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch }
-    const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, R.w, R.h)
-    drawCover(x, R.w, R.h, { style: 'inset', art: arts['romeo-and-juliet'], colours: boardColours('romeo-and-juliet'), unit: A.h * Math.sqrt(R.w / A.w) })
-    // one short, clean change from cover to page once the frame is two-thirds grown (a slow dissolve of light paper over
-    // dark leather passes through grey). The page sits at the frame's width, scaled evenly, cut at the frame's foot.
-    const x2 = E.inOut(seg(p, .5, .68))
-    c.style.opacity = x2 >= 1 ? 0 : 1; this.paper.style.opacity = 0   // the cover stays solid under the page until the page is in: nothing behind shows through
-    this.page.style.transform = `scale(${(R.w / W).toFixed(4)})`
-    this.page.style.opacity = x2
+    const tap = E.out(seg(t, 380, 470)) * (1 - E.out(seg(t, 470, 560)))
+    this.card.style.transform = `scale(${1 - .03 * tap})`; this.card.style.visibility = t >= 520 ? 'hidden' : ''
+    // 1. the book lifts off the shelf and comes to the middle at its own shape, turning on the way so you see its pages
+    const p = seg(t, 520, 1350), e = EMPH(p), arc = Math.sin(Math.PI * p), lift = E.out(seg(t, 520, 660))
+    const q = seg(t, 520, 1300)
+    this.layer.style.filter = `brightness(${(1 - .62 * q).toFixed(3)}) blur(${(4 * q).toFixed(2)}px)`
+    const on = t >= 520; this.root.style.display = on ? '' : 'none'; if (!on) return
+    // 2. the board swings open on the spine, toward you, as the book glides right and settles back to show both pages:
+    //    the marbled endpaper on the left, today's reader page on the right
+    const o = seg(t, 1450, 2450), oe = bezier(.45, 0, .25, 1)(o), ang = -180 * oe
+    const k = lerp(1, (W * .92) / (2 * R.w), E.inOut(o))
+    const P = { x: lerp(R.x, W / 2, E.inOut(o)), w: R.w * k, h: R.h * k }; P.y = R.y + (R.h - P.h) / 2
+    // 3. then you go into the page: it comes up to fill the screen, and that is today's reader, unchanged
+    const g = EMPH(seg(t, 2650, 3450))
+    const S = { x: lerp(P.x, 0, g), y: lerp(P.y, 0, g), w: lerp(P.w, W, g), h: lerp(P.h, H, g) }
+    const B = { x: lerp(A.x, R.x, e), y: lerp(A.y, R.y, e) - 22 * arc, w: lerp(A.w, R.w, e), h: lerp(A.h, R.h, e) }
+    const box = o > 0 ? S : B   // the board hangs from the page's left edge (on its back it shows only marble)
+    const tilt = o > 0 ? 0 : -22 * arc, sc = o > 0 ? 1 : 1 + .03 * lift * (1 - p) + .04 * arc
+    this.root.style.perspectiveOrigin = `${o > 0 ? W / 2 : box.x + box.w / 2}px ${box.y + box.h / 2}px`
+    Object.assign(this.bk.style, { left: box.x + 'px', top: box.y + 'px', width: box.w + 'px', height: box.h + 'px', transform: `rotateY(${tilt}deg) scale(${sc})` })
+    this.drawCoverAt(R.w, R.h); this.cv.style.width = this.cv.style.height = '100%'
+    const T = .07 * box.w; this.fore.style.width = T + 'px'; this.fore.style.display = o > 0 ? 'none' : ''
+    this.board.style.transform = `rotateY(${ang}deg)`
+    const sn = Math.abs(Math.sin(ang * Math.PI / 180))
+    this.dk.style.opacity = (Math.max(.45 * Math.abs(Math.sin(tilt * Math.PI / 180)) * 2.2, .55 * sn)).toFixed(3)
+    this.bdk.style.opacity = (.6 * sn).toFixed(3)
+    // the shadow under the book while it is in the air
+    Object.assign(this.sh.style, { display: o > 0 ? 'none' : '', left: B.x + 'px', top: B.y + 'px', width: B.w + 'px', height: B.h + 'px',
+      boxShadow: `0 ${(8 + 22 * arc).toFixed(1)}px ${(18 + 40 * arc).toFixed(1)}px rgba(0,0,0,${(.25 + .25 * lift + .15 * arc).toFixed(3)})` })
+    // the page: hidden under the closed board; it carries today's reader at its own width, cut at its foot
+    this.sheet.style.display = o > 0 ? '' : 'none'
+    Object.assign(this.sheet.style, { left: S.x + 'px', top: S.y + 'px', width: S.w + 'px', height: S.h + 'px', borderRadius: lerp(3, 0, g) + 'px',
+      boxShadow: `${(-S.w * .5).toFixed(0)}px 16px 44px rgba(0,0,0,${(.5 * (1 - g)).toFixed(3)})` })
+    this.inner.style.transform = `scale(${(S.w / W).toFixed(4)})`
+    // the board's shadow falls across the page while it stands over it
+    this.cast.style.opacity = (o > 0 && ang > -90 ? .5 * sn : 0).toFixed(3)
+    // the line at the foot ("page 1 of 2 · 95% of chapter") is no part of the opening: it is simply there at the end
+    this.patch.style.display = t >= 3550 ? 'none' : ''
+    this.layer.style.opacity = g >= 1 ? 0 : 1
   },
 }
 
@@ -898,10 +937,21 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .lib .hole { position: absolute; background: #111610; opacity: 0 }
 .lib .card { position: absolute }
 .lib .card.cased, .lib .card.inset { filter: drop-shadow(0 2px 2px rgba(0,0,0,.55)) drop-shadow(0 8px 14px rgba(0,0,0,.35)) }
-.morph { position: fixed; z-index: 12; overflow: hidden; pointer-events: none }
-.morph .cv { position: absolute; inset: 0; width: 100%; height: 100% }
-.morph .pp { position: absolute; inset: 0; background: rgb(245,242,235) }
-.morph .pg { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; transform-origin: 0 0; max-width: none }
+.pho { position: fixed; inset: 0; z-index: 12; pointer-events: none; perspective: 1100px; transform-style: preserve-3d }
+.pho .sh { position: absolute; border-radius: 3px }
+.pho .sheet { position: absolute; overflow: hidden; background: rgb(246,243,236) }
+.pho .sheet .in { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; transform-origin: 0 0 }
+.pho .sheet .pg { width: 100%; height: 100%; display: block; max-width: none }
+.pho .sheet .patch { position: absolute; left: 100px; top: 793px; width: 190px; height: 30px; background: rgb(246,243,236) }
+.pho .sheet .cast { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,12,4,.55), rgba(20,12,4,.18) 45%, rgba(20,12,4,0) 85%) }
+.pho .bk { position: absolute; transform-style: preserve-3d }
+.pho .board { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d }
+.pho .board > * { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 0 3px 3px 0 }
+.pho .board .f { width: 100%; height: 100% } .pho .board .dk { background: #000; opacity: 0 }
+.pho .board .b, .pho .board .bdk { transform: rotateY(180deg); background-size: 100% 100% } .pho .board .bdk { background: #000 }
+.pho .fore { position: absolute; right: 0; top: 0; height: 100%; transform-origin: 100% 50%; transform: rotateY(90deg); background:
+  linear-gradient(90deg, var(--leather) 0 11%, transparent 11% 89%, var(--leather) 89%),
+  repeating-linear-gradient(0deg, #efe8d8 0 1px, #ddd3bf 1px 2px) }
 .flywrap { position: fixed; inset: 0; z-index: 12; perspective: 1700px; pointer-events: none }
 .flybook { position: absolute; transform-style: preserve-3d; transform-origin: 50% 50% }
 .flybook .front { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden }
@@ -957,15 +1007,17 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .finis .fl { font-size: 26px; color: var(--ink); opacity: .75 }
 .finis .fn { font-variant: small-caps; letter-spacing: .3em; font-size: 15px; margin-top: .4em; color: var(--ink) }
 .finis .fd { font: 12px system-ui, sans-serif; margin-top: .9em; letter-spacing: .02em }
-.flyleaf { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 11%; box-sizing: border-box; color: var(--ink) }
-.flyleaf .el { font-size: 13px; color: var(--meta); letter-spacing: .04em } .flyleaf .el i { color: var(--ink) }
-.flyleaf .tt { font-style: italic; font-size: 34px; line-height: 1.1; margin-top: 34px } .flyleaf .au { font-variant: small-caps; letter-spacing: .14em; font-size: 15px; color: var(--meta); margin-top: 8px }
-.flyleaf .ru { width: 64px; height: 1px; background: currentColor; opacity: .3; margin: 26px 0 20px }
-.flyleaf .ri { font-variant: small-caps; letter-spacing: .2em; font-size: 13px; color: var(--meta); margin-bottom: 12px }
-.flyleaf .ed { width: 100%; max-width: 21em; text-align: left; padding: 12px 16px 13px; margin-top: 10px; border: 1px solid rgba(60,45,20,.22); border-radius: 3px; position: relative }
-.flyleaf .ed .en { font-size: 18px; font-weight: 500 } .flyleaf .ed .eq { font-style: italic; font-size: 15px; line-height: 1.35; color: var(--meta); margin-top: 3px }
-.flyleaf .ed.on { border-color: rgba(31,74,92,.75); box-shadow: inset 3px 0 0 #1f4a5c }
-.flyleaf .both { font-size: 15px; font-style: italic; color: var(--meta); margin-top: 16px; border-bottom: 1px solid rgba(60,45,20,.25); padding-bottom: 1px }
+.flyleaf { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; text-align: center; color: var(--ink) }
+.flyleaf .nr-back { position: absolute; left: 4px; top: 6px; font: 400 22px system-ui, sans-serif; color: var(--meta) }
+.flyleaf .nr-tp-author { font-size: 14px; letter-spacing: .26em; padding-left: .26em; text-transform: uppercase; color: var(--meta) }
+.flyleaf .nr-tp-title { font-weight: 500; font-size: 58px; line-height: 1.2; margin: 15px 0 0; color: var(--ink); text-wrap: balance }
+.flyleaf .nr-tp-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px 6px; margin: 20px auto 0 }
+.flyleaf .nr-tp-pill { font-size: 13.5px; padding: 5px 14px; border-radius: 999px; color: var(--meta); border: 1px solid rgba(60,45,20,.24) }
+.flyleaf .nr-tp-pill.is-hover { border-color: var(--ink); color: var(--ink) }
+.flyleaf .nr-tp-pill.is-on { background: #1b1712; color: var(--paper, #f5f1e8); border-color: #1b1712 }
+.flyleaf .nr-tp-difficulty { margin-top: 9px; font-size: 13.5px; color: var(--meta) }
+.flyleaf .nr-tp-quiet { margin-top: 14px; font-size: 14px; color: var(--meta) } .flyleaf .nr-act { color: #1f4a5c; font-style: normal }
+.flyleaf .nr-next { position: absolute; right: -14px; top: 50%; transform: translateY(-50%); width: 22px; height: 40px; border-radius: 4px 0 0 4px; background: #2a2622; color: #eee; font: 16px/40px system-ui; text-align: center }
 .exlibris { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 12%; box-sizing: border-box; color: var(--ink) }
 .exlibris .orn { font-size: 30px; opacity: .55; margin-bottom: 18px }
 .exlibris .el { font-variant: small-caps; letter-spacing: .32em; font-size: 15px; color: var(--meta) }

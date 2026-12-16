@@ -17,12 +17,18 @@ This is not a release task by itself. Build it as separate PRs in the order belo
    endpaper **stays on the left** after the flyleaf turns: the first spread is endpaper | first text page.
 4. **The margin reader is renamed Scroll mode** and drawn as a scroll. The lower roller is seen while the sheet
    unrolls, then keeps rolling off the screen; it comes back only at the end of the chapter.
-5. **Phone: no book.** The cover grows into today's phone reader page; the reader itself does not change. Nothing may
-   stretch the cover. The top bar arrives as part of the page.
+5. **Phone: the reader itself does not change.** The way in is as rich as the desktop's (Anders, 16 Dec: "the phone
+   opening is too boring"): the book lifts to the middle at its own shape, swings open on its spine, and you go into
+   the page, which is today's reader. Nothing may stretch the cover or the page. The top bar arrives as part of the page.
 6. **iPad upright = the phone reader** (no board, no book), at iPad sizes. **iPad sideways = Book mode** (the leather
    book). This replaces the 4 November 2026 ruling that an upright iPad reads the Margin reader.
 7. **Setting names**: "Two-page" becomes **Book**, "Margin" becomes **Scroll**.
-8. **The flyleaf is where the reader picks the edition** (Book mode, first opening). See "The flyleaf" below.
+8. **The flyleaf carries today's title page, unchanged** (Book mode, first opening). It already holds the edition
+   choice; do not redesign it (Anders, 16 Dec: "we already have a page where you select editions today, dont redesign
+   that one"). See "The flyleaf" below.
+9. **The progress line is no part of any opening.** "14% of scene" under the book (and "page 1 of 2 · 95% of chapter"
+   on the phone) does not fade, move or slide with the book. It is hidden during the animation and simply there at
+   the end (Anders, 16 Dec).
 
 ## Layout by device
 
@@ -85,9 +91,9 @@ Reference: `S.fromlib` (variant `after`), `S.open`, `place()`. Timeline in ms fr
 | 1440–1520 | the reader's closed book fades up under the flying one | linear |
 | 1520–1660 | the flying book fades off (same cover, same rect: only the shadow changes) | linear |
 | 1670–2870 | the board swings open on its hinge as the book glides to centre (W/4) | inOut |
-| 2870– | endpaper (left) and flyleaf (right) at rest: the edition choice; waits for the reader (the video clicks at 4020) | — |
-| click + 350 | the chosen edition is marked; then the flyleaf turns (the existing 720 ms page turn) | turn `(.36,.02,.2,1)` |
-| after the turn | endpaper \| first text page, in the chosen edition | — |
+| 2870– | endpaper (left) and flyleaf (right) at rest: today's title page; waits for the reader (in the video the pointer passes over the pills, then takes the turn tab at 4290) | — |
+| turn | the flyleaf turns (the existing 720 ms page turn) | turn `(.36,.02,.2,1)` |
+| after the turn | endpaper \| first text page, in the chosen edition; **the progress line under the book appears now, at once** (no fade, no slide) | — |
 
 The flying book is a CSS 3D box (`.flywrap` > `.flybook`), built so that:
 
@@ -105,21 +111,13 @@ The flying book is a CSS 3D box (`.flywrap` > `.flybook`), built so that:
 - The drop shadow goes on the wrapper, never on the preserve-3d element (a filter there flattens the 3D).
 - The shelf shows the hardcovers; the lifted card leaves its slot empty.
 
-**The flyleaf** (`flyleafHTML()`, `media/p/flyleaf.jpg`), centred on the right page:
-
-- "Ex libris · *name*" (13 px, meta colour; the name in ink italic). Signed-out readers: leave the line out.
-- The title (italic, 34 px) and author (small caps, letter-spacing .14em), a 64 px rule.
-- "Read it in" (small caps), then one block per edition the book has, max width 21em, 1 px border, radius 3:
-  the edition's name (18 px) and the book's opening line in that edition (italic 15 px, meta colour), cut with "…".
-  Order: the default edition first. For Romeo and Juliet: Modern English ("In beautiful Verona, where our story
-  takes place, two families of equal standing …") and Shakespeare's original ("Two households, both alike in dignity,
-  / In fair Verona, where we lay our scene …"). Take the lines from the editions' first paragraph, not hand-written.
-- "Or both, side by side" (italic, underlined) opens Compare with the default pair.
-- Clicking an edition: the block takes a teal border and a 3 px teal bar on its left; 350 ms later the flyleaf turns
-  and the first page is in that edition. Keyboard: the blocks are buttons; Enter chooses.
-- Shown only on a first opening (no saved place). Coming back opens at your page with no flyleaf. The edition can
-  still be changed from the top bar.
-- The reading angle is not on the flyleaf.
+**The flyleaf** (`flyleafHTML()`, `media/p/flyleaf.jpg`): **today's title page, unchanged.** Render the existing
+`.nr-tp` block from `app/src/lab/newReader/opening/NrFrontMatter.tsx` with its styles from
+`app/src/lab/newReader/opening/styles.css`. Author, title, the edition pills (Original / Modern English · AI), difficulty
+and the account line stay as they are: same component, same copy, same sizes, same behaviour (choosing a pill sets the
+edition exactly as today). Nothing on it is redesigned. Only its place changes: in Book mode, on a first opening, it is
+the flyleaf's front instead of the left page opposite chapter one; turning it leaves the endpaper opposite chapter one.
+Coming back opens at your page with no flyleaf, as today.
 
 **Endpapers** (`marble()`, `endpaperURL()`): twice domain-warped fbm noise, palette from the binding's top colour:
 dark (×.78) → colour → tint (×.55 + 64) → cream → gold vein → cream → tint → colour → dark. The pastedown is laid on
@@ -156,24 +154,28 @@ Reference: `buildScroll`, `placeEnd`, `S.fromlib.scrollFrame`, `S.scrollend`.
   roller runs from the top roller down and off the bottom of the screen** (inOut), the sheet unrolling behind it; notes
   and the Book/Scroll switch fade in 2450–2900.
 
-## 4. Phone: the cover grows into the page
+## 4. Phone: the book opens, and you go into the page
 
-Reference: `S.phonemorph`. The end state is today's phone reader, unchanged (the new reader's phone surface).
+Reference: `S.phonemorph` (`media/p/phone-open.mp4`, 390 × 844). The end state is today's phone reader, unchanged
+(the new reader's phone surface). All times from the tap.
 
-- Tap: the card gives under the finger, scale .97, 380–560 ms.
-- **Container transform, 520–1170 ms, cubic-bezier(.35, 0, .15, 1)**: one frame grows from the card's rect to the full
-  screen (x, y, w, h each interpolated); corner radius 3 → 0; shadow peaks mid-way (0 14 px 36 px, .45 alpha × sin(πp)).
-- Inside the frame, the cover is **redrawn at the frame's size** each frame (`drawCover`, inset style): the painting
-  keeps its aspect and the leather border takes the change of shape. Never scale a cover bitmap to the frame.
-- The page: the real reader, laid out at full screen size, scaled by frame width / screen width, anchored top-left,
-  cut at the frame's foot. So the top bar ("Romeo and Juliet · Prologue", play, t) is there from the start of the
-  change, as part of the page.
-- **Change from cover to page at p = .50–.68 (about 120 ms), inOut, with the cover fully opaque underneath** until the
-  page is fully in. Do not dissolve paper over leather slowly (it passes through grey), and never let the library show
-  through the frame.
-- The library behind dims to brightness .45 as the frame grows.
+| ms | what happens | easing |
+|---|---|---|
+| 380–560 | the card gives under the finger, scale .97 | out |
+| 520–1350 | **lift and flight**: the book goes from the card's rect to the middle of the screen at its **own 2:3 shape** (width min(80% W, 66% H × 2/3), centred, 2% H above centre); arc up 22 px · sin(πp); turn `rotateY(−22°·sin(πp))` so you see the fore-edge; scale +3% on lift, +4% · sin(πp); shadow under it grows with the lift | `(.35,0,.15,1)` |
+| 520–1300 | the shelf: brightness 1 → .38, blur 0 → 4 px | linear |
+| 1450–2450 | **the board swings open** on its spine, toward you, 0 → −180° (perspective 1100 px). At the same time the book glides right and settles back (scale 1 → .92 W / 2 w), so the hinge ends at the screen's centre. The front darkens with the angle (.55 · sin); past 90° the back shows the **marbled endpaper** in the book's leather; while the board stands over the page its shadow falls across it (.5 · sin) | `(.45,0,.25,1)`; glide inOut |
+| 2450–2650 | **a small open book**: endpaper \| today's reader page (top bar included) | — |
+| 2650–3450 | **into the page**: the right page grows to the full screen (x, y, w, h each interpolated); the endpaper, hung from the page's left edge, slides off to the left; the spread's shadow fades | `(.35,0,.15,1)` |
+| 3550 | the progress line ("page 1 of 2 · 95% of chapter") appears, at once | — |
+
+- The cover is **redrawn at its size** (`drawCover`, inset style); never scale a cover bitmap to a new shape.
+- The page inside is the real reader, laid out at full screen size and scaled evenly (page width / screen width),
+  anchored top-left, cut at the page's foot. Its text never stretches; the top bar is part of the page throughout.
+- Built as CSS 3D: `.pho` (perspective) > `.bk` (the book's rect, preserve-3d) > `.board` (origin left, `rotateY`) with
+  the cover on its front and the marble on its back (`backface-visibility: hidden`), plus the page `.sheet` behind it.
 - Back to the library: the same in reverse.
-- The same transition on an iPad held upright.
+- The same opening on an iPad held upright.
 - Reduced motion: 200 ms crossfade.
 
 ## Acceptance: frame by frame
@@ -186,7 +188,8 @@ may appear in any frame:
 3. a side face still visible once the book is flat;
 4. the endpaper leaving the left page after the flyleaf turns;
 5. a cover stretched or squashed (phone or desktop);
-6. on the phone, a grey frame or the library visible through the growing frame;
+6. on the phone, the library visible through the page, or the page's text stretched;
+9. the progress line moving or fading with the book (it appears once, at the end);
 7. the lower roller in view anywhere but the end of a chapter (after the opening);
 8. lost reading position on rotating an iPad or switching Book ↔ Scroll.
 
@@ -197,7 +200,7 @@ Compare against `media/p/*.mp4` frame by frame (same timings).
 1. Phone held sideways keeps today's behaviour (the margin reader, now named Scroll).
 2. The theme called "Book" becomes "Paper".
 3. "Whole-book scroll" becomes "Continue into the next chapter".
-4. The flyleaf is the title page and the edition choice (Book mode). The phone and an upright iPad keep today's
+4. The flyleaf is today's title page, unchanged, with its edition choice (Book mode). The phone and an upright iPad keep today's
    phone reader unchanged, including how the edition is chosen there.
 
 ## Media (`media/p/`)

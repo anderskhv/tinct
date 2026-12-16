@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <title>Leather book proposal</title>
-<meta name="claude:search" content="A build proposal for Tinct's reader: opening a book from the library as a leather hardcover on desktop, marbled endpapers in six leathers, a scroll mode with rollers, the phone's cover-to-page transition, iPad layouts by orientation, and renaming the layout settings to Book and Scroll. Each part has videos you can step through frame by frame, exact timings and the owner's decisions. It reads like a motion-design spec or product handoff.">
+<meta name="claude:search" content="A build proposal for Tinct's reader: opening a book from the library as a leather hardcover on desktop, marbled endpapers in six leathers, a scroll mode with rollers, the phone's opening (the book flies up, opens and you go into the page), iPad layouts by orientation, and renaming the layout settings to Book and Scroll. Each part has videos you can step through frame by frame, exact timings and the owner's decisions. It reads like a motion-design spec or product handoff.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
@@ -63,7 +63,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <section class="band hero"><div class="in grid">
   <div>
     <h1>Opening a book, on every screen</h1>
-    <p class="lede">On desktop and an iPad held sideways, the book comes off the shelf as a leather hardcover and opens to its marbled endpaper, where the flyleaf asks which edition you want to read. Scroll mode unrolls the text between two rollers. A phone, and an iPad held upright, go straight from the cover to today's reader.</p>
+    <p class="lede">On desktop and an iPad held sideways, the book comes off the shelf as a leather hardcover and opens to its marbled endpaper, where the flyleaf carries today's title page and edition choice. Scroll mode unrolls the text between two rollers. On a phone the book flies up, swings open and you go into today's reader.</p>
     <p class="mute">Design proposal for the coding agent, 16 December 2026. Every animation here was checked frame by frame; step through any video yourself with the controls under it. Nothing has shipped yet.</p>
   </div>
   <figure class="player"><video src="media/p/lib-book.mp4" poster="media/p/lib-book-poster.jpg" muted loop playsinline autoplay></video>
@@ -102,17 +102,19 @@ code{font-size:.92em;overflow-wrap:anywhere}
         <li><b>No jump at landing</b>The reader's closed book fades up under the flying one, with the same cover at the same size and position. Then the flying copy fades off it, so only the shadow changes.</li>
         <li><b>The green stays</b>The flyleaf's back is marbled too. When it turns it lies on the pastedown, so the first spread is endpaper | chapter page.</li>
         <li><b>Header with the room</b>The reader's title line fades in with the room instead of showing sharp over the blurred shelf.</li>
-        <li><b>The flyleaf picks the edition</b>Choosing one turns the page, and the first page is in that edition. See below.</li>
+        <li><b>Today's edition page, unchanged</b>The flyleaf carries today's title page as it is. See below.</li>
+        <li><b>The progress line just appears</b>The line under the book (“14% of scene”) takes no part in the animation. It is simply there once the first page lies open.</li>
       </ul>
     </div>
   </div>
   <div class="split" style="margin-top:28px">
-    <figure><img src="media/p/flyleaf.jpg" alt="The flyleaf: bookplate, title, and a choice of Modern English or Shakespeare's original, each with its opening line" loading="lazy" style="max-width:460px"><figcaption>The flyleaf, Modern English just chosen</figcaption></figure>
+    <figure><img src="media/p/flyleaf.jpg" alt="The flyleaf: today's title page, author, title, Original and Modern English pills, difficulty and the account line" loading="lazy" style="max-width:460px"><figcaption>The flyleaf: today's title page, unchanged</figcaption></figure>
     <div>
-      <h3 style="margin-top:0">The flyleaf is where you choose your edition</h3>
-      <p>The first time you open a book, the flyleaf shows the bookplate, the title and the editions. Each edition is shown by the book's opening line in it, so you choose by how it reads. Clicking one marks it and turns the page, and the first page is in that edition. “Or both, side by side” opens Compare.</p>
+      <h3 style="margin-top:0">The flyleaf is today's title page</h3>
+      <p>Today's title page already lets you choose the edition: author, title, the Original and Modern English pills, difficulty and the account line. It moves onto the flyleaf as it is. Same component, same words, same sizes, same behaviour. Nothing on it is redesigned.</p>
+      <p>In the video the pointer passes over the pills (Modern English is already chosen) and then takes the page's turn tab, so the flyleaf turns to chapter one in the chosen edition.</p>
       <p>Coming back to a book skips the flyleaf and opens at your page. You can change edition any time from the top bar, as today.</p>
-      <p class="mute">On desktop and a sideways iPad, any other first-opening edition prompt goes; this page is the one place the choice is made. The reading angle is no longer on the flyleaf.</p>
+      <p class="mute">The only change is where the page sits. Today it lies opposite chapter one; in Book mode it is the flyleaf's front, and turning it leaves the endpaper opposite chapter one.</p>
     </div>
   </div>
   <h3>Timeline</h3>
@@ -149,16 +151,18 @@ code{font-size:.92em;overflow-wrap:anywhere}
 </div></section>
 
 <section class="band" id="phone"><div class="in">
-  <h2>Phone: from the cover straight onto the page</h2>
+  <h2>Phone: the book opens, and you go into the page</h2>
   <div class="split ph">
     <figure class="player"><video src="media/p/phone-open.mp4" poster="media/p/phone-open-poster.jpg" muted playsinline preload="metadata"></video>
-      <figcaption>1.9 s clip; the transition itself takes 650 ms.</figcaption></figure>
+      <figcaption>3.9 s clip, about 3 s from tap to page. Use ‹ and › to step frame by frame.</figcaption></figure>
     <div>
-      <p>No book on the phone. The cover you tap grows into today's reader page as one frame:</p>
+      <p>The phone reader itself does not change. Only the way into it does, and it now has the same weight as the desktop opening:</p>
       <ul class="fixed">
-        <li><b>Nothing stretches</b>The frame grows from the card to the screen. The cover is redrawn at each size, so the painting keeps its shape and the leather border takes up the change.</li>
-        <li><b>You land on the page</b>Once the frame is two-thirds grown, the cover changes to the real reader page in about 120 ms. The page is shown at the frame's scale, top bar included, so the top bar arrives as part of the page.</li>
-        <li><b>No grey frame</b>The cover stays solid under the page until the page is fully in, so the library never shows through and light paper never fades over dark leather.</li>
+        <li><b>The book lifts off the shelf</b>520–1350 ms. The card comes up to the middle of the screen at its own 2:3 shape, never stretched. On the way it turns about 22° so you see its page edges, with a shadow that grows as it rises. The shelf dims and blurs behind it.</li>
+        <li><b>The board swings open</b>1450–2450 ms. The cover opens on its spine, toward you, as the book glides right and settles back. Past upright you see the marbled endpaper in the book's own leather, and the board's shadow sweeps off the page.</li>
+        <li><b>A small open book</b>Around 2450–2650 ms you see a spread: marbled endpaper on the left, today's reader page on the right, top bar included.</li>
+        <li><b>Into the page</b>2650–3450 ms. The right-hand page comes up to fill the screen, and the endpaper slides off to the left. The page is scaled evenly, so its text never stretches, and the top bar is part of the page from the first moment.</li>
+        <li><b>The progress line just appears</b>“page 1 of 2 · 95% of chapter” is no part of the animation. It is there once the page has landed.</li>
         <li><b>The reader is unchanged</b>The last frame is today's phone reader, pixel for pixel.</li>
       </ul>
       <div class="phones" style="grid-template-columns:repeat(2,minmax(0,160px))">
@@ -204,7 +208,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
     <li>Hardcovers on the shelf: the painting set into the book's leather.</li>
     <li>Desktop flight from the shelf, then the opening with the per-leather endpaper.</li>
     <li>Scroll mode's rollers, with the lower roller tied to the chapter's end.</li>
-    <li>The phone transition: the cover grows into the page.</li>
+    <li>The phone opening: the book lifts at its own shape, swings open to a small spread, and you go into the page.</li>
   </ol>
   <p><b>Acceptance is frame by frame.</b> Record each animation at 30 fps (or slow it to 10% in DevTools' Animations panel) and check that none of these appear in any frame:</p>
   <ul>
@@ -213,7 +217,8 @@ code{font-size:.92em;overflow-wrap:anywhere}
     <li>A side face still showing once the book is flat.</li>
     <li>The green leaving the left page.</li>
     <li>A stretched cover.</li>
-    <li>A grey frame, or the library showing through, on the phone.</li>
+    <li>The library showing through the page, or the page text stretched, on the phone.</li>
+    <li>The progress line moving or fading with the book. It appears once, at the end.</li>
     <li>The lower roller in view mid-chapter.</li>
   </ul>
   <p>Under reduced motion, each opening is a 200 ms crossfade.</p>
@@ -230,7 +235,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 </div></section>
 
 <script>{
-const T=[['Cursor to the card, press',0,560],['Lift',500,640],['Flight to the table',620,1520],['Shelf dims, then fades',620,1500],['Header fades in',1250,1600],['Landing crossfade',1440,1660],['Board swings open',1520+150,1520+1350],['Flyleaf: choose edition',2870,4370],['Flyleaf turns',4370,5090],['Endpaper | first page',5090,6300]]
+const T=[['Cursor to the card, press',0,560],['Lift',500,640],['Flight to the table',620,1520],['Shelf dims, then fades',620,1500],['Header fades in',1250,1600],['Landing crossfade',1440,1660],['Board swings open',1520+150,1520+1350],['Flyleaf: today\'s title page',2870,4370],['Flyleaf turns',4370,5090],['Endpaper | first page; progress line appears',5090,6300]]
 document.getElementById('tl').innerHTML=T.map(([n,a,b])=>`<div><span>${n}</span><span class="bar"><i style="left:${a/63}%;width:${(b-a)/63}%"></i></span></div>`).join('')
 const L=[['forest','Forest green'],['oxblood','Oxblood'],['navy','Navy'],['cognac','Cognac'],['black','Black'],['plum','Plum']]
 document.getElementById('lea').innerHTML=L.map(([id,n])=>`<figure><img src="media/p/endpaper-${id}.jpg" alt="${n}: marbled endpaper and flyleaf" loading="lazy"><figcaption>${n}</figcaption></figure>`).join('')
