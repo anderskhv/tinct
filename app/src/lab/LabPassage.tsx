@@ -1437,13 +1437,16 @@ export function LabPassage({
                           data-highlight-id={mark?.id}
                           data-selection-word={selecting ? activeSelecting?.lookupWord : undefined}
                           {...(nrMarking && mark ? nrMarking.wordAttributes(mark, nrOpenMark) : null)}
-                          {...(nrMarking && !mark && nrAiRanges.length && nrInAi(paragraphIndex, absoluteWord) ? { 'data-nr-ai': '' } : null)}
-                          {...(nrMarking && !mark && nrInOpenAi(paragraphIndex, absoluteWord) ? { 'data-nr-ai-open': '' } : null)}
+                          {...(nrMarking && !nrMarking.isNoteMark(mark) && nrAiRanges.length && nrInAi(paragraphIndex, absoluteWord) ? { 'data-nr-ai': '' } : null)}
+                          {...(nrMarking && !nrMarking.isNoteMark(mark) && nrInOpenAi(paragraphIndex, absoluteWord) ? { 'data-nr-ai-open': '' } : null)}
                         >
                           {spacing}
                           {newReader && inlineRole === 'current'
                             // The new reader names the spoken word for its checks and draws the wash on it (STATE-PAGE.md § 6; rule 13.5).
                             ? <span className="nr-audio-word" data-testid="nr-audio-word" data-anchor-id="audio">{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure, newReader ? { initial: nrVerseOneInitialWord(paragraphs[paragraphIndex], paragraphIndex, absoluteWord) } : undefined)}</span>
+                            : nrMarking && mark && paragraphIndex === mark.paragraphIndex && absoluteWord === mark.fromWord && nrAiAt.has(`${paragraphIndex}:${absoluteWord}`) && !nrMarking.isNoteMark(mark)
+                            // A highlight over a saved AI card's first word: both marks name it, the AI's inside the highlight's, so its underline stays.
+                            ? <span {...nrMarking.markAttributes(mark)}><span data-testid="nr-mark" data-anchor-id={nrAiAt.get(`${paragraphIndex}:${absoluteWord}`)} data-kind="ai" className="nr-ai-first">{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure, newReader ? { initial: nrVerseOneInitialWord(paragraphs[paragraphIndex], paragraphIndex, absoluteWord) } : undefined)}</span></span>
                             : nrMarking && mark && paragraphIndex === mark.paragraphIndex && absoluteWord === mark.fromWord
                             ? <span {...nrMarking.markAttributes(mark)}>{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure, newReader ? { initial: nrVerseOneInitialWord(paragraphs[paragraphIndex], paragraphIndex, absoluteWord) } : undefined)}</span>
                             : nrMarking && nrAiAt.has(`${paragraphIndex}:${absoluteWord}`)
@@ -1461,10 +1464,10 @@ export function LabPassage({
                       if (!spacing || wordIndex <= 0) return spacing
                       // The new reader: the space before a later word of a saved AI card's passage carries its underline
                       // (and its wash while the card is open), so the line runs on between the words (F026, F088).
-                      if (nrMarking && nrAiRanges.length && nrInAi(paragraphIndex, wordBase + wordIndex) && !highlightAt(highlights, chapterNumber, paragraphIndex, wordBase + wordIndex)) {
-                        return <span data-nr-ai="" {...(nrInOpenAi(paragraphIndex, wordBase + wordIndex) ? { 'data-nr-ai-open': '' } : null)}>{spacing}</span>
-                      }
-                      if (!markedGaps) return spacing
+                      // A highlight over the passage keeps it (owner, 16 Dec 2026); a note's own underline replaces it.
+                      const aiGap = !!nrMarking && !!nrAiRanges.length && nrInAi(paragraphIndex, wordBase + wordIndex) && !nrMarking.isNoteMark(highlightAt(highlights, chapterNumber, paragraphIndex, wordBase + wordIndex))
+                      const aiAttributes = aiGap ? { 'data-nr-ai': '', ...(nrInOpenAi(paragraphIndex, wordBase + wordIndex) ? { 'data-nr-ai-open': '' } : null) } : null
+                      if (!markedGaps) return aiAttributes ? <span {...aiAttributes}>{spacing}</span> : spacing
                       const absoluteWord = wordBase + wordIndex
                       const previousWord = absoluteWord - 1
                       const mark = highlightAt(highlights, chapterNumber, paragraphIndex, absoluteWord)
@@ -1474,7 +1477,7 @@ export function LabPassage({
                       const selecting = !!activeSelecting && onPrimary && wordInHighlightRange(activeSelecting, paragraphIndex, absoluteWord)
                       const previousSelecting = !!activeSelecting && onPrimary && wordInHighlightRange(activeSelecting, paragraphIndex, previousWord)
                       const className = labHighlightGapCssClass(color, selecting, previousColor, previousSelecting)
-                      return className ? <span className={className} data-highlight-id={mark?.id}>{spacing}</span> : spacing
+                      return className || aiAttributes ? <span className={className || undefined} data-highlight-id={mark?.id} {...aiAttributes}>{spacing}</span> : spacing
                     }, nrVerseLines ? start => nrVerseLines(paragraphIndex, start) : undefined)
     }
     // A stable line is painted again only when its signature changes: the marks on its paragraph (in order: the topmost
