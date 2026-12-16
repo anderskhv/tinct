@@ -183,7 +183,11 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   const slow = () => openingTooLate(Date.now() - record.at, false)
   // Too late to open onto: once the motion has started, the closed book waits for the reader until 4 s after the tap.
   const late = () => openingTooLate(Date.now() - record.at, true)
-  let mode: Mode = options.reduced ? 'fade' : record.motion === 'cover' && !slow() ? 'cover' : 'settle'
+  // Book mode on the desktop's leather book (Anders, 16 Dec 2026; delight/bookOpening.ts): the reader opens the book
+  // itself, on its own plate, from the closed book. Here the library's picture only fades into the room once the
+  // reader is laid out. (The flight from the shelf is the next step: delight `S.fromlib`.)
+  const delight = view === 'spread' && leather
+  let mode: Mode = options.reduced || delight ? 'fade' : record.motion === 'cover' && !slow() ? 'cover' : 'settle'
   const theme = record.theme
   const room = OPENING_ROOM[theme]
   const spreadPaper = room.paper
