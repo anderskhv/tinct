@@ -32,6 +32,7 @@ Finding: the translation had turned almost every modern-en em dash into a comma,
 | batch24 | 24 | 37 (word-level) | ok |
 | batch25 | 25 | 58 of 98 (word-level) | ok |
 | batch26 | 26 | 34 of 42 (word-level) | ok |
+| batch27 | 27 | 27 of 53 (word-level) | ok |
 
 Logs hold whole paragraphs (`before` is the paragraph as translated, `after` as reviewed). Not human or native-speaker review.
 
@@ -76,3 +77,5 @@ Chapter 25 (this run): same method, by hand. 58 of 98 paragraphs touched (58 log
 Chapter 26 (this run): same method, by hand. 34 of 42 paragraphs touched (34 log entries in `review/batch26.json`), all word-level, so not a re-translation candidate. Fixes: 'tilnærmelse' for the approach to the doorstep (now 'ankomst'), 'udsat' for put off (now 'udskudt'), 'hop ikke ind' (now 'afbryd mig ikke'), 'tenderede' (now 'pegede mod'), 'havanemone' (now 'søanemone'), 'et krater', 'stegte æg' (now 'spejlæg'), 'sporvogn', 'halv mil' (now 'halv engelsk mil'), garbled clauses in ¶24, ¶29, ¶39. En dash restored to em dash in ¶15. Dashes: modern-en ch 26 has one em dash and one '…', both now in the Danish; no '...' left. Distance: 'en halv mil' in ¶41 is now 'en halv engelsk mil'.
 
 Rule check, Black people (Anders, 16 Dec 2026: period words become 'sort / de sorte', 'slave / slaver' where the person is property or on the run): searched original-en, modern-en and modern-da of the whole book for Negro, negress, darky, colored/coloured as a noun, mulatto, coon, African, Moor, minstrel and similar. There are none, so no Danish text needed changing and no earlier chapter was edited. What the search did find: 'plantation music' (ch 13 ¶, modern-da 'plantagemusik') is the only reference to Black people and it names a kind of music, not a person; left as in modern-en. 'slave' in ch 16 and 'galley slave' in ch 20 are metaphors for hard work, not people; 'mørkhudede' in ch 12 describes Carry Fisher's skin in a Goya comparison. Open point for Anders: whether 'plantagemusik' should stay.
+
+Chapter 27 (this run): same method, by hand. 27 of 53 paragraphs touched (27 log entries in `review/batch27.json`), all word-level, so not a re-translation candidate. Fixes: 'selvhævdende' for officious (now 'påtrængende'), 'stak en pude', 'gnavede på', 'ostentation' (now 'pralerei'), 'lossepladsen' for rubbish heap (now 'skraldebunken'), 'distraheret', 'selvspørgen', a missing 'det' ('Det selv' for 'that self'), 'puste liv i ilden' for stoke the fire, garbled clauses in ¶3, ¶24, ¶25, ¶31. Dash: modern-en has one em dash (¶6), restored (was an en dash with a space). No '...' left. Distances: none. The Black-people word check (see ch 26) found nothing in ch 27.
