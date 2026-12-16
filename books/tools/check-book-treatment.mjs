@@ -247,6 +247,7 @@ export function checkPackageFrontMatter(dir) {
       const id = basename(file).replace(/-(original|modern)-[a-z]{2}\.json$/, '')
       if (!ids.has(id)) add('classification', 'error', `${basename(file)} has no record in metadata.json`)
     }
+    findings.push(...checkRepairCopies(dir, books, label))
     return findings
   }
   if (!has(/(^|\/)(book-copy|featured-copy)\.json$/) && !has(/(^|\/)reviewed-introduction[^/]*\.(json|md)$/)) add('front-matter', 'error', 'no reviewed introduction copy (book-copy.json: author block, hook, preface)')
@@ -255,6 +256,41 @@ export function checkPackageFrontMatter(dir) {
   if (!has(/(^|\/)(opening|book-opener)[^/]*\.(json|md|txt)$/) && !copyHas(dir, files, 'opening')) add('front-matter', 'error', 'no opening line')
   if (!has(/(^|\/)(author-?(image|portrait|flap)[^/]*|portrait[^/]*)\.(json|md|jpe?g|png|webp)$/) && !copyHas(dir, files, 'portrait')) add('front-matter', 'error', 'no author portrait or its credit (or the id of the portrait to reuse)')
   if (!has(/(^|\/)taxonomy\.(md|json)$/) && !copyHas(dir, files, 'shelf')) add('classification', 'error', 'no taxonomy (House, Shelf, form, era)')
+  return findings
+}
+
+/**
+ * A repair package's `r2/` copies are what the release uploads, so they must say what `metadata.json` says: the title
+ * and author of every book in `r2/<id>.meta-book-entry.json` (`book` and `entry`) and in `r2/index-entries.json`.
+ * (16 Dec 2026: nine title and author corrections were in metadata.json but not in the copies.)
+ */
+export function checkRepairCopies(dir, books, label = relative(ROOT, dir)) {
+  const findings = []
+  const r2 = join(dir, 'r2')
+  if (!existsSync(r2)) return findings
+  const add = (where, message) => findings.push({ rule: 'r2-agreement', level: 'error', where, message })
+  const indexPath = join(r2, 'index-entries.json')
+  const index = existsSync(indexPath) ? json(indexPath) : null
+  const indexById = new Map((index?.entries ?? (Array.isArray(index) ? index : [])).map(entry => [entry.id, entry]))
+  for (const book of books) {
+    const where = `${label} ${book.id}`
+    const copyPath = join(r2, `${book.id}.meta-book-entry.json`)
+    const copies = []
+    if (existsSync(copyPath)) {
+      const copy = json(copyPath)
+      copies.push([`r2/${book.id}.meta-book-entry.json book`, copy.book], [`r2/${book.id}.meta-book-entry.json entry`, copy.entry])
+    } else add(where, `no r2/${book.id}.meta-book-entry.json`)
+    if (index) {
+      if (indexById.has(book.id)) copies.push(['r2/index-entries.json', indexById.get(book.id)])
+      else add(where, 'no entry in r2/index-entries.json')
+    }
+    for (const [name, record] of copies) {
+      for (const field of ['title', 'author']) {
+        if (book[field] === undefined) continue
+        if (record?.[field] !== book[field]) add(where, `${name} ${field} "${record?.[field]}" differs from metadata.json "${book[field]}"`)
+      }
+    }
+  }
   return findings
 }
 
