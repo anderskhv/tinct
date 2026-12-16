@@ -10,6 +10,13 @@
   box-shadow: 0 2px 3px rgba(60,45,20,.16), 0 14px 34px rgba(60,45,20,.20);
   bottom: var(--nr-scroll-cut, 0px);
 }
+/* The scroll's paper is the theme's paper under the grain (delight.js .paperview .content: var(--paper) and the grain,
+   multiplied), as the window's paper is with "Continue into the next chapter" off. Dark keeps its plain paper. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-theme="dark"]):not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::after,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-theme="dark"]):not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader-paper > .continuous-reader-window:not(:has(.book-scroll-chapter)) {
+  background: var(--nr-paper-grain, none) 0 0 / 512px 512px, var(--nr-paper);
+  background-blend-mode: multiply;
+}
 /* At the end of the book the text can scroll until the lower roller is about 190 px above the bottom of the screen
    (delight.js `.paperview .spacer`): room after the last sheet only, so nothing above the reader's place moves. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper { padding-bottom: 182px; }
@@ -36,7 +43,7 @@
 .nr-scroll-curl.is-top { position: fixed; z-index: 3; background: linear-gradient(rgba(40,28,10,.30), rgba(40,28,10,.08) 40%, rgba(40,28,10,0)); }
 .nr-scroll-curl.is-b { left: 0; right: 0; z-index: 1; background: linear-gradient(0deg, rgba(40,28,10,.30), rgba(40,28,10,.08) 40%, rgba(40,28,10,0)); }
 /* Under the top roller's axis the paper shows through the fade: the sheet's own paper, behind the reader's window. */
-.nr-scroll-head { position: fixed; z-index: 1; height: 34px; pointer-events: none; background: var(--nr-paper-grain, none) 0 0 / 512px 512px, var(--nr-paper-lift, var(--nr-paper)); background-blend-mode: multiply; }
+.nr-scroll-head { position: fixed; z-index: 1; height: 34px; pointer-events: none; background: var(--nr-paper-grain, none) 0 0 / 512px 512px, var(--nr-paper); background-blend-mode: multiply; }
 .lab[data-theme="dark"] .nr-scroll-head { background: var(--nr-paper); }
 
 /* The next chapter's name, 30 px under the lower roller. */

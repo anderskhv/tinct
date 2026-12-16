@@ -137,7 +137,7 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
       }
       // The next chapter waits under the roller only where the scroll stops: the last sheet (the next one follows otherwise).
       const number = Number(section.dataset.bookScrollChapter ?? section.querySelector<HTMLElement>('[data-chapter-number]')?.dataset.chapterNumber ?? NaN)
-      const title = i === lastIndex && Number.isFinite(number) && end.querySelector('[data-testid="nr-chapter-end-next"]') ? options.nextTitle(number) : null
+      const title = i === lastIndex && end.querySelector('[data-testid="nr-chapter-end-next"]') ? options.nextTitle(number) : null
       if (!title) { n?.remove(); return }
       if (!n) {
         n = document.createElement('div'); n.className = 'nr-scroll-next'

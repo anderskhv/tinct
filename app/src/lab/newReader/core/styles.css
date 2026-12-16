@@ -864,6 +864,18 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   --nr-measure-base: min(744px, max(620px, calc(var(--nr-sheet-avail) - 192px)));
   --nr-measure: var(--nr-measure-base);
 }
+/* Scroll mode (leather book step 5, Anders 16 Dec 2026; delight.js scrollGeo): the sheet at x 117, min(946 px,
+   window − 494 px) wide; the measure as above, so a wider sheet only deepens its side margins. Set from the first render
+   (LabApp data-nr-scroll-sheet), so the text is laid out once. With "Continue into the next chapter" off the chapter's
+   window is the sheet: its paper and its side margins, as a chapter's sheet has them. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll-sheet="1"] {
+  --nr-sheet-left: 117px;
+  --nr-sheet-width: min(946px, calc(100vw - 494px));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll-sheet="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper > .continuous-reader-window:not(:has(.book-scroll-chapter)) {
+  padding: var(--nr-sheet-pad-top) var(--nr-sheet-side) var(--nr-sheet-pad-bottom);
+  background: var(--nr-paper);
+}
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .lab-page-wrap[data-nr-surface] {
   position: fixed;
   left: 0;

@@ -67,9 +67,10 @@ async function appPage(query) {
   await page.waitForTimeout(1200)
   return { context, page }
 }
-async function refPage(study, variant) {
+async function refPage(study, variant, theme = '') {
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 })
-  await page.goto(`${REF}/delight/index.html?clean=1&nolabel=1&mode=scroll&covers=inset`)
+  // the reference in the app's theme (its themes are the app's: Book = Paper, light, white, dark), the book's leather
+  await page.goto(`${REF}/delight/index.html?clean=1&nolabel=1&mode=scroll&covers=inset&cover=forest${theme ? `&theme=${theme}` : ''}`)
   await page.waitForSelector('body[data-delight="1"]', { timeout: 30000 })
   const dur = await page.evaluate(([s, v]) => window.study.setup(s, v), [study, variant])
   return { page, dur }
@@ -168,19 +169,56 @@ const refRead = (page) => page.evaluate(() => {
 })
 
 async function blurred(file) { return sharp(file).removeAlpha().blur(3).raw().toBuffer({ resolveWithObject: true }) }
-async function diff(a, b, out) {
+/**
+ * The words are not the frame: the reference's sheet carries its own mock-up (Romeo and Juliet 1.4 side by side, a notes
+ * column, the bar's words and a Book/Scroll pill) where the app shows production's text page, unchanged by design. Those
+ * parts are masked on both: the text column inside the sheet (40 px in from its edges, from 6 px under the top roller's
+ * axis down, where its fade starts to show the words), except a band round every roller and its curl shade; the bar's row (its timing is T1–T3); the notes
+ * column. Everything else is compared: the room, the rollers, the sheet's edges, its margins and its shading.
+ */
+async function textMask(page, selectors) {
+  return page.evaluate((sel) => {
+    const rect = (e) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height } }
+    const sheet = document.querySelector(sel.sheet), rollers = [...document.querySelectorAll(sel.rollers)].filter(r => getComputedStyle(r).visibility !== 'hidden' && Number(getComputedStyle(r).opacity) > 0).map(rect)
+    const s = sheet ? rect(sheet) : null
+    // the title page's account band runs across the whole sheet: it is the title page's, not the frame's
+    const bands = [...document.querySelectorAll('.nr-tp-band')].map(rect).filter(b => b.h > 0)
+    return { sheet: s, rollers, bands }
+  }, selectors)
+}
+function maskOf(app, ref) {
+  const out = []
+  const s = ref.sheet || app.sheet
+  if (!s) return out
+  const left = Math.min(...[app.sheet, ref.sheet].filter(Boolean).map(r => r.x)) + 40, right = Math.max(...[app.sheet, ref.sheet].filter(Boolean).map(r => r.x + r.w)) - 40
+  // only the rollers themselves (and their finials) are taken out of the text column's mask: the curl shade over the
+  // words is compared in the sheet's margins
+  const bands = [...app.rollers, ...ref.rollers].filter(r => r.y > 80).map(r => [r.y - 6, r.y + r.h + 6]).sort((a, b) => a[0] - b[0])
+  let y = 58 + 15 + 6   // from where the top fade starts to show the words
+  for (const [a, b] of bands) { if (a > y) out.push([left, y, right - left, a - y]); y = Math.max(y, b) }
+  if (y < H) out.push([left, y, right - left, H - y])
+  for (const b of [...(app.bands || []), ...(ref.bands || [])]) out.push([left - 60, b.y - 4, right - left + 120, b.h + 8])
+  out.push([0, 0, W, 52])
+  out.push([right + 40 + 20, 52, W - right - 60, 300])
+  return out
+}
+async function diff(a, b, out, mask = []) {
   const [A, B] = await Promise.all([blurred(a), blurred(b)])
-  const { width, height } = A.info, d = Buffer.alloc(width * height), raw = new Float32Array(width * height)
-  let sum = 0
-  for (let i = 0, p = 0; p < width * height; p++, i += 3) { const v = (Math.abs(A.data[i] - B.data[i]) + Math.abs(A.data[i + 1] - B.data[i + 1]) + Math.abs(A.data[i + 2] - B.data[i + 2])) / 3; raw[p] = v; d[p] = Math.min(255, v * 4); sum += v }
+  const { width, height } = A.info, d = Buffer.alloc(width * height), raw = new Float32Array(width * height), off = new Uint8Array(width * height)
+  for (const [mx, my, mw, mh] of mask) for (let y = Math.max(0, Math.floor(my)); y < Math.min(height, Math.ceil(my + mh)); y++) for (let x = Math.max(0, Math.floor(mx)); x < Math.min(width, Math.ceil(mx + mw)); x++) off[y * width + x] = 1
+  let sum = 0, n = 0
+  for (let i = 0, p = 0; p < width * height; p++, i += 3) {
+    if (off[p]) { d[p] = 0; continue }
+    const v = (Math.abs(A.data[i] - B.data[i]) + Math.abs(A.data[i + 1] - B.data[i + 1]) + Math.abs(A.data[i + 2] - B.data[i + 2])) / 3; raw[p] = v; d[p] = Math.min(255, v * 4); sum += v; n++
+  }
   let worst = 0
   for (let by = 0; by + 32 <= height; by += 32) for (let bx = 0; bx + 32 <= width; bx += 32) {
-    let s = 0
-    for (let y = by; y < by + 32; y++) for (let x = bx; x < bx + 32; x++) s += raw[y * width + x]
-    worst = Math.max(worst, s / 1024)
+    let s = 0, k = 0
+    for (let y = by; y < by + 32; y++) for (let x = bx; x < bx + 32; x++) if (!off[y * width + x]) { s += raw[y * width + x]; k++ }
+    if (k >= 512) worst = Math.max(worst, s / k)
   }
   if (out) await sharp(d, { raw: { width, height, channels: 1 } }).png().toFile(out)
-  return { mean: sum / (width * height), worst }
+  return { mean: n ? sum / n : 0, worst, compared: n / (width * height) }
 }
 async function sheet(rows, out) {
   const tile = { w: 288, h: 180 }
@@ -197,7 +235,8 @@ async function animation({ name, study, variant, query, dur, compare, prepare = 
   const app = await appPage(`${query}&animClock=manual`)
   await app.page.waitForFunction((n) => window.__tinctAnim?.names().includes(n), name, { timeout: 20000 })
   if (prepare) await prepare(app.page)
-  const R = await refPage(study, variant)
+  const theme = await app.page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-theme') || '')
+  const R = await refPage(study, variant, theme === 'book' ? '' : theme)
   const times = TIMES(dur - from).map(t => t + from)
   let worstNum = 0, failedAt = null
   const frames = { ref: [], app: [], diff: [] }
@@ -212,7 +251,8 @@ async function animation({ name, study, variant, query, dur, compare, prepare = 
     if (PIXELS) {
       const fa = path.join(dir, `app-${String(t).padStart(4, '0')}.png`), fr = path.join(dir, `ref-${String(t).padStart(4, '0')}.png`), fd = path.join(dir, `diff-${String(t).padStart(4, '0')}.png`)
       await app.page.screenshot({ path: fa }); await R.page.screenshot({ path: fr })
-      const d = await diff(fr, fa, fd)
+      const mask = maskOf(await textMask(app.page, { sheet: '.continuous-reader-paper', rollers: '.nr-roller' }), await textMask(R.page, { sheet: '.scrollmode-root .sheet', rollers: '.scrollmode-root .roller' }))
+      const d = await diff(fr, fa, fd, mask)
       pix.push({ t, ...d }); frames.ref.push(fr); frames.app.push(fa); frames.diff.push(fd)
     }
     worstNum += 0
@@ -223,7 +263,8 @@ async function animation({ name, study, variant, query, dur, compare, prepare = 
     await sheet([frames.diff], path.join(OUT, `${name}-diff.png`))
     const mean = pix.reduce((s, p) => s + p.mean, 0) / pix.length, worst = Math.max(...pix.map(p => p.worst))
     const pass = pix.filter(p => p.mean < 2 && p.worst <= 12).length
-    console.log(`  P ${name}: mean ${mean.toFixed(2)}/255, worst block ${worst.toFixed(1)}/255; ${pass}/${pix.length} frames under 2/255 mean and 12/255 block (reported)`)
+    const compared = pix.reduce((s, p) => s + p.compared, 0) / pix.length
+    console.log(`  P ${name} (theme ${theme || 'book'}; mock text masked, ${Math.round(compared * 100)} % of the frame compared): mean ${mean.toFixed(2)}/255, worst block ${worst.toFixed(1)}/255; ${pass}/${pix.length} frames under 2/255 mean and 12/255 block (reported)`)
     fs.writeFileSync(path.join(OUT, `${name}-pixels.json`), JSON.stringify(pix, null, 1))
   }
   await app.context.close(); await R.page.close()
@@ -245,14 +286,15 @@ await animation({
 })
 // T2: the chapter's end: the distance from the end of the scroll.
 await animation({
-  name: 'scroll-end', study: 'scrollend', variant: 'after', query: 'book=romeo-and-juliet&chapter=4', dur: 3600,
+  name: 'scroll-end', study: 'scrollend', variant: 'after', query: 'book=romeo-and-juliet&chapter=4&bookScroll=0', dur: 3600,
   // the end of the scroll laid out first (its chapters mount as they come near), as the reference's sheet is whole
   prepare: async (page) => { await page.evaluate(() => { const sc = document.querySelector('[data-testid="continuous-reader"]'); sc.scrollTop = sc.scrollHeight }); await page.waitForTimeout(2000) },
   compare: (a, r) => near(a.max - a.st, r.max - r.st, 1) ? null : `from the end ${a.max - a.st} vs ${r.max - r.st}`,
 })
 // T3: the opening, from a book opened at its start (no flight from the shelf here: the rollers' part, 1540–2900).
 await animation({
-  name: 'scroll-open', study: 'fromlib', variant: 'scroll', query: 'book=romeo-and-juliet&chapter=1', dur: 3600,
+  // a first chapter longer than the screen (its end, and so its own roller, below it; same leather as the reference's)
+  name: 'scroll-open', study: 'fromlib', variant: 'scroll', query: 'book=moby-dick&chapter=1', dur: 3600,
   // the shelf and the flight (0–1540) are the library's (step 4b); the reader's part starts as the rollers appear
   from: 1540,
   compare: (a, r, t) => {
