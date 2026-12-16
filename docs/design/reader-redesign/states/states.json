@@ -16741,6 +16741,11 @@
      "shows": "The Define card with no label row: the word is its first line and only × stands at its head (the phone has neither a label nor a ×). A click on a word on the desktop opens production's dark brown popover with \"•••\" and × instead of this card",
      "build": "Owner ruling 16 Dec 2026 (Anders, on his screenshot of \"salvation\": \"the word cards should be designed more like the explain cards. They have the right content though.\"): the Define card is the Explain card's shell: a small grey \"Define\" label at the top left, × at the right (none on the phone's sheet), the word as the heading in the book face, then its numbered senses in Explain's body type, in every theme. A click on a word in the new reader opens this card, never the dark popover. The cards' boxes, drawn without the label row, are unchanged: the label stands in the row the × already had",
      "rule": "rule 11.8, 7.5a, check-new-reader-word-card.mjs"
+    },
+    {
+     "shows": "The phone's Define sheet 251 px tall, its top at y 593",
+     "build": "The sheet is 274 px tall, its top at y 570: it keeps its foot on the screen's foot and grows by the \"Define\" label row the owner ruling of 16 Dec 2026 adds (rule 11.8, the row above). The frame's box assertion follows the ruling (±2 px as before).",
+     "rule": "rule 11.8, 7.5a"
     }
    ]
   },
