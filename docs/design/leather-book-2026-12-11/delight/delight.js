@@ -44,8 +44,18 @@ const SPREADS = {
     l: page('Original', sp('Prince', 1) + pv('A glooming peace this morning with it brings; The sun for sorrow will not show his head. Go hence, to have more talk of these sad things; Some shall be pardon’d, and some punishèd: For never was a story of more woe Than this of Juliet and her Romeo.') + '<p class="v" style="margin-top:.6em"><i>[Exeunt.]</i></p>', 132),
     r: page('Modern English · AI', sp('Prince', 1) + pv('This morning brings a gloomy peace. The sun is too sad to show itself. Go now, and talk more about these sad things. Some will be pardoned, and some punished. For there was never a story more full of sorrow than this one of Juliet and her Romeo.') + '<p class="v" style="margin-top:.6em"><i>[They all leave.]</i></p>' +
       '<div class="finis"><div class="fl">❦</div><div class="fn">Finis</div><div class="fd">Finished 16 December 2026</div></div>', 133) },
-  flyleaf: { r: `<div class="exlibris"><div class="orn">❧</div><div class="el">Ex libris</div><div class="nm">A. Reader</div><div class="ru"></div>
-    <div class="rf">Reading for</div><div class="an">How pride between two families turns a first love into tragedy.</div><div class="bg">Begun 16 December 2026</div></div>` },
+  // The flyleaf is where you choose your edition (Anders, 16 Dec 2026): the bookplate, the title, and the two editions,
+  // each shown by the play's opening line in it. Choosing one turns the page. rc: Modern English chosen.
+  flyleaf: { r: flyleafHTML(), rc: flyleafHTML('m') },
+}
+function flyleafHTML(chosen) {
+  const ed = (k, name, line) => `<div class="ed ${k}${chosen === k ? ' on' : ''}"><div class="en">${name}</div><div class="eq">${line}</div></div>`
+  return `<div class="flyleaf"><div class="el">Ex libris · <i>A. Reader</i></div>
+    <div class="tt">Romeo and Juliet</div><div class="au">William Shakespeare</div><div class="ru"></div>
+    <div class="ri">Read it in</div>
+    ${ed('m', 'Modern English', 'In beautiful Verona, where our story takes place, two families of equal standing …')}
+    ${ed('o', 'Shakespeare’s original', 'Two households, both alike in dignity, / In fair Verona, where we lay our scene …')}
+    <div class="both">Or both, side by side</div></div>`
 }
 let start                                            // the page's own spread, kept at init
 function setSpread(key) {
@@ -346,7 +356,7 @@ S.peek = {
 // gold; the board swings open on its hinge as the book glides to the middle; the marbled endpaper and the flyleaf with
 // your bookplate and reading angle; then the flyleaf turns to the text.
 S.open = {
-  dur: 4800,
+  dur: 5200,
   setup(v) {
     this.v = v; setSpread('start')
     if (v !== 'after' && v !== 'return') return
@@ -359,7 +369,7 @@ S.open = {
     this.paste = imageFace(inside, lw, lh); this.paste.classList.add('pastedown'); this.paste.style.cssText += `;left:${G.mid - lw}px;top:${-G.ov.t}px`
     fx.prepend(this.paste)
     const lb = leafBox()
-    this.fly = pageLeaf({ front: paperFace(SPREADS.flyleaf.r, 'r'), back: this.ret ? paperFace(start.l, 'l') : imageFace(endpaperURL(lb.w, lb.h), lb.w, lb.h) })
+    this.fly = pageLeaf({ front: paperFace(SPREADS.flyleaf.rc, 'r'), back: this.ret ? paperFace(start.l, 'l') : imageFace(endpaperURL(lb.w, lb.h), lb.w, lb.h) })
     if (this.ret) { const pg = el('div', 'page l', `left:${lw - G.mid}px;top:${G.ov.t}px;width:${G.mid}px;height:${G.H}px`); pg.innerHTML = start.l; this.cover.strips.forEach((st) => st.bk.append(pg.cloneNode(true))); this.paste.append(pg) }
   },
   frame(t) {
@@ -369,7 +379,7 @@ S.open = {
       for (const e of [K.book, fx, K.foot]) e.style.translate = shift + 'px 0'
       this.cover.root.style.display = po >= 1 ? 'none' : ''; K.book.style.clipPath = po < 1 ? rightHalf() : ''
       this.cover.shiftX = shift; this.cover.set(rigidPhi(po)); this.paste.style.display = 'none'; this.fly.root.style.display = 'none'; setPages(start.l, start.r); return }
-    const po = seg(t, 600, 1800), pf = seg(t, 2900, 3620)
+    const po = seg(t, 600, 1800), pf = seg(t, 3300, 4020)
     const shift = G.phone ? 0 : -(G.W / 4) * (1 - E.inOut(po))
     for (const e of [K.book, fx, K.foot]) e.style.translate = shift + 'px 0'
     this.cover.root.style.display = po >= 1 ? 'none' : ''
@@ -381,7 +391,13 @@ S.open = {
     this.paste.style.display = po >= 1 ? '' : 'none'
     this.fly.root.style.display = pf > 0 ? '' : 'none'
     if (pf > 0) this.fly.set(pf < 1 ? turnPhi(pf, this.fly.w) : rigidPhi(1))
-    setPages(start.l, pf > 0 ? start.r : SPREADS.flyleaf.r)
+    setPages(start.l, pf > 0 ? start.r : t >= 3060 ? SPREADS.flyleaf.rc : SPREADS.flyleaf.r)
+    // the reader chooses Modern English: the cursor comes to it, it takes the mark, and the page turns
+    if (!this.ret && t >= 2050 && pf === 0) {
+      const box = $('.page.r .ed.m', K.book)?.getBoundingClientRect()
+      if (box) { const tx = box.left + box.width * .3 - G.L, ty = box.top + box.height * .45 - G.T
+        cursor(...path(t, [[2050, tx + 230, ty + 260], [2850, tx, ty]]), 'arrow', press(t, 2950)) }
+    }
   },
 }
 
@@ -605,7 +621,7 @@ S.fromlib = {
     this.style = v === 'before' ? 'flat' : coverStyle
     if (v === 'after' || v === 'return') S.open.setup(v === 'return' ? 'return' : 'after')
     if (v === 'scroll') S.scrollread.setup('after')
-    this.dur = { after: 5900, return: 3300, before: 2300, scroll: 3600 }[v]
+    this.dur = { after: 6300, return: 3300, before: 2300, scroll: 3600 }[v]
     return this.dur
   },
   get dur() { return this._dur || 5300 }, set dur(d) { this._dur = d },
@@ -749,13 +765,17 @@ function placeEnd(at) {
   scrollEl.querySelector('.curl.b').style.top = (y + g.d / 2 - sheetTop - 46) + 'px'
   const nx = scrollEl.querySelector('.next'); nx.style.top = (y + g.d + 30) + 'px'; nx.style.opacity = at === undefined ? 1 : 0
 }
+// Reading in scroll mode (Anders, 16 Dec 2026): the top roller stays where it is; the top bar (title line and the
+// Book/Scroll switch) fades away as you scroll down and comes back as soon as you scroll up.
 S.scrollread = {
-  dur: 4400,
+  dur: 4800,
   setup(v) { this.v = v; setScroll(0); scrollEl.style.opacity = 1; return this.dur },
   frame(t) {
     cursor()
-    const y = 340 * E.out(seg(t, 300, 1200)) + 330 * E.out(seg(t, 1500, 2400)) + 420 * E.out(seg(t, 2700, 3800))
+    const y = 340 * E.out(seg(t, 300, 1200)) + 330 * E.out(seg(t, 1500, 2400)) - 260 * E.out(seg(t, 2900, 3700))
     setScroll(y)
+    const bar = 1 - E.inOut(seg(t, 320, 560)) + E.inOut(seg(t, 2920, 3160))       // down: away; up: back
+    for (const e of [$('.bar'), scrollEl.querySelector('.modes')]) { e.style.opacity = bar.toFixed(3); e.style.transform = `translateY(${(-6 * (1 - bar)).toFixed(2)}px)` }
   },
 }
 // The end of the chapter: you scroll on, the lower roller comes up under the last line and the sheet stops there; the
@@ -937,6 +957,15 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .finis .fl { font-size: 26px; color: var(--ink); opacity: .75 }
 .finis .fn { font-variant: small-caps; letter-spacing: .3em; font-size: 15px; margin-top: .4em; color: var(--ink) }
 .finis .fd { font: 12px system-ui, sans-serif; margin-top: .9em; letter-spacing: .02em }
+.flyleaf { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 11%; box-sizing: border-box; color: var(--ink) }
+.flyleaf .el { font-size: 13px; color: var(--meta); letter-spacing: .04em } .flyleaf .el i { color: var(--ink) }
+.flyleaf .tt { font-style: italic; font-size: 34px; line-height: 1.1; margin-top: 34px } .flyleaf .au { font-variant: small-caps; letter-spacing: .14em; font-size: 15px; color: var(--meta); margin-top: 8px }
+.flyleaf .ru { width: 64px; height: 1px; background: currentColor; opacity: .3; margin: 26px 0 20px }
+.flyleaf .ri { font-variant: small-caps; letter-spacing: .2em; font-size: 13px; color: var(--meta); margin-bottom: 12px }
+.flyleaf .ed { width: 100%; max-width: 21em; text-align: left; padding: 12px 16px 13px; margin-top: 10px; border: 1px solid rgba(60,45,20,.22); border-radius: 3px; position: relative }
+.flyleaf .ed .en { font-size: 18px; font-weight: 500 } .flyleaf .ed .eq { font-style: italic; font-size: 15px; line-height: 1.35; color: var(--meta); margin-top: 3px }
+.flyleaf .ed.on { border-color: rgba(31,74,92,.75); box-shadow: inset 3px 0 0 #1f4a5c }
+.flyleaf .both { font-size: 15px; font-style: italic; color: var(--meta); margin-top: 16px; border-bottom: 1px solid rgba(60,45,20,.25); padding-bottom: 1px }
 .exlibris { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 12%; box-sizing: border-box; color: var(--ink) }
 .exlibris .orn { font-size: 30px; opacity: .55; margin-bottom: 18px }
 .exlibris .el { font-variant: small-caps; letter-spacing: .32em; font-size: 15px; color: var(--meta) }

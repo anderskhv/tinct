@@ -1,7 +1,7 @@
 # Leather book: opening, Book and Scroll modes, phone and iPad — build proposal
 
-Design proposal, 16 December 2026. Owner decisions from Anders on the same day are marked **Ruled**; open items are
-in "Questions" at the end and must not be decided by the coding agent. Visual reference: `proposal.html` in this folder
+Design proposal, 16 December 2026. Owner decisions from Anders on the same day are listed under "Rulings"; his
+answers to the follow-up questions are under "Settled" at the end. Nothing here is left for the coding agent to decide. Visual reference: `proposal.html` in this folder
 (videos you can step frame by frame). Working reference code: `delight.js` (each animation is a pure function of time,
 `frame(t)`; run with `python3 -m http.server 8765` from `docs/design/leather-book-2026-12-11/` and open
 `/delight/index.html?covers=inset&play=fromlib&v=after`, or use `capture.cjs`).
@@ -22,6 +22,7 @@ This is not a release task by itself. Build it as separate PRs in the order belo
 6. **iPad upright = the phone reader** (no board, no book), at iPad sizes. **iPad sideways = Book mode** (the leather
    book). This replaces the 4 November 2026 ruling that an upright iPad reads the Margin reader.
 7. **Setting names**: "Two-page" becomes **Book**, "Margin" becomes **Scroll**.
+8. **The flyleaf is where the reader picks the edition** (Book mode, first opening). See "The flyleaf" below.
 
 ## Layout by device
 
@@ -31,7 +32,7 @@ This is not a release task by itself. Build it as separate PRs in the order belo
 | iPad sideways | Book | Scroll, Compare | `defaultDesktopReaderLayout`: already `two-page` |
 | iPad upright | phone reader | — | `readsMarginOnHandheld` returns false for `ipad-portrait`; the phone surface gets iPad type sizes |
 | Phone upright | phone reader | Compare (as today) | unchanged |
-| Phone sideways | today: Margin | see Question 1 | unchanged until answered |
+| Phone sideways | Scroll (today's Margin reader) | as today | unchanged (Anders, 16 Dec: keep current behaviour) |
 
 Files: `app/src/lab/labDesktopLayout.ts` (`readsMarginOnHandheld`, `HANDHELD_MARGIN_MIN_WIDTH`, `marginReaderRoom`,
 the doc comments that cite 4 Nov) and `app/src/lab/labDesktopLayout.test.ts` (the test "reads the Margin reader on a
@@ -52,7 +53,8 @@ in `media/p/ipad-up.jpg` is the phone reader rendered at 547 px and scaled 1.5×
 - Keep the stored ids (`two-page`, `margin`) and `?view=` values: no migration, nobody's choice is lost. Accept
   `?view=book` and `?view=scroll` as aliases.
 - English only (Danish strings are out of scope; leave them).
-- Do not rename `sheet.themeBook` or `sheet.bookScroll` until Questions 2 and 3 are answered.
+- `sheet.themeBook`: "Book" → **"Paper"** (the theme; so the sheet has one "Book").
+- `sheet.bookScroll`: "Whole-book scroll" → **"Continue into the next chapter"**.
 
 ## 1. Covers on the shelf (all sizes)
 
@@ -83,9 +85,9 @@ Reference: `S.fromlib` (variant `after`), `S.open`, `place()`. Timeline in ms fr
 | 1440–1520 | the reader's closed book fades up under the flying one | linear |
 | 1520–1660 | the flying book fades off (same cover, same rect: only the shadow changes) | linear |
 | 1670–2870 | the board swings open on its hinge as the book glides to centre (W/4) | inOut |
-| 2870–3970 | endpaper (left) and flyleaf (right) at rest | — |
-| 3970–4690 | flyleaf turns (the existing 720 ms page turn) | turn `(.36,.02,.2,1)` |
-| 4690– | endpaper \| first text page | — |
+| 2870– | endpaper (left) and flyleaf (right) at rest: the edition choice; waits for the reader (the video clicks at 4020) | — |
+| click + 350 | the chosen edition is marked; then the flyleaf turns (the existing 720 ms page turn) | turn `(.36,.02,.2,1)` |
+| after the turn | endpaper \| first text page, in the chosen edition | — |
 
 The flying book is a CSS 3D box (`.flywrap` > `.flybook`), built so that:
 
@@ -102,6 +104,22 @@ The flying book is a CSS 3D box (`.flywrap` > `.flybook`), built so that:
   the turn: brightness 1 − .45·sin|rot|.
 - The drop shadow goes on the wrapper, never on the preserve-3d element (a filter there flattens the 3D).
 - The shelf shows the hardcovers; the lifted card leaves its slot empty.
+
+**The flyleaf** (`flyleafHTML()`, `media/p/flyleaf.jpg`), centred on the right page:
+
+- "Ex libris · *name*" (13 px, meta colour; the name in ink italic). Signed-out readers: leave the line out.
+- The title (italic, 34 px) and author (small caps, letter-spacing .14em), a 64 px rule.
+- "Read it in" (small caps), then one block per edition the book has, max width 21em, 1 px border, radius 3:
+  the edition's name (18 px) and the book's opening line in that edition (italic 15 px, meta colour), cut with "…".
+  Order: the default edition first. For Romeo and Juliet: Modern English ("In beautiful Verona, where our story
+  takes place, two families of equal standing …") and Shakespeare's original ("Two households, both alike in dignity,
+  / In fair Verona, where we lay our scene …"). Take the lines from the editions' first paragraph, not hand-written.
+- "Or both, side by side" (italic, underlined) opens Compare with the default pair.
+- Clicking an edition: the block takes a teal border and a 3 px teal bar on its left; 350 ms later the flyleaf turns
+  and the first page is in that edition. Keyboard: the blocks are buttons; Enter chooses.
+- Shown only on a first opening (no saved place). Coming back opens at your page with no flyleaf. The edition can
+  still be changed from the top bar.
+- The reading angle is not on the flyleaf.
 
 **Endpapers** (`marble()`, `endpaperURL()`): twice domain-warped fbm noise, palette from the binding's top colour:
 dark (×.78) → colour → tint (×.55 + 64) → cream → gold vein → cream → tint → colour → dark. The pastedown is laid on
@@ -128,6 +146,10 @@ Reference: `buildScroll`, `placeEnd`, `S.fromlib.scrollFrame`, `S.scrollend`.
   about 190 px above the bottom of the screen (150 px of space after the end line), and the next chapter's name
   ("Act 1, Scene 5 · A Hall in Capulet's House →") sits 30 px below the roller.
 - Both rollers' grain moves with scrollTop, so they appear to turn.
+- **Top bar while reading** (Anders, 16 Dec): once you scroll, the top roller stays where it is. The top bar (title
+  line and the Book/Scroll switch) fades out and rises 6 px over 240 ms when you scroll down, and comes back over
+  240 ms as soon as you scroll up (any upward movement, not only at the top). Reference: `S.scrollread`,
+  `media/p/scroll-read.mp4`.
 - Opening from the library (`scroll` variant): flight as above to a 300 × 420 book at the top of the sheet;
   1250–1640 it tips back (rotateX 0 → 86°, origin at its top edge) onto the top roller's axis; 1540–1640 the rollers
   appear; 1600–1820 both rollers and the sheet grow from the book's width to full width (scaleX); **1760–2900 the lower
@@ -170,20 +192,16 @@ may appear in any frame:
 
 Compare against `media/p/*.mp4` frame by frame (same timings).
 
-## Questions (for Anders; do not decide in code)
+## Settled (Anders, 16 Dec 2026)
 
-1. **Phone held sideways** opens the Margin reader today (now Scroll). Recommend: the phone reader sideways too, no
-   scroll mode on any phone.
-2. **Two "Book" labels**: the Theme row has a theme called "Book" (`sheet.themeBook`). Recommend renaming that theme
-   "Paper".
-3. **"Whole-book scroll"** (`sheet.bookScroll`) would sit beside a layout called Scroll. Recommend "Continue into the
-   next chapter".
-4. **Title page**: the new reader's first opening puts the title page opposite chapter 1 (S6 'land'); here the
-   endpaper faces it. Recommend: the flyleaf carries the title, author and your reading angle (it becomes the title
-   page), and the endpaper faces chapter 1 after it turns.
+1. Phone held sideways keeps today's behaviour (the margin reader, now named Scroll).
+2. The theme called "Book" becomes "Paper".
+3. "Whole-book scroll" becomes "Continue into the next chapter".
+4. The flyleaf is the title page and the edition choice (Book mode). The phone and an upright iPad keep today's
+   phone reader unchanged, including how the edition is chosen there.
 
 ## Media (`media/p/`)
 
-`lib-book.mp4` (forest), `lib-book-navy.mp4`, `lib-scroll.mp4`, `scroll-end.mp4`, `phone-open.mp4` (390 × 844 at
+`lib-book.mp4` (forest), `lib-book-navy.mp4`, `lib-scroll.mp4`, `scroll-read.mp4`, `scroll-end.mp4`, `phone-open.mp4` (390 × 844 at
 1.385), stills `closed-*.jpg`, `endpaper-*.jpg`, `first-*.jpg` for the six leathers, `ipad-up(-today).jpg`,
 `ipad-side(-today).jpg`, `phone-today.jpg`, `scroll-reading.jpg`. Desktop videos are 1440 × 900 at .75 (1080 × 676).
