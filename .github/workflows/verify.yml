@@ -680,6 +680,12 @@ jobs:
       - name: Own books' whole-book primer (EPUB, pasted text, PDF; made through the stubbed primer route, kept, reopened)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-own-book-primer.mjs
+      # Production bug, Anders 16 Dec 2026 ("asking a follow-up on a primer does nothing just clears the text field"): a
+      # follow-up in a chapter's Primer or Summary, the whole book's Primer and Catch me up is asked once, about the
+      # chapter, with what the card showed, and the question and its streamed answer show in the card (three layouts).
+      - name: Primer, Summary and Catch me up follow-ups answer in their card (spread, margin reader, phone)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-primer-followup.mjs
       - name: S4 chat and Talk keep the place (C1-C4; spread, margin reader, phone)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-chat-talk-place.mjs

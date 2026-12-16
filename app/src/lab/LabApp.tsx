@@ -8710,13 +8710,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Primer, Recap, Summarize and Catch me up end with the follow-up field too (iPhone feedback, 21 Oct 2026), as a
   // margin card or as the phone's sheet: a follow-up joins the chat's conversation with what the card showed kept
   // first (as Chat from the card did); Talk starts the voice conversation about it.
+  // Where the card draws only its own conversation's turns (the margin reader's cards and every new-reader card,
+  // phoneCardTurns), the follow-up and what the card showed go under that conversation, `mc_react_<openedAt>`: sent
+  // under none, the question was asked and answered but never drawn (Primer follow-up, Anders 16 Dec 2026).
   const pillCardKeptRef = useRef<string | null>(null)
-  const pillCardFollow = (key: string, keep: () => boolean, talk: () => void) => (
+  const pillCardConversation = (openedAt: number) => continuousReader || nrAiRef.current ? `mc_react_${openedAt}` : undefined
+  const pillCardFollow = (key: string, keep: (conversationId?: string) => boolean, talk: () => void, openedAt?: number) => (
     <PhoneFollowField draft={draftStore} onChange={text => { dictation.stop(); setDraft(text) }}
       onSend={question => {
-        if (pillCardKeptRef.current !== key && keep()) pillCardKeptRef.current = key
+        const conversationId = openedAt == null ? undefined : pillCardConversation(openedAt)
+        if (pillCardKeptRef.current !== key && keep(conversationId)) pillCardKeptRef.current = key
         dictation.stop()
-        void ask.sendTyped(question, undefined, undefined, { onAccepted: () => setDraft('') })
+        void ask.sendTyped(question, undefined, undefined, { ...(conversationId ? { conversationId } : {}), onAccepted: () => setDraft('') })
       }}
       onMic={handleMic} micOn={dictation.state !== 'idle'} onTalk={() => { dictation.stop(); talk() }} inputRef={phoneFieldRef} disabled={ask.typedLoading} />
   )
@@ -9201,8 +9206,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const catchUpOpenedAt = useMemo(() => Date.now(), [catchUpShown])
   const catchUpFollowProps = {
     follow: (shown: () => string) => pillCardFollow(`catchup:${catchUpOpenedAt}`,
-      () => { const text = shown(); if (!text) return false; ask.keepExplanation(CATCH_UP_TITLE, text, Math.max(0, placeRef.current.paragraphIndex), { bookId: book.bookId || 'bible', chapterNumber: book.chapterNumber }); return true },
-      () => continueCatchUp('talk', shown())),
+      conversationId => { const text = shown(); if (!text) return false; ask.keepExplanation(CATCH_UP_TITLE, text, Math.max(0, placeRef.current.paragraphIndex), { bookId: book.bookId || 'bible', chapterNumber: book.chapterNumber }, conversationId); return true },
+      () => continueCatchUp('talk', shown()), catchUpOpenedAt),
     thread: pillCardThread(catchUpOpenedAt),
   }
 
@@ -10549,13 +10554,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onChange={text => { dictation.stop(); setDraft(text) }}
           onSend={question => {
             const key = `catchup:${catchUpOpenedAt}`
+            const conversationId = `mc_react_${catchUpOpenedAt}`
             const text = shown()
-            if (pillCardKeptRef.current !== key && text) { ask.keepExplanation(CATCH_UP_TITLE, text, Math.max(0, placeRef.current.paragraphIndex), { bookId: book.bookId || 'bible', chapterNumber: book.chapterNumber }); pillCardKeptRef.current = key }
+            if (pillCardKeptRef.current !== key && text) { ask.keepExplanation(CATCH_UP_TITLE, text, Math.max(0, placeRef.current.paragraphIndex), { bookId: book.bookId || 'bible', chapterNumber: book.chapterNumber }, conversationId); pillCardKeptRef.current = key }
             dictation.stop()
-            void ask.sendTyped(question, undefined, undefined, { onAccepted: () => setDraft('') })
+            void ask.sendTyped(question, undefined, undefined, { conversationId, onAccepted: () => setDraft('') })
           }}
           onMic={handleMic} micOn={dictation.state !== 'idle'}
           onTalk={() => { dictation.stop(); continueCatchUp('talk', shown()) }} disabled={ask.typedLoading} />}</WithDraft>}
+        thread={pillCardThread(catchUpOpenedAt)}
       />}
       {!frontispieceVisible && superSheet === 'catchup' && !continuousReader && !userBook && !book.chaptersProvisional && !nrAi && (
         // Read-only over the reader: it takes the place once, at open, and never writes one.
@@ -10578,10 +10585,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         // The whole book's Primer or Summary (start actions): a card over the page, which it never moves.
         const title = book.bookTitle || 'This book'
         const name = bookAction.kind === 'primer' ? BOOK_PRIMER_TITLE : BOOK_SUMMARY_TITLE
-        const keep = (text: string) => { if (!text) return false; ask.keepExplanation(`${name} · ${title}`, text, Math.max(0, placeRef.current.paragraphIndex), { bookId: book.bookId || 'bible', chapterNumber: book.chapterNumber }); return true }
+        const keep = (text: string, conversationId?: string) => { if (!text) return false; ask.keepExplanation(`${name} · ${title}`, text, Math.max(0, placeRef.current.paragraphIndex), { bookId: book.bookId || 'bible', chapterNumber: book.chapterNumber }, conversationId); return true }
         const shownName = ui(bookAction.kind === 'primer' ? 'card.primer' : 'card.summary')
         const phoneFollow = showPhoneChrome ? {
-          follow: (shown: () => string) => pillCardFollow(`book:${bookAction.openedAt}`, () => keep(shown()), () => continueCatchUp('talk', shown())),
+          follow: (shown: () => string) => pillCardFollow(`book:${bookAction.openedAt}`, conversationId => keep(shown(), conversationId), () => continueCatchUp('talk', shown()), bookAction.openedAt),
           thread: pillCardThread(bookAction.openedAt),
         } : {}
         const close = () => setBookAction(null)
@@ -10609,8 +10616,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           card={marginPhone}
           {...(showPhoneChrome ? {
             follow: (beats: ChapterNotesBeat[] | null) => pillCardFollow(`notes:${notesOpenedAt}`,
-              () => { if (!beats) return false; ask.keepExplanation(chapterNotes.title, chapterNotesText(chapterNotes.title, beats), Math.max(0, placeRef.current.paragraphIndex), { bookId: chapterNotes.request.bookId, chapterNumber: chapterNotes.request.chapterNumber || book.chapterNumber }); return true },
-              () => continueChapterNotes('talk', chapterNotes.title, beats)),
+              conversationId => { if (!beats) return false; ask.keepExplanation(chapterNotes.title, chapterNotesText(chapterNotes.title, beats), Math.max(0, placeRef.current.paragraphIndex), { bookId: chapterNotes.request.bookId, chapterNumber: chapterNotes.request.chapterNumber || book.chapterNumber }, conversationId); return true },
+              () => continueChapterNotes('talk', chapterNotes.title, beats), notesOpenedAt),
             thread: pillCardThread(notesOpenedAt),
           } : {})}
         />
@@ -10646,13 +10653,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         field={beats => <WithDraft store={draftStore}>{draft => <nrAi.NrAskField big={nrLayout === 'phone'} value={draft}
           onChange={text => { dictation.stop(); setDraft(text) }}
           onSend={question => {
+            // The card draws its own conversation (pillCardThread): the follow-up is asked under it, with the beats kept first.
             const key = `notes:${notesOpenedAt}`
+            const conversationId = `mc_react_${notesOpenedAt}`
             if (pillCardKeptRef.current !== key && beats) {
-              ask.keepExplanation(chapterNotes.title, chapterNotesText(chapterNotes.title, beats), Math.max(0, placeRef.current.paragraphIndex), { bookId: chapterNotes.request.bookId, chapterNumber: chapterNotes.request.chapterNumber || book.chapterNumber })
+              ask.keepExplanation(chapterNotes.title, chapterNotesText(chapterNotes.title, beats), Math.max(0, placeRef.current.paragraphIndex), { bookId: chapterNotes.request.bookId, chapterNumber: chapterNotes.request.chapterNumber || book.chapterNumber }, conversationId)
               pillCardKeptRef.current = key
             }
             dictation.stop()
-            void ask.sendTyped(question, undefined, undefined, { onAccepted: () => setDraft('') })
+            void ask.sendTyped(question, undefined, undefined, { conversationId, onAccepted: () => setDraft('') })
           }}
           onMic={handleMic} micOn={dictation.state !== 'idle'}
           onTalk={() => { dictation.stop(); continueChapterNotes('talk', chapterNotes.title, beats) }}
