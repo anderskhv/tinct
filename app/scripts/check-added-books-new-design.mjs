@@ -10,7 +10,7 @@
  *    spread (1440 × 900, 2×) and the phone (390 × 844, 3×), each with the record R2 has today and the corrected record of
  *    the treatment package's r2/ copies (its upload is Anders's decision, so both must draw). The title page shows the
  *    author's byline, the edition pill (translator or Original, and a year where the record has a true one), the
- *    difficulty, and the whole-book line with its Primer, whose card lists the People.
+ *    difficulty, and the whole-book line with its Primer and its Character gallery, which lists the People (step 3).
  *
  * Fixtures stand in for R2: the records are the treatment package's r2/<id>.meta-book-entry.json (corrected) and the
  * same with edition-credits.json's `was` values (today's), the editions the treatment package's editions/. No request
@@ -190,16 +190,36 @@ for (const book of BOOKS) for (const surface of ['spread', 'phone']) for (const 
     check(`${tag}: the difficulty is ${rating}`, seen.difficulty === `Difficulty ${DOTS[rating]}/5`, String(seen.difficulty))
     check(`${tag}: the whole-book line offers the Primer`, seen.line && seen.primer, JSON.stringify(seen))
     if (seen.primer) {
-      await title.locator('[data-testid="nr-primer-line-primer"]').click()
-      const people = page.locator('.lab-book-primer-people li')
-      await people.first().waitFor({ state: 'visible', timeout: 15000 }).catch(() => {})
-      await page.waitForTimeout(300)
-      const names = await people.evaluateAll(items => items.map(item => item.querySelector('strong')?.textContent?.trim()))
+      // Leather book step 3 (Anders, 16 Dec 2026): the Primer is the introduction and the book's structure; its People
+      // are the Character gallery, the whole-book line's second link (release 2 integration).
       const wanted = (primer.people ?? []).map(person => person.name)
-      const opening = await page.locator('.lab-book-primer-people').evaluate(node => node.closest('[data-testid], section, aside, div')?.parentElement?.textContent ?? '').catch(() => '')
-      check(`${tag}: the Primer opens with its People (${wanted.length})`, wanted.length > 0 && JSON.stringify(names) === JSON.stringify(wanted), JSON.stringify(names))
+      await title.locator('[data-testid="nr-primer-line-primer"]').click()
+      const body = page.locator('[data-testid="lab-book-primer-body"]').first()
+      await body.locator('.lab-book-primer-opening').waitFor({ state: 'visible', timeout: 15000 }).catch(() => {})
+      await page.waitForTimeout(300)
+      const opening = await body.textContent().catch(() => '')
       check(`${tag}: the Primer is the reviewed one`, opening.includes(primer.opening.slice(0, 60)))
       await page.screenshot({ path: path.join(OUT, `${book.kind}-${surface}-${which}-primer.png`) })
+      await page.keyboard.press('Escape')
+      await body.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {})
+      await page.waitForTimeout(400)
+      const gallery = page.locator('[data-testid="nr-title-page"] [data-testid="nr-primer-line-characters"]').first()
+      if (!await gallery.isVisible().catch(() => false)) {
+        // Escape put the reader on the book's first page: back to its title page.
+        await page.keyboard.press('ArrowLeft').catch(() => {})
+        await gallery.waitFor({ state: 'visible', timeout: 8000 }).catch(() => {})
+      }
+      const galleryShown = await gallery.isVisible().catch(() => false)
+      check(`${tag}: the whole-book line offers the Character gallery`, galleryShown)
+      if (galleryShown) {
+        await gallery.click()
+        const people = page.locator('[data-testid="lab-book-characters"] li')
+        await people.first().waitFor({ state: 'visible', timeout: 15000 }).catch(() => {})
+        await page.waitForTimeout(300)
+        const names = await people.evaluateAll(items => items.map(item => item.querySelector('strong')?.textContent?.trim()))
+        check(`${tag}: the Character gallery lists its People (${wanted.length})`, wanted.length > 0 && JSON.stringify(names) === JSON.stringify(wanted), JSON.stringify(names))
+        await page.screenshot({ path: path.join(OUT, `${book.kind}-${surface}-${which}-characters.png`) })
+      }
     }
     const outside = apiCalls.filter(p => p !== `/api/public-books/${book.id}` && /chat|assistant|chapter-notes|primer|summary|catch-up|narration\/ensure|voice-session|explain/.test(p))
     check(`${tag}: no AI request`, !outside.length, outside.join(', '))

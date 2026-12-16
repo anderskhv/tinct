@@ -733,7 +733,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // (Anders, 4 Nov 2026; labDesktopLayout.readsMarginOnHandheld). Read at
   // mount from the same inputs as the layout below, then on every resize.
   const handheldMarginFor = (device: DesktopLayoutDevice, layout: DesktopReaderLayout, phoneCompare: boolean) =>
-    sharedReader && !userBook && layoutOverride === null && readsMarginOnHandheld(device, layout, phoneCompare)
+    sharedReader && !userBook && layoutOverride === null && readsMarginOnHandheld(device, layout, phoneCompare, newReader)
   const [initialHandheldMargin] = useState(() => {
     if (typeof window === 'undefined' || !sharedReader || userBook || layoutOverride !== null) return false
     const bookId = book.bookId || 'bible'
@@ -9296,7 +9296,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     desktopMarginEntries.push({ id, label: `${ui(kind === 'primer' ? 'card.primer' : kind === 'characters' ? 'card.characters' : 'card.summary')} · ${title}`, source: bookStartSource, order: bookCardBand + (kind === 'primer' ? -9 : kind === 'characters' ? -8.5 : -8), free: true,
       open: desktopOpenId === id, preview: desktopBookPreviews[kind], onToggle: () => toggleMargin(id), onDelete: close,
       content: kind === 'primer' || kind === 'characters'
-        ? <LabBookPrimerSheet embedded view={kind} bookId={book.bookId || 'bible'} bookTitle={title} language={replyCode} onClose={() => setDesktopOpenId(null)} follow={follow} onReady={text => setDesktopBookPreviews(current => current[kind] === text ? current : { ...current, [kind]: text })} />
+        ? <LabBookPrimerSheet embedded view={kind} peopleInPrimer={!nr} bookId={book.bookId || 'bible'} bookTitle={title} language={replyCode} onClose={() => setDesktopOpenId(null)} follow={follow} onReady={text => setDesktopBookPreviews(current => current[kind] === text ? current : { ...current, [kind]: text })} />
         : userBook
           ? <LabOwnCatchUpSheet embedded wholeBook bookHex={userBook.hex} bookTitle={book.bookTitle} chapters={userBook.edition.chapters} chapterNumber={book.chapterNumber} paragraphIndex={0} completed readToken={ownCatchUpToken}
               onClose={() => setDesktopOpenId(null)} onChat={text => continueCatchUp('chat', text)} onTalk={text => continueCatchUp('talk', text)} follow={follow}
@@ -10922,7 +10922,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           thread: pillCardThread(bookAction.openedAt),
         } : {}
         const close = () => setBookAction(null)
-        if (bookAction.kind === 'primer' || bookAction.kind === 'characters') return <LabBookPrimerSheet key={bookAction.openedAt} view={bookAction.kind} bookId={book.bookId || 'bible'} bookTitle={title} language={replyCode} onClose={close}
+        if (bookAction.kind === 'primer' || bookAction.kind === 'characters') return <LabBookPrimerSheet key={bookAction.openedAt} view={bookAction.kind} peopleInPrimer={!nr} bookId={book.bookId || 'bible'} bookTitle={title} language={replyCode} onClose={close}
           card={marginPhone ? { label: `${shownName} · ${title}` } : undefined} {...phoneFollow} />
         if (userBook) return <LabOwnCatchUpSheet key={bookAction.openedAt} wholeBook bookHex={userBook.hex} bookTitle={book.bookTitle} chapters={userBook.edition.chapters}
           chapterNumber={book.chapterNumber} paragraphIndex={0} completed readToken={ownCatchUpToken} onClose={close}

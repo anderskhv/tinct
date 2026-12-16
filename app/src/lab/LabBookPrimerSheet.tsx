@@ -78,8 +78,13 @@ export function bookCharactersText(title: string, data: BookPrimerData): string 
   return [`${title}`, ...data.people.map(person => `${person.name}${person.role ? ` (${person.role})` : ''}${person.text ? `: ${person.text}` : ''}`)].join('\n\n')
 }
 
-export function LabBookPrimerSheet({ bookId, bookTitle, language = 'en', card, embedded = false, view = 'primer', onClose, follow, thread, onReady }: {
+export function LabBookPrimerSheet({ bookId, bookTitle, language = 'en', card, embedded = false, view = 'primer', peopleInPrimer = false, onClose, follow, thread, onReady }: {
   bookId: string
+  /**
+   * The old reader (frozen in this release) keeps the people at the foot of the Primer, as before 16 Dec 2026: it has no
+   * Character gallery to open them from. The new reader leaves them to the gallery.
+   */
+  peopleInPrimer?: boolean
   /**
    * 'primer': the introduction and how the book unfolds (the whole-book Primer); 'characters': the book's people, the
    * Character gallery. Since 16 Dec 2026 the people are the gallery's, not the Primer's (Anders, leather book).
@@ -129,6 +134,12 @@ export function LabBookPrimerSheet({ bookId, bookTitle, language = 'en', card, e
             {data.structure.length > 0 && <ol className="lab-book-primer-parts">
               {data.structure.map(row => <li key={row.title}><h3>{row.title}</h3><p>{row.text}</p></li>)}
             </ol>}
+            {peopleInPrimer && data.people.length > 0 && <>
+              <h3 className="lab-book-primer-head">{t('card.people')}</h3>
+              <ul className="lab-book-primer-people">
+                {data.people.map(person => <li key={person.name}><strong>{person.name}</strong>{person.role ? ` · ${person.role}` : ''}</li>)}
+              </ul>
+            </>}
           </>}
       {thread}
     </div>

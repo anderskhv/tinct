@@ -115,6 +115,10 @@ it('reads the Margin reader on a phone sideways, and nowhere else the phone read
   // 16 Dec 2026 ruling: iPad upright = the phone reader, at every iPad width.
   expect(readsMarginOnHandheld(devices.ipadPortrait, 'margin')).toBe(false)
   for (const width of [768, 834, 1024]) expect(readsMarginOnHandheld({ ...devices.ipadPortrait, width }, 'margin')).toBe(false)
+  // The old reader (frozen in release 2) keeps the 4 Nov 2026 rule: an iPad upright reads its Margin reader.
+  for (const width of [768, 834, 1024]) expect(readsMarginOnHandheld({ ...devices.ipadPortrait, width }, 'margin', false, false)).toBe(true)
+  expect(readsMarginOnHandheld({ ...devices.ipadPortrait, width: 700 }, 'margin', false, false)).toBe(false)
+  expect(readsMarginOnHandheld(devices.ipadPortrait, 'two-page', false, false)).toBe(false)
   for (const width of [932, 915]) expect(readsMarginOnHandheld({ ...devices.phoneLandscape, width }, 'margin')).toBe(true)
   // A phone upright keeps the phone reader; the desktop and an iPad in landscape are the desktop surface already.
   expect(readsMarginOnHandheld(devices.phonePortrait, 'margin')).toBe(false)

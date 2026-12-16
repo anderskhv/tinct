@@ -368,7 +368,7 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
                   <p className="lab-v2-group-label">{t('sheet.layout')}</p>
                   <div className="lab-v2-group">
                     {readerLayout
-                      ? (['two-page', 'margin', ...(readerLayout.compareAvailable ? ['compare' as const] : [])] as const).map(layout => (
+                      ? (['margin', 'two-page', ...(readerLayout.compareAvailable ? ['compare' as const] : [])] as const).map(layout => (
                         <button type="button" key={layout} className="lab-v2-edition-option"
                           data-testid={`lab-v2-layout-${layout}`} aria-pressed={readerLayout.active === layout}
                           onClick={() => readerLayout.onChoose(layout)}>

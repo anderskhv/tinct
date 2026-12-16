@@ -102,7 +102,7 @@ export function defaultDesktopReaderLayout(device: DesktopLayoutDevice = desktop
  * The narrowest window a phone sideways reads the Margin reader in: an iPhone
  * mini sideways (780 CSS px) and up. A smaller phone sideways keeps the phone reader.
  */
-const HANDHELD_MARGIN_MIN_WIDTH = { 'phone-landscape': 740 } as const
+const HANDHELD_MARGIN_MIN_WIDTH = { 'phone-landscape': 740, 'ipad-portrait': 740 } as const
 
 /**
  * Whether a handheld whose own surface is the phone reader reads the Margin
@@ -111,11 +111,12 @@ const HANDHELD_MARGIN_MIN_WIDTH = { 'phone-landscape': 740 } as const
  * reader (Anders, 16 Dec 2026, leather-book ruling 6: "iPad upright = the phone
  * reader"; replaces the 4 Nov ruling that it reads the Margin reader). A reader
  * who chose Two-page or Compare for the book (or Compare on the phone) keeps the
- * phone reader there, as before.
+ * phone reader there, as before. The old reader (`newReader` false, frozen in this release) keeps the 4 Nov ruling:
+ * an iPad upright (744 px and up) reads its Margin reader.
  */
-export function readsMarginOnHandheld(device: DesktopLayoutDevice, layout: DesktopReaderLayout, phoneCompare = false): boolean {
+export function readsMarginOnHandheld(device: DesktopLayoutDevice, layout: DesktopReaderLayout, phoneCompare = false, newReader = true): boolean {
   const deviceClass = readerDeviceClass(device)
-  if (deviceClass !== 'phone-landscape') return false
+  if (deviceClass !== 'phone-landscape' && (newReader || deviceClass !== 'ipad-portrait')) return false
   if (typeof device.width === 'number' && device.width < HANDHELD_MARGIN_MIN_WIDTH[deviceClass]) return false
   return layout === 'margin' && !phoneCompare
 }
