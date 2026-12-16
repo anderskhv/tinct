@@ -1,3 +1,19 @@
+# STATUS 4b (16 Dec 22:45 UTC): COMPLETE, pushed to claude/delight-4b-opening-wiring (#1123)
+- Reader: Book mode opening on the spread (closed book on the room, board swing + glide, marbled endpaper | title page on the right,
+  flyleaf turn onto blank | ch 1, paging back over the endpaper, direct link from t=0, after a flight from t=450, rest on reload, resize
+  rebuild); returning reader flown from the shelf: board opens onto its page; quiet bar on arrival; plate progress 0.
+- Library (switch on, desktop pointer): leather inset shelf covers, flight for first opening and return (library_2/leather-book.js).
+- Code: delight/{edges,bookOpening,readerOpening,flyController}.ts lazy; opening/flyTrigger.ts (in the opening chunk) is LabApp's only
+  entry: nrOpening.fly(nrDelight, land), flyForward(), flyBack(). LabApp index chunk +170 B gz. V2 118.9 KB (base 118.3): opening chunk
+  +325 B (flyTrigger), new-reader CSS +130 B, NrSpreadBook +32 B.
+- Checks: vitest 867 files pass; opening 95/95 (updated for Book mode + step 3 ruling); place 120/120; chapter-turn, spread-bible,
+  default-layouts, leather gates, off all pass; S1 26/28: V4 fails identically on the base under this machine's load. compare S1/boot
+  fail on the base too (base S1: 3 pass, 10 fail).
+- Evidence: scratchpad/delight/sheets/*.png (ref row above app row), parity-open/RESULTS*.txt, stills/, retdiff/, webkit/, live/.
+- Not done / for Anders: iPad sideways has no plate, so it keeps the old landing; Bible first opening flies, then fades onto its page (no
+  board); production paper tone +6/255 and the room's lamp differ from the reference plate; the whole-book line shows only once a reader
+  has used selection actions (production rule), while the design shows it always.
+
 # Leather book build: handoff (16 Dec 2026)
 
 Worktree: /home/user/tinct/.claude/worktrees/agent-a3f58ffe6269577fa (now on claude/delight-4-book-opening, clean).
@@ -130,3 +146,11 @@ angle), so it does not depend on `backface-visibility`; `FlyingBook` turns at mo
 - Target: step complete by 03:30 UTC. Whatever can't be ready ships behind the new reader flag with a fallback that skips
   the animation; list what is missing.
 - Flag: the new design stays behind the test link (`?newReader=1&sharedReader=1`); not on for everyone (Anders).
+
+## Step 5 (Scroll) — 22:35 UTC, PR #1138 (draft, on #1123)
+Shared-file edits, all small: `delight/clock.ts` + `register(name, anim)` (manual-clock-only registration, no frame);
+`opening/openingRun.ts` one line after `let mode` (sheet + leather → 'settle'; the reader unrolls); `core/NrHeader.tsx`
+(scroll handler returns early under `data-nr-scroll`, a listener for `nr-scroll-bar`, thin line off in Scroll);
+`LabApp.tsx` one block after `nrFrontShown` (lazy `import('./newReader/delight/scrollMode')`). Animation names: `scroll-open`,
+`scroll-read`, `scroll-end`. If 4b adds the library flight for the scroll variant, hand off to the reader's `scroll-open` at
+1500–1540 ms (pass `from` rect to `mountScrollMode` to run the whole 0–3600 timeline instead).
