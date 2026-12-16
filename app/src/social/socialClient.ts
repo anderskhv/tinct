@@ -251,9 +251,9 @@ export function newBooksOpenInChosen(): boolean {
 /**
  * When Original English became the default edition for new books (Anders, 16 Dec 2026, PR #1112). Readers who
  * started before it keep Modern English as their default: "if we have existing users on modern english as their
- * default keep that as their default". Set to the day #1112 reaches production when it is merged.
+ * default keep that as their default". Release 2's deploy hour, rounded down (UTC).
  */
-export const ORIGINAL_DEFAULT_SINCE = Date.parse('2026-12-17T00:00:00Z')
+export const ORIGINAL_DEFAULT_SINCE = Date.parse('2026-12-16T23:00:00Z')
 
 export function accountBeforeOriginalDefault(createdAt: string | null | undefined): boolean {
   const created = Date.parse(createdAt ?? '')
