@@ -247,7 +247,6 @@ import { furtherPlaceLabel, furtherPlaceTarget, type FurtherPlace } from './labF
 import { isResumeListenCommand, resolveLabPlaybackSkip, type LabPlaybackSkip } from './labAsk'
 import { LabParagraphListen, LISTEN_OFFER_MS } from './LabParagraphListen'
 import { boxOnScreen, firstSentenceStartOnPage, firstSentenceStartOnScreen, sentenceStartTest, type ScreenWord, type SentenceStartTest } from './labListenFromHere'
-import { isChapterFirstReadingPage } from './labHearing'
 import { isPlayText, isPlayBook } from './labVerseLines'
 import { paragraphSetRagged } from './labParagraphStyle'
 import { adjacentPageIndex, applyPaintShrink, canUseLabPageBudget, chapterHearingPages, chapterPageSegments, chapterPageTail, clampedChapterProgress, cutPageTailTo, followOnReadingPage, growPageByFirstOmittedWord, growPageByWords, growPaintedPageIfSlack, labChapterPageStartPercent, labChapterProgress, labNavPageList, labPageBudgetFromMetrics, leftoverWordCount, listeningSentenceStart, pageAnchorOf, pageIndexForPlace, reflowAfterCut, restorePageIndexForAnchor, sameChapterPages, snapShrinkEndToSentence, spreadIndexForPlace, tokenizeHearingWords, type ChapterHearingPage } from './labHearing'
@@ -9587,8 +9586,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (openingOnRight && carriedEndingCurrent) return carriedEndingCurrent.folio
     return nrChapterOneOnRight ? bookPageEstimate.page - 1 : bookPageEstimate.page
   })()
-  const nrRightHasHead = nrChapterOneOnRight || (openingOnRight && !!carriedEndingCurrent) || !!nextChapterOpening
-  const nrLeftHasHead = !nrChapterOneOnRight && !(openingOnRight && carriedEndingCurrent) && isChapterFirstReadingPage(readingPage)
   // S7: the Bible names a psalm in the singular ("Psalm 23"; STATES.md F289, F292).
   const nrBibleLabel = (title: string) => nr && !privateBook && (book.bookId || 'bible') === 'bible' ? nr.bibleChapterLabel(title, ui) : title
   const nrChapterName = (title: string) => nr ? nr.runningHeadName(nrBibleLabel(title)) : title
@@ -9608,19 +9605,22 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The first landing is not veiled: it is the book's start, which the account cannot move back from (a later place
   // closes the landing, nrNoteLateMove), and nothing is written while it stands.
   const nrFindingShown = nrFinding && !(nrFront?.mode === 'land' && nrFront.fresh)
-  const nrRightRunningHead = nextChapterOpening || nrEndOnRight ? null : nrChapterName(book.chapterTitle)
   const nrSpreadLeaves = nr && (nrLayout === 'spread' || nrLayout === 'compare') && (!initialResolving || nrFinding) && nrLoadingChapter ? {
-    // A chapter on its way opens on the left-hand page (rule 5.3; ERRATA F272): its head there, bars on both pages.
-    left: { runningHead: null, folio: labPageFolio(nrLeftFolio) },
-    right: { runningHead: nrChapterName(nrLoadingChapter.title), folio: labPageFolio(nrLeftFolio + 1) },
+    // A chapter on its way opens on the left-hand page (rule 5.3; ERRATA F272): its head there, bars on both pages. No
+    // running heads, except Compare's edition labels (owner, Anders, 16 Dec 2026: "we should actually cut these top
+    // headers, except for compare mode where they are serving a purpose"; rule 5.1).
+    left: { runningHead: nrLayout === 'compare' ? nrCompareLabel(readerEditionKey) : null, folio: labPageFolio(nrLeftFolio) },
+    right: { runningHead: nrLayout === 'compare' ? nrCompareLabel(prefs.compareEdition) : null, folio: labPageFolio(nrLeftFolio + 1) },
   } : nr && nrLayout === 'compare' && (!initialResolving || nrFinding) ? {
     // Compare (S7, rule 16.1; F323-F325): each page labelled with its edition in the running head's place, on every
     // page, and the same folio at the foot of both pages (owner ruling 11 Dec 2026; it was one folio under the gutter).
     left: { runningHead: nrCompareLabel(readerEditionKey), folio: labPageFolio(nrLeftFolio) },
     right: { runningHead: nrCompareLabel(prefs.compareEdition), folio: labPageFolio(nrLeftFolio) },
   } : nr && nrLayout === 'spread' && (!initialResolving || nrFinding) ? {
-    left: { blank: nrChapterOneOnRight, runningHead: nrLeftHasHead ? null : nrBookTitle, folio: labPageFolio(nrLeftFolio) },
-    right: { runningHead: nrRightHasHead || nrHalfTitleNext ? null : nrRightRunningHead,
+    // No running heads on the spread (owner, Anders, 16 Dec 2026: "we should actually cut these top headers, except for
+    // compare mode where they are serving a purpose"): the book's title and the chapter stand in the top bar.
+    left: { blank: nrChapterOneOnRight, runningHead: null, folio: labPageFolio(nrLeftFolio) },
+    right: { runningHead: null,
       folio: openingOnRight || (desktopSpread && readingPages[readingPageIndex + 1]) || nextChapterOpening ? labPageFolio(nrLeftFolio + 1) : null },
   } : null
   // A page turn into another chapter (requestNrChapterTurn): only on the new spread, where NrLeafTurn stands.

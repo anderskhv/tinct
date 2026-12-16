@@ -46,26 +46,14 @@
    }
   },
   {
-   "name": "left running head [round 2: merged rulings]",
+   "name": "no running head on the left-hand page [owner ruling 16 Dec 2026: \"we should actually cut these top headers, except for compare mode\"]",
    "selector": "[data-testid=\"nr-running-head-left\"]",
-   "text": "introduction",
-   "box": {
-    "x": 64,
-    "y": 98.8,
-    "width": 656,
-    "height": 17
-   }
+   "count": 0
   },
   {
-   "name": "right running head [round 2: merged rulings]",
+   "name": "no running head on the right-hand page [owner ruling 16 Dec 2026: \"we should actually cut these top headers, except for compare mode\"]",
    "selector": "[data-testid=\"nr-running-head-right\"]",
-   "text": "introduction",
-   "box": {
-    "x": 720,
-    "y": 98.8,
-    "width": 656,
-    "height": 17
-   }
+   "count": 0
   },
   {
    "name": "left folio [round 2: merged rulings]",

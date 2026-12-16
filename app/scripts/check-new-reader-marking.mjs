@@ -252,7 +252,10 @@ for (const layout of LAYOUTS) {
   }
   await tryAt('the inner gutter (right page)', geo.pages.right.left + 12, geo.y)
   await tryAt('the inner gutter (left page)', geo.pages.left.right - 12, geo.y)
+  // The spread has no running head since 16 Dec 2026 (owner: "cut these top headers, except for compare mode"); the head
+  // margin where it stood still starts no note.
   if (geo.head) await tryAt('the running head', (geo.head.left + geo.head.right) / 2, (geo.head.top + geo.head.bottom) / 2)
+  else await tryAt('the head margin above the text block', (geo.text.left + geo.text.right) / 2, (geo.pages.right.top + geo.text.top) / 2)
   if (geo.folio) await tryAt('the folio', (geo.folio.left + geo.folio.right) / 2, (geo.folio.top + geo.folio.bottom) / 2)
   await tryAt('the outer margin below the text block (folio band)', x, geo.text.bottom + 14)
   await tryAt('the room beside the page', geo.pages.right.right + 6, geo.y)

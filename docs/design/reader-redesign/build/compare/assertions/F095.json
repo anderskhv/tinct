@@ -76,107 +76,95 @@
    }
   },
   {
-   "name": "the book [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "the book [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
    "selector": "[data-testid=\"nr-book\"]",
    "box": {
     "x": 64,
-    "y": 66,
+    "y": 78,
     "width": 1312,
-    "height": 792
+    "height": 786
    }
   },
   {
-   "name": "left page [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "left page [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
    "selector": "[data-testid=\"nr-page-left\"]",
    "box": {
     "x": 64,
-    "y": 66,
+    "y": 78,
     "width": 656,
-    "height": 792
+    "height": 786
    }
   },
   {
-   "name": "right page [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "right page [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
    "selector": "[data-testid=\"nr-page-right\"]",
    "box": {
     "x": 720,
-    "y": 66,
+    "y": 78,
     "width": 656,
-    "height": 792
+    "height": 786
    }
   },
   {
-   "name": "left running head [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "no running head on the left-hand page [owner ruling 16 Dec 2026: \"we should actually cut these top headers, except for compare mode\"]",
    "selector": "[data-testid=\"nr-running-head-left\"]",
-   "text": "moby-dick",
-   "box": {
-    "x": 64,
-    "y": 87.8,
-    "width": 656,
-    "height": 17
-   }
+   "count": 0
   },
   {
-   "name": "right running head [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "no running head on the right-hand page [owner ruling 16 Dec 2026: \"we should actually cut these top headers, except for compare mode\"]",
    "selector": "[data-testid=\"nr-running-head-right\"]",
-   "text": "loomings",
-   "box": {
-    "x": 720,
-    "y": 87.8,
-    "width": 656,
-    "height": 17
-   }
+   "count": 0
   },
   {
-   "name": "left folio [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "left folio [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
    "selector": "[data-testid=\"nr-folio-left\"]",
    "text": "2",
    "box": {
     "x": 64,
-    "y": 825.5,
+    "y": 834.4,
     "width": 656,
     "height": 17
    }
   },
   {
-   "name": "right folio [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "right folio [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
    "selector": "[data-testid=\"nr-folio-right\"]",
    "text": "3",
    "box": {
     "x": 720,
-    "y": 825.5,
+    "y": 834.4,
     "width": 656,
     "height": 17
    }
   },
   {
-   "name": "progress line [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "progress line [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
    "selector": "[data-testid=\"nr-progress\"]",
    "text": "14% of chapter",
    "box": {
     "x": 0,
-    "y": 875,
+    "y": 881,
     "width": 1440,
     "height": 18
    }
   },
   {
-   "name": "text region 1 [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "text region 1 [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 138,
-    "y": 119.8,
+    "y": 128.8,
     "width": 532,
     "height": 690.6
    }
   },
   {
-   "name": "text region 2 [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "text region 2 [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
    "selector": "[data-testid=\"nr-text\"]",
    "index": 1,
    "box": {
     "x": 770,
-    "y": 119.8,
+    "y": 128.8,
     "width": 532,
     "height": 690.6
    }
@@ -357,20 +345,6 @@
    "name": "microphone, talk and send in the ask field (rule 11.10)",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"] [data-testid=\"nr-card-input-button\"]",
    "count": 3
-  },
-  {
-   "name": "running head left fades to .78 while a card is open (rule 5.6, M-15)",
-   "selector": "[data-testid=\"nr-running-head-left\"]",
-   "style": {
-    "opacity": "0.78"
-   }
-  },
-  {
-   "name": "running head right fades to .78 while a card is open (rule 5.6, M-15)",
-   "selector": "[data-testid=\"nr-running-head-right\"]",
-   "style": {
-    "opacity": "0.78"
-   }
   },
   {
    "name": "folio left fades to .78 while a card is open (rule 5.6, M-15)",

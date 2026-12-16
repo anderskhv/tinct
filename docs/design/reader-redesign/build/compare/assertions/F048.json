@@ -239,15 +239,9 @@
    "count": 1
   },
   {
-   "name": "right running head [book margins, 10 Dec 2026]",
+   "name": "no running head on the right-hand page [owner ruling 16 Dec 2026: \"we should actually cut these top headers, except for compare mode\"]",
    "selector": "[data-testid=\"nr-running-head-right\"]",
-   "text": "the chapel",
-   "box": {
-    "x": 720,
-    "y": 115.8,
-    "width": 656,
-    "height": 17
-   }
+   "count": 0
   },
   {
    "name": "no left page is blank (rule 5.3)",

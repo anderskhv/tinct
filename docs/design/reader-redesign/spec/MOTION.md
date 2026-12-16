@@ -163,7 +163,7 @@ Trigger: next / previous page (INTERACTION R-011 to R-031). Source: `audio`.
 
 Owner ruling 10 Dec 2026 ("also wonder if we could make page turns slightly more realistic?"; he chose variant C of the review, branch `nr/page-turn-realism`). It was: two flat halves of `300 ms` each, leaf A (the old page) `scaleX(1 → 0)` to the spine, then leaf B (the new page) `scaleX(0 → 1)` from it, each with a flat shade. Implementation: `app/src/lab/newReader/core/NrLeafCurl.ts`.
 
-Forward turn, total `620 ms`. One leaf turns over the spine through 180°: its front is a copy of the old right page, its back a copy of the new left page (`backface-visibility: hidden`). The layer has `perspective: 8000px`, its origin on the spine at the page's mid-height.
+Forward turn, total `620 ms`. One leaf turns over the spine through 180°: its front is a copy of the old right page, its back a copy of the new left page (`backface-visibility: hidden`). The layer has no perspective (owner, Anders, 16 Dec 2026: the leaf grew taller than the page as it turned; it was `perspective: 8000px` on the spine at mid-height): every strip keeps the page's height and the turn shows in its width alone.
 
 | Time (ms) | What moves | From → to | Easing |
 |---|---|---|---|
@@ -176,7 +176,7 @@ Forward turn, total `620 ms`. One leaf turns over the spine through 180°: its f
 | ~330 – 558 | The shadow on the page it comes down on (the held left page), beside the leaf's edge | `opacity 0 → .17 → 0` while the panel goes 100° → 180°, gone as it lands | follows the geometry |
 | 620 | The held copy and the leaf are removed | — | — |
 
-Every part is a Web Animation of `transform` or `opacity`, sampled from one geometry (21 keyframes, linear between them), all the same length, so a still can be taken at any share of it. A shade or light that never shows is not made. While it stands up the leaf reaches up to about `30px` beyond the book's head and tail (perspective); the owner accepted it ("didnt notice that bothering moment").
+Every part is a Web Animation of `transform` or `opacity`, sampled from one geometry (21 keyframes, linear between them), all the same length, so a still can be taken at any share of it. A shade or light that never shows is not made. The leaf never reaches beyond the book's head or tail (16 Dec 2026; it reached about `30px` in perspective, accepted on 10 Dec and then ruled out: "the left page becomes too big (height) when it turns"). `app/scripts/check-new-reader-desktop-book.mjs` L1 samples its box every frame.
 
 Backward turn: the mirror image. Hold the old right page; the leaf is the old left page with the new right page on its back, turning over the spine to the right. The light still comes from the upper left, so the leaf darkens as it lifts and brightens as it falls.
 

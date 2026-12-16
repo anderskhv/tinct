@@ -44,10 +44,10 @@ export async function serveDist(dist) {
 
 /** A context that reaches only `origin`; Supabase answers as for a signed-out reader. */
 export async function readerContext(browser, origin, options = {}) {
-  const { phone = false, viewport, reducedMotion, init } = options
+  const { phone = false, viewport, reducedMotion, init, scale } = options
   const context = await browser.newContext({
     viewport: viewport ?? (phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }),
-    hasTouch: phone, isMobile: phone, deviceScaleFactor: phone ? 2 : 1, serviceWorkers: 'block',
+    hasTouch: phone, isMobile: phone, deviceScaleFactor: scale ?? (phone ? 2 : 1), serviceWorkers: 'block',
     ...(reducedMotion ? { reducedMotion } : {}),
   })
   await context.route('**/*', route => {
@@ -69,7 +69,7 @@ export async function readerContext(browser, origin, options = {}) {
   return context
 }
 
-export const readerReady = page => page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.readerReady === 'true', null, { timeout: 45000 })
+export const readerReady = page => page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.readerReady === 'true', null, { timeout: Number(process.env.NEW_READER_READY_MS) || 45000 })
 
 export function handoffAt(bookId, chapterNumber, paragraphIndex = 0, wordIndex = 0, editionKey = 'original-en') {
   return { kind: 'open-reader', bookId, primaryEditionKey: editionKey, savedPlace: { bookId, chapterNumber, paragraphIndex, wordIndex, page: 0 } }

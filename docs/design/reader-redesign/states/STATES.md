@@ -1624,6 +1624,7 @@ Caption on the board: The leaf turns (audio uses the same turn)
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The turning leaf drawn in perspective, reaching above the book's head and below its foot while it stands up | Owner, Anders, 16 Dec 2026 (recording of a Bible page turn: "page turns has an issue where the left page becomes too big (height) when it turns"): no perspective; every strip of the leaf keeps the page's exact height at every moment, the turn shows in its width alone | rule 5.7a, M-06 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 | Book shadow `rgba(0,0,0,.5)` and cloth sheen from `rgba(255,240,210,.06)` in the audio frames | Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` | rule 2.3 |
 
