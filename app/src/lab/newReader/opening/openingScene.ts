@@ -351,7 +351,9 @@ export type OpeningDesktopLayout = 'two-page' | 'margin' | 'compare'
  */
 export function openingDesktopLayout(stored: unknown, search: string, olderCompare: unknown = null): OpeningDesktopLayout {
   const known = (value: unknown): value is OpeningDesktopLayout => value === 'two-page' || value === 'margin' || value === 'compare'
-  const linked = new URLSearchParams(search).get('view')
+  const raw = new URLSearchParams(search).get('view')
+  // `book` and `scroll` are the 16 Dec 2026 names of two-page and margin.
+  const linked = raw === 'book' ? 'two-page' : raw === 'scroll' ? 'margin' : raw
   if (known(linked)) return linked
   if (known(stored)) return stored
   if (typeof olderCompare === 'boolean') return olderCompare ? 'compare' : 'margin'

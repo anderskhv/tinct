@@ -72,7 +72,8 @@ export function sceneHandoffForPage(): PageSceneHandoff | null {
 export type LabDeepLinkView = 'margin' | 'two-page' | 'compare'
 export function deepLinkView(params: URLSearchParams | null): LabDeepLinkView | null {
   const view = params?.get('view')
-  return view === 'margin' || view === 'two-page' || view === 'compare' ? view : null
+  // `book` and `scroll` are the 16 Dec 2026 names of two-page and margin (labDesktopLayout VIEW_ALIASES).
+  return view === 'margin' || view === 'two-page' || view === 'compare' ? view : view === 'book' ? 'two-page' : view === 'scroll' ? 'margin' : null
 }
 export function deepLinkViewForPage(): LabDeepLinkView | null {
   return pageDeepLinkView
