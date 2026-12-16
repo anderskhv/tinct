@@ -117,9 +117,22 @@ code{font-size:.92em;overflow-wrap:anywhere}
         <li>The whole-book line is a little more visible: 16 px instead of 14 px, a darker meta colour, and Primer and Summary in ink with a hairline under them.</li>
         <li>The account line (“an account keeps your place on every device · create one”) moves to the foot of the page, on a band a shade darker than the paper (rgba(96,74,36,.075) over the paper), running edge to edge.</li>
       </ul>
-      <p>In the video the pointer passes over the pills (Modern English is already chosen) and then takes the page's turn tab, so the flyleaf turns to chapter one in the chosen edition.</p>
+      <p>In the video the pointer passes over the pills (Modern English is already chosen) and then takes the turn tab on the page edges, so the flyleaf turns to chapter one in the chosen edition.</p>
       <p>Coming back to a book skips the flyleaf and opens at your page. You can change edition any time from the top bar, as today.</p>
       <p class="mute">The only change is where the page sits. Today it lies opposite chapter one; in Book mode it is the flyleaf's front, and turning it leaves the endpaper opposite chapter one.</p>
+    </div>
+  </div>
+  <h3>The turn tab sits on the page edges, and only on hover</h3>
+  <div class="split">
+    <figure class="player"><video src="media/p/turn-tab.mp4" poster="media/p/turn-tab-poster.jpg" muted playsinline preload="metadata"></video>
+      <figcaption>The pointer comes onto the book: the tab fades in. It leaves: the tab fades out. The → key turns the page and the tab stays away until the pointer moves again.</figcaption></figure>
+    <div>
+      <ul>
+        <li><b>Where:</b> as production places it today, on the stacked page edges and the board's edge at the book's right (24 × 48 px, dark, rounded on the page side), centred on the page's height. The back tab is its mirror on the left. Never on the paper.</li>
+        <li><b>When:</b> only while a pointer is over the book. It fades in over 150 ms when the pointer enters and fades out over 150 ms when it leaves. Today it is always on; that is the bug to fix.</li>
+        <li><b>Keyboard:</b> the moment a key turns the page (→, ←, space, Page Up/Down), the tabs fade out and stay hidden until the pointer moves again. The buttons stay in the tab order for screen readers; focusing one with Tab shows it with its focus ring.</li>
+        <li><b>Touch:</b> never shown; swiping turns the page.</li>
+      </ul>
     </div>
   </div>
   <h3>The page itself does not change</h3>

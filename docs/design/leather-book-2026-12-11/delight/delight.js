@@ -65,9 +65,17 @@ function flyleafHTML(hover) {
     <div class="nr-tp-difficulty">Difficulty <span class="nr-tp-dots">●●○○○</span></div>
     <div class="nr-tp-whole"><span class="nr-ast">⁂</span> The whole book · <span class="nr-hl">Primer</span> · <span class="nr-hl">Summary</span></div></div>
     <div class="nr-tp-band"><span><i>an account keeps your place on every device</i> · <span class="nr-act">create one</span></span></div>
-    <span class="nr-next">›</span></div>`
+    </div>`
 }
 let start                                            // the page's own spread, kept at init
+// The turn tab: shown only while the pointer is over the book; gone the moment a key turns the page (until the pointer
+// moves again); never on touch. o: its opacity, hot: the pointer is on it.
+let TAB
+function turnTab(o, hot = false) {
+  if (!TAB || !TAB.isConnected) { TAB = el('div', 'turntab'); TAB.textContent = '›'; fx.append(TAB) }
+  TAB.style.opacity = o.toFixed(3); TAB.classList.toggle('hot', hot)
+  return TAB
+}
 function setSpread(key) {
   const s = key === 'start' ? start : SPREADS[key]
   setPages(s.l, s.r); if (s.where) $('#where').textContent = s.where
@@ -410,11 +418,34 @@ S.open = {
     setPages(start.l, pf > 0 ? SPREADS.prologue.r : hov ? SPREADS.flyleaf.rc : SPREADS.flyleaf.r)
     // today's page as it is: the pointer passes over the editions (Modern English is already chosen), then takes the
     // page's turn tab, and the flyleaf turns
+    // the tab comes with the pointer onto the book and goes with it
+    if (!this.ret) turnTab(po >= 1 ? E.inOut(seg(t, 1900, 2050)) * (1 - seg(t, 3300, 3450)) : 0, t >= 3050 && t < 3400)
     if (!this.ret && t >= 1900 && pf === 0) {
-      const o = $('.page.r .nr-tp-pill.o', K.book)?.getBoundingClientRect(), n = $('.page.r .nr-next', K.book)?.getBoundingClientRect()
+      const o = $('.page.r .nr-tp-pill.o', K.book)?.getBoundingClientRect(), n = turnTab(+TAB.style.opacity, TAB.classList.contains('hot')).getBoundingClientRect()
       if (o && n) { const X = (b, fx2) => b.left + b.width * fx2 - G.L, Y = (b) => b.top + b.height * .55 - G.T
         cursor(...path(t, [[1900, X(o, .5) + 200, Y(o) + 240], [2350, X(o, .45), Y(o)], [2800, X(o, .45) + 30, Y(o) + 6], [3150, X(n, .5), Y(n)]]), 'arrow', press(t, 3220)) }
     }
+  },
+}
+
+// The turn tab's rules, on the reading spread: the pointer comes onto the book and the tab fades in (150 ms); on the
+// tab it darkens; the pointer leaves and it fades out; the → key turns the page and the tab stays away; the pointer
+// moves again and it is back.
+S.turntab = {
+  dur: 4200,
+  setup() { setSpread('start'); this.key = el('div', 'keycap'); this.key.textContent = '→'; document.body.append(this.key); return this.dur },
+  frame(t) {
+    const tb = turnTab(0).getBoundingClientRect(), tx = tb.left + 12 - G.L, ty = tb.top + 24 - G.T
+    const pts = [[0, G.W + 140, G.H * .62], [500, G.W * .72, G.H * .55], [1000, tx, ty], [1500, tx + 4, ty + 2], [1900, G.W + 160, G.H * .7]]
+    const away = t >= 1900 && t < 3300, back = t >= 3300
+    if (!away) cursor(...(back ? path(t, [[3300, G.W + 160, G.H * .7], [3900, G.W * .74, G.H * .5]]) : path(t, pts)), 'arrow', press(t, 1250)); else cursor()
+    const over = (t >= 320 && t < 1700) || t >= 3550
+    const o = t < 1700 ? E.inOut(seg(t, 320, 470)) : t < 3550 ? 1 - E.inOut(seg(t, 1700, 1850)) : E.inOut(seg(t, 3550, 3700))
+    turnTab(over || t < 1850 ? o : 0, t >= 950 && t < 1650)
+    // the key: the page turns, the tab does not come
+    this.key.style.opacity = (E.out(seg(t, 2250, 2350)) * (1 - seg(t, 2900, 3100))).toFixed(3)
+    this.key.style.transform = `translateX(-50%) translateY(${t >= 2350 && t < 2470 ? 2 : 0}px)`
+    setSpread(t >= 2400 ? 'next' : 'start')
   },
 }
 
@@ -787,7 +818,7 @@ async function buildScroll() {
   scrollEl.innerHTML = `
     <div class="sheet" style="left:${g.sx}px;width:${g.sw}px;top:${g.top + g.d / 2}px;bottom:0">
       <div class="paperview"><div class="content">
-        <div class="flyleaf tp">${flyleafHTML().replace(/<span class="nr-(back|next)">.<\/span>/g, '')}</div>
+        <div class="flyleaf tp">${flyleafHTML().replace(/<span class="nr-back">.<\/span>/g, '')}</div>
         <div class="chd"><div class="cn">Act 1, Scene 4.</div><div class="cr"></div><div class="pl">Primer<b>·</b>Summary</div></div>
         <div class="row lab"><div>Modern English</div><div>Shakespeare’s original</div></div>${SCENE}
         <div class="end">End of Act 1, Scene 4</div><div class="spacer"></div></div></div>
@@ -1055,7 +1086,14 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .flyleaf .nr-tp-band { position: absolute; left: -50px; right: -74px; bottom: calc(-1 * clamp(34px, calc(var(--h) * .068), 60px)); height: 92px; display: flex; align-items: center; justify-content: center;
   background: rgba(96,74,36,.075); font-size: 15px; color: var(--meta) }
 .flyleaf .nr-act { color: #1f4a5c; font-style: normal }
-.flyleaf .nr-next { position: absolute; right: -14px; top: 50%; transform: translateY(-50%); width: 22px; height: 40px; border-radius: 4px 0 0 4px; background: #2a2622; color: #eee; font: 16px/40px system-ui; text-align: center }
+/* production's turn tab (lab-page-next), where production puts it: on the stacked page edges and the board's edge at
+   the book's right, 24 x 48, dark, rounded on the side that faces the page. Shown only while a pointer is over the book. */
+.turntab { position: absolute; left: calc(100% - 4px); top: calc(50% - 24px); width: 24px; height: 48px; border-radius: 6px 0 0 6px;
+  background: rgba(28,26,24,.82); color: rgba(255,255,255,.94); font: 18px/46px system-ui, sans-serif; text-align: center; opacity: 0;
+  box-shadow: 0 1px 3px rgba(0,0,0,.25) }
+.turntab.hot { background: rgba(20,18,16,.96) }
+.keycap { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); padding: 5px 12px; border-radius: 6px; border: 1px solid rgba(60,50,30,.35);
+  background: #f6f2ea; box-shadow: 0 2px 0 rgba(60,50,30,.25); font: 15px system-ui, sans-serif; color: #2b261e; z-index: 30; opacity: 0 }
 .exlibris { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 12%; box-sizing: border-box; color: var(--ink) }
 .exlibris .orn { font-size: 30px; opacity: .55; margin-bottom: 18px }
 .exlibris .el { font-variant: small-caps; letter-spacing: .32em; font-size: 15px; color: var(--meta) }

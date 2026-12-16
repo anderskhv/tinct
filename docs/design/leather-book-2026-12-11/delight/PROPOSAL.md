@@ -135,6 +135,16 @@ leaves the endpaper opposite chapter one. Coming back opens at your page with no
    as today. In Book it sits at the page's foot; on the phone just above the folio; in Scroll it runs across the
    sheet under the title block. Other quiet lines that take this slot (offline) use the same band.
 
+**The turn tabs** (`lab-page-prev` / `lab-page-next`; `media/p/turn-tab.mp4`, Anders 16 Dec):
+
+- Placed as production places them today: on the stacked page edges and the board's edge (next at the book's right,
+  prev mirrored at the left), 24 × 48 px, dark (rgba(28,26,24,.82), rgba(20,18,16,.96) under the pointer), radius 6
+  on the page side, centred on the page height. Never inside the paper.
+- **Shown only while a pointer is over the book**: fade in 150 ms on enter, out 150 ms on leave (`pointer: fine` only;
+  never on touch). Today they are always shown; that is the bug.
+- **Keyboard hides them**: when a key turns the page (→ ← space PageUp PageDown), fade them out and keep them hidden
+  until the next `pointermove`. They remain focusable; keyboard focus on one shows it with the focus ring.
+
 **The page itself does not change.** Book and Scroll change the frame around the text, never the text. Keep exactly as
 production sets them today: chapter heads with their rule, Primer · Summary under the head, the hint line ("Highlight
 any passage…"), drop caps where the book has them (e.g. Frankenstein's boxed initial), speaker names, stage
@@ -213,6 +223,7 @@ may appear in any frame:
 5. a cover stretched or squashed (phone or desktop);
 6. on the phone, the library visible through the page, or the page's text stretched;
 9. the progress line moving or fading with the book (it appears once, at the end);
+11. a turn tab inside the paper, shown without a pointer over the book, or shown after a key turned the page;
 10. any change to the text page itself: chapter head, rule, Primer · Summary, hint line, drop cap, folio, type size.
 7. the lower roller in view anywhere but the end of a chapter (after the opening);
 8. lost reading position on rotating an iPad or switching Book ↔ Scroll.
