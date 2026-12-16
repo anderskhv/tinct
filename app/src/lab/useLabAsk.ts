@@ -238,6 +238,10 @@ export function useLabAsk(options: UseLabAskOptions) {
     return readBookChat(chatBookId)
   })
   const [turns, setTurns] = useState<LabAskTurn[]>(() => turnsFromConversations(conversations))
+  // The turns as of this moment: a card's text kept (keepExplanation) just before its follow-up is sent, in the same
+  // handler, is part of that follow-up's context although React has not rendered it yet (Primer follow-up, 16 Dec 2026).
+  const turnsNowRef = useRef(turns)
+  turnsNowRef.current = turns
   // The thread as this page last knew it, for recordTurn: a turn whose local
   // write failed must still be in the value the next turn commits.
   const conversationsRef = useRef(conversations)
@@ -1088,7 +1092,8 @@ export function useLabAsk(options: UseLabAskOptions) {
       // A card can be saved immediately before send, ahead of React rendering.
       // Use the same current-writer snapshot captured with this request’s source.
       const selected = discussion
-      const contextTurns = selected ? turnsFromConversations([selected]) : requestConversationId ? turns.filter(turn => turn.conversationId === requestConversationId) : turns
+      const turnsNow = turnsNowRef.current
+      const contextTurns = selected ? turnsFromConversations([selected]) : requestConversationId ? turnsNow.filter(turn => turn.conversationId === requestConversationId) : turnsNow
       const previousAssistant = [...contextTurns].reverse().find(turn => turn.role === 'assistant' && !turn.cancelled)?.content ?? null
       // "Yes!!" after "we could go back a few chapters and have a look?" is
       // consent to the lookup. The model gets the tools; the app ignores any
@@ -1305,21 +1310,27 @@ export function useLabAsk(options: UseLabAskOptions) {
   }, [askContextNow, gateAiAction, options.authToken, options.conversationId, options.chapterNumber, options.paragraphIndex, readTrail, recordTurn, sessionToken, turns, conversations, viewerId])
 
   const recordedExplanationsRef = useRef(new Set<string>())
-  const keepExplanation = useCallback((passage: string, answer: string, paragraphIndex: number, origin?: { bookId: string; chapterNumber: number }) => {
+  /**
+   * Keep what a card showed as the start of the follow-up asked from it. With `conversationId` (a card that draws its
+   * own follow-ups: the new reader's Primer, Summary and Catch me up cards) the kept turns start that conversation, so
+   * the follow-up sent under it carries the card's text and its answer is drawn in the card.
+   */
+  const keepExplanation = useCallback((passage: string, answer: string, paragraphIndex: number, origin?: { bookId: string; chapterNumber: number }, conversationId?: string) => {
     if (!answer.trim()) return
     if (origin && (origin.bookId !== chatBookIdRef.current || origin.chapterNumber !== optionsRef.current.chapterNumber)) return
     const bookId = chatBookIdRef.current
     const chapterNumber = optionsRef.current.chapterNumber ?? 1
-    const identity = JSON.stringify([viewerRef.current, bookId, chapterNumber, paragraphIndex, passage, answer])
+    const identity = JSON.stringify([viewerRef.current, bookId, chapterNumber, paragraphIndex, passage, answer, conversationId ?? null])
     if (recordedExplanationsRef.current.has(identity)) return
     recordedExplanationsRef.current.add(identity)
     const timestamp = Date.now()
     const added: LabAskTurn[] = [
-      { id: nextId(), bookId, chapterNumber, paragraphIndex, timestamp, role: 'user', source: 'typed', content: 'Explain this passage.', highlightedText: passage, shownExplanation: true },
-      { id: nextId(), bookId, chapterNumber, paragraphIndex, timestamp: timestamp + 1, role: 'assistant', source: 'typed', content: answer, shownExplanation: true },
+      { id: nextId(), bookId, chapterNumber, paragraphIndex, timestamp, role: 'user', source: 'typed', content: 'Explain this passage.', highlightedText: passage, shownExplanation: true, ...(conversationId ? { conversationId } : {}) },
+      { id: nextId(), bookId, chapterNumber, paragraphIndex, timestamp: timestamp + 1, role: 'assistant', source: 'typed', content: answer, shownExplanation: true, ...(conversationId ? { conversationId } : {}) },
     ]
+    turnsNowRef.current = [...turnsNowRef.current, ...added]
     setTurns(current => [...current, ...added])
-    for (const turn of added) recordTurn({ ...turn, timestamp: turn.timestamp!, source: 'text', isComplete: true }, chapterNumber, paragraphIndex)
+    for (const turn of added) recordTurn({ ...turn, timestamp: turn.timestamp!, source: 'text', isComplete: true }, chapterNumber, paragraphIndex, conversationId, !!conversationId)
   }, [recordTurn])
 
   /**
