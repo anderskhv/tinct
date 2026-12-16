@@ -238,8 +238,8 @@ import { readCachedSupabaseUser, readLabLibraryBootSnapshot, snapshotWithReaderP
 import { LAB_THEME_PAPER, READER_BOOT_POSITION_PREFETCH } from './readerBoot'
 import { hyphenLangForEdition, loadHyphenator } from './labHyphenate'
 import { firstOpeningForPage } from './labReaderHandoff'
-import { LAB_READER_HANDOFF_KEY, consumeLabReaderHandoffForPage, deepLinkViewForPage, linkedEditionForPage, modernReturnForPage, sharedLinkForPage, pendingLabSourceForHandoff, prefsFromLabReaderHandoff, prefsFromLabResumePlace, releaseLabReaderHandoffForPage, sceneHandoffForPage, type PageSceneHandoff } from './labReaderHandoff'
-import { chosenDesktopReaderLayout, defaultDesktopReaderLayout, desktopLayoutDevice, initialDesktopReaderLayout, marginReaderRoom, readerDeviceClass, readsMarginOnHandheld, storeDesktopReaderLayout, type DesktopLayoutDevice, type DesktopReaderLayout } from './labDesktopLayout'
+import { LAB_READER_HANDOFF_KEY, consumeLabReaderHandoffForPage, deepLinkViewForPage, linkedEditionForPage, modernReturnForPage, sharedLinkForPage, pendingLabSourceForHandoff, prefsFromLabReaderHandoff, prefsFromLabResumePlace, releaseLabReaderHandoffForPage, savedPlaceForMissingChapter, sceneHandoffForPage, type PageSceneHandoff } from './labReaderHandoff'
+import { chosenDesktopReaderLayout, defaultDesktopReaderLayout, desktopLayoutDevice, initialDesktopReaderLayout, marginReaderFirstLine, marginTextStayed, marginReaderRoom, readerDeviceClass, readsMarginOnHandheld, storeDesktopReaderLayout, type DesktopLayoutDevice, type DesktopReaderLayout } from './labDesktopLayout'
 import { marginPreviewOptedIn } from './marginPreview/marginPreviewFlag'
 import { isMarginPreviewBook, marginPreviewReturnHref } from './marginPreview/marginPreviewModel'
 import { LAB_INITIAL_CLOUD_WAIT_MS, accountLabPositionRecord, biblicalBookId, recentChapterPlace, type LabBookPlace, type LabReaderStateSnapshot } from './labPosition'
@@ -1749,6 +1749,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           : (boot.resume?.pageIndex ?? null)),
   )
   const handoffActivatedRef = useRef(false)
+  /** Whether the reader has scrolled the Margin reader on screen since it opened (placeForLayoutSwitch). */
+  const marginScrolledRef = useRef(false)
+  /** The Margin reader's first whole line at its last rest, and where its box and scroll stood then (placeForLayoutSwitch). */
+  const marginSeenRef = useRef<{ chapterNumber: number; boxTop: number; scrollTop: number; place: { paragraphIndex: number; wordIndex: number } } | null>(null)
+  const deepLinkCheckedRef = useRef(false)
   const headlineHeightRef = useRef(0)
   const chapterTitleRef = useRef(book.chapterTitle)
   const chapterNumberRef = useRef(book.chapterNumber)
@@ -2307,11 +2312,42 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // positionSync.notePlace is the stable callback the hook returns.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userBook, placeWritesSuspended, positionSync.notePlace])
+  /**
+   * The place a layout switch carries. In the new reader, leaving a Margin reader the reader has scrolled, for a paged
+   * view, it is the first line the reader saw whole there (marginReaderFirstLine; UX audit 16 Dec 2026, A1), not its reading-line place a
+   * quarter of the screen down: the paged view then opens on the page that holds that line. Anywhere else, the place as
+   * it stands. Only the reader's own choice reads the page: a window or device turning has already reflowed it, and its
+   * place is the one the reflow kept. The old design keeps its exact-word switch (frozen, Anders, 10 Dec 2026).
+   */
+  const placeForLayoutSwitch = () => {
+    const host = nr && continuousReader && !listen.playing ? marginHost : null
+    const kept = marginSeenRef.current
+    // The line seen at the last rest, while the text still stands where it stood then (only the bar has come or gone).
+    const keptHolds = !!host && !!kept && kept.chapterNumber === book.chapterNumber && marginTextStayed(kept, host.getBoundingClientRect().top, host.scrollTop)
+    // A Margin reader the reader has not scrolled since it opened stands at the place it opened at (a saved place, a
+    // link, the page it came from): that place is carried, so a round trip never walks back to the page before.
+    if (host && !marginScrolledRef.current) return { ...placeRef.current }
+    const seen = !host ? null : keptHolds ? kept!.place : marginReaderFirstLine(labRootRef.current, book.chapterNumber)
+    if (!seen || book.paragraphs[seen.paragraphIndex] === undefined) return { ...placeRef.current }
+    // Straight back to the Margin reader, with no reading in between, it opens as it was left, at its own place: a
+    // round trip never walks the reader back by the distance between the top line and the reading line.
+    marginLeftRef.current = { chapterNumber: book.chapterNumber, seen: { ...seen }, place: { ...placeRef.current } }
+    placeRef.current = seen
+    return { ...seen }
+  }
+  /** The Margin reader's own place when a switch left it for its first whole line (placeForLayoutSwitch). */
+  const marginLeftRef = useRef<{ chapterNumber: number; seen: { paragraphIndex: number; wordIndex: number }; place: { paragraphIndex: number; wordIndex: number } } | null>(null)
   /** Shows another desktop layout at the reader's place: the incoming view opens at the word the outgoing one was at. */
-  const switchDesktopLayoutAtPlace = (layout: DesktopReaderLayout) => {
+  const switchDesktopLayoutAtPlace = (layout: DesktopReaderLayout, chosen = false) => {
     const classic = layout === 'two-page'
     const compare = layout === 'compare'
-    const anchor = { ...placeRef.current }
+    const left = marginLeftRef.current
+    const unmoved = !!left && left.chapterNumber === book.chapterNumber
+      && left.seen.paragraphIndex === placeRef.current.paragraphIndex && left.seen.wordIndex === placeRef.current.wordIndex
+    // Kept across Two-page and Compare while the reader has not moved; used, and forgotten, on the way back.
+    marginLeftRef.current = unmoved && (classic || compare) ? left : null
+    if (unmoved && !classic && !compare) placeRef.current = { ...left!.place }
+    const anchor = chosen ? placeForLayoutSwitch() : { ...placeRef.current }
     chapterNavigationRef.current += 1
     readerStateRef.current = { ...readerStateRef.current, readerMode: compare ? 'compare' : 'read' }
     setDesktopCompareActive(compare)
@@ -2409,7 +2445,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     storeDesktopReaderLayout(compareViewBookId, layout)
     if (privateDesktopClassic === classic && desktopCompareActive === compare) { setSuperSheet(null); return }
     rememberCompareView(compare)
-    const anchor = switchDesktopLayoutAtPlace(layout)
+    const anchor = switchDesktopLayoutAtPlace(layout, true)
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href)
       if (classic) url.searchParams.set('view', 'two-page')
@@ -2939,7 +2975,29 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       compareAfterFirstPage,
       compareWhen,
       audioEditionKey: bookEditions.some(edition => edition.key === audioEditionKey && edition.hasAudio) ? audioEditionKey : undefined,
-    }), () => !cancelled && navigation === chapterNavigationRef.current).then(loaded => hyphensSettled ? hyphensSettled.then(() => loaded) : loaded)
+    }), () => !cancelled && navigation === chapterNavigationRef.current).then(loaded => {
+      // A deep link to a chapter the book does not have opens the reader's saved place in the book, never the first
+      // chapter written over it (savedPlaceForMissingChapter; UX audit 16 Dec 2026, A2). Asked once, for the link's load.
+      if (deepLinkCheckedRef.current || !readerHandoff || loaded.bookId !== readerHandoff.bookId) return loaded
+      deepLinkCheckedRef.current = true
+      const saved = savedPlaceForMissingChapter(readerHandoff, loaded.chapterNumber)
+      if (!saved) return loaded
+      const place = { paragraphIndex: saved.paragraphIndex, wordIndex: saved.wordIndex }
+      const settle = (opened: LabSource) => {
+        if (opened.chapterNumber !== saved.chapterNumber) return opened
+        restorePlaceRef.current = place.paragraphIndex || place.wordIndex ? restoreTargetIn({ ...place }, labRestoreChapterKey(opened.bookId, opened.chapterNumber)) : null
+        restorePageRef.current = null
+        placeRef.current = { ...place }
+        setContinuousAnchor(placeRef.current)
+        return opened
+      }
+      if (saved.chapterNumber === loaded.chapterNumber) return settle(loaded)
+      return loadLabBookSource({
+        readingFirst: true, bookId: activeBookId, chapterNumber: saved.chapterNumber, primaryEditionKey, compareEditionKey,
+        compareAfterFirstPage, compareWhen,
+        audioEditionKey: bookEditions.some(edition => edition.key === audioEditionKey && edition.hasAudio) ? audioEditionKey : undefined,
+      }).then(settle, () => loaded)
+    }).then(loaded => hyphensSettled ? hyphensSettled.then(() => loaded) : loaded)
     // The book's edition anchors, for a switch between editions whose paragraphs do not line up (cached per book).
     // The Bible has none: its editions share verses (labVersePlace.ts). There a saved place this edition does not have
     // (one synced before edition changes carried places by verse) is read at its verse first (bibleRestoreRepair).
@@ -3413,6 +3471,43 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // keep the synchronous commit loop alive on the paged reader.
     if (marginHost !== host) setMarginHost(host)
   })
+  // The first whole line the Margin reader showed when its scrolling last came to rest, for a layout switch
+  // (placeForLayoutSwitch). The top bar coming back (the pointer going up to Aa) moves the reader down and scrolls it
+  // by the same amount, so the text stays where it was and the lines under the bar drop out of the reader's box: they
+  // were read, and the switch keeps them. That shift is not the reader moving, so it does not replace the line.
+  useEffect(() => {
+    if (!marginHost) { marginSeenRef.current = null; return }
+    let rest = 0
+    // The reader's own scrolling (wheel, touch, keys, the scroll bar) is reading on from where the reader opened: a
+    // scroll that follows their input by a moment. A landing, a reflow or the bar's shift scrolls with no input.
+    let inputAt = -Infinity
+    marginScrolledRef.current = false
+    const input = () => { inputAt = performance.now() }
+    const note = () => {
+      if (performance.now() - inputAt < 1000) marginScrolledRef.current = true
+      window.clearTimeout(rest)
+      rest = window.setTimeout(() => {
+        const chapterNumber = shownBookRef.current.chapterNumber
+        const boxTop = marginHost.getBoundingClientRect().top
+        const scrollTop = marginHost.scrollTop
+        const seen = marginSeenRef.current
+        if (seen && seen.chapterNumber === chapterNumber && seen.boxTop !== boxTop && marginTextStayed(seen, boxTop, scrollTop)) return
+        const place = marginReaderFirstLine(labRootRef.current, chapterNumber)
+        marginSeenRef.current = place ? { chapterNumber, boxTop, scrollTop, place } : null
+      }, 150)
+    }
+    const inputs = ['wheel', 'touchmove', 'pointerdown'] as const
+    note()
+    marginHost.addEventListener('scroll', note, { passive: true })
+    for (const type of inputs) marginHost.addEventListener(type, input, { passive: true, capture: true })
+    window.addEventListener('keydown', input, { passive: true, capture: true })
+    return () => {
+      window.clearTimeout(rest)
+      marginHost.removeEventListener('scroll', note)
+      for (const type of inputs) marginHost.removeEventListener(type, input, { capture: true })
+      window.removeEventListener('keydown', input, { capture: true })
+    }
+  }, [marginHost])
   const [sharedCardSaveError, setSharedCardSaveError] = useState(false)
   const [saveDetailsCopied, setSaveDetailsCopied] = useState(false)
   useEffect(() => { setSaveDetailsCopied(false) }, [sharedCardSaveError])
