@@ -14,7 +14,7 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 ---
 
-## Update 17 — 16 December 2026 — the desktop book: the leaf keeps the page's height, the book 12 px lower, the plate cross-fades in and draws less
+## Update 17 — 16 December 2026 — the desktop book: the leaf keeps the page's height, the book 12 px lower, no running heads outside Compare, the plate cross-fades in and draws less
 
 **What changed.** Owner, Anders, 16 Dec 2026 (desktop test of the new design; one-shot group C, PR `nr/oneshot-c-book`):
 
@@ -22,7 +22,9 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 2. The spread's book stands 12 px lower, at y 78, and is 6 px shorter, `H − 114` ("slightly closer to the bottom, slightly further from the top"; rule 5.2). The page's head and foot margins give 3 px each, so the text block keeps its height and every page holds the same words.
 3. The photographic plate takes over from the CSS book only once drawn, by a cross-fade (audit 2 F4; rule 5.1). It is drawn with two reused canvases, the paper gain is baked into `pages-shade.webp`, and going back to the picture before is a copy.
 
-**Assertions.** 1,063 box assertions in 110 files of `build/compare/assertions/` moved by exactly item 2 (y + 5.5 to 12.5 px, height 0 to −7 px, x and width unchanged; F036, full screen and centred, ± 3 px) or item 1 (the turning leaf's text region in F023); they were set to the built values and tagged `[owner ruling 16 Dec 2026]`. No frame picture changed: every `pixel` frame passes as drawn. `ERRATA.md` has the leaf ruling and the base-build geometry used by `check-new-reader-leather.mjs`.
+4. No running heads on the spread, its front matter or the one-page view; Compare keeps its edition labels ("we should actually cut these top headers, except for compare mode where they are serving a purpose"; rule 5.1). The head stood in the head margin: text blocks and page breaks are unchanged.
+
+**Assertions.** 256 running-head assertions in 119 non-Compare frames now assert that there is none. 1,063 box assertions in 110 files of `build/compare/assertions/` moved by exactly item 2 (y + 5.5 to 12.5 px, height 0 to −7 px, x and width unchanged; F036, full screen and centred, ± 3 px) or item 1 (the turning leaf's text region in F023); they were set to the built values and tagged `[owner ruling 16 Dec 2026]`. No frame picture changed: every `pixel` frame passes as drawn. `ERRATA.md` has the leaf ruling and the base-build geometry used by `check-new-reader-leather.mjs`.
 
 ---
 

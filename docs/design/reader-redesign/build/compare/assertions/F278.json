@@ -106,26 +106,14 @@
    }
   },
   {
-   "name": "left running head [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
+   "name": "no running head on the left-hand page [owner ruling 16 Dec 2026: \"we should actually cut these top headers, except for compare mode\"]",
    "selector": "[data-testid=\"nr-running-head-left\"]",
-   "text": "moby-dick",
-   "box": {
-    "x": 28.0,
-    "y": 98.3,
-    "width": 552.0,
-    "height": 14.3
-   }
+   "count": 0
   },
   {
-   "name": "right running head [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
+   "name": "no running head on the right-hand page [owner ruling 16 Dec 2026: \"we should actually cut these top headers, except for compare mode\"]",
    "selector": "[data-testid=\"nr-running-head-right\"]",
-   "text": "loomings",
-   "box": {
-    "x": 580.0,
-    "y": 98.3,
-    "width": 552.0,
-    "height": 14.3
-   }
+   "count": 0
   },
   {
    "name": "left folio [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",

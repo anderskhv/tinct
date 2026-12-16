@@ -17,6 +17,9 @@
  *   S1  the plate draws once at load with no pixel read-back (the paper gain is baked into pages-shade.webp); chat
  *       docked and closed again puts the earlier picture back by a copy, not a draw, and it is the same picture to the
  *       pixel; the draw times are printed
+ *   R1  no running heads (owner, Anders, 16 Dec 2026: "we should actually cut these top headers, except for compare mode
+ *       where they are serving a purpose"): none on the spread, its front matter or the margin reader, in Book, Light,
+ *       White, Dark and e-ink; in Compare one on each page, naming its edition
  *
  *   node scripts/check-new-reader-desktop-book.mjs [--base http://127.0.0.1:3210/reader]
  * L1 and P1 serve the built dist themselves; the chat cases (P1 docked, H1, S1) use the state page (scripts/reader-states/
@@ -216,6 +219,27 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 1440, height: 900
   console.log(`     plate draw times (ms, this machine): ${JSON.stringify(times)}`)
   ok('H1/S1: no page error', errors.length === 0, errors)
   await context.close()
+}
+
+// ---- R1: running heads only in Compare ----
+for (const theme of ['theme=book', 'theme=light', 'theme=white', 'theme=dark', 'theme=light&eink=1']) {
+  for (const [state, layout] of [['F021', 'spread'], ['F017', 'margin front matter'], ['F019', 'margin'], ['F323', 'compare']]) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' })
+    const host = new URL(STATE_BASE).host
+    await context.route('**/*', route => { const url = new URL(route.request().url()); return url.protocol === 'data:' || url.protocol === 'blob:' || url.host === host ? route.continue() : route.abort() })
+    const page = await context.newPage()
+    await page.goto(`${STATE_BASE}?state=${state}&${theme}`)
+    await page.waitForSelector('html[data-state-ready="true"]', { timeout: 60000 })
+    await page.waitForTimeout(600)
+    const heads = await page.evaluate(() => [...document.querySelectorAll('.nr-running-head')].filter(h => !h.closest('.nr-leaf-layer')).map(h => {
+      const r = h.getBoundingClientRect()
+      return { text: h.textContent.trim(), shown: r.width > 0 && r.height > 0 && getComputedStyle(h).visibility !== 'hidden' }
+    }))
+    const shown = heads.filter(h => h.shown && h.text)
+    if (layout === 'compare') ok(`R1 ${layout}, ${theme}: a running head on each page, naming its edition`, shown.length === 2 && shown.every(h => h.text.length > 0), heads)
+    else ok(`R1 ${layout}, ${theme}: no running head`, shown.length === 0, heads)
+    await context.close()
+  }
 }
 
 await browser.close()

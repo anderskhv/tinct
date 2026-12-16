@@ -566,7 +566,12 @@ jobs:
       # gain in pages-shade.webp decodes to the old in-browser gain's pixels.
       - name: The desktop book (leaf height, placement, plate hand-over and redraws; owner 16 Dec 2026)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
-        run: node scripts/check-new-reader-desktop-book.mjs
+        run: node scripts/check-new-reader-desktop-book.mjs --base http://127.0.0.1:3210/reader
+      # Owner, Anders, 16 Dec 2026 (Philippians 1:27, a last line cut at the page's foot): on the spread, every word of
+      # every page of a sample of chapters lies inside its page's text area (two windows, default and odd Aa settings).
+      - name: No line cut at the foot of a page (owner 16 Dec 2026)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-page-foot.mjs --quick
       - name: The plate's baked paper gain is the old in-browser gain, pixel for pixel
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/bake-plate-gain.mjs --check

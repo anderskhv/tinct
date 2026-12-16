@@ -106,26 +106,14 @@
    }
   },
   {
-   "name": "left running head [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
+   "name": "no running head on the left-hand page [owner ruling 16 Dec 2026: \"we should actually cut these top headers, except for compare mode\"]",
    "selector": "[data-testid=\"nr-running-head-left\"]",
-   "text": "moby-dick",
-   "box": {
-    "x": 64,
-    "y": 96.9,
-    "width": 656,
-    "height": 17
-   }
+   "count": 0
   },
   {
-   "name": "right running head [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
+   "name": "no running head on the right-hand page [owner ruling 16 Dec 2026: \"we should actually cut these top headers, except for compare mode\"]",
    "selector": "[data-testid=\"nr-running-head-right\"]",
-   "text": "loomings",
-   "box": {
-    "x": 720,
-    "y": 96.9,
-    "width": 656,
-    "height": 17
-   }
+   "count": 0
   },
   {
    "name": "left folio [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
@@ -265,20 +253,6 @@
    "name": "microphone, talk and send in the ask field (rule 11.10)",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-input-button\"]",
    "count": 3
-  },
-  {
-   "name": "running head left fades to .78 while a card is open (rule 5.6, M-15)",
-   "selector": "[data-testid=\"nr-running-head-left\"]",
-   "style": {
-    "opacity": "0.78"
-   }
-  },
-  {
-   "name": "running head right fades to .78 while a card is open (rule 5.6, M-15)",
-   "selector": "[data-testid=\"nr-running-head-right\"]",
-   "style": {
-    "opacity": "0.78"
-   }
   },
   {
    "name": "folio left fades to .78 while a card is open (rule 5.6, M-15)",
