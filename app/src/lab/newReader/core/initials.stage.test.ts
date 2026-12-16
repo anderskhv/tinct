@@ -24,3 +24,17 @@ describe('the initial skips a play\'s stage directions and speaker labels (owner
     expect(isStageLine('Two households, both alike in dignity,')).toBe(false)
   })
 })
+
+describe('no initial on a set-apart first paragraph (owner round, 16 Dec 2026; books audit R3)', () => {
+  it('skips a short all-capitals or title-cased heading line', () => {
+    expect(initialLetter("A DOLL'S HOUSE")).toBeNull()
+    expect(initialLetter('THE TRAGICAL HISTORY OF DOCTOR FAUSTUS')).toBeNull()
+  })
+  it('skips the Project Gutenberg boilerplate', () => {
+    expect(initialLetter('The Project Gutenberg eBook of Poems by John Keats')).toBeNull()
+  })
+  it('still draws an initial for running prose', () => {
+    expect(initialLetter('Call me Ishmael. Some years ago—never mind how long precisely.')).toBe('C')
+    expect(initialLetter('In the beginning God created the heavens and the earth.')).toBe('I')
+  })
+})

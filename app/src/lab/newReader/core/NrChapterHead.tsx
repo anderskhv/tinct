@@ -67,6 +67,32 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     void loadInitials().then(() => { if (live) setLoaded(true) })
     return () => { live = false }
   }, [])
+  // A letter's address and date lines stand above the initial. The initial's gap (a float it clears) is as tall as those
+  // lines are as laid out, a wrapped address included; CSS keeps a one- or two-line fallback (editions/edges.css).
+  useLayoutEffect(() => {
+    const head = ref.current
+    const scope = head?.parentElement
+    const root = head?.closest('.lab')
+    if (!head || !scope || !root) return
+    const count = Number(root.getAttribute('data-nr-address-lines')) || 0
+    const addressLines = () => count > 0 ? Array.from(scope.querySelectorAll<HTMLElement>('.lab-hearing-line')).slice(0, count) : []
+    const measure = () => {
+      let room = 0
+      for (const line of addressLines()) room += line.offsetHeight
+      if (room > 0) head.style.setProperty('--nr-address-room', `${room}px`)
+      else head.style.removeProperty('--nr-address-room')
+    }
+    measure()
+    if (count === 0 || typeof ResizeObserver === 'undefined') return
+    // A line that wraps once the font is in, or when the window narrows, changes its height: follow each line. The
+    // paginator paints and replaces the lines itself, so a changed line list is followed too.
+    const sizes = new ResizeObserver(measure)
+    const follow = () => { sizes.disconnect(); for (const line of addressLines()) sizes.observe(line); measure() }
+    follow()
+    const lines = new MutationObserver(follow)
+    lines.observe(scope, { childList: true, subtree: true })
+    return () => { sizes.disconnect(); lines.disconnect() }
+  })
   // The initial is the whole first word ("I"): the page hides the word and its space, not only the letter.
   const wordInitial = !!letter && initialIsWord(known ?? painted)
   const motif = initialMotif(seam?.bookId ?? '', printedChapterNumber(title, chapterNumber))
@@ -118,6 +144,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     {layout === 'compare' && !measuring && !loading && <NrHeadTwin
       unit={lines.unit} name={lines.name} primer={!seam?.freeMode && !seam?.headSource} drawing={letter ? initialSvg(letter, motif, uid + 'twin') : null} />}
     {loading && <span className="nr-initial is-placeholder" aria-hidden="true" />}
+    {letter && !loading && <span className="nr-initial-gap" aria-hidden="true" />}
     {letter && !loading && <span className="nr-initial" aria-hidden="true" data-testid={measuring ? undefined : 'nr-initial'}
       data-letter={letter} data-motif={motif} data-lines={seam?.initialLines ?? 3}
       {...(drawing ? { dangerouslySetInnerHTML: { __html: drawing } } : {})} />}

@@ -14,6 +14,9 @@
 import type { ReaderText } from '../../../../i18n/readerCopy'
 
 const UNIT_WORD = /^\s*(chapter|book|letter|act|part|canto|scene|psalm|psalms|kapitel|bog|brev|prologue|epilogue|preface|introduction|volume)\b/i
+/** A play's act or scene named as a title ("First Act.", "Act the First", "Scene II", "Prologue"): its own unit. */
+const ORDINAL = '(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|last|final|[ivxlc]+|\\d+)'
+const ACT_TITLE = new RegExp(`^\\s*(?:(?:${ORDINAL}\\s+)?(?:act|scene)(?:\\s+(?:the\\s+)?${ORDINAL})?|prologue|epilogue|induction|chorus)\\W*$`, 'i')
 const PREFIX = /^\s*([IVXLCDM]+|\d+)\.\s+(\S.*)$/
 
 function stopped(text: string): string {
@@ -23,7 +26,7 @@ function stopped(text: string): string {
 /** The chapter's number and name when its title is "I. Name", "3. Name" or a name alone; else null. */
 export function edgeChapterParts(title: string, chapterNumber: number): { number: string; name: string } | null {
   const trimmed = title.trim()
-  if (!trimmed || /\s[—–]\s/.test(trimmed) || UNIT_WORD.test(trimmed)) return null
+  if (!trimmed || /\s[—–]\s/.test(trimmed) || UNIT_WORD.test(trimmed) || ACT_TITLE.test(trimmed)) return null
   const prefixed = PREFIX.exec(trimmed)
   if (prefixed) return { number: prefixed[1], name: prefixed[2].trim() }
   if (/^\d+$/.test(trimmed)) return null

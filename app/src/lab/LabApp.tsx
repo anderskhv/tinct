@@ -248,7 +248,7 @@ import { isResumeListenCommand, resolveLabPlaybackSkip, type LabPlaybackSkip } f
 import { LabParagraphListen, LISTEN_OFFER_MS } from './LabParagraphListen'
 import { boxOnScreen, firstSentenceStartOnPage, firstSentenceStartOnScreen, sentenceStartTest, type ScreenWord, type SentenceStartTest } from './labListenFromHere'
 import { isChapterFirstReadingPage } from './labHearing'
-import { isPlayText } from './labVerseLines'
+import { isPlayText, isPlayBook } from './labVerseLines'
 import { paragraphSetRagged } from './labParagraphStyle'
 import { adjacentPageIndex, applyPaintShrink, canUseLabPageBudget, chapterHearingPages, chapterPageSegments, chapterPageTail, clampedChapterProgress, cutPageTailTo, followOnReadingPage, growPageByFirstOmittedWord, growPageByWords, growPaintedPageIfSlack, labChapterProgress, labNavPageList, labPageBudgetFromMetrics, leftoverWordCount, listeningSentenceStart, pageAnchorOf, pageIndexForPlace, reflowAfterCut, restorePageIndexForAnchor, sameChapterPages, snapShrinkEndToSentence, spreadIndexForPlace, tokenizeHearingWords, type ChapterHearingPage } from './labHearing'
 import { SelectionPopup, type PopupMode, type SelectionInfo } from '../components/reader/SelectionPopup'
@@ -9267,6 +9267,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     return plain
   }
+  // Any play, not only the registry's Shakespeare, sets its speakers on their own line (see labSource).
+  const nrPlayChapter = useMemo(() => !!nr && !isShakespeare && (isPlayBook(book.bookId || 'bible') || (readerParagraphs.length > 0 && isPlayText(readerParagraphs))), [nr, isShakespeare, readerParagraphs, book.bookId])
   const nrPlainOpeningRef = useRef(nrPlainOpening)
   nrPlainOpeningRef.current = nrPlainOpening
   const nrFirstParagraphRef = useRef(nrFirstParagraph)
@@ -10013,8 +10015,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-place={`${placeRef.current.paragraphIndex}:${placeRef.current.wordIndex}`}
       data-playing={listen.playing ? 'true' : 'false'}
       data-fullscreen={fullscreen ? 'true' : 'false'}
-      data-shakespeare={isShakespeare || undefined}
-      data-shakespeare-layout={isShakespeare ? (flowingShakespeare ? 'flowing' : 'verse') : undefined}
+      data-shakespeare={isShakespeare || nrPlayChapter || undefined}
+      data-shakespeare-layout={isShakespeare ? (flowingShakespeare ? 'flowing' : 'verse') : nrPlayChapter ? 'verse' : undefined}
       data-reader-controls={frontispieceVisible
         ? 'hidden'
         : showPhoneChrome || desktopPaging ? (phoneReaderControlsVisible ? 'visible' : 'hidden') : 'desktop'}

@@ -5,6 +5,8 @@
  * × 7 motifs. Which drawing a chapter gets is the rule below; nothing is chosen by hand.
  */
 
+import { looksLikeHeading, paragraphSetRagged } from '../../labParagraphStyle'
+
 /** Sea motifs are for Moby-Dick only. */
 const SEA = ['waves', 'rope', 'harpoons', 'patchwork', 'rigging', 'shells'] as const
 /** Every other book. */
@@ -28,9 +30,19 @@ const SKIPPED = /^[“‘"'([<\s\u00B9\u00B2\u00B3\u2070-\u2079]+/
  * and brackets, upper-cased. `null` when it is not A–Z (a digit, É, Æ, a non-Latin letter): then there is no initial.
  */
 export function initialLetter(paragraph: string | undefined): string | null {
-  if (!paragraph || isStageLine(paragraph)) return null
+  if (!paragraph || isStageLine(paragraph) || isSetApartLine(paragraph)) return null
   const first = paragraph.replace(SKIPPED, '').charAt(0).toUpperCase()
   return /^[A-Z]$/.test(first) ? first : null
+}
+
+/**
+ * A first paragraph that is not running prose: a heading, subtitle, byline, label or line (a paragraph with a recorded
+ * kind, which covers verse set as lines), a short all-capitals or title-cased line ("A DOLL'S HOUSE"), or the Project
+ * Gutenberg boilerplate a text still opens with. The initial never draws it (owner round, 16 Dec 2026; DATA.md § 1).
+ */
+export function isSetApartLine(paragraph: string): boolean {
+  const text = paragraph.trim()
+  return paragraphSetRagged(paragraph) || looksLikeHeading(text) || /^(?:the\s+)?project gutenberg\b/i.test(text)
 }
 
 /**

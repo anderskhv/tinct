@@ -151,6 +151,14 @@ export function paragraphKeepsWithNext(text: string | undefined): boolean {
   return looksLikeHeading(text)
 }
 
+/** A paragraph that is one bracketed stage direction (or the start of one): "[Enter Francisco…]", "_[Exit.]_". */
+export function isStageDirection(text: string | undefined): boolean {
+  if (!text) return false
+  const plain = text.replace(/\s+/g, ' ').trim()
+  // Opens with a bracket and either closes at the paragraph's end or runs on to the next paragraph ("[Enter Claudius,").
+  return /^_?\[/.test(plain) && (/\][\W_]*$/.test(plain) || !plain.includes(']'))
+}
+
 /**
  * Classes for the block a paragraph slice paints in. `from` is the slice's
  * first word: a list item continued from the previous page has no bullet.
@@ -159,7 +167,13 @@ export function paragraphKindClass(text: string | undefined, from = 0): string {
   // A figure (labFigures.ts) is a block of its own: never justified, never hyphenated.
   if (isFigureToken(text)) return ' is-figure'
   const kind = paragraphKind(text)
-  if (!kind) return ''
+  if (!kind) {
+    // A play's whole-paragraph stage direction ("[Enter Francisco…]"): italic, no first-line indent.
+    if (isStageDirection(text)) return ' is-stage-direction'
+    // A short line set like a heading in a book that records no kinds: never justified (looksLikeHeading).
+    if (looksLikeHeading(text)) return ' is-loose-heading'
+    return ''
+  }
   return ` is-kind-${kind}${kind === 'heading' && isSubheading(text) ? ' is-kind-subheading' : ''}${from > 0 ? ' is-kind-resumed' : ''}`
 }
 
