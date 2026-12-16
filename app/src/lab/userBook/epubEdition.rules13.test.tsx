@@ -75,8 +75,8 @@ describe('conversion rules 13: part and section title pages', () => {
     const bytes = tradeBook()
     const now = await epubToEdition(bytes)
     const before = await epubToEdition(bytes, { rules: 12 })
-    expect(USER_EDITION_CONVERTER).toBe(13)
-    expect(now.converter).toBe(13)
+    expect(USER_EDITION_CONVERTER).toBe(14)
+    expect(now.converter).toBe(14)
     // Rules 12, as books converted before keep it: each title page a chapter of one line.
     expect(outline(before)).toEqual(['Introduction', 'Part 1: Wood', 'Joinery', 'Start Small', 'Finish Things', 'A Short Note', 'Part 2: Keeping', 'Keeping Things'])
     expect(before.chapters[1].paragraphs).toEqual(['Tools, benches and the first cut.'])
@@ -153,7 +153,7 @@ describe('conversion rules 13: books converted before', () => {
     const stored = { format: USER_EDITION_FORMAT, converter: 12, title: 'T', author: '', language: 'en', droppedImages: 0, chapters: [{ number: 1, title: 'One', paragraphs: ['Text.'] }] }
     expect(conversionRules(stored, undefined)).toBe(12)
     expect(conversionRules(undefined, 12)).toBe(12)
-    expect(conversionRules(undefined, undefined)).toBe(13)
+    expect(conversionRules(undefined, undefined)).toBe(14)
   })
 })
 

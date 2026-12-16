@@ -34,11 +34,18 @@ export const USER_EDITION_FORMAT = 'tinct-user-edition-v1'
 // named Part, Book or Volume) is no chapter of its own: it stands above the next chapter's heading (`dividers`); a
 // short dedication or epigraph before the first contents entry stands between the book's title and the first
 // chapter's heading (`front`), no longer the first chapter's opening paragraph (epubEdition.ts piecesFromContents).
-export const USER_EDITION_CONVERTER = 13
+// 14 (16 Dec 2026): preformatted text (`<pre>`, a play or poem set in lines: Project Gutenberg's Doctor Faustus) keeps
+// its lines and its blank-line paragraphs instead of running into one paragraph; a producer's note about the e-text
+// ("Transcriber's Notes", "Original Comments on the preparation of the E-Text") is left out like Gutenberg's header;
+// a table or list whose every row is one link within the book (a printed contents set in a page) is left out
+// (epubEdition.ts producerNote, contentsLinks); four or more `<br/>` lines, under a third of them running on in lower
+// case, stay verse lines (a capitalised word after a comma no longer runs a sonnet or a speech into prose). Every
+// other word converts as under 13.
+export const USER_EDITION_CONVERTER = 14
 /** The rules every book converted before USER_EDITION_CONVERTER was converted with. */
 export const LEGACY_EDITION_CONVERTER = 5
 /** Every rule set a stored conversion may have been made with; each stays readable as it is. */
-export const USER_EDITION_CONVERTERS: readonly number[] = [LEGACY_EDITION_CONVERTER, 6, 7, 8, 9, 10, 11, 12, USER_EDITION_CONVERTER]
+export const USER_EDITION_CONVERTERS: readonly number[] = [LEGACY_EDITION_CONVERTER, 6, 7, 8, 9, 10, 11, 12, 13, USER_EDITION_CONVERTER]
 /**
  * Where an edition's text comes from: an EPUB's own text (the default, when
  * absent), a text PDF's text layer (public/lab/addbook/js/pdf-text.js, "Tinct

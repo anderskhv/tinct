@@ -39,6 +39,7 @@ Open an issue titled `@claude add <book>`, for example `@claude add The Brothers
 2. **Validate the source.** Record the exact edition, translator, source URL, rights evidence and source hash. Confirm completeness against the source, including openings, endings and speeches. Remove parser apparatus and duplicated captions without losing reading text.
 3. **Prepare aligned editions.** Preserve the agreed chapter and paragraph identities. Structural corrections need explicit old-to-new mappings across affected editions and reader dependencies.
 4. **Prepare modern English.** Improve comprehension while preserving meaning, detail, voice, ambiguity and argument. Follow the editorial protocol and resolve flagged passages against the source; automated scores alone do not establish quality.
+4b. **Give it the full treatment.** Follow [TREATMENT.md](TREATMENT.md) and run `node books/tools/check-book-treatment.mjs --package books/wip/{book} --warnings`; every error fixed before review.
 5. **Review the whole candidate.** Compare every paragraph with the source, obtain an independent accessibility read, fix confirmed defects and independently recheck changed passages. Run JSON, structure, alignment and truncation checks. Record unresolved issues instead of declaring them accepted.
 6. **Prepare the book package.** Include specific onboarding, metadata, taxonomy and threads where appropriate, plus reviewed character-card material and the impact of changed text on existing mentions.
 6b. **Modern Danish, only if requested.** After `modern-en` passes its similarity gate, follow [DANISH.md](DANISH.md): translate, check with `tools/check-modern-da.py`, independent review with a log, Danish onboarding, primer and search titles.
@@ -85,5 +86,6 @@ Use audio inventory only when investigating stored audio coverage; interpret leg
 ## Tools and sources
 
 - `parse-gutenberg.py`: source parsing; inspect the resulting reading units.
+- `tools/check-book-treatment.mjs`: the treatment gate ([TREATMENT.md](TREATMENT.md)); CI runs it on changed books.
 - `raw/{book-id}/`: source files and provenance.
 - `wip/` or the assigned staging folder: isolated candidates, reviews and release packets.

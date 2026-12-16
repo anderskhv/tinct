@@ -50,6 +50,7 @@ export const SHELVES: Record<string, { house: string; title: string; sub: string
   'detective-fiction': { house: 'novel', title: 'Detective Fiction', sub: 'Cases, clues and the logic of inference', hue: 265 },
   'ancient-epics': { house: 'epic', title: 'Ancient Epics', sub: 'Gilgamesh, Homer, Virgil', hue: 35 },
   'sacred-epics': { house: 'epic', title: 'Sacred Epics', sub: 'Dante and Milton', hue: 265 },
+  'poetry': { house: 'epic', title: 'Poetry', sub: 'Sonnets and shorter poems', hue: 330 },
   'medieval-epics': { house: 'epic', title: 'Medieval Epics', sub: 'Beowulf', hue: 200 },
   'bible-and-devotion': { house: 'scripture', title: 'Bible & Devotion', sub: 'Scripture, and the books read alongside it', hue: 230 },
   'ancient-history': { house: 'history', title: 'Ancient History', sub: 'The first historians', hue: 60 },
@@ -103,12 +104,16 @@ export function classifyByRules(work: CatalogueWork): Classification {
   let confident = true
 
   if (has(text, /\bdrama\b|tragedies|comedies|comedy plays|plays\/films|\bplays\b|historical drama/)) form = 'drama'
+  // A novel the catalogue also files as "Epic literature" (Les Misérables) is a novel: fiction decides before epic.
+  else if (has(text, /\bfiction\b|\bnovels\b/) && !has(text, /\bpoetry\b|\bpoems\b|\bverse\b/)) form = has(text, /short stories/) ? 'short-stories' : 'novel'
   else if (has(text, /\bpoetry\b|\bpoems\b|\bepic\b|ballads|\bverse\b|sonnets/)) form = 'epic'
   else if (has(text, /short stories|tales\b/)) form = 'short-stories'
   else if (has(text, /fiction|novels|stories|romance|fairy tales|bildungsroman/)) form = 'novel'
   else if (has(text, /military art|art of war|strategy|tactics|warfare/)) form = 'strategy'
-  else if (has(text, /philosophy|ethics|metaphysics|\blogic\b|stoic|epistemology/)) form = 'philosophy'
+  else if (has(text, /philosophy|ethics|metaphysics|\blogic\b|stoic|epistemology|psycholog|psychoanalysis|psychiatry/)) form = 'philosophy'
   else if (has(text, /political|politics|government|constitution|democracy|\bliberty\b|socialism|communism|\bstate, the\b/)) form = 'political'
+  // Essays (Montaigne's, filed only as "French essays") read with the philosophers, not as a novel.
+  else if (has(text, /\bessays\b/)) form = 'philosophy'
   else if (has(text, /\bbible\b|religion|spirituality|christian|theology|devotion|sermons|prayer|koran|mysticism|buddhis/)) form = 'scripture'
   else if (has(text, /history|biograph|\bwar\b|travel/)) form = 'history'
 
@@ -122,6 +127,8 @@ export function classifyByRules(work: CatalogueWork): Classification {
       if (era === 'antiquity' || has(text, /classical|greek poetry|latin poetry|homer|virgil/)) shelf = 'ancient-epics'
       else if (has(text, /christian|religious|sacred|bible|hymns|devotional/)) shelf = 'sacred-epics'
       else if (era === 'medieval' || has(text, /medieval|middle english|old english|arthurian|romances/)) shelf = 'medieval-epics'
+      // Shorter poems (Keats's Poems 1817) are the library's Poetry shelf, not an epic.
+      else if (has(text, /poetry|poems|sonnets|ballads|lyric/)) shelf = 'poetry'
       else { shelf = 'sacred-epics'; confident = false }
       break
     case 'novel':
