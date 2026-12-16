@@ -1,0 +1,286 @@
+{
+ "book": {
+  "id": "pd-pg-64576",
+  "title": "Minor Dialogues, Together With the Dialogue on Clemency",
+  "author": "Lucius Annaeus Seneca",
+  "description": "Seneca's shorter moral essays, among them On Providence, On the Shortness of Life, On Anger and On Tranquillity of Mind, with his treatise On Clemency addressed to the young Nero. Stoic advice on how to live, from a man close to power.",
+  "year": 60,
+  "wordCount": 148067,
+  "coverColor": "#1e1b15",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Translated by Aubrey Stewart",
+    "aligned": false,
+    "hasAudio": false,
+    "translator": "Aubrey Stewart",
+    "year": 60
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-64576",
+  "title": "Minor Dialogues, Together With the Dialogue on Clemency",
+  "author": "Lucius Annaeus Seneca",
+  "summary": "Seneca's shorter moral essays, among them On Providence, On the Shortness of Life, On Anger and On Tranquillity of Mind, with his treatise On Clemency addressed to the young Nero. Stoic advice on how to live, from a man close to power.",
+  "blurb": "Seneca's shorter moral essays, among them On Providence, On the Shortness of Life, On Anger and On Tranquillity of Mind, with his treatise On Clemency addressed to the young Nero. Stoic advice on how to live, from a man close to power.",
+  "displayYear": "60",
+  "wordCount": 148067,
+  "cover": {
+   "kind": "generated",
+   "background": "#1e1b15",
+   "accent": "#e9dfc4",
+   "spine": "#1e1b15"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-64576/cover",
+   "srcSet": "/api/public-books/pd-pg-64576/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "stoics"
+  ],
+  "houseIds": [
+   "philosophy"
+  ],
+  "placement": [
+   {
+    "houseId": "philosophy",
+    "houseTitle": "Philosophy",
+    "houseSubtitle": "What is real, how to live",
+    "houseHue": 215,
+    "shelfId": "stoics",
+    "shelfTitle": "The Stoics",
+    "shelfSubtitle": "Epictetus and Marcus Aurelius",
+    "shelfHue": 25
+   }
+  ],
+  "topics": [
+   "philosophy",
+   "antiquity",
+   "The Stoics",
+   "Philosophy"
+  ],
+  "form": "philosophy",
+  "era": "antiquity",
+  "year": 60,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Translated by Aubrey Stewart",
+    "translator": "Aubrey Stewart",
+    "year": 60,
+    "aligned": false,
+    "group": "human",
+    "provenance": "human-translation",
+    "provenanceLabel": "Human translation by Aubrey Stewart",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 148067,
+    "readingStructure": {
+     "totalParagraphs": 557,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Preface",
+       "paragraphCount": 12
+      },
+      {
+       "number": 2,
+       "title": "Of Providence",
+       "paragraphCount": 36
+      },
+      {
+       "number": 3,
+       "title": "On the Firmness of the Wise Man",
+       "paragraphCount": 27
+      },
+      {
+       "number": 4,
+       "title": "Of Anger, Book 1",
+       "paragraphCount": 38
+      },
+      {
+       "number": 5,
+       "title": "Of Anger, Book 2",
+       "paragraphCount": 71
+      },
+      {
+       "number": 6,
+       "title": "Of Anger, Book 3",
+       "paragraphCount": 60
+      },
+      {
+       "number": 7,
+       "title": "Of Consolation, to Marcia",
+       "paragraphCount": 46
+      },
+      {
+       "number": 8,
+       "title": "Of a Happy Life",
+       "paragraphCount": 43
+      },
+      {
+       "number": 9,
+       "title": "Of Leisure",
+       "paragraphCount": 15
+      },
+      {
+       "number": 10,
+       "title": "Of Peace of Mind",
+       "paragraphCount": 34
+      },
+      {
+       "number": 11,
+       "title": "Of the Shortness of Life",
+       "paragraphCount": 54
+      },
+      {
+       "number": 12,
+       "title": "Of Consolation, to Helvia",
+       "paragraphCount": 29
+      },
+      {
+       "number": 13,
+       "title": "Of Consolation, to Polybius",
+       "paragraphCount": 33
+      },
+      {
+       "number": 14,
+       "title": "On Clemency, Book 1",
+       "paragraphCount": 45
+      },
+      {
+       "number": 15,
+       "title": "On Clemency, Book 2",
+       "paragraphCount": 14
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 789,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "Minor Dialogues Together With the Dialogue on Clemency",
+     "paragraphCount": 9
+    },
+    {
+     "number": 2,
+     "title": "Preface",
+     "paragraphCount": 3
+    },
+    {
+     "number": 3,
+     "title": "Contents",
+     "paragraphCount": 15
+    },
+    {
+     "number": 4,
+     "title": "The First Book of the Dialogues of L. Annaeus Seneca, Addressed to Lucilius. “Why, When a Providence Exists, Any Misfortunes Befall Good Men;” or, “of Providence”",
+     "paragraphCount": 27
+    },
+    {
+     "number": 5,
+     "title": "The Second Book of the Dialogues of L. Annaeus Seneca, Addressed to Serenus. “That the Wise Man Can Neither Receive Injury nor Insult,” or, an Essay on the Firmness of the Wise Man",
+     "paragraphCount": 27
+    },
+    {
+     "number": 6,
+     "title": "THE THIRD BOOK OF THE DIALOGUES OF L. ANNAEUS SENECA, ADDRESSED TO NOVATUS. OF ANGER. Book 1.",
+     "paragraphCount": 38
+    },
+    {
+     "number": 7,
+     "title": "THE FOURTH BOOK OF THE DIALOGUES OF L. ANNAEUS SENECA, ADDRESSED TO NOVATUS. OF ANGER. Book 2.",
+     "paragraphCount": 71
+    },
+    {
+     "number": 8,
+     "title": "THE FIFTH BOOK OF THE DIALOGUES OF L. ANNAEUS SENECA, ADDRESSED TO NOVATUS. OF ANGER. Book 3.",
+     "paragraphCount": 60
+    },
+    {
+     "number": 9,
+     "title": "The Sixth Book of the Dialogues of L. Annaeus Seneca, Addressed to Marcia. of Consolation",
+     "paragraphCount": 46
+    },
+    {
+     "number": 10,
+     "title": "The Seventh Book of the Dialogues of L. Annaeus Seneca, Addressed to Gallio. of a Happy Life",
+     "paragraphCount": 43
+    },
+    {
+     "number": 11,
+     "title": "The Eighth Book of the Dialogues of L. Annaeus Seneca, Addressed to Serenus. of Leisure",
+     "paragraphCount": 15
+    },
+    {
+     "number": 12,
+     "title": "The Ninth Book of the Dialogues of L. Annaeus Seneca, Addressed to Serenus. of Peace of Mind",
+     "paragraphCount": 34
+    },
+    {
+     "number": 13,
+     "title": "The Tenth Book of the Dialogues of L. Annaeus Seneca, Addressed to Paulinus.[1] of the Shortness of Life",
+     "paragraphCount": 55
+    },
+    {
+     "number": 14,
+     "title": "The Eleventh Book of the Dialogues of L. Annaeus Seneca, Addressed to His Mother, Helvia. of Consolation",
+     "paragraphCount": 29
+    },
+    {
+     "number": 15,
+     "title": "The Twelfth Book of the Dialogues of L. Annaeus Seneca, Addressed to Polybius. of Consolation",
+     "paragraphCount": 33
+    },
+    {
+     "number": 16,
+     "title": "The First Book of the Dialogue of L. Annaeus Seneca, Addressed to Nero Caesar. on Clemency",
+     "paragraphCount": 45
+    },
+    {
+     "number": 17,
+     "title": "The Second Book of the Dialogue of L. Annaeus Seneca, Addressed to Nero Caesar. on Clemency",
+     "paragraphCount": 14
+    },
+    {
+     "number": 18,
+     "title": "Index",
+     "paragraphCount": 225
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100001,
+  "public": {
+   "workId": "pg:64576",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/64576",
+   "licence": "Public domain",
+   "addedAt": "2026-10-08T10:09:27.353Z"
+  }
+ }
+}

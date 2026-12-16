@@ -1,0 +1,180 @@
+{
+ "book": {
+  "id": "pd-ws-en-q131705044-der9ly",
+  "title": "A Room of One's Own",
+  "author": "Virginia Woolf",
+  "description": "Woolf's lectures on women and fiction argue that a woman must have money and a room of her own if she is to write, and imagine Shakespeare's gifted sister, Judith.",
+  "year": 1937,
+  "wordCount": 37843,
+  "coverColor": "#1e1c15",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original",
+    "aligned": false,
+    "hasAudio": false,
+    "year": 1937
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-ws-en-q131705044-der9ly",
+  "title": "A Room of One's Own",
+  "author": "Virginia Woolf",
+  "summary": "Woolf's lectures on women and fiction argue that a woman must have money and a room of her own if she is to write, and imagine Shakespeare's gifted sister, Judith.",
+  "blurb": "Woolf's lectures on women and fiction argue that a woman must have money and a room of her own if she is to write, and imagine Shakespeare's gifted sister, Judith.",
+  "displayYear": "1929",
+  "wordCount": 37843,
+  "cover": {
+   "kind": "generated",
+   "background": "#1e1c15",
+   "accent": "#e9dfc4",
+   "spine": "#1e1c15"
+  },
+  "art": {
+   "src": "/api/public-books/pd-ws-en-q131705044-der9ly/cover",
+   "srcSet": "/api/public-books/pd-ws-en-q131705044-der9ly/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "on-liberty"
+  ],
+  "houseIds": [
+   "politics"
+  ],
+  "placement": [
+   {
+    "houseId": "politics",
+    "houseTitle": "Politics & The State",
+    "houseSubtitle": "Power, liberty, foundations",
+    "houseHue": 90,
+    "shelfId": "on-liberty",
+    "shelfTitle": "On Liberty",
+    "shelfSubtitle": "Rousseau, Wollstonecraft, Mill",
+    "shelfHue": 90
+   }
+  ],
+  "topics": [
+   "philosophy",
+   "contemporary",
+   "On Liberty",
+   "Politics & The State"
+  ],
+  "form": "philosophy",
+  "era": "contemporary",
+  "year": 1929,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original",
+    "translator": null,
+    "year": 1937,
+    "aligned": false,
+    "group": "human",
+    "provenance": "published-edition",
+    "provenanceLabel": "Published public-domain edition",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 37843,
+    "readingStructure": {
+     "totalParagraphs": 228,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Chapter 1",
+       "paragraphCount": 56
+      },
+      {
+       "number": 2,
+       "title": "Chapter 2",
+       "paragraphCount": 43
+      },
+      {
+       "number": 3,
+       "title": "Chapter 3",
+       "paragraphCount": 21
+      },
+      {
+       "number": 4,
+       "title": "Chapter 4",
+       "paragraphCount": 63
+      },
+      {
+       "number": 5,
+       "title": "Chapter 5",
+       "paragraphCount": 18
+      },
+      {
+       "number": 6,
+       "title": "Chapter 6",
+       "paragraphCount": 27
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 228,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "Chapter 1",
+     "paragraphCount": 56
+    },
+    {
+     "number": 2,
+     "title": "Chapter 2",
+     "paragraphCount": 43
+    },
+    {
+     "number": 3,
+     "title": "Chapter 3",
+     "paragraphCount": 21
+    },
+    {
+     "number": 4,
+     "title": "Chapter 4",
+     "paragraphCount": 63
+    },
+    {
+     "number": 5,
+     "title": "Chapter 5",
+     "paragraphCount": 18
+    },
+    {
+     "number": 6,
+     "title": "Chapter 6",
+     "paragraphCount": 27
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100019,
+  "public": {
+   "workId": "ws:en:Q131705044",
+   "source": "Wikisource",
+   "sourceName": "Wikisource",
+   "sourceUrl": "https://en.wikisource.org/wiki/A_Room_of_One%27s_Own_(Harcourt_1929)",
+   "licence": "CC BY-SA 4.0",
+   "addedAt": "2026-10-09T07:01:30.023Z"
+  }
+ }
+}

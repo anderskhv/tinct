@@ -1,0 +1,419 @@
+{
+ "book": {
+  "id": "pd-pg-38219",
+  "title": "A General Introduction to Psychoanalysis",
+  "author": "Sigmund Freud",
+  "description": "Freud's lectures at Vienna, given to a general audience during the First World War: slips of the tongue, dreams, and the theory of the neuroses.",
+  "wordCount": 157373,
+  "coverColor": "#1b1b18",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Translated by Granville Stanley Hall",
+    "aligned": false,
+    "hasAudio": false,
+    "translator": "Granville Stanley Hall"
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-38219",
+  "title": "A General Introduction to Psychoanalysis",
+  "author": "Sigmund Freud",
+  "summary": "Freud's lectures at Vienna, given to a general audience during the First World War: slips of the tongue, dreams, and the theory of the neuroses.",
+  "blurb": "Freud's lectures at Vienna, given to a general audience during the First World War: slips of the tongue, dreams, and the theory of the neuroses.",
+  "displayYear": "1917",
+  "wordCount": 157373,
+  "cover": {
+   "kind": "generated",
+   "background": "#1b1b18",
+   "accent": "#e9dfc4",
+   "spine": "#1b1b18"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-38219/cover",
+   "srcSet": "/api/public-books/pd-pg-38219/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "modern-philosophy"
+  ],
+  "houseIds": [
+   "philosophy"
+  ],
+  "placement": [
+   {
+    "houseId": "philosophy",
+    "houseTitle": "Philosophy",
+    "houseSubtitle": "What is real, how to live",
+    "houseHue": 215,
+    "shelfId": "modern-philosophy",
+    "shelfTitle": "Modern Philosophy",
+    "shelfSubtitle": "Descartes through Nietzsche",
+    "shelfHue": 215
+   }
+  ],
+  "topics": [
+   "philosophy",
+   "contemporary",
+   "Modern Philosophy",
+   "Philosophy"
+  ],
+  "form": "philosophy",
+  "era": "contemporary",
+  "year": 1917,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Translated by Granville Stanley Hall",
+    "translator": "Granville Stanley Hall",
+    "year": null,
+    "aligned": false,
+    "group": "human",
+    "provenance": "human-translation",
+    "provenanceLabel": "Human translation by Granville Stanley Hall",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 157373,
+    "readingStructure": {
+     "totalParagraphs": 1493,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Preface",
+       "paragraphCount": 25
+      },
+      {
+       "number": 2,
+       "title": "Part I the Psychology of Errors",
+       "paragraphCount": 20
+      },
+      {
+       "number": 3,
+       "title": "Second Lecture the Psychology of Errors",
+       "paragraphCount": 76
+      },
+      {
+       "number": 4,
+       "title": "Third Lecture the Psychology of Errors—(Continued)",
+       "paragraphCount": 51
+      },
+      {
+       "number": 5,
+       "title": "Fourth Lecture the Psychology of Errors—(Conclusion)",
+       "paragraphCount": 40
+      },
+      {
+       "number": 6,
+       "title": "Fifth Lecture the Dream",
+       "paragraphCount": 31
+      },
+      {
+       "number": 7,
+       "title": "Sixth Lecture the Dream",
+       "paragraphCount": 27
+      },
+      {
+       "number": 8,
+       "title": "Seventh Lecture the Dream",
+       "paragraphCount": 32
+      },
+      {
+       "number": 9,
+       "title": "Eighth Lecture the Dream",
+       "paragraphCount": 27
+      },
+      {
+       "number": 10,
+       "title": "Ninth Lecture the Dream",
+       "paragraphCount": 28
+      },
+      {
+       "number": 11,
+       "title": "Tenth Lecture the Dream",
+       "paragraphCount": 49
+      },
+      {
+       "number": 12,
+       "title": "Eleventh Lecture the Dream",
+       "paragraphCount": 48
+      },
+      {
+       "number": 13,
+       "title": "Twelfth Lecture the Dream",
+       "paragraphCount": 53
+      },
+      {
+       "number": 14,
+       "title": "Thirteenth Lecture the Dream",
+       "paragraphCount": 23
+      },
+      {
+       "number": 15,
+       "title": "Fourteenth Lecture the Dream",
+       "paragraphCount": 27
+      },
+      {
+       "number": 16,
+       "title": "Fifteenth Lecture the Dream",
+       "paragraphCount": 21
+      },
+      {
+       "number": 17,
+       "title": "Sixteenth Lecture General Theory of the Neuroses",
+       "paragraphCount": 19
+      },
+      {
+       "number": 18,
+       "title": "Seventeenth Lecture General Theory of the Neuroses",
+       "paragraphCount": 25
+      },
+      {
+       "number": 19,
+       "title": "Eighteenth Lecture General Theory of the Neuroses",
+       "paragraphCount": 23
+      },
+      {
+       "number": 20,
+       "title": "Nineteenth Lecture General Theory of the Neuroses",
+       "paragraphCount": 23
+      },
+      {
+       "number": 21,
+       "title": "Twentieth Lecture General Theory of the Neuroses",
+       "paragraphCount": 26
+      },
+      {
+       "number": 22,
+       "title": "Twenty-First Lecture General Theory of the Neuroses",
+       "paragraphCount": 32
+      },
+      {
+       "number": 23,
+       "title": "Twenty-Second Lecture General Theory of the Neuroses",
+       "paragraphCount": 29
+      },
+      {
+       "number": 24,
+       "title": "Twenty-Third Lecture General Theory of the Neuroses",
+       "paragraphCount": 28
+      },
+      {
+       "number": 25,
+       "title": "Twenty-Fourth Lecture General Theory of the Neuroses",
+       "paragraphCount": 24
+      },
+      {
+       "number": 26,
+       "title": "Twenty-Fifth Lecture General Theory of the Neuroses",
+       "paragraphCount": 37
+      },
+      {
+       "number": 27,
+       "title": "Twenty-Sixth Lecture General Theory of the Neuroses",
+       "paragraphCount": 51
+      },
+      {
+       "number": 28,
+       "title": "Twenty-Seventh Lecture General Theory of the Neuroses",
+       "paragraphCount": 32
+      },
+      {
+       "number": 29,
+       "title": "Twenty-Eighth Lecture General Theory of the Neuroses",
+       "paragraphCount": 26
+      },
+      {
+       "number": 30,
+       "title": "Index",
+       "paragraphCount": 540
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 1493,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "Preface",
+     "paragraphCount": 25
+    },
+    {
+     "number": 2,
+     "title": "Part I the Psychology of Errors",
+     "paragraphCount": 20
+    },
+    {
+     "number": 3,
+     "title": "Second Lecture the Psychology of Errors",
+     "paragraphCount": 76
+    },
+    {
+     "number": 4,
+     "title": "Third Lecture the Psychology of Errors—(Continued)",
+     "paragraphCount": 51
+    },
+    {
+     "number": 5,
+     "title": "Fourth Lecture the Psychology of Errors—(Conclusion)",
+     "paragraphCount": 40
+    },
+    {
+     "number": 6,
+     "title": "Fifth Lecture the Dream",
+     "paragraphCount": 31
+    },
+    {
+     "number": 7,
+     "title": "Sixth Lecture the Dream",
+     "paragraphCount": 27
+    },
+    {
+     "number": 8,
+     "title": "Seventh Lecture the Dream",
+     "paragraphCount": 32
+    },
+    {
+     "number": 9,
+     "title": "Eighth Lecture the Dream",
+     "paragraphCount": 27
+    },
+    {
+     "number": 10,
+     "title": "Ninth Lecture the Dream",
+     "paragraphCount": 28
+    },
+    {
+     "number": 11,
+     "title": "Tenth Lecture the Dream",
+     "paragraphCount": 49
+    },
+    {
+     "number": 12,
+     "title": "Eleventh Lecture the Dream",
+     "paragraphCount": 48
+    },
+    {
+     "number": 13,
+     "title": "Twelfth Lecture the Dream",
+     "paragraphCount": 53
+    },
+    {
+     "number": 14,
+     "title": "Thirteenth Lecture the Dream",
+     "paragraphCount": 23
+    },
+    {
+     "number": 15,
+     "title": "Fourteenth Lecture the Dream",
+     "paragraphCount": 27
+    },
+    {
+     "number": 16,
+     "title": "Fifteenth Lecture the Dream",
+     "paragraphCount": 21
+    },
+    {
+     "number": 17,
+     "title": "Sixteenth Lecture General Theory of the Neuroses",
+     "paragraphCount": 19
+    },
+    {
+     "number": 18,
+     "title": "Seventeenth Lecture General Theory of the Neuroses",
+     "paragraphCount": 25
+    },
+    {
+     "number": 19,
+     "title": "Eighteenth Lecture General Theory of the Neuroses",
+     "paragraphCount": 23
+    },
+    {
+     "number": 20,
+     "title": "Nineteenth Lecture General Theory of the Neuroses",
+     "paragraphCount": 23
+    },
+    {
+     "number": 21,
+     "title": "Twentieth Lecture General Theory of the Neuroses",
+     "paragraphCount": 26
+    },
+    {
+     "number": 22,
+     "title": "Twenty-First Lecture General Theory of the Neuroses",
+     "paragraphCount": 32
+    },
+    {
+     "number": 23,
+     "title": "Twenty-Second Lecture General Theory of the Neuroses",
+     "paragraphCount": 29
+    },
+    {
+     "number": 24,
+     "title": "Twenty-Third Lecture General Theory of the Neuroses",
+     "paragraphCount": 28
+    },
+    {
+     "number": 25,
+     "title": "Twenty-Fourth Lecture General Theory of the Neuroses",
+     "paragraphCount": 24
+    },
+    {
+     "number": 26,
+     "title": "Twenty-Fifth Lecture General Theory of the Neuroses",
+     "paragraphCount": 37
+    },
+    {
+     "number": 27,
+     "title": "Twenty-Sixth Lecture General Theory of the Neuroses",
+     "paragraphCount": 51
+    },
+    {
+     "number": 28,
+     "title": "Twenty-Seventh Lecture General Theory of the Neuroses",
+     "paragraphCount": 32
+    },
+    {
+     "number": 29,
+     "title": "Twenty-Eighth Lecture General Theory of the Neuroses",
+     "paragraphCount": 26
+    },
+    {
+     "number": 30,
+     "title": "Index",
+     "paragraphCount": 540
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100036,
+  "public": {
+   "workId": "pg:38219",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/38219",
+   "licence": "Public domain",
+   "addedAt": "2026-11-13T11:16:24.105Z"
+  }
+ }
+}

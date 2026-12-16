@@ -1,0 +1,139 @@
+{
+ "book": {
+  "id": "pd-ws-en-q19096385-qdgaow",
+  "title": "The Phenomenology of Mind",
+  "author": "Georg Wilhelm Friedrich Hegel",
+  "description": "Hegel traces consciousness from bare sense-certainty through self-consciousness, reason and spirit to absolute knowing, with the passage on master and servant. J. B. Baillie's translation.",
+  "wordCount": 26233,
+  "coverColor": "#1e1e1b",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Translated by James Black Baillie",
+    "aligned": false,
+    "hasAudio": false,
+    "translator": "James Black Baillie"
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-ws-en-q19096385-qdgaow",
+  "title": "The Phenomenology of Mind",
+  "author": "Georg Wilhelm Friedrich Hegel",
+  "summary": "Hegel traces consciousness from bare sense-certainty through self-consciousness, reason and spirit to absolute knowing, with the passage on master and servant. J. B. Baillie's translation.",
+  "blurb": "Hegel traces consciousness from bare sense-certainty through self-consciousness, reason and spirit to absolute knowing, with the passage on master and servant. J. B. Baillie's translation.",
+  "displayYear": "1807",
+  "wordCount": 26233,
+  "cover": {
+   "kind": "generated",
+   "background": "#1e1e1b",
+   "accent": "#e9dfc4",
+   "spine": "#1e1e1b"
+  },
+  "art": {
+   "src": "/api/public-books/pd-ws-en-q19096385-qdgaow/cover",
+   "srcSet": "/api/public-books/pd-ws-en-q19096385-qdgaow/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "modern-philosophy"
+  ],
+  "houseIds": [
+   "philosophy"
+  ],
+  "placement": [
+   {
+    "houseId": "philosophy",
+    "houseTitle": "Philosophy",
+    "houseSubtitle": "What is real, how to live",
+    "houseHue": 215,
+    "shelfId": "modern-philosophy",
+    "shelfTitle": "Modern Philosophy",
+    "shelfSubtitle": "Descartes through Nietzsche",
+    "shelfHue": 215
+   }
+  ],
+  "topics": [
+   "philosophy",
+   "modern",
+   "Modern Philosophy",
+   "Philosophy"
+  ],
+  "form": "philosophy",
+  "era": "modern",
+  "year": 1807,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Translated by James Black Baillie",
+    "translator": "James Black Baillie",
+    "year": null,
+    "aligned": false,
+    "group": "human",
+    "provenance": "human-translation",
+    "provenanceLabel": "Human translation by James Black Baillie",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 26233,
+    "readingStructure": {
+     "totalParagraphs": 119,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Preface On Scientific Knowledge in General",
+       "paragraphCount": 98
+      },
+      {
+       "number": 2,
+       "title": "Introduction",
+       "paragraphCount": 21
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 119,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "Preface On Scientific Knowledge in General",
+     "paragraphCount": 98
+    },
+    {
+     "number": 2,
+     "title": "Introduction",
+     "paragraphCount": 21
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100037,
+  "public": {
+   "workId": "ws:en:Q19096385",
+   "source": "Wikisource",
+   "sourceName": "Wikisource",
+   "sourceUrl": "https://en.wikisource.org/wiki/The_Phenomenology_of_Mind",
+   "licence": "CC BY-SA 4.0",
+   "addedAt": "2026-11-13T11:30:07.112Z"
+  }
+ }
+}
