@@ -11,7 +11,7 @@
 | --- | ---: | ---: | ---: | --- |
 | `editions/house-of-the-seven-gables-original-en.json` | 22 | 937 | 103,015 | `45cdcf7254abe5f5e38e8832944716a00c0040f3ad5324bcea4587e169b5a5f2` |
 | `editions/house-of-the-seven-gables-modern-en.json` | 22 | 937 | 99,660 | `92a17d0c22677e148c6fb3e8faa478d727e66dd99fd5b0dc1f31a19ba5036953` |
-| `editions/house-of-the-seven-gables-modern-da.json` | 22 | 937 | 97,552 | `7cb2ba8d09e59346c465c34330b61b3296ae67f9f17835206591e5b427b3eedc` |
+| `editions/house-of-the-seven-gables-modern-da.json` | 22 | 937 | 97,552 | `995bcbae7066f42706e50a0cdaf4760a261b7a683b75788a2409858bcb586268` |
 
 Units: Preface is unit 1; Hawthorne's chapters I–XXI are units 2–22, with his numerals kept in the titles. No sections. Paragraph counts are equal in every unit across all three editions.
 
