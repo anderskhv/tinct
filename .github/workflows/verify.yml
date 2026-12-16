@@ -722,6 +722,10 @@ jobs:
       - name: A phone highlight runs across a page boundary as one range (11.4a)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-cross-page-highlight.mjs
+      # Owner, 16 Dec 2026, Philippians 2 on the desktop spread: "I can't highlight across a page in two page spread".
+      - name: A spread highlight runs on to the next spread and back, by drag, Shift+Arrow and Shift+click (11.4a)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-spread-crosspage.mjs
       # Owner ruling, Anders, 11 Dec 2026, on Notes from Underground ("Notes from Underground · Part…"): "more 'Notes
       # From...' and then more space for chapter". At 390, 360, 340 and 308 px, lit and quiet, the chapter reads whole and the title
       # gives way, nothing overlaps and nothing moves between lit and quiet (DESIGN-RULES.md 7.1).

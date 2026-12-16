@@ -217,6 +217,19 @@ describe('selection drags never turn the page by accident', () => {
     expect(labSelectionEdgeDirection(5, 400, page, true, 32)).toBe(-1)
     expect(labSelectionEdgeDirection(385, 110, page, true, 32)).toBe(1)
   })
+  it('turns a spread below the right page\'s last line and above the left page\'s first, never across the gutter', () => {
+    // Anders, 16 Dec 2026 (Philippians 2): the selection reached the right page's foot and could not go on.
+    const spread = { left: 0, right: 1200, top: 60, bottom: 860 }, text = { top: 120, bottom: 790 }
+    expect(labSelectionEdgeDirection(900, 800, spread, true, 32, text)).toBe(1)
+    expect(labSelectionEdgeDirection(300, 110, spread, true, 32, text)).toBe(-1)
+    // The foot of the left leaf and the head of the right, crossed on the way over the gutter, stay quiet.
+    expect(labSelectionEdgeDirection(300, 800, spread, true, 32, text)).toBeNull()
+    expect(labSelectionEdgeDirection(900, 110, spread, true, 32, text)).toBeNull()
+    // On the lines themselves, nothing; without the text box, only the outer sides.
+    expect(labSelectionEdgeDirection(900, 780, spread, true, 32, text)).toBeNull()
+    expect(labSelectionEdgeDirection(900, 800, spread, true, 32)).toBeNull()
+    expect(labSelectionEdgeArmedAt(900, 780, spread, true, 32, text)).toBe(true)
+  })
   it('does not arm the edge hold for a selection that starts inside a page-turn zone', () => {
     // Esther 10, 2026-10-07: long-press on the page's first word, drag right.
     expect(labSelectionEdgeArmedAt(80, 110, page, false, 32)).toBe(false)

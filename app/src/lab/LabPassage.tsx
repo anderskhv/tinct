@@ -30,7 +30,7 @@ import { hearingFollowPaintActive, hearingReadingPageLines, hearingStageLines, i
 import type { ChapterHearingPage } from './labHearing'
 import { followGranularity, followWordRole, type FollowParagraph, type FollowTarget } from './labFollow'
 import { presentationLineRanges, verseLineStarts, verseSpeakerEnd, isInternalVerseBreak } from './labVerseLines'
-import { labLongPressCancelledByMove, labLongPressMs, labNativeSelectionBlocksTurn, labPassageBlocksNativeTouch, labSelectionEdgeArmedAt, labSelectionEdgeDirection, labSwipeTurnDirection, labTapPageDirection, labTapTurnAllowed, type LabPageTurnDirection, type LabTapTurnZones } from './labChrome'
+import { labLongPressCancelledByMove, labLongPressMs, labNativeSelectionBlocksTurn, labPassageBlocksNativeTouch, labSelectionEdgeArmedAt, labSelectionEdgeDirection, labSwipeTurnDirection, labTapPageDirection, labTapTurnAllowed, labTextEntryFocused, type LabPageTurnDirection, type LabTapTurnZones } from './labChrome'
 
 /** Drag-to-select page turns: the strip at the top and bottom of the page
  *  that turns it, and how long the finger rests there first. 24px / 700ms
@@ -117,6 +117,12 @@ interface LabPassageProps {
   pageTurn?: { direction: 'next' | 'previous'; nonce: number } | null
   onPageTurn?: (direction: LabPageTurnDirection) => void
   onSelectionPageTurn?: (direction: LabPageTurnDirection) => void
+  /**
+   * Desktop spread: turns the spread for a selection that is being carried on to the next or previous spread, also
+   * while its bar is open (a held drag at the edge, Shift+Arrow past the spread's last or first word). Anders, 16 Dec
+   * 2026: "I can't highlight across a page in two page spread".
+   */
+  onSelectionExtendTurn?: (direction: LabPageTurnDirection) => void
   /** The range under the finger while a selection is being made, null when it ends. */
   onSelectingChange?: (range: LabHighlightRange | null) => void
   /**
@@ -637,6 +643,7 @@ export function LabPassage({
   pageTurn,
   onPageTurn,
   onSelectionPageTurn,
+  onSelectionExtendTurn,
   onSelectingChange,
   tapZones = 'all',
   spreadTapZones,
@@ -688,13 +695,122 @@ export function LabPassage({
    *  zone before it can turn another. A timer alone re-fired under a finger
    *  that simply stayed put (2026-09-19 phone QA: the surprise second flip). */
   const edgeArmedRef = useRef(true)
-  const pageTurnRef = useRef(onSelectionPageTurn ?? onPageTurn)
-  pageTurnRef.current = onSelectionPageTurn ?? onPageTurn
+  const pageTurnRef = useRef(onSelectionPageTurn ?? onPageTurn ?? onSelectionExtendTurn)
+  pageTurnRef.current = onSelectionPageTurn ?? onPageTurn ?? onSelectionExtendTurn
+  /** Desktop spread: where each page's lines run, for the turn zones below the right page's text and above the left
+   *  page's (labSelectionEdgeDirection). Measured when a drag starts and after each turn, never on every move. */
+  const spreadTextRef = useRef<{ top: number; bottom: number } | null>(null)
+  /** The end a selection was started from, so Shift+click and Shift+Arrow move its other end. */
+  const selectionAnchorRef = useRef<LabWordPlace | null>(null)
+  /** A Shift+click that extended the selection: the browser's own Shift+click selection it leaves is not the reader's. */
+  const shiftExtendedRef = useRef(false)
   const cancelEdge = () => {
     if (edgeTimerRef.current) clearTimeout(edgeTimerRef.current)
     edgeTimerRef.current = null
     edgeDirectionRef.current = null
   }
+  /** The primary's words on screen now, in reading order (not Compare's, not a neighbouring chapter's opening). */
+  const shownWords = () => Array.from(articleRef.current?.querySelectorAll<HTMLElement>('[data-testid="lab-word"]') ?? [])
+    .filter(word => {
+      if (word.closest('.lab-book-col-compare') || word.closest('.lab-opening-passage')) return false
+      const box = word.getBoundingClientRect()
+      return box.width > 0 && box.right > 0 && box.left < window.innerWidth
+    })
+  const measureSpreadText = () => {
+    const article = articleRef.current
+    if (!desktopSpread || compare || !article) { spreadTextRef.current = null; return }
+    const bounds = article.getBoundingClientRect()
+    const middle = (bounds.left + bounds.right) / 2
+    let top = Infinity, bottom = -Infinity
+    for (const word of article.querySelectorAll<HTMLElement>('[data-testid="lab-word"],[data-testid="lab-opening-word"]')) {
+      if (word.closest('.lab-book-col-compare')) continue
+      const box = word.getBoundingClientRect()
+      if (!box.width || box.right < 0 || box.left > window.innerWidth) continue
+      if (box.left + box.width / 2 < middle) top = Math.min(top, box.top)
+      else bottom = Math.max(bottom, box.bottom)
+    }
+    spreadTextRef.current = Number.isFinite(top) || Number.isFinite(bottom)
+      ? { top: Number.isFinite(top) ? top : bounds.top, bottom: Number.isFinite(bottom) ? bottom : bounds.bottom }
+      : null
+  }
+  /** A selection's fixed end and its moving one: the end it was started from, or its start. */
+  const selectionEnds = (range: LabHighlightRange) => {
+    const start = { paragraphIndex: range.paragraphIndex, wordIndex: range.fromWord }
+    const end = { paragraphIndex: range.endParagraphIndex, wordIndex: Math.max(range.fromWord, range.toWord - 1) }
+    const anchor = selectionAnchorRef.current
+    const fromEnd = !!anchor && anchor.paragraphIndex === end.paragraphIndex && anchor.wordIndex === end.wordIndex
+      && !(start.paragraphIndex === end.paragraphIndex && start.wordIndex === end.wordIndex)
+    return fromEnd ? { anchor: end, focus: start } : { anchor: start, focus: end }
+  }
+  /** The open selection on the spread, which Shift+click and Shift+Arrow carry on (null where there is none to carry). */
+  const extendableSelection = () => desktopSpread && !openingOnly && !inertWords && !hearing && !compare && onSelectRange
+    && selectingRange && !selectingComparison && articleRef.current?.isConnected ? selectingRange : null
+  const extendSelectionTo = (place: LabWordPlace, clientX: number, clientY: number) => {
+    const range = extendableSelection()
+    if (!range || !onSelectRange) return false
+    const { anchor } = selectionEnds(range)
+    const extended = buildHighlightRange(paragraphs, anchor, place)
+    if (!extended) return false
+    selectionAnchorRef.current = anchor
+    onSelectRange(extended, clientX, clientY)
+    return true
+  }
+  const extendKeyRef = useRef<(event: KeyboardEvent) => void>(() => {})
+  extendKeyRef.current = event => {
+    if (event.defaultPrevented || event.isComposing || !event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return
+    const direction = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+    const range = direction ? extendableSelection() : null
+    if (!range || labTextEntryFocused(document.activeElement)) return
+    const { focus } = selectionEnds(range)
+    // The next word on: across paragraphs, never past the chapter.
+    let next: LabWordPlace | null = null
+    for (let p = focus.paragraphIndex, w = focus.wordIndex + direction; p >= 0 && p < paragraphs.length;) {
+      const count = tokenizeHearingWords(paragraphs[p] || '').length
+      if (w >= 0 && w < count) { next = { paragraphIndex: p, wordIndex: w }; break }
+      p += direction
+      w = direction > 0 ? 0 : tokenizeHearingWords(paragraphs[p] || '').length - 1
+    }
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    if (!next) return
+    const target = next
+    const order = (place: LabWordPlace) => place.paragraphIndex * 1e6 + place.wordIndex
+    // The word drawn at the new end, or the last one drawn before it (a verse number is no word of its own).
+    const drawnAt = (words: HTMLElement[]) => {
+      let found: HTMLElement | null = null
+      for (const word of words) {
+        const place = wordPlaceFromTarget(word)
+        if (place && order(place) <= order(target)) found = word
+      }
+      return found
+    }
+    const finish = (words: HTMLElement[]) => {
+      const word = drawnAt(words) ?? words[0]
+      const box = word?.getBoundingClientRect()
+      extendSelectionTo(target, box ? box.right : 0, box ? box.bottom : 0)
+    }
+    const words = shownWords()
+    const first = wordPlaceFromTarget(words[0]), last = wordPlaceFromTarget(words[words.length - 1])
+    const off = first && last ? (order(target) > order(last) ? 1 : order(target) < order(first) ? -1 : 0) : 0
+    const turn = onSelectionExtendTurn
+    if (!off || !turn) { if (!off) finish(words); return }
+    // Past the spread: turn it and carry the selection on once the next spread is drawn.
+    turn(off as LabPageTurnDirection)
+    let tries = 0
+    const settle = () => {
+      const now = shownWords()
+      const head = wordPlaceFromTarget(now[0])
+      if (head && first && order(head) !== order(first)) { finish(now); return }
+      if (++tries < 60) setTimeout(settle, 50)
+    }
+    setTimeout(settle, 50)
+  }
+  useEffect(() => {
+    if (!desktopSpread || openingOnly || inertWords) return
+    const onKey = (event: KeyboardEvent) => extendKeyRef.current(event)
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [desktopSpread, openingOnly, inertWords])
   const longPressRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Editions paragraphed differently (BSB beside KJV) pair verse by verse; the
   // paginator measures the same cells (LabDesktopPaginator).
@@ -799,6 +915,7 @@ export function LabPassage({
   nativeSelectRef.current = nrMarking && onSelectRange && !hearing ? () => {
     const article = articleRef.current
     if (!article || dragRef.current) return
+    if (shiftExtendedRef.current) { shiftExtendedRef.current = false; window.getSelection()?.removeAllRanges(); return }
     const words = nrMarking.nativeSelectionWords(article)
     if (!words) return
     const focus = window.getSelection()?.focusNode
@@ -962,6 +1079,7 @@ export function LabPassage({
     }
     const range = buildHighlightRange(drag.comparison ? compareParagraphs : paragraphs, drag.start, drag.end)
     if (!range?.text.trim()) return
+    selectionAnchorRef.current = drag.comparison ? null : drag.start
     onSelectRange(range, event.clientX, event.clientY, drag.comparison ? 'compare' : undefined)
   }
 
@@ -982,6 +1100,15 @@ export function LabPassage({
     if (!place && !hearing) {
       const line = (event.target as Element)?.closest?.('.lab-hearing-line')
       if (line) place = nearestWordPlaceIn(line, event.clientX, event.clientY)
+    }
+    // Shift+click carries an open selection on the spread to this word, on this spread or the next (Anders, 16 Dec
+    // 2026: a selection could not be carried past the right-hand page).
+    if (place && event.shiftKey && event.pointerType === 'mouse' && !(event.target as Element).closest('.lab-book-col-compare')
+      && extendSelectionTo(place, event.clientX, event.clientY)) {
+      shiftExtendedRef.current = true
+      event.preventDefault()
+      event.stopPropagation()
+      return
     }
     // Listening: a short tap on a word moves the audio there (decided on
     // release); a long press or a drag still selects, so Define stays one
@@ -1012,7 +1139,8 @@ export function LabPassage({
     dragRef.current = drag
     // A selection that starts inside a page-turn zone (the first line of a
     // phone page) must leave the zone before holding there can turn a page.
-    edgeArmedRef.current = labSelectionEdgeArmedAt(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect(), !!desktopSpread, LAB_EDGE_ZONE_PX)
+    measureSpreadText()
+    edgeArmedRef.current = labSelectionEdgeArmedAt(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect(), !!desktopSpread, LAB_EDGE_ZONE_PX, spreadTextRef.current)
     if (touchSelection && selectionPlace) {
       longPressRef.current = setTimeout(() => {
         if (dragRef.current !== drag) return
@@ -1062,7 +1190,7 @@ export function LabPassage({
     const bounds = event.currentTarget.getBoundingClientRect()
     // Desktop turns at the outer horizontal edges. Crossing the gutter from
     // the bottom of the left leaf to the top of the right must not turn.
-    const direction = labSelectionEdgeDirection(event.clientX, event.clientY, bounds, !!desktopSpread, LAB_EDGE_ZONE_PX)
+    const direction = labSelectionEdgeDirection(event.clientX, event.clientY, bounds, !!desktopSpread, LAB_EDGE_ZONE_PX, spreadTextRef.current)
     if (!direction) edgeArmedRef.current = true
     if (direction !== edgeDirectionRef.current) cancelEdge()
     if (direction && edgeArmedRef.current && !edgeTimerRef.current && pageTurnRef.current && !drag.comparison) {
@@ -1088,6 +1216,7 @@ export function LabPassage({
             drag.end = next
             setLocalSelecting(buildHighlightRange(paragraphs, drag.start, next))
           }
+          measureSpreadText()
           // No further turn from here: the finger must leave the zone first.
           edgeTimerRef.current = null
         }, 200)
@@ -1461,6 +1590,7 @@ export function LabPassage({
       data-testid={inertWords ? undefined : 'lab-book'}
       data-chapter-number={inertWords ? chapterNumber : undefined}
       data-selection-chapter={selectionChapters ? chapterNumber : undefined}
+      data-selection-extends={extendableSelection() ? '' : undefined}
       data-passage-mode={mode}
       tabIndex={keyboardSelection && onSelectRange ? 0 : undefined}
       aria-keyshortcuts={keyboardSelection && onSelectRange ? 'Shift+F10' : undefined}
