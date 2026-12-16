@@ -279,12 +279,19 @@ export function highlightColorAt(
   return highlightAt(highlights, chapterNumber, paragraphIndex, wordIndex)?.color ?? null
 }
 
-const COLOR_CLASS: Record<LabHighlightColor, string> = {
+const COLOR_CLASS: Record<string, string> = {
   gold: 'is-hl-warm',
   rose: 'is-hl-rose',
   sage: 'is-hl-sage',
   sky: 'is-hl-sky',
   lavender: 'is-hl-lavender',
+  // Older records' names, drawn as the colour they meant (at render time only: the stored name is kept as it is).
+  yellow: 'is-hl-warm',
+  pink: 'is-hl-rose',
+  red: 'is-hl-rose',
+  green: 'is-hl-sage',
+  blue: 'is-hl-sky',
+  purple: 'is-hl-lavender',
 }
 
 export function labHighlightCssClass(

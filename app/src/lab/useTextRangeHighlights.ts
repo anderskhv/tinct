@@ -1,7 +1,7 @@
 import { lexicalWords } from './labLookupWord'
 import { CARE_INKS, CARE_INKS_NIGHT, careSeed, careStroke, careStrokeBox } from './careHighlight'
 import { useId, useLayoutEffect, useRef, type RefObject } from 'react'
-import { newReaderMarking } from './newReaderMarkingSeam'
+import { newReaderMarking, newReaderMarkingSettled, onNewReaderMarking } from './newReaderMarkingSeam'
 
 type PaintRect = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom' | 'height'>
 /** Full-sized line fragments; raised verse glyphs do not grow the band. */
@@ -78,6 +78,8 @@ type Mounted = {
   careful: CarePaper | null
   /** Takes the runs again from the words on the page and publishes them (when a reflow has left them stale). */
   rescan: () => void
+  /** Unsubscribes the repaint waiting for the new reader's marking module (its inks), while it is still loading. */
+  awaitingInks: (() => void) | null
 }
 
 /**
@@ -189,7 +191,7 @@ export function useTextRangeHighlights(ref: RefObject<HTMLElement | null>, layou
     if (!mounted) {
       ensureSharedStyle()
       root.classList.add('has-text-range-highlights')
-      const created: Mounted = { root, observer: null, onReflow: () => {}, frame: 0, signature: '', layoutKey, inputs: null, runs: [], layers: [], registry, careful: null, rescan: () => {} }
+      const created: Mounted = { root, observer: null, onReflow: () => {}, frame: 0, signature: '', layoutKey, inputs: null, runs: [], layers: [], registry, careful: null, rescan: () => {}, awaitingInks: null }
       // Continued-tail alignment and reflow move the rows: measure them again.
       created.onReflow = () => schedulePaint(created)
       created.observer = typeof ResizeObserver === 'function' ? new ResizeObserver(created.onReflow) : null
@@ -381,7 +383,16 @@ function paintRanges(mounted: Mounted): void {
   if (!root.isConnected || !mounted.runs.length) return
   const careful = drawsCarefulHand(root)
   // The new reader (newReaderMarkingSeam.ts) draws the same strokes in its own inks; null with the switch off.
-  const nr = root.closest('.lab[data-new-reader="1"]') ? newReaderMarking() : null
+  const inNewReader = !!root.closest('.lab[data-new-reader="1"]')
+  const nr = inNewReader ? newReaderMarking() : null
+  // Its marking module (the inks) arrives after the first paint, on an idle callback. Until then a saved highlight is
+  // not drawn, rather than in today's inks, and it is drawn once the module arrives: nothing else paints it again, so a
+  // refresh used to leave every highlight in today's saturated yellow, green and blue (Anders, 16 Dec 2026: "I refreshed
+  // the page and the highlights changed into some less pleasant colors"). A module that failed to load keeps today's.
+  const awaitingInks = inNewReader && !nr && !newReaderMarkingSettled()
+  if (awaitingInks && !mounted.awaitingInks) {
+    mounted.awaitingInks = onNewReaderMarking(() => { mounted.awaitingInks = null; schedulePaint(mounted) })
+  }
   // A saved highlight's line fragments, in reading order, so each knows its index within the highlight and whether
   // it is the highlight's first (the tip lands) or last (the tip lifts).
   const strokes: Array<{ id: string; line: Element; box: DOMRect; fontSize: number; color: string; row: PaintRow; firstPass?: boolean }> = []
@@ -391,6 +402,7 @@ function paintRanges(mounted: Mounted): void {
     const rects = [...range.getClientRects(), ...generatedHyphenRects(line, range)]
     const rows = highlightRows(rects, fontSize).map(r => ({ left: r.left, top: r.top, width: r.right - r.left, height: r.bottom - r.top, seam: false }))
     if (careful && id && !selecting) {
+      if (awaitingInks) continue
       // The new reader draws a passage that has a note with its underline, not the marker (newReader/marking/marks.ts).
       if (nr?.lineHasNote(line, id)) {
         const open = !!line.querySelector(`[data-highlight-id="${CSS.escape(id)}"][data-nr-open]`)
@@ -448,6 +460,8 @@ function paintRanges(mounted: Mounted): void {
 function unmount(mounted: Mounted | null, prefix: string): void {
   if (!mounted) return
   cancelAnimationFrame(mounted.frame)
+  mounted.awaitingInks?.()
+  mounted.awaitingInks = null
   mounted.observer?.disconnect()
   window.removeEventListener('resize', mounted.onReflow)
   document.fonts?.removeEventListener?.('loadingdone', mounted.onReflow)

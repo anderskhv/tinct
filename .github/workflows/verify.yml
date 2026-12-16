@@ -749,6 +749,12 @@ jobs:
       - name: A phone highlight runs across a page boundary as one range (11.4a)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-cross-page-highlight.mjs
+      # Anders, 16 Dec 2026, production, Safari, the Bible (BSB): "I refreshed the page and the highlights changed into
+      # some less pleasant colors". Saved highlights, under today's names and the old reader's, are drawn in the new
+      # reader's inks after a load and a refresh, with the marking chunk held back, in the spread and the margin reader.
+      - name: Saved highlights keep the new reader's inks through a refresh
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-highlight-inks.mjs
       # Owner ruling, Anders, 11 Dec 2026, on Notes from Underground ("Notes from Underground · Part…"): "more 'Notes
       # From...' and then more space for chapter". At 390, 360, 340 and 308 px, lit and quiet, the chapter reads whole and the title
       # gives way, nothing overlaps and nothing moves between lit and quiet (DESIGN-RULES.md 7.1).
