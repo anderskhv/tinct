@@ -46,8 +46,16 @@ const SPREADS = {
       '<div class="finis"><div class="fl">❦</div><div class="fn">Finis</div><div class="fd">Finished 16 December 2026</div></div>', 133) },
   // The flyleaf carries today's title page, unchanged (Anders, 16 Dec 2026: "we already have a page where you select
   // editions today, dont redesign that one"): production's .nr-tp from NrFrontMatter.tsx, its sizes from opening/styles.css.
+  // Two changes only (Anders, 16 Dec): the whole-book line (⁂ The whole book · Primer · Summary) is a little stronger
+  // than today's, and the account line moves to the foot of the page, on a band a shade darker than the paper.
   // r: as it opens; rc: the pointer over Original (production's hover outline).
   flyleaf: { r: flyleafHTML(), rc: flyleafHTML('o') },
+  // the chapter's first page exactly as production sets it today (head, rule, Primer · Summary, the hint line; a drop
+  // cap where the book has one, as in prose): none of it changes in Book mode
+  prologue: { where: 'Prologue', r: `<div class="chd"><div class="cn">Prologue.</div><div class="cr"></div><div class="pl">Primer<b>·</b>Summary</div>
+    <div class="hint">Highlight any passage to have it explained, simplified, or to ask about it.</div></div>
+    <p class="sd">[Enter Chorus.]</p><div class="sp" style="margin:.1em 0 0 1em">Chorus.</div>
+    <p class="v">In beautiful Verona, where our story takes place, two families of equal standing have reignited an ancient feud, and the violence between them stains the hands of ordinary citizens. From these two enemy households, a pair of star-crossed lovers are born, whose terrible misfortunes and deaths finally put an end to their parents’ hatred. The doomed course of their love, marked by death from the start, and the relentless fury of their parents’ conflict, which nothing but their children’s deaths could end, is what we will show you in the next two hours on this stage. If you listen patiently, whatever we leave out, we will try our best to make up</p><div class="fo">1</div>` },
 }
 function flyleafHTML(hover) {
   const pill = (k, name, on) => `<span class="nr-tp-pill ${k}${on ? ' is-on' : ''}${hover === k ? ' is-hover' : ''}">${name}</span>`
@@ -55,7 +63,8 @@ function flyleafHTML(hover) {
     <div class="nr-tp-author">William Shakespeare</div><div class="nr-tp-title">Romeo and Juliet</div>
     <div class="nr-tp-pills">${pill('o', 'Original')}${pill('m', 'Modern English · AI', true)}</div>
     <div class="nr-tp-difficulty">Difficulty <span class="nr-tp-dots">●●○○○</span></div>
-    <div class="nr-tp-quiet"><i>an account keeps your place on every device</i> · <span class="nr-act">create one</span></div></div>
+    <div class="nr-tp-whole"><span class="nr-ast">⁂</span> The whole book · <span class="nr-hl">Primer</span> · <span class="nr-hl">Summary</span></div></div>
+    <div class="nr-tp-band"><span><i>an account keeps your place on every device</i> · <span class="nr-act">create one</span></span></div>
     <span class="nr-next">›</span></div>`
 }
 let start                                            // the page's own spread, kept at init
@@ -362,6 +371,7 @@ S.open = {
     this.v = v; setSpread('start')
     if (v !== 'after' && v !== 'return') return
     $('.bar').style.opacity = QUIET                     // the header is quiet on arrival, as after a page turn
+    if (!this.ret) { $('#where').textContent = 'Prologue'; K.foot.textContent = 'page 1 of 2 · 0% of chapter' }
     const lw = G.W / 2 + G.ov.r, lh = G.H + G.ov.t + G.ov.b
     this.lw = lw; this.lh = lh
     this.ret = v === 'return'
@@ -397,7 +407,7 @@ S.open = {
     this.fly.root.style.display = pf > 0 ? '' : 'none'
     if (pf > 0) this.fly.set(pf < 1 ? turnPhi(pf, this.fly.w) : rigidPhi(1))
     const hov = t >= 2350 && t < 2800
-    setPages(start.l, pf > 0 ? start.r : hov ? SPREADS.flyleaf.rc : SPREADS.flyleaf.r)
+    setPages(start.l, pf > 0 ? SPREADS.prologue.r : hov ? SPREADS.flyleaf.rc : SPREADS.flyleaf.r)
     // today's page as it is: the pointer passes over the editions (Modern English is already chosen), then takes the
     // page's turn tab, and the flyleaf turns
     if (!this.ret && t >= 1900 && pf === 0) {
@@ -697,7 +707,8 @@ S.phonemorph = {
     const w = Math.min(W * .8, (H * .66) * A.w / A.h), h = w * A.h / A.w
     this.R = { x: (W - w) / 2, y: (H - h) / 2 - H * .02, w, h }
     this.root = el('div', 'pho')
-    this.root.innerHTML = `<div class="sh"></div><div class="sheet"><div class="in"><img class="pg" src="library/phone-title.jpg"><div class="patch"></div></div><div class="cast"></div></div>
+    this.root.innerHTML = `<div class="sh"></div><div class="sheet"><div class="in"><img class="pg" src="library/phone-title.jpg"><div class="patch"></div><div class="pfix"></div>
+      <div class="pwhole"><span>⁂</span> The whole book · <u>Primer</u> · <u>Summary</u></div><div class="pswipe">swipe to turn</div><div class="pband"><span><i>an account keeps your place on every device</i> · <b>create one</b></span></div></div><div class="cast"></div></div>
       <div class="bk"><div class="fore"></div><div class="board"><canvas class="f"></canvas><div class="dk"></div><div class="b"></div><div class="bdk"></div></div></div>`
     document.body.append(this.root)
     const q = (c) => this.root.querySelector(c); Object.assign(this, { sh: q('.sh'), sheet: q('.sheet'), inner: q('.in'), patch: q('.patch'), cast: q('.cast'), bk: q('.bk'), fore: q('.fore'), board: q('.board'), cv: q('.f'), dk: q('.dk'), back: q('.b'), bdk: q('.bdk') })
@@ -777,7 +788,7 @@ async function buildScroll() {
     <div class="sheet" style="left:${g.sx}px;width:${g.sw}px;top:${g.top + g.d / 2}px;bottom:0">
       <div class="paperview"><div class="content">
         <div class="flyleaf tp">${flyleafHTML().replace(/<span class="nr-(back|next)">.<\/span>/g, '')}</div>
-        <div class="head"><div class="ct">Act 1, Scene 4</div><div class="cs">A Street</div></div>
+        <div class="chd"><div class="cn">Act 1, Scene 4.</div><div class="cr"></div><div class="pl">Primer<b>·</b>Summary</div></div>
         <div class="row lab"><div>Modern English</div><div>Shakespeare’s original</div></div>${SCENE}
         <div class="end">End of Act 1, Scene 4</div><div class="spacer"></div></div></div>
       <div class="curl t"></div><div class="curl b"></div></div>
@@ -950,6 +961,13 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .pho .sheet .in { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; transform-origin: 0 0 }
 .pho .sheet .pg { width: 100%; height: 100%; display: block; max-width: none }
 .pho .sheet .patch { position: absolute; left: 175px; top: 798px; width: 40px; height: 24px; background: rgb(246,243,236) }
+.pho .sheet .pfix { position: absolute; left: 20px; right: 20px; top: 495px; height: 34px; background: rgb(246,243,236) }
+.pho .sheet .pfix::after { content: ''; position: absolute; left: 0; right: 0; top: 225px; height: 34px; background: rgb(246,243,236) }
+.pho .sheet .pwhole { position: absolute; left: 0; right: 0; top: 500px; text-align: center; font: italic 15.5px 'EB Garamond', serif; color: #4f4739 }
+.pho .sheet .pwhole span { font-style: normal; color: #8a8173; margin-right: .3em } .pho .sheet .pwhole u { text-decoration: none; color: #2b261e; border-bottom: 1px solid rgba(60,45,20,.28) }
+.pho .sheet .pswipe { position: absolute; left: 0; right: 0; top: 546px; text-align: center; font: italic 13px 'EB Garamond', serif; color: #a19a8c }
+.pho .sheet .pband { position: absolute; left: 0; right: 0; top: 708px; height: 72px; display: flex; align-items: center; justify-content: center; background: rgba(96,74,36,.075);
+  font: 13.5px 'EB Garamond', serif; color: #7d7466 } .pho .sheet .pband b { font-weight: 400; color: #1f4a5c }
 .pho .sheet .cast { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,12,4,.55), rgba(20,12,4,.18) 45%, rgba(20,12,4,0) 85%) }
 .pho .bk { position: absolute; transform-style: preserve-3d }
 .pho .board { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d }
@@ -1014,7 +1032,15 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .finis .fl { font-size: 26px; color: var(--ink); opacity: .75 }
 .finis .fn { font-variant: small-caps; letter-spacing: .3em; font-size: 15px; margin-top: .4em; color: var(--ink) }
 .finis .fd { font: 12px system-ui, sans-serif; margin-top: .9em; letter-spacing: .02em }
-.scrollmode-root .flyleaf.tp { height: auto; padding: 56px 0 72px; margin-bottom: 40px; border-bottom: 1px solid rgba(60,45,20,.16) } .scrollmode-root .flyleaf.tp .flyleaf { height: auto }
+.scrollmode-root .flyleaf.tp { height: auto; padding: 56px 0 0; margin: 0 -48px 44px } .scrollmode-root .flyleaf.tp .flyleaf { height: auto }
+.scrollmode-root .flyleaf .nr-tp-band { position: static; height: 72px; margin-top: 56px }
+.paperview .chd { text-align: center; margin-bottom: 30px } .paperview .chd .cn { font-weight: 600; font-size: 22px; letter-spacing: .12em; text-transform: uppercase }
+.paperview .chd .cr { width: 210px; height: 2px; margin: 8px auto 12px; background: linear-gradient(90deg, transparent, #1b1712 25%, #1b1712 75%, transparent); border-radius: 1px }
+.paperview .chd .pl { font-style: italic; color: var(--meta); font-size: 17px } .paperview .chd .pl b { font-weight: 400; margin: 0 .6em }
+.page .chd { text-align: center; margin-bottom: 18px } .page .chd .cn { font-weight: 600; font-size: 1.05em; letter-spacing: .12em; text-transform: uppercase }
+.page .chd .cr { width: 190px; height: 2px; margin: 8px auto 10px; background: linear-gradient(90deg, transparent, #1b1712 25%, #1b1712 75%, transparent); border-radius: 1px }
+.page .chd .pl { font-style: italic; color: var(--meta); font-size: .8em } .page .chd .pl b { font-weight: 400; margin: 0 .6em }
+.page .chd .hint { font-style: italic; color: var(--meta); opacity: .75; font-size: .62em; margin-top: 4px } .page p.sd { font-size: 1.05em }
 .flyleaf { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; text-align: center; color: var(--ink) }
 .flyleaf .nr-back { position: absolute; left: 4px; top: 6px; font: 400 22px system-ui, sans-serif; color: var(--meta) }
 .flyleaf .nr-tp-author { font-size: 14px; letter-spacing: .26em; padding-left: .26em; text-transform: uppercase; color: var(--meta) }
@@ -1024,7 +1050,11 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .flyleaf .nr-tp-pill.is-hover { border-color: var(--ink); color: var(--ink) }
 .flyleaf .nr-tp-pill.is-on { background: #1b1712; color: var(--paper, #f5f1e8); border-color: #1b1712 }
 .flyleaf .nr-tp-difficulty { margin-top: 9px; font-size: 13.5px; color: var(--meta) }
-.flyleaf .nr-tp-quiet { margin-top: 14px; font-size: 14px; color: var(--meta) } .flyleaf .nr-act { color: #1f4a5c; font-style: normal }
+.flyleaf .nr-tp-whole { margin-top: 16px; font-style: italic; font-size: 16px; color: #4f4739 } .flyleaf .nr-ast { font-style: normal; margin-right: .35em; color: var(--meta) }
+.flyleaf .nr-tp-whole .nr-hl { color: #2b261e; border-bottom: 1px solid rgba(60,45,20,.28) }
+.flyleaf .nr-tp-band { position: absolute; left: -50px; right: -74px; bottom: calc(-1 * clamp(34px, calc(var(--h) * .068), 60px)); height: 92px; display: flex; align-items: center; justify-content: center;
+  background: rgba(96,74,36,.075); font-size: 15px; color: var(--meta) }
+.flyleaf .nr-act { color: #1f4a5c; font-style: normal }
 .flyleaf .nr-next { position: absolute; right: -14px; top: 50%; transform: translateY(-50%); width: 22px; height: 40px; border-radius: 4px 0 0 4px; background: #2a2622; color: #eee; font: 16px/40px system-ui; text-align: center }
 .exlibris { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 12%; box-sizing: border-box; color: var(--ink) }
 .exlibris .orn { font-size: 30px; opacity: .55; margin-bottom: 18px }

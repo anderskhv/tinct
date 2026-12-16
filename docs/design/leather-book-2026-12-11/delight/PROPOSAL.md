@@ -116,13 +116,31 @@ The flying book is a CSS 3D box (`.flywrap` > `.flybook`), built so that:
 - The drop shadow goes on the wrapper, never on the preserve-3d element (a filter there flattens the 3D).
 - The shelf shows the hardcovers; the lifted card leaves its slot empty.
 
-**The flyleaf** (`flyleafHTML()`, `media/p/flyleaf.jpg`): **today's title page, unchanged.** Render the existing
-`.nr-tp` block from `app/src/lab/newReader/opening/NrFrontMatter.tsx` with its styles from
-`app/src/lab/newReader/opening/styles.css`. Author, title, the edition pills (Original / Modern English · AI), difficulty
-and the account line stay as they are: same component, same copy, same sizes, same behaviour (choosing a pill sets the
-edition exactly as today). Nothing on it is redesigned. Only its place changes: in Book mode, on a first opening, it is
-the flyleaf's front instead of the left page opposite chapter one; turning it leaves the endpaper opposite chapter one.
-Coming back opens at your page with no flyleaf, as today.
+**The flyleaf** (`flyleafHTML()`, `media/p/flyleaf.jpg`): **today's title page**: the existing `.nr-tp` block from
+`app/src/lab/newReader/opening/NrFrontMatter.tsx` with its styles from `app/src/lab/newReader/opening/styles.css`.
+Author, title, the edition pills, difficulty, the whole-book line (⁂ The whole book · Primer · Summary) and the account
+line keep their component, copy and behaviour (choosing a pill sets the edition exactly as today). Its place changes:
+in Book mode, on a first opening, it is the flyleaf's front instead of the left page opposite chapter one; turning it
+leaves the endpaper opposite chapter one. Coming back opens at your page with no flyleaf, as today.
+
+**Two changes to the title page (Anders, 16 Dec), on every surface (Book flyleaf, Scroll sheet, phone, iPad):**
+
+1. **The whole-book line is a little more visible**: 16 px (phone 15.5 px) instead of 14 px, colour #4f4739 instead of
+   the meta colour, and "Primer" and "Summary" in ink (#2b261e) with a 1 px hairline under them
+   (rgba(60,45,20,.28)). The ⁂ stays in the meta colour. Shown whenever the book has a whole-book primer or summary,
+   as today.
+2. **The account line moves to the foot of the page, on a band**: full width of the page (edge to edge, through the
+   page padding), about 92 px tall in Book (72 px on the phone and in Scroll), background rgba(96,74,36,.075) over
+   the paper (in dark themes: the paper lightened by the same step), text centred, same copy, size and link colour
+   as today. In Book it sits at the page's foot; on the phone just above the folio; in Scroll it runs across the
+   sheet under the title block. Other quiet lines that take this slot (offline) use the same band.
+
+**The page itself does not change.** Book and Scroll change the frame around the text, never the text. Keep exactly as
+production sets them today: chapter heads with their rule, Primer · Summary under the head, the hint line ("Highlight
+any passage…"), drop caps where the book has them (e.g. Frankenstein's boxed initial), speaker names, stage
+directions, letter openings, folios, type sizes and measure. The first page after the flyleaf is the chapter's first
+page as production renders it now (Romeo and Juliet: the Prologue, which as a play has no drop cap). References:
+`media/p/ref-title-frankenstein.jpg` and `media/p/ref-page-frankenstein.jpg` (owner's screenshots of today).
 
 **Endpapers** (`marble()`, `endpaperURL()`): twice domain-warped fbm noise, palette from the binding's top colour:
 dark (×.78) → colour → tint (×.55 + 64) → cream → gold vein → cream → tint → colour → dark. The pastedown is laid on
@@ -170,7 +188,7 @@ Reference: `S.phonemorph` (`media/p/phone-open.mp4`, 390 × 844). The end state 
 | 520–1350 | **lift and flight**: the book goes from the card's rect to the middle of the screen at its **own 2:3 shape** (width min(80% W, 66% H × 2/3), centred, 2% H above centre); arc up 22 px · sin(πp); turn `rotateY(−22°·sin(πp))` so you see the fore-edge; scale +3% on lift, +4% · sin(πp); shadow under it grows with the lift | `(.35,0,.15,1)` |
 | 520–1300 | the shelf: brightness 1 → .38, blur 0 → 4 px | linear |
 | 1450–2450 | **the board swings open** on its spine, toward you, 0 → −180° (perspective 1100 px). At the same time the book glides right and settles back (scale 1 → .92 W / 2 w), so the hinge ends at the screen's centre. The front darkens with the angle (.55 · sin); past 90° the back shows the **marbled endpaper** in the book's leather; while the board stands over the page its shadow falls across it (.5 · sin) | `(.45,0,.25,1)`; glide inOut |
-| 2450–2650 | **a small open book**: endpaper \| today's title page (the edition picker) | — |
+| 2450–2650 | **a small open book**: endpaper \| the title page (the edition picker, with the two changes) | — |
 | 2650–3450 | **into the page**: the right page grows to the full screen (x, y, w, h each interpolated); the endpaper, hung from the page's left edge, slides off to the left; the spread's shadow fades | `(.35,0,.15,1)` |
 | 3550 | you are on today's title page; its folio ("i") appears, at once. Swiping on shows the Prologue with the top bar faded, as today | — |
 
@@ -195,6 +213,7 @@ may appear in any frame:
 5. a cover stretched or squashed (phone or desktop);
 6. on the phone, the library visible through the page, or the page's text stretched;
 9. the progress line moving or fading with the book (it appears once, at the end);
+10. any change to the text page itself: chapter head, rule, Primer · Summary, hint line, drop cap, folio, type size.
 7. the lower roller in view anywhere but the end of a chapter (after the opening);
 8. lost reading position on rotating an iPad or switching Book ↔ Scroll.
 

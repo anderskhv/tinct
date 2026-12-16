@@ -108,14 +108,25 @@ code{font-size:.92em;overflow-wrap:anywhere}
     </div>
   </div>
   <div class="split" style="margin-top:28px">
-    <figure><img src="media/p/flyleaf.jpg" alt="The flyleaf: today's title page, author, title, Original and Modern English pills, difficulty and the account line" loading="lazy" style="max-width:460px"><figcaption>The flyleaf: today's title page, unchanged</figcaption></figure>
+    <figure><img src="media/p/flyleaf.jpg" alt="The flyleaf: today's title page with author, title, edition pills, difficulty, the whole-book line, and the account line on a band at the foot" loading="lazy" style="max-width:460px"><figcaption>The flyleaf: today's title page, with the two changes</figcaption></figure>
     <div>
       <h3 style="margin-top:0">The flyleaf is today's title page</h3>
-      <p>Today's title page already lets you choose the edition: author, title, the Original and Modern English pills, difficulty and the account line. It moves onto the flyleaf as it is. Same component, same words, same sizes, same behaviour. Nothing on it is redesigned.</p>
+      <p>Today's title page already lets you choose the edition: author, title, the edition pills, difficulty, the whole-book line (⁂ The whole book · Primer · Summary) and the account line. It moves onto the flyleaf as it is: same component, same words, same behaviour.</p>
+      <p><b>Two changes only:</b></p>
+      <ul>
+        <li>The whole-book line is a little more visible: 16 px instead of 14 px, a darker meta colour, and Primer and Summary in ink with a hairline under them.</li>
+        <li>The account line (“an account keeps your place on every device · create one”) moves to the foot of the page, on a band a shade darker than the paper (rgba(96,74,36,.075) over the paper), running edge to edge.</li>
+      </ul>
       <p>In the video the pointer passes over the pills (Modern English is already chosen) and then takes the page's turn tab, so the flyleaf turns to chapter one in the chosen edition.</p>
       <p>Coming back to a book skips the flyleaf and opens at your page. You can change edition any time from the top bar, as today.</p>
       <p class="mute">The only change is where the page sits. Today it lies opposite chapter one; in Book mode it is the flyleaf's front, and turning it leaves the endpaper opposite chapter one.</p>
     </div>
+  </div>
+  <h3>The page itself does not change</h3>
+  <p>Book mode changes the frame around the text, not the text. Chapter heads with their rule, Primer · Summary under the head, the hint line, drop caps where the book has them, speaker names, stage directions, folios and today's type sizes all stay exactly as they are. The first page after the flyleaf is the chapter's first page as production sets it today. For Romeo and Juliet that is the Prologue, which as a play has no drop cap. Your Frankenstein screenshots below are the reference for both pages.</p>
+  <div class="two">
+    <figure><img src="media/p/ref-title-frankenstein.jpg" alt="Today's Frankenstein title page: author, title, Original 1831 and Modern English pills, difficulty, the whole-book line and the account line" loading="lazy"><figcaption>Today's title page (Frankenstein). Kept, apart from the two changes above.</figcaption></figure>
+    <figure><img src="media/p/ref-page-frankenstein.jpg" alt="Today's Frankenstein first page: Letter 1 head with rule, Primer and Summary, the letter's address lines and a boxed drop cap Y" loading="lazy"><figcaption>Today's first page (Frankenstein): head, rule, Primer · Summary, drop cap. Unchanged.</figcaption></figure>
   </div>
   <h3>Timeline</h3>
   <div class="steps" id="tl"></div>
@@ -142,7 +153,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
   <figure class="player" style="max-width:820px"><video src="media/p/scroll-read.mp4" poster="media/p/scroll-read-poster.jpg" muted playsinline preload="metadata"></video>
     <figcaption>Reading: the top bar starts quiet, fades away as you scroll down and comes back in full the moment you scroll up. The top roller never moves.</figcaption></figure>
   <ul>
-    <li>The sheet opens on today's title page, unchanged (author, title, edition pills, difficulty, account line), with the chapter below it.</li>
+    <li>The sheet opens on today's title page (with the same two changes: the stronger whole-book line, and the account line on a band across the sheet under it), then the chapter, whose head, Primer · Summary and text are set as today.</li>
     <li>The top bar arrives quiet: the title line faint and the Book/Scroll switch away, as after a page turn on the phone. Once you start scrolling it fades away over 240 ms. It comes back in full, with the switch, over 240 ms as soon as you scroll up.</li>
     <li>The top roller stays put. The lower roller belongs to the end of the chapter: it sits 56 px under the last line and moves with the text.</li>
     <li>While you read it is out of sight, and the sheet runs off the bottom of the screen with no fade.</li>
@@ -161,13 +172,14 @@ code{font-size:.92em;overflow-wrap:anywhere}
       <ul class="fixed">
         <li><b>The book lifts off the shelf</b>520–1350 ms. The card comes up to the middle of the screen at its own 2:3 shape, never stretched. On the way it turns about 22° so you see its page edges, with a shadow that grows as it rises. The shelf dims and blurs behind it.</li>
         <li><b>The board swings open</b>1450–2450 ms. The cover opens on its spine, toward you, as the book glides right and settles back. Past upright you see the marbled endpaper in the book's own leather, and the board's shadow sweeps off the page.</li>
-        <li><b>A small open book</b>Around 2450–2650 ms you see a spread: marbled endpaper on the left, today's title page on the right, with its edition picker.</li>
+        <li><b>A small open book</b>Around 2450–2650 ms you see a spread: marbled endpaper on the left, the title page on the right, with its edition picker.</li>
         <li><b>Into the page</b>2650–3450 ms. The right-hand page comes up to fill the screen, and the endpaper slides off to the left. The page is scaled evenly, so its text never stretches, and the top bar is part of the page from the first moment.</li>
-        <li><b>You land on the edition page</b>The first page is today's title page with the edition pills, as it is. There is no top bar on it, only the quiet ←, so nothing arrives “selected”. The folio at its foot is no part of the animation; it is simply there once the page has landed. Swiping on shows the Prologue with the top bar faded, as today after a page turn.</li>
-        <li><b>The reader is unchanged</b>The last frame is today's phone title page, pixel for pixel.</li>
+        <li><b>You land on the edition page</b>The first page is today's title page with the edition pills, plus the same two changes as on desktop: the whole-book line a little stronger, and the account line on a band near the foot. There is no top bar on it, only the quiet ←, so nothing arrives “selected”. The folio at its foot is no part of the animation; it is simply there once the page has landed. Swiping on shows the Prologue with the top bar faded, as today after a page turn.</li>
+        <li><b>The reader is unchanged</b>Apart from those two changes, the last frame is today's phone title page, pixel for pixel. The text pages that follow (Prologue and on) are today's, unchanged.</li>
       </ul>
       <div class="phones" style="grid-template-columns:repeat(2,minmax(0,160px))">
-        <figure><img src="media/p/phone-today.jpg" alt="Today's phone title page for Romeo and Juliet, with the edition pills" loading="lazy"><figcaption>The end frame: today's title page</figcaption></figure>
+        <figure><img src="media/p/phone-today.jpg" alt="Today's phone title page for Romeo and Juliet, with the edition pills" loading="lazy"><figcaption>Today's title page</figcaption></figure>
+        <figure><img src="media/p/phone-title-proposed.jpg" alt="Proposed phone title page: the whole-book line under the opening quote and the account line on a darker band near the foot" loading="lazy"><figcaption class="new">The end frame: whole-book line added, account line on the band</figcaption></figure>
       </div>
     </div>
   </div>
