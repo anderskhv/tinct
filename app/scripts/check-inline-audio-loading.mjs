@@ -4,6 +4,15 @@ import path from 'node:path'
 import assert from 'node:assert/strict'
 import { build } from 'esbuild'
 import { markInternal } from './lib/internalTraffic.cjs'
+import readerMode from './lib/readerMode.cjs'
+
+// Old or new reader (lib/readerMode.cjs). The new reader shows preparation, cancel and the retry in its narration
+// ribbon (newReader/audio/NrRibbon.tsx): ▶ in the header, the ribbon's play disc spinning (is-loading) with Cancel,
+// and a failure as the ribbon's message with its Retry action (data-action="retry").
+const NEW_READER = readerMode.newReaderChecks()
+const LOADING = NEW_READER
+  ? () => !!document.querySelector('[data-testid="nr-ribbon-play"].is-loading, [data-testid="nr-header-play"][aria-busy="true"]')
+  : () => !!document.querySelector('[data-testid="lab-audio-spinner"]')
 
 const live = process.env.READER_LIVE === '1'
 const origin = (process.env.TINCT_ORIGIN || 'https://tinct.app').replace(/\/+$/, '')
@@ -140,27 +149,37 @@ async function run(browser, engine, { phone = true, theme = 'dark', voice = 'f',
     await page.waitForTimeout(500)
     assert.equal(calls.length, 0, 'Reading never synthesizes')
     if (live && process.env.TINCT_EXPECTED_BUNDLE) assert((await page.content()).includes(process.env.TINCT_EXPECTED_BUNDLE), 'Exact deployed bundle')
-    const wordGeometry = () => page.evaluate(() => [...document.querySelectorAll('.lab-page-wrap > .lab-passage [data-word-index]')]
-      .filter(el => !el.closest('.lab-book-col-compare'))
-      .map(el => { const r = el.getBoundingClientRect(); return {word: el.textContent, p: el.dataset.paragraphIndex, w: el.dataset.wordIndex, x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height)} }))
+    const wordGeometry = () => page.evaluate(newReader => [...document.querySelectorAll(newReader
+      ? '.lab-page-wrap [data-testid="lab-word"][data-word-index]'
+      : '.lab-page-wrap > .lab-passage [data-word-index]')]
+      .filter(el => !el.closest('.lab-book-col-compare') && !el.closest('.lab-page-measure, .lab-native-page-measure, .lab-desktop-measure') && (!newReader || el.getClientRects().length))
+      .map(el => { const r = el.getBoundingClientRect(); return {word: el.textContent, p: el.dataset.paragraphIndex, w: el.dataset.wordIndex, x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height)} }), NEW_READER)
     const beforeWords = await wordGeometry()
     assert(beforeWords.length > 0, 'Capture actual reader words before Play')
-    const header = page.getByTestId('lab-v2-play')
+    const header = NEW_READER ? page.getByTestId('nr-header-play').first() : page.getByTestId('lab-v2-play')
     const before = await header.boundingBox()
     await header.click()
-    await page.waitForFunction(() => document.querySelector('[data-testid="lab-audio-spinner"]'))
-    await page.getByRole('button', { name: 'Cancel audio loading' }).first().waitFor()
+    await page.waitForFunction(LOADING)
+    if (NEW_READER) await page.getByTestId('nr-ribbon-cancel').first().waitFor()
+    else await page.getByRole('button', { name: 'Cancel audio loading' }).first().waitFor()
     await page.waitForTimeout(350)
     assert.deepEqual(await wordGeometry(), beforeWords, 'Play preparation preserves every displayed word and its geometry')
     const during = await header.boundingBox()
     assert.equal(during.width, before.width); assert.equal(during.height, before.height)
-    assert.equal(await page.getByTestId('lab-narration-notice').count(), 0)
+    assert.equal(await page.getByTestId(NEW_READER ? 'nr-notice' : 'lab-narration-notice').count(), 0)
+    if (NEW_READER) {
+      // The ribbon's spinning disc, still under reduced motion; Cancel ends the preparation.
+      if (reducedMotion) assert.equal(await page.locator('[data-testid="nr-ribbon-play"] .nr-ribbon-spin svg').first().evaluate(el => getComputedStyle(el).animationName), 'none')
+      await page.screenshot({ path: output + '/' + label + '-loading.png' })
+      await page.getByTestId('nr-ribbon-cancel').first().click()
+    } else {
     const footer = phone ? page.getByTestId('lab-listen') : page.getByTestId('lab-hearing-pause')
     await footer.getByTestId('lab-audio-spinner').waitFor()
     if (reducedMotion) assert.equal(await footer.getByTestId('lab-audio-spinner').evaluate(el => getComputedStyle(el).animationName), 'none')
     await page.screenshot({ path: output + '/' + label + '-loading.png' })
     await footer.click()
-    await page.waitForFunction(() => !document.querySelector('[data-testid="lab-audio-spinner"]'))
+    }
+    await page.waitForFunction(`!(${LOADING})()`)
     const cancelledCalls = calls.length
     gateRelease()
     await page.waitForTimeout(650)
@@ -168,8 +187,17 @@ async function run(browser, engine, { phone = true, theme = 'dark', voice = 'f',
     assert.equal(await page.evaluate(() => window.__audioEvents.filter(e => e.type === 'playing').length), 0, 'Late preparation must not start audio')
     result.cancelled = true
 
+    // Play, pause and resume after the first ▶: the header's button in the old reader; the ribbon's disc in the new
+    // reader, whose header button is ■ while the ribbon is up and closes it (DESIGN-RULES.md 13.4).
+    const control = NEW_READER ? page.getByTestId('nr-ribbon-play').first() : header
     failNext = true
-    await header.click()
+    await control.click()
+    if (NEW_READER) {
+      // The failure is the ribbon's own line with its Retry, inside the ribbon (never a fixed overlay on the text).
+      await page.locator('[data-testid="nr-ribbon-action"][data-action="retry"]').first().waitFor()
+      assert.equal(await page.evaluate(LOADING), false)
+      await page.screenshot({ path: output + '/' + label + '-retry.png' })
+    } else {
     await page.getByTestId('lab-narration-error').waitFor()
     assert.equal(await page.getByTestId('lab-audio-spinner').count(), 0)
     assert.notEqual(await page.getByTestId('lab-narration-error').evaluate(el => getComputedStyle(el).position), 'fixed')
@@ -179,20 +207,22 @@ async function run(browser, engine, { phone = true, theme = 'dark', voice = 'f',
       assert(errorBox.y + errorBox.height <= transportBox.y + 2, 'Inline error clears transport')
     }
     await page.screenshot({ path: output + '/' + label + '-retry.png' })
+    }
     const start = await page.evaluate(() => performance.now())
-    await page.getByTestId('lab-narration-retry').click()
+    if (NEW_READER) await page.locator('[data-testid="nr-ribbon-action"][data-action="retry"]').first().click()
+    else await page.getByTestId('lab-narration-retry').click()
     await page.waitForFunction(() => window.__audioEvents.some(e => e.type === 'playing'), null, { timeout: 30000 })
     result.retryStartMs = await page.evaluate(start => Math.round(window.__audioEvents.find(e => e.type === 'playing').time - start), start)
-    await page.waitForFunction(() => !document.querySelector('[data-testid="lab-audio-spinner"]'))
-    assert.equal(await page.getByTestId('lab-narration-error').count(), 0)
+    await page.waitForFunction(`!(${LOADING})()`)
+    assert.equal(await page.locator(NEW_READER ? '[data-testid="nr-ribbon-action"][data-action="retry"]' : '[data-testid="lab-narration-error"]').count(), 0)
     result.retry = true
     await page.waitForFunction(() => document.querySelector('.lab-hearing-word.is-current, [data-testid="lab-word"].is-current'), null, { timeout: 15000 })
     assert.deepEqual(await wordGeometry(), beforeWords, 'Active narration paints the existing words without reflow')
     result.highlight = true
-    await header.click()
+    await control.click()
     await page.waitForFunction(() => window.__audio?.paused)
     const playingBefore = await page.evaluate(() => window.__audioEvents.filter(e => e.type === 'playing').length)
-    await header.click()
+    await control.click()
     await page.waitForFunction(count => window.__audioEvents.filter(e => e.type === 'playing').length > count, playingBefore, { timeout: 30000 })
     result.pauseResume = true
     await page.screenshot({ path: output + '/' + label + '-playing.png' })
@@ -203,9 +233,9 @@ async function run(browser, engine, { phone = true, theme = 'dark', voice = 'f',
     result.error = error.stack
     result.failureState = await page.evaluate(() => ({
       readerReady: document.querySelector('[data-testid="lab-root"]')?.dataset.readerReady,
-      playLabel: document.querySelector('[data-testid="lab-v2-play"]')?.getAttribute('aria-label'),
-      notice: document.querySelector('[data-testid="lab-narration-error"]')?.textContent,
-      loading: !!document.querySelector('[data-testid="lab-audio-spinner"]'),
+      playLabel: document.querySelector('[data-testid="lab-v2-play"], [data-testid="nr-header-play"]')?.getAttribute('aria-label'),
+      notice: document.querySelector('[data-testid="lab-narration-error"], [data-testid="nr-ribbon-message"]')?.textContent,
+      loading: !!document.querySelector('[data-testid="lab-audio-spinner"], [data-testid="nr-ribbon-play"].is-loading'),
       audio: window.__audio && { paused: window.__audio.paused, readyState: window.__audio.readyState, networkState: window.__audio.networkState, currentTime: window.__audio.currentTime, errorCode: window.__audio.error?.code },
       events: window.__audioEvents?.map(({ type, time, currentTime }) => ({ type, time, currentTime })),
     })).catch(() => null)
@@ -217,7 +247,7 @@ async function run(browser, engine, { phone = true, theme = 'dark', voice = 'f',
     // Stop the actual player before draining routed requests and closing WebKit.
     // Never leave an open media element/tracing session in browser teardown.
     if (!page.isClosed()) {
-      await page.getByTestId('lab-v2-play').evaluate(button => {
+      await page.locator(NEW_READER ? '[data-testid="nr-header-play"]' : '[data-testid="lab-v2-play"]').first().evaluate(button => {
         if (button.getAttribute('aria-label') === 'Pause' || button.getAttribute('aria-label') === 'Cancel audio loading') button.click()
       }).catch(() => {})
     }

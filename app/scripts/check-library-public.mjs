@@ -5,6 +5,16 @@ import assert from 'node:assert/strict'
 // The Worker's book-link composition, run here against the local build.
 import { composeBookLibraryPage, prefillLibraryHero, readGeneratedBookPage } from '../src/worker/lib/bookLibraryPage.ts'
 import { markInternal } from './lib/internalTraffic.cjs'
+import readerMode from './lib/readerMode.cjs'
+
+// Old or new reader (lib/readerMode.cjs). With the new reader's switch on, Read and Continue open the book in the
+// reader through the new opening (DESIGN-RULES.md 1.2a, 15.1), which replaces the library's introduction overlay
+// (#book-overlay); check-new-reader-opening.mjs (the deploy's new-reader group) proves that motion frame by frame.
+const NEW_READER = readerMode.newReaderChecks()
+async function readerOpened(p,bookId){
+ await p.waitForURL(url=>url.pathname==='/reader',{timeout:45000});
+ await p.waitForFunction(b=>{const r=document.querySelector('[data-testid="lab-root"]');return r?.dataset.newReader==='1'&&r.dataset.readerReady==='true'&&(!b||r.dataset.bookId===b);},bookId,{timeout:45000});
+}
 // Local runs answer /api/public-books with an empty list: readers' added books in the live
 // catalogue (QA added ~25 on 9 Oct) are not this check's fixture.
 const root=path.resolve('dist'),out=process.env.LIBRARY_OUT||'artifacts/library-public';fs.mkdirSync(out+'/book-links',{recursive:true});
@@ -165,7 +175,7 @@ for(const [engine,w,h]of[[chromium,1512,862],[webkit,393,734]].filter(([e])=>eng
  console.log('REVIEW_BEGIN drama-'+engine.name());const encoded=navReview.toString('base64');for(let i=0;i<encoded.length;i+=12000)console.log('REVIEW_CHUNK '+encoded.slice(i,i+12000));console.log('REVIEW_END');
  await p.locator('#collection-back').click();
 
- await p.locator('#read-featured').click();await p.locator('#book-overlay').waitFor();await p.locator('#page-back').waitFor();if(await p.locator('#slip-next').isVisible()){await p.locator('#slip-next').click();await p.locator('#begin-reading').waitFor();await p.locator('#page-back').click();await p.locator('#slip-next').waitFor();}await p.locator('#page-back').click();await p.locator('#book-overlay').waitFor({state:'hidden'});
+ await p.locator('#read-featured').click();if(NEW_READER)await readerOpened(p,null);else{await p.locator('#book-overlay').waitFor();await p.locator('#page-back').waitFor();if(await p.locator('#slip-next').isVisible()){await p.locator('#slip-next').click();await p.locator('#begin-reading').waitFor();await p.locator('#page-back').click();await p.locator('#slip-next').waitFor();}await p.locator('#page-back').click();await p.locator('#book-overlay').waitFor({state:'hidden'});}
  await p.evaluate(()=>{sessionStorage.clear();const now=Date.now();localStorage.setItem('tinct-lab-position',JSON.stringify({owner:null,books:{frankenstein:{bookId:'frankenstein',headerBook:'Frankenstein',chapterNumber:7,sequentialChapter:7,paragraphIndex:11,wordIndex:23,pageIndex:4,primaryEditionKey:'original-en',updatedAt:now,deviceId:'public-check',rev:0}},finished:{},hidden:{},lastSettledBookId:'frankenstein',lastSettledAt:now,updatedAt:now,deviceId:'public-check'}));
   // Continue lists a book once the reader has turned three pages in it (owner ruling 10 Dec 2026): this returning reader did.
   const gateKey='tinct:continue-gate:guest',gate=JSON.parse(localStorage.getItem(gateKey)||'null')||{v:1,since:now,books:{},turns:{}};gate.books.frankenstein=now;localStorage.setItem(gateKey,JSON.stringify(gate));});
@@ -245,6 +255,8 @@ for(const [engine,w,h]of[[chromium,1512,862],[webkit,393,734]].filter(([e])=>eng
 // and the flap stays on screen. A flap held at its final height stayed at the cover's
 // size, high and off the left edge, on a 390x664 iPhone for five days (#372).
 async function checkBookOpening(b,engine,w,h,mobile){
+ // New reader: the opening is rule 15.1's motion into the reader, proved by check-new-reader-opening.mjs.
+ if(NEW_READER){console.log('BOOK_OPENING '+JSON.stringify({engine,w,h,skipped:'new reader: check-new-reader-opening.mjs'}));return;}
  const label=`${engine}-${w}x${h}`,c=await b.newContext({serviceWorkers:'block',viewport:{width:w,height:h},...(mobile?{isMobile:engine==='chromium',hasTouch:true}:{})});
  await c.addInitScript(()=>{const real=performance.now.bind(performance),raf=requestAnimationFrame.bind(window);let held=null;window.__openClock={hold:()=>held=real(),set:t=>held=t,now:()=>held};const now=()=>held??real();performance.now=now;window.requestAnimationFrame=cb=>raf(()=>cb(now()));});
  const p=await c.newPage(),errors=[];p.setDefaultTimeout(45000);p.on('pageerror',e=>errors.push(e.message));
@@ -338,6 +350,7 @@ async function checkBookLinks(b,engine,w,h,mobile,extended){
   assert.equal(new URL(p.url()).pathname+new URL(p.url()).search,entry,where+': the address stays the shared link');
   await p.screenshot({path:`${shots}/${label}-fresh-${kind}.png`});
   await p.locator('#read-featured').click();
+  if(NEW_READER){await readerOpened(p,LINKED);assert.deepEqual(errors,[],where+': no page errors');await c.close();continue;}
   await p.locator('#book-overlay').waitFor().catch(async error=>{
    console.log('BOOK_OPEN_STALL '+JSON.stringify({where,errors,state:await p.evaluate(()=>({url:location.href,readyState:document.readyState,active:document.activeElement?.outerHTML,button:document.getElementById('read-featured')?.outerHTML,overlay:document.getElementById('book-overlay')?.outerHTML.slice(0,1000)})).catch(e=>String(e))}));
    await p.screenshot({path:`${shots}/${label}-fresh-${kind}-open-stall.png`,timeout:5000}).catch(()=>{});throw error;
@@ -394,8 +407,11 @@ async function checkBookLinks(b,engine,w,h,mobile,extended){
    await p.screenshot({path:`${shots}/${label}-returning-${entry.startsWith('/read')?'read':'library'}.png`});
   }
   await p.locator('#rt-continue').click();
+  if(NEW_READER){await readerOpened(p,LINKED);await p.screenshot({path:`${shots}/${label}-returning-read-opened.png`});}
+  else{
   await p.locator('#book-overlay').waitFor();await p.waitForFunction(a=>document.getElementById('slip-caption').textContent.includes(a),AUTHOR);
   await p.waitForTimeout(1600);await p.screenshot({path:`${shots}/${label}-returning-read-opened.png`});
+  }
   // A linked book already on the desk is simply brought into focus.
   await p.evaluate(()=>sessionStorage.clear());
   await p.goto('https://tinct.app/library?book=odyssey',{waitUntil:'domcontentloaded'});

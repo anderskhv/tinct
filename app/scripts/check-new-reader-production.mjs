@@ -12,6 +12,7 @@
  * R8  Sign the test account out (the reader's own sign-out, clearLocalUserData): tinct:new-reader is still '1',
  *     reading keys are gone.
  * R9  Delete the test account (Supabase admin API; QUESTIONS.md Q-002).
+ * --r5-only runs R5 alone, with no test account and no Supabase key (the deploy's new-reader group).
  * Headless, muted, isolated; marked as Tinct's own traffic; every AI, Talk and narration route stubbed. Only a
  * qa-…@test.tinct.app account is ever touched; no key is printed.
  */
@@ -28,6 +29,7 @@ const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
 const anonKey = process.env.VITE_SUPABASE_ANON_KEY || ''
 const args = process.argv.slice(2)
 const shots = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : null
+const r5Only = args.includes('--r5-only')
 if (shots) fs.mkdirSync(shots, { recursive: true })
 const PAID = /\/api\/(?:lab-chat|chat|lab-chapter-notes|lab-catch-up|lab-recap|lab-voice-[^/]+|voice-session|narration\/(?!voices).*|dictation|audio-file)(?:$|\?)/
 const results = []
@@ -80,7 +82,9 @@ for (const phone of [false, true]) {
 }
 
 // R7–R9 with a test account.
-if (!supabaseUrl || !serviceKey || !anonKey) {
+if (r5Only) {
+  console.log('R7–R9 not run (--r5-only)')
+} else if (!supabaseUrl || !serviceKey || !anonKey) {
   ok('R7–R9: test account credentials are in the environment', false, 'missing')
 } else {
   const account = await createTestAccount({ supabaseUrl, serviceKey, label: 'new-reader-s0' })

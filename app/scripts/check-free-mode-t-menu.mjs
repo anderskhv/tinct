@@ -19,6 +19,11 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { createServer } from 'node:http'
 import { markInternal } from './lib/internalTraffic.cjs'
+import readerMode from './lib/readerMode.cjs'
+
+// Old or new reader (lib/readerMode.cjs). The new reader draws free mode's menu with its own t (nr-header-t,
+// nr-menu-row); see the new-reader block below.
+const NEW_READER = readerMode.newReaderChecks()
 
 // PLAYWRIGHT_MODULE: another Playwright build (a machine whose installed browsers are not this project's).
 const playwright = await import(process.env.PLAYWRIGHT_MODULE || '@playwright/test')
@@ -215,7 +220,27 @@ const FREE = '/reader?book=meditations&mode=free&ref=modern-english'
 const PLACE = { chapter: 3, paragraph: 2, edition: 'modern-en', headerBook: 'Meditations' }
 
 try {
-  for (const phone of [false, true]) {
+  // New reader: the approved free-mode menu (27 Nov 2026) must be what its t opens, at the place kept. On 16 Dec 2026
+  // the new reader opened its full menu in free mode (Chat, Talk, AI settings, Profile): an R1 blocker
+  // (SWITCH-OVER-PLAN-2026-12-16.md § 2). The rest of this check (allowance, sheets, the way back) joins this path
+  // with that fix; until then it stops here, failing, so free mode cannot ship in the new reader unnoticed.
+  if (NEW_READER) {
+    for (const phone of [false, true]) {
+      const at = phone ? 'phone' : 'desktop'
+      const free = await open({ phone, address: FREE, place: PLACE })
+      try {
+        const before = await free.page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.dataset.place)
+        await free.page.getByTestId('nr-header-t').first().click()
+        await free.page.locator('[data-testid="nr-menu-row"]').first().waitFor()
+        const labels = await free.page.locator('[data-testid="nr-menu-row"]:visible').evaluateAll(rows => rows.map(row => row.querySelector('[data-testid="nr-row-label"]')?.textContent.trim() || row.textContent.replace(/[›⁂]/g, '').trim()))
+        ok(`${at} (new reader): the menu is the two AI rows, the settings, the way back and Create profile`, same(labels, ['Summarize this chapter', 'Catch me up', 'Appearance', 'Book settings', 'Modern English classics', 'Create profile']), labels)
+        await free.page.keyboard.press('Escape')
+        ok(`${at} (new reader): the menu keeps the place`, await free.page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.dataset.place) === before, before)
+        ok(`${at} (new reader): no page errors`, free.errors.length === 0, free.errors)
+      } finally { await free.context.close() }
+    }
+  }
+  for (const phone of NEW_READER ? [] : [false, true]) {
     const at = phone ? 'phone' : 'desktop'
 
     // ---- 1. The menu, beside the normal reader's -------------------------------------------------------------

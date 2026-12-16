@@ -6,6 +6,12 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import { chromium } from '@playwright/test'
 import { markInternal } from './lib/internalTraffic.cjs'
+import readerMode from './lib/readerMode.cjs'
+import nrUi from './lib/newReaderUi.cjs'
+
+// Old or new reader (lib/readerMode.cjs). Every reading-position assertion runs in both; the new reader reaches each
+// place through its own controls (newReaderPath below). Reading position is never pinned to the old reader.
+const NEW_READER = readerMode.newReaderChecks()
 
 const origin = process.env.TINCT_ORIGIN || 'http://127.0.0.1:3001'
 const expectedBundle = process.env.TINCT_EXPECTED_BUNDLE || ''
@@ -116,7 +122,287 @@ const openSettings = async () => {
   await page.getByTestId('lab-v2-layout-margin').waitFor()
 }
 
+// ---- The new reader: the same places, its own controls ------------------------------------------------------------
+const nrAa = async () => {
+  await page.mouse.move(Math.min(1300, page.viewportSize().width - 140), 20)
+  const aa = page.getByTestId('nr-header-aa').first()
+  await aa.waitFor({ state: 'visible' })
+  const bounds = await aa.evaluate(node => {
+    const box = node.getBoundingClientRect()
+    return { left: box.left, top: box.top, right: box.right, bottom: box.bottom, width: box.width, height: box.height, viewportWidth: innerWidth, viewportHeight: innerHeight }
+  })
+  assert(bounds.width > 0 && bounds.height > 0 && bounds.left >= 0 && bounds.top >= 0 && bounds.right <= bounds.viewportWidth && bounds.bottom <= bounds.viewportHeight,
+    `desktop Aa is actually in the viewport before click: ${JSON.stringify(bounds)}`)
+  return aa
+}
+const nrOpenAa = async () => {
+  await (await nrAa()).click()
+  await page.waitForFunction(() => document.querySelector('.lab')?.dataset.superSheet === 'reading', null, { timeout: 15000 })
+  await page.locator('[data-testid="nr-option"][data-option="margin"]').first().waitFor()
+}
+const nrLayoutIs = layout => page.waitForFunction(value => document.querySelector('.lab')?.getAttribute('data-nr-layout') === value, layout, { timeout: 30000 })
+const nrLayout = async layout => {
+  await nrOpenAa()
+  await page.locator(`[data-testid="nr-option"][data-option="${layout}"]`).first().click()
+  await nrLayoutIs(layout === 'two-page' ? 'spread' : layout)
+  await nrUi.closePanels(page)
+}
+const nrGo = async (search, chapter = null) => {
+  await page.goto(`${origin}/reader?${search}`, { waitUntil: 'domcontentloaded' })
+  await page.waitForFunction(ch => { const root = document.querySelector('.lab'); return root?.dataset.readerReady === 'true' && (!ch || root.dataset.chapter === ch) }, chapter, { timeout: 45000 })
+}
+const nrSelect = async (from, to) => {
+  const start = await from.boundingBox(), end = await to.boundingBox()
+  assert(start && end, 'selection has measured source boxes')
+  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(end.x + end.width / 2, end.y + end.height / 2, { steps: 12 })
+  await page.mouse.up()
+  await page.getByTestId('nr-selection-bar').waitFor({ state: 'visible' })
+}
+
+async function newReaderPath() {
+  const host = page.getByTestId('continuous-reader')
+  if (!process.env.SHARED_POSITION_ACTIONS_ONLY) {
+    // A stored Margin choice opens the margin reader at the saved word (the stored choice wins, owner ruling 10 Dec 2026).
+    await nrGo('book=frankenstein&sharedReader=1&bookScroll=0')
+    await host.waitFor()
+    assert.equal(await page.locator('.lab').getAttribute('data-nr-layout'), 'margin', 'a stored Margin choice opens the margin reader')
+    await page.evaluate(() => document.fonts.ready)
+    assert.deepEqual(await saved('frankenstein'), { chapter: 2, paragraph: 3, word: 4 })
+    await exactMounted(3, 4)
+    await page.waitForTimeout(600)
+    assert.deepEqual(await saved('frankenstein'), { chapter: 2, paragraph: 3, word: 4 }, 'programmatic landing does not rewrite exact word')
+    await observe('nr-frankenstein-resume')
+
+    await host.hover()
+    await page.mouse.wheel(0, 620)
+    await page.waitForTimeout(1100)
+    const down = await observe('nr-frankenstein-forward')
+    assert(down.saved.paragraph > 3 || down.saved.word > 4, 'wheel down advances the source word')
+    await exactMounted(down.saved.paragraph, down.saved.word)
+    await page.mouse.wheel(0, -440)
+    await page.waitForTimeout(1100)
+    const up = await observe('nr-frankenstein-reverse')
+    assert(up.saved.paragraph < down.saved.paragraph || (up.saved.paragraph === down.saved.paragraph && up.saved.word < down.saved.word), 'reverse scroll returns to earlier words')
+    await exactMounted(up.saved.paragraph, up.saved.word)
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await host.waitFor({ timeout: 45000 })
+    await page.waitForTimeout(600)
+    assert.deepEqual(await saved('frankenstein'), up.saved, 'reload preserves exact nonzero source word')
+    await exactMounted(up.saved.paragraph, up.saved.word)
+    await observe('nr-frankenstein-reload')
+
+    // Typeface/viewport reflow cannot write a different saved coordinate.
+    await nrOpenAa()
+    await page.locator('[data-testid="nr-slider"][data-setting="text-size"] input').fill('1.3')
+    await nrUi.closePanels(page)
+    await page.waitForTimeout(500)
+    assert.deepEqual(await saved('frankenstein'), up.saved, 'font reflow preserves word')
+    await exactMounted(up.saved.paragraph, up.saved.word)
+    await observe('nr-frankenstein-font')
+    // A window too narrow for the margin reader shows one page of the spread (slice S7b, NEW-BEHAVIOUR.md N-05) at the
+    // same word; widening it again returns to the margin reader at that word.
+    await page.setViewportSize({ width: 1100, height: 760 })
+    await page.waitForTimeout(1200)
+    assert.deepEqual(await saved('frankenstein'), up.saved, 'viewport reflow preserves word')
+    assert.equal(await page.locator(`.lab-page-wrap [data-paragraph-index="${up.saved.paragraph}"][data-word-index="${up.saved.word}"]`).count() > 0, true, 'the saved word is on the narrow window\'s page')
+    await observe('nr-frankenstein-resize')
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await nrLayoutIs('margin')
+    await host.waitFor()
+    await page.waitForTimeout(800)
+    assert.deepEqual(await saved('frankenstein'), up.saved, 'widening again preserves word')
+    await exactMounted(up.saved.paragraph, up.saved.word)
+    await observe('nr-frankenstein-widen')
+    await nrLayout('two-page')
+    assert.deepEqual(await saved('frankenstein'), up.saved, 'Two-page receives the same semantic position')
+    await observe('nr-frankenstein-spread')
+    await nrLayout('margin')
+    await host.waitFor()
+    await exactMounted(up.saved.paragraph, up.saved.word)
+    assert.deepEqual(await saved('frankenstein'), up.saved, 'Margin receives the same semantic position')
+    await observe('nr-frankenstein-return-margin')
+
+    // Genesis 50 -> Exodus 1 crosses the Bible's distinct per-book position keys, through the chapter's own end.
+    await page.evaluate(() => localStorage.setItem('tinct-lab-prefs', JSON.stringify({ primaryEdition: 'kjv-en', audioEdition: 'kjv-en', compareEdition: 'kjv-en', compareOpen: false, compareChosen: true })))
+    await nrGo('book=bible&chapter=50&paragraph=2&sharedReader=1&bookScroll=0', '50')
+    await host.waitFor()
+    await observe('nr-genesis-50', 'genesis')
+    assert.equal(await page.locator('[data-testid="lab-page-next"]:visible').count(), 0, 'scrolling Margin has no fixed page-turn footer')
+    const nextChapter = page.locator('[data-testid="nr-chapter-end-next"]:visible').first()
+    for (let i = 0; i < 30 && !(await nextChapter.count()); i++) {
+      await host.evaluate(node => { node.scrollTop = node.scrollHeight; node.dispatchEvent(new Event('scroll', { bubbles: true })) })
+      await page.waitForTimeout(250)
+    }
+    await nextChapter.scrollIntoViewIfNeeded()
+    await nextChapter.click()
+    await page.waitForFunction(() => document.querySelector('.lab')?.dataset.chapter === '51', null, { timeout: 45000 })
+    await page.waitForTimeout(500)
+    if (await page.getByTestId('lab-chapter-cover').isVisible().catch(() => false)) await page.keyboard.press('ArrowRight')
+    await host.waitFor()
+    assert.equal(await page.locator('.lab').getAttribute('data-continuous-reader'), 'true')
+    await observe('nr-exodus-1', 'exodus')
+
+    // A raised verse numeral is a source word too: a real pointer selection from it, immediate typing in Ask and in a
+    // note, and the note deleted.
+    await host.evaluate(node => { node.scrollTop = 0 })
+    await page.waitForTimeout(300)
+    await nrSelect(host.locator('.lab-verse-mark:visible').first(), host.locator('[data-testid="lab-word"]:visible').nth(10))
+    await page.getByTestId('nr-selection-ask').click()
+    await page.keyboard.type('When I read this passage, what does it mean?')
+    assert.equal(await page.locator('textarea[data-testid="nr-card-input"]:visible').first().inputValue(), 'When I read this passage, what does it mean?', 'Ask retains uninterrupted typing focus')
+    await page.screenshot({ path: `${output}/nr-verse-inline-ask.png` })
+    await page.keyboard.press('Escape')
+    await page.keyboard.press('Escape')
+    await nrSelect(host.locator('.lab-verse-mark:visible').first(), host.locator('[data-testid="lab-word"]:visible').nth(10))
+    await page.getByTestId('nr-selection-note').click()
+    await page.keyboard.type('A temporary synthetic note')
+    const noteField = page.locator('[data-testid="nr-card"] .nr-note-input[data-testid="nr-card-input"]:visible').first()
+    assert.equal((await noteField.innerText()).trim(), 'A temporary synthetic note', 'new desktop note focuses immediately')
+    await page.screenshot({ path: `${output}/nr-verse-note-focus.png` })
+    await page.getByTestId('nr-card-remove').first().click()
+    await page.waitForTimeout(600) // Include the note autosave debounce: deletion must remain final.
+    assert.equal(await page.locator('[data-testid="nr-card"] .nr-note-input:visible').count(), 0, 'deleted note leaves no editor')
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('tinct-lab-highlights') || '[]').filter(mark => /synthetic note/.test(mark.note || '')).length), 0, 'deleted note is not restored by autosave')
+    // (The old reader's "note on blank margin paper" has no counterpart: the new margin never makes a note from a click
+    // on blank paper; check-new-reader-margin-cards.mjs proves no empty note is saved that way.)
+
+    // Aa offers Compare before a second version is chosen: choose a real compatible version, read it side by side, and
+    // come back to the margin reader at the same source word.
+    await nrOpenAa()
+    await page.locator('[data-testid="nr-option"][data-option="compare"]').first().click()
+    const picker = page.getByTestId('nr-compare-picker')
+    if (await picker.waitFor({ timeout: 5000 }).then(() => true, () => false)) {
+      await page.locator('[data-testid="nr-compare-option"][data-option="web-en"]').first().click()
+      await page.getByTestId('nr-compare-go').click()
+    }
+    await nrLayoutIs('compare')
+    await nrUi.closePanels(page)
+    assert.equal(await page.locator('.lab').getAttribute('data-compare-active'), 'true')
+    const bibleBeforeCompare = await saved('exodus')
+    assert.equal(bibleBeforeCompare?.chapter, 51, 'Compare keeps the Bible sub-book (Exodus 1)')
+    await observe('nr-exodus-compare', 'exodus')
+    await nrLayout('margin')
+    await host.waitFor()
+    assert.deepEqual(await saved('exodus'), bibleBeforeCompare, 'Compare round trip preserves Bible sub-book source word')
+    await exactMounted(bibleBeforeCompare.paragraph, bibleBeforeCompare.word)
+    await observe('nr-exodus-after-compare', 'exodus')
+
+    // A play's lineated verse, joined poetry, a figure and a footnote stay structured in the margin reader.
+    await page.evaluate(() => localStorage.setItem('tinct-lab-prefs', JSON.stringify({ primaryEdition: 'original-en', audioEdition: 'original-en', compareOpen: false, shakespeareLayout: 'verse' })))
+    await nrGo('book=macbeth&edition=original-en&chapter=1&sharedReader=1&bookScroll=0')
+    await host.waitFor({ timeout: 45000 })
+    await host.locator('.lab-verse-line').first().waitFor({ timeout: 15000 })
+    const verseText = macbethSource.chapters[0].paragraphs[1]
+    const sidecarWord = verseText.slice(0, macbethLines.chapters['1']['1'][0]).trim().split(/\s+/).length
+    const verseLineStarts = await host.evaluate(node => [...node.querySelectorAll('.lab-verse-line')]
+      .map(line => line.querySelector('[data-testid="lab-word"][data-paragraph-index="1"]')?.getAttribute('data-word-index'))
+      .filter(Boolean).map(Number))
+    assert(verseLineStarts.includes(sidecarWord), `actual Shakespeare sidecar line break at source word ${sidecarWord}`)
+    await observe('nr-macbeth-verse', 'macbeth')
+    await page.evaluate(() => localStorage.setItem('tinct-lab-prefs', JSON.stringify({ primaryEdition: 'bsb-en', audioEdition: 'bsb-en', compareOpen: false })))
+    await nrGo('book=bible&edition=bsb-en&chapter=629&sharedReader=1&bookScroll=0')
+    await host.waitFor({ timeout: 45000 })
+    // The new reader sets poetry as poetry (DESIGN-RULES.md 16.2, D-076): each half-line its own line, each word keeping
+    // its source paragraph and word (the old reader joined them into prose).
+    await page.waitForFunction(() => document.querySelectorAll('.continuous-reader .lab-hearing-line[data-nr-poetry]').length > 1, null, { timeout: 15000 })
+    const poetry = await host.evaluate(node => [...node.querySelectorAll('.lab-hearing-line[data-nr-poetry]')].slice(0, 6)
+      .map(line => [...new Set([...line.querySelectorAll('[data-testid="lab-word"]')].map(word => word.dataset.paragraphIndex))]))
+    assert(poetry.some(line => line.includes('0')) && poetry.some(line => line.includes('1')), `poetry lines retain each source paragraph's coordinates: ${JSON.stringify(poetry)}`)
+    await observe('nr-bsb-proverbs-poetry', 'proverbs')
+    await nrGo('book=lords-of-the-cosmos&edition=original-en&chapter=2&paragraph=2&sharedReader=1&bookScroll=0')
+    await host.waitFor({ timeout: 45000 })
+    await page.getByTestId('lab-figure').first().waitFor()
+    await observe('nr-source-figure', 'lords-of-the-cosmos')
+    await page.getByTestId('lab-figure').first().click()
+    await page.getByTestId('lab-figure-card').waitFor()
+    await page.getByTestId('lab-figure-close').click()
+    await nrGo('book=fear-and-trembling&edition=modern-en&chapter=4&paragraph=2&word=400&sharedReader=1&bookScroll=0')
+    await host.waitFor({ timeout: 45000 })
+    const footnote = page.getByTestId('lab-footnote-mark').first()
+    await footnote.waitFor({ timeout: 20000 })
+    await footnote.click()
+    await page.getByTestId('lab-footnote').waitFor()
+    await observe('nr-source-footnote', 'fear-and-trembling')
+    await page.keyboard.press('Escape')
+
+    // A long paragraph can be split across several bounded windows in both directions.
+    await nrGo('book=frankenstein&chapter=2&paragraph=3&word=4&sharedReader=1&bookScroll=0')
+    await host.waitFor({ timeout: 45000 })
+    await host.hover()
+    for (let step = 0; step < 6; step++) {
+      await page.mouse.wheel(0, 500)
+      await page.waitForTimeout(100)
+      assert((await host.locator('[data-testid="lab-word"]').count()) > 0, `forward rebase ${step} retains words`)
+    }
+    await observe('nr-long-forward')
+    for (let step = 0; step < 6; step++) {
+      await page.mouse.wheel(0, -500)
+      await page.waitForTimeout(100)
+      assert((await host.locator('[data-testid="lab-word"]').count()) > 0, `reverse rebase ${step} retains words`)
+    }
+    await observe('nr-long-reverse')
+  }
+
+  // At 1280 the chapter's Primer and Catch me up are bound to their source chapter and never move the place.
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await nrGo('book=frankenstein&edition=original-en&chapter=2&paragraph=3&word=4&sharedReader=1&bookScroll=0')
+  await host.waitFor({ timeout: 45000 })
+  await observe('nr-frankenstein-1280')
+  await nrGo('book=frankenstein&edition=original-en&chapter=2&paragraph=0&word=0&sharedReader=1&bookScroll=0')
+  await host.waitFor({ timeout: 45000 })
+  await observe('nr-frankenstein-chapter-opening', 'frankenstein', false)
+  const beforeActions = await saved('frankenstein')
+  await page.locator('[data-testid="nr-primer-line-primer"]:visible').first().click()
+  await page.waitForFunction(() => document.querySelector('[data-testid="nr-card"]'), null, { timeout: 15000 })
+  await page.waitForTimeout(800)
+  assert(chapterActions.some(item => item.kind === 'notes' && item.request.bookId === 'frankenstein' && item.request.chapterNumber === 2 && item.request.kind === 'primer'), 'Primer request is source/chapter-bound')
+  await nrUi.closePanels(page)
+  await page.keyboard.press('Escape')
+  await nrUi.openTMenuRow(page, 'catch-me-up')
+  await page.waitForTimeout(1500)
+  assert(chapterActions.some(item => item.kind === 'catchup'), 'Catch me up asks for the chapters before this one')
+  assert(chapterActions.filter(item => item.kind === 'catchup').every(item => item.request.bookId === 'frankenstein' && item.request.placeChapter === 2), 'Catch me up cannot include current or later chapter')
+  await nrUi.closePanels(page)
+  await page.keyboard.press('Escape')
+  assert.deepEqual(await saved('frankenstein'), beforeActions, 'chapter cards never move the semantic source place')
+
+  // Exact reported chapter and edition: Romans 2:1 starts with a raised numeral, and it selects.
+  await nrGo('book=bible&edition=web-en&chapter=1048&paragraph=0&word=0&sharedReader=1&bookScroll=0', '1048')
+  await host.waitFor({ timeout: 45000 })
+  await nrSelect(host.locator('.lab-verse-mark:visible').first(), host.locator('[data-testid="lab-word"]:visible').nth(35))
+  await page.screenshot({ path: `${output}/nr-romans-2-verse-number-selection.png` })
+  await page.keyboard.press('Escape')
+  // (The old margin reader's "Chapter position" slider was its left minimap, removed in the new reader:
+  // DESIGN-RULES.md § 14, "The left minimap bars".)
+
+  // The phone keeps the paged reader, with no continuous source renderer, and switches the Main version (no Compare).
+  await page.setViewportSize({ width: 360, height: 780 })
+  await nrGo('book=frankenstein&sharedReader=1&layout=phone')
+  assert.equal(await page.locator('.lab').getAttribute('data-lab-layout'), 'phone')
+  assert.equal(await host.count(), 0, 'phone keeps the paged reader')
+  await observe('nr-frankenstein-phone', 'frankenstein')
+  await page.evaluate(() => {
+    const prefs = JSON.parse(localStorage.getItem('tinct-lab-prefs') || '{}')
+    prefs.shared = { ...prefs.shared, primaryEdition: 'kjv-en', audioEdition: 'kjv-en', compareEdition: 'web-en', compareOpen: true, compareChosen: true }
+    localStorage.setItem('tinct-lab-prefs', JSON.stringify(prefs))
+  })
+  await nrGo('book=bible&edition=kjv-en&chapter=1&sharedReader=1&layout=phone')
+  const offer = await nrUi.phoneEditionOffer(page)
+  assert.equal(offer.compare, 0, 'the phone offers no Compare')
+  assert.equal(await page.locator('.lab').getAttribute('data-compare-active'), 'false', 'a stored compare choice does not open Compare on the phone')
+  const placeBefore = await saved('genesis')
+  await nrUi.chooseMainEdition(page, 'web-en')
+  await nrUi.chooseMainEdition(page, 'kjv-en')
+  assert.equal(await host.count(), 0, 'the phone keeps the paged surface across a Main version switch')
+  assert.deepEqual(await saved('genesis'), placeBefore, 'a Main version switch keeps the place')
+  await observe('nr-bible-phone-read-after-switch', 'genesis')
+}
+
 try {
+if (NEW_READER) await newReaderPath()
+else {
 if (!process.env.SHARED_POSITION_ACTIONS_ONLY) {
   await page.goto(`${origin}/reader?book=frankenstein&sharedReader=1&bookScroll=0`, { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(() => document.querySelector('.lab')?.dataset.readerReady === 'true', null, { timeout: 45000 })
@@ -404,6 +690,7 @@ if (!process.env.SHARED_POSITION_ACTIONS_ONLY) {
   assert.equal(await page.locator('.lab').getAttribute('data-shared-reader'), null, 'public flag-off route does not enable private menu')
   assert.equal(await host.count(), 0)
 
+}
   assert.deepEqual(errors, [], `page errors: ${errors.join('; ')}`)
   console.log(`Shared reader position check passed. ${observations.length} observations and screenshots: ${output}`)
 } catch (error) {

@@ -1,4 +1,8 @@
 const { markInternal } = require('./lib/internalTraffic.cjs')
+const { newReaderChecks } = require('./lib/readerMode.cjs')
+const nrUi = require('./lib/newReaderUi.cjs')
+// Old or new reader (lib/readerMode.cjs): the same cases, each reader through its own controls.
+const NEW_READER = newReaderChecks()
 // Silent, isolated built/live acceptance. No synthesis, microphone or account writes.
 const {chromium,webkit}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto')
 const book=process.env.TEST_BOOK,live=process.env.READER_LIVE==='1',origin=(process.env.TINCT_ORIGIN||'https://tinct.app').replace(/\/+$/,''),out=process.env.ARTIFACT_DIR||'artifacts/book-publication'
@@ -67,6 +71,12 @@ async function boot(browser,phone,ed,fixture={}){
  return {context,page,calls,errors,legacy,bundle,network,started}
 }
 async function toggleCompare(page){
+ // New reader: Compare opens from Aa and closes through the edition panel's "Read one edition" ("Show compare" in
+ // Book settings is removed, DESIGN-RULES.md § 14).
+ if(NEW_READER){
+  const open=await page.getByTestId('lab-root').getAttribute('data-compare-active')==='true'
+  return open?nrUi.closeCompare(page):nrUi.openCompare(page)
+ }
  // Compare opens from Book settings on the desktop; the phone swipe was removed (6 Nov 2026).
  await page.getByTestId('lab-super').click()
  await page.getByTestId('lab-super-row-editions').click()
@@ -75,7 +85,10 @@ async function toggleCompare(page){
 // The phone has no Compare (10 Nov 2026): Book settings offer the Main version only, and the place is kept.
 async function compareRoundTrip(page,phone,shot){
  const root=page.getByTestId('lab-root'),place=await root.getAttribute('data-place')
- if(phone){
+ if(phone&&NEW_READER){
+  const offer=await nrUi.phoneEditionOffer(page)
+  assert.equal(offer.compare,0,'The phone offers no Compare')
+ }else if(phone){
   await page.getByTestId('lab-super').click()
   await page.getByTestId('lab-super-row-editions').click()
   await page.getByTestId('lab-v2-main-edition').waitFor()
@@ -181,10 +194,10 @@ async function main(){
     const place=await root.getAttribute('data-place')
     console.log(JSON.stringify({device,ed,stage:'opening',place,buttons:await page.locator('button:visible').allTextContents()}))
     await compareRoundTrip(page,phone,out+'/'+device+'-'+ed+'-compare.png')
-    const play=page.locator('[data-testid="lab-v2-play"]:visible,[data-testid="lab-listen"]:visible,[data-testid="lab-desktop-play"]:visible').first()
+    const play=page.locator('[data-testid="lab-v2-play"]:visible,[data-testid="lab-listen"]:visible,[data-testid="lab-desktop-play"]:visible,[data-testid="nr-header-play"]:visible').first()
     const diagnostics=async()=>({calls:calls.length,network:state.network.map(event=>({...event})),errors:[...errors],screen:await page.evaluate(()=>({
       root:{...document.querySelector('[data-testid="lab-root"]')?.dataset},
-      play:[...document.querySelectorAll('button[data-testid]')].filter(n=>['lab-v2-play','lab-listen','lab-desktop-play'].includes(n.dataset.testid)).map(n=>({testid:n.dataset.testid,label:n.getAttribute('aria-label'),disabled:n.disabled,visible:!!n.getClientRects().length})),
+      play:[...document.querySelectorAll('button[data-testid]')].filter(n=>['lab-v2-play','lab-listen','lab-desktop-play','nr-header-play'].includes(n.dataset.testid)).map(n=>({testid:n.dataset.testid,label:n.getAttribute('aria-label'),disabled:n.disabled,visible:!!n.getClientRects().length})),
       notices:[...document.querySelectorAll('[data-testid="lab-narration-error"],[data-testid="lab-account-sheet"],[role="alert"]')].map(n=>n.textContent)
     }))})
     const beforePlay=await diagnostics(),playAt=Date.now()
@@ -222,7 +235,7 @@ async function main(){
     await page.screenshot({path:out+'/'+device+'-'+ed+'-opening.png'})
     const place=await root.getAttribute('data-place')
     await compareRoundTrip(page,phone,out+'/'+device+'-'+ed+'-compare.png')
-    const play=page.locator('[data-testid="lab-v2-play"]:visible,[data-testid="lab-listen"]:visible,[data-testid="lab-desktop-play"]:visible').first()
+    const play=page.locator('[data-testid="lab-v2-play"]:visible,[data-testid="lab-listen"]:visible,[data-testid="lab-desktop-play"]:visible,[data-testid="nr-header-play"]:visible').first()
     if(await play.count()){
      await play.click()
      await page.locator('.lab-audio-unavailable').waitFor({state:'visible',timeout:5000})

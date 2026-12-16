@@ -27,6 +27,10 @@ import { enforceReaderBundle } from './lib/readerParityAssertions.mjs'
 
 const require = createRequire(import.meta.url)
 const { markInternal } = require('./lib/internalTraffic.cjs')
+// Old or new reader (lib/readerMode.cjs). The new reader's speed is the ribbon's chip (nr-ribbon-speed) opening a tray
+// (nr-speed-tray) with one stepped control (nr-speed-control, nr-speed-step; newReader/audio/NrSpeedTray.tsx): the same
+// contract, its own controls.
+const NEW_READER = require('./lib/readerMode.cjs').newReaderChecks()
 
 const live = process.env.READER_LIVE === '1'
 const expectedBundle = process.env.TINCT_EXPECTED_BUNDLE || ''
@@ -111,6 +115,51 @@ try {
       await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.readerReady === 'true', null, { timeout: 60_000 })
       if (c.view === 'margin') assert.equal(await page.getByTestId('lab-root').getAttribute('data-continuous-reader'), 'true', 'margin view is the continuous reader')
       await page.waitForTimeout(600)
+      if (NEW_READER) {
+        await page.getByTestId('nr-header-play').first().click()
+        const chip = page.getByTestId('nr-ribbon-speed').first()
+        await chip.waitFor()
+        await chip.click()
+        const tray = page.getByTestId('nr-speed-tray').first()
+        await tray.waitFor()
+        await page.waitForTimeout(250)
+        const control = page.getByTestId('nr-speed-control').first()
+        // Every step shown is what a pointer at its centre reaches (the production bug: clicks went to the text).
+        const hits = await page.evaluate(() => {
+          const tray = document.querySelector('[data-testid="nr-speed-tray"]'), peek = document.querySelector('[data-testid="nr-speed-control"]').getBoundingClientRect()
+          return [...tray.querySelectorAll('[data-testid="nr-speed-step"]')].map(el => ({ el, r: el.getBoundingClientRect() }))
+            .filter(({ r }) => r.width && r.left >= peek.left - 1 && r.right <= peek.right + 1)
+            .map(({ el, r }) => { const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+              return { speed: el.dataset.speed, inside: !!hit && tray.contains(hit), hit: hit ? `${hit.tagName}.${String(hit.className).slice(0, 40)}` : null } })
+        })
+        assert.ok(hits.length >= 2, `${c.name}: the tray shows the speed and a neighbour ${JSON.stringify(hits)}`)
+        for (const hit of hits) assert.ok(hit.inside, `${c.name}: elementFromPoint at the ${hit.speed}x step must be in the tray, got ${hit.hit}`)
+        // It stands over the chip that opened it.
+        const [pop, button] = [await tray.boundingBox(), await chip.boundingBox()]
+        const centre = button.x + button.width / 2
+        assert.ok(pop.y + pop.height <= button.y + 1, `${c.name}: tray sits above the speed chip ${JSON.stringify({ pop, button })}`)
+        assert.ok(centre >= pop.x && centre <= pop.x + pop.width, `${c.name}: tray spans the speed chip's centre`)
+        // A real click on the faster neighbour changes the speed and keeps the tray open.
+        const before = await control.getAttribute('data-speed')
+        const faster = String(Number(before) + 0.25)
+        await tray.locator(`[data-testid="nr-speed-step"][data-speed="${faster}"]`).click()
+        await page.waitForFunction(b => document.querySelector('[data-testid="nr-speed-control"]')?.dataset.speed !== b, before, { timeout: 5000 })
+        const after = await control.getAttribute('data-speed')
+        assert.equal(Number(after), Number(before) + 0.25, `${c.name}: Faster steps 0.25 (${before} → ${after})`)
+        assert.equal(Number.parseFloat(await chip.textContent()), Number(after), `${c.name}: the chip shows the new speed`)
+        assert.equal(await page.getByTestId('lab-root').getAttribute('data-audio-speed'), String(Number(after)), `${c.name}: the reader's speed follows`)
+        assert.ok(await tray.isVisible(), `${c.name}: the tray stays open after a click on its control`)
+        await tray.locator(`[data-testid="nr-speed-step"][data-speed="${before}"]`).click()
+        await page.waitForFunction(b => document.querySelector('[data-testid="nr-speed-control"]')?.dataset.speed === b, before, { timeout: 5000 })
+        await page.screenshot({ path: `${output}/${c.name}.png` })
+        await page.keyboard.press('Escape')
+        await tray.waitFor({ state: 'detached', timeout: 5000 })
+        assert.ok(await chip.evaluate(el => document.activeElement === el), `${c.name}: Escape returns focus to the speed chip`)
+        assert.deepEqual(errors, [], `${c.name}: no page errors`)
+        results.push({ case: c.name, ok: true, hits: hits.map(h => h.speed), before, after })
+        console.log(`ok ${c.name}: tray steps on top, ${before} → ${after} → ${before}, Escape closes`)
+        continue
+      }
       await page.getByTestId('lab-v2-play').click()
       const speedButton = page.getByTestId('lab-hearing-speed')
       await speedButton.waitFor()

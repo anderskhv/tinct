@@ -33,6 +33,8 @@
  *
  * CommonJS so both the .cjs and the .mjs scripts can load it.
  */
+const { routeReaderMode } = require('./readerMode.cjs')
+
 const INTERNAL_KEY = 'tinct:internal'
 const MARKED = Symbol.for('tinct.internalTraffic')
 
@@ -89,6 +91,8 @@ async function markInternal(target) {
   }
   // BrowserContext or Page: before any script of every later document.
   if (typeof target.addInitScript === 'function') await target.addInitScript(setFlag)
+  // The reader the checks test (lib/readerMode.cjs): NEW_READER_CHECKS=1|0 stores the switch; unset, nothing changes.
+  await routeReaderMode(target)
   // A Page that is already showing Tinct (the Android WebView): set it now too.
   if (typeof target.evaluate === 'function' && typeof target.url === 'function' && /^https?:/.test(target.url())) {
     await target.evaluate(setFlag).catch(() => {})

@@ -3,6 +3,11 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { markInternal } from './lib/internalTraffic.cjs'
+import readerMode from './lib/readerMode.cjs'
+import nrUi from './lib/newReaderUi.cjs'
+
+// Old or new reader (lib/readerMode.cjs): the same cases, each reader through its own Book settings.
+const NEW_READER = readerMode.newReaderChecks()
 
 const live = process.env.HYPHENATION_LIVE === '1'
 const origin = (process.env.TINCT_ORIGIN || 'https://tinct.app').replace(/\/+$/, '')
@@ -213,10 +218,13 @@ async function assertFragmentInvariants(page, split, fullWord) {
   return evidence
 }
 
+// The reader's play control: the old reader's lab-v2-play, the new reader's header ▶ (nr-header-play).
+const playControl = page => page.locator(NEW_READER ? '[data-testid="nr-header-play"]:visible' : '[data-testid="lab-v2-play"]').first()
+
 async function exerciseAudioAcrossSplit(page, split) {
   const result = { service: 'production audio API', actual: false, limit: null, sequence: [] }
   try {
-    await page.getByTestId('lab-v2-play').click()
+    await playControl(page).click()
     await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.playing === 'true', null, { timeout: 20000 })
   } catch (error) {
     result.limit = String(error?.message || error)
@@ -273,7 +281,7 @@ async function exerciseAudioAcrossSplit(page, split) {
     result.actual = true
     return result
   } finally {
-    if (await page.getByTestId('lab-root').getAttribute('data-playing') === 'true') await page.getByTestId('lab-v2-play').click().catch(() => {})
+    if (await page.getByTestId('lab-root').getAttribute('data-playing') === 'true') await playControl(page).click().catch(() => {})
   }
 }
 
@@ -360,13 +368,21 @@ async function languageAcceptance(name, viewport) {
   })
   const before = await pageState(page)
   assert(patternRequests.some(value => value.includes('/en-us-')), 'English patterns must be requested lazily')
-  await page.getByTestId('lab-super').click()
-  // Book settings holds the editions, on the phone and the desktop (22 Oct 2026).
-  await page.getByTestId('lab-super-row-editions').click()
-  await page.getByTestId('lab-v2-main-edition').click()
-  assert.equal(await page.locator('[data-edition$="-da"]').count(), 0, 'withdrawn Danish editions must not be offered')
-  assert(await page.locator('[data-edition="original-en"]').count(), 'the available English edition remains selectable')
-  await page.locator('[data-edition="original-en"]').click()
+  // Book settings holds the editions, on the phone and the desktop (22 Oct 2026); the new reader's Main version
+  // lists them as nr-option[data-option] (t › Book settings › Main version).
+  const edition = NEW_READER ? key => `[data-testid="nr-option"][data-option${key}]` : key => `[data-edition${key}]`
+  if (NEW_READER) {
+    await nrUi.openTMenuRow(page, 'book-settings')
+    await page.locator('[data-testid="nr-settings-row"][data-row="main-version"]').first().click()
+    await page.locator(edition('="original-en"')).first().waitFor()
+  } else {
+    await page.getByTestId('lab-super').click()
+    await page.getByTestId('lab-super-row-editions').click()
+    await page.getByTestId('lab-v2-main-edition').click()
+  }
+  assert.equal(await page.locator(edition('$="-da"')).count(), 0, 'withdrawn Danish editions must not be offered')
+  assert(await page.locator(edition('="original-en"')).count(), 'the available English edition remains selectable')
+  await page.locator(edition('="original-en"')).first().click()
   englishReleased = true
   releaseEnglish()
   await page.waitForFunction(() => {
