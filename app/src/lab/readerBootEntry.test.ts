@@ -108,7 +108,7 @@ describe('reader boot script', () => {
   it('preloads a chapter deep link’s opening text, as the app will open it', () => {
     page('/reader?book=odyssey&chapter=3')
     runBootScript()
-    const expected = readerBootPreloads({ bookId: 'odyssey', primaryEditionKey: 'modern-en', chapterNumber: 3 }, { version: 'v-test', shardedEditionIds: CHAPTER_SHARDED_EDITION_IDS })
+    const expected = readerBootPreloads({ bookId: 'odyssey', primaryEditionKey: 'original-en', chapterNumber: 3 }, { version: 'v-test', shardedEditionIds: CHAPTER_SHARDED_EDITION_IDS })
     expect(preloads().filter(link => link.as === 'fetch').map(link => link.getAttribute('href'))).toEqual(expected)
     page('/reader?book=bible&chapter=1')
     runBootScript()
@@ -121,13 +121,13 @@ describe('reader boot script', () => {
     page('/reader?book=war-and-peace&margin=1')
     runBootScript()
     expect(preloads().filter(link => link.as === 'fetch').map(link => link.getAttribute('href'))).toEqual([
-      '/data/editions/war-and-peace-modern-en.json?v=v-test', '/api/edition-patches?bookId=war-and-peace&editionKey=modern-en',
+      '/data/editions/war-and-peace-original-en.json?v=v-test', '/api/edition-patches?bookId=war-and-peace&editionKey=original-en',
     ])
     // The new reader asks for no patches (live corrections retired; speed pass, 10 Dec 2026). The old reader keeps them.
     page('/reader?book=war-and-peace&margin=1&sharedReader=1&newReader=1')
     runBootScript()
     expect(preloads().filter(link => link.as === 'fetch').map(link => link.getAttribute('href'))).toEqual([
-      '/data/editions/war-and-peace-modern-en.json?v=v-test',
+      '/data/editions/war-and-peace-original-en.json?v=v-test',
     ])
     page('/reader?book=war-and-peace')
     runBootScript()
@@ -232,7 +232,7 @@ describe('reader boot script', () => {
 describe('reader boot script with content-tagged book text (11 Dec 2026)', () => {
   const MAP_URL = '/assets/edition-versions-0123456789.json'
   const MAP = { format: 'tinct-edition-versions-v1', files: {
-    'editions/candide-modern-en.json': 'aaaaaaaaaa',
+    'editions/candide-original-en.json': 'aaaaaaaaaa',
     'editions-chapters/moby-dick-modern-en/manifest.json': 'bbbbbbbbbb',
   } }
   const MANIFEST = { chapters: [{ number: 11, pack: 'p0010.json' }, { number: 12, pack: 'p0012.json' }], fileVersions: { 'p0010.json': 'cccccccccc', 'p0012.json': 'dddddddddd' } }
@@ -257,7 +257,7 @@ describe('reader boot script with content-tagged book text (11 Dec 2026)', () =>
     const slot = (window as unknown as Record<string, Promise<unknown>>).__tinctEV
     expect(await slot).toEqual(MAP)
     await new Promise(resolve => setTimeout(resolve, 0))
-    expect(hrefs()).toEqual(['/data/editions/candide-modern-en.json?v=aaaaaaaaaa'])
+    expect(hrefs()).toEqual(['/data/editions/candide-original-en.json?v=aaaaaaaaaa'])
   })
 
   it('reads a chapter manifest under its tag, then its packs under the tags the manifest records', async () => {
@@ -276,10 +276,10 @@ describe('reader boot script with content-tagged book text (11 Dec 2026)', () =>
     page('/reader?book=war-and-peace&margin=1&sharedReader=1&newReader=1')
     install()
     window.eval(tagged)
-    await vi.waitFor(() => expect(hrefs()).toEqual(['/data/editions/war-and-peace-modern-en.json?v=v-test']))
+    await vi.waitFor(() => expect(hrefs()).toEqual(['/data/editions/war-and-peace-original-en.json?v=v-test']))
     page('/reader?book=candide&chapter=3&sharedReader=1&newReader=1')
     ;(window as unknown as { fetch: unknown }).fetch = () => Promise.reject(new TypeError('offline'))
     window.eval(tagged)
-    await vi.waitFor(() => expect(hrefs()).toEqual(['/data/editions/candide-modern-en.json?v=v-test']))
+    await vi.waitFor(() => expect(hrefs()).toEqual(['/data/editions/candide-original-en.json?v=v-test']))
   })
 })

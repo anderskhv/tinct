@@ -52,8 +52,9 @@ describe('temporary edition holds preserve identities and recovery', () => {
     expect(searchPreReaderBooks('As You Like It').some(book => book.id === 'as-you-like-it')).toBe(true)
     expect(isBookDiscoverable('jerusalem')).toBe(true)
     expect(isBookDiscoverable('faust-part-1')).toBe(true)
-    expect(defaultPrimaryEditionKey('jerusalem', getBook('jerusalem')!.editions)).toBe('modern-en')
-    expect(defaultPrimaryEditionKey('faust-part-1', getBook('faust-part-1')!.editions)).toBe('modern-en')
+    // The original is the default edition (Anders, 16 Dec 2026).
+    expect(defaultPrimaryEditionKey('jerusalem', getBook('jerusalem')!.editions)).toBe('original-en')
+    expect(defaultPrimaryEditionKey('faust-part-1', getBook('faust-part-1')!.editions)).toBe('original-en')
     expect(isEditionDiscoverable('faust-part-1', getBook('faust-part-1')!.editions[0])).toBe(true)
   })
 })
@@ -110,8 +111,9 @@ describe('The offered Danish editions (explicit allowlist)', () => {
   expect(migrateWithheldEdition('to-the-lighthouse', 'modern-da')).toBe('modern-da')
  })
  it('never becomes a new-reader default, and has no audio of any kind', () => {
-  expect(defaultPrimaryEditionKey('to-the-lighthouse', book.editions)).toBe('modern-en')
-  expect(defaultCompareEditionKey('to-the-lighthouse', book.editions, 'modern-en', book.year)).toBe('original-en')
+  // The original is the default edition, Compare in Modern English (Anders, 16 Dec 2026).
+  expect(defaultPrimaryEditionKey('to-the-lighthouse', book.editions)).toBe('original-en')
+  expect(defaultCompareEditionKey('to-the-lighthouse', book.editions, 'original-en', book.year)).toBe('modern-en')
   expect(hasRecordedAudio('to-the-lighthouse', 'modern-da')).toBe(false)
   expect(hasRecordedAudio('to-the-lighthouse', 'modern-en')).toBe(false)
   expect(searchPreReaderBooks('To the Lighthouse').some(b => b.id === 'to-the-lighthouse')).toBe(true)

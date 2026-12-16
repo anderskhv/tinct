@@ -194,8 +194,9 @@ describe('pre-reader catalogue layer', () => {
   })
 })
 
-it('defaults a fresh introduction to modern English while retaining explicit edition choices', () => {
-  expect(getEditionSelectionViewModel('the-histories')?.selectedEditionKey).toBe('modern-en')
+it('defaults a fresh introduction to the original (16 Dec 2026) while retaining explicit edition choices', () => {
+  expect(getEditionSelectionViewModel('the-histories')?.selectedEditionKey).toBe('original-en')
+  expect(getEditionSelectionViewModel('the-histories', 'modern-en')?.selectedEditionKey).toBe('modern-en')
   expect(getEditionSelectionViewModel('the-histories', 'original-en')?.selectedEditionKey).toBe('original-en')
 })
 

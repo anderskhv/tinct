@@ -126,3 +126,26 @@ it('a deep link to a chapter the book does not have gives back the place this de
   localStorage.removeItem(LAB_POSITION_STORAGE_KEY)
   expect(savedPlaceForMissingChapter(missing, 1)).toBeNull()
 })
+
+// Anders, 16 Dec 2026: "never change an edition for an already open book, and if we have existing users on modern
+// english as their default keep that as their default".
+it('a chapter link keeps the edition of a book the reader has opened, and a pre-change reader\'s Modern default', async () => {
+  const { readerHandoffFromUrlParams } = await import('./labReaderHandoff')
+  const { LAB_POSITION_STORAGE_KEY } = await import('./labPosition')
+  const { ORIGINAL_DEFAULT_SINCE, READER_BEFORE_ORIGINAL_KEY } = await import('../social/socialClient')
+  const place = (bookId: string, primaryEditionKey: string, updatedAt: number) => ({ [bookId]: { bookId, headerBook: bookId, chapterNumber: 3, sequentialChapter: 3, paragraphIndex: 1, wordIndex: 0, primaryEditionKey, updatedAt, deviceId: 'd', rev: 1 } })
+  const store = (books: object) => localStorage.setItem(LAB_POSITION_STORAGE_KEY, JSON.stringify({ books, finished: {} }))
+  const link = (bookId: string) => readerHandoffFromUrlParams(new URLSearchParams(`book=${bookId}&chapter=2&paragraph=4`))
+  localStorage.removeItem(READER_BEFORE_ORIGINAL_KEY)
+  // A new reader: a never-opened book opens in the default (the original); an opened one keeps Modern English.
+  store(place('frankenstein', 'modern-en', ORIGINAL_DEFAULT_SINCE + 1000))
+  expect(link('frankenstein')).toMatchObject({ primaryEditionKey: 'modern-en', savedPlace: { chapterNumber: 2, paragraphIndex: 4 } })
+  expect(link('pride-and-prejudice')?.primaryEditionKey).toBe('original-en')
+  // A reader from before the change: a never-opened book opens in Modern English, an opened one in its own edition.
+  store({ ...place('frankenstein', 'original-en', ORIGINAL_DEFAULT_SINCE + 1000), ...place('odyssey', 'modern-en', ORIGINAL_DEFAULT_SINCE - 1000) })
+  expect(link('frankenstein')?.primaryEditionKey).toBe('original-en')
+  expect(link('pride-and-prejudice')?.primaryEditionKey).toBe('modern-en')
+  expect(readerHandoffFromUrlParams(new URLSearchParams('book=pride-and-prejudice'))?.primaryEditionKey).toBe('modern-en')
+  localStorage.removeItem(LAB_POSITION_STORAGE_KEY)
+  localStorage.removeItem(READER_BEFORE_ORIGINAL_KEY)
+})
