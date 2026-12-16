@@ -9,6 +9,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import * as M from './motion'
+import { FlyingBook, LeafView } from './leafView'
 
 const REF = path.resolve(__dirname, '../../../../../docs/design/leather-book-2026-12-11/delight/delight.js')
 type Ref = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -81,6 +82,55 @@ describe('leather book motion = the reference (delight.js), 60 timestamps each, 
       }
       leaf.remove()
     }
+  })
+
+  it('the leaf in the page: LeafView builds and sets the very DOM the reference Leaf does (step 4b)', () => {
+    const { G, fx } = useDesk()
+    const face = (c: string) => { const f = document.createElement('div'); f.className = 'face'; f.style.cssText = `width:10px;height:10px;background:${c}`; return f }
+    for (const [w, top, n, dir, cast] of [[G.W / 2 - 20, 0, 44, 1, true], [G.W / 2 + G.ov.r, -G.ov.t, 24, 1, false], [G.W / 2 + G.ov.r, -G.ov.t, 24, -1, false]] as const) {
+      const ref = new R.Leaf({ w, h: G.H, top, front: face('red'), back: face('blue'), n, dir, castShadow: cast, parent: fx })
+      const mine = new LeafView({ G, w, h: G.H, top, front: face('red'), back: face('blue'), n, dir, castShadow: cast, parent: fx, view: () => ({ width: 1440, height: 900 }) })
+      expect(mine.root.outerHTML).toBe(ref.root.outerHTML)
+      for (const p of times(1)) {
+        for (const shift of [0, -G.W / 8]) {
+          ref.shift(shift); mine.shift(shift)
+          ref.set(R.turnPhi(p, w)); mine.set(M.turnPhi(p, w))
+          expect(mine.root.outerHTML, `turn ${p} shift ${shift}`).toBe(ref.root.outerHTML)
+          ref.set(R.rigidPhi(p)); mine.set(M.rigidPhi(p))
+          expect(mine.root.outerHTML, `rigid ${p} shift ${shift}`).toBe(ref.root.outerHTML)
+        }
+      }
+      ref.remove(); mine.remove()
+    }
+  }, 60_000)
+
+  it('the flying book: FlyingBook.place sets the very styles S.fromlib.place does (step 4b)', () => {
+    const { G } = useDesk()
+    // a canvas context that takes every call (jsdom has none): the cover's pixels are the cover-parity script's
+    const ctx: any = new Proxy(function () {}, { get: (_t, k) => (k === 'canvas' ? null : ctx), apply: () => ctx, set: () => true }) // eslint-disable-line @typescript-eslint/no-explicit-any
+    const proto = HTMLCanvasElement.prototype as unknown as { getContext: unknown }
+    const real = proto.getContext
+    proto.getContext = () => ctx
+    const g = globalThis as unknown as { DOMMatrix?: unknown }
+    const realMatrix = g.DOMMatrix
+    g.DOMMatrix ??= class { scale() { return this } }
+    try {
+      const A = R.cardRect(2), B = M.closedBookRect(G)
+      const refSelf: Ref = { style: 'leather', wrap: document.createElement('div'), bk: document.createElement('div'), front: document.createElement('canvas'), fore: document.createElement('div') }
+      refSelf.bk.append(refSelf.fore, refSelf.front); refSelf.wrap.append(refSelf.bk)
+      const mine = new FlyingBook(document.body, () => {}, '#1f2c23')
+      for (const t of times(M.FROMLIB_DUR.after)) {
+        const f = M.flightFrame(t, A, B)
+        if (!f.fly) continue
+        R.S.fromlib.place.call(refSelf, f.R, f.rot, f.sc, f.shadow)
+        mine.place(f.R, f.rot, f.sc, f.shadow, f.brightness, 1)
+        for (const k of ['perspectiveOrigin', 'filter'] as const) expect(mine.wrap.style[k], `wrap.${k} @${t}`).toBe(refSelf.wrap.style[k])
+        expect(mine.bk.style.cssText, `book @${t}`).toBe(refSelf.bk.style.cssText)
+        expect(mine.front.style.filter, `front @${t}`).toBe(refSelf.front.style.filter)
+        expect(mine.fore.style.cssText, `fore @${t}`).toBe(refSelf.fore.style.cssText)
+      }
+      mine.remove()
+    } finally { proto.getContext = real; g.DOMMatrix = realMatrix }
   })
 
   it('Book: the board swings open, the flyleaf turns (S.open, after and return)', () => {
