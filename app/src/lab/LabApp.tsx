@@ -5987,6 +5987,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [desktopPaging, listen.playing])
 
   const goNext = useCallback(() => {
+    // Book mode (leather book): forward from the title page turns the flyleaf (newReader/opening/flyTrigger.ts).
+    if (newReaderOpening()?.flyForward()) return
     // A page still being written in Modern English is covered: the reader waits there, never turning on into text they cannot see.
     if (modernBlocksNextRef.current) return
     setNotebookReturn(null)
@@ -9630,11 +9632,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     : nrLayout === 'spread' ? 'spread' : 'sheet'
   // The title page, the landing and chapter 1's first page are full screen: no top bar, no foot (rule 15.2; N-48). The
   // margin reader's and Compare's front matter keeps the reader's bar.
-  const nrBarHidden = (nrFrontShown && nrFrontSurface !== 'sheet') || nrFrontLand
   // On the spread the landing's left page is the title page (no cover; owner ruling 9 Dec 2026, item 11). The margin
   // reader and Compare have no left page to land on: their first opening lands on the front matter's sheets (`first`).
   const nrLandingLeaf = nrFrontLand && nrFrontSurface === 'spread' && nrLayout === 'spread'
   const nrTitleInFront = nrFrontSurface === 'page' || nrLayout !== 'spread'
+  // Book mode's opening on the desktop's leather book (Anders, 16 Dec 2026; newReader/delight/readerOpening.ts, ported
+  // from the design's `S.open`): the closed book on the table, the board swings open and the book glides to the centre,
+  // onto the marbled endpaper | the title page (the title page on the RIGHT); turning the page turns the flyleaf onto a
+  // blank page | page 1; paging back from page 1 turns it back over the endpaper. Desktop plate only (the board, the
+  // endpaper and the flyleaf are cut from it); e-ink and the iPad keep the landing as it was.
+  const nrDelightBook = !!nr && nrLayout === 'spread' && nrFrontSurface === 'spread' && !showPhoneChrome
+    && !!window.matchMedia?.('(hover:hover) and (pointer:fine)').matches && document.documentElement.dataset.eink !== 'true'
+  const nrDelight = nrDelightBook && nrLandingLeaf
+  // Book mode's opening lands with the top bar quiet (the design's S.open: the bar at QUIET from the start), the book where
+  // it reads: no jump when the bar would come back on the first turn.
+  const nrBarHidden = (nrFrontShown && nrFrontSurface !== 'sheet') || (nrFrontLand && !nrDelight)
   useEffect(() => {
     // The phone and one pane land on the title page too (owner ruling 10 Dec 2026: "Phone opening is missing the pages
     // where you select edition, people and ideas etc"): the reader pages forward through the front matter into chapter 1.
@@ -9655,11 +9667,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrLandingReady = nrSettledNow && (nrFirstFront ? nrFrontLaidOut
     : nrFrontLand && nrFront?.mode === 'land' && nrFront.fresh && nrPageLaidOut && nrAtBookStart && readingPageIndex === 0 && (!nrLandingLeaf || nrLandingLeafReady))
   useEffect(() => {
-    if (nrLandingReady && nrOpening) nrOpening.openingReady(nrFirstFront ? nrFrontSurface : nrLandingLeaf ? 'spread' : 'page')
-  }, [nrLandingReady, nrOpening, nrFirstFront, nrFrontSurface, nrLandingLeaf])
+    // Book mode: the library's picture goes once the reader's closed book is drawn where the flight left it.
+    if (nrLandingReady && nrOpening && !nrDelight) nrOpening.openingReady(nrFirstFront ? nrFrontSurface : nrLandingLeaf ? 'spread' : 'page')
+  }, [nrLandingReady, nrOpening, nrFirstFront, nrFrontSurface, nrLandingLeaf, nrDelight])
   // The same book condition as the landing itself (`nrLibraryBook`): the Bible has no landing, so its opening must leave
   // at once rather than wait for a "ready" that never comes (its 6 s give-up; triage 11 Dec 2026, bug 14).
   const nrOpeningLands = nrFrontLand || nrFirstFront
+  // Book mode (leather book, 16 Dec 2026): the opening's state machine is a lazy chunk (newReader/opening/flyTrigger.ts,
+  // delight/flyController.ts), which reads the reader's state from the root's attributes after each render.
+  useEffect(() => { nrOpening?.fly(nrDelight, () => setNrFront({ mode: 'land', fresh: false })) })
   useEffect(() => {
     if (nrOpening && !nrOpeningLands) nrOpening.openingAbort()
   }, [nrOpening, nrOpeningLands])
@@ -9685,7 +9701,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Back from chapter 1's first page (the landing): the front matter from its start, the introduction's first spread (on
   // the phone the title page), read on into the landing again (owner ruling 9 Dec 2026, item 11). On past the last
   // page: The End.
-  nrTurnBackRef.current = nrLibraryBook && !continuousReader && nrAtBookStart && !nrFrontShown
+  nrTurnBackRef.current = nrLibraryBook && !continuousReader && nrAtBookStart && !nrFrontShown && nrDelightBook && readingPageIndex === 0
+    // Book mode: back from page 1 turns the flyleaf back over the endpaper, onto the title page.
+    ? () => !!nrOpening?.flyBack()
+    : nrLibraryBook && !continuousReader && nrAtBookStart && !nrFrontShown
     ? () => { setNrFront({ mode: 'open', startAtEnd: false }); return true } : null
   nrTurnPastEndRef.current = nr && !continuousReader && nrLastChapter && !nrEndOpen && (showPhoneChrome || nrEndRightReady)
     ? () => { setNrEndOpen(true); return true } : null
@@ -10035,6 +10054,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-nr-address-lines={nr && nrAddressLines(book.chapterNumber) ? nrAddressLines(book.chapterNumber) : undefined}
       data-nr-front={nrFrontShown ? 'open' : nrFrontLand ? 'tail' : undefined}
       data-nr-landing={nrLandingLeaf ? 'title' : undefined}
+      data-nr-fly-boot={nrDelight ? (nrFront?.mode === 'land' && nrFront.fresh ? 'pending' : 'rest') : undefined}
       // (c) settle (owner ruling 9 Dec 2026, item 11): a book opened at its start with no book opening over it (a direct
       // link, an own book) settles in, fading in and rising 10 px, in place of the plain first fade (MOTION.md M-03).
       data-nr-arrive={nr && firstReveal && nrAtBookStart && readingPageIndex === 0 && typeof document !== 'undefined' && !document.documentElement.hasAttribute('data-nr-book-opening') ? 'settle' : undefined}
@@ -10758,7 +10778,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             ? <nr.NrPaneBook motion={nrBookMotion} progress={nr.bookStackProgress(bookPageEstimate.page, bookPageEstimate.totalPages)}
               leaf={{ runningHead: nrSpreadLeaves.left.runningHead == null ? null : nrChapterName(nrLoadingChapter?.title || book.chapterTitle), folio: nrSpreadLeaves.left.folio }} />
             : <nr.NrSpreadBook motion={nrBookMotion} left={nrSpreadLeaves.left} right={nrSpreadLeaves.right}
-              progress={nr.bookStackProgress(bookPageEstimate.page, bookPageEstimate.totalPages)} />)}
+              // Book mode's opening: no read pages at the book's first page (the endpaper and flyleaf are cut to it).
+              progress={nrDelight ? 0 : nr.bookStackProgress(bookPageEstimate.page, bookPageEstimate.totalPages)} />)}
           {/* Compare (S7): the two pages' text blocks, named as the book's text for the checks (STATE-PAGE.md § 6): the
               aligned rows themselves lie in one grid across both pages (production's is-aligned-compare). */}
           {nrSpreadLeaves && nr && nrLayout === 'compare' && <nr.NrCompareRegions />}

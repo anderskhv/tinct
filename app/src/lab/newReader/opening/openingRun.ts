@@ -140,6 +140,8 @@ export function startOpening(record: OpeningRecord, options: { reduced: boolean;
   const doc = document
   const html = doc.documentElement
   html.setAttribute('data-nr-book-opening', '')
+  // The library flew the leather book here (delight S.fromlib): the reader knows from its first render (LabApp).
+  if (record.delight) html.setAttribute('data-nr-delight-opening', record.delight === 'return' ? 'flight-return' : 'flight')
   // The view transition (where the library started one): the library's picture is the page's old image and stays on
   // top, held, until the opening fades it into the new one, the reader with the room drawn over it; the book has a layer
   // of its own above both. Nothing else animates.
@@ -163,6 +165,7 @@ export function startOpening(record: OpeningRecord, options: { reduced: boolean;
       try { vt?.skipTransition() } catch { /* already over */ }
       style.remove()
       html.removeAttribute('data-nr-book-opening')
+      html.removeAttribute('data-nr-delight-opening')
       return
     }
     runOpening(record, options, { vt, style })
@@ -183,11 +186,19 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   const slow = () => openingTooLate(Date.now() - record.at, false)
   // Too late to open onto: once the motion has started, the closed book waits for the reader until 4 s after the tap.
   const late = () => openingTooLate(Date.now() - record.at, true)
-  let mode: Mode = options.reduced ? 'fade' : record.motion === 'cover' && !slow() ? 'cover' : 'settle'
+  // Book mode on the desktop's leather book (Anders, 16 Dec 2026; delight/bookOpening.ts): the reader opens the book
+  // itself, on its own plate, from the closed book. Here the library's picture only fades into the room once the
+  // reader is laid out. (The flight from the shelf is the next step: delight `S.fromlib`.)
+  const delight = view === 'spread' && leather
+  let mode: Mode = options.reduced || delight ? 'fade' : record.motion === 'cover' && !slow() ? 'cover' : 'settle'
   const theme = record.theme
   const room = OPENING_ROOM[theme]
   const spreadPaper = room.paper
   html.setAttribute('data-nr-book-opening', view)
+  // The reader draws its plate under this overlay (the opening is cut from it) and opens the book from S.open's t = 450,
+  // where the library's flight left it (record.delight; library_2/leather-book.js).
+  if (delight) html.setAttribute('data-nr-delight-opening', record.delight === 'return' ? 'flight-return' : record.delight ? 'flight' : '')
+  else html.removeAttribute('data-nr-delight-opening')
   const trace: OpeningTrace = { view, mode, viewTransition: false, t0: null, ready: null, swing: null, end: null, settled: null }
   ;(window as unknown as { __tinctOpeningLast?: OpeningTrace }).__tinctOpeningLast = trace
 
@@ -261,6 +272,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     stage.remove()
     style.remove()
     html.removeAttribute('data-nr-book-opening')
+    html.removeAttribute('data-nr-delight-opening')
     if ((window as unknown as { __tinctOpening?: OpeningBridge }).__tinctOpening === bridge) delete (window as unknown as { __tinctOpening?: OpeningBridge }).__tinctOpening
   }
   /** The overlay goes over `ms`; the reader underneath is what remains. */
@@ -647,10 +659,13 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     bookId: record.bookId,
     view,
     ready(info) { if (!readyInfo) { readyInfo = info; onReady() } },
-    abort() { if (!readyHandled) { readyHandled = true; window.clearTimeout(giveUp); leave(OPENING_FADE_MS) } },
+    // A book flown back to its page (Book mode's return): the reader's opening says when it is ready, not the landing's
+    // absence (LabApp aborts every opening that does not land); the give-up still holds.
+    abort() { if (!readyHandled && (gaveUp || html.getAttribute('data-nr-delight-opening') !== 'flight-return')) { readyHandled = true; window.clearTimeout(giveUp); leave(OPENING_FADE_MS) } },
   }
   ;(window as unknown as { __tinctOpening?: OpeningBridge }).__tinctOpening = bridge
-  const giveUp = hold ? 0 : window.setTimeout(() => bridge.abort(), OPENING_GIVE_UP_MS)
+  let gaveUp = false
+  const giveUp = hold ? 0 : window.setTimeout(() => { gaveUp = true; bridge.abort() }, OPENING_GIVE_UP_MS)
   if (hold) {
     trace.control = {
       seek(ms: number) {
