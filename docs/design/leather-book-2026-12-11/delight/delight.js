@@ -26,7 +26,7 @@ const D = 5600                                       // viewer distance (px): ho
 
 function geom() {
   const b = K.book, W = b.clientWidth, H = b.clientHeight
-  return { W, H, mid: W / 2, L: b.offsetLeft, T: b.offsetTop, ov: { l: .0224 * H, r: .0247 * H, t: .0067 * H, b: .0135 * H } }
+  return { W, H, mid: W / 2, L: b.offsetLeft, T: b.offsetTop, phone: document.documentElement.classList.contains('phone'), ov: { l: .0224 * H, r: .0247 * H, t: .0067 * H, b: .0135 * H } }
 }
 
 // ——— content ————————————————————————————————————————————————————————————————————————————————————————————————————————
@@ -154,35 +154,67 @@ const img = (src) => new Promise((ok, no) => { const i = new Image(); i.onload =
 function coverColours() { const [top, bottom] = K.cover.value.split(','); return { top, bottom } }
 // The front board: the book's leather (the same tile and colour production's leaf uses), a French groove by the spine,
 // a blind double rule, and the title and author blocked in gold.
-function coverURL(w, h, { stamp } = {}) {
+function coverURL(w, h, opts = {}) {
   const dpr = 2, c = el('canvas'); c.width = Math.round(w * dpr); c.height = Math.round(h * dpr)
-  const x = c.getContext('2d'); x.scale(dpr, dpr)
-  const r = h * .014, { top, bottom } = coverColours()
-  x.beginPath(); x.roundRect(0, 0, w, h, [2, r, r, 2]); x.clip()
+  const x = c.getContext('2d'); x.scale(dpr, dpr); drawCover(x, w, h, opts)
+  return c.toDataURL('image/png')
+}
+// Cover styles (?covers=…): 'leather' title blocked in gold on the board (the first study); 'inset' the library's painted
+// cover set into the leather, recessed, inside a gilt fillet (proposed); 'cased' the painting printed on the hardcover
+// itself; 'flat' the painting as production shows it today (no board). art: an Image; colours: { top, bottom }.
+let coverStyle = 'leather', artImg
+function drawCover(x, w, h, { stamp, style = coverStyle, art = artImg, colours = coverColours(), unit = h } = {}) {
+  x.save()
+  if (style === 'flat') { x.drawImage(art, 0, 0, w, h); x.restore(); return }
+  const r = Math.min(w, h) * .014, { top, bottom } = colours, u = unit / 808           // u: the board's scale (1 = the reader's closed book)
+  x.beginPath(); x.roundRect(0, 0, w, h, [2 * u, r, r, 2 * u]); x.clip()
   const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, top); g.addColorStop(1, bottom); x.fillStyle = g; x.fillRect(0, 0, w, h)
-  const pat = x.createPattern(leatherImg, 'repeat'); pat.setTransform(new DOMMatrix().scale(.5)); x.globalCompositeOperation = 'overlay'; x.fillStyle = pat; x.fillRect(0, 0, w, h)
+  const pat = x.createPattern(leatherImg, 'repeat'); pat.setTransform(new DOMMatrix().scale(.5 * Math.max(.25, u))); x.globalCompositeOperation = 'overlay'; x.fillStyle = pat; x.fillRect(0, 0, w, h)
   x.globalCompositeOperation = 'source-over'
-  // the board's edges: lit at the head and fore-edge's top, rolled over, a little darker at the foot
+  if (style === 'cased') {                                   // the painting printed on the case: cover-fit, kept to the top (the title)
+    const s = Math.max(w / art.width, h / art.height); x.drawImage(art, 0, 0, art.width, art.height, (w - art.width * s) / 2, 0, art.width * s, art.height * s)
+    x.globalCompositeOperation = 'soft-light'; x.globalAlpha = .5; x.fillStyle = pat; x.fillRect(0, 0, w, h); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'
+  }
+  // the board's edges: lit at the head, rolled over, a little darker at the foot and fore-edge
   const edge = (x0, y0, x1, y1, c0) => { const e = x.createLinearGradient(x0, y0, x1, y1); e.addColorStop(0, c0); e.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = e; x.fillRect(0, 0, w, h) }
-  edge(0, 0, 0, 10, 'rgba(255,245,220,.16)'); edge(0, h, 0, h - 12, 'rgba(0,0,0,.28)'); edge(w, 0, w - 10, 0, 'rgba(0,0,0,.18)')
+  edge(0, 0, 0, 10 * u, 'rgba(255,245,220,.16)'); edge(0, h, 0, h - 12 * u, 'rgba(0,0,0,.28)'); edge(w, 0, w - 10 * u, 0, 'rgba(0,0,0,.18)')
   // French groove: the hinge, a few mm in from the spine
-  const gx = w * .045; x.fillStyle = 'rgba(0,0,0,.32)'; x.fillRect(gx, 0, 2.2, h); x.fillStyle = 'rgba(255,240,210,.10)'; x.fillRect(gx + 2.2, 0, 1.2, h)
+  const gx = Math.max(4, w * .045); x.fillStyle = 'rgba(0,0,0,.32)'; x.fillRect(gx, 0, 2.2 * Math.max(.4, u), h); x.fillStyle = 'rgba(255,240,210,.10)'; x.fillRect(gx + 2.2 * Math.max(.4, u), 0, 1.2 * Math.max(.4, u), h)
   edge(0, 0, gx, 0, 'rgba(0,0,0,.22)')
-  // blind double rule (pressed, not gilt)
-  const rule = (ins, lw) => { x.lineWidth = lw; x.strokeStyle = 'rgba(0,0,0,.30)'; x.strokeRect(gx + ins + .6, ins + .8, w - gx - 2 * ins, h - 2 * ins); x.strokeStyle = 'rgba(255,240,210,.10)'; x.strokeRect(gx + ins - .3, ins - .3, w - gx - 2 * ins, h - 2 * ins) }
-  rule(w * .06, 1.4); rule(w * .072, .7)
   const gold = (y0, y1) => { const q = x.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, '#f6e3a6'); q.addColorStop(.45, '#c9a14f'); q.addColorStop(.55, '#a9832f'); q.addColorStop(1, '#ecd290'); return q }
   const cx = gx + (w - gx) / 2
   const text = (t, size, y, { italic = false, spacing = 0, weight = 500 } = {}) => {
     x.font = `${italic ? 'italic ' : ''}${weight} ${size}px "EB Garamond"`; x.letterSpacing = spacing + 'px'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'
-    x.fillStyle = 'rgba(0,0,0,.45)'; x.fillText(t, cx, y + 1.2)                     // the foil is pressed in: shadow below
+    x.fillStyle = 'rgba(0,0,0,.45)'; x.fillText(t, cx, y + 1.2 * u)                 // the foil is pressed in: shadow below
     x.fillStyle = gold(y - size * .8, y); x.fillText(t, cx, y)
   }
-  text('ROMEO', w * .088, h * .36, { spacing: w * .012 }); text('AND', w * .034, h * .405, { spacing: w * .01 }); text('JULIET', w * .088, h * .47, { spacing: w * .012 })
-  x.fillStyle = gold(h * .53, h * .55); x.fillRect(cx - w * .07, h * .525, w * .14, 1.2)
-  text('William Shakespeare', w * .036, h * .585, { italic: true, weight: 400 })
-  if (stamp) text(stamp, w * .026, h * .84, { italic: true, weight: 400 })
-  return c.toDataURL('image/png')
+  if (style === 'leather') {
+    // blind double rule (pressed, not gilt)
+    const rule = (ins, lw) => { x.lineWidth = lw; x.strokeStyle = 'rgba(0,0,0,.30)'; x.strokeRect(gx + ins + .6, ins + .8, w - gx - 2 * ins, h - 2 * ins); x.strokeStyle = 'rgba(255,240,210,.10)'; x.strokeRect(gx + ins - .3, ins - .3, w - gx - 2 * ins, h - 2 * ins) }
+    rule(w * .06, 1.4); rule(w * .072, .7)
+    text('ROMEO', w * .088, h * .36, { spacing: w * .012 }); text('AND', w * .034, h * .405, { spacing: w * .01 }); text('JULIET', w * .088, h * .47, { spacing: w * .012 })
+    x.fillStyle = gold(h * .53, h * .55); x.fillRect(cx - w * .07, h * .525, w * .14, 1.2)
+    text('William Shakespeare', w * .036, h * .585, { italic: true, weight: 400 })
+    if (stamp) text(stamp, w * .026, h * .84, { italic: true, weight: 400 })
+  }
+  if (style === 'inset') {
+    // the painting, sunk into the board: a margin of leather all round (wider at the foot for the stamp), a gilt fillet
+    const m = Math.max(6, Math.min(w, h) * .085), aw = art.width / art.height
+    let ph = h - m * 2.25, pw = ph * aw
+    if (pw > w - gx - 2 * m) { pw = w - gx - 2 * m; ph = pw / aw }
+    const px = gx + (w - gx - pw) / 2, py = (h - ph) / 2 - m * .14
+    const k = Math.max(.35, u)
+    x.lineWidth = 1.3 * k; x.strokeStyle = gold(py - 6 * k, py + ph + 6 * k); x.strokeRect(px - 5.5 * k, py - 5.5 * k, pw + 11 * k, ph + 11 * k)
+    x.fillStyle = 'rgba(0,0,0,.5)'; x.fillRect(px - 1.5 * k, py - 1.5 * k, pw + 3 * k, ph + 3 * k)
+    x.drawImage(art, px, py, pw, ph)
+    // recessed: shade under the top and left lips, catch light on the bottom and right
+    const sh = (x0, y0, x1, y1, c0) => { const e = x.createLinearGradient(x0, y0, x1, y1); e.addColorStop(0, c0); e.addColorStop(1, 'rgba(0,0,0,0)'); return e }
+    x.fillStyle = sh(0, py, 0, py + 9 * k, 'rgba(0,0,0,.42)'); x.fillRect(px, py, pw, 9 * k)
+    x.fillStyle = sh(px, 0, px + 7 * k, 0, 'rgba(0,0,0,.30)'); x.fillRect(px, py, 7 * k, ph)
+    x.fillStyle = 'rgba(255,240,210,.22)'; x.fillRect(px, py + ph - .8 * k, pw, .8 * k); x.fillRect(px + pw - .8 * k, py, .8 * k, ph)
+    if (stamp) text(stamp, Math.max(8, w * .024), h - m * .42, { italic: true, weight: 400 })
+  }
+  x.restore()
 }
 // The left half of the open book as one picture (board, stack and page from the plate), for the cover's inside or the
 // half that swings over when the book closes. pastedown: lay the marbled endpaper over the page.
@@ -230,13 +262,15 @@ function marble(w, h) {
 // ——— cursor and label ————————————————————————————————————————————————————————————————————————————————————————————————
 const CURSORS = {
   arrow: '<svg width="20" height="24" viewBox="0 0 20 24"><path d="M2 1.5v18l4.6-4.3 3 6.8 3-1.3-3-6.7 6.4-.4z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  touch: '<b class="touch"></b>',
   ibeam: '<svg width="12" height="22" viewBox="0 0 12 22"><path d="M2 1.5c2 0 3 .6 4 1.6 1-1 2-1.6 4-1.6M6 3v16M2 20.5c2 0 3-.6 4-1.6 1 1 2 1.6 4 1.6M3.5 11h5" fill="none" stroke="#fff" stroke-width="3"/><path d="M2 1.5c2 0 3 .6 4 1.6 1-1 2-1.6 4-1.6M6 3v16M2 20.5c2 0 3-.6 4-1.6 1 1 2 1.6 4 1.6M3.5 11h5" fill="none" stroke="#111" stroke-width="1.3"/></svg>',
 }
 // x, y: book-local px. press: 0…1 (a click shows as a small dip and a ring)
 function cursor(x, y, kind = 'arrow', press = 0) {
+  if (G.phone && kind === 'arrow') kind = 'touch'
   if (x == null) { cursorEl.style.display = 'none'; return }
   cursorEl.style.display = 'block'; if (cursorEl.dataset.kind !== kind) { cursorEl.innerHTML = CURSORS[kind] + '<i></i>'; cursorEl.dataset.kind = kind }
-  const off = kind === 'ibeam' ? [-6, -11] : [-2, -1]
+  const off = kind === 'ibeam' ? [-6, -11] : kind === 'touch' ? [-17, -17] : [-2, -1]
   cursorEl.style.transform = `translate(${G.L + x + off[0]}px,${G.T + y + off[1]}px) scale(${1 - .12 * Math.sin(Math.PI * press)})`
   const ring = cursorEl.querySelector('i'); ring.style.opacity = press > 0 && press < 1 ? (1 - press) * .7 : 0; ring.style.transform = `scale(${.4 + press * 1.4})`
 }
@@ -306,23 +340,29 @@ S.peek = {
 // your bookplate and reading angle; then the flyleaf turns to the text.
 S.open = {
   dur: 4800,
-  async setup(v) {
+  setup(v) {
     this.v = v; setSpread('start')
-    if (v !== 'after') return
+    if (v !== 'after' && v !== 'return') return
     const lw = G.W / 2 + G.ov.r, lh = G.H + G.ov.t + G.ov.b
     this.lw = lw; this.lh = lh
-    const inside = leftHalfURL(lw, lh, { pastedown: true })
+    this.ret = v === 'return'
+    const inside = leftHalfURL(lw, lh, { pastedown: !this.ret })
     this.cover = new Leaf({ w: lw, h: lh, top: -G.ov.t, front: imageFace(coverURL(lw, lh), lw, lh), back: imageFace(inside, lw, lh), n: 24, castShadow: false })
     this.cover.root.classList.add('board')
     this.paste = imageFace(inside, lw, lh); this.paste.classList.add('pastedown'); this.paste.style.cssText += `;left:${G.mid - lw}px;top:${-G.ov.t}px`
     fx.prepend(this.paste)
     this.fly = pageLeaf({ front: paperFace(SPREADS.flyleaf.r, 'r'), back: paperFace(start.l, 'l') })
+    if (this.ret) { const pg = el('div', 'page l', `left:${lw - G.mid}px;top:${G.ov.t}px;width:${G.mid}px;height:${G.H}px`); pg.innerHTML = start.l; this.cover.strips.forEach((st) => st.bk.append(pg.cloneNode(true))); this.paste.append(pg) }
   },
   frame(t) {
     cursor()
     if (this.v === 'before') { K.book.style.visibility = $('#foot').style.visibility = t < 700 ? 'hidden' : ''; return }
+    if (this.ret) { const po = seg(t, 600, 1800), shift = G.phone ? 0 : -(G.W / 4) * (1 - E.inOut(po))
+      for (const e of [K.book, fx, K.foot]) e.style.translate = shift + 'px 0'
+      this.cover.root.style.display = po >= 1 ? 'none' : ''; K.book.style.clipPath = po < 1 ? rightHalf() : ''
+      this.cover.shiftX = shift; this.cover.set(rigidPhi(po)); this.paste.style.display = 'none'; this.fly.root.style.display = 'none'; setPages(start.l, start.r); return }
     const po = seg(t, 600, 1800), pf = seg(t, 2900, 3620)
-    const shift = -(G.W / 4) * (1 - E.inOut(po))
+    const shift = G.phone ? 0 : -(G.W / 4) * (1 - E.inOut(po))
     for (const e of [K.book, fx, K.foot]) e.style.translate = shift + 'px 0'
     this.cover.root.style.display = po >= 1 ? 'none' : ''
     K.book.style.clipPath = po < 1 ? rightHalf() : ''
@@ -485,7 +525,7 @@ S.finish = {
   frame(t) {
     cursor()
     if (this.v !== 'after') return
-    const pc = seg(t, 900, 2100), shift = -(G.W / 4) * E.inOut(pc)
+    const pc = seg(t, 900, 2100), shift = G.phone ? 0 : -(G.W / 4) * E.inOut(pc)
     for (const e of [K.book, fx, K.foot]) e.style.translate = shift + 'px 0'
     K.book.style.clipPath = pc > 0 ? rightHalf() : ''
     this.leaf.shiftX = shift
@@ -498,6 +538,176 @@ S.finish = {
     this.sheen.style.opacity = Math.sin(Math.PI * ps) * .9
     this.sheen.style.backgroundPosition = `${lerp(-60, 160, E.inOut(ps))}% 0`
   },
+}
+
+
+// ——— the library: production's shelf (a screenshot, 16 Dec 2026) and its painted covers ————————————————————————————
+// The Drama row: each card's place on screen as production lays it out at 1440 × 900 and 390 × 844.
+const ROW = ['hamlet', 'macbeth', 'romeo-and-juliet', 'julius-caesar', 'othello', 'king-lear', 'antony-and-cleopatra', 'coriolanus']
+const LIB = { desk: { img: 'library/desk.jpg', x0: 35.7, step: 173.1, y: 602.7, w: 155.25, h: 232.9 },
+  phone: { img: 'library/phone.jpg', x0: 20.2, step: 116.1, y: 594.9, w: 106.25, h: 159.4 } }
+const lib = () => G.phone ? LIB.phone : LIB.desk
+const cardRect = (i) => { const l = lib(); return { x: l.x0 + i * l.step, y: l.y, w: l.w, h: l.h } }
+let arts = {}, leatherOf = {}
+function libLayer() {
+  const l = el('div', 'lib', `background-image:url(${lib().img})`); document.body.append(l); return l
+}
+function boardColours(id) { const c = K.covers.find((c) => c.id === (leatherOf[id] || 'forest')); return { top: c.top, bottom: c.bottom } }
+
+// The shelf in each cover style, as stills. v: 'flat' (today), 'cased' (the painting printed on a hardcover), 'inset'
+// (the painting set into the book's own leather).
+S.row = {
+  dur: 1,
+  setup(v) {
+    this.layer = libLayer()
+    ROW.forEach((id, i) => {
+      const r = cardRect(i); if (r.x > innerWidth) return
+      const dpr = devicePixelRatio || 1, c = el('canvas', 'card ' + v, `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`)
+      c.width = Math.round(r.w * dpr); c.height = Math.round(r.h * dpr)
+      const x = c.getContext('2d'); x.scale(dpr, dpr); drawCover(x, r.w, r.h, { style: v, art: arts[id], colours: boardColours(id) })
+      this.layer.append(c)
+    })
+    labelEl.textContent = K.q.get('nolabel') ? '' : { flat: 'Today', cased: 'Printed hardcover', inset: 'Leather, painting set in' }[v]
+  },
+  frame() { cursor() },
+}
+
+// Opening a book from the library. The cover you click is picked up, turns a little so you see it is a book (its
+// boards and the page edges), and flies to where the closed book lies in the reader, as the shelf dims behind it;
+// then it opens. v: 'after' (first open: endpaper and flyleaf), 'return' (back to your page), 'before' (today, roughly:
+// a flat card flies and the reader appears), 'scroll' (scroll mode: the book tips back into the scroll's roller).
+S.fromlib = {
+  setup(v) {
+    this.v = v; setSpread('start')
+    this.layer = libLayer(); this.hole = el('div', 'hole'); this.layer.append(this.hole)
+    const i = ROW.indexOf('romeo-and-juliet'), r = cardRect(i); this.A = r
+    this.hole.style.cssText = `left:${r.x - 6}px;top:${r.y - 6}px;width:${r.w + 12}px;height:${r.h + 12}px`
+    const shift0 = G.phone ? 0 : -G.W / 4
+    this.B = { x: G.L + G.mid + shift0, y: G.T - G.ov.t, w: G.W / 2 + G.ov.r, h: G.H + G.ov.t + G.ov.b }
+    if (v === 'scroll') this.B = scrollGeo().book
+    this.wrap = el('div', 'flywrap'); this.bk = el('div', 'flybook'); this.front = el('canvas', 'front'); this.fore = el('div', 'fore'); this.head = el('div', 'headedge')
+    this.bk.append(this.fore, this.head, this.front); this.wrap.append(this.bk); document.body.append(this.wrap)
+    this.style = v === 'before' ? 'flat' : coverStyle
+    if (v === 'after' || v === 'return') S.open.setup(v === 'return' ? 'return' : 'after')
+    if (v === 'scroll') S.scrollread.setup('after')
+    this.dur = { after: 5300, return: 3300, before: 2300, scroll: 3400 }[v]
+    return this.dur
+  },
+  get dur() { return this._dur || 5300 }, set dur(d) { this._dur = d },
+  frame(t) {
+    const { A, B } = this, v = this.v
+    const cx = A.x + A.w / 2, cy = A.y + A.h * .55
+    if (t < 560) cursor(...path(t, [[0, cx + (G.phone ? 70 : 260) - G.L, cy + (G.phone ? 140 : 120) - G.T], [430, cx - G.L, cy - G.T]]), 'arrow', press(t, 450)); else cursor()
+    const lift = E.out(seg(t, 500, 640)), p = seg(t, 620, 1520), e = E.inOut(p), arc = Math.sin(Math.PI * p)
+    // the shelf dims and softens, then gives way to the reading room
+    const q = seg(t, 620, 1300)
+    this.layer.style.filter = `brightness(${1 - .5 * q}) blur(${(5 * q).toFixed(2)}px)`
+    this.layer.style.opacity = 1 - seg(t, 1050, 1500)
+    this.hole.style.opacity = t > 500 ? 1 : 0
+    const landed = t >= 1520 && v !== 'scroll'
+    // opacity, not visibility: a leaf's strips set their own visibility and would show through a hidden parent
+    for (const e2 of [K.book, fx, K.foot]) e2.style.opacity = landed || (v === 'before' && t >= 1520) ? '' : 0
+    if (v === 'scroll') return this.scrollFrame(t, lift, p, e, arc)
+    // the flying book
+    const fly = t >= 500 && t < (v === 'before' ? 1820 : 1520)
+    this.wrap.style.display = fly ? '' : 'none'
+    if (fly) {
+      const R = { x: lerp(A.x, B.x, e), y: lerp(A.y, B.y, e) - (G.phone ? 30 : 46) * arc - 6 * lift * (1 - p), w: lerp(A.w, B.w, e), h: lerp(A.h, B.h, e) }
+      const rot = v === 'before' ? 0 : -30 * arc, sc = 1 + .03 * lift * (1 - p) + .04 * arc
+      this.place(R, rot, sc, .25 + .5 * lift + .4 * arc)
+      if (v === 'before') this.wrap.style.opacity = 1 - seg(t, 1520, 1820)
+    }
+    if (v === 'before') { if (t >= 1520) { K.book.style.opacity = E.out(seg(t, 1520, 1820)); setSpread('start') } else K.book.style.opacity = 0; return }
+    if (landed) S.open.frame(t - 1520 + 450)
+    else { S.open.frame(0) }
+  },
+  // the book as a box: front board drawn at its size, the fore-edge (page edges between two boards) turned to face right
+  place(R, rot, sc, shadow) {
+    const dpr = devicePixelRatio || 1, c = this.front, w = Math.round(R.w * dpr), h = Math.round(R.h * dpr)
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h }
+    const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, R.w, R.h)
+    drawCover(x, R.w, R.h, { style: this.style, unit: R.h })
+    const T = this.style === 'flat' ? 0 : R.w * .085
+    Object.assign(this.bk.style, { left: R.x + 'px', top: R.y + 'px', width: R.w + 'px', height: R.h + 'px',
+      transform: `scale(${sc}) rotateY(${rot}deg)` })
+    // the shadow goes on the wrapper: a filter on the book itself would flatten it and hide its page edges
+    this.wrap.style.filter = `drop-shadow(0 ${3 + 18 * shadow}px ${4 + 22 * shadow}px rgba(10,8,4,${.25 + .25 * shadow}))`
+    this.front.style.filter = `brightness(${(1 - .5 * Math.sin(-rot * Math.PI / 180)).toFixed(3)})`   // turned from the light, the board darkens
+    Object.assign(this.fore.style, { width: T + 'px', left: R.w + 'px', display: T ? '' : 'none' })
+    Object.assign(this.head.style, { height: T + 'px', top: -T + 'px', display: T ? '' : 'none' })
+  },
+}
+
+
+// ——— scroll mode (desktop and tablet): the margin reader as a scroll ————————————————————————————————————————————————
+// One long sheet of the book's paper between two rollers wrapped in the book's leather, with gilt finials. The text
+// scrolls natively between them; the rollers turn with it (their grain moves with the paper), and the paper darkens
+// where it curls onto each roller. Production's margin-reader geometry: sheet at x 117, 946 wide; notes from x 1099.
+let scrollEl
+function scrollGeo() {
+  const sx = 117, sw = Math.min(946, innerWidth - 494), top = 58, d = 30, bot = innerHeight - 46
+  return { sx, sw, top, d, bot, book: { x: sx + sw / 2 - 150, y: 96, w: 300, h: 420 } }
+}
+async function buildScroll() {
+  const { SCENE } = await import('./scroll-text.js'), g = scrollGeo(), { top: c } = coverColours()
+  document.documentElement.classList.add('scrollmode')
+  scrollEl = el('div', 'scrollmode-root')
+  scrollEl.innerHTML = `
+    <div class="sheet" style="left:${g.sx}px;width:${g.sw}px;top:${g.top + g.d / 2}px;bottom:${innerHeight - g.bot - g.d / 2}px">
+      <div class="paperview"><div class="content">
+        <div class="head"><div class="ct">Act 1, Scene 4</div><div class="cs">A Street</div></div>
+        <div class="row lab"><div>Modern English</div><div>Shakespeare’s original</div></div>${SCENE}
+        <div class="end">End of Act 1, Scene 4</div></div></div>
+      <div class="curl t"></div><div class="curl b"></div></div>
+    ${['top', 'bottom'].map((k) => `<div class="roller ${k}" style="left:${g.sx - 16}px;width:${g.sw + 32}px;top:${k === 'top' ? g.top : g.bot}px;height:${g.d}px;--c:${c}">
+      <div class="grain"></div><div class="shade"></div><i class="fin l"></i><i class="fin r"></i></div>`).join('')}
+    <aside class="notes" style="left:${g.sx + g.sw + 36}px"><p>Highlight any passage to have it explained, simplified, or to ask about it.</p>
+      <div class="primer">✧ Primer for Act 1, Scene 4</div><div class="ask">Or ask about this scene</div></aside>
+    <div class="modes"><span>Book</span><span class="on">Scroll</span></div>`
+  document.body.append(scrollEl)
+  scrollEl.querySelector('.grain').style.backgroundImage = scrollEl.querySelectorAll('.grain')[1].style.backgroundImage = `url(${new URL('../handoff/leather-grain.webp', import.meta.url).href})`
+}
+function setScroll(y) {
+  const pv = scrollEl.querySelector('.paperview'); pv.scrollTop = y
+  for (const g of scrollEl.querySelectorAll('.grain')) g.style.backgroundPositionY = -pv.scrollTop + 'px'
+}
+S.scrollread = {
+  dur: 4400,
+  setup(v) { this.v = v; setScroll(0); scrollEl.style.opacity = 1; return this.dur },
+  frame(t) {
+    cursor()
+    const y = 340 * E.out(seg(t, 300, 1200)) + 330 * E.out(seg(t, 1500, 2400)) + 420 * E.out(seg(t, 2700, 3800))
+    setScroll(y)
+  },
+}
+// the flight into scroll mode: the book comes off the shelf, then tips back on its head and becomes the top roller,
+// and the bottom roller runs down the screen, unrolling the sheet
+S.fromlib.scrollFrame = function (t, lift, p, e, arc) {
+  const g = scrollGeo(), { A } = this, B = g.book
+  const tip = E.inOut(seg(t, 1250, 1640)), un = E.out(seg(t, 1760, 2760))
+  const fly = t >= 500 && t < 1660
+  this.wrap.style.display = fly ? '' : 'none'
+  if (fly) {
+    const R = { x: lerp(A.x, B.x, e), y: lerp(A.y, B.y, e) - 40 * arc, w: lerp(A.w, B.w, e), h: lerp(A.h, B.h, e) }
+    // tipping back: it widens to the roller and its top edge lands on the roller's axis
+    R.y = lerp(R.y, g.top + g.d / 2 - 2, tip)
+    this.place(R, -30 * arc, 1 + .04 * arc, .25 + .5 * lift + .4 * arc)
+    this.bk.style.transformOrigin = '50% 0'
+    this.bk.style.transform += ` rotateX(${(86 * tip).toFixed(2)}deg)`
+    this.wrap.style.opacity = 1 - seg(t, 1560, 1660)
+  }
+  // the scroll: rollers appear as the book reaches them, the sheet unrolls behind the lower one
+  const rol = seg(t, 1540, 1640), [rt, rb] = scrollEl.querySelectorAll('.roller'), sheet = scrollEl.querySelector('.sheet')
+  scrollEl.style.opacity = 1
+  rt.style.opacity = rb.style.opacity = rol
+  const grow = E.inOut(seg(t, 1600, 1820)), s0 = B.w / (g.sw + 32)               // the roller grows out of the book's head
+  rt.style.transform = rb.style.transform = `scaleX(${lerp(s0, 1, grow).toFixed(4)})`
+  sheet.style.transform = `scaleX(${lerp(s0 * .97, 1, grow).toFixed(4)})`
+  const yb = lerp(g.top, g.bot, un); rb.style.top = yb + 'px'
+  sheet.style.clipPath = `inset(0 -40px ${Math.max(0, g.bot - yb)}px -40px)`
+  for (const gr of scrollEl.querySelectorAll('.grain')) gr.style.backgroundPositionY = (gr.parentElement === rb ? -(yb - g.top) : 0) + 'px'
+  scrollEl.querySelector('.notes').style.opacity = scrollEl.querySelector('.modes').style.opacity = E.out(seg(t, 2450, 2900))
+  $('.bar').style.opacity = seg(t, 1300, 1800)
 }
 
 // Stills only (before / after): a pool of light in the room, the headband at the spine.
@@ -521,6 +731,11 @@ export async function init(kit) {
   K = kit; G = geom()
   start = { l: pageL().innerHTML, r: pageR().innerHTML, where: $('#where').textContent }
   leatherImg = await img(new URL('../handoff/leather-grain.webp', import.meta.url).href)
+  coverStyle = K.q.get('covers') || 'leather'
+  leatherOf = (await (await fetch(new URL('../plate/cover-map.json', import.meta.url))).json()).books
+  await Promise.all(ROW.map(async (id) => { arts[id] = await img(new URL(`library/${id}.png`, import.meta.url).href) }))
+  artImg = arts['romeo-and-juliet']
+  if (K.q.get('mode') === 'scroll') await buildScroll()
   await document.fonts.load('500 20px "EB Garamond"'); await document.fonts.load('italic 400 20px "EB Garamond"')
   fx = el('div', '', `position:absolute;left:${G.L}px;top:${G.T}px;width:${G.W}px;height:${G.H}px;z-index:2;pointer-events:none;--h:${G.H}px`); fx.id = 'fx'
   document.body.append(fx)
@@ -529,7 +744,7 @@ export async function init(kit) {
   if (K.q.get('clean') === '1') document.documentElement.classList.add('clean')
   window.study = {
     names: Object.keys(S),
-    async setup(name, v) { this.s = S[name]; labelEl.textContent = K.q.get('nolabel') ? '' : v === 'after' ? 'After' : 'Before'; await this.s.setup(v); return this.s.dur },
+    async setup(name, v) { this.s = S[name]; labelEl.textContent = K.q.get('nolabel') ? '' : v === 'before' ? 'Before' : 'After'; await this.s.setup(v); return this.s.dur },
     frame(t, at) { this.s.frame(t, at) },
   }
   const play = K.q.get('play')
@@ -543,6 +758,43 @@ export async function init(kit) {
 // ——— styles ——————————————————————————————————————————————————————————————————————————————————————————————————————————
 document.head.append(Object.assign(document.createElement('style'), { textContent: `
 .clean .tools { display: none }
+.scrollmode .book, .scrollmode .foot, .scrollmode #fx { opacity: 0 !important; pointer-events: none }
+.scrollmode-root { position: fixed; inset: 0; z-index: 3 }
+.scrollmode-root .sheet { position: absolute; background: var(--paper); box-shadow: 0 2px 3px rgba(60,45,20,.16), 0 14px 34px rgba(60,45,20,.20) }
+.paperview { position: absolute; inset: 0; overflow: hidden; -webkit-mask: linear-gradient(transparent 6px, #000 34px, #000 calc(100% - 34px), transparent calc(100% - 6px)); mask: linear-gradient(transparent 6px, #000 34px, #000 calc(100% - 34px), transparent calc(100% - 6px)) }
+.paperview .content { padding: 64px 48px 80px; background: var(--paper) url(../handoff/paper-grain.webp) 0 0 / 512px; background-blend-mode: multiply; font-family: 'EB Garamond', serif; font-size: 18.5px; line-height: 1.5; color: var(--ink) }
+.paperview .head { margin-bottom: 30px } .paperview .ct { font-size: 34px; font-weight: 500; line-height: 1.1 } .paperview .cs { font-style: italic; color: var(--meta); font-size: 20px; margin-top: 6px }
+.paperview .row { display: grid; grid-template-columns: 1fr 1fr; gap: 44px } .paperview .row p { margin: 0 0 .7em; text-align: justify; hyphens: auto }
+.paperview .row.lab { font: 13px system-ui, sans-serif; color: var(--meta); margin-bottom: 12px }
+.paperview .orig { color: #4a443a } .paperview .spk { font-variant: small-caps; letter-spacing: .05em; color: var(--meta) } .paperview .sd { font-style: italic; color: var(--meta) }
+.paperview .end { text-align: center; font-variant: small-caps; letter-spacing: .2em; color: var(--meta); margin-top: 40px; font-size: 14px }
+.sheet .curl { position: absolute; left: 0; right: 0; height: 46px; pointer-events: none }
+.sheet .curl.t { top: 0; background: linear-gradient(rgba(40,28,10,.30), rgba(40,28,10,.08) 40%, rgba(40,28,10,0)) }
+.sheet .curl.b { bottom: 0; background: linear-gradient(0deg, rgba(40,28,10,.30), rgba(40,28,10,.08) 40%, rgba(40,28,10,0)) }
+.roller { position: absolute; border-radius: 6px; background: var(--c); filter: drop-shadow(0 4px 5px rgba(40,28,10,.35)) }
+.roller .grain { position: absolute; inset: 0; border-radius: 6px; background-size: 256px; mix-blend-mode: overlay; opacity: .9 }
+.roller .shade { position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(255,240,210,.20) 26%, rgba(255,250,235,.06) 38%, rgba(0,0,0,.12) 66%, rgba(0,0,0,.62)) }
+.roller .fin { position: absolute; top: -5px; width: 15px; height: calc(100% + 10px); border-radius: 7px;
+  background: linear-gradient(180deg, #6e5224, #f3dc9c 24%, #c59c48 46%, #8a6a2c 72%, #4a3814) }
+.roller .fin.l { left: -13px } .roller .fin.r { right: -13px }
+.notes { position: absolute; top: 120px; width: 300px; border-left: 1px solid var(--rule); padding-left: 18px; font: 15px/1.5 system-ui, sans-serif; color: var(--ink) }
+.notes p { margin: 0 0 16px } .notes .primer { font: 16px 'EB Garamond', serif; border-bottom: 1px solid var(--rule); display: inline-block; padding-bottom: 2px }
+.notes .ask { margin-top: 26px; font: italic 15px 'EB Garamond', serif; color: var(--meta); border-bottom: 1px solid var(--rule); padding-bottom: 6px }
+.modes { position: fixed; top: 13px; right: 24px; display: flex; padding: 3px; border-radius: 999px; background: rgba(60,50,30,.08); font: 13px system-ui, sans-serif; color: var(--meta); z-index: 5 }
+.modes span { padding: 5px 13px; border-radius: 999px } .modes .on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12) }
+
+.lib { position: fixed; inset: 0; z-index: 10; background: #111610 0 0 / 100% 100% no-repeat }
+.lib .hole { position: absolute; background: #111610; opacity: 0 }
+.lib .card { position: absolute }
+.lib .card.cased, .lib .card.inset { filter: drop-shadow(0 2px 2px rgba(0,0,0,.55)) drop-shadow(0 8px 14px rgba(0,0,0,.35)) }
+.flywrap { position: fixed; inset: 0; z-index: 12; perspective: 1700px; pointer-events: none }
+.flybook { position: absolute; transform-style: preserve-3d; transform-origin: 50% 50% }
+.flybook .front { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden }
+.flybook .fore { position: absolute; top: 1.2%; height: 97.6%; transform-origin: 0 50%; transform: rotateY(90deg); backface-visibility: hidden;
+  background: linear-gradient(90deg, rgba(0,0,0,.35), rgba(0,0,0,0) 12%, rgba(0,0,0,0) 88%, rgba(0,0,0,.35)), repeating-linear-gradient(90deg, #efe7d4 0 1px, #d8ccb2 1px 2.2px) }
+.flybook .headedge { position: absolute; left: 1%; width: 97%; transform-origin: 50% 100%; transform: rotateX(-90deg); backface-visibility: hidden;
+  background: linear-gradient(180deg, rgba(0,0,0,.3), rgba(0,0,0,0) 15%, rgba(0,0,0,0) 85%, rgba(0,0,0,.3)), repeating-linear-gradient(180deg, #f3ecdc 0 1px, #ddd2b9 1px 2.2px) }
+
 .face { position: absolute; left: 0; top: 0; overflow: hidden }
 .paper { background: var(--paper) url(../handoff/paper-grain.webp) 0 0 / 512px; background-blend-mode: multiply }
 :root[data-theme="dark"] .paper { background-blend-mode: normal }
@@ -557,6 +809,7 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .sheen { position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen; background: linear-gradient(105deg, transparent 40%, rgba(255,236,170,.55) 50%, transparent 60%) 0 0 / 300% 100% no-repeat;
   -webkit-mask: radial-gradient(60% 9% at 53% 84%, #000 60%, transparent 100%); mask: radial-gradient(60% 9% at 53% 84%, #000 60%, transparent 100%) }
 .fake-cursor { position: fixed; left: 0; top: 0; z-index: 20; pointer-events: none; display: none; transform-origin: 2px 1px }
+.fake-cursor .touch { display: block; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.42); border: 1.5px solid rgba(40,30,15,.35); box-shadow: 0 2px 6px rgba(0,0,0,.18) }
 .fake-cursor i { position: absolute; left: -12px; top: -13px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(40,30,15,.55); opacity: 0 }
 .peek-under, .peek-flapwrap { position: absolute }
 .peek-under { clip-path: polygon(100% 0, 100% 100%, 0 100%) }

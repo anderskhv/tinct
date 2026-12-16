@@ -15,3 +15,12 @@ light and shade, cost and production notes, and the four open decisions.
 
 Serve `docs/design/leather-book-2026-12-11/` (for example `python3 -m http.server 8765`) and open
 `/delight/study.html` or `/delight/index.html?play=open&progress=0`.
+
+## Round 2 (16 December): library, hardcovers, scroll mode, phone
+
+- Studies `fromlib` (variants `before`, `after`, `return`, `scroll`), `row` (still: `flat`, `cased`, `inset`) and `scrollread`.
+- `?covers=flat|cased|leather|inset` picks the cover style (`inset` = painting set into the book's leather; recommended).
+- `?phone=1` uses the phone layout: one right-hand page, book mode only; at widths above 600 px it uses the tablet layout.
+- `?mode=scroll` builds scroll mode: the margin reader as a sheet between two leather rollers, modern | original side by side.
+- `library/` holds the production library screenshots (desk, phone) and eight cover paintings; `scroll-text.js` holds Romeo and Juliet 1.4 from the editions.
+- `media/j/` holds the round 2 videos (desk 1080 × 676, phone 540 × 1168) and stills.

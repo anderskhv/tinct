@@ -75,6 +75,17 @@ body { background: var(--room); color: var(--ink); font-family: system-ui, sans-
 #label { position: fixed; right: 14px; bottom: 10px; z-index: 9; font: 600 12px/1 system-ui, sans-serif; letter-spacing: .08em;
   text-transform: uppercase; padding: 6px 9px; border-radius: 6px; background: rgba(20,18,15,.72); color: #f3efe6; }
 #label:empty { display: none; }
+/* phone and tablet upright (?phone=1): one page, the spine a sliver from the left edge, the board just inside the right */
+:root.phone .book { --band: 116px; --pw: calc(100vw - 42px); --w: calc(var(--pw) * 2); left: calc(24px - var(--pw)); top: 62px; }
+:root.phone .page { font-size: 17.2px; line-height: 1.45; padding: 46px 20px 42px 24px; }
+:root.phone .page.l { padding: 46px 24px 42px 20px; }
+:root.phone .rh { top: 18px; font-size: 10px; letter-spacing: .24em; }
+:root.phone .fo { bottom: 14px; font-size: 12.5px; }
+:root.phone.tablet .page { font-size: 21px; padding: 74px 64px 66px 70px; }
+:root.phone.tablet .rh { top: 38px; font-size: 11.5px; }
+:root.phone.tablet .fo { bottom: 30px; font-size: 14px; }
+:root.phone .bar { height: 52px; font-size: 14px; }
+:root.phone .bar b { font-size: 16.5px; } :root.phone .bar i { font-size: 15px; }
 </style>
 </head>
 <body>
@@ -134,6 +145,7 @@ import { setDock } from '../plate/dock.js'
 const q = new URLSearchParams(location.search)
 const root = document.documentElement, theme = document.getElementById('theme'), cover = document.getElementById('cover')
 if (q.get('theme')) theme.value = q.get('theme')
+if (q.get('phone')) { root.classList.add('phone'); if (innerWidth > 600) root.classList.add('tablet') }
 const plate = await loadPlate(new URL('../plate/', import.meta.url))
 const { covers } = await (await fetch(new URL('../plate/covers.json', import.meta.url))).json()
 for (const c of covers) cover.add(new Option(c.name, c.top + ',' + c.bottom))
