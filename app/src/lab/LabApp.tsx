@@ -9837,13 +9837,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Leather book (Anders, 16 Dec 2026): Scroll mode for the desktop margin reader, from the one lazy entry
   // newReader/delight/index.ts (rollers, unroll, the bar). Its sheet geometry is set from the first render (data-nr-scroll-sheet).
   const nrScrollSheet = !!nr && nrLayout === 'margin' && !isPhone && !privateBook && !(typeof document !== 'undefined' && document.documentElement.dataset.eink === 'true')
-  const nrDelight = useRef({ book, cloth: nrCloth, start: nrAtBookStart, reducedMotion })
-  nrDelight.current = { book, cloth: nrCloth, start: nrAtBookStart, reducedMotion }
+  const nrScrollReader = useRef({ book, cloth: nrCloth, start: nrAtBookStart, reducedMotion })
+  nrScrollReader.current = { book, cloth: nrCloth, start: nrAtBookStart, reducedMotion }
   useEffect(() => {
     const root = labRootRef.current
     if (!nrScrollSheet || !readerReady || !root) return
     let off: (() => void) | undefined, gone = false
-    void import('./newReader/delight').then(d => { if (!gone) off = d.scrollMode(root, nrDelight.current) }, () => {})
+    void import('./newReader/delight').then(d => { if (!gone) off = d.scrollMode(root, nrScrollReader.current) }, () => {})
     return () => { gone = true; off?.() }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nrScrollSheet && readerReady, book.bookId])
