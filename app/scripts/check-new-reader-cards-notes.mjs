@@ -147,7 +147,7 @@ for (const theme of ['book', 'light', 'white', 'dark']) {
   await context.close()
 }
 
-// ── D6: contents search takes the caret; Escape clears, then closes ───────────────────────────────────────────────
+// ── D6: contents search takes the caret; one Escape closes it (owner ruling 16 Dec 2026) ─────────────────────────────
 {
   const { context, page, errors } = await open(['moby-dick', 23, 1])
   await page.hover('[data-testid="nr-header"]').catch(() => {})
@@ -159,11 +159,10 @@ for (const theme of ['book', 'light', 'white', 'dark']) {
   ok('D6 search: the input has the caret on open', await page.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'nr-search-input'))
   await page.keyboard.type('creature')
   ok('D6 search: typing fills the input', (await page.inputValue('[data-testid="nr-search-input"]')) === 'creature')
-  await page.keyboard.press('Escape'); await page.waitForTimeout(300)
-  ok('D6 search: the first Escape clears the search and keeps the panel', (await page.inputValue('[data-testid="nr-search-input"]')) === '' && await page.locator('[data-testid="nr-panel"]').count() > 0)
-  ok('D6 search: the caret stays in the field after clearing', await page.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'nr-search-input'))
+  // Corrected by the owner ruling of 16 Dec 2026 ("escape should always close the fields"; one-shot R, ERRATA.md): one
+  // Escape closes the panel from the search field; it no longer clears the query first.
   await page.keyboard.press('Escape'); await page.waitForTimeout(500)
-  ok('D6 search: the second Escape closes the panel', await page.locator('[data-testid="nr-panel"]').count() === 0)
+  ok('D6 search: one Escape from the search field closes the panel', await page.locator('[data-testid="nr-panel"]').count() === 0)
   ok('D6 no page error', errors.length === 0, errors)
   await context.close()
 }

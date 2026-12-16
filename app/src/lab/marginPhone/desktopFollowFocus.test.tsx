@@ -3,16 +3,18 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { PhoneFollow } from './LabPhoneCard'
 afterEach(cleanup)
-it('Escape leaves desktop typing without discarding the draft or dismissing its source card', () => {
+// Anders, 16 Dec 2026: "escape should always close the fields". The desktop field no longer keeps Escape to itself (it
+// used to blur only, so closing the card took a second Escape): it reaches the card, which closes; the field never
+// clears its own draft.
+it('Escape in desktop typing reaches the card, so one Escape closes it, and the field does not clear its draft', () => {
   const dismiss = vi.fn(), change = vi.fn()
   render(<div className="lab is-desktop" onKeyDown={dismiss}><PhoneFollow value="My unfinished question" onChange={change} onSend={() => {}} /></div>)
   const field = screen.getByRole('textbox') as HTMLTextAreaElement
   field.focus()
   fireEvent.keyDown(field, { key: 'Escape' })
-  expect(document.activeElement).not.toBe(field)
+  expect(dismiss).toHaveBeenCalledTimes(1)
   expect(field.value).toBe('My unfinished question')
   expect(change).not.toHaveBeenCalled()
-  expect(dismiss).not.toHaveBeenCalled()
 })
 it('preserves existing phone Escape handling', () => {
   const dismiss = vi.fn()

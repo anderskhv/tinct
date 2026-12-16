@@ -510,6 +510,8 @@ export function PhoneFollow({ value, onChange, onSend, onMic: micOffered, micOn 
   return (
     <div className="lab-pcard-follow">
       <div className="lab-pcard-follow-box" onClick={event => { if (!(event.target as Element).closest?.('button')) field.current?.focus({ preventScroll: true }) }}>
+        {/* Escape is not kept here: it reaches the card, which closes at once, desktop too (Anders, 16 Dec 2026: "escape
+            should always close the fields"). The field itself never clears what was typed. */}
         <textarea autoComplete="off"
           ref={field}
           className="lab-pcard-follow-input"
@@ -520,7 +522,7 @@ export function PhoneFollow({ value, onChange, onSend, onMic: micOffered, micOn 
           aria-label={label}
           value={value}
           onChange={event => onChange(event.target.value)}
-          onKeyDown={event => { if (event.key === 'Escape' && event.currentTarget.closest('.lab.is-desktop') && !event.currentTarget.closest('.source-margin-item')) { event.preventDefault(); event.stopPropagation(); event.currentTarget.blur(); return }; if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send() } }}
+          onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send() } }}
         />
         {onMic && (!value.trim() || micOn) && <button type="button" className="lab-pcard-mic" data-testid="lab-phone-card-mic" aria-label={t('bar.dictate')} aria-pressed={micOn}
           onPointerDown={event => event.preventDefault()} onClick={onMic}><PhoneIcon name="mic" /></button>}
