@@ -24,9 +24,11 @@ export const PAGE_FILES = [
   /^app\/public\/privacy\.html$/,
   // Those pages' own unit tests (npm test runs them in the deploy job before go-live).
   /^app\/src\/(try|about|privacy|modernEnglish)Page\.test\.ts$/,
-  // Writing about the code: Markdown at the root (DECISIONS.md, AGENTS.md, …) and docs/ (not docs/margin/, which
-  // holds the margin's layout check).
+  // Writing about the code: Markdown at the root (DECISIONS.md, AGENTS.md, …), docs/ (not docs/margin/, which
+  // holds the margin's layout check) and research_notes/ (Markdown only; Anders, 16 Dec 2026, after #1086's notes
+  // waited 45 minutes on verify and missed their deploy).
   /^[^/]+\.md$/,
+  /^research_notes\/.+\.md$/,
   /^docs\/(?!margin\/).+\.(md|png|jpe?g|gif|svg|webp|txt)$/,
 ]
 
