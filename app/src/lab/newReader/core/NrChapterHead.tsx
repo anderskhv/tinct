@@ -78,7 +78,12 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     const addressLines = () => count > 0 ? Array.from(scope.querySelectorAll<HTMLElement>('.lab-hearing-line')).slice(0, count) : []
     const measure = () => {
       let room = 0
-      for (const line of addressLines()) room += line.offsetHeight
+      // The lines' laid-out heights, fractions kept (a line is 28.9px, not 29: the initial's place is to the pixel), and
+      // undone from any scale the book stands in (the docked book is squeezed).
+      for (const line of addressLines()) {
+        const box = line.getBoundingClientRect()
+        room += line.offsetWidth > 0 && box.width > 0 ? box.height * line.offsetWidth / box.width : line.offsetHeight
+      }
       if (room > 0) head.style.setProperty('--nr-address-room', `${room}px`)
       else head.style.removeProperty('--nr-address-room')
     }

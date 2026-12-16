@@ -81,8 +81,9 @@ const COPIED = ['fontFamily', 'fontSize', 'fontStyle', 'fontWeight', 'fontStretc
  */
 function hyphenDrawn(reported: boolean, text: string, style: CSSStyleDeclaration): boolean {
   if (reported) return true
-  if (style.hyphens !== 'auto' && style.hyphens !== 'manual') return false
-  return !/[-‐‑‒–—―/​]$/u.test(text)
+  // A soft hyphen at the break is always drawn; hyphenation (hyphens: auto) draws one where the text has no dash.
+  if (/\u00ad$/.test(text)) return true
+  return style.hyphens === 'auto' && !/[-\u2010\u2011\u2012\u2013\u2014\u2015/\u200b]$/.test(text)
 }
 
 function measure(root: HTMLElement): Word[] {
