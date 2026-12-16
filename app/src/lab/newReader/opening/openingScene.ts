@@ -36,8 +36,9 @@ export interface OpeningRecord {
   motion: 'cover' | 'settle'
   /** Whether the library hands over with a cross-document view transition (its picture fades in the reader). */
   vt: boolean
-  /** The library flew the leather book to the reader's closed book (library_2/leather-book.js, the design's S.fromlib). */
-  delight?: boolean
+  /** The library flew the leather book to the reader's closed book (library_2/leather-book.js, the design's S.fromlib):
+   * 'first' for a first opening, 'return' for a book with a place. */
+  delight?: 'first' | 'return'
 }
 
 const THEMES: readonly OpeningTheme[] = ['light', 'book', 'white', 'dark']
@@ -78,7 +79,7 @@ export function parseOpeningRecord(raw: string | null, now: number, width?: numb
     return {
       v: 1, bookId: value.bookId, cover: value.cover, ground, theme: value.theme as OpeningTheme, rect: { x: rect.x, y: rect.y, w: rect.w, h: rect.h },
       at: value.at, vw: value.vw, vh: value.vh, motion: value.motion === 'cover' && ground ? 'cover' : 'settle', vt: value.vt === true,
-      ...(value.delight === true || (value.delight as unknown) === 1 ? { delight: true } : {}),
+      ...((value.delight as unknown) === 'return' ? { delight: 'return' as const } : (value.delight as unknown) === 1 || (value.delight as unknown) === true ? { delight: 'first' as const } : {}),
     }
   } catch {
     return null

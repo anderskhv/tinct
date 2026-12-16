@@ -9698,7 +9698,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       nrFlyRef.current = op
       setNrFlyStage('flyleaf')
       // From the library's flight the book is already on the table: S.open from t = 450 (S.fromlib hands over there).
-      void op?.open(document.documentElement.getAttribute('data-nr-delight-opening') === 'flight' ? 450 : 0)
+      void op?.open(document.documentElement.getAttribute('data-nr-delight-opening')?.startsWith('flight') ? 450 : 0)
     }, () => { if (!gone) setNrFlyStage('flyleaf') })
     return () => { gone = true }
   }, [nrFlyShown, nrLandingReady, nrFlyMount])
@@ -9730,7 +9730,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrOpeningLands = nrFrontLand || nrFirstFront
   // Book mode, a return from the library (the design's S.fromlib 'return'): the library flew the closed book here; the
   // board opens onto the reader's own page. Read once, at the first render (openingRun.ts marks the flight in <head>).
-  const [nrFlyReturn, setNrFlyReturn] = useState(() => typeof document !== 'undefined' && document.documentElement.getAttribute('data-nr-delight-opening') === 'flight')
+  const [nrFlyReturn, setNrFlyReturn] = useState(() => typeof document !== 'undefined' && document.documentElement.getAttribute('data-nr-delight-opening') === 'flight-return')
   const nrFlyReturning = nrFlyReturn && nrDelightBook && !nrOpeningLands
   useEffect(() => {
     if (nrOpening && !nrOpeningLands && !nrFlyReturning) nrOpening.openingAbort()

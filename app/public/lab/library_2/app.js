@@ -513,7 +513,7 @@ function paintLeather(c,id){
  * frame is the closed book where the reader draws it, and the reader opens it from S.open's t = 450 (record.delight).
  * `?animClock=manual` holds the flight for a frame-by-frame capture: window.__tinctAnim.frame('flight', t).
  */
-async function leatherFlight(book,canvas,{source,theme,vt,href}){
+async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false}){
  const L=await leatherBook(),grain=await L.leatherGrain();L.flightStyles();
  const art=textures.get(book.id)||canvas,colours=L.leatherOf(book.id),A=source,B=L.closedBookRect(L.readerBookGeom(innerWidth,innerHeight));
  const room=NEW_OPENING_ROOM[theme]||NEW_OPENING_ROOM.light;
@@ -525,7 +525,7 @@ async function leatherFlight(book,canvas,{source,theme,vt,href}){
   for(const s of shelf)s.style.filter=`brightness(${f.shelf.brightness}) blur(${f.shelf.blur}px)`;
   ground.style.opacity=String(1-f.shelf.opacity);canvas.style.visibility=f.cardHidden?'hidden':'';
   fly.wrap.style.display=t>=500?'':'none';if(t>=500)fly.place(f.R,f.rot,f.sc,f.shadow,f.brightness);};
- const record={v:1,bookId:book.id,cover:coverSource(book,COVER_OPEN_PX).src,ground:null,theme,rect:source,at:Date.now(),vw:innerWidth,vh:innerHeight,motion:'settle',vt,delight:1};
+ const record={v:1,bookId:book.id,cover:coverSource(book,COVER_OPEN_PX).src,ground:null,theme,rect:source,at:Date.now(),vw:innerWidth,vh:innerHeight,motion:'settle',vt,delight:ret?'return':1};
  if(new URLSearchParams(location.search).get('animClock')==='manual'){frame(0);window.__tinctAnim={names:()=>['flight'],dur:()=>1520,frame:(n,t)=>{if(n!=='flight')return false;frame(t);return true;}};return;}
  await new Promise(done=>{const t0=performance.now();const tick=now=>{const t=Math.min(1520,500+now-t0);frame(t);if(t>=1520)done();else requestAnimationFrame(tick);};requestAnimationFrame(tick);});
  try{sessionStorage.setItem('tinct:opening',JSON.stringify(record));}catch{}
@@ -548,7 +548,7 @@ async function openNewReaderBook(book,canvas){
  rememberVisit({featured:featured.id});
  const eink=document.documentElement.dataset.eink==='true';
  // The leather book flies for a return too (the design's S.fromlib 'return'): the reader opens it onto the reader's page.
- if(!first&&canvas&&!eink&&leatherShelf()&&!reduced.matches&&opensBookMode(book.id,innerWidth,innerHeight)){holdScene(true);try{await leatherFlight(book,canvas,{source:rectOf(canvas),theme:newOpeningTheme(),vt:typeof window.PageSwapEvent==='function'&&!!window.CSS?.supports?.('view-transition-name: a'),href});return;}catch{}}
+ if(!first&&canvas&&!eink&&leatherShelf()&&!reduced.matches&&opensBookMode(book.id,innerWidth,innerHeight)){holdScene(true);try{await leatherFlight(book,canvas,{source:rectOf(canvas),theme:newOpeningTheme(),vt:typeof window.PageSwapEvent==='function'&&!!window.CSS?.supports?.('view-transition-name: a'),href,ret:true});return;}catch{}}
  if(!first||!canvas||eink){document.body.classList.add('leaving');location.assign(href);return;}
  holdScene(true);
  const W=innerWidth,H=innerHeight,source=rectOf(canvas),theme=newOpeningTheme();
