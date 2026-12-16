@@ -18,7 +18,7 @@
 import './scrollMode.css'
 import { manualClock, play, register } from './clock'
 import { QUIET, scrollEndFrame, scrollGeo, scrollOpenFrame, scrollReadFrame, type Rect, type ScrollGeo } from './motion'
-import { ScrollBar, type ScrollBarState } from './scrollBar'
+import { ScrollBar, SCROLL_FLIP_MS, type ScrollBarState } from './scrollBar'
 
 /** The top of the window where the pointer brings the bar back (rule 6.8; NrHeader's TOP_ZONE_PX). */
 const TOP_ZONE_PX = 56
@@ -177,6 +177,7 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
   }
   const animateBar = () => {
     cancelAnimationFrame(barRaf)
+    root.removeAttribute('data-nr-scroll-ease')
     const tick = () => {
       const now = performance.now()
       paintBar(bar.value(now))
@@ -190,12 +191,20 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
   // The bar comes back with the pointer at the top, keyboard focus, a press or a panel (NrHeader decides those; rule 6.8
   // applies in Scroll, lead's ruling of 16 Dec 2026). Brought back by the pointer, it goes quiet again when the pointer
   // leaves the top 56 px, unless focus is in the bar or a panel hangs from it; a bar brought back by scrolling up stays.
-  let byPointer = false
+  let byPointer = false, easedAt = -Infinity
+  // These returns (rule 6.8) are not the design's scroll timeline: the bar goes to its end values at once and a CSS
+  // transition of the same 240 ms eases it there (data-nr-scroll-ease; scrollMode.css), so a picture taken at rest is
+  // the end state.
+  const easeTo = (state: ScrollBarState) => {
+    cancelAnimationFrame(barRaf)
+    root.setAttribute('data-nr-scroll-ease', '1')
+    paintBar(state === 'full' ? { bar: 1, modes: 1, lift: 0 } : { bar: QUIET, modes: 0, lift: Number((-6 * (1 - QUIET)).toFixed(2)) })
+  }
   const headerSeen = new MutationObserver(() => {
     const h = header()
     if (opening || !h || h.getAttribute('data-quiet') !== 'false' || bar.state === 'full') return
-    byPointer = true
-    bar.go('full', performance.now()); root.setAttribute('data-nr-scroll-bar', 'full'); animateBar()
+    byPointer = true; easedAt = performance.now()
+    bar.go('full', performance.now()); root.setAttribute('data-nr-scroll-bar', 'full'); easeTo('full')
   })
   const pointerAway = (event: PointerEvent) => {
     if (!byPointer || bar.state !== 'full' || event.pointerType === 'touch' || event.clientY <= TOP_ZONE_PX) return
@@ -203,9 +212,9 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     if (!h || (h.matches(':focus-within') && !!document.activeElement?.matches(':focus-visible'))) return
     if (document.querySelector('[data-testid="nr-panel"]')) return
     const now = performance.now()
-    if (bar.moving(now)) return
+    if (now - easedAt < SCROLL_FLIP_MS) return
     byPointer = false
-    bar.go('quiet', now); tellHeader('quiet'); animateBar()
+    bar.go('quiet', now); tellHeader('quiet'); easeTo('quiet')
   }
   window.addEventListener('pointermove', pointerAway, { passive: true })
   const watchHeader = () => { const h = header(); if (h) headerSeen.observe(h, { attributes: true, attributeFilter: ['data-quiet'] }) }
@@ -367,7 +376,7 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
       for (const p of ['--nr-scroll-fade0', '--nr-scroll-fade1']) root.style.removeProperty(p)
       const pp = paper(); if (pp) pp.style.paddingBottom = ''
       for (const e of root.querySelectorAll<HTMLElement>('.book-scroll-chapter, .continuous-reader-window')) e.style.removeProperty('--nr-scroll-cut')
-      root.removeAttribute('data-nr-scroll'); root.removeAttribute('data-nr-scroll-bar'); root.removeAttribute('data-nr-scroll-open'); root.removeAttribute('data-nr-scroll-arrive')
+      root.removeAttribute('data-nr-scroll'); root.removeAttribute('data-nr-scroll-ease'); root.removeAttribute('data-nr-scroll-bar'); root.removeAttribute('data-nr-scroll-open'); root.removeAttribute('data-nr-scroll-arrive')
       root.dispatchEvent(new CustomEvent('nr-scroll-bar', { detail: { quiet: false, gone: true } }))
     },
   }

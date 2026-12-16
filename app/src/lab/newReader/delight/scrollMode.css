@@ -70,3 +70,7 @@
   opacity: var(--nr-sb-modes, 1); transition: none;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll-bar="away"] .nr-header.is-desktop { pointer-events: none; }
+/* The bar's other ways back (rule 6.8 in Scroll: the pointer at the top, keyboard focus; scrollMode.ts easeTo): the same
+   240 ms, as a CSS transition to the end values. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll-ease="1"] .nr-header.is-desktop { transition: transform 240ms cubic-bezier(.45, 0, .55, 1); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll-ease="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-dot, .nr-header-chapter, .nr-header-edition, .nr-header-icons, .nr-header-chevron) { transition: opacity 240ms cubic-bezier(.45, 0, .55, 1); }
