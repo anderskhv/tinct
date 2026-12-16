@@ -43,7 +43,8 @@ function measure() {
       for (const rect of words) out.address.push({ bottom: rect.bottom - box.top, top: rect.top - box.top })
       out.address.push({ left: words[0].left - box.left })
     } else if (index === count) {
-      for (const rect of words) out.body.push({ overlaps: (rect.top + rect.bottom) / 2 > box.top && (rect.top + rect.bottom) / 2 < box.bottom, // the line's middle stands beside the initial gap: rect.left - box.right })
+      // A body line is beside the initial when the middle of its text stands within the initial's height.
+      for (const rect of words) out.body.push({ overlaps: (rect.top + rect.bottom) / 2 > box.top && (rect.top + rect.bottom) / 2 < box.bottom, gap: rect.left - box.right })
     }
   }
   out.addressLines = lines.filter(el => Number(el.dataset.paragraph) < count).length
