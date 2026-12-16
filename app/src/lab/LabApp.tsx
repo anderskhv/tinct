@@ -9577,6 +9577,19 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrLibraryBook = !!nrOpening && !privateBook && !FREE_MODE && !TRY_DEMO && (book.bookId || 'bible') !== 'bible'
   const nrAtBookStart = book.chapters.length > 0 && book.chapterNumber === book.chapters[0].number
   const nrFrontShown = nrLibraryBook && nrFront?.mode === 'open'
+  // Leather book (Anders, 16 Dec 2026): Scroll mode for the desktop margin reader, from the one lazy entry
+  // newReader/delight/index.ts (rollers, unroll, the bar). Its sheet geometry is set from the first render (data-nr-scroll-sheet).
+  const nrScrollSheet = !!nr && nrLayout === 'margin' && !isPhone && !privateBook && !(typeof document !== 'undefined' && document.documentElement.dataset.eink === 'true')
+  const nrDelight = useRef({ book, cloth: nrCloth, start: nrAtBookStart, reducedMotion })
+  nrDelight.current = { book, cloth: nrCloth, start: nrAtBookStart, reducedMotion }
+  useEffect(() => {
+    const root = labRootRef.current
+    if (!nrScrollSheet || !readerReady || !root) return
+    let off: (() => void) | undefined, gone = false
+    void import('./newReader/delight').then(d => { if (!gone) off = d.scrollMode(root, nrDelight.current) }, () => {})
+    return () => { gone = true; off?.() }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nrScrollSheet && readerReady, book.bookId])
   // A biblical book's title page on the phone, a page of its own (Anders, 16 Dec 2026: never a chapter opening cut
   // mid-page): shown on arriving forward at the book's chapter 1, and on turning back from that chapter's first page.
   // Not a place: it lies over chapter 1's first page, whose place is the chapter's start; nothing here writes a place.
@@ -10028,6 +10041,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-shared-reader={sharedReader ? 'true' : undefined}
       data-new-reader={newReader ? '1' : undefined}
       data-nr-layout={nr ? nrLayout : undefined}
+      data-nr-scroll-sheet={nrScrollSheet ? '1' : undefined}
       // Large text (1.2 times the layout's default and up): the phone sets the lines beside the initial ragged (bug F).
       data-nr-text={nr && readingFontSize / Math.max(.1, nrDefaultFontSize) >= 1.2 ? 'large' : undefined}
       data-nr-pane={nrPane ?? undefined}

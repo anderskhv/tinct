@@ -103,6 +103,9 @@ const read = (page, book = 'moby-dick') => page.evaluate(book => {
     stored: place ? { bookId: place.bookId, chapterNumber: place.chapterNumber, paragraphIndex: place.paragraphIndex } : null,
     quiet: header?.getAttribute('data-quiet') ?? null,
     headerBottom: header ? Math.round(header.getBoundingClientRect().bottom) : null,
+    // Scroll mode on the leather book (step 5): its bar fades in place and the top roller holds the window still.
+    scrollMode: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-scroll') === '1',
+    titleOpacity: header?.querySelector('.nr-header-title') ? Number(getComputedStyle(header.querySelector('.nr-header-title')).opacity) : null,
     surfaceTop: surface ? Math.round(surface.getBoundingClientRect().top) : null,
     surfaceMask: surface ? getComputedStyle(surface).maskImage || getComputedStyle(surface).webkitMaskImage : null,
     edPart: document.querySelector('[data-testid="nr-header-edition"]')?.textContent ?? null,
@@ -178,12 +181,16 @@ async function wheel(page, dy, times = 6) {
   // CF5: after Compare the bar hides on a downward scroll, to the thin line; it comes back on an upward scroll.
   await wheel(page, 120)
   const hidden = await read(page)
-  ok('CF5: after Compare, a downward scroll hides the bar', hidden.quiet === 'true' && hidden.headerBottom <= 0, hidden)
-  ok('CF5: the window spans top to bottom (0 px, no blur mask; owner ruling 14 Dec 2026)', hidden.surfaceTop === 0 && (!hidden.surfaceMask || hidden.surfaceMask === 'none'), hidden)
+  // Scroll mode (Anders, 16 Dec 2026, leather book PROPOSAL § 3: "once you scroll, the top roller stays where it is. The
+  // top bar … fades out and rises 6 px over 240 ms when you scroll down") replaces the 14 Dec thin line on the desktop:
+  // the bar fades where it stands and the window stays under the roller, with its top fade.
+  ok('CF5: after Compare, a downward scroll hides the bar', hidden.quiet === 'true' && (hidden.scrollMode ? hidden.titleOpacity === 0 : hidden.headerBottom <= 0), hidden)
+  ok(hidden.scrollMode ? 'CF5: Scroll: the window stays under the top roller (56 px), the bar fading in place (owner ruling 16 Dec 2026)' : 'CF5: the window spans top to bottom (0 px, no blur mask; owner ruling 14 Dec 2026)',
+    hidden.scrollMode ? hidden.surfaceTop === 56 : hidden.surfaceTop === 0 && (!hidden.surfaceMask || hidden.surfaceMask === 'none'), hidden)
   await shot(page, 'after-5-collapsed-bar')
   await wheel(page, -60, 2)
   const back = await read(page)
-  ok('CF5: an upward scroll brings the bar back, the window under it again', back.quiet === 'false' && back.headerBottom === 56 && back.surfaceTop === 56, back)
+  ok('CF5: an upward scroll brings the bar back, the window under it again', back.quiet === 'false' && back.headerBottom === 56 && back.surfaceTop === 56 && (!back.scrollMode || back.titleOpacity === 1), back)
 
   // CF6: the text stays still on screen as the bar hides and returns. The reader's own scroll is made a known amount
   // (a wheel event marks it as the reader's, then the scroller moves exactly that far), so whatever else a line moves
@@ -199,7 +206,8 @@ async function wheel(page, dy, times = 6) {
       if (box.height > 0 && box.bottom > 80 && box.top < 820) out.push(box.top)
       if (out.length >= 8) break
     }
-    return { ys: out, thin: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-thin') ?? null, quiet: document.querySelector('[data-testid="nr-header"]')?.getAttribute('data-quiet') }
+    return { ys: out, thin: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-thin') ?? null, quiet: document.querySelector('[data-testid="nr-header"]')?.getAttribute('data-quiet'),
+      scrollMode: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-scroll') === '1' }
   })
   const readerScroll = dy => page.evaluate(dy => {
     window.dispatchEvent(new WheelEvent('wheel', { deltaY: dy }))
@@ -213,7 +221,7 @@ async function wheel(page, dy, times = 6) {
   await page.waitForTimeout(700)
   const hid = await lines()
   const hideMove = moved(lit, hid, -30)
-  ok('CF6: hiding the bar moves no line (lines moved by the 30 px scroll only, 0 px by the bar)', hid.quiet === 'true' && hid.thin === '1' && hideMove < 0.01, { bar: hideMove, lit: lit.ys.slice(0, 3), hidden: hid.ys.slice(0, 3), thin: hid.thin })
+  ok('CF6: hiding the bar moves no line (lines moved by the 30 px scroll only, 0 px by the bar)', hid.quiet === 'true' && hid.thin === (hid.scrollMode ? null : '1') && hideMove < 0.01, { bar: hideMove, lit: lit.ys.slice(0, 3), hidden: hid.ys.slice(0, 3), thin: hid.thin })
   await page.mouse.move(720, 20)
   await page.waitForTimeout(700)
   const shown = await lines()
@@ -224,11 +232,13 @@ async function wheel(page, dy, times = 6) {
   await readerScroll(30)
   await page.waitForTimeout(700)
   const hid2 = await lines()
-  await readerScroll(-10)
+  // Scroll mode brings the bar back on 16 px up past a 4 px jitter guard (one-shot E6, no flicker): 20 px there.
+  const up = hid2.scrollMode ? 20 : 10
+  await readerScroll(-up)
   await page.waitForTimeout(700)
   const back2 = await lines()
-  const upMove = moved(hid2, back2, 10)
-  ok('CF6: the bar returning on a 10 px scroll up moves no line beyond the scroll (0 px)', hid2.thin === '1' && back2.quiet === 'false' && back2.thin === null && upMove < 0.01, { bar: upMove, hidden: hid2.ys.slice(0, 3), shown: back2.ys.slice(0, 3) })
+  const upMove = moved(hid2, back2, up)
+  ok(`CF6: the bar returning on a ${up} px scroll up moves no line beyond the scroll (0 px)`, hid2.thin === (hid2.scrollMode ? null : '1') && back2.quiet === 'false' && back2.thin === null && upMove < 0.01, { bar: upMove, hidden: hid2.ys.slice(0, 3), shown: back2.ys.slice(0, 3) })
   ok('CF1-6: no page error', errors.length === 0, errors)
   await context.close()
 }
