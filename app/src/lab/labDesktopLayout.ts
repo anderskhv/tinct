@@ -4,6 +4,12 @@ import { readEpubViewChoice } from './userBook/epubView'
 export type DesktopReaderLayout = 'margin' | 'two-page' | 'compare'
 const KEY = 'tinct:reader-desktop-layout'
 const isLayout = (value: unknown): value is DesktopReaderLayout => value === 'margin' || value === 'two-page' || value === 'compare'
+/** `?view=` also takes the 16 Dec 2026 names: `book` is two-page, `scroll` is margin. The stored ids do not change. */
+const VIEW_ALIASES: Readonly<Record<string, DesktopReaderLayout>> = { book: 'two-page', scroll: 'margin' }
+export function linkedDesktopReaderLayout(search: string): DesktopReaderLayout | null {
+  const linked = new URLSearchParams(search).get('view')
+  return isLayout(linked) ? linked : linked !== null && Object.prototype.hasOwnProperty.call(VIEW_ALIASES, linked) ? VIEW_ALIASES[linked] : null
+}
 
 /** Device-local book preference; clearLocalUserData removes this on sign-out/user change. */
 export function readDesktopReaderLayout(bookId: string): DesktopReaderLayout | null {
@@ -73,9 +79,10 @@ export type DefaultLayoutBook = { kind?: string; newReader?: boolean }
 
 /**
  * The layout of a reader who has made no choice (Anders, 4 Nov 2026): the
- * Margin reader on the desktop for every kind of book, on an iPad held upright
- * and on a phone held sideways; Two-page on an iPad in landscape, where the
- * spread is the open book in the hands. A phone upright reads the phone reader.
+ * Margin reader (Scroll) on the desktop for every kind of book and on a phone
+ * held sideways; Two-page (Book) on an iPad in landscape, where the spread is
+ * the open book in the hands. A phone upright and, since 16 Dec 2026, an iPad
+ * upright read the phone reader (`readsMarginOnHandheld`).
  *
  * The new reader (owner ruling, Anders, 10 Dec 2026: "make the standard desktop
  * mode two page spread if not already and standard for pdf is margin reader"):
@@ -92,26 +99,28 @@ export function defaultDesktopReaderLayout(device: DesktopLayoutDevice = desktop
 }
 
 /**
- * The narrowest window each handheld reads the Margin reader in: an iPhone
- * mini sideways (780 CSS px) and up, every iPad upright (744 and up). A smaller
- * phone sideways, or an iPad window in Split View, keeps the phone reader.
+ * The narrowest window a phone sideways reads the Margin reader in: an iPhone
+ * mini sideways (780 CSS px) and up. A smaller phone sideways keeps the phone reader.
  */
-const HANDHELD_MARGIN_MIN_WIDTH = { 'phone-landscape': 740, 'ipad-portrait': 740 } as const
+const HANDHELD_MARGIN_MIN_WIDTH = { 'phone-landscape': 740 } as const
 
 /**
  * Whether a handheld whose own surface is the phone reader reads the Margin
- * reader instead (Anders, 4 Nov 2026): a phone held sideways and an iPad held
- * upright, in the Margin layout only. A reader who chose Two-page or Compare
- * for the book (or Compare on the phone) keeps the phone reader there, as before.
+ * reader (Scroll) instead: a phone held sideways (Anders, 4 Nov 2026, kept on
+ * 16 Dec 2026), in the Margin layout only. An iPad held upright reads the phone
+ * reader (Anders, 16 Dec 2026, leather-book ruling 6: "iPad upright = the phone
+ * reader"; replaces the 4 Nov ruling that it reads the Margin reader). A reader
+ * who chose Two-page or Compare for the book (or Compare on the phone) keeps the
+ * phone reader there, as before.
  */
 export function readsMarginOnHandheld(device: DesktopLayoutDevice, layout: DesktopReaderLayout, phoneCompare = false): boolean {
   const deviceClass = readerDeviceClass(device)
-  if (deviceClass !== 'phone-landscape' && deviceClass !== 'ipad-portrait') return false
+  if (deviceClass !== 'phone-landscape') return false
   if (typeof device.width === 'number' && device.width < HANDHELD_MARGIN_MIN_WIDTH[deviceClass]) return false
   return layout === 'margin' && !phoneCompare
 }
 
-/** An iPad upright reading the Margin reader gives the text more room: no chapter map at the left edge, a narrower card column (continuousReader.css). */
+/** An iPad upright reading the Margin reader gives the text more room (continuousReader.css). Since 16 Dec 2026 an iPad upright reads the phone reader, so this no longer arises from the device default. */
 export function marginReaderRoom(device: DesktopLayoutDevice, handheldMargin: boolean): 'tablet-portrait' | undefined {
   return handheldMargin && readerDeviceClass(device) === 'ipad-portrait' ? 'tablet-portrait' : undefined
 }
@@ -120,8 +129,8 @@ type DesktopLayoutInput = { bookId: string; search?: string; kind?: string; hex?
 
 /** The reader's own choice for this book, if any: a `view=` link, the stored layout, or an older explicit choice. */
 export function chosenDesktopReaderLayout({ bookId, search = '', kind, hex, savedMode }: DesktopLayoutInput): DesktopReaderLayout | null {
-  const linked = new URLSearchParams(search).get('view')
-  if (isLayout(linked)) return linked
+  const linked = linkedDesktopReaderLayout(search)
+  if (linked) return linked
   const kept = readDesktopReaderLayout(bookId)
   if (kept) return kept
   // Retain explicit choices made before the shared layout preference existed.

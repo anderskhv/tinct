@@ -142,7 +142,7 @@ export function NrSettings(props: NrSettingsProps) {
     {props.readerLayout && !phone && <>
       <Label id="layout">{t('sheet.layout')}</Label>
       <div className="nr-s-group" role="radiogroup" aria-label={t('sheet.layout')}>
-        {/* Two-page first, the desktop's default (owner ruling, Anders, 10 Dec 2026: "put two page spread as the first option when Aa is opened on desktop"). */}
+        {/* Book (two-page) first, the desktop's default (owner ruling, Anders, 10 Dec 2026), then Scroll, then Compare (16 Dec 2026). */}
         {(['two-page', 'margin', ...(props.readerLayout.compareAvailable || compareBlocked ? ['compare' as const] : [])] as const).map(layout => {
           const on = props.readerLayout!.active === layout
           // S7 (F326): Compare is greyed, not removed, when the two versions cannot be compared; the reason stands at the foot.

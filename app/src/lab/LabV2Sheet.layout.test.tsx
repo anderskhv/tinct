@@ -14,14 +14,17 @@ const base = {
   editions: [],
 }
 
-it('keeps Margin and Two-page in Aa for an own single-source book even without edition rows', () => {
+it('keeps Book and Scroll (two-page and margin) in Aa for an own single-source book even without edition rows', () => {
   const onChoose = vi.fn()
   const layout = { active: 'margin' as const, onChoose }
   const view = render(<LabV2Sheet {...base} editionRows={false} readerLayout={layout} />)
   expect(screen.getByRole('group', { name: 'Layout' })).toBeTruthy()
   expect(screen.getByRole('heading', { name: 'Appearance' })).toBeTruthy()
-  expect(screen.getByText('Flowing text with room for passage cards.')).toBeTruthy()
-  expect(screen.getByText('Turn through two facing pages.')).toBeTruthy()
+  // Names, Anders 16 Dec 2026: Two-page is Book, Margin is Scroll.
+  expect(screen.getByText('One long page, with room for passage cards beside it.')).toBeTruthy()
+  expect(screen.getByText('Turn the pages of the book.')).toBeTruthy()
+  expect(screen.getByText('Book')).toBeTruthy()
+  expect(screen.getByText('Scroll')).toBeTruthy()
   expect(view.container.querySelectorAll('.lab-v2-layout-miniature[aria-hidden="true"]')).toHaveLength(2)
   expect(screen.getByTestId('lab-v2-layout-margin').getAttribute('aria-pressed')).toBe('true')
   fireEvent.click(screen.getByTestId('lab-v2-layout-two-page'))
@@ -95,6 +98,6 @@ it('starts desktop Appearance with the three reading modes before colour themes'
   render(<LabV2Sheet {...base} readerLayout={{active:'margin',compareAvailable:true,onChoose:vi.fn()}} />)
   const body = screen.getByTestId('lab-v2-sheet').querySelector('.lab-v2-sheet-body')!
   expect(body.firstElementChild).toBe(screen.getByRole('group', {name:'Layout'}))
-  expect([...body.querySelectorAll('[data-testid^="lab-v2-layout-"]')].map(node=>node.getAttribute('data-testid'))).toEqual(['lab-v2-layout-margin','lab-v2-layout-two-page','lab-v2-layout-compare'])
+  expect([...body.querySelectorAll('[data-testid^="lab-v2-layout-"]')].map(node=>node.getAttribute('data-testid'))).toEqual(['lab-v2-layout-two-page','lab-v2-layout-margin','lab-v2-layout-compare'])
   expect(screen.getByRole('group',{name:'Layout'}).compareDocumentPosition(screen.getByTestId('lab-v2-themes')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })

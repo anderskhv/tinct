@@ -1183,3 +1183,19 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
    tab finds it and shows on hover or keyboard focus. Leaving is `f` or Escape, as the key hint says (morning review). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-fullscreen-exit-hotspot { opacity: 0; transition: opacity 150ms ease-out; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-fullscreen-exit-hotspot:is(:hover, :focus-visible) { opacity: 1; }
+
+/* ── An iPad held upright reads the phone reader (Anders, 16 Dec 2026, leather-book ruling 6) ─────────────────────────
+   at iPad sizes: the phone page scaled 1.5× (the mock-up, delight/media/p/ipad-up.jpg, is the phone reader laid out at
+   547 px and scaled 1.5×), so the text is 28.5 px on 42.75 px lines and the measure about 65 characters, centred. Only
+   a touch screen at least 744 px wide (the smallest iPad's short side) held upright reads the phone layout that wide. */
+@media (min-width: 744px) and (orientation: portrait) and (pointer: coarse) {
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {
+    --nr-window-scale: 1.5;
+    --nr-phone-side: 39px;
+    --nr-phone-top: 78px;
+    --nr-phone-bottom: 82.5px;
+  }
+  /* Chrome and the page's px-set lines follow the same 1.5× (chrome only: never the paginated text). */
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] :is(.nr-header, .nr-first-hint, .nr-end-line, .nr-end-quiet) { zoom: 1.5; }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot .nr-progress { font-size: 19.5px; }
+}
