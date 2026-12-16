@@ -34392,7 +34392,14 @@
     "phoneAskOpen": true,
     "turns": 0
    },
-   "fixture_notes": []
+   "fixture_notes": [],
+   "errata": [
+    {
+     "shows": "The phone chat card with a × at the right of its head",
+     "build": "No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: \"can't be scrolled away\", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present.",
+     "rule": "rule 7.5a, 7.5c"
+    }
+   ]
   },
   {
    "id": "F189",
@@ -34524,6 +34531,11 @@
      "shows": "The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286)",
      "build": "The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, \"pinning to the newest line\"). The frame is compared `structural`",
      "rule": "`../spec/INTERACTION.md` § 22 (designer default)"
+    },
+    {
+     "shows": "The phone chat card with a × at the right of its head",
+     "build": "No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: \"can't be scrolled away\", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present.",
+     "rule": "rule 7.5a, 7.5c"
     }
    ]
   },
@@ -35613,6 +35625,11 @@
      "shows": "The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286)",
      "build": "The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, \"pinning to the newest line\"). The frame is compared `structural`",
      "rule": "`../spec/INTERACTION.md` § 22 (designer default)"
+    },
+    {
+     "shows": "The phone chat card with a × at the right of its head",
+     "build": "No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: \"can't be scrolled away\", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present.",
+     "rule": "rule 7.5a, 7.5c"
     }
    ]
   },
@@ -38078,6 +38095,13 @@
    },
    "fixture_notes": [
     "Dictation is recording: the last step clicks the microphone in the chat field."
+   ],
+   "errata": [
+    {
+     "shows": "The phone chat card with a × at the right of its head",
+     "build": "No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: \"can't be scrolled away\", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present.",
+     "rule": "rule 7.5a, 7.5c"
+    }
    ]
   },
   {
@@ -44756,6 +44780,11 @@
      "shows": "The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286)",
      "build": "The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, \"pinning to the newest line\"). The frame is compared `structural`",
      "rule": "`../spec/INTERACTION.md` § 22 (designer default)"
+    },
+    {
+     "shows": "The phone chat card with a × at the right of its head",
+     "build": "No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: \"can't be scrolled away\", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present.",
+     "rule": "rule 7.5a, 7.5c"
     }
    ]
   },
@@ -46548,7 +46577,14 @@
     "offline": true,
     "chrome": "chat"
    },
-   "fixture_notes": []
+   "fixture_notes": [],
+   "errata": [
+    {
+     "shows": "The phone chat card with a × at the right of its head",
+     "build": "No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: \"can't be scrolled away\", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present.",
+     "rule": "rule 7.5a, 7.5c"
+    }
+   ]
   },
   {
    "id": "F270",
@@ -49154,6 +49190,11 @@
      "shows": "The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286)",
      "build": "The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, \"pinning to the newest line\"). The frame is compared `structural`",
      "rule": "`../spec/INTERACTION.md` § 22 (designer default)"
+    },
+    {
+     "shows": "The phone chat card with a × at the right of its head",
+     "build": "No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: \"can't be scrolled away\", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present.",
+     "rule": "rule 7.5a, 7.5c"
     }
    ]
   },

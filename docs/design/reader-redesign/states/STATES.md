@@ -12781,6 +12781,12 @@ Caption on the board: Chat
 
 **Shows.** Phone, chapter 1 top, dimmed: a short bottom card "⁂ chat ×" with the field "Ask about Chapter 1 — Loomings…" and mic, talk, send.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
+
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
 - app/src/lab/LabApp.tsx:7174-7175 composerPlaceholder "Ask about {chapter}…", desktopCompanion "chat" | "talk"
@@ -12837,6 +12843,7 @@ Caption on the board: A conversation
 | The frame shows | Build | Rule |
 |---|---|---|
 | The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -13308,6 +13315,7 @@ Caption on the board: Phone
 | The frame shows | Build | Rule |
 |---|---|---|
 | The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -14351,6 +14359,12 @@ Caption on the board: No speech heard
 Caption on the board: Phone
 
 **Shows.** Phone chat card while dictating: field "Listening — tap stop to finish", red square stop button, send.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
 **Code.**
 - app/src/lab/useLabDictation.ts:30-41 DICTATION_MAX_SECONDS = 60, DICTATION_COPY
@@ -17243,6 +17257,7 @@ Caption on the board: Chat busy, phone
 | The frame shows | Build | Rule |
 |---|---|---|
 | The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -18043,6 +18058,12 @@ Caption on the board: Explain needs a connection
 Caption on the board: Chat
 
 **Shows.** Phone offline with the chat card open ("⁂ chat ×"): the field with its placeholder "Ask about Chapter 1 — Loomings…" and under it the line "Chat needs a connection. You can keep reading."
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
 **Code.**
 - app/src/lab/labCopy.ts:71 askUnavailable, :74 offlineCast "You can read this introduction now. Chat needs a connection."
@@ -19155,6 +19176,7 @@ Caption on the board: Phone, chat
 | The frame shows | Build | Rule |
 |---|---|---|
 | The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
 **Code.**
 - app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY (label "AI use", resets "Resets {date}", low "Running low.", usedUpUntil "AI features are paused until {date}. Reading and listening carry on.", topUp "$5", topUpMore "$10", topUpAction "Buy a $5 top-up", topUpMoreAction "Buy a $10 top-up", topUpFailed "Could not open checkout. Try again.")
