@@ -21,7 +21,8 @@ There are two kinds of primer:
 2. **"In <book>" becomes the second beat**, shorter: where it sits, what it sets up.
 3. **"How it's built" and "Watch for" stay**, with ranges.
 4. **A "Words" beat** on Standard (two or three terms) and Detailed (up to five).
-5. **Purpose allowed, invention banned.** An author's purpose or occasion only when the text says it or it is the established reading; anything debated marked "probably" or "is debated". Stories stay spoiler-free: for a novel, "why" is about the author and the book, never what happens next, and the beat is left out when nothing sound is known.
+5. **Every beat stands on its own.** The reader may know nothing about the book. Introduce people and groups on first mention ("teachers in Galatia", not "the rivals"), and never open with "now" or "after" as if the reader had just read a previous card.
+6. **Purpose allowed, invention banned.** An author's purpose or occasion only when the text says it or it is the established reading; anything debated marked "probably" or "is debated". Stories stay spoiler-free: for a novel, "why" is about the author and the book, never what happens next, and the beat is left out when nothing sound is known.
 
 ### The three lengths
 
@@ -83,7 +84,7 @@ An opening chapter: its "why" is largely the letter's own reason for being writt
 **After** (46 words)
 
 > **Why it opens this way**
-> Rivals seem to have called Paul's message second-hand, so he starts by showing it came from Christ, not from Jerusalem.
+> Other teachers had reached Paul's converts in Galatia and seem to have called his message second-hand. So he opens by showing it came straight from Christ, not from Jerusalem.
 >
 > **How it's built**
 > Greeting (verses 1–5), rebuke and curse on any other gospel (6–10), his own story (11–24).
@@ -137,7 +138,7 @@ An opening chapter: its "why" is largely the letter's own reason for being writt
 **After** (200 words)
 
 > **Why it opens this way**
-> Paul's rivals seem to have said his message was second-hand: learned from the apostles in Jerusalem, then watered down to win converts. So before any argument, Paul defends where his message came from. That is why a letter about circumcision starts as an autobiography.
+> Teachers who reached Galatia after Paul seem to have said his message was second-hand: learned from the apostles in Jerusalem, then watered down to win converts. So before any argument, Paul defends where his message came from. That is why a letter about circumcision starts as an autobiography.
 >
 > **In Galatians**
 > The first of two chapters of Paul's own story. They set up the argument of chapters 3–4: if the message came straight from Christ, no one in Jerusalem can add conditions to it.
@@ -172,13 +173,13 @@ A middle chapter: its "why" is what this chapter does that chapters 1–2 could 
 **After** (52 words)
 
 > **Why it's here**
-> The rivals probably claimed Abraham, who was circumcised. Paul takes him back: Abraham was counted righteous because he believed.
+> Teachers in Galatia were telling Paul's converts to be circumcised, probably citing Abraham. Paul answers from Abraham's own story: God counted him righteous for believing, before any law.
 >
 > **How it's built**
-> Questions about the Spirit (1–5), Abraham against the law's curse (6–14), promise before law (15–25), one in Christ (26–29).
+> Four steps: how you received the Spirit (verses 1–5), faith against the law (6–14), a promise older than the law (15–25), all one in Christ (26–29).
 >
 > **Watch for**
-> The law as a "tutor": a slave who minded a child, not a teacher.
+> Paul calls the law a "tutor": in his world, the slave who walked a boy to school, not his teacher.
 
 #### Standard (the default)
 
@@ -196,7 +197,7 @@ A middle chapter: its "why" is what this chapter does that chapters 1–2 could 
 **After** (118 words)
 
 > **Why it's here**
-> Paul's story is told; now he argues. The rival teachers most likely appealed to Abraham, whose covenant was sealed by circumcision. Paul answers with Abraham too, from an earlier page: he "believed God" and was counted righteous, before any law.
+> Other teachers had told the Galatians they must be circumcised, most likely pointing to Abraham, whose covenant with God was sealed by circumcision. After two chapters of his own story, Paul answers with Abraham too, from an earlier page: Abraham "believed God" and was counted righteous, before any law.
 >
 > **In Galatians**
 > The turn from story to argument, after the clash with Peter that ends chapter 2.
@@ -226,7 +227,7 @@ A middle chapter: its "why" is what this chapter does that chapters 1–2 could 
 **After** (218 words)
 
 > **Why it's here**
-> With his authority defended, Paul turns to the question itself. The rival teachers most likely made their case from Abraham: God's covenant with him was sealed by circumcision (Genesis 17), so Abraham's children must be circumcised. Paul does not avoid Abraham. He claims him first, from an earlier page: Abraham "believed God" (Genesis 15:6) before any law or circumcision.
+> After two chapters defending his authority, Paul turns to the question itself: must non-Jewish believers be circumcised? The teachers urging it most likely made their case from Abraham: God's covenant with him was sealed by circumcision (Genesis 17), so Abraham's children must be circumcised. Paul does not avoid Abraham. He claims him first, from an earlier page: Abraham "believed God" (Genesis 15:6) before any law or circumcision.
 >
 > **In Galatians**
 > The turn from story to argument. Chapters 1–2 showed where Paul's message came from; chapters 3–4 argue from scripture that it needs nothing added.
@@ -380,7 +381,7 @@ A middle section: its "why" is why the training starts here, and this small.
 **After** (43 words)
 
 > **Why it's here**
-> After the rule, the training starts, and with the smallest case: a cup before the people you love.
+> Section 1 gave the rule: only your own judgments are truly yours. Here the practice begins, with the smallest case: a cup, before the people you love.
 >
 > **How it's built**
 > One instruction, then two examples rising in difficulty: a clay cup, then a kiss.
