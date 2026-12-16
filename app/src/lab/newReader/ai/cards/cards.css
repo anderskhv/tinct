@@ -397,12 +397,10 @@
 [data-new-reader="1"] .nr-card-head.is-bare { justify-content: flex-end; }
 [data-new-reader="1"] .nr-card-answer.is-define { margin-top: 6px; } /* 6px under the × row, as every card (F091–F093) */
 [data-new-reader="1"] .nr-define-word { margin-bottom: 6px; font: 500 19px var(--nr-font-book); line-height: normal; color: var(--nr-ink); }
-[data-new-reader="1"] .nr-define-sense { margin-top: 6px; line-height: 1.38; color: #4a443a; }
-[data-new-reader="1"] .nr-define-sense.is-here { color: var(--nr-ink); }
+[data-new-reader="1"] .nr-card.is-sheet .nr-define-word { font-size: 20px; }
+[data-new-reader="1"] .nr-define-sense { margin-top: 6px; color: inherit; }
 [data-new-reader="1"] .nr-define-sense b { margin-right: 8px; font: 600 12px var(--nr-font-ui); letter-spacing: .04em; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-define-sense.is-here b { color: var(--nr-accent); }
-[data-new-reader="1"][data-theme="dark"] .nr-define-sense { color: var(--nr-meta); }
-[data-new-reader="1"][data-theme="dark"] .nr-define-sense.is-here { color: var(--nr-ink); }
 [data-new-reader="1"] .nr-card.is-column .nr-define-word { color: var(--nr-ink-note); }
 
 /* The wait in a card on a page or sheet (F108: the dots' line is 33px, the field 10px under it; F094: the status line

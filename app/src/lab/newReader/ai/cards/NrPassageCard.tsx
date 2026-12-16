@@ -8,7 +8,7 @@
  * - Evaluate: "⁂ evaluate"; the answer's Markdown with its verdict in bold, and its "Sources:" list as source lines,
  *   "source · {title}" (nr.ai.sourceLine, so Danish reads "kilde ·").
  * - Counterpoint, Simplify: "⁂ counterpoint", "⁂ simplify".
- * - Define: no heading (rule 11.8); the word, the sense that fits the passage first marked "here", the dictionary's
+ * - Define: the Explain card's shell with the label "define" (owner, 16 Dec 2026, over rule 11.8's no-heading); the word, the sense that fits the passage first marked "here", the dictionary's
  *   other senses numbered, then "Ask about this word" (R-118). Never saved (R-120).
  * - Ask: "ask" with the quoted passage while the reader types; once asked "⁂ ask", the question in italic above the
  *   answer (F102–F110).
@@ -167,8 +167,8 @@ export function NrPassageCard({ kind, placement, anchor, passage, request, onRea
   const lastIsQuestion = shownTurns[shownTurns.length - 1]?.role === 'user'
   const answered = kind === 'ask' ? shownTurns.some(turn => turn.role === 'assistant') : stream.state === 'ready' || stream.state === 'streaming'
   const asked = kind === 'ask' && shownTurns.length > 0
-  // Explain has no ⁂ (rule 11.7); Ask gains it with its question (F102 against F103); define has no label (11.8).
-  const mark = kind !== 'explain' && (kind !== 'ask' || asked)
+  // Explain has no ⁂ (rule 11.7); Ask gains it with its question (F102 against F103); define, like Explain, has none (owner, 16 Dec 2026).
+  const mark = kind !== 'explain' && kind !== 'define' && (kind !== 'ask' || asked)
   const body = (() => {
     if (kind === 'ask') {
       if (!asked) return null
@@ -201,7 +201,7 @@ export function NrPassageCard({ kind, placement, anchor, passage, request, onRea
   const offlineFailed = kind !== 'ask' && stream.state === 'error' && !nrReadOnline()
   // On the phone and in the notes column a question on its way is the card alone, no field, until the answer comes
   // (F110, F109 against F108 on the spread).
-  return <NrAiCard kind={kind} placement={placement} label={t(LABEL[kind])} mark={mark} bare={kind === 'define'}
+  return <NrAiCard kind={kind} placement={placement} label={t(LABEL[kind])} mark={mark}
     anchor={anchor} asked={shownTurns.filter(turn => turn.role === 'user').length} askFirst={kind === 'ask' && !asked} width={nrPassageCardWidth(kind, kind === 'ask' ? asked || kept : answered, pane)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} account={account}
     lead={kind === 'ask' && !asked && passage ? <p className="nr-card-quote" data-testid="nr-card-quote" data-compare="flow">“{passage}”</p> : null}
     field={lookingUp || offlineFailed || ((placement === 'sheet' || placement === 'column') && pending) ? null : field} after={after}>
