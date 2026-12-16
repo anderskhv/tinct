@@ -9,6 +9,7 @@ import { LabFigureView } from './LabFigure'
 import { LabChapterHeading } from './LabChapterHeading'
 import { useNewReaderSeam } from './newReaderSeam'
 import { newReaderMarking } from './newReaderMarkingSeam'
+import { markSignature, wordAttributes } from './newReaderInks'
 import { paintsTextRanges, useTextRangeHighlights } from './useTextRangeHighlights'
 import { comparisonSegment } from './LabDesktopPaginator'
 import { buildVerseAlignment, needsVerseAlignment, verseGroups } from './labVerseAlignment'
@@ -906,8 +907,9 @@ export function LabPassage({
   const marksKey = useMemo(() => highlightsKey(highlights), [highlights])
   const compareMarksKey = useMemo(() => highlightsKey(compareHighlights), [compareHighlights])
   // New reader: which marks are notes (drawn with an underline, not the marker) also decides the paint. A note added
-  // to a mark (the pencil) or the marking module arriving after the first page changes it, with the same ranges.
-  const nrNotesKey = nrMarking ? highlights.map(mark => nrMarking.markSignature(mark, nrOpenMark)).join(',') : ''
+  // to a mark (the pencil) changes it, with the same ranges; the marking module arriving after the first page (it draws
+  // a note's underline) paints again too (!!nrMarking).
+  const nrNotesKey = newReader ? highlights.map(mark => markSignature(mark, nrOpenMark)).join(',') : ''
   useTextRangeHighlights(articleRef, layoutKey, [paragraphs, compareParagraphs, readingPage, marksKey, compareMarksKey, selectionPaintKey, appliedSelection, nrOpenMark, !!nrMarking, nrNotesKey], appliedSelection)
   // New reader: a selection the system made (a touch screen's own handles, assistive technology) opens the same bar
   // as the reader's own drag (INTERACTION.md R-088). Production's drag is still in hand when this runs (dragRef).
@@ -1436,7 +1438,7 @@ export function LabPassage({
                           data-word-index={absoluteWord}
                           data-highlight-id={mark?.id}
                           data-selection-word={selecting ? activeSelecting?.lookupWord : undefined}
-                          {...(nrMarking && mark ? nrMarking.wordAttributes(mark, nrOpenMark) : null)}
+                          {...(newReader && mark ? wordAttributes(mark, nrOpenMark) : null)}
                           {...(nrMarking && !nrMarking.isNoteMark(mark) && nrAiRanges.length && nrInAi(paragraphIndex, absoluteWord) ? { 'data-nr-ai': '' } : null)}
                           {...(nrMarking && !nrMarking.isNoteMark(mark) && nrInOpenAi(paragraphIndex, absoluteWord) ? { 'data-nr-ai-open': '' } : null)}
                         >
@@ -1488,7 +1490,7 @@ export function LabPassage({
       for (const mark of highlights) {
         if (mark.chapterNumber !== chapterNumber) continue
         for (let index = mark.paragraphIndex; index <= mark.endParagraphIndex; index++) {
-          marksIn.set(index, `${marksIn.get(index) ?? ''}${mark.id}:${mark.color}:${mark.paragraphIndex}:${mark.fromWord}:${mark.endParagraphIndex}:${mark.toWord}${nrMarking ? `:${nrMarking.markSignature(mark, nrOpenMark)}` : ''};`)
+          marksIn.set(index, `${marksIn.get(index) ?? ''}${mark.id}:${mark.color}:${mark.paragraphIndex}:${mark.fromWord}:${mark.endParagraphIndex}:${mark.toWord}${newReader ? `:${markSignature(mark, nrOpenMark)}${nrMarking ? ':m' : ''}` : ''};`)
         }
       }
       const onPrimary = !((localSelecting && dragRef.current?.comparison) || (!localSelecting && selectingComparison))
