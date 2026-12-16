@@ -1,3 +1,4 @@
+import { createScreenTurns, type ScreenTurns } from './screenTurns'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type MutableRefObject, type ReactElement, type ReactNode, type SyntheticEvent } from 'react'
 import { notePlainText } from '../notes/noteMarkdown'
 import { SourceMinimap, type SourceMapCard, type SourceUnitMark } from './SourceMinimap'
@@ -8,11 +9,13 @@ import { buildHighlightRange, type LabHighlight, type LabHighlightRange } from '
 import { continuousReaderWindows } from './ContinuousReader'
 import { type ContinuousReaderAnchor } from './continuousReaderWindow'
 import type { ContinuousReaderEpoch } from './continuousReaderEpoch'
-import { bookScrollMounted, chapterAtReadingLine, chapterWordEstimate, type BookScrollBlock, type BookScrollUnit } from './bookScroll'
+import { bookScrollLandingMove, bookScrollMounted, chapterAtReadingLine, chapterWordEstimate, type BookScrollBlock, type BookScrollUnit } from './bookScroll'
 import { chapterWords, NO_WORDS, type ChapterWords } from './bookScrollWords'
 import type { BookScrollChapterText } from './useBookScrollChapters'
 import type { FollowTarget } from '../labFollow'
 import { useReaderScrollKeys } from './readerScrollKeys'
+import { drawnWord } from './wordBox'
+import { useNewReaderSeam } from '../newReaderSeam'
 import './continuousReader.css'
 import './bookScroll.css'
 
@@ -60,6 +63,8 @@ type Props = {
   /** The cards of the unit's other chapters (the overview marks the whole unit). */
   bookCards?: readonly { id: string; chapterNumber: number; paragraphIndex: number; wordIndex: number; label: string }[]
   onUserBrowse?: () => void
+  /** Each three quarters of a screen the reader scrolls (screenTurns.ts): a page turn for Continue. */
+  onScreenTurn?: () => void
   /** A neighbouring chapter's end: its pills, acting on that chapter (LabApp). */
   neighbourEnd?: (chapterNumber: number) => ReactNode
   /** A selection made in a neighbouring chapter: LabApp makes the chapter the reader's own, then opens the selection there. */
@@ -166,9 +171,11 @@ function ChapterEndSlot({ store }: { store: EndStore }) {
   return <>{node}</>
 }
 
-export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, texts, onRequestChapters, onCrossChapter, onJumpChapter, bookHighlights, onVisible, onLanded, onTail, onReadToEnd, onUserBrowse, cards, bookCards, neighbourEnd, onSelectInChapter, onPaintedChange, controlRef, onLineChapter, cardOpen }: Props) {
+export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, texts, onRequestChapters, onCrossChapter, onJumpChapter, bookHighlights, onVisible, onLanded, onTail, onReadToEnd, onUserBrowse, onScreenTurn, cards, bookCards, neighbourEnd, onSelectInChapter, onPaintedChange, controlRef, onLineChapter, cardOpen }: Props) {
   const passage = useStablePassage(passageProps)
   const hostRef = useRef<HTMLDivElement>(null)
+  // The new reader names each painted chapter's sheet (STATE-PAGE.md § 6, `nr-sheet`); nothing with the switch off.
+  const nrSheet = useNewReaderSeam() ? { 'data-testid': 'nr-sheet' } : null
   const nativeDragEpoch = useRef<string | null>(null)
   const live = passage.chapterNumber ?? epoch.chapterNumber
   const order = useMemo(() => unit.chapters.map(chapter => chapter.number), [unit])
@@ -197,6 +204,10 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
   const userBrowseRef = useRef(false)
   const suppressScrollRef = useRef(false)
   const lastScrollTop = useRef(0)
+  const onScreenTurnRef = useRef(onScreenTurn)
+  onScreenTurnRef.current = onScreenTurn
+  const screenTurns = useRef<ScreenTurns | null>(null)
+  if (!screenTurns.current) screenTurns.current = createScreenTurns(() => onScreenTurnRef.current?.())
   const restoring = useRef(true)
   const pendingJump = useRef<{ anchor: ContinuousReaderAnchor; offset: number } | null>(null)
   const holdLanding = useRef(false)
@@ -258,8 +269,12 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
     wordsRef.current.set(chapter, words)
     return words
   }
-  const wordNode = useCallback((chapter: number, place: ContinuousReaderAnchor) =>
-    blockNode(chapter)?.querySelector<HTMLElement>(`[data-paragraph-index="${place.paragraphIndex}"][data-word-index="${place.wordIndex}"]:is([data-testid="lab-word"],[data-testid="lab-opening-word"])`) ?? null, [blockNode])
+  // A word the page draws nothing for (the Bible's hidden verse 1 number, word 0:0) is measured at the next drawn word
+  // (wordBox.ts): its own rect is the top of the document, and a landing there showed the top of the unit (bug A).
+  const wordNode = useCallback((chapter: number, place: ContinuousReaderAnchor) => {
+    const node = blockNode(chapter)?.querySelector<HTMLElement>(`[data-paragraph-index="${place.paragraphIndex}"][data-word-index="${place.wordIndex}"]:is([data-testid="lab-word"],[data-testid="lab-opening-word"])`)
+    return node ? drawnWord(node) : null
+  }, [blockNode])
 
   /**
    * The word a landing puts on the reading line: the anchor's own word, else the last painted word of the reader's
@@ -278,7 +293,7 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
       if (paragraph > place.paragraphIndex || (paragraph === place.paragraphIndex && index > place.wordIndex)) break
       before = word
     }
-    return before ?? words[0]
+    return drawnWord(before ?? words[0])
   }
 
   /** Remember what is on the reading line, so it can be kept there when the text around it changes size. */
@@ -463,7 +478,10 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
       if (!heardInView) {
         suppressScrollRef.current = true
         // While narration reads, the word lands where the follow effect keeps it, so the page moves once.
-        host.scrollTop += top - (passage.playing && !passage.browseWhileListening ? host.clientHeight * .24 : lineOffset(host))
+        // A first-word landing keeps the chapter's own opening (a title above paragraph 0) in view.
+        const block = blockNode(live)
+        const blockTop = block ? block.getBoundingClientRect().top - host.getBoundingClientRect().top : null
+        host.scrollTop += bookScrollLandingMove(top - (passage.playing && !passage.browseWhileListening ? host.clientHeight * .24 : lineOffset(host)), anchor, blockTop)
         lastScrollTop.current = host.scrollTop
         invalidate()
       }
@@ -564,6 +582,7 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
       if (movement === 0 && !sync) return
     }
     if (!userBrowseRef.current && !sync) return
+    if (userBrowseRef.current && !sync) screenTurns.current?.scrolled(movement, host.clientHeight)
     const end = words.length ? words.at(words.length - 1) : undefined
     // A chapter the reader acted on is the one named until they scroll on.
     reportLine(lineChapter === own || adoptedHold.current ? null : lineChapter)
@@ -873,7 +892,7 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
           layoutKey={layoutKey} onOpenFigure={onOpenFigure} chapterEnd={<ChapterEndSlot store={end} />} /> : <></> }
         neighbourPassages.current.set(chapter.number, cached)
       }
-      return <section className="book-scroll-chapter is-neighbour" data-book-scroll-chapter={chapter.number} data-book-scroll-painted="true" key={chapter.number}
+      return <section className="book-scroll-chapter is-neighbour" data-book-scroll-chapter={chapter.number} data-book-scroll-painted="true" key={chapter.number} {...nrSheet}
         onPointerDown={stopInText} onPointerMove={stopInText} onPointerUp={stopInText} onPointerCancel={stopInText} onContextMenu={stopInText}>
         {cached.element}
       </section>
@@ -894,7 +913,7 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
   onJumpRef.current = onJumpChapter
   const bookMap = useMemo(() => unit.chapters.length > 1
     ? { chapters: unit.chapters, chapterNumber: live, onJumpChapter: (number: number, place?: ContinuousReaderAnchor) => onJumpRef.current(number, place) } : undefined, [unit, live])
-  const chapters = others.map((section, index) => section ?? <section className="book-scroll-chapter is-own" data-book-scroll-chapter={live} data-book-scroll-painted="true" key={unit.chapters[index].number}>{livePassage}</section>)
+  const chapters = others.map((section, index) => section ?? <section className="book-scroll-chapter is-own" data-book-scroll-chapter={live} data-book-scroll-painted="true" key={unit.chapters[index].number} {...nrSheet}>{livePassage}</section>)
   return <><SourceMinimap cards={cards} highlights={passage.highlights?.filter(mark => mark.chapterNumber === passage.chapterNumber)}
     bookMap={bookMap} unitMarks={unitMarks}
     paragraphs={paragraphs} visible={mapVisible} visibleEnd={mapEnd} onJump={jumpFromMap} chapterMarks />

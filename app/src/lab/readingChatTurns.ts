@@ -24,3 +24,17 @@ export function readingChatFocusTurn(turns: LabAskTurn[], conversation: ChatConv
   return [...turns].reverse().find(turn => turn.conversationId === conversation.id && turn.role === 'user')?.id
     ?? [...conversation.messages].reverse().find(message => message.role === 'user')?.id
 }
+
+/** An Ask opened at `since` in `bookId`: it shows only its own conversation (Anders, 1 Dec 2026: "an Ask should be blank"). */
+export interface FreshAsk { bookId: string; since: number }
+
+/** The conversation an Ask started: the one its first question went into. */
+export function freshAskConversation(turns: LabAskTurn[], fresh: FreshAsk): string | null {
+  return turns.find(turn => turn.role === 'user' && turn.bookId === fresh.bookId && (turn.timestamp ?? 0) >= fresh.since && turn.conversationId)?.conversationId ?? null
+}
+
+/** What an Ask shows: its own conversation, nothing from before it opened. Earlier chat is only in Chat. */
+export function freshAskTurns(turns: LabAskTurn[], fresh: FreshAsk): LabAskTurn[] {
+  const conversation = freshAskConversation(turns, fresh)
+  return turns.filter(turn => conversation ? turn.conversationId === conversation : (turn.timestamp ?? 0) >= fresh.since)
+}

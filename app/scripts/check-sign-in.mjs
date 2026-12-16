@@ -37,6 +37,7 @@ for (const [engine, type] of Object.entries({ chromium, webkit })) {
           page.on('requestfinished', request => pending.delete(request))
           page.on('requestfailed', request => pending.delete(request))
           page.on('pageerror', error => errors.push(error.message))
+          const otpBodies = []
           const fixtureUser = test === 'returning-google' || test === 'email-confirmed' ? { ...user, created_at: '2026-01-01T00:00:00Z' } : user
           const session = test === 'signed-out' || test === 'email-code' ? null : sessionFor(fixtureUser)
           // A new reader by email code (onboarding v3): the code is entered three minutes after it was sent.
@@ -49,7 +50,7 @@ for (const [engine, type] of Object.entries({ chromium, webkit })) {
           await page.route('**/*', async route => {
             const request = route.request(), url = new URL(request.url())
             // No real accounts, emails, API writes or providers are contacted.
-            if (url.hostname.endsWith('.supabase.co') && url.pathname.endsWith('/auth/v1/otp')) return route.fulfill({ json: {} })
+            if (url.hostname.endsWith('.supabase.co') && url.pathname.endsWith('/auth/v1/otp')) { otpBodies.push(request.postDataJSON()); return route.fulfill({ json: {} }) }
             if (url.hostname.endsWith('.supabase.co') && url.pathname.endsWith('/auth/v1/verify')) return route.fulfill({ json: sessionFor(codeUser) })
             if (url.hostname.endsWith('.supabase.co')) return route.fulfill({ json: test === 'email-code' ? null : fixtureUser })
             if (request.method() !== 'GET' || url.origin !== origin || url.pathname.startsWith('/api/')) return route.abort()
@@ -76,7 +77,9 @@ for (const [engine, type] of Object.entries({ chromium, webkit })) {
           const callback = test === 'email-confirmed' ? 'signup' : 'oauth'
           const query = test === 'signed-out' || test === 'email-code' ? '' : test === 'password-reset' ? '&mode=reset' : '&callback=' + callback
           await page.goto(origin + '/sign-in?returnTo=%2Freader%3Fbook%3Dbible%23p12' + query, { waitUntil: 'domcontentloaded' }).catch(reportNavigationFailure)
-          if (test === 'returning-google') {
+          // One step (Anders, 24 Nov 2026): a new reader goes straight back to the book as a returning one does,
+          // with no profile step and no welcome card.
+          if (test === 'returning-google' || test === 'new-google' || test === 'email-confirmed') {
             await page.waitForURL('**/reader?book=bible#p12')
             assert.equal(await page.locator('[data-auth-destination]').count(), 1)
           } else {
@@ -92,49 +95,54 @@ for (const [engine, type] of Object.entries({ chromium, webkit })) {
               console.log('AUTH_SKIP ' + JSON.stringify({ engine, size, test, reason: 'live page has no email code yet' }))
               continue
             }
+            // The reading-email line above Google (Anders, 2 Dec 2026): unticked, one line, its words toggle it.
+            // Live before a release, production may not have it yet.
+            const consentBox = page.getByRole('checkbox', { name: 'Email me about my reading and next books' })
+            const consentShown = (test === 'signed-out' || test === 'email-code') && await consentBox.count() === 1
+            if ((test === 'signed-out' || test === 'email-code') && !consentShown) {
+              assert(live, 'the sign-up consent line is missing')
+              console.log('AUTH_SKIP ' + JSON.stringify({ engine, size, test, reason: 'live page has no sign-up consent line yet' }))
+            }
+            if (test === 'signed-out' && consentShown) {
+              assert.equal(await consentBox.isChecked(), false)
+              const line = await page.locator('[data-email-optin-field]').evaluate(node => {
+                const range = document.createRange(); range.selectNodeContents(node.querySelector('span'))
+                const google = document.querySelector('[data-oauth="google"]').getBoundingClientRect()
+                return { lines: new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size, above: node.getBoundingClientRect().bottom <= google.top }
+              })
+              assert.deepEqual(line, { lines: 1, above: true })
+              await page.getByText('Email me about my reading and next books').click()
+              assert.equal(await consentBox.isChecked(), true)
+              await page.getByText('Email me about my reading and next books').click()
+              assert.equal(await consentBox.isChecked(), false)
+            }
             if (test === 'email-code') {
               // Keep your place: the Terms line for every way in, then one email field and the code.
               assert.equal(await page.locator('[data-auth-legal]:visible').count(), 1)
+              // Ticked: the new account's metadata carries the consent (supabase/migrations/20261002_privacy_consent.sql).
+              if (consentShown) await consentBox.check()
               await page.getByLabel('Email address').fill('new@example.com')
               await page.getByRole('button', { name: 'Continue with email' }).click()
               await page.waitForFunction(() => document.querySelector('#tinct-lab-sign-in')?.dataset.mode === 'code')
               assert.equal(await page.locator('[data-code-email]').innerText(), 'new@example.com')
+              if (consentShown) assert.deepEqual([otpBodies[0]?.data?.email_opt_in, otpBodies[0]?.data?.email_consent_version], [true, '2026-10-07'])
               assert.equal(await page.locator('[data-code-input]').getAttribute('autocomplete'), 'one-time-code')
               const boxes = await page.locator('.auth-code-box').evaluateAll(nodes => nodes.map(node => { const r = node.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)] }))
               assert.equal(boxes.length, 6)
               assert(boxes.every(([w, h]) => w >= 36 && h >= 44), JSON.stringify(boxes))
               await page.screenshot({ path: output + '/' + engine + '-' + size + '-code.png' })
               await page.locator('[data-code-input]').pressSequentially('123456')
-              await page.waitForFunction(() => document.querySelector('#tinct-lab-sign-in')?.dataset.mode === 'welcome')
-            }
-            const expected = test === 'signed-out' ? 'signin' : test === 'password-reset' ? 'reset' : 'welcome'
-            if (expected === 'signin') await page.screenshot({ path: output + '/' + engine + '-' + size + '-sheet.png' })
-            assert.equal(await root.getAttribute('data-mode'), expected)
-            assert.equal(await page.locator('[data-oauth="apple"]:visible').count(), 0)
-            assert.equal(await page.locator('[data-oauth="github"]:visible').count(), 0)
-            if (expected === 'signin') assert.equal(await page.getByRole('button', { name: 'Continue with Google' }).count(), 1)
-            if (expected === 'welcome') {
-              assert.equal(await page.getByRole('heading', { name: 'Welcome to Tinct.' }).count(), 1)
-              assert.equal(await page.locator('[data-auth-form]:visible').count(), 0)
-              assert.equal(await page.locator('[data-sign-out]:visible').count(), 0)
-              const box = await page.locator('.auth-card').boundingBox()
-              assert(box.x >= 0 && box.x + box.width <= width && box.y >= 60 && box.y + box.height <= height)
-              if (test === 'new-google') {
-                assert(Math.abs(box.y + box.height / 2 - (height + (size === 'phone' ? 60 : 72)) / 2) < 6)
-                const screenshot = await page.screenshot({ path: output + '/' + engine + '-' + size + '-welcome.png' })
-                if (engine === 'webkit') {
-                  console.log('REVIEW_BEGIN ' + size + '-welcome')
-                  const encoded = screenshot.toString('base64')
-                  for (let i = 0; i < encoded.length; i += 12000) console.log('REVIEW_CHUNK ' + encoded.slice(i, i + 12000))
-                  console.log('REVIEW_END')
-                }
-                await page.reload().catch(reportNavigationFailure)
-                await page.waitForFunction(() => document.querySelector('#tinct-lab-sign-in')?.dataset.ready === 'true')
-                assert.equal(await root.getAttribute('data-mode'), 'welcome')
-              }
-              await page.getByRole('button', { name: 'Continue reading', exact: true }).click()
               await page.waitForURL('**/reader?book=bible#p12')
+              assert.equal(await page.locator('[data-auth-destination]').count(), 1)
             }
+            const expected = test === 'signed-out' ? 'signin' : test === 'password-reset' ? 'reset' : null
+            if (expected === 'signin') await page.screenshot({ path: output + '/' + engine + '-' + size + '-sheet.png' })
+            if (expected) {
+              assert.equal(await root.getAttribute('data-mode'), expected)
+              assert.equal(await page.locator('[data-oauth="apple"]:visible').count(), 0)
+              assert.equal(await page.locator('[data-oauth="github"]:visible').count(), 0)
+            }
+            if (expected === 'signin') assert.equal(await page.getByRole('button', { name: 'Continue with Google' }).count(), 1)
           }
           assert.deepEqual(errors, [])
           const result = { engine, size, test, live, passed: true, assets: [...new Set(assets)] }

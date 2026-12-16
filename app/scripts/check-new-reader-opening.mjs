@@ -1,0 +1,462 @@
+#!/usr/bin/env node
+/**
+ * The new reader's book opening (owner ruling 9 Dec 2026, item 11 option A; DESIGN-RULES.md 15.1–15.3; MOTION.md
+ * M-01, M-02): from the library's shelf into the reader, on the state page server (scripts/reader-states/serve.mjs).
+ *
+ *   1. The hand-off, pixel for pixel: the motion is held (the test hold of newReader/opening/openingRun.ts), shown at
+ *      its last frame, then let go. The last frame of the overlay and the first frame of the reader alone must be the
+ *      same picture, at 1440 × 900 and 390 × 844 (2×), Light and Dark: at most 3 % of pixels differ by more than 16
+ *      levels (the board's inside is drawn in a 3D layer, where glyph edges are antialiased a little differently) and
+ *      at most 0.3 % by more than 96 (nothing moved or missing; QUESTIONS.md Q-OR1-16). The book lands where the ruling says: on the spread the title page (no cover) facing chapter 1; on the
+ *      phone the title page, its edition pills and difficulty, the front matter after it, then chapter 1 (owner ruling
+ *      10 Dec 2026: "Phone opening is missing the pages where you select edition, people and ideas etc"). Nothing is written as a place while the overlay is up. On the phone the first frame is the
+ *      shelf's cover in its place, and the cover takes the full screen, edge to edge, before it swings away (owner ruling
+ *      10 Dec 2026).
+ *      In the margin reader and Compare (owner ruling 10 Dec 2026) the book settles in onto the reader's own layout, its
+ *      bar above, the title page's sheet over the next page's, never a two-page spread; no cover motion there for now.
+ *   1c. A fresh desktop reader (no layout stored) lands with the two-page opening (owner ruling, Anders, 10 Dec 2026:
+ *      "make the standard desktop mode two page spread"); nothing is stored for it.
+ *   1d. A late reader (proposed change to rule 15.1a, 10 Dec 2026): ready over 1.5 s after the tap, the cover still opens on the
+ *      phone and the spread; ready past 4 s, the book settles in (c).
+ *   2. A book already begun opens at its place: no opening, no title page at any moment, the saved chapter on screen.
+ *   3. The switch off: the library writes no opening and the reader draws none.
+ *   4. Reduced motion: a cross-fade, no cover motion.
+ *   5. Frame timing, report only: requestAnimationFrame deltas while the board swings, in real time.
+ *
+ *   node scripts/check-new-reader-opening.mjs [--base http://127.0.0.1:3210] [--out artifacts/new-reader/opening]
+ *
+ * Exit 1 on any failed check (the timing never fails it).
+ */
+import { chromium } from '@playwright/test'
+import fs from 'node:fs'
+import path from 'node:path'
+
+const args = process.argv.slice(2)
+const option = (name, fallback) => { const at = args.indexOf(name); return at >= 0 && args[at + 1] ? args[at + 1] : fallback }
+const BASE = option('--base', 'http://127.0.0.1:3210').replace(/\/(reader|library)$/, '')
+const OUT = option('--out', 'artifacts/new-reader/opening')
+fs.mkdirSync(OUT, { recursive: true })
+const BOOK = 'frankenstein'
+const results = []
+const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`) }
+
+const browser = await chromium.launch({ headless: true, args: ['--mute-audio'], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) })
+
+/**
+ * A fresh browser profile with the new reader on, the spread chosen for the book (or, with `chosen: false`, no layout
+ * stored at all), a theme, and optionally a place.
+ */
+async function open({ view, theme = 'light', hold = null, reduced = false, switchOn = true, place = null, chosen = true, book = BOOK }) {
+  const desk = view !== 'phone'
+  const layout = !chosen ? null : view === 'margin' ? 'margin' : view === 'compare' ? 'compare' : 'two-page'
+  const context = await browser.newContext({
+    viewport: desk ? { width: 1440, height: 900 } : { width: 390, height: 844 }, deviceScaleFactor: desk ? 1 : 2,
+    hasTouch: !desk, isMobile: !desk, serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC', reducedMotion: reduced ? 'reduce' : 'no-preference',
+  })
+  await context.addInitScript(([book, theme, hold, switchOn, place, layout]) => {
+    try {
+      if (location.pathname === '/library' && !sessionStorage.getItem('check-opening')) {
+        sessionStorage.setItem('check-opening', '1')
+        if (switchOn) localStorage.setItem('tinct:new-reader', '1')
+        if (layout) localStorage.setItem('tinct:reader-desktop-layout', JSON.stringify({ [book]: layout }))
+        if (theme !== 'light') localStorage.setItem('tinct-lab-prefs', JSON.stringify({ theme, darkMode: theme === 'dark' }))
+        if (place) localStorage.setItem('tinct-lab-position', JSON.stringify(place))
+      }
+      if (location.pathname === '/reader') {
+        if (hold != null) window.__tinctOpeningHold = { readyAt: hold }
+        window.__raf = []
+        const tick = t => { window.__raf.push(t); requestAnimationFrame(tick) }
+        requestAnimationFrame(tick)
+        // Every moment the title page or the front matter is in the page (resume: never).
+        window.__titleSeen = false
+        const seen = () => { if (document.querySelector('[data-testid="nr-title-page"], [data-nr-front]')) window.__titleSeen = true }
+        new MutationObserver(seen).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-nr-front'] })
+      }
+    } catch { /* storage is optional */ }
+  }, [book, theme, hold, switchOn, place, layout])
+  const page = await context.newPage()
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, route => route.abort())
+  await page.goto(`${BASE}/library?sharedReader=1${switchOn ? '&newReader=1' : ''}`, { waitUntil: 'domcontentloaded' })
+  await page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {})
+  await page.waitForTimeout(800)
+  return { page, desk, close: () => context.close() }
+}
+/** The book's cover where the reader would tap it: the hero's, or (a returning reader's desk) any of its covers on screen. */
+async function tapHero(page, desk) {
+  const at = await page.evaluate(book => {
+    const seen = c => { const b = c.getBoundingClientRect(); return b.width > 20 && b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth && document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('button, a') === c.closest('button, a') }
+    const c = [document.querySelector('#hero-book canvas'), ...document.querySelectorAll(`canvas[data-book="${book}"]`)].find(c => c && c.dataset.book === book && seen(c))
+    const b = (c || document.querySelector('#hero-book canvas')).getBoundingClientRect()
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2, shelf: { x: b.x, y: b.y, w: b.width, h: b.height } }
+  }, BOOK)
+  if (desk) await page.mouse.click(at.x, at.y); else await page.touchscreen.tap(at.x, at.y)
+  await page.waitForURL(/\/reader/, { waitUntil: 'commit', timeout: 20000 })
+  return at.shelf
+}
+const frames = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
+const visible = (page, selector) => page.evaluate(sel => [...document.querySelectorAll(sel)].some(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' && r.bottom > 0 && r.top < innerHeight }), selector)
+const placeOf = page => page.evaluate(book => { try { return JSON.parse(localStorage.getItem('tinct-lab-position') || 'null')?.books?.[book] ?? null } catch { return null } }, BOOK)
+
+/** Fractions of pixels whose largest channel differs by more than each of `levels`, computed in a blank page's canvas. */
+async function differ(a, b, levels = [16, 96]) {
+  const blank = await browser.newPage()
+  const share = await blank.evaluate(async ([a, b, levels]) => {
+    const load = src => new Promise((resolve, reject) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = src })
+    const [ia, ib] = await Promise.all([load(a), load(b)])
+    const pixels = img => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); return x.getImageData(0, 0, c.width, c.height).data }
+    const pa = pixels(ia), pb = pixels(ib)
+    const n = levels.map(() => 0)
+    for (let i = 0; i < pa.length; i += 4) {
+      const d = Math.max(Math.abs(pa[i] - pb[i]), Math.abs(pa[i + 1] - pb[i + 1]), Math.abs(pa[i + 2] - pb[i + 2]))
+      levels.forEach((level, k) => { if (d > level) n[k]++ })
+    }
+    return n.map(count => count / (pa.length / 4))
+  }, [`data:image/png;base64,${a.toString('base64')}`, `data:image/png;base64,${b.toString('base64')}`, levels])
+  await blank.close()
+  return share
+}
+
+// 1. The hand-off, held and let go.
+for (const [view, theme] of [['desk', 'light'], ['desk', 'dark'], ['phone', 'light'], ['phone', 'dark']]) {
+  const name = `${view} ${theme}`
+  // The phone's reader is taken as ready at 400 ms, after its lift (380 ms), so the full-screen cover stands still once.
+  const { page, desk, close } = await open({ view, theme, hold: 400 })
+  try {
+    const shelf = await tapHero(page, desk)
+    await page.waitForFunction(() => window.__tinctOpeningLast?.landsAt != null || window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+    const trace = await page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
+    check(`${name}: the cover opens (not settled)`, trace.mode === 'cover' && !trace.settled && trace.landsAt != null, JSON.stringify(trace))
+    check(`${name}: the library hands over with a view transition`, trace.viewTransition === true)
+    if (trace.landsAt == null) { await close(); continue }
+    const placeDuring = await placeOf(page)
+    if (view === 'phone') {
+      // Owner ruling 10 Dec 2026 (item 11): on the phone the cover takes the full screen, edge to edge, then swings away.
+      const boxes = () => page.evaluate(() => Object.fromEntries(['ground', 'art'].map(part => {
+        const node = document.querySelector(`[data-nr-opening-${part}]`), r = node?.getBoundingClientRect()
+        return [part, r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null]
+      })))
+      const near = (a, b, tolerance) => !!a && !!b && ['x', 'y', 'w', 'h'].every(k => Math.abs(a[k] - b[k]) <= tolerance)
+      await page.evaluate(() => window.__tinctOpeningLast.control.seek(0))
+      await frames(page)
+      const first = await boxes()
+      check(`${name}: the first frame is the shelf's cover, in the same place`, near(first.art, shelf, 1) && near(first.ground, first.art, 0.5), JSON.stringify({ shelf, ...first }))
+      await page.evaluate(() => window.__tinctOpeningLast.control.seek(399))
+      await frames(page)
+      const grown = await boxes()
+      const screen = { x: 0, y: 0, w: 390, h: 844 }
+      check(`${name}: the cover takes the full screen before it swings away, its art whole (owner ruling 10 Dec 2026)`,
+        near(grown.ground, screen, 0.5) && !!grown.art && Math.abs(grown.art.w - 390) <= 0.5 && Math.abs(grown.art.h / grown.art.w - 1.5) <= 0.01, JSON.stringify(grown))
+      fs.writeFileSync(path.join(OUT, `${view}-${theme}-full-screen.png`), await page.screenshot())
+    }
+    await page.evaluate(t => window.__tinctOpeningLast.control.seek(t), trace.landsAt)
+    await frames(page)
+    const last = await page.screenshot()
+    fs.writeFileSync(path.join(OUT, `${view}-${theme}-last-frame.png`), last)
+    await page.evaluate(() => window.__tinctOpeningLast.control.land())
+    await frames(page)
+    const landed = await page.screenshot()
+    fs.writeFileSync(path.join(OUT, `${view}-${theme}-landed.png`), landed)
+    // The board's inside is the reader's own left half drawn in the turning board's 3D layer: only its glyphs' edges may be
+    // antialiased a little differently. Nothing may move or be missing (more than 96 levels: at most 0.3 % of pixels).
+    const [faint, moved] = await differ(last, landed)
+    check(`${name}: the last frame of the motion is the reader (≤ 3 % of pixels differ at all, ≤ 0.3 % by more than 96 levels)`, faint <= 0.03 && moved <= 0.003,
+      `${(faint * 100).toFixed(2)} % / ${(moved * 100).toFixed(2)} %`)
+    check(`${name}: the overlay has gone`, !(await page.evaluate(() => !!document.getElementById('nr-opening') || document.documentElement.hasAttribute('data-nr-book-opening'))))
+    if (desk) {
+      check(`${name}: lands on the title page facing chapter 1, no cover`, await visible(page, '[data-testid="nr-front-landing"] [data-testid="nr-title-page"]')
+        && await visible(page, '[data-testid="nr-chapter-head"]') && !(await visible(page, '.nr-front-cover, .nr-front img')))
+    } else {
+      // Owner ruling 10 Dec 2026: the phone lands on the title page (edition pills, difficulty), not on chapter 1.
+      // The front matter lies over the reader (chapter 1 is laid out under it), so "on screen" is what stands at the page's middle.
+      const front = () => page.evaluate(() => !!document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.nr-front.is-page'))
+      check(`${name}: lands on the title page with its edition pills, not on chapter 1 (owner ruling 10 Dec 2026)`, await visible(page, '[data-testid="nr-title-page"]') && await front())
+      // Paging forward goes through the front matter (the author, Structure, People & ideas, the introduction) into chapter 1.
+      let turns = 0
+      while (turns < 40 && await front()) {
+        await page.touchscreen.tap(360, 422)
+        await page.waitForTimeout(450)
+        turns++
+      }
+      check(`${name}: paging forward from the title page reaches chapter 1 through the front matter (${turns} turns)`, turns > 1 && !(await front()) && await visible(page, '[data-testid="nr-chapter-head"]'))
+    }
+    check(`${name}: no top bar on the landing`, !(await visible(page, '[data-testid="nr-header"]')))
+    check(`${name}: no place written while the opening was up`, placeDuring === null && (await placeOf(page)) === null, JSON.stringify(await placeOf(page)))
+  } catch (error) {
+    check(`${name}: ran`, false, String(error).slice(0, 300))
+  }
+  await close()
+}
+
+// 1b. The margin reader and Compare (owner ruling 10 Dec 2026: the reader's own layout, the front matter two pages one
+//     under the other; prototype of the owner's motion of the same day, MOTION M-02a): a stack of sheets lands on the
+//     title page's sheet, rests, and its front sheet turns over the spine with a curl, onto the title page's sheet with
+//     the next page's under it, under the reader's bar; never a spread.
+for (const [view, theme] of [['margin', 'light'], ['margin', 'dark'], ['compare', 'light']]) {
+  const name = `${view} ${theme}`
+  const { page, desk, close } = await open({ view, theme, hold: 400 })
+  try {
+    await page.context().addInitScript(() => {
+      if (location.pathname !== '/reader') return
+      window.__spreadSeen = false
+      const look = () => { if (document.querySelector('.nr-front.is-spread, [data-testid="nr-front-landing"]')) window.__spreadSeen = true }
+      new MutationObserver(look).observe(document, { subtree: true, childList: true })
+    })
+    await tapHero(page, desk)
+    await page.waitForFunction(() => window.__tinctOpeningLast?.landsAt != null || window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+    const trace = await page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
+    check(`${name}: the stack lands and its front sheet turns (not settled)`, trace.view === 'sheet' && trace.mode === 'cover' && !trace.settled && trace.landsAt != null, JSON.stringify(trace))
+    check(`${name}: the library hands over with a view transition`, trace.viewTransition === true)
+    if (trace.landsAt == null) { await close(); continue }
+    const placeDuring = await placeOf(page)
+    const box = () => page.evaluate(() => { const r = document.querySelector('[data-nr-opening-ground="sheet"]')?.getBoundingClientRect(); return r ? [r.x, r.y, r.width, r.height].map(v => Math.round(v * 10) / 10) : null })
+    const seek = async t => { await page.evaluate(t => window.__tinctOpeningLast.control.seek(t), t); await frames(page) }
+    // It lands on the title page's sheet and rests there before the turn.
+    await seek(600)
+    const resting = await box()
+    await seek(trace.swing - trace.t0 - 10)
+    const beforeTurn = await box()
+    check(`${name}: the stack rests on the title page's sheet before its front sheet turns`, !!resting && JSON.stringify(resting) === JSON.stringify(beforeTurn)
+      && Math.abs(resting[0] - 104) <= 1 && Math.abs(resting[1] - 92) <= 1, JSON.stringify({ resting, beforeTurn }))
+    // Mid-turn the sheet curls: its strips stand at different angles (the free edge leads), not one flat board.
+    await seek(trace.swing - trace.t0 + 280)
+    const widths = await page.evaluate(() => [...document.querySelectorAll('[data-nr-opening-strip]')].map(strip => strip.firstElementChild.getBoundingClientRect().width))
+    check(`${name}: mid-turn the front sheet curls`, widths.length >= 8 && Math.max(...widths) - Math.min(...widths) > 6, JSON.stringify(widths.map(w => Math.round(w))))
+    await seek(trace.landsAt)
+    const last = await page.screenshot()
+    fs.writeFileSync(path.join(OUT, `${view}-${theme}-last-frame.png`), last)
+    await page.evaluate(() => window.__tinctOpeningLast.control.land())
+    await frames(page)
+    const landed = await page.screenshot()
+    const [faint, moved] = await differ(last, landed)
+    check(`${name}: the last frame of the motion is the reader (≤ 3 % of pixels differ at all, ≤ 0.3 % by more than 96 levels)`, faint <= 0.03 && moved <= 0.003,
+      `${(faint * 100).toFixed(2)} % / ${(moved * 100).toFixed(2)} %`)
+    check(`${name}: the overlay has gone`, !(await page.evaluate(() => !!document.getElementById('nr-opening') || document.documentElement.hasAttribute('data-nr-book-opening'))))
+    const state = await page.evaluate(() => {
+      const box = el => { const r = el?.getBoundingClientRect(); return r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null }
+      const sheets = [...document.querySelectorAll('[data-front-surface="sheet"] [data-testid="nr-front-sheet"]')]
+      return { layout: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-layout'), sheets: sheets.map(s => ({ kind: s.dataset.sheet, ...box(s) })),
+        title: !!document.querySelector('[data-front-surface="sheet"] [data-testid="nr-title-page"]'), next: !!document.querySelector('[data-front-surface="sheet"] [data-testid="nr-intro-flow"]'),
+        spreadSeen: window.__spreadSeen }
+    })
+    fs.writeFileSync(path.join(OUT, `${view}-${theme}-landed.png`), await page.screenshot())
+    check(`${name}: lands in the reader's own layout (${view}), no two-page spread at any moment`, state.layout === view && state.spreadSeen === false, JSON.stringify(state))
+    check(`${name}: the title page's sheet, the next page's under it (owner ruling 10 Dec 2026)`, state.title && state.next && state.sheets.length === 2
+      && state.sheets[0].kind === 'title' && state.sheets[1].kind === 'next' && state.sheets[1].y >= state.sheets[0].y + state.sheets[0].h && Math.abs(state.sheets[1].x - state.sheets[0].x) < 1, JSON.stringify(state.sheets))
+    check(`${name}: the reader's bar stands above the front matter`, await visible(page, '[data-testid="nr-header"]'))
+    // Owner ruling 10 Dec 2026: on the front matter the bar names the section the reader is in.
+    const barChapter = await page.evaluate(() => document.querySelector('[data-testid="nr-header-chapter"]')?.textContent?.trim() ?? null)
+    check(`${name}: the bar reads "Introduction" on the front matter, not chapter 1`, barChapter === 'Introduction', JSON.stringify(barChapter))
+    check(`${name}: no place written while the opening was up`, placeDuring === null && (await placeOf(page)) === null, JSON.stringify(await placeOf(page)))
+  } catch (error) {
+    check(`${name}: ran`, false, String(error).slice(0, 300))
+  }
+  await close()
+}
+
+// 1c. A fresh desktop reader, no layout stored (owner ruling, Anders, 10 Dec 2026: "make the standard desktop mode two
+//     page spread"): the cover opens onto the spread, the title page facing chapter 1, and no layout is stored for it.
+{
+  const name = 'fresh desk light'
+  const { page, desk, close } = await open({ view: 'desk', hold: 400, chosen: false })
+  try {
+    await tapHero(page, desk)
+    await page.waitForFunction(() => window.__tinctOpeningLast?.landsAt != null || window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+    const trace = await page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
+    check(`${name}: the cover opens onto the spread (M-01), not settled`, trace.view === 'spread' && trace.mode === 'cover' && !trace.settled && trace.landsAt != null, JSON.stringify(trace))
+    if (trace.landsAt != null) {
+      await page.evaluate(t => window.__tinctOpeningLast.control.seek(t), trace.landsAt)
+      await frames(page)
+      const last = await page.screenshot()
+      await page.evaluate(() => window.__tinctOpeningLast.control.land())
+      await frames(page)
+      const landed = await page.screenshot()
+      fs.writeFileSync(path.join(OUT, 'fresh-desk-light-landed.png'), landed)
+      const [faint, moved] = await differ(last, landed)
+      check(`${name}: the last frame of the motion is the reader`, faint <= 0.03 && moved <= 0.003, `${(faint * 100).toFixed(2)} % / ${(moved * 100).toFixed(2)} %`)
+    }
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 }).catch(() => {})
+    const state = await page.evaluate(book => ({ layout: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-layout'),
+      stored: (() => { try { return JSON.parse(localStorage.getItem('tinct:reader-desktop-layout') || 'null')?.[book] ?? null } catch { return 'damaged' } })() }), BOOK)
+    check(`${name}: lands in the two-page spread, the title page facing chapter 1`, state.layout === 'spread' && await visible(page, '[data-testid="nr-front-landing"] [data-testid="nr-title-page"]')
+      && await visible(page, '[data-testid="nr-chapter-head"]'), JSON.stringify(state))
+    check(`${name}: no layout stored for a reader who never chose`, state.stored === null, JSON.stringify(state))
+  } catch (error) {
+    check(`${name}: ran`, false, String(error).slice(0, 300))
+  }
+  await close()
+}
+
+// 1d. A late reader (proposed change to rule 15.1a, 10 Dec 2026, pending the owner): once the cover motion has started,
+//     the closed book waits for the reader and the board still swings, until 4 s after the tap; a reader later still
+//     settles in (c). The reader is made late by holding back its chapter's text.
+for (const [view, delay, expect] of [['phone', 1300, 'cover'], ['desk', 1300, 'cover'], ['phone', 4100, 'settle']]) {
+  const name = expect === 'settle' ? `late reader, ${view}, its text held until ${delay} ms after the tap` : `late reader, ${view}, its text ${delay} ms late`
+  const { page, desk, close } = await open({ view })
+  try {
+    // The chapter's text is held back: by `delay` ms from its request for the cover cases; for the ceiling case until
+    // `delay` ms after the tap, so the reader is ready past 4 s but before the opening gives up (6 s).
+    let tapAt = Infinity
+    await page.context().route(/\/data\/editions-chapters\//, async route => {
+      const wait = expect === 'settle' ? Math.max(0, tapAt + delay - Date.now()) : delay
+      await new Promise(resolve => setTimeout(resolve, wait))
+      await route.continue()
+    })
+    tapAt = await page.evaluate(() => Date.now())
+    await tapHero(page, desk)
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+    const trace = await page.evaluate(() => { const t = window.__tinctOpeningLast; return { ...t, control: undefined, readyEpoch: t.ready == null ? null : performance.timeOrigin + t.ready } })
+    const readyAfter = trace.readyEpoch == null ? null : Math.round(trace.readyEpoch - tapAt)
+    if (expect === 'cover') {
+      check(`${name}: ready ${readyAfter} ms after the tap, over 1.5 s, and the cover still opens`, readyAfter > 1500 && trace.mode === 'cover' && !trace.settled && trace.swing != null,
+        JSON.stringify({ mode: trace.mode, settled: trace.settled, readyAfter }))
+    } else {
+      check(`${name}: ready ${readyAfter} ms after the tap, past the 4 s ceiling, and the book settles in (c)`, readyAfter > 4000 && trace.mode === 'settle' && /4 s/.test(trace.settled || '') && trace.swing == null,
+        JSON.stringify({ mode: trace.mode, settled: trace.settled, readyAfter }))
+    }
+    check(`${name}: the overlay has gone`, !(await page.evaluate(() => !!document.getElementById('nr-opening') || document.documentElement.hasAttribute('data-nr-book-opening'))))
+  } catch (error) {
+    check(`${name}: ran`, false, String(error).slice(0, 300))
+  }
+  await close()
+}
+
+// 2. A book already begun opens at its place: no opening, no title page.
+{
+  const now = Date.now() - 60000
+  const placeAt = { bookId: BOOK, headerBook: BOOK, chapterNumber: 3, sequentialChapter: 3, paragraphIndex: 2, wordIndex: 0, pageIndex: 0, primaryEditionKey: 'modern-en', readerMode: 'read', updatedAt: now, deviceId: 'check-device', rev: 1 }
+  const record = { books: { [BOOK]: placeAt }, finished: {}, owner: null, hidden: {}, lastSettledBookId: BOOK, lastSettledAt: now, updatedAt: now, deviceId: 'check-device' }
+  const { page, close } = await open({ view: 'desk', place: record })
+  try {
+    // A returning reader's desk: the book and its Continue.
+    await page.locator('.rt-continue:visible, #read-featured:visible').first().click({ timeout: 30000 })
+    await page.waitForURL(/\/reader/, { waitUntil: 'commit', timeout: 20000 })
+    await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-chapter') && document.querySelector('[data-testid="nr-chapter-head"], [data-testid="nr-text"]'), null, { timeout: 30000 }).catch(() => {})
+    await page.waitForTimeout(1500)
+    const state = await page.evaluate(() => ({ chapter: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-chapter'), title: window.__titleSeen, opening: !!window.__tinctOpeningLast, record: sessionStorage.getItem('tinct:opening') }))
+    check('resume: opens at the saved place (chapter 3)', state.chapter === '3', JSON.stringify(state))
+    check('resume: no opening motion and no title page at any moment', !state.opening && !state.title && !state.record, JSON.stringify(state))
+  } catch (error) {
+    check('resume: ran', false, String(error).slice(0, 300))
+  }
+  await close()
+}
+
+// 3. The switch off: no opening is written or drawn.
+{
+  const { page, desk, close } = await open({ view: 'desk', switchOn: false })
+  try {
+    await tapHero(page, desk).catch(() => {})
+    await page.waitForTimeout(1500)
+    const state = await page.evaluate(() => ({ record: sessionStorage.getItem('tinct:opening'), overlay: !!document.getElementById('nr-opening'), trace: !!window.__tinctOpeningLast, nr: document.documentElement.getAttribute('data-new-reader') }))
+    check('switch off: no opening hand-off and no overlay', !state.record && !state.overlay && !state.trace && state.nr !== '1', JSON.stringify(state))
+  } catch (error) {
+    check('switch off: ran', false, String(error).slice(0, 300))
+  }
+  await close()
+}
+
+// 4. Reduced motion: a cross-fade.
+{
+  const { page, desk, close } = await open({ view: 'desk', reduced: true })
+  try {
+    await tapHero(page, desk)
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+    const trace = await page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
+    check('reduced motion: a cross-fade, no cover motion', trace.mode === 'fade' && trace.swing == null, JSON.stringify(trace))
+    check('reduced motion: lands on the title page facing chapter 1', await visible(page, '[data-testid="nr-front-landing"]'))
+  } catch (error) {
+    check('reduced motion: ran', false, String(error).slice(0, 300))
+  }
+  await close()
+}
+
+// 6. Triage of 11 Dec 2026. Bug 14: the Bible has no landing, so the opening must leave at once instead of waiting for
+//    its 6 s give-up (OPENING_GIVE_UP_MS) on a page that was ready in under a second. And the return after a glance:
+//    a book opened from the library and left without a turn comes back on the page that was seen, not the one after it
+//    (the Bible came back at Genesis 1:9, Frankenstein a page into its letter).
+/** A book's cover on the library's shelves, scrolled into view and clicked; resolves once the reader's URL commits. */
+async function tapBook(page, book) {
+  const cover = page.locator(`canvas[data-book="${book}"]`).first()
+  await cover.scrollIntoViewIfNeeded()
+  await page.waitForTimeout(300)
+  const box = await cover.boundingBox()
+  const tappedAt = Date.now()
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await page.waitForURL(/\/reader/, { waitUntil: 'commit', timeout: 20000 })
+  return tappedAt
+}
+/** The first and last chapter word on each page in view (the title page has none). */
+const pagesInView = page => page.evaluate(() => {
+  const seen = el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && getComputedStyle(el).visibility !== 'hidden' }
+  const words = [...document.querySelectorAll('[data-testid="lab-word"]')].filter(seen)
+  const key = w => w ? { p: Number(w.dataset.paragraphIndex), w: Number(w.dataset.wordIndex) } : null
+  const left = words.filter(w => w.getBoundingClientRect().left < innerWidth / 2), right = words.filter(w => w.getBoundingClientRect().left >= innerWidth / 2)
+  return { chapter: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-chapter') ?? null, first: key(words[0]),
+    left: left.length ? [key(left[0]), key(left.at(-1))] : null, right: right.length ? [key(right[0]), key(right.at(-1))] : null }
+})
+const textOnScreen = () => !document.getElementById('nr-opening') && !document.documentElement.hasAttribute('data-nr-book-opening')
+  && document.querySelector('[data-testid="lab-root"]')?.dataset.readerReady === 'true'
+  && [...document.querySelectorAll('[data-testid="nr-text"], [data-testid="nr-chapter-head"]')].some(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 })
+for (const book of ['bible', BOOK]) {
+  const name = `${book} first opening, two-page view`
+  const { page, close } = await open({ view: 'desk', book, chosen: false })
+  try {
+    const tappedAt = await tapBook(page, book)
+    await page.waitForFunction(textOnScreen, null, { timeout: 30000, polling: 25 })
+    const shownAfter = Date.now() - tappedAt
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 }).catch(() => {})
+    const trace = await page.evaluate(() => { const t = window.__tinctOpeningLast; return t ? { mode: t.mode, ready: t.ready != null, settled: t.settled ?? null, overlayMs: t.end != null && t.t0 != null ? Math.round(t.end - t.t0) : null } : null })
+    if (book === 'bible') {
+      // The give-up is 6 s; a reader that is ready in about a second must not be hidden behind it (triage bug 14).
+      // (Under 1 s on a desktop; the bound leaves a slow runner room and still sits far below the give-up.)
+      check(`${name}: the opening leaves without waiting for its 6 s give-up; text on screen in ${shownAfter} ms (< 4000 ms)`,
+        shownAfter < 4000 && !!trace && trace.overlayMs !== null && trace.overlayMs < 4000, JSON.stringify({ shownAfter, trace }))
+    } else {
+      console.log(`  ${name}: text on screen ${shownAfter} ms after the tap (control, report only) ${JSON.stringify(trace)}`)
+    }
+    await page.waitForTimeout(2500)
+    const seen = await pagesInView(page)
+    const placeBefore = await page.evaluate(book => { try { return JSON.parse(localStorage.getItem('tinct-lab-position') || 'null')?.books?.[book] ?? null } catch { return null } }, book)
+    // Back to the library without turning a page, and the same cover again.
+    await page.goBack()
+    await page.waitForURL(/\/library/, { waitUntil: 'commit', timeout: 20000 })
+    await page.waitForFunction(() => document.documentElement.classList.contains('library-ready'), null, { timeout: 30000 }).catch(() => {})
+    await page.waitForTimeout(1200)
+    await tapBook(page, book)
+    await page.waitForFunction(textOnScreen, null, { timeout: 30000, polling: 25 })
+    await page.waitForTimeout(2500)
+    const back = await pagesInView(page)
+    const same = (a, b) => !!a && !!b && a.p === b.p && a.w === b.w
+    const firstSeen = seen.right?.[0] ?? seen.first
+    const backPages = [back.left, back.right].filter(Boolean)
+    check(`${book} glance and return: no place was written by the glance (the return comes from the reading log)`, placeBefore === null, JSON.stringify(placeBefore))
+    check(`${book} glance and return: it comes back on the page that was seen, chapter ${seen.chapter}, from ${JSON.stringify(firstSeen)}`,
+      back.chapter === seen.chapter && backPages.some(pair => same(pair[0], firstSeen)), JSON.stringify({ seen, back }))
+  } catch (error) {
+    check(`${name}: ran`, false, String(error).slice(0, 300))
+  }
+  await close()
+}
+
+// 5. Frame timing (report only): rAF deltas from the swing's start to the landing, in real time.
+for (const view of ['desk', 'phone']) {
+  const { page, desk, close } = await open({ view })
+  try {
+    await tapHero(page, desk)
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+    const timing = await page.evaluate(() => {
+      const t = window.__tinctOpeningLast
+      const span = (from, to) => { const s = window.__raf.filter(x => x >= from - 1 && x <= to + 1); const d = s.slice(1).map((x, i) => x - s[i]); return { frames: s.length, dropped: d.reduce((n, x) => n + Math.max(0, Math.round(x / (1000 / 60)) - 1), 0), max: d.length ? Math.round(Math.max(...d)) : null } }
+      return { mode: t.mode, readyAfterFirstFrame: t.ready && Math.round(t.ready - t.t0), swing: t.swing ? span(t.swing, t.end) : null, whole: span(t.t0, t.end) }
+    })
+    console.log(`  timing ${view} (report only): ${JSON.stringify(timing)}`)
+  } catch (error) {
+    console.log(`  timing ${view}: not measured (${String(error).slice(0, 120)})`)
+  }
+  await close()
+}
+
+await browser.close()
+const failed = results.filter(result => !result.ok).length
+console.log(`${results.length - failed} of ${results.length}`)
+process.exit(failed ? 1 : 0)

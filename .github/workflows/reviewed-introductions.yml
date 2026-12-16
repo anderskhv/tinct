@@ -4,6 +4,10 @@ on:
     paths:
       - 'app/public/lab/library_2/**'
       - 'app/scripts/check-reviewed-introductions.mjs'
+      - 'app/scripts/lib/liveLibraryRelease.mjs'
+      - 'app/scripts/stamp-lab-entry-tags.cjs'
+      - 'app/scripts/stamp-library-bridge-preloads.cjs'
+      - 'app/public/lab/*-activation.js'
       - 'app/src/reviewedIntroductions.test.ts'
       - 'books/wip/remaining-content-20260929/**'
       - '.github/workflows/reviewed-introductions.yml'

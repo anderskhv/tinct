@@ -12,10 +12,15 @@
  *   since (userBook/ownShelf.ts `ownReadingNow`), from this device and the
  *   account's private copies (userBook/ownSync.ts `ownShelfWithAccount`).
  * - One order: most recently read first (`mergeReadingNow`).
+ * - A book is listed only once it has been read: three page turns in it, or
+ *   reading from before that rule (continueGate.ts, Anders 10 Dec 2026).
+ *   Opening a book and closing it again lists nothing; its place still holds.
  *
  * Nothing here reads or writes storage; callers pass what they read.
  */
-import { readingList, type ReadingList, type ReadingListInput, type ReadingListRow } from './libraryRecap'
+import { catalogueBookIdForPlace, readingList, type ReadingList, type ReadingListInput, type ReadingListRow } from './libraryRecap'
+import { continueListed, type ContinueGate } from './continueGateRule'
+import { visibleToViewer } from '../readingMemory'
 
 /** The library's explicit shelf membership (libraryTwoSaved.ts): removals, with their times (0 = unknown). */
 export interface ShelfMembership {
@@ -78,18 +83,41 @@ export function removedFromFinished(
  * list shown (newest first), `finished` the Finished shelf, `inProgress` every
  * in-progress row (for resuming a removed book at its place).
  */
-export function readingNowList(input: ReadingListInput & { membership?: ShelfMembership | null }): ReadingNowList {
-  const { membership, ...rest } = input
+export function readingNowList(input: ReadingListInput & { membership?: ShelfMembership | null; continued?: ContinueGate | null }): ReadingNowList {
+  const { membership, continued, ...rest } = input
   const hidden = input.positions?.hidden ?? null
   // The hide stamp is applied below with the other removals, so the in-progress
   // rows still carry removed books' places.
   const list = readingList({ ...rest, positions: input.positions ? { ...input.positions, hidden: {} } : null })
+  const listed = continued ? readSoFar(input, continued) : () => true
   return {
-    readingNow: list.readingNow.filter(row => !takenOffReadingNow(row, membership, hidden)),
+    readingNow: list.readingNow.filter(row => !takenOffReadingNow(row, membership, hidden) && listed(row.bookId)),
     finished: list.finished.filter(row => !removedFromFinished(row, membership)),
     inProgress: list.readingNow,
     allFinished: list.finished,
   }
+}
+
+/**
+ * Whether a Tinct book has been read enough to be listed (continueGate.ts): it
+ * earned it, or one of its places (the Bible keeps one per biblical book) or
+ * reading sessions began before the gate did. Removed books' places keep
+ * counting: removal and listing are separate questions.
+ */
+function readSoFar(input: ReadingListInput, gate: ContinueGate): (bookId: string) => boolean {
+  const activity = new Map<string, { at: number[]; keys: string[] }>()
+  const of = (bookId: string) => { let entry = activity.get(bookId); if (!entry) activity.set(bookId, entry = { at: [], keys: [] }); return entry }
+  const bibleChapters = input.books.get('bible')?.chapters ?? []
+  for (const place of Object.values(input.positions?.books ?? {})) {
+    const bookId = catalogueBookIdForPlace(place, input.books, bibleChapters)
+    if (!bookId) continue
+    const entry = of(bookId)
+    entry.at.push(place.updatedAt)
+    if (place.bookId !== bookId) entry.keys.push(place.bookId)
+  }
+  const visible = visibleToViewer(input.viewer)
+  for (const session of Object.values(input.memory.sessions)) if (visible(session)) of(session.anchor.bookId).at.push(session.startedAt)
+  return bookId => continueListed(gate, bookId, activity.get(bookId)?.at, activity.get(bookId)?.keys)
 }
 
 /**

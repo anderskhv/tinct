@@ -14,10 +14,14 @@ import type { LabSource } from '../labSource'
 import { pageOfChapter, sameSpot, type MarginSpot } from './marginPreviewAnchors'
 import { marginPreviewStart, type MarginPreviewBook } from './marginPreviewModel'
 import { createMarginPlaceGate, type MarginPlaceReport } from './marginPreviewPlace'
+import { keepContinueListing, noteContinueTurn } from '../../preReader/continueGate'
 
 export interface MarginPlaceBridge {
-  /** A report from the frame. `leaving`: the page is being hidden or left (the write goes out at once). */
-  report(report: MarginPlaceReport & { screen?: number }, leaving?: boolean): void
+  /**
+   * A report from the frame. `leaving`: the page is being hidden or left (the write goes out at once). `screen`: the
+   * screen of its chapter on view; `turn`: the scroll in three quarters of a screen (Continue's page turns).
+   */
+  report(report: MarginPlaceReport & { screen?: number; turn?: number | null }, leaving?: boolean): void
   /** The frame's way to be moved to a place (another device's, newer). -> stop listening */
   listen(go: (spot: MarginSpot) => void): () => void
   /** The reader did something in the frame (a tap, key, wheel or touch): reading time counts it as this page's. */
@@ -74,6 +78,13 @@ export function useMarginPreviewPlace(model: MarginPreviewBook, userId: string |
   const listeningRef = useRef(false)
   // The reading year's place: the chapter and the screen of it on view (the margin scrolls; a page is a screen).
   const [yearPlace, setYearPlace] = useState({ chapter: sourceRef.current.chapterNumber, page: 0 })
+  // Continue lists the book after three page turns (preReader/continueGate.ts): here each three quarters of a screen
+  // the reader scrolls (the frame's `turn`), never a move they did not make (a restore, another device's place).
+  // `interactions`: the reader's actions counted at the last `open`; only moves after one of theirs are turns.
+  const continueTurnRef = useRef<{ key: string; interactions: number } | null>(null)
+  // A book read before that rule stays on Continue: its stored place, older than the rule, marks it before this
+  // visit writes a newer one.
+  const keptRef = useRef(false)
 
   const aligned = useCallback((key: string) => getBook(bookId)?.editions.find(e => e.key === key)?.aligned !== false, [bookId])
 
@@ -109,6 +120,7 @@ export function useMarginPreviewPlace(model: MarginPreviewBook, userId: string |
   const decide = useCallback((report: MarginPlaceReport, leaving: boolean) => {
     const note = gate.decide(report)
     if (!note) { if (leaving) notePlace('hide'); return }
+    if (!keptRef.current) { keptRef.current = true; keepContinueListing(bookId, readLabPositionLocal().books[bookId]?.updatedAt) }
     const source = sourceRef.current!
     const chapter = model.chapters.find(c => c.number === note.at.chapterNumber)!
     source.chapterNumber = chapter.number
@@ -117,7 +129,7 @@ export function useMarginPreviewPlace(model: MarginPreviewBook, userId: string |
     if (note.finished) markChapterFinished(note.finished)
     notePlace(note.reason, { sequentialChapter: chapter.number, paragraphIndex: note.at.paragraphIndex, wordIndex: note.at.wordIndex })
     if (leaving) notePlace('hide')
-  }, [gate, markChapterFinished, model.chapters, notePlace])
+  }, [bookId, gate, markChapterFinished, model.chapters, notePlace])
   const decideRef = useRef(decide)
   decideRef.current = decide
 
@@ -137,6 +149,16 @@ export function useMarginPreviewPlace(model: MarginPreviewBook, userId: string |
   return useMemo<MarginPlaceBridge>(() => ({
     report(report, leaving = false) {
       if (report.interactions > 0) interactedRef.current = true
+      const turnKey = Number.isInteger(report.turn) ? String(report.turn) : report.spot ? `${report.spot.page}:${Math.floor(Number(report.screen) || 0)}` : null
+      if (turnKey !== null) {
+        // An `open` (the book opened, or moved to a place it was sent to) is where the reader starts from.
+        const last = continueTurnRef.current
+        if (report.kind === 'open' || !last) continueTurnRef.current = { key: turnKey, interactions: report.interactions }
+        else if (last.key !== turnKey) {
+          if (report.interactions > last.interactions) noteContinueTurn(bookId)
+          continueTurnRef.current = { ...last, key: turnKey }
+        }
+      }
       if (report.spot) {
         shownRef.current = report.spot
         const chapter = model.chapters[report.spot.page - 1]?.number
@@ -157,5 +179,5 @@ export function useMarginPreviewPlace(model: MarginPreviewBook, userId: string |
     // The reading year hears the reader's actions on this window; the frame's are its own (a frame's events do not
     // reach the page). One plain event stands for them, on the window only.
     active() { window.dispatchEvent(new Event('pointerdown')) },
-  }), [model.chapters, notePlace])
+  }), [bookId, model.chapters, notePlace])
 }

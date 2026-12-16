@@ -1,3 +1,4 @@
+import type { ContinueGate } from './continueGateRule'
 import type { ReadingMemoryState } from '../readingMemory'
 import type { LabPositionState } from '../lab/labPosition'
 import { completedBookIdsIn } from './libraryCompletion'
@@ -32,6 +33,8 @@ export interface QuickBookRow {
   author?: string
   /** An own book's kind (`epub`, `pdf`), printed on its paper cover as My shelf prints it. */
   kind?: 'pdf' | 'epub'
+  /** A PDF's chapter at its place, when its scan names one: the new reader's Reading now prints it for the page. */
+  placeLabel?: string
   target: ContinueTarget
   lastActiveAt: number
   /**
@@ -52,6 +55,7 @@ export function ownQuickBookRows(books: ReadonlyArray<OwnShelfBook & { reading: 
     coverTone: null,
     author: book.author,
     kind: book.kind,
+    ...(book.reading.chapterName ? { placeLabel: book.reading.chapterName } : {}),
     target: {
       bookId: book.reading.bookId, editionKey: null, chapterNumber: book.reading.chapterNumber, chapterLabel: book.reading.chapterLabel,
       pageIndex: 0, paragraphIndex: 0, wordIndex: 0, paragraphCount: null, source: 'position', at: book.reading.lastActiveAt,
@@ -129,6 +133,8 @@ export function quickBookRows(input: {
   added?: QuickAddedBooks
   /** The library's shelf membership on this device (libraryTwoSaved.ts readShelfMembership). */
   membership?: ShelfMembership | null
+  /** Which books have been read enough to be listed (continueGate.ts readContinueGate). */
+  continued?: ContinueGate | null
 }): QuickBookRow[] {
   const books = withAddedBooks(input.catalogue, input.added?.entries ?? [])
   // An added book this device has no metadata for keeps the title its position
@@ -159,6 +165,7 @@ export function quickBookRows(input: {
     books: bookInfos,
     completedBookIds: input.completedBookIds,
     membership: input.membership,
+    continued: input.continued,
   }).readingNow.flatMap(row => {
     const book = catalogue.get(row.bookId)
     // A raw `pd-…` id is never a title. An added book nothing names any more

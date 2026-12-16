@@ -59,7 +59,19 @@ export const OFFERED_DANISH_EDITIONS: ReadonlySet<string> = new Set([
   'wonder-book-and-tanglewood-tales/modern-da',
   'beautiful-stories-from-shakespeare/modern-da',
   'wind-in-the-willows/modern-da',
+  // The last two of the shelf, 26 Nov 2026 (books/wip/young-readers-danish; Anders: every book on the shelf in Danish).
+  'the-secret-garden/modern-da',
+  'story-of-king-arthur-and-his-knights/modern-da',
   // End of young readers.
+  // Danish batch 2, 30 Nov 2026: published with the English book (Anders).
+  'adventures-of-sherlock-holmes/modern-da',
+  // Four Shakespeare titles, 30 Nov 2026 (books/wip/<id>; assigned by Anders).
+  'henry-iv-part-1/modern-da',
+  'richard-ii/modern-da',
+  'two-gentlemen-of-verona/modern-da',
+  'sonnets/modern-da',
+  // Danish batch 2, 30 Nov 2026 (books/wip/sense-and-sensibility; assigned by Anders).
+  'sense-and-sensibility/modern-da',
   'ivan-ilyich/modern-da',
   'werther/modern-da',
   'communist-manifesto/modern-da',
@@ -73,6 +85,17 @@ export const OFFERED_DANISH_EDITIONS: ReadonlySet<string> = new Set([
   'jekyll-and-hyde/modern-da',
   'aristotle-politics/modern-da',
   'hume-enquiry/modern-da',
+  // Danish repair, 1 Dec 2026 (books/wip/danish-repair-2026-12; assigned by Anders).
+  'macbeth/modern-da',
+  'as-you-like-it/modern-da',
+  'paradise-lost/modern-da',
+  'jerusalem/modern-da',
+  'faust-part-1/modern-da',
+  'vindication-rights-of-woman/modern-da',
+  'fear-and-trembling/modern-da',
+  // Kierkegaard's own Danish (Frygt og Bæven, 3rd ed., Reitzel 1895, 1843 orthography; Kierkegaard's
+  // footnotes are not in this text), 2 Dec 2026: Anders approved publishing it. The only Danish original offered.
+  'fear-and-trembling/original-da',
   // Recovered Danish batch 01, 18 Nov 2026 (books/wip/danish-recovered-batch-01).
   'antigone/modern-da',
   'candide/modern-da',

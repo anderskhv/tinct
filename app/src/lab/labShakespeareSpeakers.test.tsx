@@ -58,7 +58,16 @@ describe('Shakespeare speakers independent of verse metadata', () => {
     expect(verseSpeakerWords(text)).toBe(0)
     expect(presentationLineRanges(text, 0, 10)).toBeNull()
   })
-  for (const book of BOOKS.filter(book => book.author === 'William Shakespeare')) {
+  // The Sonnets (30 Nov 2026) are Shakespeare's but not a play: no speakers, and none may be found in them.
+  it('finds no speaker in the Sonnets, in any edition', () => {
+    for (const key of ['original-en', 'modern-en', 'modern-da']) {
+      const data = JSON.parse(readFileSync(`public/data/editions/sonnets-${key}.json`, 'utf8'))
+      const paragraphs: string[] = data.chapters.flatMap((chapter: { paragraphs: string[] }) => chapter.paragraphs)
+      registerShakespeareSpeakers(paragraphs)
+      expect(paragraphs.filter(text => shakespeareSpeakerWords(text)), key).toEqual([])
+    }
+  })
+  for (const book of BOOKS.filter(book => book.author === 'William Shakespeare' && book.id !== 'sonnets')) {
     for (const edition of book.editions.filter(edition => edition.language === 'en')) {
       it(`audits all paragraphs in ${book.id}/${edition.key}`, () => {
         const data = JSON.parse(readFileSync(`public/data/editions/${book.id}-${edition.key}.json`, 'utf8'))

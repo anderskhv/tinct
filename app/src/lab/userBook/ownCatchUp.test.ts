@@ -41,7 +41,6 @@ function world() {
     return handleOwnCatchUp(new Request(new URL(url, 'https://tinct.app'), init), env, ctx, {
       verifyUser: async (_env, request) => { const id = tokens[request.headers.get('authorization') ?? '']; return id ? { id } : null },
       checkRateLimit: async () => true,
-      reserveGuestSpend: async () => true,
       allowsAi: async () => true,
       fetchAnthropic: async (payload) => {
         const content = (payload.messages as Array<{ content: string }>)[0].content
@@ -167,7 +166,6 @@ describe('whole-book Summary of a long own book', () => {
           window.count++
           return true
         },
-        reserveGuestSpend: async () => true,
         allowsAi: async () => true,
         fetchAnthropic: model,
       })

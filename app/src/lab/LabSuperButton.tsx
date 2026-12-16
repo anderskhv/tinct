@@ -6,6 +6,7 @@ import {
   labTeeFrameIndexAt,
 } from './labSuperGlyph'
 import { REQUEST_DOT_CLASS } from '../social/followRequests'
+import { useReaderText } from '../i18n/useReaderCopy'
 
 export interface LabSuperButtonProps {
   open: boolean
@@ -45,9 +46,11 @@ export function LabSuperButton({
   firstView = false,
   onFirstViewEnd,
   reducedMotion = false,
-  label = 'Menu',
+  label: labelAsked,
   dot = false,
 }: LabSuperButtonProps) {
+  const t = useReaderText()
+  const label = labelAsked ?? t('menu.name')
   const frameRefs = useRef<(SVGGElement | null)[]>([])
   const shownRef = useRef(open ? LAST_FRAME : 0)
   const spinRef = useRef<HTMLSpanElement>(null)
@@ -122,7 +125,7 @@ export function LabSuperButton({
       className={classes.join(' ')}
       data-testid="lab-super"
       data-open={open ? 'true' : 'false'}
-      aria-label={dot ? `${label}, follow request waiting` : label}
+      aria-label={dot ? t('menu.followRequest', { label }) : label}
       aria-expanded={open}
       aria-haspopup="menu"
       onPointerDown={() => setPressed(true)}

@@ -103,6 +103,18 @@ export function bookScrollUnit(bookId: string, chapters: readonly LabChapter[], 
 export interface BookScrollBlock { chapterNumber: number; top: number }
 
 /**
+ * How far a landing scrolls the page: the landing word goes to the reading line (`move`, its distance below that
+ * line). Opening a chapter at its very first word (paragraph 0, word 0) never scrolls past the top of that chapter's
+ * own block, so a tall opening above the first paragraph (an own book's title, author and rule) stays in view
+ * instead of half scrolled away (Anders, 2 Dec 2026: an own EPUB opened about 70px past its title).
+ * `blockTop` is the block's top, measured like `move` from the top of the scroller.
+ */
+export function bookScrollLandingMove(move: number, anchor: { paragraphIndex: number; wordIndex: number }, blockTop: number | null): number {
+  if (anchor.paragraphIndex !== 0 || anchor.wordIndex !== 0 || blockTop === null) return move
+  return Math.min(move, blockTop)
+}
+
+/**
  * The chapter at the reading line. Blocks are in reading order with their tops in content
  * coordinates; the page break between two chapters belongs to the chapter above it, so a
  * chapter becomes current when its own first line reaches the reading line.

@@ -1,0 +1,26 @@
+{
+  "frame": "F330",
+  "checks": [
+    {"name": "new reader is on", "selector": "html", "attrs": {"data-new-reader": "1"}},
+    {"name": "theme", "selector": "[data-testid=\"lab-root\"]", "attrs": {"data-theme": "book"}},
+    {"name": "top bar", "selector": "[data-testid=\"nr-header\"]", "box": {"x": 0, "y": 0, "width": 1440, "height": 56}},
+    {"name": "book title in the top bar", "selector": "[data-testid=\"nr-header-title\"]", "text": "Field notes, 2026", "box": {"y": 17, "height": 22}},
+    {"name": "chapter in the top bar", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Preparing", "box": {"y": 17.5, "height": 21}},
+    {"name": "the sheet", "selector": "[data-testid=\"nr-sheet\"]", "box": {"x": 104, "y": 92, "width": 984, "height": 469}},
+    {"name": "no edition part in the header (an uploaded book has none, rule 4.8)", "selector": "[data-testid=\"nr-header-edition\"]", "count": 0},
+    {"name": "no ∨ while preparing (rule 4.8)", "selector": "[data-testid=\"nr-header-chapter\"]", "attrs": {"aria-haspopup": null}},
+    {"name": "the PDF", "selector": "[data-testid=\"nr-pdf-status-head\"]", "text": "your PDF · 84 pages"},
+    {"name": "three stages", "selector": "[data-testid=\"nr-pdf-stage\"]", "count": 3},
+    {"name": "stage 1", "selector": "[data-testid=\"nr-pdf-stage\"]", "index": 0, "text": "Opening the PDF…"},
+    {"name": "stage 2", "selector": "[data-testid=\"nr-pdf-stage\"]", "index": 1, "text": "Checking the text and chapters…"},
+    {"name": "stage 3", "selector": "[data-testid=\"nr-pdf-stage\"]", "index": 2, "text": "Saving your Tinct book…"},
+    {"name": "you can leave", "selector": "[data-testid=\"nr-pdf-status-note\"]", "text": "You can leave this page; the book appears on your shelf when it is ready.", "style": {"font-style": "italic", "color": "token:nr-meta"}},
+    {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
+    {"name": "the header is as high as the token says", "selector": "[data-testid=\"nr-header\"]", "style": {"height": "token:nr-header-h"}}
+  ],
+  "accept": [
+    {"rect": [96, 85, 994, 8], "reason": "rule 2.7, build/DATA.md § 2 step 3: a reader's own book takes the default cloth #3b3329 → #2d271f; the picture draws another book's cloth"},
+    {"rect": [96, 85, 9, 476], "reason": "rule 2.7, build/DATA.md § 2 step 3: a reader's own book takes the default cloth #3b3329 → #2d271f; the picture draws another book's cloth"},
+    {"rect": [560, 10, 320, 36], "reason": "rule 4.8 (erratum): the bar names the PDF and its state with no ∨, so the centred line is narrower than the picture's"}
+  ]
+}

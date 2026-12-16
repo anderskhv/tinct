@@ -300,8 +300,12 @@ html .lab.byob:not(.is-phone) .tb-chapter .tb-title{font-family:'EB Garamond',Ge
       return Math.max(0, Math.floor((s.getBoundingClientRect().top - p.sheet.getBoundingClientRect().top) / Math.max(1, s.clientHeight)));
     } catch { return 0 }
   }
+  /** Each three quarters of a screen of the scroll is a page turn for Continue (src/lab/sharedReader/screenTurns.ts), as the own-book part below counts them. */
+  function turnNow() {
+    try { const s = document.getElementById('scroll'); return s.clientHeight > 0 ? Math.floor(s.scrollTop / (s.clientHeight * 0.75)) : null } catch { return null }
+  }
   function reportPlace(kind, extra = {}) {
-    try { sync?.place?.report({ kind, spot: spotNow(), interactions, screen: screenNow(), ...extra }, document.visibilityState === 'hidden') } catch {}
+    try { sync?.place?.report({ kind, spot: spotNow(), interactions, screen: screenNow(), turn: turnNow(), ...extra }, document.visibilityState === 'hidden') } catch {}
   }
   /** Once a restore has settled (epubGoSpot's word at the top: epubHold.exact.top), or a moment for one without a word. -> its target */
   async function settled(want = null) {

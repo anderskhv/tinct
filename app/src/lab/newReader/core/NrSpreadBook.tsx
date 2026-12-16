@@ -1,0 +1,489 @@
+/**
+ * The open book of the spread (DESIGN-RULES.md 5.1, 5.2, 5.3; NEW-BEHAVIOUR.md N-02, N-03): the cloth board showing at
+ * the edges, the block of pages, two leaves with the fold lit from the left, running heads and folios. On desktop
+ * spread/Compare (not e-ink), once settled (`data-nr-settled="true"`), draws the photographed book plate on a canvas
+ * under `.nr-page` (`../realism/bookPlate.ts`, STEPS.md steps 1–7, 9) with calibrated leather covers (`covers.ts`),
+ * reading-progress stack cropping, room-tinted 3-layer outline shadow, and Dark boardless; handhelds, e-ink and the
+ * pre-settle frame keep the CSS book (`../realism/styles.css`).
+ *
+ * Step 9 (chat dock): on desktop spread/Compare, `.nr-book-plate` is portaled into a sibling `.nr-book-plate-host`
+ * inside `.lab[data-new-reader="1"]` so it never inherits `.lab-page-wrap`'s horizontal `scaleX`. During a 500 ms
+ * chat open/close slide, five strips cut from the resting canvas move/stretch by GPU transforms only, followed by one
+ * redraw in idle time swapped in the same task.
+ *
+ * It is drawn behind the page wrap's text: production's paginated passage (LabPassage) lays its two columns into the
+ * two text blocks of these leaves (styles.css), so the text, its selection and its words are production's own. Only
+ * the furniture is here. A leaf that carries a chapter head has no running head; chapter 1's left leaf is blank (no
+ * running head, no folio).
+ */
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
+import { PLATE_GEO, plateOverhangs, type LoadedPlate, type PlatePageBox } from '../realism/plateGeometry'
+import {
+  registerPlateDockController,
+  stripMoves,
+  unregisterPlateDockController,
+  type DockTransform,
+  type PlateDockController,
+} from '../realism/plateDock'
+import { NR_DOCK_EASE, NR_DOCK_MS } from './nrBookDock'
+
+export interface NrLeaf {
+  /** Nothing on the leaf: chapter 1's left page before the opening. */
+  blank?: boolean
+  runningHead?: string | null
+  folio?: string | null
+}
+
+const DESKTOP_PLATE_QUERY = '(hover: hover) and (pointer: fine)'
+const PLATE_PAD = 60
+
+/** The heavy half of the plate (canvas drawer, cover table) is its own chunk, fetched once after `data-nr-settled` (TESTS.md V3). */
+type PlateRuntime = typeof import('../realism/plateRuntime')
+let plateRuntimePromise: Promise<PlateRuntime> | null = null
+const loadPlateRuntime = (): Promise<PlateRuntime> => (plateRuntimePromise ??= import('../realism/plateRuntime'))
+
+function isDesktopPlateEligible(book: HTMLElement): { eligible: boolean; root: HTMLElement | null; dark: boolean } {
+  const root = book.closest<HTMLElement>('.lab[data-new-reader="1"]')
+  if (!root) return { eligible: false, root: null, dark: false }
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return { eligible: false, root, dark: false }
+  if (!window.matchMedia(DESKTOP_PLATE_QUERY).matches) return { eligible: false, root, dark: false }
+  if (root.dataset.eink === 'true' || document.documentElement.dataset.eink === 'true') return { eligible: false, root, dark: false }
+  if (document.documentElement.hasAttribute('data-nr-book-opening')) return { eligible: false, root, dark: false }
+  const layout = root.dataset.nrLayout
+  const inFrontSpread = !!book.closest('.nr-front.is-spread')
+  if (layout !== 'spread' && layout !== 'compare' && !inFrontSpread) return { eligible: false, root, dark: false }
+  const dark = root.dataset.theme === 'dark' || document.documentElement.dataset.theme === 'dark'
+  return { eligible: root.dataset.nrSettled === 'true', root, dark }
+}
+
+function readDrawParams(root: HTMLElement, dark: boolean, leatherCoverForBook: PlateRuntime['leatherCoverForBook']) {
+  const style = getComputedStyle(root)
+  const paper = style.getPropertyValue('--nr-paper').trim() || (dark ? '#1e1f22' : '#ede8dc')
+  const clothTop = style.getPropertyValue('--nr-cloth-top').trim() || '#3b3329'
+  const clothBottom = style.getPropertyValue('--nr-cloth-bottom').trim() || '#2d271f'
+  const leather = leatherCoverForBook(root.dataset.bookId, clothTop, clothBottom)
+  const bg = style.backgroundColor
+  const room = bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent'
+    ? bg
+    : style.getPropertyValue('--nr-room-spread').trim()
+  return { paper, coverTop: leather.top, coverBottom: leather.bottom, room }
+}
+
+export function NrSpreadBook({ left, right, progress = 0, motion }: {
+  left: NrLeaf
+  right: NrLeaf
+  /** How far into the book, 0…1 (bookStackProgress): the left stack is the pages read, the right the pages to come. */
+  progress?: number
+  /** How the pages change (S7b, rule 17.3): "fade" under reduced motion, "none" in e-ink; absent for the turn. */
+  motion?: 'fade' | 'none'
+}) {
+  const bookRef = useRef<HTMLDivElement | null>(null)
+  const hostRef = useRef<HTMLDivElement | null>(null)
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const [plateRoot, setPlateRoot] = useState<HTMLElement | null>(null)
+
+  const lastDrawKeyRef = useRef<string>('')
+  const loadedPlateRef = useRef<LoadedPlate | null>(null)
+  const plateRuntimeRef = useRef<PlateRuntime | null>(null)
+  const progressRef = useRef<number>(progress)
+  progressRef.current = progress
+  const turnGuardUntilRef = useRef<number>(0)
+
+  // Step 9 dock state kept in refs so page turns / progress updates never tear down an active dock.
+  const targetDockRef = useRef<DockTransform>({ s: 1, dx: 0 })
+  const drawnDockRef = useRef<DockTransform>({ s: 1, dx: 0 })
+  const dockAnimatingRef = useRef<boolean>(false)
+  const activeStripsRef = useRef<HTMLCanvasElement[]>([])
+
+  const progressStep = Math.round(Math.max(0, Math.min(1, progress)) * 50)
+
+  // Portal the plate canvas out of `.lab-page-wrap` into `.lab[data-new-reader="1"]` (sibling layer, z-index 1)
+  // so the photographed book never inherits the chat dock's horizontal scaleX. Title-page spreads (.nr-front.is-spread)
+  // keep the canvas inside .nr-book.
+  useLayoutEffect(() => {
+    const book = bookRef.current
+    if (!book || book.closest('.nr-front.is-spread')) return
+    const root = book.closest<HTMLElement>('.lab[data-new-reader="1"]')
+    if (root) setPlateRoot(root)
+  }, [])
+
+  // Publish exact left/right leather board overhangs synchronously before first paint (zero post-settle CLS) so
+  // `.lab-page-prev` and `.lab-page-next` sit flush with the book's outer leather edge at every reading progress.
+  useLayoutEffect(() => {
+    const book = bookRef.current
+    if (!book) return
+    const root = book.closest<HTMLElement>('.lab[data-new-reader="1"]')
+    if (!root) return
+    const bw = book.clientWidth
+    const bh = book.clientHeight
+    if (bw <= 0 || bh <= 0) return
+    const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1
+    const overhangs = plateOverhangs({ geo: PLATE_GEO }, { x: PLATE_PAD, y: PLATE_PAD, w: bw, h: bh }, { progress: progressRef.current, dpr })
+    const leftPx = `${Math.round(overhangs.left)}px`
+    const rightPx = `${Math.round(overhangs.right)}px`
+    if (root.style.getPropertyValue('--nr-plate-left-overhang') !== leftPx) {
+      root.style.setProperty('--nr-plate-left-overhang', leftPx)
+    }
+    if (root.style.getPropertyValue('--nr-plate-right-overhang') !== rightPx) {
+      root.style.setProperty('--nr-plate-right-overhang', rightPx)
+    }
+  }, [progressStep])
+
+  // Compute the untransformed page box in canvas CSS coordinates for a given dock transform (s, dx).
+  const pageBoxAt = (s: number, dx: number): PlatePageBox | null => {
+    const book = bookRef.current
+    if (!book) return null
+    if (plateRoot) {
+      const wrap = book.closest<HTMLElement>('.lab-page-wrap[data-nr-surface]')
+      const bw = wrap ? wrap.offsetWidth : book.clientWidth
+      const bh = wrap ? wrap.offsetHeight : book.clientHeight
+      if (bw <= 0 || bh <= 0) return null
+      const x = (wrap ? wrap.offsetLeft : 0) + dx
+      const y = wrap ? wrap.offsetTop : 0
+      return { x, y, w: bw * s, h: bh }
+    }
+    const bw = book.clientWidth
+    const bh = book.clientHeight
+    if (bw <= 0 || bh <= 0) return null
+    return { x: PLATE_PAD + dx, y: PLATE_PAD, w: bw * s, h: bh }
+  }
+
+  // Synchronous draw helper using an already-loaded plate (used by both paintNow and the Step 9 idle swap).
+  const drawAtSync = (plate: LoadedPlate, dock: DockTransform, force = false): boolean => {
+    const book = bookRef.current
+    const canvas = canvasRef.current
+    if (!book || !canvas) return false
+    const rt = plateRuntimeRef.current
+    if (!rt) return false
+    const check = isDesktopPlateEligible(book)
+    if (!check.eligible || !check.root) return false
+    const box = pageBoxAt(dock.s, dock.dx)
+    if (!box) return false
+    const { paper, coverTop, coverBottom, room } = readDrawParams(check.root, check.dark, rt.leatherCoverForBook)
+    const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1
+    const step = Math.round(Math.max(0, Math.min(1, progressRef.current)) * 50)
+    const sKey = dock.s.toFixed(4)
+    const dxKey = dock.dx.toFixed(1)
+    const key = `${box.x.toFixed(1)},${box.y.toFixed(1)},${box.w.toFixed(1)}x${box.h.toFixed(1)}@${dpr}|${paper}|${coverTop}|${coverBottom}|${room}|${check.dark ? 0 : 1}|${step}|${sKey},${dxKey}`
+    if (!force && book.dataset.nrPlate === 'ready' && lastDrawKeyRef.current === key) return false
+    book.dataset.nrPlate = 'ready'
+    if (hostRef.current) hostRef.current.dataset.nrPlate = 'ready'
+    rt.drawBookPlate(canvas, plate, {
+      pageBox: box,
+      paper,
+      coverTop,
+      coverBottom,
+      progress: progressRef.current,
+      drawBoard: !check.dark,
+      shadowReach: rt.computeShadowReach(plate.geo, box.h),
+      room,
+      dpr,
+    })
+    lastDrawKeyRef.current = key
+    drawnDockRef.current = { ...dock }
+    return true
+  }
+
+  // Register the Step 9 five-strip dock controller on the reader root (stable across page turns).
+  useEffect(() => {
+    if (!plateRoot) return
+    let disposed = false
+    let idleHandle: number | null = null
+    let endTimer: number | null = null
+    let cleanupEndListener: (() => void) | null = null
+
+    const cancelPendingDock = () => {
+      if (idleHandle !== null) {
+        if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleHandle)
+        else window.clearTimeout(idleHandle)
+        idleHandle = null
+      }
+      if (endTimer !== null) {
+        window.clearTimeout(endTimer)
+        endTimer = null
+      }
+      cleanupEndListener?.()
+      cleanupEndListener = null
+      for (const s of activeStripsRef.current) s.remove()
+      activeStripsRef.current = []
+    }
+
+    const controller: PlateDockController = {
+      redrawImmediate(to: DockTransform) {
+        cancelPendingDock()
+        targetDockRef.current = { ...to }
+        dockAnimatingRef.current = false
+        const canvas = canvasRef.current
+        if (canvas) canvas.style.visibility = ''
+        if (loadedPlateRef.current) drawAtSync(loadedPlateRef.current, to, true)
+      },
+      animateDock(to: DockTransform, reduced: boolean) {
+        cancelPendingDock()
+        const from = { ...drawnDockRef.current }
+        targetDockRef.current = { ...to }
+        const canvas = canvasRef.current
+        const host = hostRef.current
+        const book = bookRef.current
+        const plate = loadedPlateRef.current
+        if (
+          reduced ||
+          !canvas ||
+          !host ||
+          !book ||
+          !plate ||
+          book.dataset.nrPlate !== 'ready' ||
+          canvas.width <= 0 ||
+          canvas.clientWidth <= 0
+        ) {
+          dockAnimatingRef.current = false
+          if (canvas) canvas.style.visibility = ''
+          if (plate) drawAtSync(plate, to, true)
+          return
+        }
+        const fromBox = pageBoxAt(from.s, from.dx)
+        const toBox = pageBoxAt(to.s, to.dx)
+        if (!fromBox || !toBox) {
+          dockAnimatingRef.current = false
+          canvas.style.visibility = ''
+          drawAtSync(plate, to, true)
+          return
+        }
+        const ratio = canvas.width / canvas.clientWidth
+        const moves = stripMoves(plate, fromBox, toBox, canvas.clientWidth, { progress: progressRef.current, dpr: ratio })
+        const strips: HTMLCanvasElement[] = []
+        const [, gy0, , gy1] = plate.geo.pages
+        const k = fromBox.h / (gy1 - gy0)
+        const y0 = Math.ceil((fromBox.y - gy0 * k) * ratio) + 1
+        const y1 = Math.floor((fromBox.y + fromBox.h + (plate.geo.size[1] - gy1) * k) * ratio) - 1
+        const ov = Math.round(2 * ratio)
+
+        moves.forEach(([x0, x1], i) => {
+          const strip = document.createElement('canvas')
+          strip.className = 'nr-plate-strip'
+          strip.width = Math.max(1, Math.round((x1 - x0) * ratio))
+          strip.height = canvas.height
+          const sx = strip.getContext('2d')
+          if (sx) {
+            sx.imageSmoothingEnabled = true
+            sx.imageSmoothingQuality = 'high'
+            sx.drawImage(canvas, Math.round(x0 * ratio), 0, strip.width, canvas.height, 0, 0, strip.width, canvas.height)
+            if (i % 2 === 1) {
+              // Keep the 2 px overlap only where the book is opaque: in the shadow above/below it, overlapping
+              // strips would paint the see-through shadow twice and draw a dark tick (dock.js).
+              for (const ox of [0, strip.width - ov]) {
+                if (y0 > 0) sx.clearRect(ox, 0, ov, y0)
+                if (canvas.height > y1) sx.clearRect(ox, y1, ov, canvas.height - y1)
+              }
+            }
+          }
+          strip.style.left = `${x0}px`
+          strip.style.width = `${x1 - x0}px`
+          strip.style.transformOrigin = '0 0'
+          strip.style.zIndex = i % 2 === 1 ? '0' : '1'
+          host.append(strip)
+          strips.push(strip)
+        })
+        activeStripsRef.current = strips
+        canvas.style.visibility = 'hidden'
+        dockAnimatingRef.current = true
+
+        // Commit start geometry before enabling CSS transitions so all 5 strips run on the compositor.
+        void strips[0].getBoundingClientRect()
+        const transition = `transform ${NR_DOCK_MS}ms ${NR_DOCK_EASE}`
+        moves.forEach(([x0, x1, y0Dst, y1Dst], i) => {
+          const span = x1 - x0
+          const scaleX = span > 0 ? (y1Dst - y0Dst) / span : 1
+          strips[i].style.transition = transition
+          strips[i].style.transform = `translateX(${y0Dst - x0}px) scaleX(${scaleX})`
+        })
+
+        let finished = false
+        const settle = () => {
+          if (finished || disposed) return
+          finished = true
+          cleanupEndListener?.()
+          cleanupEndListener = null
+          if (endTimer !== null) { window.clearTimeout(endTimer); endTimer = null }
+          const runSwap = () => {
+            idleHandle = null
+            if (disposed) return
+            if (targetDockRef.current.s !== to.s || targetDockRef.current.dx !== to.dx) return
+            const p = loadedPlateRef.current
+            if (p) drawAtSync(p, to, true)
+            if (canvasRef.current) canvasRef.current.style.visibility = ''
+            for (const s of activeStripsRef.current) s.remove()
+            activeStripsRef.current = []
+            dockAnimatingRef.current = false
+          }
+          if (typeof window.requestIdleCallback === 'function') {
+            idleHandle = window.requestIdleCallback(runSwap, { timeout: 300 })
+          } else {
+            idleHandle = window.setTimeout(runSwap, 120)
+          }
+        }
+
+        const wrap = book.closest<HTMLElement>('.lab-page-wrap[data-nr-surface]')
+        if (wrap) {
+          const onEnd = (e: TransitionEvent) => {
+            if (e.target !== wrap) return
+            if (e.propertyName !== 'translate' && e.propertyName !== 'scale' && e.propertyName !== 'transform') return
+            settle()
+          }
+          wrap.addEventListener('transitionend', onEnd)
+          cleanupEndListener = () => wrap.removeEventListener('transitionend', onEnd)
+        }
+        endTimer = window.setTimeout(settle, NR_DOCK_MS + 80)
+      },
+    }
+
+    registerPlateDockController(plateRoot, controller)
+    return () => {
+      disposed = true
+      cancelPendingDock()
+      unregisterPlateDockController(plateRoot, controller)
+    }
+  }, [plateRoot])
+
+  useEffect(() => {
+    const book = bookRef.current
+    const canvas = canvasRef.current
+    if (!book || !canvas) return
+    let cancelled = false
+    let rafId: number | null = null
+    let postOpeningTimer: number | null = null
+    let progressTimer: number | null = null
+    let sawOpening = document.documentElement.hasAttribute('data-nr-book-opening')
+
+    const clearPlate = () => {
+      delete book.dataset.nrPlate
+      if (hostRef.current) delete hostRef.current.dataset.nrPlate
+      lastDrawKeyRef.current = ''
+      const ctx = canvas.getContext?.('2d')
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height)
+    }
+
+    const paintNow = async () => {
+      if (dockAnimatingRef.current) return
+      const { eligible, root, dark } = isDesktopPlateEligible(book)
+      if (!eligible || !root) { clearPlate(); return }
+      const w = book.clientWidth
+      const h = book.clientHeight
+      if (w <= 0 || h <= 0) return
+      const drawBoard = !dark
+      try {
+        const rt = await loadPlateRuntime()
+        plateRuntimeRef.current = rt
+        const plate = await rt.loadBookPlate(drawBoard)
+        if (cancelled || dockAnimatingRef.current) return
+        loadedPlateRef.current = plate
+        const check = isDesktopPlateEligible(book)
+        if (!check.eligible || !check.root) { clearPlate(); return }
+        drawAtSync(plate, targetDockRef.current)
+      } catch {
+        if (!cancelled) clearPlate()
+      }
+    }
+
+    const isTurning = () => {
+      if (typeof performance !== 'undefined' && performance.now() < turnGuardUntilRef.current) return true
+      return !!book.closest('.lab-page-wrap')?.querySelector('.nr-leaf-layer .nr-leaf')
+    }
+
+    const deferAfterTurn = (delayMs: number) => {
+      if (progressTimer !== null) window.clearTimeout(progressTimer)
+      progressTimer = window.setTimeout(() => {
+        progressTimer = null
+        if (!cancelled) schedule()
+      }, Math.max(50, Math.round(delayMs)))
+    }
+
+    const schedule = () => {
+      if (dockAnimatingRef.current) return
+      const openingNow = document.documentElement.hasAttribute('data-nr-book-opening')
+      if (openingNow) {
+        sawOpening = true
+        if (postOpeningTimer !== null) { window.clearTimeout(postOpeningTimer); postOpeningTimer = null }
+        clearPlate()
+        return
+      }
+      if (sawOpening) {
+        sawOpening = false
+        if (postOpeningTimer !== null) window.clearTimeout(postOpeningTimer)
+        postOpeningTimer = window.setTimeout(() => {
+          postOpeningTimer = null
+          if (!cancelled) schedule()
+        }, 180)
+        return
+      }
+      if (postOpeningTimer !== null) return
+      // Never redraw the full-viewport plate while a 600 ms page turn is in flight.
+      if (book.dataset.nrPlate === 'ready' && isTurning()) {
+        const remaining = typeof performance !== 'undefined' ? turnGuardUntilRef.current - performance.now() : 650
+        deferAfterTurn(remaining > 0 ? remaining : 200)
+        return
+      }
+      if (rafId !== null) return
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null
+        if (dockAnimatingRef.current) return
+        if (book.dataset.nrPlate === 'ready' && isTurning()) {
+          deferAfterTurn(200)
+          return
+        }
+        void paintNow()
+      })
+    }
+
+    if (book.dataset.nrPlate === 'ready') {
+      if (typeof performance !== 'undefined') turnGuardUntilRef.current = Math.max(turnGuardUntilRef.current, performance.now() + 650)
+      deferAfterTurn(650)
+    } else {
+      schedule()
+    }
+
+    const root = book.closest<HTMLElement>('.lab[data-new-reader="1"]')
+    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(schedule) : null
+    if (mo) {
+      if (root) mo.observe(root, { attributes: true, attributeFilter: ['data-nr-settled', 'data-theme', 'data-eink', 'data-nr-layout', 'data-book-id', 'style'] })
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-eink', 'data-nr-book-opening', 'style'] })
+    }
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null
+    if (ro) ro.observe(book)
+
+    return () => {
+      cancelled = true
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
+      if (postOpeningTimer !== null) window.clearTimeout(postOpeningTimer)
+      if (progressTimer !== null) window.clearTimeout(progressTimer)
+      mo?.disconnect()
+      ro?.disconnect()
+    }
+  }, [progressStep, plateRoot])
+
+  const plateCanvas = (
+    <canvas ref={canvasRef} className="nr-book-plate" data-testid="nr-book-plate" aria-hidden="true" />
+  )
+
+  return <div ref={bookRef} className="nr-book" data-testid="nr-book" data-motion={motion} aria-hidden="true"
+    style={{ '--nr-book-progress': String(progress) } as CSSProperties}>
+    {plateRoot
+      ? createPortal(
+        <div ref={hostRef} className="nr-book-plate-host" aria-hidden="true">{plateCanvas}</div>,
+        plateRoot,
+      )
+      : plateCanvas}
+    <div className="nr-cloth" />
+    <div className="nr-block" />
+    <div className={`nr-page is-left${left.blank ? ' is-blank' : ''}`} data-testid="nr-page-left">
+      <div className="nr-page-shade" />
+      {!left.blank && left.runningHead && <div className="nr-running-head" data-testid="nr-running-head-left">{left.runningHead}</div>}
+      {!left.blank && left.folio && <div className="nr-folio" data-testid="nr-folio-left">{left.folio}</div>}
+    </div>
+    <div className={`nr-page is-right${right.blank ? ' is-blank' : ''}`} data-testid="nr-page-right">
+      <div className="nr-page-shade" />
+      {!right.blank && right.runningHead && <div className="nr-running-head" data-testid="nr-running-head-right">{right.runningHead}</div>}
+      {!right.blank && right.folio && <div className="nr-folio" data-testid="nr-folio-right">{right.folio}</div>}
+    </div>
+  </div>
+}

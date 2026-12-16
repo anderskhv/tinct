@@ -82,7 +82,14 @@ export interface CrossEditionProjector {
   highlight: (mark: LabHighlight, editionKey: string, source: ChapterText, target: ChapterText) => LabHighlight | null
 }
 
-export function createCrossEditionProjector(bookId: string, editions?: EditionList): CrossEditionProjector {
+/**
+ * A reader's own refinement of a projected passage (the new reader narrows a paragraph-wide fallback to its clause,
+ * newReader/editions/crossClause.ts): given the stored range, the projected one and both chapter texts. Absent, the
+ * projection stands as production makes it.
+ */
+export type CrossEditionRefine = (original: Range, moved: Range, source: ChapterText, target: ChapterText) => Range
+
+export function createCrossEditionProjector(bookId: string, editions?: EditionList, refine?: CrossEditionRefine): CrossEditionProjector {
   // As the one-chapter reader's highlights: the paragraph fallback only between editions marked aligned.
   const aligned = (a: string, b: string) => [a, b].every(key => editionsOf(bookId, editions).find(edition => edition.key === key)?.aligned === true)
   const cards = new Map<string, CacheEntry<ChatConversation>>()
@@ -97,7 +104,9 @@ export function createCrossEditionProjector(bookId: string, editions?: EditionLi
   const project = (range: Range, from: string, to: string, source: ChapterText, target: ChapterText): Range | null => {
     const probe = { id: 'probe', chapterNumber: 0, color: 'gold', ...range } as LabHighlight
     const moved = projectHighlight(probe, [...source], [...target], aligned(from, to))
-    return moved ? { paragraphIndex: moved.paragraphIndex, fromWord: moved.fromWord, endParagraphIndex: moved.endParagraphIndex, toWord: moved.toWord } : null
+    if (!moved) return null
+    const out = { paragraphIndex: moved.paragraphIndex, fromWord: moved.fromWord, endParagraphIndex: moved.endParagraphIndex, toWord: moved.toWord }
+    return refine ? refine({ paragraphIndex: range.paragraphIndex, fromWord: range.fromWord, endParagraphIndex: range.endParagraphIndex, toWord: range.toWord }, out, source, target) : out
   }
   return {
     card: (item, anchor, editionKey, source, target) => cached(cards, `${editionKey}|${item.id}`, item, source, target, () => {
@@ -165,6 +174,8 @@ export function useCrossEditionMarks(input: {
   target: (chapterNumber: number) => ChapterText | undefined
   /** Changes whenever `target` would answer differently. */
   targetKey: unknown
+  /** The reader's refinement of each projected passage (createCrossEditionProjector); keep it stable across renders. */
+  refine?: CrossEditionRefine
 }): CrossEditionMarks {
   const { bookId, editionKey } = input
   const editionsKey = (input.editions ?? []).map(edition => `${edition.key}:${edition.aligned}`).join(',')
@@ -210,7 +221,8 @@ export function useCrossEditionMarks(input: {
   // `target` answers through `targetKey`.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, neededKey, scope, texts, input.targetKey])
-  const projector = useMemo(() => createCrossEditionProjector(bookId, editions), [bookId, editions])
+  const refine = input.refine
+  const projector = useMemo(() => createCrossEditionProjector(bookId, editions, refine), [bookId, editions, refine])
   const previous = useRef<CrossEditionMarks>(EMPTY)
   return useMemo(() => {
     if (!enabled || !needed.length || !texts) return previous.current = EMPTY

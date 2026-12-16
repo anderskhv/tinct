@@ -71,21 +71,34 @@ export const LAB_COPY = {
   askUnavailable: 'Chat is unavailable right now.',
   /** A daily ceiling or a provider limit was reached; reading is unaffected. */
   aiResting: 'AI is resting — try again later.',
+  /** The signed-out daily AI ceiling is spent (503 ai_resting, cause guest_ceiling); shown with a sign-in link. */
+  guestAiUsedUp: 'Free AI for guests is used up for today. Sign in to keep going.',
   offlineCast: 'You can read this introduction now. Chat needs a connection.',
   markAction: 'Keep this passage',
   labNote: 'Private lab for the new reading chrome.',
-  accountEyebrow: 'Free account',
   accountTitle: 'Create a free account to keep using AI',
   accountTitleAudio: 'Create a free account to keep listening',
   /** After a signed-out guest's Talk trial (one a day, two minutes). */
   accountTitleTalk: 'Create a free account to keep talking',
   accountBody: 'Keep asking, and use all of Tinct’s AI features. Your first month of AI is free. You can also keep reading without an account.',
-  accountBodyAudio: 'Listen on, and use all of Tinct’s AI features. Your first month of AI is free. You can also keep reading without an account.',
+  accountBodyAudio: 'Listen on, and use all of Tinct’s AI features. Your first month of Premium is free, no card. You can also keep reading without an account.',
   accountKeepReading: 'Keep reading',
   accountCreate: 'Create free account',
   accountSignIn: 'Sign in',
   accountDismiss: 'Not now',
-  secondBookNudge: 'Keep your place across books: ',
-  secondBookNudgeLink: 'create a free account',
-  secondBookNudgeDismiss: 'Dismiss',
+  /**
+   * The save-your-place box at a signed-out reader's chapter end (labSavePlace.ts); {book} is the book's title. The
+   * incentive is the sign-in sheet's offer (signInEntry.ts SIGN_IN_FREE_LINE, "Your first month of Premium is free, no
+   * card."; Premium adds the companion, Talk and audio, about.html), which every new account gets (the 30-day trial,
+   * worker/lib/aiAllowance.ts TRIAL_DAYS). Keep the first-chapter line the longest: it is the phone's reserved room
+   * (LabSavePlaceRoom).
+   */
+  savePlaceFirstChapter: 'You finished your first chapter of {book}. Keep your place on every device and try the AI companion and audio free for a month: ',
+  /** {n} is the chapters of this book finished on this device (two or more). */
+  savePlaceChapters: "You've read {n} chapters of {book}. Keep your place on every device and try the AI companion and audio free for a month: ",
+  savePlaceLink: 'create a free account',
+  /** The welcome-back box, on a later day than the device's previous reading session. */
+  savePlaceWelcomeBack: "Welcome back. You're where you left off on this device. ",
+  savePlaceWelcomeBackLink: 'Create a free account',
+  savePlaceWelcomeBackTail: ' to keep your place everywhere and try the AI companion and audio free for a month.',
 } as const

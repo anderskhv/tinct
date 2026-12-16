@@ -53,14 +53,22 @@ export function bookCategory(book) {
     || categories.find(category => category.id === form)?.label || '';
 }
 
-/** DOM text nodes keep catalogue text safe in both library layouts. */
-export function renderBookMetadata(element, book, { compact = false, percent = null } = {}) {
+/**
+ * DOM text nodes keep catalogue text safe in both library layouts.
+ * `title` writes the book's title and author first, for a cover that stands alone on a shelf row: several
+ * covers cannot be read at that size (Anders, 27 Nov 2026). No caption carries the all-caps category label
+ * any more ("FICTION"; Anders, 27 Nov 2026): the year and the reading time are what it says.
+ */
+export function renderBookMetadata(element, book, { compact = false, percent = null, title = false } = {}) {
   element.replaceChildren();
-  const category = bookCategory(book);
-  if (category) {
-    const label = document.createElement('span');
-    label.className = 'metadata-category'; label.textContent = category;
-    element.append(label);
+  if (title) {
+    for (const [className, text] of [['metadata-title', book?.title], ['metadata-author', book?.author]]) {
+      const value = String(text ?? '').trim();
+      if (!value) continue;
+      const line = document.createElement('span');
+      line.className = className; line.textContent = value;
+      element.append(line);
+    }
   }
   const details = document.createElement('span');
   details.className = 'metadata-details';

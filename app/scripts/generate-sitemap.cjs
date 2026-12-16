@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * generate-sitemap.cjs — regenerates app/public/sitemap.xml from the book
- * registry and on-disk SEO pages.
+ * generate-sitemap.cjs — regenerates app/public/sitemap.xml (a sitemap index) and its four child
+ * sitemaps (sitemap-core, -priority, -chapters and -nudansk.xml) from the book registry and on-disk SEO pages.
  *
  * Sources of truth:
  *   - app/src/data/bookRegistry.ts → public book list (BOOKS array)
  *   - app/public/read/{bookId}/    → which books have static SEO pages
  *   - app/public/data/editions/{bookId}-modern-en.json → chapter count
  *
- * The sitemap lists only real pages: /, /about, /credits, /story, /privacy, /terms, /copyright,
+ * The sitemap lists only real pages: /, /about, /credits, /byob, /privacy, /terms, /copyright,
  * /read/, one /read/{bookId} per public book, the scene pages the build wrote
  * (/read/{bookId}/{scene}, scripts/seo/build-scene-pages.mjs, which runs first), the chapter pages of
  * the indexable books and the shelf hubs that list one (scripts/seo/build-chapter-pages.mjs). Each
@@ -24,12 +24,13 @@
 
 const fs = require('fs')
 const path = require('path')
+const { SITEMAP_CHILDREN, SITEMAP_INDEX } = require('./lib/sitemapFiles.cjs')
 
 const APP_DIR = path.resolve(__dirname, '..')
 const REGISTRY = path.join(APP_DIR, 'src/data/bookRegistry.ts')
 const EDITIONS_DIR = path.join(APP_DIR, 'public/data/editions')
 const READ_DIR = path.join(APP_DIR, 'public/read')
-const OUT_SITEMAP = path.join(APP_DIR, 'public/sitemap.xml')
+const OUT_DIR = path.join(APP_DIR, 'public')
 const OUT_META = path.join(APP_DIR, 'src/data/bookMetaGenerated.ts')
 
 const ORIGIN = 'https://tinct.app'
@@ -37,7 +38,7 @@ const BUILD_DATE = new Date().toISOString().slice(0, 10)
 const SEO_EXCERPT_WORDS = 1200
 const MAX_META_TITLE_CHARS = 60
 const MAX_META_DESCRIPTION_CHARS = 155
-const DEFAULT_OG_IMAGE = `${ORIGIN}/og-image-v3.jpg`
+const DEFAULT_OG_IMAGE = `${ORIGIN}/og-image-v4.jpg`
 // Hand-set meta for a book, used before the generated text. The Odyssey's stale hand-tuned title, which
 // promised an AI companion and an audiobook, was removed (16 Nov 2026): it is titled like every other book,
 // and its description names only the editions.
@@ -65,7 +66,9 @@ function loadPublicBooks() {
     const description = pickString(body, 'description')
     // Contemporary books with no Modern English edition (Book.noModernEdition).
     const noModernEdition = /\bnoModernEdition:\s*true\b/.test(body)
-    if (id) constToBook.set(constName, { id, title, author, description, noModernEdition })
+    // Countries the book is not served in (Book.restrictedCountries; the Worker answers 451 there).
+    const restrictedCountries = (body.match(/\brestrictedCountries:\s*\[([^\]]*)\]/)?.[1].match(/[A-Za-z]{2}/g) || []).map(code => code.toUpperCase())
+    if (id) constToBook.set(constName, { id, title, author, description, noModernEdition, restrictedCountries })
   }
 
   // The BOOKS array is the public list. Only include those — local-only
@@ -228,6 +231,28 @@ function loadChapterManifest() {
 function chapterPagesOf(bookId) {
   return loadChapterManifest().books[bookId] || null
 }
+
+// The Danish pages (/nudansk/{slug}, src/seo/danishPages.ts), written by build-chapter-pages.mjs before this runs.
+const DANISH_MANIFEST = path.join(APP_DIR, 'src/data/danishPages.generated.json')
+const DANISH_PACK_DIR = path.join(APP_DIR, 'public/seo/da-packs')
+let danishManifest = null
+function loadDanishManifest() {
+  if (!danishManifest) {
+    try { danishManifest = JSON.parse(fs.readFileSync(DANISH_MANIFEST, 'utf8')) } catch { danishManifest = {} }
+    danishManifest.books ||= {}
+  }
+  return danishManifest
+}
+/** A book's Danish pages: { slug, kind, english, chapters, packs, indexable, units? }, or null. */
+function danishPagesOf(bookId) {
+  return loadDanishManifest().books[bookId] || null
+}
+/** The language pair on a book's English page (the library page, book.html): en, da and x-default. */
+function danishAlternates(bookId) {
+  const danish = danishPagesOf(bookId)
+  if (!danish) return ''
+  return `<link rel="alternate" hreflang="en" href="${ORIGIN}/read/${bookId}">\n  <link rel="alternate" hreflang="da" href="${ORIGIN}/nudansk/${danish.slug}">\n  <link rel="alternate" hreflang="x-default" href="${ORIGIN}/read/${bookId}">\n  `
+}
 let editionNotes = null
 /** The book's edition note (HTML, Anders's exact wording), or '' when its source is unknown. */
 function editionNoteOf(bookId) {
@@ -249,8 +274,8 @@ function readingBookPage(bookId) {
   if (!chapterPagesOf(bookId)?.bookPage) return null
   const pack = path.join(CHAPTER_PACK_DIR, bookId, '0.txt')
   if (!fs.existsSync(pack)) return null
-  const parts = fs.readFileSync(pack, 'utf8').split(/<!--tinct:chapter-page (\d+)-->\n/)
-  return parts[1] === '0' ? parts[2] : null
+  const parts = fs.readFileSync(pack, 'utf8').split(/<!--tinct:(?:chapter|da)-page \d+-->\n/)
+  return fs.readFileSync(pack, 'utf8').startsWith('<!--tinct:chapter-page 0-->\n') ? parts[1] : null
 }
 const unescapeHtml = value => value.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
 /** The reading book page's own title and description (one source of truth: the page renderer). */
@@ -411,7 +436,7 @@ function seoStyles() {
   </style>`
 }
 
-function pageShell({ title, description, canonical, body, jsonLd, image = DEFAULT_OG_IMAGE, styles = seoStyles(), preload = '' }) {
+function pageShell({ title, description, canonical, body, jsonLd, image = DEFAULT_OG_IMAGE, styles = seoStyles(), preload = '', alternates = '' }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -421,7 +446,7 @@ function pageShell({ title, description, canonical, body, jsonLd, image = DEFAUL
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}">
   <link rel="canonical" href="${escapeHtml(canonical)}">
-  <meta property="og:title" content="${escapeHtml(title)}">
+  ${alternates}<meta property="og:title" content="${escapeHtml(title)}">
   <meta property="og:description" content="${escapeHtml(description)}">
   <meta property="og:url" content="${escapeHtml(canonical)}">
   <meta property="og:type" content="book">
@@ -434,7 +459,7 @@ function pageShell({ title, description, canonical, body, jsonLd, image = DEFAUL
   <meta name="twitter:title" content="${escapeHtml(title)}">
   <meta name="twitter:description" content="${escapeHtml(description)}">
   <meta name="twitter:image" content="${escapeHtml(image)}">
-  ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
+  ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
   <!--/tinct:seo-->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/fonts/tinct-fonts.css">
@@ -580,6 +605,37 @@ function relatedBooks(book, books) {
   return picked.map(id => pages.get(id))
 }
 
+/**
+ * Whether the book is not served in some countries (Book.restrictedCountries): the Worker answers 451 there, so the
+ * sitemap leaves out all its addresses (US Googlebot would be sent to a 451) and other pages do not name it as related.
+ */
+function isCountryRestricted(book) {
+  return !!book.restrictedCountries?.length
+}
+
+/**
+ * The related books of a reading book page (src/seo/chapterPages.tsx and scenePages.tsx, "Related books:"), as
+ * { id, title }: relatedBooks among `books` (those with a page), leaving out country-restricted books, whose links
+ * would make every page naming them private to a country (worker/lib/regionGate.ts regionResponse).
+ */
+function relatedBookLinks(book, books) {
+  return relatedBooks(book, books.filter(other => !isCountryRestricted(other))).map(other => ({ id: other.id, title: other.title }))
+}
+
+/**
+ * The book page's "Shelves:" line: a link to each indexable shelf hub (/read/shelf/{shelf}) the book is on, in the
+ * library's shelf order (as src/seo/scenePages.tsx bookShelfLinks does for the chapter and scene book pages).
+ */
+function bookShelvesHtml(bookId) {
+  const { books: metas, shelves, houses } = libraryTaxonomy()
+  const hubs = loadChapterManifest().hubs
+  const order = houses.flatMap(house => house.shelves)
+  const rank = id => (order.indexOf(id) + order.length + 1) % (order.length + 1)
+  const own = (metas.find(meta => meta.id === bookId)?.shelves || []).filter(id => hubs[id] === true && shelves[id])
+  if (!own.length) return ''
+  return `\n  <p class="breadcrumb book-shelves">Shelves: ${own.sort((a, b) => rank(a) - rank(b)).map(id => `<a href="/read/shelf/${id}">${escapeHtml(shelves[id].title)}</a>`).join(' · ')}</p>`
+}
+
 function relatedBooksHtml(book, books) {
   const related = relatedBooks(book, books)
   if (!related.length) return ''
@@ -591,8 +647,11 @@ ${related.map(other => `      <li><a href="/read/${other.id}"><span class="glanc
   </section>`
 }
 
+// The covers' version tag (public/lab/book-cover.js COVER_ART_TAG), so a replaced cover is fetched anew.
+const COVER_ART_TAG = fs.readFileSync(path.join(APP_DIR, 'public/lab/book-cover.js'), 'utf8').match(/COVER_ART_TAG = '([\w.-]+)'/)[1]
+
 function bookCoverSrc(bookId) {
-  return fs.existsSync(path.join(APP_DIR, 'public/covers/v2', `${bookId}.webp`)) ? `/covers/v2/${bookId}.webp` : null
+  return fs.existsSync(path.join(APP_DIR, 'public/covers/v2', `${bookId}.webp`)) ? `/covers/v2/${bookId}.webp?v=${COVER_ART_TAG}` : null
 }
 
 function bookSceneSrc(bookId) {
@@ -702,7 +761,7 @@ function buildBookIndexPage(book, edition, books = []) {
   const editionKey = path.basename(edition.file).slice(book.id.length + 1, -5)
   // Start reading opens the book the way the library does: the flap, the
   // introduction and the edition choice, then the reader.
-  const readerHref = `/library?book=${book.id}`
+  const readerHref = `/?book=${book.id}`
   const description = seoBookDescription(book)
   const languageLabel = editionKey.endsWith("-de") ? "Original German" : "Original English translation"
   // A play with scene pages lists its scenes, each linking to its page; other books link chapters into the reader.
@@ -712,11 +771,12 @@ function buildBookIndexPage(book, edition, books = []) {
   const original = chapterPages?.original ? JSON.parse(fs.readFileSync(path.join(EDITIONS_DIR, `${book.id}-${chapterPages.original}.json`), 'utf8')) : null
   const chapterLinks = chapterPages
     // A book with chapter pages links every chapter to its page.
-    ? modern.chapters.map(chapter => `<li><a href="/read/${book.id}/chapter-${chapter.number}"><span class="glance-num">Chapter ${chapter.number}</span><span class="glance-text">${emphasisHtml(chapter.title || `Chapter ${chapter.number}`)}</span></a></li>`).join('\n')
+    // The first chapter is the book page (its chapter-1 address redirects there).
+    ? modern.chapters.map((chapter, index) => `<li><a href="/read/${book.id}${index ? `/chapter-${chapter.number}` : ''}"><span class="glance-num">Chapter ${chapter.number}</span><span class="glance-text">${emphasisHtml(chapter.title || `Chapter ${chapter.number}`)}</span></a></li>`).join('\n')
     : scenes.length
-    ? scenes.map(scene => {
+    ? scenes.map((scene, index) => {
         const [where, ...place] = scene.title.split(' — ')
-        return `<li><a href="/read/${book.id}/${scene.slug}"><span class="glance-num">${escapeHtml(where)}</span><span class="glance-text">${escapeHtml(place.join(' — ') || where)}</span></a></li>`
+        return `<li><a href="/read/${book.id}${index ? `/${scene.slug}` : ''}"><span class="glance-num">${escapeHtml(where)}</span><span class="glance-text">${escapeHtml(place.join(' — ') || where)}</span></a></li>`
       }).join('\n')
     : chapters
       .map((chapter, index) => `<li><a href="${bookChapterHref(book.id, index + 1)}"><span class="glance-num">Chapter ${index + 1}</span><span class="glance-text">${emphasisHtml(chapter.title || `Chapter ${index + 1}`)}</span></a></li>`)
@@ -745,7 +805,7 @@ function buildBookIndexPage(book, edition, books = []) {
 <main>
   <div class="breadcrumb">
     <a href="/">Tinct</a> · <a href="/read/">Library</a> · <span>${escapeHtml(book.title)}</span>
-  </div>
+  </div>${bookShelvesHtml(book.id)}
 
   ${book.id === 'bible' ? '' : `<section class="glance-section" id="chapters" aria-label="${scenes.length ? 'Scenes in modern English' : 'Chapters'}">
     <div class="glance-label">${scenes.length ? 'Scenes in modern English' : 'Chapters'}</div>
@@ -770,18 +830,31 @@ ${libraryHero(book)}
     title: seoBookTitle(book),
     description,
     canonical: `${ORIGIN}/read/${book.id}`,
+    alternates: danishAlternates(book.id),
     body,
     styles: bookPageStyles(),
+    // The book and its place in the library (BreadcrumbList, SEO audit 1 Dec 2026), as the reading book pages have them.
     jsonLd: {
       '@context': 'https://schema.org',
-      '@type': 'Book',
-      '@id': `${ORIGIN}/read/${book.id}#book`,
-      name: book.title,
-      author: { '@type': 'Person', name: book.author },
-      description,
-      url: `${ORIGIN}/read/${book.id}`,
-      isAccessibleForFree: true,
-      publisher: permission ? { '@type': 'Organization', name: permission.publisher } : { '@type': 'Organization', name: 'Tinct', url: ORIGIN },
+      '@graph': [
+        {
+          '@type': 'Book',
+          '@id': `${ORIGIN}/read/${book.id}#book`,
+          name: book.title,
+          author: { '@type': 'Person', name: book.author },
+          description,
+          url: `${ORIGIN}/read/${book.id}`,
+          isAccessibleForFree: true,
+          publisher: permission ? { '@type': 'Organization', name: permission.publisher } : { '@type': 'Organization', name: 'Tinct', url: ORIGIN },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Library', item: `${ORIGIN}/read/` },
+            { '@type': 'ListItem', position: 2, name: book.title, item: `${ORIGIN}/read/${book.id}` },
+          ],
+        },
+      ],
     },
   })
 }
@@ -827,11 +900,11 @@ function contentLastmod(state, next, loc, ...files) {
   return lastmod
 }
 
-/** As contentLastmod, for a scene page: its text, not the versioned script addresses a code change rewrites. */
+/** As contentLastmod, for a scene page: its text, not the versioned script and stylesheet addresses a code change rewrites. */
 function sceneLastmod(state, next, loc, file) {
   let html = ''
   try { html = fs.readFileSync(file, 'utf8') } catch { html = `missing:${path.basename(file)}` }
-  const digest = require('crypto').createHash('sha256').update(html.replace(/\/read\/scene-[a-z]+\.js\?v=[0-9a-f]+/g, '')).digest('hex').slice(0, 16)
+  const digest = require('crypto').createHash('sha256').update(html.replace(/\/read\/(?:scene-[a-z]+\.js|chapter-page\.css)\?v=[0-9a-f]+/g, '')).digest('hex').slice(0, 16)
   const lastmod = state[loc]?.hash === digest ? state[loc].lastmod : BUILD_DATE
   next[loc] = { hash: digest, lastmod }
   return lastmod
@@ -845,50 +918,95 @@ function textLastmod(state, next, loc, html) {
   return lastmod
 }
 
-/** The chapter pages the build wrote for a book, [number, html] in order, read out of its packs. */
-function chapterPagesInPacks(bookId) {
-  const dir = path.join(CHAPTER_PACK_DIR, bookId)
+/**
+ * The chapter pages the build wrote for a book, [number, html] in order, read out of its packs; `kind` 'da' its
+ * Danish pages, which ride in the same packs after the English ones (or in seo/da-packs).
+ */
+function chapterPagesInPacks(bookId, packDir = CHAPTER_PACK_DIR, kind = 'chapter') {
+  const dir = path.join(packDir, bookId)
   if (!fs.existsSync(dir)) return []
   const pages = []
   const files = fs.readdirSync(dir).filter(file => /^\d+\.txt$/.test(file)).sort((a, b) => parseInt(a) - parseInt(b))
   for (const file of files) {
-    const parts = fs.readFileSync(path.join(dir, file), 'utf8').split(/<!--tinct:chapter-page (\d+)-->\n/)
-    for (let index = 1; index < parts.length; index += 2) pages.push([Number(parts[index]), parts[index + 1]])
+    const parts = fs.readFileSync(path.join(dir, file), 'utf8').split(/<!--tinct:(chapter|da)-page (\d+)-->\n/)
+    for (let index = 1; index < parts.length; index += 3) if (parts[index] === kind) pages.push([Number(parts[index + 1]), parts[index + 2]])
   }
   return pages
 }
 
-function urlEntry(loc, opts = {}) {
-  const { changefreq = 'monthly', priority = 0.5, lastmod = BUILD_DATE } = opts
-  return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority.toFixed(1)}</priority>\n  </url>`
+/**
+ * The books whose pages the sitemap lists, and llms-full.txt (scripts/seo/build-llms-txt.mjs) with them, so the two
+ * never disagree: public (BOOKS, not wholly held; loadPublicBooks), with a book page (public/read/{id}/book.html), and
+ * not country-restricted. A country-restricted book (Master and Margarita) is left out with all its addresses,
+ * English and Danish: the Worker answers 451 to a request from a restricted country, US Googlebot's included
+ * (2 Dec 2026).
+ */
+function listedBooks(books) {
+  return books.filter(b => !isCountryRestricted(b) && fs.existsSync(path.join(READ_DIR, b.id, 'book.html')))
 }
 
-function buildSitemap(books, state = loadLastmodState(), next = {}) {
-  const lines = []
-  const entry = (loc, opts, ...files) => lines.push(urlEntry(loc, { ...opts, lastmod: contentLastmod(state, next, loc, ...files) }))
-  lines.push('<?xml version="1.0" encoding="UTF-8"?>')
-  lines.push('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
-  entry(`${ORIGIN}/`, { changefreq: 'weekly', priority: 1.0 }, path.join(APP_DIR, 'public/landing.html'))
-  entry(`${ORIGIN}/about`, { changefreq: 'monthly', priority: 0.8 }, path.join(APP_DIR, 'public/about.html'))
-  entry(`${ORIGIN}/credits`, { changefreq: 'monthly', priority: 0.3 }, path.join(APP_DIR, 'public/credits.html'))
-  entry(`${ORIGIN}/story`, { changefreq: 'monthly', priority: 0.6 }, path.join(APP_DIR, 'public/story.html'))
-  entry(`${ORIGIN}/privacy`, { changefreq: 'yearly', priority: 0.3 }, path.join(APP_DIR, 'public/privacy.html'))
-  entry(`${ORIGIN}/terms`, { changefreq: 'yearly', priority: 0.3 }, path.join(APP_DIR, 'public/terms.html'))
-  entry(`${ORIGIN}/copyright`, { changefreq: 'yearly', priority: 0.3 }, path.join(APP_DIR, 'public/copyright.html'))
-  entry(`${ORIGIN}/read/`, { changefreq: 'weekly', priority: 0.8 }, path.join(READ_DIR, 'index.html'))
-  for (const b of books) {
+/** One page of a sitemap: its address and the day its content last changed. No <changefreq> or <priority> (10 Dec 2026). */
+function urlEntry(loc, lastmod = BUILD_DATE) {
+  return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`
+}
+
+/**
+ * Books whose chapter and scene pages get a sitemap of their own, sitemap-priority.xml (Anders, 10 Dec 2026: the books
+ * with proven search demand). Only pages the sitemap already lists go there: a book here whose chapter pages are not
+ * indexable (src/data/seoIndexAllowlist.ts) adds none.
+ */
+const PRIORITY_BOOKS = new Set([
+  'odyssey', 'iliad', 'federalist-papers', 'nicomachean-ethics', 'the-republic', 'pride-and-prejudice', 'jane-eyre',
+  'crime-and-punishment', 'hamlet', 'macbeth', 'romeo-and-juliet', 'beowulf', 'divine-comedy', 'war-and-peace',
+  'the-prince', 'the-art-of-war', 'symposium', 'descartes-meditations', 'meditations', 'moby-dick', 'gilgamesh',
+  'oresteia', 'brothers-karamazov', 'jungle-book', 'a-little-princess',
+  // Anders, 10 Dec 2026: The Manual's section pages, shared by his book club.
+  'the-manual',
+])
+
+/**
+ * Every page the sitemap lists, by child sitemap (scripts/lib/sitemapFiles.cjs SITEMAP_CHILDREN):
+ *   core      static pages, /read/, the shelf hubs, every /read/{book} and the /nudansk hub
+ *   priority  the chapter and scene pages of PRIORITY_BOOKS
+ *   chapters  every other English chapter and scene page
+ *   nudansk   every /nudansk/{book} page and its chapters and scenes
+ * Each entry is { loc, lastmod }; `next` collects the content hashes for sitemap-lastmod.json.
+ */
+function sitemapEntries(books, state = loadLastmodState(), next = {}) {
+  const groups = { core: [], priority: [], chapters: [], nudansk: [] }
+  const entry = (loc, ...files) => groups.core.push({ loc, lastmod: contentLastmod(state, next, loc, ...files) })
+  entry(`${ORIGIN}/`, path.join(APP_DIR, 'public/landing.html'))
+  entry(`${ORIGIN}/about`, path.join(APP_DIR, 'public/about.html'))
+  entry(`${ORIGIN}/credits`, path.join(APP_DIR, 'public/credits.html'))
+  // /byob: reading your own PDFs and EPUBs (listed 1 Dec 2026).
+  entry(`${ORIGIN}/byob`, path.join(APP_DIR, 'public/byob.html'))
+  entry(`${ORIGIN}/privacy`, path.join(APP_DIR, 'public/privacy.html'))
+  entry(`${ORIGIN}/terms`, path.join(APP_DIR, 'public/terms.html'))
+  entry(`${ORIGIN}/copyright`, path.join(APP_DIR, 'public/copyright.html'))
+  entry(`${ORIGIN}/read/`, path.join(READ_DIR, 'index.html'))
+  // /modern-english: every book in Modern English (listed 23 Nov 2026). The page is generated after the sitemap in
+  // prebuild, so its lastmod follows what it is built from: the registry and the page's own source.
+  entry(`${ORIGIN}/modern-english`, path.join(APP_DIR, 'src/data/bookRegistry.ts'), path.join(APP_DIR, 'src/seo/modernEnglishPage.ts'), path.join(APP_DIR, 'public/lab/modern-english/modern-english.css'))
+  // /nudansk: its Danish sibling, the books offered in modern Danish (listed 26 Nov 2026), from the same generator.
+  entry(`${ORIGIN}/nudansk`, path.join(APP_DIR, 'src/data/bookRegistry.ts'), path.join(APP_DIR, 'src/data/editionAvailability.ts'), path.join(APP_DIR, 'src/data/danishTitles.ts'), path.join(APP_DIR, 'src/seo/modernEnglishPage.ts'), path.join(APP_DIR, 'public/lab/modern-english/modern-english.css'))
+  // /shakespeare: every Shakespeare play in the original and in modern English (listed 27 Nov 2026). Generated after
+  // the sitemap too, so its lastmod follows the registry, the page's own source, the passage it shows and the About
+  // page, whose Questions it carries.
+  entry(`${ORIGIN}/shakespeare`, path.join(APP_DIR, 'src/data/bookRegistry.ts'), path.join(APP_DIR, 'src/seo/shakespearePage.ts'), path.join(APP_DIR, 'public/lab/shakespeare/shakespeare.css'), path.join(APP_DIR, 'public/data/editions/hamlet-original-en.json'), path.join(APP_DIR, 'public/data/editions/hamlet-modern-en.json'), path.join(APP_DIR, 'public/about.html'))
+  const listed = listedBooks(books)
+  for (const b of listed) {
     const page = path.join(READ_DIR, b.id, 'book.html')
-    if (!fs.existsSync(page)) continue
     // The book page: the reading page (first chapter or scene) when the build wrote one, else the library page.
     const reading = readingBookPage(b.id)
     const bookLoc = `${ORIGIN}/read/${b.id}`
-    if (reading) lines.push(urlEntry(bookLoc, { changefreq: 'monthly', priority: 0.9, lastmod: textLastmod(state, next, bookLoc, reading) }))
-    else entry(bookLoc, { changefreq: 'monthly', priority: 0.9 }, page)
+    if (reading) groups.core.push({ loc: bookLoc, lastmod: textLastmod(state, next, bookLoc, reading) })
+    else entry(bookLoc, page)
+    const inner = PRIORITY_BOOKS.has(b.id) ? groups.priority : groups.chapters
     // The book's scene pages, each only once the build has written it (and the Worker serves it, 200). The first
     // scene is the book page (its canonical), so it is not listed.
     for (const scene of scenePagesOf(b.id).slice(reading ? 1 : 0)) {
       const loc = `${ORIGIN}/read/${b.id}/${scene.slug}`
-      lines.push(urlEntry(loc, { changefreq: 'monthly', priority: 0.7, lastmod: sceneLastmod(state, next, loc, path.join(READ_DIR, b.id, `${scene.slug}.html`)) }))
+      inner.push({ loc, lastmod: sceneLastmod(state, next, loc, path.join(READ_DIR, b.id, `${scene.slug}.html`)) })
     }
     // Chapter pages: only an indexable (allowlisted) book's, and only those the build wrote.
     const chapters = chapterPagesOf(b.id)
@@ -897,18 +1015,51 @@ function buildSitemap(books, state = loadLastmodState(), next = {}) {
       // The first chapter is the book page (its canonical), so it is not listed.
       for (const [number, html] of pages.slice(chapters.bookPage ? 1 : 0)) {
         const loc = `${ORIGIN}/read/${b.id}/chapter-${number}`
-        lines.push(urlEntry(loc, { changefreq: 'monthly', priority: 0.6, lastmod: textLastmod(state, next, loc, html) }))
+        inner.push({ loc, lastmod: textLastmod(state, next, loc, html) })
       }
+    }
+  }
+  // The Danish pages (danishPages.ts): every book page; its chapter and scene pages when they are indexable (the
+  // English allowlist; the plays' scenes). The first chapter or scene is the book page (its canonical), so it is not listed.
+  for (const b of listed) {
+    const danish = danishPagesOf(b.id)
+    if (!danish) continue
+    const pages = chapterPagesInPacks(b.id, danish.pack === 'da-packs' ? DANISH_PACK_DIR : CHAPTER_PACK_DIR, 'da')
+    const bookPage = pages.find(([number]) => number === 0)
+    if (!bookPage) continue
+    const base = `${ORIGIN}/nudansk/${danish.slug}`
+    groups.nudansk.push({ loc: base, lastmod: textLastmod(state, next, base, bookPage[1]) })
+    if (!danish.indexable) continue
+    const unitOf = Object.fromEntries(Object.entries(danish.units || {}).map(([unit, number]) => [number, unit]))
+    for (const [number, html] of pages.filter(([number]) => number > 0).slice(1)) {
+      const loc = `${base}/${unitOf[number] || `kapitel-${number}`}`
+      groups.nudansk.push({ loc, lastmod: textLastmod(state, next, loc, html) })
     }
   }
   // Shelf hubs that list an indexable book.
   for (const [shelf, indexable] of Object.entries(loadChapterManifest().hubs)) {
     const file = path.join(READ_DIR, 'shelf', `${shelf}.html`)
-    if (indexable && fs.existsSync(file)) entry(`${ORIGIN}/read/shelf/${shelf}`, { changefreq: 'monthly', priority: 0.5 }, file)
+    if (indexable && fs.existsSync(file)) entry(`${ORIGIN}/read/shelf/${shelf}`, file)
   }
-  lines.push('</urlset>')
-  lines.push('')
-  return lines.join('\n')
+  return groups
+}
+
+/**
+ * The sitemap files, { name: xml }: sitemap.xml, a <sitemapindex> of the four child sitemaps (each child's <lastmod>
+ * is its newest page's), and the children. Every page is in exactly one child.
+ */
+function buildSitemaps(books, state = loadLastmodState(), next = {}) {
+  const groups = sitemapEntries(books, state, next)
+  const files = {}
+  const index = ['<?xml version="1.0" encoding="UTF-8"?>', '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+  for (const name of SITEMAP_CHILDREN) {
+    const entries = groups[name.slice('sitemap-'.length, -'.xml'.length)]
+    files[name] = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...entries.map(item => urlEntry(item.loc, item.lastmod)), '</urlset>', ''].join('\n')
+    const newest = entries.map(item => item.lastmod).sort().pop()
+    index.push(`  <sitemap>\n    <loc>${ORIGIN}/${name}</loc>${newest ? `\n    <lastmod>${newest}</lastmod>` : ''}\n  </sitemap>`)
+  }
+  index.push('</sitemapindex>', '')
+  return { [SITEMAP_INDEX]: index.join('\n'), ...files }
 }
 
 /**
@@ -947,6 +1098,22 @@ function buildBookMeta(books) {
   }
   lines.push('}')
   lines.push('')
+  // The home page's crawlable links (SEO Week 1, 10 Dec 2026): its covers are drawn by the library's script, so the
+  // Worker adds plain links to the indexable shelf hubs and to every listed book's page to the page's footer.
+  const { shelves, houses } = libraryTaxonomy()
+  const hubs = loadChapterManifest().hubs
+  const shelfLinks = houses.flatMap(house => house.shelves)
+    .filter((id, at, all) => all.indexOf(id) === at && hubs[id] === true && shelves[id] && fs.existsSync(path.join(READ_DIR, 'shelf', `${id}.html`)))
+    .map(id => [id, shelves[id].title])
+  const bookLinks = listedBooks(books).filter(b => b.title)
+    .map(b => [b.id, b.title])
+    .sort((a, b) => a[1].replace(/^(?:The|A|An) /, '').localeCompare(b[1].replace(/^(?:The|A|An) /, ''), 'en'))
+  lines.push('/** The indexable shelf hubs, in the library\'s order: [shelf id, shelf title]. */')
+  lines.push(`export const HOME_SHELF_LINKS: ReadonlyArray<readonly [string, string]> = ${JSON.stringify(shelfLinks)}`)
+  lines.push('')
+  lines.push('/** Every listed book\'s page (/read/{id}), by title: [book id, title]. */')
+  lines.push(`export const HOME_BOOK_LINKS: ReadonlyArray<readonly [string, string]> = ${JSON.stringify(bookLinks)}`)
+  lines.push('')
   return lines.join('\n')
 }
 
@@ -958,11 +1125,11 @@ function main() {
   console.log(`[sitemap] Wrote ${generated.indexes} book pages under public/read/`)
 
   const lastmods = {}
-  const xml = buildSitemap(books, loadLastmodState(), lastmods)
-  fs.writeFileSync(OUT_SITEMAP, xml)
+  const files = buildSitemaps(books, loadLastmodState(), lastmods)
+  for (const [name, xml] of Object.entries(files)) fs.writeFileSync(path.join(OUT_DIR, name), xml)
   fs.writeFileSync(LASTMOD_STATE, JSON.stringify(lastmods, null, 1) + '\n')
-  const total = (xml.match(/<url>/g) || []).length
-  console.log(`[sitemap] Wrote ${total} URLs to ${path.relative(APP_DIR, OUT_SITEMAP)} (${books.length} books)`)
+  const counts = SITEMAP_CHILDREN.map(name => `${name} ${(files[name].match(/<url>/g) || []).length}`)
+  console.log(`[sitemap] Wrote ${Object.keys(lastmods).length} URLs to public/${SITEMAP_INDEX} and its children (${counts.join(', ')}; ${books.length} books)`)
 
   const meta = buildBookMeta(books)
   fs.writeFileSync(OUT_META, meta)
@@ -985,13 +1152,19 @@ module.exports = {
   hasModernEdition,
   MACHINE_MADE_ORIGINALS,
   scenePagesOf,
-  buildSitemap,
+  buildSitemaps,
+  sitemapEntries,
+  PRIORITY_BOOKS,
   buildBookMeta,
   chapterCount,
   generateReaderSeoPages,
   seoBookTitle,
   seoBookDescription,
   readingBookPage,
+  danishPagesOf,
+  relatedBookLinks,
+  isCountryRestricted,
+  listedBooks,
   metaDescription,
   MAX_META_TITLE_CHARS,
   MAX_META_DESCRIPTION_CHARS,

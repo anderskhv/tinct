@@ -6,6 +6,10 @@
 /* Audio preparation stays inside the existing Play button. */
 .lab-audio-spinner { flex: none; animation: lab-narration-spin .9s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .lab-audio-spinner { animation: none; } }
+/* A press on Play/Pause lands on the button, never on its icon. The icon swaps (Play, Pause, the ring) as the voice
+   loads, stalls and recovers; swapped between press and release, the pressed node is gone and the browser sends no
+   click, so the press is lost (WebKit, 10 Dec 2026: Pause pressed as the ring appeared, and the voice played on). */
+.lab .lab-v2-play > *, .lab .lab-phone-fat > *, .lab .lab-desktop-audio-dock button.is-primary > * { pointer-events: none; }
 /* The one wait indicator (LabWait.tsx): the Play button's ring, in the area that is loading. It holds
    the ring's box from the start so nothing jumps when the ring appears after its delay. */
 .lab-wait { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; min-width: var(--lab-wait-size, 21px); min-height: max(var(--lab-wait-size, 21px), 1.4em); color: inherit; }
@@ -283,6 +287,16 @@
   display: block;
 }
 
+/* The new reader only: between measurements the hidden stage (up to ~4,000
+   words on a phone) is skipped by every restyle and layout, so a theme or text
+   size change restyles the page alone. LabNativePaginator adds is-measuring
+   for each measurement and removes it after, so the stage is laid out exactly
+   as before whenever a page map is taken from it (and never while hidden,
+   for Safari's sake). */
+:root[data-new-reader="1"] .lab-native-page-measure:not(.is-measuring) {
+  content-visibility: hidden;
+}
+
 .lab-native-page-surface {
   display: block;
 }
@@ -487,6 +501,21 @@
   font-size: 2.45rem;
   font-weight: 700;
   line-height: 1.45;
+}
+
+/* The one-time line under the chapter heading the first time an edition in another language opens (Danish step 1,
+   labLanguageNotice.ts): small UI type in the paper's quiet ink, part of the heading so the paginators measure it. */
+.lab .lab-language-notice {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  margin: .35em auto 0;
+  max-width: 38rem;
+  font: 400 13.5px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  color: var(--lab-ink-muted, #6a6256);
+  hyphens: none;
 }
 
 .lab-passage.is-hearing .lab-hearing {
@@ -1306,6 +1335,15 @@
 /* The seam underlay belongs behind ink inside its own paragraph. */
 .lab .lab-passage.has-text-range-highlights .lab-hearing-line { position:relative; isolation:isolate; }
 .lab-highlight-seam, .lab-highlight-fill { position:absolute; z-index:-1; pointer-events:none; user-select:none; }
+/* Careful-hand strokes (careHighlight.ts; Light, Book and White papers, 1 Dec 2026): one SVG per line fragment at
+   true size, behind the text, multiplied into the paper. The text is drawn on top, untouched. */
+.lab-highlight-stroke { position:absolute; z-index:-1; pointer-events:none; user-select:none; line-height:0; mix-blend-mode:multiply; }
+.lab-highlight-stroke > svg { display:block; overflow:visible; }
+/* Night paper is too dark to multiply into: there a stroke lies over the paper in its Night ink (careHighlight.ts). */
+.lab.is-night .lab-highlight-stroke { mix-blend-mode:normal; }
+/* The line is isolated (above), so its strokes stay behind its text and above the leaf; inside that group multiply
+   needs the paper as its backdrop, or the ink blends as plain colour and comes out lighter than the approved study. */
+.lab .lab-passage.has-text-range-highlights .lab-hearing-line:has(> .lab-highlight-stroke) { background-color: var(--lab-paper); }
 .lab .lab-passage.has-text-range-highlights .lab-hearing-word[class*="is-hl-"],
 .lab .lab-passage.has-text-range-highlights .lab-highlight-gap,
 .lab .lab-passage.has-text-range-highlights .lab-hearing-word[class~="is-selecting"] { background: transparent !important; }
@@ -2315,6 +2353,13 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
 }
+/* A verse number with no text after it is not drawn (labBareVerseMarkers): its word span is left empty. A paragraph
+   that holds nothing else (the WEB's Romans 16 ends on "26 27") then draws nothing, and takes no room either: no
+   paragraph gap before the chapter's end. The same rule sets the measured page, so the two agree. */
+.lab .lab-hearing-line:not(:has(.lab-hearing-word:not(:empty), .lab-word-fragment)):has(.lab-hearing-word:empty) {
+  margin-top: 0;
+  margin-bottom: 0;
+}
 /* Selection paints only: never add spacing that the measured page did not have. */
 
 /* Reading and playback share one exact typographic surface. */
@@ -2325,6 +2370,12 @@
 
 /* Paragraph rhythm belongs between passages, never after the final passage. */
 .lab-passage.is-reading .lab-hearing-stage > .lab-hearing-line:last-child {
+  margin-bottom: 0;
+}
+/* The same for the last text of a chapter that ends on a paragraph in which nothing is drawn (verse numbers with no
+   text, above): LabPassage marks that paragraph (unprintedClass), since :has() cannot look inside :has(). Written to
+   weigh exactly what the rule above weighs, so every layout that sets its own last margin still does. */
+.lab-passage.is-reading .lab-hearing-stage > .lab-hearing-line:has(+ .is-unprinted:where(:last-child)) {
   margin-bottom: 0;
 }
 
@@ -4493,7 +4544,7 @@ html[data-eink="true"] .lab-modern-ready { box-shadow: none; }
 }
 
 /* Account prompt (labAccountPrompt.ts): the sheet on an anonymous reader's
-   second AI action, and the one-line second-book nudge under the header. */
+   eleventh AI action. */
 .lab-account-overlay {
   position: fixed;
   inset: 0;
@@ -4529,15 +4580,9 @@ html[data-eink="true"] .lab-modern-ready { box-shadow: none; }
   color: #6a6555;
   cursor: pointer;
 }
-.lab-account-eyebrow {
-  margin: 1rem 0 .4rem;
-  font: 600 .66rem/1 'IBM Plex Mono', ui-monospace, monospace;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: #81796b;
-}
 .lab-account-title {
-  margin: 0;
+  /* The sheet starts with its title: no eyebrow label above it (Anders, 25 Nov 2026). */
+  margin: 1.4rem 0 0;
   font: 500 1.35rem/1.15 'Playfair Display', Georgia, serif;
   letter-spacing: -.01em;
 }
@@ -4588,50 +4633,10 @@ html[data-eink="true"] .lab-modern-ready { box-shadow: none; }
 .lab-account-overlay.is-desktop-popover .lab-account-grabber { display: none; }
 .lab.is-night .lab-account-overlay { background: rgba(12, 10, 8, .38); }
 .lab.is-night .lab-account-sheet { background: var(--lab-paper); color: var(--lab-ink); }
-.lab.is-night .lab-account-eyebrow,
 .lab.is-night .lab-account-body,
 .lab.is-night .lab-account-secondary,
 .lab.is-night .lab-account-close { color: var(--lab-ink-muted); }
 .lab.is-night .lab-account-primary { border-color: #eee4d1; }
-
-.lab-account-nudge {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem;
-  margin: 0;
-  padding: .35rem .85rem;
-  border-bottom: 1px solid #d4cdc0;
-  color: #6a6555;
-  font-size: .9rem;
-  line-height: 1.35;
-}
-.lab.is-desktop .lab-account-nudge { padding: .4rem 1.75rem; }
-.lab-account-nudge a {
-  color: #0b0b0b;
-  text-decoration: underline;
-  text-underline-offset: .18em;
-}
-.lab-account-nudge-dismiss {
-  flex: 0 0 auto;
-  position: relative;
-  padding: .1rem .3rem;
-  border: 0;
-  background: transparent;
-  font-size: 1.15rem;
-  line-height: 1;
-  color: #6a6555;
-  cursor: pointer;
-}
-/* The × paints at 20px; the finger gets a 44px target. */
-.lab-account-nudge-dismiss::before {
-  content: '';
-  position: absolute;
-  inset: -11px -12px;
-}
-.lab.is-night .lab-account-nudge { color: var(--lab-ink-muted); border-color: var(--lab-border); }
-.lab.is-night .lab-account-nudge a { color: var(--lab-ink); }
 
 /* ── Tablets (2026-09-11) ────────────────────────────────────────────────
    Landscape tablets (900px and wider) take the desktop surface — the
@@ -5111,6 +5116,51 @@ html[data-eink="true"] .lab-modern-ready { box-shadow: none; }
   font: 500 .95rem/1.35 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   letter-spacing: normal;
   text-transform: none;
+  color: var(--lab-ink-muted, #6a6256);
+}
+
+/* A reader's own book's dedication or epigraph (conversion rules 13): between the book's title and the first
+   chapter's heading, centred and italic in the book face, set apart from the text. */
+.lab .lab-book-front {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  margin: .4rem auto 2.2rem;
+  max-width: 30rem;
+  text-align: center;
+}
+.lab .lab-book-front p {
+  margin: 0;
+  text-align: center;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  line-height: 1.5;
+  color: var(--lab-ink-muted, #6a6256);
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
+.lab .lab-book-front p + p { margin-top: .5rem; }
+
+/* The part or section title pages a chapter of a reader's own book opens under (conversion rules 13): a small
+   line above the chapter's heading, the part's title in the UI face and the line under it quieter. */
+.lab .lab-chapter-dividers {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  margin: 0 0 .9rem;
+}
+.lab .lab-chapter-divider + .lab-chapter-divider { margin-top: .7rem; }
+.lab .lab-chapter-dividers p { margin: 0; text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+.lab .lab-chapter-dividers p.lab-chapter-divider-title {
+  font: 600 .82rem/1.35 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: .02em;
+  color: var(--lab-accent, #1f4a5c);
+}
+.lab .lab-chapter-dividers p.lab-chapter-divider-line {
+  margin-top: .2rem;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1.02rem;
+  line-height: 1.4;
   color: var(--lab-ink-muted, #6a6256);
 }
 
@@ -7137,17 +7187,20 @@ html[data-eink="true"] .lab[data-chrome-version="v2"] .lab-audio-handle::before 
 .lab[data-chrome-version="v2"][data-desktop-paging="true"] .lab-desktop-measure [hidden] { display: none; }
 .lab[data-chrome-version="v2"][data-desktop-paging="true"] .lab-passage-header { margin: 0 0 20px; padding: 0; }
 .lab[data-chrome-version="v2"][data-desktop-paging="true"] .lab-passage-headline { margin: 0; }
+/* Page-turn arrows (Anders, 1 Dec 2026: they sat over the page's edge): small grey chevrons wholly in the side
+   margin, which is 14px wider for them (spread edge 44px from the window); no disc. */
+.lab[data-chrome-version="v2"][data-desktop-paging="true"] .lab-page-wrap { margin-inline: 14px; width: auto; }
 .lab[data-chrome-version="v2"][data-desktop-paging="true"] .lab-page-turn-btn {
   position: fixed; top: 50%; transform: translateY(-50%);
-  width: 40px; height: 40px; border-radius: 50%;
+  width: 28px; height: 48px; border-radius: 6px;
   display: grid; place-items: center; padding: 0; line-height: 1;
-  border: 1px solid color-mix(in srgb, var(--lab-border) 55%, transparent);
-  background: color-mix(in srgb, var(--lab-paper) 65%, transparent);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  color: var(--lab-ink); z-index: 190; font-size: 32px;
+  border: 0; background: transparent;
+  color: color-mix(in srgb, var(--lab-ink) 38%, transparent); z-index: 190; font-size: 22px;
 }
-.lab[data-chrome-version="v2"][data-desktop-paging="true"] .lab-page-prev { left: 8px; }
-.lab[data-chrome-version="v2"][data-desktop-paging="true"] .lab-page-next { right: 8px; }
+.lab[data-chrome-version="v2"][data-desktop-paging="true"] .lab-page-turn-btn:hover,
+.lab[data-chrome-version="v2"][data-desktop-paging="true"] .lab-page-turn-btn:focus-visible { color: color-mix(in srgb, var(--lab-ink) 70%, transparent); }
+.lab[data-chrome-version="v2"][data-desktop-paging="true"] .lab-page-prev { left: 6px; }
+.lab[data-chrome-version="v2"][data-desktop-paging="true"] .lab-page-next { right: 6px; }
 .lab[data-chrome-version="v2"][data-desktop-paging="true"] .lab-header-title { overflow: visible; line-height: 1.3; }
 .lab[data-chrome-version="v2"][data-desktop-paging="true"] .lab-desktop-audio-dock {
   left: 50%; right: auto; transform: translateX(-50%); width: min(580px, calc(100% - 80px));
@@ -8134,3 +8187,102 @@ html[data-eink="true"] .lab[data-chrome-version="v2"] { --lab-call-end: #111; --
 .lab[data-chrome-version="v2"] .lab-book.is-aligned-compare .lab-passage-header,
 .lab[data-chrome-version="v2"] .lab-desktop-measure.is-paired .lab-desktop-measure-page > .lab-passage-header { max-width: calc((100% - var(--desktop-gutter, 56px)) / 2); }
 
+
+/* iPad (the desktop layout under a finger: no hover, coarse pointer), 24 Nov 2026.
+   iOS Safari draws its scroll-edge blur over ordinary flow content at the top
+   of the page: strongest at the top edge, fading downwards. The phone header
+   got one opaque, pinned surface for that in Oct 2026 (the v2 phone rule
+   above); the iPad header stayed transparent, so the title and the buttons
+   read as blurred and dimmer at the top. Same surface here, in the paper the
+   v2 desktop already sits on. 100vh is the large Safari viewport, so the
+   reader is sized to the visible one, as on the phone. Mouse desktops are
+   untouched. */
+@media (hover: none) and (pointer: coarse) {
+  .lab[data-chrome-version="v2"].is-desktop { height: 100svh; }
+  .lab[data-chrome-version="v2"].is-desktop .lab-header {
+    position: sticky;
+    top: 0;
+    background: var(--lab-paper);
+  }
+}
+
+/* Save your place (LabSavePlaceBox.tsx, Anders 25 Nov 2026): a signed-out reader's quiet box under a chapter's end and
+   welcome back. A soft gold tint on the page's own paper, book type in the ink, the link bold and underlined. In a
+   paged reader the chapter-end box lies over the room under the chapter end, out of the flow, so the pages are
+   measured as without it; it is not shown where that room is too small. */
+.lab[data-chrome-version="v2"] .lab-save-place {
+  box-sizing: border-box;
+  margin: 18px 0 0;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, #c9a24a 34%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, #c9a24a 16%, var(--lab-paper));
+  color: var(--lab-ink);
+  font: 400 16px/1.45 var(--lab-font-reader, 'EB Garamond', Georgia, serif);
+  text-align: left;
+  hyphens: manual;
+  text-wrap: pretty;
+}
+.lab[data-chrome-version="v2"] .lab-save-place-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.lab[data-chrome-version="v2"] .lab-chapter-end:has(> .lab-save-place) { position: relative; }
+.lab[data-chrome-version="v2"] .lab-passage .lab-save-place.is-chapter-end { position: absolute; top: 100%; left: 0; right: 0; }
+.lab[data-chrome-version="v2"] .continuous-reader .lab-save-place.is-chapter-end { position: static; }
+.lab[data-chrome-version="v2"] .lab-save-place.is-unfit,
+.lab[data-chrome-version="v2"] .lab-save-place.is-room { visibility: hidden; }
+.lab[data-chrome-version="v2"] .lab-save-place.is-phone-band { flex: 0 0 auto; margin: 6px var(--lab-reader-margin, 1.55rem) 10px; }
+.lab[data-chrome-version="v2"].is-phone .lab-save-place,
+.lab[data-chrome-version="v2"].has-phone-chrome .lab-save-place { font-size: 15px; }
+.lab[data-chrome-version="v2"] .source-margin-item.is-reminder { border-left: 0; padding-left: 0; }
+.lab[data-chrome-version="v2"] .source-margin-item.is-reminder .lab-save-place { margin: 0; }
+/* Dark paper: a little less gold, so the tint reads as a tint and not a lamp. */
+.lab[data-chrome-version="v2"].is-night .lab-save-place {
+  border-color: color-mix(in srgb, #c9a24a 28%, transparent);
+  background: color-mix(in srgb, #c9a24a 11%, var(--lab-paper));
+}
+
+/* The layout trace's Copy trace control (?layoutTrace=1 only, labLayoutTrace.ts): quiet, at the menu's foot. */
+.lab[data-chrome-version="v2"] .lab-trace-copy {
+  margin-top: 6px;
+  border-top: 1px solid var(--lab-v2-hairline);
+}
+.lab[data-chrome-version="v2"] .lab-trace-copy-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 18px 0 40px;
+  border: 0;
+  background: transparent;
+  color: var(--lab-ink-muted, #6a6256);
+  font: 400 13px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lab[data-chrome-version="v2"] .lab-trace-copy-status {
+  font-variant-numeric: tabular-nums;
+}
+.lab[data-chrome-version="v2"] .lab-trace-copy-text {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 24px);
+  height: 120px;
+  margin: 0 12px 12px;
+  padding: 8px;
+  border: 1px solid var(--lab-v2-hairline);
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: 400 12px/1.3 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  resize: none;
+  user-select: text;
+  -webkit-user-select: text;
+}

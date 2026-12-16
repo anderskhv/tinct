@@ -28,6 +28,9 @@ const AUDIO_MANIFEST_FIXTURES = { 'antigone/modern-en/ch1/manifest.json': 'scrip
 const visibleText = (page, last) => page && !page.isClosed()
   ? page.locator('body').innerText({ timeout: 5000 }).then(text => text.slice(-last), error => `(page text unavailable: ${error.message.split('\n')[0]})`)
   : Promise.resolve('(page closed)')
+// A boot's budget, navigation included (boot), and how long a navigation may go without its document committing
+// before it is requested once more.
+const BOOT_MS = 55000, BOOT_COMMIT_MS = 15000
 const sse = text => 'data: ' + JSON.stringify({ type: 'content_block_delta', delta: { type: 'text_delta', text } }) + '\n\ndata: {"type":"message_stop"}\n\n'
 
 
@@ -117,11 +120,21 @@ async function boot(browser, phone, bookId='bible', edition='kjv-en', chapterNum
   // Phone keeps its familiar paged Read/Compare surface.
   const tracker = trackPending(page)
   const pending = tracker.pending
+  // One budget for the whole boot, ending on the reader's own ready flag (data-reader-ready). The navigation used to
+  // inherit the page's 10 s action timeout and wait for DOMContentLoaded, which waits for every static chunk of the
+  // entry module: a browser connection to the edge that stalled for 10 s failed the boot although the 45 s ready wait
+  // had not begun, and the reader was up moments later (deploys of 2 Dec 2026, #962 and #954, passed only on retry;
+  // #997 rolled back on 9 Dec, the same stall failing another of this script's ~40 boots in the retry). A document
+  // that has not even committed after 15 s (no reader code has run) is requested once more, as a reader would reload.
+  const url = origin + (phone ? '/reader?layout=phone' : '/reader?view=two-page') + (fixture.sharedReader ? '&sharedReader=1' : '')
+  const started = Date.now(), left = () => Math.max(1000, BOOT_MS - (Date.now() - started))
+  let navigations = 0
+  const navigate = () => { navigations++; return page.goto(url, {waitUntil:'commit', timeout:Math.min(BOOT_COMMIT_MS, left())}) }
   try {
-  await page.goto(origin + (phone ? '/reader?layout=phone' : '/reader?view=two-page') + (fixture.sharedReader ? '&sharedReader=1' : ''), {waitUntil:'domcontentloaded'})
-  await page.waitForFunction(()=>document.querySelector('[data-testid="lab-root"]')?.dataset.readerReady==='true',null,{timeout:45000})
+  await navigate().catch(error => { if (error.name !== 'TimeoutError' || page.url() !== 'about:blank') throw error; return navigate() })
+  await page.waitForFunction(()=>document.querySelector('[data-testid="lab-root"]')?.dataset.readerReady==='true',null,{timeout:left()})
   } catch(error) {
-    const diagnostic={bookId,edition,chapterNumber,phone,url:page.url(),pending:[...pending.keys()].map(request=>({url:request.url(),resourceType:request.resourceType()})),probes:await probeStalled(pending),errors,networkFailures,warnings:warnings.slice(-8),ui:await visibleText(page,3500)}
+    const diagnostic={bookId,edition,chapterNumber,phone,url:page.url(),cause:String(error.message).split('\n')[0],ms:Date.now()-started,navigations,pending:[...pending.keys()].map(request=>({url:request.url(),resourceType:request.resourceType()})),probes:await probeStalled(pending),errors,networkFailures,warnings:warnings.slice(-8),ui:await visibleText(page,3500)}
     await page.screenshot({path:output+'/boot-failure-'+bookId+'-'+chapterNumber+'-'+Date.now()+'.png'}).catch(()=>{})
     await context.close()
     throw new Error('Reader boot failed: '+JSON.stringify(diagnostic),{cause:error})
@@ -651,10 +664,18 @@ async function highlightBodyPaint(page){
   const image=new Image();image.src='data:image/png;base64,'+pixels;await image.decode()
   const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height
   const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);const ratio=image.width/innerWidth
-  const color=getComputedStyle(document.querySelector('.lab-highlight-seam')).backgroundColor.match(/[0-9.]+/g).slice(0,3).map(Number)
+  const rgb=value=>value.match(/[0-9.]+/g).slice(0,3).map(Number)
+  const seam=document.querySelector('.lab-highlight-seam')
+  // Flat fills: pixels of the fill colour. Careful-hand strokes (1 Dec 2026) are textured ink, so there: pixels that are
+  // neither the paper behind the line nor the text colour.
+  const color=seam&&rgb(getComputedStyle(seam).backgroundColor)
+  const strokeLine=!seam&&document.querySelector('.lab-highlight-stroke')?.parentElement
+  const paper=strokeLine&&rgb(getComputedStyle(strokeLine).backgroundColor),text=strokeLine&&rgb(getComputedStyle(strokeLine).color)
+  const far=(a,b,d)=>a.some((v,i)=>Math.abs(v-b[i])>d)
+  const inked=rgba=>color?color.every((v,i)=>Math.abs(v-rgba[i])<4):far(paper,rgba,18)&&far(text,rgba,60)
   let matched=0,total=0
   for(const r of geometry)for(let y=Math.ceil((r.top+3)*ratio);y<(r.bottom-3)*ratio;y+=2)for(let x=Math.ceil((r.left+2)*ratio);x<(r.right-2)*ratio;x+=2){
-   const rgba=ctx.getImageData(x,y,1,1).data;if(color.every((v,i)=>Math.abs(v-rgba[i])<4))matched++;total++
+   const rgba=ctx.getImageData(x,y,1,1).data;if(inked([...rgba].slice(0,3)))matched++;total++
   }
   return {fraction:matched/Math.max(1,total),total}
  },{pixels,geometry})
@@ -695,6 +716,20 @@ async function safariPaintProbe(){
 }
 
 async function checkHighlightPaint(page){
+  // Careful-hand strokes (1 Dec 2026): one stroke per line, with a gap between lines as a real highlighter leaves, so
+  // instead of a continuous band every saved word must sit inside its highlight's stroke.
+  if(!(await page.locator('.lab-highlight-seam').count())&&await page.locator('.lab-highlight-stroke').count()){
+    const result=await page.evaluate(()=>{
+      const strokes=[...document.querySelectorAll('.lab-highlight-stroke')].map(node=>({id:node.dataset.highlightId,box:node.getBoundingClientRect()}))
+      // Each line's piece of a word: a word that wraps has one box per line, and its outer box spans the gap between them.
+      const words=[...document.querySelectorAll('[data-testid="lab-word"].is-hl-warm')].flatMap(node=>[...node.getClientRects()].map(box=>({id:node.dataset.highlightId,box}))).filter(w=>w.box.width&&w.box.top>=0&&w.box.bottom<=innerHeight)
+      const outside=words.filter(w=>{const x=(w.box.left+w.box.right)/2,y=(w.box.top+w.box.bottom)/2;return !strokes.some(s=>s.id===w.id&&s.box.left<=x&&x<=s.box.right&&s.box.top<=y&&y<=s.box.bottom)})
+      return {strokes:strokes.length,words:words.length,outside:outside.map(w=>w.box.toJSON())}
+    })
+    assert(result.strokes>0&&result.words>0,'fixture must exercise saved highlight strokes')
+    assert.equal(result.outside.length,0,'every saved word sits inside its highlight stroke: '+JSON.stringify(result.outside))
+    return {strokes:result.strokes,words:result.words}
+  }
   // Read the ready geometry atomically: an unrelated React commit can
   // replace the paint-only nodes between waitFor() and evaluateAll().
   const handle=await page.waitForFunction(()=>{
@@ -1121,7 +1156,8 @@ async function libraryContinueKeepsPage(engine,name,phone) {
     const start=await where()
     assert.notEqual(start,opened,'the fixture actually advanced before its Library round trips')
     for(let round=1;round<=2;round++){
-      await page.goto(origin+'/library',{waitUntil:'domcontentloaded'})
+      // Not the page's 10 s action timeout: a stalled edge connection failed this on 2 Dec 2026 (#954).
+      await page.goto(origin+'/library',{waitUntil:'domcontentloaded',timeout:30000})
       await page.locator('#rt-continue').waitFor({state:'visible',timeout:30000})
       await page.waitForTimeout(1000)
       // Continue prepares a handoff asynchronously. Wait for the actual reader

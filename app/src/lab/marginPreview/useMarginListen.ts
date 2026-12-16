@@ -32,6 +32,7 @@ import { narrationBridgeUrls, useLabListen } from '../useLabListen'
 import { useLabListenReport } from '../useLabListenReport'
 import { narrationLanguage } from '../../narration/narrationCore'
 import { heardPlace, marginListenSnapshot, marginNarrationPlan, marginOwnNarrationPlan, marginOwnSource, marginVoiceChoices, withAudioPlace, withMarginVoice, type MarginListenAt, type MarginListenSnapshot, type MarginOwnChapter, type MarginVoiceChoices } from './marginListenModel'
+import { coverArtSrc } from '../../../public/lab/book-cover.js'
 
 /**
  * An own book's chapters, as the margin reader in the frame reads them (reader.js ownListen): its chapters (an EPUB's,
@@ -177,7 +178,7 @@ export function useMarginListen(input: { bookId: string; editionKey: string | nu
     bookId,
     bookTitle: book?.title,
     chapterTitle: source?.chapterLabel,
-    coverSrc: ownHex ? undefined : `/covers/v2/${bookId}.webp`,
+    coverSrc: ownHex ? undefined : coverArtSrc(bookId),
     paragraphs: source?.paragraphs ?? EMPTY,
     followParagraphs: source?.followParagraphs ?? EMPTY_FOLLOW,
     chapterNumber: source?.chapterNumber,

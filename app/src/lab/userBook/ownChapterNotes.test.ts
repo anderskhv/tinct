@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchOwnChapterNotes, ownChapterNotesBody, ownChapterPages, primerBeats, recapBeats, type OwnChapterNotesSource } from './ownChapterNotes'
+import { OWN_BOOK_PRIMER_CHAPTER, fetchOwnChapterNotes, ownBookPages, ownChapterNotesBody, ownChapterPages, primerBeats, recapBeats, type OwnChapterNotesSource } from './ownChapterNotes'
 import { parsePrimer } from '../../companion/primerParse'
 import { buildCompanionSystem, parseCompanionRequest } from '../../companion/companionRequest'
 
@@ -102,5 +102,53 @@ describe("an own book's Primer and Recap, made from this device's text (One Tinc
     expect(await fetchOwnChapterNotes('primer', source, { fetchImpl: async () => new Response('{}', { status: 500 }) })).toMatchObject({ ok: false, status: 500 })
     expect(await fetchOwnChapterNotes('primer', source, { fetchImpl: async () => answer('not a primer') })).toMatchObject({ ok: false })
     expect(await fetchOwnChapterNotes('primer', source, { fetchImpl: async () => { throw new Error('offline') } })).toMatchObject({ ok: false, status: 0 })
+  })
+
+  describe('the whole book’s Primer in the new reader (Anders, 10 Dec 2026)', () => {
+    const book = [
+      { number: 1, title: 'The Lamp', paragraphs: ['The lamp explains itself while it explains everything else.'] },
+      { number: 2, title: 'The Shade', paragraphs: ['Yet the shade disagrees.', 'The room is lit where they meet.'] },
+      { number: 3, title: 'Empty', paragraphs: [] },
+    ]
+    const whole: OwnChapterNotesSource = { ...source, chapterNumber: OWN_BOOK_PRIMER_CHAPTER, chapterTitle: 'Lamplit Conjectures', paragraphs: [], book }
+
+    it('sends every chapter with text as a page of its own, titled, with no book id, as the unit "book" the Worker reads as a whole document', () => {
+      const body = ownChapterNotesBody('primer', whole) as { companion: Record<string, unknown> }
+      expect(body).toMatchObject({ companion: { intent: 'chapter', context: { kind: 'epub', bookTitle: 'Lamplit Conjectures', chapterLabel: 'Lamplit Conjectures',
+        pages: [{ n: 1, text: 'The Lamp\n\nThe lamp explains itself while it explains everything else.' }, { n: 2, text: 'The Shade\n\nYet the shade disagrees.\n\nThe room is lit where they meet.' }] },
+      chapter: { action: { kind: 'primer', unitKey: 'book', unitTitle: 'Lamplit Conjectures', unitKind: 'book' } } } })
+      const text = JSON.stringify(body)
+      expect(text).not.toContain('bookId')
+      expect(text).not.toContain('editionKey')
+      expect(text).not.toContain('outline')
+      const parsed = parseCompanionRequest(body.companion)!
+      expect(parsed).toMatchObject({ intent: 'chapter', epub: true, chapter: { action: { unitKey: 'book', unitKind: 'book' } } })
+      // A whole document: its first part says what the book is ("In brief"), as the library's book-level primer opens.
+      expect(buildCompanionSystem(parsed)).toContain('the chapter is the whole document')
+    })
+
+    it('fits a long book in the Worker’s bounds: each chapter cut to its opening, and past 316 chapters an even sample with the first and the last', () => {
+      const long = Array.from({ length: 40 }, (_, i) => ({ title: `Chapter ${i + 1}`, paragraphs: [`${'word '.repeat(4_000)}end${i}`] }))
+      const pages = ownBookPages(long)
+      expect(pages).toHaveLength(40)
+      expect(pages.every(page => page.text.length <= 19_000 && page.text.startsWith('Chapter '))).toBe(true)
+      expect(pages.reduce((sum, page) => sum + page.text.length, 0)).toBeLessThanOrEqual(190_000)
+      const many = ownBookPages(Array.from({ length: 1_000 }, (_, i) => ({ title: `Part ${i + 1}`, paragraphs: ['x '.repeat(500)] })))
+      expect(many).toHaveLength(316)
+      expect(many[0].text.startsWith('Part 1\n')).toBe(true)
+      expect(many[many.length - 1].text.startsWith('Part 1000\n')).toBe(true)
+      expect(many.map(page => page.n)).toEqual(Array.from({ length: 316 }, (_, i) => i + 1))
+      expect(ownBookPages([{ title: 'Blank', paragraphs: ['', '  '] }])).toEqual([])
+    })
+
+    it('is made by the same request as a chapter primer and read as the same beats', async () => {
+      const calls: Array<[string, RequestInit]> = []
+      const result = await fetchOwnChapterNotes('primer', whole, { readToken: async () => 'token', fetchImpl: vi.fn(async (url: string, init: RequestInit) => { calls.push([url, init]); return answer(JSON.stringify({ ...PRIMER, role: 'In brief' })) }) })
+      expect(result).toMatchObject({ ok: true, beats: [{ title: 'In brief' }, { title: 'Where we are' }, { title: 'Threads to watch' }] })
+      expect(calls).toHaveLength(1)
+      expect(calls[0][0]).toMatch(/\/api\/chat$/)
+      expect(String(calls[0][1].body)).toContain('"unitKey":"book"')
+      expect(String(calls[0][1].body)).not.toContain(HEX)
+    })
   })
 })

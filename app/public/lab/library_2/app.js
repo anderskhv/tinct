@@ -1,6 +1,6 @@
 import {shelfBookCount} from './shelf-count.js';
 import { reviewedHooks, reviewedCast } from './reviewed-introductions.js?v=20261120shelf';
-import {periodGroups,inPeriod,populatedShelves,collectionReels,compositionYears} from './browse-groups.js?v=20261120shelf';
+import {periodGroups,inPeriod,populatedShelves,collectionReels,compositionYears,homeRows,menuShelves} from './browse-groups.js?v=20261120shelf';
 import '/lab/display-profile.js';
 import {registerCommands,openCommands,commandsEnabled} from '/omarchy/experience.js?v=20261005h1';
 import {readVisit,rememberVisit} from './visit.js?v=20261001visit';
@@ -14,18 +14,40 @@ import {loadCatalogueData,loadCatalogue,libraryBook,attachCatalogue,loadIntroduc
 import {drawSceneLife,drawSceneFilm,scenePainting,sceneLifeBoxes} from './scene-life.js?v=20261021still';
 import {mountSceneVideo} from './scene-video.js?v=20261001v4';
 import {categories,eras,metadata} from './taxonomy.js?v=20261120shelf';
-import {clamp,ease,mix,destination,bookPages,orbFrame,sceneCrop,panelBounds,TUCK,tuckAt,tuckStep,tuckRelease,tuckSettled,tuckShape,tuckRestY,tuckCovers} from './motion.js?v=20261112winopen';
+import {clamp,ease,mix,destination,bookPages,orbFrame,sceneCrop,panelBounds,TUCK,tuckAt,tuckStep,tuckRelease,tuckSettled,tuckShape,tuckRestY,tuckCovers,NEW_OPENING_ROOM,coverGround} from './motion.js?v=20261209open';
 import {renderBookMetadata,readingTime,bookCategory} from './book-metadata.js?v=20261120shelf';
 import {enabled as addEnabled,warmFreeSearch,borrowFromCatalogue,renderSearchGroups,tinctRow,addEngine,paperCover,appendOwnShelf,setAddBusy,syncSearchAddFile,syncLibraryAdd,syncShelfAdd,confirmDeleteUpload,deleteUpload,editOwnBookDetails,ownTableId,ownBookCard,shelfMenu,shelfMenuOpenIn,afterShelfMenu,closeShelfMenus,shelfAction,READ_LATER,OFF_READING,ADD_PARAM,PREMIUM_PAGE,resetAddAccess,canAdd,finishAdd,openFileEntry} from './add-to-tinct.js?v=20261120shelf';
 import {takeHandoffFiles,peekPasteHandoff} from '../addbook/js/file-handoff.js?v=20261109bulk';
+// The new reader's switch (docs/design/reader-redesign/build/FLAG.md § 3): read and stripped from the address here, so
+// a book opened from the library carries it into the reader. It decides the opening motion only (DESIGN-RULES 1.2a).
+import {applyNewReaderFromUrl,newReaderEnabled} from '/lab/new-reader-activation.js?v=20261208s6';
+import {sharedReaderEnabled as sharedReaderOn,SHARED_READER_DEFAULT} from '/lab/shared-reader-activation.js?v=20261023activate';
+try{applyNewReaderFromUrl();}catch{}
+let newReaderOnce=null;
+/** Whether the new reader is on for this device, read once per page load (FLAG.md § 3, rule 4). */
+const newReaderOn=()=>{if(newReaderOnce===null){try{newReaderOnce=sharedReaderOn(location.search)&&newReaderEnabled((()=>{try{return localStorage;}catch{return null;}})());}catch{newReaderOnce=false;}}return newReaderOnce;};
+// The new reader needs the shared reader (FLAG.md § 3). Where the build leaves the shared reader off, the library has it
+// from its address (sharedReader=1), so a book opened in the new reader carries it to the reader (as
+// sharedReaderDestination does for the reader's own redirects); otherwise the reader would open without it.
+const newReaderHref=href=>{if(SHARED_READER_DEFAULT)return href;try{const url=new URL(href,location.origin);if(url.origin!==location.origin||url.pathname!=='/reader')return href;url.searchParams.set('sharedReader','1');return url.pathname+url.search+url.hash;}catch{return href;}};
+// Every way into the reader: with the switch on it carries sharedReader=1 as the book opening does (newReaderHref);
+// with it off the address is the one it always was.
+const readerHref=href=>newReaderOn()?newReaderHref(href):href;
+// The new design has no librarian (owner ruling, Anders, 11 Dec 2026: "remove the librarian from the new design
+// entirely"): with the new reader's switch on, the orb, its panel, Chat and Talk with the librarian and their commands are
+// not offered and its code is never fetched. The old design keeps it unchanged. The server route is untouched.
+const LIBRARIAN=!newReaderOn();
 import {openOwnStart} from './own-start.js?v=20261109add3';
 import {librarySearch} from './library-search.js?v=20261113dasearch';
 import {recordRects,playFlip,fadeOut,markGone} from './shelf-motion.js?v=20261009cover';
-import {coverSources} from './cover-assets.js?v=20261009owncover';
+import {catalogueArt,coverSources} from './cover-assets.js?v=20261009owncover';
 import {shortTitle} from '../book-title.js?v=20261009owncover';
 import {bookCoverSrc} from '../book-cover.js?v=20261009owncover';
 import {createQuietLoads,stopOnAbort} from './quiet-loads.js?v=20261015quietopen';
+import {mountConjectureHero,CONJECTURE_IDS} from './conjecture-hero.js?v=20261126conj';
 const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)];
+// The Conjecture Institute link (/conjecture; boot.js, conjecture-hero.js): its hero replaces the featured scene.
+const conjecture=window.__library2Boot?.collection==='conjecture';
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 const reduced={get matches(){return motionPreference.matches||document.documentElement.dataset.eink==='true';}};
 let savedBooks=new Set(),savedReady=false;const pendingSaves=new Map();
@@ -35,12 +57,13 @@ all('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 // A book being read opens straight in the reader, or says it could not (reader-href.js).
 let openingReader=false;
-async function openInReader(book){if(openingReader)return;openingReader=true;document.body.classList.add('leaving');try{const [href]=await Promise.all([readerDestination(book,null),new Promise(r=>setTimeout(r,240))]);if(!opensReader(href))throw new Error('Reader unavailable');location.assign(href);}catch{openingReader=false;document.body.classList.remove('leaving');notice('This book could not open. Please try again.');}}
+async function openInReader(book){if(openingReader)return;openingReader=true;document.body.classList.add('leaving');try{const [href]=await Promise.all([readerDestination(book,null),new Promise(r=>setTimeout(r,240))]);if(!opensReader(href))throw new Error('Reader unavailable');stopReaderWarm();location.assign(readerHref(href));}catch{openingReader=false;document.body.classList.remove('leaving');notice('This book could not open. Please try again.');}}
 let noticeTimer;function notice(text){$('notice').textContent=text;$('notice').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').hidden=true,5000);}
 const images={};const textures=new Map();
 // Optional warming (other books' scenes, sketches, hero covers) yields to a book being opened.
 const quiet=createQuietLoads();
-for(const book of books)book.coverSources=coverSources(book.id,{src:book.cover});
+// The starter books wear their approved cover (covers/v2 and its @2x, 1 Dec 2026), as the catalogue gives it.
+for(const book of books){const art=catalogueArt(book.id);book.cover=art.src;book.coverSources=coverSources(book.id,art);}
 // Books held from the shelves that a typed search still finds (War and Peace, 2026-10-08): not in `books`, but they have covers.
 const searchOnlyBooks=[];
 /** A book by id among every book the page paints: the shelves' books and the search-only ones. */
@@ -134,9 +157,9 @@ function shelfNeed(id){const dpr=Math.min(typeof devicePixelRatio==='number'&&de
 function shelfCover(book){(deskPending()?deskRevealed.then(()=>ensureCover(book,shelfNeed(book.id))):ensureCover(book,shelfNeed(book.id))).catch(()=>{});}
 function observeCover(c,book){paintCover(c,book.id);coverBooks.set(c,book);const observer=fullSizeCover(book)?fullCoverObserver:coverObserver;if(observer)observer.observe(c);else shelfCover(book);}
 // The first cover has priority; shelves and other scenes load as they approach view.
-if(!window.__library2Boot?.hint)ensureCover(books[0],COVER_HERO_PX).catch(()=>{});
+if(!window.__library2Boot?.hint&&!conjecture)ensureCover(books[0],COVER_HERO_PX).catch(()=>{});
 function coverMetadata(book){const meta=el('span','cover-metadata');meta.dataset.metadataBook=book.id;renderBookMetadata(meta,book,{compact:true});return meta;}
-function refreshMetadata(){all('[data-metadata-book]').forEach(meta=>{const book=bookById(meta.dataset.metadataBook);renderBookMetadata(meta,book,{compact:true});});const time=readingTime(featured);if(time&&linkedState!=='pending')$('hero-time').textContent=time;}
+function refreshMetadata(){all('[data-metadata-book]').forEach(meta=>{const book=bookById(meta.dataset.metadataBook);renderBookMetadata(meta,book,{compact:true,title:meta.dataset.titled==='1'});});const time=readingTime(featured);if(time&&linkedState!=='pending')$('hero-time').textContent=time;}
 // A shelf more than a screen above or below the screen gives its covers' pixels back
 // (2026-10-21): with every shelf painted, an iPhone ran out of memory opening a book (The Jungle
 // Book). Its canvases go empty, and a painting no surface on screen still shows lets go of its
@@ -155,9 +178,15 @@ function bookOpenMemory(open){if(!openShelfMemory||!shelfMemory)return;const she
 function releaseTexture(id){if(!id||id===featured?.id||id===activeBook?.id||!textures.has(id)||!coverReady.has(id))return;if(all('canvas[data-book]').some(c=>c.dataset.book===id&&!c.dataset.released))return;const texture=textures.get(id);textures.delete(id);coverReady.delete(id);textureWidths.delete(id);if(typeof texture?.close==='function')texture.close();}
 /** A search row's small cover: painted like the shelf covers; the opening book flies from it. */
 function rowCover(book){const c=el('canvas','cover');c.dataset.book=book.id;observeCover(c,book);return c;}
-function coverButton(book,cls='book-card cover-button'){const b=el('button',cls);b.setAttribute('aria-label',`Open ${book.title}, by ${book.author}`);const c=el('canvas','cover');c.dataset.book=book.id;b.append(c);b.addEventListener('click',()=>openBook(book,c));observeCover(c,book);if(cls!=='book-card cover-button'){b.append(coverMetadata(book));return b;}
+// A library book's shelf cover is a link to its page (/read/{id}; SEO Week 1, 10 Dec 2026): a plain click opens the
+// book here as before, a new-tab click or a crawler follows the link.
+const plainClick=e=>!(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button);
+function coverButton(book,cls='book-card cover-button'){const link=cls==='book-card cover-button'&&!book.paper&&/^[a-z0-9-]+$/.test(book.id||'');const b=el(link?'a':'button',cls);if(link)b.href='/read/'+book.id;b.setAttribute('aria-label',`Open ${book.title}, by ${book.author}`);const c=el('canvas','cover');c.dataset.book=book.id;b.append(c);b.addEventListener('click',e=>{if(link){if(!plainClick(e))return;e.preventDefault();}openBook(book,c);});observeCover(c,book);if(cls!=='book-card cover-button'){b.append(coverMetadata(book));return b;}
  // Shelf covers carry a + for Want to read, beside (not inside) the cover button.
  const wrap=el('div','card-wrap');const save=el('button','save-toggle');save.dataset.book=book.id;save.dataset.title=book.title;paintSaveToggle(save);save.onclick=e=>{e.stopPropagation();toggleSaved(book.id);};wrap.append(b,save,coverMetadata(book));return wrap;}
+// A home row's cover with the book's title and author written under it (Anders, 27 Nov 2026: several covers cannot be
+// read at this size). The pages that already write them beside the cover (My shelf, a collection, search) keep coverButton.
+function titledCover(book){const wrap=coverButton(book);wrap.classList.add('is-titled');const meta=wrap.querySelector('.cover-metadata');meta.dataset.titled='1';renderBookMetadata(meta,book,{compact:true,title:true});return wrap;}
 /**
  * /library?own=file|paste (from /byob, or the Preparing page's way back): the "Your own book" pop-up,
  * at Paste text for paste, holding the text /byob kept (file-handoff.js) if there is one. A file
@@ -174,7 +203,7 @@ function openOwnEntryFromParam(){
  params.delete('own');const rest=params.toString();try{history.replaceState(history.state,'',location.pathname+(rest?'?'+rest:'')+location.hash);}catch{}
  void (async()=>{const files=own==='file'?await takeHandoffFiles():[];const layer=await openFileEntry($('library-add'),{onSearch:()=>setSearch(true)});if(!layer)return;if(files.length)layer.addFiles?.(files);else if(own==='paste')layer.showPaste?.(await peekPasteHandoff());})();
 }
-[['Featured',books.map((_,i)=>i)]].forEach(([title,indices])=>{const section=el('section','shelf');section.append(el('h2','',title));const row=el('div','book-row');row.setAttribute('aria-label',title);indices.forEach(i=>row.append(coverButton(books[i])));section.append(row);$('shelves').append(section);shelfMemory?.observe(section);});
+[['Featured',books.map((_,i)=>i)]].forEach(([title,indices])=>{const section=el('section','shelf');section.append(el('h2','',title));const row=el('div','book-row');row.setAttribute('aria-label',title);indices.forEach(i=>row.append(titledCover(books[i])));section.append(row);$('shelves').append(section);shelfMemory?.observe(section);});
 // No "Read your own books" band (Anders, 10 Nov 2026: removed): "Add your own" is the + on the shelves and the hero.
 // The rest of the library: every discoverable book, shelved by house.
 function searchPool(){const extra=searchOnlyBooks.filter(s=>!books.some(b=>b.id===s.id));return extra.length?[...books,...extra]:books;}
@@ -184,7 +213,8 @@ function searchNames(book,entry){if(entry.altTitles?.length)book.altTitles=entry
 loadCatalogue().then(({books:entries,searchOnly=[],houses})=>{for(const entry of searchOnly){const book=libraryBook(entry);attachCatalogue(book,entry);searchNames(book,entry);searchOnlyBooks.push(book);}const byId=new Map(entries.map(e=>[e.id,e]));entries.forEach(placePublicBook);books.forEach(book=>{const entry=byId.get(book.id);if(entry)attachCatalogue(book,entry);});entries.forEach(entry=>{if(books.some(b=>b.id===entry.id))return;const book=libraryBook(entry);attachCatalogue(book,entry);books.push(book);});
  // Other titles the registry gives a book (altTitles), and its Danish ones, are searched as titles.
  for(const book of books){const entry=byId.get(book.id);if(entry)searchNames(book,entry);}
- houses.forEach(house=>{const ids=[...new Set(house.shelves.flatMap(shelf=>shelf.bookIds||[]))].filter(id=>byId.has(id));if(!ids.length)return;const section=el('section','shelf');section.append(el('h2','',house.title));const row=el('div','book-row');row.setAttribute('aria-label',house.title);ids.forEach(id=>row.append(coverButton(books.find(b=>b.id===id))));section.append(row);$('shelves').append(section);shelfMemory?.observe(section);});
+ // A row per house, and one of its own for a shelf that has it (browse-groups.js homeRows: "For young readers" after Fiction).
+ homeRows(houses,id=>byId.has(id)).forEach(({title,bookIds})=>{const section=el('section','shelf');section.append(el('h2','',title));const row=el('div','book-row');row.setAttribute('aria-label',title);bookIds.forEach(id=>row.append(titledCover(books.find(b=>b.id===id))));section.append(row);$('shelves').append(section);shelfMemory?.observe(section);});
  libraryHouses=houses;renderBrowseMenus();
  refreshMetadata();
  if(searchOpen&&!openedFromSearch)renderResults();if(collectionChoice!=='home')renderCollection();}).catch(()=>{});
@@ -203,12 +233,12 @@ featuredBooks.forEach((book,i)=>{const b=el('button');b.setAttribute('aria-label
 // The Bible has no single author: its hero carries no possessive kicker line (Anders, 10 Nov 2026).
 function heroKicker(text){const k=$('hero-author');k.textContent=text;k.hidden=!text;}
 function updateHeroAction(){const continuing=window.__library2Reading?.reading.some(b=>b.bookId===featured.id);$('read-featured').firstChild.textContent=continuing?'Continue':'Read';}
-async function openFeatured(){if(window.__library2Reading?.reading.some(b=>b.bookId===featured.id)){try{const href=await readerDestination(featured,null);if(href!=='/reader')throw new Error();rememberVisit({featured:featured.id});location.assign(href);}catch{notice('Your book could not open. Please try again.');}}else openBook(featured,$('hero-book').querySelector('canvas'));}
+async function openFeatured(){if(window.__library2Reading?.reading.some(b=>b.bookId===featured.id)){try{const href=await readerDestination(featured,null);if(href!=='/reader')throw new Error();rememberVisit({featured:featured.id});stopReaderWarm();location.assign(readerHref(href));}catch{notice('Your book could not open. Please try again.');}}else openBook(featured,$('hero-book').querySelector('canvas'));}
 $('hero-book').onclick=$('read-featured').onclick=openFeatured;
 window.__library2HeroWired=true;if(window.__library2EarlyOpen){window.__library2EarlyOpen=false;$('hero-book').removeAttribute('aria-busy');$('read-featured').removeAttribute('aria-busy');setTimeout(()=>{if(!/\breturning(-pending)?\b/.test(document.documentElement.className))openFeatured();},0);}
 addEventListener('library2:reading',updateHeroAction);
 // Signed in: Account; signed out: Sign in or join. Both go to the production account page and come back here.
-function syncAccountButton(){const signedIn=document.documentElement.classList.contains('signed-in');if(!$('sign-in').classList.contains('cards-you'))$('sign-in').textContent=signedIn?'Account':'Sign in or join';$('sign-in').onclick=()=>location.assign(`/sign-in?${signedIn?'mode=account&':''}returnTo=${encodeURIComponent('/library')}`);}
+function syncAccountButton(){const signedIn=document.documentElement.classList.contains('signed-in');if(!$('sign-in').classList.contains('cards-you'))$('sign-in').textContent=signedIn?'Account':'Sign in or join';$('sign-in').onclick=()=>location.assign(`/sign-in?${signedIn?'mode=account&':''}returnTo=${encodeURIComponent(conjecture?'/library?collection=conjecture':'/library')}`);}
 syncAccountButton();
 $('header').querySelector('.logo').onclick=e=>{e.preventDefault();if(activeBook)closeBook();else selectCollection('home');};
 addEventListener('scroll',()=>$('header').classList.toggle('scrolled',scrollY>20),{passive:true});
@@ -243,8 +273,8 @@ function tableStageFitted(){const view=document.querySelector('.reading-table');
 function tableCropNow(id,w,h,img,wide){return cropForSceneNow(id,w,h,img,wide);}
 function cropForSceneNow(id,w,h,img,wide){if(!id.startsWith('table-')){if(!wide&&phoneTableY[id]){const book=$('hero-book').getBoundingClientRect(),hero=$('hero').getBoundingClientRect();return tableCrop(w,h,img.naturalWidth,img.naturalHeight,phoneTableY[id],book.bottom-hero.top-book.height*.13);}return sceneCrop(w,h,img.naturalWidth,img.naturalHeight,wide?.5:.7);}const stage=document.querySelector('.rt-stage'),hero=$('hero');const r=stage?.getBoundingClientRect();const height=parseFloat(document.querySelector('.reading-table')?.style.getPropertyValue('--bh'))||260;const edge=r?r.bottom-hero.getBoundingClientRect().top-height*.22:h*.6;return tableCrop(w,h,img.naturalWidth,img.naturalHeight,img.naturalHeight*(wide?.64:.51),Math.max(h*.2,Math.min(h*.9,edge)));}
 let returningScene=window.__library2Boot?.scene?.startsWith('table-')?window.__library2Boot.scene:'table-'+readingRoom();
-if(!window.__library2Boot?.hint)loadScene(sceneTo).catch(()=>notice('The scene could not load. Please refresh to try again.'));
-addEventListener('library2:reading',e=>{if(e.detail.mode!=='returning')showScene(linkedState==='pending'?linkedBook:featured.id);else if(document.documentElement.dataset.returningView==='table')showScene(returningScene);});
+if(!window.__library2Boot?.hint&&!conjecture)loadScene(sceneTo).catch(()=>notice('The scene could not load. Please refresh to try again.'));
+addEventListener('library2:reading',e=>{if(conjecture)return;if(e.detail.mode!=='returning')showScene(linkedState==='pending'?linkedBook:featured.id);else if(document.documentElement.dataset.returningView==='table')showScene(returningScene);});
 // Desktop film loops of the wide paintings; the canvas composites their frames.
 const sceneVideo=mountSceneVideo($('hero'),$('scene'));
 /** Lets go of every decoded scene but the one shown (both shapes of it); showing another decodes it again from the cache. */
@@ -296,7 +326,9 @@ function renderResults(){const q=$('search-input').value;const matches=filterBoo
  renderTinct(matches);if(!matches.length)box.append(el('p','','Try another title or author.'));}
 // A catalogue book readers added: its form, era and year join the library's menus.
 function placePublicBook(entry){if(!entry?.public)return;if(entry.form&&!metadata[entry.id])metadata[entry.id]={form:entry.form==='short-stories'?'novel':entry.form,era:entry.era};if(Number.isFinite(entry.year)&&compositionYears[entry.id]===undefined)compositionYears[entry.id]=entry.year;}
-const ADD_FAILURES={daily_limit:'You have added the most books you can today. Please try again tomorrow.',in_progress:'This book is being added. Please try again in a few minutes.',not_importable:'This book cannot be added to Tinct.',unreadable:'This book could not be read from its library.',failed:'This book could not be added. Please try again.'};
+const ADD_FAILURES={daily_limit:'You have added the most books you can today. Please try again tomorrow.',in_progress:'This book is being added. Please try again in a few minutes.',not_importable:'This book cannot be added to Tinct.',unreadable:'This book could not be read from its library.',source_down:'The library this book comes from is down right now. Please try again later.',failed:'This book could not be added. Please try again.'};
+// A library down (src/libraryAdd.ts source_down) is named when the Worker says which: "Project Gutenberg is down right now."
+function addFailureCopy(result){if(result.reason==='source_down'&&result.source)return `${result.source} is down right now. Please try again later.`;return ADD_FAILURES[result.reason]||ADD_FAILURES.failed;}
 let addingWork=null,addingStage=null,addCancelled=false;
 /** Closing search while a book is being added: the add no longer opens it (the import itself may still finish on the server). */
 function cancelPendingAdd(){if(addingWork)addCancelled=true;}
@@ -316,7 +348,7 @@ async function addWork(work,button){
   const result=await (await addEngine()).importWork(work.id,{onStage:step});
   // Search was closed while it ran: no notice, no question, no reader. A book that was added stays in the library.
   if(addCancelled){if(result.ok){placePublicBook(result.entry);let book=books.find(b=>b.id===result.entry.id);if(!book){book=libraryBook(result.entry);books.push(book);}attachCatalogue(book,result.entry);}return;}
-  if(!result.ok){if(result.reason==='signed_out'){signIn();return;}if(result.reason==='premium_required'){location.assign(PREMIUM_PAGE);return;}notice(ADD_FAILURES[result.reason]||ADD_FAILURES.failed);return;}
+  if(!result.ok){if(result.reason==='signed_out'){signIn();return;}if(result.reason==='premium_required'){location.assign(PREMIUM_PAGE);return;}notice(addFailureCopy(result));return;}
   const entry=result.entry;placePublicBook(entry);let book=books.find(b=>b.id===entry.id);if(!book){book=libraryBook(entry);books.push(book);}attachCatalogue(book,entry);
   // Modern English (add-to-tinct.js finishAdd): its price is known now the book is published, so it is
   // asked at once, while the add finishes alongside (the shelf, the reader's hand-off); the reader opens once it is answered.
@@ -348,7 +380,9 @@ function pairedCompare(main){const comparable=availableEditions().filter(e=>e.ke
 // "Your edition" shows what Begin reading opens (user test, 12 Nov 2026): the saved place's edition, else the
 // reader's "New books open in" choice (and Danish reading languages) for a book never opened, else the default.
 // The reading engine decides (initialEdition, the rule readerDestination follows); an explicit pick still wins.
-function settleEdition(book,ready){ready.then(key=>{if(activeBook!==book||!key||!availableEditions().some(e=>e.key===key))return;const picked=choices();if(picked.explicit||picked.main===key)return;picked.main=key;if(!picked.compareExplicit)picked.compare=compareChosenOff()?null:pairedCompare(key);if(currentTab==='edition')renderIntro();else renderSlipEdition();}).catch(()=>{});}
+// "Compare with" follows the same rule: the edition this reader left beside it (initialCompareEdition; Anders, 26 Nov
+// 2026: Danish beside English came back as English beside English), else the book's default pair.
+function settleEdition(book,ready){ready.then(({main:key,compare:saved})=>{if(activeBook!==book||!key||!availableEditions().some(e=>e.key===key))return;const picked=choices();if(picked.explicit)return;let changed=false;if(picked.main!==key){picked.main=key;if(!picked.compareExplicit)picked.compare=compareChosenOff()?null:pairedCompare(key);changed=true;}if(saved&&!picked.compareExplicit&&!compareChosenOff()&&saved!==key&&picked.compare!==saved&&availableEditions().some(e=>e.key===saved&&e.availability?.compare!==false)){picked.compare=saved;changed=true;}if(!changed)return;if(currentTab==='edition')renderIntro();else renderSlipEdition();}).catch(()=>{});}
 function choices(){const available=availableEditions();if(!editionChoices.has(activeBook.id)){const main=available.find(e=>e.key===activeBook.defaultEditionKey)?.key||available[0]?.key||null;editionChoices.set(activeBook.id,{main,explicit:false});}const picked=editionChoices.get(activeBook.id);if(!('compare' in picked)){picked.compare=compareChosenOff()?null:pairedCompare(picked.main);picked.compareExplicit=false;}return picked;}
 let pageLocked=false,lockedScroll=0;function syncLock(){scheduleLibrarianAway();const lock=!!(activeBook||searchOpen||menuOpen||mode!=='minimized');if(lock===pageLocked)return;pageLocked=lock;if(!lock)queueMicrotask(()=>dispatchEvent(new Event('library2:interactive')));if(lock){lockedScroll=scrollY;Object.assign(document.body.style,{position:'fixed',top:-lockedScroll+'px',left:'0',right:'0',overflow:'hidden'});}else{for(const key of ['position','top','left','right','overflow'])document.body.style[key]='';scrollTo({top:lockedScroll,behavior:'instant'});}}
 function rectOf(c){const r=c.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}
@@ -392,7 +426,116 @@ let introExpanded=false,introProgress=null;
 async function openLibraryBook(id){let book=books.find(b=>b.id===id);if(!book){const entry=(await loadCatalogueData()).books.find(b=>b.id===id&&b.discoveryAvailable!==false);if(!entry)return;book=libraryBook(entry);attachCatalogue(book,entry);books.push(book);}if(activeBook?.id===id||closing)return;if(activeBook)await closeBook();const canvas=all('canvas[data-book]').find(c=>c.dataset.book===id&&c.getClientRects().length)||$('hero-book').querySelector('canvas');await openBook(book,canvas);}
 // While a book opens it has the connection: the optional warming waits until its introduction is open (quiet-loads.js).
 async function openBook(book,canvas){if(activeBook)return;const release=quiet.hold();try{await openingBook(book,canvas);}finally{release();}}
-async function openingBook(book,canvas){if(menuOpen)setMenu(false);const editionReady=readingApi().then(api=>api.initialEdition?.(book.id)??null);editionReady.catch(()=>{});try{const catalogue=(await loadCatalogueData()).books,entry=catalogue.find(b=>b.id===book.id);if(entry)attachCatalogue(book,entry);await Promise.all([ensureCover(book,COVER_OPEN_PX),loadIntroduction(book),loadPrimer(book).then(()=>{for(const item of book.primer?.prerequisites||[])if(item.bookId&&!catalogue.some(b=>b.id===item.bookId&&b.discoveryAvailable!==false))item.bookId=null;}).catch(()=>{book.opening=null;book.primer=null;}),loadAuthorFlap(book.id).then(images=>{book.authorImages=images;}).catch(()=>{book.authorImages=[];})]);}catch{notice('This book could not load. Please try again.');return;}if(activeBook)return;warmSheet(book.id);activeBook=book;pushLayer('book');introExpanded=false;introProgress=null;$('turning-cover').style.setProperty('--cover-tone',book.coverTone);sourceCanvas=canvas;sourceRect=rectOf(canvas);openedFromSearch=searchOpen;if(openedFromSearch){$('search-input').blur();$('search-panel').inert=true;}reading=false;readerProgress=0;tourProgress=0;setSlip(book);$('book-slip').scrollTop=0;$('slip-content').scrollTop=0;updateSaveButton();currentTab='preface';bookProgress=0;renderIntro();settleEdition(book,editionReady);paintCover($('moving-cover'),book.id);$('book-overlay').hidden=false;bookOpenMemory(true);sourceCanvas.style.visibility='hidden';drawBook(0);syncLock();updateLibrarianContext();await animateBook(1);if(activeBook!==book||closing)return;dispatchEvent(new CustomEvent('tinct:funnel',{detail:{name:'book_intro_viewed',props:{book_id:book.id}}}));resetIntroScroll();(destination(innerWidth,innerHeight).tour?$('slip-next'):screenBack).focus({preventScroll:true});}
+// The new reader only (its switch on, docs/design/reader-redesign DESIGN-RULES 1.2a, 15.1, 15.7): a book already begun
+// opens straight at the reader's place; a first opening hands the reader the cover's place and the reader draws the
+// opening itself (src/lab/newReader/opening/openingRun.ts; MOTION.md M-01, M-02; owner ruling 9 Dec 2026, item 11,
+// option A): the cover lifts into the closed book and opens in place onto the title page facing chapter 1. The library
+// draws none of it. At the tap it stops its scene, writes the hand-off and goes at once, with a cross-document view
+// transition where the browser has one, so its own picture fades into the reader's room there; elsewhere it first dims
+// to the room itself, keeping the cover on top. Nothing here runs with the switch off.
+let newOpening=null;
+// The reader's theme as the reader will paint it (the same resolution as boot.js's leave veil and readerBoot.ts).
+function newOpeningTheme(){
+ const pick=v=>['light','book','white','dark','system'].includes(v)?v:null;
+ try{const prefs=JSON.parse(localStorage.getItem('tinct-lab-prefs')||'null')||{},phone=innerWidth<=430||matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches;
+  let theme=prefs.version===2&&prefs.shared&&typeof prefs.shared==='object'?(pick(phone?prefs.phone:prefs.desktop)||'light'):(pick(prefs.theme)||(prefs.darkMode===true?'dark':'light'));
+  if(theme==='system')theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';return theme;}catch{return 'light';}
+}
+// The reader's page for one book, warmed on hover, focus or press of its cover (and the hero's at idle): the page itself
+// (a speculative prefetch, never a prerender: a hidden reader could write a place), the title page's files and the cover.
+const newOpeningWarm=new Set();let newOpeningPage=false;
+// The reader's opening script (src/lab/readerOpeningEntry.ts; content-hashed, kept a year), named here by the build
+// (scripts/stamp-library-bridge-preloads.cjs). The reader's head writes it in only when an opening is handed over, a round
+// trip after its own head script; fetched with the page, it is already in the browser's cache at the tap (10 Dec 2026).
+const NEW_OPENING_SCRIPT=/*__READER_OPENING_SCRIPT__*/'';
+function warmNewOpening(id){
+ if(!id||newOpeningWarm.has(id)||!newReaderOn())return;newOpeningWarm.add(id);
+ // No author-images.json: the new reader's front matter shows no portrait for now (SHOW_AUTHOR_BLOCK, owner ruling 10 Dec 2026).
+ for(const url of [`/lab/library_2/intro-data/${encodeURIComponent(id)}.json?v=20261112onesentence`,`/lab/library_2/primer-data/${encodeURIComponent(id)}.en.json`])fetch(url).catch(()=>{});
+ // The cover the opening draws (the same 2× file), decoded now so the reader's first frame has it.
+ try{const book=bookById(id);if(book&&!book.paper){const im=new Image();im.decoding='async';im.src=coverSource(book,COVER_OPEN_PX).src;im.decode().catch(()=>{});}}catch{}
+ if(newOpeningPage)return;newOpeningPage=true;
+ if(NEW_OPENING_SCRIPT)fetch(NEW_OPENING_SCRIPT).catch(()=>{});
+ try{if(HTMLScriptElement.supports?.('speculationrules')){const rules=document.createElement('script');rules.type='speculationrules';rules.textContent=JSON.stringify({prefetch:[{source:'list',urls:[newReaderHref('/reader')]}]});document.head.append(rules);}else{const link=document.createElement('link');link.rel='prefetch';link.href=newReaderHref('/reader');document.head.append(link);}}catch{}
+}
+for(const type of ['pointerover','focusin','pointerdown'])document.addEventListener(type,event=>{const target=event.target instanceof Element?event.target.closest('button,a'):null;const canvas=target?.querySelector?.('canvas[data-book]');if(canvas)warmNewOpening(canvas.dataset.book);},{capture:true,passive:true});
+// Phones have no hover: once the library is idle, on a connection that can afford it (no Save-Data, not 2G), the reader's
+// own files (its bundles, styles and fonts, listed by the build: scripts/readerWarmList.ts) and the 2× covers in view are
+// fetched into the browser's cache, a few at a time and at low priority, so a tap on a cover pays only evaluation and
+// layout (10 Dec 2026: on a throttled phone the reader fetched them after the tap and was ready about 5 s later).
+let readerWarmed=false,readerWarmStop=null;
+function warmReader(){
+ // New reader only: with the switch off the old library behaves as before (owner ruling 10 Dec 2026: the old design is not changed).
+ if(readerWarmed||!newReaderOn())return;readerWarmed=true;
+ const net=navigator.connection;if(net&&(net.saveData||/(^|-)2g$/.test(net.effectiveType||'')))return;
+ const covers=[];
+ for(const c of all('canvas[data-book]')){const r=c.getBoundingClientRect();if(r.width<20||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)continue;const book=bookById(c.dataset.book);if(book&&!book.paper)covers.push(coverSource(book,COVER_OPEN_PX).src);}
+ // Stopped at the tap (stopReaderWarm): no batch starts after it and the covers still on their way are dropped; the
+ // reader's own files already on their way finish, since the reader is about to ask for them.
+ const stop=new AbortController();readerWarmStop=stop;const coverSet=new Set(covers);
+ const take=url=>stop.signal.aborted?null:fetch(url,{priority:'low',...(coverSet.has(url)?{signal:stop.signal}:{})}).then(res=>res.ok?res.arrayBuffer():null).catch(()=>null);
+ fetch('/lab/reader-warm.json',{signal:stop.signal}).then(res=>res.ok?res.json():null).then(async list=>{
+  // The reader's code and styles first, the covers in view after them: a tap waits for the code, not for the covers.
+  const urls=[...new Set([...(list?.files||[]),...(newReaderOn()?list?.newReader||[]:[]),...covers.slice(0,12)])];
+  for(let i=0;i<urls.length&&!stop.signal.aborted;i+=4)await Promise.all(urls.slice(i,i+4).map(take));
+ }).catch(()=>{});
+}
+function stopReaderWarm(){readerWarmStop?.abort();}
+(window.requestIdleCallback||(fn=>setTimeout(fn,1500)))(()=>{warmNewOpening(featured?.id);warmReader();});
+// The library's scene stands still while the reader takes over: its frames would only take the main thread from the tap.
+let sceneHeld=false;
+function holdScene(held){sceneHeld=held;if(held){cancelAnimationFrame(ambientFrame);ambientFrame=0;for(const video of document.querySelectorAll('#hero video'))try{video.pause();}catch{}}else refreshAmbient();}
+async function openNewReaderBook(book,canvas){
+ if(newOpening||leaving)return;newOpening={};leaving=true;
+ // The tap has the connection: the reader's warm-up stops sending (its covers are dropped).
+ stopReaderWarm();
+ const done=()=>{newOpening=null;leaving=false;};
+ let href;try{href=await readerDestination(book,null);if(!opensReader(href))throw new Error('Reader unavailable');}catch{done();notice('This book could not open. Please try again.');return;}
+ href=newReaderHref(href);
+ // A book with no place on this device: readerDestination hands over the first chapter's first word.
+ let first=false;
+ try{const key='tinct:lab-reader-handoff',handoff=JSON.parse(sessionStorage.getItem(key)||'null');const at=handoff&&handoff.savedPlace;if(handoff&&handoff.kind==='open-reader'&&(!at||(at.paragraphIndex===0&&at.wordIndex===0&&!(at.page>0)&&!(at.chapterNumber>1)))){handoff.firstOpening=true;sessionStorage.setItem(key,JSON.stringify(handoff));first=true;}}catch{}
+ // A book the account is reading (Continue's list) is a return, never a first opening, though this device has no place.
+ if(first&&window.__library2Reading?.reading?.some(b=>b.bookId===book.id)){first=false;try{const key='tinct:lab-reader-handoff',handoff=JSON.parse(sessionStorage.getItem(key)||'null');if(handoff){delete handoff.firstOpening;sessionStorage.setItem(key,JSON.stringify(handoff));}}catch{}}
+ rememberVisit({featured:featured.id});
+ const eink=document.documentElement.dataset.eink==='true';
+ if(!first||!canvas||eink){document.body.classList.add('leaving');location.assign(href);return;}
+ holdScene(true);
+ const W=innerWidth,H=innerHeight,source=rectOf(canvas),theme=newOpeningTheme();
+ const vt=typeof window.PageSwapEvent==='function'&&!!window.CSS?.supports?.('view-transition-name: a');
+ // The cover's own ground (the colour its design sits on), or none when the art runs to the edges: then the reader
+ // settles the open book in (c) rather than crop the art.
+ const ground=coverGround(textures.get(book.id));
+ const record={v:1,bookId:book.id,cover:coverSource(book,COVER_OPEN_PX).src,ground,theme,rect:source,at:Date.now(),vw:W,vh:H,motion:ground?'cover':'settle',vt};
+ try{sessionStorage.setItem('tinct:opening',JSON.stringify(record));}catch{}
+ const undo=[];
+ addEventListener('pageshow',event=>{if(!event.persisted)return;for(const fn of undo)fn();canvas.style.visibility='';canvas.style.viewTransitionName='';try{sessionStorage.removeItem('tinct:opening');}catch{}holdScene(false);document.body.classList.remove('leaving');done();},{once:true});
+ if(vt){
+  // The reader's page fades this page's picture into its room; the cover is drawn there from the first frame.
+  // The opt-in is in the page's style for a frame before the navigation starts, so the browser sees it.
+  const style=el('style');style.textContent='@view-transition{navigation:auto;}';document.head.append(style);undo.push(()=>style.remove());
+  // When the reader moves the cover, the cover is taken as a picture of its own, so the picture the reader keeps has
+  // none on the shelf. This page shows its cover until the reader's first frame draws it in the same place (hiding it
+  // here would leave an empty shelf while the reader loads). With reduced motion or a cover that settles, the picture keeps it.
+  if(record.motion==='cover'&&!reduced.matches)addEventListener('pageswap',event=>{if(event.viewTransition)canvas.style.viewTransitionName='nr-opening-cover';},{once:true});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>location.assign(href)));return;
+ }
+ // No cross-document view transition: the library dims to the reader's room (the paper on the phone) under the cover,
+ // which stays where it is, then goes; the reader's first frame is that same picture.
+ const spread=W>=900&&!matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches,colours=NEW_OPENING_ROOM[theme]||NEW_OPENING_ROOM.light;
+ // The margin reader and Compare open onto the margin reader's room (owner ruling 10 Dec 2026); the reader's opening reads
+ // the same stored layout (newReader/opening/openingScene.ts openingDesktopLayout).
+ let twoPage=false;try{twoPage=JSON.parse(localStorage.getItem('tinct:reader-desktop-layout')||'{}')?.[book.id]==='two-page';}catch{}
+ const layer=el('div','nr-opening');layer.setAttribute('aria-hidden','true');layer.style.cssText='position:fixed;inset:0;z-index:2147483000;pointer-events:none;';
+ const room=el('div');room.style.cssText=`position:absolute;inset:0;background:${spread?(twoPage?[colours.lamp,colours.room].filter(Boolean).join(','):colours.margin):colours.paper};opacity:0;`;layer.append(room);
+ const copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;try{copy.getContext('2d').drawImage(canvas,0,0);}catch{}
+ copy.style.cssText=`position:absolute;left:${source.x}px;top:${source.y}px;width:${source.w}px;height:${source.h}px;`;layer.append(copy);
+ document.body.append(layer);undo.push(()=>layer.remove());
+ const dim=reduced.matches?0:240;
+ if(!dim){location.assign(href);return;}
+ room.animate([{opacity:0},{opacity:1}],{duration:dim,easing:'ease-out',fill:'forwards'}).finished.then(()=>location.assign(href),()=>location.assign(href));
+}
+async function openingBook(book,canvas){if(newReaderOn())return openNewReaderBook(book,canvas);if(menuOpen)setMenu(false);const editionReady=readingApi().then(async api=>({main:(await api.initialEdition?.(book.id))??null,compare:(await api.initialCompareEdition?.(book.id))??null}));editionReady.catch(()=>{});try{const catalogue=(await loadCatalogueData()).books,entry=catalogue.find(b=>b.id===book.id);if(entry)attachCatalogue(book,entry);await Promise.all([ensureCover(book,COVER_OPEN_PX),loadIntroduction(book),loadPrimer(book).then(()=>{for(const item of book.primer?.prerequisites||[])if(item.bookId&&!catalogue.some(b=>b.id===item.bookId&&b.discoveryAvailable!==false))item.bookId=null;}).catch(()=>{book.opening=null;book.primer=null;}),loadAuthorFlap(book.id).then(images=>{book.authorImages=images;}).catch(()=>{book.authorImages=[];})]);}catch{notice('This book could not load. Please try again.');return;}if(activeBook)return;warmSheet(book.id);activeBook=book;pushLayer('book');introExpanded=false;introProgress=null;$('turning-cover').style.setProperty('--cover-tone',book.coverTone);sourceCanvas=canvas;sourceRect=rectOf(canvas);openedFromSearch=searchOpen;if(openedFromSearch){$('search-input').blur();$('search-panel').inert=true;}reading=false;readerProgress=0;tourProgress=0;setSlip(book);$('book-slip').scrollTop=0;$('slip-content').scrollTop=0;updateSaveButton();currentTab='preface';bookProgress=0;renderIntro();settleEdition(book,editionReady);paintCover($('moving-cover'),book.id);$('book-overlay').hidden=false;bookOpenMemory(true);sourceCanvas.style.visibility='hidden';drawBook(0);syncLock();updateLibrarianContext();await animateBook(1);if(activeBook!==book||closing)return;dispatchEvent(new CustomEvent('tinct:funnel',{detail:{name:'book_intro_viewed',props:{book_id:book.id}}}));resetIntroScroll();(destination(innerWidth,innerHeight).tour?$('slip-next'):screenBack).focus({preventScroll:true});}
 async function closeBook(){if(!activeBook||closing)return;dropLayer('book');closing=true;screenBack.hidden=true;if(mode!=='minimized')minimize();if(readerProgress)await animateReader(0);if(tourProgress)await animateTour(0);const returnToSearch=openedFromSearch;sourceRect=rectOf(sourceCanvas);await animateBook(0);$('book-overlay').hidden=true;bookOpenMemory(false);sourceCanvas.style.visibility='';const focus=sourceCanvas.closest('button')||sourceCanvas.parentElement;activeBook=null;sourceCanvas=null;closing=false;if(returnToSearch){$('search-panel').inert=false;openedFromSearch=false;}syncLock();updateLibrarianContext();focus.focus({preventScroll:true});dispatchEvent(new Event('library2:overlayclosed'));if(collectionChoice!=='home'&&!returnToSearch){renderCollection();$('collection-back').focus({preventScroll:true});}}
 function animateTour(to){if(tourAnimation)cancelAnimationFrame(tourAnimation);resolveTourAnimation?.();const from=tourProgress,start=performance.now();return new Promise(resolve=>{resolveTourAnimation=resolve;function step(now){const t=reduced.matches?1:clamp((now-start)/550,0,1);tourProgress=t===1?to:mix(from,to,t);drawBook(1);if(t<1)tourAnimation=requestAnimationFrame(step);else{tourAnimation=null;resolveTourAnimation=null;resolve();}}tourAnimation=requestAnimationFrame(step);});}
 $('slip-next').onclick=async()=>{if(tourAnimation)return;await animateTour(1);if(!activeBook||closing||tourProgress!==1)return;resetIntroScroll();fitIntroFooter();screenBack.focus({preventScroll:true});};
@@ -485,7 +628,7 @@ function resetIntroScroll(){for(const id of ['intro','intro-body','paper'])$(id)
 all('[data-tab]').forEach(b=>{b.onclick=()=>{currentTab=b.dataset.tab;renderIntro();};b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const tabs=all('[data-tab]').filter(t=>!t.hidden);const i=tabs.indexOf(b);tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length].click();all('[data-tab]').find(t=>t.getAttribute('aria-selected')==='true').focus();};});
 // Straight into the production reader at the reader's place: one short fade, no intermediate pages.
 let leaving=false;
-async function startReading(){if(leaving||!activeBook)return;leaving=true;try{const picked=choices(),href=await readerDestination(activeBook,picked.main,{compare:picked.compare,explicit:picked.explicit,compareExplicit:picked.compareExplicit});if(href!=='/reader')throw new Error();rememberVisit({featured:featured.id});document.body.classList.add('leaving');location.assign(href);}catch{leaving=false;document.body.classList.remove('leaving');notice('This edition could not open. Please try again.');}}
+async function startReading(){if(leaving||!activeBook)return;leaving=true;try{const picked=choices(),href=await readerDestination(activeBook,picked.main,{compare:picked.compare,explicit:picked.explicit,compareExplicit:picked.compareExplicit});if(href!=='/reader')throw new Error();rememberVisit({featured:featured.id});document.body.classList.add('leaving');stopReaderWarm();location.assign(readerHref(href));}catch{leaving=false;document.body.classList.remove('leaving');notice('This edition could not open. Please try again.');}}
 $('begin-reading').onclick=startReading;
 addEventListener('pageshow',event=>{if(event.persisted){
  // Browser Back restores the library scene, not the preface we left behind.
@@ -559,11 +702,11 @@ function orbTarget(){const host=$(`librarian-${mode}`)?.querySelector('.orb-spac
 function moveOrb(target,done){if(orbMotion)cancelAnimationFrame(orbMotion);const from={...orbPosition},start=performance.now();function frame(now){const t=reduced.matches?1:clamp((now-start)/450,0,1);placeOrb(orbFrame(from,target,t));if(t<1)orbMotion=requestAnimationFrame(frame);else{orbMotion=null;done?.();}}orbMotion=requestAnimationFrame(frame);}
 function updateLibrarianContext(){$('librarian-question').textContent=activeBook?'Can I help you prepare your reading of the book?':'Want help finding a book?';}
 let panelLastRect={x:20,y:80};
-function setMode(next){const previous=mode;if(previous!=='minimized'){const r=$('librarian-panel').getBoundingClientRect();panelLastRect={x:r.x,y:r.y};}mode=next;$('librarian-welcome').hidden=next!=='welcome';$('librarian-live').hidden=next!=='chat'&&next!=='talk';$('librarian-panel').hidden=next==='minimized';$('librarian').hidden=next==='chat'||next==='talk';$('librarian').tabIndex=next==='minimized'?0:-1;const b=$('librarian');if(next!=='minimized'){if(b.classList.contains('tuck')){stopTuck();drag=null;const s=Math.min(tuck.w,tuck.h);b.classList.remove('tuck');placeOrb({x:tuck.x-s/2,y:tuck.y-s/2,size:s});}b.classList.remove('returning');b.classList.add('expanded');b.dataset.edge='none';}syncLock();if(next==='minimized'&&!b.classList.contains('tuck')){b.classList.add('returning');b.dataset.edge='none';const finish=()=>{b.classList.remove('expanded','returning');enterTuck();};if(previous==='chat'||previous==='talk'){placeOrb({x:clamp(panelLastRect.x+24,0,innerWidth-52),y:clamp(panelLastRect.y+65,0,innerHeight-52),size:52});}moveOrb(tuckReturnTarget(),finish);}else if(next==='welcome'){requestAnimationFrame(()=>moveOrbTo(orbTarget()));}updateLibrarianContext();}
+function setMode(next){const previous=mode;if(previous!=='minimized'){const r=$('librarian-panel').getBoundingClientRect();panelLastRect={x:r.x,y:r.y};}mode=next;$('librarian-welcome').hidden=next!=='welcome';$('librarian-live').hidden=next!=='chat'&&next!=='talk';$('librarian-panel').hidden=next==='minimized';$('librarian').hidden=!LIBRARIAN||next==='chat'||next==='talk';$('librarian').tabIndex=next==='minimized'?0:-1;const b=$('librarian');if(next!=='minimized'){if(b.classList.contains('tuck')){stopTuck();drag=null;const s=Math.min(tuck.w,tuck.h);b.classList.remove('tuck');placeOrb({x:tuck.x-s/2,y:tuck.y-s/2,size:s});}b.classList.remove('returning');b.classList.add('expanded');b.dataset.edge='none';}syncLock();if(next==='minimized'&&!b.classList.contains('tuck')){b.classList.add('returning');b.dataset.edge='none';const finish=()=>{b.classList.remove('expanded','returning');enterTuck();};if(previous==='chat'||previous==='talk'){placeOrb({x:clamp(panelLastRect.x+24,0,innerWidth-52),y:clamp(panelLastRect.y+65,0,innerHeight-52),size:52});}moveOrb(tuckReturnTarget(),finish);}else if(next==='welcome'){requestAnimationFrame(()=>moveOrbTo(orbTarget()));}updateLibrarianContext();}
 let assistant=null,assistantLoading=null;
 const ASSISTANT_MODULE='/lab/library-2-assistant.js?v=20261014talkwake';
 // Fetch the librarian's code while the page is idle, so Chat and Talk open without that wait.
-setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>import(ASSISTANT_MODULE).catch(()=>{}),{timeout:3000}),3000);
+if(LIBRARIAN)setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>import(ASSISTANT_MODULE).catch(()=>{}),{timeout:3000}),3000);
 async function loadAssistant(){
  if(assistant)return assistant;
  if(assistantLoading)return assistantLoading;
@@ -585,7 +728,7 @@ async function loadAssistant(){
  }).finally(()=>{$('talk').disabled=$('chat').disabled=false;});
  return assistantLoading;
 }
-function openLibrarian(){setMode('welcome');$('minimize').focus({preventScroll:true});void loadAssistant();}
+function openLibrarian(){if(!LIBRARIAN)return;setMode('welcome');$('minimize').focus({preventScroll:true});void loadAssistant();}
 function minimize(){if(assistant&&(mode==='talk'||mode==='chat'))assistant.close();else{setMode('minimized');$('librarian').focus({preventScroll:true});}}
 $('minimize').onclick=minimize;
 $('librarian').onclick=e=>{if(drag?.moved){drag=null;e.preventDefault();return;}if(mode==='minimized')openLibrarian();};
@@ -631,7 +774,7 @@ function drawOrb(time){orbDrawnAt=time;const c=$('orb'),size=c.clientWidth,dpr=M
 let lastFrame=0,ambientFrame=0;
 function ambient(now){
  ambientFrame=0;
- if(document.hidden)return;
+ if(document.hidden||sceneHeld)return;
  const heroBottom=$('hero').getBoundingClientRect().bottom,scene=$('scene');
  // A screen below the hero the scene's canvas gives its pixels back (780×1742 on a phone, 2026-10-21);
  // it is painted again half a screen before the hero returns, so it is never seen empty.
@@ -674,7 +817,7 @@ let movedLibrarian=false;
 // On the reading table the librarian rests level with the middle of the books: the row
 // stands --bh tall on the stage, lifted 5% of --bh off its floor (styles.css .rt-row).
 function tableBooksMidY(){const table=document.querySelector('.reading-table:not([hidden])'),stage=table?.querySelector('.rt-stage'),bh=parseFloat(table?.style.getPropertyValue('--bh'));if(!stage||!bh)return null;const r=stage.getBoundingClientRect();return r.height?r.bottom+scrollY-bh*.55:null;}
-function fitHero(){window.__library2Layout();const b=$('hero-book');if(!movedLibrarian&&mode==='minimized'&&!activeBook){const r=b.getBoundingClientRect();const y=document.documentElement.classList.contains('returning')?tableBooksMidY()??innerHeight*.68+26:r.top+scrollY+r.height/2;dock={side:'right',y:tuckRestY(y,innerHeight)};snapTuck();}}
+function fitHero(){window.__library2Layout();const b=conjecture&&document.querySelector('.conj-big')||$('hero-book');if(!movedLibrarian&&mode==='minimized'&&!activeBook){const r=b.getBoundingClientRect();const y=document.documentElement.classList.contains('returning')?tableBooksMidY()??innerHeight*.68+26:r.top+scrollY+r.height/2;dock={side:'right',y:tuckRestY(y,innerHeight)};snapTuck();}}
 if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(fitHero);observer.observe(document.querySelector('.hero-copy'));observer.observe($('hero'));}fitHero();
 // The reading table's stage settled after fitHero last ran (its title refit, a recap arrived): the docked librarian follows the books.
 {let tableFitFrame=0;addEventListener('library2:table-fit',()=>{cancelAnimationFrame(tableFitFrame);tableFitFrame=requestAnimationFrame(fitHero);});}
@@ -868,8 +1011,8 @@ function drawMyBooks(){
    // after Read later under Currently reading (2026-10-21).
    open.querySelector('.save-toggle')?.replaceWith(tinctShelfMenu(book.id,book.title,kind==='reading'));
    if(kind==='reading'){
-    const b=open.querySelector?.('button.cover-button')||open;b.onclick=null;
-    b.addEventListener('click',e=>{if(e.target.closest('.save-toggle'))return;e.stopImmediatePropagation();void openInReader(book);},{capture:true});
+    const b=open.querySelector?.('.cover-button')||open;b.onclick=null;
+    b.addEventListener('click',e=>{if(e.target.closest('.save-toggle'))return;if(b.href&&!plainClick(e))return;e.preventDefault();e.stopImmediatePropagation();void openInReader(book);},{capture:true});
    }
    card.append(open,el('h2','',shortTitle(book.title)),el('p','',book.author));grid.append(card);
   });
@@ -913,7 +1056,7 @@ function renderCollection(){
  if(kind==='credits'){$('collection-title').textContent='Image credits';const grid=$('collection-books');grid.classList.remove('has-collection-reels');$('collection-empty').hidden=true;void renderImageCredits(grid).catch(()=>{grid.textContent='Image credits could not load. Please try again.';});return;}
  if(kind==='category'){selected=id==='all'?books:books.filter(b=>metadata[b.id]?.form===id);title=categories.find(c=>c.id===id)?.label||title;}
  if(kind==='era'){selected=books.filter(b=>metadata[b.id]?.era===id);title=eras.find(c=>c.id===id)?.label||title;}
- if(kind==='shelf'){const shelf=libraryHouses.flatMap(h=>h.shelves).find(s=>s.id===id);selected=books.filter(b=>shelf?.bookIds.includes(b.id));title=shelf?.title||title;}
+ if(kind==='shelf'){const shelf=libraryHouses.flatMap(h=>h.shelves).find(s=>s.id===id),order=shelf?.bookIds||[];selected=books.filter(b=>order.includes(b.id)).sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));title=shelf?.title||title;}
  if(kind==='period'){const period=periodGroups.find(p=>p.id===id);selected=period?books.filter(b=>inPeriod(b,period)):[];title=period?period.label+' · '+period.range:title;}
  $('collection-title').textContent=title;
  const grid=$('collection-books'),groups=collectionReels(kind,id,selected,libraryHouses,title);
@@ -933,7 +1076,9 @@ function renderBrowseMenus(){
   if(range)b.append(el('small','',range));row.append(b);host.append(row);
  };
  $('menu-categories').replaceChildren();$('menu-periods').replaceChildren();
- for(const c of categories){if(c.id!=='all'&&!books.some(b=>metadata[b.id]?.form===c.id))continue;add($('menu-categories'),c.label,'category:'+c.id);}
+ // A shelf with a row of its own on the home page is in the menu too, under its house's category ("For young readers" after Novels).
+ for(const c of categories){if(c.id!=='all'&&!books.some(b=>metadata[b.id]?.form===c.id))continue;add($('menu-categories'),c.label,'category:'+c.id);
+  for(const shelf of menuShelves(c.id,libraryHouses,id=>books.some(b=>b.id===id)))add($('menu-categories'),shelf.title,'shelf:'+shelf.id);}
  for(const era of eras){if(!books.some(b=>metadata[b.id]?.era===era.id))continue;add($('menu-periods'),era.label,'era:'+era.id,era.range);}
  $('menu-periods').append(el('small','browse-date-note','Grouped by approximate composition dates; some works span several periods.'));
 }
@@ -957,7 +1102,7 @@ function warmCharacterArt(){
 }
 if(document.readyState==='complete')warmCharacterArt();else addEventListener('load',warmCharacterArt,{once:true});
 // Returning readers see their own books on a reading table instead of the featured carousel.
-const bookshelf=mountBookshelf({hero:$('hero'),enabled:()=>!activeBook&&!searchOpen&&!menuOpen&&mode==='minimized'&&collectionChoice==='home',onSaved:receiveSaved,notice,
+const bookshelf=mountBookshelf({hero:$('hero'),readerHref:href=>{stopReaderWarm();return readerHref(href);},enabled:()=>!activeBook&&!searchOpen&&!menuOpen&&mode==='minimized'&&collectionChoice==='home',onSaved:receiveSaved,notice,
  prepareCover:async(id,canvas)=>{let book=books.find(b=>b.id===id);if(!book){const entry=(await loadCatalogueData()).books.find(b=>b.id===id);if(!entry)return;book=libraryBook(entry);attachCatalogue(book,entry);books.push(book);}await ensureCover(book);paintCover(canvas,id);},
  openBook:async(id,img)=>{
   let book=books.find(b=>b.id===id);
@@ -984,20 +1129,38 @@ function featureLinked(book,entry){
 function linkedUnavailable(){if(linkedState!=='pending')return;linkedState=null;featuredTarget=0;const first=all('.hero-dots button')[0];if(first)first.click();if(document.documentElement.dataset.linkedBook)delete document.documentElement.dataset.linkedBook;refreshMetadata();setTimeout(()=>document.documentElement.classList.remove('linked-pending'),400);}
 if(linkedBook)loadCatalogueData().then(data=>{if(linkedState!=='pending')return;const params=new URLSearchParams(location.search);const entry=data.books.find(b=>b.id===linkedBook&&b.discoveryAvailable!==false);if(!entry)return linkedUnavailable();let book=books.find(b=>b.id===linkedBook);if(!book){book=libraryBook(entry);books.push(book);}attachCatalogue(book,entry);const requested=params.get('edition');if(entry.editions?.some(e=>e.key===requested&&(e.language!=='da'||e.discoveryAvailable===true)&&e.discoveryAvailable!==false&&e.availability?.chapterText!==false))editionChoices.set(book.id,{main:requested,explicit:true});featureLinked(book,entry);if(params.get('view')==='book-detail')return openBook(book,$('hero-book').querySelector('canvas'));}).catch(()=>{linkedUnavailable();notice('This book could not load. Please try again.');});
 
+// The Conjecture hero: the five books from the catalogue (title, author, the registry's description,
+// cover, reading time as the library computes it). The big cover opens the book in the reader at the
+// reader's saved place, else at chapter 1 (openInReader: readerDestination).
+let conjectureHero=null;
+if(conjecture){
+ const signedIn=()=>document.documentElement.classList.contains('signed-in');
+ const entryBook=entry=>{let book=books.find(b=>b.id===entry.id);if(!book){book=libraryBook(entry);attachCatalogue(book,entry);books.push(book);}return book;};
+ loadCatalogueData().then(data=>{
+  const entries=CONJECTURE_IDS.map(id=>data.books.find(b=>b.id===id)).filter(Boolean);
+  const list=entries.map(entry=>{const book=entryBook(entry);return {id:entry.id,title:entry.title,author:entry.author,summary:entry.summary||entry.blurb||'',cover:bookCoverSrc({bookId:entry.id,art:entry.art})||book.cover,readingTime:readingTime({...book,wordCount:entry.wordCount??book.wordCount})};});
+  conjectureHero=mountConjectureHero({hero:$('hero'),books:list,signedIn,open:item=>openInReader(entryBook(entries.find(e=>e.id===item.id)))});
+  if(conjectureHero&&window.__library2Reading)conjectureHero.setReading(window.__library2Reading.reading);
+  fitHero();
+ }).catch(()=>notice('These books could not load. Please refresh to try again.'));
+ addEventListener('library2:reading',e=>conjectureHero?.setReading(e.detail?.reading));
+}
+
 // Reveal a fully drawn, positioned librarian instead of an empty circle at (0, 0).
-drawOrb(performance.now());document.documentElement.classList.add('library-ready');
+if(LIBRARIAN)drawOrb(performance.now());else $('librarian').hidden=true;document.documentElement.classList.add('library-ready');
 
 mountHeroNavigation({
  hero:$('hero'),
  enabled:()=>!document.documentElement.classList.contains('returning')&&!activeBook&&!searchOpen&&!menuOpen&&mode==='minimized'&&collectionChoice==='home'&&!document.documentElement.classList.contains('returning-pending'),
  move:direction=>{
+  if(conjectureHero){conjectureHero.move(direction);return;}
   if(document.documentElement.classList.contains('returning')){$(direction>0?'rt-next':'rt-prev')?.click();return;}
   const dots=all('.hero-dots button');
   dots[(featuredTarget+direction+dots.length)%dots.length]?.click();
  }
 });
 
-if(!linkedBook&&readVisit()?.mode==='discovery'){const i=featuredBooks.findIndex(b=>b.id===readVisit()?.featured);if(i>0)all('.hero-dots button')[i].click();}
+if(!linkedBook&&!conjecture&&readVisit()?.mode==='discovery'){const i=featuredBooks.findIndex(b=>b.id===readVisit()?.featured);if(i>0)all('.hero-dots button')[i].click();}
 
 
 
@@ -1013,8 +1176,10 @@ registerCommands({
  blocked:()=>!!document.querySelector('dialog[open]')||searchOpen||menuOpen,
  commands:[
   {id:'library-search',label:'Search books and authors',key:'/',run:()=>{setSearch(true);$('search-input').focus();}},
+  ...(LIBRARIAN?[
   {id:'library-chat',label:'Chat with your librarian',key:'c',run:()=>openAssistantCommand('chat')},
   {id:'library-talk',label:'Talk with your librarian',key:'t',run:()=>{if(mode==='talk'){minimize();return;}openAssistantCommand('talk');}},
+  ]:[]),
   {id:'library-books',label:'My shelf',key:'b',run:()=>{const b=document.querySelector('[data-collection="saved"]');b?.click();}},
   {id:'library-menu',label:'Library categories and time periods',key:'i',run:()=>setMenu(true)},
   {id:'library-read',label:'Read the selected book',key:'r',enabled:()=>mode==='minimized',run:()=>{if(activeBook){$('begin-reading').click();}else{const resume=$('rt-continue');if(resume&&!resume.hidden&&resume.getClientRects().length)resume.click();else $('read-featured').click();}}},

@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest'
+import { nrNumberPlace, nrPagePlace } from './placement'
+import { nrAnswerParts, nrDefineSenses, nrPassageCardWidth } from './NrPassageCard'
+import { nrCardPlacement } from '../seam'
+
+const line = (left: number, top: number, right: number, bottom: number) => ({ left, top, right, bottom })
+const block = line(770, 167, 1302, 752)
+
+describe('nrPagePlace (rule 5.6, M-14)', () => {
+  it('puts the card 12px under the last line when it fits, its right edge within 8px of the block (F055)', () => {
+    const place = nrPagePlace({ first: line(961, 304, 1111, 322.25), last: line(961, 304, 1111, 322.25), pointAt: 1006, block, foot: block.bottom, width: 430, height: 295 })
+    expect(place.side).toBe('below')
+    expect(place.top).toBeCloseTo(334.25)
+    expect(place.left).toBe(880)
+    expect(place.arrow).toBeCloseTo(1006 - 880 - 6)
+  })
+  it('opens over the first line when it would pass the page foot, and never covers its passage (F088)', () => {
+    const place = nrPagePlace({ first: line(400, 665.25, 600, 691.25), last: line(400, 665.25, 600, 691.25), pointAt: 593, block: line(138, 167, 670, 752), foot: 752, width: 400, height: 126.25 })
+    expect(place.side).toBe('above')
+    expect(place.top + 126.25 + 12).toBeCloseTo(665.25)
+    expect(place.left).toBe(278)
+  })
+  it('keeps the card inside the block on the left too', () => {
+    const place = nrPagePlace({ first: line(140, 300, 200, 326), last: line(140, 300, 200, 326), pointAt: 140, block: line(138, 167, 670, 752), foot: 752, width: 440, height: 100 })
+    expect(place.left).toBe(130)
+  })
+  it('stands 39.25px before a passage, its arrow 94px in (F094, F095)', () => {
+    const place = nrPagePlace({ first: line(826, 665, 1000, 691), last: line(826, 665, 1000, 691), pointAt: 826, ahead: 60.75, block, foot: 752, width: 440, height: 112.5 })
+    expect(place.left).toBeCloseTo(786.75)
+    expect(place.arrow).toBeCloseTo(94)
+  })
+  it('a chapter end opens over its link (R-103)', () => {
+    const place = nrPagePlace({ first: line(372, 483, 436, 501), last: line(372, 483, 436, 501), pointAt: 404, block: line(138, 167, 670, 752), foot: 752, width: 440, height: 254.5, prefer: 'above' })
+    expect(place.side).toBe('above')
+    expect(place.top).toBeCloseTo(483 - 12 - 254.5)
+  })
+})
+
+describe('nrNumberPlace (the phone held sideways, R-045)', () => {
+  it('comes out of the ringed number beside its passage, 300 wide (F027: 384, 171)', () => {
+    const words = line(121, 140, 224, 163)
+    const place = nrNumberPlace({ first: words, last: words, number: line(659, 139, 681, 161), foot: 390 - 12, width: 300, height: 110.7 })
+    expect(place.side).toBe('below')
+    expect(place.left).toBe(384)
+    expect(place.top).toBe(171)
+    expect(place.arrow).toBe(270)
+    expect(place.left).toBeGreaterThan(words.right)
+  })
+  it('opens over the passage when it would pass the window foot', () => {
+    const words = line(121, 300, 224, 323)
+    const place = nrNumberPlace({ first: words, last: words, number: line(659, 299, 681, 321), foot: 378, width: 300, height: 110 })
+    expect(place.side).toBe('above')
+    expect(place.top + 110 + 8).toBe(300)
+  })
+  it('is every card\'s width held sideways', () => {
+    expect(nrPassageCardWidth('explain', true, 'sideways')).toBe(300)
+    expect(nrPassageCardWidth('ask', true, 'sideways')).toBe(300)
+  })
+})
+
+describe('the passage cards', () => {
+  it('reads an Evaluate answer: verdict in the paragraph, the sources as lines (F095)', () => {
+    const parts = nrAnswerParts('**Partly.** Studies find more.\n\nSources:\n- White and others, *Scientific Reports*, 2019\n- [Blue Mind](https://example.org), 2014')
+    expect(parts.paragraphs).toEqual(['**Partly.** Studies find more.'])
+    expect(parts.sources).toEqual(['White and others, *Scientific Reports*, 2019', 'Blue Mind, 2014'])
+  })
+  it('puts the sense that fits the passage first and leaves it out of the others (R-118)', () => {
+    const lookup = JSON.stringify({ kind: 'definition', definition: 'Noun. A fanciful idea or notion. Here, daydreams: being lost in thought.' })
+    const senses = nrDefineSenses(lookup, ['daydreams: being lost in thought.', 'a fanciful idea or notion.'])
+    expect(senses.here).toBe('daydreams: being lost in thought.')
+    expect(senses.others).toEqual(['a fanciful idea or notion.'])
+  })
+  it('sizes each card as the frames draw it', () => {
+    expect(nrPassageCardWidth('explain', true)).toBe(400)
+    expect(nrPassageCardWidth('define', true)).toBe(420)
+    expect(nrPassageCardWidth('ask', false)).toBe(420)
+    expect(nrPassageCardWidth('ask', true)).toBe(440)
+    expect(nrPassageCardWidth('evaluate', false)).toBe(440)
+    expect(nrPassageCardWidth('evaluate', true)).toBe(460)
+  })
+  it('places a card by layout (R-101–R-104)', () => {
+    expect(nrCardPlacement('spread')).toBe('page')
+    expect(nrCardPlacement('sideways')).toBe('page')
+    expect(nrCardPlacement('margin')).toBe('column')
+    expect(nrCardPlacement('phone')).toBe('sheet')
+  })
+})

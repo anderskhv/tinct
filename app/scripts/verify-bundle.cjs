@@ -86,14 +86,16 @@ console.log(`✓ bundle ${bundle} contains all expected env vars and no leaked s
 // /lab/library-add.js imported chunks the deploy had removed; 2026-11-06: an
 // unbumped hand tag kept library_2/reviewed-introductions.js stale).
 const { checkDist } = require('./check-lab-bundle.cjs')
-const labProblems = checkDist(path.join(__dirname, '..', 'dist'), path.join(__dirname, '..', 'public'))
+// The Android release (TINCT_BUNDLE=android, android-release.yml) checks imports only: no web cache tags there.
+const androidBundle = process.env.TINCT_BUNDLE === 'android'
+const labProblems = checkDist(path.join(__dirname, '..', 'dist'), path.join(__dirname, '..', 'public'), { cacheTags: !androidBundle })
 if (labProblems.length) {
   console.error('\n✗ LAB BUNDLE CHECK FAILED:')
   for (const line of labProblems) console.error('  •', line)
   console.error('\nRe-run `npm run build` (it stamps the /lab and /omarchy tags). Do NOT deploy.\n')
   process.exit(1)
 }
-console.log('✓ lab bundle: every import exists and every /lab and /omarchy tag matches its content')
+console.log(androidBundle ? '✓ lab bundle (Android): every import exists' : '✓ lab bundle: every import exists and every /lab and /omarchy tag matches its content')
 
 // Add a book's `?v=__TINCT_BUILD__` (public/lab/addbook) is replaced with the
 // build's bundle hash by scripts/stamp-lab-entry-tags.cjs; one left in dist
@@ -116,3 +118,75 @@ if (unstamped.length) {
   process.exit(1)
 }
 console.log(`✓ build stamp: no ${BUILD_PLACEHOLDER} left in dist`)
+
+// Chapter-sharded editions ship as chapter packs (scripts/chapter-packs.ts):
+// every chapter is in the pack its manifest names, and dist stays far below
+// Cloudflare's 20,000-file limit per Worker version (free plan).
+const { checkChapterPacks } = require('./check-chapter-packs.cjs')
+const packCheck = checkChapterPacks(distDir, { fileBudget: androidBundle ? 0 : undefined })
+if (packCheck.problems.length) {
+  console.error('\n✗ CHAPTER PACK CHECK FAILED:')
+  for (const line of packCheck.problems.slice(0, 30)) console.error('  •', line)
+  console.error('\nRe-run `npm run build` (it writes the packs). Do NOT deploy.\n')
+  process.exit(1)
+}
+console.log(`✓ chapter packs: ${packCheck.editions} editions in ${packCheck.packs} packs; dist holds ${packCheck.total} files`)
+
+// Book text is asked for under each file's content tag (scripts/edition-versions.ts) and kept by the browser for a
+// year: every tag must name exactly the bytes dist serves, or a reader would keep old text.
+const { checkEditionVersions } = require('./check-edition-versions.cjs')
+const versionCheck = checkEditionVersions(distDir, { headScript: !androidBundle })
+if (versionCheck.problems.length) {
+  console.error('\n✗ EDITION VERSION CHECK FAILED:')
+  for (const line of versionCheck.problems.slice(0, 30)) console.error('  •', line)
+  console.error('\nRe-run `npm run build` (it writes the tags). Do NOT deploy.\n')
+  process.exit(1)
+}
+console.log(`✓ edition versions: ${versionCheck.files} files and ${versionCheck.packs} packs tagged by their content (${versionCheck.mapName})`)
+
+// The state page's harness (scripts/reader-states/, docs/design/reader-redesign/build/STATE-PAGE.md § 2)
+// never reaches dist: no page, script or stylesheet may carry its fixture global.
+const FIXTURE_GLOBAL = '__tinct' + 'Fixture'
+const leaked = []
+const scanFixture = rel => {
+  for (const entry of fs.readdirSync(path.join(distDir, rel), { withFileTypes: true })) {
+    const name = rel ? `${rel}/${entry.name}` : entry.name
+    if (entry.isDirectory()) scanFixture(name)
+    else if (/\.(?:html|js|mjs|css)$/.test(name) && fs.readFileSync(path.join(distDir, name), 'utf8').includes(FIXTURE_GLOBAL)) leaked.push(name)
+  }
+}
+scanFixture('')
+if (leaked.length) {
+  console.error(`\n✗ STATE PAGE LEAK: ${FIXTURE_GLOBAL} found in ${leaked.length} dist file(s):`)
+  for (const name of leaked.slice(0, 20)) console.error('  •', name)
+  console.error('\nThe state page harness must never reach dist. Do NOT deploy.\n')
+  process.exit(1)
+}
+console.log(`✓ state page: no ${FIXTURE_GLOBAL} in dist`)
+
+// The new reader's release gate (docs/design/reader-redesign/build/FLAG.md § 8): the emitted switch
+// module's build default must match release/new-reader-rollout.json, so the new look cannot reach
+// every reader by accident.
+;(async () => {
+  const rollout = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'release', 'new-reader-rollout.json'), 'utf8'))
+  if (rollout.phase !== 'dark' && rollout.phase !== 'released') {
+    console.error(`\n✗ NEW READER GATE: release/new-reader-rollout.json phase ${JSON.stringify(rollout.phase)}; only "dark" or "released". Do NOT deploy.\n`)
+    process.exit(1)
+  }
+  const activationFile = path.join(distDir, 'lab', 'new-reader-activation.js')
+  if (!fs.existsSync(activationFile)) {
+    console.error('\n✗ NEW READER GATE: dist/lab/new-reader-activation.js is missing. Re-run `npm run build`. Do NOT deploy.\n')
+    process.exit(1)
+  }
+  const source = fs.readFileSync(activationFile)
+  const activation = await import(`data:text/javascript;base64,${source.toString('base64')}`)
+  const expected = rollout.phase === 'released'
+  if (activation.NEW_READER_DEFAULT !== expected) {
+    console.error(`\n✗ NEW READER GATE: phase "${rollout.phase}" needs NEW_READER_DEFAULT === ${expected}; the build has ${activation.NEW_READER_DEFAULT}. Do NOT deploy.\n`)
+    process.exit(1)
+  }
+  console.log(`✓ new reader switch: phase "${rollout.phase}", build default ${expected ? 'on' : 'off'}`)
+})().catch(error => {
+  console.error('\n✗ NEW READER GATE could not run:', error && error.message ? error.message : error)
+  process.exit(1)
+})

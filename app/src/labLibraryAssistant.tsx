@@ -9,7 +9,7 @@ import { LabWait } from './lab/LabWait'
 import { LabVoiceCall } from './lab/LabVoiceCall.tsx'
 import { labCallView } from './lab/labVoiceCall'
 import { decideLabAiAction, gateLabAiAction, labSignInHref } from './lab/labAccountPrompt'
-import { LabChatError, isAiRestingError, labChatErrorType, readAnthropicResponse } from './lab/labCompanion'
+import { aiRefusalOfError, labChatErrorFrom, readAnthropicResponse } from './lab/labCompanion'
 import { LAB_COPY } from './lab/labCopy'
 import { apiUrl } from './utils/apiUrl'
 import { readSupabaseAccessToken } from './lab/labAuth'
@@ -120,7 +120,7 @@ function BookActions({ books, onOpen = openBook }: { books: LibraryCatalogueBook
   if (!books.length) return null
   return <div className="library-assistant-books" aria-label="Recommended books">
     {books.map(book => <button type="button" key={book.id} onClick={() => onOpen(book.id)}>
-      {book.art?.src && <img src={book.art.src} srcSet={book.art.srcSet} alt="" />}
+      {book.art?.src && <img src={book.art.src} srcSet={book.art.srcSet} sizes="38px" alt="" />}
       <span><strong>{book.title}</strong><small>{book.author}{estimatedHours(book.wordCount) ? ` · ${estimatedHours(book.wordCount)}` : ''}</small></span>
     </button>)}
   </div>
@@ -318,7 +318,7 @@ export function LibraryAssistant({ host }: { host?: LibraryAssistantHost } = {})
         // same line as the reader's chat, never the Worker's error code.
         throw new Error(response.status === 402 ? `allowance:${LAB_COPY.balanceEmpty}` : 'session')
       }
-      if (!response.ok) throw new LabChatError(await labChatErrorType(response))
+      if (!response.ok) throw await labChatErrorFrom(response)
       const answer = await readAnthropicResponse(response, accumulated => {
         if (request !== requestRef.current) return
         setTurns(current => current.map(turn => turn.id === assistantId ? { ...turn, content: accumulated } : turn))
@@ -329,7 +329,7 @@ export function LibraryAssistant({ host }: { host?: LibraryAssistantHost } = {})
       if (controller.signal.aborted || request !== requestRef.current) return
       setFailedQuestion(text)
       setTurns(current => current.map(turn => turn.id === assistantId
-        ? { ...turn, pending: false, error: true, content: error instanceof Error && error.message === 'account' ? 'Sign in to continue with the librarian.' : error instanceof Error && error.message === 'session' ? 'Your sign-in has expired. Please sign in again.' : error instanceof Error && error.message.startsWith('allowance:') ? error.message.slice(10) : isAiRestingError(error) ? LAB_COPY.aiResting : 'The librarian was interrupted. Please try again.' }
+        ? { ...turn, pending: false, error: true, content: error instanceof Error && error.message === 'account' ? 'Sign in to continue with the librarian.' : error instanceof Error && error.message === 'session' ? 'Your sign-in has expired. Please sign in again.' : error instanceof Error && error.message.startsWith('allowance:') ? error.message.slice(10) : aiRefusalOfError(error) === 'guest' ? LAB_COPY.guestAiUsedUp : aiRefusalOfError(error) === 'resting' ? LAB_COPY.aiResting : 'The librarian was interrupted. Please try again.' }
         : turn))
     } finally {
       if (request === requestRef.current) setSending(false)

@@ -189,7 +189,7 @@ try {
   expectAt('frankenstein-word-past-paragraph', 11, await run('frankenstein-word-past-paragraph', { url: '/reader?book=frankenstein&sharedReader=1', prefs: frankPrefs, local: frank(20, 5000) }))
   // (d) An own EPUB saved at section 7 (an admin: own books scroll whole for admins), at a word and past its paragraph.
   for (const [label, place] of [['own-epub', { chapterNumber: 7, paragraphIndex: 4, wordIndex: 3 }], ['own-epub-word-past-paragraph', { chapterNumber: 7, paragraphIndex: 4, wordIndex: 900 }]]) {
-    const outcome = await run(label, { url: `/reader?userBook=${epubHex}&sharedReader=1`, signedIn: true, admin: true, ownBook: { hex: epubHex, place: { ...place, updatedAt: Date.now(), converter: 12 } } })
+    const outcome = await run(label, { url: `/reader?userBook=${epubHex}&sharedReader=1`, signedIn: true, admin: true, ownBook: { hex: epubHex, place: { ...place, updatedAt: Date.now(), converter: 13 } } })
     ok(`${label}: the own EPUB opens in book scroll`, outcome.seen.length > 0, { looks: outcome.seen.length })
     expectAt(label, 7, outcome, place.wordIndex < 90 ? `${place.paragraphIndex}:${place.wordIndex}` : undefined)
   }

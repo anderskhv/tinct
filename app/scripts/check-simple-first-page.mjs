@@ -5,7 +5,7 @@
 //     1. a first visit's margin holds only the hint and "✧ Primer for Letter 1" (no Before you start, no angle row);
 //     2. Explain on a selection opens its card and the hint goes; closed, the margin is today's without the angle row;
 //     3. reloaded, the hint stays gone; the t menu has Reading angle ("Not set");
-//     4. the end of Letter 1 offers "✧ Read with an angle"; once an angle is set it goes, and the t menu shows the angle;
+//     4. the end of Letter 1 offers no angle (removed 1 Dec 2026); an angle set in the t menu shows there;
 //     5. dark and e-ink first visits.
 //   Phone (iPhone 13, WebKit and Chromium, paginated):
 //     6. the first page: title and author, Letter 1 with one ✧ Primer, the line, then the text; no book pill;
@@ -194,22 +194,18 @@ try {
     await page.keyboard.press('Escape')
     await page.locator('[role="dialog"]').first().waitFor({ state: 'detached' }).catch(() => {})
 
-    // The end of Letter 1.
-    const offer = page.getByTestId('lab-chapter-angle')
-    await page.evaluate(() => { const end = document.querySelector('[data-testid="lab-chapter-angle"]')?.closest('[data-testid="lab-chapter-end"]'); end?.scrollIntoView({ block: 'center' }) })
-    await offer.waitFor()
+    // The end of Letter 1: no "Read with an angle" (removed from the chapter end, Anders, 1 Dec 2026). The angle is
+    // set from the t menu instead.
+    await page.evaluate(() => document.querySelector('[data-testid="lab-chapter-end"]')?.scrollIntoView({ block: 'center' }))
     await page.waitForTimeout(400)
-    check('desktop: only the end of Letter 1 offers it (painted neighbours do not)', await offer.count() === 1)
-    const endActions = await page.locator('[data-testid="lab-chapter-end"]', { has: offer }).evaluate(node => [...node.querySelectorAll('button')].map(button => button.textContent.trim()))
-    check('desktop: the end of Letter 1 offers "Read with an angle" beside Summary and Quiz me', endActions.slice(0, 3).join('|') === '✧Summary|✧Quiz me|✧Read with an angle', endActions.join('|'))
-    await shot(page, 'desktop-chapter-end-offer')
-    await offer.click()
+    check('desktop: the chapter end offers no "Read with an angle"', await page.getByTestId('lab-chapter-angle').count() === 0)
+    await page.getByTestId('lab-super').click()
+    await page.getByTestId('lab-super-row-angle').click()
     await angleField.waitFor()
     await angleField.fill('Ambition and what it costs the people around it')
     await page.waitForTimeout(500)
     await page.keyboard.press('Escape')
-    await page.waitForFunction(() => !document.querySelector('[data-testid="lab-chapter-angle"]'))
-    check('desktop: once an angle is set the offer goes', await page.getByTestId('lab-chapter-angle').count() === 0)
+    await page.locator('[role="dialog"]').first().waitFor({ state: 'detached' }).catch(() => {})
     await page.getByTestId('lab-super').click()
     const setDetail = await page.getByTestId('lab-super-row-angle-detail').textContent()
     check('desktop t menu: the angle is shown once set', setDetail === 'Ambition and what it costs the people around it', setDetail)

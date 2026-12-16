@@ -66,7 +66,7 @@ function esc(s) {
 }
 
 function bookHref(bookId) {
-  if (bookId === 'faust-part-1') return '/library?book=faust-part-1&edition=original-de&view=book-detail'
+  if (bookId === 'faust-part-1') return '/?book=faust-part-1&edition=original-de&view=book-detail'
   return `/read/${bookId}`
 }
 
@@ -158,6 +158,20 @@ ${lis}
     </section>`)
   }
 
+  // Every indexable shelf hub, once, in the library's shelf order: a book is listed above under its first shelf
+  // only, so a hub whose books all sit under another shelf (Gothic novels, On war) is linked from here.
+  const hubLinks = houses.flatMap(house => house.shelves)
+    .filter((shelfId, index, order) => order.indexOf(shelfId) === index && shelfHubs[shelfId] === true && shelves[shelfId])
+    .map(shelfId => `        <li><a href="/read/shelf/${shelfId}">${esc(shelves[shelfId].title)}</a></li>`)
+  if (hubLinks.length > 0) {
+    houseSections.push(`    <section class="house" aria-labelledby="shelves-title">
+      <h2 class="section" id="shelves-title">Shelves</h2>
+      <ul class="shelf-links">
+${hubLinks.join('\n')}
+      </ul>
+    </section>`)
+  }
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -174,14 +188,14 @@ ${lis}
   <meta property="og:type" content="website">
   <meta property="og:url" content="${canonical}">
   <meta property="og:site_name" content="Tinct">
-  <meta property="og:image" content="${ORIGIN}/og-image-v3.jpg">
+  <meta property="og:image" content="${ORIGIN}/og-image-v4.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(title)}">
   <meta name="twitter:description" content="${esc(description)}">
-  <meta name="twitter:image" content="${ORIGIN}/og-image-v3.jpg">
+  <meta name="twitter:image" content="${ORIGIN}/og-image-v4.jpg">
 
   <script type="application/ld+json">
   ${JSON.stringify(breadcrumbLd, null, 2).split('\n').join('\n  ')}
@@ -343,6 +357,20 @@ ${lis}
       color: var(--ink);
     }
 
+    ul.shelf-links {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 24px;
+      margin-top: 16px;
+    }
+    ul.shelf-links a {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 19px;
+      text-decoration: none;
+    }
+    ul.shelf-links a:hover { color: var(--accent); }
+
     footer.site {
       border-top: 1px solid var(--ink);
       padding: 24px 48px;
@@ -355,7 +383,7 @@ ${lis}
       text-transform: uppercase;
       color: var(--dim);
     }
-    .footer-links { display: flex; gap: 20px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 10px 20px; }
     .footer-links a { color: var(--dim); text-decoration: none; }
     .footer-links a:hover { color: var(--accent); }
 
@@ -372,7 +400,7 @@ ${lis}
 
   <nav class="top">
     <a href="/" class="logo">Tinct<span>.</span></a>
-    <a href="/read" class="top-cta">Open the reader →</a>
+    <a href="/" class="top-cta">Open the reader →</a>
   </nav>
 
   <main>
@@ -388,6 +416,8 @@ ${houseSections.join('\n\n')}
     <div class="footer-links">
       <a href="/">Home</a>
       <a href="/about">About</a>
+      <a href="/modern-english">Classics in modern English</a>
+      <a href="/shakespeare">Shakespeare in modern English</a>
       <a href="/#pricing">Pricing</a>
       <a href="mailto:contact@tinct.app">contact@tinct.app</a>
     </div>

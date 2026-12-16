@@ -34,7 +34,10 @@ jobs:
         run: npm run build:android
         env:
           CI: true
+      # Imports and secrets; the web build's ?v= cache tags are not stamped in the app bundle (check-lab-bundle.cjs).
       - run: npm run verify-bundle
+        env:
+          TINCT_BUNDLE: android
       - name: Sign the production APK with its permanent identity
         working-directory: app/android
         env:

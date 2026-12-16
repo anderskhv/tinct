@@ -1,5 +1,7 @@
 import { BOOKS } from './src/data/bookRegistry'
 import { buildNativeBooks } from './scripts/android/native-books'
+import { packAllEditions, writePackedEditions, type PackedEdition } from './scripts/chapter-packs'
+import { buildEditionVersions, editionVersionsAsset } from './scripts/edition-versions'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import type { IncomingMessage, ServerResponse } from 'http'
@@ -9,8 +11,10 @@ import { serializePreReaderCatalogue } from './src/preReader/catalogue'
 import { addLibraryReadingStructures } from './src/preReader/libraryReadingStructure'
 import { legacyLabPageRedirect } from './src/lab/labRoute'
 import { accountPageRedirect } from './src/cards/cardRoutes'
-import { buildReaderBootScript } from './scripts/readerBootScript'
+import { buildReaderBootScript, buildReaderOpeningScript } from './scripts/readerBootScript'
+import { newReaderFirstPageFiles, readerWarmList, type WarmChunk } from './scripts/readerWarmList'
 import { buildSharedReaderActivation } from './scripts/build-shared-reader-activation.mjs'
+import { buildNewReaderActivation } from './scripts/build-new-reader-activation.mjs'
 
 const serializedPreReaderCatalogue = JSON.stringify(addLibraryReadingStructures(
   serializePreReaderCatalogue(),
@@ -22,6 +26,34 @@ const entryPrefaces = new Map(JSON.parse(serializedPreReaderCatalogue).books.fla
   const file = path.resolve(process.cwd(), 'src/data/prefaces', `${book.id}.txt`)
   return fs.existsSync(file) ? [[book.id, JSON.stringify({bookId:book.id, language:'en', paragraphs:fs.readFileSync(file,'utf8').trim().split(/\n\s*\n/)})]] : []
 }))
+
+// The served chapter files, computed once per build (the native catalogue and dist share them).
+let packedEditionsCache: Map<string, PackedEdition> | null = null
+const packedEditions = () => (packedEditionsCache ??= packAllEditions(path.resolve(process.cwd(), 'public')))
+// Each edition file's content tag (scripts/edition-versions.ts), as one content-named asset. Builds only: the dev server
+// serves the source files under the 'dev' version.
+let editionVersionsCache: ReturnType<typeof editionVersionsAsset> | null = null
+const editionVersions = () => (editionVersionsCache ??= editionVersionsAsset(buildEditionVersions(path.resolve(process.cwd(), 'public'), packedEditions())))
+
+/**
+ * The new reader's state page on the dev server (docs/design/reader-redesign/build/STATE-PAGE.md § 2): the fixture
+ * and the harness of scripts/reader-states/, inline, first in <head>. Loaded here only for `?state=` on the dev
+ * server; a build never calls it, so neither ever reaches dist.
+ */
+async function readerStatePage(id: string) {
+  const { pathToFileURL } = await import('url')
+  const statePage = path.resolve(process.cwd(), 'scripts/reader-states')
+  const { harnessSource, pageFixture, prepareStatePage } = await import(pathToFileURL(path.join(statePage, 'fixtures.mjs')).href)
+  await prepareStatePage()
+  const fixture = pageFixture(id)
+  if (!fixture) return null
+  const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
+  const supabase = process.env.VITE_SUPABASE_URL ? new URL(process.env.VITE_SUPABASE_URL).origin : ''
+  return [
+    { tag: 'script', children: `window.__tinctHarness = ${json({ supabase })}; window.__tinctFixture = ${json(fixture)}`, injectTo: 'head-prepend' as const },
+    { tag: 'script', children: harnessSource(), injectTo: 'head-prepend' as const },
+  ]
+}
 
 export default defineConfig(({ mode, command }) => {
   // Production is serialized and accepted by GitHub Actions. Workers Builds
@@ -76,14 +108,23 @@ export default defineConfig(({ mode, command }) => {
     : 'dev'
 
   let readerBootBuild: ReturnType<typeof buildReaderBootScript> | null = null
-  const readerBoot = () => (readerBootBuild ??= buildReaderBootScript(buildVersion))
+  const readerBootDefaults = { sharedReader: env.VITE_SHARED_READER_DEFAULT === '1', newReader: env.VITE_NEW_READER_DEFAULT === '1' }
+  let readerOpeningBuild: ReturnType<typeof buildReaderOpeningScript> | null = null
+  const readerOpening = () => (readerOpeningBuild ??= buildReaderOpeningScript(process.cwd()))
+  const editionVersionsUrl = command === 'build' ? `/${editionVersions().fileName}` : ''
+  const readerBoot = () => (readerBootBuild ??= buildReaderBootScript(buildVersion, process.cwd(), readerBootDefaults, `/${readerOpening().fileName}`, editionVersionsUrl))
 
   return {
   define: {
     __BUILD_VERSION__: JSON.stringify(buildVersion),
+    __EDITION_VERSIONS_URL__: JSON.stringify(editionVersionsUrl),
   },
   base: isCapacitor ? './' : '/',
   build: {
+    // The new reader's book drawings (src/lab/newReader/realism/*.svg) and the board's cloth photo (*.webp) stay
+    // separate files, fetched once the reader is ready, so they never add to the stylesheet read before it (owner
+    // round 1, item 1; the cloth board, 10 Dec 2026).
+    assetsInlineLimit: (file: string) => (/[\\/]newReader[\\/]realism[\\/][^\\/]+\.(svg|webp)$/.test(file) ? false : undefined),
     rollupOptions: {
       input: {
         index: path.resolve(process.cwd(), 'index.html'),
@@ -110,8 +151,11 @@ export default defineConfig(({ mode, command }) => {
             ? 'lab/sign-in-runtime.js'
             : chunk.name === 'libraryTwoAssistant'
                 ? 'lab/library-2-assistant.js'
+              // Named by content, so the reader's bundle imports it from a file kept a year instead of revalidating a
+              // fixed name on every load (10 Dec 2026); the library's catalogue.js is told its name after the build
+              // (scripts/stamp-library-bridge-preloads.cjs stampNativeBooks).
               : chunk.name === 'nativeBooks'
-                ? 'lab/native-books.js'
+                ? 'assets/native-books-[hash].js'
               : chunk.name === 'libraryTwoReading'
                 ? 'lab/library-2-reading.js'
               : chunk.name === 'libraryAdd'
@@ -141,19 +185,66 @@ export default defineConfig(({ mode, command }) => {
       },
     },
     {
+      // The new reader's switch for the static Library (docs/design/reader-redesign/build/FLAG.md § 3),
+      // emitted the same way, its build default baked in; verify-bundle checks it against the rollout phase.
+      name: 'new-reader-activation',
+      apply: 'build',
+      async generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'lab/new-reader-activation.js',
+          source: await buildNewReaderActivation(env.VITE_NEW_READER_DEFAULT === '1') })
+      },
+    },
+    {
+      // Each edition file's content tag (scripts/edition-versions.ts): the reader asks for book text under it.
+      name: 'edition-versions',
+      apply: 'build',
+      generateBundle() {
+        const asset = editionVersions()
+        this.emitFile({ type: 'asset', fileName: asset.fileName, source: asset.source })
+      },
+    },
+    {
+      // The reader's files the library warms while it is idle (scripts/readerWarmList.ts; library_2/app.js warmReader).
+      name: 'reader-warm',
+      apply: () => !isCapacitor,
+      enforce: 'post',
+      generateBundle(_options, bundle) {
+        if (command !== 'build') return
+        const list = readerWarmList(bundle as unknown as Record<string, WarmChunk>, fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8'))
+        // The reader's head script first: it blocks the reader's first frame (the book opening's too), and it is not in
+        // the bundle's graph (speed pass, 10 Dec 2026: a cold fetch of it cost a round trip after the tap).
+        // The edition-versions map next: the head script reads it before it can start the book's text.
+        list.files.unshift(`/${readerBoot().fileName}`, editionVersionsUrl)
+        this.emitFile({ type: 'asset', fileName: 'lab/reader-warm.json', source: JSON.stringify(list) })
+      },
+    },
+    {
       // The reader's head script: starts the opening chapter's requests and
       // paints the stored paper before the app bundle runs (src/lab/readerBoot.ts).
       name: 'reader-boot',
       apply: () => !isCapacitor,
       configureServer(server) {
+        // The state page's canned files (scripts/reader-states/canned/), dev server only.
+        server.middlewares.use('/__state/', (req: IncomingMessage, res: ServerResponse, next: () => void) => {
+          const root = path.resolve(process.cwd(), 'scripts/reader-states/canned')
+          const file = path.join(root, decodeURIComponent((req.url || '/').split('?')[0]))
+          if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) return next()
+          res.writeHead(200, { 'Content-Type': file.endsWith('.wav') ? 'audio/wav' : 'application/json', 'Cache-Control': 'no-store' })
+          res.end(fs.readFileSync(file))
+        })
         server.middlewares.use('/lab/reader-boot.js', (_req: IncomingMessage, res: ServerResponse) => {
           res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' })
-          res.end(buildReaderBootScript(buildVersion).source)
+          res.end(buildReaderBootScript(buildVersion, process.cwd(), readerBootDefaults).source)
+        })
+        // The book opening the head script loads when the library hands one over (src/lab/readerOpeningEntry.ts).
+        server.middlewares.use('/lab/reader-opening.js', (_req: IncomingMessage, res: ServerResponse) => {
+          res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' })
+          res.end(buildReaderOpeningScript(process.cwd()).source)
         })
       },
       transformIndexHtml: {
         order: 'post',
-        handler(_html, ctx) {
+        async handler(_html, ctx) {
           if (path.resolve(ctx.filename) !== path.resolve(process.cwd(), 'index.html')) return
           const src = command === 'build' ? `/${readerBoot().fileName}` : '/lab/reader-boot.js'
           // English hyphenation is lazy-loaded, but the first page is measured
@@ -163,8 +254,19 @@ export default defineConfig(({ mode, command }) => {
           // The /try page's reader (/reader?demo=try): on the dev server its demo script goes first, as the Worker
           // adds it in production (worker/routes/seo.ts withTryDemo); the built app.html never carries it.
           const tryDemo = command !== 'build' && /[?&]demo=try(?:&|$)/.test(ctx.originalUrl || '')
+          // The new reader's state page (/reader?state=F021, docs/design/reader-redesign/build/STATE-PAGE.md § 2): on the dev
+          // server only, its fixture and harness go first, as scripts/reader-states/serve.mjs puts them in a built page.
+          const stateId = command !== 'build' && /[?&]state=[A-Z]\d+/.test(ctx.originalUrl || '') ? new URL(ctx.originalUrl || '/', 'http://dev').searchParams.get('state') : null
+          const statePage = stateId ? await readerStatePage(stateId) : null
+          // The new reader's first-page bundles, named for the head script, which asks for them only with the switch on
+          // (readerBootEntry.ts NEW_READER_PRELOAD_META). Placed before the head script so it can read them.
+          const nrFirstPage = command === 'build' && ctx.bundle
+            ? newReaderFirstPageFiles(ctx.bundle as unknown as Record<string, WarmChunk>, fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8'))
+            : []
           return [
+            ...(statePage ?? []),
             ...(tryDemo ? [{ tag: 'script', attrs: { src: '/lab/try/reader-demo.js' }, injectTo: 'head-prepend' as const }] : []),
+            ...(nrFirstPage.length ? [{ tag: 'meta', attrs: { name: 'tinct-new-reader-preload', content: nrFirstPage.join(' ') }, injectTo: 'head-prepend' as const }] : []),
             { tag: 'script', attrs: { src }, injectTo: 'head-prepend' },
             ...hyphenation.map(chunk => ({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${chunk.fileName}` }, injectTo: 'head' as const })),
           ]
@@ -174,6 +276,8 @@ export default defineConfig(({ mode, command }) => {
         if (command !== 'build') return
         const boot = readerBoot()
         this.emitFile({ type: 'asset', fileName: boot.fileName, source: boot.source })
+        const opening = readerOpening()
+        this.emitFile({ type: 'asset', fileName: opening.fileName, source: opening.source })
       },
     },
     {
@@ -220,7 +324,7 @@ export default defineConfig(({ mode, command }) => {
         })
       },
       generateBundle() {
-        const native = buildNativeBooks(path.resolve(process.cwd(), 'public'), BOOKS, JSON.parse(serializedPreReaderCatalogue), entryPrefaces as Map<string, string>)
+        const native = buildNativeBooks(path.resolve(process.cwd(), 'public'), BOOKS, JSON.parse(serializedPreReaderCatalogue), entryPrefaces as Map<string, string>, packedEditions())
         this.emitFile({type:'asset', fileName:'native-books/index.json', source:native.index})
         for (const [fileName, source] of Object.entries(native.manifests)) this.emitFile({type:'asset', fileName, source})
         for(const [id,source] of entryPrefaces) this.emitFile({type:'asset',fileName:`lab/prefaces/${id}.json`,source:source as string})
@@ -229,6 +333,14 @@ export default defineConfig(({ mode, command }) => {
           fileName: 'lab/catalogue.json',
           source: serializedPreReaderCatalogue,
         })
+      },
+      // Vite copies public/ into dist before writing the bundle; the chapter
+      // shards it copied are replaced by their packs (scripts/chapter-packs.ts):
+      // the Worker's free plan holds 20,000 static files.
+      writeBundle(options) {
+        const outDir = options.dir || path.resolve(process.cwd(), 'dist')
+        const result = writePackedEditions(outDir, packedEditions())
+        console.log(`[chapter-packs] ${result.editions} editions: ${result.removed} chapter files replaced by ${result.written} packs and manifests`)
       },
     },
     {
@@ -300,6 +412,8 @@ export default defineConfig(({ mode, command }) => {
             '/library/': '/lab/library_2/index.html',
             // The unlisted modern-English page (the Worker's serveModernEnglishPage; generated in prebuild).
             '/modern-english': '/modern-english.html',
+            // The Shakespeare page (the Worker serves it the same way; generated in prebuild).
+            '/shakespeare': '/shakespeare.html',
             // The About page (public/about.html; the Worker serves it from assets and sends /try here).
             '/about': '/about.html',
             // Social (ship 3): the Worker serves this only while SOCIAL_FRIENDS is on.

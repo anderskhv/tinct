@@ -11,7 +11,7 @@
 import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 
-export const SUITES = ['signin', 'panels', 'library', 'featured', 'audio', 'shakespeare', 'typeset', 'margin']
+export const SUITES = ['signin', 'panels', 'library', 'featured', 'audio', 'shakespeare', 'typeset', 'margin', 'newreader']
 const ALL = SUITES
 
 // First match wins. `null` suites = everything.
@@ -44,13 +44,20 @@ export const RULES = [
   // A check's own script: that check.
   [/^app\/scripts\/check-sign-in\.mjs$/, ['signin']],
   [/^app\/scripts\/check-reader-panels\.mjs$/, ['panels', 'featured']],
-  [/^app\/scripts\/check-(reader-feedback|book-transition|follow-request-t-dot)\.mjs$/, ['panels']],
+  [/^app\/scripts\/check-(reader-feedback|book-transition|follow-request-t-dot|free-mode-t-menu)\.mjs$/, ['panels']],
   [/^app\/scripts\/check-library-(public|shelf-remove)\.mjs$/, ['library']],
+  [/^app\/scripts\/check-compare-pair-kept\.mjs$/, ['library']],
+  [/^app\/scripts\/check-continue-after-turns\.mjs$/, ['library']],
   // /byob (the page about reading your own books) leads into the library's own-book pop-up.
   [/^app\/(public\/byob\.(html|js)|scripts\/check-byob-entry\.mjs)$/, ['library']],
   [/^app\/scripts\/check-inline-audio-loading\.mjs$/, ['audio']],
   [/^app\/scripts\/check-shakespeare-layout\.mjs$/, ['shakespeare']],
   [/^app\/scripts\/check-(hyphenation-hardening|page-break-lines)\.mjs$/, ['typeset']],
+  // The new reader (docs/design/reader-redesign/build/TESTS.md § 7): its switch and state-page checks, its state
+  // page and the handover package other than its writing and pictures.
+  [/^app\/scripts\/check-new-reader-[A-Za-z0-9-]+\.mjs$/, ['newreader']],
+  [/^app\/scripts\/reader-states\//, ['newreader']],
+  [/^docs\/design\/reader-redesign\/(?!.*\.(md|png|jpe?g|gif|svg|txt)$)/, ['newreader']],
   // The reading benchmark has its own job, run on every change.
   [/^benchmarks\//, []],
   // Writing about the code: unit tests (and the docs check) only.

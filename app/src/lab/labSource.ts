@@ -2,13 +2,14 @@ import { registerLoadedChapter } from './labPoetry'
 import { leadingPreface, noteChapterEdition } from './labEditionSwitch'
 import { bibleEditionHasChapter } from '../data/bibleEditionChapters'
 import { setsNewlineVerse, type Edition, type Section, type ThreadCharacter } from '../types'
-import { ensureNativeBook } from '../utils/nativeBooks'
+import { openNativeBook } from '../utils/nativeBooks'
 import { ensurePublicBook, isPublicBookId } from '../utils/publicBooks'
 import { loadPublicModernEdition, modernChapterPending, modernChapterWritten, MODERN_EDITION_KEY } from './labModernEdition'
 import { getBook } from '../data/bookRegistry'
 import { migrateWithheldEdition } from '../data/withheldEditions'
-import { loadEditionWindow, loadEditionChapterList } from '../data/editionLoader'
-import { editionShardManifestUrl, editionShardPath, editionShardUrl } from '../data/editionUrls'
+import { loadEditionWindow, loadEditionChapterList, noteEditionManifest, readEditionChapterEntry } from '../data/editionLoader'
+import { editionShardManifestUrl } from '../data/editionUrls'
+import { dataFileVersion, editionBuildVersion, loadEditionVersions } from '../data/editionVersions'
 import { followParagraphFromManifest, type FollowParagraph, type ManifestParagraph } from './labFollow'
 import { labAudioManifestUrl, type LabAudioTitleClip } from './labListen'
 import { hasRecordedAudio } from '../data/audioAvailability'
@@ -276,7 +277,7 @@ function spoilerSafeCast(characters: ThreadCharacter[], chapterNumber: number): 
 
 async function loadThreadsJson(): Promise<{ characters?: ThreadCharacter[] }> {
   if (threadsJsonCache) return threadsJsonCache
-  const threadsResp = await fetch(`/data/editions/${LAB_BOOK_ID}-threads.json?v=${encodeURIComponent(labBuildVersion())}`).catch(() => null)
+  const threadsResp = await fetch(`/data/editions/${LAB_BOOK_ID}-threads.json?v=${encodeURIComponent(await dataFileVersion(`editions/${LAB_BOOK_ID}-threads.json`))}`).catch(() => null)
   const threadsJson = threadsResp && 'ok' in threadsResp && threadsResp.ok
     ? await threadsResp.json() as { characters?: ThreadCharacter[] }
     : { characters: [] }
@@ -292,7 +293,7 @@ async function loadBookThreadsJson(bookId: string): Promise<{ characters?: Threa
   if (cached) return cached
   // A book without a Cast file would only log a 404; nothing to ask for.
   if (!bookHasThreads(bookId)) return { characters: [] }
-  const response = await fetch(`/data/editions/${bookId}-threads.json?v=${encodeURIComponent(labBuildVersion())}`).catch(() => null)
+  const response = await fetch(`/data/editions/${bookId}-threads.json?v=${encodeURIComponent(await dataFileVersion(`editions/${bookId}-threads.json`))}`).catch(() => null)
   let data: { characters?: ThreadCharacter[] } = { characters: [] }
   if (response?.ok) {
     try {
@@ -340,7 +341,8 @@ async function loadAudioFollowMetadata(
 }
 
 interface BibleManifest {
-  chapters: Array<{ number: number; title: string; path: string; wordCount?: number; paragraphCount?: number }>
+  /** `path` (v1) or `pack` (v2) names the chapter's file (src/data/chapterPacks.ts). */
+  chapters: Array<{ number: number; title: string; path?: string; pack?: string; wordCount?: number; paragraphCount?: number }>
   sections?: Section[]
 }
 
@@ -364,14 +366,10 @@ export function resetLabThreadsCache(): void {
   threadsJsonCache = null
 }
 
-function labBuildVersion(): string {
-  return typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : 'dev'
-}
-
 async function loadBibleManifest(editionKey = LAB_EDITION_KEY): Promise<BibleManifest> {
   const cached = bibleManifestCache.get(editionKey)
   if (cached) return cached
-  const url = editionShardManifestUrl(LAB_BOOK_ID, editionKey, labBuildVersion())
+  const url = editionShardManifestUrl(LAB_BOOK_ID, editionKey, editionBuildVersion(), await loadEditionVersions())
   const res = await fetch(url)
   if (!res.ok) throw new Error(`bible manifest HTTP ${res.status}`)
   const data = await res.json() as { chapters?: BibleManifest['chapters']; sections?: Section[] }
@@ -379,23 +377,37 @@ async function loadBibleManifest(editionKey = LAB_EDITION_KEY): Promise<BibleMan
     throw new Error('bible manifest empty')
   }
   const manifest = { chapters: data.chapters, sections: data.sections }
+  // Its packs are read under the content tags it records (editionLoader readEditionChapterEntry).
+  noteEditionManifest(LAB_BOOK_ID, editionKey, data)
   bibleManifestCache.set(editionKey, manifest)
   return manifest
 }
 
-function chapterPath(entry: { number: number; path?: string }): string {
-  return entry.path || editionShardPath(entry.number)
+/**
+ * This edition's own manifest entry for a chapter: packs differ between
+ * editions, so a compare edition never reads the main edition's file name.
+ * Without its manifest, the chapter's v1 file name (editionLoader falls back
+ * to it too).
+ */
+async function bibleEditionEntry(editionKey: string, chapterNumber: number): Promise<{ number: number; path?: string; pack?: string }> {
+  try {
+    const entry = (await loadBibleManifest(editionKey)).chapters.find(item => item.number === chapterNumber)
+    if (entry) return entry
+  } catch { /* the chapter's own file below */ }
+  return { number: chapterNumber }
 }
 
-async function loadBibleChapterText(editionKey: string, entry: { number: number; path?: string }): Promise<string[]> {
-  const cacheKey = chapterTextCacheKey(editionKey, entry.number)
+async function loadBibleChapterText(editionKey: string, chapterNumber: number): Promise<string[]> {
+  const cacheKey = chapterTextCacheKey(editionKey, chapterNumber)
   const cached = chapterTextCache.get(cacheKey)
   if (cached) return cached
-  const url = editionShardUrl(LAB_BOOK_ID, editionKey, chapterPath(entry), labBuildVersion())
-  const res = await fetch(url)
-  if (!res.ok) return []
-  const data = await res.json() as { paragraphs?: string[] }
-  const paragraphs = Array.isArray(data.paragraphs) ? data.paragraphs : []
+  let data: { paragraphs?: unknown }
+  try {
+    data = await readEditionChapterEntry(LAB_BOOK_ID, editionKey, await bibleEditionEntry(editionKey, chapterNumber))
+  } catch {
+    return []
+  }
+  const paragraphs = Array.isArray(data.paragraphs) ? data.paragraphs as string[] : []
   // BSB stores poetry one line per paragraph; the reader sets it as prose.
   registerLoadedChapter(editionKey, paragraphs)
   if (paragraphs.length > 0) chapterTextCache.set(cacheKey, paragraphs)
@@ -422,8 +434,8 @@ export function prefetchLabChapterTexts(
         const entry = manifest.chapters.find(item => item.number === num)
         if (!entry) return
         await Promise.all([
-          loadBibleChapterText(primary, entry),
-          bibleEditionHasChapter(compare, entry.number) ? loadBibleChapterText(compare, entry).catch(() => []) : [],
+          loadBibleChapterText(primary, entry.number),
+          bibleEditionHasChapter(compare, entry.number) ? loadBibleChapterText(compare, entry.number).catch(() => []) : [],
         ])
       }))
     } catch {
@@ -455,11 +467,10 @@ export async function loadLabSource(
     const entry = manifest.chapters.find(item => item.number === chapterNumber) || manifest.chapters[0]
     if (!entry) return bibleFallbackSource()
 
-    const compareEntry = { ...entry, path: chapterPath(entry) }
     const [paragraphs, compareParagraphs] = await Promise.all([
-      loadBibleChapterText(primary, entry),
+      loadBibleChapterText(primary, entry.number),
       // A chapter the compare edition does not have (Tobit in a 66-book Bible) is never fetched: Compare says so instead.
-      (editions?.readingFirst && !editions.compare) || !bibleEditionHasChapter(compare, entry.number) ? Promise.resolve([]) : loadBibleChapterText(compare, compareEntry).catch(() => []),
+      (editions?.readingFirst && !editions.compare) || !bibleEditionHasChapter(compare, entry.number) ? Promise.resolve([]) : loadBibleChapterText(compare, entry.number).catch(() => []),
     ])
     if (paragraphs.length === 0) return bibleFallbackSource()
 
@@ -476,6 +487,8 @@ export async function loadLabSource(
     const supporting = editions?.readingFirst
       ? { followParagraphs: paragraphs.map((text, index) => ({ index, text })), cast: [] }
       : await supplement()
+    // An edition switch carries the place from the text on screen by verse (labVersePlace.ts): which edition that is.
+    noteChapterEdition(paragraphs, primary)
     return { ...sourceFromChapter({
       chapterNumber: entry.number,
       chapterTitle: entry.title,
@@ -509,6 +522,11 @@ export interface LabBookSourceSelection {
    * added book load both editions together as before.
    */
   compareAfterFirstPage?: boolean
+  /**
+   * With `compareAfterFirstPage` (the new reader): the Compare edition is asked for only once this settles, so it
+   * waits for the first page and an idle moment, or for the reader to open the edition menu or Compare (LabApp).
+   */
+  compareWhen?: Promise<void>
 }
 
 /**
@@ -533,7 +551,7 @@ function verseLineSidecar(bookId: string, editions: Edition[]) {
   if (!editions.some(edition => edition.hasVerseLines)) return null
   let pending = verseLineSidecars.get(bookId)
   if (!pending) {
-    pending = loadVerseLines(bookId, labBuildVersion())
+    pending = dataFileVersion(`editions/${bookId}-lines.json`).then(version => loadVerseLines(bookId, version))
     verseLineSidecars.set(bookId, pending)
   }
   return pending
@@ -560,7 +578,7 @@ export async function loadLabBookSource(input: LabBookSourceSelection): Promise<
     const source = await loadUserBookSource(input)
     return houseStyleSource(source, source.editions?.[0]?.language)
   }
-  await ensureNativeBook(input.bookId, [input.primaryEditionKey, input.compareEditionKey].filter((key): key is string => !!key))
+  await openNativeBook(input.bookId, [input.primaryEditionKey, input.compareEditionKey].filter((key): key is string => !!key))
   // A public book readers added (pd-…) is registered from the server first.
   await ensurePublicBook(input.bookId)
   // One migration for every caller, before the book id is even dispatched on:
@@ -632,7 +650,7 @@ export async function loadLabBookSource(input: LabBookSourceSelection): Promise<
   // Requested once the main edition's text is in, with the same window and
   // the same per-chapter preparation the paired load gives it below.
   const pendingCompare = compareLater && compareEdition
-    ? loadText(compareEdition.key).catch(() => null).then((later) => {
+    ? (selection.compareWhen ?? Promise.resolve()).then(() => loadText(compareEdition.key)).catch(() => null).then((later) => {
       const chapter = later?.chapters.find(item => item.number === entry.number)
       const paragraphs = chapter?.paragraphs ?? []
       registerChapterStructure(chapter)
@@ -721,7 +739,7 @@ export async function loadLabChapterList(bookId: string, requestedEditionKey: st
     const source = await loadUserBookSource({ bookId })
     return houseStyleChapters(source.chapters, source.editions?.[0]?.language)
   }
-  await ensureNativeBook(bookId, [requestedEditionKey])
+  await openNativeBook(bookId, [requestedEditionKey])
   await ensurePublicBook(bookId)
   const editionKey = migrateWithheldEdition(bookId, requestedEditionKey)
   if (bookId === 'bible') return (await loadBibleManifest(editionKey)).chapters

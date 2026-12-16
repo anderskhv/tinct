@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { parseContextualLookup, parsePartialContextualLookup, splitDefinition, type PartialContextualLookup } from './contextualLookup'
-import { isAiRestingError } from '../../lab/labCompanion'
-import { LAB_COPY } from '../../lab/labCopy'
+import { aiRefusalOfError, type AiRefusal } from '../../lab/labCompanion'
+import { LabAiRefusalLine } from '../../lab/LabAiUsageBar'
 import { RowIcon } from '../../lab/LabSuperMenu.tsx'
 import type { NamesakeNotice } from '../../services/characters/characterCards'
 
@@ -30,7 +30,7 @@ export function DefinitionFallback({ word, request, dictionaryDefinitions, onCha
   const requestRef = useRef(request)
   requestRef.current = request
   const [answer, setAnswer] = useState<PartialContextualLookup | null>(null)
-  const [status, setStatus] = useState<'loading' | 'ready' | 'resting' | 'error'>('loading')
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error' | AiRefusal>('loading')
   const [attempt, setAttempt] = useState(0)
   const shared = namesakes && namesakes.name === trimHeadword(word) ? namesakes : null
   useEffect(() => {
@@ -42,7 +42,7 @@ export function DefinitionFallback({ word, request, dictionaryDefinitions, onCha
       const result = parseContextualLookup(text)
       if (!result) throw new Error('Empty or invalid lookup')
       if (active) { setAnswer(result); setStatus('ready') }
-    }).catch((error) => { if (active) setStatus(isAiRestingError(error) ? 'resting' : 'error') })
+    }).catch((error) => { if (active) setStatus(aiRefusalOfError(error) ?? 'error') })
     return () => { active = false }
   }, [word, attempt, shared])
   // An ordinary lower-case word shows its dictionary senses at once; a name
@@ -60,7 +60,7 @@ export function DefinitionFallback({ word, request, dictionaryDefinitions, onCha
   </div>
   if (shown)
     return <ContextualLookupView answer={answer} ready={status === 'ready'} dictionaryDefinitions={dictionaryFirst ? dictionaryDefinitions : undefined} onChat={onChat} onTalk={onTalk} labelInTitle={!!onHeadwordLabel} />
-  if (status === 'resting') return <div className="popup-define-status">{LAB_COPY.aiResting}</div>
+  if (status === 'resting' || status === 'guest' || status === 'allowance') return <div className="popup-define-status"><LabAiRefusalLine refusal={status} testId="popup-define-refusal" className="" /></div>
   if (status === 'error') return dictionaryDefinitions?.length
     ? <ContextualLookupView answer={null} dictionaryDefinitions={dictionaryDefinitions} />
     : <div className="popup-define-status">Lookup unavailable. <button type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></div>

@@ -116,10 +116,11 @@ afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); localStorage.clear()
 
 const EXPECTED_ORDER = ['to-the-lighthouse', 'userbook-' + BOI_HEX, 'notes-from-underground', 'confessions', 'bible']
 const EXPECTED_COVERS: Record<string, string> = {
-  // The library's paintings: the same image on the desk, My shelf and in the reader's switcher.
-  'to-the-lighthouse': '/lab/library_2/assets/to-the-lighthouse.jpg',
-  confessions: '/lab/library_2/assets/confessions.jpg',
-  // No painting: the catalogue's art.
+  // Former library paintings wear their catalogue art since 1 Dec 2026 (the approved covers):
+  // the same image on the desk, My shelf and in the reader's switcher.
+  'to-the-lighthouse': '/covers/v2/to-the-lighthouse.webp',
+  confessions: '/covers/v2/confessions.webp',
+  // Never painted: the catalogue's art.
   'notes-from-underground': '/covers/v2/notes-from-underground.webp',
   bible: '/covers/v2/bible.webp',
   // The own book's own picture.
@@ -173,10 +174,8 @@ describe('one list and one cover for every "Reading now"', () => {
 describe('the cover resolver', () => {
   it('paints, then catalogue art, then the own picture, then paper (null)', async () => {
     const { resolveBookCover, bookCoverSrc } = await import('../public/lab/book-cover.js')
-    expect(resolveBookCover({ bookId: 'to-the-lighthouse', art: { src: '/covers/v2/to-the-lighthouse.webp', srcSet: 'x 540w' } })).toEqual({
-      src: '/lab/library_2/assets/to-the-lighthouse.jpg',
-      srcSet: '/lab/library_2/assets/thumbs/to-the-lighthouse.webp 240w, /lab/library_2/assets/covers/to-the-lighthouse-480.webp 480w, /lab/library_2/assets/covers/to-the-lighthouse-960.webp 960w, /lab/library_2/assets/to-the-lighthouse.jpg 1024w',
-    })
+    // No book has a painting as its cover since 1 Dec 2026 (PAINTED_COVER_IDS is empty): a former painting wears its catalogue art.
+    expect(resolveBookCover({ bookId: 'to-the-lighthouse', art: { src: '/covers/v2/to-the-lighthouse.webp', srcSet: 'x 540w' } })).toEqual({ src: '/covers/v2/to-the-lighthouse.webp', srcSet: 'x 540w' })
     expect(resolveBookCover({ bookId: 'notes-from-underground', art: { src: '/covers/v2/notes-from-underground.webp', srcSet: 'x 540w' } })).toEqual({ src: '/covers/v2/notes-from-underground.webp', srcSet: 'x 540w' })
     expect(bookCoverSrc({ bookId: 'userbook-ab', ownCover: 'data:image/jpeg;base64,AA' })).toBe('data:image/jpeg;base64,AA')
     expect(bookCoverSrc({ bookId: 'userbook-ab', ownCover: 'javascript:alert(1)' })).toBeNull()

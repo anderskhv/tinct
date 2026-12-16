@@ -7,6 +7,7 @@
 import { editionNumberingNote } from './editionNotes'
 import { authorshipNote, bookByline, type Authorship } from './authorship'
 import type { LabReadingTrailEntry } from '../lab/labReadingTrail'
+import { replyLanguageLine, resolveReplyLanguage, type ReplyLanguage } from './replyLanguage'
 
 export interface LabAskContext {
   bookTitle: string
@@ -30,6 +31,11 @@ export interface LabAskContext {
   /** Last few chapters the reader visited in this book, newest last. */
   readingTrail?: LabReadingTrailEntry[]
   personalHistory?: string
+  /**
+   * The answer's language, resolved by the Worker from the edition on its allowlist and the reader's Sprog
+   * (replyLanguage.ts). Absent: the edition's own language, from bookId and editionKey.
+   */
+  reply?: ReplyLanguage
 }
 
 const LAB_CHAPTER_CAP = 30_000
@@ -268,9 +274,9 @@ export function buildLabAskInstructionParts(input: LabAskContext, options: LabAs
 
   const stable = [
     options.policy ?? LAB_ASK_POLICY,
-    input.editionKey?.endsWith('-da')
-      ? 'Answer in Danish for this Danish edition, unless the reader explicitly requests another language. This also applies to Simplify; keep structured response keys unchanged.'
-      : 'If the reader writes their question in Danish, answer in Danish. Keep structured response keys unchanged.',
+    // One reply-language line (replyLanguage.ts); an English edition the reader did not change keeps its old line.
+    replyLanguageLine(input.reply ?? resolveReplyLanguage(input.bookId, input.editionKey))
+      ?? 'If the reader writes their question in Danish, answer in Danish. Keep structured response keys unchanged.',
   ]
   if (toolsAvailable) stable.push(LAB_ASK_BOOK_TOOLS_RULE, LAB_LOOKUP_BEFORE_TEXT_RULE)
   for (const rule of options.rules ?? []) if (rule) stable.push(rule)

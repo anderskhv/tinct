@@ -2,7 +2,7 @@
 
 > **Language scope — 2026-09-21:** English is the current delivery strategy. Danish is no longer a launch, publication, translation, audio, QA or marketing requirement; older Danish tasks below are superseded. Keep future localization straightforward without starting another language rollout. See [the approved language strategy](STRATEGY.md#language-scope). Existing assets and historical findings are preserved; this note does not change shipped behavior.
 
-**Last updated:** 2026-10-20
+**Last updated:** 2026-12-11
 
 ---
 
@@ -139,6 +139,13 @@ The unbuilt 6-step manifesto in `Design refs/Account Onboarding.html` is dropped
 - [ ] Wire Apple sign-in alongside Google
 
 ---
+
+## Speed (owner, 11 Dec 2026)
+
+Put on the backlog by Anders on 11 Dec 2026, after the content-tagged book data and the instant offline library shipped (DECISIONS.md, 11 Dec 2026).
+
+- [ ] **Chapter-shard the books that still load as one file.** 72 of the 127 books are read as one whole-book JSON, so a reader downloads the whole book before the first page. Split them into chapter packs (`scripts/split-edition-chapters.cjs`, `scripts/chapter-packs.ts`) like the other 55. Needs per-book QA: every edition's chapters, titles, sections and figures, and reading position, highlights and notes carried over unchanged (place is keyed to the text).
+- [ ] **Split the entry bundle.** About 120 KB gzipped of `index-*.js` is not needed for the first page. Load it on demand. Handle tabs left open across a release asking for a chunk the new deploy removed (the old hashed chunk 404s): recover by reloading the page at the reader's saved place, never by losing it.
 
 ## Backlog (post-launch)
 

@@ -1,0 +1,1121 @@
+{
+ "note": "The approved covers of 30 Nov 2026: layout, title face (scripts/lib/cover-design.mjs FACES), ground, ink, fitted title size (px on the 540 px cover) and measured title contrast, from docs/design/covers-library-2026-11-30/plan.json and docs/design/covers-children-2026-11-30/plan.json (branch claude/happy-brown-0x2zcz). A full cover has no ground: its title is measured against the brightest 2% behind it. make-book-cover.mjs --neighbours reads this to keep a new cover unlike the books beside it.",
+ "covers": [
+  {
+   "id": "odyssey",
+   "layout": "full",
+   "face": "CZ",
+   "ground": null,
+   "ink": "#f7bd99",
+   "titleSize": 50,
+   "contrast": 8.4
+  },
+  {
+   "id": "ulysses",
+   "layout": "band",
+   "face": "JS",
+   "ground": "#e09a3c",
+   "ink": "#231707",
+   "titleSize": 50,
+   "contrast": 7.4
+  },
+  {
+   "id": "war-and-peace",
+   "layout": "arch",
+   "face": "OS",
+   "ground": "#f1e9d4",
+   "ink": "#5c4917",
+   "titleSize": 66,
+   "contrast": 7.2
+  },
+  {
+   "id": "bible",
+   "layout": "round",
+   "face": "LC",
+   "ground": "#5a1e1e",
+   "ink": "#faafaf",
+   "titleSize": 66,
+   "contrast": 7.2
+  },
+  {
+   "id": "gilgamesh",
+   "layout": "panel",
+   "face": "MC",
+   "ground": "#efe7c4",
+   "ink": "#524615",
+   "titleSize": 62,
+   "contrast": 7.5
+  },
+  {
+   "id": "hamlet",
+   "layout": "plate",
+   "face": "F",
+   "ground": "#f3e1d6",
+   "ink": "#66371a",
+   "titleSize": 66,
+   "contrast": 7.8
+  },
+  {
+   "id": "macbeth",
+   "layout": "full",
+   "face": "CSC",
+   "ground": null,
+   "ink": "#f7d499",
+   "titleSize": 66,
+   "contrast": 10.0
+  },
+  {
+   "id": "midsummer",
+   "layout": "band",
+   "face": "CG",
+   "ground": "#e6c14e",
+   "ink": "#382d0b",
+   "titleSize": 66,
+   "contrast": 7.8
+  },
+  {
+   "id": "romeo-and-juliet",
+   "layout": "arch",
+   "face": "SM",
+   "ground": "#dde6ef",
+   "ink": "#1a4066",
+   "titleSize": 66,
+   "contrast": 8.5
+  },
+  {
+   "id": "the-tempest",
+   "layout": "round",
+   "face": "F",
+   "ground": "#4d1b33",
+   "ink": "#f2aacc",
+   "titleSize": 66,
+   "contrast": 7.5
+  },
+  {
+   "id": "othello",
+   "layout": "panel",
+   "face": "PD",
+   "ground": "#f0dfe4",
+   "ink": "#661a30",
+   "titleSize": 66,
+   "contrast": 9.3
+  },
+  {
+   "id": "king-lear",
+   "layout": "plate",
+   "face": "FS",
+   "ground": "#f1e9d4",
+   "ink": "#5c4917",
+   "titleSize": 66,
+   "contrast": 7.2
+  },
+  {
+   "id": "julius-caesar",
+   "layout": "full",
+   "face": "CZ",
+   "ground": null,
+   "ink": "#f7d499",
+   "titleSize": 50,
+   "contrast": 9.5
+  },
+  {
+   "id": "twelfth-night",
+   "layout": "band",
+   "face": "CG",
+   "ground": "#d9714f",
+   "ink": "#000000",
+   "titleSize": 66,
+   "contrast": 6.4
+  },
+  {
+   "id": "merchant-of-venice",
+   "layout": "arch",
+   "face": "LC",
+   "ground": "#efe7c4",
+   "ink": "#524615",
+   "titleSize": 66,
+   "contrast": 7.5
+  },
+  {
+   "id": "much-ado-about-nothing",
+   "layout": "round",
+   "face": "SM",
+   "ground": "#1f3d2e",
+   "ink": "#aaf2ce",
+   "titleSize": 66,
+   "contrast": 9.2
+  },
+  {
+   "id": "as-you-like-it",
+   "layout": "panel",
+   "face": "F",
+   "ground": "#f3e1d6",
+   "ink": "#66371a",
+   "titleSize": 66,
+   "contrast": 7.8
+  },
+  {
+   "id": "taming-of-the-shrew",
+   "layout": "plate",
+   "face": "FR",
+   "ground": "#dfeae0",
+   "ink": "#15521a",
+   "titleSize": 66,
+   "contrast": 7.5
+  },
+  {
+   "id": "antony-and-cleopatra",
+   "layout": "full",
+   "face": "MC",
+   "ground": null,
+   "ink": "#f7d499",
+   "titleSize": 66,
+   "contrast": 7.7
+  },
+  {
+   "id": "richard-iii",
+   "layout": "band",
+   "face": "CSC",
+   "ground": "#8fb36a",
+   "ink": "#0f1905",
+   "titleSize": 66,
+   "contrast": 7.6
+  },
+  {
+   "id": "henry-v",
+   "layout": "arch",
+   "face": "EB",
+   "ground": "#f0dfe4",
+   "ink": "#661a30",
+   "titleSize": 50,
+   "contrast": 9.3
+  },
+  {
+   "id": "coriolanus",
+   "layout": "round",
+   "face": "CZ",
+   "ground": "#3a1f4d",
+   "ink": "#d4aaf2",
+   "titleSize": 50,
+   "contrast": 7.3
+  },
+  {
+   "id": "winters-tale",
+   "layout": "panel",
+   "face": "AF",
+   "ground": "#f1e9d4",
+   "ink": "#5c4917",
+   "titleSize": 61,
+   "contrast": 7.2
+  },
+  {
+   "id": "comedy-of-errors",
+   "layout": "plate",
+   "face": "YS",
+   "ground": "#efe7c4",
+   "ink": "#524615",
+   "titleSize": 66,
+   "contrast": 7.5
+  },
+  {
+   "id": "measure-for-measure",
+   "layout": "full",
+   "face": "CG",
+   "ground": null,
+   "ink": "#f7d499",
+   "titleSize": 66,
+   "contrast": 8.5
+  },
+  {
+   "id": "cymbeline",
+   "layout": "band",
+   "face": "F",
+   "ground": "#c98bb0",
+   "ink": "#190511",
+   "titleSize": 66,
+   "contrast": 7.3
+  },
+  {
+   "id": "henry-iv-part-2",
+   "layout": "arch",
+   "face": "SM",
+   "ground": "#f3e1d6",
+   "ink": "#66371a",
+   "titleSize": 66,
+   "contrast": 7.8
+  },
+  {
+   "id": "henry-iv-part-1",
+   "layout": "round",
+   "face": "FS",
+   "ground": "#123b40",
+   "ink": "#aaeaf2",
+   "titleSize": 66,
+   "contrast": 9.1
+  },
+  {
+   "id": "richard-ii",
+   "layout": "panel",
+   "face": "LC",
+   "ground": "#dfeae0",
+   "ink": "#15521a",
+   "titleSize": 66,
+   "contrast": 7.5
+  },
+  {
+   "id": "two-gentlemen-of-verona",
+   "layout": "plate",
+   "face": "DM",
+   "ground": "#f0dfe4",
+   "ink": "#661a30",
+   "titleSize": 53,
+   "contrast": 9.3
+  },
+  {
+   "id": "sonnets",
+   "layout": "full",
+   "face": "CG",
+   "ground": null,
+   "ink": "#f7ec99",
+   "titleSize": 66,
+   "contrast": 9.7
+  },
+  {
+   "id": "merry-wives-of-windsor",
+   "layout": "band",
+   "face": "AF",
+   "ground": "#e09a3c",
+   "ink": "#231707",
+   "titleSize": 60,
+   "contrast": 7.4
+  },
+  {
+   "id": "pride-and-prejudice",
+   "layout": "arch",
+   "face": "IT",
+   "ground": "#f1e9d4",
+   "ink": "#5c4917",
+   "titleSize": 66,
+   "contrast": 7.2
+  },
+  {
+   "id": "the-art-of-war",
+   "layout": "round",
+   "face": "GL",
+   "ground": "#5a1e1e",
+   "ink": "#faafaf",
+   "titleSize": 66,
+   "contrast": 7.2
+  },
+  {
+   "id": "crime-and-punishment",
+   "layout": "panel",
+   "face": "OS",
+   "ground": "#efe7c4",
+   "ink": "#524615",
+   "titleSize": 65,
+   "contrast": 7.5
+  },
+  {
+   "id": "the-republic",
+   "layout": "plate",
+   "face": "MC",
+   "ground": "#f3e1d6",
+   "ink": "#66371a",
+   "titleSize": 66,
+   "contrast": 7.8
+  },
+  {
+   "id": "meditations",
+   "layout": "full",
+   "face": "CZ",
+   "ground": null,
+   "ink": "#f7d499",
+   "titleSize": 50,
+   "contrast": 11.7
+  },
+  {
+   "id": "divine-comedy",
+   "layout": "band",
+   "face": "CSC",
+   "ground": "#e6c14e",
+   "ink": "#382d0b",
+   "titleSize": 66,
+   "contrast": 7.8
+  },
+  {
+   "id": "jane-eyre",
+   "layout": "arch",
+   "face": "DM",
+   "ground": "#dfeae0",
+   "ink": "#15521a",
+   "titleSize": 66,
+   "contrast": 7.5
+  },
+  {
+   "id": "the-aeneid",
+   "layout": "round",
+   "face": "CZ",
+   "ground": "#4d1b33",
+   "ink": "#f2aacc",
+   "titleSize": 50,
+   "contrast": 7.5
+  },
+  {
+   "id": "paradise-lost",
+   "layout": "panel",
+   "face": "LC",
+   "ground": "#f0dfe4",
+   "ink": "#661a30",
+   "titleSize": 66,
+   "contrast": 9.3
+  },
+  {
+   "id": "frankenstein",
+   "layout": "plate",
+   "face": "PD",
+   "ground": "#e2ecea",
+   "ink": "#155246",
+   "titleSize": 66,
+   "contrast": 7.5
+  },
+  {
+   "id": "the-manual",
+   "layout": "full",
+   "face": "MC",
+   "ground": null,
+   "ink": "#f7d499",
+   "titleSize": 66,
+   "contrast": 10.1
+  },
+  {
+   "id": "confessions",
+   "layout": "band",
+   "face": "UA",
+   "ground": "#d9714f",
+   "ink": "#000000",
+   "titleSize": 66,
+   "contrast": 6.4
+  },
+  {
+   "id": "imitation-of-christ",
+   "layout": "arch",
+   "face": "CSC",
+   "ground": "#f1e9d4",
+   "ink": "#5c4917",
+   "titleSize": 66,
+   "contrast": 7.2
+  },
+  {
+   "id": "jerusalem",
+   "layout": "round",
+   "face": "YS",
+   "ground": "#2b2f5c",
+   "ink": "#b3b9ff",
+   "titleSize": 66,
+   "contrast": 6.8
+  },
+  {
+   "id": "apology",
+   "layout": "panel",
+   "face": "CZ",
+   "ground": "#efe7c4",
+   "ink": "#524615",
+   "titleSize": 50,
+   "contrast": 7.5
+  },
+  {
+   "id": "symposium",
+   "layout": "plate",
+   "face": "MC",
+   "ground": "#f3e1d6",
+   "ink": "#66371a",
+   "titleSize": 66,
+   "contrast": 7.8
+  },
+  {
+   "id": "phaedo",
+   "layout": "full",
+   "face": "EB",
+   "ground": null,
+   "ink": "#f7d499",
+   "titleSize": 50,
+   "contrast": 9.6
+  },
+  {
+   "id": "poetics",
+   "layout": "band",
+   "face": "CZ",
+   "ground": "#8fb36a",
+   "ink": "#0f1905",
+   "titleSize": 50,
+   "contrast": 7.6
+  },
+  {
+   "id": "crito",
+   "layout": "arch",
+   "face": "CSC",
+   "ground": "#f0dfe4",
+   "ink": "#661a30",
+   "titleSize": 66,
+   "contrast": 9.3
+  },
+  {
+   "id": "phaedrus",
+   "layout": "round",
+   "face": "MC",
+   "ground": "#1f3d2e",
+   "ink": "#aaf2ce",
+   "titleSize": 66,
+   "contrast": 9.2
+  },
+  {
+   "id": "moby-dick",
+   "layout": "panel",
+   "face": "OS",
+   "ground": "#dfeae0",
+   "ink": "#15521a",
+   "titleSize": 66,
+   "contrast": 7.5
+  },
+  {
+   "id": "great-expectations",
+   "layout": "plate",
+   "face": "AF",
+   "ground": "#f1e9d4",
+   "ink": "#5c4917",
+   "titleSize": 66,
+   "contrast": 7.2
+  },
+  {
+   "id": "the-histories",
+   "layout": "full",
+   "face": "CZ",
+   "ground": null,
+   "ink": "#f7bd99",
+   "titleSize": 50,
+   "contrast": 8.6
+  },
+  {
+   "id": "niels-lyhne",
+   "layout": "band",
+   "face": "CG",
+   "ground": "#c98bb0",
+   "ink": "#190511",
+   "titleSize": 66,
+   "contrast": 7.3
+  },
+  {
+   "id": "the-awakening",
+   "layout": "arch",
+   "face": "SM",
+   "ground": "#dde6ef",
+   "ink": "#1a4066",
+   "titleSize": 66,
+   "contrast": 8.5
+  },
+  {
+   "id": "brothers-karamazov",
+   "layout": "round",
+   "face": "GL",
+   "ground": "#3a1f4d",
+   "ink": "#d4aaf2",
+   "titleSize": 66,
+   "contrast": 7.3
+  },
+  {
+   "id": "notes-from-underground",
+   "layout": "panel",
+   "face": "JS",
+   "ground": "#efe7c4",
+   "ink": "#524615",
+   "titleSize": 50,
+   "contrast": 7.5
+  },
+  {
+   "id": "iliad",
+   "layout": "plate",
+   "face": "MC",
+   "ground": "#f3e1d6",
+   "ink": "#66371a",
+   "titleSize": 66,
+   "contrast": 7.8
+  },
+  {
+   "id": "nicomachean-ethics",
+   "layout": "full",
+   "face": "EB",
+   "ground": null,
+   "ink": "#f7d499",
+   "titleSize": 50,
+   "contrast": 8.8
+  },
+  {
+   "id": "oresteia",
+   "layout": "band",
+   "face": "CZ",
+   "ground": "#e09a3c",
+   "ink": "#231707",
+   "titleSize": 50,
+   "contrast": 7.4
+  },
+  {
+   "id": "bacchae",
+   "layout": "arch",
+   "face": "FR",
+   "ground": "#f0dfe4",
+   "ink": "#661a30",
+   "titleSize": 66,
+   "contrast": 9.3
+  },
+  {
+   "id": "medea",
+   "layout": "round",
+   "face": "PD",
+   "ground": "#5a1e1e",
+   "ink": "#faafaf",
+   "titleSize": 66,
+   "contrast": 7.2
+  },
+  {
+   "id": "communist-manifesto",
+   "layout": "panel",
+   "face": "AF",
+   "ground": "#f1e9d4",
+   "ink": "#5c4917",
+   "titleSize": 61,
+   "contrast": 7.2
+  },
+  {
+   "id": "second-treatise",
+   "layout": "plate",
+   "face": "LC",
+   "ground": "#dfeae0",
+   "ink": "#15521a",
+   "titleSize": 66,
+   "contrast": 7.5
+  },
+  {
+   "id": "social-contract",
+   "layout": "full",
+   "face": "BD",
+   "ground": null,
+   "ink": "#f7d499",
+   "titleSize": 66,
+   "contrast": 7.9
+  },
+  {
+   "id": "faust-part-1",
+   "layout": "band",
+   "face": "UF",
+   "ground": "#e6c14e",
+   "ink": "#382d0b",
+   "titleSize": 66,
+   "contrast": 7.8
+  },
+  {
+   "id": "fear-and-trembling",
+   "layout": "arch",
+   "face": "GL",
+   "ground": "#efe7c4",
+   "ink": "#524615",
+   "titleSize": 66,
+   "contrast": 7.5
+  },
+  {
+   "id": "peloponnesian-war",
+   "layout": "round",
+   "face": "CZ",
+   "ground": "#4d1b33",
+   "ink": "#f2aacc",
+   "titleSize": 48,
+   "contrast": 7.5
+  },
+  {
+   "id": "aristotle-politics",
+   "layout": "panel",
+   "face": "MC",
+   "ground": "#f3e1d6",
+   "ink": "#66371a",
+   "titleSize": 66,
+   "contrast": 7.8
+  },
+  {
+   "id": "the-prince",
+   "layout": "plate",
+   "face": "BD",
+   "ground": "#f0dfe4",
+   "ink": "#661a30",
+   "titleSize": 66,
+   "contrast": 9.3
+  },
+  {
+   "id": "candide",
+   "layout": "full",
+   "face": "YS",
+   "ground": null,
+   "ink": "#f7d499",
+   "titleSize": 66,
+   "contrast": 9.3
+  },
+  {
+   "id": "beowulf",
+   "layout": "band",
+   "face": "UA",
+   "ground": "#d9714f",
+   "ink": "#000000",
+   "titleSize": 66,
+   "contrast": 6.4
+  },
+  {
+   "id": "beyond-good-and-evil",
+   "layout": "arch",
+   "face": "DM",
+   "ground": "#f1e9d4",
+   "ink": "#5c4917",
+   "titleSize": 66,
+   "contrast": 7.2
+  },
+  {
+   "id": "genealogy-of-morals",
+   "layout": "round",
+   "face": "PD",
+   "ground": "#123b40",
+   "ink": "#aaeaf2",
+   "titleSize": 57,
+   "contrast": 9.1
+  },
+  {
+   "id": "descartes-meditations",
+   "layout": "panel",
+   "face": "LC",
+   "ground": "#dfeae0",
+   "ink": "#15521a",
+   "titleSize": 62,
+   "contrast": 7.5
+  },
+  {
+   "id": "on-liberty",
+   "layout": "plate",
+   "face": "BD",
+   "ground": "#efe7c4",
+   "ink": "#524615",
+   "titleSize": 66,
+   "contrast": 7.5
+  },
+  {
+   "id": "utilitarianism",
+   "layout": "full",
+   "face": "EB",
+   "ground": null,
+   "ink": "#f7d499",
+   "titleSize": 46,
+   "contrast": 10.0
+  },
+  {
+   "id": "oedipus-rex",
+   "layout": "band",
+   "face": "CZ",
+   "ground": "#8fb36a",
+   "ink": "#0f1905",
+   "titleSize": 50,
+   "contrast": 7.6
+  },
+  {
+   "id": "oedipus-at-colonus",
+   "layout": "arch",
+   "face": "MC",
+   "ground": "#f3e1d6",
+   "ink": "#66371a",
+   "titleSize": 66,
+   "contrast": 7.8
+  },
+  {
+   "id": "antigone",
+   "layout": "round",
+   "face": "CSC",
+   "ground": "#1f3d2e",
+   "ink": "#aaf2ce",
+   "titleSize": 66,
+   "contrast": 9.2
+  },
+  {
+   "id": "democracy-in-america",
+   "layout": "panel",
+   "face": "LC",
+   "ground": "#f0dfe4",
+   "ink": "#661a30",
+   "titleSize": 62,
+   "contrast": 9.3
+  },
+  {
+   "id": "magna-carta",
+   "layout": "plate",
+   "face": "UA",
+   "ground": "#f1e9d4",
+   "ink": "#5c4917",
+   "titleSize": 66,
+   "contrast": 7.2
+  },
+  {
+   "id": "us-founding-documents",
+   "layout": "full",
+   "face": "CSC",
+   "ground": null,
+   "ink": "#f7d499",
+   "titleSize": 57,
+   "contrast": 8.9
+  },
+  {
+   "id": "federalist-papers",
+   "layout": "band",
+   "face": "LC",
+   "ground": "#c98bb0",
+   "ink": "#190511",
+   "titleSize": 66,
+   "contrast": 7.3
+  },
+  {
+   "id": "around-the-world-80-days",
+   "layout": "arch",
+   "face": "FR",
+   "ground": "#dfeae0",
+   "ink": "#15521a",
+   "titleSize": 60,
+   "contrast": 7.5
+  },
+  {
+   "id": "walden",
+   "layout": "round",
+   "face": "CG",
+   "ground": "#3a1f4d",
+   "ink": "#d4aaf2",
+   "titleSize": 66,
+   "contrast": 7.3
+  },
+  {
+   "id": "heart-of-darkness",
+   "layout": "panel",
+   "face": "JS",
+   "ground": "#efe7c4",
+   "ink": "#524615",
+   "titleSize": 50,
+   "contrast": 7.5
+  },
+  {
+   "id": "discourse-on-inequality",
+   "layout": "plate",
+   "face": "BD",
+   "ground": "#f3e1d6",
+   "ink": "#66371a",
+   "titleSize": 48,
+   "contrast": 7.8
+  },
+  {
+   "id": "vindication-rights-of-woman",
+   "layout": "full",
+   "face": "IT",
+   "ground": null,
+   "ink": "#f7d499",
+   "titleSize": 54,
+   "contrast": 10.1
+  },
+  {
+   "id": "leviathan",
+   "layout": "band",
+   "face": "AF",
+   "ground": "#e09a3c",
+   "ink": "#231707",
+   "titleSize": 66,
+   "contrast": 7.4
+  },
+  {
+   "id": "jekyll-and-hyde",
+   "layout": "arch",
+   "face": "PD",
+   "ground": "#f0dfe4",
+   "ink": "#661a30",
+   "titleSize": 53,
+   "contrast": 9.3
+  },
+  {
+   "id": "don-quixote",
+   "layout": "round",
+   "face": "FR",
+   "ground": "#5a1e1e",
+   "ink": "#faafaf",
+   "titleSize": 66,
+   "contrast": 7.2
+  },
+  {
+   "id": "essays-montaigne",
+   "layout": "panel",
+   "face": "SM",
+   "ground": "#f1e9d4",
+   "ink": "#5c4917",
+   "titleSize": 66,
+   "contrast": 7.2
+  },
+  {
+   "id": "hume-enquiry",
+   "layout": "plate",
+   "face": "BD",
+   "ground": "#dfeae0",
+   "ink": "#15521a",
+   "titleSize": 44,
+   "contrast": 7.5
+  },
+  {
+   "id": "kant-groundwork",
+   "layout": "full",
+   "face": "OS",
+   "ground": null,
+   "ink": "#f7bd99",
+   "titleSize": 54,
+   "contrast": 9.0
+  },
+  {
+   "id": "wealth-of-nations",
+   "layout": "band",
+   "face": "LC",
+   "ground": "#e6c14e",
+   "ink": "#382d0b",
+   "titleSize": 66,
+   "contrast": 7.8
+  },
+  {
+   "id": "werther",
+   "layout": "arch",
+   "face": "CG",
+   "ground": "#efe7c4",
+   "ink": "#524615",
+   "titleSize": 66,
+   "contrast": 7.5
+  },
+  {
+   "id": "anna-karenina",
+   "layout": "round",
+   "face": "PD",
+   "ground": "#4d1b33",
+   "ink": "#f2aacc",
+   "titleSize": 66,
+   "contrast": 7.5
+  },
+  {
+   "id": "frederick-douglass",
+   "layout": "panel",
+   "face": "DM",
+   "ground": "#f3e1d6",
+   "ink": "#66371a",
+   "titleSize": 50,
+   "contrast": 7.8
+  },
+  {
+   "id": "treasure-island",
+   "layout": "plate",
+   "face": "AF",
+   "ground": "#f0dfe4",
+   "ink": "#661a30",
+   "titleSize": 66,
+   "contrast": 9.3
+  },
+  {
+   "id": "ivan-ilyich",
+   "layout": "full",
+   "face": "OS",
+   "ground": null,
+   "ink": "#f7d499",
+   "titleSize": 66,
+   "contrast": 11.4
+  },
+  {
+   "id": "master-and-margarita",
+   "layout": "band",
+   "face": "PO",
+   "ground": "#d9714f",
+   "ink": "#000000",
+   "titleSize": 50,
+   "contrast": 6.4
+  },
+  {
+   "id": "to-the-lighthouse",
+   "layout": "arch",
+   "face": "JS",
+   "ground": "#f1e9d4",
+   "ink": "#5c4917",
+   "titleSize": 50,
+   "contrast": 7.2
+  },
+  {
+   "id": "wuthering-heights",
+   "layout": "round",
+   "face": "YS",
+   "ground": "#2b2f5c",
+   "ink": "#b3b9ff",
+   "titleSize": 66,
+   "contrast": 6.8
+  },
+  {
+   "id": "middlemarch",
+   "layout": "panel",
+   "face": "CG",
+   "ground": "#dfeae0",
+   "ink": "#15521a",
+   "titleSize": 66,
+   "contrast": 7.5
+  },
+  {
+   "id": "sense-and-sensibility",
+   "layout": "plate",
+   "face": "IT",
+   "ground": "#efe7c4",
+   "ink": "#524615",
+   "titleSize": 66,
+   "contrast": 7.5
+  },
+  {
+   "id": "adventures-of-sherlock-holmes",
+   "layout": "full",
+   "face": "BD",
+   "ground": null,
+   "ink": "#f7d499",
+   "titleSize": 52,
+   "contrast": 10.6
+  },
+  {
+   "id": "odyssey-for-boys-and-girls",
+   "layout": "band",
+   "face": "FR",
+   "ground": "#8fb36a",
+   "ink": "#0f1905",
+   "titleSize": 66,
+   "contrast": 7.6
+  },
+  {
+   "id": "iliad-for-boys-and-girls",
+   "layout": "arch",
+   "face": "YS",
+   "ground": "#f3e1d6",
+   "ink": "#66371a",
+   "titleSize": 66,
+   "contrast": 7.8
+  },
+  {
+   "id": "merry-adventures-of-robin-hood",
+   "layout": "round",
+   "face": "CSC",
+   "ground": "#1f3d2e",
+   "ink": "#aaf2ce",
+   "titleSize": 50,
+   "contrast": 9.2
+  },
+  {
+   "id": "beautiful-stories-from-shakespeare",
+   "layout": "panel",
+   "face": "FR",
+   "ground": "#f0dfe4",
+   "ink": "#661a30",
+   "titleSize": 60,
+   "contrast": 9.3
+  },
+  {
+   "id": "story-of-king-arthur-and-his-knights",
+   "layout": "plate",
+   "face": "F",
+   "ground": "#f1e9d4",
+   "ink": "#5c4917",
+   "titleSize": 48,
+   "contrast": 7.2
+  },
+  {
+   "id": "grimms-fairy-tales",
+   "layout": "round",
+   "face": "UA",
+   "ground": "#4d1b33",
+   "ink": "#f7c2d3",
+   "titleSize": 46,
+   "contrast": 9.0,
+   "shelf": "Ages 6 to 9"
+  },
+  {
+   "id": "pinocchio",
+   "layout": "band",
+   "face": "FR",
+   "ground": "#4fb7c0",
+   "ink": "#3a1d0b",
+   "titleSize": 54,
+   "contrast": 6.5,
+   "shelf": "Ages 6 to 9"
+  },
+  {
+   "id": "alice-in-wonderland",
+   "layout": "plate",
+   "face": "AL",
+   "ground": "#e9def2",
+   "ink": "#4b2a6b",
+   "titleSize": 46,
+   "contrast": 8.8,
+   "shelf": "Ages 6 to 9"
+  },
+  {
+   "id": "jungle-book",
+   "layout": "full",
+   "face": "RO",
+   "ground": null,
+   "ink": "#f4c25b",
+   "titleSize": 56,
+   "contrast": 7.2,
+   "shelf": "Ages 6 to 9"
+  },
+  {
+   "id": "wind-in-the-willows",
+   "layout": "band",
+   "face": "F",
+   "ground": "#e6c14e",
+   "ink": "#1d3a22",
+   "titleSize": 58,
+   "contrast": 7.2,
+   "shelf": "Ages 8 to 11"
+  },
+  {
+   "id": "the-secret-garden",
+   "layout": "arch",
+   "face": "CG",
+   "ground": "#f1e9d4",
+   "ink": "#2a5229",
+   "titleSize": 64,
+   "contrast": 7.4,
+   "shelf": "Ages 8 to 11"
+  },
+  {
+   "id": "a-little-princess",
+   "layout": "round",
+   "face": "EB",
+   "ground": "#1d2d4d",
+   "ink": "#dcb968",
+   "titleSize": 38,
+   "contrast": 7.3,
+   "shelf": "Ages 8 to 11"
+  },
+  {
+   "id": "arabian-nights",
+   "layout": "full",
+   "face": "PD",
+   "ground": null,
+   "ink": "#ffd27a",
+   "titleSize": 52,
+   "contrast": 9.1,
+   "shelf": "Ages 8 to 11"
+  },
+  {
+   "id": "wonder-book-and-tanglewood-tales",
+   "layout": "panel",
+   "face": "CZ",
+   "ground": "#ebe5d8",
+   "ink": "#1b3a63",
+   "titleSize": 34,
+   "contrast": 9.1,
+   "shelf": "Ages 8 to 11"
+  }
+ ]
+}

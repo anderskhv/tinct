@@ -123,6 +123,18 @@ describe('signed-in librarian chat', () => {
     expect(screen.queryByText('Sign in to continue with the librarian.')).toBeNull()
     expect(screen.queryByText(/free AI interactions/)).toBeNull()
   })
+
+  it('tells a spent guest day (sign in) from a provider pause (resting) by the refusal\'s cause', async () => {
+    const refusal = (cause: string) => new Response(JSON.stringify({ type: 'error', error: { type: 'ai_resting', message: 'x', cause } }), { status: 503 })
+    route(() => refusal('guest_ceiling'))
+    await ask()
+    expect(await screen.findByText('Free AI for guests is used up for today. Sign in to keep going.')).toBeTruthy()
+    expect(screen.queryByText('AI is resting — try again later.')).toBeNull()
+    cleanup()
+    route(() => refusal('provider_rate_limit'))
+    await ask()
+    expect(await screen.findByText('AI is resting — try again later.')).toBeTruthy()
+  })
 })
 
 it('phone conversation owns scrolling and Escape ends voice and restores the library', async () => {

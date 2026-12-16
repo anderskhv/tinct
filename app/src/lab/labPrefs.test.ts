@@ -443,7 +443,8 @@ describe('the White theme (9 Nov 2026)', () => {
   it('round-trips through the store, stored as Light on white paper', () => {
     writeLabPrefs({ ...readLabPrefs('desktop'), theme: 'white' }, 'desktop')
     expect(readLabPrefs('desktop')).toMatchObject({ theme: 'white', darkMode: false })
-    expect(readLabPrefs('phone').theme).toBe('system')
+    // The phone profile, never chosen, is the default: Light since 30 Nov 2026 (was System).
+    expect(readLabPrefs('phone').theme).toBe('light')
     expect(stored().desktop).toMatchObject({ theme: 'light', paper: 'white' })
     expect(stored().phone.paper).toBeUndefined()
     // Another write of either profile keeps it; a one-shot mark too.

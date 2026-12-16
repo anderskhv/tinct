@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// Writes the repository form of a chapter-sharded edition: one v1 file per
+// chapter plus manifest.json. `npm run build` serves these as chapter packs
+// (scripts/chapter-packs.ts, src/data/chapterPacks.ts); nothing here changes.
 const fs = require('fs')
 const path = require('path')
 

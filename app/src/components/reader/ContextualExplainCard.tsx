@@ -1,8 +1,8 @@
 import { LabMarkdown } from '../../lab/LabMarkdown'
 import { RowIcon } from '../../lab/LabSuperMenu.tsx'
 import { ChatIcon, HighlightIcon } from '../../lab/LabReaderIcons'
-import { isAiRestingError } from '../../lab/labCompanion'
-import { LAB_COPY } from '../../lab/labCopy'
+import { aiRefusalOfError, type AiRefusal } from '../../lab/labCompanion'
+import { LabAiRefusalLine } from '../../lab/LabAiUsageBar'
 import { useEffect, useRef, useState } from 'react'
 
 /** The opener is everything before the first blank line; the rest waits
@@ -24,7 +24,7 @@ export function ContextualExplainCard({ passage, request, onAsk, onTalk, onReady
   /** The answer remains visible, but this device did not persist its card. */
   saveError?: boolean
 }) {
-  const [status, setStatus] = useState<'loading' | 'streaming' | 'ready' | 'error' | 'resting'>('loading')
+  const [status, setStatus] = useState<'loading' | 'streaming' | 'ready' | 'error' | AiRefusal>('loading')
   const [expanded, setExpanded] = useState(false)
   const [answer, setAnswer] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -53,7 +53,8 @@ export function ContextualExplainCard({ passage, request, onAsk, onTalk, onReady
       recorded = true
       record?.(text)
     }).catch((error) => {
-      if (active) setStatus(isAiRestingError(error) ? 'resting' : 'error')
+      // A guest's spent day, a signed-in reader's spent allowance and a provider pause each say so (labCompanion.ts AiRefusal).
+      if (active) setStatus(aiRefusalOfError(error) ?? 'error')
     })
     return () => { active = false; if (!recorded && shown) record?.(shown) }
   }, [attempt, passage])
@@ -81,7 +82,7 @@ export function ContextualExplainCard({ passage, request, onAsk, onTalk, onReady
               <span /><span /><span />
             </div>
           )}
-          {status === 'resting' && <p>{LAB_COPY.aiResting}</p>}
+          {(status === 'resting' || status === 'guest' || status === 'allowance') && <LabAiRefusalLine refusal={status} testId="lab-explain-refusal" className="" />}
           {status === 'error' && (
             <>
               <p>The explanation couldn’t be loaded. Your passage is still here.</p>

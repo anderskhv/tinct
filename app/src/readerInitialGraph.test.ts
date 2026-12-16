@@ -79,4 +79,12 @@ describe('the reader entry’s first-page module graph', () => {
     expect(graph.has('src/AdminApp.tsx')).toBe(false)
     expect(graph.has('src/components/AdminMetricsDashboard.tsx')).toBe(false)
   })
+
+  // The new reader (docs/design/reader-redesign/build/FLAG.md § 5, § 8): with the switch off nothing of it
+  // loads. Only its switch is on the first page; everything else is reached through import().
+  it('leaves out the new reader except its switch', () => {
+    expect(graph.has('src/lab/newReader/newReaderFlag.ts')).toBe(true)
+    const newReaderFiles = [...graph].filter(file => file.startsWith('src/lab/newReader/'))
+    expect(newReaderFiles).toEqual(['src/lab/newReader/newReaderFlag.ts'])
+  })
 })

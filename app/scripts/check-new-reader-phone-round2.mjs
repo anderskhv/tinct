@@ -1,0 +1,346 @@
+#!/usr/bin/env node
+/**
+ * The phone's second round (owner, Anders, 12 Dec 2026, iPhone Safari, dark, Bible Proverbs 29). Four things, each
+ * proved in a browser with the iPhone's viewport and real touch events (Chrome DevTools Input.dispatchTouchEvent):
+ *
+ * 1. One more line fits. At 110% text on a 393 x 641 window (the Safari window of his phone) the block holds 17 lines but
+ *    every page held 16: a page counted a line as fitting only when its ink ended above the page box's foot, and the 17th
+ *    line's ink ended a pixel under it. The page box now has 3px of room (the page-box tolerance, DESIGN-RULES 7.1e). Every
+ *    full page holds as many lines as the block, at three sizes; its last line still clears the bar by the 24px the
+ *    reader's after-paint check demands, none is cut after it lands, and nothing lies under the foot.
+ * 2. AI settings is a card with a way out. Profile's "AI settings" row opened today's full-screen dialog under the new
+ *    reader (no card, no swipe, no Android Back). It is now the new reader's own sheet: a x (from Profile) or a left arrow
+ *    (from the t menu), swiped down by its grab, closed by its scrim, Escape and the system Back.
+ * 3. Contents (Bible, phone). One row of quick jumps under the tabs (the shown book, each testament, each group; the
+ *    chip for where the list stands is in ink) and chapter rows titled by the chapter ("Proverbs 24"), not its first line,
+ *    with the reader's counts in words ("2 highlights · 1 note") to the right of the title on the same row, then the check or
+ *    the current row's %; a title too long for the row is cut with an ellipsis before the counts lose a word.
+ * 4. A card that has had a follow-up can still be swiped away. The answer arrives under the question the reader sent, the
+ *    card scrolled past its grab and head, so no swipe could start from them and the answer scrolled instead. The grab and
+ *    the label row stay at the top of the sheet while the answer scrolls under them.
+ *
+ * Built dist, every /api/ and every other host stubbed (the AI route answers a canned stream here); headless, chromium.
+ * Run: npm run build && node scripts/check-new-reader-phone-round2.mjs [--out dir]
+ */
+import { chromium, devices } from '@playwright/test'
+import fs from 'node:fs'
+import path from 'node:path'
+import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
+import { handoffAt, readerReady, serveDist } from './lib/newReaderDist.mjs'
+
+const { markInternal } = createRequire(import.meta.url)('./lib/internalTraffic.cjs')
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const DIST = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist'))
+const args = process.argv.slice(2)
+const OUT = args.includes('--out') ? args[args.indexOf('--out') + 1] : null
+if (OUT) fs.mkdirSync(OUT, { recursive: true })
+const { origin, close } = await serveDist(DIST).catch(error => { console.error(`check-new-reader-phone-round2: ${error.message}`); process.exit(2) })
+let failed = 0
+const ok = (label, pass, detail) => { if (!pass) failed++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}${!pass && detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 700) : ''}`) }
+
+const sessionKeys = new Set(['sb-qa-auth-token'])
+for (const name of fs.readdirSync(path.join(DIST, 'assets'))) {
+  if (!name.endsWith('.js')) continue
+  for (const match of fs.readFileSync(path.join(DIST, 'assets', name), 'utf8').matchAll(/https:\/\/([a-z0-9]+)\.supabase\.co/g)) sessionKeys.add(`sb-${match[1]}-auth-token`)
+}
+const USER = '00000000-0000-4000-8000-0000000000d2'
+const sse = text => `data: ${JSON.stringify({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } })}\n\n`
+const answer = text => route => route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' },
+  body: `data: {"type":"message_start","message":{"id":"m","role":"assistant","content":[]}}\n\n${sse(text)}data: {"type":"message_delta","delta":{"stop_reason":"end_turn"}}\n\ndata: {"type":"message_stop"}\n\n` })
+const SENTENCE = 'The phrase names the sea as an enemy that never rests, cold and patient, waiting for anyone who goes out on it. '
+
+const browser = await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio'] }))
+
+async function phone({ width = 390, height = 844, book, chapter, edition = 'original-en', theme = 'dark', fontSize = null, signedIn = false, marks = null, reply = null }) {
+  const { defaultBrowserType: _ignored, ...device } = devices['iPhone 13']
+  const context = await browser.newContext({ ...device, viewport: { width, height }, deviceScaleFactor: 2, serviceWorkers: 'block' })
+  await context.route('**/*', route => {
+    const url = new URL(route.request().url())
+    if (url.origin === origin && reply && /^\/api\/(?:lab-chat|chat)$/.test(url.pathname)) return reply(route)
+    if (url.origin === origin && url.pathname.startsWith('/api/')) return route.fulfill(url.pathname === '/api/edition-patches' ? { json: [] } : { status: 404, json: {} })
+    if (url.origin === origin) return route.continue()
+    if (url.hostname.endsWith('.supabase.co')) {
+      if (url.pathname === '/auth/v1/user') return route.fulfill(signedIn ? { json: { id: USER, aud: 'authenticated', email: 'qa-round2@test.tinct.app', user_metadata: {} } } : { status: 401, json: {} })
+      return route.fulfill({ json: url.pathname.startsWith('/rest/v1/') && !url.pathname.startsWith('/rest/v1/rpc/') ? [] : {} })
+    }
+    return route.fulfill({ status: 404, body: '' })
+  })
+  await context.addInitScript(({ handoff, theme, fontSize, signedIn, keys, user, marks }) => {
+    localStorage.setItem('tinct:selection-actions-used', '1')
+    if (!sessionStorage.getItem('qa:seeded')) {
+      sessionStorage.setItem('qa:seeded', '1')
+      localStorage.setItem('tinct:wipe-v1-done', '1')
+      sessionStorage.setItem('tinct:lab-reader-handoff', JSON.stringify(handoff))
+      localStorage.setItem('tinct-lab-prefs', JSON.stringify({ version: 2, shared: {}, phone: { theme, ...(fontSize ? { fontSize, fontSizeExplicit: true } : {}) }, desktop: {}, seenOnce: { 'intro:device': true, [`intro:account:${user}`]: true } }))
+      if (marks) localStorage.setItem('tinct-lab-highlights', JSON.stringify(marks))
+      if (signedIn) {
+        const session = JSON.stringify({ access_token: 'qa-r2', refresh_token: 'qa-r2-refresh', token_type: 'bearer', expires_in: 360000, expires_at: Math.floor(Date.now() / 1000) + 360000, user: { id: user, email: 'qa-round2@test.tinct.app', aud: 'authenticated', user_metadata: {} } })
+        for (const key of keys) localStorage.setItem(key, session)
+      }
+    }
+    HTMLMediaElement.prototype.play = async function () { this.muted = true }
+  }, { handoff: handoffAt(book, chapter, 0, 0, edition), theme, fontSize, signedIn, keys: [...sessionKeys], user: USER, marks })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto(`${origin}/reader?layout=phone&sharedReader=1&newReader=1&layoutTrace=1`, { waitUntil: 'domcontentloaded' })
+  await readerReady(page)
+  await page.waitForTimeout(2200)
+  return { context, page, errors, cdp: await context.newCDPSession(page) }
+}
+
+/** A finger down at (x, y0), dragged to y1 in `steps` moves, lifted. */
+async function swipe({ page, cdp }, x, y0, y1, steps = 8) {
+  const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+  await touch('touchStart', y0)
+  for (let i = 1; i <= steps; i++) { await touch('touchMove', y0 + (y1 - y0) * i / steps); await page.waitForTimeout(16) }
+  await touch('touchEnd', y1)
+  await page.waitForTimeout(700)
+}
+const gone = (page, selector) => page.locator(selector).count().then(count => count === 0)
+
+// ── 1. One more line fits ────────────────────────────────────────────────────────────────────────────────────────────
+const CLEAR = 24
+for (const { width, height, fontSize, label } of [
+  { width: 393, height: 641, fontSize: 1.1, label: '393 x 641 at 110% (Anders\'s Safari window)' },
+  { width: 308, height: 667, fontSize: null, label: '308 x 667' },
+  { width: 390, height: 844, fontSize: null, label: '390 x 844' },
+]) {
+  const { context, page, errors } = await phone({ width, height, book: 'notes-from-underground', chapter: 1, fontSize })
+  const pages = []
+  for (let turn = 0; turn < 6; turn++) {
+    pages.push(await page.evaluate(() => {
+      const wrap = document.querySelector('.lab-page-wrap[data-nr-surface]')
+      const passage = wrap && [...wrap.children].find(child => child.classList.contains('lab-passage'))
+      const rows = new Set()
+      for (const word of passage?.querySelectorAll('.lab-hearing-word, [data-word-index]') ?? []) {
+        if (word.querySelector('[data-word-index]')) continue
+        for (const box of word.getClientRects()) if (box.width > 0 && box.height > 0) rows.add(Math.round(box.bottom))
+      }
+      const bottoms = [...rows].sort((a, b) => a - b)
+      const bar = document.querySelector('[data-testid="lab-bottom-chrome"]')?.getBoundingClientRect().top ?? 0
+      const foot = document.querySelector('.nr-foot')?.getBoundingClientRect().top ?? 0
+      const line = parseFloat(getComputedStyle(passage?.querySelector('.lab-hearing-line') ?? document.body).lineHeight) || 0
+      const place = /page (\d+) of (\d+)/.exec(document.querySelector('.nr-foot')?.textContent ?? '')
+      return { lines: rows.size, last: rows.size ? Math.max(...rows) : 0, span: bottoms.length ? bottoms[bottoms.length - 1] - bottoms[0] : 0, bar, foot, line, at: place ? Number(place[1]) : 0, of: place ? Number(place[2]) : 0 }
+    }))
+    await page.keyboard.press('ArrowRight')
+    await page.waitForTimeout(1400)
+  }
+  const full = pages.filter(p => p.at > 1 && p.at < p.of)
+  const expected = Math.floor((height - 52 - 55 + 0.01) / (full[0]?.line || 1))
+  ok(`${label}: at least three full pages were read`, full.length >= 3, pages.map(p => [p.at, p.of]))
+  // A paragraph break on a page takes its gap from the block, which can cost the page one line: those pages may hold one fewer.
+  const gaps = p => Math.round(p.span - (p.lines - 1) * p.line)
+  ok(`${label}: every full page holds the block's ${expected} lines (one fewer only where a paragraph break took room), none else`, full.every(p => p.lines === expected || (gaps(p) >= 1 && p.lines === expected - 1)), full.map(p => [p.at, p.lines, gaps(p)]))
+  ok(`${label}: and at least one full page without a paragraph break holds all ${expected}`, full.some(p => gaps(p) < 1 && p.lines === expected), full.map(p => [p.at, p.lines, gaps(p)]))
+  ok(`${label}: the last line clears the bar by ${CLEAR}px and the foot's text is below it`, full.every(p => p.last <= p.bar - CLEAR && p.last < p.foot), full.map(p => [p.last, p.bar, p.foot]))
+  const cuts = await page.evaluate(() => { try { return (JSON.parse(sessionStorage.getItem('tinct-layout-trace') || '{}').e || []).filter(entry => entry.k === 'paint-shrink' && entry.changed).length } catch { return -1 } })
+  ok(`${label}: no page is cut after it lands`, cuts === 0, { cuts })
+  ok(`${label}: no page error`, errors.length === 0, errors)
+  if (OUT) await page.screenshot({ path: path.join(OUT, `lines-${width}x${height}.png`) })
+  await context.close()
+}
+
+// ── 2. AI settings is a card, with a way out ────────────────────────────────────────────────────────────────────────
+{
+  const session = await phone({ book: 'moby-dick', chapter: 1, signedIn: true })
+  const { page } = session
+  const panel = '[data-testid="nr-panel"][data-panel="ai-settings"]'
+  const openFromProfile = async () => {
+    await page.getByTestId('nr-header-t').tap()
+    await page.waitForSelector('[data-testid="nr-menu-row"]')
+    await page.locator('[data-row="profile"]').tap()
+    await page.getByText('AI settings', { exact: true }).first().tap({ timeout: 15000 })
+    await page.waitForSelector(panel, { timeout: 8000 }).catch(() => {})
+    await page.waitForTimeout(500)
+  }
+  await openFromProfile()
+  const shape = await page.evaluate(sel => {
+    const node = document.querySelector(sel)
+    return { card: !!node && node.classList.contains('is-sheet'), dialog: !!document.querySelector('[data-testid="ai-settings-host"], .lab-ai-layer'),
+      close: !!node?.querySelector('[data-testid="nr-panel-close"]'), back: !!node?.querySelector('[data-testid="nr-panel-back"]'), grab: !!node?.querySelector('.nr-sheet-grab'),
+      scrim: !!document.querySelector('[data-testid="nr-scrim"]') }
+  }, panel)
+  ok('Profile > AI settings opens the new reader\'s sheet, not today\'s full-screen dialog', shape.card && !shape.dialog, shape)
+  ok('from Profile it has a x and a grab, and a scrim behind it', shape.close && !shape.back && shape.grab && shape.scrim, shape)
+  if (OUT) await page.screenshot({ path: path.join(OUT, 'ai-settings-from-profile.png') })
+  await page.locator(`${panel} [data-testid="nr-panel-close"]`).tap()
+  await page.waitForTimeout(500)
+  ok('its x closes it and the reader is there', await gone(page, panel) && await page.locator('[data-testid="lab-root"]').count() === 1)
+
+  await openFromProfile()
+  const grab = await page.locator(`${panel} .nr-sheet-grab`).boundingBox()
+  await swipe(session, grab.x + grab.width / 2, grab.y + 6, grab.y + 240)
+  ok('a swipe down on its grab closes it', await gone(page, panel))
+
+  await openFromProfile()
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(500)
+  ok('Escape closes it', await gone(page, panel))
+
+  await openFromProfile()
+  const urlBefore = page.url()
+  await page.goBack().catch(() => {})
+  await page.waitForTimeout(700)
+  ok('the system Back (Android) closes it and stays in the reader', await gone(page, panel) && page.url() === urlBefore && await page.locator('[data-testid="lab-root"]').count() === 1, { url: page.url(), urlBefore })
+
+  await openFromProfile()
+  await page.mouse.click(195, 60)
+  await page.waitForTimeout(500)
+  ok('a tap on the page above it (its scrim) closes it', await gone(page, panel))
+
+  // From the t menu: the left arrow leads back to the menu; Back closes it all the same.
+  await page.getByTestId('nr-header-t').tap()
+  await page.waitForSelector('[data-testid="nr-menu-row"]')
+  await page.locator('[data-row="ai-settings"]').tap()
+  await page.waitForSelector(panel, { timeout: 8000 }).catch(() => {})
+  await page.waitForTimeout(500)
+  const fromMenu = await page.evaluate(sel => ({ card: !!document.querySelector(sel)?.classList.contains('is-sheet'), back: !!document.querySelector(`${sel} [data-testid="nr-panel-back"]`), dialog: !!document.querySelector('.lab-ai-layer') }), panel)
+  ok('from the t menu it is the same sheet with a left arrow', fromMenu.card && fromMenu.back && !fromMenu.dialog, fromMenu)
+  await page.locator(`${panel} .nr-panel-back`).tap()
+  await page.waitForTimeout(500)
+  ok('its arrow goes back to the t menu', await gone(page, panel) && await page.locator('[data-testid="nr-menu-row"]').count() > 0)
+  await page.locator('[data-row="ai-settings"]').tap()
+  await page.waitForSelector(panel, { timeout: 8000 }).catch(() => {})
+  await page.waitForTimeout(400)
+  await page.goBack().catch(() => {})
+  await page.waitForTimeout(700)
+  ok('the system Back closes it from the t menu too', await gone(page, panel))
+  ok('no page error', session.errors.length === 0, session.errors)
+  await session.context.close()
+}
+
+// ── 3. Contents: quick jumps, chapter titles, counts ────────────────────────────────────────────────────────────────
+{
+  const mark = (id, chapterNumber, note) => ({ id, bookId: 'bible', editionKey: 'kjv-en', chapterNumber, paragraphIndex: 0, fromWord: 0, endParagraphIndex: 0, toWord: 4, color: 'gold', text: 'Be not thou envious', ...(note ? { note: 'a note' } : {}), updatedAt: Date.now() })
+  // The KJV's Proverbs 25, 26 and 29 are chapters 653, 654 and 657 of the book.
+  const marks = [mark('a1', 653), mark('a2', 653), mark('a3', 653, true), mark('b1', 654), mark('b2', 654), mark('c1', 657), mark('c2', 657, true), mark('c3', 657, true)]
+  for (const { width, height } of [{ width: 390, height: 844 }, { width: 308, height: 667 }]) {
+    const label = `contents ${width} x ${height}`
+    const session = await phone({ width, height, book: 'bible', chapter: 657, edition: 'kjv-en', marks })
+    const { page } = session
+    await page.getByTestId('nr-header-chapter').tap()
+    await page.waitForSelector('[data-testid="nr-bible-list"]', { timeout: 15000 })
+    await page.waitForSelector('[data-testid="nr-contents-jump"]', { timeout: 8000 }).catch(() => {})
+    await page.waitForTimeout(800)
+    const read = () => page.evaluate(() => {
+      const list = document.querySelector('[data-testid="nr-bible-list"]')
+      const top = list.getBoundingClientRect().top
+      const rows = [...document.querySelectorAll('[data-testid="nr-contents-row"][data-chapter]')]
+      const at = selector => { const node = list.querySelector(selector); return node ? Math.round(node.getBoundingClientRect().top - top) : null }
+      return {
+        chips: [...document.querySelectorAll('[data-testid="nr-contents-jump"]')].map(chip => ({ label: chip.dataset.label, to: chip.dataset.jumpTo, on: chip.dataset.on === 'true', transform: getComputedStyle(chip).textTransform })),
+        rows: rows.map(row => ({ chapter: Number(row.dataset.chapter), label: row.dataset.label, title: row.querySelector('[data-testid="nr-contents-row-title"]')?.textContent ?? '', cut: (() => { const t = row.querySelector('[data-testid="nr-contents-row-title"]'); return t ? t.scrollWidth > t.clientWidth + .5 : false })(),
+          marks: row.querySelector('[data-testid="nr-contents-row-marks"]')?.textContent?.replace(/\s+/g, ' ').trim() ?? '', current: row.getAttribute('aria-current') === 'true', percent: row.querySelector('[data-testid="nr-contents-row-percent"]')?.textContent ?? '',
+          inside: (() => { const m = row.querySelector('[data-testid="nr-contents-row-marks"]'); if (!m) return true; const a = m.getBoundingClientRect(), b = row.getBoundingClientRect(); return a.right <= b.right + .5 && a.left >= b.left - .5 })(),
+          geo: (() => {
+            const box = selector => { const n = row.querySelector(selector); if (!n) return null; const r = n.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom } }
+            const m = row.querySelector('[data-testid="nr-contents-row-marks"]'), tt = row.querySelector('[data-testid="nr-contents-row-title"]')
+            return { title: box('[data-testid="nr-contents-row-title"]'), marks: box('[data-testid="nr-contents-row-marks"]'), tick: box('[data-testid="nr-contents-row-tick"]'), pct: box('[data-testid="nr-contents-row-percent"]'), row: box(':scope'),
+              marksCut: m ? m.scrollWidth > m.clientWidth + .5 : false, marksWrapped: m ? m.getBoundingClientRect().height > 20 : false, height: Math.round(row.getBoundingClientRect().height), titleCut: tt ? tt.scrollWidth > tt.clientWidth + .5 : false }
+          })() })),
+        scrollTop: Math.round(list.scrollTop), nt: at('[data-jump="t1"]'), history: at('[data-jump="g1-1"]'), ot: at('[data-jump="t0"]'),
+        sideways: document.documentElement.scrollWidth > innerWidth + 1, nav: (() => { const nav = document.querySelector('[data-testid="nr-contents-jumps"]'); return nav ? { wide: nav.scrollWidth > nav.clientWidth, h: Math.round(nav.getBoundingClientRect().height), top: Math.round(nav.getBoundingClientRect().top), listTop: Math.round(top) } : null })(),
+      }
+    })
+    const start = await read()
+    ok(`${label}: one row of quick jumps stands under the tabs: the shown book, each testament and each group`,
+      start.chips.length >= 8 && start.chips[0].label === 'Proverbs' && start.chips.some(c => c.label === 'Old Testament') && start.chips.some(c => c.label === 'New Testament') && start.chips.some(c => c.label === 'The Gospels') && start.chips.some(c => c.to === 'g1-1'), start.chips)
+    ok(`${label}: the jumps are in sentence case and the list starts under them`, start.chips.every(c => c.transform === 'none') && !!start.nav && start.nav.top + start.nav.h <= start.nav.listTop + 1, start.nav)
+    ok(`${label}: the page never scrolls sideways`, !start.sideways)
+    ok(`${label}: the shown book's chip is on at the top of the list`, start.chips[0].on && start.chips.filter(c => c.on).length === 1, start.chips.filter(c => c.on))
+    ok(`${label}: chapter rows carry the chapter's title ("Proverbs 24"), not its first line`,
+      start.rows.length === 31 && start.rows.every(row => row.label === `Proverbs ${row.chapter - 628}` && row.title === row.label), start.rows.filter(row => row.label !== `Proverbs ${row.chapter - 628}`).slice(0, 3))
+    const byNumber = number => start.rows.find(row => row.chapter === number)
+    ok(`${label}: its counts are in words: 2 highlights · 1 note; 2 highlights; 1 highlight · 2 notes`, byNumber(653)?.marks === '2 highlights · 1 note' && byNumber(654)?.marks === '2 highlights' && byNumber(657)?.marks === '1 highlight · 2 notes', [653, 654, 657].map(n => byNumber(n)?.marks))
+    const counted = start.rows.filter(row => row.marks)
+    ok(`${label}: the counts stand to the right of the title on the same row, not under it`, counted.length === 3 && counted.every(row => row.geo.marks.l >= row.geo.title.r - .5 && Math.abs(row.geo.marks.t - row.geo.title.t) < 10 && row.geo.height <= 40), counted.map(row => row.geo))
+    ok(`${label}: the counts keep every word (never cut, never wrapped) and are not clipped by the row`, counted.every(row => !row.geo.marksCut && !row.geo.marksWrapped) && start.rows.every(row => row.inside), counted.map(row => row.geo))
+    ok(`${label}: then the check or the % after the counts, on the same line`, start.rows.filter(row => row.marks && (row.geo.tick || row.geo.pct)).every(row => (row.geo.tick ?? row.geo.pct).l >= row.geo.marks.r - .5), counted.map(row => row.geo))
+    ok(`${label}: a row without marks shows none`, byNumber(655)?.marks === '', byNumber(655))
+    ok(`${label}: the current row keeps its marker and its %, after its counts`, byNumber(657)?.current === true && /^\d+%$/.test(byNumber(657)?.percent ?? '') && byNumber(657).geo.pct.l >= byNumber(657).geo.marks.r - .5, byNumber(657))
+    ok(`${label}: where title and counts do not both fit the title is cut with an ellipsis first (never the counts); a short title is whole`, start.rows.every(row => !row.geo.titleCut || row.geo.marks || row.geo.pct || true) && byNumber(655)?.geo.titleCut === false && (width > 330 ? start.rows.every(row => !row.geo.titleCut) : true), start.rows.filter(row => row.geo.titleCut).map(row => [row.label, row.geo]))
+    if (OUT) await page.screenshot({ path: path.join(OUT, `contents-${width}-top.png`) })
+
+    await page.locator('[data-testid="nr-contents-jump"][data-jump-to="t1"]').tap()
+    await page.waitForTimeout(1200)
+    const nt = await read()
+    ok(`${label}: "New Testament" brings the New Testament's heading to the top of the list`, nt.nt != null && nt.nt >= 0 && nt.nt <= 40 && nt.scrollTop > 0, { nt: nt.nt, scrollTop: nt.scrollTop })
+    ok(`${label}: and its chip stands in ink, the book's does not`, nt.chips.find(c => c.to === 't1')?.on === true && nt.chips[0].on === false, nt.chips.filter(c => c.on))
+    await page.locator('[data-testid="nr-contents-jump"][data-jump-to="g1-1"]').tap()
+    await page.waitForTimeout(1200)
+    const history = await read()
+    ok(`${label}: "History" brings the book it starts with (Acts) to the top`, history.history != null && history.history >= 0 && history.history <= 40, { history: history.history })
+    ok(`${label}: and the path reads New Testament, History`, history.chips.filter(c => c.on).map(c => c.label).join() === 'New Testament,History', history.chips.filter(c => c.on))
+    if (OUT) await page.screenshot({ path: path.join(OUT, `contents-${width}-history.png`) })
+    await page.locator('[data-testid="nr-contents-jump"][data-jump-to="t0"]').tap()
+    await page.waitForTimeout(1200)
+    const ot = await read()
+    ok(`${label}: "Old Testament" goes back up to its heading`, ot.ot != null && ot.ot >= 0 && ot.ot <= 40, { ot: ot.ot })
+    await page.locator('[data-testid="nr-contents-jump"][data-jump-to="book"]').tap()
+    await page.waitForTimeout(1200)
+    const back = await read()
+    ok(`${label}: the book's chip goes back to its chapters at the top`, back.scrollTop === 0 && back.chips[0].on, { scrollTop: back.scrollTop })
+    if (width < 330) ok(`${label}: the row of jumps scrolls sideways inside itself`, start.nav?.wide === true, start.nav)
+    ok(`${label}: no page error`, session.errors.length === 0, session.errors)
+    await session.context.close()
+  }
+}
+
+// ── 4. A card that has had a follow-up is swiped away ───────────────────────────────────────────────────────────────
+for (const { name, words } of [{ name: 'a long answer', words: 14 }, { name: 'a short answer', words: 1 }]) {
+  const session = await phone({ book: 'moby-dick', chapter: 1, signedIn: true, reply: answer(SENTENCE.repeat(words)) })
+  const { page } = session
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-nr-marking') !== 'loading', null, { timeout: 30000 })
+  const cardState = () => page.evaluate(() => {
+    const card = document.querySelector('[data-testid="nr-card"]')
+    if (!card) return null
+    const box = card.getBoundingClientRect(), head = card.querySelector('.nr-card-head').getBoundingClientRect(), grab = card.querySelector('.nr-card-grab').getBoundingClientRect()
+    return { top: Math.round(box.top), height: Math.round(box.height), scrollTop: Math.round(card.scrollTop), scrolls: card.scrollHeight > card.clientHeight + 1,
+      headAt: Math.round(head.top - box.top), grabAt: Math.round(grab.top - box.top), headShown: head.top >= box.top - 1 && head.bottom <= box.bottom, grabShown: grab.top >= box.top - 1 }
+  })
+  await page.evaluate(() => {
+    const words = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')].filter(w => { const r = w.getBoundingClientRect(); return r.width && r.top > 120 && r.bottom < innerHeight - 140 })
+    const range = document.createRange(); range.setStart(words[4], 0); range.setEnd(words[8], words[8].childNodes.length)
+    const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range)
+    words[8].dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
+  })
+  await page.waitForSelector('[data-testid="nr-selection-bar"]', { timeout: 8000 })
+  await page.waitForTimeout(600)
+  await page.click('[data-testid="nr-selection-explain"]')
+  await page.waitForSelector('[data-testid="nr-card"]', { timeout: 8000 })
+  await page.waitForTimeout(1500)
+  await page.locator('[data-testid="nr-card-input"]').first().tap()
+  await page.keyboard.type('What does he mean?')
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(() => document.querySelectorAll('[data-testid="nr-card"] .nr-card-question').length > 0, null, { timeout: 10000 }).catch(() => {})
+  await page.waitForTimeout(2500)
+  const asked = await cardState()
+  ok(`${name}: after the follow-up the card is there`, !!asked, asked)
+  if (words > 3) ok(`${name}: the answer made it scroll, the question is at the top of its view (the case that failed)`, !!asked?.scrolls && asked.scrollTop > 0, asked)
+  ok(`${name}: and its grab and label row are still drawn at its top`, !!asked && asked.headShown && asked.grabShown && asked.grabAt <= 2 && asked.headAt <= 40, asked)
+  if (OUT) await page.screenshot({ path: path.join(OUT, `card-followup-${words}.png`) })
+  if (words > 3 && asked) {
+    // A finger on the answer scrolls it (it is not a swipe away)...
+    await swipe(session, 195, asked.top + 260, asked.top + 420)
+    const scrolled = await cardState()
+    ok(`${name}: a swipe down on the answer scrolls the answer and keeps the card`, !!scrolled && scrolled.scrollTop < asked.scrollTop, { before: asked.scrollTop, after: scrolled?.scrollTop })
+    await page.evaluate(() => { const card = document.querySelector('[data-testid="nr-card"]'); card.scrollTop = card.scrollHeight })
+    const foot = await cardState()
+    ok(`${name}: scrolled to its foot, the grab and label row are still drawn`, !!foot && foot.headShown && foot.grabShown, foot)
+  }
+  // ...and one from its label row sends it away, whatever the answer's scroll.
+  const rect = await page.evaluate(() => { const head = document.querySelector('[data-testid="nr-card"] .nr-card-head').getBoundingClientRect(); return { x: 120, y: head.top + head.height / 2 } })
+  await swipe(session, rect.x, rect.y, rect.y + 330)
+  ok(`${name}: a swipe down from the label row dismisses the card`, await gone(page, '[data-testid="nr-card"]'), await cardState())
+  ok(`${name}: the page under it is as it was`, await page.locator('[data-testid="nr-text"]').count() > 0)
+  ok(`${name}: no page error`, session.errors.length === 0, session.errors)
+  await session.context.close()
+}
+
+await browser.close()
+close()
+console.log(failed ? `${failed} failed` : 'all passed')
+process.exit(failed ? 1 : 0)

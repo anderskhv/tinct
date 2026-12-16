@@ -56,6 +56,17 @@ describe('reader funnel client', () => {
     expect(sent[0].token).toBe('jwt')
   })
 
+  it('an event on a link that leaves the page (trackFunnelNow: track, then flush) goes out in the same turn, with what was queued', () => {
+    const { deps, sent, timers } = harness()
+    const funnel = createFunnel(deps)
+    funnel.track('chapter_completed', { book_id: 'odyssey', chapter: 3 })
+    funnel.track('save_place_prompt_clicked', { moment: 'chapter_end', chapters: 3 })
+    funnel.flush()
+    expect(sent).toHaveLength(1)
+    expect(sent[0].body.events.map(event => event.name)).toEqual(['chapter_completed', 'save_place_prompt_clicked'])
+    expect(timers.size).toBe(0)
+  })
+
   it('counts a once-per-device event a single time', () => {
     const { deps, sent } = harness()
     const funnel = createFunnel(deps)

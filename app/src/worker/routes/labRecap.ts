@@ -10,7 +10,9 @@
  *
  * Summaries are cached in the Cloudflare Cache API for 30 days, keyed by
  * book/edition/chapter/scope/paragraph-bucket (see `recapSummary.ts`), so
- * nearby positions and repeat visits cost nothing. No account is required —
+ * nearby positions and repeat visits cost nothing; under the same key in the
+ * durable shared store (lib/sharedAiCards.ts, R2), so a summary written in one
+ * datacenter, or evicted, is never written again. No account is required —
  * the lab's anonymous free-action rule is enforced by the client, as for
  * `/api/lab-chat` — and each IP is rate-limited like the lab chat.
  */
@@ -30,12 +32,16 @@ import {
   type LabRecapResponse,
 } from '../../recapSummary'
 import { createBookRetrieval, parseBookRef, type AssetsBinding, type BookRetrieval, type ChapterText } from '../lib/bookRetrieval'
-import { aiRestingBody, estimateAiCostMicros, type ReserveGuestSpend } from '../lib/aiSpend'
+import { aiRestingBody, createSpendTally, estimateAiCostMicros, gateSharedAiGeneration, providerRestingCause, type HoldGuestSpend } from '../lib/aiSpend'
 import { allowanceUsedBody } from '../lib/aiAllowance'
 import { jsonResponse } from '../lib/responses'
 import { bookAssets } from './publicBooks'
 import { RECAP_ENTRY_INSTRUCTION, RECAP_ENTRY_TOOL_PAYLOAD, readRecapEntry } from '../lib/recapEntry'
 import { createAiMeter, ledgerGuestKey, type LedgerEnv } from '../lib/aiUsage'
+import { parseAiRequestPrefs } from '../../aiSettings'
+import { readSharedCard, sharedCardPath, sharedCardStore, writeSharedCard, type SharedCardStore } from '../lib/sharedAiCards'
+import { languagePackage } from '../../i18n/languages'
+import { replyLanguageKey, replyLanguageLine, resolveReplyLanguage, type ReplyLanguage, type ReplyLanguageChoice } from '../../companion/replyLanguage'
 
 export type LabRecapEnv = LedgerEnv & {
   ANTHROPIC_API_KEY?: string
@@ -57,11 +63,13 @@ export interface RecapCache {
 export interface LabRecapDeps {
   prepared?: (request: LabRecapRequest) => Promise<LabRecapResponse | null>
   cache?: RecapCache | null
+  /** The durable shared store (lib/sharedAiCards.ts); defaults to AUDIO_BUCKET. */
+  store?: SharedCardStore | null
   /** Anthropic transport; defaults to fetch. */
   fetchAnthropic?: (payload: Record<string, unknown>, apiKey: string) => Promise<Response>
   createRetrieval?: typeof createBookRetrieval
-  /** Daily ceiling for signed-out AI. Absent = refused (fail closed). */
-  reserveGuestSpend?: ReserveGuestSpend
+  /** Daily ceiling for signed-out AI: a hold settled to the call's real cost. Absent = refused (fail closed). */
+  holdGuestSpend?: HoldGuestSpend
   /** Who to bill in the cost ledger when the request carries a session. Runs in the background write. */
   resolveUser?: (request: Request) => Promise<string | null>
   /** The AI allowance (lib/aiAllowance.ts): false refuses generation for a signed-in reader whose allowance is used up. */
@@ -94,6 +102,17 @@ export const RECAP_BRIEF_SYSTEM_PROMPT = `${RECAP_SYSTEM_PROMPT
 /** Room for the 40-word entry and its tool call: a cut-off call is no entry (labCatchUp.ts CATCH_UP_MAX_TOKENS). */
 export const RECAP_BRIEF_MAX_TOKENS = 400
 
+/**
+ * The prompt for a summary in `reply`'s language: unchanged for English on an English edition; otherwise "plain
+ * declarative English" names the language, and the reply-language line follows (companion/replyLanguage.ts).
+ */
+export function recapSystemPrompt(brief: boolean, reply?: ReplyLanguage): string {
+  const base = brief ? RECAP_BRIEF_SYSTEM_PROMPT : RECAP_SYSTEM_PROMPT
+  const line = replyLanguageLine(reply)
+  if (!line || !reply) return base
+  return `${base.replace('plain declarative English', `plain declarative ${languagePackage(reply.code).englishName}`)}\n${line}`
+}
+
 function labGuestIp(request: Request): string {
   return request.headers.get('cf-connecting-ip')
     || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
@@ -104,6 +123,8 @@ export type ParsedRecapRequest = Required<Pick<LabRecapRequest, 'bookId' | 'edit
   previousChapterNumber: number | null
   bookTitle: string | null
   brief: boolean
+  /** The reader's Sprog when it names a language (`ai.replyLanguage`); absent for Følg bogen. */
+  replyLanguage?: Exclude<ReplyLanguageChoice, 'book'>
 }
 
 /** Validate the body; malformed input is a 400, never a model call. */
@@ -118,7 +139,8 @@ export function parseRecapRequest(raw: unknown): ParsedRecapRequest | null {
   const previous = value.previousChapterNumber
   const previousChapterNumber = typeof previous === 'number' && Number.isInteger(previous) && previous >= 1 && previous === book.chapterNumber - 1 ? previous : null
   const bookTitle = typeof value.bookTitle === 'string' && value.bookTitle.trim() ? value.bookTitle.trim().slice(0, MAX_TITLE_CHARS) : null
-  return { bookId: book.bookId, editionKey: book.editionKey, chapterNumber: book.chapterNumber, paragraphIndex, completed, previousChapterNumber, bookTitle, brief: value.brief === true }
+  const replyLanguage = parseAiRequestPrefs(value.ai)?.replyLanguage
+  return { bookId: book.bookId, editionKey: book.editionKey, chapterNumber: book.chapterNumber, paragraphIndex, completed, previousChapterNumber, bookTitle, brief: value.brief === true, ...(replyLanguage ? { replyLanguage } : {}) }
 }
 
 function cleanParagraph(text: string): string {
@@ -239,7 +261,10 @@ export async function handleLabRecap(
     completed: coverage.complete,
     previousChapterNumber: coverage.fromChapterNumber,
     brief: parsed.brief,
+    replyLanguage: parsed.replyLanguage,
   })
+  // The summary's language: the reader's Sprog, else the edition's on the allowlist.
+  const reply = resolveReplyLanguage(parsed.bookId, parsed.editionKey, parsed.replyLanguage)
   const emptyEntry = (model: string) => jsonResponse({
     summary: '', empty: true, coverage, model, version: RECAP_PROMPT_VERSION, cached: false,
   } satisfies LabRecapResponse, 200, request)
@@ -251,8 +276,9 @@ export async function handleLabRecap(
     ...(previous?.paragraphs ?? []),
     ...chapter.paragraphs.slice(0, throughParagraph + 1),
   ]) < RECAP_BRIEF_MIN_NARRATIVE_WORDS) return emptyEntry(RECAP_FAST_MODEL)
-  // Prepared recaps are the 90-word "so far"; a brief entry is never one of them.
-  if (deps.prepared && !parsed.brief) {
+  // Prepared recaps are the 90-word "so far"; a brief entry is never one of them. They are English, written for
+  // English editions only (recapPreparation.ts), so a summary in another language never takes one.
+  if (deps.prepared && !parsed.brief && !replyLanguageKey(reply)) {
     try {
       const ready = await deps.prepared({ ...parsed, previousChapterNumber: parsed.previousChapterNumber ?? undefined, bookTitle: parsed.bookTitle ?? undefined })
       if (ready && ready.version === RECAP_PROMPT_VERSION && ready.coverage.throughParagraph <= throughParagraph && isUsableRecapSummary(ready.summary)) return jsonResponse({ ...ready, cached: true },200,request)
@@ -270,20 +296,33 @@ export async function handleLabRecap(
       }
     } catch { /* a cache failure is never a user-facing failure */ }
   }
+  const cacheEntry = (payload: LabRecapResponse) => new Response(JSON.stringify(payload), {
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${RECAP_CACHE_TTL_SECONDS}` },
+  })
+  // The durable store: a summary written for any reader, in any datacenter.
+  const store = deps.store === undefined ? sharedCardStore(env) : deps.store
+  const storePath = sharedCardPath('recap', key)
+  const kept = await readSharedCard(store, storePath) as LabRecapResponse | null
+  if (kept && isUsableRecapSummary(kept.summary)) {
+    if (cache) ctx.waitUntil(cache.put(cacheKey, cacheEntry(kept)).catch(() => {}))
+    return jsonResponse({ ...kept, cached: true }, 200, request)
+  }
 
   const passage = buildRecapPassage({ chapter, throughParagraph, previous })
   const content = userMessage({ parsed, chapter, coverage, passage })
-  const system = parsed.brief ? RECAP_BRIEF_SYSTEM_PROMPT : RECAP_SYSTEM_PROMPT
+  const system = recapSystemPrompt(parsed.brief, reply)
   const model = parsed.brief ? RECAP_FAST_MODEL : COMPANION_MODEL
   const maxTokens = parsed.brief ? RECAP_BRIEF_MAX_TOKENS : RECAP_MAX_TOKENS
   const estimate = estimateAiCostMicros({ inputChars: system.length + content.length, maxTokens })
-  // Cached and prepared entries above cost nothing and are always served.
-  if (deps.allowsAi && !await deps.allowsAi(request)) return jsonResponse(allowanceUsedBody(), 402, request)
-  if (!deps.reserveGuestSpend || !await deps.reserveGuestSpend(estimate)) return jsonResponse(aiRestingBody(), 503, request)
-  const meter = createAiMeter(env, ctx, {
-    guest: ledgerGuestKey(request),
-    resolveUser: deps.resolveUser ? () => deps.resolveUser!(request) : undefined,
-  }, { feature: 'recap', bookId: parsed.bookId, model })
+  // Cached and prepared entries above cost nothing and are always served. A signed-in reader draws on their own
+  // allowance only; a guest holds on the guest ceiling (aiSpend.ts gateSharedAiGeneration).
+  const gate = await gateSharedAiGeneration(request, deps, estimate)
+  if (!gate.ok) return 'allowanceUsed' in gate ? jsonResponse(allowanceUsedBody(), 402, request) : jsonResponse(aiRestingBody(gate.cause), 503, request)
+  const held = gate
+  // Keep only what the call really cost (the meter's own prices); a failure that metered nothing gives it all back.
+  const spent = createSpendTally()
+  const meter = createAiMeter(env, ctx, { userId: gate.userId, guest: ledgerGuestKey(request) },
+    { feature: 'recap', bookId: parsed.bookId, model, onCostUsd: spent.add })
   try {
     const response = await (deps.fetchAnthropic ?? defaultFetchAnthropic)({
       model,
@@ -293,7 +332,7 @@ export async function handleLabRecap(
       ...(parsed.brief ? RECAP_ENTRY_TOOL_PAYLOAD : { output_config: { effort: 'low' as const } }),
     }, apiKey)
     if (!response.ok) {
-      if (response.status === 402 || response.status === 429) return jsonResponse(aiRestingBody(), 503, request)
+      if (response.status === 402 || response.status === 429) return jsonResponse(aiRestingBody(providerRestingCause(response.status)), 503, request)
       return jsonResponse({ error: 'Summary unavailable' }, 502, request)
     }
     const message = await response.json() as AnthropicMessage
@@ -314,14 +353,12 @@ export async function handleLabRecap(
       version: RECAP_PROMPT_VERSION,
       cached: false,
     }
-    if (cache) {
-      const stored = new Response(JSON.stringify(payload), {
-        headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${RECAP_CACHE_TTL_SECONDS}` },
-      })
-      ctx.waitUntil(cache.put(cacheKey, stored).catch(() => {}))
-    }
+    if (cache) ctx.waitUntil(cache.put(cacheKey, cacheEntry(payload)).catch(() => {}))
+    writeSharedCard(store, ctx, storePath, payload)
     return jsonResponse(payload, 200, request)
   } catch {
     return jsonResponse({ error: 'Summary unavailable' }, 502, request)
+  } finally {
+    ctx.waitUntil(held.hold.settle(spent.micros()))
   }
 }

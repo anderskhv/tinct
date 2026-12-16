@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { labSuperMenuRows, type LabSuperMenuId, type LabSuperMenuRow } from './labSuperMenu'
 import { ChatIcon, TalkIcon } from './LabReaderIcons'
+import { useReaderLanguage } from '../i18n/useReaderCopy'
+import { readerText } from '../i18n/readerCopy'
 
 export interface LabSuperMenuProps {
   open: boolean
@@ -18,6 +20,10 @@ export interface LabSuperMenuProps {
   request?: ReactNode
   /** The open book's reading angle ('' for none): the Reading angle row (labSuperMenu.ts). Absent: no row. */
   readingAngle?: string
+  /** Sprog's current choice: the Sprog row (labSuperMenu.ts languageRow). Absent: no row. */
+  language?: string
+  /** A quiet control at the foot of the menu (the layout trace's Copy trace, ?layoutTrace=1 only). */
+  footer?: ReactNode
   onSelect: (id: LabSuperMenuId) => void
   onClose: () => void
 }
@@ -89,6 +95,8 @@ export function RowIcon({ id }: { id: LabSuperMenuId }) {
   }
   // AI settings: the ✧ the reader's AI pills carry (Primer, Summary), as a monoline four-point star.
   if (id === 'ai') return <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" data-icon="ai-settings"><path d="M12 3.5c.6 5.1 3.4 7.9 8.5 8.5-5.1.6-7.9 3.4-8.5 8.5-.6-5.1-3.4-7.9-8.5-8.5 5.1-.6 7.9-3.4 8.5-8.5z" /></svg>
+  // Sprog: a globe, the language of Tinct's answers.
+  if (id === 'language') return <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" data-icon="language"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5s1.1-6.1 3.4-8.5z" /></svg>
   // Reading angle: a target, as the start actions drew it (what the reader wants to notice).
   if (id === 'angle') return <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.6" data-icon="reading-angle"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" /></svg>
   // Audio settings: a speaker.
@@ -115,8 +123,9 @@ export function RowIcon({ id }: { id: LabSuperMenuId }) {
  * is never blurred — the reader must be able to read the words behind the
  * panel — so the blur lives on the panel's own backdrop.
  */
-export function LabSuperMenu({ rows: suppliedRows, open, phone, privateBook, ownPdf, sharedReader, profileDot, request, readingAngle, onSelect, onClose }: LabSuperMenuProps) {
+export function LabSuperMenu({ rows: suppliedRows, open, phone, privateBook, ownPdf, sharedReader, profileDot, request, readingAngle, language, footer, onSelect, onClose }: LabSuperMenuProps) {
   const layerRef = useRef<HTMLDivElement>(null)
+  const lang = useReaderLanguage()
   useLayoutEffect(() => {
     const layer = layerRef.current
     const header = layer?.closest('.lab')?.querySelector('.lab-header')
@@ -142,7 +151,9 @@ export function LabSuperMenu({ rows: suppliedRows, open, phone, privateBook, own
   }, [open, onClose])
 
   if (!open) return null
-  const rows: LabSuperMenuRow[] = suppliedRows ?? labSuperMenuRows({ phone, privateBook, ownPdf, sharedReader, readingAngle })
+  const rows: LabSuperMenuRow[] = suppliedRows ?? labSuperMenuRows({ phone, privateBook, ownPdf, sharedReader, readingAngle, language, lang })
+  const chat = readerText(lang, 'menu.chat')
+  const talk = readerText(lang, 'menu.talk')
 
   return (
     <div ref={layerRef} className="lab-super-layer" data-testid="lab-super-layer">
@@ -150,15 +161,15 @@ export function LabSuperMenu({ rows: suppliedRows, open, phone, privateBook, own
         type="button"
         className="lab-super-scrim"
         data-testid="lab-super-scrim"
-        aria-label="Close menu"
+        aria-label={readerText(lang, 'menu.close')}
         onClick={onClose}
       />
-      <nav className="lab-super-panel" data-testid="lab-super-menu" aria-label="Menu">
+      <nav className="lab-super-panel" data-testid="lab-super-menu" aria-label={readerText(lang, 'menu.name')}>
         {request}
         {/* Chat and Talk keep their existing destinations on every surface. */}
         {rows.map(row => row.modes && row.id === 'conversation' ? (
           // Chat · Talk, one row, each half its own button.
-          <div key={row.id} className="lab-super-row is-pair" data-row={row.id} role="group" aria-label="Chat or Talk">
+          <div key={row.id} className="lab-super-row is-pair" data-row={row.id} role="group" aria-label={readerText(lang, 'menu.chatOrTalk')}>
             {row.modes.map((mode, index) => (
               <button
                 key={mode}
@@ -169,7 +180,7 @@ export function LabSuperMenu({ rows: suppliedRows, open, phone, privateBook, own
                 onClick={() => onSelect(mode)}
               >
                 <span className="lab-super-row-icon" aria-hidden="true">{mode === 'chat' ? <ChatIcon size={18} /> : <TalkIcon size={18} />}</span>
-                <span className="lab-super-row-label">{mode === 'chat' ? 'Chat' : 'Talk'}</span>
+                <span className="lab-super-row-label">{mode === 'chat' ? chat : talk}</span>
               </button>
             ))}
           </div>
@@ -189,8 +200,8 @@ export function LabSuperMenu({ rows: suppliedRows, open, phone, privateBook, own
                 key={mode}
                 type="button"
                 className="lab-super-row-mode"
-                aria-label={mode === 'chat' ? 'Chat' : 'Talk'}
-                title={mode === 'chat' ? 'Chat' : 'Talk'}
+                aria-label={mode === 'chat' ? chat : talk}
+                title={mode === 'chat' ? chat : talk}
                 data-mode={mode}
                 data-testid={`lab-super-row-${mode}`}
                 onClick={() => onSelect(mode)}
@@ -215,6 +226,7 @@ export function LabSuperMenu({ rows: suppliedRows, open, phone, privateBook, own
             {row.chevron && <span className="lab-super-row-chevron" aria-hidden="true">›</span>}
           </button>
         ))}
+        {footer}
       </nav>
     </div>
   )

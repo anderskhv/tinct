@@ -149,7 +149,9 @@ async function resolveSplitOwner(page, split, bookId, editionKey) {
     if (!Number.isInteger(chapterNumber)) throw new Error('Reader chapter is unavailable')
     const manifest = await fetch(`/data/editions-chapters/${bookId}-${editionKey}/manifest.json`).then(response => response.json())
     const chapter = manifest.chapters.find(item => item.number === chapterNumber)
-    const data = await fetch(`/data/editions-chapters/${bookId}-${editionKey}/${chapter.path}`).then(response => response.json())
+    // A build serves chapters in packs (`pack`, keyed by chapter number); the source tree one file each (`path`).
+    const file = await fetch(`/data/editions-chapters/${bookId}-${editionKey}/${chapter.pack || chapter.path}`).then(response => response.json())
+    const data = chapter.pack ? file.chapters[String(chapterNumber)] : file
     const sourceWords = data.paragraphs[split.paragraphIndex].trim().split(/\s+/u).map(word => word.replace(/^_+|_+$/g, ''))
     const candidates = [...document.querySelectorAll(`[data-testid="lab-word"][data-paragraph-index="${split.paragraphIndex}"][data-word-index]`)]
       .filter(node => { const rect = node.getBoundingClientRect(); return rect.width > 0 && rect.height > 0 })

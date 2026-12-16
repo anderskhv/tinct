@@ -272,12 +272,7 @@ if (!process.env.SHARED_POSITION_ACTIONS_ONLY) {
     .filter(Boolean).map(Number))
   assert(verseLineStarts.includes(sidecarWord), `actual Shakespeare sidecar line break at source word ${sidecarWord}`)
   await observe('macbeth-verse', 'macbeth')
-  await page.getByTestId('lab-chapter-note-open').first().click()
-  const chapterNote = page.locator('[data-testid="source-margin-item"][data-open="true"]')
-  await chapterNote.getByRole('textbox', { name: 'Chapter note', exact: true }).fill('A local note on Macbeth’s first scene.')
-  await chapterNote.getByRole('button', { name: 'Minimise', exact: true }).click()
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem('tinct-lab-highlights') || '[]')
-    .some(mark => mark.bookId === 'macbeth' && mark.chapterNumber === 1 && mark.kind === 'chapter' && mark.note === 'A local note on Macbeth’s first scene.'))
+  // (The chapter-end Note pill this step used to open was removed, Anders, 1 Dec 2026.)
   // BSB stores each poetic half-line as a source paragraph. The visual poem
   // joins those lines while each painted word keeps its original paragraph.
   await page.evaluate(() => localStorage.setItem('tinct-lab-prefs', JSON.stringify({ primaryEdition: 'bsb-en', audioEdition: 'bsb-en', compareOpen: false })))

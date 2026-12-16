@@ -28,6 +28,7 @@ import type { CatalogueEntry } from '../readingTime/yourReading'
 import { completedBookIdsIn } from '../preReader/libraryCompletion'
 import { productionPlaces, withProductionPlaces } from '../preReader/productionPositions'
 import { readingNowList } from '../preReader/readingNow'
+import { readContinueGate } from '../preReader/continueGate'
 import type { LibraryBookInfo } from '../preReader/libraryRecap'
 import { readDeviceReadingMemory } from '../readingMemory/deviceStore'
 import { readShelfMembership } from '../libraryTwoSaved'
@@ -118,6 +119,7 @@ export async function loadReading(token: string, userId: string | null, fetchImp
     books,
     completedBookIds: completedBookIdsIn(local),
     membership: (() => { try { return readShelfMembership(userId) } catch { return null } })(),
+    continued: readContinueGate(userId),
   })
   const title = (bookId: string) => catalogue.get(bookId)?.title ?? null
   const fraction = (bookId: string, chapterNumber: number) => {

@@ -1,13 +1,18 @@
 import { LIBRARY_ENTRY_PATH } from './libraryTwoRelease'
 import { TEMPORARY_EDITION_HOLDS, editionHold, isBookTemporarilyHeld, TEMPORARY_HOLD_NOTICE } from '../../data/editionAvailability'
-import { GENERATED_BOOK_META, type BookMetaEntry } from '../../data/bookMetaGenerated'
+import { GENERATED_BOOK_META, HOME_BOOK_LINKS, HOME_SHELF_LINKS, type BookMetaEntry } from '../../data/bookMetaGenerated'
 import { isLabPath, legacyLabPageRedirect } from '../../lab/labRoute'
 import { htmlEscape } from '../lib/html'
+import { jsonLd } from '../../seo/structuredData'
 import { isPublicBookId } from '../../../public/lab/public-books.js'
 import { composeBookLibraryPage, prefillLibraryHero, readGeneratedBookPage, type GeneratedBookPage } from '../lib/bookLibraryPage'
-import { withStaticCache } from '../lib/staticCache'
-import { PLAY_BOOK_PAGE_PREFIX, isScenePage, playBookPagePath, scenePageForChapter } from '../lib/scenePages'
+import { dataJsonCacheControl, withStaticCache } from '../lib/staticCache'
+import { PLAY_BOOK_PAGE_PREFIX, isFirstScene, isScenePage, playBookPagePath, scenePageForChapter } from '../lib/scenePages'
+import { DANISH_UNIT_RE, NUDANSK_LINK_PREFIX, nudanskBookForSlug } from '../../seo/nudanskLinks'
+import { DANISH_PACK_PREFIX, danishBookPagePath, danishPageEntry } from '../lib/danishPages'
+import { DANISH_AUTHOR_NAMES, danishTitlesFor } from '../../data/danishTitles'
 import { CHAPTER_PACK_PREFIX, bookPageEntry, chapterPageEntry, chapterPageFromPack, hasChapterPages, shelfHubIndexable } from '../lib/chapterPages'
+import { legacyChapterBody, legacyChapterRequest } from '../lib/legacyChapterFile'
 
 export type SeoEnv = {
   INDEXNOW_KEY?: string
@@ -61,7 +66,45 @@ export function isBlockedBot(request: Request): boolean {
 // removed, so it is titled like every other book.
 const BOOK_META: Record<string, BookMetaEntry & { image?: string }> = {}
 
-const BRAND_IMAGE = 'https://tinct.app/brand/20261105/share-tinct-1200x630.jpg'
+// The home page (/): its title and its one h1 (SEO audit, 1 Dec 2026). Since 10 Dec 2026 (SEO Week 1, Anders) the
+// title is "Tinct: classics in modern English beside the original" and the h1 shows above the featured book.
+export const HOME_TITLE = 'Tinct: classics in modern English beside the original'
+export const HOME_H1 = 'Read classic books in modern English'
+/** Tinct's own profiles (Anders's brand channels, confirmed 10 Dec 2026), as the Organization's sameAs. */
+export const HOME_SAME_AS = ['https://www.instagram.com/tinctapp/', 'https://www.tiktok.com/@tinct.app', 'https://www.youtube.com/@Tinct']
+/**
+ * Who runs Tinct and the site itself, as schema.org data on the home page. Every fact is on the site already: the
+ * operator, Copenhagen, Denmark and contact@tinct.app in terms.html §1; the logo is the brand's touch icon; sameAs,
+ * Tinct's own confirmed profiles.
+ */
+export const HOME_JSON_LD = jsonLd({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization', '@id': 'https://tinct.app/#organization', name: 'Tinct', url: 'https://tinct.app',
+      logo: 'https://tinct.app/brand/20260921/apple-touch-icon.png', email: 'contact@tinct.app',
+      legalName: 'Tinct ApS',
+      founder: { '@type': 'Person', name: 'Anders K. Hvelplund' },
+      address: { '@type': 'PostalAddress', addressLocality: 'Copenhagen', addressCountry: 'DK' },
+      sameAs: HOME_SAME_AS,
+    },
+    {
+      '@type': 'WebSite', '@id': 'https://tinct.app/#website', name: 'Tinct', url: 'https://tinct.app/', inLanguage: 'en',
+      publisher: { '@id': 'https://tinct.app/#organization' },
+    },
+  ],
+})
+
+/**
+ * Plain links on the home page (SEO Week 1, 10 Dec 2026): its covers are drawn by the library's script, so a crawler
+ * reading the HTML finds no book there. The footer lists the indexable shelf hubs and, folded, every book's page
+ * (bookMetaGenerated.ts, from scripts/generate-sitemap.cjs).
+ */
+export const HOME_LINKS_HTML = `<nav aria-label="Shelves"><ul>${HOME_SHELF_LINKS.map(([id, title]) => `<li><a href="/read/shelf/${id}">${htmlEscape(title)}</a></li>`).join('')}</ul></nav>`
+  + `<nav class="site-footer-books" aria-label="All books"><details><summary>All books</summary><ul>${HOME_BOOK_LINKS.map(([id, title]) => `<li><a href="/read/${id}">${htmlEscape(title)}</a></li>`).join('')}</ul></details></nav>`
+
+// The shared link preview for every page that is not a book (option 6, Anders 25 Nov 2026); made by scripts/seo/generate-og-image.cjs.
+const BRAND_IMAGE = 'https://tinct.app/brand/20261125/share-tinct-1200x630.jpg'
 const BRAND_INSTALL = "  <link rel=\"icon\" href=\"/brand/20260921/favicon.svg\" type=\"image/svg+xml\">\n  <link rel=\"icon\" href=\"/brand/20260921/favicon.ico\" sizes=\"any\">\n  <link rel=\"apple-touch-icon\" href=\"/brand/20260921/apple-touch-icon.png\" sizes=\"180x180\">\n  <link rel=\"manifest\" href=\"/brand/manifest.webmanifest\">\n"
 /** Filter navigation cards only; the preserved reading text is never rewritten. */
 export function filterHeldDiscoveryCards(html: string): string {
@@ -74,15 +117,47 @@ export function filterHeldDiscoveryCards(html: string): string {
   })
 }
 /** Public metadata uses only the catalogue, never saved passages or chat. */
-function brandedHtml(html: string, bookId?: string, bookPage = false): string {
-  const meta = bookId && PUBLIC_BOOK_IDS.has(bookId) ? BOOK_META[bookId] || GENERATED_BOOK_META[bookId] : undefined
-  const image = meta ? `https://tinct.app/brand/20260921/books/${bookId}.jpg` : BRAND_IMAGE
-  const alt = meta ? `${meta.bookName} by ${meta.author} — read with Tinct` : 'Tinct — No text is beyond you.'
+function brandedHtml(html: string, bookId?: string, bookPage = false, share?: { image: string; alt: string }): string {
+  const meta = !share && bookId && PUBLIC_BOOK_IDS.has(bookId) ? BOOK_META[bookId] || GENERATED_BOOK_META[bookId] : undefined
+  // A book's link preview card (1200×630, its cover beside its title; scripts/generate-brand-cards.mjs). A new folder
+  // when the covers change (20261201: the approved covers), so link-preview caches fetch the new card.
+  const image = share ? share.image : meta ? `https://tinct.app/brand/20261201/books/${bookId}.jpg` : BRAND_IMAGE
+  const alt = share ? share.alt : meta ? `${meta.bookName} by ${meta.author} — read with Tinct` : 'Tinct — No text is beyond you.'
   let next = filterHeldDiscoveryCards(html).replace(/<link\b[^>]*rel=["'](?:icon|shortcut icon|apple-touch-icon|manifest)["'][^>]*>\s*/gi, '')
     .replace(/<meta\b[^>]*(?:property|name)=["'](?:og:image(?::[^"']*)?|twitter:image(?::[^"']*)?|twitter:card)["'][^>]*>\s*/gi, '')
   const tags = `<meta property="og:image" content="${image}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${htmlEscape(alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${htmlEscape(alt)}">`
   if (meta && bookPage) next = next.replace(/<title>[^<]*<\/title>/, `<title>${htmlEscape(meta.title)}</title><meta property="og:title" content="${htmlEscape(meta.bookName)}"><meta property="og:description" content="${htmlEscape(meta.description)}">`)
   return next.replace('</head>', BRAND_INSTALL + tags + '</head>')
+}
+
+/**
+ * The fetchers that build a link's preview card in a post or a chat (X, Facebook and Instagram, LinkedIn, Slack,
+ * Discord, Telegram, WhatsApp, iMessage, Reddit, Pinterest, Skype, Mastodon, Bluesky, Signal-style unfurlers).
+ * Some do not follow a redirect for the card. Search engines are not here: they follow redirects, and the book's
+ * page for them is /read/{bookId}.
+ */
+const LINK_PREVIEW_FETCHERS = /twitterbot|facebookexternalhit|facebot|meta-externalagent|linkedinbot|slackbot|slack-imgproxy|discordbot|telegrambot|whatsapp|applebot|redditbot|pinterest|skypeuripreview|mastodon|bluesky|cardyb|embedly|iframely|vkshare|snapchat|bitlybot|tumblr/i
+
+export function isLinkPreviewFetcher(request: Request): boolean {
+  return LINK_PREVIEW_FETCHERS.test(request.headers.get('User-Agent') || '')
+}
+
+/**
+ * A bare book link's page for a link-preview fetcher: the book's card (title, description, image), its canonical
+ * book page, and a refresh to the library for anyone who opens it.
+ */
+function bookLinkPreviewPage(requestMethod: string, bookId: string, destination: string): Response {
+  const meta = BOOK_META[bookId] || GENERATED_BOOK_META[bookId]
+  const html = brandedHtml('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tinct</title>'
+    + `<link rel="canonical" href="https://tinct.app/read/${encodeURIComponent(bookId)}">`
+    + `<meta name="description" content="${htmlEscape(meta?.description || '')}">`
+    + `<meta property="og:url" content="https://tinct.app/read/${encodeURIComponent(bookId)}"><meta property="og:type" content="book"><meta property="og:site_name" content="Tinct">`
+    + `<meta http-equiv="refresh" content="0; url=${htmlEscape(destination)}"></head>`
+    + `<body><a href="${htmlEscape(destination)}">${htmlEscape(meta?.bookName || 'Tinct')}</a></body></html>`, bookId, true)
+  return new Response(requestMethod === 'HEAD' ? null : html, {
+    status: 200,
+    headers: { ...SECURITY_HEADERS, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', Vary: 'User-Agent' },
+  })
 }
 
 const PUBLIC_BOOK_IDS = new Set([...Object.keys(GENERATED_BOOK_META), ...Object.keys(BOOK_META)])
@@ -132,7 +207,7 @@ const INLINE_NOT_FOUND_HTML = `<!doctype html><html lang="en"><head><meta charse
   + `h1{font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:clamp(30px,6vw,46px);margin:0 0 16px}`
   + `a{color:#f4eddf}</style></head><body><main><p>Tinct.</p>`
   + `<h1>This page isn\u2019t on the shelf.</h1>`
-  + `<p><a href="/library">Browse the library</a></p></main></body></html>`
+  + `<p><a href="/read/">Browse the library</a></p></main></body></html>`
 
 /** A request for a missing file (image, script, manifest) stays a plain 404. */
 function missingFileResponse(requestMethod: string): Response {
@@ -150,6 +225,7 @@ async function serveNotFound(
   requestMethod: string,
   url: URL,
   env: SeoEnv,
+  status = 404,
 ): Promise<Response> {
   let html = INLINE_NOT_FOUND_HTML
   try {
@@ -162,7 +238,7 @@ async function serveNotFound(
     // fall back to the inline page
   }
   const resp = new Response(requestMethod === 'HEAD' ? null : html, {
-    status: 404,
+    status,
     headers: { 'Content-Type': 'text/html; charset=utf-8' },
   })
   resp.headers.set('Cache-Control', 'no-store')
@@ -205,6 +281,51 @@ function isLabStaticAssetPath(pathname: string): boolean {
     || /^\/lab\/prefaces\/[a-z0-9-]+\.json$/.test(pathname)
 }
 
+/**
+ * The Conjecture Institute link (approved mockup, 26 Nov 2026): /conjecture is the library page with the
+ * Conjecture hero (public/lab/library_2/conjecture-hero.js reads the address), its own title, description and
+ * share image. The address bar keeps /conjecture; signed-in readers get the same library, never the landing page.
+ * `/library?collection=conjecture` is the same page and carries the same preview.
+ */
+export const CONJECTURE_PATH = '/conjecture'
+export const CONJECTURE_SHARE = {
+  title: 'Conjecture Institute on Tinct',
+  description: 'The Sovereign Child, Lords of the Cosmos, Bold Conjectures I and II, The Farthest Reaches.',
+  image: 'https://tinct.app/brand/20261126/share-conjecture-1200x630.jpg',
+  alt: 'Conjecture Institute on Tinct: five books on the reading table',
+}
+export function isConjectureRequest(url: URL): boolean {
+  return /^\/conjecture\/?$/.test(url.pathname) || (/^\/library\/?$/.test(url.pathname) && url.searchParams.get('collection') === 'conjecture')
+}
+async function serveConjecturePage(requestMethod: string, url: URL, env: SeoEnv): Promise<Response | null> {
+  const assetUrl = new URL(url.toString())
+  assetUrl.pathname = LIBRARY_ENTRY_PATH
+  assetUrl.search = ''
+  const labResp = await env.ASSETS.fetch(new Request(assetUrl.toString(), { method: requestMethod }))
+  if (!labResp.ok) return null
+  const { title, description, image, alt } = CONJECTURE_SHARE
+  const tags = `<meta name="description" content="${htmlEscape(description)}"><link rel="canonical" href="https://tinct.app${CONJECTURE_PATH}">`
+    + `<meta property="og:title" content="${htmlEscape(title)}"><meta property="og:description" content="${htmlEscape(description)}"><meta property="og:url" content="https://tinct.app${CONJECTURE_PATH}"><meta property="og:type" content="website"><meta property="og:site_name" content="Tinct">`
+    + `<meta name="twitter:title" content="${htmlEscape(title)}"><meta name="twitter:description" content="${htmlEscape(description)}">`
+  const html = requestMethod === 'HEAD' ? null : brandedHtml((await labResp.text())
+    .replace(/<title>[^<]*<\/title>/i, `<title>${htmlEscape(title)}</title>`)
+    .replace('</head>', tags + '</head>'), undefined, true, { image, alt })
+  const newResp = new Response(html, labResp)
+  for (const header of ['Content-Length','Content-Encoding','ETag']) newResp.headers.delete(header)
+  newResp.headers.set('Content-Type', 'text/html; charset=utf-8')
+  newResp.headers.set('Cache-Control', 'no-store')
+  newResp.headers.set('X-Robots-Tag', 'noindex, noarchive')
+  for (const [key, value] of Object.entries(SECURITY_HEADERS)) newResp.headers.set(key, value)
+  return newResp
+}
+export const serveConjecturePageForTest = serveConjecturePage
+
+/** The canonical of /library?book={id}: the book's page where it has one, else the library's (/read/). */
+export function libraryCanonical(bookId: string | undefined): string {
+  const id = bookId?.toLowerCase()
+  return id && PUBLIC_BOOK_IDS.has(id) && !isBookTemporarilyHeld(id) ? `https://tinct.app/read/${id}` : 'https://tinct.app/read/'
+}
+
 async function serveLabPreReader(
   requestMethod: string,
   url: URL,
@@ -225,6 +346,11 @@ async function serveLabPreReader(
   let html = requestMethod === 'HEAD' ? '' : await labResp.text()
   const linked = assetPath === LIBRARY_ENTRY_PATH && bookId && requestMethod !== 'HEAD' ? await loadGeneratedBookPage(url, env, bookId) : null
   if (linked) html = prefillLibraryHero(html, linked.hero)
+  // /library?book={id} is a share and app address, never indexed: it names the book's public page as its canonical,
+  // and the bare /library names the library's (SEO Week 1, 10 Dec 2026).
+  if (/^\/library\/?$/.test(url.pathname) && html) {
+    html = html.replace(/<link rel="canonical"[^>]*>/i, '').replace('</head>', `<link rel="canonical" href="${libraryCanonical(bookId)}"></head>`)
+  }
   const newResp = new Response(requestMethod === 'HEAD' ? null : brandedHtml(html, bookId, true), labResp)
   for (const header of ['Content-Length','Content-Encoding','ETag']) newResp.headers.delete(header)
   newResp.headers.set('Cache-Control', 'no-store')
@@ -348,18 +474,67 @@ function redirectTryToAbout(url: URL): Response {
 
 /**
  * The modern-English page (docs/modern-english/BUILD-BRIEF.md; built from the registry into public/modern-english.html
- * by scripts/seo/build-modern-english.mjs). Unlisted until Anders launches it: noindex in the page and in this header,
- * absent from the sitemap, linked from nowhere. Signed-in readers may see it.
+ * by scripts/seo/build-modern-english.mjs). Listed since 23 Nov 2026 (Anders): indexable, in the sitemap,
+ * linked from the shelf pages and llms.txt. Signed-in readers may see it.
  */
 const MODERN_ENGLISH_PAGE_PATH = '/modern-english'
-async function serveModernEnglishPage(request: Request, url: URL, env: SeoEnv): Promise<Response> {
-  if (url.pathname !== MODERN_ENGLISH_PAGE_PATH) {
-    return new Response(null, { status: 301, headers: { Location: MODERN_ENGLISH_PAGE_PATH + url.search, 'Cache-Control': 'public, max-age=3600' } })
+/** Its Danish sibling (public/nudansk.html, same generator), listed since 26 Nov 2026 (Anders), served the same way. */
+const NUDANSK_PAGE_PATH = '/nudansk'
+/**
+ * The Shakespeare page (public/shakespeare.html, built by scripts/seo/build-shakespeare.mjs from src/seo/shakespearePage.ts;
+ * mockup approved by Anders, 27 Nov 2026), served the same way: indexable, in the sitemap, and signed-in readers may see it.
+ */
+const SHAKESPEARE_PAGE_PATH = '/shakespeare'
+async function serveModernEnglishPage(request: Request, url: URL, env: SeoEnv, pagePath: string = MODERN_ENGLISH_PAGE_PATH): Promise<Response> {
+  if (url.pathname !== pagePath) {
+    return new Response(null, { status: 301, headers: { Location: pagePath + url.search, 'Cache-Control': 'public, max-age=3600' } })
   }
-  const page = await serveStaticHtml(request.method, request, url, MODERN_ENGLISH_PAGE_PATH, env)
+  const page = await serveStaticHtml(request.method, request, url, pagePath, env)
   if (!page) return serveNotFound(request.method, url, env)
-  page.headers.set('X-Robots-Tag', 'noindex, nofollow')
   return page
+}
+/**
+ * `/nudansk/<a book's Danish title>` (seo/nudanskLinks.ts). Since 1 Dec 2026 (Anders: "google and bing need access to
+ * danish books too") it is the book's Danish page (seo/danishPages.ts: its first chapter or scene under the book's
+ * head, built in packs like the chapter pages), and `/nudansk/<title>/kapitel-N` (or a play's `akt-A-scene-S`) a
+ * chapter or scene; the same page for everyone, signed in or not. Every other name of the book (another Danish
+ * title, the English title, the id), a capital, `.html` or a trailing slash answers one permanent redirect to that
+ * address. A book the build wrote no Danish page for still opens in free mode in Danish (302, as before); a name
+ * that is no book goes to /nudansk.
+ */
+async function serveNudanskBook(request: Request, url: URL, env: SeoEnv): Promise<Response> {
+  const rest = url.pathname.slice(NUDANSK_LINK_PREFIX.length)
+  const [rawName = '', rawUnit = '', ...extra] = rest.replace(/(?:\.html)?\/*$/, '').split('/')
+  const bookId = rawName ? nudanskBookForSlug(rawName) : null
+  const bookPath = bookId ? danishBookPagePath(bookId) : null
+  if (!bookId || extra.length) return new Response(null, { status: 302, headers: { Location: NUDANSK_PAGE_PATH, 'Cache-Control': 'public, max-age=300', 'X-Robots-Tag': 'noindex' } })
+  if (!bookPath) {
+    if (rawUnit) return serveNotFound(request.method, url, env)
+    return new Response(null, { status: 302, headers: { Location: `/reader?book=${encodeURIComponent(bookId)}&mode=free&ref=nudansk`, 'Cache-Control': 'public, max-age=300', 'X-Robots-Tag': 'noindex' } })
+  }
+  const unit = rawUnit.toLowerCase()
+  if (unit && !DANISH_UNIT_RE.test(unit)) return serveNotFound(request.method, url, env)
+  const entry = danishPageEntry(bookId, unit)
+  if (!entry) return serveNotFound(request.method, url, env)
+  // The first chapter or scene is the book page (its canonical): one permanent redirect there (2 Dec 2026).
+  const clean = unit && !entry.first ? `${bookPath}/${unit}` : bookPath
+  if (url.pathname !== clean) {
+    return new Response(null, { status: 301, headers: { Location: clean + url.search, 'Cache-Control': 'public, max-age=86400' } })
+  }
+  const packResp = await env.ASSETS.fetch(new Request(`${url.origin}${entry.pack}`))
+  const page = packResp.ok ? chapterPageFromPack(await packResp.text(), entry.chapter, 'da') : null
+  if (!page) return serveNotFound(request.method, url, env)
+  // The book's link-preview card, described in Danish (brandedHtml's own alt is English).
+  const title = danishTitlesFor(bookId)[0] ?? GENERATED_BOOK_META[bookId]?.bookName ?? BOOK_META[bookId]?.bookName ?? 'Tinct'
+  const author = GENERATED_BOOK_META[bookId]?.author ?? BOOK_META[bookId]?.author ?? ''
+  const share = { image: `https://tinct.app/brand/20261201/books/${bookId}.jpg`, alt: author ? `${title}, ${DANISH_AUTHOR_NAMES[author.trim()]?.[0] ?? author.replace(/ and /g, ' og ')}` : title }
+  const resp = new Response(request.method === 'HEAD' ? null : brandedHtml(page, bookId, false, share), {
+    status: 200,
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': PUBLIC_PAGE_CACHE },
+  })
+  for (const [key, value] of Object.entries(SECURITY_HEADERS)) resp.headers.set(key, value)
+  if (!entry.indexable) resp.headers.set('X-Robots-Tag', 'noindex, follow')
+  return resp
 }
 export const isLabPathnameForTest = isLabPathname
 
@@ -464,29 +639,23 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
         })
       }
 
-      // Onboarding JSONs do change as we iterate on book content. Edition
-      // JSONs are stable once published. Differentiate the cache TTL so
-      // onboarding updates land within minutes instead of being stuck behind
-      // a 30-day immutable header (Anders, 2026-04-29 — old content was
-      // served for hours after a deploy).
-      const isOnboarding = url.pathname.startsWith('/data/onboarding/')
       // No Cache API copy: its key never changed between deploys, so an edited
       // edition (Apology's modern text, #703, 2 Nov 2026) was served stale for up
       // to 30 days and failed the release's publication check. Static assets are
       // already served from Cloudflare's own asset cache, which a deploy replaces.
-      const assetResp = await env.ASSETS.fetch(request)
+      let assetResp = await env.ASSETS.fetch(request)
+      // A per-chapter file from before chapter packs (lib/legacyChapterFile.ts).
+      const legacyChapter = assetResp.status === 404 ? legacyChapterRequest(url.pathname) : null
+      if (legacyChapter) {
+        const body = await legacyChapterBody(env.ASSETS, url.origin, legacyChapter.edition, legacyChapter.chapterNumber)
+        if (body) assetResp = new Response(request.method === 'HEAD' ? null : body, { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } })
+      }
       const contentType = assetResp.headers.get('content-type') || ''
       if (assetResp.ok && contentType.includes('application/json')) {
         const cacheable = new Response(assetResp.body, assetResp)
-        if (isOnboarding) {
-          // 5 minutes at the edge; revalidate after that. Onboarding content
-          // can be tweaked frequently and we want updates visible quickly.
-          cacheable.headers.set('Cache-Control', 'public, max-age=300, must-revalidate')
-        } else {
-          // 30 days for editions/threads — these almost never change after
-          // publish. SW + content-hashing handle invalidation on the client.
-          cacheable.headers.set('Cache-Control', 'public, max-age=2592000, immutable')
-        }
+        // Long and immutable only for a tagged address: a content tag (book text since 11 Dec 2026) a year, another
+        // tag thirty days; onboarding five minutes; an untagged file revalidates (lib/staticCache.ts dataJsonCacheControl).
+        cacheable.headers.set('Cache-Control', dataJsonCacheControl(url))
         cacheable.headers.delete('Access-Control-Allow-Origin')
         cacheable.headers.set('X-Robots-Tag', 'noindex, noarchive')
         return cacheable
@@ -501,12 +670,26 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
       })
     }
 
+    if ((request.method === 'GET' || request.method === 'HEAD') && isConjectureRequest(url)) {
+      const page = await serveConjecturePage(request.method, url, env)
+      if (page) return page
+    }
+
     if (/^\/try(?:\.html|\/)?$/.test(url.pathname)) {
       return redirectTryToAbout(url)
     }
 
     if ((request.method === 'GET' || request.method === 'HEAD') && /^\/modern-english(?:\.html|\/)?$/.test(url.pathname)) {
       return serveModernEnglishPage(request, url, env)
+    }
+    if ((request.method === 'GET' || request.method === 'HEAD') && /^\/nudansk(?:\.html|\/)?$/.test(url.pathname)) {
+      return serveModernEnglishPage(request, url, env, NUDANSK_PAGE_PATH)
+    }
+    if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith(NUDANSK_LINK_PREFIX)) {
+      return serveNudanskBook(request, url, env)
+    }
+    if ((request.method === 'GET' || request.method === 'HEAD') && /^\/shakespeare(?:\.html|\/)?$/.test(url.pathname)) {
+      return serveModernEnglishPage(request, url, env, SHAKESPEARE_PAGE_PATH)
     }
 
     // The privacy policy is one page at /privacy (public/privacy.html, served by
@@ -519,20 +702,28 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
       })
     }
 
+    // /index.html is the home page under a second address: one permanent redirect to /, so it never reaches the
+    // assets binding's dist/index.html (the old landing page).
+    if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname === '/index.html') {
+      return new Response(null, { status: 301, headers: { Location: `/${url.search}`, 'Cache-Control': 'public, max-age=3600' } })
+    }
+
     // Promote the proven catalogue/reader flow at the public entry. The
     // boot script handles anonymous, returning and recently-reading users.
-    if ((request.method === 'GET' || request.method === 'HEAD') && (url.pathname === '/' || url.pathname === '/index.html')) {
+    if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname === '/') {
       const home = await serveLabPreReader(request.method, url, env, LIBRARY_ENTRY_PATH)
       if (home) {
-        const homeTitle = 'Tinct — No text is beyond you'
-        const homeDescription = "Read, listen and talk with the world&#39;s great books, or your own PDFs and articles. The original beside a modern edition, narration, and a companion you can ask anything."
+        const homeTitle = HOME_TITLE
+        const homeDescription = "Read, listen and talk with great books, or your own PDFs and articles: the original beside a modern edition, narration, and a companion to ask anything."
         const html = request.method === 'HEAD' ? null : (await home.text())
           .replace(/<meta\s+name="robots"[^>]*>/i, '')
           .replace(/<title>[^<]*<\/title>/i, `<title>${homeTitle}</title>`)
-          // One <h1>, about Tinct. The featured book's title is a section heading here.
+          // One <h1>, about Tinct, shown above the featured book (10 Dec 2026). The book's title is a section heading.
           .replace(/<h1 id="hero-title">([^<]*)<\/h1>/, '<h2 id="hero-title">$1</h2>')
-          .replace('<main id="library">', '<main id="library"><h1 class="sr-only">Tinct</h1>')
-          .replace('</head>', `<meta name="description" content="${homeDescription}"><link rel="canonical" href="https://tinct.app/"><meta property="og:title" content="${homeTitle}"><meta property="og:description" content="${homeDescription}"><meta property="og:url" content="https://tinct.app/"><meta property="og:type" content="website"><meta property="og:site_name" content="Tinct"><meta property="og:image" content="https://tinct.app/brand/20261105/share-tinct-1200x630.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${homeTitle}"><meta name="twitter:description" content="${homeDescription}"><meta name="twitter:image" content="https://tinct.app/brand/20261105/share-tinct-1200x630.jpg"></head>`)
+          .replace('<div class="hero-copy">', `<div class="hero-copy"><h1 class="home-h1">${HOME_H1}</h1>`)
+          // Plain links to the shelf hubs and every book's page, at the end of the footer.
+          .replace('</footer></main>', `${HOME_LINKS_HTML}</footer></main>`)
+          .replace('</head>', `<script type="application/ld+json">${HOME_JSON_LD}</script><meta name="description" content="${homeDescription}"><link rel="canonical" href="https://tinct.app/"><meta property="og:title" content="${homeTitle}"><meta property="og:description" content="${homeDescription}"><meta property="og:url" content="https://tinct.app/"><meta property="og:type" content="website"><meta property="og:site_name" content="Tinct"><meta property="og:image" content="https://tinct.app/brand/20261125/share-tinct-1200x630.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${homeTitle}"><meta name="twitter:description" content="${homeDescription}"><meta name="twitter:image" content="https://tinct.app/brand/20261125/share-tinct-1200x630.jpg"></head>`)
         const response = new Response(html == null ? null : brandedHtml(html, url.searchParams.get('book') || undefined, true), home)
         response.headers.delete('X-Robots-Tag')
         response.headers.delete('Content-Length')
@@ -622,10 +813,10 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
       }
     }
 
-    // Back-compat for old app entry links. Plain /read is the public SEO hub,
-    // but query-bearing /read URLs are app intents such as ?signin=1 or
-    // ?view=library. Signed-in humans also expect /read to open the app, while
-    // crawlers and signed-out visitors can still receive the static hub.
+    // Back-compat for old app entry links. The public SEO hub is /read/; query-bearing /read URLs are app
+    // intents such as ?signin=1 or ?view=library, and signed-in humans expect /read to open the app. Crawlers and
+    // signed-out visitors get one permanent redirect to the hub's own address, never cached (no-store), so a later
+    // signed-in visit is not sent to the hub from the browser's cache.
     if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname === '/read') {
       const cookie = request.headers.get('Cookie') || request.headers.get('cookie') || ''
       const hasAuthCookie = /(?:^|;\s*)tinct_auth=1(?:;|$)/.test(cookie)
@@ -637,10 +828,11 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
           headers: { Location: `${appUrl.pathname}${appUrl.search}`, 'Cache-Control': 'no-store' },
         })
       }
+      return new Response(null, { status: 301, headers: { Location: '/read/', 'Cache-Control': 'no-store' } })
     }
 
     // The chapter packs are read by the chapter route below, never fetched by a visitor.
-    if (url.pathname.startsWith(CHAPTER_PACK_PREFIX) || url.pathname.startsWith(PLAY_BOOK_PAGE_PREFIX)) return missingFileResponse(request.method)
+    if (url.pathname.startsWith(CHAPTER_PACK_PREFIX) || url.pathname.startsWith(DANISH_PACK_PREFIX) || url.pathname.startsWith(PLAY_BOOK_PAGE_PREFIX)) return missingFileResponse(request.method)
 
     // Chapter pages (16 Nov 2026): /read/{bookId}/chapter-N, the whole chapter in
     // Modern English beside its original (scripts/seo/build-chapter-pages.mjs),
@@ -653,6 +845,11 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
       const chapter = Number(chapterMatch[2])
       const entry = chapterPageEntry(bookId, chapter)
       if (!entry) return serveNotFound(request.method, url, env)
+      // Chapter 1 is the book page (/read/{bookId} shows it under the book's head, and was its canonical): one
+      // permanent redirect there, keeping the query (2 Dec 2026; it answered noindex with a canonical elsewhere).
+      if (chapter === 1 && bookPageEntry(bookId)) {
+        return new Response(null, { status: 301, headers: { Location: `/read/${bookId}${url.search}`, 'Cache-Control': 'public, max-age=86400' } })
+      }
       const clean = `/read/${bookId}/chapter-${chapter}`
       if (url.pathname !== clean) {
         return new Response(null, { status: 301, headers: { Location: clean + url.search, 'Cache-Control': 'public, max-age=86400' } })
@@ -694,13 +891,22 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
     // scene page of that chapter (the same scene, now its own text) instead.
     // Since 16 Nov 2026 a book with chapter pages answers chapter-N above; the
     // redirect remains for books without them (the other plays, the Bible).
+    // Since 10 Dec 2026 (SEO Week 1) themes and cast are gone: 410 with the
+    // not-found page, so search engines drop them rather than fold them into
+    // the book page. Summary and chapters keep their redirect.
+    const goneMatch = url.pathname.match(/^\/read\/([a-z0-9-]+)\/(?:cast|themes)(?:\.html|\/)?$/i)
+    if ((request.method === 'GET' || request.method === 'HEAD') && goneMatch) {
+      return serveNotFound(request.method, url, env, 410)
+    }
     const retiredMatch = url.pathname.match(/^\/read\/([a-z0-9-]+)\/(?:summary|chapters|cast|themes|chapter-(\d{1,5}))(?:\.html|\/)?$/i)
     if ((request.method === 'GET' || request.method === 'HEAD') && retiredMatch) {
       const retiredBook = retiredMatch[1].toLowerCase()
       const bookId = /^bible-[a-z0-9-]+$/.test(retiredBook) ? 'bible' : retiredBook
       if (BOOK_META[bookId] || GENERATED_BOOK_META[bookId]) {
+        // The play's first scene is its book page (below), so its chapter-1 goes straight there.
         const scene = retiredMatch[2] ? scenePageForChapter(bookId, Number(retiredMatch[2])) : null
-        return new Response(null, { status: 301, headers: { Location: scene ?? `/read/${bookId}`, 'Cache-Control': 'public, max-age=86400' } })
+        const target = scene && !isFirstScene(bookId, scene.slice(scene.lastIndexOf('/') + 1)) ? scene : `/read/${bookId}`
+        return new Response(null, { status: 301, headers: { Location: target, 'Cache-Control': 'public, max-age=86400' } })
       }
       return serveNotFound(request.method, url, env)
     }
@@ -714,6 +920,11 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
     if ((request.method === 'GET' || request.method === 'HEAD') && sceneMatch && isScenePage(sceneMatch[1].toLowerCase(), sceneMatch[2].toLowerCase())) {
       const bookId = sceneMatch[1].toLowerCase()
       const slug = sceneMatch[2].toLowerCase()
+      // The first scene is the play's book page (/read/{bookId}, its canonical): one permanent redirect there,
+      // keeping the query (2 Dec 2026).
+      if (isFirstScene(bookId, slug)) {
+        return new Response(null, { status: 301, headers: { Location: `/read/${bookId}${url.search}`, 'Cache-Control': 'public, max-age=86400' } })
+      }
       const clean = `/read/${bookId}/${slug}`
       if (url.pathname !== clean) {
         return new Response(null, { status: 301, headers: { Location: clean + url.search, 'Cache-Control': 'public, max-age=86400' } })
@@ -726,8 +937,8 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
     // Library route is in the sitemap, so serve the committed crawlable hub
     // rather than the SPA shell. Fetch the canonical directory URL: with
     // auto-trailing-slash HTML handling, /read/index.html redirects to /read/.
-    // Returning that content directly keeps both public URL forms reliable.
-    if ((request.method === 'GET' || request.method === 'HEAD') && (url.pathname === '/read' || url.pathname === '/read/')) {
+    // (Plain /read redirects here, above.)
+    if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname === '/read/') {
       const hubResp = await serveStaticHtml(request.method, request, url, '/read/', env)
       if (hubResp) return hubResp
     }
@@ -811,6 +1022,9 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
       if (BOOK_META[bookId] || GENERATED_BOOK_META[bookId]) {
         const target = new URL('/library', url.origin)
         target.searchParams.set('book', bookId)
+        // Link previews (30 Nov 2026): X's card fetcher does not follow this redirect, so tinct.app/bible posted on X
+        // showed no card. A link-preview fetcher gets the book's card at this address; people get the redirect.
+        if (isLinkPreviewFetcher(request)) return bookLinkPreviewPage(request.method, bookId, target.pathname + target.search)
         return new Response(null, {
           status: 302,
           headers: { Location: target.pathname + target.search, 'Cache-Control': 'no-store' },

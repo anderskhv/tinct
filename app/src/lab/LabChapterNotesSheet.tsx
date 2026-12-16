@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ChapterNotesBeat, ChapterNotesRequest } from '../chapterNotes'
-import { chapterNotesPlainText, fetchChapterNotes, keepChapterNotes, storedChapterNotes, type ChapterNotesResult } from './labChapterNotes'
+import { chapterNotesPlainText, chapterNotesShownTitle, fetchChapterNotes, keepChapterNotes, storedChapterNotes, type ChapterNotesResult } from './labChapterNotes'
+import { useReaderLanguage } from '../i18n/useReaderCopy'
+import { readerText } from '../i18n/readerCopy'
 import { isUserBookId } from './userBook/userBookId'
 import { fetchOwnChapterNotes, isOwnChapterNotesKind, type OwnChapterNotesSource } from './userBook/ownChapterNotes'
 import { RowIcon } from './LabSuperMenu.tsx'
 import { CopyIcon } from '../components/reader/SelectionPopup'
 import { useReaderWindow } from './useReaderWindow'
-import { LabBalanceEmptyLine } from './LabAiUsageBar'
+import { LabBalanceEmptyLine, LabGuestAiUsedUpLine } from './LabAiUsageBar'
 import { LAB_COPY } from './labCopy'
 import { aiPrefsFor } from './labAiPrefs'
 import './labCatchUp.css'
 import { LabPhoneCard } from './marginPhone/LabPhoneCard'
+import { FREE_MODE } from './freeMode/freeModeContext'
 
 export interface LabChapterNotesSheetProps {
   request: ChapterNotesRequest
@@ -46,6 +49,10 @@ export interface LabChapterNotesSheetProps {
  * continue from it; closing it leaves the reader where it was.
  */
 export function LabChapterNotesSheet({ request: asked, title, onClose, onChat, onTalk, readToken, onTopUp, card = false, follow, thread, own, embedded = false, onReady }: LabChapterNotesSheetProps) {
+  // The card's words in the reader's interface language; `title` stays English for Chat and Talk.
+  const lang = useReaderLanguage()
+  const t = (key: Parameters<typeof readerText>[1]) => readerText(lang, key)
+  const shownTitle = chapterNotesShownTitle(title, lang)
   // The reader's AI settings for the card (labAiPrefs.ts): Primer's row for a primer, Summary's otherwise.
   // A card written to them is kept apart from the shared one (chapterNotesCacheKey).
   const request = useMemo<ChapterNotesRequest>(() => {
@@ -56,8 +63,10 @@ export function LabChapterNotesSheet({ request: asked, title, onClose, onChat, o
   const [state, setState] = useState<'loading' | 'ok' | 'error'>(() => (beats ? 'ok' : 'loading'))
   // Refused at zero (402 allowance_used, only while the AI allowance is on).
   const [allowanceUsed, setAllowanceUsed] = useState(false)
-  // The daily AI ceiling or a provider limit (503 ai_resting): said above Retry.
+  // A provider limit, or a ceiling that could not be checked (503 ai_resting): said above Retry.
   const [resting, setResting] = useState(false)
+  // A guest's free AI is spent for today (503 ai_resting, cause guest_ceiling): the sign-in line above Retry.
+  const [guest, setGuest] = useState(false)
   const windowRef = useReaderWindow<HTMLElement>('chapter-notes', true)
   const ready = useRef(onReady); ready.current = onReady
   useEffect(() => { if (state === 'ok' && beats) ready.current?.(beats) }, [state, beats])
@@ -94,7 +103,7 @@ export function LabChapterNotesSheet({ request: asked, title, onClose, onChat, o
       : fetchChapterNotes(request, { readToken })
     void notes.then(result => {
       if (!mounted.current) return
-      if (result.ok) { setBeats(result.beats); setState('ok') } else { setAllowanceUsed(result.allowanceUsed === true); setResting(result.resting === true); setState('error') }
+      if (result.ok) { setBeats(result.beats); setState('ok') } else { setAllowanceUsed(result.allowanceUsed === true); setResting(result.resting === true); setGuest(result.guest === true); setState('error') }
     })
   }, [request, readToken, own])
   useEffect(() => { if (!beats) load() }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -114,7 +123,8 @@ export function LabChapterNotesSheet({ request: asked, title, onClose, onChat, o
                 <span className="lab-catch-up-dot" aria-hidden="true" />
                 {allowanceUsed && <LabBalanceEmptyLine onTopUp={onTopUp} testId="lab-chapter-notes-balance" />}
                 {resting && <p className="lab-catch-up-balance" data-testid="lab-chapter-notes-resting">{LAB_COPY.aiResting}</p>}
-                <button type="button" className="lab-catch-up-retry" data-testid="lab-chapter-notes-retry" onClick={load}>Retry</button>
+                {guest && <LabGuestAiUsedUpLine testId="lab-chapter-notes-guest" />}
+                <button type="button" className="lab-catch-up-retry" data-testid="lab-chapter-notes-retry" onClick={load}>{t('card.retry')}</button>
               </li>
             ) : [0, 1, 2].map(index => (
               <li key={index} className="lab-catch-up-entry" data-state="loading">
@@ -122,31 +132,32 @@ export function LabChapterNotesSheet({ request: asked, title, onClose, onChat, o
                 <span className="lab-catch-up-placeholder" aria-hidden="true"><i /><i /><i /></span>
               </li>
             ))}
-            {request.kind === 'sofar' && <li className="lab-catch-up-here"><span className="lab-catch-up-dot" aria-hidden="true" />You are here</li>}
+            {request.kind === 'sofar' && <li className="lab-catch-up-here"><span className="lab-catch-up-dot" aria-hidden="true" />{t('card.youAreHere')}</li>}
           </ol>
           {thread}
         </div>
   )
   const foot = follow ? <div className="lab-catch-up-foot is-follow">{follow(state === 'ok' ? beats : null)}</div> : (
         <div className="lab-catch-up-foot lab-chapter-notes-foot">
-          <button type="button" className="lab-chapter-notes-tool" data-testid="lab-chapter-notes-chat" aria-label="Chat" onClick={() => onChat(title, beats)}><RowIcon id="chat" /></button>
-          <button type="button" className="lab-chapter-notes-tool" data-testid="lab-chapter-notes-talk" aria-label="Talk" onClick={() => onTalk(title, beats)}><RowIcon id="talk" /></button>
+          <button type="button" className="lab-chapter-notes-tool" data-testid="lab-chapter-notes-chat" aria-label={t('menu.chat')} onClick={() => onChat(title, beats)}><RowIcon id="chat" /></button>
+          {/* Free reading mode offers no Talk (freeMode.ts). */}
+          {!FREE_MODE && <button type="button" className="lab-chapter-notes-tool" data-testid="lab-chapter-notes-talk" aria-label={t('menu.talk')} onClick={() => onTalk(title, beats)}><RowIcon id="talk" /></button>}
           {state === 'ok' && beats && (
-            <button type="button" className="lab-chapter-notes-tool" data-testid="lab-chapter-notes-copy" aria-label={copied ? 'Copied' : 'Copy'} onClick={copy}>
+            <button type="button" className="lab-chapter-notes-tool" data-testid="lab-chapter-notes-copy" aria-label={t(copied ? 'card.copied' : 'card.copy')} onClick={copy}>
               {copied ? <span aria-hidden="true">✓</span> : <CopyIcon />}
             </button>
           )}
         </div>
   )
   if (embedded) return <>{timeline}{follow?.(state === 'ok' ? beats : null)}</>
-  if (card) return <LabPhoneCard label={title} kind={`chapter-notes-${request.kind}`} onClose={onClose} foot={follow?.(state === 'ok' ? beats : null)}>{timeline}</LabPhoneCard>
+  if (card) return <LabPhoneCard label={shownTitle} kind={`chapter-notes-${request.kind}`} onClose={onClose} foot={follow?.(state === 'ok' ? beats : null)}>{timeline}</LabPhoneCard>
   return (
     <div className="lab-v2-sheet-layer lab-catch-up-layer" data-testid="lab-chapter-notes-layer">
-      <button type="button" className="lab-super-scrim" aria-label="Close" onClick={onClose} />
-      <section ref={windowRef} className="lab-v2-sheet lab-catch-up" data-testid="lab-chapter-notes" data-kind={request.kind} data-state={state} aria-label={title}>
+      <button type="button" className="lab-super-scrim" aria-label={t('sheet.close')} onClick={onClose} />
+      <section ref={windowRef} className="lab-v2-sheet lab-catch-up" data-testid="lab-chapter-notes" data-kind={request.kind} data-state={state} aria-label={shownTitle}>
         <div className="lab-v2-head is-titled" data-reader-window-handle>
-          <h2 className="lab-v2-title">{title}</h2>
-          <button type="button" className="lab-v2-dismiss" data-testid="lab-chapter-notes-close" aria-label="Close" onClick={onClose}>×</button>
+          <h2 className="lab-v2-title">{shownTitle}</h2>
+          <button type="button" className="lab-v2-dismiss" data-testid="lab-chapter-notes-close" aria-label={t('sheet.close')} onClick={onClose}>×</button>
         </div>
         {timeline}
         {foot}

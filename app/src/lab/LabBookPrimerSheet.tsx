@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useReaderWindow } from './useReaderWindow'
 import { LabPhoneCard } from './marginPhone/LabPhoneCard'
 import './labCatchUp.css'
+import type { LanguageCode } from '../i18n/languages'
+import { useReaderText } from '../i18n/useReaderCopy'
 
 /** The whole book's Primer, from the book's start actions (Anders, 9 Nov 2026). */
 export const BOOK_PRIMER_TITLE = 'Primer'
@@ -9,6 +11,8 @@ export const BOOK_PRIMER_TITLE = 'Primer'
 /**
  * A Tinct book's introduction as the library shows it (`/lab/library_2/primer-data/<id>.en.json`, authored and
  * reviewed per book, no AI): its opening, how the book unfolds, and its people. Static: costs nothing to open.
+ * A reader whose answers are in Danish (Danish step 1) gets the book's `<id>.da.json` instead, the English one
+ * where a book has none.
  */
 export interface BookPrimerData {
   opening: string
@@ -16,8 +20,8 @@ export interface BookPrimerData {
   people: Array<{ name: string; role?: string }>
 }
 
-export function bookPrimerUrl(bookId: string): string {
-  return `/lab/library_2/primer-data/${encodeURIComponent(bookId)}.en.json`
+export function bookPrimerUrl(bookId: string, language: LanguageCode = 'en'): string {
+  return `/lab/library_2/primer-data/${encodeURIComponent(bookId)}.${language}.json`
 }
 
 const memory = new Map<string, BookPrimerData | null>()
@@ -35,15 +39,20 @@ export function parseBookPrimer(raw: unknown): BookPrimerData | null {
   }
 }
 
-export async function loadBookPrimer(bookId: string, fetchImpl: typeof fetch = fetch): Promise<BookPrimerData | null> {
-  if (memory.has(bookId)) return memory.get(bookId) ?? null
+const memoryKey = (bookId: string, language: LanguageCode) => language === 'en' ? bookId : `${language}:${bookId}`
+
+/** The book's primer in `language`; in English where the book has none in it. */
+export async function loadBookPrimer(bookId: string, fetchImpl: typeof fetch = fetch, language: LanguageCode = 'en'): Promise<BookPrimerData | null> {
+  const key = memoryKey(bookId, language)
+  if (memory.has(key)) return memory.get(key) ?? null
   try {
-    const response = await fetchImpl(bookPrimerUrl(bookId))
+    const response = await fetchImpl(bookPrimerUrl(bookId, language))
     const data = response.ok ? parseBookPrimer(await response.json()) : null
-    memory.set(bookId, data)
+    if (!data && language !== 'en') return loadBookPrimer(bookId, fetchImpl)
+    memory.set(key, data)
     return data
   } catch {
-    return null
+    return language !== 'en' ? loadBookPrimer(bookId, fetchImpl) : null
   }
 }
 
@@ -63,9 +72,11 @@ export function bookPrimerText(title: string, data: BookPrimerData): string {
   return [`${title}`, data.opening, ...data.structure.map(row => `${row.title}: ${row.text}`)].join('\n\n')
 }
 
-export function LabBookPrimerSheet({ bookId, bookTitle, card, embedded = false, onClose, follow, thread, onReady }: {
+export function LabBookPrimerSheet({ bookId, bookTitle, language = 'en', card, embedded = false, onClose, follow, thread, onReady }: {
   bookId: string
   bookTitle: string
+  /** The reader's answer language (the Sprog resolved against the edition): which primer file is read. */
+  language?: LanguageCode
   /** The phone: shown as the bottom card with this label. */
   card?: { label: string }
   embedded?: boolean
@@ -74,13 +85,14 @@ export function LabBookPrimerSheet({ bookId, bookTitle, card, embedded = false, 
   thread?: ReactNode
   onReady?: (text: string) => void
 }) {
-  const [data, setData] = useState<BookPrimerData | null | undefined>(() => memory.get(bookId))
+  const t = useReaderText()
+  const [data, setData] = useState<BookPrimerData | null | undefined>(() => memory.get(memoryKey(bookId, language)))
   const windowRef = useReaderWindow<HTMLElement>('catchup', !card && !embedded)
   useEffect(() => {
     let live = true
-    void loadBookPrimer(bookId).then(result => { if (live) setData(result) })
+    void loadBookPrimer(bookId, fetch, language).then(result => { if (live) setData(result) })
     return () => { live = false }
-  }, [bookId])
+  }, [bookId, language])
   useEffect(() => {
     if (embedded || card) return
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); onClose() } }
@@ -93,14 +105,14 @@ export function LabBookPrimerSheet({ bookId, bookTitle, card, embedded = false, 
   const body = (
     <div className="lab-v2-sheet-body lab-book-primer" data-testid="lab-book-primer-body">
       {data === undefined ? <span className="lab-catch-up-placeholder" aria-hidden="true"><i /><i /><i /></span>
-        : data === null ? <p className="lab-book-primer-none">This book has no primer yet.</p>
+        : data === null ? <p className="lab-book-primer-none">{t('card.noPrimer')}</p>
           : <>
             <p className="lab-book-primer-opening">{data.opening}</p>
             {data.structure.length > 0 && <ol className="lab-book-primer-parts">
               {data.structure.map(row => <li key={row.title}><h3>{row.title}</h3><p>{row.text}</p></li>)}
             </ol>}
             {data.people.length > 0 && <>
-              <h3 className="lab-book-primer-head">People</h3>
+              <h3 className="lab-book-primer-head">{t('card.people')}</h3>
               <ul className="lab-book-primer-people">
                 {data.people.map(person => <li key={person.name}><strong>{person.name}</strong>{person.role ? ` · ${person.role}` : ''}</li>)}
               </ul>
@@ -113,11 +125,11 @@ export function LabBookPrimerSheet({ bookId, bookTitle, card, embedded = false, 
   if (card) return <LabPhoneCard label={card.label} kind="book-primer" onClose={onClose} foot={follow?.(shown)} testId="lab-phone-card">{body}</LabPhoneCard>
   return (
     <div className="lab-v2-sheet-layer lab-catch-up-layer" data-testid="lab-book-primer-layer">
-      <button type="button" className="lab-super-scrim" aria-label="Close" onClick={onClose} />
-      <section ref={windowRef} className="lab-v2-sheet lab-catch-up" data-testid="lab-book-primer" aria-label={`${BOOK_PRIMER_TITLE} · ${bookTitle}`}>
+      <button type="button" className="lab-super-scrim" aria-label={t('sheet.close')} onClick={onClose} />
+      <section ref={windowRef} className="lab-v2-sheet lab-catch-up" data-testid="lab-book-primer" aria-label={`${t('card.primer')} · ${bookTitle}`}>
         <div className="lab-v2-head is-titled" data-reader-window-handle>
-          <h2 className="lab-v2-title">{BOOK_PRIMER_TITLE}</h2>
-          <button type="button" className="lab-v2-dismiss" aria-label="Close" onClick={onClose}>×</button>
+          <h2 className="lab-v2-title">{t('card.primer')}</h2>
+          <button type="button" className="lab-v2-dismiss" aria-label={t('sheet.close')} onClick={onClose}>×</button>
         </div>
         {body}
         {follow && <div className="lab-catch-up-foot is-follow">{follow(shown)}</div>}

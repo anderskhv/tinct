@@ -25,10 +25,14 @@ export type FunnelEventName =
   | 'member_ai_use' | 'checkout_started' | 'checkout_completed'
   | 'share_sheet_opened' | 'share_created' | 'share_completed' | 'share_link_opened' | 'share_link_signup'
   | 'book_intro_viewed' | 'audio_failed' | 'audio_slow_start' | 'talk_failed'
+  // A signed-out reader's five minutes of listening a day (lab/useLabListenTrial.ts): started, and used up.
+  | 'listen_trial_started' | 'listen_trial_ended'
   // Social (ship 3): sent by the Friends page, a profile page and the reader.
   | 'leaderboard_opened' | 'profile_viewed' | 'reading_card_shared'
   // The library's picture tap that opened nothing (11 Oct 2026): what the open path saw, booleans only.
   | 'cards_open_failed' | 'cards_open_stuck'
+  // The save-your-place box for signed-out readers (lab/labSavePlace.ts): seen, and its link followed.
+  | 'save_place_prompt_shown' | 'save_place_prompt_clicked'
 
 type Wire = FunnelEventName | 'pageview' | 'page_duration'
 type Props = Record<string, string | number | boolean | null | undefined>
@@ -259,5 +263,18 @@ export function funnel(surface: 'library' | 'reader' | 'sign-in' = 'reader'): Re
 }
 
 /** Fire and forget helpers for call sites. */
+/** signup_completed carries how sign-in began (`method`) and what opened the sheet (`entry`: save_place, listen, general). */
 export function trackFunnel(name: FunnelEventName, props?: Props): void { if (!withholdAnalytics(props)) funnel().track(name, props) }
 export function trackFunnelOnce(name: FunnelEventName, props?: Props, scope?: string): void { if (!withholdAnalytics([props, scope])) funnel().trackOnce(name, props, scope) }
+/**
+ * For an event on a link that leaves the page (the save-your-place box's link to /sign-in): queued and sent at once
+ * with everything queued before it, in the click, before the navigation starts. The send is sendBeacon (keepalive
+ * fetch when signed in), which the browser completes after the page is gone, and it never waits, so the navigation is
+ * not delayed. Left to the 4-second timer the event depended on pagehide to be sent at all.
+ */
+export function trackFunnelNow(name: FunnelEventName, props?: Props): void {
+  if (withholdAnalytics(props)) return
+  const instance = funnel()
+  instance.track(name, props)
+  instance.flush()
+}

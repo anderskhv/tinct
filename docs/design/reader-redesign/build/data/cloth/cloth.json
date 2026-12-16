@@ -1,0 +1,776 @@
+{
+ "books": {
+  "a-little-princess": {
+   "bottom": "#152139",
+   "how": "edge",
+   "source": "#17233d",
+   "top": "#1c2a4a"
+  },
+  "adventures-of-sherlock-holmes": {
+   "bottom": "#2c2821",
+   "how": "edge",
+   "source": "#2a2720",
+   "top": "#39342a"
+  },
+  "alice-in-wonderland": {
+   "bottom": "#483f2d",
+   "how": "dominant dark tone",
+   "source": "#7a6a4c",
+   "top": "#564b36"
+  },
+  "anna-karenina": {
+   "bottom": "#391425",
+   "how": "edge",
+   "source": "#3d1527",
+   "top": "#4a1a30"
+  },
+  "antigone": {
+   "bottom": "#1a3325",
+   "how": "edge",
+   "source": "#183023",
+   "top": "#214231"
+  },
+  "antony-and-cleopatra": {
+   "bottom": "#382c22",
+   "how": "edge",
+   "source": "#3b2e24",
+   "top": "#47372a"
+  },
+  "apology": {
+   "bottom": "#523d22",
+   "how": "dominant dark tone",
+   "source": "#564024",
+   "top": "#624929"
+  },
+  "arabian-nights": {
+   "bottom": "#4b2d2a",
+   "how": "edge",
+   "source": "#543230",
+   "top": "#593533"
+  },
+  "aristotle-politics": {
+   "bottom": "#4c3d2a",
+   "how": "dominant dark tone",
+   "source": "#6c573c",
+   "top": "#5a4932"
+  },
+  "around-the-world-80-days": {
+   "bottom": "#342d19",
+   "how": "dominant dark tone",
+   "source": "#2f2917",
+   "top": "#433b20"
+  },
+  "as-you-like-it": {
+   "bottom": "#464026",
+   "how": "dominant dark tone",
+   "source": "#494328",
+   "top": "#554e2e"
+  },
+  "bacchae": {
+   "bottom": "#33291a",
+   "how": "dominant dark tone",
+   "source": "#292115",
+   "top": "#423622"
+  },
+  "beautiful-stories-from-shakespeare": {
+   "bottom": "#312b1b",
+   "how": "dominant dark tone",
+   "source": "#312b1b",
+   "top": "#403824"
+  },
+  "beowulf": {
+   "bottom": "#542f22",
+   "how": "edge",
+   "source": "#683b2a",
+   "top": "#643928"
+  },
+  "beyond-good-and-evil": {
+   "bottom": "#4b3c2b",
+   "how": "dominant dark tone",
+   "source": "#6a553d",
+   "top": "#594733"
+  },
+  "bible": {
+   "bottom": "#431616",
+   "how": "edge",
+   "source": "#471718",
+   "top": "#541c1c"
+  },
+  "bold-conjectures-volume-1": {
+   "bottom": "#58501d",
+   "how": "dominant dark tone",
+   "source": "#857512",
+   "top": "#695f23"
+  },
+  "bold-conjectures-volume-2": {
+   "bottom": "#162a41",
+   "how": "edge",
+   "source": "#0e2c4e",
+   "top": "#1c3653"
+  },
+  "brothers-karamazov": {
+   "bottom": "#2a1739",
+   "how": "edge",
+   "source": "#2d183d",
+   "top": "#371d49"
+  },
+  "candide": {
+   "bottom": "#3a301e",
+   "how": "edge",
+   "source": "#3d331f",
+   "top": "#493d25"
+  },
+  "comedy-of-errors": {
+   "bottom": "#41351f",
+   "how": "dominant dark tone",
+   "source": "#453820",
+   "top": "#514226"
+  },
+  "communist-manifesto": {
+   "bottom": "#30241c",
+   "how": "dominant dark tone",
+   "source": "#251c16",
+   "top": "#3f2f25"
+  },
+  "confessions": {
+   "bottom": "#332b19",
+   "how": "dominant dark tone",
+   "source": "#2a2315",
+   "top": "#433821"
+  },
+  "coriolanus": {
+   "bottom": "#2a1739",
+   "how": "edge",
+   "source": "#2d183d",
+   "top": "#371d49"
+  },
+  "crime-and-punishment": {
+   "bottom": "#322b1b",
+   "how": "dominant dark tone",
+   "source": "#2a2417",
+   "top": "#413823"
+  },
+  "crito": {
+   "bottom": "#3a3124",
+   "how": "dominant dark tone",
+   "source": "#3d3326",
+   "top": "#483d2d"
+  },
+  "cymbeline": {
+   "bottom": "#463035",
+   "how": "edge",
+   "source": "#67464f",
+   "top": "#533940"
+  },
+  "democracy-in-america": {
+   "bottom": "#21232c",
+   "how": "dominant dark tone",
+   "source": "#1b1c1e",
+   "top": "#2a2d39"
+  },
+  "descartes-meditations": {
+   "bottom": "#342918",
+   "how": "dominant dark tone",
+   "source": "#292013",
+   "top": "#443520"
+  },
+  "discourse-on-inequality": {
+   "bottom": "#443d27",
+   "how": "dominant dark tone",
+   "source": "#474029",
+   "top": "#524a30"
+  },
+  "divine-comedy": {
+   "bottom": "#4e4028",
+   "how": "dominant dark tone",
+   "source": "#604f31",
+   "top": "#5d4d2f"
+  },
+  "don-quixote": {
+   "bottom": "#431616",
+   "how": "edge",
+   "source": "#471718",
+   "top": "#541c1c"
+  },
+  "essays-montaigne": {
+   "bottom": "#3e2e19",
+   "how": "dominant dark tone",
+   "source": "#42311b",
+   "top": "#4f3a20"
+  },
+  "faust-part-1": {
+   "bottom": "#554620",
+   "how": "edge",
+   "source": "#6d5a29",
+   "top": "#665426"
+  },
+  "fear-and-trembling": {
+   "bottom": "#4a3b26",
+   "how": "dominant dark tone",
+   "source": "#4d3e28",
+   "top": "#59472e"
+  },
+  "federalist-papers": {
+   "bottom": "#43331f",
+   "how": "dominant dark tone",
+   "source": "#463521",
+   "top": "#523e27"
+  },
+  "frankenstein": {
+   "bottom": "#304542",
+   "how": "dominant dark tone",
+   "source": "#557c77",
+   "top": "#39534f"
+  },
+  "frederick-douglass": {
+   "bottom": "#483720",
+   "how": "dominant dark tone",
+   "source": "#4b3a21",
+   "top": "#574327"
+  },
+  "genealogy-of-morals": {
+   "bottom": "#133539",
+   "how": "edge",
+   "source": "#0e2e32",
+   "top": "#19454b"
+  },
+  "gilgamesh": {
+   "bottom": "#302c1c",
+   "how": "dominant dark tone",
+   "source": "#252216",
+   "top": "#3f3925"
+  },
+  "great-expectations": {
+   "bottom": "#30281c",
+   "how": "dominant dark tone",
+   "source": "#292218",
+   "top": "#3f3424"
+  },
+  "grimms-fairy-tales": {
+   "bottom": "#391426",
+   "how": "edge",
+   "source": "#3b1527",
+   "top": "#4a1a31"
+  },
+  "hamlet": {
+   "bottom": "#3e3221",
+   "how": "dominant dark tone",
+   "source": "#413523",
+   "top": "#4d3f29"
+  },
+  "heart-of-darkness": {
+   "bottom": "#212c22",
+   "how": "dominant dark tone",
+   "source": "#1b221b",
+   "top": "#2a392c"
+  },
+  "henry-iv-part-1": {
+   "bottom": "#133539",
+   "how": "edge",
+   "source": "#0e2e32",
+   "top": "#19454b"
+  },
+  "henry-iv-part-2": {
+   "bottom": "#382415",
+   "how": "dominant dark tone",
+   "source": "#291a0f",
+   "top": "#492e1b"
+  },
+  "henry-v": {
+   "bottom": "#2f261e",
+   "how": "dominant dark tone",
+   "source": "#241d17",
+   "top": "#3c3227"
+  },
+  "hume-enquiry": {
+   "bottom": "#3a4524",
+   "how": "dominant dark tone",
+   "source": "#3c4826",
+   "top": "#46542c"
+  },
+  "iliad": {
+   "bottom": "#47331c",
+   "how": "dominant dark tone",
+   "source": "#4a351e",
+   "top": "#573e23"
+  },
+  "iliad-for-boys-and-girls": {
+   "bottom": "#352517",
+   "how": "dominant dark tone",
+   "source": "#2b1e13",
+   "top": "#45301e"
+  },
+  "imitation-of-christ": {
+   "bottom": "#484029",
+   "how": "dominant dark tone",
+   "source": "#4c432b",
+   "top": "#574d32"
+  },
+  "ivan-ilyich": {
+   "bottom": "#242c21",
+   "how": "edge",
+   "source": "#1b1d1a",
+   "top": "#2f392a"
+  },
+  "jane-eyre": {
+   "bottom": "#392e24",
+   "how": "dominant dark tone",
+   "source": "#3c3126",
+   "top": "#47392d"
+  },
+  "jekyll-and-hyde": {
+   "bottom": "#2f291d",
+   "how": "dominant dark tone",
+   "source": "#252017",
+   "top": "#3d3526"
+  },
+  "jerusalem": {
+   "bottom": "#202345",
+   "how": "edge",
+   "source": "#222548",
+   "top": "#272b54"
+  },
+  "julius-caesar": {
+   "bottom": "#342d23",
+   "how": "edge",
+   "source": "#372f25",
+   "top": "#42392d"
+  },
+  "jungle-book": {
+   "bottom": "#2f301d",
+   "how": "edge",
+   "source": "#242516",
+   "top": "#3d3e25"
+  },
+  "kant-groundwork": {
+   "bottom": "#21232c",
+   "how": "edge",
+   "source": "#1e2026",
+   "top": "#2a2d39"
+  },
+  "king-lear": {
+   "bottom": "#312c24",
+   "how": "dominant dark tone",
+   "source": "#322f28",
+   "top": "#3e382e"
+  },
+  "leviathan": {
+   "bottom": "#48412d",
+   "how": "dominant dark tone",
+   "source": "#4f4731",
+   "top": "#564e36"
+  },
+  "lords-of-the-cosmos": {
+   "bottom": "#462f3b",
+   "how": "dominant dark tone",
+   "source": "#754e62",
+   "top": "#543847"
+  },
+  "macbeth": {
+   "bottom": "#2c2a21",
+   "how": "edge",
+   "source": "#292926",
+   "top": "#39372a"
+  },
+  "magna-carta": {
+   "bottom": "#33251a",
+   "how": "dominant dark tone",
+   "source": "#261b13",
+   "top": "#423021"
+  },
+  "master-and-margarita": {
+   "bottom": "#503125",
+   "how": "edge",
+   "source": "#6b4232",
+   "top": "#603b2c"
+  },
+  "measure-for-measure": {
+   "bottom": "#322b1a",
+   "how": "edge",
+   "source": "#2f2919",
+   "top": "#413822"
+  },
+  "medea": {
+   "bottom": "#431616",
+   "how": "edge",
+   "source": "#471718",
+   "top": "#541c1c"
+  },
+  "meditations": {
+   "bottom": "#31281b",
+   "how": "edge",
+   "source": "#1e1911",
+   "top": "#403423"
+  },
+  "merchant-of-venice": {
+   "bottom": "#392014",
+   "how": "dominant dark tone",
+   "source": "#2b190f",
+   "top": "#4a2a1a"
+  },
+  "merry-adventures-of-robin-hood": {
+   "bottom": "#1a3325",
+   "how": "edge",
+   "source": "#183023",
+   "top": "#214231"
+  },
+  "merry-wives-of-windsor": {
+   "bottom": "#372d16",
+   "how": "dominant dark tone",
+   "source": "#292210",
+   "top": "#473a1d"
+  },
+  "middlemarch": {
+   "bottom": "#322a1a",
+   "how": "dominant dark tone",
+   "source": "#282215",
+   "top": "#413722"
+  },
+  "midsummer": {
+   "bottom": "#514825",
+   "how": "edge",
+   "source": "#706433",
+   "top": "#61562c"
+  },
+  "moby-dick": {
+   "bottom": "#212c21",
+   "how": "dominant dark tone",
+   "source": "#1d201d",
+   "top": "#2b392a"
+  },
+  "much-ado-about-nothing": {
+   "bottom": "#1a3325",
+   "how": "edge",
+   "source": "#183023",
+   "top": "#214231"
+  },
+  "nicomachean-ethics": {
+   "bottom": "#373023",
+   "how": "edge",
+   "source": "#3a3325",
+   "top": "#453c2c"
+  },
+  "niels-lyhne": {
+   "bottom": "#413e28",
+   "how": "dominant dark tone",
+   "source": "#44412a",
+   "top": "#504c30"
+  },
+  "notes-from-underground": {
+   "bottom": "#32291a",
+   "how": "dominant dark tone",
+   "source": "#261f14",
+   "top": "#413622"
+  },
+  "odyssey": {
+   "bottom": "#3c322c",
+   "how": "edge",
+   "source": "#3a3533",
+   "top": "#493c36"
+  },
+  "odyssey-for-boys-and-girls": {
+   "bottom": "#322a1a",
+   "how": "dominant dark tone",
+   "source": "#272114",
+   "top": "#413722"
+  },
+  "oedipus-at-colonus": {
+   "bottom": "#4a412b",
+   "how": "dominant dark tone",
+   "source": "#605438",
+   "top": "#584e34"
+  },
+  "oedipus-rex": {
+   "bottom": "#4e3d27",
+   "how": "dominant dark tone",
+   "source": "#705738",
+   "top": "#5e492f"
+  },
+  "on-liberty": {
+   "bottom": "#332a1a",
+   "how": "dominant dark tone",
+   "source": "#251f12",
+   "top": "#423721"
+  },
+  "oresteia": {
+   "bottom": "#583b1d",
+   "how": "edge",
+   "source": "#764c23",
+   "top": "#694623"
+  },
+  "othello": {
+   "bottom": "#493420",
+   "how": "dominant dark tone",
+   "source": "#4c3721",
+   "top": "#594027"
+  },
+  "paradise-lost": {
+   "bottom": "#323040",
+   "how": "dominant dark tone",
+   "source": "#353342",
+   "top": "#3c394d"
+  },
+  "peloponnesian-war": {
+   "bottom": "#391425",
+   "how": "edge",
+   "source": "#3c1527",
+   "top": "#4a1a30"
+  },
+  "phaedo": {
+   "bottom": "#31281b",
+   "how": "edge",
+   "source": "#261e15",
+   "top": "#403423"
+  },
+  "phaedrus": {
+   "bottom": "#1a3325",
+   "how": "edge",
+   "source": "#183023",
+   "top": "#214231"
+  },
+  "pinocchio": {
+   "bottom": "#58361d",
+   "how": "dominant dark tone",
+   "source": "#71401e",
+   "top": "#694023"
+  },
+  "poetics": {
+   "bottom": "#44372a",
+   "how": "dominant dark tone",
+   "source": "#48392b",
+   "top": "#534232"
+  },
+  "pride-and-prejudice": {
+   "bottom": "#4e4a27",
+   "how": "dominant dark tone",
+   "source": "#6a6535",
+   "top": "#5e592f"
+  },
+  "richard-ii": {
+   "bottom": "#31291b",
+   "how": "dominant dark tone",
+   "source": "#221d13",
+   "top": "#403523"
+  },
+  "richard-iii": {
+   "bottom": "#30291f",
+   "how": "dominant dark tone",
+   "source": "#332c21",
+   "top": "#3e3528"
+  },
+  "romeo-and-juliet": {
+   "bottom": "#2b2c21",
+   "how": "dominant dark tone",
+   "source": "#1d1d17",
+   "top": "#38392a"
+  },
+  "second-treatise": {
+   "bottom": "#4c452a",
+   "how": "dominant dark tone",
+   "source": "#615936",
+   "top": "#5a5332"
+  },
+  "sense-and-sensibility": {
+   "bottom": "#4c4a29",
+   "how": "dominant dark tone",
+   "source": "#504e2b",
+   "top": "#5b5931"
+  },
+  "social-contract": {
+   "bottom": "#2d2d20",
+   "how": "edge",
+   "source": "#2b2b1f",
+   "top": "#3a3a29"
+  },
+  "sonnets": {
+   "bottom": "#384332",
+   "how": "edge",
+   "source": "#3e433b",
+   "top": "#43513c"
+  },
+  "story-of-king-arthur-and-his-knights": {
+   "bottom": "#383123",
+   "how": "dominant dark tone",
+   "source": "#3b3325",
+   "top": "#463d2b"
+  },
+  "symposium": {
+   "bottom": "#362517",
+   "how": "dominant dark tone",
+   "source": "#2e2014",
+   "top": "#46301e"
+  },
+  "taming-of-the-shrew": {
+   "bottom": "#4b3a22",
+   "how": "dominant dark tone",
+   "source": "#4e3d23",
+   "top": "#5b4629"
+  },
+  "the-aeneid": {
+   "bottom": "#391425",
+   "how": "edge",
+   "source": "#3d1527",
+   "top": "#4a1a30"
+  },
+  "the-art-of-war": {
+   "bottom": "#431616",
+   "how": "edge",
+   "source": "#471718",
+   "top": "#541c1c"
+  },
+  "the-awakening": {
+   "bottom": "#2c4149",
+   "how": "dominant dark tone",
+   "source": "#517685",
+   "top": "#354d57"
+  },
+  "the-farthest-reaches": {
+   "bottom": "#1d4058",
+   "how": "dominant dark tone",
+   "source": "#0185e1",
+   "top": "#234c69"
+  },
+  "the-histories": {
+   "bottom": "#352d26",
+   "how": "edge",
+   "source": "#383028",
+   "top": "#433930"
+  },
+  "the-manual": {
+   "bottom": "#3f392e",
+   "how": "edge",
+   "source": "#3d3a35",
+   "top": "#4c4538"
+  },
+  "the-prince": {
+   "bottom": "#49311d",
+   "how": "dominant dark tone",
+   "source": "#4d341e",
+   "top": "#5a3c23"
+  },
+  "the-republic": {
+   "bottom": "#2f281e",
+   "how": "dominant dark tone",
+   "source": "#221d16",
+   "top": "#3d3427"
+  },
+  "the-secret-garden": {
+   "bottom": "#423c23",
+   "how": "dominant dark tone",
+   "source": "#453f24",
+   "top": "#514a2b"
+  },
+  "the-sovereign-child": {
+   "bottom": "#1d4858",
+   "how": "dominant dark tone",
+   "source": "#0198d3",
+   "top": "#235669"
+  },
+  "the-tempest": {
+   "bottom": "#391425",
+   "how": "edge",
+   "source": "#3d1527",
+   "top": "#4a1a30"
+  },
+  "to-the-lighthouse": {
+   "bottom": "#4b402b",
+   "how": "dominant dark tone",
+   "source": "#5f5036",
+   "top": "#594c33"
+  },
+  "treasure-island": {
+   "bottom": "#382b1f",
+   "how": "dominant dark tone",
+   "source": "#3b2e21",
+   "top": "#463727"
+  },
+  "twelfth-night": {
+   "bottom": "#3d391c",
+   "how": "dominant dark tone",
+   "source": "#403c1e",
+   "top": "#4c4723"
+  },
+  "two-gentlemen-of-verona": {
+   "bottom": "#4d4028",
+   "how": "dominant dark tone",
+   "source": "#57472d",
+   "top": "#5d4c30"
+  },
+  "ulysses": {
+   "bottom": "#49402c",
+   "how": "dominant dark tone",
+   "source": "#564c35",
+   "top": "#574d35"
+  },
+  "us-founding-documents": {
+   "bottom": "#32281a",
+   "how": "edge",
+   "source": "#31271a",
+   "top": "#413322"
+  },
+  "utilitarianism": {
+   "bottom": "#2b2c21",
+   "how": "edge",
+   "source": "#24251d",
+   "top": "#38392a"
+  },
+  "vindication-rights-of-woman": {
+   "bottom": "#362817",
+   "how": "edge",
+   "source": "#281e11",
+   "top": "#46341d"
+  },
+  "walden": {
+   "bottom": "#2a1739",
+   "how": "edge",
+   "source": "#2d183d",
+   "top": "#371d49"
+  },
+  "war-and-peace": {
+   "bottom": "#423522",
+   "how": "dominant dark tone",
+   "source": "#453824",
+   "top": "#51422a"
+  },
+  "wealth-of-nations": {
+   "bottom": "#4f4026",
+   "how": "dominant dark tone",
+   "source": "#645130",
+   "top": "#5f4d2e"
+  },
+  "werther": {
+   "bottom": "#504225",
+   "how": "dominant dark tone",
+   "source": "#5e4d2c",
+   "top": "#604e2d"
+  },
+  "wind-in-the-willows": {
+   "bottom": "#554320",
+   "how": "dominant dark tone",
+   "source": "#5a4722",
+   "top": "#655027"
+  },
+  "winters-tale": {
+   "bottom": "#4c3f29",
+   "how": "dominant dark tone",
+   "source": "#52442c",
+   "top": "#5b4b31"
+  },
+  "wonder-book-and-tanglewood-tales": {
+   "bottom": "#473f2e",
+   "how": "dominant dark tone",
+   "source": "#7c6e51",
+   "top": "#554c37"
+  },
+  "wuthering-heights": {
+   "bottom": "#202345",
+   "how": "edge",
+   "source": "#222548",
+   "top": "#272b54"
+  }
+ },
+ "default": {
+  "bottom": "#2d271f",
+  "top": "#3b3329"
+ }
+}

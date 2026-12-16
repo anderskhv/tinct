@@ -1,3 +1,4 @@
+import { withSignInEntry, type SignInEntry } from './signInEntry'
 import { editionHold } from '../data/editionAvailability'
 import type { Edition, FontFamily, ProgressDisplay, ProgressMetric, ProgressScope } from '../types'
 import { BIBLE } from '../data/bookRegistry'
@@ -5,6 +6,8 @@ import { isEditionWithheld, migrateWithheldEdition } from '../data/withheldEditi
 import { LAB_COMPARE_EDITION_KEY, LAB_EDITION_KEY } from './labSource'
 import { resolveAudioEditionKey } from '../utils/audioEditionSelection'
 import { clampTalkSpeed } from './labTalkSpeed'
+import type { LanguageCode } from '../i18n/languages'
+import { readerNumber, readerText } from '../i18n/readerCopy'
 
 /** Lab library route. Full navigation, never /app or a book id. */
 export const LAB_LIBRARY_URL = '/library'
@@ -22,9 +25,12 @@ export function labLibraryIntroductionUrl(bookId: string, editionKey?: string, p
   new URLSearchParams(preview).forEach((value, name) => { if (!params.has(name)) params.set(name, value) })
   return `${LAB_LIBRARY_URL}?${params}`
 }
-/** Sign-in page URL. Pass the current reader path so the reader comes back to the same book after signing in. */
-export function labSignInUrl(returnTo: string = LAB_LIBRARY_URL): string {
-  return `/sign-in?returnTo=${encodeURIComponent(returnTo || LAB_LIBRARY_URL)}`
+/**
+ * Sign-in page URL. Pass the current reader path so the reader comes back to the same book after signing in,
+ * and `entry` when the sheet should say why it opened (signInEntry.ts: save_place from inside a book).
+ */
+export function labSignInUrl(returnTo: string = LAB_LIBRARY_URL, entry: SignInEntry = 'general'): string {
+  return withSignInEntry(`/sign-in?returnTo=${encodeURIComponent(returnTo || LAB_LIBRARY_URL)}`, entry)
 }
 /** Library defaults, for surfaces with no reader to return to. */
 export const LAB_SIGN_IN_URL = labSignInUrl()
@@ -228,7 +234,8 @@ export const DEFAULT_LAB_PREFS: LabPrefs = {
   audioFollowsPrimary: true,
   audioSpeed: 1,
   darkMode: false,
-  theme: 'system',
+  // Light for a reader who has not chosen (Anders, 30 Nov 2026; was System, which opened dark on a dark device).
+  theme: 'light',
   fontFamily: null,
   fontSize: LAB_PHONE_DEFAULT_FONT_SIZE,
   fontSizeExplicit: false,
@@ -316,6 +323,19 @@ export function labFontFamilyCss(family: LabFontFamily): string {
   if (family === 'literata') return "'Literata', 'EB Garamond', Georgia, serif"
   if (family === 'atkinson') return "'Atkinson Hyperlegible', 'IBM Plex Sans', system-ui, sans-serif"
   return "'EB Garamond', Georgia, 'Times New Roman', serif"
+}
+
+/**
+ * The reading face's vertical metrics in em (ascent and descent of its line box, and its capital height), measured
+ * with canvas in Chromium and WebKit. The new reader's drop cap is sized from them so that it spans its lines exactly:
+ * top on the first line's capital height, bottom on the last line's baseline (owner ruling 11 Dec 2026).
+ */
+export function labFontMetrics(family: LabFontFamily): { ascent: number; descent: number; cap: number } {
+  if (family === 'literata') return { ascent: 1.18, descent: 0.31, cap: 0.73 }
+  if (family === 'baskerville') return { ascent: 0.97, descent: 0.27, cap: 0.77 }
+  if (family === 'sourceserif') return { ascent: 1.04, descent: 0.34, cap: 0.68 }
+  if (family === 'atkinson') return { ascent: 0.95, descent: 0.29, cap: 0.68 }
+  return { ascent: 1.01, descent: 0.30, cap: 0.66 }
 }
 
 function isMetric(value: unknown): value is ProgressMetric {
@@ -831,9 +851,12 @@ export function labReaderProgressLabel(input: {
   heldTotalPages?: number | null
   /** Retained for callers that still pass it; the book page is measured, not word-summed. */
   chapterWordsRead?: number
+  /** The reader's interface language (i18n/readerCopy.ts foot.*); English by default. */
+  lang?: LanguageCode
 }): string {
+  const lang = input.lang ?? 'en'
   if (input.mode === 'chapter') {
-    return `${labPageNumber(input.currentPage)} / ${labPageNumber(input.totalPages)} of chapter \u00b7 ${input.chapterPercent}%`
+    return readerText(lang, 'foot.chapterPages', { page: readerNumber(lang, input.currentPage), total: readerNumber(lang, input.totalPages), percent: input.chapterPercent })
   }
   if (input.wordsPerPage == null) {
     // No full page to measure (a one-page chapter opened first): a page count
@@ -845,7 +868,7 @@ export function labReaderProgressLabel(input: {
       .reduce((total, chapter) => total + chapter.wordCount, 0)
     const chapterWords = at >= 0 ? weights[at].wordCount : 0
     const read = before + chapterWords * Math.max(1, input.currentPage) / Math.max(1, input.totalPages)
-    return `${clampPercent(read, totalWords)}% of book`
+    return readerText(lang, 'foot.bookPercent', { percent: clampPercent(read, totalWords) })
   }
   const estimate = labBookPageEstimate({
     currentPage: input.currentPage,
@@ -856,7 +879,7 @@ export function labReaderProgressLabel(input: {
     bookWordCount: input.bookWordCount,
     heldTotalPages: input.heldTotalPages,
   })
-  return `${labPageNumber(estimate.page)} / ${labPageNumber(estimate.totalPages)} of book \u00b7 ${estimate.percent}%`
+  return readerText(lang, 'foot.bookPages', { page: readerNumber(lang, estimate.page), total: readerNumber(lang, estimate.totalPages), percent: estimate.percent })
 }
 
 export function editionLabelFor(key: string, editions: Edition[]): string {

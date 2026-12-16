@@ -24,7 +24,8 @@ const SPECIFIERS = [
   /\bimport\s*\(\s*["']([^"'\n]+)["']\s*\)/g,
   /\bnew\s+URL\(\s*["']([^"'\n]+)["']\s*,\s*import\.meta\.url\s*\)/g,
 ]
-// Vite's dynamic-import preload list: paths relative to the site root.
+// Vite's dynamic-import preload list: paths relative to the site root on the web build (base '/': "assets/x.js"),
+// and relative to the importing module on the Android build (base './': "./x.js").
 const PRELOAD_LIST = /__vite__mapDeps=\(i,m=__vite__mapDeps,d=\(m\.f\|\|\(m\.f=\[([^\]]*)\]/g
 
 /** The dist paths (no leading slash) a module's source imports. */
@@ -36,7 +37,11 @@ function moduleReferences(relPath, source) {
   }
   for (const pattern of SPECIFIERS) for (const m of source.matchAll(pattern)) add(m[1], '/' + relPath)
   for (const m of source.matchAll(PRELOAD_LIST)) {
-    for (const item of m[1].matchAll(/["']([^"']+)["']/g)) add(item[1].startsWith('/') ? item[1] : '/' + item[1], '/')
+    for (const item of m[1].matchAll(/["']([^"']+)["']/g)) {
+      const spec = item[1]
+      if (/^\.\.?\//.test(spec)) add(spec, '/' + relPath)
+      else add(spec.startsWith('/') ? spec : '/' + spec, '/')
+    }
   }
   return [...found].sort()
 }
@@ -70,7 +75,11 @@ function servedModules(dist) {
 }
 
 /** Every problem in a built dist, as printable lines (empty when the bundle is sound). */
-function checkDist(dist, publicDir) {
+/**
+ * `{ cacheTags: false }` for the Android build (npm run build:android): its files ship inside the app, so the web
+ * build's ?v= cache tags are neither stamped nor needed there; every import must still exist.
+ */
+function checkDist(dist, publicDir, { cacheTags = true } = {}) {
   const lines = []
   const exists = rel => {
     const file = path.join(dist, rel)
@@ -79,6 +88,7 @@ function checkDist(dist, publicDir) {
   for (const { file, missing } of missingImports(servedModules(dist), exists)) {
     lines.push(`/${file} imports /${missing}, which is not in dist`)
   }
+  if (!cacheTags) return lines
   const { files, entries, stamp } = readDist(dist, publicDir)
   if (!entries.length) lines.push('no built entries found under dist/lab/')
   for (const { file, ref, tag, expected } of staleTags(files, entries, stamp)) {

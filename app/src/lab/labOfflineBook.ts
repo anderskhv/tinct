@@ -13,7 +13,9 @@
  */
 import { CHAPTER_SHARDED_EDITION_IDS } from '../data/editionShardRegistry'
 import { bookHasThreads } from '../data/threadsAvailability'
-import { editionShardManifestUrl, editionShardPath, editionShardUrl, editionWholeUrl } from '../data/editionUrls'
+import { EDITION_CONTENT_TAG, editionFileVersion, editionShardManifestUrl, editionShardUrl, editionWholeUrl } from '../data/editionUrls'
+import { loadEditionVersions, type EditionVersionMap } from '../data/editionVersions'
+import { manifestChapterFiles, type ChapterFileEntry } from '../data/chapterPacks'
 
 /** The service worker's edition/audio cache (CACHE_NAME in public/sw.js). */
 export const OFFLINE_EDITION_CACHE = 'tinct-offline-v3'
@@ -38,32 +40,41 @@ export function offlineEditionIsSharded(bookId: string, editionKey: string, shar
   return !shardWindowDisabled && SHARDED.has(`${bookId}-${editionKey}`)
 }
 
-/** The first request per edition: its manifest, or its one whole-book file. */
-export function offlineEditionEntry(bookId: string, editionKey: string, version: string, shardWindowDisabled = false): OfflineEditionEntry {
+/**
+ * The first request per edition: its manifest, or its one whole-book file,
+ * under the content tag the build's map gives it (editionVersions.ts), else
+ * the build version, exactly as the loaders ask.
+ */
+export function offlineEditionEntry(bookId: string, editionKey: string, version: string, shardWindowDisabled = false, versions: EditionVersionMap | null = null): OfflineEditionEntry {
   return offlineEditionIsSharded(bookId, editionKey, shardWindowDisabled)
-    ? { editionKey, manifestUrl: editionShardManifestUrl(bookId, editionKey, version) }
-    : { editionKey, wholeUrl: editionWholeUrl(bookId, editionKey, version) }
+    ? { editionKey, manifestUrl: editionShardManifestUrl(bookId, editionKey, version, versions) }
+    : { editionKey, wholeUrl: editionWholeUrl(bookId, editionKey, version, versions) }
 }
 
-/** Every chapter file a manifest names, as the loaders request it. */
+/** Every chapter file a manifest names (each pack once), as the loaders request it: under the tag the manifest records. */
 export function offlineChapterUrls(bookId: string, editionKey: string, version: string, manifest: unknown): string[] {
   const chapters = (manifest as { chapters?: unknown })?.chapters
   if (!Array.isArray(chapters)) return []
-  const urls: string[] = []
-  for (const entry of chapters as Array<{ number?: unknown; path?: unknown }>) {
-    if (typeof entry?.number !== 'number') continue
-    const path = typeof entry.path === 'string' && entry.path ? entry.path : editionShardPath(entry.number)
-    urls.push(editionShardUrl(bookId, editionKey, path, version))
-  }
-  return [...new Set(urls)]
+  return manifestChapterFiles(chapters as ChapterFileEntry[]).map(file => editionShardUrl(bookId, editionKey, file, version, manifest))
+}
+
+/**
+ * Cached files of a chapter-read edition that its current manifest no longer
+ * names: the per-chapter files a save before chapter packs left behind.
+ */
+export function staleOfflineChapterPaths(cachedPaths: Iterable<string>, bookId: string, editionKey: string, keptUrls: string[]): string[] {
+  const directory = `/data/editions-chapters/${bookId}-${editionKey}/`
+  const kept = new Set(keptUrls.map(url => new URL(url, 'https://tinct.app').pathname))
+  kept.add(`${directory}manifest.json`)
+  return [...new Set(cachedPaths)].filter(path => path.startsWith(directory) && !kept.has(path))
 }
 
 /** Book-level files the reader asks for beside the text: its cast, and verse lines for plays. */
-export function offlineBookExtraUrls(bookId: string, version: string, hasVerseLines: boolean): string[] {
-  const v = `?v=${encodeURIComponent(version)}`
+export function offlineBookExtraUrls(bookId: string, version: string, hasVerseLines: boolean, versions: EditionVersionMap | null = null): string[] {
+  const url = (name: string) => `/data/editions/${name}?v=${encodeURIComponent(editionFileVersion(versions, `editions/${name}`, version))}`
   return [
-    ...(bookHasThreads(bookId) ? [`/data/editions/${bookId}-threads.json${v}`] : []),
-    ...(hasVerseLines ? [`/data/editions/${bookId}-lines.json${v}`] : []),
+    ...(bookHasThreads(bookId) ? [url(`${bookId}-threads.json`)] : []),
+    ...(hasVerseLines ? [url(`${bookId}-lines.json`)] : []),
   ]
 }
 
@@ -165,8 +176,11 @@ async function cachedPaths(cache: Cache): Promise<Set<string>> {
 
 async function cacheOne(cache: Cache, paths: Set<string>, url: string, { anyVersion = false, low = false, signal }: CacheOneOptions = {}): Promise<Response | null> {
   if (signal?.aborted) throw new Error('stopped')
-  const path = new URL(url, location.href).pathname
+  const parsed = new URL(url, location.href)
+  const path = parsed.pathname
   const cachedSomeVersion = paths.has(path)
+  // A content tag names exactly one text: a copy under another tag is different text, never kept in its place.
+  if (EDITION_CONTENT_TAG.test(parsed.searchParams.get('v') || '')) anyVersion = false
   const existing = await cache.match(url) ?? (anyVersion && cachedSomeVersion ? await cache.match(url, { ignoreSearch: true }) : undefined)
   if (existing) return existing
   const response = await fetch(url, low ? { priority: 'low', signal } as RequestInit : { signal })
@@ -213,8 +227,9 @@ export async function saveBookOffline({ bookId, editionKeys, hasVerseLines, onPr
   const disabled = shardWindowDisabled()
   const cache = await caches.open(OFFLINE_EDITION_CACHE)
   const paths = await cachedPaths(cache)
-  const entries = editionKeys.map(key => offlineEditionEntry(bookId, key, version, disabled))
-  const extras = offlineBookExtraUrls(bookId, version, hasVerseLines)
+  const versions = await loadEditionVersions()
+  const entries = editionKeys.map(key => offlineEditionEntry(bookId, key, version, disabled, versions))
+  const extras = offlineBookExtraUrls(bookId, version, hasVerseLines, versions)
   const options: CacheOneOptions = background ? { low: true, signal: background.signal } : {}
   // A reader who saves by hand wants it to stick, the background save included.
   if (!background) setOfflineBookRemoved(bookId, false)
@@ -223,10 +238,15 @@ export async function saveBookOffline({ bookId, editionKeys, hasVerseLines, onPr
   let total = entries.length + extras.length + 1
   onProgress(done, total)
   const chapterUrls: string[] = []
+  const chapterUrlsByEdition = new Map<string, string[]>()
   for (const entry of entries) {
     const response = await cacheOne(cache, paths, (entry.manifestUrl || entry.wholeUrl)!, { ...options, anyVersion: !entry.manifestUrl })
     if (!response) throw new Error(`Missing ${entry.editionKey}`)
-    if (entry.manifestUrl) chapterUrls.push(...offlineChapterUrls(bookId, entry.editionKey, version, await response.clone().json()))
+    if (entry.manifestUrl) {
+      const urls = offlineChapterUrls(bookId, entry.editionKey, version, await response.clone().json())
+      chapterUrlsByEdition.set(entry.editionKey, urls)
+      chapterUrls.push(...urls)
+    }
     done += 1
     total = entries.length + extras.length + 1 + chapterUrls.length
     onProgress(done, total)
@@ -238,6 +258,15 @@ export async function saveBookOffline({ bookId, editionKeys, hasVerseLines, onPr
   })
   // Removed while it ran: the reader's choice stands.
   if (background && (background.signal?.aborted || offlineBookRemoved(bookId))) throw new Error('stopped')
+  // Every file the manifests name is saved: the ones they no longer name go
+  // (a save before chapter packs kept one file per chapter).
+  for (const [editionKey, urls] of chapterUrlsByEdition) {
+    const stale = new Set(staleOfflineChapterPaths(paths, bookId, editionKey, urls))
+    if (!stale.size) continue
+    const requests = await cache.keys()
+    await Promise.all(requests.filter(request => stale.has(new URL(request.url).pathname)).map(request => cache.delete(request)))
+    for (const path of stale) paths.delete(path)
+  }
   const shell = await cacheAppShell()
   if (!shell) throw new Error('reader page not cached')
   done += 1

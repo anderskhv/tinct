@@ -3,26 +3,27 @@ import { flushSync } from 'react-dom'
 import { useState } from 'react'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { LabChapterEnd } from './LabChapterEnd'
 import { LabChapterNoteEditor } from './LabChapterNoteEditor'
 import { bindLabVisualViewportHeight, labKeyboardInsetPx, labKeyboardSheetFocused } from './labChrome'
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
-/** Mirrors LabApp: the pill's tap renders the editor synchronously, so its field takes focus inside the tap. */
+/**
+ * The editor opened by a tap that renders it synchronously, so its field takes focus inside the tap. The chapter end's
+ * Note pill that opened it was removed (Anders, 1 Dec 2026); a plain button stands in so the editor stays covered.
+ */
 function Harness({ save, initialNote = '', keyboardDock = false }: { save: (note: string) => void; initialNote?: string; keyboardDock?: boolean }) {
   const [anchor, setAnchor] = useState<DOMRect | null>(null)
   return <>
     <button>page</button>
-    <LabChapterEnd hasNext onNote={pill => flushSync(() => setAnchor(pill))} />
+    <button aria-label="Chapter note" onClick={event => { const pill = event.currentTarget.getBoundingClientRect(); flushSync(() => setAnchor(pill)) }}>Note</button>
     {anchor && <LabChapterNoteEditor initialNote={initialNote} keyboardDock={keyboardDock} anchor={anchor} onSave={save} onClose={() => setAnchor(null)} />}
   </>
 }
 
-it('the chapter-end Note pill opens the note editor with no passage, focused, and Save note stores it', () => {
+it('the note editor opens with no passage, focused, and Save note stores it', () => {
   const save = vi.fn()
   render(<Harness save={save} />)
-  expect(screen.getAllByRole('button').map(b => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['page', 'Summary of this chapter', 'Chapter note', 'Next chapter →'])
   fireEvent.click(screen.getByRole('button', { name: 'Chapter note' }))
   const field = screen.getByRole('textbox', { name: 'Chapter note' })
   expect(document.activeElement).toBe(field)

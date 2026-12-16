@@ -385,7 +385,7 @@ export async function handleAdminExportUser(request: Request, env: AdminAccounts
     ownBookCovers: env.USER_BOOKS
       ? await attempt('r2 own-book covers', () => listOwnCovers(env.USER_BOOKS!, account.userId))
       : null,
-    // Catch me up recaps of own books (one object per finished chapter, one for the chapter in progress): counted, never the text.
+    // Catch me up recaps of own books (one object per finished chapter, one for the chapter in progress) and their whole-book Summary (a note per chapter, the overview): counted, never the text.
     ownBookRecaps: env.USER_BOOKS
       ? await attempt('r2 own-book recaps', () => prefixSummary(env.USER_BOOKS!, `u/${account.userId}/recaps/`))
       : null,

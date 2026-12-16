@@ -11,7 +11,7 @@ export interface BookMetaEntry {
 
 export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
   'to-the-lighthouse': {
-    title: 'Read To the Lighthouse online free, in modern English | Tinct',
+    title: 'Read To the Lighthouse free in modern English | Tinct',
     description: 'To the Lighthouse has 42 chapters. Read the full text free online in modern English beside Virginia Woolf\'s original. No sign-up, no ads.',
     bookName: 'To the Lighthouse',
     author: 'Virginia Woolf',
@@ -41,19 +41,19 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'Various',
   },
   'gilgamesh': {
-    title: 'Read The Epic of Gilgamesh online free, in modern English | Tinct',
+    title: 'Read The Epic of Gilgamesh free in modern English | Tinct',
     description: 'The Epic of Gilgamesh has 12 tablets. Read the full text free online in modern English beside R. Campbell Thompson\'s translation. No sign-up, no ads.',
     bookName: 'The Epic of Gilgamesh',
     author: 'Anonymous',
   },
   'hamlet': {
-    title: 'Read Hamlet online free, scene by scene in modern English | Tinct',
+    title: 'Read Hamlet free, scene by scene in modern English | Tinct',
     description: 'Hamlet has 5 acts and 20 scenes. Read the full text free online in modern English beside William Shakespeare\'s original. No sign-up, no ads.',
     bookName: 'Hamlet',
     author: 'William Shakespeare',
   },
   'macbeth': {
-    title: 'Read Macbeth online free, scene by scene in modern English | Tinct',
+    title: 'Read Macbeth free, scene by scene in modern English | Tinct',
     description: 'Macbeth has 5 acts and 28 scenes. Read the full text free online in modern English beside William Shakespeare\'s original. No sign-up, no ads.',
     bookName: 'Macbeth',
     author: 'William Shakespeare',
@@ -65,7 +65,7 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'William Shakespeare',
   },
   'romeo-and-juliet': {
-    title: 'Read Romeo and Juliet online free, scene by scene in modern English | Tinct',
+    title: 'Romeo and Juliet in modern English, scene by scene | Tinct',
     description: 'Romeo and Juliet has 24 scenes. Read the full text free online in modern English beside William Shakespeare\'s original. No sign-up, no ads.',
     bookName: 'Romeo and Juliet',
     author: 'William Shakespeare',
@@ -83,13 +83,13 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'Sun Tzu',
   },
   'pride-and-prejudice': {
-    title: 'Read Pride and Prejudice online free, in modern English | Tinct',
+    title: 'Read Pride and Prejudice free in modern English | Tinct',
     description: 'Pride and Prejudice has 61 chapters. Read the full text free online in modern English beside Jane Austen\'s original. No sign-up, no ads.',
     bookName: 'Pride and Prejudice',
     author: 'Jane Austen',
   },
   'crime-and-punishment': {
-    title: 'Read Crime and Punishment online free, in modern English | Tinct',
+    title: 'Read Crime and Punishment free in modern English | Tinct',
     description: 'Crime and Punishment has 41 chapters. Read the full text free online in modern English beside Constance Garnett\'s translation. No sign-up, no ads.',
     bookName: 'Crime and Punishment',
     author: 'Fyodor Dostoevsky',
@@ -107,7 +107,7 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'Marcus Aurelius',
   },
   'divine-comedy': {
-    title: 'Read The Divine Comedy online free, in modern English | Tinct',
+    title: 'Read The Divine Comedy free in modern English | Tinct',
     description: 'The Divine Comedy has 100 cantos. Read the full text free online in modern English beside Henry Wadsworth Longfellow\'s translation. No sign-up, no ads.',
     bookName: 'The Divine Comedy',
     author: 'Dante Alighieri',
@@ -148,6 +148,12 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     bookName: 'Apology',
     author: 'Plato',
   },
+  'symposium': {
+    title: 'Read Symposium online free, in modern English | Tinct',
+    description: 'Symposium has 8 chapters. Read the full text free online in modern English beside Benjamin Jowett\'s translation. No sign-up, no ads.',
+    bookName: 'Symposium',
+    author: 'Plato',
+  },
   'phaedo': {
     title: 'Read Phaedo online free, in modern English | Tinct',
     description: 'Phaedo has 9 chapters. Read the full text free online in modern English beside Benjamin Jowett\'s translation. No sign-up, no ads.',
@@ -179,7 +185,7 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'Herman Melville',
   },
   'great-expectations': {
-    title: 'Read Great Expectations online free, in modern English | Tinct',
+    title: 'Read Great Expectations free in modern English | Tinct',
     description: 'Great Expectations has 59 chapters. Read the full text free online in modern English beside Charles Dickens\'s original. No sign-up, no ads.',
     bookName: 'Great Expectations',
     author: 'Charles Dickens',
@@ -197,7 +203,7 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'J.P. Jacobsen',
   },
   'imitation-of-christ': {
-    title: 'Read The Imitation of Christ online free, in modern English | Tinct',
+    title: 'Read The Imitation of Christ free in modern English | Tinct',
     description: 'The Imitation of Christ has 114 chapters. Read the full text free online in modern English beside the original. No sign-up, no ads.',
     bookName: 'The Imitation of Christ',
     author: 'Thomas à Kempis',
@@ -215,7 +221,7 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'Kate Chopin',
   },
   'brothers-karamazov': {
-    title: 'Read The Brothers Karamazov online free, in modern English | Tinct',
+    title: 'Read The Brothers Karamazov free in modern English | Tinct',
     description: 'The Brothers Karamazov has 96 chapters. Read the full text free online in modern English beside Constance Garnett\'s translation. No sign-up, no ads.',
     bookName: 'The Brothers Karamazov',
     author: 'Fyodor Dostoevsky',
@@ -227,7 +233,7 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'Homer',
   },
   'nicomachean-ethics': {
-    title: 'Read Nicomachean Ethics online free, in modern English | Tinct',
+    title: 'Read Nicomachean Ethics free in modern English | Tinct',
     description: 'Nicomachean Ethics has 10 books. Read the full text free online in modern English beside D.P. Chase\'s translation. No sign-up, no ads.',
     bookName: 'Nicomachean Ethics',
     author: 'Aristotle',
@@ -239,13 +245,13 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'Niccolò Machiavelli',
   },
   'beyond-good-and-evil': {
-    title: 'Read Beyond Good and Evil online free, in modern English | Tinct',
+    title: 'Read Beyond Good and Evil free in modern English | Tinct',
     description: 'Beyond Good and Evil has 11 chapters. Read the full text free online in modern English beside Helen Zimmern\'s translation. No sign-up, no ads.',
     bookName: 'Beyond Good and Evil',
     author: 'Friedrich Nietzsche',
   },
   'kant-groundwork': {
-    title: 'Read Groundwork of the Metaphysics of Morals online free, in modern English | Tinct',
+    title: 'Groundwork of the Metaphysics of Morals | Tinct',
     description: 'Groundwork of the Metaphysics of Morals has 3 sections. Read the full text free online in modern English beside Thomas Kingsmill Abbott\'s translation. No sign-up, no ads.',
     bookName: 'Groundwork of the Metaphysics of Morals',
     author: 'Immanuel Kant',
@@ -263,7 +269,7 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'Voltaire',
   },
   'democracy-in-america': {
-    title: 'Read Democracy in America online free, in modern English | Tinct',
+    title: 'Read Democracy in America free in modern English | Tinct',
     description: 'Democracy in America has 96 chapters. Read the full text free online in modern English beside Henry Reeve, revised by Francis Bowen\'s translation. No sign-up, no ads.',
     bookName: 'Democracy in America',
     author: 'Alexis de Tocqueville',
@@ -275,7 +281,7 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'Sophocles',
   },
   'oedipus-at-colonus': {
-    title: 'Read Oedipus at Colonus online free, in modern English | Tinct',
+    title: 'Read Oedipus at Colonus free in modern English | Tinct',
     description: 'Oedipus at Colonus has 11 chapters. Read the full text free online in modern English beside Francis Storr\'s translation. No sign-up, no ads.',
     bookName: 'Oedipus at Colonus',
     author: 'Sophocles',
@@ -287,13 +293,13 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'Sophocles',
   },
   'genealogy-of-morals': {
-    title: 'Read On the Genealogy of Morals online free, in modern English | Tinct',
+    title: 'On the Genealogy of Morals in modern English | Tinct',
     description: 'On the Genealogy of Morals has 4 chapters. Read the full text free online in modern English beside Horace B. Samuel\'s translation. No sign-up, no ads.',
     bookName: 'On the Genealogy of Morals',
     author: 'Friedrich Nietzsche',
   },
   'descartes-meditations': {
-    title: 'Read Meditations on First Philosophy online free, in modern English | Tinct',
+    title: 'Meditations on First Philosophy in modern English | Tinct',
     description: 'Meditations on First Philosophy has 9 chapters. Read the full text free online in modern English beside John Veitch\'s translation. No sign-up, no ads.',
     bookName: 'Meditations on First Philosophy',
     author: 'René Descartes',
@@ -311,7 +317,7 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'John Stuart Mill',
   },
   'peloponnesian-war': {
-    title: 'Read History of the Peloponnesian War online free, in modern English | Tinct',
+    title: 'History of the Peloponnesian War in modern English | Tinct',
     description: 'History of the Peloponnesian War has 26 chapters. Read the full text free online in modern English beside Richard Crawley\'s translation. No sign-up, no ads.',
     bookName: 'History of the Peloponnesian War',
     author: 'Thucydides',
@@ -329,31 +335,37 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'Thomas Hobbes',
   },
   'fear-and-trembling': {
-    title: 'Read Fear and Trembling online free, in modern English | Tinct',
+    title: 'Read Fear and Trembling free in modern English | Tinct',
     description: 'Fear and Trembling has 8 chapters. Read the full text free online in modern English beside the original. No sign-up, no ads.',
     bookName: 'Fear and Trembling',
     author: 'Søren Kierkegaard',
   },
   'communist-manifesto': {
-    title: 'Read The Communist Manifesto online free, in modern English | Tinct',
+    title: 'Read The Communist Manifesto free in modern English | Tinct',
     description: 'The Communist Manifesto has 5 chapters. Read the full text free online in modern English beside Samuel Moore (edited by Engels)\'s translation. No sign-up, no ads.',
     bookName: 'The Communist Manifesto',
     author: 'Karl Marx & Friedrich Engels',
   },
+  'second-treatise': {
+    title: 'Second Treatise of Government in modern English | Tinct',
+    description: 'Second Treatise of Government has 19 chapters. Read the full text free online in modern English beside the original. No sign-up, no ads.',
+    bookName: 'Second Treatise of Government',
+    author: 'John Locke',
+  },
   'hume-enquiry': {
-    title: 'Read An Enquiry Concerning Human Understanding online free, in modern English | Tinct',
+    title: 'An Enquiry Concerning Human Understanding | Tinct',
     description: 'An Enquiry Concerning Human Understanding has 19 chapters. Read the full text free online in modern English beside David Hume\'s original. No sign-up, no ads.',
     bookName: 'An Enquiry Concerning Human Understanding',
     author: 'David Hume',
   },
   'wealth-of-nations': {
-    title: 'Read The Wealth of Nations online free, in modern English | Tinct',
+    title: 'Read The Wealth of Nations free in modern English | Tinct',
     description: 'The Wealth of Nations has 32 chapters. Read the full text free online in modern English beside Adam Smith\'s original. No sign-up, no ads.',
     bookName: 'The Wealth of Nations',
     author: 'Adam Smith',
   },
   'werther': {
-    title: 'Read The Sorrows of Young Werther online free, in modern English | Tinct',
+    title: 'The Sorrows of Young Werther in modern English | Tinct',
     description: 'The Sorrows of Young Werther has 84 chapters. Read the full text free online in modern English beside R. D. Boylan\'s translation. No sign-up, no ads.',
     bookName: 'The Sorrows of Young Werther',
     author: 'Johann Wolfgang von Goethe',
@@ -389,7 +401,7 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'Augustine',
   },
   'notes-from-underground': {
-    title: 'Read Notes from Underground online free, in modern English | Tinct',
+    title: 'Read Notes from Underground free in modern English | Tinct',
     description: 'Notes from Underground has 21 chapters. Read the full text free online in modern English beside Constance Garnett\'s translation. No sign-up, no ads.',
     bookName: 'Notes from Underground',
     author: 'Fyodor Dostoevsky',
@@ -401,25 +413,25 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'Anonymous (sealed by King John)',
   },
   'us-founding-documents': {
-    title: 'Read The US Founding Documents online free, in modern English | Tinct',
+    title: 'The US Founding Documents in modern English | Tinct',
     description: 'The US Founding Documents has 4 chapters. Read the full text free online in modern English beside the original. No sign-up, no ads.',
     bookName: 'The US Founding Documents',
     author: 'Various (Jefferson, Madison, et al.)',
   },
   'federalist-papers': {
-    title: 'Read The Federalist Papers online free, in modern English | Tinct',
-    description: 'The Federalist Papers has 85 no.s. Read the full text free online in modern English beside the original. No sign-up, no ads.',
+    title: 'Read The Federalist Papers free in modern English | Tinct',
+    description: 'The Federalist Papers has 85 essays. Read the full text free online in modern English beside Hamilton, Madison and Jay\'s original. No sign-up, no ads.',
     bookName: 'The Federalist Papers',
     author: 'Hamilton, Madison, Jay (as "Publius")',
   },
   'frederick-douglass': {
-    title: 'Read Narrative of the Life of Frederick Douglass online free, in modern English | Tinct',
+    title: 'Narrative of the Life of Frederick Douglass | Tinct',
     description: 'Narrative of the Life of Frederick Douglass has 11 chapters. Read the full text free online in modern English beside Frederick Douglass\'s original. No sign-up, no ads.',
     bookName: 'Narrative of the Life of Frederick Douglass',
     author: 'Frederick Douglass',
   },
   'a-little-princess': {
-    title: 'Read A Little Princess online free, in modern English | Tinct',
+    title: 'Read A Little Princess free in modern English | Tinct',
     description: 'A Little Princess has 19 chapters. Read the full text free online in modern English beside Frances Hodgson Burnett\'s original. No sign-up, no ads.',
     bookName: 'A Little Princess',
     author: 'Frances Hodgson Burnett',
@@ -431,19 +443,19 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'Rudyard Kipling',
   },
   'around-the-world-80-days': {
-    title: 'Read Around the World in Eighty Days online free, in modern English | Tinct',
+    title: 'Around the World in Eighty Days in modern English | Tinct',
     description: 'Around the World in Eighty Days has 37 chapters. Read the full text free online in modern English beside George Towle\'s translation. No sign-up, no ads.',
     bookName: 'Around the World in Eighty Days',
     author: 'Jules Verne',
   },
   'heart-of-darkness': {
-    title: 'Read Heart of Darkness online free, in modern English | Tinct',
+    title: 'Read Heart of Darkness free in modern English | Tinct',
     description: 'Heart of Darkness has 3 chapters. Read the full text free online in modern English beside Joseph Conrad\'s original. No sign-up, no ads.',
     bookName: 'Heart of Darkness',
     author: 'Joseph Conrad',
   },
   'jekyll-and-hyde': {
-    title: 'Read Strange Case of Dr Jekyll and Mr Hyde online free, in modern English | Tinct',
+    title: 'Strange Case of Dr Jekyll and Mr Hyde | Tinct',
     description: 'Strange Case of Dr Jekyll and Mr Hyde has 10 chapters. Read the full text free online in modern English beside Robert Louis Stevenson\'s original. No sign-up, no ads.',
     bookName: 'Strange Case of Dr Jekyll and Mr Hyde',
     author: 'Robert Louis Stevenson',
@@ -455,7 +467,7 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'Henry David Thoreau',
   },
   'vindication-rights-of-woman': {
-    title: 'Read A Vindication of the Rights of Woman online free, in modern English | Tinct',
+    title: 'A Vindication of the Rights of Woman | Tinct',
     description: 'A Vindication of the Rights of Woman has 15 chapters. Read the full text free online in modern English beside Mary Wollstonecraft\'s original. No sign-up, no ads.',
     bookName: 'A Vindication of the Rights of Woman',
     author: 'Mary Wollstonecraft',
@@ -491,7 +503,7 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'William Shakespeare',
   },
   'julius-caesar': {
-    title: 'Read Julius Caesar online free, scene by scene in modern English | Tinct',
+    title: 'Julius Caesar in modern English, scene by scene | Tinct',
     description: 'Julius Caesar has 5 acts and 18 scenes. Read the full text free online in modern English beside William Shakespeare\'s original. No sign-up, no ads.',
     bookName: 'Julius Caesar',
     author: 'William Shakespeare',
@@ -521,7 +533,7 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'William Shakespeare',
   },
   'othello': {
-    title: 'Read Othello online free, scene by scene in modern English | Tinct',
+    title: 'Read Othello free, scene by scene in modern English | Tinct',
     description: 'Othello has 5 acts and 15 scenes. Read the full text free online in modern English beside William Shakespeare\'s original. No sign-up, no ads.',
     bookName: 'Othello',
     author: 'William Shakespeare',
@@ -587,19 +599,19 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'Michel de Montaigne',
   },
   'ivan-ilyich': {
-    title: 'Read The Death of Ivan Ilyich online free, in modern English | Tinct',
-    description: 'The Death of Ivan Ilyich has 12 chapters. Read the full text free online in modern English beside the original. No sign-up, no ads.',
+    title: 'Read The Death of Ivan Ilyich free in modern English | Tinct',
+    description: 'The Death of Ivan Ilyich has 12 chapters. Read the full text free online in modern English beside Louise & Aylmer Maude\'s translation. No sign-up, no ads.',
     bookName: 'The Death of Ivan Ilyich',
     author: 'Leo Tolstoy',
   },
   'alice-in-wonderland': {
-    title: 'Read Alice\'s Adventures in Wonderland online free, in modern English | Tinct',
+    title: 'Alice\'s Adventures in Wonderland in modern English | Tinct',
     description: 'Alice\'s Adventures in Wonderland has 12 chapters. Read the full text free online in modern English beside Lewis Carroll\'s original. No sign-up, no ads.',
     bookName: 'Alice\'s Adventures in Wonderland',
     author: 'Lewis Carroll',
   },
   'wuthering-heights': {
-    title: 'Read Wuthering Heights online free, in modern English | Tinct',
+    title: 'Read Wuthering Heights free in modern English | Tinct',
     description: 'Wuthering Heights has 34 chapters. Read the full text free online in modern English beside Emily Brontë\'s original. No sign-up, no ads.',
     bookName: 'Wuthering Heights',
     author: 'Emily Brontë',
@@ -611,7 +623,7 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'George Eliot',
   },
   'sense-and-sensibility': {
-    title: 'Read Sense and Sensibility online free, in modern English | Tinct',
+    title: 'Read Sense and Sensibility free in modern English | Tinct',
     description: 'Sense and Sensibility has 50 chapters. Read the full text free online in modern English beside Jane Austen\'s original. No sign-up, no ads.',
     bookName: 'Sense and Sensibility',
     author: 'Jane Austen',
@@ -647,75 +659,111 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     author: 'Brett Hall',
   },
   'grimms-fairy-tales': {
-    title: 'Read Grimms\' Fairy Tales online free, in modern English | Tinct',
+    title: 'Read Grimms\' Fairy Tales free in modern English | Tinct',
     description: 'Grimms\' Fairy Tales has 65 chapters. Read the full text free online in modern English beside the original. No sign-up, no ads.',
     bookName: 'Grimms\' Fairy Tales',
     author: 'Jacob and Wilhelm Grimm',
   },
   'arabian-nights': {
-    title: 'Read The Arabian Nights Entertainments online free, in modern English | Tinct',
+    title: 'The Arabian Nights Entertainments in modern English | Tinct',
     description: 'The Arabian Nights Entertainments has 35 chapters. Read the full text free online in modern English beside the original. No sign-up, no ads.',
     bookName: 'The Arabian Nights Entertainments',
     author: 'Andrew Lang',
   },
   'master-and-margarita': {
-    title: 'Read The Master and Margarita online free, in modern English | Tinct',
+    title: 'Read The Master and Margarita free in modern English | Tinct',
     description: 'The Master and Margarita has 33 chapters. Read the full text free online in modern English beside the original. No sign-up, no ads.',
     bookName: 'The Master and Margarita',
     author: 'Mikhail Bulgakov',
   },
   'pinocchio': {
-    title: 'Read The Adventures of Pinocchio online free, in modern English | Tinct',
+    title: 'The Adventures of Pinocchio in modern English | Tinct',
     description: 'The Adventures of Pinocchio has 36 chapters. Read the full text free online in modern English beside the original. No sign-up, no ads.',
     bookName: 'The Adventures of Pinocchio',
     author: 'Carlo Collodi',
   },
   'odyssey-for-boys-and-girls': {
-    title: 'Read The Story of the Odyssey online free, in modern English | Tinct',
+    title: 'Read The Story of the Odyssey free in modern English | Tinct',
     description: 'The Story of the Odyssey has 25 chapters. Read the full text free online in modern English beside the original. No sign-up, no ads.',
     bookName: 'The Story of the Odyssey',
     author: 'Alfred J. Church',
   },
   'iliad-for-boys-and-girls': {
-    title: 'Read The Story of the Iliad online free, in modern English | Tinct',
+    title: 'Read The Story of the Iliad free in modern English | Tinct',
     description: 'The Story of the Iliad has 24 chapters. Read the full text free online in modern English beside the original. No sign-up, no ads.',
     bookName: 'The Story of the Iliad',
     author: 'Alfred J. Church',
   },
   'merry-adventures-of-robin-hood': {
-    title: 'Read The Merry Adventures of Robin Hood online free, in modern English | Tinct',
+    title: 'The Merry Adventures of Robin Hood in modern English | Tinct',
     description: 'The Merry Adventures of Robin Hood has 23 chapters. Read the full text free online in modern English beside the original. No sign-up, no ads.',
     bookName: 'The Merry Adventures of Robin Hood',
     author: 'Howard Pyle',
   },
   'wonder-book-and-tanglewood-tales': {
-    title: 'Read A Wonder Book and Tanglewood Tales online free, in modern English | Tinct',
+    title: 'A Wonder Book and Tanglewood Tales in modern English | Tinct',
     description: 'A Wonder Book and Tanglewood Tales has 14 chapters. Read the full text free online in modern English beside the original. No sign-up, no ads.',
     bookName: 'A Wonder Book and Tanglewood Tales',
     author: 'Nathaniel Hawthorne',
   },
   'beautiful-stories-from-shakespeare': {
-    title: 'Read Beautiful Stories from Shakespeare online free, in modern English | Tinct',
+    title: 'Beautiful Stories from Shakespeare in modern English | Tinct',
     description: 'Beautiful Stories from Shakespeare has 22 chapters. Read the full text free online in modern English beside the original. No sign-up, no ads.',
     bookName: 'Beautiful Stories from Shakespeare',
     author: 'E. Nesbit',
   },
   'wind-in-the-willows': {
-    title: 'Read The Wind in the Willows online free, in modern English | Tinct',
+    title: 'Read The Wind in the Willows free in modern English | Tinct',
     description: 'The Wind in the Willows has 12 chapters. Read the full text free online in modern English beside the original. No sign-up, no ads.',
     bookName: 'The Wind in the Willows',
     author: 'Kenneth Grahame',
   },
   'story-of-king-arthur-and-his-knights': {
-    title: 'Read The Story of King Arthur and His Knights online free, in modern English | Tinct',
+    title: 'The Story of King Arthur and His Knights | Tinct',
     description: 'The Story of King Arthur and His Knights has 33 chapters. Read the full text free online in modern English beside the original. No sign-up, no ads.',
     bookName: 'The Story of King Arthur and His Knights',
     author: 'Howard Pyle',
   },
   'the-secret-garden': {
-    title: 'Read The Secret Garden online free, in modern English | Tinct',
+    title: 'Read The Secret Garden free in modern English | Tinct',
     description: 'The Secret Garden has 27 chapters. Read the full text free online in modern English beside the original. No sign-up, no ads.',
     bookName: 'The Secret Garden',
     author: 'Frances Hodgson Burnett',
   },
+  'henry-iv-part-1': {
+    title: 'Henry IV, Part 1 in modern English, free to read | Tinct',
+    description: 'Henry IV, Part 1 in modern English, with the original edition to compare. Read free, no ads, with an AI companion that explains any passage.',
+    bookName: 'Henry IV, Part 1',
+    author: 'William Shakespeare',
+  },
+  'richard-ii': {
+    title: 'Richard II in modern English, free to read | Tinct',
+    description: 'Richard II in modern English, with the original edition to compare. Read free, no ads, with an AI companion that explains any passage.',
+    bookName: 'Richard II',
+    author: 'William Shakespeare',
+  },
+  'two-gentlemen-of-verona': {
+    title: 'The Two Gentlemen of Verona in modern English | Tinct',
+    description: 'The Two Gentlemen of Verona in modern English, with the original edition to compare. Read free, no ads, with an AI companion that explains any passage.',
+    bookName: 'The Two Gentlemen of Verona',
+    author: 'William Shakespeare',
+  },
+  'sonnets': {
+    title: 'Shakespeare\'s Sonnets in modern English | Tinct',
+    description: 'Shakespeare\'s Sonnets in modern English, with the original edition to compare. Read free, no ads, with an AI companion that explains any passage.',
+    bookName: 'Shakespeare\'s Sonnets',
+    author: 'William Shakespeare',
+  },
+  'adventures-of-sherlock-holmes': {
+    title: 'The Adventures of Sherlock Holmes in modern English | Tinct',
+    description: 'The Adventures of Sherlock Holmes has 12 chapters. Read the full text free online in modern English beside Arthur Conan Doyle\'s original. No sign-up, no ads.',
+    bookName: 'The Adventures of Sherlock Holmes',
+    author: 'Arthur Conan Doyle',
+  },
 }
+
+/** The indexable shelf hubs, in the library's order: [shelf id, shelf title]. */
+export const HOME_SHELF_LINKS: ReadonlyArray<readonly [string, string]> = [["plato","Plato's Dialogues"],["aristotle","Aristotle"],["stoics","The Stoics"],["modern-philosophy","Modern Philosophy"],["on-the-state","On the State"],["on-power","On Power & Tyranny"],["founding-docs","Founding Documents"],["shakespeare-tragedy","Shakespeare — Tragedies"],["greek-tragedy","Greek Tragedy"],["russian-novels","The Russians"],["english-novels","19th-Century English Novels"],["american-novels","American Novels"],["gothic-novels","The Gothic"],["adventure","Adventure"],["young-readers","For young readers"],["ancient-epics","Ancient Epics"],["sacred-epics","Sacred Epics"],["medieval-epics","Medieval Epics"],["christian-tradition","The Christian Tradition"],["on-war","On War"],["strategy","Strategy"]]
+
+/** Every listed book's page (/read/{id}), by title: [book id, title]. */
+export const HOME_BOOK_LINKS: ReadonlyArray<readonly [string, string]> = [["pinocchio","The Adventures of Pinocchio"],["adventures-of-sherlock-holmes","The Adventures of Sherlock Holmes"],["the-aeneid","The Aeneid"],["alice-in-wonderland","Alice's Adventures in Wonderland"],["anna-karenina","Anna Karenina"],["antigone","Antigone"],["antony-and-cleopatra","Antony and Cleopatra"],["apology","Apology"],["arabian-nights","The Arabian Nights Entertainments"],["around-the-world-80-days","Around the World in Eighty Days"],["the-art-of-war","The Art of War"],["as-you-like-it","As You Like It"],["the-awakening","The Awakening"],["bacchae","The Bacchae"],["beautiful-stories-from-shakespeare","Beautiful Stories from Shakespeare"],["beowulf","Beowulf"],["beyond-good-and-evil","Beyond Good and Evil"],["bible","The Bible"],["bold-conjectures-volume-1","Bold Conjectures, Volume I"],["bold-conjectures-volume-2","Bold Conjectures, Volume II"],["brothers-karamazov","The Brothers Karamazov"],["candide","Candide"],["comedy-of-errors","The Comedy of Errors"],["communist-manifesto","The Communist Manifesto"],["confessions","Confessions"],["coriolanus","Coriolanus"],["crime-and-punishment","Crime and Punishment"],["crito","Crito"],["cymbeline","Cymbeline"],["ivan-ilyich","The Death of Ivan Ilyich"],["democracy-in-america","Democracy in America"],["divine-comedy","The Divine Comedy"],["don-quixote","Don Quixote"],["hume-enquiry","An Enquiry Concerning Human Understanding"],["gilgamesh","The Epic of Gilgamesh"],["essays-montaigne","Essays"],["the-farthest-reaches","The Farthest Reaches"],["faust-part-1","Faust, Part One"],["fear-and-trembling","Fear and Trembling"],["federalist-papers","The Federalist Papers"],["frankenstein","Frankenstein"],["great-expectations","Great Expectations"],["grimms-fairy-tales","Grimms' Fairy Tales"],["kant-groundwork","Groundwork of the Metaphysics of Morals"],["hamlet","Hamlet"],["heart-of-darkness","Heart of Darkness"],["henry-iv-part-1","Henry IV, Part 1"],["henry-iv-part-2","Henry IV, Part 2"],["henry-v","Henry V"],["the-histories","The Histories"],["peloponnesian-war","History of the Peloponnesian War"],["iliad","The Iliad"],["imitation-of-christ","The Imitation of Christ"],["jane-eyre","Jane Eyre"],["jerusalem","Jerusalem"],["julius-caesar","Julius Caesar"],["jungle-book","The Jungle Book"],["king-lear","King Lear"],["leviathan","Leviathan"],["a-little-princess","A Little Princess"],["lords-of-the-cosmos","Lords of the Cosmos"],["macbeth","Macbeth"],["magna-carta","Magna Carta"],["the-manual","The Manual"],["measure-for-measure","Measure for Measure"],["medea","Medea"],["meditations","Meditations"],["descartes-meditations","Meditations on First Philosophy"],["merchant-of-venice","The Merchant of Venice"],["merry-adventures-of-robin-hood","The Merry Adventures of Robin Hood"],["merry-wives-of-windsor","The Merry Wives of Windsor"],["middlemarch","Middlemarch"],["midsummer","A Midsummer Night's Dream"],["moby-dick","Moby Dick"],["much-ado-about-nothing","Much Ado About Nothing"],["frederick-douglass","Narrative of the Life of Frederick Douglass"],["nicomachean-ethics","Nicomachean Ethics"],["niels-lyhne","Niels Lyhne"],["notes-from-underground","Notes from Underground"],["odyssey","The Odyssey"],["oedipus-at-colonus","Oedipus at Colonus"],["oedipus-rex","Oedipus Rex"],["on-liberty","On Liberty"],["genealogy-of-morals","On the Genealogy of Morals"],["oresteia","The Oresteia"],["othello","Othello"],["paradise-lost","Paradise Lost"],["phaedo","Phaedo"],["phaedrus","Phaedrus"],["poetics","Poetics"],["aristotle-politics","Politics"],["pride-and-prejudice","Pride and Prejudice"],["the-prince","The Prince"],["the-republic","The Republic"],["richard-ii","Richard II"],["richard-iii","Richard III"],["romeo-and-juliet","Romeo and Juliet"],["second-treatise","Second Treatise of Government"],["the-secret-garden","The Secret Garden"],["sense-and-sensibility","Sense and Sensibility"],["sonnets","Shakespeare's Sonnets"],["werther","The Sorrows of Young Werther"],["the-sovereign-child","The Sovereign Child"],["story-of-king-arthur-and-his-knights","The Story of King Arthur and His Knights"],["iliad-for-boys-and-girls","The Story of the Iliad"],["odyssey-for-boys-and-girls","The Story of the Odyssey"],["jekyll-and-hyde","Strange Case of Dr Jekyll and Mr Hyde"],["symposium","Symposium"],["taming-of-the-shrew","The Taming of the Shrew"],["the-tempest","The Tempest"],["to-the-lighthouse","To the Lighthouse"],["twelfth-night","Twelfth Night"],["two-gentlemen-of-verona","The Two Gentlemen of Verona"],["ulysses","Ulysses"],["us-founding-documents","The US Founding Documents"],["utilitarianism","Utilitarianism"],["vindication-rights-of-woman","A Vindication of the Rights of Woman"],["walden","Walden"],["war-and-peace","War and Peace"],["wealth-of-nations","The Wealth of Nations"],["wind-in-the-willows","The Wind in the Willows"],["winters-tale","The Winter's Tale"],["wonder-book-and-tanglewood-tales","A Wonder Book and Tanglewood Tales"],["wuthering-heights","Wuthering Heights"]]

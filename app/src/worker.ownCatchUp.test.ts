@@ -63,7 +63,6 @@ function setup() {
   const deps: OwnCatchUpDeps = {
     verifyUser: async (_env, request) => { const id = users[request.headers.get('authorization') ?? '']; return id ? { id } : null },
     checkRateLimit: async (key) => { rateKeys.push(key); return true },
-    reserveGuestSpend: vi.fn(async () => true),
     allowsAi: vi.fn(async () => true),
     fetchAnthropic,
   }
@@ -182,15 +181,15 @@ describe('own-book Catch me up: incremental, one chapter per request', () => {
 })
 
 describe('own-book Catch me up: gating, ledger and logs as the built-in Catch me up', () => {
-  it('refuses with 402 allowance_used when the AI allowance is used up, and 503 at the shared spend ceiling', async () => {
+  it('refuses with 402 allowance_used when the AI allowance is used up; the guest ceiling is never consulted (signed in)', async () => {
     const w = setup()
     vi.mocked(w.deps.allowsAi!).mockResolvedValueOnce(false)
     expect(await step(w, {})).toEqual({ status: 402, json: { error: 'allowance_used' } })
-    vi.mocked(w.deps.reserveGuestSpend!).mockResolvedValueOnce(false)
-    expect((await step(w, {})).status).toBe(503)
     expect(w.modelCalls).toHaveLength(0)
+    // Within the allowance it generates: there is no guest ceiling to refuse a signed-in owner (Anders, 9 Dec 2026).
+    expect((await step(w, {})).status).toBe(200)
+    expect(w.modelCalls).toHaveLength(1)
     // A stored step costs nothing and is served whatever the allowance.
-    await step(w, {})
     vi.mocked(w.deps.allowsAi!).mockResolvedValue(false)
     expect((await step(w, {})).json.cached).toBe(true)
   })

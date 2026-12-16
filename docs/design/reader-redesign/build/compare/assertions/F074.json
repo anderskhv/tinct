@@ -1,0 +1,12 @@
+{
+  "frame": "F074",
+  "checks": [
+    {"name": "new reader is on", "selector": "html", "attrs": {"data-new-reader": "1"}},
+    {"name": "theme", "selector": "[data-testid=\"lab-root\"]", "attrs": {"data-theme": "book"}},
+    {"name": "the highlight m1 on \"There now is your insular city of the Ma\"", "selector": "[data-testid=\"nr-mark\"][data-anchor-id=\"m1\"]", "attrs": {"data-kind": "highlight", "data-color": "gold"}},
+    {"name": "the highlight m2 on \"Right and left, the streets take you wat\"", "selector": "[data-testid=\"nr-mark\"][data-anchor-id=\"m2\"]", "attrs": {"data-kind": "highlight", "data-color": "rose"}},
+    {"name": "the highlight m3 on \"Circumambulate the city of a dreamy Sabb\"", "selector": "[data-testid=\"nr-mark\"][data-anchor-id=\"m3\"]", "attrs": {"data-kind": "highlight", "data-color": "gold"}},
+    {"name": "the highlight m4 on \"thousands upon thousands of mortal men f\"", "selector": "[data-testid=\"nr-mark\"][data-anchor-id=\"m4\"]", "attrs": {"data-kind": "highlight", "data-color": "sage"}}
+  ],
+  "accept": []
+}

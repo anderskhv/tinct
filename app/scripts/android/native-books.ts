@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import type { Book } from '../../src/types'
+import type { PackedEdition } from '../chapter-packs'
 
 export type NativeBookFile = { path: string; sha256: string; bytes: number }
 export function buildNativeBooks(
@@ -9,6 +10,8 @@ export function buildNativeBooks(
   registry: Book[],
   catalogue: { books: Array<{ id: string; editions: Array<{ key: string; discoveryAvailable?: boolean; availability: { chapterText: boolean } }>; discoveryAvailable?: boolean; [key: string]: unknown }>; [key: string]: unknown },
   prefaces: Map<string, string>,
+  /** The served chapter files (scripts/chapter-packs.ts), by edition directory; the v1 files are not shipped. */
+  packed?: Map<string, PackedEdition>,
 ) {
   const manifests: Record<string, string> = {}
   const books = catalogue.books.filter(book => book.discoveryAvailable !== false).map(view => {
@@ -23,6 +26,13 @@ export function buildNativeBooks(
       && view.editions.some(item => item.key === edition.key && item.discoveryAvailable !== false && item.availability.chapterText))
     const files: NativeBookFile[] = []
     const add = (relative: string) => {
+      const served = relative.startsWith('data/editions-chapters/') ? packed?.get(relative.slice('data/editions-chapters/'.length)) : undefined
+      if (served) {
+        for (const [name, text] of [...served.files].sort(([a], [b]) => a.localeCompare(b))) {
+          files.push({ path: '/' + relative + '/' + name, sha256: createHash('sha256').update(text).digest('hex'), bytes: Buffer.byteLength(text) })
+        }
+        return
+      }
       const file = path.join(publicRoot, relative)
       if (!fs.existsSync(file)) return
       if (fs.statSync(file).isDirectory()) {
