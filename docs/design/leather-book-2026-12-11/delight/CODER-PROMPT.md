@@ -20,7 +20,8 @@ folder into your own branch from `main`:
 
 Read in this order:
 
-1. `docs/design/leather-book-2026-12-11/delight/PROPOSAL.md`: the spec. Rulings, layout by device, names, timings,
+1. `docs/design/leather-book-2026-12-11/delight/PROPOSAL.md`: the spec. Start with its "Q&A: what changes and what
+   doesn't" section: those are the points most easily misread. Rulings, layout by device, names, timings,
    easing, sizes and the acceptance list. **It wins over anything else, including the videos.**
 2. The owner's review page, with every video: https://claude.ai/artifact/KgQ3qxiqBnJw7rEnn3oAwM. The same media is in
    `delight/media/p/`.
@@ -42,7 +43,8 @@ Read in this order:
   behaviour, apart from the two changes in the spec:
   - the whole-book line made a little stronger;
   - the account line moved to a tinted band at the page's foot.
-- **The phone reader.** Only the way into it changes.
+- **The phone reader.** Only the way into it changes, and the front-matter pages go (see step 3).
+- **Compare.** It gets the same opening; once open, its spread is laid out as today.
 - **Reading position.** It is never lost when you rotate an iPad, switch Book ↔ Scroll, or change edition.
 
 ## Work in this order: one PR each, each shipped before the next
@@ -60,20 +62,30 @@ Read in this order:
      - a reader's saved edition always wins;
      - machine-made originals (`MACHINE_MADE_ORIGINALS`, e.g. Fear and Trembling) are never a default;
      - the Bible keeps the Berean Standard Bible unless Anders says otherwise.
+   - For translated books, "original" means the classic public-domain English translation (`original-en`), never a
+     non-English text (`original-ru` etc.).
    - Log the change in `DECISIONS.md`.
 2. **Names and layout by device.**
    - Two-page → Book, Margin → Scroll, theme Book → Paper, "Whole-book scroll" → "Continue into the next chapter"
      (`app/src/i18n/readerCopy.ts`).
    - iPad upright = the phone reader; iPad sideways = Book (`app/src/lab/labDesktopLayout.ts` and its test). Cite the
      16 Dec ruling where the test cites the 4 Nov one.
-3. **Title page changes, turn tabs, quiet top bar.**
+3. **Title page changes, front matter, turn tabs, quiet top bar.**
+   - The front-matter pages (Introduction, Structure, People & ideas, The author) go on every surface; the title page
+     leads straight to chapter 1.
+     - Introduction and Structure become the whole-book Primer.
+     - People becomes the Character gallery.
+     - Both open from the whole-book line, where today's whole-book Primer opens.
+     - The author block and ideas are dropped.
    - The whole-book line and the account band, on every surface.
    - The page-turn tabs (`lab-page-prev` / `lab-page-next`):
      - stay on the stacked page edges;
      - show only while a pointer is over the book (150 ms fade);
      - hide as soon as a key turns the page, until the pointer moves again;
      - never show on touch.
-   - Every opening lands with the top bar in its quiet state, as after a phone page turn.
+   - Every opening lands with the top bar in its quiet state, as after a phone page turn. On desktop that means only
+     "← Title · Chapter", faint; the edition menu, play, Aa and t appear on pointer hover at the top and on keyboard
+     focus.
    - The progress line is never part of an animation; it simply appears at the end.
 4. **Book mode opening** (desktop and iPad sideways):
    - hardcover covers with the painting set into the leather;
@@ -81,7 +93,10 @@ Read in this order:
    - the board swinging open;
    - six marbled endpapers that stay on the left;
    - the flyleaf (today's title page);
-   - the first page.
+   - the first page;
+   - paging back from chapter 1 turns the flyleaf back over the endpaper;
+   - from a direct link, a refresh or a shared URL: no flight, and the closed book lies on the reading room's neutral
+     background (never the library) and opens; a returning reader goes straight to their page.
 5. **Scroll mode:**
    - the rollers;
    - the unroll on opening;

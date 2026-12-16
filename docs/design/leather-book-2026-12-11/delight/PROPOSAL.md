@@ -43,6 +43,19 @@ This is not a release task by itself. Build it as separate PRs in the order belo
    and the difficulty shows the original's rating (Romeo and Juliet: Hard, ●●●●○). In Compare, the original is the
    main column.
 
+## Q&A: what changes and what doesn't, against today's new reader (Anders, 16 Dec 2026)
+
+Compared with https://tinct.app/library?newReader=1&sharedReader=1. Where this and an earlier section disagree, this wins.
+
+- **Front matter (Introduction, Structure, People & ideas, The author).** The front-matter pages go, on every surface (phone, Scroll, Book). The title page leads straight to chapter 1. Introduction and Structure become the whole-book Primer, opened from the Primer link. People becomes a new Character gallery, opened from a link between Primer and Summary. The author block and the ideas are dropped. Like Primer and Summary, these open in the same place as today's whole-book Primer, not as pages.
+- **The whole-book line.** “⁂ The whole book · Primer · Character gallery · Summary”, a little stronger than today (16 px, darker; links in ink with a hairline).
+- **Paging back from chapter 1, page 1 (Book).** The flyleaf turns back over the endpaper, so you see endpaper | title page, as in a real book. It is not today's title page | chapter 1 spread.
+- **The quiet top bar on desktop.** Only “← Title · Chapter” shows, faint. The edition menu, play, Aa and t appear when the pointer moves to the top or over the bar, and on keyboard focus. In Scroll, scrolling up brings the whole bar back.
+- **Original as default for translated books.** The classic public-domain English translation (original-en, e.g. Butler's Odyssey). Never a non-English text (original-ru etc.), never a machine-made original. Compare defaults to Modern English. Saved editions win. The Bible keeps BSB.
+- **Opening from a direct link, refresh or shared URL (Book).** No flight and no library. On a first opening, the closed book lies on a neutral background (the reading room, not the shelf) and the board swings open, then the flyleaf. Returning: straight to your page, no animation. See direct-open.mp4.
+- **Compare.** Same opening (flight, board, endpaper, flyleaf). Once open, the Compare spread is laid out exactly as today.
+- **The text page.** Unchanged: chapter heads, rule, Primer · Summary, hint line, drop caps, folios, type, measure.
+
 ## Layout by device
 
 | Device | Default | Switchable to | Code |
@@ -133,7 +146,8 @@ leaves the endpaper opposite chapter one. Coming back opens at your page with no
 
 **Two changes to the title page (Anders, 16 Dec), on every surface (Book flyleaf, Scroll sheet, phone, iPad):**
 
-1. **The whole-book line is a little more visible**: 16 px (phone 15.5 px) instead of 14 px, colour #4f4739 instead of
+1. **The whole-book line is a little more visible, and gains Character gallery**: "⁂ The whole book · Primer ·
+   Character gallery · Summary"; 16 px (phone 15.5 px) instead of 14 px, colour #4f4739 instead of
    the meta colour, and "Primer" and "Summary" in ink (#2b261e) with a 1 px hairline under them
    (rgba(60,45,20,.28)). The ⁂ stays in the meta colour. Shown whenever the book has a whole-book primer or summary,
    as today.
@@ -254,6 +268,6 @@ Book, Scroll, phone), what must not change, and how to prove each step frame by 
 
 ## Media (`media/p/`)
 
-`lib-book.mp4` (forest), `lib-book-navy.mp4`, `lib-scroll.mp4`, `scroll-read.mp4`, `scroll-end.mp4`, `phone-open.mp4` (390 × 844 at
+`lib-book.mp4` (forest), `direct-open.mp4` (direct link: book on the table, no shelf), `turn-tab.mp4`, `lib-book-navy.mp4`, `lib-scroll.mp4`, `scroll-read.mp4`, `scroll-end.mp4`, `phone-open.mp4` (390 × 844 at
 1.385), stills `closed-*.jpg`, `endpaper-*.jpg`, `first-*.jpg` for the six leathers, `ipad-up(-today).jpg`,
 `ipad-side(-today).jpg`, `phone-today.jpg`, `scroll-reading.jpg`. Desktop videos are 1440 × 900 at .75 (1080 × 676).

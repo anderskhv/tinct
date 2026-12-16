@@ -64,7 +64,7 @@ function flyleafHTML(hover) {
     <div class="nr-tp-author">William Shakespeare</div><div class="nr-tp-title">Romeo and Juliet</div>
     <div class="nr-tp-pills">${pill('o', 'Original', true)}${pill('m', 'Modern English · AI')}</div>
     <div class="nr-tp-difficulty">Difficulty <span class="nr-tp-dots">●●●●○</span></div>
-    <div class="nr-tp-whole"><span class="nr-ast">⁂</span> The whole book · <span class="nr-hl">Primer</span> · <span class="nr-hl">Summary</span></div></div>
+    <div class="nr-tp-whole"><span class="nr-ast">⁂</span> The whole book · <span class="nr-hl">Primer</span> · <span class="nr-hl">Character gallery</span> · <span class="nr-hl">Summary</span></div></div>
     <div class="nr-tp-band"><span><i>an account keeps your place on every device</i> · <span class="nr-act">create one</span></span></div>
     </div>`
 }
@@ -742,7 +742,7 @@ S.phonemorph = {
     this.root.innerHTML = `<div class="sh"></div><div class="sheet"><div class="in"><img class="pg" src="library/phone-title.jpg"><div class="patch"></div><div class="pfix"></div><div class="ped"></div>
       <div class="ppills"><span class="on">Original</span><span>Modern English · AI</span></div><div class="pdiff">Difficulty ●●●●○</div>
       <div class="pquote">“[Enter Chorus.] CHORUS. Two households, both alike in dignity, In fair Verona, where we lay…”</div>
-      <div class="pwhole"><span>⁂</span> The whole book · <u>Primer</u> · <u>Summary</u></div><div class="pswipe">swipe to turn</div><div class="pband"><span><i>an account keeps your place on every device</i> · <b>create one</b></span></div></div><div class="cast"></div></div>
+      <div class="pwhole"><span>⁂</span> The whole book · <u>Primer</u> · <u>Character gallery</u> · <u>Summary</u></div><div class="pswipe">swipe to turn</div><div class="pband"><span><i>an account keeps your place on every device</i> · <b>create one</b></span></div></div><div class="cast"></div></div>
       <div class="bk"><div class="fore"></div><div class="board"><canvas class="f"></canvas><div class="dk"></div><div class="b"></div><div class="bdk"></div></div></div>`
     document.body.append(this.root)
     const q = (c) => this.root.querySelector(c); Object.assign(this, { sh: q('.sh'), sheet: q('.sheet'), inner: q('.in'), patch: q('.patch'), cast: q('.cast'), bk: q('.bk'), fore: q('.fore'), board: q('.board'), cv: q('.f'), dk: q('.dk'), back: q('.b'), bdk: q('.bdk') })
@@ -1003,7 +1003,7 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .pho .sheet .ppills span { padding: 4px 13px 5px; border-radius: 999px; color: #7d7466; border: 1px solid rgba(60,45,20,.24) } .pho .sheet .ppills .on { background: #1b1712; border-color: #1b1712; color: #f5f1e8 }
 .pho .sheet .pdiff { position: absolute; left: 0; right: 0; top: 375px; text-align: center; font: 13.5px 'EB Garamond', serif; color: #7d7466 }
 .pho .sheet .pquote { position: absolute; left: 62px; right: 62px; top: 404px; text-align: center; font: italic 17.5px/1.4 'EB Garamond', serif; color: #2b261e }
-.pho .sheet .pwhole { position: absolute; left: 0; right: 0; top: 500px; text-align: center; font: italic 15.5px 'EB Garamond', serif; color: #4f4739 }
+.pho .sheet .pwhole { position: absolute; left: 0; right: 0; top: 500px; text-align: center; font: italic 15px 'EB Garamond', serif; color: #4f4739 }
 .pho .sheet .pwhole span { font-style: normal; color: #8a8173; margin-right: .3em } .pho .sheet .pwhole u { text-decoration: none; color: #2b261e; border-bottom: 1px solid rgba(60,45,20,.28) }
 .pho .sheet .pswipe { position: absolute; left: 0; right: 0; top: 546px; text-align: center; font: italic 13px 'EB Garamond', serif; color: #a19a8c }
 .pho .sheet .pband { position: absolute; left: 0; right: 0; top: 708px; height: 72px; display: flex; align-items: center; justify-content: center; background: rgba(96,74,36,.075);
