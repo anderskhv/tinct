@@ -187,7 +187,8 @@ export function NrRibbon(props: NrRibbonProps) {
 
   const toggle = props.toggle ? <button type="button" className={`nr-ribbon-toggle is-to-${props.toggle.to}`} data-testid="nr-ribbon-toggle"
     data-to={props.toggle.to} aria-label={props.toggle.to === 'talk' ? t('menu.talk') : t('nr.ribbon.aiNarration')}
-    title={props.toggle.to === 'talk' ? t('menu.talk') : t('nr.ribbon.aiNarration')} onClick={props.toggle.onPress}>
+    title={props.toggle.to === 'talk' ? (phone ? t('menu.talk') : `${t('menu.talk')}  T`) : t('nr.ribbon.aiNarration')}
+    aria-keyshortcuts={props.toggle.to === 'talk' && !phone ? 'T' : undefined} onClick={props.toggle.onPress}>
     {props.toggle.to === 'talk' ? <TalkMarkIcon size={phone ? 22 : 20} /> : <DiscIcon playing={false} loading={false} size={phone ? 16 : 14} />}
   </button> : null
 
