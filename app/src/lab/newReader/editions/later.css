@@ -295,3 +295,8 @@
    row ends in an ellipsis; the counts keep their words (owner, 12 Dec 2026). */
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-lst.is-flat .nr-bc-ch .nr-bc-tt { flex: 0 1 auto; min-width: 0; }
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-lst.is-flat .nr-bc-ch .nr-c-mk { flex: none; margin-left: 8px; white-space: nowrap; }
+
+/* The phone's own title page for a biblical book (NrHalfTitlePage, loaded with later.ts; moved from styles.css,
+   release 2, 16 Dec 2026). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.nr-half-page { z-index: 40; background: var(--nr-paper); display: flex; align-items: center; justify-content: center; padding-bottom: 40px; box-sizing: border-box; }
+[data-new-reader="1"] .nr-half-title.is-page { position: static; width: auto; margin: 0; padding: 0 26px; }

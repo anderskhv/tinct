@@ -9466,11 +9466,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     : continuousReader ? (handheldMargin && readerDeviceClass(desktopLayoutDevice()) === 'phone-landscape' ? 'sideways' : 'margin')
     : desktopCompareActive ? 'compare' : 'spread'
   // The turn tabs show only while a pointer is over the book, never after a key turned the page (Anders, 16 Dec 2026).
-  const nrTurnTabs = !!nr && (nrLayout === 'spread' || nrLayout === 'compare')
+  // installTurnTabs comes with editions/later, after the first page (S1 V2); the tabs stay hidden until then.
+  const nrTurnTabs = !!nr && !!nrLater && (nrLayout === 'spread' || nrLayout === 'compare')
   useEffect(() => {
     const root = labRootRef.current
-    if (!nrTurnTabs || !root) return
-    return nr!.installTurnTabs(root, { book: () => root.querySelector('.lab-page-wrap[data-nr-surface]')?.getBoundingClientRect() ?? null })
+    if (!nrTurnTabs || !root || !nrLater) return
+    return nrLater.installTurnTabs(root, { book: () => root.querySelector('.lab-page-wrap[data-nr-surface]')?.getBoundingClientRect() ?? null })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nrTurnTabs])
   // The default setting for this window and surface: the size the frames draw (DESIGN-RULES.md 2.9, N-68).
@@ -9824,10 +9825,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Its own page replaces the old reader's opening cover (LabChapterCover) on the phone, as the half-title leaf does on the spread.
   if (nrHalfBook) nrHalfTitleRef.current.spread = true
   const [nrHalfPage, setNrHalfPage] = useState<number | null>(null)
-  const nrHalfShown = nrHalfOpens && nrHalfPage === book.chapterNumber && !nrFrontShown && !nrLoadingChapter && !initialResolving
+  // NrHalfTitlePage comes with editions/later (after the first page, S1 V2): until then the page is not drawn or turned to.
+  const nrHalfShown = nrHalfOpens && !!nrLater && nrHalfPage === book.chapterNumber && !nrFrontShown && !nrLoadingChapter && !initialResolving
+  // A biblical book's chapter 1 on the phone asks for editions/later as soon as the page is up, so its title page is there
+  // to turn back to (the idle load comes a second or more later).
+  useEffect(() => { if (nrHalfOpens && readerReady) void loadNewReaderLater() }, [nrHalfOpens, readerReady])
+  // Turned to before editions/later is in, the title page shows the moment it arrives (never skipped for the chapter before).
   nrHalfBackRef.current = nrHalfOpens && !nrHalfShown && !nrFrontShown
     ? () => {
       if (placeRef.current.paragraphIndex > 0 || placeRef.current.wordIndex > 0) return false
+      void loadNewReaderLater()
       setNrHalfPage(book.chapterNumber); return true
     } : null
   const nrHalfChapterBefore = useRef(book.chapterNumber)
@@ -10434,7 +10441,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {/* No ← on the title page inside the book (Book, Scroll; Anders, 16 Dec 2026); the phone keeps its ←. */}
       {nrFrontLand && showPhoneChrome && <button type="button" className="nr-title-back" data-testid="nr-title-back" aria-label={ui('top.backToLibrary')} onClick={nrLeave}>←</button>}
       {nrEndShown && showPhoneChrome && nrEndPage}
-      {nrHalfShown && nr && nrHalfBook && <nr.NrHalfTitlePage book={nrHalfBook} onForward={nrHalfForward} onBack={nrHalfBack}
+      {nrHalfShown && nrLater && nrHalfBook && <nrLater.NrHalfTitlePage book={nrHalfBook} onForward={nrHalfForward} onBack={nrHalfBack}
         onPrimer={(number, name) => { setNrHalfPage(null); openChapterNotesRef.current('primer', number, 'pill', undefined, undefined, true, name) }}
         onSummary={(number, name) => { setNrHalfPage(null); openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true, name) }} />}
       {/* The audio ribbon (S5): a child of the reader root, above the page and its sheets (N-41). */}

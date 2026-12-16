@@ -90,18 +90,6 @@
   -webkit-user-select: none;
   user-select: none;
 }
-/* Type-to-ask's slim field (owner ruling, Anders, 16 Dec 2026: "a slim text field where the pop-up was"): the bar's
-   box holds the Ask field alone (no label, no quoted passage), as tall as the bar until a longer question grows it. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar[data-slim-ask] { height: auto; min-height: 42px; padding: 0; white-space: normal; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar[data-slim-ask] .nr-sel-ask { flex: 1; min-width: 0; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar[data-slim-ask] .nr-ask { margin: 0; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar[data-slim-ask] textarea.nr-ask-input {
-  border-color: transparent;
-  border-radius: var(--nr-r-card);
-  background: transparent;
-  -webkit-user-select: text;
-  user-select: text;
-}
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar button {
   appearance: none;
   border: 0;
@@ -691,4 +679,3 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-hearing-line [data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai-open] {
   background-image: linear-gradient(transparent 6%, color-mix(in srgb, var(--nr-note-ai-open) 12%, transparent) 6%, color-mix(in srgb, var(--nr-note-ai-open) 12%, transparent) 90%, var(--nr-note-ai-open) 90%, var(--nr-note-ai-open) 96%, transparent 96%) !important;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-head[data-draggable] { cursor: grab; }
