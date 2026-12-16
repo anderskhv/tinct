@@ -3,7 +3,7 @@
 ## Status
 - original-en: complete (34 units; unit 1 Introduction, units 2-34 Chapters I-XXXIII).
 - modern-en: COMPLETE, units 1-34 (Introduction, through Chapter XXXIII). Final gate PASS.
-- modern-da: IN PROGRESS, units 1-19 done (parts/modern-da.NN.json; GLOSSARY.md written). Check by assembling parts into a temp edition and running books/tools/check-modern-da.py (units 1-19 all ok). Next unit 20 (Chapter XIX). Anders confirmed De between Alice and Heyward.
+- modern-da: IN PROGRESS, units 1-20 done (parts/modern-da.NN.json; GLOSSARY.md written). Check by assembling parts into a temp edition and running books/tools/check-modern-da.py (units 1-20 all ok). Next unit 21 (Chapter XX). Anders confirmed De between Alice and Heyward.
 - Then onboarding and introduction pieces (EN + DA), taxonomy.md, INTEGRATION.md, then the PR. None started.
 - Latest gate (units 1-34): PASS, 0.685 weighted; see review/gate-units-1-34.txt.
 - Parts: parts/modern-en.NN.json, NN = unit number. Paragraph counts match the source exactly.
@@ -42,3 +42,4 @@ None so far. (No passage has been halted since the first stop at Chapter IV; Cha
 - modern-da Chapter XVI (unit 17): Lear epigraph is my own Danish rendering, for the review pass. Munro's remarks on Cora's descent and Heyward's prejudice kept as in modern-en, nothing softened. Munro to Duncan: De (as in unit 16); 'nemo me impune lacessit' kept in Latin; Montcalm's French lines kept in French.
 - modern-da Chapter XVII (unit 18): the massacre, incl. the killing of the infant, kept as in modern-en, nothing softened. Gray epigraph is my own Danish rendering, for the review pass. Montcalm's French lines kept in French. Gamut to Heyward: du (archaic 'thou'); Gamut to Cora: De; Cora to Gamut: du; Magua to Cora: du; Cora to Magua: du.
 - modern-da Chapter XVIII (unit 19): Othello epigraph is my own Danish rendering, for the review pass. Duplicated source paragraphs 34/35 kept so counts match. 'Red-skin' as 'rødhud', 'savage' as 'vild', 'Mingo' as 'mingo'. Danish rule from Anders (16 Dec): period words for Black people become 'sort / de sorte' ('slave / slaver' where the person is property or on the run); this chapter has none. Chapter XVII (unit 18) para 28 already says 'slaver' for the enslaved class; modern-en has no direct word there, so left as is.
+- modern-da Chapter XIX (unit 20): Merchant of Venice epigraph is my own Danish rendering, for the review pass. Duplicated source paragraphs 59/60 kept so counts match. 'Red-skin' as 'rødhud', 'savage' as 'vild', 'white-skin' as 'hvidhud', 'killdeer' as 'Dræberen'. Hawkeye to Heyward: De; Hawkeye with Uncas and Chingachgook: du. No words for Black people in this chapter.
