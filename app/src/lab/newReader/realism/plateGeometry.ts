@@ -59,12 +59,15 @@ export function layout(geo: PlateGeo, pageBox: PlatePageBox, progress: number | 
   const top = X(pageBox.y) - S(gy0)
   const bottom = X(pageBox.y + pageBox.h) + S(GH - gy1)
   const mid = X(pageBox.x + pageBox.w / 2)
-  // Leaves left out of each stack (image px): none without progress; at most 70% of the stack.
+  // Leaves left out of each stack (image px): none without progress. The left stack is the pages already read, so on
+  // the first page there is none (the board comes right up to the page); it grows as you read. The right stack is the
+  // pages to come and thins the same way towards the end (Anders, 16 Dec 2026: "stack should only appear after some
+  // pages have been turned"; was at most 70% of either stack left out). Ported from the design's plate/book-plate.js.
   const [L0, L1] = geo.stacks.left
   const [R0, R1] = geo.stacks.right
   const p = progress == null || !Number.isFinite(progress) ? null : Math.max(0, Math.min(1, progress))
-  const cutL = p == null ? 0 : Math.round((L1 - L0) * 0.7 * (1 - p))
-  const cutR = p == null ? 0 : Math.round((R1 - R0) * 0.7 * p)
+  const cutL = p == null ? 0 : Math.round((L1 - L0) * (1 - p))
+  const cutR = p == null ? 0 : Math.round((R1 - R0) * p)
   const left = X(pageBox.x) - S(gx0)
   const right = X(pageBox.x + pageBox.w) + S(GW - gx1)
   const { outer, inner } = geo.insets

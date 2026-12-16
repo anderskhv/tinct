@@ -22,20 +22,27 @@ describe('bookPlate layout and shadow geometry', () => {
       expect(s[2]).toBeLessThan(s[3])
     }
     // Cropping leaves moves the outer board in/out while the page edges (and thus strip bounds) stay put.
-    expect(start[0]).toBeCloseTo(end[0], 0)
+    // Within one device pixel (dpr 2): the whole stack is cropped since 16 Dec 2026, so the rounding can differ by 0.5.
+    expect(Math.abs(start[0] - end[0])).toBeLessThanOrEqual(.5)
     expect(start[1]).toBe(end[1])
     expect(start[2]).toBe(end[2])
-    expect(start[3]).toBeCloseTo(end[3], 0)
+    expect(Math.abs(start[3] - end[3])).toBeLessThanOrEqual(.5)
   })
 
   it('tracks outer board overhangs as stacks crop across reading progress', () => {
     const pageBox = { x: 60, y: 60, w: 1312, h: 792 }
     const early = plateOverhangs({ geo: GEO }, pageBox, { progress: 0.14, dpr: 1 })
     const late = plateOverhangs({ geo: GEO }, pageBox, { progress: 0.9, dpr: 1 })
-    expect(early.left).toBeGreaterThan(4)
+    // Page stacks follow reading progress fully (Anders, 16 Dec 2026): on the first page no left stack, only the board's
+    // edge; at the end no right stack. Was at most 70% of either stack left out.
+    const first = plateOverhangs({ geo: GEO }, pageBox, { progress: 0, dpr: 1 })
+    const last = plateOverhangs({ geo: GEO }, pageBox, { progress: 1, dpr: 1 })
+    expect(last.right).toBeLessThan(late.right)
+    expect(first.left).toBeLessThan(early.left)
+    expect(early.left).toBeGreaterThan(2)
     expect(early.left).toBeLessThan(early.right)
     expect(late.left).toBeGreaterThan(late.right)
-    expect(late.right).toBeGreaterThan(6)
+    expect(late.right).toBeGreaterThan(last.right)
   })
 
   it('computes shadowReach cleanly above the foot line for H - 108 spreads', () => {

@@ -7,6 +7,8 @@ import { useReaderText } from '../i18n/useReaderCopy'
 
 /** The whole book's Primer, from the book's start actions (Anders, 9 Nov 2026). */
 export const BOOK_PRIMER_TITLE = 'Primer'
+/** The book's people, from the title page's whole-book line (Anders, 16 Dec 2026): the front matter's People page. */
+export const BOOK_CHARACTERS_TITLE = 'Character gallery'
 
 /**
  * A Tinct book's introduction as the library shows it (`/lab/library_2/primer-data/<id>.en.json`, authored and
@@ -17,7 +19,7 @@ export const BOOK_PRIMER_TITLE = 'Primer'
 export interface BookPrimerData {
   opening: string
   structure: Array<{ title: string; text: string }>
-  people: Array<{ name: string; role?: string }>
+  people: Array<{ name: string; role?: string; text?: string }>
 }
 
 export function bookPrimerUrl(bookId: string, language: LanguageCode = 'en'): string {
@@ -35,7 +37,7 @@ export function parseBookPrimer(raw: unknown): BookPrimerData | null {
   return {
     opening: value.opening.trim(),
     structure: rows(value.structure).filter(row => typeof row.title === 'string' && typeof row.text === 'string').map(row => ({ title: String(row.title), text: String(row.text) })),
-    people: rows(value.people).filter(row => typeof row.name === 'string').map(row => ({ name: String(row.name), ...(typeof row.role === 'string' ? { role: row.role } : {}) })),
+    people: rows(value.people).filter(row => typeof row.name === 'string').map(row => ({ name: String(row.name), ...(typeof row.role === 'string' ? { role: row.role } : {}), ...(typeof row.text === 'string' ? { text: row.text } : {}) })),
   }
 }
 
@@ -72,8 +74,17 @@ export function bookPrimerText(title: string, data: BookPrimerData): string {
   return [`${title}`, data.opening, ...data.structure.map(row => `${row.title}: ${row.text}`)].join('\n\n')
 }
 
-export function LabBookPrimerSheet({ bookId, bookTitle, language = 'en', card, embedded = false, onClose, follow, thread, onReady }: {
+export function bookCharactersText(title: string, data: BookPrimerData): string {
+  return [`${title}`, ...data.people.map(person => `${person.name}${person.role ? ` (${person.role})` : ''}${person.text ? `: ${person.text}` : ''}`)].join('\n\n')
+}
+
+export function LabBookPrimerSheet({ bookId, bookTitle, language = 'en', card, embedded = false, view = 'primer', onClose, follow, thread, onReady }: {
   bookId: string
+  /**
+   * 'primer': the introduction and how the book unfolds (the whole-book Primer); 'characters': the book's people, the
+   * Character gallery. Since 16 Dec 2026 the people are the gallery's, not the Primer's (Anders, leather book).
+   */
+  view?: 'primer' | 'characters'
   bookTitle: string
   /** The reader's answer language (the Sprog resolved against the edition): which primer file is read. */
   language?: LanguageCode
@@ -99,24 +110,25 @@ export function LabBookPrimerSheet({ bookId, bookTitle, language = 'en', card, e
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [card, embedded, onClose])
-  const shown = () => data ? bookPrimerText(`${BOOK_PRIMER_TITLE} · ${bookTitle}`, data) : ''
+  const characters = view === 'characters'
+  const asText = (loaded: BookPrimerData) => characters ? bookCharactersText(`${BOOK_CHARACTERS_TITLE} · ${bookTitle}`, loaded) : bookPrimerText(`${BOOK_PRIMER_TITLE} · ${bookTitle}`, loaded)
+  const shown = () => data ? asText(data) : ''
   const readyRef = useRef(onReady); readyRef.current = onReady
-  useEffect(() => { if (data) readyRef.current?.(bookPrimerText(`${BOOK_PRIMER_TITLE} · ${bookTitle}`, data)) }, [data, bookTitle])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (data) readyRef.current?.(asText(data)) }, [data, bookTitle, characters])
   const body = (
     <div className="lab-v2-sheet-body lab-book-primer" data-testid="lab-book-primer-body">
       {data === undefined ? <span className="lab-catch-up-placeholder" aria-hidden="true"><i /><i /><i /></span>
         : data === null ? <p className="lab-book-primer-none">{t('card.noPrimer')}</p>
-          : <>
+          : characters
+            ? <ul className="lab-book-primer-people is-gallery" data-testid="lab-book-characters">
+                {data.people.map(person => <li key={person.name}><strong>{person.name}</strong>{person.role ? <> · <i>{person.role}</i></> : ''}{person.text && <p>{person.text}</p>}</li>)}
+              </ul>
+            : <>
             <p className="lab-book-primer-opening">{data.opening}</p>
             {data.structure.length > 0 && <ol className="lab-book-primer-parts">
               {data.structure.map(row => <li key={row.title}><h3>{row.title}</h3><p>{row.text}</p></li>)}
             </ol>}
-            {data.people.length > 0 && <>
-              <h3 className="lab-book-primer-head">{t('card.people')}</h3>
-              <ul className="lab-book-primer-people">
-                {data.people.map(person => <li key={person.name}><strong>{person.name}</strong>{person.role ? ` · ${person.role}` : ''}</li>)}
-              </ul>
-            </>}
           </>}
       {thread}
     </div>
@@ -126,9 +138,9 @@ export function LabBookPrimerSheet({ bookId, bookTitle, language = 'en', card, e
   return (
     <div className="lab-v2-sheet-layer lab-catch-up-layer" data-testid="lab-book-primer-layer">
       <button type="button" className="lab-super-scrim" aria-label={t('sheet.close')} onClick={onClose} />
-      <section ref={windowRef} className="lab-v2-sheet lab-catch-up" data-testid="lab-book-primer" aria-label={`${t('card.primer')} · ${bookTitle}`}>
+      <section ref={windowRef} className="lab-v2-sheet lab-catch-up" data-testid="lab-book-primer" aria-label={`${t(characters ? 'card.characters' : 'card.primer')} · ${bookTitle}`}>
         <div className="lab-v2-head is-titled" data-reader-window-handle>
-          <h2 className="lab-v2-title">{t('card.primer')}</h2>
+          <h2 className="lab-v2-title">{t(characters ? 'card.characters' : 'card.primer')}</h2>
           <button type="button" className="lab-v2-dismiss" aria-label={t('sheet.close')} onClick={onClose}>×</button>
         </div>
         {body}

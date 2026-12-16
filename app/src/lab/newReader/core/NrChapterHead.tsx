@@ -1,6 +1,6 @@
 /**
  * The chapter head of the new reader (DESIGN-RULES.md 8.1, 8.2, 5.3a, 6.3; NEW-BEHAVIOUR.md N-01, N-08, N-09):
- * "CHAPTER 1.", the chapter's name in italic, a short tapered rule, the line "⁂ primer · summary" and the engraved
+ * "CHAPTER 1.", the chapter's name in italic (no rule under it since 16 Dec 2026), the line "⁂ primer · summary" and the engraved
  * initial. No book title: it stands on the title page and in the left running head (owner ruling 9 Dec 2026, owner
  * round 1, item 3, option A).
  *
@@ -95,7 +95,8 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     {lines.name && (isArgument(lines.name)
       ? <NrChapterArgument text={lines.name} measuring={measuring} />
       : <div className="nr-head-name" data-testid={measuring ? undefined : 'nr-head-name'}>{lines.name}</div>)}
-    <div className="nr-head-rule" aria-hidden="true" data-testid={measuring ? undefined : 'nr-head-rule'} />
+    {/* No rule under the title (Anders, 16 Dec 2026, leather book: the one change to the text page): the title, then
+        Primer · Summary directly under it. */}
     {seam?.headSource && <div className="nr-pdf-source" data-testid={measuring ? undefined : 'nr-pdf-source'}>{seam.headSource}</div>}
     {!seam?.freeMode && !seam?.headSource && <div className={`nr-primer-line${card ? ' is-on' : ''}`} data-testid={measuring ? undefined : 'nr-primer-line'}>
       {/* One inline run, so an open card's underline runs under the whole line (S4, F055). */}

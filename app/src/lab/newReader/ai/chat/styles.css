@@ -308,12 +308,12 @@
   transition: translate var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1), scale var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1);
   will-change: transform, translate, scale;
 }
-[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] :is(.nr-dock-line, .nr-running-head, .nr-folio, .nr-initial, .nr-head-rule, .lab-book-col img, .lab-book-col figure, .lab-book-col hr) {
+[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] :is(.nr-dock-line, .nr-running-head, .nr-folio, .nr-initial, .lab-book-col img, .lab-book-col figure, .lab-book-col hr) {
   scale: 1 var(--nr-dock-s, 1);
   transition: scale var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1);
   will-change: transform, scale;
 }
-[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] :is(.nr-running-head, .nr-folio, .nr-initial, .nr-head-rule, .lab-book-col img, .lab-book-col figure, .lab-book-col hr) {
+[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] :is(.nr-running-head, .nr-folio, .nr-initial, .lab-book-col img, .lab-book-col figure, .lab-book-col hr) {
   transform-origin: 50% 50%;
 }
 /* The real text stays laid out where it is (selection, clicks, highlights and the place read-out use it) with no ink;

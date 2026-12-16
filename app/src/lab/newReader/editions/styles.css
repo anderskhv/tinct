@@ -440,3 +440,13 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .n
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-own-whole .nr-ast { font-size: 1em; margin-right: .5em; letter-spacing: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-own-whole-label { text-transform: lowercase; }
 [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="phone"]) .nr-own-whole.is-on .nr-own-whole-run { box-shadow: inset 0 -1.5px 0 0 var(--nr-accent); }
+
+/* A biblical book's title page on a page of its own (Anders, 16 Dec 2026): on the phone over chapter 1's first page,
+   centred a little above the middle as the book's title page is; in the margin reader a sheet's height tall, so chapter
+   1's head starts fresh under it. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.nr-half-page { z-index: 40; background: var(--nr-paper); display: flex; align-items: center; justify-content: center; padding-bottom: 40px; box-sizing: border-box; }
+[data-new-reader="1"] .nr-half-title.is-page { position: static; width: auto; margin: 0; padding: 0 26px; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-half-title.is-top {
+  min-height: calc(var(--lab-vvh, 100svh) - 120px); box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; margin-bottom: 72px;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-half="1"] :is(.nr-header, .nr-foot) { visibility: hidden; }
