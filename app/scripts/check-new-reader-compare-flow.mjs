@@ -232,8 +232,8 @@ async function wheel(page, dy, times = 6) {
   await readerScroll(30)
   await page.waitForTimeout(700)
   const hid2 = await lines()
-  // Scroll mode brings the bar back on 16 px up past a 4 px jitter guard (one-shot E6, no flicker): 20 px there.
-  const up = hid2.scrollMode ? 20 : 10
+  // A clear upward scroll: 50 px (one-shot E6 brings the bar back on 40 px up; Scroll mode on 16 px past a 4 px jitter guard).
+  const up = 50
   await readerScroll(-up)
   await page.waitForTimeout(700)
   const back2 = await lines()
