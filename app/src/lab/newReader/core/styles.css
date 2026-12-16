@@ -319,11 +319,14 @@
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]),
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread {
   /* Taller two-page spread (owner ruling, Anders, 14 Dec 2026: "Book should be slightly taller... use total space
-     vertically"): header 56px + 10px above = 66px top, 42px below for bottom edge + foot line -> H - 108px tall. */
-  --nr-book-h: calc(100vh - 108px);
+     vertically"). Placed 12 px lower (owner, Anders, 16 Dec 2026: "slightly closer to the bottom, slightly further from
+     the top"): 22 px under the 56 px bar (y 78), and H - 114px tall, 36 px left below for the board's foot and the foot
+     line 17 px under the pages. The book is 6 px shorter than it was (H - 108), the least that keeps the foot line as
+     clear of the board's spine as before and inside the window; the width is unchanged. */
+  --nr-book-h: calc(100vh - 114px);
   --nr-book-w: min(1712px, calc(100vw - 128px));
   --nr-book-x: calc((100vw - var(--nr-book-w)) / 2);
-  --nr-book-y: 66px;
+  --nr-book-y: 78px;
   --nr-page-pad-top: clamp(32px, calc(var(--nr-book-h) * .068), 58px);
   --nr-page-pad-bottom: clamp(30px, calc(var(--nr-book-h) * .060), 52px);
   --nr-page-furniture-gap: clamp(10px, calc(var(--nr-book-h) * .019), 16px);
@@ -332,6 +335,14 @@
   --nr-foot-gap: 17px;
   /* Book text 10 % larger on a window at least 860 px high (the line keeps about its old length). */
   --nr-window-scale: 1;
+}
+/* The book is 6 px shorter than H − 108 since 16 Dec 2026, but its pages hold the same text as before: the head and
+   foot margins give 3 px each, so the text block keeps its height (690.6 px at 1440 × 900) and every page breaks where it
+   did. Not in the free-mode panes (editions/edges.css), which lay their own book out. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-nr-pane]),
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread {
+  --nr-page-pad-top: calc(clamp(32px, calc((var(--nr-book-h) + 6px) * .068), 58px) - 3px);
+  --nr-page-pad-bottom: calc(clamp(30px, calc((var(--nr-book-h) + 6px) * .060), 52px) - 3px);
 }
 @media (min-height: 860px) {
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]),

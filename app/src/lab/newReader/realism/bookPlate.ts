@@ -39,10 +39,12 @@ export interface DrawBookOptions {
 export const FOOT_GAP = 14
 
 const GEO = PLATE_GEO
-/** Flat paper pixels in `pages-shade.webp` average ~248.6/255; lifting RGB by 1.026 once on load
- *  restores exact theme paper brightness under the text columns (Rule 2.10: contrast shift ≤ ±2%
- *  in Book, Light, White and Dark) while keeping the photographed gutter curve and stacks intact. */
-const PAGES_SHADE_GAIN = 1.026
+/** Flat paper pixels in the photograph average ~248.6/255; a 1.026 RGB gain restores exact theme paper brightness under
+ *  the text columns (Rule 2.10: contrast shift ≤ ±2% in Book, Light, White and Dark) while keeping the photographed
+ *  gutter curve and stacks intact. The gain is baked into `pages-shade.webp` (scripts/bake-plate-gain.mjs, lossless,
+ *  16 Dec 2026): the browser no longer reads the whole photograph back to the CPU on first draw (0.1–0.9 s) and the
+ *  drawn pixels are the same. `docs/design/leather-book-2026-12-11/plate/pages-shade.webp` is the photograph before it. */
+export const PAGES_SHADE_GAIN = 1.026
 
 let pagesPromise: Promise<CanvasImageSource> | null = null
 let boardPromise: Promise<HTMLImageElement> | null = null
@@ -62,7 +64,9 @@ function setHighQualitySmoothing(ctx: CanvasRenderingContext2D): void {
   ctx.imageSmoothingQuality = 'high'
 }
 
-function normalizePagesShade(img: HTMLImageElement): CanvasImageSource {
+/** The pages photograph (gain already applied in the file) copied onto a canvas once: the drawer samples a canvas, as
+ *  it did when the gain was applied here, so every resampled pixel is the same. */
+function pagesSource(img: HTMLImageElement): CanvasImageSource {
   const w = img.naturalWidth || img.width
   const h = img.naturalHeight || img.height
   if (w <= 0 || h <= 0) return img
@@ -73,30 +77,66 @@ function normalizePagesShade(img: HTMLImageElement): CanvasImageSource {
   if (!x) return img
   setHighQualitySmoothing(x)
   x.drawImage(img, 0, 0)
-  try {
-    const data = x.getImageData(0, 0, w, h)
-    const d = data.data
-    for (let i = 0; i < d.length; i += 4) {
-      d[i] = Math.min(255, Math.round(d[i] * PAGES_SHADE_GAIN))
-      d[i + 1] = Math.min(255, Math.round(d[i + 1] * PAGES_SHADE_GAIN))
-      d[i + 2] = Math.min(255, Math.round(d[i + 2] * PAGES_SHADE_GAIN))
-    }
-    x.putImageData(data, 0, 0)
-    return c
-  } catch {
-    return img
-  }
+  return c
 }
 
 /** Lazy-loads the plate images once; skips board-shade.webp when `needBoard` is false (Dark). */
 export async function loadBookPlate(needBoard: boolean): Promise<LoadedPlate> {
-  if (!pagesPromise) pagesPromise = loadImage(pagesShadeUrl).then(normalizePagesShade)
+  if (!pagesPromise) pagesPromise = loadImage(pagesShadeUrl).then(pagesSource)
   if (needBoard && !boardPromise) boardPromise = loadImage(boardShadeUrl)
   const [pages, board] = await Promise.all([
     pagesPromise,
     needBoard ? boardPromise! : Promise.resolve(null),
   ])
   return { geo: GEO, pages, board }
+}
+
+/**
+ * Two window-sized working surfaces, kept between draws (16 Dec 2026): a draw used to allocate six (20.7 MB each at
+ * 2880 × 1800) and let them go. Each use starts from a cleared surface in its default state, exactly as a new canvas
+ * would, so the picture is the same. They are released a few seconds after the last draw so idle memory stays low.
+ */
+const SURFACE_IDLE_MS = 8000
+let surfaces: [HTMLCanvasElement, HTMLCanvasElement] | null = null
+let surfaceTimer: ReturnType<typeof setTimeout> | null = null
+
+function workingSurfaces(W: number, H: number): [HTMLCanvasElement, HTMLCanvasElement] {
+  if (!surfaces) surfaces = [document.createElement('canvas'), document.createElement('canvas')]
+  for (const c of surfaces) {
+    if (c.width !== W || c.height !== H) {
+      c.width = W
+      c.height = H
+    }
+  }
+  if (surfaceTimer !== null) clearTimeout(surfaceTimer)
+  surfaceTimer = setTimeout(releasePlateSurfaces, SURFACE_IDLE_MS)
+  return surfaces
+}
+
+/** Frees the working surfaces (they are made again on the next draw). */
+export function releasePlateSurfaces(): void {
+  if (surfaceTimer !== null) clearTimeout(surfaceTimer)
+  surfaceTimer = null
+  if (surfaces) for (const c of surfaces) { c.width = 0; c.height = 0 }
+  surfaces = null
+}
+
+/** Runs `use` on `c` cleared to transparent and in a fresh context's state (high-quality smoothing, as the drawer's
+ *  surfaces always had); restores the default state afterwards. */
+function onFresh(c: HTMLCanvasElement, use: (x: CanvasRenderingContext2D) => void): boolean {
+  const x = c.getContext('2d')
+  if (!x) return false
+  x.save()
+  x.setTransform(1, 0, 0, 1, 0, 0)
+  x.globalCompositeOperation = 'source-over'
+  x.clearRect(0, 0, c.width, c.height)
+  setHighQualitySmoothing(x)
+  try {
+    use(x)
+  } finally {
+    x.restore()
+  }
+  return true
 }
 
 /**
@@ -161,36 +201,39 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
     }
   }
 
-  const surface = (): [HTMLCanvasElement, CanvasRenderingContext2D] => {
-    const c = document.createElement('canvas')
-    c.width = W
-    c.height = H
-    const x = c.getContext('2d')!
-    setHighQualitySmoothing(x)
-    return [c, x]
-  }
-
-  const layer = (img: CanvasImageSource, fill: (x: CanvasRenderingContext2D) => string | CanvasGradient, blend: GlobalCompositeOperation) => {
-    const [shape, sx] = surface()
-    paint(sx, img)
-    const [c, x] = surface()
-    setHighQualitySmoothing(x)
-    x.drawImage(shape, 0, 0)
-    x.globalCompositeOperation = 'source-in'
-    x.fillStyle = fill(x)
-    x.fillRect(0, 0, W, H)
-    x.globalCompositeOperation = blend
-    paint(x, img)
-    x.globalCompositeOperation = 'destination-in'
-    setHighQualitySmoothing(x)
-    x.drawImage(shape, 0, 0)
-    return c
-  }
-
   const ctx = canvas.getContext('2d')
   if (!ctx) return
   ctx.clearRect(0, 0, W, H)
   setHighQualitySmoothing(ctx)
+
+  // `shape` holds one photograph nine-sliced (the outline for the shadow, then the mask of each layer); `work` takes the
+  // shadow, then each layer in turn. The operations and their order are those of the drawer before 16 Dec 2026, which
+  // made a new pair of canvases for each: the shadow's outline and the board layer's mask are the same picture, so the
+  // board is sliced once for both.
+  const [shape, work] = workingSurfaces(W, H)
+  let shapeOf: CanvasImageSource | null = null
+  const shapeFrom = (img: CanvasImageSource) => {
+    if (shapeOf === img) return
+    onFresh(shape, sx => paint(sx, img))
+    shapeOf = img
+  }
+
+  const layer = (img: CanvasImageSource, fill: (x: CanvasRenderingContext2D) => string | CanvasGradient, blend: GlobalCompositeOperation) => {
+    shapeFrom(img)
+    onFresh(work, x => {
+      setHighQualitySmoothing(x)
+      x.drawImage(shape, 0, 0)
+      x.globalCompositeOperation = 'source-in'
+      x.fillStyle = fill(x)
+      x.fillRect(0, 0, W, H)
+      x.globalCompositeOperation = blend
+      paint(x, img)
+      x.globalCompositeOperation = 'destination-in'
+      setHighQualitySmoothing(x)
+      x.drawImage(shape, 0, 0)
+    })
+    return work
+  }
 
   const tint = shadowColour(room) || 'rgb(0,0,0)'
   if (shadow > 0 && shadowReach != null) {
@@ -198,25 +241,25 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
     // only the shadows land on the canvas: a sharp contact shadow, a wider soft one, and a faint wide room shade.
     const r = shadowReach * dpr
     const outline = drawBoard && board ? board : pages
-    const [shape, sx] = surface()
-    paint(sx, outline)
-    const [c, x] = surface()
+    shapeFrom(outline)
     const OFF = W + 4 * r
     const rgb = tint.match(/\d+/g)?.join(',') || '0,0,0'
-    for (const [blur, dy, a] of [
-      [r * 0.45, r * 0.18, 0.5],
-      [r * 1.1, r * 0.45, 0.28],
-      [r * 4, r * 0.5, 0.16],
-    ] as const) {
-      x.shadowColor = `rgba(${rgb},${a * shadow})`
-      x.shadowBlur = blur
-      x.shadowOffsetX = OFF
-      x.shadowOffsetY = dy
-      setHighQualitySmoothing(x)
-      x.drawImage(shape, -OFF, 0)
-    }
+    onFresh(work, x => {
+      for (const [blur, dy, a] of [
+        [r * 0.45, r * 0.18, 0.5],
+        [r * 1.1, r * 0.45, 0.28],
+        [r * 4, r * 0.5, 0.16],
+      ] as const) {
+        x.shadowColor = `rgba(${rgb},${a * shadow})`
+        x.shadowBlur = blur
+        x.shadowOffsetX = OFF
+        x.shadowOffsetY = dy
+        setHighQualitySmoothing(x)
+        x.drawImage(shape, -OFF, 0)
+      }
+    })
     setHighQualitySmoothing(ctx)
-    ctx.drawImage(c, 0, 0)
+    ctx.drawImage(work, 0, 0)
   }
 
   if (drawBoard && board) {
@@ -238,4 +281,62 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
   }
   setHighQualitySmoothing(ctx)
   ctx.drawImage(layer(pages, () => paper, 'multiply'), 0, 0)
+}
+
+/**
+ * The picture drawn before the current one, kept so that going back to it costs a copy instead of a draw (16 Dec 2026):
+ * chat docked and closed again, Compare and back, a theme and back, the margin reader and back. A copy at the same size
+ * is the same pixels. Released half a minute after its last use.
+ */
+const SAVED_IDLE_MS = 30000
+let saved: { canvas: HTMLCanvasElement; key: string } | null = null
+let spare: HTMLCanvasElement | null = null
+let savedTimer: ReturnType<typeof setTimeout> | null = null
+
+function touchSaved(): void {
+  if (savedTimer !== null) clearTimeout(savedTimer)
+  savedTimer = setTimeout(() => {
+    savedTimer = null
+    for (const c of [saved?.canvas, spare]) if (c) { c.width = 0; c.height = 0 }
+    saved = null
+    spare = null
+  }, SAVED_IDLE_MS)
+}
+
+function copyCanvas(to: HTMLCanvasElement, from: HTMLCanvasElement): void {
+  if (to.width !== from.width) to.width = from.width
+  if (to.height !== from.height) to.height = from.height
+  onFresh(to, x => x.drawImage(from, 0, 0))
+}
+
+/** Keeps a copy of what `canvas` shows now, drawn for `key`. */
+export function keepPlatePicture(canvas: HTMLCanvasElement, key: string): void {
+  if (!key || canvas.width <= 0 || canvas.height <= 0) return
+  if (!saved) saved = { canvas: document.createElement('canvas'), key }
+  copyCanvas(saved.canvas, canvas)
+  saved.key = key
+  touchSaved()
+}
+
+/**
+ * When the kept picture was drawn for `key` at W × H device px, puts it on `canvas` and returns true; what `canvas`
+ * showed (drawn for `currentKey`, if any) becomes the kept picture, so going back once more is a copy too.
+ */
+export function restorePlatePicture(canvas: HTMLCanvasElement, key: string, W: number, H: number, currentKey: string | null): boolean {
+  if (!saved || saved.key !== key || saved.canvas.width !== W || saved.canvas.height !== H) return false
+  const keepCurrent = !!currentKey && canvas.width === W && canvas.height === H
+  if (keepCurrent) {
+    spare ??= document.createElement('canvas')
+    copyCanvas(spare, canvas)
+  }
+  if (canvas.width !== W) canvas.width = W
+  if (canvas.height !== H) canvas.height = H
+  const from = saved.canvas
+  onFresh(canvas, x => x.drawImage(from, 0, 0))
+  if (keepCurrent && spare) {
+    saved = { canvas: spare, key: currentKey! }
+    spare = from
+  }
+  touchSaved()
+  return true
 }

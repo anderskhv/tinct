@@ -501,9 +501,32 @@
      it replaces the CSS board, stacks, tail, page shades, and table shadow (.nr-book::after — the plate draws
      its own outline shadow) while keeping .nr-cloth's layout box and DOM text untouched.
      Avoid filter: drop-shadow here so 600 ms page turns do not re-blur the full-viewport canvas per frame. */
-  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"] > .nr-book-plate,
-  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book-plate-host[data-nr-plate="ready"] > .nr-book-plate {
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate] > .nr-book-plate,
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book-plate-host[data-nr-plate] > .nr-book-plate {
     display: block;
+  }
+  /* The hand-over (16 Dec 2026, audit 2 F4; NrSpreadBook "painting" → "fading" → "ready"): the canvas is drawn while
+     transparent under the CSS book, so it is laid out and painted before anything of the CSS book goes. Two frames
+     later it fades in under the CSS book (120 ms; only its rim and shadow outside the CSS board show), then the CSS
+     book's board, stacks, shades and paper fade out over it (240 ms), and "ready" hides them as before. Opacity and
+     colour only: nothing moves. */
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) :is(.nr-book, .nr-book-plate-host)[data-nr-plate="painting"] > .nr-book-plate {
+    opacity: 0;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) :is(.nr-book, .nr-book-plate-host)[data-nr-plate="fading"] > .nr-book-plate {
+    animation: nr-plate-in 120ms linear both;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="fading"]::before,
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="fading"]::after,
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="fading"] > .nr-block,
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="fading"] > .nr-page > .nr-page-shade {
+    animation: nr-plate-css-out 240ms 120ms ease-out both;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]):not([data-nr-ribbon="spread"]):not([data-nr-ribbon="compare"]) .nr-book[data-nr-plate="fading"] > .nr-cloth {
+    animation: nr-plate-css-out 240ms 120ms ease-out both;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="fading"] > .nr-page {
+    animation: nr-plate-paper-out 240ms 120ms ease-out both;
   }
   [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"]::before,
   [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book[data-nr-plate="ready"]::after,
@@ -590,3 +613,8 @@
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-turn .lab-page-turn-btn::before { transition: none; }
 }
+
+/* The CSS book giving way to the drawn plate (NrSpreadBook, 16 Dec 2026). */
+@keyframes nr-plate-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nr-plate-css-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes nr-plate-paper-out { to { background-color: transparent; } }

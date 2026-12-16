@@ -37,6 +37,20 @@ export interface NrLeaf {
 
 const DESKTOP_PLATE_QUERY = '(hover: hover) and (pointer: fine)'
 const PLATE_PAD = 60
+/** How long the CSS book takes to give way to the drawn plate (realism/styles.css "painting" → "fading" → "ready"):
+ *  the canvas fades in under it for 120 ms, then the CSS book fades out over 240 ms. */
+const PLATE_FADE_MS = 380
+
+/**
+ * `data-nr-plate` on `.nr-book` and the plate host (16 Dec 2026, audit 2 F4: the CSS book was hidden the moment the
+ * attribute was set, before WebKit had shown the canvas, so a flat board flashed and then popped to leather):
+ *   absent      the CSS book; the canvas is not shown
+ *   "painting"  the canvas is drawn, laid out but transparent, under the CSS book, which still shows in full
+ *   "fading"    from the second frame after the draw (the canvas's pixels are on screen): the CSS book cross-fades out
+ *   "ready"     the plate alone (the rules that hide the CSS book)
+ */
+type PlateState = 'painting' | 'fading' | 'ready'
+const plateDrawn = (state: string | undefined): state is PlateState => state === 'painting' || state === 'fading' || state === 'ready'
 
 /** The heavy half of the plate (canvas drawer, cover table) is its own chunk, fetched once after `data-nr-settled` (TESTS.md V3). */
 type PlateRuntime = typeof import('../realism/plateRuntime')
@@ -89,6 +103,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
   const progressRef = useRef<number>(progress)
   progressRef.current = progress
   const turnGuardUntilRef = useRef<number>(0)
+  const revealRef = useRef<{ frame: number | null; timer: number | null }>({ frame: null, timer: null })
 
   // Step 9 dock state kept in refs so page turns / progress updates never tear down an active dock.
   const targetDockRef = useRef<DockTransform>({ s: 1, dx: 0 })
@@ -149,6 +164,39 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     return { x: PLATE_PAD + dx, y: PLATE_PAD, w: bw * s, h: bh }
   }
 
+  const setPlateState = (state: PlateState | null) => {
+    for (const el of [bookRef.current, hostRef.current]) {
+      if (!el) continue
+      if (state) el.dataset.nrPlate = state
+      else delete el.dataset.nrPlate
+    }
+  }
+
+  const cancelReveal = () => {
+    const r = revealRef.current
+    if (r.frame !== null) window.cancelAnimationFrame(r.frame)
+    if (r.timer !== null) window.clearTimeout(r.timer)
+    r.frame = null
+    r.timer = null
+  }
+
+  // The first draw is on screen two frames after it was made: then the CSS book cross-fades out over the plate.
+  const revealPlate = () => {
+    cancelReveal()
+    const r = revealRef.current
+    r.frame = window.requestAnimationFrame(() => {
+      r.frame = window.requestAnimationFrame(() => {
+        r.frame = null
+        if (bookRef.current?.dataset.nrPlate !== 'painting') return
+        setPlateState('fading')
+        r.timer = window.setTimeout(() => {
+          r.timer = null
+          if (bookRef.current?.dataset.nrPlate === 'fading') setPlateState('ready')
+        }, PLATE_FADE_MS)
+      })
+    })
+  }
+
   // Synchronous draw helper using an already-loaded plate (used by both paintNow and the Step 9 idle swap).
   const drawAtSync = (plate: LoadedPlate, dock: DockTransform, force = false): boolean => {
     const book = bookRef.current
@@ -166,22 +214,39 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     const sKey = dock.s.toFixed(4)
     const dxKey = dock.dx.toFixed(1)
     const key = `${box.x.toFixed(1)},${box.y.toFixed(1)},${box.w.toFixed(1)}x${box.h.toFixed(1)}@${dpr}|${paper}|${coverTop}|${coverBottom}|${room}|${check.dark ? 0 : 1}|${step}|${sKey},${dxKey}`
-    if (!force && book.dataset.nrPlate === 'ready' && lastDrawKeyRef.current === key) return false
-    book.dataset.nrPlate = 'ready'
-    if (hostRef.current) hostRef.current.dataset.nrPlate = 'ready'
-    rt.drawBookPlate(canvas, plate, {
-      pageBox: box,
-      paper,
-      coverTop,
-      coverBottom,
-      progress: progressRef.current,
-      drawBoard: !check.dark,
-      shadowReach: rt.computeShadowReach(plate.geo, box.h),
-      room,
-      dpr,
-    })
+    const drawn = plateDrawn(book.dataset.nrPlate)
+    if (!force && drawn && lastDrawKeyRef.current === key) return false
+    // The canvas is laid out (transparent, under the CSS book) before it is drawn: its size is the window's.
+    if (!drawn) setPlateState('painting')
+    const W = Math.round(canvas.clientWidth * dpr)
+    const H = Math.round(canvas.clientHeight * dpr)
+    const current = drawn && lastDrawKeyRef.current ? lastDrawKeyRef.current : null
+    // Nothing visible changed: the canvas already shows this picture. Back to the picture before (chat closed, Compare
+    // left, theme back): a copy, not a draw.
+    const same = current === key && canvas.width === W && canvas.height === H
+    // Marks for the checks and for profiling (check-new-reader-desktop-book.mjs): which way each picture was made.
+    const mark = (name: string) => { try { performance.mark(name) } catch { /* no performance API */ } }
+    if (same) mark('nr-plate-same')
+    else if (rt.restorePlatePicture(canvas, key, W, H, current)) mark('nr-plate-copy')
+    else {
+      if (current) rt.keepPlatePicture(canvas, current)
+      mark('nr-plate-draw')
+      rt.drawBookPlate(canvas, plate, {
+        pageBox: box,
+        paper,
+        coverTop,
+        coverBottom,
+        progress: progressRef.current,
+        drawBoard: !check.dark,
+        shadowReach: rt.computeShadowReach(plate.geo, box.h),
+        room,
+        dpr,
+      })
+      mark('nr-plate-drawn')
+    }
     lastDrawKeyRef.current = key
     drawnDockRef.current = { ...dock }
+    if (!drawn) revealPlate()
     return true
   }
 
@@ -232,7 +297,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
           !host ||
           !book ||
           !plate ||
-          book.dataset.nrPlate !== 'ready' ||
+          !plateDrawn(book.dataset.nrPlate) ||
           canvas.width <= 0 ||
           canvas.clientWidth <= 0
         ) {
@@ -356,8 +421,10 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     let sawOpening = document.documentElement.hasAttribute('data-nr-book-opening')
 
     const clearPlate = () => {
-      delete book.dataset.nrPlate
-      if (hostRef.current) delete hostRef.current.dataset.nrPlate
+      cancelReveal()
+      // Kept, so coming back (margin reader → spread, out of e-ink) is a copy, not a draw.
+      if (plateDrawn(book.dataset.nrPlate) && lastDrawKeyRef.current) plateRuntimeRef.current?.keepPlatePicture(canvas, lastDrawKeyRef.current)
+      setPlateState(null)
       lastDrawKeyRef.current = ''
       const ctx = canvas.getContext?.('2d')
       if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height)
@@ -418,7 +485,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
       }
       if (postOpeningTimer !== null) return
       // Never redraw the full-viewport plate while a 600 ms page turn is in flight.
-      if (book.dataset.nrPlate === 'ready' && isTurning()) {
+      if (plateDrawn(book.dataset.nrPlate) && isTurning()) {
         const remaining = typeof performance !== 'undefined' ? turnGuardUntilRef.current - performance.now() : 650
         deferAfterTurn(remaining > 0 ? remaining : 200)
         return
@@ -427,7 +494,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
       rafId = window.requestAnimationFrame(() => {
         rafId = null
         if (dockAnimatingRef.current) return
-        if (book.dataset.nrPlate === 'ready' && isTurning()) {
+        if (plateDrawn(book.dataset.nrPlate) && isTurning()) {
           deferAfterTurn(200)
           return
         }
@@ -435,7 +502,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
       })
     }
 
-    if (book.dataset.nrPlate === 'ready') {
+    if (plateDrawn(book.dataset.nrPlate)) {
       if (typeof performance !== 'undefined') turnGuardUntilRef.current = Math.max(turnGuardUntilRef.current, performance.now() + 650)
       deferAfterTurn(650)
     } else {
@@ -453,6 +520,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
 
     return () => {
       cancelled = true
+      cancelReveal()
       if (rafId !== null) window.cancelAnimationFrame(rafId)
       if (postOpeningTimer !== null) window.clearTimeout(postOpeningTimer)
       if (progressTimer !== null) window.clearTimeout(progressTimer)

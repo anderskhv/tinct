@@ -561,6 +561,15 @@ jobs:
       - name: The leather book's gates (2.10 contrast, textures after settle, the leaf's paper)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-leather.mjs --after http://127.0.0.1:3210 --only gates --out artifacts/new-reader/leather
+      # The desktop book (owner, Anders, 16 Dec 2026): the turning leaf keeps the page's height, the book 12 px lower,
+      # the plate cross-fades in only once drawn (audit 2 F4), drawn once and put back by a copy; and the baked paper
+      # gain in pages-shade.webp decodes to the old in-browser gain's pixels.
+      - name: The desktop book (leaf height, placement, plate hand-over and redraws; owner 16 Dec 2026)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-desktop-book.mjs
+      - name: The plate's baked paper gain is the old in-browser gain, pixel for pixel
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/bake-plate-gain.mjs --check
       # When the book's look itself changes (newReader/realism/), against the base build: nothing outside the book's
       # surfaces moves (masked pixel diff, desktop layouts at 1440 × 900 and 1280 × 800 in every theme; the phone and
       # tablet identical in full), the page turn adds no long frames on the spread and in Compare, and the CPU time to the
