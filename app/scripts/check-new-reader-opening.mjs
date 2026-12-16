@@ -10,8 +10,8 @@
  *      at most 0.3 % by more than 96 (nothing moved or missing; QUESTIONS.md Q-OR1-16). The book lands where the ruling says: on the spread the title page (no cover) facing chapter 1; on the
  *      phone the title page, its edition pills and difficulty, the front matter after it, then chapter 1 (owner ruling
  *      10 Dec 2026: "Phone opening is missing the pages where you select edition, people and ideas etc"). Nothing is written as a place while the overlay is up. On the phone the first frame is the
- *      shelf's cover in its place, and the cover takes the full screen, edge to edge, before it swings away (owner ruling
- *      10 Dec 2026).
+ *      shelf's cover in its place, and the book stands in the middle at its own shape before it opens (leather book step
+ *      6, Anders 16 Dec 2026; it replaces the 10 Dec full-screen cover).
  *      In the margin reader and Compare (owner ruling 10 Dec 2026) the book settles in onto the reader's own layout, its
  *      bar above, the title page's sheet over the next page's, never a two-page spread; no cover motion there for now.
  *   1b. The desktop's two-page view is Book mode (Anders, 16 Dec 2026, leather book; the design's S.fromlib / S.open):
@@ -157,7 +157,7 @@ async function bookMode(page, name, file) {
 // 1. The hand-off, held and let go.
 for (const [view, theme] of [['desk', 'light'], ['desk', 'dark'], ['phone', 'light'], ['phone', 'dark']]) {
   const name = `${view} ${theme}`
-  // The phone's reader is taken as ready at 400 ms, after its lift (380 ms), so the full-screen cover stands still once.
+  // The phone's reader is taken as ready at 400 ms after the first frame (its page shows from 930 ms: step 6).
   // The desk is Book mode (the reader opens the book itself, on its own clock): nothing to hold.
   const { page, desk, close } = await open({ view, theme, hold: view === 'phone' ? 400 : null })
   try {
@@ -170,23 +170,21 @@ for (const [view, theme] of [['desk', 'light'], ['desk', 'dark'], ['phone', 'lig
     if (trace.landsAt == null) { await close(); continue }
     const placeDuring = await placeOf(page)
     if (view === 'phone') {
-      // Owner ruling 10 Dec 2026 (item 11): on the phone the cover takes the full screen, edge to edge, then swings away.
-      const boxes = () => page.evaluate(() => Object.fromEntries(['ground', 'art'].map(part => {
-        const node = document.querySelector(`[data-nr-opening-${part}]`), r = node?.getBoundingClientRect()
-        return [part, r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null]
-      })))
+      // Leather book step 6 (Anders, 16 Dec 2026, PROPOSAL.md § 4; replaces the 10 Dec full-screen cover): the book lifts
+      // from the card at its own 2:3 shape to the middle of the screen, then opens (S.phonemorph; its every frame is held
+      // to the reference by scripts/check-new-reader-phone-opening.mjs).
+      const book = () => page.evaluate(() => { const r = document.querySelector('#nr-opening .pho .bk')?.getBoundingClientRect(); return r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null })
       const near = (a, b, tolerance) => !!a && !!b && ['x', 'y', 'w', 'h'].every(k => Math.abs(a[k] - b[k]) <= tolerance)
       await page.evaluate(() => window.__tinctOpeningLast.control.seek(0))
       await frames(page)
-      const first = await boxes()
-      check(`${name}: the first frame is the shelf's cover, in the same place`, near(first.art, shelf, 1) && near(first.ground, first.art, 0.5), JSON.stringify({ shelf, ...first }))
-      await page.evaluate(() => window.__tinctOpeningLast.control.seek(399))
+      const first = await book()
+      check(`${name}: the first frame is the shelf's cover, in the same place`, near(first, shelf, 1), JSON.stringify({ shelf, first }))
+      await page.evaluate(() => window.__tinctOpeningLast.control.seek(1350 - 520))
       await frames(page)
-      const grown = await boxes()
-      const screen = { x: 0, y: 0, w: 390, h: 844 }
-      check(`${name}: the cover takes the full screen before it swings away, its art whole (owner ruling 10 Dec 2026)`,
-        near(grown.ground, screen, 0.5) && !!grown.art && Math.abs(grown.art.w - 390) <= 0.5 && Math.abs(grown.art.h / grown.art.w - 1.5) <= 0.01, JSON.stringify(grown))
-      fs.writeFileSync(path.join(OUT, `${view}-${theme}-full-screen.png`), await page.screenshot())
+      const lifted = await book()
+      const w = Math.min(390 * .8, 844 * .66 * shelf.w / shelf.h), middle = { x: (390 - w) / 2, y: (844 - w * shelf.h / shelf.w) / 2 - 844 * .02, w, h: w * shelf.h / shelf.w }
+      check(`${name}: the book stands in the middle at its own shape before it opens (step 6)`, near(lifted, middle, 1), JSON.stringify({ lifted, middle }))
+      fs.writeFileSync(path.join(OUT, `${view}-${theme}-lifted.png`), await page.screenshot())
     }
     await page.evaluate(t => window.__tinctOpeningLast.control.seek(t), trace.landsAt)
     await frames(page)

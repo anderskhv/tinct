@@ -1,0 +1,126 @@
+// A picture of the library as it stands on screen, for the phone's book opening (leather book step 6). The opening is
+// drawn by the reader's page, which cannot see the library; on a phone without a view transition that holds the
+// library's own picture (WebKit: every iPhone browser) the reader dims and blurs this picture behind the book as the
+// design dims the shelf (delight.js S.phonemorph: brightness 1 → .38, blur 0 → 4 px). It is drawn from the page's own
+// parts: backgrounds, images, canvases, video frames and text, in paint order, at the screen's size. `skip` (the cover
+// that was tapped) is left out: the opening draws it as the book. Null when the page cannot be drawn (a tainted canvas).
+
+const visibleBox = (r, W, H) => r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && r.left < W && r.top < H;
+const clear = c => !c || c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c);
+
+function radii(cs, r) {
+  const v = k => Math.min(parseFloat(cs[k]) || 0, r.width / 2, r.height / 2);
+  return [v('borderTopLeftRadius'), v('borderTopRightRadius'), v('borderBottomRightRadius'), v('borderBottomLeftRadius')];
+}
+function box(x, r, rad) {
+  x.beginPath();
+  if (rad.some(Boolean) && x.roundRect) x.roundRect(r.left, r.top, r.width, r.height, rad); else x.rect(r.left, r.top, r.width, r.height);
+}
+// object-fit and object-position (centre only) for an image, a canvas or a video frame.
+function drawFitted(x, src, sw, sh, r, fit, pos) {
+  if (!sw || !sh) return;
+  if (fit === 'cover' || fit === 'contain') {
+    const k = fit === 'cover' ? Math.max(r.width / sw, r.height / sh) : Math.min(r.width / sw, r.height / sh);
+    const w = sw * k, h = sh * k;
+    const [px, py] = (pos || '50% 50%').split(' ').map(p => p.endsWith('%') ? parseFloat(p) / 100 : .5);
+    x.save(); x.beginPath(); x.rect(r.left, r.top, r.width, r.height); x.clip();
+    x.drawImage(src, r.left + (r.width - w) * px, r.top + (r.height - h) * (py ?? .5), w, h);
+    x.restore();
+  } else x.drawImage(src, r.left, r.top, r.width, r.height);
+}
+function drawText(x, node, cs, W, H, alpha) {
+  const text = node.textContent;
+  if (!text || !text.trim()) return;
+  x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  x.fillStyle = cs.color;
+  x.globalAlpha = alpha;
+  x.textBaseline = 'alphabetic';
+  const upper = cs.textTransform === 'uppercase';
+  const size = parseFloat(cs.fontSize) || 16;
+  const range = document.createRange();
+  // Word by word, each at its own place on its own line.
+  const re = /\S+/g;
+  let m;
+  while ((m = re.exec(text))) {
+    range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
+    const r = range.getBoundingClientRect();
+    if (!visibleBox(r, W, H)) continue;
+    const word = upper ? m[0].toUpperCase() : m[0];
+    const base = r.top + (r.height + size * .7) / 2;
+    x.fillText(word, r.left, base, r.width + 1);
+  }
+}
+
+// An inline SVG (icons) as a picture: loaded before the drawing starts.
+function svgImages(W, H) {
+  const list = [];
+  for (const svg of document.querySelectorAll('body svg')) {
+    const r = svg.getBoundingClientRect();
+    if (!visibleBox(r, W, H)) continue;
+    const copy = svg.cloneNode(true), cs = getComputedStyle(svg);
+    copy.setAttribute('width', r.width); copy.setAttribute('height', r.height);
+    // The icons' paint comes from the page's styles: carried onto the copy.
+    const from = [svg, ...svg.querySelectorAll('*')], to = [copy, ...copy.querySelectorAll('*')];
+    from.forEach((node, i) => { const c = getComputedStyle(node); for (const k of ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'opacity']) to[i].style.setProperty(k, c.getPropertyValue(k)); });
+    if (!copy.getAttribute('xmlns')) copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    copy.setAttribute('color', cs.color);
+    copy.style.color = cs.color;
+    const im = new Image();
+    list.push(new Promise(ok => { im.onload = () => ok([svg, im]); im.onerror = () => ok(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy).replace(/currentColor/g, cs.color)); }));
+  }
+  return Promise.all(list).then(pairs => new Map(pairs.filter(Boolean)));
+}
+
+export async function shelfPicture({ skip = null, scale = 1, type = 'image/jpeg', quality = .82 } = {}) {
+  try {
+    const icons = await svgImages(innerWidth, innerHeight);
+    const W = innerWidth, H = innerHeight;
+    const c = document.createElement('canvas');
+    c.width = Math.round(W * scale); c.height = Math.round(H * scale);
+    const x = c.getContext('2d');
+    x.scale(scale, scale);
+    const page = getComputedStyle(document.body).backgroundColor;
+    x.fillStyle = clear(page) ? getComputedStyle(document.documentElement).backgroundColor || '#111' : page;
+    x.fillRect(0, 0, W, H);
+    // Fixed and raised parts (the top bar, overlays) are painted over the rest, as the page stacks them.
+    const later = [];
+    const walk = (el, alpha, top = false) => {
+      const cs = getComputedStyle(el);
+      if (!top && el !== document.body && (cs.position === 'fixed' || cs.position === 'sticky' || (cs.position !== 'static' && (parseInt(cs.zIndex) || 0) > 0))) { later.push([el, alpha]); return; }
+      if (cs.display === 'none' || cs.visibility === 'hidden' && !el.children.length) return;
+      const a = alpha * (parseFloat(cs.opacity) || (cs.opacity === '0' ? 0 : 1));
+      if (a <= .01 || el === skip) return;
+      if (el.getAttribute('aria-hidden') === 'true' && el.classList.contains('nr-opening')) return;
+      const r = el.getBoundingClientRect();
+      const shown = cs.visibility !== 'hidden' && visibleBox(r, W, H);
+      if (shown) {
+        x.globalAlpha = a;
+        const rad = radii(cs, r);
+        if (!clear(cs.backgroundColor)) { x.fillStyle = cs.backgroundColor; box(x, r, rad); x.fill(); }
+        const bg = /url\("?([^")]+)"?\)/.exec(cs.backgroundImage);
+        if (bg) {
+          const im = new Image(); im.src = bg[1];
+          if (im.complete && im.naturalWidth) { x.save(); box(x, r, rad); x.clip(); drawFitted(x, im, im.naturalWidth, im.naturalHeight, r, cs.backgroundSize === 'contain' ? 'contain' : 'cover', cs.backgroundPosition); x.restore(); }
+        }
+        const bw = parseFloat(cs.borderTopWidth) || 0;
+        if (bw > 0 && !clear(cs.borderTopColor) && cs.borderTopStyle !== 'none') { x.lineWidth = bw; x.strokeStyle = cs.borderTopColor; box(x, { left: r.left + bw / 2, top: r.top + bw / 2, width: r.width - bw, height: r.height - bw }, rad); x.stroke(); }
+        const tag = el.tagName;
+        if (tag === 'IMG' && el.complete && el.naturalWidth) drawFitted(x, el, el.naturalWidth, el.naturalHeight, r, cs.objectFit, cs.objectPosition);
+        else if (tag === 'CANVAS' && el.width) drawFitted(x, el, el.width, el.height, r, cs.objectFit, cs.objectPosition);
+        else if (tag === 'VIDEO' && el.readyState >= 2) drawFitted(x, el, el.videoWidth, el.videoHeight, r, cs.objectFit, cs.objectPosition);
+        else if (tag === 'svg' && icons.has(el)) { x.drawImage(icons.get(el), r.left, r.top, r.width, r.height); return; }
+      }
+      if (cs.overflow !== 'visible' && !visibleBox(r, W, H)) return;
+      for (const child of el.childNodes) {
+        if (child.nodeType === 1) walk(child, a);
+        else if (child.nodeType === 3 && shown !== false && cs.visibility !== 'hidden') drawText(x, child, cs, W, H, a);
+      }
+    };
+    walk(document.body, 1);
+    for (let i = 0; i < later.length; i++) walk(later[i][0], later[i][1], true);
+    x.globalAlpha = 1;
+    return c.toDataURL(type, quality);
+  } catch {
+    return null;
+  }
+}
