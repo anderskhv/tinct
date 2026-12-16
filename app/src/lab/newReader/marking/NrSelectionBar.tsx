@@ -60,8 +60,11 @@ export interface NrSelectionBarProps {
   onRemove: () => void
   /** The phone bar closes itself on an outside press and Escape (production's LabPhoneBar does the same). */
   onDismiss?: () => void
-  /** Production's in-place Ask field on the desktop bar (the shared reader): the bar shows it when Ask is pressed. */
-  askField?: (close: () => void) => ReactNode
+  /** Type-to-ask's slim field (owner ruling, Anders, 16 Dec 2026: "it shouldn't sort of quote the full paragraph. It
+   * should just open a slim text field where the pop-up was"). Typing over the selection replaces the bar, in place, by
+   * the Ask field alone: `start` takes the typed letter into the field's draft, `field` draws it (NrAskField; its send
+   * opens the Ask card with the question asked). The Ask button still opens the full Ask card (`onAsk`). */
+  slimAsk?: { start: (seed: string) => void; field: () => ReactNode }
   /** Typing over the selection starts a question (the shared reader's type-to-ask): Ask opens with what was typed in its
    * field (owner ruling 11 Dec 2026, as production). */
   typeToAsk?: boolean
@@ -132,6 +135,16 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
       const el = ref.current
       if (!el) return
       const words = paintedSelectionWords()
+      const slim = slimFrom.current
+      if (askOpen && slim) {
+        // The slim field stands exactly where the bar stood: kept beside the passage's first word as the text scrolls,
+        // its edge that faces the passage held still as it grows with a longer question.
+        const word = words[0]?.getBoundingClientRect()
+        const dx = word ? word.left - slim.word.left : 0, dy = word ? word.top - slim.word.top : 0
+        const height = el.offsetHeight
+        setPlace({ left: slim.left + dx, top: (slim.below ? slim.top : slim.top + slim.height - height) + dy, below: slim.below })
+        return
+      }
       if (phone) {
         // LabPhoneBar: 12px below the selection's last line, above its first line when there is no room; across the
         // screen 12px from each edge (rule 7.10).
@@ -176,7 +189,10 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
     at()
     window.addEventListener('resize', schedule)
     window.addEventListener('scroll', schedule, true)
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', schedule); window.removeEventListener('scroll', schedule, true) }
+    // The slim field grows with a longer question: its edge facing the passage stays put.
+    const grows = askOpen && slimFrom.current && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => at()) : null
+    if (grows && ref.current) grows.observe(ref.current)
+    return () => { cancelAnimationFrame(frame); grows?.disconnect(); window.removeEventListener('resize', schedule); window.removeEventListener('scroll', schedule, true) }
   }, [phone, saved, marked, askOpen, fallback.x, fallback.y, props.cursor?.x, props.cursor?.y])
 
   // A new state (saved, coloured) closes More and the tooltip.
@@ -249,18 +265,48 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
     return () => { window.removeEventListener('keydown', type, true); window.removeEventListener('compositionend', compose, true) }
   }, [phone, typeToAsk, askOpen, moreOpen, place])
   const seedRef = useRef('')
+  // Where the bar stood when typing began (the slim field takes that box) and the passage's first word then.
+  const slimFrom = useRef<{ left: number; top: number; width: number; height: number; below: boolean; word: DOMRect } | null>(null)
 
   function openAsk(seed?: string) {
-    if (phone || !props.askField) { props.onAsk(seed); return }
-    if (ref.current) { ref.current.style.minWidth = `${ref.current.getBoundingClientRect().width}px` }
+    // The Ask button, and a bar without the slim field (the phone, no AI): the full Ask card, as before.
+    const el = ref.current
+    const word = paintedSelectionWords()[0]?.getBoundingClientRect()
+    if (phone || !seed || !props.slimAsk || !el || !place || !word) { props.onAsk(seed); return }
+    slimFrom.current = { left: place.left, top: place.top, width: el.offsetWidth, height: el.offsetHeight, below: place.below, word }
+    props.slimAsk.start(seed)
     setMoreOpen(false)
+    setTip(null)
     setAskOpen(true)
   }
-  const closeAsk = () => {
-    if (ref.current) ref.current.style.minWidth = ''
+  const closeAsk = useCallback(() => {
+    slimFrom.current = null
     seedRef.current = ''
     setAskOpen(false)
-  }
+    // Back to the selection: the bar takes the keys again (its own type-to-ask among them).
+    requestAnimationFrame(() => ref.current?.focus({ preventScroll: true }))
+  }, [])
+  // Escape, or a press outside while the field is empty, closes the slim field and returns to the selection and its
+  // bar. A press outside with a question typed closes the bar and the selection, as any outside press does.
+  useEffect(() => {
+    if (!askOpen) return
+    const empty = () => !ref.current?.querySelector<HTMLTextAreaElement>('textarea')?.value.trim()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.isComposing) return
+      event.preventDefault(); event.stopImmediatePropagation()
+      closeAsk()
+    }
+    const outside = (event: PointerEvent) => {
+      const target = event.target instanceof Element ? event.target : null
+      if (target && ref.current?.contains(target)) return
+      consumeDismissGesture(event)
+      if (empty()) closeAsk()
+      else dismissRef.current?.()
+    }
+    window.addEventListener('keydown', onKey, true)
+    window.addEventListener('pointerdown', outside, { capture: true, passive: false })
+    return () => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('pointerdown', outside, true) }
+  }, [askOpen, closeAsk])
 
   const keyHint = (action: DeskBarShortcut, label: string) => {
     if (phone) return {}
@@ -360,6 +406,7 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
       {...props.containerProps}
       ref={setRef}
       className={`nr-selection-bar is-${variant}${place?.below ? ' is-below' : ''}${saved ? ' is-saved' : ''}${askOpen ? ' is-asking' : ''}${moreOpen ? ' is-more-open' : ''}`}
+      data-slim-ask={askOpen ? '' : undefined}
       data-testid="nr-selection-bar"
       // Anchored to the selection (COMPARE.md § 5, difference 3), except while the phone's More card stands in its
       // place and the bar is hidden under the scrim.
@@ -367,12 +414,12 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
       data-anchor={phone && moreOpen ? undefined : 'selection'}
       data-bar-state={saved ? 'existing' : marked ? 'colors' : 'menu'}
       role="toolbar"
-      aria-label={t('bar.selection')}
-      style={{ top: place?.top ?? -999, left: place?.left ?? 16, visibility: place ? undefined : 'hidden' }}
+      aria-label={askOpen ? t('bar.askLabel') : t('bar.selection')}
+      style={{ top: place?.top ?? -999, left: place?.left ?? 16, visibility: place ? undefined : 'hidden', ...(askOpen && slimFrom.current ? { width: slimFrom.current.width } : {}) }}
       onPointerDown={keep}
       onMouseDown={keep}
     >
-      {askOpen && props.askField ? props.askField(closeAsk) : body}
+      {askOpen && props.slimAsk ? <div className="nr-sel-ask" data-testid="nr-slim-ask">{props.slimAsk.field()}</div> : body}
       {tip && <span className="nr-tooltip" data-testid="nr-tooltip" role="tooltip" style={{ left: tip.x }}>{tip.text}</span>}
       {more}
     </div>

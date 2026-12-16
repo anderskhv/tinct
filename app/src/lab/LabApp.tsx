@@ -8748,6 +8748,33 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     early.promise.catch(() => { early.failed = true })
     nrEarlyAnswers.current.set(key, early)
   }
+  // Type-to-ask (desktop, spread and margin reader): what is typed over a selection opens a slim Ask field where the bar
+  // stood, with no label and no quoted passage; the passage stays painted in the text. Sent, it opens the Ask card with
+  // the question asked about the selection (owner ruling, Anders, 16 Dec 2026: "it shouldn't sort of quote the full
+  // paragraph. It should just open a slim text field where the pop-up was"). The bar's Ask button still opens the card.
+  const nrSlimAsk = sharedReader && nrAi ? {
+    start: (seed: string) => { dictation.stop(); setDraft(seed) },
+    field: () => <WithDraft store={draftStore}>{draft => <nrAi.NrAskField autoFocus value={draft} placeholder={ui('bar.askLabel')}
+      onChange={text => { dictation.stop(); setDraft(text) }}
+      onSend={question => {
+        const selection = selectionPopup
+        if (!selection) return
+        const passage = phonePassageOf(selection)
+        const openedAt = Date.now()
+        openPhoneCard({ kind: 'ask', passage, openedAt })
+        // A guest past the free questions: the card keeps the question and says so (as the card's own field).
+        if (!nrGuestGate(`ask:${openedAt}`, question)) return
+        dictation.stop()
+        void ask.sendTyped(question, undefined, undefined, {
+          highlightedText: passage.text, conversationId: `mc_react_${openedAt}`,
+          sourceLocation: { chapterNumber: passage.chapterNumber, chapterLabel: passage.chapterLabel, paragraphIndex: passage.paragraphIndex },
+          onAccepted: () => setDraft(''),
+        })
+      }}
+      onMic={handleMic} micOn={dictation.state !== 'idle'}
+      onTalk={() => { const passage = selectionPopup ? phonePassageOf(selectionPopup) : null; dismissSelectionPopup(); nrTalkAbout(passage)() }}
+      disabled={ask.typedLoading} />}</WithDraft>,
+  } : undefined
   const renderNrPassageCard = (card: PhoneCard) => {
     const kind = nrPassageKindOf(card)
     if (!nrAi || !kind || !('passage' in card) || !card.passage || !('openedAt' in card)) return null
@@ -12179,7 +12206,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           lab
           keyboardDock={isPhone || showPhoneChrome}
           darkBar={!(isPhone || showPhoneChrome)}
-          newReaderBar={nrMarking ? { onShare: nrShareSelection, onNote: nrNewNote, ownPdf } : undefined}
+          newReaderBar={nrMarking ? { onShare: nrShareSelection, onNote: nrNewNote, ownPdf, slimAsk: nrSlimAsk } : undefined}
         />
       )}
       {chapterNoteEditor && (

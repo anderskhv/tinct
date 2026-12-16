@@ -1,5 +1,5 @@
 import { consumeDismissGesture } from '../../utils/consumeDismissGesture'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import type { CharacterSelection, NamesakeNotice } from '../../services/characters/characterCards'
 import { subtitleRepeatsBody } from '../../services/characters/cardSubtitle'
@@ -108,7 +108,7 @@ export interface SelectionPopupProps {
   /** One in-card persistence status for a shared contextual answer. */
   saveError?: boolean
   /** The new reader's switch is on (newReaderMarkingSeam.ts): its bar, with Share as image for any selection. */
-  newReaderBar?: { onShare?: () => void; onNote?: () => void; ownPdf?: boolean }
+  newReaderBar?: { onShare?: () => void; onNote?: () => void; ownPdf?: boolean; slimAsk?: { start: (seed: string) => void; field: () => ReactNode } }
 }
 
 /** A passage quoted in the note editor, cut at 120 characters with … (margin.js cut). */
@@ -419,6 +419,8 @@ export function SelectionPopup({
       if (event.shiftKey && event.pointerType === 'mouse'
         && (event.target as Element | null)?.closest?.('[data-selection-extends] .lab-hearing-line')
         && !(event.target as Element).closest('.lab-book-col-compare')) return
+      // The new reader's slim type-to-ask field closes itself: back to the bar when empty (NrSelectionBar).
+      if (popupRef.current?.hasAttribute('data-slim-ask')) return
       // A sheet opened above the popup (the account sheet after the free AI uses)
       // owns its own taps: its first button tap was eaten here (desktop QA, 9 Oct).
       if ((event.target as Element | null)?.closest?.('.lab-v2-sheet-layer, [aria-modal="true"]')) { dismissRef.current(); return }
@@ -430,7 +432,7 @@ export function SelectionPopup({
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       // The private Ask field and More menu close one level inside the bar.
-      if (sharedReader && (event.target as Element | null)?.closest?.('.lab-dbar-ask-field, [data-shared-reader-menu]')) return
+      if (sharedReader && (event.target as Element | null)?.closest?.('.lab-dbar-ask-field, .nr-sel-ask, [data-shared-reader-menu]')) return
       event.preventDefault(); event.stopImmediatePropagation(); dismissRef.current()
     }
     window.addEventListener('keydown', onKey, true)
@@ -448,7 +450,7 @@ export function SelectionPopup({
   const trapKeys = (event: React.KeyboardEvent<HTMLDivElement>) => {
     event.stopPropagation()
     if (event.key === 'Escape') {
-      if (sharedReader && (event.target as Element | null)?.closest?.('.lab-dbar-ask-field, [data-shared-reader-menu]')) return
+      if (sharedReader && (event.target as Element | null)?.closest?.('.lab-dbar-ask-field, .nr-sel-ask, [data-shared-reader-menu]')) return
       event.preventDefault(); dismissRef.current()
     }
     if (event.key === 'Tab') {
@@ -491,6 +493,9 @@ export function SelectionPopup({
         // Typing over a selection opens Ask with what was typed in its field (owner ruling 11 Dec 2026, as production's
         // SelectionDeskBar does in the shared reader).
         typeToAsk={!!sharedReader && !!onPassageAsk}
+        // What is typed opens a slim Ask field where the bar stood (owner ruling, Anders, 16 Dec 2026).
+        slimAsk={sharedReader ? newReaderBar.slimAsk : undefined}
+        onDismiss={() => dismissRef.current()}
         onExplain={() => (ask ? openContextualExplanation() : onExplain())}
         onSimplify={() => (ask ? openContextualExplanation('simplify') : onExplain())}
         onEvaluate={() => (ask ? openContextualExplanation('factcheck') : onExplain())}

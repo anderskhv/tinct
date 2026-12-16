@@ -697,6 +697,12 @@ jobs:
       - name: S4 a typed Ask lands in the margin (F103; spread, margin reader)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-ask-margin.mjs
+      # Owner ruling, Anders, 16 Dec 2026 ("slim field where the pop-up was"): typing over a selection opens the Ask field
+      # alone in the bar's place (no label, no quote), the caret after the letter, the passage still painted; sent, the
+      # request carries the selection and the Ask card answers; Escape or an empty outside press returns to the bar.
+      - name: Type-to-ask opens a slim field where the bar was (spread, margin reader)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-slim-ask.mjs
       # Production read-through 2, 11 Dec 2026 (bugs C and D): with the AI route answering slowly (a stream of about six
       # seconds), one Explain, Define or Ask sends exactly one request, signed in (a tap joins the speculative Explain,
       # also after the bar closed and the same words were selected again) and signed out, on the spread, in the margin
