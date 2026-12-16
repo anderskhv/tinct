@@ -31,7 +31,7 @@ export function NrEditionPanel({ bookId, editions, current, onChoose, onSideBySi
   editions: readonly NrEditionLike[]
   current: string
   onChoose: (key: string) => void
-  /** "Read both side by side": present only when the book has a Compare partner for the edition read (desktop). */
+  /** "Read both side by side" ("Read two side by side" when three or more editions are offered: Anders, 16 Dec 2026): present only when the book has a Compare partner for the edition read (desktop). */
   onSideBySide?: (() => void) | null
   /** Compare is open: every row reads its edition alone, the current one included, and the last line reads one edition. */
   comparing?: boolean
@@ -103,7 +103,7 @@ export function NrEditionPanel({ bookId, editions, current, onChoose, onSideBySi
         {comparing ? <button type="button" className="nr-edition-row is-both" data-testid="nr-edition-one" onClick={() => { onClose(); onChoose(current) }}>
           <span className="nr-edition-label">{t('nr.edition.readOne')}</span>
         </button> : onSideBySide && <button type="button" className="nr-edition-row is-both" data-testid="nr-edition-both" onClick={() => { onClose(); onSideBySide() }}>
-          <span className="nr-edition-label">{t('nr.edition.sideBySide')}</span>
+          <span className="nr-edition-label">{t(shown.length > 2 ? 'nr.edition.sideBySideTwo' : 'nr.edition.sideBySide')}</span>
         </button>}
       </div>
     </NrPanelShell>
