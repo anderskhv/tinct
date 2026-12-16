@@ -8,8 +8,9 @@
  * window is: it keeps 22px from the window's edge); a closed note's top is its passage's first line box top − 2px; its
  * number hangs 24px left of the column; its text starts 16px inside. A note that would overlap the one above moves down.
  */
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
+import { startNoteDrag, type NoteDropLine } from './noteDrag'
 
 export interface NrMarginNoteItem {
   id: string
@@ -74,7 +75,12 @@ function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>,
 
 /** `bare`: the phone held sideways has room for the numbers only (F026, F027): each number level with its passage,
  * 30px right of the sheet. */
-export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = false }: { items: readonly NrMarginNoteItem[]; onOpen: (id: string) => void; openId?: string | null; /** S4: the open card is a new AI card, not one opened again (F096). */ openNew?: boolean; bare?: boolean }) {
+export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = false, onMove }: { items: readonly NrMarginNoteItem[]; onOpen: (id: string) => void; openId?: string | null; /** S4: the open card is a new AI card, not one opened again (F096). */ openNew?: boolean; bare?: boolean
+  /** Your note dragged by its line (or its number, sideways) and let go over another line of the text (noteDrag). */
+  onMove?: (id: string, line: NoteDropLine) => void }) {
+  const drag = (item: NrMarginNoteItem) => onMove && item.kind === 'note'
+    ? (event: ReactPointerEvent) => startNoteDrag(event.nativeEvent, { chapterNumber: item.chapterNumber, onDrop: line => onMove(item.id, line) })
+    : undefined
   // Portal into .continuous-reader on desktop margin reader so notes scroll natively 1:1 with the text (zero jumpiness;
   // owner report, Anders, 14 Dec 2026). Sideways phone (`bare`) stays viewport-fixed.
   const findHost = () => !bare && typeof document !== 'undefined'
@@ -161,13 +167,13 @@ export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = f
           <button type="button" key={item.id} className={`nr-margin-number is-right is-${item.kind === 'note' ? 'mine' : 'ai'}${openId === item.id ? ' is-open' : ''}${openId === item.id && openNew ? ' is-new' : ''}${covered ? ' is-covered' : ''}`}
             data-testid="nr-margin-number" data-number={item.number} data-kind={item.kind} data-compare={shown ? 'anchored' : undefined} data-anchor={item.id}
             style={at ? { left: at.left, top: at.top + 7 } : { left: 0, top: -9999, visibility: 'hidden' }}
-            onClick={() => onOpen(item.id)}>{item.number}</button>
+            onPointerDown={drag(item)} onClick={() => onOpen(item.id)}>{item.number}</button>
         )
         return (
           <button type="button" key={item.id} className={`nr-margin-note is-${item.kind === 'note' ? 'mine' : 'ai'}${openId === item.id ? ' is-open' : ''}${openId === item.id && openNew ? ' is-new' : ''}${covered ? ' is-covered' : ''}`}
             data-testid="nr-margin-note" data-number={item.number} data-kind={item.kind} data-compare={shown ? 'anchored' : undefined} data-anchor={item.id}
             style={at ? { top: at.top, left: at.left, width: at.width } : { top: -9999, left: 0, width: 300, visibility: 'hidden' }}
-            onClick={() => onOpen(item.id)}>
+            onPointerDown={drag(item)} onClick={() => onOpen(item.id)}>
             <span className="nr-margin-note-number" data-testid="nr-margin-number" data-number={item.number} data-kind={item.kind}>{item.number}</span>{' '}
             <span className="nr-margin-note-label">{item.label}</span>{' '}
             <span className="nr-margin-note-text">{item.text}</span>

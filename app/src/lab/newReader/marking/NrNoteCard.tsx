@@ -15,6 +15,7 @@ import { createNoteEditor, type NoteEditorHandle, type NoteEditorState } from '.
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 import { consumeDismissGesture } from '../../../utils/consumeDismissGesture'
+import { startNoteDrag, type NoteDropLine } from './noteDrag'
 
 export interface NrNoteCardProps {
   /** Where it opens: under its passage on the spread; in the notes column of the margin reader (full width to right
@@ -41,6 +42,8 @@ export interface NrNoteCardProps {
   askInline?: ReactNode
   /** S7 (rule 15.9; F296): "made in the original · 1851" when the note was written in another edition. */
   madeIn?: string | null
+  /** The card dragged by its label row (a long press on the phone) and let go over another line: the note moves there. */
+  onMove?: (line: NoteDropLine) => void
 }
 
 const CARD_W = 400
@@ -203,7 +206,12 @@ export function NrNoteCard(props: NrNoteCardProps) {
       onClick={event => event.stopPropagation()}>
       <i className="nr-card-arrow" aria-hidden="true" />
       {props.layout === 'phone' && <div className="nr-mark-grab" aria-hidden="true" />}
-      <div className="nr-card-head">
+      <div className="nr-card-head" data-testid="nr-card-head" data-draggable={props.onMove ? '' : undefined}
+        onPointerDown={props.onMove ? event => {
+          if ((event.target as Element).closest('button')) return
+          const move = props.onMove!
+          startNoteDrag(event.nativeEvent, { chapterNumber: props.chapterNumber, onDrop: move })
+        } : undefined}>
         <span className="nr-card-label" data-testid="nr-card-label">{t('nr.note.label' as ReaderCopyKey)}</span>
         <span className="nr-card-tools">
           <button type="button" className="nr-card-icon nr-card-x" data-testid="nr-card-close" aria-label={t('card.close')} title={t('card.close')} onClick={props.onClose}>×</button>

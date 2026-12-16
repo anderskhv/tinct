@@ -7898,6 +7898,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setNrChoice(null)
     setNrNoteOpen({ id: mark.id, part: 0, created: !before.has(mark.id), clickY: line.clickY })
   }
+  // A note dragged to another line of its chapter (Anders, 16 Dec 2026: "you should also be able to drag and drop
+  // them"; noteDrag): the same mark re-attached there, in the edition it was written in. A note on no words stays a
+  // point beside its new line; a note on a passage takes the line's words as its passage. Its card, if open, follows.
+  const nrMoveNote = (id: string, line: { paragraphIndex: number; fromWord: number; lastWord: number; text: string }) => {
+    const mark = highlightsApi.allHighlights.find(item => item.id === id)
+    if (!mark || (mark.editionKey && mark.editionKey !== readerEditionKey)) return
+    const point = mark.paragraphIndex === mark.endParagraphIndex && mark.fromWord === mark.toWord
+    const moved = highlightsApi.moveTo(id, point
+      ? { paragraphIndex: line.paragraphIndex, fromWord: line.fromWord, endParagraphIndex: line.paragraphIndex, toWord: line.fromWord, text: '' }
+      : { paragraphIndex: line.paragraphIndex, fromWord: line.fromWord, endParagraphIndex: line.paragraphIndex, toWord: line.lastWord + 1, text: line.text })
+    if (moved) setNrNoteOpen(current => current && current.id === id ? { ...current, part: 0, clickY: undefined } : current)
+  }
   // Called after a neighbouring chapter is adopted (margin reader's book scroll): the newest render's paragraphs.
   const nrMarginLineNoteRef = useRef(nrMarginLineNote)
   nrMarginLineNoteRef.current = nrMarginLineNote
@@ -11670,7 +11682,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         return <NrMarginNumbers items={nrNumbered} chapterNumber={book.chapterNumber} layoutKey={`${readingPageIndex}:${nrLayout}:${readingFontSize}:${book.paragraphs.length}`}
           openId={nrNoteOpen?.id ?? nrOpenAiCardId() ?? null}
           onChoose={ids => { setSelectionPopup(null); setNrNoteOpen(null); setNrChoice(current => current && current.join() === ids.join() ? null : ids) }}
-          onOpen={(id, part) => nrOpenNumberRef.current(id, part)} />
+          onOpen={(id, part) => nrOpenNumberRef.current(id, part)} onMove={nrMoveNote} />
       })()}
       {nrMarking && nrNoteOpen && nrOpenNote && (() => {
         const NrNoteCard = nrMarking.NrNoteCard
@@ -11685,6 +11697,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           // S7 (rule 15.9; F296): a note shown in another edition says where it was made.
           madeIn={mark.editionKey && mark.editionKey !== readerEditionKey ? nrMadeIn(mark.editionKey) : null}
           onChange={note => highlightsApi.setNote(mark.id, note)}
+          onMove={line => nrMoveNote(mark.id, line)}
           onClose={nrCloseNote}
           onDelete={() => { const marks = nrMarksOf(mark.id); highlightsApi.remove(mark.id); setNrNoteOpen(null); nrRemoved('note', marks) }}
           onAsk={sharedReader && !FREE_MODE && nrAi ? () => {
@@ -11729,7 +11742,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       })()}
       {nrMarking && continuousReader && nrMarginNoteItems.length > 0 && (() => {
         const NrMarginNotes = nrMarking.NrMarginNotes
-        return <NrMarginNotes items={nrMarginNoteItems} bare={nrLayout === 'sideways'} openId={nrNoteOpen?.id ?? nrOpenAiCardId()} openNew={!nrNoteOpen && !nrSavedCard} onOpen={id => {
+        return <NrMarginNotes items={nrMarginNoteItems} bare={nrLayout === 'sideways'} openId={nrNoteOpen?.id ?? nrOpenAiCardId()} openNew={!nrNoteOpen && !nrSavedCard} onMove={nrMoveNote} onOpen={id => {
           // A note opens its card beside the column; a saved AI card through the same door as its number.
           if (nrOpenMarkAt(id, 0)) return
           nrOpenNumberRef.current(id, 0)
