@@ -465,7 +465,10 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
   const rows = []
   const geometry = await geometryOf(AFTER)
   const declared = Object.entries(geometry).filter(([, value]) => value).map(([name, value]) => `${name}: ${value};`).join(' ')
-  const beforeCss = declared ? `html[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-fullscreen="true"]):not([data-nr-front="tail"]) { ${declared} }` : ''
+  // Running heads stand only in Compare since 16 Dec 2026 (owner: "we should actually cut these top headers, except for
+  // compare mode"; DESIGN-RULES 5.1): the base build's are taken away too, outside Compare, so glyphs are compared alike.
+  const noHeads = `html[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="compare"]) .nr-running-head { display: none !important; }`
+  const beforeCss = `${declared ? `html[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-fullscreen="true"]):not([data-nr-front="tail"]) { ${declared} }` : ''}\n${noHeads}`
   console.log(`  the base build is shot with this build's book geometry: ${declared || '(none read)'}`)
   for (const size of SIZES) {
     for (const layout of DESKTOP) {
@@ -504,7 +507,8 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
       const name = `${hand.layout}-${theme.name}`
       const files = {}
       for (const [side, base] of [['before', BEFORE], ['after', AFTER]]) {
-        const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true })
+        // The tablet held flat shows the spread: its running heads go as the desktop's do (16 Dec 2026).
+        const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' ? noHeads : '' })
         files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))
         await context.close()
       }
