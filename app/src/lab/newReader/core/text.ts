@@ -23,23 +23,38 @@ function translatorSurname(name: string): string {
 
 /**
  * One format for an edition's name, style · year, from the registry label (DESIGN-RULES.md 15.6, 15.6a):
- * "Original (1851)" → "original · 1851", "Butler (Prose, 1900)" → "butler · 1900", "Original Text" → "original".
- * Tinct's Modern English is "Modern English · AI". Stored in lower case for running sentences ("made in the original ·
- * 1851"); a label shows it in sentence case through nrEditionLabel.
+ * "Original (1851)" → "original · 1851", "Butler (Prose, 1900)" → "Butler · 1900", "Original Text" → "original".
+ * Tinct's Modern English is "Modern English · AI". A common word is stored in lower case for running sentences ("made
+ * in the original · 1851"); a name keeps the label's letters as spelled ("Cotton/Hazlitt · 1877", "McKechnie · 1914",
+ * "L’Estrange · 1882"), and a label (nrEditionLabel) only makes the first letter upper case. Bug fix, 16 Dec 2026: the
+ * whole name was lower-cased and then capitalised, so the pills read "Cotton/hazlitt" and "Mckechnie".
+ *
+ * The first word names the edition only where it is a name or "Original": a label that opens with a word for an
+ * unnamed translation ("Authorized translation (1920)", "Translation") is drawn "Translation", and one that opens
+ * with an article (a title, "The Wind in the Willows (1908)") is drawn by its style ("Original · 1908").
  *
  * A book added through Add to Tinct (`pd-…`) carries its credit in the record (16 Dec 2026). A corrected record has the
  * curated form ("Hapgood (1887)"), drawn as above. An older record has `label: 'Translated by <name>'` and a `year` that
  * is the work's own first publication, not the translation's (Jowett's Gorgias says -353): it is drawn as the
- * translator's surname alone ("hapgood"), never "translated", and never with that year. An older "Original" record
+ * translator's surname alone ("Hapgood"), never "translated", and never with that year. An older "Original" record
  * with no year in its label takes the record's `year`, the work's first publication, as the curated originals do.
  */
+/** A first word that names no one: an unnamed translation, or an article opening a title. */
+const UNNAMED_TRANSLATION = /^(authori[sz]ed|translation|translated|anonymous|unattributed)$/i
+const ARTICLE = /^(the|a|an|il|lo|la|le|les|el|der|die|das)$/i
+const COMMON = /^(original|translation|verse|prose|modern|moderne)$/i
+
 export function nrEditionName(edition: NrEditionLike | null | undefined, t?: ReaderText): string {
   if (!edition) return ''
   if (edition.key === 'modern-en') return t ? t('nr.editionModern') : 'Modern English · AI'
   const label = edition.label.trim()
   const translated = /^translated by\s+(.+)$/i.exec(label)
   const surname = translated ? translatorSurname(edition.translator?.trim() || translated[1]) : ''
-  const style = (surname || label.split(/[\s(,]+/)[0] || edition.style || '').toLowerCase()
+  const first = label.split(/[\s(,]+/)[0] || ''
+  const word = surname || (UNNAMED_TRANSLATION.test(first) ? 'Translation' : ARTICLE.test(first) ? edition.style || '' : first) || edition.style || ''
+  // A common word ("original", "translation") is lower case in running sentences ("made in the original · 1851"); a
+  // name keeps its letters as spelled ("made in the Cotton/Hazlitt · 1877"). Labels upper-case the first letter.
+  const style = COMMON.test(word) ? word.toLowerCase() : word
   const years = label.match(/\b(\d{3,4})\b/g)
   const recordYear = !translated && /^original$/i.test(label) && typeof edition.year === 'number' && Number.isInteger(edition.year) && edition.year >= 1000 && edition.year <= 2100
     ? String(edition.year) : null

@@ -111,6 +111,10 @@ The gate rule is a change to shared tooling, made because this assignment asked 
    line): write `'<Surname> (<year>)'` / `'Original (<year>)'` instead, or have `nrEditionName`
    (`app/src/lab/newReader/core/text.ts`) fall back to `edition.year` when the label has none. Note the first-word rule
    draws Luther's "Wace & Buchheim (1883)" as "Wace · 1883".
+   Later on 16 Dec 2026 (release 2): A General Introduction to Psychoanalysis is labelled "Translation (1920)", not
+   "Authorized translation (1920)" ("Authorized" names no translator; pill "Translation · 1920"), in
+   `edition-credits.json` and the treatment package's `r2/` copies; and the pill keeps a name's capitals
+   ("Cotton/Hazlitt · 1877", "L’Estrange · 1882"), which the `pill` column already shows.
 3. **Author byline**: none. Copy `intro-data/*.json` to `app/public/lab/library_2/intro-data/`; `NrFrontMatter` reads
    `author.name` from there.
 4. **Primer and gallery**: none in the reader. Copy `primer-data/*.en.json` to `app/public/lab/library_2/primer-data/`,

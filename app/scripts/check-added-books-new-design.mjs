@@ -93,11 +93,12 @@ const { chromium } = await import('@playwright/test')
 fs.mkdirSync(OUT, { recursive: true })
 const credits = new Map(readJson(path.join(CONTENT, 'edition-credits.json')).credits.map(c => [c.id, c]))
 const DOTS = { Easy: 2, Medium: 3, Hard: 4 } // opening/frontMatter.ts difficultyFilled
-const sentence = name => name.charAt(0).toLocaleUpperCase() + name.slice(1) // core/text.ts nrEditionLabel
+const sentence = name => name.charAt(0).toLocaleUpperCase() + name.slice(1) // core/text.ts nrEditionLabel: names keep their letters
 const BOOKS = [
   // A novel, an English original: "Original" today, "Original (1925)" corrected.
   { id: 'pd-pg-71865', kind: 'novel', old: 'Original' },
-  // An essay collection, translated: "Translated by Charles Cotton" today, "Cotton/Hazlitt (1877)" corrected.
+  // An essay collection, translated: "Translated by Charles Cotton" today, "Cotton/Hazlitt (1877)" corrected (the pill
+  // keeps the name's capitals: "Cotton/Hazlitt · 1877", bug fix 16 Dec 2026).
   { id: 'pd-pg-3600', kind: 'essays', old: 'Cotton' },
   // A translation with the work's year in today's record (1923 is not Sharp's): "Translated by R. Farquharson (Robert
   // Farquharson) Sharp" today, "Sharp (1910)" corrected.
@@ -182,7 +183,7 @@ for (const book of BOOKS) for (const surface of ['spread', 'phone']) for (const 
     const shot = path.join(OUT, `${book.kind}-${surface}-${which}.png`)
     await page.screenshot({ path: shot })
     const credit = credits.get(book.id)
-    const pill = which === 'corrected' ? sentence(credit.pill.toLowerCase()) : book.old
+    const pill = which === 'corrected' ? sentence(credit.pill) : book.old
     const rating = ratings[`${book.id}:original-en`]
     check(`${tag}: the byline is the author (${intro.author.name})`, seen.author === intro.author.name, JSON.stringify(seen))
     check(`${tag}: the edition pill reads "${pill}"`, seen.pills[0] === pill, JSON.stringify(seen.pills))
