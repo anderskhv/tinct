@@ -121,6 +121,25 @@ function paperFace(html, side, w, h, { tile = false } = {}) {
   return f
 }
 function imageFace(url, w, h) { return el('div', 'face', `width:${w}px;height:${h}px;background:url(${url}) 0 0/100% 100%`) }
+// A whole page in its true shape: cut from the plate full height (the bow by the spine included, the stack at the
+// fore-edge left out), with the board round it made transparent. The flyleaf and the marbled endpaper are both this
+// shape, so the turned flyleaf lands exactly on the endpaper and exactly where the ordinary left page lies.
+const shapeCache = {}
+function pageShape(side) {
+  if (shapeCache[side]) return shapeCache[side]
+  const dpr = devicePixelRatio || 1, cut = .03 * G.H, w = G.mid - cut, c = el('canvas'); c.width = Math.round(w * dpr); c.height = Math.round(G.H * dpr)
+  const x = c.getContext('2d'), x0 = side === 'r' ? 160 + G.mid : 160 + cut
+  x.drawImage(K.canvas, x0 * dpr, 160 * dpr, w * dpr, G.H * dpr, 0, 0, c.width, c.height)
+  const im = x.getImageData(0, 0, c.width, c.height), d = im.data
+  for (let i = 0; i < d.length; i += 4) { const l = .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2]; d[i + 3] = Math.round(255 * clamp((l - 135) / 40)) }
+  x.putImageData(im, 0, 0)
+  return (shapeCache[side] = { canvas: c, url: c.toDataURL('image/png'), w, h: G.H, cut })
+}
+function shapeFace(html, side) {
+  const sh = pageShape(side), f = imageFace(sh.url, sh.w, sh.h)
+  if (html != null) { const p = el('div', 'page ' + side); p.innerHTML = html; p.style.cssText = `left:${side === 'l' ? -sh.cut : 0}px;width:${G.mid}px;top:0;height:${G.H}px`; f.append(p) }
+  return f
+}
 
 // ——— the leaf ————————————————————————————————————————————————————————————————————————————————————————————————————————
 // dir 1: hinged at the spine, lying on the right (a page turned forward). dir −1: lying on the left (turned back, or a
@@ -263,10 +282,14 @@ function leftHalfURL(w, h, { pastedown } = {}) {
   x.drawImage(K.canvas, (160 + G.mid - w) * dpr, (160 - G.ov.t) * dpr, w * dpr, h * dpr, 0, 0, w * dpr, h * dpr)
   if (pastedown) {
     x.scale(dpr, dpr)
-    const px = w - G.mid + 3, py = G.ov.t + 3, pw = G.mid - 4, ph = G.H - 6
-    x.drawImage(marble(Math.round(pw), Math.round(ph)), px, py, pw, ph)
-    const sh = x.createLinearGradient(px + pw, 0, px + pw - 40, 0); sh.addColorStop(0, 'rgba(30,20,8,.28)'); sh.addColorStop(1, 'rgba(30,20,8,0)')
-    x.fillStyle = sh; x.fillRect(px, py, pw, ph)
+    // the endpaper is a page's true shape, where a turned leaf lands: the flyleaf's back covers it to the pixel
+    const shp = pageShape('l'), px = w - G.mid + shp.cut, py = G.ov.t, pw = shp.w, ph = shp.h
+    const t = el('canvas'); t.width = shp.canvas.width; t.height = shp.canvas.height; const tx = t.getContext('2d')
+    tx.drawImage(marble(Math.round(pw), Math.round(ph)), 0, 0, t.width, t.height)
+    const sh = tx.createLinearGradient(t.width, 0, t.width - 40 * dpr, 0); sh.addColorStop(0, 'rgba(30,20,8,.28)'); sh.addColorStop(1, 'rgba(30,20,8,0)')
+    tx.fillStyle = sh; tx.fillRect(0, 0, t.width, t.height)
+    tx.globalCompositeOperation = 'destination-in'; tx.drawImage(shp.canvas, 0, 0)
+    x.drawImage(t, px, py, pw, ph)
   }
   return c.toDataURL('image/png')
 }
@@ -400,7 +423,7 @@ S.open = {
     this.paste = imageFace(inside, lw, lh); this.paste.classList.add('pastedown'); this.paste.style.cssText += `;left:${G.mid - lw}px;top:${-G.ov.t}px`
     fx.prepend(this.paste)
     const lb = leafBox()
-    this.fly = pageLeaf({ front: paperFace(SPREADS.flyleaf.r, 'r'), back: paperFace(this.ret ? start.l : SPREADS.prologue.l, 'l') })
+    { const shp = pageShape('r'); this.fly = new Leaf({ w: shp.w, h: shp.h, top: 0, front: shapeFace(SPREADS.flyleaf.r, 'r'), back: shapeFace(this.ret ? start.l : SPREADS.prologue.l, 'l') }) }
     // the marble is seen once, beside the title page: the flyleaf's back is the book's first page (Anders, 16 Dec)
     if (this.ret) { const pg = el('div', 'page l', `left:${lw - G.mid}px;top:${G.ov.t}px;width:${G.mid}px;height:${G.H}px`); pg.innerHTML = start.l; this.cover.strips.forEach((st) => st.bk.append(pg.cloneNode(true))); this.paste.append(pg) }
   },
@@ -421,11 +444,11 @@ S.open = {
     K.book.style.clipPath = po < 1 ? rightHalf() : ''
     this.cover.shiftX = shift
     this.cover.set(rigidPhi(po))
-    // the marble is seen once, beside the title page. The turned flyleaf's back is a clean page; while it comes down the
-    // endpaper fades out under it (so the leaf lands on the ordinary left page, the same size, and nothing jumps) (the board's leather shows round the page, as on every spread), and the spread is the
+    // the marble is seen once, beside the title page. The endpaper is a leaf's size, so the turned flyleaf (a clean page)
+    // lands exactly over it; once it lies flat the spread is the ordinary one, pixel for pixel: nothing fades, nothing jumps (the board's leather shows round the page, as on every spread), and the spread is the
     // ordinary reading spread: first page | second page
     this.paste.style.display = po >= 1 && pf < 1 ? '' : 'none'
-    this.paste.style.opacity = (1 - E.inOut(seg(pf, .45, .78))).toFixed(3)
+    this.paste.style.opacity = 1
     this.fly.root.style.display = pf > 0 && pf < 1 ? '' : 'none'
     if (pf > 0 && pf < 1) this.fly.set(turnPhi(pf, this.fly.w))
     const hov = t >= 2350 && t < 2800
@@ -1016,9 +1039,9 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .pho .sheet .ppills span { padding: 4px 13px 5px; border-radius: 999px; color: #7d7466; border: 1px solid rgba(60,45,20,.24) } .pho .sheet .ppills .on { background: #1b1712; border-color: #1b1712; color: #f5f1e8 }
 .pho .sheet .pdiff { position: absolute; left: 0; right: 0; top: 375px; text-align: center; font: 13.5px 'EB Garamond', serif; color: #7d7466 }
 .pho .sheet .pquote { position: absolute; left: 62px; right: 62px; top: 404px; text-align: center; font: italic 17.5px/1.4 'EB Garamond', serif; color: #2b261e }
-.pho .sheet .pwhole { position: absolute; left: 0; right: 0; top: 500px; text-align: center; font: italic 15px 'EB Garamond', serif; color: #6a6252 }
+.pho .sheet .pwhole { position: absolute; left: 0; right: 0; top: 525px; text-align: center; font: italic 15px 'EB Garamond', serif; color: #6a6252 }
 .pho .sheet .pwhole div { font-style: normal; font-size: 24px; line-height: 1; margin-bottom: 8px } .pho .sheet .pwhole b { font-weight: 400; font-style: normal; margin: 0 .8em }
-.pho .sheet .pswipe { position: absolute; left: 0; right: 0; top: 580px; text-align: center; font: italic 13px 'EB Garamond', serif; color: #a19a8c }
+.pho .sheet .pswipe { position: absolute; left: 0; right: 0; top: 594px; text-align: center; font: italic 13px 'EB Garamond', serif; color: #a19a8c }
 .pho .sheet .pband { position: absolute; left: 0; right: 0; top: 708px; height: 72px; display: flex; align-items: center; justify-content: center; background: rgba(96,74,36,.075);
   font: 13.5px 'EB Garamond', serif; color: #7d7466 } .pho .sheet .pband b { font-weight: 400; color: #1f4a5c }
 .pho .sheet .cast { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,12,4,.55), rgba(20,12,4,.18) 45%, rgba(20,12,4,0) 85%) }
@@ -1086,7 +1109,7 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .finis .fn { font-variant: small-caps; letter-spacing: .3em; font-size: 15px; margin-top: .4em; color: var(--ink) }
 .finis .fd { font: 12px system-ui, sans-serif; margin-top: .9em; letter-spacing: .02em }
 .scrollmode-root .flyleaf.tp { height: auto; padding: 56px 0 0; margin: 0 -48px 44px } .scrollmode-root .flyleaf.tp .flyleaf { height: auto }
-.scrollmode-root .flyleaf .nr-tp-band { position: static; height: 72px; margin-top: 56px }
+.scrollmode-root .flyleaf .nr-tp-band { position: static; height: 72px; margin-top: 39px }
 .paperview .chd { text-align: center; margin-bottom: 30px } .paperview .chd .cn { font-weight: 600; font-size: 22px; letter-spacing: .12em; text-transform: uppercase }
 .paperview .chd .cr { width: 210px; height: 2px; margin: 8px auto 12px; background: linear-gradient(90deg, transparent, #1b1712 25%, #1b1712 75%, transparent); border-radius: 1px }
 .paperview .chd .pl { font-style: italic; color: var(--meta); font-size: 17px } .paperview .chd .pl b { font-weight: 400; margin: 0 .6em }
@@ -1105,6 +1128,9 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .flyleaf .nr-tp-difficulty { margin-top: 9px; font-size: 13.5px; color: var(--meta) }
 .flyleaf .nr-tp-whole { margin-top: 22px; font-style: italic; font-size: 16px; color: #6a6252 } .flyleaf .nr-tp-whole .nr-ast { font-style: normal; font-size: 28px; line-height: 1; margin-bottom: 10px; color: #6a6252 }
 .flyleaf .nr-tp-whole b { font-weight: 400; font-style: normal; margin: 0 1.05em }
+/* the whole-book line sits halfway between the difficulty line and the account band (Anders, 16 Dec); the title block above keeps its place */
+.flyleaf .nr-tp-whole { transform: translateY(72px) }
+.scrollmode-root .flyleaf .nr-tp-whole { transform: none; margin-top: 39px }
 .flyleaf .nr-tp-band { position: absolute; left: -50px; right: -74px; bottom: calc(-1 * clamp(34px, calc(var(--h) * .068), 60px)); height: 92px; display: flex; align-items: center; justify-content: center;
   background: rgba(96,74,36,.075); font-size: 15px; color: var(--meta) }
 .flyleaf .nr-act { color: #1f4a5c; font-style: normal }

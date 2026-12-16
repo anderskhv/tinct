@@ -16,7 +16,8 @@ This is not a release task by itself. Build it as separate PRs in the order belo
 3. **Every leather has its own marbled endpaper**, drawn from the binding's colour. The green (or red, blue …)
    endpaper is seen **once**, on the left beside the title page (flyleaf). Turning the flyleaf takes you straight
    into the book: its back is a clean blank page, so page 1 opens on the right (blank | page 1), with no second marble
-   (Anders, 16 Dec; replaces "the endpaper stays on the left").
+   (Anders, 16 Dec; replaces "the endpaper stays on the left"). The endpaper is exactly the size and shape of a page
+   (not the whole board), so the blank leaf lands precisely on it and nothing changes size as it settles.
 4. **The margin reader is renamed Scroll mode** and drawn as a scroll. The lower roller is seen while the sheet
    unrolls, then keeps rolling off the screen; it comes back only at the end of the chapter.
 5. **Phone: the reader itself does not change.** The way in is as rich as the desktop's (Anders, 16 Dec: "the phone
@@ -126,7 +127,7 @@ Reference: `S.fromlib` (variant `after`), `S.open`, `place()`. Timeline in ms fr
 | 1670–2870 | the board swings open on its hinge as the book glides to centre (W/4) | inOut |
 | 2870– | endpaper (left) and flyleaf (right) at rest: today's title page; waits for the reader (in the video the pointer passes over the pills, then takes the turn tab at 4290) | — |
 | turn | the flyleaf turns (the existing 720 ms page turn) | turn `(.36,.02,.2,1)` |
-| 45–78% of the turn | the endpaper fades out under the leaf as it comes down, so the blank leaf lands on the ordinary left page at exactly its size (nothing grows when it settles) | ease in-out |
+| end of the turn | the blank leaf lands exactly on the endpaper: both are cut to the page's true shape (the same size as every page, the bow by the spine included), so the landed leaf covers the marble to the pixel and the spread is the ordinary one. Nothing fades, nothing grows | — |
 | after the turn | blank \| page 1 in the chosen edition (Romeo and Juliet: a clean page \| the Prologue), the ordinary reading spread; **the progress line under the book appears now, at once** (no fade, no slide) | — |
 
 The flying book is a CSS 3D box (`.flywrap` > `.flybook`), built so that:
@@ -158,7 +159,10 @@ leaves the endpaper opposite chapter one. Coming back opens at your page with no
    the ⁂ centred on its own line (about 28 px; 24 px on the phone), and under it "Primer · Character gallery ·
    Summary" in italic, 16 px (phone 15 px), colour #6a6252, with wide gaps round the middle dots (about 1 em each
    side). No "The whole book" label, no underline or ink colour: they are plain text, not link-styled (still
-   buttons, with the usual focus ring). Shown whenever the book has a whole-book primer or summary, as today.
+   buttons, with the usual focus ring). It sits lower than today: centred halfway between the difficulty line and
+   the top of the account band (Book: moved down about 72 px, the title block keeping its place; phone: the same
+   midpoint, "swipe to turn" just under it; Scroll: equal gaps above and below it). Shown whenever the book has a
+   whole-book primer or summary, as today.
 2. **The account line moves to the foot of the page, on a band**: full width of the page (edge to edge, through the
    page padding), about 92 px tall in Book (72 px on the phone and in Scroll), background rgba(96,74,36,.075) over
    the paper (in dark themes: the paper lightened by the same step), text centred, same copy, size and link colour
@@ -249,7 +253,8 @@ may appear in any frame:
 1. any page edge above the board (head of the page block);
 2. a jump in size, position or colour when the book lands on the table;
 3. a side face still visible once the book is flat;
-4. a second marbled page (the endpaper may show only beside the title page);
+4. a second marbled page (the endpaper may show only beside the title page), marble showing round the edges of the
+   turned blank leaf, or that leaf changing size or brightness in a step as it settles;
 5. a cover stretched or squashed (phone or desktop);
 6. on the phone, the library visible through the page, or the page's text stretched;
 9. the progress line moving or fading with the book (it appears once, at the end);
