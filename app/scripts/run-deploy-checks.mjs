@@ -64,11 +64,11 @@ const workflow = JSON.parse(execFileSync('python3', ['-I', '-c', 'import json,sy
 const job = workflow.jobs.checks
 const handoff = workflow.jobs.deploy.steps.find(step => step.id === 'handoff')
 
-// The groups a direct release runs: the last `groups=[…]` the handoff writes, plus the new reader's group when on.
+// The groups a direct release runs: the longest `groups=[…]` the handoff writes, plus the new reader's groups when on.
 function directGroups() {
-  const lists = [...String(handoff.run).matchAll(/groups=(\[[^\]]*\])/g)].map(match => JSON.parse(match[1]))
+  const lists = [...String(handoff.run).matchAll(/groups='?(\[[^\]]*\])/g)].map(match => JSON.parse(match[1]))
   const groups = lists.reduce((longest, list) => (list.length > longest.length ? list : longest), [])
-  return newReader ? [...groups, 'new-reader'] : groups
+  return newReader ? [...groups, 'new-reader', 'new-reader-ui'] : groups
 }
 const groups = option('--groups') ? option('--groups').split(',').map(group => group.trim()).filter(Boolean) : directGroups()
 
