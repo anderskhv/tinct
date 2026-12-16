@@ -22,6 +22,7 @@
 - `_italics_` stay on the same words. Line breaks (`\n`) in verse, songs and inscriptions stay, with the same number of lines. Dashes as in modern-en. No English left in, apart from names and terms the glossary keeps.
 - Measures: keep exact source quantities. Convert only rough numbers (mile → mil, feet → fod, inches → tommer, "a few yards" → "et par meter"). Money keeps its own unit. Record unit decisions in the glossary.
 - Preserve each source claim, argument, image, joke, quotation and deliberate ambiguity, including violence and religious content.
+- **Period racial words for Black people** (Anders, 16 Dec 2026, same as his Huckleberry Finn decision of 22 Oct 2026): in `modern-da`, "neger", "negre", "negerdanseren" and similar are rendered "sort / de sorte", and "slave / slaver" where the person is property or on the run. The English editions stay as they are. The rule covers only words for Black people; words for other groups are not covered, so leave them for the native Danish read. Record any case that fits neither rendering in the book's glossary.
 
 ### Register
 
