@@ -192,6 +192,9 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   const room = OPENING_ROOM[theme]
   const spreadPaper = room.paper
   html.setAttribute('data-nr-book-opening', view)
+  // The reader draws its plate under this overlay (the opening is cut from it) and opens the book from S.open's t = 450,
+  // where the library's flight left it (record.delight; library_2/leather-book.js).
+  if (delight) html.setAttribute('data-nr-delight-opening', record.delight ? 'flight' : '')
   const trace: OpeningTrace = { view, mode, viewTransition: false, t0: null, ready: null, swing: null, end: null, settled: null }
   ;(window as unknown as { __tinctOpeningLast?: OpeningTrace }).__tinctOpeningLast = trace
 
@@ -265,6 +268,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     stage.remove()
     style.remove()
     html.removeAttribute('data-nr-book-opening')
+    html.removeAttribute('data-nr-delight-opening')
     if ((window as unknown as { __tinctOpening?: OpeningBridge }).__tinctOpening === bridge) delete (window as unknown as { __tinctOpening?: OpeningBridge }).__tinctOpening
   }
   /** The overlay goes over `ms`; the reader underneath is what remains. */

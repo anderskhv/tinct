@@ -64,15 +64,15 @@ async function scene(o: ReaderOpeningOptions): Promise<BookOpening | null> {
     },
     variant: 'after',
     moving: [wrap, ...(host ? [host] : []), ...(front ? [front] : [])],
-    foot: [...root.querySelectorAll<HTMLElement>('.lab-desktop-page-footers, .nr-folio')],
+    foot: [...root.querySelectorAll<HTMLElement>('.lab-desktop-page-footers, .nr-folio, .nr-foot')],
     parent: root,
     onPages: o.onPages,
   })
 }
 
 export interface ReaderOpening {
-  /** Plays the board's swing and the glide; resolves at rest on endpaper | title page. */
-  open: () => Promise<void>
+  /** Plays the board's swing and the glide (from `from` ms); resolves at rest on endpaper | title page. */
+  open: (from?: number) => Promise<void>
   /** Turns the flyleaf (1: onto page 1; −1: back over the endpaper) and resolves when it lies flat. */
   turn: (dir: 1 | -1) => Promise<void>
   dispose: () => void
@@ -92,7 +92,7 @@ export async function readerOpening(o: ReaderOpeningOptions): Promise<ReaderOpen
     return p.done
   }
   return {
-    open: () => run('open', book.open),
+    open: (from = 0) => run('open', from ? { dur: book.open.dur - from, frame: (t) => book.open.frame(from + t) } : book.open),
     turn: (dir) => run(dir === 1 ? 'turn' : 'turn-back', book.turn(dir)),
     dispose: () => { stop?.(); book.dispose() },
     manual: manualClock(),

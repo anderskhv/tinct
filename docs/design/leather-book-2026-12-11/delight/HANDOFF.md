@@ -116,3 +116,17 @@ cross-device flag would need a column → Anders. Also add `tinct:new-books-open
 - `app/public/lab/library_2/app.js`: `openNewReaderBook` (~line 488) and the shelf cover painting (`paintCover`) for the
   inset leather covers + flight. Step 6's phone morph starts from the same tap: coordinate there (phone branch of
   `openNewReaderBook`, `spread` false) and keep the record format (`tinct:opening`, v:1) compatible.
+
+### WebKit: never rely on `backface-visibility` (coordinator, 16 Dec; commit 196d77456a on nr/oneshot-s-review-fixes, ships in release 2)
+WebKit ignores `backface-visibility` on leaf strips: production's `core/NrLeafCurl.ts` now swaps each strip's front and
+back faces when the strip is edge-on (else the old page shows mirrored over the new one from ~50% of the turn). Any new
+face (board, flyleaf, endpaper, scroll sheet, phone card) must do the same and be checked in WebKit frame by frame.
+`LeafView.set` already swaps per strip (`visibility` of `fr`/`bk` from `leafStrips(...).front`, i.e. by the strip's own
+angle), so it does not depend on `backface-visibility`; `FlyingBook` turns at most 24° so neither face goes past edge-on.
+
+### Tonight's timing rules (coordinator, for all three design builders: 4b, 5, 6)
+- No interim pushes to draft PRs (each push queues a full CI run). Push once, when the step is complete and local checks pass.
+- Progress note at ~00:00 UTC and on any blocker: a short status at the TOP of this file (done, left, ETA), committed locally.
+- Target: step complete by 03:30 UTC. Whatever can't be ready ships behind the new reader flag with a fallback that skips
+  the animation; list what is missing.
+- Flag: the new design stays behind the test link (`?newReader=1&sharedReader=1`); not on for everyone (Anders).
