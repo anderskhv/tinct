@@ -58,18 +58,18 @@ About 330 words.
 
 ### Before
 
-What prompt v4 asks for, at standard length (written to its rules for this example; the live card was not fetched, since that could trigger a paid generation):
+The live card, fetched from production on 16 Dec 2026 (prompt v4, default length, generated for this request):
 
 > **In Galatians**
-> The letter's opening chapter. Paul writes to churches in Galatia that are turning to another message, and defends the gospel he preached as received from Christ, not from people.
+> This opens Galatians, a letter distinct from the Corinthian correspondence just read. Paul addresses the Galatian assemblies directly, establishing his authority and the crisis prompting the letter: a rival teaching threatening to replace the gospel he preached to them.
 >
 > **How it's built**
-> Verses 1–5 are the greeting. Verses 6–10 rebuke the readers and curse any other gospel. Verses 11–24 tell Paul's story: persecutor, called by God, Arabia, a short visit to Jerusalem.
+> Verses 1–5 give the greeting, naming Paul's apostleship and Christ's saving work. Verses 6–10 express astonishment at the Galatians' quick shift to a different gospel and pronounce a curse on those preaching it. Verses 11–24 turn autobiographical, with Paul tracing his gospel's origin by revelation, his past as a persecutor, his call, and his movements through Arabia, Damascus, Jerusalem, and Syria and Cilicia.
 >
 > **Watch for**
-> How often Paul says his message came "not from man".
+> Notice the double curse in verses 8–9 and the phrase 'not according to man' in verse 11, which frames everything Paul recounts about his own history afterward.
 
-About 80 words. It tells the reader what happens, not why.
+About 120 words. Accurate, but it says what the chapter contains, not why Paul wrote it this way. It also says "establishing", a verb the prompt bans, and spends its first sentence on the letter not being Corinthians.
 
 ### After
 
