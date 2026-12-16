@@ -50,4 +50,4 @@ Source: accepted modern-en (37 chapters, 426 paragraphs). Register: adult memoir
 - Latin kept (Cicero, *litera scripta manet*); English book titles kept only where no Danish title exists (*Plain Truth*, *Historical Review*, *Gentleman's Magazine*, *Transactions*).
 - "errata" → *fejl i trykken* (the printer's joke kept).
 - Currency kept (*pund, shilling, pence, pistol, guinea*); *mile* kept as *miles* for exact distances (not converted); *lbs., cwt., quart, gallon, gill* kept as in modern-en.
-- "negrofied" (ch 29) rendered *gjort til neger*, kept unsoftened on purpose like the English.
+- "negrofied" (ch 29) rendered *gjort sort* (Anders, 16 Dec 2026: period words for Black people become "sort / de sorte" in modern-da; the English stays as is).
