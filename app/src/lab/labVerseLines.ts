@@ -226,6 +226,18 @@ export function isPlayText(paragraphs: Iterable<string>): boolean {
   return speeches >= 20 && speeches / Math.max(1, all) >= 0.1 && [...speakers.values()].filter(count => count >= 3).length >= 3
 }
 
+/** Books found to be plays as a whole (every chapter of them sets speakers, a short scene included). */
+const playBooks = new Set<string>()
+const playScan = new WeakMap<object, boolean>()
+export function isPlayBook(bookId: string): boolean { return playBooks.has(bookId) }
+/** Scan an edition once: when it reads as a play, its book sets every chapter's speakers (Faust, a play added by a reader). */
+export function notePlayBook(bookId: string, edition: { chapters: ReadonlyArray<{ paragraphs: string[] }> }): boolean {
+  let play = playScan.get(edition)
+  if (play === undefined) { play = isPlayText(edition.chapters.flatMap(chapter => chapter.paragraphs)); playScan.set(edition, play) }
+  if (play) playBooks.add(bookId)
+  return play
+}
+
 export function registerShakespeareSpeakers(paragraphs: string[]): void {
   for (const text of paragraphs) {
     const words = [...text.matchAll(/\S+/g)]

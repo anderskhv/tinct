@@ -390,13 +390,37 @@ function cutTitle(title: HTMLElement, full: string) {
   const context = document.createElement('canvas').getContext('2d')
   if (!context) { title.removeAttribute('data-shown'); return }
   context.font = getComputedStyle(title).font
-  const text = full.trim()
-  let shown = `${text.slice(0, 1)}…`
-  for (let end = text.length - 1; end > 1; end--) {
-    const start = text.slice(0, end).replace(/[\s,;:.·—–-]+$/u, '')
-    if (!start) continue
-    const candidate = `${start}…`
-    if (context.measureText(candidate).width <= room - 1) { shown = candidate; break }
-  }
+  const shown = cutTitleText(full, candidate => context.measureText(candidate).width <= room - 1)
   if (title.getAttribute('data-shown') !== shown) title.setAttribute('data-shown', shown)
+}
+
+const ARTICLE = /^(?:the|a|an)$/i
+
+/**
+ * The cut title for a box: the longest start of `full` that `fits` with "…" and no space or stop left before it. A start
+ * that is only a leading article ("The…", "A…") says nothing, so the title is cut again without its article
+ * ("Brothers Karamazov…", else "Brothers…"; owner ruling, Anders, 16 Dec 2026). Where not even the first meaningful word
+ * fits, it is still the word that is shown, never a lone article. Pure: the caller measures.
+ */
+export function cutTitleText(full: string, fits: (candidate: string) => boolean): string {
+  const text = full.trim()
+  const longest = (from: string): string | null => {
+    for (let end = from.length - 1; end > 1; end--) {
+      const start = from.slice(0, end).replace(/[\s,;:.·—–-]+$/u, '')
+      if (!start) continue
+      if (fits(`${start}…`)) return `${start}…`
+    }
+    return null
+  }
+  const cut = longest(text)
+  const article = /^(?:the|a|an)\s+(?=\S)/i.exec(text)
+  // No leading article: the longest start that fits, as before.
+  if (!article) return cut ?? `${text.slice(0, 1)}…`
+  const rest = text.slice(article[0].length)
+  const firstWord = rest.split(/\s+/)[0].replace(/[\s,;:.·—–-]+$/u, '')
+  // The article and the first meaningful word are both whole in the cut: it says something.
+  if (cut && cut.length - 1 >= article[0].length + firstWord.length) return cut
+  // Else the title again without its article; if even its first word does not fit, the word is shown whole.
+  const restCut = longest(rest)
+  return restCut && restCut.length - 1 >= firstWord.length ? restCut : `${firstWord}…`
 }
