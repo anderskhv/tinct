@@ -677,6 +677,9 @@ jobs:
       - name: Margin reader cards (the card's ×, empty notes, a covered note, contrast in four themes)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-margin-cards.mjs
+      - name: Word card is the Explain card (computed surface, label, body in Book and Dark; desktop and phone)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-word-card.mjs
       - name: Own books' whole-book primer (EPUB, pasted text, PDF; made through the stubbed primer route, kept, reopened)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-own-book-primer.mjs

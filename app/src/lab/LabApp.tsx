@@ -1074,6 +1074,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // What opens a margin number's card (set where the numbers are drawn; the chooser's rows open through it).
   const nrOpenNumberRef = useRef<(id: string, part: number) => void>(() => {})
   const nrOpenAiAtRef = useRef<(chapterNumber: number, paragraphIndex: number, word: number) => boolean>(() => false)
+  /** A click on a word in the new reader: its definition opens as the Define card, the one card shell Explain uses. */
+  const nrOpenDefineRef = useRef<(selection: NonNullable<typeof selectionPopup>) => boolean>(() => false)
   const [nrUndo, setNrUndo] = useState<{ kind: 'note' | 'highlight'; at: number; marks: LabHighlight[] } | null>(null)
   const nrOpenNoteRef = useRef<(markId: string) => boolean>(() => false)
   const [desktopContinuationId, setDesktopContinuationId] = useState<string | null>(null)
@@ -5455,6 +5457,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       paragraphs,
       openedAt: Date.now(),
     }
+    // The new reader draws a word's definition as the Define card, not production's dark popover (owner, 16 Dec 2026).
+    if (nr && mode === 'define' && nrOpenDefineRef.current(nextSelection)) return
     selectionPopupRef.current = nextSelection
     setSelectionPopup(nextSelection)
   }, [nr, define, highlightsApi, primaryCharacters, compareCharacters, book, prefs.primaryEdition, prefs.compareEdition, mobileCompareActive, initialResolving, frontispieceVisible, phoneAskOpen])
@@ -7835,6 +7839,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   nrOpenNoteRef.current = markId => nrOpenMarkAt(markId, 0, false)
   // A click on a saved AI card's passage opens its card, as its number does (R-110).
+  nrOpenDefineRef.current = selection => {
+    if (!nrAiRef.current) return false
+    const word = selection.defineText || selection.text
+    selectionPopupRef.current = null
+    openPhoneCard({ kind: 'define', passage: phonePassageOf(selection), word, namesakes: selection.namesakes, openedAt: Date.now() })
+    return true
+  }
   nrOpenAiAtRef.current = (chapterNumber, paragraphIndex, word) => {
     const anchor = nrAiAnchors.find(item => item.chapterNumber === chapterNumber && (paragraphIndex > item.paragraphIndex || (paragraphIndex === item.paragraphIndex && word >= item.fromWord))
       && (paragraphIndex < item.endParagraphIndex || (paragraphIndex === item.endParagraphIndex && word < item.toWord)))
