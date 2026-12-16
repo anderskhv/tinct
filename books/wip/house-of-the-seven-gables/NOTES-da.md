@@ -154,3 +154,10 @@ The merged `editions/…-modern-da.json` is not committed until all 22 units exi
 - Clifford and the old gentleman say De to each other; Clifford and Hepzibah du.
 - ¶15 (18b) "børstiden" for "Exchange hours" and "pastiller" for "lozenges" need a native check.
 - First draft only re-read once for slips (fixed "tilbøjeligt", "en spær"); not re-read after the checker run.
+
+## Unit 19 (chapter XVIII, Governor Pyncheon): reviewer list
+
+- Written fast; I fixed slips on one pass (a stray "plettet ... nej, pletfri", "ækel syn", "lædnelænestole", "tikkenet"). Not re-read after the checker run, so more may remain.
+- The narrator addresses the Judge as De throughout; check that reads as intended.
+- Heaviest paragraphs: ¶2, ¶6, ¶8 (the dinner and the Juno madeira), ¶9, ¶11, ¶14, ¶15 (night), ¶17, ¶19 and ¶20 (ghost scene). Several sentences run past 60 words.
+- "Kong Træstamme" for King Log, "Free-Soilerne" kept, "tautog" and "canvasback-and" kept as foreign terms; "panderynk" reused for scowl; "mørkladne hvidhed" for "swarthy whiteness" needs a native check.
