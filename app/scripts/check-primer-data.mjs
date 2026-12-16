@@ -12,6 +12,14 @@
 //    matter is left before the first range, and the range label resolves to the same chapters in the default
 //    edition's contents (and in the Danish edition's, where it numbers chapters the same way).
 // Exit code 1 on any error. Warnings name ranges whose unit the contents do not show (checked by the table only).
+//
+// Books added through Add to Tinct (`pd-…`, 16 Dec 2026) live in R2, not in the catalogue or public/data/editions. Their
+// primers are checked by the same rules against repo copies: the ids and default editions from the treatment package's
+// index entries (books/wip/public-books-treatment-20261216/r2/index-entries.json), the edition from that package's
+// repaired editions/ where it has one, else from the content package's edition-contents.json (each live edition's
+// chapters, read once from tinct.app). No check reads R2. Exemptions the primer review logged (REVIEW.md, REVIEW-2.md)
+// are listed per book in scripts/primer-pd-exemptions.json; each one used prints an EXEMPT line, and none applies to a
+// curated book.
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
@@ -24,6 +32,23 @@ const table = JSON.parse(fs.readFileSync(path.join(root, 'scripts/primer-structu
 const catalogue = JSON.parse(fs.readFileSync(path.join(root, 'dist/lab/catalogue.json'), 'utf8'))
 const openers = new Map(JSON.parse(fs.readFileSync(path.join(root, 'public/lab/library_2/book-openers.json'), 'utf8')).books.map(b => [b.workId, b.opening]))
 const books = new Map(catalogue.books.map(b => [b.id, b]))
+
+// ---- added books (pd-) --------------------------------------------------------------------------------------------
+const isPd = id => /^pd-/.test(id)
+const pdTreatment = path.join(root, '../books/wip/public-books-treatment-20261216')
+const pdContent = path.join(root, '../books/wip/added-books-new-design-20261216/content')
+const readIf = file => fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null
+const pdBooks = new Map((readIf(path.join(pdTreatment, 'r2/index-entries.json'))?.entries ?? []).map(e => [e.id, e]))
+const pdContents = readIf(path.join(pdContent, 'edition-contents.json'))
+const pdExemptions = readIf(path.join(root, 'scripts/primer-pd-exemptions.json'))?.books ?? {}
+const exempted = []
+/** An added book's edition as the checker reads one: the treatment package's file, else the live contents digest. */
+function pdChapters(workId, key) {
+  const file = path.join(pdTreatment, 'editions', `${workId}-${key}.json`)
+  if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8')).chapters
+  const digest = pdContents?.editionKey === key ? pdContents.books?.[workId] : null
+  return digest ? digest.chapters.map(c => ({ number: c.number, title: c.title, paragraphs: c.openings ?? Array(c.paragraphs).fill('') })) : null
+}
 const errors = [], warnings = [], tails = []
 const err = (file, msg) => errors.push(`${file}: ${msg}`)
 const ws = s => s.replace(/\s+/g, ' ').trim()
@@ -35,9 +60,10 @@ function edition(workId, key) {
   const id = `${workId}-${key}`
   if (!editionCache.has(id)) {
     const file = path.join(editionsDir, id + '.json')
-    if (!fs.existsSync(file)) editionCache.set(id, null)
+    const pd = isPd(workId) ? pdChapters(workId, key) : null
+    if (!pd && !fs.existsSync(file)) editionCache.set(id, null)
     else {
-      const chapters = JSON.parse(fs.readFileSync(file, 'utf8')).chapters
+      const chapters = pd ?? JSON.parse(fs.readFileSync(file, 'utf8')).chapters
       // Contents sections ("Book 1 — …", "Volume 1 > Part 2") are part of what a reader sees, so they join the title.
       const section = new Map()
       const manifest = path.join(shardsDir, id, 'manifest.json')
@@ -192,7 +218,8 @@ for (const file of files) {
   const j = JSON.parse(fs.readFileSync(path.join(dataDir, file), 'utf8'))
   const [workId, language] = file.replace(/\.json$/, '').split('.')
   if (j.workId !== workId || j.language !== language) err(file, 'file name does not match workId/language')
-  if (!books.has(workId)) err(file, 'not a catalogue id')
+  if (isPd(workId) ? !pdBooks.has(workId) : !books.has(workId)) err(file, isPd(workId) ? 'not an added book in the treatment package index' : 'not a catalogue id')
+  if (!isPd(workId) && pdExemptions[workId]) err(file, 'primer-pd-exemptions.json names a curated book')
   if (j.schemaVersion !== 1 || j.origin !== 'codex-app' || !Number.isInteger(j.revision)) err(file, 'schemaVersion/origin/revision')
   for (const k of Object.keys(j)) if (!ALLOWED.top.includes(k)) err(file, `unknown field ${k}`)
   if (JSON.stringify(j).includes('"takeaway"')) err(file, 'retired takeaway field present')
@@ -228,8 +255,10 @@ for (const file of files) {
   const entry = table[workId]
   if (!entry) { err(file, 'no Structure ranges recorded'); continue }
   if (entry.items.length !== j.structure.length) { err(file, `${j.structure.length} Structure items, ${entry.items.length} ranges recorded`); continue }
-  const book = books.get(workId)
-  const ed = edition(workId, book.defaultEditionKey)
+  const book = isPd(workId) ? pdBooks.get(workId) : books.get(workId)
+  const ed = book && edition(workId, book.defaultEditionKey)
+  if (!ed) { err(file, `no ${book?.defaultEditionKey ?? 'default'} edition to check the ranges against`); continue }
+  const exemption = isPd(workId) ? pdExemptions[workId] ?? {} : {}
   const units = entry.paragraphs ? ed[0].paragraphs.map((p, i) => ({ number: i, title: p })) : ed
   const numbers = units.map(u => u.number)
   entry.items.forEach((item, i) => {
@@ -241,13 +270,24 @@ for (const file of files) {
     if (at < 0 || end < 0 || end < at) return err(file, `structure[${i}] ${item.first}–${item.last} outside the edition (${numbers[0]}–${numbers.at(-1)})`)
     if (i === 0 && at > 0) {
       const skipped = units.slice(0, at)
-      if (!entry.paragraphs && !skipped.every(u => FRONT.test(u.title))) err(file, `chapters before the first range are not front matter: ${skipped.map(u => u.title).join(' | ')}`)
+      const notFront = entry.paragraphs ? [] : skipped.filter(u => !FRONT.test(u.title))
+      // An added book's unrepaired title-page chapters: only the titles its review logged, each reported.
+      const allowed = new Set(exemption.frontMatter ?? [])
+      const unlisted = notFront.filter(u => !allowed.has(u.title))
+      if (unlisted.length) err(file, `chapters before the first range are not front matter: ${notFront.map(u => u.title).join(' | ')}`)
+      else if (notFront.length) exempted.push(`${workId}: front matter by the review's log (${exemption.source}): ${notFront.map(u => u.title).join(' | ')}`)
     }
     if (i > 0 && numbers.indexOf(entry.items[i - 1].last) + 1 !== at) err(file, `structure[${i}] does not follow on from structure[${i - 1}] (gap or overlap)`)
     if (i === entry.items.length - 1 && end < units.length - 1) tails.push(`${workId}: after "${label}" ${units.length - 1 - end} unit(s) left uncovered (${units.slice(end + 1).map(u => entry.paragraphs ? `¶${u.number}` : u.title).join(' | ').slice(0, 140)})`)
     if (entry.paragraphs) {
       // Clauses: the label's numbers must be the clause numbers that open the first and last paragraphs.
       const nums = [...label.matchAll(/\d+/g)].map(m => Number(m[0]))
+      // An unnumbered text (A Modest Proposal, The Yellow Wallpaper): a label with no numbers names no clauses, and is
+      // checked by its recorded paragraphs only, where the review logged it.
+      if (!nums.length && exemption.unnumberedParagraphs) {
+        exempted.push(`${workId}: structure[${i}] "${label}" paragraphs ${item.first}–${item.last}, no clause numbers (${exemption.source})`)
+        return
+      }
       const clause = n => Number((units[numbers.indexOf(n)].title.match(/^(\d+)\./) || [])[1])
       if (clause(item.last) !== nums.at(-1) || (nums.length > 1 && clause(item.first) !== nums[0] && item.first !== 0)) err(file, `structure[${i}] clause numbers do not match "${label}"`)
       checkedByContents++
@@ -282,7 +322,9 @@ for (const file of files) {
 }
 console.log(`PRIMER_PREREQUISITES ${prerequisiteBooks.size} books`)
 console.log(`PRIMER_FILES ${files.length} · passages ${passageCount} · structure ranges ${rangeCount} (${checkedByContents} resolved against the contents)`)
+for (const [id, rule] of Object.entries(pdExemptions)) if (!files.includes(`${id}.en.json`)) warnings.push(`${id}: exemption for a book with no primer (${rule.source})`)
 for (const t of tails) console.log('TAIL ' + t)
+for (const x of exempted) console.log('EXEMPT ' + x)
 for (const w of warnings) console.log('WARN ' + w)
 for (const e of errors) console.log('ERROR ' + e)
 console.log(errors.length ? `PRIMER_CHECK_FAIL ${errors.length} error(s)` : 'PRIMER_CHECK_PASS')

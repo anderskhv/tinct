@@ -662,6 +662,12 @@ jobs:
       - name: A Bible book's title page hangs its Primer and Summary card on its own link
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-title-primer.mjs
+      # Release 2, 16 Dec 2026: the 42 added books (pd-) in the new design. Their files as reviewed, the holds, the
+      # difficulty table; then a novel, an essay collection and a translation on the spread and the phone, with today's
+      # R2 record and the corrected one (fixtures stand in for R2): byline, edition pill, difficulty, Primer and People.
+      - name: Added books show their byline, edition, difficulty, Primer and People (pd-)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-added-books-new-design.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/added-books
       - name: Plays and set-apart lines (speakers, stage directions, headings, bylines, lines)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-typeset-plays.mjs

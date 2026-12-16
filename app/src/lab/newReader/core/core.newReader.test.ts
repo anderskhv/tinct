@@ -106,6 +106,37 @@ describe('the bar, the head and the pill (rules 9.1, 7.1a, 16.3)', () => {
     expect(nrEditionName({ key: 'modern-en', label: 'Modern English' }, en)).toBe(en('nr.editionModern'))
   })
 
+  it('names an added book\'s edition from its record, old and corrected (16 Dec 2026)', () => {
+    // Corrected records (books/wip/added-books-new-design-20261216/content/edition-credits.json, the `pill` column).
+    expect(nrEditionName({ key: 'original-en', label: 'Hapgood (1887)', translator: 'Isabel F. Hapgood', year: 1887 })).toBe('hapgood · 1887')
+    expect(nrEditionName({ key: 'original-en', label: 'Cotton/Hazlitt (1877)', translator: 'Charles Cotton, ed. W. Carew Hazlitt', year: 1877 })).toBe('cotton/hazlitt · 1877')
+    expect(nrEditionName({ key: 'original-en', label: 'Wace & Buchheim (1883)', translator: null, year: 1883 })).toBe('wace · 1883')
+    expect(nrEditionName({ key: 'original-en', label: 'Original (1925)', translator: null, year: 1925 })).toBe('original · 1925')
+    expect(nrEditionName({ key: 'original-en', label: 'Translation', translator: null, year: null })).toBe('translation')
+    // Records as R2 has them before the upload: the Worker's "Translated by <name>" and the work's year.
+    expect(nrEditionName({ key: 'original-en', label: 'Translated by Isabel Florence Hapgood', translator: 'Isabel Florence Hapgood', year: 1880 })).toBe('hapgood')
+    expect(nrEditionName({ key: 'original-en', label: 'Translated by Benjamin Jowett', translator: 'Benjamin Jowett', year: -353 })).toBe('jowett')
+    expect(nrEditionName({ key: 'original-en', label: 'Translated by R. Farquharson (Robert Farquharson) Sharp', translator: 'R. Farquharson (Robert Farquharson) Sharp', year: 1923 })).toBe('sharp')
+    expect(nrEditionName({ key: 'original-en', label: "Translated by Roger, Sir L'Estrange", translator: "Roger, Sir L'Estrange", year: 60 })).toBe("l'estrange")
+    expect(nrEditionName({ key: 'original-en', label: 'Translated by Henry Wace, C. A. Buchheim', translator: 'Henry Wace, C. A. Buchheim' })).toBe('wace')
+    // Only "Translated by X", no translator field: the name in the label.
+    expect(nrEditionName({ key: 'original-en', label: 'Translated by Charles Cotton' })).toBe('cotton')
+    expect(nrEditionName({ key: 'original-en', label: 'Original', translator: null, year: 1740 })).toBe('original · 1740')
+    expect(nrEditionName({ key: 'original-en', label: 'Original', translator: null, year: null })).toBe('original')
+    expect(nrEditionName({ key: 'original-en', label: 'Original', year: -400 })).toBe('original')
+  })
+
+  it('names every registry edition by its label alone, as before', () => {
+    // The record fallbacks above apply to "Translated by …" and a bare "Original" only; no curated label is either.
+    for (const book of BOOKS) for (const edition of book.editions) {
+      if (edition.key === 'modern-en') continue
+      const label = edition.label.trim()
+      const style = (label.split(/[\s(,]+/)[0] || edition.style || '').toLowerCase()
+      const year = label.match(/\b(\d{3,4})\b/g)?.at(-1)
+      expect(nrEditionName(edition), `${book.id} ${edition.key}`).toBe(year ? `${style} · ${year}` : style)
+    }
+  })
+
   it('splits a chapter title into its head lines and its pill', () => {
     expect(chapterParts('Chapter 1 — Loomings')).toEqual({ unit: 'Chapter 1', name: 'Loomings', number: '1' })
     expect(chapterHeadLines('Chapter 1 — Loomings')).toEqual({ unit: 'Chapter 1.', name: 'Loomings.' })

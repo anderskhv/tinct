@@ -5,21 +5,45 @@
 import type { ReaderText } from '../../../i18n/readerCopy'
 import type { NrDisplayPin } from '../nrDisplayPin'
 
-export interface NrEditionLike { key: string; label: string; style?: string; year?: number; language?: string }
+export interface NrEditionLike { key: string; label: string; style?: string; year?: number | null; language?: string; translator?: string | null }
+
+/**
+ * A translator's surname from a record's name: "Isabel Florence Hapgood" → "Hapgood", "R. H. M. (Robert Harvey Monro)
+ * Elwes" → "Elwes", "Roger, Sir L'Estrange" → "L'Estrange"; of several ("Henry Wace, C. A. Buchheim", "A and B"), the
+ * first one's.
+ */
+function translatorSurname(name: string): string {
+  const people = name.replace(/\([^)]*\)/g, ' ').split(/\s*(?:;|&|\band\b)\s*/)[0]
+  // The Worker joins several translators with ", "; a lone comma part of one word is Gutenberg's "Surname, Forename".
+  const parts = people.split(/\s*,\s*/).filter(Boolean)
+  const person = parts.length > 1 && parts.every(part => part.split(/\s+/).length > 1) ? parts[0] : parts.join(' ')
+  const words = person.split(/\s+/).filter(word => word && !/^(jr|sr|ed|sir|dr)\.?$/i.test(word))
+  return words[words.length - 1] ?? ''
+}
 
 /**
  * One format for an edition's name, style · year, from the registry label (DESIGN-RULES.md 15.6, 15.6a):
  * "Original (1851)" → "original · 1851", "Butler (Prose, 1900)" → "butler · 1900", "Original Text" → "original".
  * Tinct's Modern English is "Modern English · AI". Stored in lower case for running sentences ("made in the original ·
  * 1851"); a label shows it in sentence case through nrEditionLabel.
+ *
+ * A book added through Add to Tinct (`pd-…`) carries its credit in the record (16 Dec 2026). A corrected record has the
+ * curated form ("Hapgood (1887)"), drawn as above. An older record has `label: 'Translated by <name>'` and a `year` that
+ * is the work's own first publication, not the translation's (Jowett's Gorgias says -353): it is drawn as the
+ * translator's surname alone ("hapgood"), never "translated", and never with that year. An older "Original" record
+ * with no year in its label takes the record's `year`, the work's first publication, as the curated originals do.
  */
 export function nrEditionName(edition: NrEditionLike | null | undefined, t?: ReaderText): string {
   if (!edition) return ''
   if (edition.key === 'modern-en') return t ? t('nr.editionModern') : 'Modern English · AI'
   const label = edition.label.trim()
-  const style = (label.split(/[\s(,]+/)[0] || edition.style || '').toLowerCase()
+  const translated = /^translated by\s+(.+)$/i.exec(label)
+  const surname = translated ? translatorSurname(edition.translator?.trim() || translated[1]) : ''
+  const style = (surname || label.split(/[\s(,]+/)[0] || edition.style || '').toLowerCase()
   const years = label.match(/\b(\d{3,4})\b/g)
-  const year = years ? years[years.length - 1] : null
+  const recordYear = !translated && /^original$/i.test(label) && typeof edition.year === 'number' && Number.isInteger(edition.year) && edition.year >= 1000 && edition.year <= 2100
+    ? String(edition.year) : null
+  const year = years ? years[years.length - 1] : recordYear
   return year ? `${style} · ${year}` : style
 }
 
