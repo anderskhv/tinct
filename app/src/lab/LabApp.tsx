@@ -9577,6 +9577,41 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrLibraryBook = !!nrOpening && !privateBook && !FREE_MODE && !TRY_DEMO && (book.bookId || 'bible') !== 'bible'
   const nrAtBookStart = book.chapters.length > 0 && book.chapterNumber === book.chapters[0].number
   const nrFrontShown = nrLibraryBook && nrFront?.mode === 'open'
+  // Scroll mode (leather book step 5, Anders 16 Dec 2026; newReader/delight/scrollMode.ts): the desktop margin reader
+  // drawn as a scroll between two leather rollers, its bar quiet on arrival, away on scrolling down, back on scrolling
+  // up. Loaded when the margin reader is first laid out on a desktop or tablet; e-ink keeps the plain sheet. Nothing
+  // here writes a place: the reader's own scroller scrolls.
+  const nrScrollMode = !!nr && nrLayout === 'margin' && !isPhone && readerReady && !privateBook && !(typeof document !== 'undefined' && document.documentElement.dataset.eink === 'true')
+  const nrScrollArrived = useRef(false)
+  const nrScrollBook = useRef(book)
+  nrScrollBook.current = book
+  useEffect(() => {
+    const root = labRootRef.current
+    if (!nrScrollMode || !root) return
+    let gone = false
+    let mounted: { destroy(): void } | null = null
+    // The opening plays once per page, for a book opened at its start (from the shelf or a link); a returning reader
+    // goes straight to the page.
+    const scroller = root.querySelector<HTMLElement>('.lab-page-wrap[data-nr-surface] [data-testid="continuous-reader"]')
+    const fresh = !nrScrollArrived.current && nrAtBookStart && (scroller?.scrollTop ?? 0) < 400
+    nrScrollArrived.current = true
+    const cloth = nrCloth ?? { top: '#3f4b3a', bottom: '#2f3a2b' }
+    void import('./newReader/delight/scrollMode').then(({ mountScrollMode, rollerLeather }) => {
+      if (gone) return
+      mounted = mountScrollMode(root, {
+        colour: rollerLeather(book.bookId || null, cloth.top, cloth.bottom),
+        nextTitle: number => {
+          const { chapters, chapterNumber } = nrScrollBook.current
+          const at = chapters.findIndex(chapter => chapter.number === (Number.isFinite(number) ? number : chapterNumber))
+          return at >= 0 && at + 1 < chapters.length ? chapters[at + 1].title : null
+        },
+        arrive: fresh && !reducedMotion ? 'unroll' : 'none',
+        reducedMotion,
+      })
+    }, () => {})
+    return () => { gone = true; mounted?.destroy() }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nrScrollMode, book.bookId])
   // A biblical book's title page on the phone, a page of its own (Anders, 16 Dec 2026: never a chapter opening cut
   // mid-page): shown on arriving forward at the book's chapter 1, and on turning back from that chapter's first page.
   // Not a place: it lies over chapter 1's first page, whose place is the chapter's start; nothing here writes a place.

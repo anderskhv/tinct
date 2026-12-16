@@ -184,6 +184,9 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   // Too late to open onto: once the motion has started, the closed book waits for the reader until 4 s after the tap.
   const late = () => openingTooLate(Date.now() - record.at, true)
   let mode: Mode = options.reduced ? 'fade' : record.motion === 'cover' && !slow() ? 'cover' : 'settle'
+  // Scroll mode on the leather book (step 5, Anders 16 Dec 2026): the reader unrolls the scroll itself
+  // (delight/scrollMode.ts); the stack of sheets is not drawn, the shelf gives way to the room.
+  if (view === 'sheet' && leather && mode === 'cover') mode = 'settle'
   const theme = record.theme
   const room = OPENING_ROOM[theme]
   const spreadPaper = room.paper
