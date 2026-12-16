@@ -683,6 +683,10 @@ jobs:
       - name: S4 chat and Talk keep the place (C1-C4; spread, margin reader, phone)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-chat-talk-place.mjs
+      # C opens and closes Chat, T starts and ends Talk, on desktop and tablet (Anders, 16 Dec 2026); microphone and Talk stubbed.
+      - name: C and T open Chat and start Talk (typing, selection, panels and modifiers keep their keys; palette on; not on the phone)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-chat-talk-keys.mjs
       - name: The docked spread breaks every line where the page does (L1-L4; dashes, hyphens, soft hyphens, zero-width spaces)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-dock-lines.mjs

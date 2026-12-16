@@ -9894,6 +9894,36 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     restoreCallAnchor()
     resumeListenAfterAsk(true)
   }
+  // C opens Chat (closes it when open) and T starts Talk (ends a running call) in the new reader on desktop and tablet
+  // (Anders, 16 Dec 2026). Same guards as the page-turn keys: typing, selected text, any panel/card/sheet/dialog, Ctrl/Cmd/Alt.
+  // The opt-in command palette keeps C and T too: it handles the key first (capture, preventDefault), so this one backs off.
+  const chatTalkKeyRef = useRef<(event: KeyboardEvent) => void>(() => {})
+  chatTalkKeyRef.current = event => {
+    if (!nr || !nrChat || showPhoneChrome || event.defaultPrevented || event.isComposing || event.repeat || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return
+    const key = event.key.toLowerCase()
+    if (key !== 'c' && key !== 't') return
+    if (document.documentElement.dataset.tinctCommandsOpen === 'true') return
+    if (key === 't' && FREE_MODE) return
+    if (initialResolving || frontispieceVisible || temporaryHold || chapterNoteEditor != null) return
+    if (tocOpen || inTheBookOpen || speedPopoverOpen || selectionPopup != null || superMenuOpen || superSheet !== null || bookSwitcherOpen || accountPrompt !== null
+      || phoneCard !== null || nrSavedCard != null || chapterNotes != null || figureCard != null || nrEditionOpen || nrChapterCard != null || nrAiSettings != null) return
+    if (event.composedPath().some(n => n instanceof HTMLElement && (n.isContentEditable || n.matches('input,textarea,select,[role="textbox"],[role="combobox"],[role="slider"]')))) return
+    if (window.getSelection()?.toString()) return
+    event.preventDefault()
+    if (key === 'c') {
+      if (desktopAskOpen && chrome !== 'talking' && !callOpen) closePhoneAsk()
+      else handleChat()
+      return
+    }
+    if (callOpen) endCall()
+    else if (ask.voiceActive) closePhoneAsk()
+    else handleTalk()
+  }
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => chatTalkKeyRef.current(event)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   const nrRibbonToggle = nrTalkUp
     ? (nrTalkTrial ? null : { to: 'narration' as const, onPress: nrTalkToNarration })
     : nrChat && !FREE_MODE ? { to: 'talk' as const, onPress: () => { setSpeedPopoverOpen(false); handleTalk() } } : null
