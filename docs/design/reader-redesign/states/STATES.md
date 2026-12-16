@@ -14400,6 +14400,7 @@ Caption on the board: Margin reader
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| "~" before an estimated chapter total, `2:28 / ~14:12` | No "~", ever (Anders, 16 Dec 2026: "Also dont like the tilde we have for length in the player itself. if we think its inaccurate we should fix the inaccuracy, if we think its fairly accurate we just cut the tilde"). Recorded editions take the manifest's real lengths; streamed narration times groups not yet recorded at the chapter's own recorded pace, else the voice's measured 16 characters a second (`app/src/lab/narrationPace.ts`) | rule 13.1 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
 **Code.**
@@ -14810,6 +14811,7 @@ Caption on the board: Loading
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| ■ in the header whenever the ribbon is up | ■ only while the voice is actually going (playing, starting, resting between chapters). A ribbon up only to say there is no audio, or one paused, keeps ▶, which plays or resumes (desktop audit 16 Dec 2026, item 4; one-shot plan F3, Anders: "start on everything else"). Talk keeps ■ while a call is up | rule 13.4 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
 **Code.**
@@ -15077,6 +15079,7 @@ Caption on the board: Phone, loading
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| ■ in the header whenever the ribbon is up | ■ only while the voice is actually going (playing, starting, resting between chapters). A ribbon up only to say there is no audio, or one paused, keeps ▶, which plays or resumes (desktop audit 16 Dec 2026, item 4; one-shot plan F3, Anders: "start on everything else"). Talk keeps ■ while a call is up | rule 13.4 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
 **Code.**
