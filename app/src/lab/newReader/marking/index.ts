@@ -5,9 +5,12 @@
  * points.
  */
 import { ensureHighlightOverride } from './highlightOverride'
+import { nrInstallDismissGuard } from './nrDismissGuard'
 
 // Where highlight styles do not inherit (WebKit), the selection's wash is turned off on every word (highlightOverride.ts).
 ensureHighlightOverride()
+// The first click after an action only dismisses (nrDismissGuard.ts; owner ruling, Anders, 16 Dec 2026).
+nrInstallDismissGuard()
 
 export { NrSelectionBar, isOneWord, type NrSelectionBarProps, type NrBarVariant } from './NrSelectionBar'
 export { NrMoreList, type NrMoreRowId } from './NrMoreList'
@@ -23,3 +26,4 @@ export { NrSpreadMarginNote, NR_SPREAD_MARGIN_MIN, type NrSpreadMarginLine } fro
 export { NrUndoLine, NR_UNDO_MS } from './NrUndoLine'
 export { NrShareSheet, type NrShareSheetProps } from './NrShareSheet'
 export { NrNotesList, NrRemovedLine, NrOtherEditionLines, otherEditionCounts, nrEntryPage, NR_NOTES_FOLD, type NrNotesEntry, type NrOtherEditionCount } from './NrNotesList'
+export { nrTakeDismissClick, nrArmDismissGuard, DISMISS_GUARD_MS } from './nrDismissGuard'

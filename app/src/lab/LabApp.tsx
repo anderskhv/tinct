@@ -5378,6 +5378,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // New reader: a click on a passage that has a note opens its card, like a click on its number (R-026).
     if (nr && intent === 'lookup' && highlightId && nrOpenNoteRef.current(highlightId)) return
     if (nr && intent === 'lookup' && !highlightId && nrOpenAiAtRef.current(context?.chapterNumber ?? book.chapterNumber, range.paragraphIndex, range.fromWord)) return
+    // New reader: a word click right after an action (a bar's button, a card's ×, Escape) only dismisses; the reader's
+    // next click defines (nrDismissGuard.ts; owner ruling, Anders, 16 Dec 2026).
+    if (nr && intent === 'lookup' && !highlightId && newReaderMarking()?.nrTakeDismissClick()) return
     const selectedChapter = context?.chapterNumber ?? book.chapterNumber
     const comparison = side === 'compare' || mobileCompareActive
     const editionKey = comparison ? prefs.compareEdition : prefs.primaryEdition
