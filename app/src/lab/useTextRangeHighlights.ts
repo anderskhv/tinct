@@ -439,6 +439,10 @@ function paintRanges(mounted: Mounted): void {
     layer.setAttribute('aria-hidden', 'true')
     layer.dataset.highlightId = id
     Object.assign(layer.style, { left: `${at.left}px`, top: `${at.top}px` })
+    // The new reader's marker hugs the text (owner, 16 Dec 2026: "we should lose these small little hints you can
+    // highlight in the margin - just let it happen"): the stroke's ends, drawn up to 8px past the fragment (the SVG's
+    // margins), are cut at the fragment's own edges, so nothing of a highlight or a selection shows past its words.
+    if (nr) layer.style.clipPath = 'inset(0 8px 0 8px)'
     layer.innerHTML = careStroke(at.width, at.height, ink, careSeed(id, k), k === 0, lastIndex.get(id) === index)
     line.append(layer)
     mounted.layers.push(layer)
