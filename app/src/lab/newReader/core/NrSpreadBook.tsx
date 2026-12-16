@@ -401,7 +401,8 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
 
     const schedule = () => {
       if (dockAnimatingRef.current) return
-      const openingNow = document.documentElement.hasAttribute('data-nr-book-opening')
+      // Book mode's opening (delight) is cut from the plate: it draws under that overlay.
+      const openingNow = document.documentElement.hasAttribute('data-nr-book-opening') && !document.documentElement.hasAttribute('data-nr-delight-opening')
       if (openingNow) {
         sawOpening = true
         if (postOpeningTimer !== null) { window.clearTimeout(postOpeningTimer); postOpeningTimer = null }

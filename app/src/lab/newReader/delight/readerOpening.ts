@@ -47,7 +47,7 @@ async function scene(o: ReaderOpeningOptions): Promise<BookOpening | null> {
   const [art, grain] = await Promise.all([image(coverArtSrc(o.bookId, { twoX: true })), image(grainUrl), document.fonts?.load?.('500 20px "EB Garamond"')])
   const host = root.querySelector<HTMLElement>('.nr-book-plate-host')
   const front = root.querySelector<HTMLElement>('.nr-front.is-landing')
-  return mountBookOpening({
+  return await mountBookOpening({
     G,
     plate: { canvas: plate, ox: G.L - pr.left, oy: G.T - pr.top, dpr: plate.width / pr.width },
     cover: { art, colours: { top: leather.top, bottom: leather.bottom }, grain },
@@ -75,6 +75,8 @@ export interface ReaderOpening {
   open: (from?: number) => Promise<void>
   /** Turns the flyleaf (1: onto page 1; −1: back over the endpaper) and resolves when it lies flat. */
   turn: (dir: 1 | -1) => Promise<void>
+  /** At rest on endpaper | title page, no motion (a page turned back to, a reload on the title page). */
+  rest: () => void
   dispose: () => void
   /** Under `?animClock=manual` the frames are the test's: nothing is taken down when a motion "ends". */
   manual: boolean
@@ -84,9 +86,13 @@ export async function readerOpening(o: ReaderOpeningOptions): Promise<ReaderOpen
   const book = await scene(o)
   if (!book) return null
   let stop: (() => void) | null = null
-  const run = (name: string, a: { dur: number; frame: (t: number) => void }) => {
+  const frames = (n: number) => new Promise<void>((ok) => { const step = () => (n-- <= 0 ? ok() : requestAnimationFrame(step)); step() })
+  const run = async (name: string, a: { dur: number; frame: (t: number) => void }) => {
     stop?.()
+    // The first frame stands still while its layers are painted for the first time (a warm-up, as the earlier opening
+    // had): the clock starts after it, so that cost never shows as a jump in the motion.
     a.frame(0)
+    if (!manualClock()) await frames(2)
     const p = play(name, a, { reducedMotion: o.reduced })
     stop = p.stop
     return p.done
@@ -94,6 +100,7 @@ export async function readerOpening(o: ReaderOpeningOptions): Promise<ReaderOpen
   return {
     open: (from = 0) => run('open', from ? { dur: book.open.dur - from, frame: (t) => book.open.frame(from + t) } : book.open),
     turn: (dir) => run(dir === 1 ? 'turn' : 'turn-back', book.turn(dir)),
+    rest: () => { stop?.(); book.rest() },
     dispose: () => { stop?.(); book.dispose() },
     manual: manualClock(),
   }

@@ -19,6 +19,18 @@ export interface PlateSource {
 
 export interface PageShape { canvas: HTMLCanvasElement; url: string; w: number; h: number; cut: number }
 
+/**
+ * A canvas as an image URL. The reference uses data URLs; here the picture is encoded off the main thread (toBlob) and
+ * decoded before it is shown, so making the opening's faces does not stall the first frames of the motion.
+ */
+export async function canvasURL(c: HTMLCanvasElement): Promise<string> {
+  const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/png'))
+  const url = blob ? URL.createObjectURL(blob) : c.toDataURL('image/png')
+  const i = new Image(); i.src = url
+  try { await i.decode() } catch { /* shown anyway */ }
+  return url
+}
+
 const canvas = (w: number, h: number): HTMLCanvasElement => Object.assign(document.createElement('canvas'), { width: w, height: h })
 
 /** Where the left page's paper begins (CSS px from the page block's left): the board comes right up to it. */
@@ -30,14 +42,14 @@ export function edgeCut(G: BookGeom, P: PlateSource): number {
 }
 
 /** A whole page in its true shape (the bow by the spine included, the stack at the fore-edge left out), board transparent. */
-export function pageShape(G: BookGeom, P: PlateSource, side: 'l' | 'r', cut = edgeCut(G, P)): PageShape {
+export async function pageShape(G: BookGeom, P: PlateSource, side: 'l' | 'r', cut = edgeCut(G, P)): Promise<PageShape> {
   const { dpr } = P, w = G.mid - cut, c = canvas(Math.round(w * dpr), Math.round(G.H * dpr))
   const x = c.getContext('2d')!, x0 = side === 'r' ? P.ox + G.mid : P.ox + cut
   x.drawImage(P.canvas, x0 * dpr, P.oy * dpr, w * dpr, G.H * dpr, 0, 0, c.width, c.height)
   const im = x.getImageData(0, 0, c.width, c.height), d = im.data
   for (let i = 0; i < d.length; i += 4) { const l = .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2]; d[i + 3] = Math.round(255 * clamp((l - 135) / 40)) }
   x.putImageData(im, 0, 0)
-  return { canvas: c, url: c.toDataURL('image/png'), w, h: G.H, cut }
+  return { canvas: c, url: await canvasURL(c), w, h: G.H, cut }
 }
 
 const marbles = new Map<string, HTMLCanvasElement>()
@@ -63,7 +75,7 @@ export function endpaperShape(shp: PageShape, top: string, dpr: number): HTMLCan
  * The left half of the open book as one picture (board, stack and page from the plate), w × h from the board's top
  * edge (−G.ov.t). pastedown: the marbled endpaper over the page, in the page's true shape (`left`).
  */
-export function leftHalfURL(G: BookGeom, P: PlateSource, w: number, h: number, pastedown: { left: PageShape; top: string } | null): string {
+export async function leftHalfURL(G: BookGeom, P: PlateSource, w: number, h: number, pastedown: { left: PageShape; top: string } | null): Promise<string> {
   const { dpr } = P, c = canvas(Math.round(w * dpr), Math.round(h * dpr))
   const x = c.getContext('2d')!
   x.drawImage(P.canvas, (P.ox + G.mid - w) * dpr, (P.oy - G.ov.t) * dpr, w * dpr, h * dpr, 0, 0, w * dpr, h * dpr)
@@ -72,5 +84,5 @@ export function leftHalfURL(G: BookGeom, P: PlateSource, w: number, h: number, p
     const shp = pastedown.left, px = w - G.mid + shp.cut, py = G.ov.t
     x.drawImage(endpaperShape(shp, pastedown.top, dpr), px, py, shp.w, shp.h)
   }
-  return c.toDataURL('image/png')
+  return canvasURL(c)
 }

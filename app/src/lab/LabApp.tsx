@@ -9702,6 +9702,20 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }, () => { if (!gone) setNrFlyStage('flyleaf') })
     return () => { gone = true }
   }, [nrFlyShown, nrLandingReady, nrFlyMount])
+  // Back on the title page without the opening (not a first opening, a reload): the endpaper faces it, at rest.
+  const nrFlyResting = useRef(false)
+  useEffect(() => {
+    if (nrFlyShown !== 'flyleaf' || nrFlyRef.current || nrFlyResting.current || !nrLandingLeafReady || !nrSettledNow) return
+    nrFlyResting.current = true
+    let gone = false
+    void nrFlyMount().then(op => {
+      nrFlyResting.current = false
+      if (gone || nrFlyRef.current) { op?.dispose(); return }
+      nrFlyRef.current = op
+      op?.rest()
+    }, () => { nrFlyResting.current = false })
+    return () => { gone = true }
+  }, [nrFlyShown, nrLandingLeafReady, nrSettledNow, nrFlyMount])
   const nrFlyTurn = useCallback(async (dir: 1 | -1) => {
     const op = nrFlyRef.current ?? await nrFlyMount()
     if (!op) { setNrFlyStage(dir === 1 ? 'first' : 'flyleaf'); return }

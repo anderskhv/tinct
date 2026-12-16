@@ -55,7 +55,7 @@ describe('library leather book = reader engine', () => {
     const art = { width: 540, height: 810 }, colours = { top: '#2a3a2f', bottom: '#1d2a22' }
     for (const [w, h, stamp] of [[155.25, 232.9, undefined], [681.6, 808.3, 'Finished'], [40, 60, undefined]] as const) {
       const a = record(), b = record()
-      L.drawCover(a.ctx, w, h, { art, colours, leather: {}, stamp })
+      L.drawCover(a.ctx, w, h, { art: art as never, colours, leather: {}, stamp })
       drawCover(b.ctx, w, h, { art: art as never, colours, leather: {} as never, stamp })
       expect(a.log).toEqual(b.log)
     }

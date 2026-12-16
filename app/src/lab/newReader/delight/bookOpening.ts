@@ -16,7 +16,7 @@
  * the reader's first load (S1 V2).
  */
 import { drawCover, type Leather } from './cover'
-import { edgeCut, leftHalfURL, pageShape, type PageShape, type PlateSource } from './edges'
+import { canvasURL, edgeCut, leftHalfURL, pageShape, type PageShape, type PlateSource } from './edges'
 import { LeafView, imageFace } from './leafView'
 import { OPEN_DUR, openFrame, rigidPhi, type BookGeom } from './motion'
 import type { Animation } from './clock'
@@ -63,11 +63,11 @@ const el = (tag: string, cls?: string, css?: string): HTMLElement => {
 }
 
 /** The reference's `coverURL`: the board drawn at twice its size. */
-function coverURL(w: number, h: number, cover: BookOpeningOptions['cover']): string {
+function coverURL(w: number, h: number, cover: BookOpeningOptions['cover']): Promise<string> {
   const dpr = 2, c = el('canvas') as HTMLCanvasElement; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr)
   const x = c.getContext('2d')!; x.scale(dpr, dpr)
   drawCover(x, w, h, { art: cover.art, colours: cover.colours, leather: cover.grain })
-  return c.toDataURL('image/png')
+  return canvasURL(c)
 }
 
 /** The reference's `shapeFace`: a page in its true shape with the page's own content where it sits on the book. */
@@ -79,16 +79,16 @@ function shapeFace(G: BookGeom, shp: PageShape, content: HTMLElement | null, sid
   return f
 }
 
-export function mountBookOpening(o: BookOpeningOptions): BookOpening {
+export async function mountBookOpening(o: BookOpeningOptions): Promise<BookOpening> {
   const { G, plate } = o
-  const fx = el('div', 'nr-delight-fx', `position:fixed;left:${G.L}px;top:${G.T}px;width:${G.W}px;height:${G.H}px;z-index:40;pointer-events:none;--h:${G.H}px`)
-  o.parent.append(fx)
   const lw = G.W / 2 + G.ov.r, lh = G.H + G.ov.t + G.ov.b
   const ret = o.variant === 'return'
   const cut = edgeCut(G, plate)
-  const left = pageShape(G, plate, 'l', cut), right = pageShape(G, plate, 'r', cut)
-  const inside = leftHalfURL(G, plate, lw, lh, ret ? null : { left, top: o.cover.colours.top })
-  const board = new LeafView({ G, w: lw, h: lh, top: -G.ov.t, n: 24, castShadow: false, front: imageFace(coverURL(lw, lh, o.cover), lw, lh), back: imageFace(inside, lw, lh), parent: fx })
+  const [left, right] = await Promise.all([pageShape(G, plate, 'l', cut), pageShape(G, plate, 'r', cut)])
+  const [inside, front] = await Promise.all([leftHalfURL(G, plate, lw, lh, ret ? null : { left, top: o.cover.colours.top }), coverURL(lw, lh, o.cover)])
+  const fx = el('div', 'nr-delight-fx', `position:fixed;left:${G.L}px;top:${G.T}px;width:${G.W}px;height:${G.H}px;z-index:40;pointer-events:none;--h:${G.H}px`)
+  o.parent.append(fx)
+  const board = new LeafView({ G, w: lw, h: lh, top: -G.ov.t, n: 24, castShadow: false, front: imageFace(front, lw, lh), back: imageFace(inside, lw, lh), parent: fx })
   board.root.classList.add('board')
   const paste = imageFace(inside, lw, lh); paste.classList.add('pastedown'); paste.style.cssText += `;left:${G.mid - lw}px;top:${-G.ov.t}px`
   fx.prepend(paste)
@@ -125,6 +125,7 @@ export function mountBookOpening(o: BookOpeningOptions): BookOpening {
     rest: () => frame(OPEN_REST),
     dispose: () => {
       fx.remove()
+      for (const u of [left.url, right.url, inside, front]) if (u.startsWith('blob:')) URL.revokeObjectURL(u)
       for (const e of o.moving) { e.style.translate = ''; e.style.clipPath = '' }
       for (const e of o.foot) e.style.visibility = ''
     },
