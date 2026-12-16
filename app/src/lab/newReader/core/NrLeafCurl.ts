@@ -2,7 +2,9 @@
  * The turning leaf of the page turn on the spread (spec/MOTION.md M-06; owner ruling 10 Dec 2026: "slightly more
  * realistic" page turns, variant C of the review). NrLeafTurn makes the page copies; this file turns them.
  *
- * One leaf turns through 180° about the spine: its front is the old page, its back the new one (backface-visibility).
+ * One leaf turns through 180° about the spine: its front is the old page, its back the new one, each shown only while
+ * it faces the reader (the keyframes swap them where a strip stands edge-on; backface-visibility alone left the old page
+ * mirrored over the new one in WebKit).
  * It is drawn without perspective (owner, Anders, 16 Dec 2026, on the recording of a turn: "the left page becomes too
  * big (height) when it turns"): a lifted leaf seen in perspective grew up to 26 px past the book's head and foot, so
  * the leaf now keeps the page's exact height at every moment and only its width shows the turn.
@@ -172,38 +174,61 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
     front: keys(), back: keys(), frontIn: keys(), frontOut: keys(), backIn: keys(), backOut: keys(), frontLight: keys(), backLight: keys(),
     leaving: [] as Keyframe[], landing: [] as Keyframe[],
   }
-  for (let k = 0; k <= SAMPLES; k++) {
-    const offset = k / SAMPLES
+  /** The leaf at one moment of the turn: each strip's angle and where its hinge stands, and the leaf's reach. */
+  const pose = (offset: number) => {
     const panel = base(offset)
     const bend = flex(offset)
     const phis = cut.map(s => clamp(panel + bend * s.c, 0, 180))
-    const joints = [phis[0], ...phis.slice(1).map((phi, i) => (phis[i] + phi) / 2), phis[n - 1]]
-    const lit = joints.map(phi => {
-      const sin = Math.sin(rad(phi)), cos = Math.cos(rad(phi))
-      return { front: shade(-d * sin, cos), back: shade(d * sin, -cos) }
-    })
+    const xs: number[] = [], zs: number[] = []
     let px = 0, pz = 0, far = 0, near = 0
     for (let i = 0; i < n; i++) {
-      const s = cut[i]
-      const phi = phis[i]
-      frames.front[i].push({ offset, transform: `translate3d(${(px - d * s.u0).toFixed(2)}px, 0, ${pz.toFixed(2)}px) rotateY(${(-d * phi).toFixed(3)}deg)` })
-      frames.back[i].push({ offset, transform: `translate3d(${(px + d * s.u0).toFixed(2)}px, 0, ${pz.toFixed(2)}px) rotateY(${(d * (180 - phi)).toFixed(3)}deg)` })
-      frames.frontIn[i].push({ offset, opacity: lit[i].front.dark }); frames.frontOut[i].push({ offset, opacity: lit[i + 1].front.dark })
-      frames.backIn[i].push({ offset, opacity: lit[i].back.dark }); frames.backOut[i].push({ offset, opacity: lit[i + 1].back.dark })
-      const sin = Math.sin(rad(phi)), cos = Math.cos(rad(phi))
-      frames.frontLight[i].push({ offset, opacity: shade(-d * sin, cos).light }); frames.backLight[i].push({ offset, opacity: shade(d * sin, -cos).light })
+      const s = cut[i], cos = Math.cos(rad(phis[i])), sin = Math.sin(rad(phis[i]))
+      xs.push(px); zs.push(pz)
       px += d * (s.u1 - s.u0) * cos
       pz += (s.u1 - s.u0) * sin
       far = Math.max(far, d * px)
       near = Math.max(near, -d * px)
     }
-    const rise = clamp(pz / width, 0, 1)
+    return { panel, phis, xs, zs, pz, far, near }
+  }
+  const frontAt = (p: ReturnType<typeof pose>, i: number) => `translate3d(${(p.xs[i] - d * cut[i].u0).toFixed(2)}px, 0, ${p.zs[i].toFixed(2)}px) rotateY(${(-d * p.phis[i]).toFixed(3)}deg)`
+  const backAt = (p: ReturnType<typeof pose>, i: number) => `translate3d(${(p.xs[i] + d * cut[i].u0).toFixed(2)}px, 0, ${p.zs[i].toFixed(2)}px) rotateY(${(d * (180 - p.phis[i])).toFixed(3)}deg)`
+  const phiAt = (i: number, t: number) => clamp(base(t) + flex(t) * cut[i].c, 0, 180)
+
+  for (let k = 0; k <= SAMPLES; k++) {
+    const offset = k / SAMPLES
+    const p = pose(offset)
+    const lit = [p.phis[0], ...p.phis.slice(1).map((phi, i) => (p.phis[i] + phi) / 2), p.phis[n - 1]].map(phi => {
+      const sin = Math.sin(rad(phi)), cos = Math.cos(rad(phi))
+      return { front: shade(-d * sin, cos), back: shade(d * sin, -cos) }
+    })
+    for (let i = 0; i < n; i++) {
+      // Each face is shown only while it faces the reader: the front up to 90°, the back from there. Said in the
+      // keyframes rather than left to backface-visibility, which WebKit did not honour on these strips (the old page
+      // showed mirrored over the new one past 90°; release review, 16 Dec 2026).
+      const facing = p.phis[i] < 90
+      frames.front[i].push({ offset, transform: frontAt(p, i), visibility: facing ? 'visible' : 'hidden' })
+      frames.back[i].push({ offset, transform: backAt(p, i), visibility: facing ? 'hidden' : 'visible' })
+      // The moment the strip stands edge-on, between this sample and the next: the faces swap exactly there.
+      if (k < SAMPLES && facing !== (phiAt(i, (k + 1) / SAMPLES) < 90)) {
+        let lo = offset, hi = (k + 1) / SAMPLES
+        for (let step = 0; step < 24; step++) { const mid = (lo + hi) / 2; if ((phiAt(i, mid) < 90) === facing) lo = mid; else hi = mid }
+        const edge = pose(hi)
+        frames.front[i].push({ offset: hi, transform: frontAt(edge, i), visibility: facing ? 'visible' : 'hidden' }, { offset: hi, transform: frontAt(edge, i), visibility: facing ? 'hidden' : 'visible' })
+        frames.back[i].push({ offset: hi, transform: backAt(edge, i), visibility: facing ? 'hidden' : 'visible' }, { offset: hi, transform: backAt(edge, i), visibility: facing ? 'visible' : 'hidden' })
+      }
+      frames.frontIn[i].push({ offset, opacity: lit[i].front.dark }); frames.frontOut[i].push({ offset, opacity: lit[i + 1].front.dark })
+      frames.backIn[i].push({ offset, opacity: lit[i].back.dark }); frames.backOut[i].push({ offset, opacity: lit[i + 1].back.dark })
+      const sin = Math.sin(rad(p.phis[i])), cos = Math.cos(rad(p.phis[i]))
+      frames.frontLight[i].push({ offset, opacity: shade(-d * sin, cos).light }); frames.backLight[i].push({ offset, opacity: shade(d * sin, -cos).light })
+    }
+    const rise = clamp(p.pz / width, 0, 1)
     // On the page it leaves: beside the leaf's far edge, spreading as it rises, gone by the time it stands up.
-    const leaveOpacity = panel < 95 ? 0.2 * Math.sin(Math.PI * clamp(panel / 95, 0, 1)) ** 0.8 : 0
-    frames.leaving.push({ offset, opacity: leaveOpacity, transform: `translateX(${(d * far).toFixed(2)}px) scaleX(${(0.3 + 0.9 * rise).toFixed(3)})` })
+    const leaveOpacity = p.panel < 95 ? 0.2 * Math.sin(Math.PI * clamp(p.panel / 95, 0, 1)) ** 0.8 : 0
+    frames.leaving.push({ offset, opacity: leaveOpacity, transform: `translateX(${(d * p.far).toFixed(2)}px) scaleX(${(0.3 + 0.9 * rise).toFixed(3)})` })
     // On the page it comes down on: growing as the leaf nears it, gone as it lands.
-    const landOpacity = panel > 100 ? 0.17 * Math.sin(Math.PI * clamp((panel - 100) / 80, 0, 1)) ** 0.7 : 0
-    frames.landing.push({ offset, opacity: landOpacity, transform: `translateX(${(-d * near).toFixed(2)}px) scaleX(${(0.25 + 0.75 * rise).toFixed(3)})` })
+    const landOpacity = p.panel > 100 ? 0.17 * Math.sin(Math.PI * clamp((p.panel - 100) / 80, 0, 1)) ** 0.7 : 0
+    frames.landing.push({ offset, opacity: landOpacity, transform: `translateX(${(-d * p.near).toFixed(2)}px) scaleX(${(0.25 + 0.75 * rise).toFixed(3)})` })
   }
 
   const timing: KeyframeAnimationOptions = { duration: CURL_MS, fill: 'both', easing: 'linear' }
