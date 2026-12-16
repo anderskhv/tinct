@@ -1,5 +1,31 @@
 # Keyboard shortcuts in the new reader: proposal (16 Dec 2026)
 
+## Decision (Anders, 16 Dec 2026): keep it small
+
+Anders likes what exists. The one gap is a quick way to reach **Chat, Explain and Note**. Everything else starts with a mouse selection anyway.
+
+What that needs:
+
+| Action | Key | Status |
+|---|---|---|
+| Chat, open and close | **C** (nothing selected, not typing) | **New for everyone.** Today C works only for readers who switched on the hidden command palette |
+| Explain the selected text | **⌥E** (Alt+E on Windows) | Exists in the new reader's selection bar. Alt is needed because typing a letter over a selection starts Ask |
+| Note on the selected text | **N** | Exists |
+| Close chat or a card | **Esc** | Exists |
+
+Build:
+
+1. **C toggles Chat.** One guarded binding in `LabApp.tsx`'s window keydown, calling `handleChat` to open and the chat's close to close. It is ignored in fields, with text selected, or with a panel or dialog open (the same guard as page turns), and only on desktop and tablet layouts. When the palette is on, it must not fire twice.
+2. **Show the keys.** The chat button's tooltip reads "Chat  C"; the selection bar already shows ⌥E and N in its tooltips (`bar.keyHint`).
+3. **A check** in `check-new-reader-*`: C opens and closes Chat; C typed in the Ask field, chat field or note editor types a "c"; ⌥E and N act on a selection.
+
+About half a day of work; safe to ship while the new reader is still off by default.
+
+The fuller proposal below is kept for reference, not planned.
+
+---
+
+
 Status: proposal for Anders. Nothing built. Builds on `spec/INTERACTION.md` § 4 (R-029 to R-040) and the existing desktop command palette.
 
 ## What exists today
