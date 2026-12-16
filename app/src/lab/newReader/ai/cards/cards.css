@@ -45,6 +45,17 @@
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent 100%);
   mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent 100%);
 }
+/* Scrolled, the answer stops 6px under the label row, the gap the hairline keeps above the field (.nr-ask::before), so
+   its top line never runs flush under "Ask" (release review, 16 Dec 2026). At rest the answer's own 6px margin is the
+   gap, and nothing is cut. */
+[data-new-reader="1"] .nr-card:is(.is-page, .is-column) > .nr-card-body[data-overflow-top="1"] {
+  -webkit-mask-image: linear-gradient(180deg, transparent 6px, #000 6px);
+  mask-image: linear-gradient(180deg, transparent 6px, #000 6px);
+}
+[data-new-reader="1"] .nr-card:is(.is-page, .is-column) > .nr-card-body[data-overflow-top="1"][data-overflow-bottom="1"] {
+  -webkit-mask-image: linear-gradient(180deg, transparent 6px, #000 6px, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 6px, #000 6px, #000 calc(100% - 28px), transparent 100%);
+}
 /* The field stays at the foot of a card that scrolls (on the page, in the notes column, the phone's sheet), under the
    latest answer. */
 [data-new-reader="1"] .nr-card:is(.is-page, .is-column, .is-sheet) .nr-card-body .nr-ask { position: sticky; bottom: 0; z-index: 1; background: var(--nr-card); box-shadow: 0 -10px 0 0 var(--nr-card); }
