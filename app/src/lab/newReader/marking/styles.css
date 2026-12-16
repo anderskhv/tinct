@@ -691,3 +691,4 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-hearing-line [data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai-open] {
   background-image: linear-gradient(transparent 6%, color-mix(in srgb, var(--nr-note-ai-open) 12%, transparent) 6%, color-mix(in srgb, var(--nr-note-ai-open) 12%, transparent) 90%, var(--nr-note-ai-open) 90%, var(--nr-note-ai-open) 96%, transparent 96%) !important;
 }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-head[data-draggable] { cursor: grab; }

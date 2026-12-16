@@ -252,3 +252,15 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-row { font-size: var(--nr-menu-type-book); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-no { flex-basis: 26px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-count { font-size: var(--nr-menu-type-small); }
+/* ── Dragging a note to another line (noteDrag; Anders, 16 Dec 2026) ─────────────────────────────────────────────────
+   The line it will land on is marked by a 2px rule in the accent at that line's top, the text column's width. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-drop {
+  position: fixed;
+  z-index: 400;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--nr-accent);
+  pointer-events: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-drop[hidden] { display: none; }
+[data-nr-note-dragging], [data-nr-note-dragging] * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
