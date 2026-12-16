@@ -1,6 +1,47 @@
 {
- "about": "Entries for app/scripts/primer-structure-ranges.json (one per primer in primer-data/), in the same shape. first/last are chapter numbers of the original-en edition as it is live today (for the ten books in public-books-treatment-20261216, its repaired edition); pd-pg-1952 counts paragraphs. kept=true marks a label the contents do not number (supplied, left as is). If a chapter repair moves chapters, these numbers move with the coordinate map.",
+ "about": "Entries for app/scripts/primer-structure-ranges.json (one per primer in primer-data/), in the same shape. first/last are chapter numbers of the original-en edition as it is live today (for the ten books in public-books-treatment-20261216, its repaired edition); pd-pg-1952 and pd-pg-1080 count paragraphs (0-based). kept=true marks a label the contents do not number (supplied, left as is). If a chapter repair moves chapters, these numbers move with the coordinate map.",
  "ranges": {
+  "pd-pg-100": {
+   "paragraphs": false,
+   "items": [
+    {
+     "first": 1,
+     "last": 1,
+     "kept": false,
+     "en": "The Sonnets"
+    },
+    {
+     "first": 2,
+     "last": 184,
+     "kept": true,
+     "en": "All's Well That Ends Well – Hamlet"
+    },
+    {
+     "first": 185,
+     "last": 357,
+     "kept": true,
+     "en": "Henry IV, Part 1 – Henry VIII"
+    },
+    {
+     "first": 358,
+     "last": 551,
+     "kept": true,
+     "en": "King John – Much Ado About Nothing"
+    },
+    {
+     "first": 552,
+     "last": 835,
+     "kept": true,
+     "en": "Othello – The Winter's Tale"
+    },
+    {
+     "first": 836,
+     "last": 862,
+     "kept": true,
+     "en": "A Lover's Complaint – Venus and Adonis"
+    }
+   ]
+  },
   "pd-pg-105": {
    "paragraphs": false,
    "items": [
@@ -21,6 +62,29 @@
      "last": 24,
      "kept": false,
      "en": "Chapters 13–24"
+    }
+   ]
+  },
+  "pd-pg-1080": {
+   "paragraphs": true,
+   "items": [
+    {
+     "first": 0,
+     "last": 7,
+     "kept": true,
+     "en": "The opening paragraphs"
+    },
+    {
+     "first": 8,
+     "last": 18,
+     "kept": true,
+     "en": "The proposal"
+    },
+    {
+     "first": 19,
+     "last": 32,
+     "kept": true,
+     "en": "The advantages"
     }
    ]
   },
@@ -82,6 +146,41 @@
     }
    ]
   },
+  "pd-pg-15491": {
+   "paragraphs": false,
+   "items": [
+    {
+     "first": 1,
+     "last": 2,
+     "kept": true,
+     "en": "The Preface"
+    },
+    {
+     "first": 3,
+     "last": 24,
+     "kept": true,
+     "en": "Observations I–XVIII"
+    },
+    {
+     "first": 25,
+     "last": 38,
+     "kept": true,
+     "en": "Observations XIX–XXXI"
+    },
+    {
+     "first": 39,
+     "last": 66,
+     "kept": true,
+     "en": "Observations XXXII–LVII"
+    },
+    {
+     "first": 67,
+     "last": 73,
+     "kept": true,
+     "en": "Observations LVIII–LX"
+    }
+   ]
+  },
   "pd-pg-155": {
    "paragraphs": false,
    "items": [
@@ -108,6 +207,40 @@
      "last": 68,
      "kept": true,
      "en": "Epilogue"
+    }
+   ]
+  },
+  "pd-pg-1672": {
+   "paragraphs": false,
+   "items": [
+    {
+     "first": 1,
+     "last": 1,
+     "kept": false,
+     "en": "Introduction"
+    },
+    {
+     "first": 2,
+     "last": 2,
+     "kept": false,
+     "en": "Gorgias"
+    }
+   ]
+  },
+  "pd-pg-1911": {
+   "paragraphs": false,
+   "items": [
+    {
+     "first": 1,
+     "last": 1,
+     "kept": false,
+     "en": "Letter of Martin Luther to Pope Leo X"
+    },
+    {
+     "first": 2,
+     "last": 2,
+     "kept": false,
+     "en": "Concerning Christian Liberty"
     }
    ]
   },
@@ -273,6 +406,35 @@
     }
    ]
   },
+  "pd-pg-2944": {
+   "paragraphs": false,
+   "items": [
+    {
+     "first": 1,
+     "last": 4,
+     "kept": false,
+     "en": "History – Self-Reliance"
+    },
+    {
+     "first": 5,
+     "last": 8,
+     "kept": false,
+     "en": "Compensation – Spiritual Laws"
+    },
+    {
+     "first": 9,
+     "last": 16,
+     "kept": false,
+     "en": "Love – Heroism"
+    },
+    {
+     "first": 17,
+     "last": 24,
+     "kept": false,
+     "en": "The Over-Soul – Art"
+    }
+   ]
+  },
   "pd-pg-308": {
    "paragraphs": false,
    "items": [
@@ -351,6 +513,122 @@
      "last": 17,
      "kept": false,
      "en": "Chapters 14–16 and Epilogue"
+    }
+   ]
+  },
+  "pd-pg-3600": {
+   "paragraphs": false,
+   "items": [
+    {
+     "first": 1,
+     "last": 18,
+     "kept": true,
+     "en": "Preface, Life and Letters"
+    },
+    {
+     "first": 19,
+     "last": 75,
+     "kept": true,
+     "en": "Book I"
+    },
+    {
+     "first": 76,
+     "last": 112,
+     "kept": true,
+     "en": "Book II"
+    },
+    {
+     "first": 113,
+     "last": 126,
+     "kept": true,
+     "en": "Book III"
+    }
+   ]
+  },
+  "pd-pg-3794": {
+   "paragraphs": false,
+   "items": [
+    {
+     "first": 1,
+     "last": 4,
+     "kept": true,
+     "en": "Preface and Book I"
+    },
+    {
+     "first": 5,
+     "last": 6,
+     "kept": true,
+     "en": "Books II–III"
+    },
+    {
+     "first": 7,
+     "last": 8,
+     "kept": true,
+     "en": "Books IV–V"
+    },
+    {
+     "first": 9,
+     "last": 10,
+     "kept": true,
+     "en": "Books VI–VII"
+    }
+   ]
+  },
+  "pd-pg-3800": {
+   "paragraphs": false,
+   "items": [
+    {
+     "first": 1,
+     "last": 5,
+     "kept": true,
+     "en": "Part I"
+    },
+    {
+     "first": 6,
+     "last": 10,
+     "kept": true,
+     "en": "Part II"
+    },
+    {
+     "first": 11,
+     "last": 15,
+     "kept": true,
+     "en": "Part III"
+    },
+    {
+     "first": 16,
+     "last": 20,
+     "kept": true,
+     "en": "Part IV"
+    },
+    {
+     "first": 21,
+     "last": 23,
+     "kept": true,
+     "en": "Part V"
+    }
+   ]
+  },
+  "pd-pg-38219": {
+   "paragraphs": false,
+   "items": [
+    {
+     "first": 2,
+     "last": 5,
+     "kept": false,
+     "en": "The Psychology of Errors"
+    },
+    {
+     "first": 6,
+     "last": 16,
+     "kept": false,
+     "en": "The Dream"
+    },
+    {
+     "first": 17,
+     "last": 29,
+     "kept": false,
+     "en": "General Theory of the Neuroses"
     }
    ]
   },
@@ -464,6 +742,134 @@
     }
    ]
   },
+  "pd-pg-56075": {
+   "paragraphs": false,
+   "items": [
+    {
+     "first": 1,
+     "last": 3,
+     "kept": false,
+     "en": "To the Reader – Seneca's Life and Death"
+    },
+    {
+     "first": 4,
+     "last": 23,
+     "kept": false,
+     "en": "Chapters 1–20"
+    },
+    {
+     "first": 24,
+     "last": 48,
+     "kept": false,
+     "en": "Chapters 1–25"
+    },
+    {
+     "first": 49,
+     "last": 60,
+     "kept": false,
+     "en": "Chapters 1–12"
+    },
+    {
+     "first": 61,
+     "last": 61,
+     "kept": false,
+     "en": "Of Clemency"
+    }
+   ]
+  },
+  "pd-pg-64576": {
+   "paragraphs": false,
+   "items": [
+    {
+     "first": 1,
+     "last": 3,
+     "kept": false,
+     "en": "Preface – On the Firmness of the Wise Man"
+    },
+    {
+     "first": 4,
+     "last": 6,
+     "kept": false,
+     "en": "Of Anger, Books 1–3"
+    },
+    {
+     "first": 7,
+     "last": 10,
+     "kept": false,
+     "en": "Of Consolation, to Marcia – Of Peace of Mind"
+    },
+    {
+     "first": 11,
+     "last": 13,
+     "kept": false,
+     "en": "Of the Shortness of Life – Of Consolation, to Polybius"
+    },
+    {
+     "first": 14,
+     "last": 15,
+     "kept": false,
+     "en": "On Clemency, Books 1–2"
+    }
+   ]
+  },
+  "pd-pg-67363": {
+   "paragraphs": false,
+   "items": [
+    {
+     "first": 1,
+     "last": 15,
+     "kept": true,
+     "en": "Part I"
+    },
+    {
+     "first": 16,
+     "last": 28,
+     "kept": true,
+     "en": "Part II"
+    },
+    {
+     "first": 29,
+     "last": 36,
+     "kept": true,
+     "en": "Parts III–V"
+    },
+    {
+     "first": 37,
+     "last": 47,
+     "kept": true,
+     "en": "Part VI"
+    },
+    {
+     "first": 48,
+     "last": 48,
+     "kept": false,
+     "en": "Considerations Concerning the First Formation of Languages"
+    }
+   ]
+  },
+  "pd-pg-67466": {
+   "paragraphs": false,
+   "items": [
+    {
+     "first": 1,
+     "last": 10,
+     "kept": true,
+     "en": "The Nursery – Boarding-Schools"
+    },
+    {
+     "first": 11,
+     "last": 14,
+     "kept": false,
+     "en": "The Temper – Matrimony"
+    },
+    {
+     "first": 15,
+     "last": 23,
+     "kept": false,
+     "en": "Desultory Thoughts – Public Places"
+    }
+   ]
+  },
   "pd-pg-71865": {
    "paragraphs": false,
    "items": [
@@ -513,6 +919,35 @@
      "last": 7,
      "kept": false,
      "en": "Part Three and Epilogue"
+    }
+   ]
+  },
+  "pd-pg-8209": {
+   "paragraphs": false,
+   "items": [
+    {
+     "first": 1,
+     "last": 9,
+     "kept": true,
+     "en": "Dedication – Imitation of Spenser"
+    },
+    {
+     "first": 10,
+     "last": 13,
+     "kept": true,
+     "en": "Epistles"
+    },
+    {
+     "first": 14,
+     "last": 30,
+     "kept": true,
+     "en": "Sonnets"
+    },
+    {
+     "first": 31,
+     "last": 31,
+     "kept": false,
+     "en": "Sleep and Poetry"
     }
    ]
   },
@@ -579,6 +1014,52 @@
     }
    ]
   },
+  "pd-ws-en-q131705044-der9ly": {
+   "paragraphs": false,
+   "items": [
+    {
+     "first": 1,
+     "last": 1,
+     "kept": false,
+     "en": "Chapter 1"
+    },
+    {
+     "first": 2,
+     "last": 3,
+     "kept": false,
+     "en": "Chapters 2–3"
+    },
+    {
+     "first": 4,
+     "last": 4,
+     "kept": false,
+     "en": "Chapter 4"
+    },
+    {
+     "first": 5,
+     "last": 6,
+     "kept": false,
+     "en": "Chapters 5–6"
+    }
+   ]
+  },
+  "pd-ws-en-q19096385-qdgaow": {
+   "paragraphs": false,
+   "items": [
+    {
+     "first": 1,
+     "last": 1,
+     "kept": false,
+     "en": "Preface"
+    },
+    {
+     "first": 2,
+     "last": 2,
+     "kept": false,
+     "en": "Introduction"
+    }
+   ]
+  },
   "pd-ws-en-q30055204-12ry0ne": {
    "paragraphs": false,
    "items": [
@@ -605,6 +1086,35 @@
      "last": 12,
      "kept": false,
      "en": "Sections 9–11"
+    }
+   ]
+  },
+  "pd-ws-en-q371558-5zoa54": {
+   "paragraphs": false,
+   "items": [
+    {
+     "first": 1,
+     "last": 3,
+     "kept": false,
+     "en": "Introductory Notice – Original Translator's Preface"
+    },
+    {
+     "first": 4,
+     "last": 6,
+     "kept": false,
+     "en": "Prefatory Address – Argument"
+    },
+    {
+     "first": 7,
+     "last": 8,
+     "kept": false,
+     "en": "Chapters 1–2"
+    },
+    {
+     "first": 9,
+     "last": 10,
+     "kept": false,
+     "en": "Chapters 3–4"
     }
    ]
   }

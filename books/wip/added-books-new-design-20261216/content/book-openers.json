@@ -2,6 +2,19 @@
  "about": "Entries for app/public/lab/library_2/book-openers.json `books[]`; check-primer-data.mjs requires each English primer opening to equal its entry here (same text, sha256 of the text).",
  "books": [
   {
+   "workId": "pd-pg-100",
+   "catalogueTitle": "The Complete Works of William Shakespeare",
+   "editorialTitle": "The Complete Works of William Shakespeare",
+   "author": "William Shakespeare",
+   "opening": "This is Project Gutenberg's one-volume Shakespeare. The Sonnets come first, then the plays in alphabetical order of title from All's Well That Ends Well to The Winter's Tale, then the narrative and shorter poems. Because the order is alphabetical, comedies, histories and tragedies are mixed together, and the English history plays do not run in the order of the reigns they cover. Each play begins with its list of characters and is set out act by act and scene by scene.",
+   "wordCount": 81,
+   "editorialStatus": "review draft",
+   "origin": "claude-content-20261216",
+   "authoredOn": "2026-12-16",
+   "publicationApproved": false,
+   "sha256": "e6a3f0f2fc0f85d793035cab4b5483531cd9ae58ddbc5d86186fcee081236eff"
+  },
+  {
    "workId": "pd-pg-105",
    "catalogueTitle": "Persuasion",
    "editorialTitle": "Persuasion",
@@ -13,6 +26,19 @@
    "authoredOn": "2026-12-16",
    "publicationApproved": false,
    "sha256": "607dd391c357e0663dc3f0574ea412db23cc41ce80445b493d560a14280a5b24"
+  },
+  {
+   "workId": "pd-pg-1080",
+   "catalogueTitle": "A Modest Proposal",
+   "editorialTitle": "A Modest Proposal",
+   "author": "Jonathan Swift",
+   "opening": "A Modest Proposal is a short pamphlet of 1729 written in the voice of a calm, public-spirited projector. He describes the beggar women and ragged children on the roads of Ireland, works out how many children the poor cannot feed, and offers a cheap remedy with all the figures attached. The remedy is to sell the children, at a year old, as food for the tables of the rich. Swift never lets the speaker raise his voice, and the reader has to decide how to hear him.",
+   "wordCount": 87,
+   "editorialStatus": "review draft",
+   "origin": "claude-content-20261216",
+   "authoredOn": "2026-12-16",
+   "publicationApproved": false,
+   "sha256": "ebd145d35f12862376ce113b3e4da7375867a66020c28be4c2cbb44ee01a7432"
   },
   {
    "workId": "pd-pg-1257",
@@ -41,6 +67,19 @@
    "sha256": "5053d24618db8573a236952e6187aeb2c5a234195257f2568defe86637c7995e"
   },
   {
+   "workId": "pd-pg-15491",
+   "catalogueTitle": "Micrographia",
+   "editorialTitle": "Micrographia",
+   "author": "Robert Hooke",
+   "opening": "Micrographia, published for the Royal Society in 1665, is Robert Hooke's account of what he saw through his microscopes. He begins with the simplest things, the point of a needle and a printed full stop, and works up through cloth, glass, crystals and cork to moulds, seeds, hair and insects, then turns a telescope on the stars and the moon. Each observation describes its object exactly and then asks what the structure reveals about light, colour, air or growth.",
+   "wordCount": 79,
+   "editorialStatus": "review draft",
+   "origin": "claude-content-20261216",
+   "authoredOn": "2026-12-16",
+   "publicationApproved": false,
+   "sha256": "fbf7c092ff688a9360d4e230d39e963ac84a028c17668dfca66f8b65f3493c55"
+  },
+  {
    "workId": "pd-pg-155",
    "catalogueTitle": "The Moonstone",
    "editorialTitle": "The Moonstone",
@@ -52,6 +91,32 @@
    "authoredOn": "2026-12-16",
    "publicationApproved": false,
    "sha256": "886810f690cc610a7f1aea66da05b21c26504e1936a24328e6c37c93464393c2"
+  },
+  {
+   "workId": "pd-pg-1672",
+   "catalogueTitle": "Gorgias",
+   "editorialTitle": "Gorgias",
+   "author": "Plato",
+   "opening": "Socrates and Chaerephon arrive at the house of Callicles just after the famous teacher Gorgias has finished a display of his eloquence. Socrates asks for something else: a plain answer to the question of what rhetoric is and what it is good for. The conversation passes from Gorgias to his young follower Polus and then to Callicles, and each answer raises the stakes, until the subject is no longer speech-making but how a person ought to live.",
+   "wordCount": 77,
+   "editorialStatus": "review draft",
+   "origin": "claude-content-20261216",
+   "authoredOn": "2026-12-16",
+   "publicationApproved": false,
+   "sha256": "9ad03c6ab2db28a3bf8f2b24bdcd5985bf135fce784d9141bbb6d2978da599e5"
+  },
+  {
+   "workId": "pd-pg-1911",
+   "catalogueTitle": "Concerning Christian Liberty; with Letter of Martin Luther to Pope Leo X.",
+   "editorialTitle": "Concerning Christian Liberty; with Letter of Martin Luther to Pope Leo X.",
+   "author": "Martin Luther",
+   "opening": "In the autumn of 1520, with Rome moving to excommunicate him, Martin Luther wrote two pieces to be read together. The first is an open letter to Pope Leo X, respectful to the man and savage about the papal court. The second is a short treatise on what faith does for a Christian, built on a pair of statements that seem to contradict each other: a Christian is the freest lord of all, and the most dutiful servant of all.",
+   "wordCount": 80,
+   "editorialStatus": "review draft",
+   "origin": "claude-content-20261216",
+   "authoredOn": "2026-12-16",
+   "publicationApproved": false,
+   "sha256": "0eb855f096a6dc47acb713cf974ccf68a8c466a5359570b3527241925a0f65b4"
   },
   {
    "workId": "pd-pg-1952",
@@ -132,6 +197,19 @@
    "sha256": "7e58a467906f60970dcd1771835d4bdfac8043e9d9a992923a7d8f5ad1cd26d0"
   },
   {
+   "workId": "pd-pg-2944",
+   "catalogueTitle": "Essays — First Series",
+   "editorialTitle": "Essays — First Series",
+   "author": "Ralph Waldo Emerson",
+   "opening": "Emerson's first book of essays, published in 1841, gathers twelve pieces built from his journals and lectures. Each takes a large plain word, such as history, love, friendship, prudence or art, and asks what it means for a single person who trusts his own mind. Many sentences stand alone and are often quoted, but each essay follows an argument: that the individual has direct access to the truth that books, institutions and other people can only report.",
+   "wordCount": 77,
+   "editorialStatus": "review draft",
+   "origin": "claude-content-20261216",
+   "authoredOn": "2026-12-16",
+   "publicationApproved": false,
+   "sha256": "dd337ccb6085adf0f7d4e9fabbcdd6ec2498f515397753e2227d9efcbf0c644b"
+  },
+  {
    "workId": "pd-pg-308",
    "catalogueTitle": "Three Men in a Boat (to Say Nothing of the Dog)",
    "editorialTitle": "Three Men in a Boat (to Say Nothing of the Dog)",
@@ -169,6 +247,58 @@
    "authoredOn": "2026-12-16",
    "publicationApproved": false,
    "sha256": "43fabc1123c85d5a028df27577a3426e3df3b7d134401bbb53dcd086de01bb75"
+  },
+  {
+   "workId": "pd-pg-3600",
+   "catalogueTitle": "Essays of Michel de Montaigne — Complete",
+   "editorialTitle": "Essays of Michel de Montaigne — Complete",
+   "author": "Michel de Montaigne",
+   "opening": "In 1571 Michel de Montaigne withdrew to his chateau to give the rest of his life to study, and began short pieces testing his judgment on whatever came to hand: fear, idleness, cannibals, smells, thumbs, the education of children. Over twenty years they grew into three books of essays and a portrait of the man writing them, who tells his reader that he himself is the matter of his book. This is Charles Cotton's translation as revised by W. Carew Hazlitt, with a life of Montaigne and his letters.",
+   "wordCount": 89,
+   "editorialStatus": "review draft",
+   "origin": "claude-content-20261216",
+   "authoredOn": "2026-12-16",
+   "publicationApproved": false,
+   "sha256": "385ebc877867b9cd07c201802792ef0386adc501a555b02e06761408732364dc"
+  },
+  {
+   "workId": "pd-pg-3794",
+   "catalogueTitle": "L. Annaeus Seneca on Benefits",
+   "editorialTitle": "L. Annaeus Seneca on Benefits",
+   "author": "Seneca",
+   "opening": "On Benefits is Seneca's treatise on giving and receiving favours, and on the gratitude or ingratitude that follows. Written for his friend Aebutius Liberalis, it moves from practical advice on how, when and to whom to give, to harder questions: whether a slave can benefit his master, whether the gods give benefits, whether ingratitude should be a crime. Aubrey Stewart's 1887 translation keeps the seven books and Seneca's habit of letting an objector interrupt.",
+   "wordCount": 74,
+   "editorialStatus": "review draft",
+   "origin": "claude-content-20261216",
+   "authoredOn": "2026-12-16",
+   "publicationApproved": false,
+   "sha256": "cfd4a2a987eeb0dff911fe25ea6a99090934f2f789b79fbcd49e1bdc5762dbb4"
+  },
+  {
+   "workId": "pd-pg-3800",
+   "catalogueTitle": "Ethics",
+   "editorialTitle": "Ethics",
+   "author": "Baruch Spinoza",
+   "opening": "Spinoza's Ethics sets out a complete account of God, the mind and human happiness in the form of a geometry book. Each part opens with definitions and axioms and proceeds by numbered propositions, each with its proof. The argument runs from the nature of God, whom Spinoza identifies with Nature, to the way emotions arise and hold a person in bondage, and ends with the freedom that comes from understanding them. The translation is R. H. M. Elwes's of 1883.",
+   "wordCount": 80,
+   "editorialStatus": "review draft",
+   "origin": "claude-content-20261216",
+   "authoredOn": "2026-12-16",
+   "publicationApproved": false,
+   "sha256": "9460f34b33949c8184f690870e5101638e2a78bc273e07f606c74e83455d375d"
+  },
+  {
+   "workId": "pd-pg-38219",
+   "catalogueTitle": "A General Introduction to Psychoanalysis",
+   "editorialTitle": "A General Introduction to Psychoanalysis",
+   "author": "Sigmund Freud",
+   "opening": "Sigmund Freud gave these twenty-eight lectures at the University of Vienna for listeners who knew nothing of psychoanalysis. He begins by warning them off the subject, then starts from mistakes everyone makes: slips of the tongue, forgotten names, mislaid objects. From these he argues for hidden intentions in the mind, moves on to the interpretation of dreams, and ends with a general theory of the neuroses and their treatment. This 1920 American translation carries a preface by G. Stanley Hall.",
+   "wordCount": 80,
+   "editorialStatus": "review draft",
+   "origin": "claude-content-20261216",
+   "authoredOn": "2026-12-16",
+   "publicationApproved": false,
+   "sha256": "d37ab31c8425302013c4c430ad90cd88dd71e73dbf254ea55605c3fb3815a4cb"
   },
   {
    "workId": "pd-pg-394",
@@ -223,6 +353,58 @@
    "sha256": "af9ff6902354b7bdd57b0e0b407596fe2736a25fa68fe12f339ffc20a5692089"
   },
   {
+   "workId": "pd-pg-56075",
+   "catalogueTitle": "Seneca's Morals of a Happy Life, Benefits, Anger and Clemency",
+   "editorialTitle": "Seneca's Morals of a Happy Life, Benefits, Anger and Clemency",
+   "author": "Seneca",
+   "opening": "Sir Roger L'Estrange did not translate Seneca. He read through him and rearranged his moral teaching under plain headings, in his own brisk English, so that a reader could find what Seneca said on any subject. The book was still being reprinted two centuries later, as in this Chicago edition of 1882. It has four parts, on benefits, the happy life, anger and clemency, in short chapters whose titles state their point.",
+   "wordCount": 72,
+   "editorialStatus": "review draft",
+   "origin": "claude-content-20261216",
+   "authoredOn": "2026-12-16",
+   "publicationApproved": false,
+   "sha256": "0a36a15fc63f98fe14b6bb7e1ffa1365d11e10f51229d493eec0c9e1af173c3c"
+  },
+  {
+   "workId": "pd-pg-64576",
+   "catalogueTitle": "Minor Dialogues, Together With the Dialogue on Clemency",
+   "editorialTitle": "Minor Dialogues, Together With the Dialogue on Clemency",
+   "author": "Seneca",
+   "opening": "These are Seneca's moral essays: ten dialogues and the treatise On Clemency, in Aubrey Stewart's translation of 1889. Most are written to a single person. Friends bring him questions about providence, anger, peace of mind and the shortness of life; his brother hears his account of the happy life; three grieving people receive consolations, one of them his own mother while he was in exile on Corsica. The last piece advises the young emperor Nero on mercy.",
+   "wordCount": 77,
+   "editorialStatus": "review draft",
+   "origin": "claude-content-20261216",
+   "authoredOn": "2026-12-16",
+   "publicationApproved": false,
+   "sha256": "35fcccbae8e0f91e85844dfabf3daf56c39dda5fcb578ee888bc8c3cedde40fd"
+  },
+  {
+   "workId": "pd-pg-67363",
+   "catalogueTitle": "The Theory of Moral Sentiments",
+   "editorialTitle": "The Theory of Moral Sentiments",
+   "author": "Adam Smith",
+   "opening": "Adam Smith's first book asks how people come to judge the conduct of others and then their own. His answer begins with sympathy, the capacity to imagine oneself in another person's situation and feel something of what that person feels. From that ordinary experience Smith builds an account of propriety, merit, conscience and duty, judged from the standpoint of an impartial spectator. This Dublin printing of 1777 has the six-part text that came before Smith's final revision of 1790.",
+   "wordCount": 79,
+   "editorialStatus": "review draft",
+   "origin": "claude-content-20261216",
+   "authoredOn": "2026-12-16",
+   "publicationApproved": false,
+   "sha256": "672b3014927d6041aeb6cc6a494e46714c77a5abfdfd8045ab1da421e37f2255"
+  },
+  {
+   "workId": "pd-pg-67466",
+   "catalogueTitle": "Thoughts on the Education of Daughters",
+   "editorialTitle": "Thoughts on the Education of Daughters",
+   "author": "Mary Wollstonecraft",
+   "opening": "Mary Wollstonecraft's first book, published in 1787, is a set of short essays on how girls should be raised and how women should conduct themselves in the duties of adult life. She had run a school before writing it, and it shows. The essays move from the nursery to dress, reading, marriage, servants and public amusements, and ask throughout that a girl be taught to think. Arguments she made five years later in A Vindication of the Rights of Woman appear here in plainer form.",
+   "wordCount": 85,
+   "editorialStatus": "review draft",
+   "origin": "claude-content-20261216",
+   "authoredOn": "2026-12-16",
+   "publicationApproved": false,
+   "sha256": "7b61533164c84b6efcab92e5e3b235f8b6b8fd46980d075f9810f07db2fa4a9f"
+  },
+  {
    "workId": "pd-pg-71865",
    "catalogueTitle": "Mrs. Dalloway",
    "editorialTitle": "Mrs. Dalloway",
@@ -247,6 +429,19 @@
    "authoredOn": "2026-12-16",
    "publicationApproved": false,
    "sha256": "d4b6ff4f023b314ca8e6fcba37af43db717b03faf581909552e6b1c66d43922e"
+  },
+  {
+   "workId": "pd-pg-8209",
+   "catalogueTitle": "Poems 1817",
+   "editorialTitle": "Poems 1817",
+   "author": "John Keats",
+   "opening": "Poems, published in 1817, was John Keats's first book, written after he had given up medicine for poetry. It holds long poems of luxuriant description, verse letters to his brother and his friends, seventeen sonnets, and 'Sleep and Poetry', in which he plans a whole career as a poet. 'On First Looking into Chapman's Homer' is here, beside pieces that a note in the book admits were written earlier than the rest.",
+   "wordCount": 72,
+   "editorialStatus": "review draft",
+   "origin": "claude-content-20261216",
+   "authoredOn": "2026-12-16",
+   "publicationApproved": false,
+   "sha256": "5a98af11ca9073efb1dbb5df1ac4fa62d8ecb8c9f2c15acff36fa98ff5516a15"
   },
   {
    "workId": "pd-pg-844",
@@ -288,6 +483,32 @@
    "sha256": "9fc873c009d79fd07eac0b4aa502536e2b3b5cff08d1f73fb70f5f8f7ebbc366"
   },
   {
+   "workId": "pd-ws-en-q131705044-der9ly",
+   "catalogueTitle": "A Room of One's Own",
+   "editorialTitle": "A Room of One's Own",
+   "author": "Virginia Woolf",
+   "opening": "Asked to lecture on women and fiction, Virginia Woolf hands the task to a narrator who spends a few days thinking it over: lunching at a men's college, dining at a women's one, searching the British Museum and walking through London. The conclusion is given at the start: a woman must have money and a room of her own if she is to write fiction. The six chapters follow how the narrator arrived at it, through history, an invented life and the novels women actually wrote.",
+   "wordCount": 86,
+   "editorialStatus": "review draft",
+   "origin": "claude-content-20261216",
+   "authoredOn": "2026-12-16",
+   "publicationApproved": false,
+   "sha256": "308dfbd4c5adccc1c0b3948085dd987b782c74b8da6ff6ab4a4d05f7f995a728"
+  },
+  {
+   "workId": "pd-ws-en-q19096385-qdgaow",
+   "catalogueTitle": "The Phenomenology of Mind",
+   "editorialTitle": "The Phenomenology of Mind",
+   "author": "G. W. F. Hegel",
+   "opening": "This edition contains only the opening of Hegel's Phenomenology of Mind: the long Preface and the Introduction, in J. B. Baillie's translation of 1910. The chapters these pages introduce, which follow consciousness through sense-certainty, self-consciousness, reason, spirit and religion to absolute knowledge, are not included. The Preface argues that the truth is the whole, reached only through its development, and must be grasped as subject as well as substance. The Introduction describes the road consciousness must travel, which Hegel calls a highway of despair.",
+   "wordCount": 84,
+   "editorialStatus": "review draft",
+   "origin": "claude-content-20261216",
+   "authoredOn": "2026-12-16",
+   "publicationApproved": false,
+   "sha256": "d553ad3c7f50b2ac8ec5c862bfa7a58268eb3419ef6a8d3e80ae6ee7708f2d31"
+  },
+  {
    "workId": "pd-ws-en-q30055204-12ry0ne",
    "catalogueTitle": "New Life",
    "editorialTitle": "New Life",
@@ -299,6 +520,19 @@
    "authoredOn": "2026-12-16",
    "publicationApproved": false,
    "sha256": "cd213749b4f84256d971da37b69a8e676346ba625f0d2581f8aea1aeef9b3049"
+  },
+  {
+   "workId": "pd-ws-en-q371558-5zoa54",
+   "catalogueTitle": "Institutes of the Christian Religion",
+   "editorialTitle": "Institutes of the Christian Religion",
+   "author": "John Calvin",
+   "opening": "This edition contains only the opening of Calvin's Institutes of the Christian Religion: the front matter and the first four of the eighteen chapters of Book I, out of four books in all. The translation is Henry Beveridge's of 1845. Besides a notice on the book's history, it gives Calvin's address to King Francis I of France in defence of the persecuted reformers, and chapters on how knowledge of God and knowledge of oneself depend on each other.",
+   "wordCount": 78,
+   "editorialStatus": "review draft",
+   "origin": "claude-content-20261216",
+   "authoredOn": "2026-12-16",
+   "publicationApproved": false,
+   "sha256": "a85646d5afd7a7647438f06471e3575b3fc81c6cbffc4b87f50b27ee8203e767"
   }
  ]
 }
