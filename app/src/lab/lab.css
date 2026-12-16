@@ -172,7 +172,7 @@
   box-sizing: border-box;
   padding: clamp(1.1rem, 5vw, 2rem);
   outline: none;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
   position: relative;
@@ -635,7 +635,7 @@
   -webkit-user-select: none;
   /* Keep vertical browser gestures, but reserve horizontal movement for the
      reader's page-swipe handler instead of letting the browser cancel it. */
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .lab-passage.is-reading .lab-hearing-stage[data-page-turn='next'] {
