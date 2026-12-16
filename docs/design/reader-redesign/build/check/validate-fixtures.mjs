@@ -140,7 +140,7 @@ function selector(id, where, sel) {
 const STEP = {
   click: { need: ['target'], may: ['index'] }, hover: { need: ['target'], may: ['index'] }, focus: { need: ['target'], may: [] },
   key: { need: ['key'], may: [] }, type: { need: ['target', 'text'], may: [] },
-  select: { need: ['target', 'from', 'to'], may: ['via'] }, scroll: { need: ['paragraph', 'top'], may: ['chapter'] }, wait: { need: [], may: ['for', 'gone', 'ms'] },
+  select: { need: ['target', 'from', 'to'], may: ['via', 'index'] }, scroll: { need: ['paragraph', 'top'], may: ['chapter'] }, wait: { need: [], may: ['for', 'gone', 'ms'] },
 }
 function steps(id, list, fx) {
   if (!Array.isArray(list)) return bad(id, 'state.steps must be an array')

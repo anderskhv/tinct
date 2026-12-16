@@ -194,14 +194,14 @@
    }
   },
   {
-   "name": "Margin",
+   "name": "Margin [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"margin\"] [data-testid=\"nr-option-name\"]",
-   "text": "Margin"
+   "text": "Scroll"
   },
   {
-   "name": "Margin hint",
+   "name": "Margin hint [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"margin\"] [data-testid=\"nr-option-hint\"]",
-   "text": "Flowing text with room for passage cards."
+   "text": "One long page, with room for passage cards beside it."
   },
   {
    "name": "Two-page, chosen",
@@ -211,14 +211,14 @@
    }
   },
   {
-   "name": "Two-page",
+   "name": "Two-page [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"] [data-testid=\"nr-option-name\"]",
-   "text": "Two-page"
+   "text": "Book"
   },
   {
-   "name": "Two-page hint",
+   "name": "Two-page hint [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"] [data-testid=\"nr-option-hint\"]",
-   "text": "Turn through two facing pages."
+   "text": "Turn the pages of the book."
   },
   {
    "name": "Compare offered and not greyed: a pair that does not line up is never offered (Q-S7-43, owner ruling 9 Dec 2026, item 11)",
@@ -249,9 +249,9 @@
    "domText": "Theme"
   },
   {
-   "name": "theme Book",
+   "name": "theme Book [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"book\"] [data-testid=\"nr-option-name\"]",
-   "text": "Book"
+   "text": "Paper"
   },
   {
    "name": "theme Book, chosen",
@@ -347,13 +347,13 @@
    }
   },
   {
-   "name": "panel [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
+   "name": "panel [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]",
    "box": {
     "x": 1120,
     "y": 56,
     "width": 320,
-    "height": 400
+    "height": 412.8
    },
    "style": {
     "background-color": "rgb(233, 227, 213)"
