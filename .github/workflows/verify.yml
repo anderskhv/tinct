@@ -723,6 +723,18 @@ jobs:
       - name: 'An open note is drawn once (one-shot P, 16 Dec 2026: one card, one text layer, one "Note", the bullet opens no second card and shows its bullet; margin reader incl. two-page → margin, spread, phone)'
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-note-once.mjs
+      # One-shot O1 (Anders, 16 Dec 2026, James 2: "you cant really scroll to see the bottom of a card"): a long answer in
+      # Ask (and its follow-up) and Explain scrolls to its last line by wheel, finger and keys, the line whole above the
+      # field, and keeps the reader's place as it grows (spread, margin reader, Bible, tablet both ways, phone sheet).
+      - name: A card's long answer scrolls to its last line (one-shot O1; page, notes column, sheet)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-card-scroll.mjs
+      # One-shot O2 (Anders, 16 Dec 2026: "clicks right after actions are not opening define cards, rather would have to
+      # click twice"): a word clicked 150 or 450ms after Highlight, a colour, Explain's × or Escape, a note or Copy opens
+      # no define card; the next click does; a plain click with nothing open defines at once (spread, margin, phone).
+      - name: The first click after an action only dismisses (one-shot O2; spread, margin reader, phone)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-define-after-action.mjs
       - name: Own books' whole-book primer (EPUB, pasted text, PDF; made through the stubbed primer route, kept, reopened)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-own-book-primer.mjs
