@@ -404,6 +404,8 @@ export function createNoteEditor(root: HTMLElement, options: NoteEditorOptions =
     const mod = isMac() ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key
     if (mod && !event.altKey && (key === 'b' || key === 'i')) { event.preventDefault(); toggle(key === 'b' ? 'b' : 'i'); return }
+    // Mod+Shift+8 (the "bulleted list" chord of word processors; "*" where Shift+8 types it): the bullet control's own command.
+    if (mod && event.shiftKey && !event.altKey && (event.code === 'Digit8' || key === '8' || key === '*')) { event.preventDefault(); command('bullet'); return }
     if (mod && !event.altKey && (key === 'z' || key === 'y')) {
       event.preventDefault()
       const back = key === 'z' && !event.shiftKey

@@ -12,7 +12,8 @@
  */
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
-import { NrPanelFrame } from '../panels/NrPanelFrame'
+import { NrPanelFrame, NR_SHEET_SWIPE_HANDLE } from '../panels/NrPanelFrame'
+import { useSheetSwipe } from '../panels/useSheetSwipe'
 import { NrSpeedControl } from './NrSpeedControl'
 
 export type NrVoiceKey = 'm' | 'f' | 'orion' | 'eve'
@@ -48,6 +49,7 @@ export const NR_AUDIO_VOICES: NrAudioSettingsProps['voices'] = [
 export function NrAudioSettings(props: NrAudioSettingsProps) {
   const t = useReaderText()
   const ref = useRef<HTMLDivElement>(null)
+  const swipe = useSheetSwipe(() => props.onClose(), NR_SHEET_SWIPE_HANDLE)
   // The phone card: focus comes into it and Escape closes it (R-069, R-071, R-175). On desktop S2's panel frame does
   // both, and writes the open panel to the root, which turns the bar to the panel's paper (rules 9.2a, 9.2c).
   useEffect(() => {
@@ -94,7 +96,7 @@ export function NrAudioSettings(props: NrAudioSettingsProps) {
   </div>
   if (props.phone) return <>
     <div className="nr-scrim is-sheet is-audio" data-testid="nr-scrim" aria-hidden="true" onClick={props.onClose} />
-    <div className="nr-panel is-phone-sheet" data-testid="nr-panel" data-panel="audio-settings" role="dialog" aria-label={t('menu.audioSettings')}>
+    <div className="nr-panel is-phone-sheet" data-testid="nr-panel" data-panel="audio-settings" role="dialog" aria-label={t('menu.audioSettings')} {...swipe}>
       <div className="nr-sheet-grab" aria-hidden="true"><span /></div>
       {body}
     </div>

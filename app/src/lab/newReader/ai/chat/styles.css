@@ -265,13 +265,14 @@
 }
 /* On the keyboard (rule 17.5, erratum F309) the chat's corners are 14px; focus is not that signal here: S4's F196 and
    F257 draw the phone chat with its field in use and no keyboard, at 22px. Left to a real keyboard signal (S4/S7). */
+[data-new-reader="1"] .nr-chat-swipe { flex: none; touch-action: none; }
 [data-new-reader="1"] .nr-chat-grab { flex: none; padding: 0 0 10px; }
 [data-new-reader="1"] .nr-chat-grab.is-button { appearance: none; display: block; width: 100%; margin: 0; border: 0; background: none; cursor: pointer; }
 [data-new-reader="1"] .nr-chat-grab span { display: block; width: 38px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--nr-grab); }
 [data-new-reader="1"] .nr-chat.is-phone .nr-chat-head {
   padding: 0 0 10px;
   font-size: 14px;
-  letter-spacing: .14em;
+  letter-spacing: 0;
   align-items: baseline;
 }
 [data-new-reader="1"] .nr-chat.is-phone .nr-chat-label-mark { margin-right: 7px; font-size: 16px; }

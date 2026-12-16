@@ -47,6 +47,8 @@
    latest answer. */
 [data-new-reader="1"] .nr-card:is(.is-page, .is-column, .is-sheet) .nr-card-body .nr-ask { position: sticky; bottom: 0; z-index: 1; background: var(--nr-card); box-shadow: 0 -10px 0 0 var(--nr-card); }
 [data-new-reader="1"] .nr-card.is-sheet .nr-card-body .nr-ask { background: var(--nr-sheet); box-shadow: 0 -10px 0 0 var(--nr-sheet), 0 24px 0 0 var(--nr-sheet); }
+/* A thin hairline above the field: the answer ends there, and scrolling text does not run straight into the field (owner, 16 Dec 2026, D1). The label-line token is defined in every theme. */
+[data-new-reader="1"] .nr-card .nr-ask::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 1px; background: var(--nr-label-line); pointer-events: none; }
 [data-new-reader="1"] .nr-card.is-page[data-side="above"] { transform-origin: var(--nr-arrow-x, 40px) 100%; }
 [data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) > .nr-card-arrow {
   position: absolute;

@@ -1068,7 +1068,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const [desktopOpenId, setDesktopOpenId] = useState<string | null>(null)
   // The new reader (newReader/marking, slice S3): the note card open on the spread (its mark and the page part it
   // opened from), and the quiet undo line after a removal (R-111).
-  const [nrNoteOpen, setNrNoteOpen] = useState<{ id: string; part: number; created?: boolean; ask?: boolean; askAt?: number } | null>(null)
+  const [nrNoteOpen, setNrNoteOpen] = useState<{ id: string; part: number; created?: boolean; ask?: boolean; askAt?: number; clickY?: number } | null>(null)
   // The chooser over a stack of margin numbers (newReader/marking NrChooser; F082): the ids it lists, or null.
   const [nrChoice, setNrChoice] = useState<string[] | null>(null)
   // What opens a margin number's card (set where the numbers are drawn; the chooser's rows open through it).
@@ -7867,13 +7867,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // "if I click at a certain point in the margin or in the two-page spread to make a note... it should make no
   // highlight at all, it should just start me on my note"): anchor as a point note (fromWord === toWord) so zero
   // words are highlighted or underlined while the note card and margin number still anchor right beside that line.
-  const nrMarginLineNote = (line: { paragraphIndex: number; fromWord: number; endParagraphIndex: number; endWord: number }) => {
+  // `clickY`: where the click landed (the window's y): the note box opens there, not on the line the click snapped to
+  // (owner, 16 Dec 2026: "it comes lower than where I clicked it, the box should be exactly where I clicked").
+  const nrMarginLineNote = (line: { paragraphIndex: number; fromWord: number; endParagraphIndex: number; endWord: number; clickY?: number }) => {
     const range: LabHighlightRange = { paragraphIndex: line.paragraphIndex, fromWord: line.fromWord, endParagraphIndex: line.paragraphIndex, toWord: line.fromWord, text: '' }
     const before = new Set(highlightsApi.allHighlights.map(mark => mark.id))
     const mark = highlightsApi.addOrReuse(range, lastHighlightColor(), readerEditionKey, book.chapterNumber)
     setSelectionPopup(null)
     setNrChoice(null)
-    setNrNoteOpen({ id: mark.id, part: 0, created: !before.has(mark.id) })
+    setNrNoteOpen({ id: mark.id, part: 0, created: !before.has(mark.id), clickY: line.clickY })
   }
   // Called after a neighbouring chapter is adopted (margin reader's book scroll): the newest render's paragraphs.
   const nrMarginLineNoteRef = useRef(nrMarginLineNote)
@@ -9147,7 +9149,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         .map(item => Number(item.dataset.wordIndex)).filter(Number.isFinite)
       if (!line.length) return
       const fromLine = Math.min(...line), toLine = Math.max(...line)
-      actOnChapter(Number.isFinite(owner) ? owner : book.chapterNumber, () => nrMarginLineNoteRef.current({ paragraphIndex, fromWord: fromLine, endParagraphIndex: paragraphIndex, endWord: toLine }))
+      actOnChapter(Number.isFinite(owner) ? owner : book.chapterNumber, () => nrMarginLineNoteRef.current({ paragraphIndex, fromWord: fromLine, endParagraphIndex: paragraphIndex, endWord: toLine, clickY: clientY }))
       return
     }
     actOnChapter(Number.isFinite(owner) ? owner : book.chapterNumber, () => blankMarginNoteAt.current(paragraphIndex, fromWord))
@@ -11648,6 +11650,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         return <NrNoteCard key={mark.id} markId={mark.id} part={nrNoteOpen.part}
           layout={showPhoneChrome ? 'phone' : continuousReader ? 'margin' : 'spread'}
           number={numbered.find(item => item.id === mark.id)?.number ?? null}
+          clickY={nrNoteOpen.clickY}
           value={mark.note || ''} paragraphIndex={mark.paragraphIndex} fromWord={mark.fromWord} endParagraphIndex={mark.endParagraphIndex} toWord={mark.toWord}
           chapterNumber={mark.chapterNumber}
           // S7 (rule 15.9; F296): a note shown in another edition says where it was made.

@@ -27,6 +27,7 @@ import { useReaderText } from '../../../../i18n/useReaderCopy'
 import { useNewReaderSeam } from '../../../newReaderSeam'
 import { NrPanelShell } from '../../core/NrPanelShell'
 import { useNrPanelOpen } from '../../panels/NrPanelFrame'
+import { useSheetSwipe } from '../../panels/useSheetSwipe'
 import { consumeDismissGesture } from '../../../../utils/consumeDismissGesture'
 import { composerKey, cutQuote, lastQuestion } from '../../../../../public/lab/chat-thread.js'
 import { NrChatField } from './NrChatField'
@@ -290,12 +291,15 @@ export function NrChatPanel(props: NrChatPanelProps) {
     ? (composerPlaceholder || (chapterForEmpty ? t('ai.chatAskAbout', { chapter: chapterForEmpty }) : t('card.followPlaceholder')))
     : t('card.followPlaceholder')
 
+  // The phone's card has no ×: it is dismissed by a swipe down from its grab or head, by its scrim and by Escape
+  // (rule 7.5a; owner ruling 11 Dec 2026). The desktop's panel keeps its ×.
+  const swipe = useSheetSwipe(() => { fieldRef.current?.blur(); onKeyboardOpenChange?.(false); onDone?.() })
   const head = <div className="nr-chat-head">
     <NrAiLabel testId="nr-chat-label">{t('menu.chat')}</NrAiLabel>
-    <span className="nr-chat-tools">
+    {!phone && <span className="nr-chat-tools">
       <button type="button" className="nr-chat-tool" data-testid="nr-chat-close" aria-label={t('sheet.close')}
         onPointerDown={event => event.preventDefault()} onClick={() => { fieldRef.current?.blur(); onKeyboardOpenChange?.(false); onDone?.() }}>×</button>
-    </span>
+    </span>}
   </div>
 
   const thread = !empty && <div className="nr-chat-thread" ref={threadRef} data-testid="nr-chat-thread" aria-busy={typedLoading || undefined}
@@ -355,8 +359,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
 
   const body = <section ref={panelRef} className={`nr-chat${phone ? ' is-phone' : ' is-desktop'}${place === 'margin' ? ' is-margin' : place === 'dock' ? ' is-docked' : ''}${empty ? ' is-empty' : ' has-thread'}`}
     data-testid="nr-chat" data-allowance={allowance?.state} aria-label={t('menu.chat')}>
-    {phone && <div className="nr-chat-grab" aria-hidden="true"><span /></div>}
-    {head}
+    {phone ? <div className="nr-chat-swipe" data-testid="nr-chat-swipe" {...swipe}><div className="nr-chat-grab" aria-hidden="true"><span /></div>{head}</div> : head}
     {thread}
     <div className="nr-chat-foot">
       <NrAllowanceBlock allowance={allowance} getToken={nrAccount?.getToken} place="chat" />

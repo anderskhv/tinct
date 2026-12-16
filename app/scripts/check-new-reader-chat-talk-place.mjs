@@ -116,7 +116,13 @@ for (const layout of LAYOUTS) {
       ok('margin D: chat fills the notes column to 24px from window right edge [owner ruling 14 Dec 2026]', !!column && Math.abs(column.x - 1070) < 3 && Math.abs(column.x + column.width - 1416) < 3, column)
       ok('margin D: no Margin | Chat tab toggle UI [owner ruling 14 Dec 2026]', await page.locator('[data-testid="nr-chat-tab-margin"]').count() === 0 && await page.locator('[data-testid="nr-chat-minimise"]').count() === 0)
     }
-    await page.click('[data-testid="nr-chat-close"]')
+    if (layout.phone) {
+      // The phone's card has no × (rule 7.5a; owner ruling 11 Dec 2026, one-shot D7): it goes by a swipe down from its grab.
+      ok('phone: the chat card has no ×', await page.locator('[data-testid="nr-chat-close"]').count() === 0)
+      const grab = await box(page, '[data-testid="nr-chat-swipe"]')
+      await page.mouse.move(grab.x + grab.width / 2, grab.y + 8); await page.mouse.down()
+      await page.mouse.move(grab.x + grab.width / 2, grab.y + 160, { steps: 8 }); await page.mouse.up()
+    } else await page.click('[data-testid="nr-chat-close"]')
     await gone(page, 'nr-chat')
     await page.waitForTimeout(600)
     const after = await place(page)
