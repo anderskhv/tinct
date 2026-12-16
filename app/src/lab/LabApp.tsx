@@ -7235,6 +7235,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [resolvedDarkMode, showPhoneChrome, authUser?.id, book.bookId, book.bookTitle, signedIn, authToken])
   const openAiSettingsRef = useRef(openAiSettings)
   openAiSettingsRef.current = openAiSettings
+  // The phone's way back to the library in reverse (leather book step 6): the book it applies to, set below with the
+  // new reader's phone surface, and whether it is playing.
+  const nrPhoneReturnRef = useRef<string | null>(null)
+  const nrPhoneReturningRef = useRef(false)
   const handleSuperMenuSelect = useCallback((id: LabSuperMenuId, from: 'menu' | 'elsewhere' = 'menu') => {
     setSuperMenuOpen(false)
     // Sprog: its choices, in the settings sheet (free mode keeps it too: /nudansk opens there).
@@ -7304,7 +7308,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (id === 'account') { setSuperSheet('account'); return }
     rememberLibraryPlace()
     if (typeof window === 'undefined') return
-    leaveForLibrary(privateLibraryDestination(`${LAB_LIBRARY_URL}${readerPreviewSearch(window.location.search)}`, sharedReader))
+    const libraryUrl = privateLibraryDestination(`${LAB_LIBRARY_URL}${readerPreviewSearch(window.location.search)}`, sharedReader)
+    // The phone (leather book step 6): the opening in reverse, back onto the shelf, then the library; loaded only now.
+    const returnBook = nrPhoneReturnRef.current
+    if (returnBook && !nrPhoneReturningRef.current) {
+      nrPhoneReturningRef.current = true
+      import('./newReader/delight')
+        .then(module => module.playPhoneReturn(returnBook))
+        .then(played => { if (played) window.location.assign(libraryUrl); else { nrPhoneReturningRef.current = false; leaveForLibrary(libraryUrl) } },
+          () => { nrPhoneReturningRef.current = false; leaveForLibrary(libraryUrl) })
+      return
+    }
+    leaveForLibrary(libraryUrl)
   }, [handleChat, handleTalk, handleChapterChat, rememberLibraryPlace, privateBook, ownEditions, openChapterNotes, signedIn, sharedReader, continuousReader, openAiSettings, book.bookId, book.bookTitle, book.chapterNumber, book.chapters, book.chaptersProvisional, initialResolving, readerEditionKey, notePlace])
 
   // A PDF's Original pages, picked in Book editions: the same spot, kept as the
@@ -9678,6 +9693,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     kind: 'account', statement: [ui('nr.title.accountLine')],
     action: { template: ui('nr.title.createOne'), href: nrSignInHref() },
   } : null
+  nrPhoneReturnRef.current = nr && showPhoneChrome && !privateBook && !FREE_MODE ? (book.bookId || null) : null
   const nrLeave = () => {
     if (FREE_MODE) { notePlace('hide'); window.location.assign(FREE_MODE_HOME); return }
     handleSuperMenuSelect('library')

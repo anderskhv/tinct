@@ -141,3 +141,5 @@ How to read the table:
 - The words a ruling puts in place of the frame's words are in the frame's `copy` list in `states/states.json` with the status of the new words. A copy assertion uses the ruling's words.
 
 The measured disagreements between frames, with both values, are in `tokens/inconsistencies.md` § 1. It and this file agree; if they ever do not, this file wins.
+
+- 2026-12-16 (leather book step 6, Anders 16 Dec 2026): `scripts/check-new-reader-opening.mjs` phone. "The cover takes the full screen, edge to edge, before it swings away" (owner ruling 10 Dec 2026) is replaced by the phone opening of PROPOSAL § 4: the book stands in the middle at its own 2:3 shape before it opens. "Paging forward from the title page reaches chapter 1 through the front matter" now expects one turn or more: the front-matter pages go on every surface (Anders, 16 Dec 2026).
