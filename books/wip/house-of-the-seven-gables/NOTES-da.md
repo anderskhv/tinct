@@ -89,3 +89,12 @@ The merged `editions/…-modern-da.json` is not committed until all 22 units exi
 - Book titles: "Lokken, der blev røvet" (Pope), The Tatler, Drydens Miscellanies and Rasselas kept in English; "den Lykkelige Dal" and "de Saliges Øer" capitalised as in the English.
 - "Cousin Clifford" is "kusine Clifford" as in earlier units (lower case, as in the glossary's address rules). "Gentlewoman" is "adelsdame"; check it against "frøken" usage.
 - Fixed in my own pass: gender of "tidsfordriv", "lystede".
+
+## Unit 11 (chapter X) for the reviewer
+
+- Heaviest periodic paragraphs: ¶1 (reading aloud), ¶7 (Indian summer, "pinch my hand"), ¶9–¶10 (the hens, very long), ¶12, ¶14 (Sunday guests), ¶22. Check stiffness and that none runs over 60 words.
+- "Indian summer" is "eftersommer"; "Hymettus" is "Hymettos"; "Fourier" kept; "damson" is "blommetræer"; "currants" is "ribs".
+- Uncle Venner says "frøken Hepzibah" and De to Clifford (¶16–¶18), consistent with earlier units; Phœbe says "onkel Venner" and du.
+- ¶16: "Miss Hepzibah, ma'am" is "Frøken Hepzibah" (the "ma'am" is dropped); check it.
+- The cock's "speech" joke (¶12) and the "wine tasters round a sample cask" simile (¶9) should be checked for tone.
+- Fixed in my own pass: gender of "tidsfordriv", "mennesker", "eftersommer", "kubes", "frakke".
