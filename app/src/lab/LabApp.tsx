@@ -1119,7 +1119,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // AI settings' This book reads the open book here (its own lengths ride on this book's requests: labAiPrefs.ts).
   useEffect(() => { setAiSettingsBook(book.bookId || 'bible'); return () => setAiSettingsBook(null) }, [book.bookId])
   // Summarize, chapter-end summary and Primer: a card of beats, kept out of the chat feed.
-  const [chapterNotes, setChapterNotes] = useState<{ request: ChapterNotesRequest; title: string; own?: OwnChapterNotesSource; railAnchor?: MarginSourceAnchor; /** The chapter pill's Summary: the chapter-end request under the pill's name, at the chapter's start. */ as?: 'summary'; /** Summary opened from the chapter's end (11 Nov 2026): the same card, beside the chapter end. */ atEnd?: boolean } | null>(null)
+  const [chapterNotes, setChapterNotes] = useState<{ request: ChapterNotesRequest; title: string; own?: OwnChapterNotesSource; railAnchor?: MarginSourceAnchor; /** The chapter pill's Summary: the chapter-end request under the pill's name, at the chapter's start. */ as?: 'summary'; /** Summary opened from the chapter's end (11 Nov 2026): the same card, beside the chapter end. */ atEnd?: boolean; /** Opened from a Bible book's title page: the card hangs on that page's own link (its scope is still the chapter's: no book-level Primer is made for one book of the Bible). */ titlePage?: boolean } | null>(null)
   const [desktopChapterCards, setDesktopChapterCards] = useState<Array<NonNullable<typeof chapterNotes>>>([])
   const [desktopCatchup, setDesktopCatchup] = useState(false)
   // The whole book's Primer or Summary, from the book's start actions (approved mockup, Anders 9 Nov 2026).
@@ -7152,7 +7152,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   // Free reading mode: the AI cards this page has already counted against the device's free actions (freeModeAiRows.ts).
   const freeModeAiMadeRef = useRef(new Set<string>())
-  const openChapterNotes = useCallback((kind: ChapterNotesKind, chapterNumber = book.chapterNumber, from: 'pill' | 'menu' = 'menu', as?: 'summary', at?: 'end') => {
+  const openChapterNotes = useCallback((kind: ChapterNotesKind, chapterNumber = book.chapterNumber, from: 'pill' | 'menu' = 'menu', as?: 'summary', at?: 'end', titlePage?: boolean) => {
     if (initialResolving || book.chaptersProvisional) return
     const chapter = book.chapters.find(item => item.number === chapterNumber)
     // A reader's own book: Primer and Recap are made from this device's text of the chapter (userBook/ownChapterNotes.ts),
@@ -7191,6 +7191,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       title,
       ...(as ? { as } : {}),
       ...(at === 'end' ? { atEnd: true } : {}),
+      ...(titlePage ? { titlePage: true } : {}),
       request,
       ...(privateBook && ownParagraphs ? { own: { bookTitle: book.bookTitle || 'Your book', bookAuthor: book.bookAuthor || '', chapterNumber, chapterTitle: chapter?.title || book.chapterLabel || label, paragraphs: ownParagraphs, chapters: book.chapters.map(item => ({ number: item.number, title: item.title })) } } : {}),
     })
@@ -9298,16 +9299,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrChapterCardKind = chapterNotes ? (chapterNotes.request.kind === 'primer' ? 'primer' as const : 'summary' as const) : null
   const nrChapterCardAt = chapterNotes ? (chapterNotes.request.kind === 'primer' || (chapterNotes.as === 'summary' && !chapterNotes.atEnd) ? 'head' as const : 'end' as const) : null
   const nrChapterCard = useMemo(() => nrAi && chapterNotes && nrChapterCardKind && nrChapterCardAt
-    ? { kind: nrChapterCardKind, chapterNumber: chapterNotes.request.chapterNumber, at: nrChapterCardAt } : null,
+    ? { kind: nrChapterCardKind, chapterNumber: chapterNotes.request.chapterNumber, at: nrChapterCardAt, ...(chapterNotes.titlePage ? { titlePage: true } : {}) } : null,
   [nrAi, chapterNotes, nrChapterCardKind, nrChapterCardAt])
   // The line the card hangs on: the head's "⁂ primer · summary" (its arrow at the link pressed), or the end's "summary".
   const nrChapterCardAnchors = useRef(new Map<string, { element: () => Element | null; pointAt: () => number | null; prefer?: 'above'; id?: string; columnLead?: number }>())
   const nrChapterCardAnchor = (card: NonNullable<typeof nrChapterCard>) => {
-    const key = `${card.at}:${card.chapterNumber}:${card.kind}:${nrLayout}`
+    const key = `${card.at}:${card.chapterNumber}:${card.kind}:${nrLayout}${card.titlePage ? ':title' : ''}`
     let anchor = nrChapterCardAnchors.current.get(key)
     if (!anchor) {
       const onScreen = (selector: string) => [...document.querySelectorAll(selector)].find(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight }) ?? null
-      const head = `[data-testid="nr-chapter-head"][data-chapter="${card.chapterNumber}"]`
+      // A card opened from a Bible book's title page hangs on that page's own "primer · summary" line, not chapter 1's.
+      const head = card.titlePage ? '[data-testid="nr-half-title"]' : `[data-testid="nr-chapter-head"][data-chapter="${card.chapterNumber}"]`
       // An own book's whole-book Primer hangs on its line above the first chapter's head (NrOwnWholeBook).
       const whole = privateBook && card.chapterNumber === OWN_BOOK_PRIMER_CHAPTER ? '[data-testid="nr-whole-book-line"]' : null
       const link = whole ? `${whole} [data-testid="nr-primer-line-${card.kind}"]`
@@ -9315,7 +9317,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       const centre = () => { const el = onScreen(link); if (!el) return null; const r = el.getBoundingClientRect(); return (r.left + r.right) / 2 }
       anchor = whole ? { element: () => onScreen(`${whole} .nr-own-whole-run`), pointAt: centre }
         : card.at === 'head'
-        ? { element: () => onScreen(`${head} .nr-primer-run`), pointAt: centre }
+        ? { element: () => onScreen(card.titlePage ? `${head} .nr-primer-line` : `${head} .nr-primer-run`), pointAt: centre }
         : { element: () => onScreen(link), pointAt: centre, prefer: 'above', columnLead: 13.4, ...(nrLayout === 'margin' ? {} : { id: `end:${card.chapterNumber}` }) }
       nrChapterCardAnchors.current.set(key, anchor)
     }
@@ -9366,8 +9368,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           const biblical = nr.bibleBookOf(book.sections, chapterNumber)
           return biblical && nr.opensBibleBook(biblical, chapterNumber)
             ? <nr.NrHalfTitle book={biblical} side="top" measuring={measuring}
-              onPrimer={number => openChapterNotesRef.current('primer', number, 'pill')}
-              onSummary={number => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary')} />
+              onPrimer={number => openChapterNotesRef.current('primer', number, 'pill', undefined, undefined, true)}
+              onSummary={number => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true)} />
             : null
         }
       // An own book of two or more chapters: "⁂ the whole book · primer · summary" above its first chapter's head, in the
@@ -11088,9 +11090,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             </div>
           )}
           {nrSpreadLeaves && nr && nrBibleBook && nrOpensBibleBook && nrChapterOneOnRight && !nrSingle && <nr.NrHalfTitle book={nrBibleBook} side="left"
-            onPrimer={number => openChapterNotesRef.current('primer', number, 'pill')} onSummary={number => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary')} />}
+            onPrimer={number => openChapterNotesRef.current('primer', number, 'pill', undefined, undefined, true)} onSummary={number => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true)} />}
           {nrSpreadLeaves && nr && nrHalfTitleNext && !nrSingle && <nr.NrHalfTitle book={nrHalfTitleNext} side="right"
-            onPrimer={number => openChapterNotesRef.current('primer', number, 'pill')} onSummary={number => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary')} />}
+            onPrimer={number => openChapterNotesRef.current('primer', number, 'pill', undefined, undefined, true)} onSummary={number => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true)} />}
           {nrSpreadLeaves && nr && nrPartHere && nrOpensPart && nrChapterOneOnRight && !nrSingle && <nr.NrPartTitle part={nrPartHere} bookId={book.bookId || 'bible'} editionKey={readerEditionKey} />}
           {nrSpreadLeaves && nr && <nr.NrLeafTurn turn={pageTurn} hold={nrTurnHold} />}
           {nr && nrFailKind && <nr.NrLoadError kind={nrFailKind} backChapter={book.chapterNumber} ownBook={privateBook}

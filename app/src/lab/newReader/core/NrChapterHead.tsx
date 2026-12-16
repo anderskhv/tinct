@@ -110,7 +110,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     && !(layout === 'spread' && firstChapter !== undefined && chapterNumber !== firstChapter)
   const hint = firstVisitHint && (layout === 'phone' ? t('nr.hintPhone') : t('start.firstHintDesktop'))
   // S4: the card this line opened is open (its line underlined, its link expanded).
-  const card = !measuring && seam?.chapterCard?.at === 'head' && seam.chapterCard.chapterNumber === chapterNumber ? seam.chapterCard.kind : null
+  const card = !measuring && seam?.chapterCard?.at === 'head' && !seam.chapterCard.titlePage && seam.chapterCard.chapterNumber === chapterNumber ? seam.chapterCard.kind : null
   return <header
     ref={ref}
     className={`lab-passage-header nr-chapter-head${letter ? ' has-initial' : ''}${wordInitial ? ' has-word-initial' : ''}${seam?.initialLines === 2 ? ' has-two-line-initial' : ''}`}

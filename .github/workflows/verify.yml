@@ -639,6 +639,9 @@ jobs:
       - name: A drawn hyphen survives the chat dock (Chromium; Firefox where installed)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-dock-hyphens.mjs
+      - name: A Bible book's title page hangs its Primer and Summary card on its own link
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-title-primer.mjs
       - name: Plays and set-apart lines (speakers, stage directions, headings, bylines, lines)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-typeset-plays.mjs
