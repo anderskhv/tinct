@@ -11,6 +11,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import type { NrCoreModule, NrSeam } from './newReader/core/seam'
 import type { NrAiModule } from './newReader/ai/seam'
 import type { NrPanelsModule } from './newReader/panels'
+import { provideNrAiSettingsModules } from './nrAiSettingsModules'
 /** S7's panel-only module (types only here, as above). */
 type NrLaterModule = typeof import('./newReader/editions/later')
 
@@ -19,6 +20,10 @@ export type NrOpeningModule = typeof import('./newReader/opening')
 
 /** The new reader's seam for the open book; `null` whenever the switch is off. */
 export const NewReaderSeamContext = createContext<NrSeam | null>(null)
+
+// AI settings opened outside LabApp's tree (openAiSettingsLayer) draws the new reader's card from these modules. The
+// import() stays here, in the reader's entry, so no other bundle entry reaches the new reader (nrAiSettingsModules.ts).
+provideNrAiSettingsModules(() => Promise.all([import('./newReader/panels'), import('./newReader/ai')]))
 
 export function useNewReaderSeam(): NrSeam | null {
   return useContext(NewReaderSeamContext)

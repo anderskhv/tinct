@@ -5,6 +5,7 @@ import { syncAiSettingsToAccount } from './labAiAccount'
 import { useBackCloses } from './useBackCloses'
 import { useReaderText } from '../i18n/useReaderCopy'
 import { nrSettingsTabFromProduction } from './newReader/ai/settings/settingsModel'
+import { loadNrAiSettingsModules } from './nrAiSettingsModules'
 
 let open: { root: Root; host: HTMLElement } | null = null
 
@@ -74,7 +75,8 @@ export function openAiSettingsLayer(options: {
     // The card's code arrives first; the full-screen dialog is never drawn under the new reader. A failed load leaves
     // today's dialog (the reader still works without the card).
     const phone = options.phone ?? aiSettingsPhoneLayout()
-    void Promise.all([import('./newReader/panels'), import('./newReader/ai')]).then(([panels, ai]) => {
+    // The modules come through the reader's seam, never an import() here (nrAiSettingsModules.ts says why).
+    void loadNrAiSettingsModules().then(([panels, ai]) => {
       if (!open || open.host !== host) return
       root.render(createElement(NrAiSettingsCard, { panels, ai, phone, book: options.book, tab: options.tab, focusAngle: options.focusAngle, dictation: options.dictation, onClose: close }))
     }).catch(() => {
