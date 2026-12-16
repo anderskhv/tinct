@@ -158,6 +158,28 @@ for (const item of CASES) {
   const history = JSON.stringify(second?.messages ?? [])
   ok(`${tag}: a second follow-up carries the first question and answer`, chats.length === 2 && history.includes(QUESTION) && history.includes(ANSWER) && history.includes(QUESTION_2), { requests: chats.length })
   ok(`${tag}: and it shows in the card under the first`, await page.evaluate(({ selector, a, b }) => [...document.querySelectorAll(selector)].some(el => { const t = el.textContent; return t.indexOf(a) >= 0 && t.indexOf(b) > t.indexOf(a) }), { selector: item.card, a: ANSWER, b: ANSWER_2 }))
+  // The thread stands in the card's text column: its sides inset from the card's edges exactly as the field's are, so
+  // an answer never runs flush against the card's left edge and a question bubble never into its right (release
+  // review, 16 Dec 2026: Catch me up on the spread had the thread at the panel's edges). The Primer's and Summary's
+  // threads are the reference: every card's thread keeps the same relation to its field. Not the book primer's sheet,
+  // which is production's phone card (LabPhoneCard), not one of the new reader's cards.
+  const insets = await page.evaluate(({ selector }) => {
+    const card = [...document.querySelectorAll(selector)].find(el => el.getClientRects().length)
+    const thread = card?.querySelector('[data-testid="lab-pill-card-thread"]')
+    const field = card?.querySelector('.nr-ask, .lab-pcard-follow-box')
+    if (!card || !thread || !field) return null
+    const c = card.getBoundingClientRect(), th = thread.getBoundingClientRect(), f = field.getBoundingClientRect()
+    const box = el => el.getBoundingClientRect()
+    const reach = [...thread.querySelectorAll('*')].filter(el => el.getClientRects().length && el.textContent.trim())
+    return {
+      thread: [Math.round(th.left - c.left), Math.round(c.right - th.right)],
+      field: [Math.round(f.left - c.left), Math.round(c.right - f.right)],
+      // The furthest any of the thread's text or bubbles reaches toward either edge.
+      inner: [Math.round(Math.min(...reach.map(el => box(el).left)) - c.left), Math.round(c.right - Math.max(...reach.map(el => box(el).right)))],
+    }
+  }, { selector: item.card })
+  if (item.card !== bookPrimer.card) ok(`${tag}: the thread keeps the field's side insets`, !!insets
+    && Math.abs(insets.inner[0] - insets.field[0]) <= 1 && Math.abs(insets.inner[1] - insets.field[1]) <= 1 && insets.field[0] >= 12 && insets.field[1] >= 12, insets)
   ok(`${tag}: no page error`, errors.length === 0, errors)
   if (process.env.PRIMER_FOLLOWUP_SHOTS) await page.screenshot({ path: path.join(process.env.PRIMER_FOLLOWUP_SHOTS, `${tag.replace(/[^a-z0-9]+/gi, '-')}.png`) })
   await context.close()

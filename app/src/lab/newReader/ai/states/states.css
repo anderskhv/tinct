@@ -319,6 +319,10 @@
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-panel[data-kind="catch-up"] button.nr-card-minimise { margin-right: 9px; }
 [data-new-reader="1"] .nr-card.is-panel[data-kind="catch-up"] .nr-ask { margin: 24px 22px 0; }
+/* Its follow-ups stand in the same 22px column as the timeline and the field: the paper has no padding of its own, so
+   the thread (pillCardThread, as under the Primer and the Summary) would otherwise run to the panel's edges (release
+   review, 16 Dec 2026). */
+[data-new-reader="1"] .nr-card.is-panel[data-kind="catch-up"] .lab-pcard-thread { margin: 0 22px; }
 
 /* The phone's card (F191, F192: .psheet.r5): 10px 22px 26px, the grab 10px over a small-caps label row on a hairline,
    the field 4px further down. */
