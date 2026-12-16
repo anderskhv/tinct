@@ -11,6 +11,7 @@
  *   E5  a slow connection shows a quiet loading line after about 800 ms, never on a quick open, gone when ready.
  *   E6  the margin reader's top bar does not flicker under a trackpad's jitter; it still hides on a downward scroll
  *       and returns on a clear upward one.
+ *   E8  on the phone every text field (chat, contents search, Ask, note editor) is at least 16 px, so iOS does not zoom.
  *
  *   node scripts/check-new-reader-touch.mjs [--base http://127.0.0.1:3210] [--out artifacts/new-reader/touch]
  *
@@ -257,6 +258,54 @@ for (const [width, height] of [[844, 390], [659, 393]]) {
     await page.waitForTimeout(1200)
     const second = await foot(page)
     check(`E7 ${name}: the figure rises as pages turn`, percent(second) > 0 || /100/.test(second), second.replace(/\s+/g, ' ').trim())
+    await context.close()
+  }
+}
+
+// ── E8 ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+// With pinch zoom allowed (E3) iOS zooms the page when a text field under 16 px takes focus. Every text field the
+// phone reader shows is 16 px or larger: the chat field, the contents search, the Ask field and the note editor
+// (one-shot release, 16 Dec 2026: the contents search was 15 px). Each kind must be found, so the check is never empty.
+{
+  const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }
+  const fields = page => page.evaluate(() => [...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([type=file]), textarea, [contenteditable="true"]')]
+    .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')
+    .map(el => ({ field: el.dataset.testid || String(el.className || el.tagName), px: parseFloat(getComputedStyle(el).fontSize) })))
+  const menu = async (page, row) => {
+    await page.click('[data-testid="nr-header-t"]', { timeout: 30000 })
+    await page.waitForSelector('[data-testid="nr-panel"][data-panel="t"]', { timeout: 30000 })
+    await page.evaluate(id => document.querySelector(`[data-testid="nr-menu-row"][data-row="${id}"]`)?.click(), row)
+    await page.waitForTimeout(900)
+  }
+  const select = async (context, page) => {
+    const at = await page.evaluate(() => {
+      const word = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')].find(el => { const b = el.getBoundingClientRect(); return b.top > 200 && b.bottom < 650 })
+      const b = word?.getBoundingClientRect()
+      return b ? { x: b.left + b.width / 2, y: b.top + b.height / 2 } : null
+    })
+    if (!at) return false
+    const cdp = await context.newCDPSession(page)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }); await page.waitForTimeout(900)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(800)
+    return true
+  }
+  const press = (page, label) => page.evaluate(label => {
+    const button = [...document.querySelectorAll('button')].find(b => b.getClientRects().length && (b.getAttribute('aria-label') === label || (b.textContent || '').trim() === label))
+    button?.click()
+    return !!button
+  }, label)
+  const ways = [
+    ['the chat field', async (context, page) => menu(page, 'chat')],
+    // On the phone Contents opens from the chapter pill.
+    ['the contents search', async (context, page) => { await page.click('[data-testid="nr-header-chapter"]', { timeout: 30000 }); await page.waitForTimeout(1200); await page.click('[data-testid="nr-contents-search"]:not([disabled])', { timeout: 30000 }); await page.waitForTimeout(700) }],
+    ['the Ask field', async (context, page) => { if (await select(context, page)) await press(page, 'Ask'); await page.waitForTimeout(900) }],
+    ['the note editor', async (context, page) => { if (await select(context, page)) await press(page, 'Add note'); await page.waitForTimeout(900) }],
+  ]
+  for (const [name, reach] of ways) {
+    const { context, page } = await open(chromeBrowser, PHONE, '&layout=phone')
+    let found = []
+    try { await reach(context, page); found = await fields(page) } catch (error) { found = [] ; console.log(`  (${name}: ${error.message.split('\n')[0]})`) }
+    check(`E8 phone: ${name} is shown and every text field is at least 16 px (iOS does not zoom on focus)`, found.length > 0 && found.every(f => f.px >= 16), JSON.stringify(found))
     await context.close()
   }
 }

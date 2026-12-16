@@ -587,7 +587,8 @@
 [data-new-reader="1"] .nr-c.is-phone .nr-c-row.is-current { height: 34px; padding: 0; font-size: 15px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-nhtabs { font-size: var(--nr-menu-type); }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-hit-text { font-size: var(--nr-menu-type-book); }
-[data-new-reader="1"] .nr-c.is-phone .nr-c-field input { font-size: 15px; }
+/* 16px at least: with pinch zoom allowed, iOS zooms the page when a smaller field takes focus (one-shot, 16 Dec 2026). */
+[data-new-reader="1"] .nr-c.is-phone .nr-c-field input { font-size: 16px; }
 [data-new-reader="1"] .nr-c-mkn > svg.is-highlight { fill: currentColor; fill-opacity: .45; stroke: none; }
 
 /* Notes & highlights on the phone, quieter (owner ruling 11 Dec 2026: "too much going on"): the chapter head names what
