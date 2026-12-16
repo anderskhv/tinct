@@ -53,11 +53,12 @@ const SPREADS = {
   flyleaf: { r: flyleafHTML(), rc: flyleafHTML('m') },
   // the chapter's first page exactly as production sets it today (head, rule, Primer · Summary, the hint line; a drop
   // cap where the book has one, as in prose): none of it changes in Book mode
-  prologue: { where: 'Prologue', l: `<div class="chd"><div class="cn">Prologue.</div><div class="cr"></div><div class="pl">Primer<b>·</b>Summary</div>
+  // the flyleaf's back is a clean page, so page 1 opens on the right (Anders, 16 Dec)
+  prologue: { where: 'Prologue', l: '', r1: `<div class="chd"><div class="cn">Prologue.</div><div class="pl">Primer<b>·</b>Summary</div>
     <div class="hint">Highlight any passage to have it explained, simplified, or to ask about it.</div></div>
     <p class="sd">[Enter Chorus.]</p><div class="sp" style="margin:.1em 0 0 1em">Chorus.</div>
     <div class="verse"><div>Two households, both alike in dignity,</div><div>In fair Verona, where we lay our scene,</div><div>From ancient grudge break to new mutiny,</div><div>Where civil blood makes civil hands unclean.</div><div>From forth the fatal loins of these two foes</div><div>A pair of star-cross’d lovers take their life;</div><div>Whose misadventur’d piteous overthrows</div><div>Doth with their death bury their parents’ strife.</div><div>The fearful passage of their death-mark’d love,</div><div>And the continuance of their parents’ rage,</div><div>Which, but their children’s end, nought could remove,</div><div>Is now the two hours’ traffic of our stage;</div><div>The which, if you with patient ears attend,</div><div>What here shall miss, our toil shall strive to mend.</div></div><p class="sd" style="margin-top:.3em">[Exit.]</p><div class="fo">1</div>`,
-    r: `<div class="chd"><div class="cn">Act I. Scene I.</div><div class="cr"></div><div class="pl">Primer<b>·</b>Summary</div></div>
+    r: `<div class="chd"><div class="cn">Act I. Scene I.</div><div class="pl">Primer<b>·</b>Summary</div></div>
     <p class="sd">A public place.</p><p class="sd">[Enter Sampson and Gregory armed with swords and bucklers.]</p>
     <div class="sp">Sampson.</div><p class="v">Gregory, on my word, we’ll not carry coals.</p>
     <div class="sp">Gregory.</div><p class="v">No, for then we should be colliers.</p>
@@ -428,7 +429,7 @@ S.open = {
     this.fly.root.style.display = pf > 0 && pf < 1 ? '' : 'none'
     if (pf > 0 && pf < 1) this.fly.set(turnPhi(pf, this.fly.w))
     const hov = t >= 2350 && t < 2800
-    setPages(pf >= .8 ? SPREADS.prologue.l : start.l, pf > 0 ? SPREADS.prologue.r : hov ? SPREADS.flyleaf.rc : SPREADS.flyleaf.r)
+    setPages(pf >= .8 ? SPREADS.prologue.l : start.l, pf > 0 ? SPREADS.prologue.r1 : hov ? SPREADS.flyleaf.rc : SPREADS.flyleaf.r)
     // today's page as it is: the pointer passes over the editions (Original is already chosen), then takes the
     // page's turn tab, and the flyleaf turns
     // the tab comes with the pointer onto the book and goes with it
@@ -834,7 +835,7 @@ async function buildScroll() {
     <div class="sheet" style="left:${g.sx}px;width:${g.sw}px;top:${g.top + g.d / 2}px;bottom:0">
       <div class="paperview"><div class="content">
         <div class="flyleaf tp">${flyleafHTML().replace(/<span class="nr-back">.<\/span>/g, '')}</div>
-        <div class="chd"><div class="cn">Act 1, Scene 4.</div><div class="cr"></div><div class="pl">Primer<b>·</b>Summary</div></div>
+        <div class="chd"><div class="cn">Act 1, Scene 4.</div><div class="pl">Primer<b>·</b>Summary</div></div>
         <div class="row lab"><div>Modern English</div><div class="orig">Shakespeare’s original</div></div>${SCENE}
         <div class="end">End of Act 1, Scene 4</div><div class="spacer"></div></div></div>
       <div class="curl t"></div><div class="curl b"></div></div>

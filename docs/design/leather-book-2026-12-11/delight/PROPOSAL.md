@@ -15,7 +15,7 @@ This is not a release task by itself. Build it as separate PRs in the order belo
    books on the shelf do not look alike.
 3. **Every leather has its own marbled endpaper**, drawn from the binding's colour. The green (or red, blue …)
    endpaper is seen **once**, on the left beside the title page (flyleaf). Turning the flyleaf takes you straight
-   into the book: its back is the first text page, so the next spread is page 1 | page 2, with no second marble
+   into the book: its back is a clean blank page, so page 1 opens on the right (blank | page 1), with no second marble
    (Anders, 16 Dec; replaces "the endpaper stays on the left").
 4. **The margin reader is renamed Scroll mode** and drawn as a scroll. The lower roller is seen while the sheet
    unrolls, then keeps rolling off the screen; it comes back only at the end of the chapter.
@@ -55,10 +55,12 @@ Compared with https://tinct.app/library?newReader=1&sharedReader=1. Where this a
 - **The quiet top bar on desktop.** Only “← Title · Chapter” shows, faint. The edition menu, play, Aa and t appear when the pointer moves to the top or over the bar, and on keyboard focus. In Scroll, scrolling up brings the whole bar back.
 - **Original as default for translated books.** The classic public-domain English translation (original-en, e.g. Butler's Odyssey). Never a non-English text (original-ru etc.), never a machine-made original. Compare defaults to Modern English. Saved editions win. The Bible keeps BSB.
 - **Opening from a direct link, refresh or shared URL (Book).** No flight and no library. On a first opening, the closed book lies on a neutral background (the reading room, not the shelf) and the board swings open, then the flyleaf. Returning: straight to your page, no animation. See direct-open.mp4.
-- **After the edition is chosen.** Turning the title page leads straight into the book (page 1 | page 2). The marbled endpaper appears once, beside the title page, never again.
+- **After the edition is chosen.** Turning the title page leads straight into the book: a clean blank page on the left, page 1 on the right. The marbled endpaper appears once, beside the title page, never again.
 - **Author flap.** Not added. Book mode has no author information (Anders, 16 Dec).
 - **Compare.** Same opening (flight, board, endpaper, flyleaf). Once open, the Compare spread is laid out exactly as today.
-- **The text page.** Unchanged: chapter heads, rule, Primer · Summary, hint line, drop caps, folios, type, measure.
+- **The rule under chapter titles.** Removed, on every surface (Book, Scroll, phone, Compare): the title, then Primer · Summary directly under it (Anders, 16 Dec). The one change to the text page.
+- **Drop caps.** As today: prose chapter openings have one (Frankenstein's boxed initial); plays and verse (Romeo and Juliet's Prologue) do not. Not a bug.
+- **The text page.** Otherwise unchanged: chapter heads, rule, Primer · Summary, hint line, drop caps, folios, type, measure.
 
 ## Layout by device
 
@@ -124,7 +126,7 @@ Reference: `S.fromlib` (variant `after`), `S.open`, `place()`. Timeline in ms fr
 | 2870– | endpaper (left) and flyleaf (right) at rest: today's title page; waits for the reader (in the video the pointer passes over the pills, then takes the turn tab at 4290) | — |
 | turn | the flyleaf turns (the existing 720 ms page turn) | turn `(.36,.02,.2,1)` |
 | last 20% of the turn | the endpaper fades out under the landing leaf, so the leather board shows round the page as on every spread | linear |
-| after the turn | page 1 \| page 2 in the chosen edition (Romeo and Juliet: Prologue \| Act I, Scene I), the ordinary reading spread; **the progress line under the book appears now, at once** (no fade, no slide) | — |
+| after the turn | blank \| page 1 in the chosen edition (Romeo and Juliet: a clean page \| the Prologue), the ordinary reading spread; **the progress line under the book appears now, at once** (no fade, no slide) | — |
 
 The flying book is a CSS 3D box (`.flywrap` > `.flybook`), built so that:
 
@@ -172,8 +174,8 @@ leaves the endpaper opposite chapter one. Coming back opens at your page with no
 - **Keyboard hides them**: when a key turns the page (→ ← space PageUp PageDown), fade them out and keep them hidden
   until the next `pointermove`. They remain focusable; keyboard focus on one shows it with the focus ring.
 
-**The page itself does not change.** Book and Scroll change the frame around the text, never the text. Keep exactly as
-production sets them today: chapter heads with their rule, Primer · Summary under the head, the hint line ("Highlight
+**The page itself does not change**, with one exception: the rule under the chapter title is removed everywhere. Book
+and Scroll change the frame around the text, never the text. Keep exactly as production sets them today: chapter heads, Primer · Summary under the head, the hint line ("Highlight
 any passage…"), drop caps where the book has them (e.g. Frankenstein's boxed initial), speaker names, stage
 directions, letter openings, folios, type sizes and measure. The first page after the flyleaf is the chapter's first
 page as production renders it now (Romeo and Juliet: the Prologue, which as a play has no drop cap). References:
@@ -182,7 +184,7 @@ page as production renders it now (Romeo and Juliet: the Prologue, which as a pl
 **Endpapers** (`marble()`, `endpaperURL()`): twice domain-warped fbm noise, palette from the binding's top colour:
 dark (×.78) → colour → tint (×.55 + 64) → cream → gold vein → cream → tint → colour → dark. The pastedown is laid on
 the inside of the board and is seen only on the first spread, beside the title page. The flyleaf's **back** is the
-book's first text page, never marble. All six leathers: `media/p/endpaper-*.jpg`, `first-*.jpg`.
+a clean blank page (no folio), so page 1 opens on the right. Never marble. All six leathers: `media/p/endpaper-*.jpg`, `first-*.jpg`.
 
 **Returning to a book you are reading** (`fromlib` variant `return`): the same flight, then the board swings open with
 your left page on its inside; no endpaper, no flyleaf.

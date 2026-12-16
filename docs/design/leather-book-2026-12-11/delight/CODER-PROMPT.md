@@ -35,7 +35,7 @@ Read in this order:
 
 ## What must not change
 
-- **The text page.** Chapter heads and their rule, Primer · Summary, the hint line, drop caps, speaker names, stage
+- **The text page.** One change only: remove the rule under the chapter title, everywhere. Otherwise chapter heads, Primer · Summary, the hint line, drop caps, speaker names, stage
   directions, folios, type sizes and measure all stay as production sets them now. Book and Scroll change the frame
   around the text, never the text. References: `media/p/ref-page-frankenstein.jpg` and
   `media/p/ref-title-frankenstein.jpg`.
@@ -93,8 +93,8 @@ Read in this order:
    - the board swinging open;
    - six marbled endpapers, seen once, beside the title page;
    - the flyleaf (today's title page);
-   - turning the title page leads straight into the book: its back is page 1, the next spread is page 1 | page 2,
-     with no second marble;
+   - turning the title page leads straight into the book: its back is a clean blank page, so page 1 opens on the
+     right, with no second marble;
    - paging back from chapter 1 turns the flyleaf back over the endpaper;
    - from a direct link, a refresh or a shared URL: no flight, and the closed book lies on the reading room's neutral
      background (never the library) and opens; a returning reader goes straight to their page.
