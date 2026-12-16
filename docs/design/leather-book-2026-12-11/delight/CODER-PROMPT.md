@@ -35,12 +35,12 @@ Read in this order:
 
 ## What must not change
 
-- **The text page.** One change only: remove the rule under the chapter title, everywhere. Otherwise chapter heads, Primer · Summary, the hint line, drop caps, speaker names, stage
-  directions, folios, type sizes and measure all stay as production sets them now. Book and Scroll change the frame
+- **The text page.** One change only: remove the rule under the chapter title, everywhere. Otherwise chapter heads,
+  Primer · Summary, the hint line, drop caps, speaker names, stage directions, folios, type sizes and measure all stay as production sets them now. Book and Scroll change the frame
   around the text, never the text. References: `media/p/ref-page-frankenstein.jpg` and
   `media/p/ref-title-frankenstein.jpg`.
 - **The title page component** (`.nr-tp`, `app/src/lab/newReader/opening/NrFrontMatter.tsx`) keeps its words and
-  behaviour, apart from the two changes in the spec:
+  behaviour, apart from these changes in the spec:
   - the whole-book line set like today's Colossians title page (⁂ on its own line, then
     "Primer · Character gallery · Summary" in plain italic, widely spaced, halfway between the difficulty line and the account band; no "The whole book" label, not link-styled);
   - no ← on the title page inside the book (Book, Scroll); the phone keeps its ←;
@@ -93,7 +93,9 @@ Read in this order:
    - hardcover covers with the painting set into the leather;
    - the flight from the shelf;
    - the board swinging open;
-   - six marbled endpapers, seen once, beside the title page;
+   - six marbled endpapers, seen once, beside the title page. The endpaper is exactly a page's size and shape (not the
+     whole board), and the flyleaf turns as that same shape, so the blank leaf lands precisely on the marble: no marble
+     round its edges, no fade, no growth as it settles;
    - the flyleaf (today's title page);
    - turning the title page leads straight into the book: its back is a clean blank page, so page 1 opens on the
      right, with no second marble;
