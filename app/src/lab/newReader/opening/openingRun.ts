@@ -197,6 +197,9 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   // is drawn in leather).
   const delight = view === 'spread' && leather
   let mode: Mode = options.reduced || delight ? 'fade' : (record.motion === 'cover' || view === 'page') && (manual || !slow()) ? 'cover' : 'settle'
+  // Scroll mode on the leather book (step 5, Anders 16 Dec 2026): the reader unrolls the scroll itself
+  // (delight/scrollMode.ts); the stack of sheets is not drawn, the shelf gives way to the room.
+  if (view === 'sheet' && leather && mode === 'cover') mode = 'settle'
   const theme = record.theme
   const room = OPENING_ROOM[theme]
   const spreadPaper = room.paper

@@ -64,3 +64,13 @@ export function play(name: string, animation: Animation, { reducedMotion = false
 
 /** For tests: forget the cached query. */
 export function resetClockForTests(): void { manual = null; installed = false; registry.clear(); if (typeof window !== 'undefined') delete window.__tinctAnim }
+
+/**
+ * Registers an animation for the manual clock only (`?animClock=manual`), without rendering a frame: for the studies of
+ * something the reader does (Scroll mode's reading and chapter end), which nothing plays in normal use.
+ */
+export function register(name: string, animation: Animation): () => void {
+  if (!manualClock()) return () => {}
+  registry.set(name, animation); install()
+  return () => { if (registry.get(name) === animation) registry.delete(name) }
+}
