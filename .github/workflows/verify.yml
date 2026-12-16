@@ -698,6 +698,9 @@ jobs:
       - name: 'Cards, notes and settings (one-shot D, 16 Dec 2026: hairline above the Ask field, a note opens at the click, the bullet, settings cards swipe away, contents search focus and Escape, the phone chat card)'
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-cards-notes.mjs
+      - name: 'An open note is drawn once (one-shot P, 16 Dec 2026: one card, one text layer, one "Note", the bullet opens no second card and shows its bullet; margin reader incl. two-page → margin, spread, phone)'
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-note-once.mjs
       - name: Own books' whole-book primer (EPUB, pasted text, PDF; made through the stubbed primer route, kept, reopened)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-own-book-primer.mjs

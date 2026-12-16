@@ -77,8 +77,17 @@ function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>,
 export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = false }: { items: readonly NrMarginNoteItem[]; onOpen: (id: string) => void; openId?: string | null; /** S4: the open card is a new AI card, not one opened again (F096). */ openNew?: boolean; bare?: boolean }) {
   // Portal into .continuous-reader on desktop margin reader so notes scroll natively 1:1 with the text (zero jumpiness;
   // owner report, Anders, 14 Dec 2026). Sideways phone (`bare`) stays viewport-fixed.
-  const [scrollHost] = useState<HTMLElement | null>(() => !bare && typeof document !== 'undefined'
-    ? document.querySelector<HTMLElement>('.lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader') : null)
+  const findHost = () => !bare && typeof document !== 'undefined'
+    ? document.querySelector<HTMLElement>('.lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader') : null
+  const [scrollHost, setScrollHost] = useState<HTMLElement | null>(findHost)
+  // The column can mount in the same commit as the scroller (two-page → margin reader): it is not in the document while
+  // this renders, so look again once it is, and whenever the scroller is replaced. Without it the column stayed a fixed
+  // layer over the page and painted over the open note's card (one-shot P, Anders 16 Dec 2026: "weird double action on
+  // notes").
+  useLayoutEffect(() => {
+    const next = findHost()
+    if (next !== scrollHost) setScrollHost(next)
+  })
   const [placed, setPlaced] = useState<Map<string, Placed>>(new Map())
   // The AI card open in the column (S4, rule 6.6) is drawn in the page's layer, under this column: a note it covers
   // would paint over it and take the clicks meant for it (read-through 10 Dec 2026, bug 1: its × could not be clicked).

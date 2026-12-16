@@ -47,7 +47,7 @@ export async function readerContext(browser, origin, options = {}) {
   const { phone = false, viewport, reducedMotion, init } = options
   const context = await browser.newContext({
     viewport: viewport ?? (phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }),
-    hasTouch: phone, isMobile: phone, deviceScaleFactor: phone ? 2 : 1, serviceWorkers: 'block',
+    hasTouch: phone, isMobile: phone, deviceScaleFactor: options.deviceScaleFactor ?? (phone ? 2 : 1), serviceWorkers: 'block',
     ...(reducedMotion ? { reducedMotion } : {}),
   })
   await context.route('**/*', route => {

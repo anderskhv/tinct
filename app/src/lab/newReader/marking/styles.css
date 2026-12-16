@@ -325,14 +325,16 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-right { text-align: left; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-mine { color: var(--nr-note-mine); }
 /* In the notes column an open AI card covers its line's words (F089: the number stays beside the card); a new card
-   stands in its line's place, number and all (F096). Morning review: the two pictures differ on the number. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes .nr-margin-note.is-ai.is-open :is(.nr-margin-note-label, .nr-margin-note-text) { opacity: 0; }
+   stands in its line's place, number and all (F096). Morning review: the two pictures differ on the number. Your open
+   note's card stands in for its line the same way: its label and raw first words are not drawn under or over the card
+   (one-shot P, Anders 16 Dec 2026: "weird double action on notes"). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes .nr-margin-note.is-open :is(.nr-margin-note-label, .nr-margin-note-text) { opacity: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes :is(.nr-margin-note, .nr-margin-number).is-ai.is-open.is-new { opacity: 0; }
 /* What the open card covers takes no clicks (read-through 10 Dec 2026, bug 1: the new card's hidden line lay over the
    card's ×): the open line passes them through to the card, its number beside the card still answers; a new card's
    line and number are not there at all; a note under the card steps aside (NrMarginNotes `is-covered`). */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes .nr-margin-note.is-ai.is-open { pointer-events: none; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes .nr-margin-note.is-ai.is-open:not(.is-new) .nr-margin-note-number { pointer-events: auto; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes .nr-margin-note.is-open { pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes .nr-margin-note.is-open:not(.is-new) .nr-margin-note-number { pointer-events: auto; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes :is(.nr-margin-note, .nr-margin-number).is-ai.is-open.is-new,
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes :is(.nr-margin-note, .nr-margin-number).is-covered { pointer-events: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes :is(.nr-margin-note, .nr-margin-number).is-covered { visibility: hidden; }
@@ -414,6 +416,18 @@
   white-space: pre-wrap;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input:empty::before { content: attr(data-placeholder); color: var(--nr-placeholder); }
+/* The bullet button's lines (notes/noteEditor.ts `data-depth` 0–3) show their bullet, as production's note field draws
+   them (notes/notes.css): without it the button seemed to do nothing while the notes column showed "- …" (one-shot P). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input { --tn-indent: 1.15em; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input .tn-line { position: relative; margin: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input .tn-line[data-depth="0"] { padding-left: var(--tn-indent); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input .tn-line[data-depth="1"] { padding-left: calc(var(--tn-indent) * 2); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input .tn-line[data-depth="2"] { padding-left: calc(var(--tn-indent) * 3); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input .tn-line[data-depth="3"] { padding-left: calc(var(--tn-indent) * 4); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input .tn-line:not([data-depth="-1"])::before { content: "•"; position: absolute; left: calc(var(--tn-indent) - .95em); font-style: normal; color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input .tn-line[data-depth="1"]::before { left: calc(var(--tn-indent) * 2 - .95em); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input .tn-line[data-depth="2"]::before { left: calc(var(--tn-indent) * 3 - .95em); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input .tn-line[data-depth="3"]::before { left: calc(var(--tn-indent) * 4 - .95em); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tools { display: flex; align-items: center; gap: 16px; height: 18px; margin-top: 26px; font: 700 13.5px var(--nr-font-ui); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tool {
   appearance: none;
