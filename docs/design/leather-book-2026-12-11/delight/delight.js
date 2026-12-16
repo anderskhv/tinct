@@ -231,6 +231,13 @@ function leftHalfURL(w, h, { pastedown } = {}) {
   }
   return c.toDataURL('image/png')
 }
+// The free endpaper's back: the same marble, a touch lighter (it lies on the pastedown), shaded into the gutter.
+function endpaperURL(w, h) {
+  const c = el('canvas'); c.width = Math.round(w); c.height = Math.round(h); const x = c.getContext('2d')
+  x.drawImage(marble(c.width, c.height), 0, 0)
+  const g = x.createLinearGradient(w, 0, w - 46, 0); g.addColorStop(0, 'rgba(20,14,6,.34)'); g.addColorStop(1, 'rgba(20,14,6,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h)
+  return c.toDataURL('image/jpeg', .92)
+}
 // Marbled endpaper: a "stone" marble, drawn as twice domain-warped noise (the way marbling ink is dragged across size),
 // in the cover's colour with a lighter tint of it, cream and veins of gold. Drawn at half size and scaled up (it is soft).
 function marble(w, h) {
@@ -351,7 +358,8 @@ S.open = {
     this.cover.root.classList.add('board')
     this.paste = imageFace(inside, lw, lh); this.paste.classList.add('pastedown'); this.paste.style.cssText += `;left:${G.mid - lw}px;top:${-G.ov.t}px`
     fx.prepend(this.paste)
-    this.fly = pageLeaf({ front: paperFace(SPREADS.flyleaf.r, 'r'), back: paperFace(start.l, 'l') })
+    const lb = leafBox()
+    this.fly = pageLeaf({ front: paperFace(SPREADS.flyleaf.r, 'r'), back: this.ret ? paperFace(start.l, 'l') : imageFace(endpaperURL(lb.w, lb.h), lb.w, lb.h) })
     if (this.ret) { const pg = el('div', 'page l', `left:${lw - G.mid}px;top:${G.ov.t}px;width:${G.mid}px;height:${G.H}px`); pg.innerHTML = start.l; this.cover.strips.forEach((st) => st.bk.append(pg.cloneNode(true))); this.paste.append(pg) }
   },
   frame(t) {
@@ -368,9 +376,11 @@ S.open = {
     K.book.style.clipPath = po < 1 ? rightHalf() : ''
     this.cover.shiftX = shift
     this.cover.set(rigidPhi(po))
-    this.paste.style.display = po >= 1 && pf < 1 ? '' : 'none'
-    this.fly.root.style.display = pf > 0 && pf < 1 ? '' : 'none'
-    if (pf > 0 && pf < 1) this.fly.set(turnPhi(pf, this.fly.w))
+    // the pastedown stays; the turned flyleaf (marbled on its back) comes to rest on it, so the first spread is
+    // endpaper | the chapter's first page
+    this.paste.style.display = po >= 1 ? '' : 'none'
+    this.fly.root.style.display = pf > 0 ? '' : 'none'
+    if (pf > 0) this.fly.set(pf < 1 ? turnPhi(pf, this.fly.w) : rigidPhi(1))
     setPages(start.l, pf > 0 ? start.r : SPREADS.flyleaf.r)
   },
 }
@@ -579,18 +589,23 @@ S.row = {
 S.fromlib = {
   setup(v) {
     this.v = v; setSpread('start')
-    this.layer = libLayer(); this.hole = el('div', 'hole'); this.layer.append(this.hole)
+    // the shelf as proposed (hardcovers, the painting set in) for 'after', 'return' and 'scroll'; today's for 'before'.
+    // ?cover= also binds this book in that leather on the shelf, so the book you lift is the book that opens.
     const i = ROW.indexOf('romeo-and-juliet'), r = cardRect(i); this.A = r
+    if (K.q.get('cover')) leatherOf['romeo-and-juliet'] = K.q.get('cover')
+    if (v === 'before') this.layer = libLayer()
+    else { S.row.setup('inset'); this.layer = S.row.layer; this.card = this.layer.querySelectorAll('canvas')[i]; labelEl.textContent = K.q.get('nolabel') ? '' : 'After' }
+    this.hole = el('div', 'hole'); this.layer.append(this.hole)
     this.hole.style.cssText = `left:${r.x - 6}px;top:${r.y - 6}px;width:${r.w + 12}px;height:${r.h + 12}px`
     const shift0 = G.phone ? 0 : -G.W / 4
     this.B = { x: G.L + G.mid + shift0, y: G.T - G.ov.t, w: G.W / 2 + G.ov.r, h: G.H + G.ov.t + G.ov.b }
     if (v === 'scroll') this.B = scrollGeo().book
-    this.wrap = el('div', 'flywrap'); this.bk = el('div', 'flybook'); this.front = el('canvas', 'front'); this.fore = el('div', 'fore'); this.head = el('div', 'headedge')
-    this.bk.append(this.fore, this.head, this.front); this.wrap.append(this.bk); document.body.append(this.wrap)
+    this.wrap = el('div', 'flywrap'); this.bk = el('div', 'flybook'); this.front = el('canvas', 'front'); this.fore = el('div', 'fore')
+    this.bk.append(this.fore, this.front); this.wrap.append(this.bk); document.body.append(this.wrap)
     this.style = v === 'before' ? 'flat' : coverStyle
     if (v === 'after' || v === 'return') S.open.setup(v === 'return' ? 'return' : 'after')
     if (v === 'scroll') S.scrollread.setup('after')
-    this.dur = { after: 5300, return: 3300, before: 2300, scroll: 3400 }[v]
+    this.dur = { after: 5900, return: 3300, before: 2300, scroll: 3600 }[v]
     return this.dur
   },
   get dur() { return this._dur || 5300 }, set dur(d) { this._dur = d },
@@ -603,23 +618,27 @@ S.fromlib = {
     const q = seg(t, 620, 1300)
     this.layer.style.filter = `brightness(${1 - .5 * q}) blur(${(5 * q).toFixed(2)}px)`
     this.layer.style.opacity = 1 - seg(t, 1050, 1500)
-    this.hole.style.opacity = t > 500 ? 1 : 0
+    this.hole.style.opacity = t > 500 && !this.card ? 1 : 0
+    if (this.card) this.card.style.visibility = t > 500 ? 'hidden' : ''
     const landed = t >= 1520 && v !== 'scroll'
-    // opacity, not visibility: a leaf's strips set their own visibility and would show through a hidden parent
-    for (const e2 of [K.book, fx, K.foot]) e2.style.opacity = landed || (v === 'before' && t >= 1520) ? '' : 0
+    // opacity, not visibility: a leaf's strips set their own visibility and would show through a hidden parent.
+    // The reader's closed book comes up under the flying one for the last 80 ms; the flying one then fades off it
+    // over 140 ms. Both draw the same cover at the same size and place, so only the shadow changes.
+    const under = v === 'before' ? (t >= 1520 ? 1 : 0) : seg(t, 1440, 1520)
+    for (const e2 of [K.book, fx, K.foot]) e2.style.opacity = v === 'scroll' ? 0 : under >= 1 ? '' : under
     if (v === 'scroll') return this.scrollFrame(t, lift, p, e, arc)
+    $('.bar').style.opacity = v === 'before' ? (t >= 1520 ? 1 : 0) : E.inOut(seg(t, 1250, 1600))   // the reader's header comes with the room
     // the flying book
-    const fly = t >= 500 && t < (v === 'before' ? 1820 : 1520)
+    const fly = t >= 500 && t < (v === 'before' ? 1820 : 1660)
     this.wrap.style.display = fly ? '' : 'none'
     if (fly) {
       const R = { x: lerp(A.x, B.x, e), y: lerp(A.y, B.y, e) - (G.phone ? 30 : 46) * arc - 6 * lift * (1 - p), w: lerp(A.w, B.w, e), h: lerp(A.h, B.h, e) }
-      const rot = v === 'before' ? 0 : -30 * arc, sc = 1 + .03 * lift * (1 - p) + .04 * arc
+      const rot = v === 'before' ? 0 : -24 * arc, sc = 1 + .03 * lift * (1 - p) + .04 * arc
       this.place(R, rot, sc, .25 + .5 * lift + .4 * arc)
-      if (v === 'before') this.wrap.style.opacity = 1 - seg(t, 1520, 1820)
+      this.wrap.style.opacity = v === 'before' ? 1 - seg(t, 1520, 1820) : 1 - seg(t, 1520, 1660)
     }
     if (v === 'before') { if (t >= 1520) { K.book.style.opacity = E.out(seg(t, 1520, 1820)); setSpread('start') } else K.book.style.opacity = 0; return }
-    if (landed) S.open.frame(t - 1520 + 450)
-    else { S.open.frame(0) }
+    S.open.frame(landed ? t - 1520 + 450 : 0)
   },
   // the book as a box: front board drawn at its size, the fore-edge (page edges between two boards) turned to face right
   place(R, rot, sc, shadow) {
@@ -627,17 +646,62 @@ S.fromlib = {
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h }
     const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, R.w, R.h)
     drawCover(x, R.w, R.h, { style: this.style, unit: R.h })
-    const T = this.style === 'flat' ? 0 : R.w * .085
+    const T = this.style === 'flat' ? 0 : R.w * .075
+    this.wrap.style.perspectiveOrigin = `${R.x + R.w / 2}px ${R.y + R.h / 2}px`
     Object.assign(this.bk.style, { left: R.x + 'px', top: R.y + 'px', width: R.w + 'px', height: R.h + 'px',
       transform: `scale(${sc}) rotateY(${rot}deg)` })
     // the shadow goes on the wrapper: a filter on the book itself would flatten it and hide its page edges
     this.wrap.style.filter = `drop-shadow(0 ${3 + 18 * shadow}px ${4 + 22 * shadow}px rgba(10,8,4,${.25 + .25 * shadow}))`
-    this.front.style.filter = `brightness(${(1 - .5 * Math.sin(-rot * Math.PI / 180)).toFixed(3)})`   // turned from the light, the board darkens
+    this.front.style.filter = `brightness(${(1 - .45 * Math.sin(Math.abs(rot) * Math.PI / 180)).toFixed(3)})`   // turned from the light, the board darkens
     Object.assign(this.fore.style, { width: T + 'px', left: R.w + 'px', display: T ? '' : 'none' })
-    Object.assign(this.head.style, { height: T + 'px', top: -T + 'px', display: T ? '' : 'none' })
+    this.fore.style.setProperty('--leather', coverColours().bottom)
   },
 }
 
+
+// The phone: no book. The cover you tap grows into the reader's page as one container (a container transform): its
+// frame grows from the card to the screen at one even rate, the painting inside keeps its proportions (the leather
+// margin takes up the change of shape), and the page fades up inside it at the scale of the frame, top bar first,
+// so you land on the page with the top bar already part of it. The reader at the end is today's phone reader, unchanged.
+const EMPH = bezier(.35, 0, .15, 1)                    // eases out of the card, long gentle settle onto the page
+S.phonemorph = {
+  dur: 1900,
+  setup() {
+    S.row.setup('inset'); this.layer = S.row.layer
+    const i = ROW.indexOf('romeo-and-juliet'); this.A = cardRect(i); this.card = this.layer.querySelectorAll('canvas')[i]
+    this.win = el('div', 'morph'); this.cv = el('canvas', 'cv'); this.paper = el('div', 'pp'); this.page = el('img', 'pg')
+    this.page.src = 'library/phone-reader.jpg'; this.win.append(this.cv, this.paper, this.page); document.body.append(this.win)
+    labelEl.textContent = K.q.get('nolabel') ? '' : 'After'
+    return this.dur
+  },
+  frame(t) {
+    const { A } = this, W = innerWidth, H = innerHeight
+    const cx = A.x + A.w / 2, cy = A.y + A.h * .5
+    if (t < 560) cursor(...path(t, [[0, cx + 60 - G.L, cy + 150 - G.T], [360, cx - G.L, cy - G.T]]), 'arrow', press(t, 380)); else cursor()
+    const tap = E.out(seg(t, 380, 470)) * (1 - E.out(seg(t, 470, 560)))       // the card gives a little under the finger
+    const p = seg(t, 520, 1170), e = EMPH(p)
+    const sc = 1 - .03 * tap
+    this.card.style.transform = `scale(${sc})`; this.card.style.visibility = t >= 520 ? 'hidden' : ''
+    this.layer.style.filter = `brightness(${(1 - .55 * e).toFixed(3)})`
+    const on = t >= 520
+    this.win.style.display = on ? '' : 'none'
+    if (!on) return
+    const R = { x: lerp(A.x, 0, e), y: lerp(A.y, 0, e), w: lerp(A.w, W, e), h: lerp(A.h, H, e) }
+    Object.assign(this.win.style, { left: R.x + 'px', top: R.y + 'px', width: R.w + 'px', height: R.h + 'px',
+      borderRadius: lerp(3, 0, e) + 'px', boxShadow: `0 ${(14 * Math.sin(Math.PI * p)).toFixed(1)}px ${(36 * Math.sin(Math.PI * p)).toFixed(1)}px rgba(0,0,0,${(.45 * Math.sin(Math.PI * p)).toFixed(3)})` })
+    // the cover at the frame's size: the painting keeps its shape, the leather margin takes the change
+    const dpr = devicePixelRatio || 1, c = this.cv, cw = Math.round(R.w * dpr), ch = Math.round(R.h * dpr)
+    if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch }
+    const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, R.w, R.h)
+    drawCover(x, R.w, R.h, { style: 'inset', art: arts['romeo-and-juliet'], colours: boardColours('romeo-and-juliet'), unit: A.h * Math.sqrt(R.w / A.w) })
+    // one short, clean change from cover to page once the frame is two-thirds grown (a slow dissolve of light paper over
+    // dark leather passes through grey). The page sits at the frame's width, scaled evenly, cut at the frame's foot.
+    const x2 = E.inOut(seg(p, .5, .68))
+    c.style.opacity = x2 >= 1 ? 0 : 1; this.paper.style.opacity = 0   // the cover stays solid under the page until the page is in: nothing behind shows through
+    this.page.style.transform = `scale(${(R.w / W).toFixed(4)})`
+    this.page.style.opacity = x2
+  },
+}
 
 // ——— scroll mode (desktop and tablet): the margin reader as a scroll ————————————————————————————————————————————————
 // One long sheet of the book's paper between two rollers wrapped in the book's leather, with gilt finials. The text
@@ -653,23 +717,37 @@ async function buildScroll() {
   document.documentElement.classList.add('scrollmode')
   scrollEl = el('div', 'scrollmode-root')
   scrollEl.innerHTML = `
-    <div class="sheet" style="left:${g.sx}px;width:${g.sw}px;top:${g.top + g.d / 2}px;bottom:${innerHeight - g.bot - g.d / 2}px">
+    <div class="sheet" style="left:${g.sx}px;width:${g.sw}px;top:${g.top + g.d / 2}px;bottom:0">
       <div class="paperview"><div class="content">
         <div class="head"><div class="ct">Act 1, Scene 4</div><div class="cs">A Street</div></div>
         <div class="row lab"><div>Modern English</div><div>Shakespeare’s original</div></div>${SCENE}
-        <div class="end">End of Act 1, Scene 4</div></div></div>
+        <div class="end">End of Act 1, Scene 4</div><div class="spacer"></div></div></div>
       <div class="curl t"></div><div class="curl b"></div></div>
     ${['top', 'bottom'].map((k) => `<div class="roller ${k}" style="left:${g.sx - 16}px;width:${g.sw + 32}px;top:${k === 'top' ? g.top : g.bot}px;height:${g.d}px;--c:${c}">
       <div class="grain"></div><div class="shade"></div><i class="fin l"></i><i class="fin r"></i></div>`).join('')}
     <aside class="notes" style="left:${g.sx + g.sw + 36}px"><p>Highlight any passage to have it explained, simplified, or to ask about it.</p>
       <div class="primer">✧ Primer for Act 1, Scene 4</div><div class="ask">Or ask about this scene</div></aside>
-    <div class="modes"><span>Book</span><span class="on">Scroll</span></div>`
+    <div class="modes"><span>Book</span><span class="on">Scroll</span></div>
+    <div class="next" style="left:${g.sx}px;width:${g.sw}px">Act 1, Scene 5 · <i>A Hall in Capulet’s House</i> <b>→</b></div>`
   document.body.append(scrollEl)
   scrollEl.querySelector('.grain').style.backgroundImage = scrollEl.querySelectorAll('.grain')[1].style.backgroundImage = `url(${new URL('../handoff/leather-grain.webp', import.meta.url).href})`
 }
 function setScroll(y) {
   const pv = scrollEl.querySelector('.paperview'); pv.scrollTop = y
   for (const g of scrollEl.querySelectorAll('.grain')) g.style.backgroundPositionY = -pv.scrollTop + 'px'
+  placeEnd()
+}
+// The bottom roller belongs to the chapter's end: it sits 56 px under the last line and moves with the text, so while you
+// read it is somewhere below the screen, and it comes up into view only when you scroll to the end of the chapter. The
+// sheet is cut at it; the next chapter waits under it. at: a position of its own (the unrolling).
+function placeEnd(at) {
+  const g = scrollGeo(), pv = scrollEl.querySelector('.paperview'), end = scrollEl.querySelector('.end')
+  const sheetTop = g.top + g.d / 2, y = at ?? sheetTop + end.offsetTop + end.offsetHeight + 56 - pv.scrollTop - g.d / 2
+  const rb = scrollEl.querySelectorAll('.roller')[1], sheet = scrollEl.querySelector('.sheet')
+  rb.style.top = y + 'px'
+  sheet.style.clipPath = `inset(0 -40px ${Math.max(0, innerHeight - (y + g.d / 2))}px -40px)`
+  scrollEl.querySelector('.curl.b').style.top = (y + g.d / 2 - sheetTop - 46) + 'px'
+  const nx = scrollEl.querySelector('.next'); nx.style.top = (y + g.d + 30) + 'px'; nx.style.opacity = at === undefined ? 1 : 0
 }
 S.scrollread = {
   dur: 4400,
@@ -680,18 +758,28 @@ S.scrollread = {
     setScroll(y)
   },
 }
+// The end of the chapter: you scroll on, the lower roller comes up under the last line and the sheet stops there; the
+// next chapter waits below it.
+S.scrollend = {
+  dur: 3600,
+  setup() { const pv = scrollEl.querySelector('.paperview'); this.max = pv.scrollHeight - pv.clientHeight; setScroll(this.max - 1300); scrollEl.style.opacity = 1; return this.dur },
+  frame(t) {
+    cursor()
+    setScroll(this.max - 1300 + 560 * E.out(seg(t, 300, 1300)) + 740 * E.out(seg(t, 1500, 2700)))
+  },
+}
 // the flight into scroll mode: the book comes off the shelf, then tips back on its head and becomes the top roller,
 // and the bottom roller runs down the screen, unrolling the sheet
 S.fromlib.scrollFrame = function (t, lift, p, e, arc) {
   const g = scrollGeo(), { A } = this, B = g.book
-  const tip = E.inOut(seg(t, 1250, 1640)), un = E.out(seg(t, 1760, 2760))
+  const tip = E.inOut(seg(t, 1250, 1640)), un = E.inOut(seg(t, 1760, 2900))
   const fly = t >= 500 && t < 1660
   this.wrap.style.display = fly ? '' : 'none'
   if (fly) {
     const R = { x: lerp(A.x, B.x, e), y: lerp(A.y, B.y, e) - 40 * arc, w: lerp(A.w, B.w, e), h: lerp(A.h, B.h, e) }
     // tipping back: it widens to the roller and its top edge lands on the roller's axis
     R.y = lerp(R.y, g.top + g.d / 2 - 2, tip)
-    this.place(R, -30 * arc, 1 + .04 * arc, .25 + .5 * lift + .4 * arc)
+    this.place(R, -24 * arc, 1 + .04 * arc, .25 + .5 * lift + .4 * arc)
     this.bk.style.transformOrigin = '50% 0'
     this.bk.style.transform += ` rotateX(${(86 * tip).toFixed(2)}deg)`
     this.wrap.style.opacity = 1 - seg(t, 1560, 1660)
@@ -703,8 +791,9 @@ S.fromlib.scrollFrame = function (t, lift, p, e, arc) {
   const grow = E.inOut(seg(t, 1600, 1820)), s0 = B.w / (g.sw + 32)               // the roller grows out of the book's head
   rt.style.transform = rb.style.transform = `scaleX(${lerp(s0, 1, grow).toFixed(4)})`
   sheet.style.transform = `scaleX(${lerp(s0 * .97, 1, grow).toFixed(4)})`
-  const yb = lerp(g.top, g.bot, un); rb.style.top = yb + 'px'
-  sheet.style.clipPath = `inset(0 -40px ${Math.max(0, g.bot - yb)}px -40px)`
+  // the lower roller unrolls the sheet down the screen and keeps rolling, off the bottom edge: it is not seen again
+  // until the end of the chapter
+  const yb = lerp(g.top, innerHeight + 70, un); placeEnd(yb)
   for (const gr of scrollEl.querySelectorAll('.grain')) gr.style.backgroundPositionY = (gr.parentElement === rb ? -(yb - g.top) : 0) + 'px'
   scrollEl.querySelector('.notes').style.opacity = scrollEl.querySelector('.modes').style.opacity = E.out(seg(t, 2450, 2900))
   $('.bar').style.opacity = seg(t, 1300, 1800)
@@ -761,7 +850,9 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .scrollmode .book, .scrollmode .foot, .scrollmode #fx { opacity: 0 !important; pointer-events: none }
 .scrollmode-root { position: fixed; inset: 0; z-index: 3 }
 .scrollmode-root .sheet { position: absolute; background: var(--paper); box-shadow: 0 2px 3px rgba(60,45,20,.16), 0 14px 34px rgba(60,45,20,.20) }
-.paperview { position: absolute; inset: 0; overflow: hidden; -webkit-mask: linear-gradient(transparent 6px, #000 34px, #000 calc(100% - 34px), transparent calc(100% - 6px)); mask: linear-gradient(transparent 6px, #000 34px, #000 calc(100% - 34px), transparent calc(100% - 6px)) }
+.paperview { position: absolute; inset: 0; overflow: hidden; -webkit-mask: linear-gradient(transparent 6px, #000 34px); mask: linear-gradient(transparent 6px, #000 34px) }
+.paperview .spacer { height: 150px }   /* at the end of the chapter the roller stops about 190 px above the bottom of the screen */
+.scrollmode-root .next { position: absolute; text-align: center; font: 17px 'EB Garamond', serif; color: var(--ink) } .scrollmode-root .next i { color: var(--meta) }
 .paperview .content { padding: 64px 48px 80px; background: var(--paper) url(../handoff/paper-grain.webp) 0 0 / 512px; background-blend-mode: multiply; font-family: 'EB Garamond', serif; font-size: 18.5px; line-height: 1.5; color: var(--ink) }
 .paperview .head { margin-bottom: 30px } .paperview .ct { font-size: 34px; font-weight: 500; line-height: 1.1 } .paperview .cs { font-style: italic; color: var(--meta); font-size: 20px; margin-top: 6px }
 .paperview .row { display: grid; grid-template-columns: 1fr 1fr; gap: 44px } .paperview .row p { margin: 0 0 .7em; text-align: justify; hyphens: auto }
@@ -770,7 +861,7 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .paperview .end { text-align: center; font-variant: small-caps; letter-spacing: .2em; color: var(--meta); margin-top: 40px; font-size: 14px }
 .sheet .curl { position: absolute; left: 0; right: 0; height: 46px; pointer-events: none }
 .sheet .curl.t { top: 0; background: linear-gradient(rgba(40,28,10,.30), rgba(40,28,10,.08) 40%, rgba(40,28,10,0)) }
-.sheet .curl.b { bottom: 0; background: linear-gradient(0deg, rgba(40,28,10,.30), rgba(40,28,10,.08) 40%, rgba(40,28,10,0)) }
+.sheet .curl.b { background: linear-gradient(0deg, rgba(40,28,10,.30), rgba(40,28,10,.08) 40%, rgba(40,28,10,0)) }
 .roller { position: absolute; border-radius: 6px; background: var(--c); filter: drop-shadow(0 4px 5px rgba(40,28,10,.35)) }
 .roller .grain { position: absolute; inset: 0; border-radius: 6px; background-size: 256px; mix-blend-mode: overlay; opacity: .9 }
 .roller .shade { position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(255,240,210,.20) 26%, rgba(255,250,235,.06) 38%, rgba(0,0,0,.12) 66%, rgba(0,0,0,.62)) }
@@ -787,13 +878,20 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .lib .hole { position: absolute; background: #111610; opacity: 0 }
 .lib .card { position: absolute }
 .lib .card.cased, .lib .card.inset { filter: drop-shadow(0 2px 2px rgba(0,0,0,.55)) drop-shadow(0 8px 14px rgba(0,0,0,.35)) }
+.morph { position: fixed; z-index: 12; overflow: hidden; pointer-events: none }
+.morph .cv { position: absolute; inset: 0; width: 100%; height: 100% }
+.morph .pp { position: absolute; inset: 0; background: rgb(245,242,235) }
+.morph .pg { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; transform-origin: 0 0; max-width: none }
 .flywrap { position: fixed; inset: 0; z-index: 12; perspective: 1700px; pointer-events: none }
 .flybook { position: absolute; transform-style: preserve-3d; transform-origin: 50% 50% }
 .flybook .front { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden }
-.flybook .fore { position: absolute; top: 1.2%; height: 97.6%; transform-origin: 0 50%; transform: rotateY(90deg); backface-visibility: hidden;
-  background: linear-gradient(90deg, rgba(0,0,0,.35), rgba(0,0,0,0) 12%, rgba(0,0,0,0) 88%, rgba(0,0,0,.35)), repeating-linear-gradient(90deg, #efe7d4 0 1px, #d8ccb2 1px 2.2px) }
-.flybook .headedge { position: absolute; left: 1%; width: 97%; transform-origin: 50% 100%; transform: rotateX(-90deg); backface-visibility: hidden;
-  background: linear-gradient(180deg, rgba(0,0,0,.3), rgba(0,0,0,0) 15%, rgba(0,0,0,0) 85%, rgba(0,0,0,.3)), repeating-linear-gradient(180deg, #f3ecdc 0 1px, #ddd2b9 1px 2.2px) }
+.flybook .fore { position: absolute; top: 0; height: 100%; transform-origin: 0 50%; transform: rotateY(90deg); backface-visibility: hidden;
+  /* the fore-edge seen from the side: the front board's edge, the page block set in by the boards' overhang (2.4% at
+     head and foot), the back board's edge */
+  background: linear-gradient(90deg, var(--leather) 0 11%, transparent 11% 89%, var(--leather) 89%),
+    linear-gradient(180deg, #14110c 0 2.4%, transparent 2.4% 97.6%, #14110c 97.6%),
+    linear-gradient(90deg, rgba(0,0,0,.4), rgba(0,0,0,0) 22%, rgba(0,0,0,0) 78%, rgba(0,0,0,.4)),
+    repeating-linear-gradient(90deg, #efe7d4 0 1px, #d8ccb2 1px 2.2px) }
 
 .face { position: absolute; left: 0; top: 0; overflow: hidden }
 .paper { background: var(--paper) url(../handoff/paper-grain.webp) 0 0 / 512px; background-blend-mode: multiply }
