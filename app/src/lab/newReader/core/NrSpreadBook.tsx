@@ -63,7 +63,8 @@ function isDesktopPlateEligible(book: HTMLElement): { eligible: boolean; root: H
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return { eligible: false, root, dark: false }
   if (!window.matchMedia(DESKTOP_PLATE_QUERY).matches) return { eligible: false, root, dark: false }
   if (root.dataset.eink === 'true' || document.documentElement.dataset.eink === 'true') return { eligible: false, root, dark: false }
-  if (document.documentElement.hasAttribute('data-nr-book-opening')) return { eligible: false, root, dark: false }
+  // Book mode's opening (delight/readerOpening.ts) is cut from the plate: it is drawn under that overlay.
+  if (document.documentElement.hasAttribute('data-nr-book-opening') && !document.documentElement.hasAttribute('data-nr-delight-opening')) return { eligible: false, root, dark: false }
   const layout = root.dataset.nrLayout
   const inFrontSpread = !!book.closest('.nr-front.is-spread')
   if (layout !== 'spread' && layout !== 'compare' && !inFrontSpread) return { eligible: false, root, dark: false }
@@ -467,7 +468,8 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
 
     const schedule = () => {
       if (dockAnimatingRef.current) return
-      const openingNow = document.documentElement.hasAttribute('data-nr-book-opening')
+      // Book mode's opening (delight) is cut from the plate: it draws under that overlay.
+      const openingNow = document.documentElement.hasAttribute('data-nr-book-opening') && !document.documentElement.hasAttribute('data-nr-delight-opening')
       if (openingNow) {
         sawOpening = true
         if (postOpeningTimer !== null) { window.clearTimeout(postOpeningTimer); postOpeningTimer = null }
