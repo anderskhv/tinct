@@ -22,12 +22,17 @@ declare global {
   interface Window { __tinctAnim?: { names: () => string[]; frame: (name: string, t: number) => boolean; dur: (name: string) => number | null } }
 }
 
+let installed = false
 function install(): void {
-  if (typeof window === 'undefined' || window.__tinctAnim) return
+  if (typeof window === 'undefined' || installed) return
+  installed = true
+  // The reader's opening script (a classic bundle of its own, readerOpeningEntry.ts) carries its own copy of this module:
+  // whichever installs second hands names it does not know to the first, so both registries answer.
+  const prev = window.__tinctAnim
   window.__tinctAnim = {
-    names: () => [...registry.keys()],
-    frame: (name, t) => { const a = registry.get(name); if (!a) return false; a.frame(t); return true },
-    dur: (name) => registry.get(name)?.dur ?? null,
+    names: () => [...new Set([...registry.keys(), ...(prev?.names() ?? [])])],
+    frame: (name, t) => { const a = registry.get(name); if (!a) return prev?.frame(name, t) ?? false; a.frame(t); return true },
+    dur: (name) => registry.get(name)?.dur ?? prev?.dur(name) ?? null,
   }
 }
 
@@ -58,4 +63,4 @@ export function play(name: string, animation: Animation, { reducedMotion = false
 }
 
 /** For tests: forget the cached query. */
-export function resetClockForTests(): void { manual = null; registry.clear(); if (typeof window !== 'undefined') delete window.__tinctAnim }
+export function resetClockForTests(): void { manual = null; installed = false; registry.clear(); if (typeof window !== 'undefined') delete window.__tinctAnim }

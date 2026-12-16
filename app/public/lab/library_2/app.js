@@ -485,6 +485,11 @@ function stopReaderWarm(){readerWarmStop?.abort();}
 // The library's scene stands still while the reader takes over: its frames would only take the main thread from the tap.
 let sceneHeld=false;
 function holdScene(held){sceneHeld=held;if(held){cancelAnimationFrame(ambientFrame);ambientFrame=0;for(const video of document.querySelectorAll('#hero video'))try{video.pause();}catch{}}else refreshAmbient();}
+// The phone and an upright iPad (leather book step 6, PROPOSAL.md § 4; the reader's opening draws it:
+// newReader/opening/phoneOpening.ts): the book always lifts from its card, whatever its cover's ground, so the card is
+// handed over on its own; the card gives under the finger (scale .97, 380-560 ms of the reference, ease out).
+const newOpeningPhone=W=>!(W>=900&&!matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches);
+function phoneOpeningTap(canvas){if(reduced.matches)return;try{canvas.animate([{transform:'scale(1)',easing:'cubic-bezier(.22,.8,.24,1)'},{transform:'scale(.97)',offset:.5,easing:'cubic-bezier(.22,.8,.24,1)'},{transform:'scale(1)'}],{duration:180,easing:'linear',composite:'add'});}catch{}}
 async function openNewReaderBook(book,canvas){
  if(newOpening||leaving)return;newOpening={};leaving=true;
  // The tap has the connection: the reader's warm-up stops sending (its covers are dropped).
@@ -502,12 +507,16 @@ async function openNewReaderBook(book,canvas){
  if(!first||!canvas||eink){document.body.classList.add('leaving');location.assign(href);return;}
  holdScene(true);
  const W=innerWidth,H=innerHeight,source=rectOf(canvas),theme=newOpeningTheme();
- const vt=typeof window.PageSwapEvent==='function'&&!!window.CSS?.supports?.('view-transition-name: a');
+ // The phone's opening (step 6) draws its book in a layer of its own over the library's held picture. WebKit (every iPhone
+ // browser) did not draw that layer while the transition held the picture (Playwright WebKit, 16 Dec 2026): there the
+ // library dims to the paper itself and the book lifts over the paper.
+ const vt=typeof window.PageSwapEvent==='function'&&!!window.CSS?.supports?.('view-transition-name: a')&&!(newOpeningPhone(W)&&!navigator.userAgentData);
  // The cover's own ground (the colour its design sits on), or none when the art runs to the edges: then the reader
  // settles the open book in (c) rather than crop the art.
  const ground=coverGround(textures.get(book.id));
- const record={v:1,bookId:book.id,cover:coverSource(book,COVER_OPEN_PX).src,ground,theme,rect:source,at:Date.now(),vw:W,vh:H,motion:ground?'cover':'settle',vt};
+ const record={v:1,bookId:book.id,cover:coverSource(book,COVER_OPEN_PX).src,ground,theme,rect:source,at:Date.now(),vw:W,vh:H,motion:ground||newOpeningPhone(W)?'cover':'settle',vt};
  try{sessionStorage.setItem('tinct:opening',JSON.stringify(record));}catch{}
+ if(newOpeningPhone(W))phoneOpeningTap(canvas);
  const undo=[];
  addEventListener('pageshow',event=>{if(!event.persisted)return;for(const fn of undo)fn();canvas.style.visibility='';canvas.style.viewTransitionName='';try{sessionStorage.removeItem('tinct:opening');}catch{}holdScene(false);document.body.classList.remove('leaving');done();},{once:true});
  if(vt){
