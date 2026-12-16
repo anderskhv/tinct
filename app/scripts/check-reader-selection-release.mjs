@@ -6,6 +6,13 @@ import { createServer } from 'node:http'
 import { enforceReaderBundle } from './lib/readerParityAssertions.mjs'
 import { chromium, webkit } from '@playwright/test'
 import { markInternal } from './lib/internalTraffic.cjs'
+import readerMode from './lib/readerMode.cjs'
+// Old or new reader (lib/readerMode.cjs): the same drags and marks, each reader's own bar (the new reader's
+// nr-selection-bar: highlight, its colours, More › Copy).
+const NEW_READER = readerMode.newReaderChecks()
+const BAR = NEW_READER ? '[data-testid="nr-selection-bar"]' : '[data-testid="lab-desk-bar"]'
+const HIGHLIGHT = NEW_READER ? 'nr-selection-highlight' : 'lab-dbar-highlight'
+const COLOR = NEW_READER ? 'nr-selection-color-' : 'lab-dbar-color-'
 const dist = path.resolve(process.env.TINCT_DIST || 'dist')
 const server = createServer(async (req, res) => {
   const url = new URL(req.url || '/', 'http://127.0.0.1')
@@ -132,7 +139,7 @@ try {
         const before = await selected(), beforePaint = await paint()
         await page.screenshot({path:`${output}/${engineName}-${wrapped?'wrapped':'normal'}-${grouped ? 'grouped' : 'clean'}-${direction}-${includeBoth ? 'both' : 'before-both'}-during.png`})
         await page.mouse.up()
-        await page.getByTestId('lab-desk-bar').waitFor()
+        await page.locator(BAR).first().waitFor()
         const after = await selected(), afterPaint = await paint()
         const result = { engine:engineName,grouped,direction,includeBoth,wrapped,expected,before,after,beforePaint,afterPaint,firstPoint,lastPoint }
         results.push(result)
@@ -145,7 +152,7 @@ try {
           assert.deepEqual(afterPaint,beforePaint,'CSS highlight ranges and ink underlays retain their bounds on release')
           const applyAndInspect = async () => {
             const original = await page.evaluate(()=>JSON.parse(localStorage.getItem('tinct-lab-highlights') || '[]'))
-            await page.getByTestId('lab-dbar-highlight').click()
+            await page.getByTestId(HIGHLIGHT).first().click()
             await page.waitForFunction(count=>JSON.parse(localStorage.getItem('tinct-lab-highlights') || '[]').length===count,original.length+1)
             const marks=await page.evaluate(()=>JSON.parse(localStorage.getItem('tinct-lab-highlights')))
             const mark=marks.find(mark=>!original.some(saved=>saved.id===mark.id))
@@ -162,23 +169,40 @@ try {
             const selectedBoxes=source.slice(start,end+1).map(word=>word.rect)
             const fills=keptPaint.underlays.filter(ink=>selectedBoxes.some(box=>ink.box.left<=box.x+box.width/2&&ink.box.right>=box.x+box.width/2&&ink.box.top<=box.y+box.height/2&&ink.box.bottom>=box.y+box.height/2))
             // A saved highlight is a careful-hand stroke in the rose ink on paper (1 Dec 2026), a flat rose fill on e-ink.
-            const roseInk='rgb(255,70,165)' // CARE_INKS.rose in src/lab/careHighlight.ts
+            // The new reader draws it in the theme's own rose (--nr-hl-rose, newReader/marking/inks.ts markerInk).
+            const roseInk=NEW_READER
+              ? await page.evaluate(()=>{const m=/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/.exec(getComputedStyle(document.querySelector('.lab[data-new-reader="1"]')).getPropertyValue('--nr-hl-rose'));return m?`rgb(${Math.round(m[1])},${Math.round(m[2])},${Math.round(m[3])})`:null})
+              : 'rgb(255,70,165)' // CARE_INKS.rose in src/lab/careHighlight.ts
             assert(fills.length>0&&fills.every(ink=>ink.background===rose||ink.ink===roseInk),'continuous highlight ink under selected words uses actual rose colour')
             await page.screenshot({path:`${output}/${engineName}-${wrapped?'wrapped':'normal'}-${grouped?'grouped':'clean'}-first-highlight-rose.png`})
-            assert.equal(await page.locator('[data-testid^="lab-dbar-color-"]').count(),0,'first highlight click does not open palette')
-            await page.getByTestId('lab-dbar-highlight').click()
-            await page.getByTestId('lab-dbar-color-rose').waitFor()
+            if (NEW_READER) {
+              // Rule 11.4: the highlighter highlights at once in the colour last used, and the bar then shows the five
+              // dots. Nothing else is created.
+              await page.getByTestId(COLOR + 'rose').first().waitFor()
+              assert.equal(await page.locator(`[data-testid^="${COLOR}"]:visible`).count(),5,'a saved highlight\'s bar shows the five colours')
+              await page.waitForTimeout(300)
+              assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('tinct-lab-highlights')).length),marks.length,'showing the colours does not create another highlight')
+            } else {
+            assert.equal(await page.locator(`[data-testid^="${COLOR}"]:visible`).count(),0,'first highlight click does not open palette')
+            await page.getByTestId(HIGHLIGHT).first().click()
+            await page.getByTestId(COLOR + 'rose').first().waitFor()
             assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('tinct-lab-highlights')).length),marks.length,'opening palette does not create another highlight')
+            }
           }
           if (!grouped&&includeBoth&&direction==='forward') await applyAndInspect()
           if (grouped) {
-            await page.getByTestId('lab-dbar-more').click()
-            await page.getByTestId('lab-dmore-copy').click()
+            if (NEW_READER) {
+              await page.getByTestId('nr-selection-more').click()
+              await page.locator('[data-testid="nr-more-row"][data-row="copy"]').first().click()
+            } else {
+              await page.getByTestId('lab-dbar-more').click()
+              await page.getByTestId('lab-dmore-copy').click()
+            }
             const copied=await page.evaluate(()=>window.__selectionCopied)
             assert.equal(copied?.replace(/\s+/g,' ').trim(),expected.map(word=>word.text).join(' ').replace(/\s+/g,' ').trim(),'fresh drag Copy retains exact selected text inside a wider grouped highlight')
             if (!includeBoth&&direction==='forward') {
               await page.mouse.move(firstPoint.x,firstPoint.y);await page.mouse.down();await page.mouse.move(lastPoint.x,lastPoint.y,{steps:18});await page.mouse.up()
-              await page.getByTestId('lab-desk-bar').waitFor()
+              await page.locator(BAR).first().waitFor()
               await applyAndInspect()
             }
           }

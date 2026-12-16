@@ -15,6 +15,13 @@
 // TINT_SHOTS=<dir> writes a screenshot per state.
 import { chromium, webkit } from '@playwright/test'
 import { markInternal } from './lib/internalTraffic.cjs'
+import readerMode from './lib/readerMode.cjs'
+
+// Old or new reader (lib/readerMode.cjs): the same measurement at every state, each reader through its own steps.
+// The new reader paints marks and the selection's first pass as drawn strokes or fills (.lab-highlight-stroke,
+// .lab-highlight-fill; useTextRangeHighlights.ts) and a passage being asked about as its words' wash (is-card-passage),
+// and an answer's card closes into its number in the margin and reopens from it (F103).
+const NEW_READER = readerMode.newReaderChecks()
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -90,20 +97,24 @@ function compare(before, after) {
 }
 
 /** Painted tint: custom-highlight ranges (and their fill layers), or the fallback's backgrounds. */
-const painted = page => page.evaluate(host => {
+const painted = page => page.evaluate(([host, newReader]) => {
   let ranges = 0
   CSS.highlights?.forEach(highlight => { ranges += highlight.size })
+  if (newReader) {
+    const strokes = document.querySelectorAll(`${host} .lab-highlight-stroke, ${host} .lab-highlight-fill, ${host} .lab-hearing-word.is-card-passage`).length
+    return { ranges, fills: strokes, words: strokes || ranges }
+  }
   const fills = document.querySelectorAll(`${host} .lab-highlight-fill`).length
   const words = document.querySelectorAll(`${host} .lab-hearing-word.is-selecting, ${host} .lab-hearing-word[class*="is-hl-"]`).length
   return { ranges, fills, words }
-}, HOST)
+}, [HOST, NEW_READER])
 
 const settle = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
 
 async function visibleWords(page) {
   return page.evaluate(host => {
     const frame = document.querySelector(host).getBoundingClientRect()
-    const header = document.querySelector('.lab-header')?.getBoundingClientRect()
+    const header = document.querySelector('.lab-header, [data-testid="nr-header"]')?.getBoundingClientRect()
     return [...document.querySelectorAll(`${host} [data-testid="lab-word"]`)].flatMap(node => {
       const rect = node.getBoundingClientRect()
       return rect.width && rect.top >= Math.max(frame.top, header?.bottom ?? 0) + 8 && rect.bottom <= frame.bottom - 24
@@ -119,7 +130,7 @@ async function drag(page, from, to, during) {
   await settle(page)
   if (during) await during()
   await page.mouse.up()
-  await page.getByTestId('lab-desk-bar').waitFor({ timeout: 5000 })
+  await page.locator(NEW_READER ? '[data-testid="nr-selection-bar"]:visible' : '[data-testid="lab-desk-bar"]').first().waitFor({ timeout: 5000 })
   await settle(page)
 }
 
@@ -160,7 +171,9 @@ async function runCase(browserType, engine, testCase) {
     await page.evaluate(() => document.fonts.ready)
     await page.waitForFunction(() => !document.querySelector('.lab')?.dataset.readingScroll)
     await page.waitForTimeout(1200)
-    const style = await page.evaluate(host => { const line = document.querySelector(`${host} .lab-hearing-line`); const css = getComputedStyle(line); return { align: css.textAlign, hyphens: css.hyphens } }, HOST)
+    // The new reader scrolls the whole book, so the window can begin with a letter's address and dateline (set flush
+    // left): measure its first full prose line.
+    const style = await page.evaluate(([host, newReader]) => { const lines = [...document.querySelectorAll(`${host} .lab-hearing-line`)]; const line = newReader ? lines.find(l => l.querySelectorAll('[data-testid="lab-word"]').length > 12) : lines[0]; const css = getComputedStyle(line); return { align: css.textAlign, hyphens: css.hyphens } }, [HOST, NEW_READER])
     assert.equal(style.align, 'justify', 'the reading paragraphs are justified')
     assert.equal(style.hyphens, 'auto', 'the reading paragraphs are hyphenated')
     const base = await layout(page)
@@ -173,13 +186,40 @@ async function runCase(browserType, engine, testCase) {
       states.push({ state, moved: moved.length, paint })
       const rewrapped = moved.filter(item => item.before.length !== item.after.length || item.before.some((box, i) => box[0] !== item.after[i][0]))
       assert.deepEqual(moved.slice(0, 4), [], `${state}: ${moved.length} word(s) moved, ${rewrapped.length} onto another line, in ${new Set(moved.map(item => item.paragraph)).size} paragraph(s)`)
-      if (expectPaint) assert(paint.words > 0 && (paint.ranges > 0 || !(await page.evaluate(() => !!CSS.highlights))), `${state}: the tint is painted ${JSON.stringify(paint)}`)
+      if (expectPaint) assert(paint.words > 0 && (NEW_READER || paint.ranges > 0 || !(await page.evaluate(() => !!CSS.highlights))), `${state}: the tint is painted ${JSON.stringify(paint)}`)
     }
     const words = await visibleWords(page)
     assert(words.length > 60, `enough visible words to select: ${words.length}`)
     // The reported move: a passage dragged from its end back to the start of a paragraph, then asked about.
     await drag(page, words.at(-1), words[0], () => check('dragging'))
     await check('selected')
+    if (NEW_READER) {
+      await page.getByTestId('nr-selection-ask').click()
+      const field = page.locator('textarea[data-testid="nr-card-input"]:visible').first()
+      await field.waitFor()
+      await page.keyboard.type('Why?')
+      await check('typing-ask')
+      await field.press('Enter')
+      await page.locator('[data-testid="nr-card"]:visible').getByText('A local answer about this passage.').first().waitFor()
+      await check('answered', false)
+      // Closing the card moves no word. (Its number beside the passage and reopening from it are the new reader's own
+      // check, check-new-reader-ask-margin.mjs, F103.)
+      await page.locator('[data-testid="nr-card"]:visible [data-testid="nr-card-close"]').first().click()
+      await check('card-closed', false)
+      await page.keyboard.press('Escape')
+      await page.keyboard.press('Escape')
+      const again = await visibleWords(page)
+      await drag(page, again[3], again.at(-4))
+      await page.getByTestId('nr-selection-highlight').click()
+      await check('highlight-applied')
+      if (testCase.book !== 'own') {
+        await page.keyboard.press('Escape')
+        await page.waitForFunction(host => document.querySelectorAll(`${host} .lab-highlight-stroke, ${host} .lab-highlight-fill`).length > 0, HOST)
+        await check('saved-highlight')
+      }
+      assert.deepEqual(errors, [], 'no page errors')
+      return { engine, case: testCase.name, states }
+    }
     await page.keyboard.type('Why?')
     await page.getByTestId('lab-dbar-ask-field').waitFor()
     await check('typing-ask')

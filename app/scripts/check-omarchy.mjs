@@ -5,6 +5,11 @@ import assert from 'node:assert/strict'
 import os from 'node:os'
 import { spawn } from 'node:child_process'
 import { markInternal } from './lib/internalTraffic.cjs'
+import readerMode from './lib/readerMode.cjs'
+
+// Old or new reader (lib/readerMode.cjs). With the new reader's switch on the library has no librarian at all
+// (DESIGN-RULES.md § 14, owner ruling 11 Dec 2026): its Chat assertions become "no librarian".
+const NEW_READER = readerMode.newReaderChecks()
 
 const live=process.env.TINCT_DESKTOP_LIVE==='1', origin=(process.env.TINCT_ORIGIN||'https://tinct.app').replace(/\/+$/,''), output='artifacts/omarchy'
 await fs.mkdir(output,{recursive:true})
@@ -118,7 +123,12 @@ for(const engine of [chromium,webkit]) {
     await page.keyboard.press('Escape')
     await page.locator('#header').click({position:{x:5,y:5}})
     await page.keyboard.press('c')
-    await page.locator('#librarian-live .library-chat-form').waitFor()
+    if(NEW_READER){
+      // § 14: no librarian orb, panel, chat or command with the new reader's switch on.
+      await page.waitForTimeout(800)
+      assert.equal(await page.locator('#librarian-live .library-chat-form').isVisible().catch(()=>false),false,'no librarian chat (DESIGN-RULES.md § 14)')
+      assert.equal(await page.locator('#librarian-panel').isVisible().catch(()=>false),false,'no librarian panel (DESIGN-RULES.md § 14)')
+    }else await page.locator('#librarian-live .library-chat-form').waitFor()
     assert.equal(requests.filter(x=>/chat$/.test(x)).length,0,'opening chat does not send a message')
     await page.keyboard.press('Escape')
     await shot('library-persia')
@@ -168,7 +178,9 @@ for(const engine of [chromium,webkit]) {
     await page.keyboard.press('Escape')
     assert.equal(await first(),paragraph,'chat return preserves reading position')
     await page.keyboard.press('s')
-    await page.getByTestId('lab-v2-sheet').waitFor()
+    // The new reader draws settings as its own panel (newReader/panels), the old reader as lab-v2-sheet.
+    if(NEW_READER)await page.waitForFunction(()=>document.querySelector('[data-testid="lab-root"]')?.dataset.superSheet!=='closed'||[...document.querySelectorAll('[data-testid="nr-panel"]')].some(n=>n.getClientRects().length))
+    else await page.getByTestId('lab-v2-sheet').waitFor()
     await page.keyboard.press('Space')
     assert.equal(await first(),paragraph,'Space in settings never turns the page')
     await page.keyboard.press('Escape')

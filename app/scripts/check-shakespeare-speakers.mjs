@@ -4,6 +4,11 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { registerShakespeareSpeakers, verseSpeakerEnd } from '../src/lab/labVerseLines.ts'
 import { markInternal } from './lib/internalTraffic.cjs'
+import readerMode from './lib/readerMode.cjs'
+import nrUi from './lib/newReaderUi.cjs'
+
+// Old or new reader (lib/readerMode.cjs): the same scenarios, each reader through its own controls.
+const NEW_READER = readerMode.newReaderChecks()
 const live = process.env.SHAKESPEARE_LIVE === '1'
 const expectedBundle = process.env.TINCT_EXPECTED_BUNDLE || ''
 const origin = 'https://tinct.app', output = 'artifacts/shakespeare-speakers'
@@ -92,7 +97,19 @@ for (const [engine, browserType] of Object.entries({ chromium, webkit })) {
           text:paragraphs[4].split(/\s+/).slice(1,4).join(' '),color:'sage',note:'Retain this note',kept:true,
         } : null
         await boot(page, {...scenario,highlight})
-        if (scenario.compare) {
+        if (scenario.compare && NEW_READER) {
+          // New reader: the phone reads the other edition as the Main version (no Compare on the phone); the desktop
+          // opens Compare from Aa ("Show compare" is removed, DESIGN-RULES.md § 14).
+          if (scenario.phone) {
+            assert.equal((await nrUi.phoneEditionOffer(page)).compare, 0, 'The phone offers no Compare')
+            await nrUi.chooseMainEdition(page, visibleEdition)
+          } else await nrUi.openCompare(page)
+          await page.waitForFunction(({edition, phone}) => {
+            const root=document.querySelector('[data-testid="lab-root"]')
+            return (phone || root?.dataset.compareActive==='true') && root?.dataset.readerEdition===edition
+          }, {edition: visibleEdition, phone: !!scenario.phone})
+          await page.waitForTimeout(800)
+        } else if (scenario.compare) {
           await page.getByTestId('lab-super').click()
           await page.getByTestId('lab-super-menu').waitFor()
           await page.getByTestId('lab-super-row-editions').click()

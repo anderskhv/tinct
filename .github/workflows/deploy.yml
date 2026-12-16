@@ -228,6 +228,8 @@ jobs:
       previous_version: ${{ steps.previous.outputs.version_id }}
       version_id: ${{ steps.deploy.outputs.version_id || steps.upload.outputs.version_id }}
       groups: ${{ steps.handoff.outputs.groups }}
+      # 'true' when release/new-reader-rollout.json is "released": the new reader is the default and its groups run.
+      new_reader: ${{ steps.handoff.outputs.new_reader }}
       release_phase: ${{ steps.release-phase.outputs.phase }}
       accepted_reader: ${{ steps.accepted.outputs.version_id }}
     steps:
@@ -471,10 +473,16 @@ jobs:
           echo "origin=$TINCT_ORIGIN" >> "$GITHUB_OUTPUT"
           # Direct: production is already live, so every group runs now. Staged: only the pre-promote groups.
           if [ "$STAGED" = true ]; then
-            echo 'groups=["reader-panels","page-layout","layout-and-source","publication","audio-smoke"]' >> "$GITHUB_OUTPUT"
+            groups='["reader-panels","page-layout","layout-and-source","publication","audio-smoke"]'
           else
-            echo 'groups=["reader-panels","page-layout","layout-and-source","publication","audio-smoke","library","production"]' >> "$GITHUB_OUTPUT"
+            groups='["reader-panels","page-layout","layout-and-source","publication","audio-smoke","library","production"]'
           fi
+          # The new reader's own group runs only once it is every reader's default (release/new-reader-rollout.json
+          # "released", the R1 switch; SWITCH-OVER-PLAN-2026-12-16.md § 3). While it is "dark" nothing changes here.
+          new_reader=$(node -p "require('./release/new-reader-rollout.json').phase === 'released'")
+          if [ "$new_reader" = true ]; then groups="${groups%]},\"new-reader\",\"new-reader-ui\"]"; fi
+          echo "groups=$groups" >> "$GITHUB_OUTPUT"
+          echo "new_reader=$new_reader" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: deployed-dist
@@ -654,6 +662,87 @@ jobs:
           bash scripts/retry-once.sh node scripts/check-reader-selection-release.mjs
           bash scripts/retry-once.sh node scripts/check-reader-mobile-chat-cards.mjs
           bash scripts/retry-once.sh env PDF_SOURCE_PARITY=1 node scripts/check-shared-reader-pdf-original.mjs
+
+      # -- new-reader and new-reader-ui: the new reader's own checks, only once it is the default (release/
+      # new-reader-rollout.json "released"; SWITCH-OVER-PLAN-2026-12-16.md § 2), in two groups side by side: the place,
+      # turns, editions, own books, the opening and production; then selection, cards, panels, audio, free mode, phone. The deployed build in dist/ with every /api/ route and other
+      # host stubbed (no paid call), or production with the paid routes stubbed where a check takes TINCT_ORIGIN.
+      # The state page server (scripts/reader-states/serve.mjs) serves the same dist/ for the checks that use it.
+      - name: Start the state page on the deployed build
+        if: ${{ matrix.group == 'new-reader' || matrix.group == 'new-reader-ui' }}
+        run: |
+          node scripts/reader-states/serve.mjs --dist dist --port 3210 > /tmp/serve-3210.log 2>&1 &
+          for i in $(seq 1 50); do curl -sf -o /dev/null http://127.0.0.1:3210/reader && break; sleep 0.2; done
+      - name: New reader keeps the place (old and new share it; edition change, Compare, panes, chat and Talk)
+        if: ${{ !cancelled() && matrix.group == 'new-reader' }}
+        env:
+          TINCT_ORIGIN: ''
+        run: |
+          bash scripts/retry-once.sh node scripts/check-new-reader-place.mjs
+          bash scripts/retry-once.sh node scripts/check-new-reader-place-s7.mjs
+          bash scripts/retry-once.sh node scripts/check-new-reader-place-s7b.mjs
+          bash scripts/retry-once.sh node scripts/check-new-reader-chat-talk-place.mjs
+      - name: New reader page turns (chapter turn on the spread, exact phone pages, the phone's slide)
+        if: ${{ !cancelled() && matrix.group == 'new-reader' }}
+        env:
+          TINCT_ORIGIN: ''
+        run: |
+          bash scripts/retry-once.sh node scripts/check-new-reader-chapter-turn.mjs
+          bash scripts/retry-once.sh node scripts/check-new-reader-exact-turns.mjs
+          bash scripts/retry-once.sh node scripts/check-new-reader-phone-turn.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/phone-turn
+      - name: New reader editions and Compare (place and marks across editions; the compare flow)
+        if: ${{ !cancelled() && matrix.group == 'new-reader' }}
+        env:
+          TINCT_ORIGIN: ''
+        run: |
+          bash scripts/retry-once.sh node scripts/check-new-reader-edition-place-marks.mjs
+          bash scripts/retry-once.sh node scripts/check-new-reader-compare-flow.mjs
+      - name: New reader own books and PDF (default layouts, own PDF in the margin reader; the own book's primer)
+        if: ${{ !cancelled() && matrix.group == 'new-reader' }}
+        env:
+          TINCT_ORIGIN: ''
+        run: |
+          bash scripts/retry-once.sh node scripts/check-new-reader-default-layouts.mjs --base http://127.0.0.1:3210
+          bash scripts/retry-once.sh node scripts/check-new-reader-own-book-primer.mjs
+      - name: New reader opening from the library (rule 15.1, the library's Read and Continue into the reader)
+        if: ${{ !cancelled() && matrix.group == 'new-reader' }}
+        env:
+          TINCT_ORIGIN: ''
+        run: bash scripts/retry-once.sh node scripts/check-new-reader-opening.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/opening
+      - name: New reader selection, marks and margin cards (marking; Ask in the margin; one AI request; the margin's cards)
+        if: ${{ !cancelled() && matrix.group == 'new-reader-ui' }}
+        env:
+          TINCT_ORIGIN: ''
+        run: |
+          bash scripts/retry-once.sh node scripts/check-new-reader-marking.mjs
+          bash scripts/retry-once.sh node scripts/check-new-reader-ask-margin.mjs
+          bash scripts/retry-once.sh node scripts/check-new-reader-ai-one-request.mjs
+          bash scripts/retry-once.sh node scripts/check-new-reader-margin-cards.mjs
+      - name: New reader panels and audio (every panel's shell; listening keeps the place, the ribbon, speed)
+        if: ${{ !cancelled() && matrix.group == 'new-reader-ui' }}
+        env:
+          TINCT_ORIGIN: ''
+          TINCT_PHONE_CHROMIUM: '1'
+        run: |
+          bash scripts/retry-once.sh node scripts/check-new-reader-panels.mjs
+          bash scripts/retry-once.sh node scripts/check-new-reader-audio.mjs
+      - name: New reader free mode (the t menu, the place kept)
+        if: ${{ !cancelled() && matrix.group == 'new-reader-ui' }}
+        run: bash scripts/retry-once.sh node scripts/check-free-mode-t-menu.mjs
+      - name: New reader on the phone (last lines, header, second round)
+        if: ${{ !cancelled() && matrix.group == 'new-reader-ui' }}
+        env:
+          TINCT_ORIGIN: ''
+          TINCT_PHONE_CHROMIUM: '1'
+        run: |
+          bash scripts/retry-once.sh node scripts/check-new-reader-phone-lastline.mjs
+          bash scripts/retry-once.sh node scripts/check-new-reader-phone-header.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/phone-header
+          bash scripts/retry-once.sh node scripts/check-new-reader-phone-round2.mjs
+      - name: New reader loads on production, desktop and phone (RELEASE.md § 4 R5)
+        if: ${{ !cancelled() && matrix.group == 'new-reader' }}
+        env:
+          TINCT_EXPECTED_BUNDLE: ${{ needs.deploy.outputs.bundle }}
+        run: bash scripts/retry-once.sh node scripts/check-new-reader-production.mjs --r5-only
 
       # -- production and library: what only production can prove (direct mode only here; staged: production-checks)
       - name: Smoke test production

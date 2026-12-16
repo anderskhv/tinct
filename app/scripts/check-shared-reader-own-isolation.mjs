@@ -7,6 +7,10 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { chromium, webkit } from '@playwright/test'
 import { markInternal } from './lib/internalTraffic.cjs'
+import readerMode from './lib/readerMode.cjs'
+
+// Old or new reader (lib/readerMode.cjs): the same isolation and place cases, each reader through its own controls.
+const NEW_READER = readerMode.newReaderChecks()
 import { zip } from '../../addbooks/web/test/make-epub.mjs'
 
 const dist = path.resolve(process.env.SHARED_ISOLATION_DIST || 'dist')
@@ -106,6 +110,28 @@ async function privateEpubLayouts(page, engine) {
     assert.deepEqual(await root.evaluate(node => ({ chapter: node.dataset.chapter, place: node.dataset.place })), source,
       `${engine}: ${layout} keeps the same private EPUB source position`)
   }
+  if (NEW_READER) {
+    // New reader: Aa offers Two-page and Margin (no Compare for one edition); each keeps the same source word.
+    const aa = page.getByTestId('nr-header-aa').first()
+    const option = layout => page.locator(`[data-testid="nr-option"][data-option="${layout}"]`).first()
+    const layoutIs = value => page.waitForFunction(v => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-layout') === v, value, { timeout: 30000 })
+    await page.mouse.move(1300, 20)
+    await aa.waitFor({ state: 'visible' })
+    await aa.click()
+    await option('two-page').waitFor()
+    assert.equal(await page.locator('[data-testid="nr-option"][data-option="compare"]').count(), 0, `${engine}: a single-edition private EPUB has no Compare layout`)
+    await option('two-page').click()
+    await layoutIs('spread')
+    await page.keyboard.press('Escape')
+    await readable('Two-page')
+    await page.mouse.move(1300, 20)
+    await aa.click()
+    await option('margin').click()
+    await layoutIs('margin')
+    await page.keyboard.press('Escape')
+    await readable('Margin')
+    return
+  }
   const aa = page.getByTestId('lab-header-aa')
   await aa.waitFor({ state: 'visible' })
   await aa.click()
@@ -146,6 +172,11 @@ async function highlight(page) {
   assert(first && last)
   await page.mouse.move(first.x + first.width/2, first.y + first.height/2)
   await page.mouse.down(); await page.mouse.move(last.x + last.width/2, last.y + last.height/2, { steps: 8 }); await page.mouse.up()
+  if (NEW_READER) {
+    await page.getByTestId('nr-selection-bar').waitFor({ timeout: 10000 })
+    await page.getByTestId('nr-selection-highlight').click()
+    return
+  }
   await page.getByTestId('lab-desk-bar').waitFor({ timeout: 10000 })
   await page.getByTestId('lab-dbar-highlight').click()
 }

@@ -4,6 +4,11 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import { chromium } from '@playwright/test'
 import { markInternal } from './lib/internalTraffic.cjs'
+import readerMode from './lib/readerMode.cjs'
+
+// Old or new reader (lib/readerMode.cjs). The new reader's selection bar (nr-selection-bar), More (nr-more,
+// DESIGN-RULES.md 11.2) and cards (nr-card) carry the same contract; "Quiz me" in a book is removed (§ 14).
+const NEW_READER = readerMode.newReaderChecks()
 
 const origin = process.env.TINCT_ORIGIN || 'http://127.0.0.1:3001'
 const expectedBundle = process.env.TINCT_EXPECTED_BUNDLE || ''
@@ -62,10 +67,128 @@ async function select(page) {
   await page.mouse.down()
   await page.mouse.move(last.x + last.width / 2, last.y + last.height / 2, { steps: 12 })
   await page.mouse.up()
-  await page.locator('.selection-popup, [data-testid="lab-phone-bar"]').first().waitFor()
+  await page.locator(NEW_READER ? '[data-testid="nr-selection-bar"]' : '.selection-popup, [data-testid="lab-phone-bar"]').first().waitFor()
+}
+
+// WCAG contrast of the bar's text on its own surface (the new bar's colours are the theme's tokens, compared frame by
+// frame in verify's new-reader job; here: legible in every theme).
+const contrast = (a, b) => {
+  const lum = rgb => { const [r, g, b] = rgb.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map(v => v / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m)
+  return (x + 0.05) / (y + 0.05)
+}
+const barColours = bar => bar.evaluate(node => {
+  const button = node.querySelector('[data-testid="nr-selection-ask"]') || node
+  let surface = node, background = getComputedStyle(node).backgroundColor
+  while (surface && /rgba\(0, 0, 0, 0\)|transparent/.test(background)) { surface = surface.parentElement; background = surface ? getComputedStyle(surface).backgroundColor : 'rgb(255, 255, 255)' }
+  return [background, getComputedStyle(button).color]
+})
+
+async function newReaderMenu() {
+  for (const theme of ['light', 'book', 'dark']) {
+    const { context, page, chats, errors } = await open(theme)
+    try {
+      const passage = (await page.locator('[data-testid="lab-word"]:visible').evaluateAll(nodes => nodes.slice(5, 19).map(node => node.textContent.trim()))).filter(Boolean)
+      await select(page)
+      const bar = page.locator('[data-testid="nr-selection-bar"]:visible').first()
+      const [background, ink] = await barColours(bar)
+      assert(contrast(background, ink) >= 4.5, `${theme}: the bar's text is legible (${ink} on ${background})`)
+      await page.waitForTimeout(200)
+      await page.screenshot({ path: `${output}/nr-desktop-${theme}.png` })
+      // More by keyboard: its first row takes focus, the arrows move, Escape closes More and leaves the bar.
+      await page.getByTestId('nr-selection-more').click()
+      await page.getByTestId('nr-more').first().waitFor()
+      // More takes focus on its first row, as the old reader's did (NrMoreList.tsx means to; on 16 Dec 2026 it did not,
+      // by pointer or keyboard: an R1 blocker, SWITCH-OVER-PLAN-2026-12-16.md § 2).
+      await page.waitForFunction(() => document.activeElement?.getAttribute('role') === 'menuitem', null, { timeout: 5000 }).catch(async error => {
+        console.log('MORE_FOCUS', JSON.stringify(await page.evaluate(() => ({ active: document.activeElement?.outerHTML.slice(0, 200) }))))
+        throw new Error('More does not take focus on its first row', { cause: error })
+      })
+      await page.keyboard.press('ArrowDown')
+      assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('role')), 'menuitem')
+      assert.equal(await page.locator('[data-testid="nr-more-row"][data-row="quiz"]').count(), 0, 'no Quiz me in a book (DESIGN-RULES.md § 14)')
+      await page.keyboard.press('Escape')
+      assert.equal(await page.locator('[data-testid="nr-more"]:visible').count(), 0)
+      await page.waitForTimeout(200)
+      assert.equal(await page.locator('[data-testid="nr-selection-bar"]:visible').count(), 1, 'Escape in More keeps the selection bar')
+      // Ask composes in place: immediate typing keeps every character; Escape closes it; a sent question is one request
+      // carrying the passage, and it lands beside the passage (F103), never as a duplicate passage card.
+      await page.getByTestId('nr-selection-ask').click()
+      const field = page.locator('textarea[data-testid="nr-card-input"]:visible').first()
+      await field.waitFor()
+      await page.keyboard.type('Why does this happen?')
+      assert.equal(await field.inputValue(), 'Why does this happen?', 'immediate typing retains every character')
+      await page.screenshot({ path: `${output}/nr-desktop-${theme}-ask.png` })
+      await page.keyboard.press('Escape')
+      await field.waitFor({ state: 'hidden' })
+      await page.keyboard.press('Escape')
+      await select(page)
+      await page.getByTestId('nr-selection-ask').click()
+      await field.fill('Why does this happen?')
+      const questionResponse = page.waitForResponse(response => /\/api\/(?:lab-chat|chat)$/.test(new URL(response.url()).pathname) && (response.request().postData() || '').includes('Why does this happen?'))
+      await field.press('Enter')
+      await questionResponse
+      await page.waitForTimeout(500)
+      const questionRequests = chats.filter(body => JSON.stringify(body).includes('Why does this happen?'))
+      assert.equal(questionRequests.length, 1, 'Ask sends one question request')
+      const sent = JSON.stringify(questionRequests[0])
+      for (const word of passage.slice(0, 4)) assert(sent.includes(word.replace(/[^\p{L}\p{N}'’-]/gu, '')), `Ask carries selected word ${word}`)
+      assert.equal(await page.locator('[data-testid="nr-card"][data-kind="ask"]:visible').count() <= 1, true, 'one Ask card')
+      assert.deepEqual(errors, [])
+    } finally { await context.close() }
+  }
+  // The route's initial desktop hint must not freeze phone selection routing.
+  {
+    const { context, page, errors } = await open('light')
+    try {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.waitForFunction(() => document.querySelector('.lab')?.getAttribute('data-nr-layout') === 'phone', null, { timeout: 15000 })
+      await select(page)
+      await page.keyboard.press('Escape')
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.waitForFunction(() => document.querySelector('.lab')?.getAttribute('data-nr-layout') !== 'phone', null, { timeout: 15000 })
+      await page.waitForTimeout(600)
+      await select(page)
+      assert.deepEqual(errors, [])
+    } finally { await context.close() }
+  }
+  for (const theme of ['light', 'book', 'dark', 'eink']) {
+    const { context, page, errors } = await open(theme === 'eink' ? 'light' : theme, true)
+    try {
+      if (theme === 'eink') await page.evaluate(() => { document.documentElement.dataset.eink = 'true' })
+      await select(page)
+      const bar = page.locator('[data-testid="nr-selection-bar"]:visible').first()
+      const [background, ink] = await barColours(bar)
+      assert(contrast(background, ink) >= 4.5, `phone ${theme}: the bar's text is legible (${ink} on ${background})`)
+      for (const id of ['ask', 'explain', 'simplify', 'more', 'highlight', 'note']) assert.equal(await bar.getByTestId(`nr-selection-${id}`).count(), 1, `phone ${theme}: ${id}`)
+      const barBox = await bar.boundingBox()
+      assert(barBox && barBox.x >= 0 && barBox.x + barBox.width <= 390, 'phone selection controls fit the viewport')
+      await page.getByTestId('nr-selection-more').click()
+      await page.getByTestId('nr-more').first().waitFor()
+      const rows = await page.locator('[data-testid="nr-more-row"]:visible').evaluateAll(nodes => nodes.map(node => node.dataset.row))
+      // Rule 11.2: one fixed list; Define is left out for more than one word, Show page for anything but an own PDF;
+      // "Quiz me" is not in it (§ 14).
+      assert.deepEqual(rows, ['evaluate', 'counterpoint', 'copy', 'share-image'], `phone ${theme}: More rows ${JSON.stringify(rows)}`)
+      await page.waitForTimeout(200)
+      await page.screenshot({ path: `${output}/nr-phone-${theme}.png` })
+      await page.keyboard.press('Escape')
+      await page.getByTestId('nr-selection-explain').click()
+      const answer = page.locator('[data-testid="nr-card"] [data-testid="nr-card-answer"]').first()
+      await answer.waitFor()
+      await page.waitForFunction(() => /local fixture answer/i.test(document.querySelector('[data-testid="nr-card"] [data-testid="nr-card-answer"]')?.textContent || ''), null, { timeout: 15000 })
+      assert.equal(await page.locator('[data-testid="nr-card"]:visible').count(), 1, 'Explain opens one card')
+      const cardBox = await page.locator('[data-testid="nr-card"]:visible').first().boundingBox()
+      assert(cardBox && cardBox.x >= 0 && cardBox.x + cardBox.width <= 391 && cardBox.y + cardBox.height <= 845, 'answer card stays on screen')
+      await page.screenshot({ path: `${output}/nr-phone-${theme}-explain.png` })
+      assert.deepEqual(errors, [])
+    } finally { await context.close() }
+  }
+  console.log(`Shared reader menu browser check passed (new reader): three desktop themes, More keyboard, Ask typing and one request, phone bar and More in four looks, Explain card. Screenshots: ${output}`)
 }
 
 try {
+  if (NEW_READER) await newReaderMenu()
+  else {
   for (const [theme, colors] of Object.entries({ light: ['rgb(37, 37, 37)', 'rgb(244, 242, 237)'], book: ['rgb(56, 42, 32)', 'rgb(242, 229, 206)'], dark: ['rgb(54, 52, 49)', 'rgb(243, 238, 229)'] })) {
     const { context, page, chats, errors } = await open(theme)
     try {
@@ -176,4 +299,5 @@ try {
     } finally { await context.close() }
   }
   console.log(`Shared reader menu browser check passed: three desktop themes, Ask/Escape/submit/context, More keyboard, contained Quiz cards, four phone looks. Screenshots: ${output}`)
+  }
 } finally { await browser.close() }

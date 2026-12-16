@@ -4,6 +4,10 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import assert from 'node:assert/strict'
 import { markInternal } from './lib/internalTraffic.cjs'
+import readerMode from './lib/readerMode.cjs'
+
+// Old or new reader (lib/readerMode.cjs): ▶ is the old reader's lab-v2-play, the new reader's header ▶ (nr-header-play).
+const NEW_READER = readerMode.newReaderChecks()
 
 const live = process.env.READER_LIVE === '1', origin = (process.env.TINCT_ORIGIN || 'https://tinct.app').replace(/\/+$/, '')
 const output = 'artifacts/book-transition'
@@ -81,7 +85,7 @@ for (const [engine, type] of [['chromium', chromium], ['webkit', webkit]]) {
    await page.evaluate(() => document.fonts.ready)
    if (live && process.env.TINCT_EXPECTED_BUNDLE) assert((await page.content()).includes(process.env.TINCT_EXPECTED_BUNDLE))
    assert.equal(calls.length, 0, 'Silent reading never prepares a cue')
-   await page.getByTestId('lab-v2-play').click()
+   await page.getByTestId(NEW_READER ? 'nr-header-play' : 'lab-v2-play').first().click()
    await page.waitForFunction(() => window.__played.length > 0)
    for (let i = 0; i < 80; i++) {
     if (await page.evaluate(() => window.__audio.src.includes('fixture=cue'))) break

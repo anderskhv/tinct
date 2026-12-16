@@ -4,6 +4,11 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { markInternal } from './lib/internalTraffic.cjs'
+import readerMode from './lib/readerMode.cjs'
+import nrUi from './lib/newReaderUi.cjs'
+
+// Old or new reader (lib/readerMode.cjs): the same scenarios, each reader through its own settings.
+const NEW_READER = readerMode.newReaderChecks()
 const live = process.env.SHAKESPEARE_LIVE === '1'
 const origin = (process.env.TINCT_ORIGIN || 'https://tinct.app').replace(/\/+$/, ''), output = 'artifacts/shakespeare-layout'
 await fs.mkdir(output, { recursive: true })
@@ -69,8 +74,8 @@ async function boot(page, scenario) {
   await page.waitForTimeout(800)
 }
 async function inspect(page, scenario) {
-  const state = await page.getByTestId('lab-root').evaluate(root => {
-    const visible = node => node.getBoundingClientRect().width > 0 && !node.closest('.lab-page-measure')
+  const state = await page.getByTestId('lab-root').evaluate((root, measure) => {
+    const visible = node => node.getBoundingClientRect().width > 0 && !node.closest(measure)
     const words = [...root.querySelectorAll('[data-testid="lab-word"]')].filter(visible)
     const lines = [...root.querySelectorAll('.lab-verse-line')].filter(visible)
     const speakers = [...root.querySelectorAll('.lab-verse-speaker')].filter(node => !node.closest('.lab-page-measure'))
@@ -87,9 +92,14 @@ async function inspect(page, scenario) {
       markers: markers.map(n => { const previous = [...n.parentElement.querySelectorAll('[data-testid="lab-word"]')].at(-1); const r = n.getBoundingClientRect(), p = previous?.getClientRects(); const last = p?.[p.length - 1]; return { attached: !last || (r.top < last.bottom && r.bottom > last.top), content: getComputedStyle(n, '::after').content, text: n.textContent } }),
       overflow: document.documentElement.scrollWidth > innerWidth + 1,
     }
-  })
-  assert.equal(state.layout, scenario.phone && scenario.layout === 'flowing' ? 'flowing' : 'verse')
-  assert.equal(state.align, scenario.explicit ? scenario.alignment : 'left')
+  // The new reader also lays text out in hidden measure layers of its own (not on screen).
+  }, NEW_READER ? '.lab-page-measure, .lab-native-page-measure, .lab-desktop-measure' : '.lab-page-measure')
+  // The old reader keeps a play's layout a phone setting; the new reader offers it on the desktop too (S7, F177), so a
+  // stored layout applies on every device.
+  assert.equal(state.layout, (scenario.phone || NEW_READER) && scenario.layout === 'flowing' ? 'flowing' : 'verse')
+  // A reader who never chose an alignment: the old reader sets a play flush left; the new reader justifies every
+  // layout on every device (DESIGN-RULES.md 2.4).
+  assert.equal(state.align, scenario.explicit ? scenario.alignment : NEW_READER ? 'justify' : 'left')
   assert(state.words.length > 0, 'reader paints indexed words')
   assert.equal(new Set(state.words.map(w => w.key)).size, state.words.length, 'word indices are unique')
   assert(!state.overflow, 'no horizontal overflow')
@@ -158,7 +168,30 @@ for (const [engine, browserType] of Object.entries({ chromium, webkit })) {
           }
         }
         // Use actual settings once to verify persistence and no font-triggered switching.
-        if (index === 0 || tablet || scenario.width === 1440) {
+        if ((index === 0 || tablet || scenario.width === 1440) && NEW_READER) {
+          // New reader: a play's layout is in Aa › Advanced settings (t › Appearance on the phone), on the phone and,
+          // since S7 (F177, LabApp `plays`), on the desktop too. The same choice persists over a reload.
+          await nrUi.closePanels(page)
+          if (scenario.phone) await nrUi.openTMenuRow(page, 'appearance')
+          else { await page.mouse.move(1300, 20); await page.getByTestId('nr-header-aa').first().click() }
+          await page.locator('[data-testid="nr-aa-row"][data-row="advanced"]').first().click()
+          const choice = page.locator('[data-testid="nr-setting-option"][data-option="flowing"]')
+          assert.equal(await choice.count(), 1, `a play's layout is offered (${scenario.phone ? 'phone' : 'desktop'})`)
+          if (scenario.phone) {
+            await choice.click()
+            if (['macbeth', 'as-you-like-it'].includes(scenario.book)) {
+              await page.evaluate(s => sessionStorage.setItem('tinct:lab-reader-handoff', JSON.stringify({
+                kind: 'open-reader', bookId: s.book, primaryEditionKey: 'original-en',
+                savedPlace: { bookId: s.book, chapterNumber: s.chapter, paragraphIndex: s.paragraph, wordIndex: 0, page: 0 },
+              })), scenario)
+            }
+            await page.reload()
+            await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.readerReady === 'true')
+            assert.equal(await page.getByTestId('lab-root').getAttribute('data-shakespeare-layout'), 'flowing')
+            const prefs = await page.evaluate(() => JSON.parse(localStorage.getItem('tinct-lab-prefs')))
+            assert.equal(prefs.phone.shakespeareLayout, 'flowing')
+          } else await nrUi.closePanels(page)
+        } else if (index === 0 || tablet || scenario.width === 1440) {
           await page.getByTestId('lab-super').click({ force: true })
           await page.getByTestId('lab-super-menu').waitFor()
           // A play's layout is Book settings' (22 Oct 2026), on the phone only.

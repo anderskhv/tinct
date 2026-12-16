@@ -3,6 +3,11 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import assert from 'node:assert/strict'
 import { markInternal } from './lib/internalTraffic.cjs'
+import readerMode from './lib/readerMode.cjs'
+
+// Old or new reader (lib/readerMode.cjs). In the new reader a tap selects the word and Define is in More
+// (DESIGN-RULES.md 11.2); its card has no heading and starts with the word (11.8).
+const NEW_READER = readerMode.newReaderChecks()
 const live = process.env.READER_LIVE === '1'
 const origin = (process.env.TINCT_ORIGIN || 'https://tinct.app').replace(/\/+$/, '')
 const output = 'artifacts/reader-feedback-20260928'
@@ -69,15 +74,30 @@ for (const [chapter, paragraph, name] of [[648, 12, 'proverbs'], [918, 4, 'zecha
   await word.dispatchEvent('pointerdown',point);await page.waitForTimeout(220);await word.dispatchEvent('pointerup',point)
   await page.waitForTimeout(600)
   const sharedPhone=await page.getByTestId('lab-root').getAttribute('data-shared-reader')==='true'
-  const definition=sharedPhone?page.locator('[data-testid="lab-phone-card"][data-kind="define"]'):page.locator('.popup-define')
+  if(NEW_READER){
+   await page.getByTestId('nr-selection-more').click()
+   await page.locator('[data-testid="nr-more-row"][data-row="define"]').click()
+  }
+  const definition=NEW_READER?page.locator('[data-testid="nr-card"][data-kind="define"]'):sharedPhone?page.locator('[data-testid="lab-phone-card"][data-kind="define"]'):page.locator('.popup-define')
   await definition.waitFor({state:'visible'})
-  assert.equal(await definition.locator('.popup-define-word').textContent(),'Sherebiah')
+  assert.equal(await definition.locator(NEW_READER?'.nr-define-word':'.popup-define-word').textContent(),'Sherebiah')
   assert.equal(await definition.getByText('AI definition',{exact:true}).count(),0)
+  if(NEW_READER){
+   // The new reader draws the selection as strokes (marking/inks.ts), not CSS highlights: the word looked up is the
+   // tapped word alone, exactly ("Sherebiah", never "Sherebiah—a").
+   assert(requests.some(r=>r.companion?.intent==='define'&&r.companion.selection==='Sherebiah'),JSON.stringify(requests.map(r=>r.companion)))
+  }else{
   const selection=await page.evaluate(()=>[...CSS.highlights.values()].flatMap(h=>[...h].map(r=>r.toString())))
   assert(selection.includes('Sherebiah') && !selection.includes('Sherebiah—a'),JSON.stringify(selection))
   assert(requests.some(r=>(r.companion?.intent==='define'&&r.companion.selection==='Sherebiah')||JSON.stringify(r.messages).includes('<word>Sherebiah</word>')))
+  }
   await page.screenshot({path:`${output}/definition.png`,fullPage:true})
-  if(sharedPhone) {
+  if(NEW_READER) {
+   // On the phone the card is a sheet with no ×: its scrim or Escape closes it (owner ruling 11 Dec 2026).
+   await page.keyboard.press('Escape')
+   await definition.waitFor({state:'hidden'})
+   assert.equal(await page.getByTestId('lab-root').getAttribute('data-place'),beforeLookupPlace,'dismissing Define leaves the reading place unchanged')
+  } else if(sharedPhone) {
    await page.mouse.click(12,120)
    await definition.waitFor({state:'hidden'})
    assert.equal(await page.getByTestId('lab-root').getAttribute('data-place'),beforeLookupPlace,'dismissing Define leaves the reading place unchanged')
