@@ -27,6 +27,7 @@ Finding: the translation had turned almost every modern-en em dash into a comma,
 | batch19 | 19 | 39 of 49 (107 log entries, word-level) | ok |
 | batch20 | 20 | 75 log entries over about 40 of 40 paragraphs touched | ok |
 | batch21 | 21 | about 56 of 63 paragraphs touched (80 log entries) | ok |
+| batch22 | 22 | about 37 of 46 paragraphs touched (53 log entries) | ok |
 
 Logs hold whole paragraphs (`before` is the paragraph as translated, `after` as reviewed). Not human or native-speaker review.
 
@@ -59,3 +60,5 @@ Chapter 19 (this run): same method, by hand. 39 of 49 paragraphs touched, all wo
 Chapter 20 (this run): same method, by hand. 75 log entries over about 40 of 40 paragraphs touched, all word-level. Fixes: 'lettenkelig' (invented), 'distinguerede', 'promiskuitet/promiskuøs' for easy mixing, 'kaleche' on a hansom, 'trumf', 'tumultariske', 'nøgternhed' for barrenness, ¶33 'given your chances' meaning, 'Hvad, hvis' calques, family plurals (familien Gormer, Bry, Trenor, Dorset). Four dashes restored (¶3, ¶7, ¶31, ¶33). Dashes restored as in modern-en where the Danish had ' –' or '...'. Distances: none unless stated. du/De and the ch 8 'motion-picture syndicate' untouched.
 
 Chapter 21 (this run): same method, by hand. about 56 of 63 paragraphs touched (80 log entries), all word-level. Fixes: 'tilnærmelser' for advances now 'henvendelser', ¶18 'rødmen', 'stakkels stakkel', 'afslåede stubmark', 'afskedigede', 'skåret hende fra' for cut off, 'Louisa Bry er en hård husbond', ¶51 who called on whom, capitalised 'dine', family plurals. Six dashes restored (¶5, ¶7, ¶9, ¶15, ¶17, ¶39). Dashes restored as in modern-en where the Danish had ' –' or '...'. Distances: none unless stated. du/De and the ch 8 'motion-picture syndicate' untouched.
+
+Chapter 22 (this run): same method, by hand. about 37 of 46 paragraphs touched (53 log entries), all word-level. Fixes: 'snubbing' now 'afvisning', 'kvit med' for getting even, 'adrætte' for dapper, 'stimulans', 'i ledtog', 'mægtig nyttig', 'tilbagetrækning' for withdrawal, ¶41 broken comparison, 'gestus', family plural. Three dashes restored (¶18, ¶26, ¶32). Rosedale's antisemitic characterisation is carried as in modern-en, nothing changed. Dashes restored as in modern-en where the Danish had ' –' or '...'. Distances: none unless stated. du/De and the ch 8 'motion-picture syndicate' untouched.
