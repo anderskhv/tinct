@@ -651,3 +651,42 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-welcome-quiet { flex: none; padding-bottom: 6px; text-align: center; font: italic 400 13px / 1.4 var(--nr-font-book); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-welcome-quiet .nr-notice.nr-notice { font: inherit; white-space: normal; animation: none; }
 @media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .lab[data-new-reader="1"] .nr-welcome-primer .nr-head-link { transition: none; } }
+
+/* ── The title page, 16 Dec 2026 (leather book; delight.js `.flyleaf .nr-tp-*`, ported) ─────────────────────────────────
+   The whole-book line set like the Colossians title page: ⁂ on its own line, then "Primer · Character gallery · Summary"
+   in plain italic, widely spaced; not link-styled (still buttons, with the usual focus ring). It sits halfway between the
+   difficulty line and the account band: on the book's page moved down 72 px, the title block keeping its place. The
+   account line (and any quiet line that takes its slot) moves to the page's foot, on a band a shade darker than the paper,
+   full width, 92 px tall on the book's page (72 px on the phone and in Scroll); same copy, size and link colour as today. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole { margin: 22px auto 0; text-align: center; font: italic 400 16px var(--nr-font-book); letter-spacing: normal; color: #6a6252; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole .nr-ast { font-style: normal; font-size: 28px; line-height: 1; margin: 0 0 10px; color: #6a6252; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole b { font-weight: 400; font-style: normal; margin: 0 1.05em; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole .nr-tp-link { appearance: none; background: none; border: 0; padding: 0; margin: 0; min-height: 0; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; text-decoration: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole .nr-tp-link:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; border-radius: 3px; }
+[data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-tp-whole,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-tp-whole,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-tp-whole .nr-ast { color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing .nr-tp-whole { transform: translateY(72px); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-band {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  background: rgba(96,74,36,.075);
+  font: italic 400 15.5px / 1.45 var(--nr-font-book); color: var(--nr-meta);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-tp-band { background: rgba(255,255,255,.075); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-band .nr-notice.nr-notice { font: inherit; color: var(--nr-meta); white-space: normal; animation: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-band .nr-notice .nr-notice-action { letter-spacing: 0; color: var(--nr-accent); white-space: normal; }
+/* Book: the band at the foot of the page, edge to edge. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing .nr-tp-band { position: absolute; left: 0; right: 0; bottom: 0; height: 92px; padding: 0 var(--nr-margin-outer); }
+/* Scroll: the band runs across the sheet under the title block, the whole-book line with equal gaps above and below it. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-sheet .nr-tp-whole { margin-top: 39px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-sheet .nr-tp-band { height: 72px; margin: 39px calc(-1 * var(--nr-sheet-side)) 0; }
+/* The phone: the whole-book line halfway between the difficulty line and the band, "swipe to turn" just under it; the
+   band 72 px tall just above the folio, edge to edge (delight.js `.pho .sheet .pwhole / .pswipe / .pband`). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-welcome-body { justify-content: flex-start; padding-bottom: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-welcome-top { flex: 1; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-welcome-mid { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-whole { margin: 0 auto; font-size: 15px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-whole .nr-ast { font-size: 24px; margin-bottom: 8px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-whole b { margin: 0 .8em; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-welcome-swipe { margin-top: 10px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-band { flex: none; height: 72px; margin: 0 calc(-1 * var(--nr-phone-side, 26px)); font-size: 13px; }

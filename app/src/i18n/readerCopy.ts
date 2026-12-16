@@ -194,6 +194,8 @@ export const READER_COPY = {
   'card.talk': { en: 'Talk', da: 'Tal' },
   'card.primer': { en: 'Primer', da: 'Introduktion' },
   'card.summary': { en: 'Summary', da: 'Resumé' },
+  // The book's people, opened from the title page's whole-book line (Anders, 16 Dec 2026).
+  'card.characters': { en: 'Character gallery', da: 'Persongalleri' },
   'card.recap': { en: 'Recap', da: 'Tilbageblik' },
   'card.catchUp': { en: 'Catch me up', da: 'Bring mig ajour' },
   'card.delete': { en: 'Delete', da: 'Slet' },

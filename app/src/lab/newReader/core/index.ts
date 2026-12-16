@@ -38,3 +38,4 @@ export * from '../audio'
 export async function prepareNewReaderCore(): Promise<void> {
   await loadInitials()
 }
+export { installTurnTabs } from './turnTabs'

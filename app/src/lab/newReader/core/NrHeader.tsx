@@ -95,7 +95,9 @@ export function NrHeader(props: NrHeaderProps) {
   const phone = layout === 'phone'
   const ref = useRef<HTMLElement>(null)
   // A phone held sideways reads with no header; it comes back on an upward scroll or at the top edge (F026).
-  const [quiet, setQuiet] = useState(layout === 'sideways')
+  // Every opening lands with the bar quiet (Anders, 16 Dec 2026, leather-book ruling 10: "start with the top menu faded
+  // out as it is when you flip a page"): on the spread and Compare "← Title · Chapter" faint, the rest on hover or focus.
+  const [quiet, setQuiet] = useState(layout === 'sideways' || layout === 'spread' || layout === 'compare')
   const focusInside = useRef(false)
   const pointerTop = useRef(false)
   // A press on the quiet bar brings it back when the press ends, not when it starts: the quiet line stands shifted
