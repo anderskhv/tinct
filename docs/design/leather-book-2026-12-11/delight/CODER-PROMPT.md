@@ -1,0 +1,126 @@
+# Prompt for the coding session: leather book, Book and Scroll modes, Original by default
+
+Paste everything below the line into a new Claude Code session on `anderskhv/tinct` (default branch). It is
+self-contained; the session needs no other context.
+
+---
+
+You are assigned a coding and release task on Tinct (Anders, 16 December 2026). Build the reader design in
+`docs/design/leather-book-2026-12-11/delight/PROPOSAL.md` and change the default edition to the original. Follow
+`AGENTS.md` and `CLAUDE.md` exactly (deploy-after-verify, never raw wrangler, zero Anthropic API spend, reader position
+invariants, privacy notice).
+
+## Get the design
+
+The design lives on branch `claude/native-app-layer`, not on `main`. Do not merge that branch. Bring only the design
+folder into your own branch from `main`:
+
+    git fetch origin claude/native-app-layer
+    git checkout origin/claude/native-app-layer -- docs/design/leather-book-2026-12-11
+
+Read in this order:
+
+1. `docs/design/leather-book-2026-12-11/delight/PROPOSAL.md`: the spec. Rulings, layout by device, names, timings,
+   easing, sizes and the acceptance list. **It wins over anything else, including the videos.**
+2. The owner's review page, with every video: https://claude.ai/artifact/KgQ3qxiqBnJw7rEnn3oAwM. The same media is in
+   `delight/media/p/`.
+3. `delight/delight.js`: the reference studies the videos were recorded from. They are pure functions of time, so you
+   can step any frame: `S.fromlib` (shelf to book), `S.open` (board, flyleaf, first page), `S.turntab`,
+   `S.scrollread` / `S.scrollend` / `S.fromlib.scrollFrame` (Scroll mode), and `S.phonemorph` (phone).
+   - Serve them with `python3 -m http.server 8765` from `docs/design/leather-book-2026-12-11` and open
+     `http://localhost:8765/delight/index.html?covers=inset`.
+   - Capture a frame or a video with `node delight/capture.cjs`; the job format is at its top.
+   - The studies are drawings of the intended result, not code to copy. Build it in the app's own components.
+
+## What must not change
+
+- **The text page.** Chapter heads and their rule, Primer · Summary, the hint line, drop caps, speaker names, stage
+  directions, folios, type sizes and measure all stay as production sets them now. Book and Scroll change the frame
+  around the text, never the text. References: `media/p/ref-page-frankenstein.jpg` and
+  `media/p/ref-title-frankenstein.jpg`.
+- **The title page component** (`.nr-tp`, `app/src/lab/newReader/opening/NrFrontMatter.tsx`) keeps its words and
+  behaviour, apart from the two changes in the spec:
+  - the whole-book line made a little stronger;
+  - the account line moved to a tinted band at the page's foot.
+- **The phone reader.** Only the way into it changes.
+- **Reading position.** It is never lost when you rotate an iPad, switch Book ↔ Scroll, or change edition.
+
+## Work in this order: one PR each, each shipped before the next
+
+1. **Original is the default edition** (Anders, 16 Dec 2026). This replaces the 25 Sep 2026 ruling.
+   - New readers read the book's original English text by default, and Compare defaults to Tinct Modern English
+     where the book has one.
+   - The policy lives in one module, `app/src/data/editionDefaults.ts` (`defaultPrimaryEditionKey`,
+     `defaultCompareEditionKey`). Also update:
+     - the boot fallback in `app/src/lab/readerBoot.ts` (it assumes `modern-en` when no edition is named);
+     - any hard-coded default in `app/public/lab/library_2/app.js` (`settleEdition`, `choices`, `pairedCompare`);
+     - the onboarding and handoff paths;
+     - the tests that encode the old default.
+   - Keep these as they are:
+     - a reader's saved edition always wins;
+     - machine-made originals (`MACHINE_MADE_ORIGINALS`, e.g. Fear and Trembling) are never a default;
+     - the Bible keeps the Berean Standard Bible unless Anders says otherwise.
+   - Log the change in `DECISIONS.md`.
+2. **Names and layout by device.**
+   - Two-page → Book, Margin → Scroll, theme Book → Paper, "Whole-book scroll" → "Continue into the next chapter"
+     (`app/src/i18n/readerCopy.ts`).
+   - iPad upright = the phone reader; iPad sideways = Book (`app/src/lab/labDesktopLayout.ts` and its test). Cite the
+     16 Dec ruling where the test cites the 4 Nov one.
+3. **Title page changes, turn tabs, quiet top bar.**
+   - The whole-book line and the account band, on every surface.
+   - The page-turn tabs (`lab-page-prev` / `lab-page-next`):
+     - stay on the stacked page edges;
+     - show only while a pointer is over the book (150 ms fade);
+     - hide as soon as a key turns the page, until the pointer moves again;
+     - never show on touch.
+   - Every opening lands with the top bar in its quiet state, as after a phone page turn.
+   - The progress line is never part of an animation; it simply appears at the end.
+4. **Book mode opening** (desktop and iPad sideways):
+   - hardcover covers with the painting set into the leather;
+   - the flight from the shelf;
+   - the board swinging open;
+   - six marbled endpapers that stay on the left;
+   - the flyleaf (today's title page);
+   - the first page.
+5. **Scroll mode:**
+   - the rollers;
+   - the unroll on opening;
+   - the lower roller belonging to the chapter's end;
+   - the top roller fixed;
+   - the top bar that hides on scroll down and returns in full on scroll up;
+   - the title page at the head of the sheet.
+6. **Phone opening:**
+   - the book lifts at its own 2:3 shape and turns so its pages show;
+   - the board swings open to a small spread (marbled endpaper | title page);
+   - the page grows to the screen and lands on today's title page;
+   - reduced motion: a 200 ms crossfade.
+
+Put the visual work (steps 3–6) behind the new reader (`newReader`), as the rest of that reader is. Step 1 applies
+to everyone.
+
+## Prove each step before you merge it
+
+- `npm test` and `npm run build` from `app/` pass, and the build has no uncommitted imports (see the Pre-Deploy
+  Checklist in `CLAUDE.md`).
+- **Frame by frame for every animation.**
+  - Record your build at 30 fps with Playwright at the same sizes as the reference: 1440 × 900 desktop and
+    390 × 844 phone.
+  - Put contact sheets of your frames next to the reference video's frames at the same timestamps.
+  - Go through the acceptance list in `PROPOSAL.md` one item at a time. No item may appear in any frame.
+- For step 1:
+  - open a book signed out in a private window and confirm it opens in the original;
+  - confirm that a book you already read in Modern English still opens in Modern English.
+- Re-read your diff adversarially before each push.
+
+Then release each step as `AGENTS.md` says: merge to `main` once your own checks pass. Anders does not need to
+approve the merge. Run the smoke test, and check the change on https://tinct.app with `?newReader=1`.
+
+## Report
+
+After each step, tell Anders in a few lines:
+
+- what shipped, with the PR link;
+- one side-by-side image: reference frame | your frame;
+- anything in the spec you could not match, and why.
+
+If a spec point is impossible, stop on that point and ask Anders. Do not invent a different design.

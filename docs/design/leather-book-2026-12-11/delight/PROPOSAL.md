@@ -35,6 +35,14 @@ This is not a release task by itself. Build it as separate PRs in the order belo
    only when reached for or on scrolling up. The phone lands on today's title page (no top bar there, only ←); Scroll
    mode's sheet starts with today's title page above the chapter; Book mode's flyleaf is today's title page.
 
+11. **Original is the default edition** (Anders, 16 Dec 2026; replaces the 25 Sep 2026 default of Modern English).
+   New readers read the book's original English text; Compare defaults to Tinct Modern English where the book has
+   one. A saved edition always wins. Machine-made originals are never a default. The Bible keeps the Berean Standard
+   Bible unless Anders says otherwise. Policy module: `app/src/data/editionDefaults.ts`; also the boot fallback in
+   `app/src/lab/readerBoot.ts` and `app/public/lab/library_2/app.js`. On the title page the Original pill is chosen
+   and the difficulty shows the original's rating (Romeo and Juliet: Hard, ●●●●○). In Compare, the original is the
+   main column.
+
 ## Layout by device
 
 | Device | Default | Switchable to | Code |
@@ -235,8 +243,14 @@ Compare against `media/p/*.mp4` frame by frame (same timings).
 1. Phone held sideways keeps today's behaviour (the margin reader, now named Scroll).
 2. The theme called "Book" becomes "Paper".
 3. "Whole-book scroll" becomes "Continue into the next chapter".
+5. Original is the default edition (ruling 11).
 4. The flyleaf is today's title page, unchanged, with its edition choice (Book mode). The phone and an upright iPad keep today's
    phone reader unchanged, including how the edition is chosen there.
+
+## Handing it to the coder
+
+`CODER-PROMPT.md` is the paste-ready prompt: build order (default edition first, then names, title page and turn tabs,
+Book, Scroll, phone), what must not change, and how to prove each step frame by frame.
 
 ## Media (`media/p/`)
 
