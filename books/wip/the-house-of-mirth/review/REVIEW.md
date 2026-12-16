@@ -28,6 +28,7 @@ Finding: the translation had turned almost every modern-en em dash into a comma,
 | batch20 | 20 | 75 log entries over about 40 of 40 paragraphs touched | ok |
 | batch21 | 21 | about 56 of 63 paragraphs touched (80 log entries) | ok |
 | batch22 | 22 | about 37 of 46 paragraphs touched (53 log entries) | ok |
+| batch23 | 23 | about 50 of 61 paragraphs touched (66 log entries) | ok |
 
 Logs hold whole paragraphs (`before` is the paragraph as translated, `after` as reviewed). Not human or native-speaker review.
 
@@ -62,3 +63,5 @@ Chapter 20 (this run): same method, by hand. 75 log entries over about 40 of 40 
 Chapter 21 (this run): same method, by hand. about 56 of 63 paragraphs touched (80 log entries), all word-level. Fixes: 'tilnærmelser' for advances now 'henvendelser', ¶18 'rødmen', 'stakkels stakkel', 'afslåede stubmark', 'afskedigede', 'skåret hende fra' for cut off, 'Louisa Bry er en hård husbond', ¶51 who called on whom, capitalised 'dine', family plurals. Six dashes restored (¶5, ¶7, ¶9, ¶15, ¶17, ¶39). Dashes restored as in modern-en where the Danish had ' –' or '...'. Distances: none unless stated. du/De and the ch 8 'motion-picture syndicate' untouched.
 
 Chapter 22 (this run): same method, by hand. about 37 of 46 paragraphs touched (53 log entries), all word-level. Fixes: 'snubbing' now 'afvisning', 'kvit med' for getting even, 'adrætte' for dapper, 'stimulans', 'i ledtog', 'mægtig nyttig', 'tilbagetrækning' for withdrawal, ¶41 broken comparison, 'gestus', family plural. Three dashes restored (¶18, ¶26, ¶32). Rosedale's antisemitic characterisation is carried as in modern-en, nothing changed. Dashes restored as in modern-en where the Danish had ' –' or '...'. Distances: none unless stated. du/De and the ch 8 'motion-picture syndicate' untouched.
+
+Chapter 23 (this run): same method, by hand. about 50 of 61 paragraphs touched (66 log entries), all word-level. Fixes: 'associationer', 'obskur, uartikuleret', 'misset', 'skåret fra' for cut off, 'privatvogne', 'arbejdsanvisningskontorer' for employment agencies (now 'jobformidlinger'), 'snubbinger', 'bekendtgørelse', 'gestus', family plurals. Three dashes restored (¶15, ¶28, ¶30 plus ¶56, ¶57). Dashes restored as in modern-en where the Danish had ' –' or '...'. Distances: none unless stated. du/De and the ch 8 'motion-picture syndicate' untouched.
