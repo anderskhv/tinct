@@ -3,7 +3,7 @@
 ## Status
 - original-en: complete (34 units; unit 1 Introduction, units 2-34 Chapters I-XXXIII).
 - modern-en: COMPLETE, units 1-34 (Introduction, through Chapter XXXIII). Final gate PASS.
-- modern-da: IN PROGRESS, units 1-16 done (parts/modern-da.NN.json; GLOSSARY.md written). Check by assembling parts into a temp edition and running books/tools/check-modern-da.py (units 1-16 all ok). Next unit 17 (Chapter XVI). Anders confirmed De between Alice and Heyward.
+- modern-da: IN PROGRESS, units 1-17 done (parts/modern-da.NN.json; GLOSSARY.md written). Check by assembling parts into a temp edition and running books/tools/check-modern-da.py (units 1-17 all ok). Next unit 18 (Chapter XVII). Anders confirmed De between Alice and Heyward.
 - Then onboarding and introduction pieces (EN + DA), taxonomy.md, INTEGRATION.md, then the PR. None started.
 - Latest gate (units 1-34): PASS, 0.685 weighted; see review/gate-units-1-34.txt.
 - Parts: parts/modern-en.NN.json, NN = unit number. Paragraph counts match the source exactly.
@@ -39,3 +39,4 @@ None so far. (No passage has been halted since the first stop at Chapter IV; Cha
 - modern-da Chapter XIII (unit 14): Parnell epigraph is my own Danish rendering, for the review pass. Hawkeye to Heyward: De; to Uncas: du; Heyward to Hawkeye: De; Alice to Heyward: De/du as source address (Alice uses De to Heyward, as set). Narragansetts kept as narragansetter; whip-poor-will kept in English.
 - modern-da Chapter XIV (unit 15): King Henry VI epigraph is my own Danish rendering, for the review pass. French lines kept in French as in modern-en. Heyward to Hawkeye: De; Hawkeye to Heyward: De; Duncan to Hawkeye in the fog: De. Chapter caption line (paragraph 2) kept. 'Killdeer' as 'Dræberen'; 'bloody pond' as 'den blodige dam'.
 - modern-da Chapter XV (unit 16): King Henry V epigraph is my own Danish rendering, for the review pass. Montcalm's French lines kept in French, his Danish continuations use De with Heyward. Munro's Scots rendered in plain Danish, voice only lightly marked. 'Salic laws' as 'saliske love'; 'The Long Rifle' as 'Det Lange Gevær'. Heyward to Alice and Cora: De, and they to him: De, as in the glossary.
+- modern-da Chapter XVI (unit 17): Lear epigraph is my own Danish rendering, for the review pass. Munro's remarks on Cora's descent and Heyward's prejudice kept as in modern-en, nothing softened. Munro to Duncan: De (as in unit 16); 'nemo me impune lacessit' kept in Latin; Montcalm's French lines kept in French.
