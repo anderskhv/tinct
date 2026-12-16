@@ -53,10 +53,19 @@ const SPREADS = {
   flyleaf: { r: flyleafHTML(), rc: flyleafHTML('m') },
   // the chapter's first page exactly as production sets it today (head, rule, Primer · Summary, the hint line; a drop
   // cap where the book has one, as in prose): none of it changes in Book mode
-  prologue: { where: 'Prologue', r: `<div class="chd"><div class="cn">Prologue.</div><div class="cr"></div><div class="pl">Primer<b>·</b>Summary</div>
+  prologue: { where: 'Prologue', l: `<div class="chd"><div class="cn">Prologue.</div><div class="cr"></div><div class="pl">Primer<b>·</b>Summary</div>
     <div class="hint">Highlight any passage to have it explained, simplified, or to ask about it.</div></div>
     <p class="sd">[Enter Chorus.]</p><div class="sp" style="margin:.1em 0 0 1em">Chorus.</div>
-    <div class="verse"><div>Two households, both alike in dignity,</div><div>In fair Verona, where we lay our scene,</div><div>From ancient grudge break to new mutiny,</div><div>Where civil blood makes civil hands unclean.</div><div>From forth the fatal loins of these two foes</div><div>A pair of star-cross’d lovers take their life;</div><div>Whose misadventur’d piteous overthrows</div><div>Doth with their death bury their parents’ strife.</div><div>The fearful passage of their death-mark’d love,</div><div>And the continuance of their parents’ rage,</div><div>Which, but their children’s end, nought could remove,</div><div>Is now the two hours’ traffic of our stage;</div><div>The which, if you with patient ears attend,</div><div>What here shall miss, our toil shall strive to mend.</div></div><p class="sd" style="margin-top:.3em">[Exit.]</p><div class="fo">1</div>` },
+    <div class="verse"><div>Two households, both alike in dignity,</div><div>In fair Verona, where we lay our scene,</div><div>From ancient grudge break to new mutiny,</div><div>Where civil blood makes civil hands unclean.</div><div>From forth the fatal loins of these two foes</div><div>A pair of star-cross’d lovers take their life;</div><div>Whose misadventur’d piteous overthrows</div><div>Doth with their death bury their parents’ strife.</div><div>The fearful passage of their death-mark’d love,</div><div>And the continuance of their parents’ rage,</div><div>Which, but their children’s end, nought could remove,</div><div>Is now the two hours’ traffic of our stage;</div><div>The which, if you with patient ears attend,</div><div>What here shall miss, our toil shall strive to mend.</div></div><p class="sd" style="margin-top:.3em">[Exit.]</p><div class="fo">1</div>`,
+    r: `<div class="chd"><div class="cn">Act I. Scene I.</div><div class="cr"></div><div class="pl">Primer<b>·</b>Summary</div></div>
+    <p class="sd">A public place.</p><p class="sd">[Enter Sampson and Gregory armed with swords and bucklers.]</p>
+    <div class="sp">Sampson.</div><p class="v">Gregory, on my word, we’ll not carry coals.</p>
+    <div class="sp">Gregory.</div><p class="v">No, for then we should be colliers.</p>
+    <div class="sp">Sampson.</div><p class="v">I mean, if we be in choler, we’ll draw.</p>
+    <div class="sp">Gregory.</div><p class="v">Ay, while you live, draw your neck out o’ the collar.</p>
+    <div class="sp">Sampson.</div><p class="v">I strike quickly, being moved.</p>
+    <div class="sp">Gregory.</div><p class="v">But thou art not quickly moved to strike.</p>
+    <div class="sp">Sampson.</div><p class="v">A dog of the house of Montague moves me.</p><div class="fo">2</div>` },
 }
 function flyleafHTML(hover) {
   const pill = (k, name, on) => `<span class="nr-tp-pill ${k}${on ? ' is-on' : ''}${hover === k ? ' is-hover' : ''}">${name}</span>`
@@ -390,7 +399,8 @@ S.open = {
     this.paste = imageFace(inside, lw, lh); this.paste.classList.add('pastedown'); this.paste.style.cssText += `;left:${G.mid - lw}px;top:${-G.ov.t}px`
     fx.prepend(this.paste)
     const lb = leafBox()
-    this.fly = pageLeaf({ front: paperFace(SPREADS.flyleaf.r, 'r'), back: this.ret ? paperFace(start.l, 'l') : imageFace(endpaperURL(lb.w, lb.h), lb.w, lb.h) })
+    this.fly = pageLeaf({ front: paperFace(SPREADS.flyleaf.r, 'r'), back: paperFace(this.ret ? start.l : SPREADS.prologue.l, 'l') })
+    // the marble is seen once, beside the title page: the flyleaf's back is the book's first page (Anders, 16 Dec)
     if (this.ret) { const pg = el('div', 'page l', `left:${lw - G.mid}px;top:${G.ov.t}px;width:${G.mid}px;height:${G.H}px`); pg.innerHTML = start.l; this.cover.strips.forEach((st) => st.bk.append(pg.cloneNode(true))); this.paste.append(pg) }
   },
   frame(t) {
@@ -410,13 +420,15 @@ S.open = {
     K.book.style.clipPath = po < 1 ? rightHalf() : ''
     this.cover.shiftX = shift
     this.cover.set(rigidPhi(po))
-    // the pastedown stays; the turned flyleaf (marbled on its back) comes to rest on it, so the first spread is
-    // endpaper | the chapter's first page
-    this.paste.style.display = po >= 1 ? '' : 'none'
-    this.fly.root.style.display = pf > 0 ? '' : 'none'
-    if (pf > 0) this.fly.set(pf < 1 ? turnPhi(pf, this.fly.w) : rigidPhi(1))
+    // the marble is seen once, beside the title page. The turned flyleaf carries the book's first page; as it lands the
+    // endpaper fades out under it (the board's leather shows round the page, as on every spread), and the spread is the
+    // ordinary reading spread: first page | second page
+    this.paste.style.display = po >= 1 && pf < 1 ? '' : 'none'
+    this.paste.style.opacity = (1 - seg(pf, .8, 1)).toFixed(3)
+    this.fly.root.style.display = pf > 0 && pf < 1 ? '' : 'none'
+    if (pf > 0 && pf < 1) this.fly.set(turnPhi(pf, this.fly.w))
     const hov = t >= 2350 && t < 2800
-    setPages(start.l, pf > 0 ? SPREADS.prologue.r : hov ? SPREADS.flyleaf.rc : SPREADS.flyleaf.r)
+    setPages(pf >= .8 ? SPREADS.prologue.l : start.l, pf > 0 ? SPREADS.prologue.r : hov ? SPREADS.flyleaf.rc : SPREADS.flyleaf.r)
     // today's page as it is: the pointer passes over the editions (Original is already chosen), then takes the
     // page's turn tab, and the flyleaf turns
     // the tab comes with the pointer onto the book and goes with it

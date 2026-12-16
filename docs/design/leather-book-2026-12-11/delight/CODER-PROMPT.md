@@ -91,9 +91,10 @@ Read in this order:
    - hardcover covers with the painting set into the leather;
    - the flight from the shelf;
    - the board swinging open;
-   - six marbled endpapers that stay on the left;
+   - six marbled endpapers, seen once, beside the title page;
    - the flyleaf (today's title page);
-   - the first page;
+   - turning the title page leads straight into the book: its back is page 1, the next spread is page 1 | page 2,
+     with no second marble;
    - paging back from chapter 1 turns the flyleaf back over the endpaper;
    - from a direct link, a refresh or a shared URL: no flight, and the closed book lies on the reading room's neutral
      background (never the library) and opens; a returning reader goes straight to their page.

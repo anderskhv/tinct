@@ -14,7 +14,9 @@ This is not a release task by itself. Build it as separate PRs in the order belo
 2. **Covers are hardcovers with the painting set into the leather** (not printed on the case, not gold title only), so
    books on the shelf do not look alike.
 3. **Every leather has its own marbled endpaper**, drawn from the binding's colour. The green (or red, blue …)
-   endpaper **stays on the left** after the flyleaf turns: the first spread is endpaper | first text page.
+   endpaper is seen **once**, on the left beside the title page (flyleaf). Turning the flyleaf takes you straight
+   into the book: its back is the first text page, so the next spread is page 1 | page 2, with no second marble
+   (Anders, 16 Dec; replaces "the endpaper stays on the left").
 4. **The margin reader is renamed Scroll mode** and drawn as a scroll. The lower roller is seen while the sheet
    unrolls, then keeps rolling off the screen; it comes back only at the end of the chapter.
 5. **Phone: the reader itself does not change.** The way in is as rich as the desktop's (Anders, 16 Dec: "the phone
@@ -53,6 +55,8 @@ Compared with https://tinct.app/library?newReader=1&sharedReader=1. Where this a
 - **The quiet top bar on desktop.** Only “← Title · Chapter” shows, faint. The edition menu, play, Aa and t appear when the pointer moves to the top or over the bar, and on keyboard focus. In Scroll, scrolling up brings the whole bar back.
 - **Original as default for translated books.** The classic public-domain English translation (original-en, e.g. Butler's Odyssey). Never a non-English text (original-ru etc.), never a machine-made original. Compare defaults to Modern English. Saved editions win. The Bible keeps BSB.
 - **Opening from a direct link, refresh or shared URL (Book).** No flight and no library. On a first opening, the closed book lies on a neutral background (the reading room, not the shelf) and the board swings open, then the flyleaf. Returning: straight to your page, no animation. See direct-open.mp4.
+- **After the edition is chosen.** Turning the title page leads straight into the book (page 1 | page 2). The marbled endpaper appears once, beside the title page, never again.
+- **Author flap.** Not added. Book mode has no author information (Anders, 16 Dec).
 - **Compare.** Same opening (flight, board, endpaper, flyleaf). Once open, the Compare spread is laid out exactly as today.
 - **The text page.** Unchanged: chapter heads, rule, Primer · Summary, hint line, drop caps, folios, type, measure.
 
@@ -119,7 +123,8 @@ Reference: `S.fromlib` (variant `after`), `S.open`, `place()`. Timeline in ms fr
 | 1670–2870 | the board swings open on its hinge as the book glides to centre (W/4) | inOut |
 | 2870– | endpaper (left) and flyleaf (right) at rest: today's title page; waits for the reader (in the video the pointer passes over the pills, then takes the turn tab at 4290) | — |
 | turn | the flyleaf turns (the existing 720 ms page turn) | turn `(.36,.02,.2,1)` |
-| after the turn | endpaper \| first text page, in the chosen edition; **the progress line under the book appears now, at once** (no fade, no slide) | — |
+| last 20% of the turn | the endpaper fades out under the landing leaf, so the leather board shows round the page as on every spread | linear |
+| after the turn | page 1 \| page 2 in the chosen edition (Romeo and Juliet: Prologue \| Act I, Scene I), the ordinary reading spread; **the progress line under the book appears now, at once** (no fade, no slide) | — |
 
 The flying book is a CSS 3D box (`.flywrap` > `.flybook`), built so that:
 
@@ -176,8 +181,8 @@ page as production renders it now (Romeo and Juliet: the Prologue, which as a pl
 
 **Endpapers** (`marble()`, `endpaperURL()`): twice domain-warped fbm noise, palette from the binding's top colour:
 dark (×.78) → colour → tint (×.55 + 64) → cream → gold vein → cream → tint → colour → dark. The pastedown is laid on
-the inside of the board; the flyleaf's **back** is the same marble with a 46 px gutter shade, so when it turns it lies on
-the pastedown and the left page stays marbled. All six leathers: `media/p/endpaper-*.jpg`, `first-*.jpg`.
+the inside of the board and is seen only on the first spread, beside the title page. The flyleaf's **back** is the
+book's first text page, never marble. All six leathers: `media/p/endpaper-*.jpg`, `first-*.jpg`.
 
 **Returning to a book you are reading** (`fromlib` variant `return`): the same flight, then the board swings open with
 your left page on its inside; no endpaper, no flyleaf.
@@ -241,7 +246,7 @@ may appear in any frame:
 1. any page edge above the board (head of the page block);
 2. a jump in size, position or colour when the book lands on the table;
 3. a side face still visible once the book is flat;
-4. the endpaper leaving the left page after the flyleaf turns;
+4. a second marbled page (the endpaper may show only beside the title page);
 5. a cover stretched or squashed (phone or desktop);
 6. on the phone, the library visible through the page, or the page's text stretched;
 9. the progress line moving or fading with the book (it appears once, at the end);
