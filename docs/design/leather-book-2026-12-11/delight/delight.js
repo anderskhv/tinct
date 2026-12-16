@@ -46,8 +46,8 @@ const SPREADS = {
       '<div class="finis"><div class="fl">❦</div><div class="fn">Finis</div><div class="fd">Finished 16 December 2026</div></div>', 133) },
   // The flyleaf carries today's title page, unchanged (Anders, 16 Dec 2026: "we already have a page where you select
   // editions today, dont redesign that one"): production's .nr-tp from NrFrontMatter.tsx, its sizes from opening/styles.css.
-  // Two changes only (Anders, 16 Dec): the whole-book line (⁂ The whole book · Primer · Summary) is a little stronger
-  // than today's, and the account line moves to the foot of the page, on a band a shade darker than the paper.
+  // Two changes only (Anders, 16 Dec): the whole-book line (⁂ over Primer · Character gallery · Summary, plain and spaced as today's)
+  // and the account line moves to the foot of the page, on a band a shade darker than the paper.
   // r: as it opens; rc: the pointer over Modern English (production's hover outline).
   // Original is the default edition from now on (Anders, 16 Dec 2026); Romeo and Juliet's original is rated Hard (4 dots).
   flyleaf: { r: flyleafHTML(), rc: flyleafHTML('m') },
@@ -70,11 +70,11 @@ const SPREADS = {
 }
 function flyleafHTML(hover) {
   const pill = (k, name, on) => `<span class="nr-tp-pill ${k}${on ? ' is-on' : ''}${hover === k ? ' is-hover' : ''}">${name}</span>`
-  return `<div class="flyleaf"><span class="nr-back">←</span><div class="nr-tp">
+  return `<div class="flyleaf"><div class="nr-tp">
     <div class="nr-tp-author">William Shakespeare</div><div class="nr-tp-title">Romeo and Juliet</div>
     <div class="nr-tp-pills">${pill('o', 'Original', true)}${pill('m', 'Modern English · AI')}</div>
     <div class="nr-tp-difficulty">Difficulty <span class="nr-tp-dots">●●●●○</span></div>
-    <div class="nr-tp-whole"><span class="nr-ast">⁂</span> The whole book · <span class="nr-hl">Primer</span> · <span class="nr-hl">Character gallery</span> · <span class="nr-hl">Summary</span></div></div>
+    <div class="nr-tp-whole"><div class="nr-ast">⁂</div><span>Primer</span><b>·</b><span>Character gallery</span><b>·</b><span>Summary</span></div></div>
     <div class="nr-tp-band"><span><i>an account keeps your place on every device</i> · <span class="nr-act">create one</span></span></div>
     </div>`
 }
@@ -421,15 +421,15 @@ S.open = {
     K.book.style.clipPath = po < 1 ? rightHalf() : ''
     this.cover.shiftX = shift
     this.cover.set(rigidPhi(po))
-    // the marble is seen once, beside the title page. The turned flyleaf carries the book's first page; as it lands the
-    // endpaper fades out under it (the board's leather shows round the page, as on every spread), and the spread is the
+    // the marble is seen once, beside the title page. The turned flyleaf's back is a clean page; while it comes down the
+    // endpaper fades out under it (so the leaf lands on the ordinary left page, the same size, and nothing jumps) (the board's leather shows round the page, as on every spread), and the spread is the
     // ordinary reading spread: first page | second page
     this.paste.style.display = po >= 1 && pf < 1 ? '' : 'none'
-    this.paste.style.opacity = (1 - seg(pf, .8, 1)).toFixed(3)
+    this.paste.style.opacity = (1 - E.inOut(seg(pf, .45, .78))).toFixed(3)
     this.fly.root.style.display = pf > 0 && pf < 1 ? '' : 'none'
     if (pf > 0 && pf < 1) this.fly.set(turnPhi(pf, this.fly.w))
     const hov = t >= 2350 && t < 2800
-    setPages(pf >= .8 ? SPREADS.prologue.l : start.l, pf > 0 ? SPREADS.prologue.r1 : hov ? SPREADS.flyleaf.rc : SPREADS.flyleaf.r)
+    setPages(pf > 0 ? SPREADS.prologue.l : start.l, pf > 0 ? SPREADS.prologue.r1 : hov ? SPREADS.flyleaf.rc : SPREADS.flyleaf.r)
     // today's page as it is: the pointer passes over the editions (Original is already chosen), then takes the
     // page's turn tab, and the flyleaf turns
     // the tab comes with the pointer onto the book and goes with it
@@ -755,7 +755,7 @@ S.phonemorph = {
     this.root.innerHTML = `<div class="sh"></div><div class="sheet"><div class="in"><img class="pg" src="library/phone-title.jpg"><div class="patch"></div><div class="pfix"></div><div class="ped"></div>
       <div class="ppills"><span class="on">Original</span><span>Modern English · AI</span></div><div class="pdiff">Difficulty ●●●●○</div>
       <div class="pquote">“[Enter Chorus.] CHORUS. Two households, both alike in dignity, In fair Verona, where we lay…”</div>
-      <div class="pwhole"><span>⁂</span> The whole book · <u>Primer</u> · <u>Character gallery</u> · <u>Summary</u></div><div class="pswipe">swipe to turn</div><div class="pband"><span><i>an account keeps your place on every device</i> · <b>create one</b></span></div></div><div class="cast"></div></div>
+      <div class="pwhole"><div>⁂</div>Primer<b>·</b>Character gallery<b>·</b>Summary</div><div class="pswipe">swipe to turn</div><div class="pband"><span><i>an account keeps your place on every device</i> · <b>create one</b></span></div></div><div class="cast"></div></div>
       <div class="bk"><div class="fore"></div><div class="board"><canvas class="f"></canvas><div class="dk"></div><div class="b"></div><div class="bdk"></div></div></div>`
     document.body.append(this.root)
     const q = (c) => this.root.querySelector(c); Object.assign(this, { sh: q('.sh'), sheet: q('.sheet'), inner: q('.in'), patch: q('.patch'), cast: q('.cast'), bk: q('.bk'), fore: q('.fore'), board: q('.board'), cv: q('.f'), dk: q('.dk'), back: q('.b'), bdk: q('.bdk') })
@@ -834,7 +834,7 @@ async function buildScroll() {
   scrollEl.innerHTML = `
     <div class="sheet" style="left:${g.sx}px;width:${g.sw}px;top:${g.top + g.d / 2}px;bottom:0">
       <div class="paperview"><div class="content">
-        <div class="flyleaf tp">${flyleafHTML().replace(/<span class="nr-back">.<\/span>/g, '')}</div>
+        <div class="flyleaf tp">${flyleafHTML()}</div>
         <div class="chd"><div class="cn">Act 1, Scene 4.</div><div class="pl">Primer<b>·</b>Summary</div></div>
         <div class="row lab"><div>Modern English</div><div class="orig">Shakespeare’s original</div></div>${SCENE}
         <div class="end">End of Act 1, Scene 4</div><div class="spacer"></div></div></div>
@@ -1016,9 +1016,9 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .pho .sheet .ppills span { padding: 4px 13px 5px; border-radius: 999px; color: #7d7466; border: 1px solid rgba(60,45,20,.24) } .pho .sheet .ppills .on { background: #1b1712; border-color: #1b1712; color: #f5f1e8 }
 .pho .sheet .pdiff { position: absolute; left: 0; right: 0; top: 375px; text-align: center; font: 13.5px 'EB Garamond', serif; color: #7d7466 }
 .pho .sheet .pquote { position: absolute; left: 62px; right: 62px; top: 404px; text-align: center; font: italic 17.5px/1.4 'EB Garamond', serif; color: #2b261e }
-.pho .sheet .pwhole { position: absolute; left: 0; right: 0; top: 500px; text-align: center; font: italic 15px 'EB Garamond', serif; color: #4f4739 }
-.pho .sheet .pwhole span { font-style: normal; color: #8a8173; margin-right: .3em } .pho .sheet .pwhole u { text-decoration: none; color: #2b261e; border-bottom: 1px solid rgba(60,45,20,.28) }
-.pho .sheet .pswipe { position: absolute; left: 0; right: 0; top: 546px; text-align: center; font: italic 13px 'EB Garamond', serif; color: #a19a8c }
+.pho .sheet .pwhole { position: absolute; left: 0; right: 0; top: 500px; text-align: center; font: italic 15px 'EB Garamond', serif; color: #6a6252 }
+.pho .sheet .pwhole div { font-style: normal; font-size: 24px; line-height: 1; margin-bottom: 8px } .pho .sheet .pwhole b { font-weight: 400; font-style: normal; margin: 0 .8em }
+.pho .sheet .pswipe { position: absolute; left: 0; right: 0; top: 580px; text-align: center; font: italic 13px 'EB Garamond', serif; color: #a19a8c }
 .pho .sheet .pband { position: absolute; left: 0; right: 0; top: 708px; height: 72px; display: flex; align-items: center; justify-content: center; background: rgba(96,74,36,.075);
   font: 13.5px 'EB Garamond', serif; color: #7d7466 } .pho .sheet .pband b { font-weight: 400; color: #1f4a5c }
 .pho .sheet .cast { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,12,4,.55), rgba(20,12,4,.18) 45%, rgba(20,12,4,0) 85%) }
@@ -1096,7 +1096,6 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .page .verse { padding-left: 1em; line-height: 1.38 } .page .verse > div { padding-left: 1em; text-indent: -1em }
 .page .chd .hint { font-style: italic; color: var(--meta); opacity: .75; font-size: .62em; margin-top: 4px } .page p.sd { font-size: 1.05em }
 .flyleaf { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; text-align: center; color: var(--ink) }
-.flyleaf .nr-back { position: absolute; left: 4px; top: 6px; font: 400 22px system-ui, sans-serif; color: var(--meta) }
 .flyleaf .nr-tp-author { font-size: 14px; letter-spacing: .26em; padding-left: .26em; text-transform: uppercase; color: var(--meta) }
 .flyleaf .nr-tp-title { font-weight: 500; font-size: 58px; line-height: 1.2; margin: 15px 0 0; color: var(--ink); text-wrap: balance }
 .flyleaf .nr-tp-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px 6px; margin: 20px auto 0 }
@@ -1104,8 +1103,8 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .flyleaf .nr-tp-pill.is-hover { border-color: var(--ink); color: var(--ink) }
 .flyleaf .nr-tp-pill.is-on { background: #1b1712; color: var(--paper, #f5f1e8); border-color: #1b1712 }
 .flyleaf .nr-tp-difficulty { margin-top: 9px; font-size: 13.5px; color: var(--meta) }
-.flyleaf .nr-tp-whole { margin-top: 16px; font-style: italic; font-size: 16px; color: #4f4739 } .flyleaf .nr-ast { font-style: normal; margin-right: .35em; color: var(--meta) }
-.flyleaf .nr-tp-whole .nr-hl { color: #2b261e; border-bottom: 1px solid rgba(60,45,20,.28) }
+.flyleaf .nr-tp-whole { margin-top: 22px; font-style: italic; font-size: 16px; color: #6a6252 } .flyleaf .nr-tp-whole .nr-ast { font-style: normal; font-size: 28px; line-height: 1; margin-bottom: 10px; color: #6a6252 }
+.flyleaf .nr-tp-whole b { font-weight: 400; font-style: normal; margin: 0 1.05em }
 .flyleaf .nr-tp-band { position: absolute; left: -50px; right: -74px; bottom: calc(-1 * clamp(34px, calc(var(--h) * .068), 60px)); height: 92px; display: flex; align-items: center; justify-content: center;
   background: rgba(96,74,36,.075); font-size: 15px; color: var(--meta) }
 .flyleaf .nr-act { color: #1f4a5c; font-style: normal }

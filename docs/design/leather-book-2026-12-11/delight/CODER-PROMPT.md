@@ -41,7 +41,9 @@ Read in this order:
   `media/p/ref-title-frankenstein.jpg`.
 - **The title page component** (`.nr-tp`, `app/src/lab/newReader/opening/NrFrontMatter.tsx`) keeps its words and
   behaviour, apart from the two changes in the spec:
-  - the whole-book line made a little stronger;
+  - the whole-book line set like today's Colossians title page (⁂ on its own line, then
+    "Primer · Character gallery · Summary" in plain italic, widely spaced; no "The whole book" label, not link-styled);
+  - no ← on the title page inside the book (Book, Scroll); the phone keeps its ←;
   - the account line moved to a tinted band at the page's foot.
 - **The phone reader.** Only the way into it changes, and the front-matter pages go (see step 3).
 - **Compare.** It gets the same opening; once open, its spread is laid out as today.

@@ -50,7 +50,8 @@ This is not a release task by itself. Build it as separate PRs in the order belo
 Compared with https://tinct.app/library?newReader=1&sharedReader=1. Where this and an earlier section disagree, this wins.
 
 - **Front matter (Introduction, Structure, People & ideas, The author).** The front-matter pages go, on every surface (phone, Scroll, Book). The title page leads straight to chapter 1. Introduction and Structure become the whole-book Primer, opened from the Primer link. People becomes a new Character gallery, opened from a link between Primer and Summary. The author block and the ideas are dropped. Like Primer and Summary, these open in the same place as today's whole-book Primer, not as pages.
-- **The whole-book line.** “⁂ The whole book · Primer · Character gallery · Summary”, a little stronger than today (16 px, darker; links in ink with a hairline).
+- **The whole-book line.** Set like today's Colossians title page: ⁂ centred on its own line, then “Primer · Character gallery · Summary” in plain italic, widely spaced. No “The whole book” label, nothing link-styled.
+- **The back arrow.** No ← on the title page inside the book (Book mode and the Scroll sheet); leaving the book is the top bar's ←. The phone keeps today's ← in its corner.
 - **Paging back from chapter 1, page 1 (Book).** The flyleaf turns back over the endpaper, so you see endpaper | title page, as in a real book. It is not today's title page | chapter 1 spread.
 - **The quiet top bar on desktop.** Only “← Title · Chapter” shows, faint. The edition menu, play, Aa and t appear when the pointer moves to the top or over the bar, and on keyboard focus. In Scroll, scrolling up brings the whole bar back.
 - **Original as default for translated books.** The classic public-domain English translation (original-en, e.g. Butler's Odyssey). Never a non-English text (original-ru etc.), never a machine-made original. Compare defaults to Modern English. Saved editions win. The Bible keeps BSB.
@@ -125,7 +126,7 @@ Reference: `S.fromlib` (variant `after`), `S.open`, `place()`. Timeline in ms fr
 | 1670–2870 | the board swings open on its hinge as the book glides to centre (W/4) | inOut |
 | 2870– | endpaper (left) and flyleaf (right) at rest: today's title page; waits for the reader (in the video the pointer passes over the pills, then takes the turn tab at 4290) | — |
 | turn | the flyleaf turns (the existing 720 ms page turn) | turn `(.36,.02,.2,1)` |
-| last 20% of the turn | the endpaper fades out under the landing leaf, so the leather board shows round the page as on every spread | linear |
+| 45–78% of the turn | the endpaper fades out under the leaf as it comes down, so the blank leaf lands on the ordinary left page at exactly its size (nothing grows when it settles) | ease in-out |
 | after the turn | blank \| page 1 in the chosen edition (Romeo and Juliet: a clean page \| the Prologue), the ordinary reading spread; **the progress line under the book appears now, at once** (no fade, no slide) | — |
 
 The flying book is a CSS 3D box (`.flywrap` > `.flybook`), built so that:
@@ -146,18 +147,18 @@ The flying book is a CSS 3D box (`.flywrap` > `.flybook`), built so that:
 
 **The flyleaf** (`flyleafHTML()`, `media/p/flyleaf.jpg`): **today's title page**: the existing `.nr-tp` block from
 `app/src/lab/newReader/opening/NrFrontMatter.tsx` with its styles from `app/src/lab/newReader/opening/styles.css`.
-Author, title, the edition pills, difficulty, the whole-book line (⁂ The whole book · Primer · Summary) and the account
+Author, title, the edition pills, difficulty, the whole-book line (⁂ · Primer · Summary) and the account
 line keep their component, copy and behaviour (choosing a pill sets the edition exactly as today). Its place changes:
 in Book mode, on a first opening, it is the flyleaf's front instead of the left page opposite chapter one; turning it
 leaves the endpaper opposite chapter one. Coming back opens at your page with no flyleaf, as today.
 
 **Two changes to the title page (Anders, 16 Dec), on every surface (Book flyleaf, Scroll sheet, phone, iPad):**
 
-1. **The whole-book line is a little more visible, and gains Character gallery**: "⁂ The whole book · Primer ·
-   Character gallery · Summary"; 16 px (phone 15.5 px) instead of 14 px, colour #4f4739 instead of
-   the meta colour, and "Primer" and "Summary" in ink (#2b261e) with a 1 px hairline under them
-   (rgba(60,45,20,.28)). The ⁂ stays in the meta colour. Shown whenever the book has a whole-book primer or summary,
-   as today.
+1. **The whole-book line is set like today's Colossians title page, and gains Character gallery** (Anders, 16 Dec):
+   the ⁂ centred on its own line (about 28 px; 24 px on the phone), and under it "Primer · Character gallery ·
+   Summary" in italic, 16 px (phone 15 px), colour #6a6252, with wide gaps round the middle dots (about 1 em each
+   side). No "The whole book" label, no underline or ink colour: they are plain text, not link-styled (still
+   buttons, with the usual focus ring). Shown whenever the book has a whole-book primer or summary, as today.
 2. **The account line moves to the foot of the page, on a band**: full width of the page (edge to edge, through the
    page padding), about 92 px tall in Book (72 px on the phone and in Scroll), background rgba(96,74,36,.075) over
    the paper (in dark themes: the paper lightened by the same step), text centred, same copy, size and link colour

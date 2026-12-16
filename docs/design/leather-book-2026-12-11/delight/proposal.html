@@ -111,10 +111,10 @@ code{font-size:.92em;overflow-wrap:anywhere}
     <figure><img src="media/p/flyleaf.jpg" alt="The flyleaf: today's title page with author, title, edition pills, difficulty, the whole-book line, and the account line on a band at the foot" loading="lazy" style="max-width:460px"><figcaption>The flyleaf: today's title page, with the two changes</figcaption></figure>
     <div>
       <h3 style="margin-top:0">The flyleaf is today's title page</h3>
-      <p>Today's title page already lets you choose the edition: author, title, the edition pills, difficulty, the whole-book line (⁂ The whole book · Primer · Summary) and the account line. It moves onto the flyleaf as it is: same component, same words, same behaviour.</p>
+      <p>Today's title page already lets you choose the edition: author, title, the edition pills, difficulty, the whole-book line (⁂ · Primer · Summary) and the account line. It moves onto the flyleaf as it is: same component, same words, same behaviour.</p>
       <p><b>Two changes only:</b></p>
       <ul>
-        <li>The whole-book line is a little more visible: 16 px instead of 14 px, a darker meta colour, and Primer and Summary in ink with a hairline under them.</li>
+        <li>The whole-book line is set like today's Colossians title page: the ⁂ on its own line, then “Primer · Character gallery · Summary” in plain italic, widely spaced. No “The whole book” label and nothing that looks like a link. There is no ← on the page inside the book; the top bar has one.</li>
         <li>The account line (“an account keeps your place on every device · create one”) moves to the foot of the page, on a band a shade darker than the paper (rgba(96,74,36,.075) over the paper), running edge to edge.</li>
       </ul>
       <p>In the video the pointer passes over the pills (Modern English is already chosen) and then takes the turn tab on the page edges, so the flyleaf turns to chapter one in the chosen edition.</p>
@@ -166,7 +166,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
   <figure class="player" style="max-width:820px"><video src="media/p/scroll-read.mp4" poster="media/p/scroll-read-poster.jpg" muted playsinline preload="metadata"></video>
     <figcaption>Reading: the top bar starts quiet, fades away as you scroll down and comes back in full the moment you scroll up. The top roller never moves.</figcaption></figure>
   <ul>
-    <li>The sheet opens on today's title page (with the same two changes: the stronger whole-book line, and the account line on a band across the sheet under it), then the chapter, whose head, Primer · Summary and text are set as today.</li>
+    <li>The sheet opens on today's title page (with the same two changes: the re-set whole-book line, and the account line on a band across the sheet under it), then the chapter, whose head, Primer · Summary and text are set as today.</li>
     <li>The top bar arrives quiet: the title line faint and the Book/Scroll switch away, as after a page turn on the phone. Once you start scrolling it fades away over 240 ms. It comes back in full, with the switch, over 240 ms as soon as you scroll up.</li>
     <li>The top roller stays put. The lower roller belongs to the end of the chapter: it sits 56 px under the last line and moves with the text.</li>
     <li>While you read it is out of sight, and the sheet runs off the bottom of the screen with no fade.</li>
@@ -187,7 +187,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
         <li><b>The board swings open</b>1450–2450 ms. The cover opens on its spine, toward you, as the book glides right and settles back. Past upright you see the marbled endpaper in the book's own leather, and the board's shadow sweeps off the page.</li>
         <li><b>A small open book</b>Around 2450–2650 ms you see a spread: marbled endpaper on the left, the title page on the right, with its edition picker.</li>
         <li><b>Into the page</b>2650–3450 ms. The right-hand page comes up to fill the screen, and the endpaper slides off to the left. The page is scaled evenly, so its text never stretches, and the top bar is part of the page from the first moment.</li>
-        <li><b>You land on the edition page</b>The first page is today's title page with the edition pills, plus the same two changes as on desktop: the whole-book line a little stronger, and the account line on a band near the foot. There is no top bar on it, only the quiet ←, so nothing arrives “selected”. The folio at its foot is no part of the animation; it is simply there once the page has landed. Swiping on shows the Prologue with the top bar faded, as today after a page turn.</li>
+        <li><b>You land on the edition page</b>The first page is today's title page with the edition pills, plus the same two changes as on desktop: the whole-book line re-set (⁂ over Primer · Character gallery · Summary), and the account line on a band near the foot. There is no top bar on it, only the quiet ←, so nothing arrives “selected”. The folio at its foot is no part of the animation; it is simply there once the page has landed. Swiping on shows the Prologue with the top bar faded, as today after a page turn.</li>
         <li><b>The reader is unchanged</b>Apart from those two changes, the last frame is today's phone title page, pixel for pixel. The text pages that follow (Prologue and on) are today's, unchanged.</li>
       </ul>
       <div class="phones" style="grid-template-columns:repeat(2,minmax(0,160px))">
@@ -255,7 +255,8 @@ code{font-size:.92em;overflow-wrap:anywhere}
   <p>Against today's new reader (tinct.app/library?newReader=1&amp;sharedReader=1). These are the points a coder could read two ways; your answers, 16 December.</p>
   <ol class="q">
     <li><b>Front matter (Introduction, Structure, People & ideas, The author)</b>The front-matter pages go, on every surface (phone, Scroll, Book). The title page leads straight to chapter 1. Introduction and Structure become the whole-book Primer, opened from the Primer link. People becomes a new Character gallery, opened from a link between Primer and Summary. The author block and the ideas are dropped. Like Primer and Summary, these open in the same place as today's whole-book Primer, not as pages.</li>
-    <li><b>The whole-book line</b>“⁂ The whole book · Primer · Character gallery · Summary”, a little stronger than today (16 px, darker; links in ink with a hairline).</li>
+    <li><b>The whole-book line</b>Set like today's Colossians title page: ⁂ on its own line, then “Primer · Character gallery · Summary” in plain italic, widely spaced. No “The whole book” label, nothing link-styled.</li>
+    <li><b>The back arrow</b>No ← on the title page inside the book (Book and Scroll); the top bar has one. The phone keeps today's ← in its corner.</li>
     <li><b>Paging back from chapter 1, page 1 (Book)</b>The flyleaf turns back over the endpaper, so you see endpaper | title page, as in a real book. It is not today's title page | chapter 1 spread.</li>
     <li><b>The quiet top bar on desktop</b>Only “← Title · Chapter” shows, faint. The edition menu, play, Aa and t appear when the pointer moves to the top or over the bar, and on keyboard focus. In Scroll, scrolling up brings the whole bar back.</li>
     <li><b>Original as default for translated books</b>The classic public-domain English translation (original-en, e.g. Butler's Odyssey). Never a non-English text (original-ru etc.), never a machine-made original. Compare defaults to Modern English. Saved editions win. The Bible keeps BSB.</li>
