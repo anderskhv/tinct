@@ -71,6 +71,14 @@ async function readerOn(layout) {
   return { context, page, requests, errors }
 }
 const titleLink = (page, kind) => page.locator(`[data-testid="nr-half-title"]:visible [data-testid="nr-primer-line-${kind}"]`).first()
+// On the phone a biblical book's title page is a page of its own before chapter 1 (leather book step 3; Anders, 16 Dec
+// 2026: "the title block and chapter 1's drop cap never share a page"): a reader at chapter 1's start turns back once
+// to reach it (release 2 integration).
+const toTitle = async (page, layout) => {
+  if (!layout.phone || await page.locator('[data-testid="nr-half-page"]').count()) return
+  await page.keyboard.press('ArrowLeft')
+  await page.locator('[data-testid="nr-half-page"]').first().waitFor({ state: 'visible', timeout: 8000 }).catch(() => {})
+}
 const card = kind => `[data-testid="nr-card"][data-kind="${kind}"]`
 const cardText = (page, kind) => page.locator(card(kind)).first().textContent({ timeout: 10000 }).catch(() => '')
 const waitText = (page, kind, text) => page.waitForFunction(({ selector, text }) => [...document.querySelectorAll(selector)].some(el => el.textContent.includes(text)), { selector: card(kind), text }, { timeout: 10000 }).then(() => true, () => false)
@@ -96,6 +104,7 @@ for (const layout of LAYOUTS) for (const kind of ['primer', 'summary']) {
   const marker = kind === 'primer' ? 'BOOK-PRIMER' : 'BOOK-SUMMARY'
   generated.clear()
   const first = await readerOn(layout)
+  await toTitle(first.page, layout)
   const link = titleLink(first.page, kind)
   if (!await link.waitFor({ state: 'visible', timeout: 15000 }).then(() => true, () => false)) { ok(`${tag}: Colossians' title page shows its ${kind} link`, false); await first.context.close(); continue }
   ok(`${tag}: the title page is Colossians'`, (await first.page.locator('[data-testid="nr-half-title"]:visible [data-testid="nr-half-title-name"]').first().textContent()) === 'Colossians')
@@ -116,12 +125,13 @@ for (const layout of LAYOUTS) for (const kind of ['primer', 'summary']) {
 
   // 3a. The same reader's second click: the card from the device, nothing sent.
   await closeCard(first.page)
+  await toTitle(first.page, layout)
   await titleLink(first.page, kind).click()
   ok(`${tag}: a second click reopens the card without a request`, await waitText(first.page, kind, marker) && first.requests.length === 1, first.requests.length)
   await closeCard(first.page)
 
   // 4. Chapter 1's own Primer / Summary under its head keeps the chapter's scope.
-  // On the phone the half-title is the top of chapter 1's head: its line is not the chapter's.
+  // On the phone the title page closed with the card: chapter 1's head is under it, its line the chapter's.
   const head = first.page.locator(`[data-testid="nr-chapter-head"][data-chapter="${COLOSSIANS_1}"]:visible [data-testid="nr-primer-line"]:not(.nr-half-title-primer) [data-testid="nr-primer-line-${kind}"]`).first()
   if (await head.waitFor({ state: 'visible', timeout: 8000 }).then(() => true, () => false)) {
     await head.click()
@@ -136,6 +146,7 @@ for (const layout of LAYOUTS) for (const kind of ['primer', 'summary']) {
 
   // 3b. Another reader's click: answered from the cache stub, not a second generation.
   const second = await readerOn(layout)
+  await toTitle(second.page, layout)
   await titleLink(second.page, kind).click()
   const again = await waitText(second.page, kind, marker)
   ok(`${tag}: another reader's click hits the cache, not a second generation`, again && second.requests.length === 1 && second.requests[0]?.scope === 'book:Colossians' && served.at(-1)?.source === 'cache' && generated.get(stubKey(second.requests[0])) === 1, served.at(-1))
