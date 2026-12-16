@@ -225,7 +225,7 @@ function sample(text: string, maxChars: number): string {
   return `${text.slice(0, head).trimEnd()}${marker}${text.slice(text.length - (maxChars - marker.length - head)).trimStart()}`
 }
 
-function chapterBody(chapter: ChapterText, through?: number, maxChars = CHAPTER_NOTES_MAX_PASSAGE_CHARS): string {
+export function chapterBody(chapter: ChapterText, through?: number, maxChars = CHAPTER_NOTES_MAX_PASSAGE_CHARS): string {
   const paragraphs = through === undefined ? chapter.paragraphs : chapter.paragraphs.slice(0, through + 1)
   return `${chapter.title}\n\n${sample(paragraphs.map(cleanParagraph).filter(Boolean).join('\n\n'), maxChars)}`
 }
@@ -234,7 +234,7 @@ function chapterBody(chapter: ChapterText, through?: number, maxChars = CHAPTER_
 export const CHAPTER_PLACE_MAX_TITLES = 60
 
 /** The innermost section holding the chapter, and the sections above it (outermost first). */
-function sectionPath(sections: SectionNode[] | undefined, chapterNumber: number, above: string[] = []): { titles: string[]; chapters: number[] } | null {
+export function sectionPath(sections: SectionNode[] | undefined, chapterNumber: number, above: string[] = []): { titles: string[]; chapters: number[] } | null {
   for (const section of sections ?? []) {
     const titles = section.title ? [...above, section.title] : above
     const inner = sectionPath(section.sections, chapterNumber, titles)
@@ -245,7 +245,7 @@ function sectionPath(sections: SectionNode[] | undefined, chapterNumber: number,
 }
 
 /** Collections whose innermost section is itself a book: the Bible's Luke is "the book" of Luke 14, never the whole Bible. */
-const COLLECTION_BOOK_IDS: ReadonlySet<string> = new Set(['bible'])
+export const COLLECTION_BOOK_IDS: ReadonlySet<string> = new Set(['bible'])
 
 /**
  * Where a chapter sits, for a primer's first beat: the book it belongs to and
@@ -271,6 +271,51 @@ export function chapterPlace(index: { chapters: ChapterEntry[]; sections?: Secti
     `Its chapters in order${shown.length < numbers.length ? ` (${shown.length} of ${numbers.length} shown)` : ''}:`,
     ...lines,
   ].join('\n')
+}
+
+/** What a primer is written from besides the chapter itself: the previous chapter and the edition's chapter list. */
+export interface PrimerSources {
+  previous: ChapterText | null
+  index: { chapters: ChapterEntry[]; sections?: SectionNode[] } | null
+}
+
+export async function primerSources(retrieval: Pick<BookRetrieval, 'chapterText' | 'editionIndex'>, chapterNumber: number): Promise<PrimerSources> {
+  const previous = chapterNumber > 1 ? await retrieval.chapterText(chapterNumber - 1) : null
+  const index = await retrieval.editionIndex().catch(() => null)
+  return { previous, index }
+}
+
+/**
+ * A primer's passage (prompt v4): where the chapter sits, the previous chapter, the coming chapter. Exported so
+ * the primer eval (scripts/primer-eval.mjs) sends exactly what this route sends.
+ */
+export function primerPassage(sources: PrimerSources, chapter: ChapterText, book: { chapterNumber: number; bookTitle: string | null; bookId: string }): string {
+  const { previous, index } = sources
+  return [
+    ...(index ? [chapterPlace(index, book.chapterNumber, book.bookTitle, book.bookId)] : []),
+    previous ? `PREVIOUS CHAPTER (what the reader has read):\n\n${chapterBody(previous, undefined, 12_000)}` : 'PREVIOUS CHAPTER: none — this is the opening.',
+    `COMING CHAPTER (not yet read — never reveal its events):\n\n${chapterBody(chapter, undefined, 14_000)}`,
+  ].join('\n\n')
+}
+
+/** The user turn of every chapter-notes request: the location, the passage, the ask. */
+export function chapterNotesUserTurn(bookTitle: string | null, chapter: Pick<ChapterText, 'title'>, passage: string): string {
+  const where = bookTitle ? `${bookTitle}, ${chapter.title}` : chapter.title
+  return `Location: ${where}.\n\n${passage}\n\nWrite the card as JSON.`
+}
+
+/** The Messages API request for a card: the kind's model and output bound, the system prompt and the user turn. */
+export function chapterNotesPayload(kind: ChapterNotesKind, system: string, content: string): Record<string, unknown> {
+  const model = CHAPTER_NOTES_MODEL[kind]
+  return {
+    model,
+    // No length setting raises the bound: Detailed is the prompt as written.
+    max_tokens: CHAPTER_NOTES_MAX_TOKENS[kind],
+    system,
+    messages: [{ role: 'user', content }],
+    // Sonnet takes its depth from effort (as labRecap's summaries); Haiku takes none.
+    ...(model === RECAP_FAST_MODEL ? {} : { output_config: { effort: 'low' as const } }),
+  }
 }
 
 /**
@@ -374,20 +419,10 @@ export async function handleLabChapterNotes(
   if (!await checkRateLimit(`lab-chapter-notes-model:${ip}`, env.RATE_LIMIT, CHAPTER_NOTES_GENERATE_RATE_LIMIT_PER_MINUTE)) {
     return jsonResponse({ error: 'Rate limit exceeded. Try again in a minute.' }, 429, request)
   }
-  let passage: string
-  if (parsed.kind === 'primer') {
-    const previous = parsed.chapterNumber > 1 ? await retrieval.chapterText(parsed.chapterNumber - 1) : null
-    const index = await retrieval.editionIndex().catch(() => null)
-    passage = [
-      ...(index ? [chapterPlace(index, parsed.chapterNumber, parsed.bookTitle, parsed.bookId)] : []),
-      previous ? `PREVIOUS CHAPTER (what the reader has read):\n\n${chapterBody(previous, undefined, 12_000)}` : 'PREVIOUS CHAPTER: none — this is the opening.',
-      `COMING CHAPTER (not yet read — never reveal its events):\n\n${chapterBody(chapter, undefined, 14_000)}`,
-    ].join('\n\n')
-  } else {
-    passage = chapterBody(chapter, through ?? undefined)
-  }
-  const where = parsed.bookTitle ? `${parsed.bookTitle}, ${chapter.title}` : chapter.title
-  const content = `Location: ${where}.\n\n${passage}\n\nWrite the card as JSON.`
+  const passage = parsed.kind === 'primer'
+    ? primerPassage(await primerSources(retrieval, parsed.chapterNumber), chapter, parsed)
+    : chapterBody(chapter, through ?? undefined)
+  const content = chapterNotesUserTurn(parsed.bookTitle, chapter, passage)
   // The card's language: the reader's Sprog, else the edition's on the allowlist.
   const system = chapterNotesSystem(parsed.kind, parsed.ai, resolveReplyLanguage(parsed.bookId, parsed.editionKey, parsed.ai?.replyLanguage))
   const model = CHAPTER_NOTES_MODEL[parsed.kind]
@@ -404,14 +439,7 @@ export async function handleLabChapterNotes(
   const meter = createAiMeter(env, ctx, { userId: gate.userId, guest: ledgerGuestKey(request) },
     { feature: 'chapter_notes', bookId: parsed.bookId, model, onCostUsd: spent.add })
   try {
-    const response = await (deps.fetchAnthropic ?? defaultFetchAnthropic)({
-      model,
-      max_tokens: maxTokens,
-      system,
-      messages: [{ role: 'user', content }],
-      // Sonnet takes its depth from effort (as labRecap's summaries); Haiku takes none.
-      ...(model === RECAP_FAST_MODEL ? {} : { output_config: { effort: 'low' as const } }),
-    }, apiKey)
+    const response = await (deps.fetchAnthropic ?? defaultFetchAnthropic)(chapterNotesPayload(parsed.kind, system, content), apiKey)
     if (!response.ok) {
       const resting = await restingCause(response)
       if (resting) return jsonResponse(aiRestingBody(resting), 503, request)
