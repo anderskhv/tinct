@@ -175,3 +175,10 @@ The merged `editions/…-modern-da.json` is not committed until all 22 units exi
 - Heaviest paragraphs: ¶0, ¶1, ¶15, ¶18, ¶20, ¶25, ¶38. Some sentences may run past 60 words.
 - "Tilpas" for "at ease" (¶34), "jorddrøm" for "earth-dream" (¶39) need a native check.
 - Not re-read in full after the checker run.
+
+## Unit 22 (chapter XXI, The Departure): reviewer list
+
+- Address: Phœbe says du to Holgrave and Clifford, but De to Uncle Venner, who says De and "frøken Phœbe" to her; Clifford says De to Venner. Check that this reads as intended after the du between Holgrave and Phœbe from ch. XX.
+- "Centbutik" for the penny shop (glossary). "Roxbury-russet-æble", "Domdaniel-hulen", "kalejdoskopiske billeder", "mælkebøtter" for dandelions need a native check.
+- ¶2, ¶4, ¶5, ¶8 and ¶9 are heavy periodic paragraphs; some sentences may run past 60 words.
+- Not re-read in full after the checker run.
