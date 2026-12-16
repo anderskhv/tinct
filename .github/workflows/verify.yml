@@ -720,6 +720,9 @@ jobs:
       - name: Word card is the Explain card (computed surface, label, body in Book and Dark; desktop and phone)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-word-card.mjs
+      - name: 'Selecting an explained passage (owner, 16 Dec 2026: the bar alone, the AI underline whole, a highlight one tap away and both marks drawn; margin, spread, phone)'
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-explained-select.mjs
       - name: Own books' whole-book primer (EPUB, pasted text, PDF; made through the stubbed primer route, kept, reopened)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-own-book-primer.mjs

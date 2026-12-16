@@ -900,3 +900,16 @@
   display: block; flex: 1; min-width: 0; padding: 0; background: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   font-family: var(--nr-font-book);
 }
+
+/* A saved AI card's underline stays whole under a selection or a highlight (owner, 16 Dec 2026: "when you select a
+   segment that has been explained then you get a weird looking screen"). Production clears every selected or
+   highlighted word's background with `transparent !important` (lab.css, up to 0,10,0 with the verse-number rules
+   above), which took the underline off the words while the spaces between them (bare spans) kept it: a row of short
+   dashes under the gaps. The stroke lies behind the text (z-index -1), so the underline over it keeps both marks
+   legible. The attribute is repeated only to outweigh those rules; nothing else is matched. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-hearing-line [data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai] {
+  background-image: linear-gradient(transparent 90%, var(--nr-note-ai-underline) 90%, var(--nr-note-ai-underline) 96%, transparent 96%) !important;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-hearing-line [data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai-open] {
+  background-image: linear-gradient(transparent 6%, color-mix(in srgb, var(--nr-note-ai-open) 12%, transparent) 6%, color-mix(in srgb, var(--nr-note-ai-open) 12%, transparent) 90%, var(--nr-note-ai-open) 90%, var(--nr-note-ai-open) 96%, transparent 96%) !important;
+}
