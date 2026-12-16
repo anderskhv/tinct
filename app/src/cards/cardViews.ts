@@ -35,7 +35,7 @@ import {
 import { boardHiddenLine, boardRows, chapterFraction, followBackCount, followButton, followingYouRows, leaderboardAllowed, privacyChange, readerCardView, relationAfter, type PrivacyFields } from './cardsRules'
 import { CardStack, ICONS, el, group, heading, navBar, row, type CardHandle, type CardSpec } from './cardStack'
 import { COVER_BOOK_IDS, EMAIL_CONSENT_TEXT, LIBRARY_BACKGROUND, PICTURE_SETS, backgroundView, pictureView, type BackgroundKind, type NewBooksOpenIn, type PictureKind, type Relation, type Visibility } from '../social/profileRules'
-import { photoInMemory, photoUploadMessage, preparePhoto, privateImageUrl, rememberNewBooksOpenIn, rememberNewBooksOpenInChosen, newBooksOpenInChosen, rememberReadingLanguages, uploadProfileImage } from '../social/socialClient'
+import { photoInMemory, photoUploadMessage, preparePhoto, privateImageUrl, rememberNewBooksOpenIn, rememberNewBooksOpenInChosen, newBooksOpenInChosen, readerBeforeOriginalDefault, rememberReadingLanguages, uploadProfileImage } from '../social/socialClient'
 import { PHOTO_COPY } from '../social/photoFile'
 import { photoAccept } from '../social/photoAccept'
 import { markRequestsSeen, pendingRequests, requestsLine } from '../social/followRequests'
@@ -1306,8 +1306,9 @@ export function settingsCard(env: CardsEnv): CardSpec {
         body.append(group(row({ label: CARDS_COPY.languages, className: 'is-seg', extra: [el('span', { className: 'tc-chips', role: 'group', 'aria-label': CARDS_COPY.languages },
           chip('English', languages.includes('en'), () => chooseLanguage('en'), 'settings-language-en'),
           chip('Dansk', languages.includes('da'), () => chooseLanguage('da'), 'settings-language-da'))] }))!)
-        // An unchosen 'modern' is the column default: books open in Original, so Settings shows Original.
-        const shownNewBooks: NewBooksOpenIn = profile.newBooksOpenIn === 'modern' && !newBooksOpenInChosen() ? 'human' : profile.newBooksOpenIn
+        // An unchosen 'modern' is the column default: for a reader who started after 16 Dec 2026 books open in
+        // Original, so Settings shows Original (as effectiveNewBooksOpenIn).
+        const shownNewBooks: NewBooksOpenIn = profile.newBooksOpenIn === 'modern' && !newBooksOpenInChosen() && !readerBeforeOriginalDefault() ? 'human' : profile.newBooksOpenIn
         const chooseNewBooks = (value: NewBooksOpenIn) => {
           const before = env.data.profile
           if (!before) return

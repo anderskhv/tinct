@@ -31,7 +31,7 @@ import { trackFunnel, trackFunnelOnce } from './utils/funnel'
 import { productionPlaces, withProductionPlaces } from './preReader/productionPositions'
 import { migrateWithheldEdition } from './data/withheldEditions'
 import { newBookPrimaryEditionKey, isMachineMadeOriginal } from './data/editionDefaults'
-import { newBooksOpenIn, newBooksOpenInChosen, readingLanguages } from './social/socialClient'
+import { effectiveNewBooksOpenIn, readingLanguages } from './social/socialClient'
 import { recapCacheKey, type LabRecapRequest } from './recapSummary'
 import { readStoredRecapSummary, recapSummaryPermission, requestLabRecapSummary, storeRecapSummary } from './preReader/recapSummaryClient'
 import { LAB_CATALOGUE_URL, readReaderOrigin, writeReaderOrigin } from '../public/lab/library-model.js'
@@ -361,10 +361,11 @@ async function openingEdition(
   const preferred = preferredEdition && !editionHold(bookId, preferredEdition) ? preferredEdition : null
   // "New books open in" (profiles, social ship 2): only a book this reader has
   // never opened, and only without an explicit pick. Null while profiles are off.
-  // 'modern' is also the column's default, so it counts only when the reader
-  // picked it on this device; otherwise the catalogue default (Original) opens.
-  const newBooks = newBooksOpenIn()
-  const preferredDefault = !place && !choice?.explicit && (newBooks === 'human' || (newBooks === 'modern' && newBooksOpenInChosen()) || readingLanguages().includes('da'))
+  // 'modern' is also the column's default, so it counts only when chosen, or for
+  // a reader from before Original became the default (effectiveNewBooksOpenIn);
+  // otherwise the catalogue default (Original) opens.
+  const newBooks = effectiveNewBooksOpenIn()
+  const preferredDefault = !place && !choice?.explicit && (newBooks !== null || readingLanguages().includes('da'))
     ? newBookPrimaryEditionKey(bookId, readable.map(edition => ({ key: edition.key, style: edition.style ?? '', language: edition.language ?? '' })) as never, newBooks, readingLanguages()) ?? null
     : null
   const order = choice?.explicit ? [preferred, saved] : [saved, preferredDefault, preferred]

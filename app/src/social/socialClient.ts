@@ -78,6 +78,9 @@ async function readResult(res: Response): Promise<ProfileResult> {
   const profile = data.profile as OwnProfile | undefined
   if (!profile || typeof profile.handle !== 'string') return { ok: false, reason: 'failed' }
   rememberNewBooksOpenIn(profile.newBooksOpenIn)
+  // An account from before Original became the default (Anders, 16 Dec 2026) read new books in Modern English:
+  // its stored 'modern' is that default, kept as a real choice.
+  if (profile.newBooksOpenIn === 'modern' && accountBeforeOriginalDefault(profile.accountCreatedAt)) rememberNewBooksOpenInChosen(true)
   rememberReadingLanguages(profile.readingLanguages ?? ['en'])
   return { ok: true, profile }
 }
@@ -243,6 +246,50 @@ export function rememberNewBooksOpenInChosen(chosen: boolean): void {
 
 export function newBooksOpenInChosen(): boolean {
   try { return localStorage.getItem(NEW_BOOKS_CHOSEN_KEY) === '1' } catch { return false }
+}
+
+/**
+ * When Original English became the default edition for new books (Anders, 16 Dec 2026, PR #1112). Readers who
+ * started before it keep Modern English as their default: "if we have existing users on modern english as their
+ * default keep that as their default". Set to the day #1112 reaches production when it is merged.
+ */
+export const ORIGINAL_DEFAULT_SINCE = Date.parse('2026-12-17T00:00:00Z')
+
+export function accountBeforeOriginalDefault(createdAt: string | null | undefined): boolean {
+  const created = Date.parse(createdAt ?? '')
+  return Number.isFinite(created) && created < ORIGINAL_DEFAULT_SINCE
+}
+
+/** Device flag: this device's reader read here before ORIGINAL_DEFAULT_SINCE (wiped on sign-out like the rest). */
+export const READER_BEFORE_ORIGINAL_KEY = 'tinct:read-before-original-default'
+
+/**
+ * Whether this device's reader was reading before Original became the default: a saved place in any book older
+ * than ORIGINAL_DEFAULT_SINCE. Remembered the first time it is seen, since reading on bumps those places' times.
+ */
+export function readerBeforeOriginalDefault(): boolean {
+  try {
+    if (localStorage.getItem(READER_BEFORE_ORIGINAL_KEY) === '1') return true
+    const state = JSON.parse(localStorage.getItem('tinct-lab-position') || 'null') as { books?: Record<string, { updatedAt?: number }>; recentChapters?: Record<string, { updatedAt?: number }> } | null
+    const places = [...Object.values(state?.books || {}), ...Object.values(state?.recentChapters || {})]
+    const before = places.some(place => typeof place?.updatedAt === 'number' && place.updatedAt > 0 && place.updatedAt < ORIGINAL_DEFAULT_SINCE)
+    if (before) localStorage.setItem(READER_BEFORE_ORIGINAL_KEY, '1')
+    return before
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The default for a book this reader has never opened, with the 16 Dec 2026 ruling applied: 'human' (Original)
+ * when chosen; 'modern' when chosen in Settings here, kept from an account that predates the change, or for a
+ * reader who read on this device before it; else null, the catalogue default (Original).
+ */
+export function effectiveNewBooksOpenIn(doc: Document | null = typeof document === 'undefined' ? null : document): NewBooksOpenIn | null {
+  const stored = newBooksOpenIn(doc)
+  if (stored === 'human') return 'human'
+  if (stored === 'modern' && newBooksOpenInChosen()) return 'modern'
+  return readerBeforeOriginalDefault() ? 'modern' : null
 }
 
 /** The reader's default for books they have not opened yet; null when profiles are off or unset. */
