@@ -57,6 +57,12 @@ jobs:
         run: |
           node scripts/ci-suites.mjs | tee -a "$GITHUB_OUTPUT"
           { echo '### Suites'; echo; node scripts/ci-suites.mjs | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+      # The full Tinct treatment (books/TREATMENT.md): every book edition or content package this change touches.
+      # No dependencies; HEAD^1..HEAD is the change (a pull request's merge commit, or the push to main).
+      - name: Book treatment gate
+        run: |
+          node --test books/tools/check-book-treatment.test.mjs
+          node books/tools/check-book-treatment.mjs --changed --warnings
 
   # Unit tests, the docs check, the build and its gates: every change.
   app:
@@ -777,7 +783,7 @@ jobs:
           const carries = { 'reader-panels': on('panels'), library: on('signin', 'library'), 'profile-flow-sql': on('signin', 'library'), 'page-layout': on('shakespeare', 'typeset'),
             'margin-layout': on('margin'), 'audio-and-menu': on('audio', 'featured'), app: true, 'reading-benchmark': true, publication: true, 'new-reader': on('newreader') }
           const problems = []
-          if (needs.changes.result !== 'success') problems.push(`changes: ${needs.changes.result} (the suites could not be chosen)`)
+          if (needs.changes.result !== 'success') problems.push(`changes: ${needs.changes.result} (the suites could not be chosen, or the book treatment gate failed)`)
           for (const [job, { result }] of Object.entries(needs)) {
             if (job === 'changes') continue
             const ok = result === 'success' || (result === 'skipped' && !carries[job])

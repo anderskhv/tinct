@@ -20,6 +20,9 @@
 //   node scripts/check-gutenberg-adds.mjs --sample 340 --seed 20261009 --epub-dir /tmp/epubs --download --out results.json
 //   node scripts/check-gutenberg-adds.mjs --ids-file previous.json --failed-only …
 //
+// --save <dir> writes what each successful add would store in R2 (its edition and meta.json, under their R2 keys)
+// into <dir>, for review: the re-conversion of a book already in Tinct under the current rules. Nothing is uploaded.
+//
 // --download fetches a missing EPUB from www.gutenberg.org (the Worker's own URL; honours
 // HTTPS_PROXY). --keep failing|all|none (default failing) says which EPUBs stay on disk
 // after their check. --out also gets <out>.jsonl, one line per book as it lands; --resume
@@ -41,7 +44,10 @@ const ORIGIN = 'https://tinct.app'
 if (!isMainThread) {
   const P = await import(pathToFileURL(workerData.bundle).href)
   const { JSDOM } = await import('jsdom')
-  globalThis.DOMParser = new JSDOM('').window.DOMParser
+  const window = new JSDOM('').window
+  globalThis.DOMParser = window.DOMParser
+  // The converter walks text with a TreeWalker (epubEdition.ts), as in the browser.
+  globalThis.NodeFilter = window.NodeFilter
   parentPort.on('message', async job => {
     let row
     try { row = await addOne(P, job) } catch (error) { row = { id: job.work.id, ok: false, stage: 'harness', error: String(error?.stack || error) } }
@@ -90,7 +96,7 @@ function limitBroken(P, chapters) {
   return 'unknown'
 }
 
-async function addOne(P, { work, files }) {
+async function addOne(P, { work, files, save }) {
   const row = { id: work.id, title: work.title, author: (work.authors || []).map(a => a.name).join('; '), group: work.group, ok: false, stage: 'prepare' }
   const started = Date.now()
   P.resetCatalogueLookupCache()
@@ -174,6 +180,14 @@ async function addOne(P, { work, files }) {
   row.removed = meta.verification?.removed ?? done.verification?.removed
   row.renamed = meta.verification?.renamed
   row.shelf = done.entry.shelfIds?.[0]
+  if (save) {
+    for (const [key, object] of bucket.objects) {
+      if (!key.startsWith('public-books/') || key.includes('/staging/') || key === 'public-books/index.json') continue
+      const path = join(save, key)
+      mkdirSync(path.slice(0, path.lastIndexOf('/')), { recursive: true })
+      writeFileSync(path, object.bytes)
+    }
+  }
   row.stage = 'done'
   row.ok = true
   return finish(row, started)
@@ -194,6 +208,7 @@ if (isMainThread) {
   const CATALOG = resolve(opt('--catalog', 'public/lab/addbook/data/catalog.json.gz'))
   const EPUB_DIR = resolve(opt('--epub-dir', join(tmpdir(), 'tinct-gutenberg-epubs')))
   const OUT = opt('--out', null)
+  const SAVE = opt('--save', null) ? resolve(opt('--save', null)) : null
   const KEEP = opt('--keep', 'failing')
   const WORKERS = Number(opt('--workers', '2'))
   const TIMEOUT_MS = Number(opt('--timeout', '300')) * 1000
@@ -390,7 +405,7 @@ export { importableWork, importEditions, inTinct } from ${JSON.stringify(join(RO
           worker.books = (worker.books || 0) + 1
           if (worker.books >= RECYCLE) { worker.terminate(); next(spawn()) } else next(worker)
         })
-        worker.postMessage({ work: { ...plain, group }, files })
+        worker.postMessage({ work: { ...plain, group }, files, save: SAVE })
       })()
     }
     prefetchAhead()
