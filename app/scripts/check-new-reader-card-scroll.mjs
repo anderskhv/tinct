@@ -204,6 +204,30 @@ for (const c of CASES) {
     await page.waitForTimeout(600)
     const kept = await page.evaluate(() => { const card = document.querySelector('[data-testid="nr-card"]'); return Math.round((card.classList.contains('is-sheet') ? card : card.querySelector('.nr-card-body')).scrollTop) })
     ok(`${c.name}: the answer growing keeps the reader's place`, Math.abs(kept - half) <= 1, { half, kept })
+    // Scrolled, the answer's top line stops short of the label row by the hairline's own gap above the field (6px,
+    // cards.css .nr-ask::before): nothing of it is drawn in that band (release review, 16 Dec 2026: the scrolled answer
+    // ran flush under "Ask"). The band is read in pixels, as a reader sees it.
+    if (!c.phone) {
+      const band = await page.evaluate(() => {
+        const card = document.querySelector('[data-testid="nr-card"]')
+        const head = card.querySelector('.nr-card-head').getBoundingClientRect(), body = card.querySelector('.nr-card-body').getBoundingClientRect()
+        const field = card.querySelector('.nr-ask'), rule = field ? parseFloat(getComputedStyle(field, '::before').top) : NaN
+        const gap = Number.isFinite(rule) ? -rule : 6
+        // Whole device pixels inside the band from the label row's foot to 6px under it.
+        return { x: Math.ceil(body.left) + 2, width: Math.floor(body.width) - 4, top: Math.ceil(head.bottom), height: Math.floor(head.bottom + gap) - Math.ceil(head.bottom), gap }
+      })
+      const shot = await page.screenshot({ clip: { x: band.x, y: band.top, width: band.width, height: band.height }, type: 'png' })
+      const ink = await page.evaluate(async data => {
+        const image = new Image(); image.src = 'data:image/png;base64,' + data; await image.decode()
+        const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height
+        const ctx = canvas.getContext('2d'); ctx.drawImage(image, 0, 0)
+        const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data
+        let lightest = 0, darkest = 255
+        for (let i = 0; i < px.length; i += 4) { const l = (px[i] + px[i + 1] + px[i + 2]) / 3; lightest = Math.max(lightest, l); darkest = Math.min(darkest, l) }
+        return { lightest: Math.round(lightest), darkest: Math.round(darkest) }
+      }, shot.toString('base64'))
+      ok(`${c.name}: scrolled, the answer keeps the hairline's ${band.gap}px gap under the label row`, ink.lightest - ink.darkest <= 24, { ...ink, gap: band.gap })
+    }
     if (!c.phone) {
       // The keys: a click in the answer, then End and Page Down scroll it (they do not turn the page).
       await page.evaluate(() => { document.querySelector('[data-testid="nr-card"] .nr-card-body').scrollTop = 0 })

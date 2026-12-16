@@ -336,6 +336,9 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     const more = el.scrollHeight - el.scrollTop - el.clientHeight > 4
     if (more) el.setAttribute('data-overflow-bottom', '1')
     else el.removeAttribute('data-overflow-bottom')
+    // Scrolled: the answer's top is cut a gap under the label row, not flush against it (cards.css).
+    if (el.scrollTop > 0) el.setAttribute('data-overflow-top', '1')
+    else el.removeAttribute('data-overflow-top')
   }, [])
   useLayoutEffect(() => {
     if (placement !== 'page' && placement !== 'column') return
