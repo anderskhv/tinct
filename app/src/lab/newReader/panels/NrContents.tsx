@@ -441,8 +441,7 @@ export function NrContents(props: NrContentsProps) {
 
   return <NrPanelFrame key={panelName === 'search' ? 'search' : 'list'} panel={panelName} place={place} scrim={phone ? null : 'panel'} from="line"
     label={t('nr.contents.tabContents')} onClose={onClose}
-    // The first Escape clears what was typed (and keeps the caret in the field); the next closes the panel.
-    onEscape={searching && query ? () => { setQuery(''); setPassageLimit(NR_SEARCH_PASSAGE_ROWS); setAllTitles(false); inputRef.current?.focus({ preventScroll: true }); return true } : undefined}
+    // One Escape closes the panel, search field and all (Anders, 16 Dec 2026: "escape should always close the fields").
     focus={searching ? '[data-testid="nr-search-input"]' : tab === 'contents' ? '[data-testid="nr-contents-row"][aria-current="true"]' : undefined}>
     <div className={`nr-c${phone ? ' is-phone' : ''}`}>
       {topRow}

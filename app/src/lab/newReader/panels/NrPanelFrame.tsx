@@ -27,8 +27,6 @@ export interface NrPanelFrameProps {
   scrim: NrScrim
   label: string
   onClose: () => void
-  /** Escape does this instead of closing when it returns true (contents search: the first Escape clears the query). */
-  onEscape?: () => boolean
   /** Where focus goes when the panel opens (R-071): a selector inside the panel; else its first control. */
   focus?: string
   /** Which header control opened it: the bar dims its other parts by this (measurements.md "Desktop header"). */
@@ -63,12 +61,10 @@ export function useNrPanelOpen(openKey: string | null) {
 
 const FOCUSABLE ='button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
 
-export function NrPanelFrame({ panel, place, scrim, label, onClose, onEscape, focus, from = 'icons', className, children }: NrPanelFrameProps) {
+export function NrPanelFrame({ panel, place, scrim, label, onClose, focus, from = 'icons', className, children }: NrPanelFrameProps) {
   const inner = useRef<HTMLDivElement>(null)
   const closeRef = useRef(onClose)
   closeRef.current = onClose
-  const escapeRef = useRef(onEscape)
-  escapeRef.current = onEscape
   const [windowWidth, setWindowWidth] = useState(() => (typeof window === 'undefined' ? 1440 : window.innerWidth))
   useEffect(() => {
     const resize = () => setWindowWidth(window.innerWidth)
@@ -120,7 +116,6 @@ export function NrPanelFrame({ panel, place, scrim, label, onClose, onEscape, fo
       if (!root) return
       if (event.key === 'Escape') {
         event.preventDefault(); event.stopPropagation()
-        if (escapeRef.current?.()) return
         closedByKey.current = true; closeRef.current(); return
       }
       if (event.key !== 'Tab') return

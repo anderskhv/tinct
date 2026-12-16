@@ -751,6 +751,13 @@ jobs:
       - name: C and T open Chat and start Talk (typing, selection, panels and modifiers keep their keys; palette on; not on the phone)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-chat-talk-keys.mjs
+      # One Escape closes the field's surface (Anders, 16 Dec 2026: "escape should always close the fields"): every text field
+      # (Chat, Ask, type-to-ask, the follow-ups of Explain, Define, Primer, Summary and a saved card, the note editor, a margin
+      # note, contents search, AI settings) on the margin reader, the spread, a tablet and the phone with a keyboard; the page
+      # does not move, an unsent Chat or Ask line is there again on reopen, and an Escape while an IME composes closes nothing.
+      - name: One Escape closes the field's chat, card or panel (four layouts; drafts kept; not while composing)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-esc.mjs
       - name: The docked spread breaks every line where the page does (L1-L4; dashes, hyphens, soft hyphens, zero-width spaces)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-dock-lines.mjs

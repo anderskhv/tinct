@@ -649,6 +649,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The new reader's core (newReaderSeam.ts): loaded by main.tsx before the first render when the switch is on.
   // Null with the switch off, so every branch point below keeps today's reader.
   const nr = newReader ? newReaderCore() : null
+  // An Escape that an input method is still composing (isComposing, keyCode 229) belongs to the IME, which cancels the
+  // composition with it: no chat, card, panel or sheet closes on it. Window capture, registered before any surface's
+  // own Escape listener, so one guard covers them all, in both readers (Anders, 16 Dec 2026: "escape should always
+  // close the fields").
+  useEffect(() => {
+    const ime = (event: KeyboardEvent) => { if (event.key === 'Escape' && (event.isComposing || event.keyCode === 229)) event.stopImmediatePropagation() }
+    window.addEventListener('keydown', ime, true)
+    return () => window.removeEventListener('keydown', ime, true)
+  }, [])
   // Slice S4's AI cards, chat, Talk and settings (newReader/ai): asked for after the core, null until they arrive.
   const nrAi = useNewReaderAi(!!nr)
   // Chat and Talk (newReader/ai/chat, S4 part b): drawn in place of LabAskPane and the voice surfaces with the same
@@ -8801,6 +8810,47 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (open && (open.kind === 'explain' || open.kind === 'simplify' || open.kind === 'factcheck' || open.kind === 'counterpoint' || open.kind === 'define' || open.kind === 'ask')) closePhoneCard()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [callOpen])
+  // One Escape closes Chat or a card even from its field (Anders, 16 Dec 2026: "escape should always close the fields"),
+  // but an unsent question is not lost by it: it is kept for that chat or card and is in the field again when the same
+  // one reopens. Kept only when the Escape did close it (the draft was cleared); a note saves itself (closePhoneCard).
+  // The new reader only: today's reader keeps its rule that leaving Chat or a card discards an unsent line.
+  const escapedDraftRef = useRef<{ key: string; text: string } | null>(null)
+  const draftKeys = (): { chat: string | null; card: string | null } => {
+    const card = phoneCardRef.current
+    return {
+      chat: phoneAskOpen || desktopAskOpen ? 'chat' : null,
+      card: card && card.kind !== 'note' && card.kind !== 'chapter-note' && card.passage ? `${card.kind}:${card.passage.text}`
+        : nrSavedCard ? `saved:${nrSavedCard}` : chapterNotes ? `notes:${chapterNotes.request.kind}:${chapterNotes.request.chapterNumber}` : null,
+    }
+  }
+  const draftKeysRef = useRef(draftKeys)
+  draftKeysRef.current = draftKeys
+  useEffect(() => {
+    if (!newReader) return
+    const keep = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.isComposing || event.keyCode === 229) return
+      const text = draftStore.get()
+      if (!text.trim()) return
+      const keys = draftKeysRef.current()
+      const inChat = document.activeElement?.closest('[data-testid="nr-chat"]')
+      const key = (inChat ? keys.chat : keys.card ?? keys.chat)
+      if (!key) return
+      const kept = { key, text }
+      escapedDraftRef.current = kept
+      // Still in its field (the Escape closed something else on top): nothing was lost, nothing to keep.
+      setTimeout(() => { if (draftStore.get() && escapedDraftRef.current === kept) escapedDraftRef.current = null }, 0)
+    }
+    window.addEventListener('keydown', keep, true)
+    return () => window.removeEventListener('keydown', keep, true)
+  }, [newReader, draftStore])
+  useEffect(() => {
+    const kept = escapedDraftRef.current
+    if (!kept || draftStore.get()) return
+    const keys = draftKeysRef.current()
+    if (kept.key !== keys.chat && kept.key !== keys.card) return
+    escapedDraftRef.current = null
+    setDraft(kept.text)
+  }, [phoneAskOpen, desktopAskOpen, phoneCard, nrSavedCard, chapterNotes, draftStore, setDraft])
   // The saved AI card whose card is open: one opened again from its number, or a new card once its answer is saved.
   const nrOpenAiCardId = (): string | null => !nrAi ? null : nrSavedCard
     ?? (phoneCard && nrPassageKindOf(phoneCard) ? ask.conversations.find(item => item.id === desktopCardId(phoneCard))?.card?.id ?? null : null)
