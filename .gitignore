@@ -82,3 +82,6 @@ app/artifacts/grok-voice-smoke*/
 # Add a book: catalogue sources and built index (rebuilt by addbooks/scripts/build-index)
 addbooks/.cache/
 addbooks/site/data/
+
+# Primer eval output (app/scripts/primer-eval.mjs); the grant workflow may commit a copy under docs/primer-eval/
+/artifacts/primer-eval/
