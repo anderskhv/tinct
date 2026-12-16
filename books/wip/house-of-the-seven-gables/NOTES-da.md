@@ -138,3 +138,12 @@ The merged `editions/…-modern-da.json` is not committed until all 22 units exi
 - "Scowl" is "panderynk" / "panderynkende" (glossary). "Gentlewoman" is "den gamle dame", not "adelsdame". "Gold-headed cane" is "stok med guldknop". "Gout" is "podagra".
 - Fixed in my own pass: "klingren" for the shop-bell jangle (not "skrabet", which already describes the foot), "aflåste skab" for the bolted closet, "lidelsesfælle" for fellow sufferer.
 - Not re-read after the checker run beyond one pass; slips may remain.
+
+## Unit 17 (chapter XVI, Clifford's Chamber) for the reviewer
+
+- Heaviest periodic paragraphs: ¶0, ¶1, ¶2, ¶5 (the search for Holgrave), ¶13 (the garden and the cat), ¶14 (Clifford in the streets), ¶28 (the weak will in crisis). Check stiffness and that none runs over 60 words.
+- Address: Hepzibah and Clifford say du; Hepzibah to the Judge du, "Jaffrey" in the cry for help. "Fætter Jaffrey" and "vores fætter Jaffrey" in Clifford's mouth.
+- "Chanticleer" kept as a name; "Giant Despair" is "Kæmpen Fortvivlelse" with "Christian og Hopeful" kept in English (Bunyan); "tomcat" is "hankat"; "cloak" is "kappe".
+- ¶29: "pitch of dizzy trouble" rendered "trin af svimlende uro", which may read oddly; check.
+- Fixed in my own pass: "sorg" (not "kvalme") for the grief of the moment, "overspundet", "træramme", "leet" (laughed), "et dødt mareridt".
+- Not re-read after the checker run beyond one pass; slips may remain.
