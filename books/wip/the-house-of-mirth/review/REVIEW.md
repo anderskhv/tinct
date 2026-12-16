@@ -26,6 +26,7 @@ Finding: the translation had turned almost every modern-en em dash into a comma,
 | batch18 | 18 | 30 of 54 (word-level) | ok |
 | batch19 | 19 | 39 of 49 (107 log entries, word-level) | ok |
 | batch20 | 20 | 75 log entries over about 40 of 40 paragraphs touched | ok |
+| batch21 | 21 | about 56 of 63 paragraphs touched (80 log entries) | ok |
 
 Logs hold whole paragraphs (`before` is the paragraph as translated, `after` as reviewed). Not human or native-speaker review.
 
@@ -56,3 +57,5 @@ Chapter 18 (this run): same method, by hand. 30 of 54 paragraphs touched, all wo
 Chapter 19 (this run): same method, by hand. 39 of 49 paragraphs touched, all word-level, so not a re-translation candidate. Fixes: 'Arvet fra!' for 'Disinherited!' (now 'Gjort arveløs!'), ¶5 'De vil ikke finde' (English 'They', read as formal De; now 'Der vil ikke mangle'), 'tilkaldelse' for summons, 'obskur' now 'uklar', 'snobbe' for snub, 'skære mig' for cut, 'forstrække' for advance a sum, 'befalingshaver', 'lettenkelig', 'adræt' for dapper, 'hansom' droske, 'the Charleses' now 'kong Karls hof', broken syntax in ¶41 and ¶43, family plurals ('familien Dorset', 'familierne Van Alstyne, Stepney og Melson'), calques and prepositions. Dashes restored in ¶5, ¶16, ¶17, ¶23, ¶30 (5, as in modern-en); no '...' or spaced en dash left. Distances: none. du/De and the ch 8 'motion-picture syndicate' untouched.
 
 Chapter 20 (this run): same method, by hand. 75 log entries over about 40 of 40 paragraphs touched, all word-level. Fixes: 'lettenkelig' (invented), 'distinguerede', 'promiskuitet/promiskuøs' for easy mixing, 'kaleche' on a hansom, 'trumf', 'tumultariske', 'nøgternhed' for barrenness, ¶33 'given your chances' meaning, 'Hvad, hvis' calques, family plurals (familien Gormer, Bry, Trenor, Dorset). Four dashes restored (¶3, ¶7, ¶31, ¶33). Dashes restored as in modern-en where the Danish had ' –' or '...'. Distances: none unless stated. du/De and the ch 8 'motion-picture syndicate' untouched.
+
+Chapter 21 (this run): same method, by hand. about 56 of 63 paragraphs touched (80 log entries), all word-level. Fixes: 'tilnærmelser' for advances now 'henvendelser', ¶18 'rødmen', 'stakkels stakkel', 'afslåede stubmark', 'afskedigede', 'skåret hende fra' for cut off, 'Louisa Bry er en hård husbond', ¶51 who called on whom, capitalised 'dine', family plurals. Six dashes restored (¶5, ¶7, ¶9, ¶15, ¶17, ¶39). Dashes restored as in modern-en where the Danish had ' –' or '...'. Distances: none unless stated. du/De and the ch 8 'motion-picture syndicate' untouched.
