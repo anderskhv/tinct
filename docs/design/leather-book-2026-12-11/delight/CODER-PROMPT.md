@@ -98,6 +98,9 @@ Read in this order:
    - turning the title page leads straight into the book: its back is a clean blank page, so page 1 opens on the
      right, with no second marble;
    - paging back from chapter 1 turns the flyleaf back over the endpaper;
+   - page stacks follow reading progress all the way: no left stack on the first page (the board meets the page and
+     the endpaper), growing as you read; the right stack thins to none at the end. Change `plateGeometry.ts`
+     `layout()` from "at most 70% cut" to the full stack, and pass progress everywhere the plate is drawn;
    - from a direct link, a refresh or a shared URL: no flight, and the closed book lies on the reading room's neutral
      background (never the library) and opens; a returning reader goes straight to their page.
 5. **Scroll mode:**

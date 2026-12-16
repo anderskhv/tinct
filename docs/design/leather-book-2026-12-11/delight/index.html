@@ -154,7 +154,8 @@ if (picked) cover.value = picked.top + ',' + picked.bottom
 // ?room=ddd8cd sets the room colour (the neutral ground of flat/13); ?progress=0…1 shows the stacks for that place
 if (q.get('room')) document.body.style.background = '#' + q.get('room')
 if (q.get('band')) document.getElementById('book').style.setProperty('--band', +q.get('band') + 'px')
-let progress = q.has('progress') ? +q.get('progress') : undefined
+// the delight studies open a new book: page 1, so no stack of read pages on the left unless ?progress= says otherwise
+let progress = q.has('progress') ? +q.get('progress') : 0
 // The shadow under the book must end above the foot line's letters (4.5:1 on the room). By default it is worked out
 // from the geometry: from the board's foot (the photo's board stands 18 of 1338 page px under the pages) to the top of
 // the foot line's letters, less 2 px. ?reach=N sets it by hand; ?reach=photo lets it run as in the photograph.

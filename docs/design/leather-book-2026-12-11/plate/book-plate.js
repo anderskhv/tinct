@@ -23,11 +23,14 @@ function layout(geo, pageBox, progress, dpr) {
   const X = (v) => Math.round(v * dpr), S = (v) => Math.round(v * s)
   const top = X(pageBox.y) - S(gy0), bottom = X(pageBox.y + pageBox.h) + S(GH - gy1)
   const mid = X(pageBox.x + pageBox.w / 2)
-  // leaves left out of each stack (image px): none without progress; at most 70% of the stack
+  // leaves left out of each stack (image px): none without progress. The left stack is the pages already read, so on
+  // the first page there is none (the board comes right up to the page); it grows as you read. The right stack is the
+  // pages to come and thins the same way towards the end (Anders, 16 Dec 2026: "stack should only appear after some
+  // pages have been turned"; was at most 70% of either stack left out).
   const [L0, L1] = geo.stacks.left, [R0, R1] = geo.stacks.right
   const p = progress == null ? null : Math.max(0, Math.min(1, progress))
-  const cutL = p == null ? 0 : Math.round((L1 - L0) * .7 * (1 - p))
-  const cutR = p == null ? 0 : Math.round((R1 - R0) * .7 * p)
+  const cutL = p == null ? 0 : Math.round((L1 - L0) * (1 - p))
+  const cutR = p == null ? 0 : Math.round((R1 - R0) * p)
   const left = X(pageBox.x) - S(gx0), right = X(pageBox.x + pageBox.w) + S(GW - gx1)
   const { outer, inner } = geo.insets, sp = geo.spine
   // Source columns → destination columns, per half. A cut drops leaves from inside the stack: the board moves in by

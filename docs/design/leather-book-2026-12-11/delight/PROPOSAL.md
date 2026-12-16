@@ -58,6 +58,7 @@ Compared with https://tinct.app/library?newReader=1&sharedReader=1. Where this a
 - **Original as default for translated books.** The classic public-domain English translation (original-en, e.g. Butler's Odyssey). Never a non-English text (original-ru etc.), never a machine-made original. Compare defaults to Modern English. Saved editions win. The Bible keeps BSB.
 - **Opening from a direct link, refresh or shared URL (Book).** No flight and no library. On a first opening, the closed book lies on a neutral background (the reading room, not the shelf) and the board swings open, then the flyleaf. Returning: straight to your page, no animation. See direct-open.mp4.
 - **After the edition is chosen.** Turning the title page leads straight into the book: a clean blank page on the left, page 1 on the right. The marbled endpaper appears once, beside the title page, never again.
+- **Page stacks.** The stack of page edges on the left is the pages already read, so on the first page there is none: the board comes right up to the page (and to the marbled endpaper). It grows as you read; the right stack thins the same way towards the end. Today's plate already crops the stacks by reading progress (`app/src/lab/newReader/realism/plateGeometry.ts`, `layout()`), but leaves out at most 70%, so page 1 still shows a stack. Change both cuts to the full stack: `cutL = (L1 - L0) * (1 - p)`, `cutR = (R1 - R0) * p`, and pass the real progress on every surface that draws the plate, the opening included (0 on a first opening). Reference: `plate/book-plate.js` in this folder (Anders, 16 Dec).
 - **Author flap.** Not added. Book mode has no author information (Anders, 16 Dec).
 - **Compare.** Same opening (flight, board, endpaper, flyleaf). Once open, the Compare spread is laid out exactly as today.
 - **The rule under chapter titles.** Removed, on every surface (Book, Scroll, phone, Compare): the title, then Primer · Summary directly under it (Anders, 16 Dec). The one change to the text page.
@@ -253,7 +254,7 @@ may appear in any frame:
 1. any page edge above the board (head of the page block);
 2. a jump in size, position or colour when the book lands on the table;
 3. a side face still visible once the book is flat;
-4. a second marbled page (the endpaper may show only beside the title page), marble showing round the edges of the
+4. a page stack on the left on the first spread (endpaper | title page, and blank | page 1), or a second marbled page (the endpaper may show only beside the title page), marble showing round the edges of the
    turned blank leaf, or that leaf changing size or brightness in a step as it settles;
 5. a cover stretched or squashed (phone or desktop);
 6. on the phone, the library visible through the page, or the page's text stretched;

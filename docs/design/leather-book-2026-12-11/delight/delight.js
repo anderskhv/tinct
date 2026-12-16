@@ -125,9 +125,18 @@ function imageFace(url, w, h) { return el('div', 'face', `width:${w}px;height:${
 // fore-edge left out), with the board round it made transparent. The flyleaf and the marbled endpaper are both this
 // shape, so the turned flyleaf lands exactly on the endpaper and exactly where the ordinary left page lies.
 const shapeCache = {}
+// where the left page's paper begins (CSS px from the page block's left): on the first page there is no stack of read
+// pages, so the board comes right up to the paper; the flyleaf and the endpaper start exactly there
+function edgeCut() {
+  if (shapeCache.cut != null) return shapeCache.cut
+  const dpr = devicePixelRatio || 1, y = Math.round((160 + G.H / 2) * dpr), n = Math.round(G.mid / 3 * dpr)
+  const d = K.canvas.getContext('2d').getImageData(Math.round(160 * dpr), y, n, 1).data
+  let last = -1; for (let i = 0; i < n; i++) { const l = .3 * d[4 * i] + .59 * d[4 * i + 1] + .11 * d[4 * i + 2]; if (l < 135) last = i }
+  return (shapeCache.cut = Math.min(.03 * G.H, (last + 1) / dpr))
+}
 function pageShape(side) {
   if (shapeCache[side]) return shapeCache[side]
-  const dpr = devicePixelRatio || 1, cut = .03 * G.H, w = G.mid - cut, c = el('canvas'); c.width = Math.round(w * dpr); c.height = Math.round(G.H * dpr)
+  const dpr = devicePixelRatio || 1, cut = edgeCut(), w = G.mid - cut, c = el('canvas'); c.width = Math.round(w * dpr); c.height = Math.round(G.H * dpr)
   const x = c.getContext('2d'), x0 = side === 'r' ? 160 + G.mid : 160 + cut
   x.drawImage(K.canvas, x0 * dpr, 160 * dpr, w * dpr, G.H * dpr, 0, 0, c.width, c.height)
   const im = x.getImageData(0, 0, c.width, c.height), d = im.data
