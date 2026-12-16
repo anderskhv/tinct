@@ -34,6 +34,7 @@
     button.nr-card-close, button.nr-card-minimise, .nr-chat-tool, .nr-panel-close
   )::after {
     content: '';
+    --nr-hit: 1; /* marks a box that draws nothing (scripts/check-new-reader-panels.mjs does not count it as ink) */
     position: absolute;
     left: 50%;
     top: 50%;

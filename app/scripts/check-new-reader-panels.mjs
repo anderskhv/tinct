@@ -119,7 +119,8 @@ const measure = page => page.evaluate(() => {
     if (['svg', 'img', 'canvas', 'i', 'b', 'input'].includes(node.tagName.toLowerCase())) return whole
     if (!node.childElementCount && node.textContent.trim()) return whole
     // A ring drawn by a pseudo-element (the phone's t, its pill): the element and 10px round it.
-    if ([':before', ':after'].some(pseudo => { const s = getComputedStyle(node, pseudo); return s.content !== 'none' && s.content !== 'normal' })) {
+    // A pseudo-element that only enlarges the hit area on a touch screen (access/styles.css, --nr-hit: 1) draws nothing.
+    if ([':before', ':after'].some(pseudo => { const s = getComputedStyle(node, pseudo); return s.content !== 'none' && s.content !== 'normal' && s.getPropertyValue('--nr-hit').trim() !== '1' })) {
       return [[r.left - 10, r.right + 10, r.top - 10, r.bottom + 10]]
     }
     const style = getComputedStyle(node)
