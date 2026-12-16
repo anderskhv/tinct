@@ -13,7 +13,7 @@
  *
  * Built dist on 127.0.0.1; every /api/ route is stubbed (POSTs get a canned answer), service workers are blocked,
  * every other host is stubbed. No AI request leaves the page.
- *   node scripts/check-new-reader-esc.mjs [--only margin,spread,tablet,phone] [--shots <dir>]
+ *   node scripts/check-new-reader-esc.mjs [--only margin,spread,tablet,phone] [--cases chat,ask,...] [--shots <dir>]
  */
 import { chromium } from '@playwright/test'
 import path from 'node:path'
@@ -29,6 +29,7 @@ const argOf = name => process.argv.includes(name) ? process.argv[process.argv.in
 const shotsAt = argOf('--shots')
 if (shotsAt) fs.mkdirSync(shotsAt, { recursive: true })
 const only = (argOf('--only') || 'margin,spread,tablet,phone').split(',')
+const cases = argOf('--cases')?.split(',') ?? null
 const { origin, close } = await serveDist(dist)
 const browser = await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio'], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) }))
 const results = []
@@ -47,7 +48,7 @@ const LAYOUTS = {
 async function open(layout) {
   const spec = LAYOUTS[layout]
   const context = await readerContext(browser, origin, {
-    phone: !!spec.phone, viewport: spec.size,
+    phone: !!spec.phone, viewport: spec.size, ...(shotsAt ? { scale: spec.phone ? 3 : 2 } : {}),
     init: { handoff: handoffAt('moby-dick', 23, 0), local: { 'tinct-lab-prefs': JSON.stringify({ theme: 'book', ...(spec.phone ? {} : { view: spec.url.includes('spread') ? 'spread' : 'margin' }) }) } },
   })
   // Every API route is stubbed here (zero AI spend): a POST gets the canned answer, anything else nothing.
@@ -182,6 +183,7 @@ const table = []
 for (const layout of only) {
   for (const c of CASES) {
     if (c.layouts && !c.layouts.includes(layout)) continue
+    if (cases && !cases.includes(c.id)) continue
     if (c.desktopOnly && layout === 'phone') continue
     const label = `${layout} · ${c.name}`
     const { context, page, errors, phone } = await open(layout)
@@ -205,7 +207,8 @@ for (const layout of only) {
       if (shotsAt) await page.screenshot({ path: path.join(shotsAt, `${layout}-${c.id}-after-esc.png`) })
       const after = await place(page)
       const focus = await focusState(page)
-      row.oneEsc = closed ? 'closes' : (focus.inField ? 'nothing (field keeps focus)' : 'blurs the field only')
+      const left = closed ? null : await value().catch(() => null)
+      row.oneEsc = closed ? 'closes' : !focus.inField ? 'blurs the field only' : left === '' ? 'clears the field only' : 'nothing'
       ok(`E1 ${label}: one Escape closes it`, closed, { focus })
       ok(`E2 ${label}: the page has not moved (as it was under the surface, or before it opened)`, samePlace(before, after) || samePlace(unopened, after), { unopened, before, after })
       ok(`E3 ${label}: focus is on the page or a control still there`, focus.connected && !focus.inField, focus)
