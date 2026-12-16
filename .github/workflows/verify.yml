@@ -665,6 +665,12 @@ jobs:
       - name: A biblical book's title page asks for the whole book's Primer and Summary, generated once (spread, phone; API stubbed)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-bible-book-primer.mjs
+      # Release 2, 16 Dec 2026: the 42 added books (pd-) in the new design. Their files as reviewed, the holds, the
+      # difficulty table; then a novel, an essay collection and a translation on the spread and the phone, with today's
+      # R2 record and the corrected one (fixtures stand in for R2): byline, edition pill, difficulty, Primer and People.
+      - name: Added books show their byline, edition, difficulty, Primer and People (pd-)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-added-books-new-design.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/added-books
       - name: Plays and set-apart lines (speakers, stage directions, headings, bylines, lines)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-typeset-plays.mjs
@@ -754,6 +760,7 @@ jobs:
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-explained-select.mjs
       - name: 'Drag a note to another line (P2, Anders 16 Dec 2026: margin reader by its line, spread by its number, phone by a long press on the card; Escape and letting go off the text put it back; a reload keeps it)'
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-note-drag.mjs
       - name: Own books' whole-book primer (EPUB, pasted text, PDF; made through the stubbed primer route, kept, reopened)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}

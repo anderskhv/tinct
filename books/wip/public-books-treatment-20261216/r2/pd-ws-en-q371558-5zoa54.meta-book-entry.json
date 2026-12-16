@@ -13,10 +13,10 @@
     "key": "original-en",
     "language": "en",
     "style": "original",
-    "label": "Original",
+    "label": "Beveridge (1845)",
     "aligned": true,
     "hasAudio": false,
-    "year": 1536
+    "year": 1845
    },
    {
     "key": "modern-en",
@@ -79,13 +79,13 @@
     "key": "original-en",
     "language": "en",
     "style": "original",
-    "label": "Original",
-    "translator": null,
-    "year": 1536,
+    "label": "Beveridge (1845)",
+    "translator": "Henry Beveridge",
+    "year": 1845,
     "aligned": true,
     "group": "human",
-    "provenance": "published-edition",
-    "provenanceLabel": "Published public-domain edition",
+    "provenance": "human-translation",
+    "provenanceLabel": "Human translation by Henry Beveridge",
     "availability": {
      "chapterText": true,
      "audio": false,
