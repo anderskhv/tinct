@@ -4639,8 +4639,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   /** The phone: back from a biblical book's chapter 1 first page shows the book's title page, a page of its own (16 Dec 2026). */
   const nrHalfBackRef = useRef<(() => boolean) | null>(null)
   const nrTurnPastEndRef = useRef<(() => boolean) | null>(null)
-  /** Book mode's flyleaf (leather book, 16 Dec 2026): forward from the title page turns the flyleaf onto page 1. */
-  const nrFlyForwardRef = useRef<(() => boolean) | null>(null)
   const [carriedEnding, setCarriedEnding] = useState<{
     bookId: string; editionKey: string; targetChapter: number; layoutKey: string; width: number; height: number;
     title: string; chapterNumber: number; paragraphs: string[]; page: ChapterHearingPage; previousAnchor: {paragraphIndex:number;wordIndex:number} | null;
@@ -5989,7 +5987,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [desktopPaging, listen.playing])
 
   const goNext = useCallback(() => {
-    if (nrFlyForwardRef.current?.()) return
+    // Book mode (leather book): forward from the title page turns the flyleaf (newReader/opening/flyTrigger.ts).
+    if (newReaderOpening()?.flyForward()) return
     // A page still being written in Modern English is covered: the reader waits there, never turning on into text they cannot see.
     if (modernBlocksNextRef.current) return
     setNotebookReturn(null)
@@ -9643,22 +9642,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // blank page | page 1; paging back from page 1 turns it back over the endpaper. Desktop plate only (the board, the
   // endpaper and the flyleaf are cut from it); e-ink and the iPad keep the landing as it was.
   const nrDelightBook = !!nr && nrLayout === 'spread' && nrFrontSurface === 'spread' && !showPhoneChrome
-    && typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
-    && document.documentElement.dataset.eink !== 'true'
+    && !!window.matchMedia?.('(hover:hover) and (pointer:fine)').matches && document.documentElement.dataset.eink !== 'true'
   const nrDelight = nrDelightBook && nrLandingLeaf
   // Book mode's opening lands with the top bar quiet (the design's S.open: the bar at QUIET from the start), the book where
   // it reads: no jump when the bar would come back on the first turn.
   const nrBarHidden = (nrFrontShown && nrFrontSurface !== 'sheet') || (nrFrontLand && !nrDelight)
-  /** pending: the opening is being made (the book hidden); flyleaf: at rest on endpaper | title page; first: blank | page 1; back: turning back. */
-  const [nrFlyStage, setNrFlyStage] = useState<'pending' | 'flyleaf' | 'first' | 'back' | null>(null)
-  const nrFlyRef = useRef<import('./newReader/delight/readerOpening').ReaderOpening | null>(null)
-  const nrFlyShown = !nrDelight ? null : nrFlyStage ?? (nrFront?.mode === 'land' && nrFront.fresh ? 'pending' : 'flyleaf')
-  const nrFlyDispose = useCallback(() => { nrFlyRef.current?.dispose(); nrFlyRef.current = null }, [])
-  useEffect(() => {
-    // Away from the landing (on into the chapter, another book): the opening's layer goes.
-    if (!nrDelight && nrFlyStage !== null) { nrFlyDispose(); setNrFlyStage(null) }
-  }, [nrDelight, nrFlyStage, nrFlyDispose])
-  useEffect(() => () => nrFlyDispose(), [nrFlyDispose])
   useEffect(() => {
     // The phone and one pane land on the title page too (owner ruling 10 Dec 2026: "Phone opening is missing the pages
     // where you select edition, people and ideas etc"): the reader pages forward through the front matter into chapter 1.
@@ -9680,82 +9668,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     : nrFrontLand && nrFront?.mode === 'land' && nrFront.fresh && nrPageLaidOut && nrAtBookStart && readingPageIndex === 0 && (!nrLandingLeaf || nrLandingLeafReady))
   useEffect(() => {
     // Book mode: the library's picture goes once the reader's closed book is drawn where the flight left it.
-    if (nrLandingReady && nrOpening && (!nrDelight || nrFlyStage === 'flyleaf')) nrOpening.openingReady(nrFirstFront ? nrFrontSurface : nrLandingLeaf ? 'spread' : 'page')
-  }, [nrLandingReady, nrOpening, nrFirstFront, nrFrontSurface, nrLandingLeaf, nrDelight, nrFlyStage])
-  // Book mode's opening starts once the landing is laid out and the plate is drawn (the board is cut from it).
-  const nrFlyMount = useCallback(async (): Promise<import('./newReader/delight/readerOpening').ReaderOpening | null> => {
-    const root = document.querySelector<HTMLElement>('.lab[data-new-reader="1"]')
-    if (!root) return null
-    for (let i = 0; i < 240 && !root.querySelector('[data-nr-plate="ready"] > .nr-book-plate'); i++) await new Promise(r => requestAnimationFrame(r))
-    const m = await import('./newReader/delight/readerOpening')
-    return m.readerOpening({ root, bookId: book.bookId || 'bible', reduced: reducedMotion, onPages: pages => setNrFlyStage(stage => stage === 'back' && pages === 'first' ? 'back' : pages) })
-  }, [book.bookId, reducedMotion])
-  useEffect(() => {
-    if (nrFlyShown !== 'pending' || !nrLandingReady) return
-    let gone = false
-    void nrFlyMount().then(op => {
-      if (gone) { op?.dispose(); return }
-      nrFlyRef.current = op
-      setNrFlyStage('flyleaf')
-      // From the library's flight the book is already on the table: S.open from t = 450 (S.fromlib hands over there).
-      void op?.open(document.documentElement.getAttribute('data-nr-delight-opening')?.startsWith('flight') ? 450 : 0)
-    }, () => { if (!gone) setNrFlyStage('flyleaf') })
-    return () => { gone = true }
-  }, [nrFlyShown, nrLandingReady, nrFlyMount])
-  // Back on the title page without the opening (not a first opening, a reload): the endpaper faces it, at rest.
-  const nrFlyResting = useRef(false)
-  useEffect(() => {
-    if (nrFlyShown !== 'flyleaf' || nrFlyRef.current || nrFlyResting.current || !nrLandingLeafReady || !nrSettledNow) return
-    nrFlyResting.current = true
-    let gone = false
-    void nrFlyMount().then(op => {
-      nrFlyResting.current = false
-      if (gone || nrFlyRef.current) { op?.dispose(); return }
-      nrFlyRef.current = op
-      op?.rest()
-    }, () => { nrFlyResting.current = false })
-    return () => { gone = true }
-  }, [nrFlyShown, nrLandingLeafReady, nrSettledNow, nrFlyMount])
-  const nrFlyTurn = useCallback(async (dir: 1 | -1) => {
-    const op = nrFlyRef.current ?? await nrFlyMount()
-    if (!op) { setNrFlyStage(dir === 1 ? 'first' : 'flyleaf'); return }
-    nrFlyRef.current = op
-    await op.turn(dir)
-    // Page 1 lies open: the layer stays, empty (board, endpaper and flyleaf hidden), so a turn back is at once; it goes
-    // with the landing (the effect above).
-  }, [nrFlyMount, nrFlyDispose])
-  nrFlyForwardRef.current = nrFlyShown === 'flyleaf' ? () => { void nrFlyTurn(1); return true } : null
+    if (nrLandingReady && nrOpening && !nrDelight) nrOpening.openingReady(nrFirstFront ? nrFrontSurface : nrLandingLeaf ? 'spread' : 'page')
+  }, [nrLandingReady, nrOpening, nrFirstFront, nrFrontSurface, nrLandingLeaf, nrDelight])
   // The same book condition as the landing itself (`nrLibraryBook`): the Bible has no landing, so its opening must leave
   // at once rather than wait for a "ready" that never comes (its 6 s give-up; triage 11 Dec 2026, bug 14).
   const nrOpeningLands = nrFrontLand || nrFirstFront
-  // Book mode, a return from the library (the design's S.fromlib 'return'): the library flew the closed book here; the
-  // board opens onto the reader's own page. Read once, at the first render (openingRun.ts marks the flight in <head>).
-  const [nrFlyReturn, setNrFlyReturn] = useState(() => typeof document !== 'undefined' && document.documentElement.getAttribute('data-nr-delight-opening') === 'flight-return')
-  const nrFlyReturning = nrFlyReturn && nrDelightBook && !nrOpeningLands
+  // Book mode (leather book, 16 Dec 2026): the opening's state machine is a lazy chunk (newReader/opening/flyTrigger.ts,
+  // delight/flyController.ts), which reads the reader's state from the root's attributes after each render.
+  useEffect(() => { nrOpening?.fly(nrDelight, () => setNrFront({ mode: 'land', fresh: false })) })
   useEffect(() => {
-    if (nrOpening && !nrOpeningLands && !nrFlyReturning) nrOpening.openingAbort()
-  }, [nrOpening, nrOpeningLands, nrFlyReturning])
-  useEffect(() => {
-    if (!nrFlyReturn) return
-    // Not Book mode after all (another layout, a landing): nothing to open here.
-    if (!nrDelightBook || nrOpeningLands) { if (nrSettledNow) setNrFlyReturn(false); return }
-    if (!nrSettledNow || !nrPageLaidOut) return
-    let gone = false
-    void (async () => {
-      const root = document.querySelector<HTMLElement>('.lab[data-new-reader="1"]')
-      if (!root) return
-      for (let i = 0; i < 240 && !root.querySelector('[data-nr-plate="ready"] > .nr-book-plate'); i++) await new Promise(r => requestAnimationFrame(r))
-      const m = await import('./newReader/delight/readerOpening')
-      const op = await m.readerOpening({ root, bookId: book.bookId || 'bible', reduced: reducedMotion, variant: 'return', onPages: () => {} }).catch(() => null)
-      if (gone) { op?.dispose(); return }
-      setNrFlyReturn(false)
-      nrOpening?.openingReady('spread')
-      if (!op) return
-      await op.open(450)
-      if (!op.manual) op.dispose()
-    })()
-    return () => { gone = true }
-  }, [nrFlyReturn, nrDelightBook, nrOpeningLands, nrSettledNow, nrPageLaidOut, book.bookId, reducedMotion, nrOpening])
+    if (nrOpening && !nrOpeningLands) nrOpening.openingAbort()
+  }, [nrOpening, nrOpeningLands])
   const nrFrontEditions = useMemo(() => !nrOpening || !nr ? [] : bookEditions
     // The Danish edition never appears on the title page (N-48).
     .filter(edition => edition.language !== 'da')
@@ -9780,13 +9703,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // page: The End.
   nrTurnBackRef.current = nrLibraryBook && !continuousReader && nrAtBookStart && !nrFrontShown && nrDelightBook && readingPageIndex === 0
     // Book mode: back from page 1 turns the flyleaf back over the endpaper, onto the title page.
-    ? () => { if (nrFlyShown === 'first' || !nrFrontLand) { setNrFront({ mode: 'land', fresh: false }); setNrFlyStage('back') } return true }
+    ? () => !!nrOpening?.flyBack()
     : nrLibraryBook && !continuousReader && nrAtBookStart && !nrFrontShown
     ? () => { setNrFront({ mode: 'open', startAtEnd: false }); return true } : null
-  useEffect(() => {
-    if (nrFlyShown !== 'back' || !nrLandingLeafReady) return
-    void nrFlyTurn(-1)
-  }, [nrFlyShown, nrLandingLeafReady, nrFlyTurn])
   nrTurnPastEndRef.current = nr && !continuousReader && nrLastChapter && !nrEndOpen && (showPhoneChrome || nrEndRightReady)
     ? () => { setNrEndOpen(true); return true } : null
   // The End leaves with the last page: another chapter, the margin reader, or (on the spread) a turn back off it.
@@ -10135,7 +10054,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-nr-address-lines={nr && nrAddressLines(book.chapterNumber) ? nrAddressLines(book.chapterNumber) : undefined}
       data-nr-front={nrFrontShown ? 'open' : nrFrontLand ? 'tail' : undefined}
       data-nr-landing={nrLandingLeaf ? 'title' : undefined}
-      data-nr-fly={nrFlyShown ?? (nrFlyReturning ? 'pending' : undefined)}
+      data-nr-fly-boot={nrDelight ? (nrFront?.mode === 'land' && nrFront.fresh ? 'pending' : 'rest') : undefined}
       // (c) settle (owner ruling 9 Dec 2026, item 11): a book opened at its start with no book opening over it (a direct
       // link, an own book) settles in, fading in and rising 10 px, in place of the plain first fade (MOTION.md M-03).
       data-nr-arrive={nr && firstReveal && nrAtBookStart && readingPageIndex === 0 && typeof document !== 'undefined' && !document.documentElement.hasAttribute('data-nr-book-opening') ? 'settle' : undefined}

@@ -659,10 +659,13 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     bookId: record.bookId,
     view,
     ready(info) { if (!readyInfo) { readyInfo = info; onReady() } },
-    abort() { if (!readyHandled) { readyHandled = true; window.clearTimeout(giveUp); leave(OPENING_FADE_MS) } },
+    // A book flown back to its page (Book mode's return): the reader's opening says when it is ready, not the landing's
+    // absence (LabApp aborts every opening that does not land); the give-up still holds.
+    abort() { if (!readyHandled && (gaveUp || html.getAttribute('data-nr-delight-opening') !== 'flight-return')) { readyHandled = true; window.clearTimeout(giveUp); leave(OPENING_FADE_MS) } },
   }
   ;(window as unknown as { __tinctOpening?: OpeningBridge }).__tinctOpening = bridge
-  const giveUp = hold ? 0 : window.setTimeout(() => bridge.abort(), OPENING_GIVE_UP_MS)
+  let gaveUp = false
+  const giveUp = hold ? 0 : window.setTimeout(() => { gaveUp = true; bridge.abort() }, OPENING_GIVE_UP_MS)
   if (hold) {
     trace.control = {
       seek(ms: number) {
