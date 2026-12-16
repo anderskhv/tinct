@@ -1738,6 +1738,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           : (boot.resume?.pageIndex ?? null)),
   )
   const handoffActivatedRef = useRef(false)
+  /** Whether the reader has scrolled the Margin reader on screen since it opened (placeForLayoutSwitch). */
+  const marginScrolledRef = useRef(false)
   /** The Margin reader's first whole line at its last rest, and where its box and scroll stood then (placeForLayoutSwitch). */
   const marginSeenRef = useRef<{ chapterNumber: number; boxTop: number; scrollTop: number; place: { paragraphIndex: number; wordIndex: number } } | null>(null)
   const deepLinkCheckedRef = useRef(false)
@@ -2290,25 +2292,41 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // positionSync.notePlace is the stable callback the hook returns.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userBook, placeWritesSuspended, positionSync.notePlace])
-  /** Shows another desktop layout at the reader's place: the incoming view opens at the word the outgoing one was at. */
   /**
-   * The place a layout switch carries. Leaving the Margin reader it is the first line the reader sees whole there, read
-   * from the page now (marginReaderFirstLine; UX audit 16 Dec 2026, A1), not its reading-line place: the paged view
-   * then opens on the page that holds that line. Anywhere else, the place as it stands. Only the reader's own choice
-   * reads the page: a window or device turning has already reflowed it, and its place is the one the reflow kept.
+   * The place a layout switch carries. In the new reader, leaving a Margin reader the reader has scrolled, for a paged
+   * view, it is the first line the reader saw whole there (marginReaderFirstLine; UX audit 16 Dec 2026, A1), not its reading-line place a
+   * quarter of the screen down: the paged view then opens on the page that holds that line. Anywhere else, the place as
+   * it stands. Only the reader's own choice reads the page: a window or device turning has already reflowed it, and its
+   * place is the one the reflow kept. The old design keeps its exact-word switch (frozen, Anders, 10 Dec 2026).
    */
   const placeForLayoutSwitch = () => {
-    const host = continuousReader && !listen.playing ? marginHost : null
+    const host = nr && continuousReader && !listen.playing ? marginHost : null
     const kept = marginSeenRef.current
     // The line seen at the last rest, while the text still stands where it stood then (only the bar has come or gone).
     const keptHolds = !!host && !!kept && kept.chapterNumber === book.chapterNumber && marginTextStayed(kept, host.getBoundingClientRect().top, host.scrollTop)
+    // A Margin reader the reader has not scrolled since it opened stands at the place it opened at (a saved place, a
+    // link, the page it came from): that place is carried, so a round trip never walks back to the page before.
+    if (host && !marginScrolledRef.current) return { ...placeRef.current }
     const seen = !host ? null : keptHolds ? kept!.place : marginReaderFirstLine(labRootRef.current, book.chapterNumber)
-    if (seen && book.paragraphs[seen.paragraphIndex] !== undefined) placeRef.current = seen
-    return { ...placeRef.current }
+    if (!seen || book.paragraphs[seen.paragraphIndex] === undefined) return { ...placeRef.current }
+    // Straight back to the Margin reader, with no reading in between, it opens as it was left, at its own place: a
+    // round trip never walks the reader back by the distance between the top line and the reading line.
+    marginLeftRef.current = { chapterNumber: book.chapterNumber, seen: { ...seen }, place: { ...placeRef.current } }
+    placeRef.current = seen
+    return { ...seen }
   }
+  /** The Margin reader's own place when a switch left it for its first whole line (placeForLayoutSwitch). */
+  const marginLeftRef = useRef<{ chapterNumber: number; seen: { paragraphIndex: number; wordIndex: number }; place: { paragraphIndex: number; wordIndex: number } } | null>(null)
+  /** Shows another desktop layout at the reader's place: the incoming view opens at the word the outgoing one was at. */
   const switchDesktopLayoutAtPlace = (layout: DesktopReaderLayout, chosen = false) => {
     const classic = layout === 'two-page'
     const compare = layout === 'compare'
+    const left = marginLeftRef.current
+    const unmoved = !!left && left.chapterNumber === book.chapterNumber
+      && left.seen.paragraphIndex === placeRef.current.paragraphIndex && left.seen.wordIndex === placeRef.current.wordIndex
+    // Kept across Two-page and Compare while the reader has not moved; used, and forgotten, on the way back.
+    marginLeftRef.current = unmoved && (classic || compare) ? left : null
+    if (unmoved && !classic && !compare) placeRef.current = { ...left!.place }
     const anchor = chosen ? placeForLayoutSwitch() : { ...placeRef.current }
     chapterNavigationRef.current += 1
     readerStateRef.current = { ...readerStateRef.current, readerMode: compare ? 'compare' : 'read' }
@@ -3440,7 +3458,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useEffect(() => {
     if (!marginHost) { marginSeenRef.current = null; return }
     let rest = 0
+    // The reader's own scrolling (wheel, touch, keys, the scroll bar) is reading on from where the reader opened: a
+    // scroll that follows their input by a moment. A landing, a reflow or the bar's shift scrolls with no input.
+    let inputAt = -Infinity
+    marginScrolledRef.current = false
+    const input = () => { inputAt = performance.now() }
     const note = () => {
+      if (performance.now() - inputAt < 1000) marginScrolledRef.current = true
       window.clearTimeout(rest)
       rest = window.setTimeout(() => {
         const chapterNumber = shownBookRef.current.chapterNumber
@@ -3452,9 +3476,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         marginSeenRef.current = place ? { chapterNumber, boxTop, scrollTop, place } : null
       }, 150)
     }
+    const inputs = ['wheel', 'touchmove', 'pointerdown'] as const
     note()
     marginHost.addEventListener('scroll', note, { passive: true })
-    return () => { window.clearTimeout(rest); marginHost.removeEventListener('scroll', note) }
+    for (const type of inputs) marginHost.addEventListener(type, input, { passive: true, capture: true })
+    window.addEventListener('keydown', input, { passive: true, capture: true })
+    return () => {
+      window.clearTimeout(rest)
+      marginHost.removeEventListener('scroll', note)
+      for (const type of inputs) marginHost.removeEventListener(type, input, { capture: true })
+      window.removeEventListener('keydown', input, { capture: true })
+    }
   }, [marginHost])
   const [sharedCardSaveError, setSharedCardSaveError] = useState(false)
   const [saveDetailsCopied, setSaveDetailsCopied] = useState(false)

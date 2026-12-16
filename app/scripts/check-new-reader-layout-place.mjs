@@ -9,6 +9,7 @@
  *       the word at its reading line, a quarter down, and the spread opened after the reader's first line.
  *   L2  Two-page → Margin and Compare → Margin show the place the paged view was at; Two-page ↔ Compare keep it on
  *       the page shown.
+ *   L3  Margin → Two-page → Margin with no reading in between opens at the Margin reader's own place again.
  *   D1  /reader?book=frankenstein&chapter=999 with a saved place in chapter 5 opens chapter 5 at that place, the
  *       stored place stays chapter 5, and a plain /reader afterwards opens there too. `chapter=0` and `chapter=abc` too.
  *
@@ -186,6 +187,16 @@ for (const engine of ENGINES) {
       !!opened && !!seen && after.chapter === before.chapter && key(opened.first) <= key(seen.first) && key(seen.first) <= key(opened.last),
       { marginFirst: seen?.first, opened, place: after.place })
     ok(`${engine} L1: the stored place is that line's chapter`, after.stored?.chapter === Number(before.chapter), after.stored)
+    // L3: straight back to the Margin reader, with no reading in between, it opens at its own place again: a round
+    // trip never walks the reader back by the distance between the top line and the reading line.
+    if (target === 'two-page') {
+      await choose(page, 'margin')
+      const back = await settled(page, () => state(page), got => got.place === before.place)
+      const backSeen = await marginRange(page)
+      ok(`${engine} L3: Margin → Two-page → Margin opens at the Margin reader's own place again`, back.place === before.place && back.chapter === before.chapter, { before: before.place, back: back.place, seen: seen?.first, backSeen: backSeen?.first })
+      await choose(page, 'two-page')
+      Object.assign(after, await state(page))
+    }
     // L2: Two-page ↔ Compare keeps the page.
     const other = target === 'two-page' ? 'compare' : 'two-page'
     await choose(page, other)
