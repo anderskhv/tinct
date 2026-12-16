@@ -1,4 +1,4 @@
-# Added books, new design: content package 1 (16 Dec 2026)
+# Added books, new design: content packages 1 and 2 (16 Dec 2026)
 
 Content for the 42 books added through Add to Tinct (R2 `public-books/`), so the leather-book reader's title page and
 whole-book line have what curated books have. Follows [AUDIT.md](../AUDIT.md) § 4 (a) and
@@ -6,6 +6,8 @@ whole-book line have what curated books have. Follows [AUDIT.md](../AUDIT.md) §
 data, no chapter or paragraph renumbering. Everything was written in conversation; no AI API was called.
 
 Branch `books/added-books-new-design-content-1`, based on `books/added-books-new-design-audit` (e363736269).
+Second sitting (the remaining primers): branch `books/added-books-new-design-content-2`, based on content-1
+(48d08c38c6); see [Second sitting](#second-sitting-18-more-primers).
 
 ## What is done
 
@@ -15,8 +17,8 @@ Branch `books/added-books-new-design-content-1`, based on `books/added-books-new
 | Edition credits | 42 of 42 (40 verified, 2 open) | `edition-credits.json`; applied to the repair package's `r2/` copies | see below |
 | Difficulty | 42 of 42 (Easy 7, Medium 21, Hard 14) | `difficulty.json`, keyed `bookId:editionKey` like `editionDifficulty.ts` | editorial rating |
 | Character gallery (`people`) | 23 of the 24 books with people | inside `primer-data/<id>.en.json` | draft, spoiler-aware |
-| Whole-book Primer (`opening`, `structure`, `notice`) | 23 of 42 (the same 23) | `primer-data/<id>.en.json` | draft |
-| Primer import data | 23 | `primer-structure-ranges.json`, `book-openers.json` | for integration |
+| Whole-book Primer (`opening`, `structure`, `notice`) | 41 of 42 (23 in sitting 1, 18 in sitting 2) | `primer-data/<id>.en.json` | draft |
+| Primer import data | 41 | `primer-structure-ranges.json`, `book-openers.json` | for integration |
 | Repair package fix | 8 books, 9 fields | `../../public-books-treatment-20261216/r2/` | done, gate passes |
 
 The gallery is part of the primer file: the reader's `parseBookPrimer` (`app/src/lab/LabBookPrimerSheet.tsx`) returns
@@ -121,16 +123,86 @@ The gate rule is a change to shared tooling, made because this assignment asked 
    (`../../public-books-treatment-20261216/INTEGRATION.md`). If the first-chapter repairs land first, re-derive the
    ranges in `primer-structure-ranges.json` from the coordinate map.
 
+## Second sitting: 18 more primers
+
+Written 16 Dec 2026 on `books/added-books-new-design-content-2`. Same format, limits and voice as the first 23; each
+was written from the book's live text (the scratch copy of R2 `public-books/`, read-only) or, for the six books in
+the repair package, from `../../public-books-treatment-20261216/editions/`. Every name, quotation, number and example
+in them was checked against that text. No AI API was called. The first 23 primers were not touched (they are under
+separate review on `books/added-books-new-design-content-1-review`).
+
+| Book | Structure rows (the work's own divisions) | People |
+|---|---|---|
+| A Modest Proposal | 3, by paragraph (one-chapter text) | 1 (the projector) |
+| Gorgias | Jowett's Introduction, the dialogue | 5 |
+| Concerning Christian Liberty (Luther) | the Letter to Leo X, the treatise | 2 |
+| Essays, First Series (Emerson) | 4, by essay | 2 |
+| On Benefits (Seneca, Stewart) | 4, by book | 2 |
+| Seneca's Morals (L'Estrange) | 5: preface, Benefits, Happy Life, Anger, Clemency | 2 |
+| Minor Dialogues (Seneca, Stewart) | 5, by dialogue | 4 |
+| Poems 1817 (Keats) | 4: opening poems, Epistles, Sonnets, Sleep and Poetry | 3 |
+| Micrographia (Hooke) | 5: Preface and Observations by range | 2 |
+| Ethics (Spinoza) | 5, by Part | 2 |
+| A General Introduction to Psychoanalysis | 3, by Part | 2 |
+| The Theory of Moral Sentiments | 5: Parts I–VI and the Languages essay | 2 |
+| Thoughts on the Education of Daughters | 3, by essay | 2 |
+| A Room of One's Own | 4, by chapter | 4 |
+| The Phenomenology of Mind (partial) | Preface, Introduction | 2 |
+| Institutes of the Christian Religion (partial) | 4: front matter, address, chapters 1–2, 3–4 | 2 |
+| Essays of Montaigne (Cotton/Hazlitt) | 4: front matter and letters, Books I–III | 3 |
+| The Complete Works of Shakespeare | 6: Sonnets, plays in four alphabetical runs, poems | none |
+
+For the essays, treatises and poems the people list names the work's addressees, interlocutors, speakers or
+thought-experiment figures (Seneca's Liberalis and Serenus, Smith's impartial spectator, Spinoza's free man), as the
+curated non-fiction primers do. The Complete Works has none: its cast runs to the whole canon.
+
+### Two partial texts (for Anders)
+
+- **The Phenomenology of Mind** (`pd-ws-en-q19096385-qdgaow`) holds only Hegel's Preface and Introduction (about
+  26,000 words, Baillie 1910). Everything from Sense-Certainty to Absolute Knowledge is missing.
+- **Institutes of the Christian Religion** (`pd-ws-en-q371558-5zoa54`) holds the front matter and Book I, chapters 1–4
+  only (Beveridge 1845): four of Book I's eighteen chapters, out of four books. About two-thirds of its text is front
+  matter (Introductory Notice, Norton's preface, which starts mid-sentence, the address to Francis I).
+
+Both primers say in their opening sentence that the edition is a portion of the work, and their last structure row
+says where the text stops. **Anders to decide** whether to find full texts (Baillie's complete translation and all
+four books of Beveridge's Institutes are public domain on Wikisource and archive.org) or keep these as excerpts. If
+the full texts replace them, both primers must be rewritten, not extended.
+
+### Not written: Shakespeare's Sonnets (Yale, 1923)
+
+`pd-ws-en-q62656433-1vl0imw` does not contain the sonnets. Its chapter "The Text" (189 paragraphs, 1,894 words) is the
+1609 dedication followed by a list of the 154 sonnets' first lines; the rest of the book is the Yale editor's Notes,
+Appendices A–E and an Index. The live record (wordCount 11,136, checked against `tinct.app/api/public-books/<id>`) is
+the same. AUDIT.md's note that "The Text holds all 154 sonnets" is wrong. A primer would describe poems the reader
+cannot open, so none was written. The full 154 sonnets are chapter 1 of The Complete Works (`pd-pg-100`). Anders to
+decide: re-import the Wikisource text with the poem pages transcluded, or retire this book in favour of the Complete
+Works.
+
+### Ranges and the check
+
+`primer-structure-ranges.json` has the 18 new entries. Labels that the contents can resolve (chapter titles,
+"Chapters 1–20", essay or dialogue names joined by " – ") are `kept: false`; labels for divisions the contents do not
+show (Spinoza's and Smith's Parts, Seneca's Books, Montaigne's Books, Hooke's Observation numbers, the Shakespeare play
+runs) are `kept: true`. A Modest Proposal is one chapter, so it uses paragraph ranges like The Yellow Wallpaper.
+
+`app/scripts/check-primer-data.mjs` was run read-only against a scratch copy (catalogue, editions, openers and ranges
+built from this package). The 18 new files pass every schema, word-limit, opener-hash and range rule, with warnings
+only for `kept` labels, except one rule: the clause check for paragraph ranges requires the label's numbers to match
+numbered paragraphs ("12." …), so any paragraph-range label for an unnumbered text fails it (A Modest Proposal here,
+The Yellow Wallpaper in sitting 1). The integration step needs to skip that check when a paragraph-range label has no
+numbers. The same run also reports errors in some sitting-1 entries (front matter before the first range, unresolved
+labels); those are for the content-1 review.
+
 ## Left for the next sitting
 
-- **Primers for the other 19** (essays, treatises, poems; no gallery): Minor Dialogues, Seneca's Morals, On Benefits,
-  Keats's Poems, Emerson's Essays, A Modest Proposal, Spinoza's Ethics, Micrographia, Gorgias, A Room of One's Own,
-  Thoughts on the Education of Daughters, Shakespeare's Sonnets, Concerning Christian Liberty, A General Introduction
-  to Psychoanalysis, The Phenomenology of Mind, Montaigne's Essays, Calvin's Institutes, The Theory of Moral
-  Sentiments, and The Complete Works of Shakespeare (the 24th gallery book, held for Anders's structure decision).
-  Two of these are partial works (Phenomenology, Institutes): their primers should say so, or wait for the decision.
+- **Primers**: done for 18 of the other 19 in sitting 2. Shakespeare's Sonnets (Yale) waits for a text with the
+  poems in it (see above). The Complete Works primer describes the volume as it is now (alphabetical order); if
+  Anders's structure decision (AUDIT.md (c)5) splits or reorders it, its structure rows and ranges change.
+- **Partial texts**: Anders to decide on full texts for the Phenomenology and the Institutes (see above).
 - **Three Musketeers translator**: identify the translation (compare more pre-1900 texts) before giving it a year.
 - **Chapter 1 and title repairs** (AUDIT.md (a)6) and the title/subtitle splits ((a)1, second half). Not started:
   they move readers' places and need Anders's decision first.
-- **Independent review** of the 23 primers against the full texts, as for the curated primers, before they go live.
+- **Independent review** of the 23 sitting-1 primers (in progress on `-content-1-review`) and of the 18 sitting-2
+  primers against the full texts, as for the curated primers, before they go live.
 - No acclaim quotes were written: the new title page does not read them, and none were needed for these fields.
