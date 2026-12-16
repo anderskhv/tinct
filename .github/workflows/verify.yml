@@ -698,6 +698,12 @@ jobs:
       - name: 'Cards, notes and settings (one-shot D, 16 Dec 2026: hairline above the Ask field, a note opens at the click, the bullet, settings cards swipe away, contents search focus and Escape, the phone chat card)'
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-cards-notes.mjs
+      # One-shot O1 (Anders, 16 Dec 2026, James 2: "you cant really scroll to see the bottom of a card"): a long answer in
+      # Ask (and its follow-up) and Explain scrolls to its last line by wheel, finger and keys, the line whole above the
+      # field, and keeps the reader's place as it grows (spread, margin reader, Bible, tablet both ways, phone sheet).
+      - name: A card's long answer scrolls to its last line (one-shot O1; page, notes column, sheet)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-card-scroll.mjs
       - name: Own books' whole-book primer (EPUB, pasted text, PDF; made through the stubbed primer route, kept, reopened)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-own-book-primer.mjs

@@ -26,6 +26,9 @@ import { createPortal } from 'react-dom'
 import { NrPanelFrame } from '../../panels/NrPanelFrame'
 import { consumeDismissGesture } from '../../../../utils/consumeDismissGesture'
 
+/** The keys that scroll a card's answer when it has the focus. */
+const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', ' ', 'Home', 'End'])
+
 /** The cards on a page or panel now open (one, or two while one hands over). */
 const OPEN_CARDS = new Set<object>()
 import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
@@ -40,14 +43,13 @@ const PAGE_ROOM = 220
 /** The room a card in the notes column keeps for its answer when it opens low in the window. */
 const COLUMN_ROOM = 300
 
-/** A card's height with nothing holding it in (its contents' height): the room it is given is decided from it. */
+/** A card's height with nothing holding it in (its contents' height): the room it is given is decided from it. Read
+ *  from the scrolling body's own overflow, never by lifting the card's max-height for a moment: that put the body's
+ *  scroll back to its top on every measure, and a scroll is measured, so a card on a page could not be scrolled to the
+ *  end of its answer (Anders, 16 Dec 2026: "you cant really scroll to see the bottom of a card"). */
 function naturalHeight(card: HTMLElement): number {
-  const previous = card.style.maxHeight
-  if (!previous) return card.offsetHeight
-  card.style.maxHeight = ''
-  const height = card.offsetHeight
-  card.style.maxHeight = previous
-  return height
+  const body = card.querySelector<HTMLElement>(':scope > .nr-card-body')
+  return card.offsetHeight + (body ? Math.max(0, body.scrollHeight - body.clientHeight) : 0)
 }
 
 export interface NrCardAnchor {
@@ -268,7 +270,8 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     const body = card.querySelector('.nr-card-body')
     if (body) observer?.observe(body)
     observer?.observe(card)
-    const onMove = () => measure()
+    // The card's own answer scrolling moves nothing under it: only the page's scroll places it again.
+    const onMove = (event: Event) => { if (!(event.target instanceof Node && card.contains(event.target))) measure() }
     // A new window size places the card again, on the side it opened on.
     const onResize = () => { if (placement === 'column') opened.current = null; measure() }
     window.addEventListener('resize', onResize)
@@ -414,7 +417,8 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     ...(place?.max != null ? { maxHeight: place.max } : {}),
     ...(place?.arrow != null ? { '--nr-arrow-x': `${place.arrow}px` } : {}),
   }
-  const anchored = (placement === 'page' || placement === 'column') && anchor?.id
+  const scrolls = placement === 'page' || placement === 'column'
+  const anchored = scrolls && anchor?.id
   const card = <div
     ref={ref}
     className={`nr-card is-${placement}${folded ? ' is-folded' : ''}`}
@@ -442,7 +446,10 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       {/* The phone's sheet has no ×: it is swiped down, or closed by its scrim and Escape (owner ruling 11 Dec 2026). */}
       {placement !== 'sheet' && <button type="button" className="nr-card-close" data-testid="nr-card-close" aria-label={t('card.close')} onClick={() => close.current()}>×</button>}
     </div>
-    {!folded && <div ref={bodyRef} className="nr-card-body">
+    {/* A click in the answer lets the keys scroll it (arrows, Page Up/Down, Space, Home, End), not turn the page under
+        it (Anders, 16 Dec 2026: the end of an answer could not be reached). */}
+    {!folded && <div ref={bodyRef} className="nr-card-body" tabIndex={scrolls ? -1 : undefined}
+      onKeyDown={scrolls ? event => { if (event.target === event.currentTarget && SCROLL_KEYS.has(event.key)) event.stopPropagation() } : undefined}>
       {lead}
       {children}
       {!askFirst && <NrAllowanceBlock allowance={allowance} getToken={account?.getToken} />}
