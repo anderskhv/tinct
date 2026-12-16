@@ -22,13 +22,14 @@ import { PhoneView, PHONE_CSS } from '../delight/phoneView'
 import { clothFor } from '../core/cloth'
 import { leatherCoverForBook } from '../realism/covers'
 import type { OpeningRecord } from './openingScene'
+import { PHONE_LEATHER_SRC, readPhoneShelf } from './phoneShelf'
+
+export { PHONE_LEATHER_SRC, PHONE_SHELF_KEY, readPhoneShelf, type PhoneShelf } from './phoneShelf'
 
 /** The reference's time at the reader's first frame: the card has given under the finger and leaves the shelf. */
 export const PHONE_START = 520
 /** The page shows from here (the board starts to swing): the reader must be laid out by then. */
 export const PHONE_PAGE = 1450
-/** The leather's grain tile (a copy of realism/leather-grain.webp at a stable address, for this classic script). */
-export const PHONE_LEATHER_SRC = '/lab/delight/leather-grain.webp'
 
 export interface PhoneSceneHost {
   record: OpeningRecord
@@ -56,16 +57,6 @@ export interface PhoneScene {
   /** ms from the first frame at which the overlay is the reader. */
   landsAt: number
   stop: () => void
-}
-
-/** What the library keeps of the shelf at a phone's tap (library_2/app.js): its picture without the tapped cover, the cover. */
-export interface PhoneShelf { v: 1; bookId: string; rect: { x: number; y: number; w: number; h: number }; cover: string; picture: string | null; card: string | null; vw: number; vh: number; at: number }
-export const PHONE_SHELF_KEY = 'tinct:phone-shelf'
-export function readPhoneShelf(bookId: string, W: number, H: number): PhoneShelf | null {
-  try {
-    const shelf = JSON.parse(sessionStorage.getItem(PHONE_SHELF_KEY) || 'null') as PhoneShelf | null
-    return shelf && shelf.v === 1 && shelf.bookId === bookId && Math.abs(shelf.vw - W) < 1 && Math.abs(shelf.vh - H) < 1 && shelf.rect ? shelf : null
-  } catch { return null }
 }
 
 const image = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => {

@@ -15,9 +15,8 @@ import { endpaperURL, drawCover } from '../delight/cover'
 import { manualClock, play } from '../delight/clock'
 import { PHONE_DUR, phoneBookRect } from '../delight/motion'
 import { PhoneView, PHONE_CSS } from '../delight/phoneView'
-import { clothFor } from '../core/cloth'
 import { leatherCoverForBook } from '../realism/covers'
-import { PHONE_LEATHER_SRC, readPhoneShelf } from './phoneOpening'
+import { PHONE_LEATHER_SRC, readPhoneShelf } from './phoneShelf'
 
 /** The return ends where the card gives under the finger in the opening: the card is back on the shelf. */
 export const RETURN_END = 380
@@ -36,7 +35,8 @@ declare global { interface Window { __tinctPhoneReturnGo?: () => void } }
  * Plays the return over the reader. Resolves true once the book is back on its card (the caller then loads the
  * library, leaving the overlay up so nothing else shows), false when there is no return to play.
  */
-export async function playPhoneReturn(bookId: string): Promise<boolean> {
+/** `cloth`: the book's cloth as the reader has it (core clothFor), handed in so this lazy module does not import the cloth table. */
+export async function playPhoneReturn(bookId: string, cloth: { top: string; bottom: string }): Promise<boolean> {
   const W = window.innerWidth, H = window.innerHeight
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
   const shelf = readPhoneShelf(bookId, W, H)
@@ -47,7 +47,6 @@ export async function playPhoneReturn(bookId: string): Promise<boolean> {
   try {
     ;[art, leather, picture, card] = await Promise.all([image(shelf.cover), image(PHONE_LEATHER_SRC), image(shelf.picture), shelf.card ? image(shelf.card).catch(() => null) : null])
   } catch { return false }
-  const cloth = clothFor(bookId)
   const colours = leatherCoverForBook(bookId, cloth.top, cloth.bottom)
   const A = shelf.rect, R = phoneBookRect(A, W, H)
 

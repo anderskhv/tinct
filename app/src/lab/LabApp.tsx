@@ -7457,7 +7457,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (returnBook && !nrPhoneReturningRef.current) {
       nrPhoneReturningRef.current = true
       import('./newReader/delight')
-        .then(module => module.playPhoneReturn(returnBook))
+        .then(module => nr ? module.playPhoneReturn(returnBook, nr.clothFor(returnBook)) : false)
         .then(played => { if (played) window.location.assign(libraryUrl); else { nrPhoneReturningRef.current = false; leaveForLibrary(libraryUrl) } },
           () => { nrPhoneReturningRef.current = false; leaveForLibrary(libraryUrl) })
       return
