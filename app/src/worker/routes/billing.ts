@@ -4,6 +4,7 @@ import { recordServerEvent } from './events'
 import { supabaseGet, supabaseInsert, supabaseRpc, supabaseUpdate, type SupabaseEnv } from '../lib/supabase'
 import { fetchEntitlementProfile, hasLifetimeGrant, hasPremiumAccess, trialEndsAt, firstMonthGrantWindow, type AllowanceProfile, isTopUpType, TOP_UP_TYPES, TOP_UPS, topUpCreditMicros, type TopUpType } from '../lib/aiAllowance'
 import { AI_ALLOWANCE_ENFORCED } from '../../aiAllowanceSwitch'
+import { periodEnd, periodEndIso, stripeRequest } from '../lib/stripe'
 
 type VerifiedUser = { id: string; email: string }
 type VerifyUser = (env: BillingEnv, request: Request) => Promise<VerifiedUser | null>
@@ -141,14 +142,7 @@ export async function ensureStripeCustomer(env: BillingEnv, user: VerifiedUser):
   const params = new URLSearchParams()
   params.set('email', user.email)
   params.set('metadata[supabase_user_id]', user.id)
-  const customerRes = await fetch('https://api.stripe.com/v1/customers', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Basic ${btoa(env.STRIPE_SECRET_KEY + ':')}`,
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: params.toString(),
-  })
+  const customerRes = await stripeRequest(env.STRIPE_SECRET_KEY, 'customers', { body: params.toString() })
   const customerData = await customerRes.json() as { id?: string; error?: { message: string } }
   if (!customerRes.ok || !customerData.id) {
     console.error('[Stripe] Customer creation failed:', customerData.error?.message)
@@ -252,14 +246,7 @@ export async function handleCreateCheckout(request: Request, env: BillingEnv, ve
       return jsonResponse({ error: 'Invalid checkout type' }, 400, request)
     }
 
-    const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Basic ${btoa(env.STRIPE_SECRET_KEY + ':')}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: params.toString(),
-    })
+    const stripeRes = await stripeRequest(env.STRIPE_SECRET_KEY, 'checkout/sessions', { body: params.toString() })
     const stripeData = await stripeRes.json() as { url?: string; error?: { message: string } }
     if (!stripeRes.ok || stripeData.error) {
       logCheckoutRefusal(String(body.type).slice(0, 32), stripeData.error?.message)
@@ -350,7 +337,8 @@ export async function handleWebhook(request: Request, env: BillingEnv, ctx?: Exe
 
   const event = JSON.parse(rawBody) as {
     type: string
-    data: { object: { id: string; metadata?: Record<string, string>; customer?: string; subscription?: string; current_period_end?: number; status?: string; payment_intent?: string | null; payment_status?: string } }
+    // Subscriptions carry their period end on items (API 2025-08-27.basil); read it with periodEnd().
+    data: { object: { id: string; metadata?: Record<string, string>; customer?: string; subscription?: string; current_period_end?: number; items?: { data?: { current_period_end?: number }[] }; status?: string; payment_intent?: string | null; payment_status?: string } }
   }
   const obj = event.data.object
 
@@ -369,14 +357,10 @@ export async function handleWebhook(request: Request, env: BillingEnv, ctx?: Exe
           period_start: new Date().toISOString(),
         })
         if (obj.subscription && env.STRIPE_SECRET_KEY) {
-          const subRes = await fetch(`https://api.stripe.com/v1/subscriptions/${obj.subscription}`, {
-            headers: { 'Authorization': `Basic ${btoa(env.STRIPE_SECRET_KEY + ':')}` },
-          })
-          const sub = await subRes.json() as { current_period_end?: number }
-          if (sub.current_period_end) {
-            await supabaseUpdate(env, 'profiles', userId, {
-              subscription_period_end: new Date(sub.current_period_end * 1000).toISOString(),
-            })
+          const subRes = await stripeRequest(env.STRIPE_SECRET_KEY, `subscriptions/${obj.subscription}`)
+          const subscriptionPeriodEnd = periodEndIso(await subRes.json())
+          if (subscriptionPeriodEnd) {
+            await supabaseUpdate(env, 'profiles', userId, { subscription_period_end: subscriptionPeriodEnd })
           }
         }
       } else if (type === 'chat_pack' && chatPackSale(obj.metadata)?.kind !== 'top_up') {
@@ -446,8 +430,9 @@ export async function handleWebhook(request: Request, env: BillingEnv, ctx?: Exe
       const userId = obj.metadata?.supabase_user_id
       if (!userId || !isValidUUID(userId)) break
       const updates: Record<string, unknown> = { subscription_status: obj.status === 'active' ? 'active' : obj.status }
-      if (obj.current_period_end) {
-        const newPeriodEnd = new Date(obj.current_period_end * 1000)
+      const currentPeriodEnd = periodEnd(obj)
+      if (currentPeriodEnd !== null) {
+        const newPeriodEnd = new Date(currentPeriodEnd * 1000)
         updates.subscription_period_end = newPeriodEnd.toISOString()
         const prev = await supabaseGet(env, `profiles?id=eq.${userId}&select=subscription_period_end`)
         const prevRows = await prev.json() as Array<{ subscription_period_end: string | null }> | null
@@ -496,14 +481,7 @@ export async function handleCreatePortal(request: Request, env: BillingEnv, veri
     const params = new URLSearchParams()
     params.set('customer', customerId)
     params.set('return_url', origin)
-    const portalRes = await fetch('https://api.stripe.com/v1/billing_portal/sessions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Basic ${btoa(env.STRIPE_SECRET_KEY + ':')}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: params.toString(),
-    })
+    const portalRes = await stripeRequest(env.STRIPE_SECRET_KEY, 'billing_portal/sessions', { body: params.toString() })
     const session = await portalRes.json() as { url: string; error?: { message: string } }
     if (session.error) return jsonResponse({ error: 'Billing portal unavailable' }, 400, request)
     return jsonResponse({ url: session.url }, 200, request)
@@ -526,33 +504,24 @@ export async function handleCancelSubscription(request: Request, env: BillingEnv
   if (!customerId) return jsonResponse({ error: 'No subscription found' }, 404, request)
 
   try {
-    const listRes = await fetch(`https://api.stripe.com/v1/subscriptions?customer=${customerId}&status=active&limit=1`, {
-      headers: { 'Authorization': `Basic ${btoa(env.STRIPE_SECRET_KEY + ':')}` },
-    })
+    const listRes = await stripeRequest(env.STRIPE_SECRET_KEY, `subscriptions?customer=${customerId}&status=active&limit=1`)
     const listData = await listRes.json() as { data: { id: string }[] }
     const subscriptionId = listData.data?.[0]?.id
     if (!subscriptionId) return jsonResponse({ error: 'No active subscription' }, 404, request)
 
-    const cancelRes = await fetch(`https://api.stripe.com/v1/subscriptions/${subscriptionId}`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Basic ${btoa(env.STRIPE_SECRET_KEY + ':')}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: 'cancel_at_period_end=true',
-    })
-    const sub = await cancelRes.json() as { id: string; cancel_at_period_end: boolean; current_period_end: number; error?: { message: string } }
+    const cancelRes = await stripeRequest(env.STRIPE_SECRET_KEY, `subscriptions/${subscriptionId}`, { body: 'cancel_at_period_end=true' })
+    const sub = await cancelRes.json() as { id: string; cancel_at_period_end: boolean; error?: { message: string } }
     if (sub.error) return jsonResponse({ error: 'Cancellation failed' }, 400, request)
 
+    // Stripe has already set cancel_at_period_end, so the profile follows even
+    // when the period end is unknown (then the stored end is left as it is).
+    const accessUntil = periodEndIso(sub)
     await supabaseUpdate(env, 'profiles', user.id, {
       subscription_status: 'canceled',
-      subscription_period_end: new Date(sub.current_period_end * 1000).toISOString(),
+      ...(accessUntil ? { subscription_period_end: accessUntil } : {}),
     })
 
-    return jsonResponse({
-      canceled: true,
-      access_until: new Date(sub.current_period_end * 1000).toISOString(),
-    }, 200, request)
+    return jsonResponse({ canceled: true, access_until: accessUntil }, 200, request)
   } catch {
     return jsonResponse({ error: 'Cancellation failed' }, 500, request)
   }
@@ -573,15 +542,13 @@ export async function handleSubscriptionInfo(request: Request, env: BillingEnv, 
   let stripeSubscription: Record<string, unknown> | null = null
   if (profile.stripe_customer_id && env.STRIPE_SECRET_KEY) {
     try {
-      const listRes = await fetch(`https://api.stripe.com/v1/subscriptions?customer=${profile.stripe_customer_id}&limit=1`, {
-        headers: { 'Authorization': `Basic ${btoa(env.STRIPE_SECRET_KEY + ':')}` },
-      })
-      const listData = await listRes.json() as { data: { id: string; status: string; current_period_end: number; cancel_at_period_end: boolean }[] }
+      const listRes = await stripeRequest(env.STRIPE_SECRET_KEY, `subscriptions?customer=${profile.stripe_customer_id}&limit=1`)
+      const listData = await listRes.json() as { data: { id: string; status: string; cancel_at_period_end: boolean }[] }
       if (listData.data?.[0]) {
         const sub = listData.data[0]
         stripeSubscription = {
           status: sub.status,
-          currentPeriodEnd: new Date(sub.current_period_end * 1000).toISOString(),
+          currentPeriodEnd: periodEndIso(sub),
           cancelAtPeriodEnd: sub.cancel_at_period_end,
         }
       }

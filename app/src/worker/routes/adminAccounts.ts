@@ -16,6 +16,7 @@ import type { NarrationCoordinator } from '../narrationCoordinator'
 import { corsHeaders } from '../lib/responses'
 import { isValidUUID } from '../lib/security'
 import { supabaseAuthAdminUser, supabaseDelete, supabaseGet, type SupabaseEnv } from '../lib/supabase'
+import { periodEnd, stripeRequest } from '../lib/stripe'
 import { kvKey as chatHistoryKvKey } from './labChatHistory'
 import { kvKey as positionKvKey } from './labPosition'
 import { listOwnCards, listOwnCovers, listOwnMarks, listOwnPlaces, listOwnPrimers, listUserBooks, purgeUserBooks } from './userBooks'
@@ -199,10 +200,7 @@ export async function resolveAccount(env: AdminAccountsEnv, body: Record<string,
 // ===== Stripe =====
 
 async function stripe(env: AdminAccountsEnv, method: 'GET' | 'DELETE', path: string): Promise<Response> {
-  return fetch(`https://api.stripe.com/v1/${path}`, {
-    method,
-    headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}` },
-  })
+  return stripeRequest(env.STRIPE_SECRET_KEY, path, { method })
 }
 
 /** Customer ids from the profile plus any customer tagged with this account in Stripe metadata. */
@@ -245,7 +243,7 @@ async function exportStripe(env: AdminAccountsEnv, account: Account): Promise<un
         created: customer.created ?? null, deleted: customer.deleted ?? false, metadata: customer.metadata ?? null,
       },
       subscriptions: subscriptions.map(sub => ({
-        id: sub.id, status: sub.status, created: sub.created, current_period_end: sub.current_period_end ?? null,
+        id: sub.id, status: sub.status, created: sub.created, current_period_end: periodEnd(sub),
         cancel_at_period_end: sub.cancel_at_period_end ?? null, canceled_at: sub.canceled_at ?? null,
       })),
       invoices: invoices.map(invoice => ({

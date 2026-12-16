@@ -33,6 +33,7 @@
  */
 import { corsHeaders, getAllowedOrigin } from '../lib/responses'
 import { isValidUUID } from '../lib/security'
+import { stripeHeaders as stripeApiHeaders } from '../lib/stripe'
 import type { CheckRateLimit } from '../lib/rateLimit'
 import { ensureStripeCustomer, logCheckoutRefusal, requireCheckoutConsent, type BillingEnv, type CheckoutSessionObject } from './billing'
 import { bucketOf, editionChapter, editionObjectKey, metaKey, readJson, upsertIndexEntry, type PublicBooksEnv, type StoredMeta } from './publicBooks'
@@ -134,8 +135,7 @@ function reply(data: unknown, status: number, request: Request): Response {
   return Response.json(data, { status, headers: { ...corsHeaders(request), 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } })
 }
 
-const stripeHeaders = (env: ModernEnv, idempotencyKey?: string) => ({
-  Authorization: `Basic ${btoa(env.STRIPE_SECRET_KEY + ':')}`,
+const stripeHeaders = (env: ModernEnv, idempotencyKey?: string) => stripeApiHeaders(env.STRIPE_SECRET_KEY, {
   'Content-Type': 'application/x-www-form-urlencoded',
   ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
 })

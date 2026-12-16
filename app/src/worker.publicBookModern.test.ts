@@ -149,7 +149,7 @@ function setup(options: { switchOn?: boolean; prices?: Record<string, string>; n
     ...(options.switchOn === false ? {} : { PUBLIC_BOOK_MODERN_EDITIONS: '1' }),
     ...(options.prices ?? PRICES),
   }
-  const stripe = { created: [] as URLSearchParams[], expired: [] as string[], refunds: [] as Array<{ body: string; key: string | null }>, sessions: new Map<string, { status: string; url: string; metadata: Record<string, string> }>() }
+  const stripe = { created: [] as URLSearchParams[], expired: [] as string[], refunds: [] as Array<{ body: string; key: string | null; version: string | null }>, sessions: new Map<string, { status: string; url: string; metadata: Record<string, string> }>() }
   const stripeFetch = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input)
     if (url === 'https://api.stripe.com/v1/checkout/sessions' && init?.method === 'POST') {
@@ -167,7 +167,7 @@ function setup(options: { switchOn?: boolean; prices?: Record<string, string>; n
     if (expire) { stripe.expired.push(expire[1]); return Response.json({}) }
     const get = url.match(/checkout\/sessions\/(cs_[a-z_0-9]+)$/)
     if (get) return stripe.sessions.has(get[1]) ? Response.json({ id: get[1], ...stripe.sessions.get(get[1]) }) : Response.json({}, { status: 404 })
-    if (url === 'https://api.stripe.com/v1/refunds') { stripe.refunds.push({ body: String(init?.body), key: new Headers(init?.headers).get('Idempotency-Key') }); return Response.json({ id: 're_1' }) }
+    if (url === 'https://api.stripe.com/v1/refunds') { stripe.refunds.push({ body: String(init?.body), key: new Headers(init?.headers).get('Idempotency-Key'), version: new Headers(init?.headers).get('Stripe-Version') }); return Response.json({ id: 're_1' }) }
     throw new Error(`unexpected ${url}`)
   }) as typeof fetch
   const waits: Promise<unknown>[] = []
@@ -311,7 +311,7 @@ describe('purchase guard', () => {
     const t = setup()
     expect((await t.grant('cs_a')).outcome).toBe('granted')
     expect((await t.grant('cs_b')).outcome).toBe('refunded')
-    expect(t.stripe.refunds).toEqual([{ body: expect.stringContaining('payment_intent=pi_cs_b'), key: 'modern-refund-cs_b' }])
+    expect(t.stripe.refunds).toEqual([{ body: expect.stringContaining('payment_intent=pi_cs_b'), key: 'modern-refund-cs_b', version: '2025-08-27.basil' }])
     expect((await readJob(t.r2.bucket, BOOK))!.job.sessionId).toBe('cs_a')
   })
 

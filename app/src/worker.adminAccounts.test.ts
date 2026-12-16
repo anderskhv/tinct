@@ -49,7 +49,8 @@ function world(options: { stripeCustomer?: boolean; failIssueDelete?: boolean; r
       profile_reports: [{ id: 'r1', reporter: userId, reported: otherUser }, { id: 'r2', reporter: otherUser, reported: userId }],
     } as Record<string, Record<string, unknown>[]>,
     customerDeleted: false,
-    subscriptions: [{ id: 'sub_Live1', status: 'active' }, { id: 'sub_Old1', status: 'canceled' }],
+    // API 2025-08-27.basil: the period end lives on the subscription's items.
+    subscriptions: [{ id: 'sub_Live1', status: 'active', items: { data: [{ current_period_end: 1797292800 }] } }, { id: 'sub_Old1', status: 'canceled' }] as Record<string, unknown>[],
   }
 
   const cascade = () => {
@@ -357,7 +358,7 @@ describe('admin account routes', () => {
       { id: '1'.padStart(32, '0'), name: 'Notes.pdf', title: 'Notes', author: '', type: 'pdf', size: 10, createdAt: '2026-10-01T00:00:00.000Z' },
     ])
     expect(w.userBooks.objects.size).toBe(4)
-    expect(body.stripe.customers[0]).toMatchObject({ id: 'cus_Test1', subscriptions: [{ id: 'sub_Live1', status: 'active' }, { id: 'sub_Old1', status: 'canceled' }], invoices: [{ id: 'in_1' }] })
+    expect(body.stripe.customers[0]).toMatchObject({ id: 'cus_Test1', subscriptions: [{ id: 'sub_Live1', status: 'active', current_period_end: 1797292800 }, { id: 'sub_Old1', status: 'canceled', current_period_end: null }], invoices: [{ id: 'in_1' }] })
     // Read-only: no deletes anywhere.
     expect(w.log).toEqual([])
     expect(w.fetchMock.mock.calls.every(([, init]) => (init?.method ?? 'GET') === 'GET')).toBe(true)
