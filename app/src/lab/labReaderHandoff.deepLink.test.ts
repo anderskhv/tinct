@@ -109,3 +109,20 @@ it('a link from the Danish page asks for modern Danish, and never moves a saved 
   expect(readerHandoffFromUrlParams(params('book=crito&ref=nudansk'))).toMatchObject({ bookId: 'crito', primaryEditionKey: 'original-en', resumeLatest: true, savedPlace: { chapterNumber: 2, paragraphIndex: 4, wordIndex: 3 } })
   localStorage.removeItem(LAB_POSITION_STORAGE_KEY)
 })
+
+// UX audit 16 Dec 2026 (A2): /reader?book=frankenstein&chapter=999 opened chapter 1 and wrote it over the saved place.
+it('a deep link to a chapter the book does not have gives back the place this device saved in the book', async () => {
+  const { readerHandoffFromUrlParams, savedPlaceForMissingChapter } = await import('./labReaderHandoff')
+  const { LAB_POSITION_STORAGE_KEY } = await import('./labPosition')
+  localStorage.setItem(LAB_POSITION_STORAGE_KEY, JSON.stringify({ books: { frankenstein: { bookId: 'frankenstein', headerBook: 'Frankenstein', chapterNumber: 5, sequentialChapter: 5, paragraphIndex: 6, wordIndex: 136, pageIndex: 0, primaryEditionKey: 'original-en', updatedAt: Date.now(), deviceId: 'd', rev: 1 } }, finished: {} }))
+  const missing = readerHandoffFromUrlParams(new URLSearchParams('book=frankenstein&chapter=999'))
+  // The loader opened the first chapter in place of the one asked for.
+  expect(savedPlaceForMissingChapter(missing, 1)).toEqual({ chapterNumber: 5, paragraphIndex: 6, wordIndex: 136 })
+  // A chapter that exists is opened as linked (the documented choice), and so is a link with nothing saved.
+  expect(savedPlaceForMissingChapter(readerHandoffFromUrlParams(new URLSearchParams('book=frankenstein&chapter=3')), 3)).toBeNull()
+  // A book-only link resumes already; it is never second-guessed.
+  expect(savedPlaceForMissingChapter(readerHandoffFromUrlParams(new URLSearchParams('book=frankenstein')), 1)).toBeNull()
+  expect(savedPlaceForMissingChapter(null, 1)).toBeNull()
+  localStorage.removeItem(LAB_POSITION_STORAGE_KEY)
+  expect(savedPlaceForMissingChapter(missing, 1)).toBeNull()
+})

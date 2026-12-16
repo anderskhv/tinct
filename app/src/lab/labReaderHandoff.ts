@@ -274,6 +274,23 @@ export function readerHandoffFromUrlParams(params: URLSearchParams | null): Read
   return open(named) ?? (named === 'original-en' ? null : open('original-en'))
 }
 
+/**
+ * A deep link to a chapter the book does not have (`chapter=999`: an old shared or bookmarked link after a chapter
+ * renumbering, or a typo). Its chapter cannot be checked when the link is read (the book's chapter list arrives with
+ * its text), so the reader asks here once the book has loaded: `loadedChapter` is the chapter the loader actually
+ * opened, which differs from the one asked for when that one does not exist. The link is then ignored, as a link
+ * without a chapter is (`modernReturnHandoff`): the place this device saved in the book is returned, and the reader
+ * opens there instead of writing the book's first chapter over it (UX audit 16 Dec 2026, A2). Null for a link whose
+ * chapter exists, for a hand-off that is not a chapter link, for the Bible (its loader never substitutes a chapter:
+ * LabApp keeps the one asked for) and when this device has no place in the book (the first chapter is then right).
+ */
+export function savedPlaceForMissingChapter(handoff: ReaderHandoffIntent | null, loadedChapter: number): { chapterNumber: number; paragraphIndex: number; wordIndex: number } | null {
+  const asked = handoff?.savedPlace?.chapterNumber
+  if (!handoff || !handoff.startAtSavedPlace || handoff.bookId === 'bible' || asked === undefined || asked === loadedChapter) return null
+  const saved = localPlace(handoff.bookId)
+  return saved ? { chapterNumber: saved.sequentialChapter, paragraphIndex: saved.paragraphIndex, wordIndex: saved.wordIndex } : null
+}
+
 /** React StrictMode may evaluate component initializers twice; consume storage once per document. */
 export function consumeLabReaderHandoffForPage(): ReaderHandoffIntent | null {
   if (!pageHandoffRead) {
