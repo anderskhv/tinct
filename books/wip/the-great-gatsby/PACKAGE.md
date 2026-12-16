@@ -22,7 +22,7 @@
 - Page-by-page visual QA happens after integration.
 
 ## Open questions for a native Danish read (chapter:paragraph, one-based)
-- Period slurs: 2:107 "kike", the "negre"/"bukke" lines (4:56, 7:346, 7:357), Tom's racist passage 1:76 and 1:79-81. "neger/negre" rendered "sort/sorte" per Anders's rule of 16 Dec 2026 (4:56, 7:346, 7:357; logged in `review/`); "bukke" and "kike" kept as printed for the native read; Tom's passage has no Black-people words, so it is unchanged.
+- Period slurs: 2:107 "kike", the "negre" lines (4:56, 7:346, 7:357), Tom's racist passage 1:76 and 1:79-81. "neger/negre" rendered "sort/sorte" per Anders's rule of 16 Dec 2026 (4:56, 7:346, 7:357; logged in `review/`); "bucks" at 4:56 rendered "to fyre og en pige" (Anders, 16 Dec 2026, logged in `review/ch4-6.json`); "kike" kept as printed for the native read; Tom's passage has no Black-people words, so it is unchanged.
 - "Rot-Gut" as "Rævegift" (4:10), "gonnektion" (4:80), "Guds handling" for "act of God" (6:80), drugstores as "apoteker" (6:114), "Den viser det bare" for "It just shows you" (9:115), "inden for en kilometer af hende" (9:249), "Min finske hushjælp" for "my Finn".
 - 3:76 Gatsby's smile uses a repeated "én" for "you": stiff, left as the translator's voice.
 - Final line (9:162) is "Så vi kæmper videre, joller mod strømmen, uafladeligt båret tilbage i fortiden"; read it aloud.

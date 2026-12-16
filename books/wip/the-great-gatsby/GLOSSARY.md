@@ -22,7 +22,7 @@ Follows books/DANISH.md. Register: adult novel, natural contemporary Danish with
 | Wolfshiem's "Oggsford" | Oggsford | mispronunciation kept |
 | "Chapter N" titles | as in modern-en | checker needs equal titles |
 | The Rise of the Colored Empires, Hopalong Cassidy, newspaper and song titles, firm names | kept in English where they are names; song and waltz titles translated only where a Danish title is natural (Klokken tre om morgenen) | checker flag for the book title in ch1 ¶76 is intended |
-| period slurs ("kike", "bukke") and the antisemitic and racist remarks | kept as the period's Danish equivalent or loan word, not softened; period words for Black people ("neger/negre") are rendered "sort/sorte" (Anders, 16 Dec 2026) | content note in onboarding. "bucks" is rendered "bukke"; reviewer: flag if a better Danish period word exists |
+| period slurs ("kike") and the antisemitic and racist remarks | kept as the period's Danish equivalent or loan word, not softened; period words for Black people ("neger/negre") are rendered "sort/sorte" (Anders, 16 Dec 2026) | content note in onboarding. "two bucks and a girl" (4:56) is rendered "to fyre og en pige" (Anders, 16 Dec 2026) |
 
 ## Units
 
