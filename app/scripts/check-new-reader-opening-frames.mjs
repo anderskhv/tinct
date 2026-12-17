@@ -159,7 +159,14 @@ async function run(engineName, view, theme) {
 
 for (const engineName of ENGINES) for (const view of ['desk', 'phone']) for (const theme of ['light', 'dark']) {
   if (process.env.OPENING_FRAMES_ONLY && process.env.OPENING_FRAMES_ONLY !== `${engineName} ${view} ${theme}`) continue
-  try { await run(engineName, view, theme) } catch (error) { check(`${engineName} ${view} ${theme}: ran`, false, error.message.split('\n')[0]) }
+  // A run the browser itself broke off (WebKit's "internal error" on a loaded machine) is taken once more; a finding is not.
+  for (let attempt = 1; ; attempt++) {
+    try { await run(engineName, view, theme); break } catch (error) {
+      const message = error.message.split('\n')[0]
+      if (attempt < 2) { console.log(`(${engineName} ${view} ${theme} did not run: ${message}; once more)`); continue }
+      check(`${engineName} ${view} ${theme}: ran`, false, message); break
+    }
+  }
 }
 const failed = results.filter(ok => !ok).length
 console.log(failed ? `${failed} of ${results.length} failed` : `all ${results.length} passed`)

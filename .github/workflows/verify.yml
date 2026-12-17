@@ -593,7 +593,10 @@ jobs:
       # opening (Anders, 17 Dec 2026, M1); contact sheets in the artifacts.
       - name: The book openings have no flash and show in order, frame by frame
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
-        run: node scripts/check-new-reader-opening-frames.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/opening-frames
+        # WebKit's frames come out of its recorded video, which needs ffmpeg; the runner has none (17 Dec 2026).
+        run: |
+          command -v ffmpeg > /dev/null || sudo apt-get install -y --no-install-recommends ffmpeg
+          node scripts/check-new-reader-opening-frames.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/opening-frames
       # The leather book on the desktop (owner, Anders, 11 Dec 2026; docs/design/leather-book-2026-12-11/handoff): ink/paper
       # contrast on the text columns within 2 % in every theme (2.10), the leather and paper grain fetched only after
       # settle with no layout shift (V3) and never on a handheld, in Dark or e-ink, and the turning leaf on the same paper.
