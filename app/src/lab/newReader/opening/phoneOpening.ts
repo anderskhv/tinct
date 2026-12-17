@@ -22,7 +22,7 @@ import { PhoneView, PHONE_CSS } from '../delight/phoneView'
 import { clothFor } from '../core/cloth'
 import { leatherCoverForBook } from '../realism/covers'
 import type { OpeningRecord } from './openingScene'
-import { PHONE_LEATHER_SRC, PHONE_SHELF_SLACK, readPhoneShelf } from './phoneShelf'
+import { PHONE_LEATHER_SRC, PHONE_SHELF_SLACK, phoneShelfTone, readPhoneShelf } from './phoneShelf'
 
 export { PHONE_LEATHER_SRC, PHONE_SHELF_KEY, readPhoneShelf, type PhoneShelf } from './phoneShelf'
 
@@ -115,11 +115,15 @@ export function phoneScene(host: PhoneSceneHost): PhoneScene {
   // until then; and the library's picture was refused whenever the window's height had changed, as Safari's toolbar
   // changes it between the library and the reader, so the light paper stood in for the dark shelf. The picture is
   // laid from the top at the window's width: the toolbar takes or gives back only the foot.
-  const picture = host.vt() ? null : readPhoneShelf(record.bookId, W, H, PHONE_SHELF_SLACK)?.picture ?? null
+  // Until the picture is decoded (a frame or two, more on a slow machine) its place shows the picture's own mean colour,
+  // never the paper: on the light paper that was one white frame between the dark shelf and the opening (CI, WebKit).
+  const kept = host.vt() ? null : readPhoneShelf(record.bookId, W, H, PHONE_SHELF_SLACK)
+  const picture = kept?.picture ?? null
   if (!host.vt()) {
     backdrop = document.createElement(picture ? 'img' : 'div')
-    if (picture) (backdrop as HTMLImageElement).src = picture
-    backdrop.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;display:block;object-fit:cover;object-position:50% 0;background:${host.paper};`
+    if (picture) { (backdrop as HTMLImageElement).decoding = 'sync'; (backdrop as HTMLImageElement).src = picture }
+    backdrop.dataset.nrShelf = picture ? 'picture' : 'paper'
+    backdrop.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;display:block;object-fit:cover;object-position:50% 0;background:${(picture && phoneShelfTone(kept)) || host.paper};`
     host.roomLayer.append(backdrop)
   }
 

@@ -570,8 +570,9 @@ async function openNewReaderBook(book,canvas){
  holdScene(true);
  // The phone (step 6): a picture of the shelf as it stands, without the tapped cover, for the reader's page to dim behind
  // the book where no view transition holds the library's own (WebKit), and behind the book on the way back (phoneReturn.ts).
- const phoneShelf=newOpeningPhone(innerWidth)&&!reduced.matches?await shelfPicture({skip:canvas,scale:Math.min(2,devicePixelRatio||1)}):null;
- if(phoneShelf){let card=null;try{card=canvas.toDataURL('image/png');}catch{}try{sessionStorage.setItem('tinct:phone-shelf',JSON.stringify({v:1,bookId:book.id,rect:rectOf(canvas),cover:coverSource(book,COVER_OPEN_PX).src,picture:phoneShelf,card,vw:innerWidth,vh:innerHeight,at:Date.now()}));}catch{}}
+ const shelfInfo={};
+ const phoneShelf=newOpeningPhone(innerWidth)&&!reduced.matches?await shelfPicture({skip:canvas,scale:Math.min(2,devicePixelRatio||1),info:shelfInfo}):null;
+ if(phoneShelf){let card=null;try{card=canvas.toDataURL('image/png');}catch{}try{sessionStorage.setItem('tinct:phone-shelf',JSON.stringify({v:1,bookId:book.id,rect:rectOf(canvas),cover:coverSource(book,COVER_OPEN_PX).src,picture:phoneShelf,tone:shelfInfo.tone||null,card,vw:innerWidth,vh:innerHeight,at:Date.now()}));}catch{}}
  const W=innerWidth,H=innerHeight,source=rectOf(canvas),theme=newOpeningTheme();
  // The phone's opening (step 6) draws its book in a layer of its own over the library's held picture. WebKit (every iPhone
  // browser) did not draw that layer while the transition held the picture (Playwright WebKit, 16 Dec 2026): there the

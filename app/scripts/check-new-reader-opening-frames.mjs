@@ -5,12 +5,16 @@
  * first page, then a white page the book opened on). The library's cover is tapped, as a reader does, and every frame
  * the browser paints is kept: Chromium's screencast (each composited frame) and WebKit's video. Desktop (Book mode on the
  * leather book, 1440 × 900) and the phone (390 × 844), light and dark.
- *   F1  no flash: no frame whose mean brightness stands more than 24 levels off both its neighbours, the same way
+ *   F1  no flash: no frame, and no run of up to 5 frames, whose mean brightness stands more than 24 levels off both the
+ *       frame before it and the frame after it, the same way (a slow machine holds a flash for more than one frame)
  *   F2  in order: the reader as it lands is shown once, at the end; it never shows, gives way to the opening and
  *       comes back (the page before the cover)
  *   F3  smooth: from the tap until the opening has landed, the longest wait between animation frames (rAF times).
  *       Reported, not yet a gate: on a headless runner the opening's own build (the marble, the page shapes) stalls the
  *       main thread for 250–350 ms (17 Dec 2026); the gate (≤ 50 ms) is turned on with OPENING_FRAMES_STRICT=1.
+ * WebKit's phone opening is also run with the shelf's picture held back 1.5 s (`slow picture`), as a slow machine
+ * decodes it late (F4: its place then shows the picture's own mean colour): the reader's light paper showed in its place, one white frame between the dark shelf and the opening
+ * (CI, 17 Dec 2026); the picture's own mean colour stands there now (phoneOpening.ts).
  * The phone's opening is gated (M1). The desktop's (Book mode) is reported until its redesign lands (D12, 17 Dec 2026):
  * in WebKit it shows the closed book, then the bare room for seconds, then the closed book again (the overlay gives up
  * before the reader's own opening is drawn). OPENING_FRAMES_STRICT=1 gates everything. Contact sheets go to --out.
@@ -43,10 +47,11 @@ async function measure(file) {
 }
 const distance = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); return d / a.length }
 
-async function run(engineName, view, theme) {
+async function run(engineName, view, theme, slowPicture = false) {
   const desk = view === 'desk'
-  const name = `${engineName} ${view} ${theme}`
-  const dir = path.join(OUT, `${engineName}-${view}-${theme}`)
+  const name = `${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}`
+  const slug = `${engineName}-${view}-${theme}${slowPicture ? '-slow-picture' : ''}`
+  const dir = path.join(OUT, slug)
   fs.rmSync(dir, { recursive: true, force: true })
   fs.mkdirSync(dir, { recursive: true })
   const browser = await (engineName === 'webkit' ? webkit : chromium).launch({ headless: true, args: engineName === 'chromium' ? ['--mute-audio'] : [] })
@@ -55,7 +60,7 @@ async function run(engineName, view, theme) {
     viewport: size, deviceScaleFactor: 1, hasTouch: !desk, isMobile: !desk && engineName === 'chromium', serviceWorkers: 'block', locale: 'en-US',
     ...(engineName === 'webkit' ? { recordVideo: { dir, size } } : {}),
   })
-  await context.addInitScript(([book, theme]) => {
+  await context.addInitScript(([book, theme, slowPicture]) => {
     try {
       if (location.pathname === '/library' && !sessionStorage.getItem('check-frames')) {
         sessionStorage.setItem('check-frames', '1')
@@ -64,12 +69,19 @@ async function run(engineName, view, theme) {
         if (theme !== 'light') localStorage.setItem('tinct-lab-prefs', JSON.stringify({ theme, darkMode: theme === 'dark' }))
       }
       if (location.pathname === '/reader') {
+        if (slowPicture) {
+          // The shelf's picture (a JPEG data URL) reaches its <img> 1.5 s late.
+          const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')
+          Object.defineProperty(HTMLImageElement.prototype, 'src', { ...src, set(value) {
+            if (String(value).startsWith('data:image/jpeg')) { window.__heldPictures = (window.__heldPictures || 0) + 1; setTimeout(() => src.set.call(this, value), 1500) } else src.set.call(this, value)
+          } })
+        }
         window.__raf = []
         const tick = t => { window.__raf.push(t); requestAnimationFrame(tick) }
         requestAnimationFrame(tick)
       }
     } catch { /* storage is optional */ }
-  }, [BOOK, theme])
+  }, [BOOK, theme, slowPicture])
   const page = await context.newPage()
   await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, route => route.abort())
   await page.goto(`${BASE}/library?sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
@@ -93,6 +105,17 @@ async function run(engineName, view, theme) {
   }, BOOK)
   if (desk) await page.mouse.click(at.x, at.y); else await page.touchscreen.tap(at.x, at.y)
   await page.waitForURL(/\/reader/, { waitUntil: 'commit', timeout: 20000 })
+  // F4 (slow picture): while the shelf's picture is not there yet, its place is the picture's own mean colour.
+  let waiting = null
+  if (slowPicture) {
+    waiting = await page.waitForFunction(() => {
+      const shelf = document.querySelector('#nr-opening [data-nr-shelf]')
+      if (!shelf) return null
+      let picture = null
+      try { picture = JSON.parse(sessionStorage.getItem('tinct:phone-shelf')).picture } catch { /* none kept */ }
+      return { kind: shelf.dataset.nrShelf, decoded: shelf.naturalWidth > 0, ground: getComputedStyle(shelf).backgroundColor, picture }
+    }, null, { timeout: 20000 }).then(handle => handle.jsonValue()).catch(() => null)
+  }
   // Landed: the overlay has gone, and on the desktop the book rests open on the endpaper.
   await page.waitForFunction(() => window.__tinctOpeningLast?.end != null && !document.getElementById('nr-opening'), null, { timeout: 30000 }).catch(() => {})
   if (desk) await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrFly === 'flyleaf', null, { timeout: 20000 }).catch(() => {})
@@ -103,12 +126,15 @@ async function run(engineName, view, theme) {
     const times = (window.__raf || []).filter(t => t <= end)
     let worst = 0, when = 0
     for (let i = 1; i < times.length; i++) if (times[i] - times[i - 1] > worst) { worst = times[i] - times[i - 1]; when = times[i - 1] }
-    return { frames: times.length, worst: Math.round(worst), when: Math.round(when), span: Math.round((times.at(-1) ?? 0) - (times[0] ?? 0)) }
+    return { frames: times.length, worst: Math.round(worst), when: Math.round(when), span: Math.round((times.at(-1) ?? 0) - (times[0] ?? 0)), held: window.__heldPictures || 0, mode: trace.mode ?? null }
   })
   if (cdp) await cdp.send('Page.stopScreencast').catch(() => {})
   const video = engineName === 'webkit' ? page.video() : null
   await context.close()
   await browser.close()
+  // The slow picture's case needs the book's own motion: an opening that gave up for the machine's slowness (no first
+  // frame within 1.5 s of the tap, by design) has no shelf to look at, and is taken again.
+  if (slowPicture && !waiting) throw new Error(`the opening gave up its motion (mode ${raf.mode}): no shelf to check`)
 
   // The frames as files.
   const files = []
@@ -122,19 +148,43 @@ async function run(engineName, view, theme) {
   }
   const measures = []
   for (const file of files) measures.push(await measure(file))
-  // Drop the library's frames before the tap: everything until the first frame that differs from the first one.
-  let start = measures.findIndex(m => distance(m.thumb, measures[0].thumb) > 3)
+  // Drop the library's frames before the tap. Chromium's screencast starts on the library at rest: everything until the
+  // first frame that differs from the first one. WebKit's video starts with the page, while the library is still being
+  // drawn (dark, then its picture: on a loaded machine that read as a flash, 17 Dec 2026), so there the library at rest
+  // is found first: the first 15 frames (0.6 s; the tap waits 0.8 s on it) that are all alike; the run ends at the tap.
+  let from = 0
+  if (engineName === 'webkit') {
+    for (let a = 0; a + 15 <= measures.length; a++) {
+      if (measures.slice(a, a + 15).every(m => distance(m.thumb, measures[a].thumb) <= 3)) { from = a; break }
+    }
+  }
+  let start = measures.findIndex((m, i) => i > from && distance(m.thumb, measures[from].thumb) > 3)
   if (start < 0) start = 0
   start = Math.max(0, start - 1)
   const seq = measures.slice(start)
   const seqFiles = files.slice(start)
   const lumas = seq.map(m => Math.round(m.luma))
   const gated = !desk || !!process.env.OPENING_FRAMES_STRICT
-  // F1: a flash stands off both neighbours by more than 24 levels, the same way.
+  // F1: a flash stands off the frame before it and the frame after it by more than 24 levels, the same way; it may be
+  // held for up to 5 frames (every frame of the run stands off both).
   const flashes = []
   for (let i = 1; i < seq.length - 1; i++) {
-    const a = seq[i].luma - seq[i - 1].luma, b = seq[i].luma - seq[i + 1].luma
-    if (Math.abs(a) > 24 && Math.abs(b) > 24 && Math.sign(a) === Math.sign(b)) flashes.push({ frame: i, luma: lumas.slice(Math.max(0, i - 2), i + 3) })
+    for (let n = 1; n <= 5 && i + n < seq.length; n++) {
+      const before = seq[i - 1].luma, after = seq[i + n].luma
+      const run = seq.slice(i, i + n).map(m => m.luma)
+      const sign = Math.sign(run[0] - before)
+      if (run.every(l => Math.abs(l - before) > 24 && Math.abs(l - after) > 24 && Math.sign(l - before) === sign && Math.sign(l - after) === sign)) {
+        flashes.push({ frame: i, frames: n, luma: lumas.slice(Math.max(0, i - 2), i + n + 2) }); i += n - 1; break
+      }
+    }
+  }
+  if (slowPicture) {
+    const rgb = (waiting?.ground.match(/[\d.]+/g) || []).map(Number)
+    const ground = rgb.length >= 3 ? 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2] : NaN
+    const own = waiting?.picture ? (await sharp(Buffer.from(waiting.picture.split(',')[1], 'base64')).greyscale().stats()).channels[0].mean : NaN
+    check(`${name} F4: until the shelf's picture is decoded its place is the picture's own mean colour, not the paper`,
+      raf.held > 0 && waiting?.kind === 'picture' && waiting.decoded === false && Math.abs(ground - own) <= 12,
+      JSON.stringify({ held: raf.held, kind: waiting?.kind, decoded: waiting?.decoded, ground: waiting?.ground, groundLuma: Math.round(ground), pictureLuma: Math.round(own) }))
   }
   check(`${name} F1: no black or white flash (${seq.length} frames)`, seq.length > 3 && flashes.length === 0, flashes.length ? JSON.stringify(flashes.slice(0, 4)) : `brightness ${Math.min(...lumas)}–${Math.max(...lumas)}`, gated)
   // F2: frames like the landed reader form one stretch, at the end.
@@ -152,19 +202,22 @@ async function run(engineName, view, theme) {
   fs.writeFileSync(listFile, pick.map(f => `file '${f}'`).join('\n'))
   const cols = desk ? 6 : 12
   try {
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', listFile, '-vf', `scale=${desk ? 320 : 130}:-1,tile=${cols}x${Math.ceil(pick.length / cols)}`, '-frames:v', '1', path.join(OUT, `${engineName}-${view}-${theme}-sheet.png`)])
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', listFile, '-vf', `scale=${desk ? 320 : 130}:-1,tile=${cols}x${Math.ceil(pick.length / cols)}`, '-frames:v', '1', path.join(OUT, `${slug}-sheet.png`)])
   } catch (error) { console.log(`(no contact sheet: ${error.message.split('\n')[0]})`) }
   if (!process.env.KEEP_FRAMES) fs.rmSync(dir, { recursive: true, force: true })
 }
 
-for (const engineName of ENGINES) for (const view of ['desk', 'phone']) for (const theme of ['light', 'dark']) {
-  if (process.env.OPENING_FRAMES_ONLY && process.env.OPENING_FRAMES_ONLY !== `${engineName} ${view} ${theme}`) continue
-  // A run the browser itself broke off (WebKit's "internal error" on a loaded machine) is taken once more; a finding is not.
+const runs = []
+for (const engineName of ENGINES) for (const view of ['desk', 'phone']) for (const theme of ['light', 'dark']) runs.push([engineName, view, theme, false])
+if (ENGINES.includes('webkit')) runs.push(['webkit', 'phone', 'light', true])
+for (const [engineName, view, theme, slowPicture] of runs) {
+  if (process.env.OPENING_FRAMES_ONLY && process.env.OPENING_FRAMES_ONLY !== `${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}`) continue
+  // A run the browser itself broke off (WebKit's "internal error" on a loaded machine) or an opening that gave its motion up, is taken again, twice at most; a finding is not.
   for (let attempt = 1; ; attempt++) {
-    try { await run(engineName, view, theme); break } catch (error) {
+    try { await run(engineName, view, theme, slowPicture); break } catch (error) {
       const message = error.message.split('\n')[0]
-      if (attempt < 2) { console.log(`(${engineName} ${view} ${theme} did not run: ${message}; once more)`); continue }
-      check(`${engineName} ${view} ${theme}: ran`, false, message); break
+      if (attempt < 3) { console.log(`(${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''} did not run: ${message}; again)`); continue }
+      check(`${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}: ran`, false, message); break
     }
   }
 }
