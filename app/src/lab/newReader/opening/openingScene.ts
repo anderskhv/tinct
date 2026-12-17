@@ -268,7 +268,7 @@ export interface SpreadOpening {
 
 export function spreadOpening(width: number, height: number, theme: OpeningTheme): SpreadOpening {
   const w = Math.min(1712, width - 128)
-  const h = height - 114 // core/styles.css --nr-book-h (16 Dec 2026: was H − 108)
+  const h = height - 130 // core/styles.css --nr-book-h (17 Dec 2026: was H − 114)
   const x = (width - w) / 2
   const y = Math.floor((height - h) / 2) // core/styles.css centres the book on a whole pixel: round(down, …, 1px)
   const board = theme !== 'dark'
