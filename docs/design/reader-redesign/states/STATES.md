@@ -59,8 +59,8 @@ How each frame is compared:
 
 | `compare` | Frames |
 |---|---|
-| `pixel` | 93 |
-| `structural` | 249: F002, F005–F008, F013, F014, F017, F019–F024, F028, F029, F032–F038, F042, F044, F047–F049, F051, F054–F072, F077, F078, F082–F085, F088, F090, F091, F093–F095, F097, F098, F102, F103, F106–F108, F112, F115, F122, F123, F129, F130, F135, F137, F138, F142–F147, F149, F151–F154, F156–F160, F162, F164–F181, F183–F222, F224, F225, F228–F232, F235, F238–F243, F246, F248–F252, F255–F265, F267–F273, F275, F277–F282, F284–F290, F292–F296, F298–F301, F304, F305, F307–F310, F315–F321, F323–F329, F332–F345, F347–F349 |
+| `pixel` | 60 |
+| `structural` | 282: F002, F005–F008, F013, F014, F017–F024, F028, F029, F032–F038, F042, F044, F047–F049, F051, F054–F072, F077–F079, F082–F086, F088–F098, F102–F109, F111, F112, F114, F115, F117–F123, F128–F132, F134, F135, F137–F139, F141–F222, F224, F225, F228–F232, F235, F238–F243, F246, F248–F253, F255–F265, F267–F273, F275–F282, F284–F296, F298–F301, F304, F305, F307–F311, F313, F315–F321, F323–F329, F332–F345, F347–F349 |
 | `manual` | 9: F001, F003, F074–F076, F100, F346, F350, F351 |
 
 The owner's sample (`owner_sample`): twelve frames per slice that the owner looks at on the committed contact sheet ([`../build/COMPARE.md`](../build/COMPARE.md) § 7).
@@ -1240,6 +1240,7 @@ Caption on the board: First visit: one hint above the text
 | The frame shows | Build | Rule |
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
@@ -1292,7 +1293,7 @@ Caption on the board: First visit: one hint above the text
 <a id="f018"></a>
 ### F018 — mr-read
 
-[picture](../frames/03-reading/F018-mr-read.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/03-reading/F018-mr-read.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: Reading: the top bar fades
 
@@ -1302,6 +1303,8 @@ Caption on the board: Reading: the top bar fades
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The margin reader's top bar slid up out of the window while reading (y −56), the reading window rising to the top of the window | In Scroll mode the bar goes away on scrolling down by fading and rising 6 px (Scroll mode's bar timeline, the reference's S.scrollread): it stands at y −6 with its words and controls at opacity 0, and the reading window stays under the top roller (y 56). Rule 6.8 still brings it back with the pointer at the top or keyboard focus (DECISIONS, 16 Dec 2026, "6.8 applies in Scroll"). Re-baselined, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 6.8, M-09 |
 | The margin reader's top bar fully lit while reading | The top bar hides immediately (no gradual fade) on a downward scroll and returns on an upward scroll; hidden, the reading window spans top to bottom (`top: 0; bottom: 0; mask-image: none`) with no top or bottom bar or blur fade (owner ruling 14 Dec 2026, superseding 10 Dec 14px/30px blur-line fade) | rule 6.8, MOTION M-09 |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
@@ -1374,6 +1377,7 @@ Caption on the board: Each chapter on its own sheet
 | The frame shows | Build | Rule |
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1187 continuousReader, :1200 bookScroll, :8290 <BookScrollReader>
@@ -3441,6 +3445,7 @@ Caption on the board: Margin reader: primer in the margin
 | The frame shows | Build | Rule |
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
@@ -3714,6 +3719,7 @@ Caption on the board: Summary in the margin
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
@@ -3957,6 +3963,7 @@ Caption on the board: Margin reader
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 | "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
@@ -4494,6 +4501,8 @@ Caption on the board: Margin reader
 | The frame shows | Build | Rule |
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The margin reader's top bar lit, with its edition menu, while the reader marks a passage | Scroll mode lands with the top bar quiet ("← Title · Chapter" at half strength, risen 3 px, the edition menu, ▶, Aa and t away) and marking a passage does not light it, as on the spread (row F028, F067, F070); the pointer at the top or keyboard focus lights it (rule 6.8 in Scroll). Re-baselined, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 6.8 |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
@@ -4943,7 +4952,7 @@ Caption on the board: Writing a note
 <a id="f079"></a>
 ### F079 — mn-gold-open
 
-[picture](../frames/06-marking/F079-mn-gold-open.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F079-mn-gold-open.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: Margin reader
 
@@ -4953,6 +4962,7 @@ Caption on the board: Margin reader
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | "YOUR NOTE" and "EXPLAIN" in small capitals; no delete | The card as drawn (owner ruling 10 Dec 2026, "design is correct here over prod"), with "Note" and "Explain" in sentence case and delete in the foot before "⁂ ask". Tools in system UI 700 13.5px | rule 11.6, 2.6 |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
@@ -5385,7 +5395,7 @@ Caption on the board: Note removed · undo
 <a id="f086"></a>
 ### F086 — nt-undo-mr
 
-[picture](../frames/06-marking/F086-nt-undo-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F086-nt-undo-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: Margin reader
 
@@ -5395,6 +5405,7 @@ Caption on the board: Margin reader
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
@@ -5571,7 +5582,7 @@ Caption on the board: Under the passage
 <a id="f089"></a>
 ### F089 — mr-explain
 
-[picture](../frames/06-marking/F089-mr-explain.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F089-mr-explain.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: In the margin
 
@@ -5581,6 +5592,7 @@ Caption on the board: In the margin
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
@@ -5768,7 +5780,7 @@ Caption on the board: The sense that fits first
 <a id="f092"></a>
 ### F092 — define-mr
 
-[picture](../frames/06-marking/F092-define-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F092-define-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: Margin reader
 
@@ -5778,6 +5790,7 @@ Caption on the board: Margin reader
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 | The Define card with no label row: the word is its first line and only × stands at its head (the phone has neither a label nor a ×). A click on a word on the desktop opens production's dark brown popover with "•••" and × instead of this card | Owner ruling 16 Dec 2026 (Anders, on his screenshot of "salvation": "the word cards should be designed more like the explain cards. They have the right content though."): the Define card is the Explain card's shell: a small grey "Define" label at the top left, × at the right (none on the phone's sheet), the word as the heading in the book face, then its numbered senses in Explain's body type, in every theme. A click on a word in the new reader opens this card, never the dark popover. The cards' boxes, drawn without the label row, are unchanged: the label stands in the row the × already had | rule 11.8, 7.5a, check-new-reader-word-card.mjs |
@@ -6037,7 +6050,7 @@ Caption on the board: The answer, with sources
 <a id="f096"></a>
 ### F096 — cp-mr
 
-[picture](../frames/06-marking/F096-cp-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F096-cp-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Counterpoint in the margin
 
@@ -6047,6 +6060,7 @@ Caption on the board: Counterpoint in the margin
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
@@ -6516,7 +6530,7 @@ Caption on the board: The answer
 <a id="f104"></a>
 ### F104 — mr-ask-type
 
-[picture](../frames/07-ask/F104-mr-ask-type.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/07-ask/F104-mr-ask-type.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Typing in the margin
 
@@ -6526,6 +6540,7 @@ Caption on the board: Typing in the margin
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
@@ -6582,7 +6597,7 @@ Caption on the board: Typing in the margin
 <a id="f105"></a>
 ### F105 — mr-ask-ans
 
-[picture](../frames/07-ask/F105-mr-ask-ans.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/07-ask/F105-mr-ask-ans.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: The answer beside the passage
 
@@ -6592,6 +6607,7 @@ Caption on the board: The answer beside the passage
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
@@ -6823,7 +6839,7 @@ Caption on the board: Waiting
 <a id="f109"></a>
 ### F109 — ai-stream-mr
 
-[picture](../frames/07-ask/F109-ai-stream-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/07-ask/F109-ai-stream-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: The answer arriving
 
@@ -6833,6 +6849,7 @@ Caption on the board: The answer arriving
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
@@ -6938,11 +6955,17 @@ Caption on the board: Phone
 <a id="f111"></a>
 ### F111 — s-a-mr
 
-[picture](../frames/08-panels/F111-s-a-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F111-s-a-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural · owner's sample
 
 Caption on the board: Read chapters ticked
 
 **Shows.** Margin reader, chapter 4: the contents panel hangs from the chapter line in the header. Tabs "Contents" (active) and "Notes & highlights", search icon, ×. Rows: "Title page iii", "Introduction iv" in italics; chapters 1-3 with a check and an ochre dash; chapter 4 "The Counterpane" with a left bar, underline and "34%"; chapters 5-18 with page numbers; the list fades out at the panel foot.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7160,7 +7183,7 @@ Caption on the board: Phone: the whole page
 <a id="f114"></a>
 ### F114 — moby-dark-mr
 
-[picture](../frames/08-panels/F114-moby-dark-mr.png) · desktop 1440x900 · margin reader · theme Dark · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F114-moby-dark-mr.png) · desktop 1440x900 · margin reader · theme Dark · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural · owner's sample
 
 Caption on the board: Margin reader
 
@@ -7170,6 +7193,7 @@ Caption on the board: Margin reader
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Dark theme in slightly different greys (`#202124`, `#8e8b85`, `#a19d95`) | The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`) | rule 3.2 |
 | Teal current-chapter bar in Dark | Accent grey `rgba(179,174,164,.13)`; no teal in Dark | rule 3.2 |
 
@@ -7402,7 +7426,7 @@ Caption on the board: Phone
 <a id="f117"></a>
 ### F117 — bib-ps-dark
 
-[picture](../frames/08-panels/F117-bib-ps-dark.png) · desktop 1440x900 · margin reader · theme Dark · edition bible bsb-en (Berean Standard) · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F117-bib-ps-dark.png) · desktop 1440x900 · margin reader · theme Dark · edition bible bsb-en (Berean Standard) · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural · owner's sample
 
 Caption on the board: The Bible
 
@@ -7412,6 +7436,7 @@ Caption on the board: The Bible
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Dark theme in slightly different greys (`#202124`, `#8e8b85`, `#a19d95`) | The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`) | rule 3.2 |
 | Teal current-chapter bar in Dark | Accent grey `rgba(179,174,164,.13)`; no teal in Dark | rule 3.2 |
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
@@ -7516,7 +7541,7 @@ Caption on the board: The Bible
 <a id="f118"></a>
 ### F118 — bib-top-d
 
-[picture](../frames/08-panels/F118-bib-top-d.png) · desktop 1440x900 · margin reader · theme Book · edition bible bsb-en (Berean Standard) · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/08-panels/F118-bib-top-d.png) · desktop 1440x900 · margin reader · theme Book · edition bible bsb-en (Berean Standard) · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Top level
 
@@ -7526,6 +7551,7 @@ Caption on the board: Top level
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
 | The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
 
@@ -7638,7 +7664,7 @@ Caption on the board: Top level
 <a id="f119"></a>
 ### F119 — bib-grp-d
 
-[picture](../frames/08-panels/F119-bib-grp-d.png) · desktop 1440x900 · margin reader · theme Book · edition bible bsb-en (Berean Standard) · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/08-panels/F119-bib-grp-d.png) · desktop 1440x900 · margin reader · theme Book · edition bible bsb-en (Berean Standard) · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: A group
 
@@ -7648,6 +7674,7 @@ Caption on the board: A group
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
 | The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
 
@@ -7743,7 +7770,7 @@ Caption on the board: A group
 <a id="f120"></a>
 ### F120 — bib-ps-d
 
-[picture](../frames/08-panels/F120-bib-ps-d.png) · desktop 1440x900 · margin reader · theme Book · edition bible bsb-en (Berean Standard) · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/08-panels/F120-bib-ps-d.png) · desktop 1440x900 · margin reader · theme Book · edition bible bsb-en (Berean Standard) · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Psalms, at your place
 
@@ -7753,6 +7780,7 @@ Caption on the board: Psalms, at your place
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
 | The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
 | The edition part ("Original · 1851 ∨") 44px from ▶ | Owner ruling 11 Dec 2026: 30px from ▶, the icons' own spacing, still right-aligned; the centred title does not move. The edition panel under it (F295) moves with it | rule 9.1 |
@@ -7857,7 +7885,7 @@ Caption on the board: Psalms, at your place
 <a id="f121"></a>
 ### F121 — bib-pr-d
 
-[picture](../frames/08-panels/F121-bib-pr-d.png) · desktop 1440x900 · margin reader · theme Book · edition bible bsb-en (Berean Standard) · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/08-panels/F121-bib-pr-d.png) · desktop 1440x900 · margin reader · theme Book · edition bible bsb-en (Berean Standard) · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Proverbs 28
 
@@ -7867,6 +7895,7 @@ Caption on the board: Proverbs 28
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
 | The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
 
@@ -8616,7 +8645,7 @@ Caption on the board: Proverbs 28
 <a id="f128"></a>
 ### F128 — find-d
 
-[picture](../frames/08-panels/F128-find-d.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F128-find-d.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural · owner's sample
 
 Caption on the board: ← left of the field
 
@@ -8626,6 +8655,7 @@ Caption on the board: ← left of the field
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Search for "whale": the fourth title row "61 Stubb Kills a Whale 479"; "776 passages"; a second row from the same paragraph ("…he rolled his island bulk; …"); "show more · 773 remaining" | The rows production's `searchContents()` finds in the edition's text (`../states/NEW-BEHAVIOUR.md` N-16). Title rows: 42, 55, 56, then 57 "Of Whales in Paint; in Teeth; in Wood; in Sheet-Iron; in" (cut with "…" where it meets the leader; page 461, pinned), then "10 more chapters". "779 passages", one row for each paragraph that holds the word: row 1 as drawn; row 2 is the picture's third row ("…two there floated into my inmost soul, …"); row 3 is "Chapter 2 · The Carpet-Bag" with "…Tyre of this Carthage;—the place where the first dead American whale was stranded. Where else but from Nantucket did those…". Then "show more · 776 remaining". F128 and F129 stay `pixel`: declare as accepted regions the fourth title row, the two counts and passage rows 2 and 3 (about 8% of the frame). F130 is compared `structural` | `../states/NEW-BEHAVIOUR.md` N-16 (designer default) |
 
 **Code.**
@@ -8852,11 +8882,17 @@ Caption on the board: Phone
 <a id="f131"></a>
 ### F131 — r8-find-chats-d
 
-[picture](../frames/08-panels/F131-r8-find-chats-d.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F131-r8-find-chats-d.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Chats
 
 **Shows.** Search for "harpooneer" in the Chats scope: under the scopes, two italic grey lines: "Showing conversations saved on this device. Cloud history is unavailable." and "No matches."
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:406 search button -> showOverlay("search"), :429-431 overlay head (input placeholder "Search book or chats…"), :443 scopes All / Book / Chats, :446-451 results, :394 "Show more · {n} remaining", :398 history status
@@ -8905,7 +8941,7 @@ Caption on the board: Chats
 <a id="f132"></a>
 ### F132 — bib-find-d
 
-[picture](../frames/08-panels/F132-bib-find-d.png) · desktop 1440x900 · margin reader · theme Book · edition bible bsb-en (Berean Standard) · **new** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/08-panels/F132-bib-find-d.png) · desktop 1440x900 · margin reader · theme Book · edition bible bsb-en (Berean Standard) · **new** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: The Bible: go to a chapter
 
@@ -8915,6 +8951,7 @@ Caption on the board: The Bible: go to a chapter
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
 | The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
 
@@ -9082,11 +9119,17 @@ Caption on the board: The Bible, phone
 <a id="f134"></a>
 ### F134 — nh-toc-d
 
-[picture](../frames/08-panels/F134-nh-toc-d.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S4 · compare: pixel
+[picture](../frames/08-panels/F134-nh-toc-d.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S4 · compare: structural
 
 Caption on the board: The tab in contents
 
 **Shows.** Margin reader: the panel on the "Notes & highlights" tab, filter "All" active, "Copy all · Download" at the right. Chapter 1 "Loomings" (4): an ochre highlight (p. 2), a note on "fixed in ocean reveries" (p. 2), an Explain card on "lath and plaster" (p. 2), a sky highlight (p. 3). Chapter 2 "The Carpet-Bag" (2): a rose highlight and a note (p. 11). Chapter 3 "The Spouter-Inn" (1): a sage highlight (p. 17). Each entry has a bin.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:31 NOTEBOOK_FILTERS (AI, Highlights, Notes, All), :34 NOTEBOOK_EMPTY, :432 "Copy all" / "Download", :440-442 filter buttons (contents-notebook-{value}), :452-454 notebook rows, delete and "Undo"
@@ -9340,6 +9383,7 @@ Caption on the board: 300 entries, grouped by chapter
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | The summary line "301 entries · 10 chapters" after one entry was removed; "18 more in this chapter" under two entries of a chapter that holds 21; rows of chapter 3 that quote “Landlord, I’ll not sleep with him.”, which is not in the edition's text | The count after the removal: "300 entries · 10 chapters". The open chapter shows its first two entries, with the line "removed · undo" where the removed one stood, then "19 more in this chapter": the entries of the chapter that are not shown (`../states/NEW-BEHAVIOUR.md` N-18). The list is in reading order and quotes the edition's text (the set `moby-301-entries` in `../states/states.json`), so its rows are not the picture's rows. The frame is compared `structural` | `../states/STATES.md` F137 (designer default) |
 
 **Code.**
@@ -9505,7 +9549,7 @@ Caption on the board: Phone
 <a id="f139"></a>
 ### F139 — r8-nh-othered-d
 
-[picture](../frames/08-panels/F139-r8-nh-othered-d.png) · desktop 1440x900 · margin reader · theme Book · edition modern-en · **changed** · built in S2 panels · judged in S3 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F139-r8-nh-othered-d.png) · desktop 1440x900 · margin reader · theme Book · edition modern-en · **changed** · built in S2 panels · judged in S3 · compare: structural · owner's sample
 
 Caption on the board: Made in the other edition
 
@@ -9515,6 +9559,7 @@ Caption on the board: Made in the other edition
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Header "· original · 1851 ∨" while the reader is in Modern English | "· modern english · ai ∨", the fixture's edition | rule 9.1, 15.6 |
 
 **Code.**
@@ -9642,7 +9687,7 @@ Caption on the board: Phone
 <a id="f141"></a>
 ### F141 — rnow-d
 
-[picture](../frames/08-panels/F141-rnow-d.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F141-rnow-d.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural · owner's sample
 
 Caption on the board: From the book title
 
@@ -9652,6 +9697,7 @@ Caption on the board: From the book title
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Reading now in 77px rows (phone 94px) under a "READING NOW" label, as tall as its books | Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, "Reading now" | rule 9.2d |
 
 **Code.**
@@ -9955,6 +10001,7 @@ Caption on the board: Appearance
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Aa → Layout rows "Two-page" ("Turn through two facing pages.") and "Margin" ("Flowing text with room for passage cards."); the theme "Book" | In the new reader the layouts are **Book** ("Turn the pages of the book.") and **Scroll** ("One long page, with room for passage cards beside it."), and the theme is **Paper** (Anders, 16 Dec 2026, leather book: Two-page → Book, Margin → Scroll, theme Book → Paper). The Scroll hint takes two lines in the desktop sheet, so the rows under it stand 12.8px lower and the sheet is 12.8px taller. The old reader keeps its names | rule 4.1 |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -10103,7 +10150,7 @@ Caption on the board: Spread
 <a id="f148"></a>
 ### F148 — f-advanced-mr
 
-[picture](../frames/08-panels/F148-f-advanced-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F148-f-advanced-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural · owner's sample
 
 Caption on the board: Advanced
 
@@ -10114,6 +10161,7 @@ Caption on the board: Advanced
 | The frame shows | Build | Rule |
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -10239,7 +10287,7 @@ Caption on the board: Advanced, spread
 <a id="f150"></a>
 ### F150 — f-font-mr
 
-[picture](../frames/08-panels/F150-f-font-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F150-f-font-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Font, with ← back
 
@@ -10250,6 +10298,7 @@ Caption on the board: Font, with ← back
 | The frame shows | Build | Rule |
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -10569,7 +10618,7 @@ Caption on the board: Font
 <a id="f155"></a>
 ### F155 — f-tmenu-mr
 
-[picture](../frames/08-panels/F155-f-tmenu-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F155-f-tmenu-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: From the t
 
@@ -10580,6 +10629,7 @@ Caption on the board: From the t
 | The frame shows | Build | Rule |
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line "Resets 1 January" | Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row "55% ›", a button to Profile | rule 7.6, 12.4 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
@@ -10977,7 +11027,7 @@ Caption on the board: The request, opened
 <a id="f161"></a>
 ### F161 — f-book-mr
 
-[picture](../frames/08-panels/F161-f-book-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F161-f-book-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural · owner's sample
 
 Caption on the board: Reading angle last
 
@@ -10988,6 +11038,7 @@ Caption on the board: Reading angle last
 | The frame shows | Build | Rule |
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Book settings row "Main version" | Owner ruling 9 Dec 2026 (owner round 1): "Edition" | R-158 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
@@ -11113,7 +11164,7 @@ Caption on the board: Spread
 <a id="f163"></a>
 ### F163 — f-mainversion-mr
 
-[picture](../frames/08-panels/F163-f-mainversion-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F163-f-mainversion-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Main version
 
@@ -11124,6 +11175,7 @@ Caption on the board: Main version
 | The frame shows | Build | Rule |
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -11674,6 +11726,7 @@ Caption on the board: This book: reading angle
 | The frame shows | Build | Rule |
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -11806,6 +11859,7 @@ Caption on the board: General
 | The frame shows | Build | Rule |
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -12192,6 +12246,7 @@ Caption on the board: Chat in the margin
 | The frame shows | Build | Rule |
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 | The line "4 earlier messages" above two exchanges | No line. Production folds earlier messages only beyond 40 (`LAB_ASK_WINDOW`, `app/src/lab/LabAskPane.tsx:70`), and that stands; the canned chat holds the two exchanges the picture shows (`chat/moby-earlier-2-turns.json`). The thread starts with the divider "chapter 3 — the spouter-inn", 28px higher than drawn. Declare the thread, x 1020 to 1420, y 116 to 472, as an accepted region | `../spec/INTERACTION.md` § 22, "Chat: one thread per book" (production kept) |
 
@@ -12264,6 +12319,7 @@ Caption on the board: A conversation
 | The frame shows | Build | Rule |
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -12331,6 +12387,7 @@ Caption on the board: Talk
 | The frame shows | Build | Rule |
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
@@ -12400,6 +12457,7 @@ Caption on the board: Chapter 1: you are here
 | The frame shows | Build | Rule |
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 
 **Code.**
 - app/src/lab/LabCatchUpSheet.tsx:204-266 (lab-catch-up, -body, -entry, -fold, -here, -chat, -talk, -close)
@@ -12452,7 +12510,7 @@ Caption on the board: Chapter 1: you are here
 <a id="f182"></a>
 ### F182 — mr-cu-4
 
-[picture](../frames/09-asking/F182-mr-cu-4.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F182-mr-cu-4.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Chapter 4: the story so far
 
@@ -12462,6 +12520,7 @@ Caption on the board: Chapter 4: the story so far
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
@@ -17061,7 +17120,7 @@ Caption on the board: Could not be loaded
 <a id="f253"></a>
 ### F253 — ai-busy-mr
 
-[picture](../frames/11-wrong/F253-ai-busy-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/11-wrong/F253-ai-busy-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Busy
 
@@ -17071,6 +17130,7 @@ Caption on the board: Busy
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
@@ -18569,7 +18629,7 @@ Caption on the board: The eleventh question
 <a id="f276"></a>
 ### F276 — lim-guest-mr
 
-[picture](../frames/12-limits/F276-lim-guest-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/12-limits/F276-lim-guest-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Margin reader
 
@@ -18579,6 +18639,7 @@ Caption on the board: Margin reader
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
@@ -19000,6 +19061,7 @@ Caption on the board: Used up: top up $5 or $10
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | "AI use" row with no padding | Padding 6px 0, as in the t menu | rule 2.3 |
 
 **Code.**
@@ -19657,7 +19719,7 @@ Caption on the board: Malachi ends; Matthew begins
 <a id="f291"></a>
 ### F291 — bib-mr
 
-[picture](../frames/13-bible/F291-bib-mr.png) · desktop 1440x900 · margin reader · theme Book · edition bsb-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel · owner's sample
+[picture](../frames/13-bible/F291-bib-mr.png) · desktop 1440x900 · margin reader · theme Book · edition bsb-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural · owner's sample
 
 Caption on the board: Margin reader
 
@@ -19667,6 +19729,7 @@ Caption on the board: Margin reader
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
@@ -20962,11 +21025,17 @@ Caption on the board: A note
 <a id="f311"></a>
 ### F311 — r8-nh-empty-d
 
-[picture](../frames/17-empty/F311-r8-nh-empty-d.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel · owner's sample
+[picture](../frames/17-empty/F311-r8-nh-empty-d.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural · owner's sample
 
 Caption on the board: Nothing saved yet
 
 **Shows.** Margin reader (chapter 4), dimmed, with the contents panel on the "Notes & highlights" tab: filter row "AI · Highlights · Notes · All" (All active), "Copy all · Download", then "Nothing saved in this book yet." and the hint "select a passage to highlight it, or click the margin to write a note".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:31 NOTEBOOK_FILTERS (AI, Highlights, Notes, All), :34 NOTEBOOK_EMPTY, :432 "Copy all" / "Download", :440-442 filter buttons (contents-notebook-{value}), :452-454 notebook rows, delete and "Undo"
@@ -21081,11 +21150,17 @@ Caption on the board: Phone
 <a id="f313"></a>
 ### F313 — r8-find-none-d
 
-[picture](../frames/17-empty/F313-r8-find-none-d.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/17-empty/F313-r8-find-none-d.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: No matches
 
 **Shows.** Margin reader, dimmed, with the search panel: field "← ⌕ whael ×", scopes "ALL" (underlined), "BOOK", "CHATS", then "No matches for “whael”. · SEARCH FOR WHALE".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:406 search button -> showOverlay("search"), :429-431 overlay head (input placeholder "Search book or chats…"), :443 scopes All / Book / Chats, :446-451 results, :394 "Show more · {n} remaining", :398 history status
@@ -21965,6 +22040,7 @@ Caption on the board: Original · Modern
 | The frame shows | Build | Rule |
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames re-baselined to the build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Free mode header still shows "· original · 1851 ∨" | No edition part in free mode; the switch "original · modern · both" names the edition. The header string that remains is centred as a whole, like every header string | `../states/NEW-BEHAVIOUR.md` N-66 (designer default) |
 | The first-visit hint in the notes column, on two lines | One line near the top of the sheet, as F017 | rule 6.10 |
 
