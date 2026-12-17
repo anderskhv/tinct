@@ -21,6 +21,8 @@ export interface LoadedPlate {
   geo: PlateGeo
   pages: CanvasImageSource
   board: HTMLImageElement | null
+  /** The leather of the board's deeper foot (board-foot.webp), loaded only while the audio or Talk controls lie on it. */
+  foot?: HTMLImageElement | null
 }
 
 export interface PlatePageBox {
