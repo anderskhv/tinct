@@ -125,6 +125,8 @@ import {
   labPageTurnSurfaceEnabled,
   labNeedsGestureAudioUnlock,
   labPhoneSurfaceInput,
+  labAppearanceDevice,
+  labAppearanceDeviceInput,
 } from './labChrome'
 import { LabContentsV2, type LegacyOwnEpubNotebookItem } from './LabContentsV2'
 import type { OwnTextCardsSync } from './userBook/ownTextCardsSync'
@@ -755,7 +757,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const phone = readPhoneSurface(surfaceOverride(initialHandheldMargin))
     return readPhoneFooter(surfaceOverride(initialHandheldMargin), phone)
   })
-  const appearanceProfile: LabAppearanceProfile = showPhoneChrome ? 'phone' : 'desktop'
+  // Settings follow the device, layout the window (Anders, 17 Dec 2026): in the new reader a computer keeps its
+  // desktop appearance in a window narrow enough for the phone layout, and a phone its phone appearance held sideways
+  // (labChrome.labAppearanceDevice). A tablet, and the old reader, keep the surface's profile.
+  const [appearanceDevice] = useState(() => newReader ? labAppearanceDevice(labAppearanceDeviceInput()) : null)
+  const layoutProfile: LabAppearanceProfile = showPhoneChrome ? 'phone' : 'desktop'
+  const appearanceProfile: LabAppearanceProfile = appearanceDevice ?? layoutProfile
   // The full-screen call interface is Chrome V2, phone only. Every other
   // surface keeps the conversation overlay it ships with, untouched.
   // Chrome V2 models Talk as a call on both platforms: the reader's own
@@ -907,10 +914,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Once, for the link this page opened with.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  /** The reader's own Compare toggle: remembered for this book in this layout. */
+  /** The reader's own Compare toggle: remembered for this book in this layout (the phone's or the desktop's, by the window). */
   const rememberCompareView = useCallback((on: boolean) => {
-    if (!userBook) storeCompareView(appearanceProfile, compareViewBookId, on)
-  }, [appearanceProfile, compareViewBookId, userBook])
+    if (!userBook) storeCompareView(layoutProfile, compareViewBookId, on)
+  }, [layoutProfile, compareViewBookId, userBook])
   // Read by the text load (not one of its triggers): until the first page is
   // up, a Compare view that is not on screen gets its edition after it.
   const firstPageShownRef = useRef(false)
@@ -9512,7 +9519,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nrTurnTabs])
   // The default setting for this window and surface: the size the frames draw (DESIGN-RULES.md 2.9, N-68).
-  const nrDefaultFontSize = labReadingFontSize({ fontSize: readingFontSize, fontSizeExplicit: false }, appearanceProfile, desktopDefaultFontSize)
+  const nrDefaultFontSize = labReadingFontSize({ fontSize: readingFontSize, fontSizeExplicit: false }, layoutProfile, desktopDefaultFontSize)
   const nrCloth = nr ? nr.clothFor(privateBook ? null : book.bookId || 'bible') : null
   const nrRootStyle: Record<string, string> = nrCloth ? {
     '--nr-setting-scale': String(readingFontSize / Math.max(.1, nrDefaultFontSize)),
