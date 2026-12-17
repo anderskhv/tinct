@@ -34,6 +34,8 @@ const crypto = require('crypto')
 
 const HERE = __dirname
 const PKG = path.resolve(HERE, '..', '..')
+/** The browser checks' waits on a real signal (app/scripts/lib/waits.mjs): a timeout throws with what was last seen. */
+const WAITS = pathToFileURL(path.resolve(PKG, '..', '..', '..', 'app', 'scripts', 'lib', 'waits.mjs')).href
 
 // ---------------------------------------------------------------------------------------------------------------
 // Thresholds (COMPARE.md § Thresholds). Change them there first, then here.
@@ -1019,7 +1021,19 @@ async function runFrame(ctx, frame) {
         result.frontPresses = await turnToChapterHead(page)
       }
       if (act && fstate.scroll) await scrollTo(page, fstate.scroll, vp)
-      if (act && Array.isArray(fstate.steps) && fstate.steps.length) await runSteps(page, fstate.steps, stepTimeout, vp)
+      // A step can send the reader back to setting its pages (F036: "f" for full screen makes the spread a new size; the
+      // reader hides the text and reports data-reader-ready="false" until the pages are set again, 0.4 s here and
+      // seconds on a loaded runner). The state page was ready before the steps (STATE-PAGE.md § 5), so the picture
+      // waits until the reader says so again: two frames later it was read with both text regions "not visible"
+      // (CI, 17 Dec 2026, F036 in S4, 2 assertions, on several branches).
+      const hasSteps = act && Array.isArray(fstate.steps) && fstate.steps.length > 0
+      const readerSet = () => page.evaluate(() => { const root = document.querySelector('[data-testid="lab-root"]'); return root ? root.getAttribute('data-reader-ready') : null })
+      const wasSet = hasSteps ? await readerSet() : null
+      if (hasSteps) await runSteps(page, fstate.steps, stepTimeout, vp)
+      if (wasSet === 'true') {
+        const { until } = await import(WAITS)
+        await until('the reader to report ready again after the steps (data-reader-ready="true")', readerSet, ready => ready !== 'false', { timeout: args.timeout })
+      }
       // state.talk.muted / .minimised (STATE-PAGE.md § 3) are reached with real clicks, after the fixture's own steps.
       const talkSteps = [fstate.talk && fstate.talk.muted && 'nr-talk-mute', fstate.talk && fstate.talk.minimised && 'nr-talk-minimise'].filter(Boolean)
       if (act && talkSteps.length) await runSteps(page, talkSteps.map(id => ({ do: 'click', target: `[data-testid="${id}"]` })), stepTimeout, vp)

@@ -15,6 +15,7 @@ import type { BookScrollChapterText } from './useBookScrollChapters'
 import type { FollowTarget } from '../labFollow'
 import { useReaderScrollKeys } from './readerScrollKeys'
 import { drawnWord } from './wordBox'
+import { tellReanchor } from './readerReanchor'
 import { useNewReaderSeam } from '../newReaderSeam'
 import './continuousReader.css'
 import './bookScroll.css'
@@ -325,7 +326,9 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
     // the scroll then, and the place the page was at is the last one noted, not the clamped one.
     const pinned = host.scrollTop >= host.scrollHeight - host.clientHeight - 1 && lastScrollTop.current > host.scrollTop
     const base = pinned ? lastScrollTop.current : host.scrollTop
+    const was = host.scrollTop
     host.scrollTop = base + delta
+    tellReanchor(host, host.scrollTop - was)
     // What the scroller took (it rounds to device pixels), so the scroll this makes reads as no movement: the fraction
     // made it look like the reader scrolling, and the hold was taken anew. A clamp at the end keeps the place asked for.
     lastScrollTop.current = Math.abs(host.scrollTop - (base + delta)) < 1 ? host.scrollTop : base + delta

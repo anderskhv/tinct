@@ -190,7 +190,9 @@ async function wheel(page, dy, times = 6) {
   await shot(page, 'after-5-collapsed-bar')
   await wheel(page, -60, 2)
   const back = await read(page)
-  ok('CF5: an upward scroll brings the bar back, the window under it again', back.quiet === 'false' && back.headerBottom === 56 && back.surfaceTop === 56 && (!back.scrollMode || back.titleOpacity === 1), back)
+  // D5 (Anders, 17 Dec 2026): in Scroll mode the bar does not follow an upward scroll mid-book; it returns only near the top, at the pointer or on focus.
+  ok(back.scrollMode ? 'CF5: Scroll: an upward scroll mid-book leaves the bar away, the window under the roller' : 'CF5: an upward scroll brings the bar back, the window under it again',
+    back.scrollMode ? back.quiet === 'true' && back.surfaceTop === 56 && back.titleOpacity === 0 : back.quiet === 'false' && back.headerBottom === 56 && back.surfaceTop === 56, back)
 
   // CF6: the text stays still on screen as the bar hides and returns. The reader's own scroll is made a known amount
   // (a wheel event marks it as the reader's, then the scroller moves exactly that far), so whatever else a line moves
@@ -238,7 +240,7 @@ async function wheel(page, dy, times = 6) {
   await page.waitForTimeout(700)
   const back2 = await lines()
   const upMove = moved(hid2, back2, up)
-  ok(`CF6: the bar returning on a ${up} px scroll up moves no line beyond the scroll (0 px)`, hid2.thin === (hid2.scrollMode ? null : '1') && back2.quiet === 'false' && back2.thin === null && upMove < 0.01, { bar: upMove, hidden: hid2.ys.slice(0, 3), shown: back2.ys.slice(0, 3) })
+  ok(`CF6: ${hid2.scrollMode ? 'a' : 'the bar returning on a'} ${up} px scroll up moves no line beyond the scroll (0 px)${hid2.scrollMode ? ', the bar staying away' : ''}`, hid2.thin === (hid2.scrollMode ? null : '1') && back2.quiet === (hid2.scrollMode ? 'true' : 'false') && back2.thin === null && upMove < 0.01, { bar: upMove, hidden: hid2.ys.slice(0, 3), shown: back2.ys.slice(0, 3) })
   ok('CF1-6: no page error', errors.length === 0, errors)
   await context.close()
 }

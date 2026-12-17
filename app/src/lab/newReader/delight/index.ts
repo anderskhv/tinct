@@ -19,20 +19,35 @@ export interface DelightReader {
 let arrived = false
 
 /** Scroll mode (step 5) on the desktop margin reader; returns its teardown. */
-export function scrollMode(root: HTMLElement, reader: DelightReader): () => void {
+export function scrollMode(root: HTMLElement, readerOrGet: DelightReader | (() => DelightReader)): () => void {
+  // Read again at each use: the chapter list is provisional while the book loads (a snapshot would name one chapter the last).
+  const live = (): DelightReader => typeof readerOrGet === 'function' ? readerOrGet() : readerOrGet
+  const reader = live()
   const scroller = root.querySelector<HTMLElement>('.lab-page-wrap[data-nr-surface] [data-testid="continuous-reader"]')
   const fresh = !arrived && reader.start && (scroller?.scrollTop ?? 0) < 400
   arrived = true
   const cloth = reader.cloth ?? { top: '#3f4b3a', bottom: '#2f3a2b' }
-  const book = reader.book
   const mounted = mountScrollMode(root, {
-    colour: rollerLeather(book.bookId || null, cloth.top, cloth.bottom),
+    colour: rollerLeather(reader.book.bookId || null, cloth.top, cloth.bottom),
     nextTitle: number => {
+      const book = live().book
       const at = book.chapters.findIndex(chapter => chapter.number === (Number.isFinite(number) ? number : book.chapterNumber))
       return at >= 0 && at + 1 < book.chapters.length ? book.chapters[at + 1].title : null
+    },
+    // The chapter just read is the book's last: only then does the scroll end in a roller.
+    bookEnd: number => {
+      const book = live().book
+      const at = book.chapters.findIndex(chapter => chapter.number === (Number.isFinite(number) ? number : book.chapterNumber))
+      return at >= 0 && at + 1 >= book.chapters.length
     },
     arrive: fresh && !reader.reducedMotion ? 'unroll' : 'none',
     reducedMotion: reader.reducedMotion,
   })
-  return () => mounted.destroy()
+  // The chapter list fills in after the book opens: the lower roller is then asked for again (only the last chapter has one).
+  let seen = live().book.chapters.length
+  const poll = window.setInterval(() => {
+    const now = live().book.chapters.length
+    if (now !== seen) { seen = now; mounted.relayout() }
+  }, 400)
+  return () => { window.clearInterval(poll); mounted.destroy() }
 }

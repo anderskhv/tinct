@@ -75,13 +75,13 @@
    }
   },
   {
-   "name": "define card [owner ruling 11 Dec 2026; with the Define label row of the owner ruling of 16 Dec 2026, rule 11.8, ERRATA F091-F093]",
+   "name": "define card [owner ruling 11 Dec 2026; with the Define label row of the owner ruling of 16 Dec 2026, rule 11.8, ERRATA F091-F093] [Anders 17 Dec 2026, feedback D15: Define shows only the sense for this context; feedback D4: the follow-up field is 36px high]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"define\"]",
    "box": {
     "x": 0,
-    "y": 569.6,
+    "y": 627.8,
     "width": 390,
-    "height": 274.4
+    "height": 216.2
    }
   },
   {
@@ -113,9 +113,9 @@
    "count": 0
   },
   {
-   "name": "the answer [owner ruling 11 Dec 2026]",
+   "name": "the answer [owner ruling 11 Dec 2026] [Anders 17 Dec 2026, feedback D15: Define shows only the sense for this context; feedback D4: the follow-up field is 36px high]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"define\"] [data-testid=\"nr-card-answer\"]",
-   "text": "reveries here daydreams: being lost in thought, as if asleep with open eyes. 2 a fanciful idea or notion. 3 in music, a dreamy instrumental piece.",
+   "text": "reveries here daydreams: being lost in thought, as if asleep with open eyes.",
    "style": {
     "font-size": "16.5px",
     "color": "token:nr-ink",
