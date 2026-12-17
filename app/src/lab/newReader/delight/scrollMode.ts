@@ -322,6 +322,8 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     }
     for (const e of root.querySelectorAll<HTMLElement>(SHEET_PARTS)) e.style.visibility = 'hidden'
     // the top bar arrives quiet, as after a page turn; the controls stay away
+    // A panel opened mid-unroll takes the bar at once (each frame looks: the header's change may come between frames).
+    takeHeader()
     if (bar.state !== 'full') paintBar({ bar: f.bar, modes: f.modes, lift: Number((-6 * (1 - f.bar)).toFixed(2)) })
   }
   const openEnd = () => {
