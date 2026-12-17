@@ -9861,16 +9861,24 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   nrScrollReader.current = { book, cloth: nrCloth, start: nrAtBookStart, reducedMotion }
   // Scroll mode's bar, quiet or not, as it tells it (null: no Scroll mode); NrHeader takes it (scrollTold).
   const [nrScrollTold, setNrScrollTold] = useState<{ quiet: boolean } | null>(null)
+  // Up once the reader is first ready, Scroll mode stays up while the reader lays out more of the book (readerReady can
+  // drop for a moment as chapters load on a slow machine): a remount would retell the bar and replay its state.
+  const nrScrollUp = useRef(false)
+  const nrScrollBook = useRef(book.bookId)
+  if (nrScrollBook.current !== book.bookId) { nrScrollBook.current = book.bookId; nrScrollUp.current = false }
+  if (!nrScrollSheet) nrScrollUp.current = false
+  else if (readerReady) nrScrollUp.current = true
+  const nrScrollOn = nrScrollSheet && nrScrollUp.current
   useEffect(() => {
     const root = labRootRef.current
-    if (!nrScrollSheet || !readerReady || !root) return
+    if (!nrScrollOn || !root) return
     const told = (event: Event) => { const d = (event as CustomEvent<{ quiet: boolean; gone?: boolean }>).detail; setNrScrollTold(d.gone ? null : { quiet: d.quiet }) }
     root.addEventListener('nr-scroll-bar', told)
     let off: (() => void) | undefined, gone = false
     void import('./newReader/delight').then(d => { if (!gone) off = d.scrollMode(root, nrScrollReader.current) }, () => {})
     return () => { gone = true; off?.(); root.removeEventListener('nr-scroll-bar', told); setNrScrollTold(null) }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nrScrollSheet && readerReady, book.bookId])
+  }, [nrScrollOn, book.bookId])
   // A biblical book's title page on the phone, a page of its own (Anders, 16 Dec 2026: never a chapter opening cut
   // mid-page): shown on arriving forward at the book's chapter 1, and on turning back from that chapter's first page.
   // Not a place: it lies over chapter 1's first page, whose place is the chapter's start; nothing here writes a place.
