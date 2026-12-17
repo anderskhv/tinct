@@ -214,7 +214,30 @@ for (const [width, height] of [[844, 390], [659, 393]]) {
 
 // ── E6 ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 {
-  const { context, page } = await open(chromeBrowser, { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }, '&layout=desktop&view=margin')
+  // TEMP E6 diagnosis: the reader logs the bar's every cause into window.__barLog; printed on an E6 failure.
+  const { context, page } = await open(chromeBrowser, { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }, '&layout=desktop&view=margin', { route: c => c.addInitScript(() => {
+    window.__barLog = []
+    const t = () => Math.round(performance.now())
+    for (const name of ['wheel', 'pointermove', 'pointerdown', 'keydown', 'focusin', 'resize']) window.addEventListener(name, e => window.__barLog.push(['ev', name, name === 'wheel' ? e.deltaY : name === 'pointermove' ? e.clientY : (e.target?.dataset?.testid || e.target?.className || '').toString().slice(0, 40), t()]), { capture: true, passive: true })
+    document.addEventListener('scroll', e => { const el = e.target === document ? document.scrollingElement : e.target; window.__barLog.push(['sc', (el.className || el.tagName || '').toString().slice(0, 24), Math.round(el.scrollTop * 10) / 10, el.scrollHeight, t()]) }, { capture: true, passive: true })
+    document.fonts?.addEventListener?.('loadingdone', () => window.__barLog.push(['fonts', t()]))
+    const watch = () => {
+      const root = document.querySelector('[data-testid="lab-root"]')
+      if (!root) return void requestAnimationFrame(watch)
+      new MutationObserver(ms => { for (const m of ms) window.__barLog.push(['attr', m.attributeName, root.getAttribute(m.attributeName), t()]) }).observe(root, { attributes: true, attributeFilter: ['data-nr-scroll', 'data-nr-scroll-open', 'data-reader-ready', 'data-nr-scroll-bar', 'data-nr-thin'] })
+      root.addEventListener('nr-scroll-bar', e => window.__barLog.push(['told', JSON.stringify(e.detail), t()]))
+    }
+    watch()
+  }) })
+  const barLog = async () => page.evaluate(() => {
+    let shown = null
+    const out = []
+    for (const e of window.__barLog) {
+      if (e[0] === 'render') { if (e[4] === shown) continue; shown = e[4] }
+      out.push(e.join(' '))
+    }
+    return '\n    ' + out.join('\n    ')
+  })
   await page.mouse.move(720, 500)
   const state = () => page.evaluate(() => document.querySelector('[data-testid="nr-header"]')?.getAttribute('data-quiet'))
   await page.evaluate(() => {
@@ -231,7 +254,8 @@ for (const [width, height] of [[844, 390], [659, 393]]) {
   for (let i = 0; i < 30; i++) { for (const dy of [22, 20, 18, -3, -4, -4, 20, 22, -3]) { await page.mouse.wheel(0, dy); await page.waitForTimeout(24) } await page.waitForTimeout(80) }
   await page.waitForTimeout(600)
   const noisy = (await flips()) - base
-  check('E6 a trackpad\'s jitter while reading does not flicker the bar', noisy === 0 && await state() === 'true', `${noisy} changes, state ${await state()}`)
+  const calm = noisy === 0 && await state() === 'true'
+  check('E6 a trackpad\'s jitter while reading does not flicker the bar', calm, `${noisy} changes, state ${await state()}${await barLog()}`)
   for (let i = 0; i < 10; i++) { await page.mouse.wheel(0, -12); await page.waitForTimeout(40) }
   await page.waitForTimeout(700)
   check('E6 a clear upward scroll brings the bar back', await state() === 'false', String(await state()))

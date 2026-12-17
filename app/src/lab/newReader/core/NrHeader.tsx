@@ -101,6 +101,8 @@ export function NrHeader(props: NrHeaderProps) {
   // Every opening lands with the bar quiet (Anders, 16 Dec 2026, leather-book ruling 10: "start with the top menu faded
   // out as it is when you flip a page"): on the spread and Compare "← Title · Chapter" faint, the rest on hover or focus.
   const [quiet, setQuiet] = useState(layout === 'sideways' || layout === 'spread' || layout === 'compare')
+  // TEMP E6 diagnosis: logged only when the touch check defines window.__barLog.
+  const setQ = (tag: string, v: boolean) => { (window as unknown as { __barLog?: unknown[] }).__barLog?.push(['hdr', tag, v, Math.round(performance.now())]); setQuiet(v) }
   const focusInside = useRef(false)
   const pointerTop = useRef(false)
   // A press on the quiet bar brings it back when the press ends, not when it starts: the quiet line stands shifted
@@ -117,14 +119,14 @@ export function NrHeader(props: NrHeaderProps) {
   const canQuiet = useCallback(() => !panelOpen && !focusInside.current && !pointerTop.current, [panelOpen])
 
   // A panel open, or focus in the bar: lit (R-061).
-  useEffect(() => { if (panelOpen) setQuiet(false) }, [panelOpen])
+  useEffect(() => { if (panelOpen) setQ('panel', false) }, [panelOpen])
   // A new layout opens with its bar as it opens (lit; sideways reads without it): Compare's quiet state is not carried
   // into the margin reader or the spread.
   const layoutBefore = useRef(layout)
   useEffect(() => {
     if (layoutBefore.current === layout) return
     layoutBefore.current = layout
-    setQuiet(layout === 'sideways')
+    setQ('layout', layout === 'sideways')
   }, [layout])
 
   // The spread: a page turn quiets the bar (production's quietDesktopAfterTurn, M-09).
@@ -134,7 +136,7 @@ export function NrHeader(props: NrHeaderProps) {
     if (controlsLit.current === props.controlsLit) return
     controlsLit.current = props.controlsLit
     if (layout !== 'spread' && layout !== 'compare') return
-    if (!props.controlsLit && canQuiet()) setQuiet(true)
+    if (!props.controlsLit && canQuiet()) setQ('controlsLit', true)
     // Production lights its controls on any pointer move; the bar comes back only by M-09's own rules (below).
   }, [props.controlsLit, layout, canQuiet])
 
@@ -148,7 +150,7 @@ export function NrHeader(props: NrHeaderProps) {
     const arm = () => {
       window.clearTimeout(timer)
       if (!idleQuiets) return
-      timer = window.setTimeout(() => { if (canQuiet()) setQuiet(true) }, QUIET_AFTER_IDLE_MS)
+      timer = window.setTimeout(() => { if (canQuiet()) setQ('idle', true) }, QUIET_AFTER_IDLE_MS)
     }
     let lastX = -1, lastY = -1
     const move = (event: PointerEvent) => {
@@ -156,7 +158,7 @@ export function NrHeader(props: NrHeaderProps) {
       if (Math.abs(event.clientX - lastX) < POINTER_MOVE_PX && Math.abs(event.clientY - lastY) < POINTER_MOVE_PX) return
       lastX = event.clientX; lastY = event.clientY
       pointerTop.current = event.clientY <= TOP_ZONE_PX
-      if (pointerTop.current) setQuiet(false)
+      if (pointerTop.current) setQ('pointerTop', false)
       arm()
     }
     const leave = () => { pointerTop.current = false }
@@ -179,7 +181,7 @@ export function NrHeader(props: NrHeaderProps) {
     let flippedAt = -Infinity
     const flip = (value: boolean) => {
       if (ref.current?.classList.contains('is-quiet') === value) return
-      flippedAt = performance.now(); setQuiet(value)
+      flippedAt = performance.now(); setQ('flip', value)
     }
     const settled = () => performance.now() - flippedAt > FLIP_COOLDOWN_MS
     let inputAt = -Infinity
@@ -201,7 +203,7 @@ export function NrHeader(props: NrHeaderProps) {
       if (before == null) return
       const delta = top - before
       if (delta === 0) return
-      if (!pressed && performance.now() - inputAt > SCROLL_INPUT_MS) { travelled = 0; if (top <= 0) setQuiet(false); return }
+      if (!pressed && performance.now() - inputAt > SCROLL_INPUT_MS) { travelled = 0; if (top <= 0) setQ('notInputTop', false); return }
       if (Math.sign(delta) !== Math.sign(travelled)) {
         if (Math.abs(delta) < JITTER_PX) return
         travelled = 0
@@ -211,7 +213,7 @@ export function NrHeader(props: NrHeaderProps) {
       // Hidden near the top, the window waited under the bar's room until its scroll could take the thin line's move.
       if (delta > 0 && layout === 'margin' && top >= TOP_ZONE_PX && ref.current?.classList.contains('is-quiet')
         && ref.current.closest('.lab')?.getAttribute('data-nr-thin') !== '1') setThinTry(n => n + 1)
-      if (top <= 0) setQuiet(false)
+      if (top <= 0) setQ('top0', false)
       else if (travelled <= -SCROLL_LIT_PX && settled()) flip(false)
     }
     document.addEventListener('scroll', scroll, { capture: true, passive: true })
@@ -223,8 +225,9 @@ export function NrHeader(props: NrHeaderProps) {
   }, [layout, canQuiet])
 
   // Scroll mode draws its own bar on scroll (its scrolling is not tracked above) and tells the bar here, as it was.
-  useEffect(() => { if (props.scrollTold) setQuiet(props.scrollTold.quiet) }, [props.scrollTold])
+  useEffect(() => { if (props.scrollTold) setQ('scrollTold', props.scrollTold.quiet) }, [props.scrollTold])
   const shownQuiet = phone ? !props.phoneLit : quiet && !panelOpen
+  ;(window as unknown as { __barLog?: unknown[] }).__barLog?.push(['render', quiet, !!panelOpen, props.scrollTold ? props.scrollTold.quiet : null, shownQuiet, Math.round(performance.now())])
 
   // The margin reader's thin line (the owner's ruling of 10 Dec 2026, item 6): while the bar is hidden the reading
   // window rises to 14 px under the top (`data-nr-thin` on the reader root; core/styles.css). The text must not move on
@@ -356,12 +359,12 @@ export function NrHeader(props: NrHeaderProps) {
       event.preventDefault()
       event.stopPropagation()
     }}
-    onPointerUpCapture={() => { if (pressing.current) { pressing.current = false; setQuiet(false) } }}
-    onPointerCancelCapture={() => { if (pressing.current) { pressing.current = false; setQuiet(false) } }}
+    onPointerUpCapture={() => { if (pressing.current) { pressing.current = false; setQ('pointerUp', false) } }}
+    onPointerCancelCapture={() => { if (pressing.current) { pressing.current = false; setQ('pointerCancel', false) } }}
     // Only keyboard focus keeps the bar lit. A panel hands focus back to its trigger when it closes (R-071); counted as
     // the reader's focus, that kept the margin reader's bar from ever hiding on scroll after the edition panel (or
     // Compare left through it) until the page was clicked (the owner's report of 10 Dec 2026, item 5).
-    onFocusCapture={event => { focusInside.current = keyboardFocus(event.target); if (!pressing.current) setQuiet(false); if (phone && shownQuiet && !revealOnly.current) props.onPhoneReveal?.() }}
+    onFocusCapture={event => { focusInside.current = keyboardFocus(event.target); if (!pressing.current) setQ('focus', false); if (phone && shownQuiet && !revealOnly.current) props.onPhoneReveal?.() }}
     onBlurCapture={event => { if (!ref.current?.contains(event.relatedTarget as Node | null)) focusInside.current = false }}
   >
     {!phone && props.onBack && <button type="button" className="nr-header-back" data-testid="nr-header-back"

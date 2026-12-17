@@ -88,6 +88,9 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
 
   let g = scrollGeoFor(innerWidth, innerHeight, null)
   let opening = false
+  // TEMP E6 diagnosis: logged only when the touch check defines window.__barLog.
+  const blog = (...a: unknown[]) => { (window as unknown as { __barLog?: unknown[] }).__barLog?.push(['scroll', ...a, Math.round(performance.now())]) }
+  blog('mount')
   const geo = () => {
     // While the opening scales the sheet its box is not the sheet's: the geometry stands as it was measured before.
     if (opening) return
@@ -172,6 +175,7 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     h.style.setProperty('--nr-sb-lift', `${v.lift}px`)
   }
   const tellHeader = (state: ScrollBarState) => {
+    blog('tell', state)
     root.setAttribute('data-nr-scroll-bar', state)
     root.dispatchEvent(new CustomEvent('nr-scroll-bar', { detail: { quiet: state !== 'full' } }))
   }
@@ -206,6 +210,7 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     const h = header()
     // During the unroll only a panel takes the bar (it hangs from it at once); the pointer waits for the unroll's end.
     if ((opening && !document.querySelector('[data-testid="nr-panel"]')) || !h || h.getAttribute('data-quiet') !== 'false' || bar.state === 'full') return
+    blog('takeHeader', h.getAttribute('data-quiet'), !!document.querySelector('[data-testid="nr-panel"]'))
     byPointer = true; easedAt = performance.now()
     bar.go('full', performance.now()); root.setAttribute('data-nr-scroll-bar', 'full'); easeTo('full')
   }
@@ -218,6 +223,7 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     const now = performance.now()
     if (now - easedAt < SCROLL_FLIP_MS) return
     byPointer = false
+    blog('pointerAway', event.clientY)
     bar.go('quiet', now); tellHeader('quiet'); easeTo('quiet')
   }
   window.addEventListener('pointermove', pointerAway, { passive: true })
@@ -243,8 +249,9 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     const y = s.scrollTop, now = performance.now()
     grains(y)
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; ends() })
-    if (replaying || opening) return
-    if (!pressed && now - inputAt > SCROLL_INPUT_MS) { bar.forget(y, now); return }
+    if (replaying || opening) { blog('skip', y, replaying, opening); return }
+    if (!pressed && now - inputAt > SCROLL_INPUT_MS) { blog('forget', y, Math.round(now - inputAt)); bar.forget(y, now); return }
+    blog('sample', y, bar.state)
     if (bar.sample(y, now)) { byPointer = false; tellHeader(bar.state); animateBar() }
   }
   document.addEventListener('scroll', onScroll, { capture: true, passive: true })
@@ -370,6 +377,7 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
 
   return {
     destroy() {
+      blog('destroy')
       stopOpen?.()
       if (opening) openEnd()
       offRead(); offEnd()
