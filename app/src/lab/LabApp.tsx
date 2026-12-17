@@ -9937,7 +9937,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // While the title page shows, nrHalfBackRef is null, so this back turn goes on to the chapter before.
   const nrHalfBack = () => { setNrHalfPage(null); goPrev() }
   const nrLiveHeaderChapter = !nr ? '' : nrFrontShown ? ui('nr.title.introduction')
-    : nr.headerChapterLabel(nrBibleLabel(nrEdgeLabel(nrHeaderChapterTitle || (nrFinding ? book.chapterTitle : '')))).replace(/(\p{L})'(\p{L})/gu, '$1\u2019$2')
+    : nr.headerChapterLabel(nrBibleLabel(nrEdgeLabel(nrHeaderChapterTitle || (initialResolving && !nrFinding ? '' : book.chapterTitle)))).replace(/(\p{L})'(\p{L})/gu, '$1\u2019$2')
   const nrHeaderChapter = nrHeldChrome ? nrHeldChrome.chapter : nrLiveHeaderChapter
   const nrFootNumbers = nrHeldChrome ? nrHeldChrome.foot as typeof nrLiveFootNumbers : nrLiveFootNumbers
   nrShownChromeRef.current = nr ? { chapter: nrHeaderChapter, foot: nrFootNumbers } : null
@@ -10543,7 +10543,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onSummary={(number, name) => { setNrHalfPage(null); openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true, name) }} />}
       {/* The audio ribbon (S5): a child of the reader root, above the page and its sheets (N-41). */}
       {nrRibbon}
-      {nr && !showPhoneChrome && <nr.NrFullScreenHint fullscreen={fullscreen} />}
+      {nr && !showPhoneChrome && <nr.NrFullScreenHint fullscreen={fullscreen} ready={(readerReady || nrFindingReady) && selectionActions !== 'unknown'} />}
       {nr && !showPhoneChrome && <nr.NrTooltip />}
       {!frontispieceVisible && nr && !(fullscreen && !showPhoneChrome) && !nrBarHidden && <nr.NrHeader
         layout={nrLayout}

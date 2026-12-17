@@ -62,8 +62,15 @@ const el = (tag: string, cls?: string, css?: string): HTMLElement => {
   return e
 }
 
-/** The reference's `coverURL`: the board drawn at twice its size. */
-function coverURL(w: number, h: number, cover: BookOpeningOptions['cover']): Promise<string> {
+const covers = new Map<string, Promise<string>>()
+/** The reference's `coverURL`: the board drawn at twice its size; made once per size (warmed while the book flies, D12). */
+export function coverURL(w: number, h: number, cover: BookOpeningOptions['cover']): Promise<string> {
+  const key = `${w.toFixed(1)}x${h.toFixed(1)}|${cover.art.src}|${cover.colours.top}`
+  let url = covers.get(key)
+  if (!url) { url = drawCoverURL(w, h, cover); covers.clear(); covers.set(key, url) }
+  return url
+}
+function drawCoverURL(w: number, h: number, cover: BookOpeningOptions['cover']): Promise<string> {
   const dpr = 2, c = el('canvas') as HTMLCanvasElement; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr)
   const x = c.getContext('2d')!; x.scale(dpr, dpr)
   drawCover(x, w, h, { art: cover.art, colours: cover.colours, leather: cover.grain })
@@ -125,7 +132,7 @@ export async function mountBookOpening(o: BookOpeningOptions): Promise<BookOpeni
     rest: () => frame(OPEN_REST),
     dispose: () => {
       fx.remove()
-      for (const u of [left.url, right.url, inside, front]) if (u.startsWith('blob:')) URL.revokeObjectURL(u)
+      for (const u of [left.url, right.url, inside]) if (u.startsWith('blob:')) URL.revokeObjectURL(u)
       for (const e of o.moving) { e.style.translate = ''; e.style.clipPath = '' }
       for (const e of o.foot) e.style.visibility = ''
     },

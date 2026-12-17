@@ -338,6 +338,59 @@ for (const [width, height] of [[844, 390], [659, 393]]) {
   }
 }
 
+
+// ── E9 (fb17 M2, M3) ───────────────────────────────────────────────────────────────────────────────────────────
+//   M2  iPhone WebKit: no Safari blue. Every reader element's computed -webkit-tap-highlight-color is transparent,
+//       and the words' ::selection is the faint ink tint (the stylesheet rule is the fix; iOS-only properties cannot be read here).
+//   M3  the phone's t sits on Play's line (ink centres within 1 px) and the chapter pill names the chapter.
+{
+  const { context, page } = await open(webkitBrowser, { ...devices['iPhone 15'] }, '&layout=phone')
+  const style = await page.evaluate(() => {
+    const root = document.querySelector('.lab[data-new-reader="1"]')
+    const all = [root, ...root.querySelectorAll('*')]
+    const loud = all.filter(el => !/transparent|rgba\(0, 0, 0, 0\)/.test(getComputedStyle(el).getPropertyValue('-webkit-tap-highlight-color'))).length
+    const button = document.querySelector('[data-testid="nr-header-play"]')
+    const header = document.querySelector('[data-testid="nr-header"]')
+    const word = document.querySelector('[data-testid="nr-text"] .lab-hearing-word, .lab-passage .lab-hearing-word')
+    return {
+      loud, count: all.length,
+      buttonSelect: getComputedStyle(button).getPropertyValue('-webkit-user-select') || getComputedStyle(button).userSelect,
+      buttonCallout: getComputedStyle(button).getPropertyValue('-webkit-touch-callout'),
+      headerCallout: getComputedStyle(header).getPropertyValue('-webkit-touch-callout'),
+      selection: word ? getComputedStyle(word, '::selection').backgroundColor : null,
+      pill: document.querySelector('.nr-pill-name')?.textContent?.trim() ?? '',
+    }
+  })
+  check('E9 M2 iPhone WebKit: no element draws the tap flash', style.loud === 0, `${style.loud} of ${style.count} loud`)
+  check('E9 M2 iPhone WebKit: the words\' selection stays the faint ink tint', !!style.selection && style.selection !== 'rgba(0, 0, 0, 0)' && style.selection !== 'transparent', String(style.selection))
+  check('E9 M3 the chapter pill names the chapter', style.pill.length > 0, `"${style.pill}"`)
+  // Ink rows of ▶ and t from a screenshot of the bar.
+  const ink = async selector => {
+    const box = await page.locator(selector).boundingBox()
+    const pad = 8
+    const clip = { x: Math.max(0, box.x - pad), y: Math.max(0, box.y - 14), width: box.width + 2 * pad, height: box.height + 28 }
+    const png = await page.screenshot({ clip })
+    return page.evaluate(async ({ data, top }) => {
+      const img = new Image(); img.src = 'data:image/png;base64,' + data; await img.decode()
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0)
+      const px = g.getImageData(0, 0, c.width, c.height).data
+      const bg = [px[0], px[1], px[2]]
+      let first = -1, last = -1
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+        const i = (y * c.width + x) * 4
+        if (Math.abs(px[i] - bg[0]) + Math.abs(px[i + 1] - bg[1]) + Math.abs(px[i + 2] - bg[2]) > 90) { if (first < 0) first = y; last = y }
+      }
+      const scale = c.height / (img.height / (window.devicePixelRatio || 1) || 1)
+      return { mid: top + (first + last) / 2 / (window.devicePixelRatio || 1), found: first >= 0 }
+    }, { data: png.toString('base64'), top: clip.y })
+  }
+  const play = await ink('[data-testid="nr-header-play"]')
+  const tee = await ink('[data-testid="nr-header-t"] .nr-header-t-mark')
+  check('E9 M3 phone: the t sits on Play\'s line (ink centres within 1 px)', play.found && tee.found && Math.abs(play.mid - tee.mid) <= 1, `play ${play.mid?.toFixed(2)}, t ${tee.mid?.toFixed(2)}`)
+  await context.close()
+}
+
 await chromeBrowser.close(); await webkitBrowser.close()
 const failed = results.filter(r => !r.ok)
 console.log(`\n${results.length - failed.length}/${results.length} checks passed`)

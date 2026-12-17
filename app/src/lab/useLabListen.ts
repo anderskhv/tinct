@@ -2243,6 +2243,9 @@ export function useLabListen(options: UseLabListenOptions) {
 
   const start = useCallback(async (place?: { paragraphIndex: number; wordIndex?: number }) => {
     if (optionsRef.current.playbackUnavailable || pendingRef.current) return false
+    // iOS WebKit refuses a play() that runs after the clips resolve (network, outside the tap) on an element that has
+    // never played inside a gesture: unlock it here, synchronously in the tap (fb17 M4, iPhone Safari).
+    if (window.matchMedia?.('(pointer:coarse)').matches) unlockPlayback()
     const request = ++playRequestRef.current
     endInterruptionRef.current()
     userPausedRef.current = false
@@ -2268,7 +2271,7 @@ export function useLabListen(options: UseLabListenOptions) {
         message: 'Audio could not start. Try again.', reason: 'network' })
       return false
     }
-  }, [playPlace, resolveClips, setPending])
+  }, [playPlace, resolveClips, setPending, unlockPlayback])
 
   const startAtPlace = useCallback(async (place: { paragraphIndex: number; wordIndex?: number }) => {
     if (optionsRef.current.playbackUnavailable) return false

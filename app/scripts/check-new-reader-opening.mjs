@@ -29,6 +29,9 @@
  *   3. The switch off: the library writes no opening and the reader draws none.
  *   4. Reduced motion: a cross-fade, no cover motion.
  *   5. Frame timing, report only: requestAnimationFrame deltas while the board swings, in real time.
+ *   7. The second desktop opening behind ?opening=2 (D12, 17 Dec 2026): the phases in order, no frame without the
+ *      book at lift-off, the library's picture dissolving only once the board opens, the reader's spread at the end;
+ *      off without the switch; reduced motion; a late reader and one too late.
  *
  *   node scripts/check-new-reader-opening.mjs [--base http://127.0.0.1:3210] [--out artifacts/new-reader/opening]
  *
@@ -557,6 +560,121 @@ for (const book of ['bible', BOOK]) {
     check(`${name}: ran`, false, String(error).slice(0, 300))
   }
   await close()
+}
+
+// 7. The second desktop opening (D12, Anders 17 Dec 2026), behind ?opening=2 on top of the new reader's switch
+//    (newReader/opening/openingTwo.ts): the library navigates at the tap, the reader's page flies the book from the
+//    card's own place, the library's picture stays behind it until the board opens and dissolves only then, and it ends
+//    on the reader's spread. Without the switch none of it runs. Reduced motion keeps the cross-fade. A reader that is
+//    late finds the book still moving, and one that is too late (OPENING_GIVE_UP_MS) is simply shown.
+{
+  /** Every frame of the reader's page: is a book drawn (the shelf's card or the flying book), and the library's picture. */
+  const watch = () => {
+    if (location.pathname !== '/reader') return
+    window.__two = []
+    const tick = now => {
+      const shelf = document.querySelector('[data-nr-opening-shelf]')
+      const lift = document.querySelector('#nr-opening .flybook')?.parentElement
+      window.__two.push({
+        now, stage: !!document.getElementById('nr-opening'), card: !!document.querySelector('[data-nr-opening-card]'), fly: !!document.querySelector('#nr-opening .flybook'),
+        shelf: shelf ? shelf.getAttribute('data-nr-opening-shelf') : null, opacity: shelf ? Number(getComputedStyle(shelf).opacity) : null,
+        lift: lift ? getComputedStyle(lift).transform : null,
+      })
+      requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  }
+  const openTwo = async (options, { two = true, slow = 0 } = {}) => {
+    const opened = await open({ view: 'desk', ...options })
+    await opened.page.context().addInitScript(watch)
+    await opened.page.route('**/api/**', route => route.fulfill({ status: 404, body: '' }))
+    // A slow reader: its own bundles arrive late (the opening's head script is not among them).
+    if (slow) await opened.page.route(/\/assets\/(?!reader-(?:opening|boot)-)[^/]+\.js(\?|$)/, async route => { if (/\/reader/.test(route.request().frame().url())) await new Promise(r => setTimeout(r, slow)); await route.continue().catch(() => {}) })
+    if (two) { await opened.page.goto(`${BASE}/library?sharedReader=1&newReader=1&opening=2`, { waitUntil: 'domcontentloaded' }); await opened.page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {}); await opened.page.waitForTimeout(800) }
+    return opened
+  }
+  const traceOf = page => page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
+  const onSpread = page => page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrFly === 'flyleaf' && !document.getElementById('nr-opening') && !document.querySelector('[data-nr-opening-shelf]'))
+
+  // On: the phases in order.
+  {
+    const { page, desk, close } = await openTwo({})
+    try {
+      await tapHero(page, desk)
+      await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+      await page.screenshot({ path: path.join(OUT, 'two-handover.png') })
+      await page.waitForTimeout(450)
+      await page.screenshot({ path: path.join(OUT, 'two-swing.png') })
+      await page.waitForFunction(() => !document.querySelector('[data-nr-opening-shelf]'), null, { timeout: 8000 }).catch(() => {})
+      await page.waitForTimeout(600)
+      await page.screenshot({ path: path.join(OUT, 'two-end.png') })
+      const t = await traceOf(page), seen = await page.evaluate(() => window.__two)
+      check('opening 2: flight, landing, hand-over and end in order', t.mode === 'fade' && t.t0 <= t.flight && t.flight < t.landed && t.landed <= t.handover && t.handover <= t.end + 50, JSON.stringify({ ...t, rest: Math.round(t.handover - t.landed) }))
+      const before = seen.filter(s => s.stage && s.now >= t.t0 + 20 && s.now < t.landed)
+      check('opening 2: no frame without the book from the tap to the landing', before.length > 10 && before.every(s => s.card || s.fly), `${before.filter(s => !s.card && !s.fly).length} of ${before.length} frames empty`)
+      check('opening 2: the library\'s picture stays whole until the board opens', seen.filter(s => s.shelf === 'over').length > 10 && seen.every(s => s.shelf !== 'over' || s.opacity === 1) && seen.every(s => s.opacity == null || s.opacity === 1 || s.now >= t.handover - 20))
+      const fading = seen.filter(s => s.shelf === 'under' && s.opacity > 0 && s.opacity < 1)
+      check('opening 2: it dissolves gradually once the board opens (about 1.5 s)', fading.length > 10 && fading.at(-1).now - t.handover > 1000 && fading.at(-1).now - t.handover < 2200, `${fading.length} frames, last ${fading.length ? Math.round(fading.at(-1).now - t.handover) : '-'} ms after the hand-over`)
+      check('opening 2: ends on the reader\'s spread, endpaper facing the title page', await onSpread(page) && await visible(page, '[data-testid="nr-front-landing"]'))
+      check('opening 2: no place written', await placeOf(page) == null)
+      console.log(`  opening 2 (report only): flight ${Math.round(t.landed - t.flight)} ms, rest on the closed cover ${Math.round(t.handover - t.landed)} ms, waited ${!!t.waited}`)
+    } catch (error) {
+      check('opening 2: ran', false, String(error).slice(0, 300))
+    }
+    await close()
+  }
+  // Off: the library keeps the opening every reader has.
+  {
+    const { page, desk, close } = await openTwo({}, { two: false })
+    try {
+      const kept = await page.evaluate(() => localStorage.getItem('tinct:opening-version'))
+      await tapHero(page, desk)
+      await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+      const t = await traceOf(page), seen = await page.evaluate(() => window.__two)
+      check('opening 2 off: no flight on the reader\'s page, no library picture kept', kept == null && t.flight == null && seen.every(s => !s.fly && s.shelf == null), JSON.stringify(t))
+    } catch (error) {
+      check('opening 2 off: ran', false, String(error).slice(0, 300))
+    }
+    await close()
+  }
+  // Reduced motion with the switch on: the cross-fade.
+  {
+    const { page, desk, close } = await openTwo({ reduced: true })
+    try {
+      await tapHero(page, desk)
+      await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+      const t = await traceOf(page), seen = await page.evaluate(() => window.__two)
+      check('opening 2, reduced motion: a short cross-fade, no flight', t.mode === 'fade' && t.flight == null && t.swing == null && seen.every(s => !s.fly && s.shelf == null), JSON.stringify(t))
+      check('opening 2, reduced motion: lands on the title page facing chapter 1', await visible(page, '[data-testid="nr-front-landing"]'))
+    } catch (error) {
+      check('opening 2, reduced motion: ran', false, String(error).slice(0, 300))
+    }
+    await close()
+  }
+  // A late reader: the book keeps moving on the table, then opens. Too late: the overlay goes and the reader is shown.
+  for (const [name, slow] of [['late', 700], ['too late', 9000]]) {
+    const { page, desk, close } = await openTwo({}, { slow })
+    try {
+      await tapHero(page, desk)
+      await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 40000 })
+      const t = await traceOf(page), seen = await page.evaluate(() => window.__two)
+      const waiting = seen.filter(s => s.fly && s.now > t.landed + 50 && s.now < (t.handover ?? t.end) - 250)
+      const moved = new Set(waiting.map(s => s.lift)).size
+      if (name === 'late') {
+        check('opening 2, a late reader: the book keeps moving until the reader is ready, then opens', t.waited === true && waiting.length > 10 && moved > waiting.length * .8 && (t.handover != null || t.end - t.t0 > 5500), JSON.stringify({ waited: t.waited, frames: waiting.length, moved, rest: t.handover && Math.round(t.handover - t.landed) }))
+      } else {
+        check('opening 2, a reader too late: the overlay leaves at the give-up', t.handover == null && t.end - t.t0 > 5500 && t.end - t.t0 < 7500 && moved > waiting.length * .8, JSON.stringify({ ms: Math.round(t.end - t.t0), frames: waiting.length, moved }))
+      }
+      // The state asserted, not a fixed wait: the board has opened and the library's picture has finished dissolving
+      // (1.5 s from the hand-over; a fixed 1.5 s wait raced it on CI).
+      await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrFly === 'flyleaf' && !document.getElementById('nr-opening') && !document.querySelector('[data-nr-opening-shelf]'), null, { timeout: 30000 }).catch(() => {})
+      await page.waitForTimeout(300)
+      check(`opening 2, a reader ${name}: ends on the reader's spread`, await onSpread(page) && await visible(page, '[data-testid="nr-front-landing"]'))
+    } catch (error) {
+      check(`opening 2, a reader ${name}: ran`, false, String(error).slice(0, 300))
+    }
+    await close()
+  }
 }
 
 // 5. Frame timing (report only): rAF deltas from the swing's start to the landing, in real time.

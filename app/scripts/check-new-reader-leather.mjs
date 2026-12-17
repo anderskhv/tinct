@@ -33,6 +33,7 @@ import { chromium } from '@playwright/test'
 import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
+import { atRest, frames as drawn, until } from './lib/waits.mjs'
 
 const args = process.argv.slice(2)
 const option = (name, fallback) => { const at = args.indexOf(name); return at >= 0 && args[at + 1] ? args[at + 1] : fallback }
@@ -127,8 +128,69 @@ async function open(base, { state, theme, viewport, scale = 1, touch = false, tr
     }
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
   })
-  await page.waitForTimeout(400)
+  await still(page)
   return { context, page, requests }
+}
+
+/**
+ * The page as it stays: what a picture of it may be taken of. A fixed 400 ms stood here. What is waited for is the
+ * thing itself:
+ *   - Scroll's opening has ended (data-nr-scroll-open is gone: the unroll runs on the reader's own clock, so finishing
+ *     the page's CSS animations does not end it, and its curl is still fading over the sheet's top edge);
+ *   - every image the page paints is there: the <img>s decoded, and each file a background or mask of the reader names
+ *     loaded (the leather and paper grain are asked for only after settle);
+ *   - no finite animation or transition is running, and two frames have been drawn since.
+ */
+async function still(page) {
+  await until('Scroll to finish unrolling (data-nr-scroll-open gone)', () => page.evaluate(() => !document.querySelector('.lab[data-nr-scroll-open]')), Boolean, { timeout: 30000 })
+  await until('every texture the page paints to have loaded and every image to be decoded', () => page.evaluate(async () => {
+    const urls = new Set()
+    const take = value => { for (const match of String(value || '').matchAll(/url\((["']?)(.*?)\1\)/g)) if (match[2] && !match[2].startsWith('data:')) urls.add(new URL(match[2], document.baseURI).href) }
+    for (const element of document.querySelectorAll('.lab, .lab *')) {
+      for (const pseudo of [null, '::before', '::after']) {
+        const style = getComputedStyle(element, pseudo)
+        if (pseudo && style.content === 'none') continue
+        take(style.backgroundImage); take(style.maskImage || style.webkitMaskImage)
+      }
+    }
+    // A texture is looked up, not asked for again: a second request would count in "fetched as files, after settle".
+    const loaded = new Set(performance.getEntriesByType('resource').filter(entry => entry.responseEnd > 0).map(entry => entry.name))
+    const failed = [...urls].filter(url => !loaded.has(url)).map(url => url.replace(/^.*\//, ''))
+    await Promise.all([...document.images].filter(image => image.currentSrc && image.getClientRects().length).map(image => image.decode().catch(() => { failed.push(image.currentSrc.replace(/^.*\//, '')) })))
+    return { painted: urls.size, failed }
+  }), seen => seen.failed.length === 0, { timeout: 30000, every: 200 })
+  await atRest(page, null, { timeout: 30000 })
+  await drawnAfresh(page)
+}
+
+/**
+ * Scroll's sheet drawn again from nothing, where the unroll opened it. CI, 17 Dec 2026 (PR #1151): 7 to 120 px one
+ * level off under the top roller (y 88 to 106, the sheet's width), in a different set of margin frames each run. Not
+ * a page still moving: this build against itself does the same under load (8 of 107 checks), each landing's picture
+ * stands unchanged for seconds with the same boxes and styles as every other, and yet six landings gave six pictures.
+ * What differs is what the browser kept of the frames it drew while the unroll scaled and clipped the sheet; how
+ * many it drew depends on the machine's load. Hiding and showing the reader does not redraw it; one px of window
+ * width and back does (the reader lays the sheet out again, as on any resize), and every landing then gives the same
+ * picture. Only on a page the unroll opened; the reader must report ready and stand still again before the picture.
+ */
+async function drawnAfresh(page) {
+  if (!(await page.evaluate(() => !!document.querySelector('.lab[data-nr-scroll="1"][data-nr-scroll-arrive="unroll"]')))) return
+  const size = page.viewportSize()
+  if (!size) return
+  const sized = width => until(`the window to be ${width} px wide and the reader ready in it`, () => page.evaluate(() => ({ width: innerWidth, ready: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-reader-ready') ?? null })), seen => seen.width === width && seen.ready !== 'false')
+  await page.setViewportSize({ width: size.width + 1, height: size.height })
+  await sized(size.width + 1)
+  await drawn(page, 2)
+  await page.setViewportSize(size)
+  await sized(size.width)
+  await atRest(page, null, { timeout: 30000 })
+}
+
+/** The pointer at the top of the window lights the top bar: wait for the bar to say so, then for the page to be still. */
+async function lightBar(page) {
+  await page.mouse.move(2, 2)
+  await until('the top bar to light with the pointer at the top', () => page.evaluate(() => document.querySelector('[data-testid="nr-header"]')?.getAttribute('data-quiet') ?? null), quiet => quiet !== 'true')
+  await still(page)
 }
 
 /** The page-turn buttons of the desktop's spread and Compare (their tabs, owner, Anders, 12 & 14 Dec 2026), in CSS px. */
@@ -483,12 +545,12 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
           const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: side === 'before' ? beforeCss : '' })
           // Leather step 3 (ruling 10): an opening lands with the top bar quiet; the pointer at the top lights it, so both
           // builds are shot with the bar lit, as the base build lands.
-          await page.mouse.move(2, 2); await page.waitForTimeout(400)
+          await lightBar(page)
           files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))
           masks = masks.concat(await bookRects(page))
           tabs = tabs.concat(await buttonRects(page))
           await page.addStyleTag({ content: STRIP })
-          await page.waitForTimeout(150)
+          await atRest(page)
           files[`${side}Strip`] = await shoot(page, path.join(shots, `${name}-${side}-stripped.png`))
           await context.close()
         }
@@ -520,7 +582,7 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         // The tablet held flat shows the spread: its running heads go as the desktop's do (16 Dec 2026).
         const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' ? `${noHeads}\n${noRule}` : '' })
         // The tablet held flat lands with its bar quiet, as the desktop spread (leather step 3): both shot lit.
-        if (hand.layout === 'tablet-flat') { await page.mouse.move(2, 2); await page.waitForTimeout(400) }
+        if (hand.layout === 'tablet-flat') await lightBar(page)
         files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))
         await context.close()
       }
