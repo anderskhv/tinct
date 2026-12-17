@@ -124,6 +124,11 @@
   white-space: nowrap;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-title { font: 600 17px var(--nr-font-book); line-height: normal; }
+/* A long book or article title truncates with an ellipsis and never reaches the back arrow (D10, Anders, 17 Dec 2026). The
+   line is centred, so it keeps the room the icons take on the right (the edition, play, Aa, t: about 260px) on the left
+   too; the title and a long chapter name give way first. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-line { box-sizing: border-box; max-width: calc(100% - 2 * var(--nr-header-reserve, 260px)); min-width: 0; }
+[data-new-reader="1"] .nr-header.is-desktop .nr-header-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-dot { margin: 0 10px; opacity: .5; font: 400 16px var(--nr-font-book); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-chapter { font: italic 400 16px var(--nr-font-book); line-height: normal; opacity: .85; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-chapter .nr-header-chevron { font-style: normal; font-size: 12px; opacity: .7; margin-left: 8px; }

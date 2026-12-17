@@ -314,5 +314,13 @@
   {
     "frame": "F067",
     "reason": "Leather book step 3 (Anders, 16 Dec 2026, ruling 10: \"start with the top menu faded out as it is when you flip a page\"): on the spread the top bar lands quiet and a click on a highlight does not light it, so the frame's bar is quiet (header: quiet). Without it the compare script lit the bar by moving the pointer to the window's top, which closes the selection bar and its More list before the picture."
+  },
+  {
+    "frame": "F094",
+    "reason": "Anders, 17 Dec 2026 (feedback D4: \"a small loading bar, then the card appears when it's ready\"): a card that waits for its answer is a slim loading bar, with no dots and no status line. The last step waited for the status line (nr-wait-line); it now waits for the loading bar (nr-card-load). The selection, the action chosen and the fixture's data are unchanged."
+  },
+  {
+    "frame": "F056",
+    "reason": "The frame opens the primer card with a click on \"Primer\" at the top of chapter 1 in Scroll mode. Scroll mode arrives by unrolling the sheet, and while it unrolls the sheet is clipped, so the link takes no click for about 0.7 s after the reader is ready. A click sent in that time was retried by Playwright, which scrolls its target to the top of the window between tries: the frame was then judged 223 px down the chapter (head at y -47), or not, by timing (CI of 17 Dec 2026: one run each way). The steps now first wait for Scroll mode to be mounted with its opening over; the click and the card are unchanged."
   }
 ]

@@ -91,7 +91,8 @@ async function refPage(study, variant, theme = '') {
   })
   check('G1 the top roller: y 58, 30 px tall, 16 px wider than the sheet each side',
     !!g.top && !!g.paper && Math.abs(g.top.y - 58) < .5 && Math.abs(g.top.h - 30) < .5 && Math.abs(g.top.x - (g.paper.x - 16)) < .5 && Math.abs(g.top.w - (g.paper.w + 32)) < .5, JSON.stringify({ top: g.top, paper: g.paper }))
-  check('G1 the lower roller\'s top is 56 px under the chapter\'s end', !!g.lower && !!g.end && Math.abs(g.lower.y - (g.end.y + g.end.h + 56)) < .6, JSON.stringify({ end: g.end, lower: g.lower }))
+  // D5 (Anders, 17 Dec 2026): the lower roller belongs to the very end of the book, not to each chapter's end.
+  check('G1 a chapter in the middle of the book has no lower roller', !g.lower, JSON.stringify({ lower: g.lower }))
   check('G2 the bar arrives quiet: "← Title · Chapter" at .5, the rest away', g.quiet === 'true' && Math.abs(g.title - .5) < .01 && g.icons === 0, JSON.stringify({ quiet: g.quiet, title: g.title, icons: g.icons }))
   await page.mouse.move(720, 500)
   for (let i = 0; i < 10; i++) { await page.mouse.wheel(0, 40); await page.waitForTimeout(30) }
@@ -99,14 +100,23 @@ async function refPage(study, variant, theme = '') {
   const s = await page.evaluate(() => {
     const sc = document.querySelector('[data-testid="continuous-reader"]')
     const own = document.querySelector('.book-scroll-chapter.is-own') || document.querySelector('.continuous-reader-window')
-    const end = own.querySelector('.nr-end').getBoundingClientRect(), lower = own.querySelector(':scope > .nr-roller.is-end').getBoundingClientRect()
     return { st: sc.scrollTop, top: document.querySelector('.nr-scroll-layer > .nr-roller.is-top').getBoundingClientRect().y,
-      grains: [...document.querySelectorAll('.nr-roller:not(.is-unroll) > .grain')].map(g => parseFloat(g.style.backgroundPositionY)), lowerGap: lower.y - end.bottom }
+      grains: [...document.querySelectorAll('.nr-roller:not(.is-unroll) > .grain')].map(g => parseFloat(g.style.backgroundPositionY)) }
   })
   check('G2 the top roller stays where it is while reading', Math.abs(s.top - 58) < .5, String(s.top))
-  check('G1 both rollers\' grain moves with scrollTop', s.grains.length >= 2 && s.grains.every(v => Math.abs(v + s.st) < .5), JSON.stringify({ st: s.st, grains: s.grains }))
-  check('G1 the lower roller moves with the text', Math.abs(s.lowerGap - 56) < .6, String(s.lowerGap))
+  check('G1 both rollers\' grain moves with scrollTop', s.grains.length >= 1 && s.grains.every(v => Math.abs(v + s.st) < .5), JSON.stringify({ st: s.st, grains: s.grains }))
   await page.screenshot({ path: path.join(OUT, 'g-reading.png') })
+  await context.close()
+}
+// G1 at the book's very end: the lower roller 56 px under the last chapter's end.
+{
+  const { context, page } = await appPage('book=romeo-and-juliet&chapter=25&bookScroll=0')
+  const e = await page.evaluate(() => {
+    const own = document.querySelector('.book-scroll-chapter.is-own') || document.querySelector('.continuous-reader-window')
+    const end = own?.querySelector('.nr-end')?.getBoundingClientRect(), lower = own?.querySelector(':scope > .nr-roller.is-end')?.getBoundingClientRect()
+    return { gap: end && lower ? lower.y - end.bottom : null, rollers: document.querySelectorAll('.nr-roller.is-end').length }
+  })
+  check('G1 the book\'s last chapter ends in the lower roller, 56 px under its end', e.gap != null && Math.abs(e.gap - 56) < .6, JSON.stringify(e))
   await context.close()
 }
 
@@ -138,9 +148,17 @@ async function refPage(study, variant, theme = '') {
   st = await state()
   check('B1 a trackpad\'s jitter while reading never flickers the bar', noisy === 0 && st.quiet === 'true', `${noisy} changes, ${JSON.stringify(st)}`)
   for (let i = 0; i < 10; i++) { await page.mouse.wheel(0, -12); await page.waitForTimeout(40) }
+  await page.waitForTimeout(900)
+  st = await state()
+  // D5 (Anders, 17 Dec 2026): mid-book, scrolling up does not bring the bar; it comes back only near the top.
+  const midTop = await page.evaluate(() => document.querySelector('[data-testid="continuous-reader"]').scrollTop)
+  check('B1 mid-book an upward scroll does not bring the bar back', midTop > 300 && (await state()).quiet === 'true', JSON.stringify({ midTop, ...(await state()) }))
+  await page.evaluate(() => { document.querySelector('[data-testid="continuous-reader"]').scrollTo(0, 400) })
+  await page.waitForTimeout(1200)
+  for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, -40); await page.waitForTimeout(40) }
   await page.waitForTimeout(700); await settle('false', 1)
   st = await state()
-  check('B1 an upward scroll brings the bar back in full, controls and all', st.quiet === 'false' && st.title === 1 && st.icons === 1, JSON.stringify(st))
+  check('B1 an upward scroll near the top brings the bar back in full, controls and all', st.quiet === 'false' && st.title === 1 && st.icons === 1, JSON.stringify(st))
   await page.mouse.wheel(0, 200); await page.waitForTimeout(900); await settle('true', 0)
   st = await state()
   check('B1 and a downward one takes it away again', st.quiet === 'true' && st.title === 0, JSON.stringify(st))
