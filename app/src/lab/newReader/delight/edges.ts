@@ -53,6 +53,8 @@ export async function pageShape(G: BookGeom, P: PlateSource, side: 'l' | 'r', cu
 }
 
 const marbles = new Map<string, HTMLCanvasElement>()
+/** A marble was made ahead (the second opening only): one within a tenth of the page's size is then used. */
+let warmed = false
 /**
  * The marble for a leather, made once (it is drawn pixel by pixel: about half a second for a page). Made at about the
  * page's size and drawn to the page's shape (endpaperShape scales it), so it can be made ahead (`warmMarble`) while the
@@ -60,12 +62,14 @@ const marbles = new Map<string, HTMLCanvasElement>()
  */
 function marbleOnce(w: number, h: number, top: string): HTMLCanvasElement {
   const m = marbles.get(top)
-  if (m && Math.abs(m.width - w) <= w * .1 && Math.abs(m.height - h) <= h * .1) return m
+  const near = warmed ? .1 : 0
+  if (m && Math.abs(m.width - w) <= w * near && Math.abs(m.height - h) <= h * near) return m
   const made = marble(w, h, top); marbles.clear(); marbles.set(top, made)
   return made
 }
 /** Makes the marbled endpaper ahead of the opening (see marbleOnce). */
 export function warmMarble(w: number, h: number, top: string): void {
+  warmed = true
   marbleOnce(Math.round(w), Math.round(h), top)
 }
 

@@ -38,6 +38,12 @@ const readerHref=href=>newReaderOn()?newReaderHref(href):href;
 // entirely"): with the new reader's switch on, the orb, its panel, Chat and Talk with the librarian and their commands are
 // not offered and its code is never fetched. The old design keeps it unchanged. The server route is untouched.
 const LIBRARIAN=!newReaderOn();
+// The second desktop book opening (D12, Anders 17 Dec 2026), an opt-in on top of the new reader's switch: ?opening=2 turns
+// it on for this device, ?opening=1 off (src/lab/newReader/opening/openingTwo.ts reads the same key). Without it the
+// opening is unchanged.
+let openingTwoOnce=null;
+const openingTwo=()=>{if(openingTwoOnce===null){try{const key='tinct:opening-version',asked=new URLSearchParams(location.search).get('opening');if(asked==='2')localStorage.setItem(key,'2');else if(asked==='1'||asked==='0')localStorage.removeItem(key);openingTwoOnce=newReaderOn()&&localStorage.getItem(key)==='2';}catch{openingTwoOnce=false;}}return openingTwoOnce;};
+openingTwo(); // asked now, while the address still carries it
 import {openOwnStart} from './own-start.js?v=20261109add3';
 import {librarySearch} from './library-search.js?v=20261113dasearch';
 import {recordRects,playFlip,fadeOut,markGone} from './shelf-motion.js?v=20261009cover';
@@ -466,6 +472,8 @@ function warmNewOpening(id){
  for(const url of [`/lab/library_2/intro-data/${encodeURIComponent(id)}.json?v=20261112onesentence`,`/lab/library_2/primer-data/${encodeURIComponent(id)}.en.json`])fetch(url).catch(()=>{});
  // The cover the opening draws (the same 2× file), decoded now so the reader's first frame has it.
  try{const book=bookById(id);if(book&&!book.paper){const im=new Image();im.decoding='async';im.src=coverSource(book,COVER_OPEN_PX).src;im.decode().catch(()=>{});}}catch{}
+ // The second opening: the reader's files are fetched at the first hover, not only when the library is idle.
+ if(openingTwo())warmReader();
  if(newOpeningPage)return;newOpeningPage=true;
  if(NEW_OPENING_SCRIPT)fetch(NEW_OPENING_SCRIPT).catch(()=>{});
  try{if(HTMLScriptElement.supports?.('speculationrules')){const rules=document.createElement('script');rules.type='speculationrules';rules.textContent=JSON.stringify({prefetch:[{source:'list',urls:[newReaderHref('/reader')]}]});document.head.append(rules);}else{const link=document.createElement('link');link.rel='prefetch';link.href=newReaderHref('/reader');document.head.append(link);}}catch{}
@@ -527,18 +535,21 @@ function paintLeather(c,id){
  */
 async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false}){
  // D12 (Anders, 17 Dec 2026): the library navigates at the tap and the reader's page flies the book while it loads
- // (newReader/delight/headFlight.ts), so the flight, the load and the board's swing run as one motion. Only a
+ // (newReader/opening/openingRun.ts startFlight), so the flight, the load and the board's swing run as one motion. Only a
  // frame-by-frame capture (?animClock=manual) still draws the flight here.
- if(vt&&new URLSearchParams(location.search).get('animClock')!=='manual'){
+ if(openingTwo()&&new URLSearchParams(location.search).get('animClock')!=='manual'){
   // The shelf as it stands, without the tapped cover: the reader keeps it behind the book until the cover opens.
   let picture=null;try{picture=await shelfPicture({skip:canvas,scale:Math.min(2,devicePixelRatio||1)});}catch{}
   let card=null;try{card=canvas.toDataURL('image/png');}catch{}
-  try{if(picture&&card)sessionStorage.setItem('tinct:desk-shelf',JSON.stringify({picture,card}));else sessionStorage.removeItem('tinct:desk-shelf');}catch{}
-  const record={v:1,bookId:book.id,cover:coverSource(book,COVER_OPEN_PX).src,ground:null,theme,rect:source,at:Date.now(),vw:innerWidth,vh:innerHeight,motion:'settle',vt,delight:ret?'return':1,flight:true};
+  // Its presence tells the reader's page to fly the book (openingRun.ts); without it this function flies it, as before.
+  let told=false;try{sessionStorage.setItem('tinct:desk-shelf',JSON.stringify(picture&&card?{picture,card}:{}));told=true;}catch{try{sessionStorage.setItem('tinct:desk-shelf','{}');told=true;}catch{}}
+  if(told){
+  const record={v:1,bookId:book.id,cover:coverSource(book,COVER_OPEN_PX).src,ground:null,theme,rect:source,at:Date.now(),vw:innerWidth,vh:innerHeight,motion:'settle',vt,delight:ret?'return':1};
   try{sessionStorage.setItem('tinct:opening',JSON.stringify(record));}catch{}
-  addEventListener('pageswap',event=>{if(event.viewTransition)canvas.style.viewTransitionName='nr-opening-cover';},{once:true});
+  if(vt)addEventListener('pageswap',event=>{if(event.viewTransition)canvas.style.viewTransitionName='nr-opening-cover';},{once:true});
   addEventListener('pageshow',event=>{if(!event.persisted)return;canvas.style.viewTransitionName='';try{sessionStorage.removeItem('tinct:opening');}catch{}holdScene(false);newOpening=null;leaving=false;},{once:true});
-  const style=el('style');style.textContent='@view-transition{navigation:auto;}';document.head.append(style);requestAnimationFrame(()=>location.assign(href));return;
+  if(vt){const style=el('style');style.textContent='@view-transition{navigation:auto;}';document.head.append(style);}requestAnimationFrame(()=>location.assign(href));return;
+  }
  }
  const L=await leatherBook(),grain=await L.leatherGrain();L.flightStyles();
  const art=textures.get(book.id)||canvas,colours=L.leatherOf(book.id),A=source,B=L.closedBookRect(L.readerBookGeom(innerWidth,innerHeight));

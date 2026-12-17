@@ -61,7 +61,7 @@ export interface OpeningBridge {
   view: OpeningView
   ready(info: OpeningReadyInfo): void
   abort(): void
-  /** Book mode's flight drawn here (record.flight): resolves once the book lies closed where the reader draws it. */
+  /** Book mode's flight drawn here (?opening=2): resolves once the book lies closed where the reader draws it. */
   landed(): Promise<void>
 }
 
@@ -85,6 +85,10 @@ export interface OpeningTrace {
   /** Book mode's flight drawn here (D12): when it started and when the book lay closed. */
   flight?: number
   landed?: number
+  /** The book waited (breathing) for the reader; when the library's picture went under the reader's book. */
+  waited?: boolean
+  boxes?: { from: OpeningRect; to: OpeningRect }
+  handover?: number
   /** Test hold only: where the board lands (ms from the first frame), and a way to show any moment. */
   landsAt?: number
   control?: { seek(ms: number): void; land(): void }
@@ -296,6 +300,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     phone?.stop()
     trace.mode = mode
     endTransition()
+    atRestDone()
     for (const off of listeners) off()
     stage.remove()
     style.remove()
@@ -642,22 +647,24 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   }
 
   // ── Book mode's flight (D12): the library navigated at the tap; the book flies here while the reader loads ──────
-  const flight = delight && mode === 'fade' && !!record.flight && !options.reduced
+  // The library says so by leaving `tinct:desk-shelf` (only with ?opening=2, library_2/app.js `openingTwo`).
+  let kept: { picture?: unknown; card?: unknown } | null = null
+  try { const src = window.sessionStorage.getItem('tinct:desk-shelf'); window.sessionStorage.removeItem('tinct:desk-shelf'); kept = src ? JSON.parse(src) as { picture?: unknown; card?: unknown } : null } catch { kept = null }
+  const flight = delight && mode === 'fade' && !!kept && !options.reduced
   // The library's picture (library_2/app.js, shelf-picture.js), kept behind the book until the cover opens; the
   // view transition's own picture ends once this one is on screen (Anders, 17 Dec 2026: the background changes only
   // as the book opens, gradually).
   let shelf: HTMLImageElement | null = null
   let card: HTMLImageElement | null = null
   try {
-    const src = flight ? window.sessionStorage.getItem('tinct:desk-shelf') : null
-    window.sessionStorage.removeItem('tinct:desk-shelf')
-    const kept = src ? JSON.parse(src) as { picture?: unknown; card?: unknown } : null
-    if (kept && typeof kept.picture === 'string' && typeof kept.card === 'string') {
+    if (flight && kept && typeof kept.picture === 'string' && typeof kept.card === 'string') {
       shelf = doc.createElement('img'); shelf.alt = ''; shelf.src = kept.picture
+      shelf.setAttribute('data-nr-opening-shelf', 'over')
       shelf.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;pointer-events:none;will-change:opacity;`
       roomLayer.append(shelf)
       // The tapped card as the shelf drew it, in its place until the flying book takes over (no empty slot, no jump).
       card = doc.createElement('img'); card.alt = ''; card.src = kept.card
+      card.setAttribute('data-nr-opening-card', '')
       const r = record.rect
       card.style.cssText = `position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;pointer-events:none;`
       roomLayer.append(card)
@@ -665,6 +672,12 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   } catch { shelf = null; card = null }
   let flightDone = () => {}
   const flightLanded = flight ? new Promise<void>(done => { flightDone = done }) : Promise.resolve()
+  // The book lies still where the reader draws it and this overlay is gone: the reader's board may open.
+  let atRestDone = () => {}
+  const atRest = flight ? new Promise<void>(done => { atRestDone = done }) : Promise.resolve()
+  // A reader not ready when the book lands: the book breathes on the table until it is (never a held still), then
+  // lies down (`calm`). The give-up (OPENING_GIVE_UP_MS) still ends a wait that is too long: this overlay fades out.
+  let calm = (): Promise<unknown> => Promise.resolve()
   const startFlight = () => {
     if (!flight) return
     trace.flight = performance.now()
@@ -679,10 +692,13 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       L.flightStyles()
       // Where the reader's closed book lies: its page block once laid out, else the library's estimate.
       const target = (): OpeningRect => {
-        const b = doc.querySelector('.lab[data-new-reader="1"] .lab-page-wrap')?.getBoundingClientRect()
-        if (!b || b.width <= 0 || b.height <= 0) return L.closedBookRect(L.readerBookGeom(W, H))
+        const pages = doc.querySelector<HTMLElement>('.lab[data-new-reader="1"] .lab-page-wrap')
+        const b = pages?.getBoundingClientRect()
+        if (!pages || !b || b.width <= 0 || b.height <= 0) return L.closedBookRect(L.readerBookGeom(W, H))
         const h = b.height
-        return L.closedBookRect({ W: b.width, H: h, mid: b.width / 2, L: b.left, T: b.top, phone: false, ov: { l: .0224 * h, r: .0247 * h, t: .0067 * h, b: .0135 * h } })
+        // The page block where it is laid out: the reader's opening, once made, has already moved it to the closed book's place.
+        const moved = parseFloat(getComputedStyle(pages).translate) || 0
+        return L.closedBookRect({ W: b.width, H: h, mid: b.width / 2, L: b.left - moved, T: b.top, phone: false, ov: { l: .0224 * h, r: .0247 * h, t: .0067 * h, b: .0135 * h } })
       }
       // The book is drawn once, at the size it lands at, and flown by the compositor: flightFrame sampled into keyframes
       // (the reader's page boots on the main thread under it; a per-frame redraw dropped frames there). Each frame's box
@@ -692,8 +708,9 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       const B = target()
       const dpr = window.devicePixelRatio || 1
       const wrap = el('position:fixed;inset:0;pointer-events:none;', bookLayer)
-      // The flight ends a little above the table; the book then settles onto the reader's own closed book (650 ms), so
-      // a reader still laying out is waited for by a book in motion, not a still one.
+      // The flight ends a little above the table; the book then settles onto the reader's own closed book (280 ms: with the
+      // reader ready the board opens at once, D12 "rests too long on the front cover"); a reader not ready is waited for
+      // by a book that keeps moving (`calm`).
       const lift = el(`position:absolute;inset:0;transform-origin:${B.x + B.w / 2}px ${B.y + B.h}px;transform-style:preserve-3d;`, wrap)
       const bk = el(`position:absolute;left:${B.x}px;top:${B.y}px;width:${B.w}px;height:${B.h}px;transform-style:preserve-3d;transform-origin:50% 50%;will-change:transform;`, lift)
       const fore = el(`position:absolute;top:0;left:${B.w}px;width:${B.w * .075}px;height:100%;transform-origin:0 50%;transform:rotateY(90deg);backface-visibility:hidden;`, bk)
@@ -733,9 +750,20 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       await flown[0].finished.catch(() => undefined)
       // The settle, onto where the reader laid out its book (the estimate's box when it did not say otherwise).
       const C = target()
+      trace.boxes = { from: B, to: C }
       const onto = `translate(${C.x + C.w / 2 - B.x - B.w / 2}px, ${C.y + C.h - B.y - B.h}px) scale(${C.w / B.w}, ${C.h / B.h})`
-      await lift.animate([{ transform: lifted }, { transform: onto }], { duration: 650, easing: OPENING_EASE.grow, fill: 'forwards' }).finished.catch(() => undefined)
+      await lift.animate([{ transform: lifted }, { transform: onto }], { duration: 280, easing: OPENING_EASE.grow, fill: 'forwards' }).finished.catch(() => undefined)
       trace.landed = performance.now()
+      if (!readyHandled && !done) {
+        trace.waited = true
+        const loop = lift.animate([{ transform: onto }, { transform: `${onto} translateY(-6px) scale(1.008)` }], { duration: 1200, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' })
+        calm = () => {
+          calm = () => Promise.resolve()
+          const at = getComputedStyle(lift).transform
+          loop.cancel()
+          return lift.animate([{ transform: at }, { transform: onto }], { duration: 160, easing: 'ease-out' }).finished.catch(() => undefined)
+        }
+      }
       try { performance.mark('nr-opening-landed') } catch { /* no marks */ }
       flightDone()
     }).catch(() => flightDone())
@@ -750,16 +778,21 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     if (readyInfo.surface !== view && mode === 'cover') { mode = 'settle'; trace.settled = `the reader landed on a ${readyInfo.surface}` }
     if (mode === 'cover' && late()) { mode = 'settle'; trace.settled = `the reader was not ready ${OPENING_LATE_MS / 1000} s after the tap` }
     if (mode === 'fade' && flight) {
-      void flightLanded.then(() => requestAnimationFrame(() => {
+      void flightLanded.then(() => calm()).then(() => requestAnimationFrame(() => {
         // The library's picture goes under the reader's book, and dissolves into the reader's room as the cover
-        // swings (from S.open's 600 ms, 150 ms after the hand-over; 1500 ms, room easing).
+        // swings (from the hand-over, when the board starts; 1500 ms, room easing).
         try { performance.mark('nr-opening-handover') } catch { /* no marks */ }
         const root = doc.querySelector<HTMLElement>('.lab[data-new-reader="1"]')
         if (shelf && root && !done) {
-          shelf.style.zIndex = '0'
-          root.prepend(shelf)
+          // Into the reader's room (its own layer, under the book and the bar), over the room's colour.
+          const room = root.querySelector<HTMLElement>(':scope > .nr-room')
+          if (room) { shelf.style.position = 'absolute'; room.prepend(shelf) } else { shelf.style.zIndex = '0'; root.prepend(shelf) }
           const under = shelf
-          under.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1500, delay: 150, easing: OPENING_EASE.room, fill: 'forwards' })
+          // The reader's bar comes with its room.
+          root.querySelector<HTMLElement>(':scope > .nr-header')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1500, easing: OPENING_EASE.room })
+          under.setAttribute('data-nr-opening-shelf', 'under')
+          trace.handover = performance.now()
+          under.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1500, easing: OPENING_EASE.room, fill: 'forwards' })
             .finished.then(() => under.remove(), () => under.remove())
         }
         finish()
@@ -776,7 +809,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     bookId: record.bookId,
     view,
     ready(info) { if (!readyInfo) { readyInfo = info; onReady() } },
-    landed: () => flightLanded,
+    landed: () => atRest,
     // A book flown back to its page (Book mode's return): the reader's opening says when it is ready, not the landing's
     // absence (LabApp aborts every opening that does not land); the give-up still holds.
     abort() { if (!readyHandled && (gaveUp || html.getAttribute('data-nr-delight-opening') !== 'flight-return')) { readyHandled = true; window.clearTimeout(giveUp); leave(OPENING_FADE_MS) } },

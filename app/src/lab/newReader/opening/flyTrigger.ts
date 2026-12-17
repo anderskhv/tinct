@@ -4,7 +4,7 @@
  * page turns. Kept here, in the new reader's opening module, so LabApp's own chunk carries only the calls.
  */
 import type { FlyController } from '../delight/flyController'
-import { openingLanded, openingReady } from './openingBridge'
+import { openingReady } from './openingBridge'
 
 let ctl: FlyController | null = null
 let loading = false
@@ -20,10 +20,8 @@ export function fly(book: boolean, land: () => void): void {
   if (ctl) { ctl.update(); return }
   if (loading || !(book || document.documentElement.getAttribute('data-nr-delight-opening') === 'flight-return')) return
   loading = true
-  // The plate's runtime and pictures while the book still flies (D12): the opening is cut from the plate.
-  void import('../realism/plateRuntime').then(rt => rt.loadBookPlate(true)).catch(() => {})
   void import('../delight/flyController').then((m) => {
-    ctl = m.flyController({ ready: () => openingReady('spread'), landed: openingLanded, land: () => landing() })
+    ctl = m.flyController({ ready: () => openingReady('spread'), land: () => landing() })
     if (backWanted) { backWanted = false; ctl.back() }
     ctl.update()
   }, () => { loading = false })

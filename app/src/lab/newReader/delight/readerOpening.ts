@@ -13,6 +13,7 @@ import { coverURL, mountBookOpening, type BookOpening } from './bookOpening'
 import { warmMarble } from './edges'
 import { manualClock, play } from './clock'
 import { bookGeom } from './motion'
+import { openingTwo } from '../opening/openingTwo'
 
 export type FlyleafPages = 'flyleaf' | 'first'
 
@@ -40,7 +41,9 @@ const image = (src: string) => {
 async function scene(o: ReaderOpeningOptions): Promise<BookOpening | null> {
   const { root } = o
   const wrap = root.querySelector<HTMLElement>('.lab-page-wrap[data-nr-surface]') ?? root.querySelector<HTMLElement>('.lab-page-wrap')
-  const plate = root.querySelector<HTMLCanvasElement>(':is(.nr-book-plate-host, .nr-book):is([data-nr-plate="painting"], [data-nr-plate="fading"], [data-nr-plate="ready"]) > .nr-book-plate')
+  const plate = root.querySelector<HTMLCanvasElement>(openingTwo()
+    ? ':is(.nr-book-plate-host, .nr-book):is([data-nr-plate="painting"], [data-nr-plate="fading"], [data-nr-plate="ready"]) > .nr-book-plate'
+    : '.nr-book-plate-host[data-nr-plate="ready"] > .nr-book-plate, .nr-book[data-nr-plate="ready"] > .nr-book-plate')
   const title = root.querySelector<HTMLElement>('.nr-front.is-landing .nr-front-title')
   const ret = o.variant === 'return'
   if (!wrap || !plate || (!title && !ret)) return null
@@ -92,7 +95,8 @@ async function scene(o: ReaderOpeningOptions): Promise<BookOpening | null> {
 
 export interface ReaderOpening {
   /** Plays the board's swing and the glide (from `from` ms); resolves at rest on endpaper | title page. */
-  open: (from?: number) => Promise<void>
+  /** `two` (the second opening, D12): the rest of the swing in `span` ms, made at once and played when `after` resolves. */
+  open: (from?: number, two?: { after: Promise<void>; span: number }) => Promise<void>
   /** Turns the flyleaf (1: onto page 1; −1: back over the endpaper) and resolves when it lies flat. */
   turn: (dir: 1 | -1) => Promise<void>
   /** At rest on endpaper | title page, no motion (a page turned back to, a reload on the title page). */
@@ -123,7 +127,7 @@ const BAKED = ['transform', 'translate', 'filter', 'opacity', 'clip-path', 'visi
  * become one keyframe list, played with the Web Animations API. A `display` change is played as `visibility`. At the
  * end the last frame is written inline and the animations are taken off, so the page is as `frame` leaves it.
  */
-function baked(root: HTMLElement, a: { dur: number; frame: (t: number) => void }): Promise<void> {
+function baked(root: HTMLElement, a: { dur: number; frame: (t: number) => void }): () => Promise<void> {
   const els = [...root.querySelectorAll<HTMLElement>('.nr-delight-fx, .nr-delight-fx > *, .nr-delight-fx .leaf > *, .nr-delight-fx .strip > *, .lab-page-wrap, .nr-book-plate-host, .nr-front.is-landing, .lab-desktop-page-footers, .nr-folio, .nr-foot')]
   const n = Math.max(2, Math.ceil(a.dur / 16)), tracks = els.map(() => [] as Keyframe[])
   for (let i = 0; i <= n; i++) {
@@ -146,7 +150,7 @@ function baked(root: HTMLElement, a: { dur: number; frame: (t: number) => void }
         const o = document.createElement('div')
         o.style.cssText = `position:absolute;inset:0;background:${colour};opacity:0;pointer-events:none;will-change:opacity`
         e.append(o); shades.push(o)
-        runs.push(o.animate(t.map(f => ({ offset: f.offset, opacity: String(of(tone(f))) })), { duration: a.dur, easing: 'linear', fill: 'forwards' }))
+        runs.push(o.animate(t.map(f => ({ offset: f.offset, opacity: String(of(tone(f))) })), { duration: a.dur, easing: 'linear', fill: 'both' }))
       }
       t.forEach(f => { f.filter = 'none' })
       e.style.filter = 'none'
@@ -155,7 +159,7 @@ function baked(root: HTMLElement, a: { dur: number; frame: (t: number) => void }
     if (!changing.length) return
     const kfs = t.map(f => { const o: Keyframe = { offset: f.offset }; for (const p of changing) if (f[p] !== '') o[p] = f[p]; return o })
     e.style.display = ''
-    runs.push(e.animate(kfs, { duration: a.dur, easing: 'linear', fill: 'forwards' }))
+    runs.push(e.animate(kfs, { duration: a.dur, easing: 'linear', fill: 'both' }))
   })
   // No layout while it plays: each strip keeps one width. The leaf sets a strip's width so neighbours overlap by about
   // 1.6 screen px (seamless edge-on); here every strip but the free edge's overlaps its neighbour by 11 px of its own
@@ -168,7 +172,9 @@ function baked(root: HTMLElement, a: { dur: number; frame: (t: number) => void }
     if (du > 0) strips.forEach((st, i) => { st.style.width = `${du + (i === strips.length - 1 ? 1.6 : 11)}px` })
   }
   for (const o of shades) if (o.parentElement) o.parentElement.style.filter = 'none'
-  return Promise.all(runs.map(r => r.finished.catch(() => undefined))).then(() => { a.frame(a.dur); runs.forEach(r => r.cancel()); shades.forEach(o => o.remove()) })
+  // Made, and held on the first frame until it is played.
+  runs.forEach(r => r.pause())
+  return () => { runs.forEach(r => r.play()); return Promise.all(runs.map(r => r.finished.catch(() => undefined))).then(() => { a.frame(a.dur); runs.forEach(r => r.cancel()); shades.forEach(o => o.remove()) }) }
 }
 
 export async function readerOpening(o: ReaderOpeningOptions): Promise<ReaderOpening | null> {
@@ -187,13 +193,14 @@ export async function readerOpening(o: ReaderOpeningOptions): Promise<ReaderOpen
     return p.done
   }
   return {
-    open: async (from = 0) => {
-      const a = from ? { dur: book.open.dur - from, frame: (t: number) => book.open.frame(from + t) } : book.open
-      if (manualClock() || o.reduced) return run('open', a)
+    open: async (from = 0, two) => {
+      if (!two || manualClock() || o.reduced) return run('open', from ? { dur: book.open.dur - from, frame: (t) => book.open.frame(from + t) } : book.open)
+      // The second opening (D12): the rest of S.open in `span` ms, made while the book flies, played once it has landed.
+      const rest = book.open.dur - from
       stop?.(); stop = null
-      a.frame(0)
-      await frames(2)
-      return baked(o.root, a)
+      const start = baked(o.root, { dur: two.span, frame: (t) => book.open.frame(from + rest * t / two.span) })
+      await two.after
+      return start()
     },
     turn: (dir) => run(dir === 1 ? 'turn' : 'turn-back', book.turn(dir)),
     rest: () => { stop?.(); book.rest() },

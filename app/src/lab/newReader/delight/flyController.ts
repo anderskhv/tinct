@@ -12,6 +12,10 @@
  * A return flown from the shelf (`data-nr-delight-opening="flight-return"`) opens the board onto the reader's page.
  */
 import { readerOpening, warmEndpaper, type ReaderOpening } from './readerOpening'
+import { openingTwo } from '../opening/openingTwo'
+
+/** The second opening's swing (D12): the board's 600–1800 ms of S.open played in 700 ms, from the moment the book lands. */
+const SWING_FROM = 600, SWING_MS = 700
 
 export interface FlyState {
   /** Book mode on the desktop's leather book (spread, plate, not e-ink). */
@@ -48,8 +52,6 @@ export function readState(root: HTMLElement | null): FlyState | null {
 export interface FlyHooks {
   /** The library's picture may go (openingBridge ready, the spread); also when a return's board does not open here. */
   ready: () => void
-  /** The flight drawn by the opening has landed (D12): the board opens only then. */
-  landed?: () => Promise<void>
   /** Back onto the landing (LabApp: setNrFront({ mode: 'land', fresh: false })). */
   land: () => void
 }
@@ -64,6 +66,12 @@ export function flyController(hooks: FlyHooks) {
   let busy = false
   let looking = false
   let warmed = false
+  const two = openingTwo()
+  // The second opening (D12): the plate's runtime and pictures are asked for while the book still flies (the opening is
+  // cut from the plate), and the opening's overlay (openingRun.ts, `window.__tinctOpening`) says when the flown book
+  // lies still where the reader draws it: the board opens only then.
+  if (two) void import('../realism/plateRuntime').then(rt => rt.loadBookPlate(true)).catch(() => {})
+  const landed = (): Promise<void> => (window as unknown as { __tinctOpening?: { landed?: () => Promise<void> } }).__tinctOpening?.landed?.() ?? Promise.resolve()
   let ret = document.documentElement.getAttribute('data-nr-delight-opening') === 'flight-return'
   const flown = () => !!document.documentElement.getAttribute('data-nr-delight-opening')?.startsWith('flight')
 
@@ -79,7 +87,8 @@ export function flyController(hooks: FlyHooks) {
   const mount = async (variant: 'after' | 'return' = 'after'): Promise<ReaderOpening | null> => {
     const root = h.root()
     if (!root || !s) return null
-    for (let i = 0; i < 240 && !root.querySelector(':is([data-nr-plate="painting"], [data-nr-plate="fading"], [data-nr-plate="ready"]) > .nr-book-plate'); i++) await new Promise((r) => requestAnimationFrame(r))
+    const plate = two ? ':is([data-nr-plate="painting"], [data-nr-plate="fading"], [data-nr-plate="ready"]) > .nr-book-plate' : '[data-nr-plate="ready"] > .nr-book-plate'
+    for (let i = 0; i < 240 && !root.querySelector(plate); i++) await new Promise((r) => requestAnimationFrame(r))
     return readerOpening({ root, bookId: s.bookId, reduced: s.reduced, variant, onPages: (pages) => { if (variant === 'after') show(stage === 'back' && pages === 'first' ? 'back' : pages) } }).catch(() => null)
   }
 
@@ -118,11 +127,12 @@ export function flyController(hooks: FlyHooks) {
       if (busy || !s.settled || !s.laidOut) return
       busy = true
       void mount('return').then(async (o) => {
-        const landed = h.landed?.() ?? Promise.resolve()
+        const lands = two ? landed() : undefined
         ret = false; busy = false; show(null); h.ready()
         if (!o) return
-        await landed
-        await o.open(450)
+        // The swing is made ready while the book still flies, and played when it lands.
+        if (lands) await o.open(SWING_FROM, { after: lands, span: SWING_MS })
+        else await o.open(450)
         if (!o.manual) o.dispose()
       })
       return
@@ -130,7 +140,7 @@ export function flyController(hooks: FlyHooks) {
     if (!s.book || !s.landing) { if (stage) { drop(); show(null) } return }
     if (stage === null) show(s.fresh ? 'pending' : 'flyleaf')
     // While the book flies in (on the compositor), its endpaper and its board's cover are made.
-    if (stage === 'pending' && !warmed && s.laidOut) {
+    if (two && stage === 'pending' && !warmed && s.laidOut) {
       warmed = true
       const bookId = s.bookId
       setTimeout(() => { const root = h.root(); if (root) warmEndpaper(root, bookId) }, 0)
@@ -141,11 +151,13 @@ export function flyController(hooks: FlyHooks) {
       void mount().then((o) => {
         busy = false
         op = o
-        const landed = h.landed?.() ?? Promise.resolve()
+        const lands = two && flown() ? landed() : undefined
         show('flyleaf')
         h.ready()
-        // From the flight the book is already on the table: S.open from t = 450 (S.fromlib hands over there), once landed.
-        void landed.then(() => o?.open(flown() ? 450 : 0))
+        // From the library's flight the book is already on the table: S.open from t = 450 (S.fromlib hands over there).
+        // The second opening (D12): the swing is made ready while the book still flies, and played when it lands.
+        if (lands) void o?.open(SWING_FROM, { after: lands, span: SWING_MS })
+        else void o?.open(flown() ? 450 : 0)
       })
     } else if (stage === 'flyleaf' && !op && s.leafReady && s.settled) void rest()
     else if (stage === 'back' && s.leafReady) void turn(-1)
