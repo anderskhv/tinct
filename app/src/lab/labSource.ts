@@ -575,32 +575,6 @@ async function applyVerseLines(
   }
 }
 
-/**
- * The next chapter, made ready while the page is read (Anders, 17 Dec 2026, D14: "when I change chapters it takes a ms
- * to load the chapter page, that should just be loaded while I'm reading"). One at a time; a failure is forgotten, so
- * the turn loads the chapter itself as before.
- */
-const preparedSources = new Map<string, Promise<LabSource>>()
-const sourceKey = (input: LabBookSourceSelection) => JSON.stringify([input.bookId, input.chapterNumber, input.primaryEditionKey, input.compareEditionKey ?? '', input.audioEditionKey ?? ''])
-
-export function prepareLabBookSource(input: LabBookSourceSelection): void {
-  const key = sourceKey(input)
-  if (preparedSources.has(key)) return
-  preparedSources.clear()
-  const pending = loadLabBookSource(input)
-  preparedSources.set(key, pending)
-  pending.catch(() => { if (preparedSources.get(key) === pending) preparedSources.delete(key) })
-}
-
-/** loadLabBookSource, taking the prepared chapter when it is this one. */
-export function loadPreparedLabBookSource(input: LabBookSourceSelection): Promise<LabSource> {
-  const key = sourceKey(input)
-  const pending = preparedSources.get(key)
-  if (!pending) return loadLabBookSource(input)
-  preparedSources.delete(key)
-  return pending.catch(() => loadLabBookSource(input))
-}
-
 export async function loadLabBookSource(input: LabBookSourceSelection): Promise<LabSource> {
   // A reader's own book is read from this device only (userBook/userBookSource.ts).
   // Chapter titles are shown in house style whatever the text writes (labChapterTitles.ts).

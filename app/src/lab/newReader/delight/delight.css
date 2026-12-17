@@ -20,8 +20,3 @@
 .leafshadow { position: absolute; left: 0; width: 0 }
 .pastedown { position: absolute }
 .closed-cover { position: absolute; filter: drop-shadow(0 2px 2px rgba(20,12,4,.28)) drop-shadow(0 8px 14px rgba(20,12,4,.14)) }
-
-/* Book mode's flyleaf title page (the landing): the ⁂ a little higher, a little further from Primer; the links stay put
-   (Anders, 17 Dec 2026, ss8). Here, with the opening that shows it, so the first bundle carries nothing more (S1 V2). */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-fly-boot] .nr-front.is-landing .nr-tp-whole { transform: translateY(64px); }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-fly-boot] .nr-front.is-landing .nr-tp-whole .nr-ast { margin-bottom: 16px; }

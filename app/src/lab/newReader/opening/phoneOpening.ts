@@ -117,9 +117,9 @@ export function phoneScene(host: PhoneSceneHost): PhoneScene {
   // laid from the top at the window's width: the toolbar takes or gives back only the foot.
   const picture = host.vt() ? null : readPhoneShelf(record.bookId, W, H, PHONE_SHELF_SLACK)?.picture ?? null
   if (!host.vt()) {
-    backdrop = document.createElement('div')
-    backdrop.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;display:block;`
-      + `background:${picture ? `url("${picture}") 50% 0/${W}px auto no-repeat,` : ''}${host.paper};`
+    backdrop = document.createElement(picture ? 'img' : 'div')
+    if (picture) (backdrop as HTMLImageElement).src = picture
+    backdrop.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;display:block;object-fit:cover;object-position:50% 0;background:${host.paper};`
     host.roomLayer.append(backdrop)
   }
 

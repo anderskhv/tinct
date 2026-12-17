@@ -46,14 +46,10 @@ export function drawCover(x: CanvasRenderingContext2D, w: number, h: number, { a
   x.restore()
 }
 
-/**
- * The marbled endpaper in the binding's colour (`top`), w × h px, drawn `scale` times as fine (the device's pixels). The
- * marble's field is smooth, so it is worked out at half size; with a `scale` its colours, whose veins are narrow, are
- * laid on at full size, so the veins stay sharp on a high-density screen (Anders, 17 Dec 2026: "the marble page looks kinda low
- * resolution"; it was coloured at half the CSS size and scaled up, four times on a retina screen).
- */
-export function marble(w: number, h: number, top: string, make: (w: number, h: number) => HTMLCanvasElement = (cw, ch) => Object.assign(document.createElement('canvas'), { width: cw, height: ch }), scale?: number): HTMLCanvasElement {
-  const sw = Math.ceil(w / 2) + 1, sh = Math.ceil(h / 2) + 1, field = new Float32Array(sw * sh)
+/** The marbled endpaper in the binding's colour (`top`), w × h px; drawn at half size and scaled up (it is soft). */
+export function marble(w: number, h: number, top: string, make: (w: number, h: number) => HTMLCanvasElement = (cw, ch) => Object.assign(document.createElement('canvas'), { width: cw, height: ch })): HTMLCanvasElement {
+  const sw = Math.ceil(w / 2), sh = Math.ceil(h / 2), c = make(sw, sh)
+  const x = c.getContext('2d')!, im = x.createImageData(sw, sh)
   const hash = (i: number, j: number) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s) }
   const noise = (px: number, py: number) => { const i = Math.floor(px), j = Math.floor(py), fx = px - i, fy = py - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy)
     return lerp(lerp(hash(i, j), hash(i + 1, j), u), lerp(hash(i, j + 1), hash(i + 1, j + 1), u), v) }
@@ -68,34 +64,12 @@ export function marble(w: number, h: number, top: string, make: (w: number, h: n
     const qx = fbm(px, py), qy = fbm(px + 5.2, py + 1.3)
     const rx = fbm(px + 3 * qx + 1.7, py + 3 * qy + 9.2), ry = fbm(px + 3 * qx + 8.3, py + 3 * qy + 2.8)
     const v = fbm(px + 3.5 * rx, py + 3.5 * ry)
-    field[j * sw + i] = v * 3.4 + .1 * Math.sin(j / 6 + rx * 5)
+    const t = (v * 3.4 + .1 * Math.sin(j / 6 + rx * 5)) % 1
+    const col = pal(t < 0 ? t + 1 : t), o = (j * sw + i) * 4
+    im.data[o] = col[0]; im.data[o + 1] = col[1]; im.data[o + 2] = col[2]; im.data[o + 3] = 255
   }
-  if (!scale) {
-    // The phone's endpaper as the reference draws it (check-new-reader-phone-opening.mjs holds it to the reference):
-    // coloured at half size and scaled up.
-    const hw = sw - 1, hh = sh - 1, c = make(hw, hh), x = c.getContext('2d')!, im = x.createImageData(hw, hh)
-    for (let j = 0; j < hh; j++) for (let i = 0; i < hw; i++) {
-      const t = field[j * sw + i] % 1, col = pal(t < 0 ? t + 1 : t), o = (j * hw + i) * 4
-      im.data[o] = col[0]; im.data[o + 1] = col[1]; im.data[o + 2] = col[2]; im.data[o + 3] = 255
-    }
-    x.putImageData(im, 0, 0)
-    const big = make(w, h); const bx = big.getContext('2d')!; bx.imageSmoothingQuality = 'high'; bx.drawImage(c, 0, 0, w, h)
-    return big
-  }
-  const N = 1024, lut = new Uint8ClampedArray(N * 3)
-  for (let k = 0; k < N; k++) lut.set(pal(k / (N - 1)), k * 3)
-  const W = Math.round(w * scale), H = Math.round(h * scale), big = make(W, H), bx = big.getContext('2d')!, im = bx.createImageData(W, H), d = im.data
-  const step = 1 / (2 * scale)
-  for (let Y = 0; Y < H; Y++) {
-    const gy = Math.min(sh - 1.001, (Y + .5) * step), j = Math.floor(gy), fy = gy - j
-    for (let X = 0; X < W; X++) {
-      const gx = Math.min(sw - 1.001, (X + .5) * step), i = Math.floor(gx), fx = gx - i, o = j * sw + i
-      const t = lerp(lerp(field[o], field[o + 1], fx), lerp(field[o + sw], field[o + sw + 1], fx), fy) % 1
-      const k = Math.round((t < 0 ? t + 1 : t) * (N - 1)) * 3, p = (Y * W + X) * 4
-      d[p] = lut[k]; d[p + 1] = lut[k + 1]; d[p + 2] = lut[k + 2]; d[p + 3] = 255
-    }
-  }
-  bx.putImageData(im, 0, 0)
+  x.putImageData(im, 0, 0)
+  const big = make(w, h); const bx = big.getContext('2d')!; bx.imageSmoothingQuality = 'high'; bx.drawImage(c, 0, 0, w, h)
   return big
 }
 
