@@ -70,7 +70,7 @@
    (owner round 1, item 2) leaves the foot line's 41 px under the pages: the ribbon stands 5 px under them and the board
    reaches down to the window's foot (realism/styles.css reads --nr-board-ribbon). */
 [data-new-reader="1"] .nr-ribbon.is-spread,
-[data-new-reader="1"] .nr-ribbon.is-compare { height: 37px; border-radius: 0 0 6px 6px; background: url('../realism/leather-grain.webp') 0 0 / 280px 280px color-mix(in srgb, var(--nr-cloth-mid) 80%, #000); background-blend-mode: overlay; } /* the cover's own grain and colour */
+[data-new-reader="1"] .nr-ribbon.is-compare { height: 37px; border-radius: 0 0 7px 7px; background: url('../realism/leather-grain.webp') 0 0 / 280px 280px color-mix(in srgb, var(--nr-cloth-mid) 82%, #000); background-blend-mode: overlay; box-shadow: inset 0 9px 7px -6px rgba(0,0,0,.5), inset 1px 0 rgba(255,246,230,.07), inset -1px 0 rgba(0,0,0,.22), inset 0 -1px rgba(0,0,0,.3), inset 0 -3px 3px -1.5px rgba(0,0,0,.22); } /* the leather board's own foot: grain, tint, rim and the pages' shadow as on its sides */
 [data-new-reader="1"] .nr-ribbon.is-spread .nr-ribbon-row,
 [data-new-reader="1"] .nr-ribbon.is-compare .nr-ribbon-row { inset: 0; padding: 0 18px; }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-ribbon="spread"], [data-nr-ribbon="compare"]) { --nr-board-ribbon: 29px; --nr-foot-gap: 32px; /* the % line stays, 3 px under the ribbon's cloth */ }
