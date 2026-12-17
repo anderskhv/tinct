@@ -2,7 +2,7 @@
 
 > **Language scope — 2026-09-21:** English is the current delivery strategy. Danish is no longer a launch, publication, translation, audio, QA or marketing requirement; older Danish tasks below are superseded. Keep future localization straightforward without starting another language rollout. See [the approved language strategy](STRATEGY.md#language-scope). Existing assets and historical findings are preserved; this note does not change shipped behavior.
 
-**Last updated:** 2026-12-11
+**Last updated:** 2026-12-17
 
 ---
 
@@ -137,6 +137,15 @@ The unbuilt 6-step manifesto in `Design refs/Account Onboarding.html` is dropped
 ### Apple OAuth
 - [ ] Apple Developer Program + Supabase config
 - [ ] Wire Apple sign-in alongside Google
+
+---
+
+## Reader follow-ups found by CI (17 Dec 2026)
+
+Found while the new-reader checks were split into parts and their fixed waits swept (#1142, #1144). Neither is fixed.
+
+1. **The selection bar is drawn before it listens for keys.** `NrSelectionBar.tsx` attaches its `keydown` listener (shortcuts and type-to-ask) in a passive effect that also waits for the bar's place (`useEffect(…, [phone, typeToAsk, askOpen, moreOpen, place])`). The bar is in the page a frame or more before that effect runs, longer on a slow machine. A letter typed in that gap is lost: after Escape from the slim Ask field, a fast typist's first letter does not reopen it. Seen on CI when `check-new-reader-slim-ask.mjs` typed as soon as the bar was back (#1144's first run). Fix: attach the listener before the bar shows (a layout effect, or one listener for the bar's whole life that asks whether the bar is open), or have the bar say when it is listening (a data attribute) so a check can wait for it. The check keeps a 300 ms pause before the letter until then.
+2. **The margin reader's bar flickers under a trackpad's jitter in Scroll mode, on CI only.** `check-new-reader-touch.mjs` E6 fails about two runs in five on GitHub's runners ("2 changes, state true") and in none of some twenty local runs; it went out with release 4 by the owner's decision. Not the cause: the unroll taking quiet from the header, or Scroll being remounted (both tried). #1143 makes the failure line say what flipped the bar (scroll step, Scroll's bar state, an open panel or card, focus, what lay under the pointer); fix from that line.
 
 ---
 
