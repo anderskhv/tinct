@@ -327,6 +327,13 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     for (const e of root.querySelectorAll<HTMLElement>(SHEET_PARTS)) e.style.visibility = ''
     paintBar(bar.value(performance.now()))
     bar.forget(scroller()?.scrollTop ?? 0, performance.now())
+    // A panel opened (or the pointer came to the top) during the unroll: the bar takes the header's state now, so a
+    // panel hangs from the bar in full at the shared join (rule 9.2c; lead's ruling 17 Dec 2026).
+    const h = header()
+    if (h?.getAttribute('data-quiet') === 'false' && bar.state !== 'full') {
+      byPointer = true; easedAt = performance.now()
+      bar.go('full', performance.now()); root.setAttribute('data-nr-scroll-bar', 'full'); easeTo('full')
+    }
   }
   /** The opening's own time where it starts: with no flight from the shelf, the rollers appear at once. */
   const OPEN_FROM = 1500

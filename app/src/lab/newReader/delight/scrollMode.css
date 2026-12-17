@@ -14,8 +14,13 @@
    multiplied), as the window's paper is with "Continue into the next chapter" off. Dark keeps its plain paper. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-theme="dark"]):not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::after,
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-theme="dark"]):not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader-paper > .continuous-reader-window:not(:has(.book-scroll-chapter)) {
-  background: var(--nr-paper-grain, none) 0 0 / 512px 512px, var(--nr-paper);
-  background-blend-mode: multiply;
+  /* Readability wins under the text column (gate 2.10, lead's ruling 17 Dec 2026): the paper lightens there to keep the
+     ink's contrast within 2 % of the other modes, blended into the reference's grain and tone by a soft gradient; the
+     margins and sheet edges keep the reference's paper. The text column is the sheet's middle 744 px (the measure). */
+  background: linear-gradient(90deg, transparent calc(50% - 404px), var(--nr-scroll-text-paper) calc(50% - 372px), var(--nr-scroll-text-paper) calc(50% + 372px), transparent calc(50% + 404px)),
+    var(--nr-paper-grain, none) 0 0 / 512px 512px, var(--nr-paper);
+  background-blend-mode: normal, multiply;
+  --nr-scroll-text-paper: color-mix(in srgb, var(--nr-paper) 72%, transparent);
 }
 /* At the end of the book the text can scroll until the lower roller is about 190 px above the bottom of the screen
    (delight.js `.paperview .spacer`): room after the last sheet only, so nothing above the reader's place moves. */
@@ -28,7 +33,9 @@
 
 /* The rollers: leather of the binding with grain (overlay), shading and gilt finials. */
 .nr-roller { position: absolute; height: 30px; border-radius: 6px; background: var(--c); filter: drop-shadow(0 4px 5px rgba(40,28,10,.35)); pointer-events: none; }
-.nr-roller > .grain { position: absolute; inset: 0; border-radius: 6px; background-image: url('../realism/leather-grain.webp'); background-size: 256px; mix-blend-mode: overlay; opacity: .9; }
+.nr-roller > .grain { position: absolute; inset: 0; border-radius: 6px; background-size: 256px; mix-blend-mode: overlay; opacity: .9; }
+/* The grain is a texture: fetched only once the reader has settled (leather gate 2; lead's ruling 17 Dec 2026). */
+.lab[data-nr-settled="true"] .nr-roller > .grain { background-image: url('../realism/leather-grain.webp'); }
 .nr-roller > .shade { position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(255,240,210,.20) 26%, rgba(255,250,235,.06) 38%, rgba(0,0,0,.12) 66%, rgba(0,0,0,.62)); }
 .nr-roller > .fin { position: absolute; top: -5px; width: 15px; height: calc(100% + 10px); border-radius: 7px;
   background: linear-gradient(180deg, #6e5224, #f3dc9c 24%, #c59c48 46%, #8a6a2c 72%, #4a3814); }
