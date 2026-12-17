@@ -330,10 +330,10 @@
      the top"): 22 px under the 56 px bar (y 78), and H - 114px tall, 36 px left below for the board's foot and the foot
      line 17 px under the pages. The book is 6 px shorter than it was (H - 108), the least that keeps the foot line as
      clear of the board's spine as before and inside the window; the width is unchanged. */
-  --nr-book-h: calc(100vh - 114px);
+  --nr-book-h: calc(100vh - 130px); /* 17 Dec 2026 (Anders, round 2): option c lifted 4 px, was H - 114 */
   --nr-book-w: min(1712px, calc(100vw - 128px));
   --nr-book-x: calc((100vw - var(--nr-book-w)) / 2);
-  --nr-book-y: 78px;
+  --nr-book-y: 76px; /* was 78 */
   --nr-page-pad-top: clamp(32px, calc(var(--nr-book-h) * .068), 58px);
   --nr-page-pad-bottom: clamp(30px, calc(var(--nr-book-h) * .060), 52px);
   --nr-page-furniture-gap: clamp(10px, calc(var(--nr-book-h) * .019), 16px);
