@@ -122,7 +122,7 @@ export function NrChapterNotesCard({ request, kind, placement, anchor, onClose, 
   const { result, retry } = useNrChapterNotes(request, { readToken, own, onReady })
   const beats = result.state === 'ok' ? result.beats : null
   return <NrAiCard kind={kind} placement={placement} label={`${scopeLabel ? `${scopeLabel} · ` : ''}${t(kind === 'primer' ? 'card.primer' : 'card.summary')}`} mark
-    anchor={anchor} width={PAGE_WIDTH[kind]} onClose={onClose} busy={result.state === 'loading'} account={account}
+    anchor={anchor} width={PAGE_WIDTH[kind]} onClose={onClose} busy={result.state === 'loading'} waiting={result.state === 'loading'} account={account}
     field={field?.(beats)}>
     {result.state === 'ok' ? <NrChapterNotesBody kind={kind} beats={result.beats} />
       : result.state === 'loading' ? <NrWait />

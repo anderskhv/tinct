@@ -8872,7 +8872,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       request={nrCardRequest(card) ?? undefined}
       onReady={keep}
       word={word}
-      dictionary={card.kind === 'define' && !define.loading ? define.result?.definitions : undefined}
+      dictionary={card.kind === 'define' ? (define.loading ? null : define.result?.definitions) : undefined}
       turns={turns.map(turn => ({ id: turn.id, role: turn.role, content: turn.content }))}
       pending={ask.typedLoading && (card.kind === 'ask' || turns.length > 0)}
       waitLine={wait}
@@ -9887,7 +9887,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const told = (event: Event) => { const d = (event as CustomEvent<{ quiet: boolean; gone?: boolean }>).detail; setNrScrollTold(d.gone ? null : { quiet: d.quiet }) }
     root.addEventListener('nr-scroll-bar', told)
     let off: (() => void) | undefined, gone = false
-    void import('./newReader/delight').then(d => { if (!gone) off = d.scrollMode(root, nrScrollReader.current) }, () => {})
+    void import('./newReader/delight').then(d => { if (!gone) off = d.scrollMode(root, () => nrScrollReader.current) }, () => {})
     return () => { gone = true; off?.(); root.removeEventListener('nr-scroll-bar', told); setNrScrollTold(null) }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nrScrollOn, book.bookId])

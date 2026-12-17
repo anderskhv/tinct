@@ -100,13 +100,19 @@ export function nrDefineSenses(lookup: string, dictionary: readonly string[] | u
   return { here, others }
 }
 
+/** The one sense the Define card shows (D15, Anders, 17 Dec 2026: "only show the definition that's relevant"): the
+ *  contextual one, "Here, …"; the dictionary's first sense only when the lookup gave none. */
+export function nrDefineShown(lookup: string, dictionary: readonly string[] | undefined): { here: boolean; sense: string | null } {
+  const { here, others } = nrDefineSenses(lookup, dictionary)
+  return here ? { here: true, sense: here } : { here: false, sense: others[0] ?? null }
+}
+
 export function NrDefineBody({ word, lookup, dictionary }: { word: string; lookup: string; dictionary?: readonly string[] }) {
   const t = useReaderText()
-  const { here, others } = nrDefineSenses(lookup, dictionary)
+  const { here, sense } = nrDefineShown(lookup, dictionary)
   return <div className="nr-card-answer is-define" data-testid="nr-card-answer">
     <div className="nr-define-word">{word}</div>
-    {here && <div className="nr-define-sense is-here"><b>{t('nr.ai.defineHere')}</b> {here}</div>}
-    {others.map((sense, i) => <div key={i} className="nr-define-sense"><b>{i + 2}</b> {sense}</div>)}
+    {sense && <div className={`nr-define-sense${here ? ' is-here' : ''}`}>{here && <><b>{t('nr.ai.defineHere')}</b> </>}{sense}</div>}
   </div>
 }
 
@@ -121,7 +127,8 @@ export interface NrPassageCardProps {
   onReady?: (answer: string) => void
   /** Define: the word and the dictionary's senses (useDefine). */
   word?: string
-  dictionary?: readonly string[]
+  /** Define: the dictionary's senses; null while they are still being fetched (it matters only when the contextual lookup gave no sense). */
+  dictionary?: readonly string[] | null
   /** Ask, and every follow-up: the conversation's turns from this card. */
   turns?: readonly { id: string; role: 'user' | 'assistant'; content: string }[]
   pending?: boolean
@@ -165,7 +172,6 @@ export function NrPassageCard({ kind, placement, anchor, passage, request, onRea
   const stream = useNrStream(kind === 'ask' ? null : request ?? null, onReady)
   const shownTurns = turns.filter(turn => turn.content.trim())
   const lastIsQuestion = shownTurns[shownTurns.length - 1]?.role === 'user'
-  const answered = kind === 'ask' ? shownTurns.some(turn => turn.role === 'assistant') : stream.state === 'ready' || stream.state === 'streaming'
   const asked = kind === 'ask' && shownTurns.length > 0
   // Explain has no ⁂ (rule 11.7); Ask gains it with its question (F102 against F103); define, like Explain, has none (owner, 16 Dec 2026).
   const mark = kind !== 'explain' && kind !== 'define' && (kind !== 'ask' || asked)
@@ -184,7 +190,7 @@ export function NrPassageCard({ kind, placement, anchor, passage, request, onRea
     // Part c's quiet line where the answer would be (R-182–R-184, N-36, N-37); offline it offers no retry.
     if (stream.state === 'error') return failure ? failure(stream.error, stream.retry)
       : <NrCardFailure notice={nrAiNotice({ error: stream.error, surface: 'card', action: (kind === 'simplify' ? 'explain' : kind) as NrAiAction, online: nrReadOnline() })} onRetry={stream.retry} />
-    if (kind === 'define') return <NrDefineBody word={word ?? passage} lookup={stream.answer} dictionary={dictionary} />
+    if (kind === 'define') return <NrDefineBody word={word ?? passage} lookup={stream.answer} dictionary={dictionary ?? undefined} />
     return <NrAnswer text={stream.answer} streaming={stream.state === 'streaming'} />
   })()
   // Follow-ups asked from an answered card: the chat's turns under the answer.
@@ -202,7 +208,7 @@ export function NrPassageCard({ kind, placement, anchor, passage, request, onRea
   // On the phone and in the notes column a question on its way is the card alone, no field, until the answer comes
   // (F110, F109 against F108 on the spread).
   return <NrAiCard kind={kind} placement={placement} label={t(LABEL[kind])} mark={mark}
-    anchor={anchor} asked={shownTurns.filter(turn => turn.role === 'user').length} askFirst={kind === 'ask' && !asked} width={nrPassageCardWidth(kind, kind === 'ask' ? asked || kept : answered, pane)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} account={account}
+    anchor={anchor} asked={shownTurns.filter(turn => turn.role === 'user').length} askFirst={kind === 'ask' && !asked} width={nrPassageCardWidth(kind, kind === 'ask' ? asked || kept : true, pane)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} waiting={kind !== 'ask' && (stream.state === 'loading' || stream.state === 'streaming' || (kind === 'define' && dictionary === null && stream.state === 'ready' && !nrDefineSenses(stream.answer, undefined).here))} account={account}
     lead={kind === 'ask' && !asked && passage ? <p className="nr-card-quote" data-testid="nr-card-quote" data-compare="flow">“{passage}”</p> : null}
     field={lookingUp || offlineFailed || ((placement === 'sheet' || placement === 'column') && pending) ? null : field} after={after}>
     {body}
