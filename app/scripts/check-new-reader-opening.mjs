@@ -32,6 +32,11 @@
  *   7. The second desktop opening behind ?opening=2 (D12, 17 Dec 2026): the phases in order, no frame without the
  *      book at lift-off, the library's picture dissolving only once the board opens, the reader's spread at the end;
  *      off without the switch; reduced motion; a late reader and one too late.
+ *   8. Scroll mode's opening from the shelf behind ?opening=2 (the design's S.fromlib 'scroll'): in real time, the
+ *      phases in order, the library's picture whole until the rollers appear and dissolving over 1.5 s, the reader at
+ *      rest in Scroll at the head of the book and the same picture as with the switch off; stepped a frame at a time,
+ *      lift-off from the cover's rectangle, no jump between any two frames, no flash, the last animated frame the reader
+ *      at rest; off without the switch; reduced motion; a late reader and one too late.
  *
  *   node scripts/check-new-reader-opening.mjs [--base http://127.0.0.1:3210] [--out artifacts/new-reader/opening]
  *
@@ -672,6 +677,268 @@ for (const book of ['bible', BOOK]) {
       check(`opening 2, a reader ${name}: ends on the reader's spread`, await onSpread(page) && await visible(page, '[data-testid="nr-front-landing"]'))
     } catch (error) {
       check(`opening 2, a reader ${name}: ran`, false, String(error).slice(0, 300))
+    }
+    await close()
+  }
+}
+
+// 8. Scroll mode's opening from the shelf behind ?opening=2 (PROPOSAL.md § 3 "Opening from the library (`scroll`
+//    variant)", the design's S.fromlib 'scroll'; newReader/opening/scrollFlight.ts, delight/scrollMode.ts `handedOpen`):
+//    the reader's page flies the book from the tapped cover to the top of the sheet, where it tips back onto the top
+//    roller's axis; the rollers appear and grow, and the lower roller unrolls the sheet. The library's picture stays
+//    whole behind it until the rollers appear, then dissolves over 1.5 s. Checked twice: in real time (phases, timing,
+//    a late reader, one too late, reduced motion, the switch off), and stepped a frame at a time with every animation
+//    held (16.67 ms a step: each frame's geometry, no jump between any two, no flash, and the last frame against the
+//    reader at rest).
+{
+  const watch = () => {
+    if (location.pathname !== '/reader') return
+    window.__sc = []
+    window.__scSample = now => {
+      const q = s => document.querySelector(s), cs = e => getComputedStyle(e)
+      const fw = q('[data-nr-scroll-flight-book]'), bk = fw?.querySelector('.flybook'), lift = bk?.parentElement
+      const top = q('.nr-scroll-layer > .nr-roller.is-top'), un = q('.nr-scroll-layer > .nr-roller.is-unroll'), cur = q('.nr-scroll-curtain')
+      const shelf = q('img[data-nr-opening-shelf]'), cp = q('[data-nr-scroll-curtain-picture]'), head = q('.nr-header')
+      const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height] }
+      return {
+        now, stage: !!q('#nr-opening'), card: !!q('[data-nr-opening-card]'), fly: !!bk, flyO: fw ? Number(cs(fw).opacity) : null, bk: r(bk), lift: lift ? cs(lift).transform : null,
+        top: r(top), topO: top ? Number(cs(top).opacity) : null, un: r(un), cur: r(cur), shelf: shelf ? shelf.getAttribute('data-nr-opening-shelf') : null,
+        shelfO: shelf ? Number(cs(shelf).opacity) : null, cpO: cp ? Number(cs(cp).opacity) : null, head: head ? Number(cs(head).opacity) : null,
+        open: !!q('.lab[data-nr-scroll-open]'), scroll: !!q('.lab[data-nr-scroll]'),
+      }
+    }
+    const tick = now => { window.__sc.push(window.__scSample(now)); requestAnimationFrame(tick) }
+    requestAnimationFrame(tick)
+    // Every inline style written on the page, and when (the motion is the compositor's: none while it plays).
+    window.__scStyle = []
+    new MutationObserver(list => { for (const m of list) window.__scStyle.push({ now: performance.now(), on: `${m.target.nodeName.toLowerCase()}.${String(m.target.className?.baseVal ?? m.target.className).split(' ')[0]}` }) }).observe(document.documentElement, { attributes: true, attributeFilter: ['style'], subtree: true })
+  }
+  /** Every animation of the reader's page held; `__step(dt)` moves them all on by dt (as the offline video is made). */
+  const stepper = () => {
+    if (location.pathname === '/library') { try { delete window.PageSwapEvent } catch { /* no view transition */ } }
+    if (location.pathname !== '/reader') return
+    const el = new Map(), held = new WeakSet(), over = new WeakSet(), P = Animation.prototype, pause = P.pause, anim = Element.prototype.animate
+    P.pause = function () { held.add(this); return pause.call(this) }
+    P.play = function () { held.delete(this); if (!el.has(this)) el.set(this, 0); return pause.call(this) }
+    Element.prototype.animate = function (k, o) { const a = anim.call(this, k, o); pause.call(a); el.set(a, 0); return a }
+    window.__step = dt => {
+      for (const a of document.getAnimations()) if (!el.has(a) && !over.has(a)) { el.set(a, 0); try { pause.call(a) } catch { /* gone */ } }
+      for (const [a, e] of el) {
+        if (held.has(a)) continue
+        if (a.playState === 'idle' || a.playState === 'finished') { el.delete(a); continue }
+        const n = e + dt, end = a.effect?.getComputedTiming().endTime
+        try { if (Number.isFinite(end) && n >= end) { el.delete(a); over.add(a); a.finish() } else { el.set(a, n); a.currentTime = n } } catch { el.delete(a) }
+      }
+    }
+  }
+  const openScroll = async (options, { two = true, slow = 0, stepped = false } = {}) => {
+    const opened = await open({ view: 'margin', ...options })
+    await opened.page.context().addInitScript(watch)
+    if (stepped) await opened.page.context().addInitScript(stepper)
+    await opened.page.route('**/api/**', route => route.fulfill({ status: 404, body: '' }))
+    if (slow) await opened.page.route(/\/assets\/(?!reader-(?:opening|boot)-)[^/]+\.js(\?|$)/, async route => { if (/\/reader/.test(route.request().frame().url())) await new Promise(r => setTimeout(r, slow)); await route.continue().catch(() => {}) })
+    if (two || stepped) { await opened.page.goto(`${BASE}/library?sharedReader=1&newReader=1${two ? '&opening=2' : ''}`, { waitUntil: 'domcontentloaded' }); await opened.page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {}); await opened.page.waitForTimeout(800) }
+    return opened
+  }
+  const traceOf = page => page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
+  /** At rest in Scroll mode at the head of the book: the scroll drawn, the title page's sheet on it, nothing left over. */
+  const atRest = page => page.evaluate(() => {
+    const root = document.querySelector('[data-testid="lab-root"]'), sc = root?.querySelector('[data-testid="continuous-reader"]')
+    const top = document.querySelector('.nr-scroll-layer > .nr-roller.is-top'), b = top?.getBoundingClientRect()
+    return {
+      scroll: root?.getAttribute('data-nr-scroll') === '1' && root?.dataset.nrLayout === 'margin', open: !!root?.hasAttribute('data-nr-scroll-open'), scrollTop: sc ? sc.scrollTop : null,
+      left: ['#nr-opening', '[data-nr-opening-shelf]', '.nr-scroll-curtain', '.nr-roller.is-unroll', '[data-nr-scroll-flight-book]'].filter(s => document.querySelector(s)),
+      flight: document.documentElement.hasAttribute('data-nr-scroll-flight') || document.documentElement.hasAttribute('data-nr-book-opening'),
+      roller: b ? [Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)] : null, rollerO: top ? getComputedStyle(top).opacity : null,
+      header: getComputedStyle(document.querySelector('.nr-header')).opacity, title: !!document.querySelector('.nr-front.is-sheet [data-testid="nr-title-page"], .nr-front.is-sheet .nr-tp'),
+      kept: sessionStorage.getItem('tinct:desk-shelf'),
+    }
+  })
+  const rested = r => r.scroll && !r.open && r.scrollTop === 0 && r.left.length === 0 && !r.flight && r.rollerO === '1' && r.header === '1' && r.title && r.kept == null
+  const settled = page => page.waitForFunction(() => { const root = document.querySelector('[data-testid="lab-root"]'); return root?.getAttribute('data-nr-scroll') === '1' && !root.hasAttribute('data-nr-scroll-open') && !document.getElementById('nr-opening') && !document.querySelector('[data-nr-opening-shelf]') }, null, { timeout: 30000 })
+  let restPicture = null
+
+  // Off: the opening every reader has (the library dims to the room, the reader unrolls the scroll itself).
+  {
+    const { page, desk, close } = await openScroll({}, { two: false })
+    try {
+      const kept = await page.evaluate(() => localStorage.getItem('tinct:opening-version'))
+      await tapHero(page, desk)
+      const desk0 = await page.evaluate(() => sessionStorage.getItem('tinct:desk-shelf'))
+      await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+      await settled(page)
+      await page.waitForTimeout(500)
+      const t = await traceOf(page), seen = await page.evaluate(() => window.__sc), rest = await atRest(page)
+      check('scroll opening off: no flight, no library picture kept, no curtain, the unroll as before', kept == null && desk0 == null && t.mode === 'settle' && t.flight == null && t.scroll == null && seen.every(s => !s.fly && s.shelf == null && s.cur == null) && seen.some(s => s.un), JSON.stringify(t))
+      check('scroll opening off: ends in Scroll at the head of the book', rested(rest), JSON.stringify(rest))
+      restPicture = await page.screenshot()
+      fs.writeFileSync(path.join(OUT, 'scroll-off-rest.png'), restPicture)
+    } catch (error) {
+      check('scroll opening off: ran', false, String(error).slice(0, 300))
+    }
+    await close()
+  }
+  // On, in real time: the phases in order and their timing.
+  {
+    const { page, desk, close } = await openScroll({})
+    try {
+      const shelf = await tapHero(page, desk)
+      await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+      await settled(page)
+      await page.waitForTimeout(500)
+      const t = await traceOf(page), seen = await page.evaluate(() => window.__sc), rest = await atRest(page)
+      const tip = t.scroll?.tip ?? NaN, rollers = tip + 290
+      check('scroll opening: flight, hand-over, tip and end in order', t.mode === 'settle' && t.view === 'sheet' && t.t0 <= t.flight && t.flight <= t.handover && t.handover <= tip + 20 && tip < t.end && t.end - tip > 300 && t.end - tip < 700, JSON.stringify({ ...t, flightToTip: Math.round(tip - t.flight), tipToEnd: Math.round(t.end - tip) }))
+      const flown = seen.filter(s => s.stage && s.now >= t.t0 + 20 && s.now < tip)
+      check('scroll opening: no frame without the book from the tap to the tip', flown.length > 10 && flown.every(s => s.card || s.fly), `${flown.filter(s => !s.card && !s.fly).length} of ${flown.length} frames empty`)
+      const first = seen.find(s => s.fly)
+      const off = first ? Math.max(Math.abs(first.bk[0] - shelf.x), Math.abs(first.bk[1] - shelf.y), Math.abs(first.bk[2] - shelf.w), Math.abs(first.bk[3] - shelf.h)) : NaN
+      // The lift's first frames only raise the shadow (the book starts to move 120 ms in): a frame or two late it is still there.
+      check('scroll opening: the book lifts from the tapped cover\'s own rectangle', off <= 2.5, `${off.toFixed(2)} px off the cover`)
+      const whole = seen.filter(s => s.shelf && s.now < rollers - 34)
+      check('scroll opening: the library\'s picture stays whole until the rollers appear', whole.length > 10 && whole.every(s => s.shelfO === 1 && (s.cpO == null || s.cpO === 1)), `${whole.filter(s => s.shelfO !== 1).length} of ${whole.length} frames changed`)
+      const fading = seen.filter(s => s.shelf === 'under' && s.shelfO > 0 && s.shelfO < 1)
+      const steps = fading.slice(1).map((s, i) => ({ d: fading[i].shelfO - s.shelfO, dt: s.now - fading[i].now }))
+      check('scroll opening: it dissolves gradually as the scroll opens (1.5 s from the rollers\' first frame, never a jump)', fading.length > 30 && fading[0].now >= rollers - 34 && fading.at(-1).now - rollers > 1200 && fading.at(-1).now - rollers < 1700 && steps.every(s => s.d > -1e-6 && s.d <= .0014 * s.dt + .01), `${fading.length} frames, ${fading.length ? Math.round(fading[0].now - rollers) : '-'} to ${fading.length ? Math.round(fading.at(-1).now - rollers) : '-'} ms after the rollers' first frame, largest step ${Math.max(...steps.map(s => s.d)).toFixed(3)}`)
+      check('scroll opening: the picture over the sheet dissolves with the one behind it', seen.every(s => s.cpO == null || s.shelfO == null || s.shelf !== 'under' || Math.abs(s.cpO - s.shelfO) < .02))
+      const topIn = seen.find(s => s.topO > 0), gone = seen.find(s => s.now > tip && !s.fly)
+      check('scroll opening: the rollers appear as the book goes into them', !!topIn && topIn.now >= rollers - 20 && topIn.now <= rollers + 120 && !!gone && gone.now - tip > 380 && gone.now - tip < 560, JSON.stringify({ rollers: topIn && Math.round(topIn.now - tip), bookGone: gone && Math.round(gone.now - tip) }))
+      const run = seen.filter(s => s.un && s.now > tip + 510 && s.un[1] < 900)
+      check('scroll opening: the lower roller runs down the sheet and off the screen', run.length > 30 && run.every((s, i) => i === 0 || s.un[1] >= run[i - 1].un[1] - .01) && run.at(-1).un[1] > 850, `${run.length} frames`)
+      // From the tip's first frame to the end of the unroll (1650 ms later) nothing writes a style on the scroll, the sheet
+      // or the book: the frames are the compositor's. (The overlay leaving, 410 ms in, takes its own nodes away.)
+      const wrote = (await page.evaluate(() => window.__scStyle)).filter(w => w.now > tip + 20 && w.now < tip + 1650 && /nr-roller|nr-scroll|lab-page-wrap|nr-front|flybook|nr-header|continuous-reader/.test(w.on))
+      check('scroll opening: no style is written during the motion (no frame is drawn by script)', wrote.length === 0, wrote.length ? `${wrote.length} writes: ${[...new Set(wrote.map(w => w.on))].join(', ')}` : '')
+      check('scroll opening: ends in Scroll at the head of the book, title page on the sheet', rested(rest), JSON.stringify(rest))
+      check('scroll opening: no place written', await placeOf(page) == null)
+      const end = await page.screenshot()
+      fs.writeFileSync(path.join(OUT, 'scroll-on-rest.png'), end)
+      if (restPicture) {
+        const [any, far] = await differ(restPicture, end, [8, 48])
+        check('scroll opening: at rest it is the reader the switch-off opening leaves, pixel for pixel', any <= .0005 && far === 0, `${(any * 100).toFixed(3)} % of pixels differ by more than 8 levels, ${(far * 100).toFixed(3)} % by more than 48`)
+      }
+      console.log(`  scroll opening (report only): in time for the reference's tip ${!!t.scroll?.inTime}, flight to tip ${Math.round(tip - t.flight)} ms (750 in the reference), waited ${!!t.waited}`)
+    } catch (error) {
+      check('scroll opening: ran', false, String(error).slice(0, 300))
+    }
+    await close()
+  }
+  // On, stepped a frame at a time: every animation is held and moved on by 16.67 ms, as the offline video is made.
+  {
+    const { page, desk, close } = await openScroll({}, { stepped: true })
+    try {
+      const shelf = await tapHero(page, desk)
+      await page.waitForFunction(() => window.__step && document.getElementById('nr-opening'), null, { timeout: 20000 })
+      const log = [], shots = new Map(), props = []
+      const luma = async png => { const blank = await browser.newPage(); const v = await blank.evaluate(async src => { const img = new Image(); await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = src }); const c = document.createElement('canvas'); c.width = 360; c.height = 225; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 360, 225); const d = x.getImageData(0, 0, 360, 225).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]; return s / (d.length / 4) }, `data:image/png;base64,${png.toString('base64')}`); await blank.close(); return v }
+      let done = 0
+      for (let k = 0; k < 420 && done < 4; k++) {
+        const s = await page.evaluate(() => new Promise(r => { window.__step(1000 / 60); requestAnimationFrame(() => requestAnimationFrame(() => r({ ...window.__scSample(0), end: window.__tinctOpeningLast?.end ?? null }))) }))
+        log.push(s)
+        // The opening's own animations (the book, the rollers, the sheet, the curtain, the picture, the bar): their properties.
+        if (k % 10 === 5) for (const p of await page.evaluate(() => [...new Set(document.getAnimations().filter(a => a.effect?.target?.matches?.('[data-nr-scroll-flight-book], [data-nr-scroll-flight-book] *, .nr-scroll-layer *, .lab-page-wrap[data-nr-surface], .nr-front.is-sheet, img[data-nr-opening-shelf], .nr-header')).flatMap(a => a.effect.getKeyframes().flatMap(f => Object.keys(f))))].filter(p => !['offset', 'computedOffset', 'easing', 'composite'].includes(p)))) if (!props.includes(p)) props.push(p)
+        const under = s.shelf === 'under', before = log.at(-2)
+        // Pictures: either side of the hand-over, every fourth frame (for a flash), and the last frames.
+        if (k % 4 === 0 || (under && before && before.shelf !== 'under') || (!under && s.shelf === 'over') || (s.scroll && s.un && s.un[1] > 900) || (s.scroll && !s.open)) shots.set(k, await page.screenshot())
+        if (s.scroll && !s.open && s.shelf == null && s.end != null) done++
+      }
+      const at = i => log[i]
+      const flyFrom = log.findIndex(s => s.fly), handed = log.findIndex(s => s.shelf === 'under'), topFrom = log.findIndex(s => s.topO > 0), flyTo = log.findLastIndex(s => s.fly), openTo = log.findLastIndex(s => s.open)
+      check('scroll opening, stepped: it ran to the reader at rest', flyFrom >= 0 && handed >= 0 && topFrom > flyFrom && flyTo > topFrom && openTo > flyTo && done >= 4, JSON.stringify({ frames: log.length, flyFrom, handed, topFrom, flyTo, openTo }))
+      // 1. Lift-off: the first frame of the book is the cover's own rectangle; no frame without one.
+      const f0 = at(flyFrom).bk
+      check('scroll opening, stepped: lift-off from the cover\'s exact rectangle, no frame without the book', log.slice(0, flyTo).every(s => !s.stage || s.card || s.fly) && Math.max(Math.abs(f0[0] - shelf.x), Math.abs(f0[1] - shelf.y), Math.abs(f0[2] - shelf.w), Math.abs(f0[3] - shelf.h)) <= .6, JSON.stringify({ book: f0.map(v => Math.round(v * 100) / 100), cover: shelf }))
+      // 2. Continuity: the largest step between two frames, and the largest change of step (a pop is a step unlike its neighbours).
+      const series = (pick, from, to) => log.slice(from, to + 1).map(pick).filter(v => v != null)
+      const worst = v => ({ step: Math.max(0, ...v.slice(1).map((x, i) => Math.abs(x - v[i]))), jolt: Math.max(0, ...v.slice(2).map((x, i) => Math.abs(x - 2 * v[i + 1] + v[i]))) })
+      // The flight (to the tip's start, 45 frames in): the book's centre and size.
+      const tipAt = flyFrom + 45
+      const cx = worst(series(s => s.bk && s.bk[0] + s.bk[2] / 2, flyFrom, tipAt)), cy = worst(series(s => s.bk && s.bk[1] + s.bk[3] / 2, flyFrom, tipAt)), bw = worst(series(s => s.bk && s.bk[2], flyFrom, tipAt))
+      check('scroll opening, stepped: the flight glides (no step unlike its neighbours)', cx.step < 30 && cy.step < 30 && cx.jolt < 3 && cy.jolt < 3 && bw.jolt < 2, JSON.stringify({ cx, cy, bw }))
+      // (The rollers grow from the book's width in 220 ms, the design's: their step changes by up to 53 px a frame.)
+      // The tip: the book's top edge goes to the roller's axis and its depth closes; the join with the flight is smooth.
+      const topEdge = worst(series(s => s.bk && s.flyO > .5 ? s.bk[1] : null, tipAt - 3, flyTo)), joinX = worst(series(s => s.bk && s.bk[0] + s.bk[2] / 2, tipAt - 4, tipAt + 4)), joinY = worst(series(s => s.bk && s.bk[1], tipAt - 4, tipAt + 4))
+      check('scroll opening, stepped: the tip joins the flight without a jump', joinX.jolt < 3 && joinY.jolt < 3 && topEdge.step < 16, JSON.stringify({ joinX, joinY, topEdge }))
+      const flyO = worst(series(s => s.flyO, flyFrom, flyTo)), topO = worst(series(s => s.topO, topFrom - 2, openTo)), topW = worst(series(s => s.top && s.top[2], topFrom, openTo)), unY = worst(series(s => s.un && s.un[1], topFrom, openTo))
+      check('scroll opening, stepped: book into roller, the rollers\' growth and the unroll are continuous', flyO.step <= .18 && topO.step <= .18 && topW.step < 150 && topW.jolt < 60 && unY.step < 40 && unY.jolt < 3.5, JSON.stringify({ flyO, topO, topW, unY }))
+      const both = log.filter(s => s.fly && s.flyO > 0 && s.topO > 0).length
+      check('scroll opening, stepped: the book and the roller are on screen together as one becomes the other', both >= 3, `${both} frames`)
+      // 4. The library's picture: whole until the rollers' first frame, then a dissolve with no step over 2 %.
+      const sh = series(s => s.shelfO, 0, log.length - 1), shW = worst(sh), firstFade = log.findIndex(s => s.shelfO != null && s.shelfO < 1), lastShelf = log.findLastIndex(s => s.shelf != null)
+      check('scroll opening, stepped: the picture is whole until the rollers appear, then dissolves over 1.5 s', firstFade >= topFrom - 1 && firstFade <= topFrom + 2 && shW.step <= .025 && lastShelf - firstFade >= 85 && lastShelf - firstFade <= 92 && log.every(s => s.cpO == null || s.shelfO == null || Math.abs(s.cpO - s.shelfO) < 1e-6), JSON.stringify({ firstFade, topFrom, frames: lastShelf - firstFade, largestStep: shW.step }))
+      check('scroll opening, stepped: the sheet is covered exactly to the lower roller\'s axis on every frame', log.filter(s => s.un && s.cur).length > 100 && log.every(s => !s.un || !s.cur || Math.abs(s.cur[1] - (s.un[1] + s.un[3] / 2)) < .01))
+      // 5. Nothing outside where it belongs: the book never over the reader's bar, the rollers never wider than at rest.
+      // (Over the library's picture the book flies as the design flies it; the reader's bar is not there yet.)
+      // Past edge-on (83 of its 86 degrees) the book has no face to draw (its back is not drawn): measured up to there.
+      const flown = log.slice(flyFrom, flyTo + 1).filter(s => s.bk), edgeOn = flown.indexOf(flown.reduce((a, b) => (b.bk[3] < a.bk[3] ? b : a)))
+      const faces = flown.slice(0, edgeOn + 1), bookTop = Math.min(...faces.map(s => s.bk[1])), underBar = Math.min(900, ...faces.filter(s => s.shelf === 'under' && s.head > 0).map(s => s.bk[1])), restRoller = at(log.length - 1).top
+      check('scroll opening, stepped: the book stays under the bar and the rollers within their place at rest', bookTop >= 0 && underBar >= 56 && log.every(s => (!s.top || (s.top[0] >= restRoller[0] - .01 && s.top[0] + s.top[2] <= restRoller[0] + restRoller[2] + .01)) && (!s.un || (s.un[0] >= restRoller[0] - .01 && s.un[0] + s.un[2] <= restRoller[0] + restRoller[2] + .01))), JSON.stringify({ bookTop: Math.round(bookTop * 10) / 10, bookTopOnceTheBarShows: Math.round(underBar * 10) / 10, restRoller }))
+      // 7. Only transform and opacity are animated, and nothing writes a style while it plays.
+      check('scroll opening, stepped: every animation is transform and opacity only', props.length > 0 && props.every(p => p === 'transform' || p === 'opacity'), props.join(', '))
+      // 3. No flash: either side of the hand-over the same picture; no frame's brightness unlike its neighbours'; none blank.
+      const keys = [...shots.keys()].sort((a, b) => a - b)
+      const pair = keys.find(k => at(k).shelf === 'under' && shots.has(k - 1))
+      if (pair != null) {
+        const [any, far] = await differ(shots.get(pair - 1), shots.get(pair), [12, 64])
+        check('scroll opening, stepped: the picture going under the reader changes nothing on screen', any <= .002 && far === 0, `${(any * 100).toFixed(3)} % of pixels over 12 levels, ${(far * 100).toFixed(3)} % over 64`)
+      } else check('scroll opening, stepped: the picture going under the reader changes nothing on screen', false, 'no pair of frames across the hand-over')
+      const every4 = keys.filter(k => k % 4 === 0), lumas = []
+      for (const k of every4) lumas.push(await luma(shots.get(k)))
+      const dl = lumas.slice(1).map((v, i) => Math.abs(v - lumas[i])), jl = lumas.slice(2).map((v, i) => Math.abs(v - 2 * lumas[i + 1] + lumas[i]))
+      check('scroll opening, stepped: no flash and no blank frame (brightness of every fourth frame)', lumas.length > 40 && Math.min(...lumas) > 20 && Math.max(...lumas) < 238 && Math.max(...dl) < 32 && Math.max(...jl) < 9, JSON.stringify({ frames: lumas.length, min: Math.round(Math.min(...lumas)), max: Math.round(Math.max(...lumas)), largestStep: Number(Math.max(...dl).toFixed(1)), largestChangeOfStep: Number(Math.max(...jl).toFixed(1)) }))
+      // 6. The last animated frame against the reader at rest.
+      const lastOpen = keys.filter(k => at(k).open).at(-1), firstRest = keys.find(k => k > openTo)
+      if (lastOpen != null && firstRest != null) {
+        // Nothing moves: no pixel differs by more than 4 levels of 255 (a layer drawn with and without its animation differs by 1 or 2).
+        const [any, some, far] = await differ(shots.get(lastOpen), shots.get(firstRest), [0, 4, 16])
+        check('scroll opening, stepped: the last animated frame is the reader at rest, pixel for pixel', some === 0 && far === 0, `${(any * 100).toFixed(2)} % of pixels differ by 1 to 4 levels, none by more (frames ${lastOpen} and ${firstRest})`)
+        fs.writeFileSync(path.join(OUT, 'scroll-stepped-last.png'), shots.get(lastOpen)); fs.writeFileSync(path.join(OUT, 'scroll-stepped-rest.png'), shots.get(firstRest))
+      } else check('scroll opening, stepped: the last animated frame is the reader at rest, pixel for pixel', false, 'frames missing')
+      check('scroll opening, stepped: ends in Scroll at the head of the book', rested(await atRest(page)), JSON.stringify(await atRest(page)))
+    } catch (error) {
+      check('scroll opening, stepped: ran', false, String(error).slice(0, 300))
+    }
+    await close()
+  }
+  // Reduced motion with the switch on: the short cross-fade, no flight, no unroll.
+  {
+    const { page, desk, close } = await openScroll({ reduced: true })
+    try {
+      await tapHero(page, desk)
+      await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+      await settled(page)
+      await page.waitForTimeout(300)
+      const t = await traceOf(page), seen = await page.evaluate(() => window.__sc), rest = await atRest(page)
+      check('scroll opening, reduced motion: a short cross-fade, no flight, no unroll', t.mode === 'fade' && t.flight == null && t.scroll == null && t.end - t.t0 < 1500 && seen.every(s => !s.fly && s.shelf == null && !s.un && s.cur == null), JSON.stringify(t))
+      check('scroll opening, reduced motion: ends in Scroll at the head of the book', rested(rest), JSON.stringify(rest))
+    } catch (error) {
+      check('scroll opening, reduced motion: ran', false, String(error).slice(0, 300))
+    }
+    await close()
+  }
+  // A late reader: the book lands at the top of the sheet and keeps moving until the scroll is made, then tips. Too
+  // late (OPENING_GIVE_UP_MS): the overlay leaves and the reader unrolls the scroll over its own room.
+  for (const [name, slow] of [['late', 900], ['too late', 9000]]) {
+    const { page, desk, close } = await openScroll({}, { slow })
+    try {
+      await tapHero(page, desk)
+      await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 40000 })
+      const t = await traceOf(page)
+      await settled(page)
+      await page.waitForTimeout(500)
+      const seen = await page.evaluate(() => window.__sc), rest = await atRest(page)
+      const waiting = seen.filter(s => s.fly && s.now > t.landed + 50 && s.now < (t.scroll?.tip ?? t.end) - 250)
+      const moved = new Set(waiting.map(s => s.lift)).size
+      if (name === 'late') {
+        const tip = t.scroll?.tip ?? NaN, fading = seen.filter(s => s.shelf === 'under' && s.shelfO > 0 && s.shelfO < 1)
+        check('scroll opening, a late reader: the book keeps moving at the top of the sheet until the scroll is made, then tips', t.waited === true && t.scroll?.inTime === false && waiting.length > 10 && moved > waiting.length * .8 && tip > t.landed && t.end - tip > 300 && t.end - tip < 700, JSON.stringify({ waited: t.waited, frames: waiting.length, moved, landedToTip: Math.round(tip - t.landed) }))
+        check('scroll opening, a late reader: the picture stays whole while it waits and dissolves from the rollers\' first frame', seen.every(s => s.shelfO == null || s.shelfO === 1 || s.now >= tip + 290 - 34) && fading.length > 30, `${fading.length} frames of the dissolve`)
+      } else {
+        check('scroll opening, a reader too late: the overlay leaves at the give-up, the book still moving', t.scroll == null && t.end - t.t0 > 5500 && t.end - t.t0 < 7500 && moved > waiting.length * .8, JSON.stringify({ ms: Math.round(t.end - t.t0), frames: waiting.length, moved }))
+      }
+      check(`scroll opening, a reader ${name}: ends in Scroll at the head of the book`, rested(rest), JSON.stringify(rest))
+    } catch (error) {
+      check(`scroll opening, a reader ${name}: ran`, false, String(error).slice(0, 300))
     }
     await close()
   }

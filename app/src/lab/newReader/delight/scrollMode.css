@@ -48,6 +48,12 @@
 .lab[data-nr-scroll="1"] .continuous-reader-window { position: relative; }
 :is(.book-scroll-chapter, .continuous-reader-window) > .nr-roller.is-end { left: -16px; right: -16px; z-index: 2; }
 
+/* The opening handed over by the shelf's flight (scrollMode.ts `handedOpen`): the lower roller's grain is a strip moved
+   inside the roller (a transform), not a background position. */
+.nr-roller.is-handed > .grain { overflow: hidden; background-image: none !important; }
+.nr-roller.is-handed > .grain > i { position: absolute; left: 0; right: 0; top: 0; background-size: 256px; will-change: transform; }
+.lab[data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-roller.is-handed > .grain > i { background-image: url('../realism/leather-grain.webp'); }
+
 /* The paper curls onto each roller: a shade of 46 px. */
 .nr-scroll-curl { position: absolute; height: 46px; pointer-events: none; }
 .nr-scroll-curl.is-top { position: fixed; z-index: 3; background: linear-gradient(rgba(40,28,10,.30), rgba(40,28,10,.08) 40%, rgba(40,28,10,0)); }

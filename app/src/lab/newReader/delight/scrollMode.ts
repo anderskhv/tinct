@@ -11,6 +11,8 @@
  * - The top bar: quiet on arrival, away on scrolling down, back in full on scrolling up (scrollBar.ts).
  * - Arriving at the start of a book: the rollers appear, grow from the book's width, and the lower roller runs down
  *   the screen and off it, unrolling the sheet (1540–2900 of `S.fromlib` 'scroll').
+ *   With `?opening=2` the shelf's flight comes first (opening/scrollFlight.ts) and this unroll is made ahead as
+ *   keyframes of transform and opacity, held, and started by the flight (`handedOpen`).
  *
  * Nothing here writes a place: the reader's own scroller scrolls, and only the frame around the text is drawn. The
  * text page (production's) is unchanged. Loaded lazily (LabApp), never before the reader is ready.
@@ -26,6 +28,7 @@ const TOP_ZONE_PX = 56
 const SCROLL_TOP_ZONE_PX = 120
 import { leatherCoverForBook } from '../realism/covers'
 import { READER_REANCHOR_EVENT } from '../../sharedReader/readerReanchor'
+import { SCROLL_OPEN, SCROLL_OPEN_READY, startAfterTip, type ScrollOpen, type ScrollOpenStart } from '../opening/scrollHandOver'
 
 /** The rollers' leather: the binding's (realism/covers.ts, the plate's own choice for this book), its top colour. */
 export function rollerLeather(bookId: string | null, clothTop: string, clothBottom: string): string {
@@ -313,6 +316,14 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
   // from the book's width, and the lower roller unrolls the sheet down and off the screen) ─────────────────────────
   let stopOpen: (() => void) | null = null
   let unroll: HTMLElement | null = null, unrollCurl: HTMLElement | null = null
+  // The opening handed over by the shelf's flight (?opening=2; `handedOpen` below): every frame is transform and
+  // opacity only, so it can be made ahead and played by the compositor. The sheet is then not cut by a clip-path: a
+  // curtain showing what lies behind the sheet (the room, and the library's picture while it dissolves) covers it
+  // from the lower roller's axis down, and moves down with the roller, its own content moving up by as much.
+  let made = false
+  let curtain: HTMLElement | null = null, behind: HTMLElement | null = null, turning: HTMLElement | null = null
+  let handed: Animation[] = []
+  const frontSheet = () => root.querySelector<HTMLElement>('.nr-front.is-sheet')
   const openFrame = (t: number) => {
     const A = options.from ?? g.book
     const f = scrollOpenFrame(t, A, g, innerHeight)
@@ -323,6 +334,23 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
       layer.append(unrollCurl)
     }
     const sheetTop = g.top + g.d / 2
+    if (made) {
+      const down = `translateY(${(f.lowerY - g.top).toFixed(3)}px)`
+      Object.assign(unroll.style, { left: g.sx - 16 + 'px', width: g.sw + 32 + 'px', top: g.top + 'px', transform: `${down} scaleX(${f.scaleX})`, opacity: String(f.rollers) })
+      Object.assign(unrollCurl!.style, { left: g.sx + 'px', width: g.sw + 'px', top: (g.top + g.d / 2 - 46) + 'px', transform: `${down} scaleX(${f.sheetScaleX})`, opacity: String(f.rollers) })
+      top.style.opacity = String(f.rollers); top.style.transform = `scaleX(${f.scaleX})`
+      for (const e of [curl, head]) { e.style.transform = `scaleX(${f.sheetScaleX})`; e.style.opacity = String(f.rollers) }
+      if (turning) turning.style.transform = `translateY(${f.lowerGrainY.toFixed(3)}px)`
+      if (curtain && behind) { curtain.style.transform = down; behind.style.transform = `translateY(${(g.top - f.lowerY).toFixed(3)}px)` }
+      // The sheet, and the title page's own sheet lying over it at the start of a book.
+      for (const e of [w, frontSheet()]) {
+        if (!e) continue
+        if (!e.style.transformOrigin) e.style.transformOrigin = `${g.sx + g.sw / 2 - e.getBoundingClientRect().left}px 0`
+        e.style.transform = `scaleX(${f.sheetScaleX})`
+      }
+      for (const e of root.querySelectorAll<HTMLElement>(SHEET_PARTS)) e.style.visibility = 'hidden'
+      return
+    }
     Object.assign(unroll.style, { left: g.sx - 16 + 'px', width: g.sw + 32 + 'px', top: f.lowerY + 'px' })
     Object.assign(unrollCurl!.style, { left: g.sx + 'px', width: g.sw + 'px', top: (f.lowerY + g.d / 2 - 46) + 'px' })
     const ug = unroll.querySelector<HTMLElement>('.grain'); if (ug) ug.style.backgroundPositionY = f.lowerGrainY + 'px'
@@ -353,13 +381,95 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     opening = false
     root.removeAttribute('data-nr-scroll-open')
     unroll?.remove(); unrollCurl?.remove(); unroll = unrollCurl = null
+    for (const a of handed) { try { a.cancel() } catch { /* gone */ } }
+    handed = []
+    curtain?.remove(); curtain = behind = turning = null
+    made = false
+    const api = window as unknown as { __tinctScrollOpen?: ScrollOpen }
+    if (api.__tinctScrollOpen === handOver) delete api.__tinctScrollOpen
     for (const r of [top, curl, head]) { r.style.opacity = ''; r.style.transform = ''; r.style.clipPath = '' }
-    const w = wrap(); if (w) { w.style.transform = ''; w.style.clipPath = ''; w.style.transformOrigin = '' }
+    for (const w of [wrap(), frontSheet()]) if (w) { w.style.transform = ''; w.style.clipPath = ''; w.style.transformOrigin = '' }
     for (const e of root.querySelectorAll<HTMLElement>(SHEET_PARTS)) e.style.visibility = ''
     paintBar(bar.value(performance.now()))
     bar.forget(scroller()?.scrollTop ?? 0, performance.now())
     // A panel opened (or the pointer came to the top) during the unroll: the bar takes the header's state now.
     takeHeader()
+  }
+  /**
+   * The opening handed over by the shelf's flight (?opening=2; opening/scrollFlight.ts): the same frames, from 1500 to
+   * 3600, made now as keyframes and held on the first; the flight starts them against the moment the book tips.
+   */
+  let handOver: ScrollOpen | null = null
+  const handedOpen = (): boolean => {
+    const w = wrap(), h = header()
+    if (!w || !h) return false
+    const FROM = SCROLL_OPEN.unroll, DUR = SCROLL_OPEN.end - FROM
+    const sheetTop = g.top + g.d / 2
+    made = true
+    // What lies behind the sheet, from the lower roller's axis down: the room's colour, and the library's picture.
+    curtain = document.createElement('div'); curtain.className = 'nr-scroll-curtain'
+    curtain.style.cssText = `position:fixed;left:0;top:${sheetTop}px;width:${innerWidth}px;height:${innerHeight}px;overflow:hidden;z-index:41;pointer-events:none;will-change:transform;background:${getComputedStyle(root).backgroundColor};`
+    behind = document.createElement('div')
+    behind.style.cssText = `position:absolute;left:0;top:${-sheetTop}px;width:${innerWidth}px;height:${innerHeight}px;will-change:transform;`
+    curtain.append(behind)
+    layer.insertBefore(curtain, top)
+    const shelf = document.querySelector<HTMLImageElement>('img[data-nr-opening-shelf]')
+    const picture = shelf ? shelf.cloneNode() as HTMLImageElement : null
+    if (picture) {
+      picture.removeAttribute('data-nr-opening-shelf'); picture.setAttribute('data-nr-scroll-curtain-picture', '')
+      picture.style.cssText = `position:absolute;left:0;top:0;width:${innerWidth}px;height:${innerHeight}px;will-change:opacity;`
+      behind.append(picture)
+    }
+    openFrame(FROM)
+    // Over the title page's sheet (z 40) as over the chapter's: the curtain, and the lower roller on it.
+    for (const e of [unroll, unrollCurl]) if (e) e.style.zIndex = '42'
+    // The lower roller's grain turns as it runs: a strip of it as long as the run, moved inside the roller.
+    const grain = unroll?.querySelector<HTMLElement>('.grain')
+    if (unroll && grain) {
+      unroll.classList.add('is-handed')
+      turning = document.createElement('i'); turning.style.height = `${g.d + innerHeight + 70 - g.top}px`
+      grain.append(turning)
+    }
+    const parts = [top, unroll, unrollCurl, curl, head, w, frontSheet(), curtain, behind, turning].filter((e): e is HTMLElement => !!e)
+    const n = Math.round(DUR / (1000 / 60)), tracks = parts.map(() => [] as Keyframe[])
+    for (let i = 0; i <= n; i++) {
+      openFrame(FROM + DUR * i / n)
+      parts.forEach((e, k) => tracks[k].push({ offset: i / n, transform: e.style.transform || 'none', opacity: e.style.opacity || '1' }))
+    }
+    openFrame(FROM)
+    const hold = (a: Animation) => { a.pause(); handed.push(a); return a }
+    const runs = parts.map((e, k) => hold(e.animate(tracks[k], { duration: DUR, easing: 'linear', fill: 'both' })))
+    // The bar comes with its room (as Book mode's): quiet, as after a page turn, while the library's picture dissolves.
+    paintBar({ bar: QUIET, modes: 0, lift: Number((-6 * (1 - QUIET)).toFixed(2)) })
+    const fade: KeyframeAnimationOptions = { duration: SCROLL_OPEN.dissolveMs, easing: SCROLL_OPEN.dissolveEase, fill: 'both' }
+    const bars = hold(h.animate([{ opacity: 0 }, { opacity: 1 }], fade))
+    const away = picture ? hold(picture.animate([{ opacity: 1 }, { opacity: 0 }], fade)) : null
+    let played = false
+    const api: ScrollOpen = {
+      play(start: ScrollOpenStart) {
+        if (played || !opening) return
+        played = true
+        for (const r of runs) startAfterTip(r, start, FROM - SCROLL_OPEN.tip)
+        startAfterTip(bars, start, SCROLL_OPEN.dissolveAt - SCROLL_OPEN.tip)
+        if (away && start.picture !== false) startAfterTip(away, start, SCROLL_OPEN.dissolveAt - SCROLL_OPEN.tip)
+        else picture?.remove()
+        void Promise.all(runs.map(r => r.finished.catch(() => undefined))).then(() => { if (opening && handOver === api) openEnd() })
+      },
+    }
+    handOver = api
+    // The overlay left without starting it (an interruption, a give-up): the scroll unrolls now, over the room alone.
+    const html = document.documentElement
+    const left = new MutationObserver(() => { if (!html.hasAttribute('data-nr-book-opening')) { left.disconnect(); api.play({ at: null, lead: SCROLL_OPEN.tip - FROM, picture: false }) } })
+    left.observe(html, { attributes: true, attributeFilter: ['data-nr-book-opening'] })
+    stopOpen = () => left.disconnect()
+    const say = () => {
+      if (!opening || handOver !== api) return
+      ;(window as unknown as { __tinctScrollOpen?: ScrollOpen }).__tinctScrollOpen = api
+      window.dispatchEvent(new Event(SCROLL_OPEN_READY))
+    }
+    // Said once the picture's copy can be drawn (it is the shelf's own, already decoded there).
+    if (picture) picture.decode().then(say, say); else say()
+    return true
   }
   /** The opening's own time where it starts: with no flight from the shelf, the rollers appear at once. */
   const OPEN_FROM = 1500
@@ -367,9 +477,12 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     opening = true
     root.setAttribute('data-nr-scroll-open', '1')
     root.setAttribute('data-nr-scroll-arrive', 'unroll')
+    const html0 = document.documentElement
     if (manualClock()) {
       // the whole timeline, exactly as the reference's, for the frame checks; the scene stays until the page goes
       play('scroll-open', { dur: 3600, frame: openFrame })
+    } else if (html0.hasAttribute('data-nr-scroll-flight') && html0.hasAttribute('data-nr-book-opening') && !options.reducedMotion && handedOpen()) {
+      // made and held: the shelf's flight starts it
     } else {
       const from = options.from ? 0 : OPEN_FROM
       openFrame(from)
