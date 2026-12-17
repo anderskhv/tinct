@@ -22,6 +22,8 @@ import { ScrollBar, SCROLL_FLIP_MS, type ScrollBarState } from './scrollBar'
 
 /** The top of the window where the pointer brings the bar back (rule 6.8; NrHeader's TOP_ZONE_PX). */
 const TOP_ZONE_PX = 56
+/** Scrolling up brings the bar back only this near the top of the scroll (Anders, 17 Dec 2026). */
+const SCROLL_TOP_ZONE_PX = 120
 import { leatherCoverForBook } from '../realism/covers'
 
 /** The rollers' leather: the binding's (realism/covers.ts, the plate's own choice for this book), its top colour. */
@@ -34,6 +36,8 @@ export interface ScrollModeOptions {
   colour: string
   /** The next chapter's (or part's) name after `chapterNumber`, or null at the end of the book. */
   nextTitle: (chapterNumber: number) => string | null
+  /** Is `chapterNumber` the book's last? Only its end carries the lower roller. */
+  bookEnd: (chapterNumber: number) => boolean
   /** 'unroll': the opening plays (a book opened at its start); 'none': a returning reader, straight to the page. */
   arrive: 'unroll' | 'none'
   /** Where the book came from on the shelf (the library's tap), when it did. */
@@ -41,7 +45,7 @@ export interface ScrollModeOptions {
   reducedMotion?: boolean
 }
 
-export interface ScrollMode { destroy(): void }
+export interface ScrollMode { destroy(): void; relayout(): void }
 
 /** The scroll's geometry on this window: the reference's, with the sheet where production's margin reader sets it. */
 export function scrollGeoFor(innerWidth: number, innerHeight: number, sheet: { left: number; width: number } | null): ScrollGeo {
@@ -117,7 +121,13 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
       let r = section.querySelector<HTMLElement>(':scope > .nr-roller.is-end')
       let c = section.querySelector<HTMLElement>(':scope > .nr-scroll-curl.is-b')
       let n = section.querySelector<HTMLElement>(':scope > .nr-scroll-next')
-      if (!end) { r?.remove(); c?.remove(); n?.remove(); return }
+      const number = Number(section.dataset.bookScrollChapter ?? section.querySelector<HTMLElement>('[data-chapter-number]')?.dataset.chapterNumber ?? NaN)
+      // The lower roller belongs to the very end of the book, not to each chapter (Anders, 17 Dec 2026).
+      if (!end || !options.bookEnd(number)) {
+        r?.remove(); c?.remove(); n?.remove()
+        if (section.style.getPropertyValue('--nr-scroll-cut')) section.style.removeProperty('--nr-scroll-cut')
+        return
+      }
       if (!r) { r = roller('is-end', options.colour); r.setAttribute('aria-hidden', 'true'); section.append(r) }
       if (!c) { c = document.createElement('div'); c.className = 'nr-scroll-curl is-b'; c.setAttribute('aria-hidden', 'true'); section.append(c) }
       // during the opening the lower roller is the one unrolling the sheet; the chapter's own comes after
@@ -139,7 +149,6 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
         }
       }
       // The next chapter waits under the roller only where the scroll stops: the last sheet (the next one follows otherwise).
-      const number = Number(section.dataset.bookScrollChapter ?? section.querySelector<HTMLElement>('[data-chapter-number]')?.dataset.chapterNumber ?? NaN)
       const title = i === lastIndex && end.querySelector('[data-testid="nr-chapter-end-next"]') ? options.nextTitle(number) : null
       if (!title) { n?.remove(); return }
       if (!n) {
@@ -162,7 +171,7 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
   }
 
   // ── The top bar ────────────────────────────────────────────────────────────────────────────────────────────────
-  const bar = new ScrollBar('quiet')
+  const bar = new ScrollBar('quiet', SCROLL_TOP_ZONE_PX)
   let barRaf = 0
   const paintBar = (v: { bar: number; modes: number; lift: number }) => {
     const h = header()
@@ -369,6 +378,7 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
   }
 
   return {
+    relayout,
     destroy() {
       stopOpen?.()
       if (opening) openEnd()

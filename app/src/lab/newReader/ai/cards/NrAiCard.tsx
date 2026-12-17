@@ -107,6 +107,9 @@ export interface NrAiCardProps {
   /** How many questions the reader has asked in the card: a new one is brought into view in a card that scrolls (the
    *  reader's own send; an answer arriving never scrolls the card). */
   asked?: number
+  /** The answer is not complete: the card is a slim loading bar where it will stand and shows its answer, whole, once it is in
+   *  (Anders, 17 Dec 2026: no words appearing one by one, no jump-in). */
+  waiting?: boolean
 }
 
 type Place = { left: number; top: number; width?: number; side?: 'below' | 'above'; arrow?: number; max?: number; scroll?: boolean }
@@ -146,7 +149,7 @@ function lineBoxes(element: Element): { first: NrRect; last: NrRect } | null {
   return { first: row(top, 'top'), last: row(bottom, 'bottom') }
 }
 
-export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, busy = false, account = null, askFirst = false, asked = 0 }: NrAiCardProps) {
+export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, busy = false, account = null, askFirst = false, asked = 0, waiting = false }: NrAiCardProps) {
   const allowance = useNrAllowance({ signedIn: !!account?.signedIn, getToken: account?.getToken })
   const [folded, setFolded] = useState(false)
   const t = useReaderText()
@@ -218,6 +221,10 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.width === next.width ? current : next)
       return
     }
+    // A page turned under it (D18, Anders, 17 Dec 2026): a card whose passage is no longer on the book's visible pages goes with it;
+    // one whose passage is still there stays anchored. The answer stays in the chat or the history.
+    const bookNow = document.querySelector('.lab[data-new-reader="1"] [data-testid="nr-book"]')?.getBoundingClientRect()
+    if (bookNow && bookNow.width > 0 && (lines.first.left >= bookNow.right - 1 || lines.last.right <= bookNow.left + 1)) { close.current(); return }
     const number = anchor?.fromNumber?.()
     const numberBox = number && number.isConnected ? number.getBoundingClientRect() : null
     if (numberBox && numberBox.width > 0) {
@@ -275,10 +282,12 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     // A new window size places the card again, on the side it opened on.
     const onResize = () => { if (placement === 'column') opened.current = null; measure() }
     window.addEventListener('resize', onResize)
+    // A page turn moves the text without a scroll event: the card looks again (page cards only).
+    const turned = placement === 'page' ? window.setInterval(measure, 250) : 0
     // A page card follows its line (and closes when the line goes, M-14); the margin reader's card is carried by the
     // text's scroll and needs nothing (capture: scroll does not bubble).
     if (placement !== 'column' || !scrollHost) document.addEventListener('scroll', onMove, true)
-    return () => { observer?.disconnect(); window.removeEventListener('resize', onResize); document.removeEventListener('scroll', onMove, true) }
+    return () => { observer?.disconnect(); window.clearInterval(turned); window.removeEventListener('resize', onResize); document.removeEventListener('scroll', onMove, true) }
   }, [measure, placement, scrollHost])
 
   // The caret in a field that opens to be typed in (Ask), once the card is shown: it is hidden while it finds its place
@@ -424,7 +433,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   const anchored = scrolls && anchor?.id
   const card = <div
     ref={ref}
-    className={`nr-card is-${placement}${folded ? ' is-folded' : ''}`}
+    className={`nr-card is-${placement}${folded ? ' is-folded' : ''}${waiting ? ' is-waiting' : ''}`}
     data-testid="nr-card"
     data-kind={kind}
     data-side={place?.side}
@@ -439,6 +448,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   >
     {placement === 'page' && place?.side && <i className="nr-card-arrow" aria-hidden="true" />}
     {placement === 'sheet' && <div className="nr-card-grab" data-testid="nr-card-grab" aria-hidden="true" />}
+    {waiting ? <div className="nr-card-load" data-testid="nr-card-load" role="status" aria-label={t('card.loading')}><i /></div> : <>
     <div className={`nr-card-head${bare ? ' is-bare' : ''}`}>
       {!bare && <span className="nr-card-label" data-testid="nr-card-label">
         {mark && <span className="nr-card-label-mark" data-testid="nr-card-label-mark" aria-hidden="true">⁂</span>}
@@ -460,6 +470,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       {allowance?.state === 'used_up' && !askFirst ? null : field}
       {after}
     </div>}
+    </>}
   </div>
   // The notes column belongs to the margin reader's surface: the card is drawn inside it, so the surface's fades at
   // the window's top and foot (core styles.css, the page wrap's mask) fade the card too, as they fade the text. Inside

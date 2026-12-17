@@ -41,6 +41,7 @@ const JAMES_2 = handoffAt('bible', 1148, 0, 0, 'bsb-en')
 const CASES = [
   { name: 'spread, Ask and a follow-up', query: 'layout=desktop&view=two-page', handoff: MOBY, action: 'ask', followUp: true },
   { name: 'spread, Explain', query: 'layout=desktop&view=two-page', handoff: MOBY, action: 'explain' },
+  { name: 'spread, Explain, then a page turn', query: 'layout=desktop&view=two-page', handoff: MOBY, action: 'explain', turn: true },
   { name: 'margin reader, Ask', query: 'layout=desktop&view=margin', handoff: MOBY, action: 'ask' },
   { name: 'margin reader, James 2, Ask', query: 'layout=desktop&view=margin', handoff: JAMES_2, action: 'ask' },
   { name: 'tablet sideways (1180 x 820), Ask', query: '', viewport: { width: 1180, height: 820 }, handoff: MOBY, action: 'ask' },
@@ -176,6 +177,16 @@ for (const c of CASES) {
     await page.keyboard.press('Enter')
     ok(`${c.name}: the follow-up's long answer arrives`, await answered(page, 2))
     await page.waitForTimeout(800)
+  }
+  if (c.turn) {
+    // D18 (Anders, 17 Dec 2026): a card left open when the page turns does not float over the new spread; its passage has left it.
+    ok(`${c.name}: the card is open on the passage's spread`, await page.evaluate(() => !!document.querySelector('[data-testid="nr-card"]')))
+    await page.keyboard.press('ArrowRight')
+    await page.waitForTimeout(1800)
+    ok(`${c.name}: after the turn the card is not shown on the new spread`, await page.evaluate(() => !document.querySelector('[data-testid="nr-card"]')))
+    ok(`${c.name}: no page error`, errors.length === 0, errors)
+    await context.close()
+    continue
   }
   const before = await page.evaluate(probe)
   const scrolls = !!before && before.overflow > 0

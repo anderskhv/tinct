@@ -73,3 +73,75 @@
 [data-new-reader="1"] .nr-define-word { margin-bottom: 6px; font: 500 19px var(--nr-font-book); line-height: normal; color: var(--nr-ink); }
 [data-new-reader="1"] .nr-card.is-sheet .nr-define-word { font-size: 20px; }
 [data-new-reader="1"] .nr-card.is-column .nr-define-word { color: var(--nr-ink-note); }
+/* The follow-up field is as slim as type-to-ask's (D4, Anders, 17 Dec 2026: "looks too big"): the card's own, not the phone sheet's big field. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-ask:not(.is-big) textarea.nr-ask-input { min-height: 36px; padding: 6.5px 88px 6.5px 13px; font-size: 15.5px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-ask:not(.is-big) .nr-ask-buttons { top: 4px; right: 7px; }
+
+/* ── AI settings at the menu scale (D7, Anders, 17 Dec 2026: "audio settings and AI settings are bigger (font, space)
+   than the other settings, they should be as tight as Appearance") ─────────────────────────────────────────────────
+   The same --nr-menu-* tokens as panels/styles.css "Settings panels": 12px UI, 11px labels and hints, 14.5px book-face
+   input text, 14px side padding, 35px rows. These stand last, so they win over the sizes drawn above. */
+[data-new-reader="1"] .nr-settings { font: var(--nr-menu-type)/1.4 var(--nr-font-ui); }
+[data-new-reader="1"] .nr-settings-tabs { gap: 18px; padding: 0 var(--nr-menu-pad-x); }
+[data-new-reader="1"] .nr-settings .nr-settings-tab { padding: 8px 0 7px; font-size: var(--nr-menu-type); line-height: 1.4; }
+[data-new-reader="1"] .nr-settings-body { padding: 0 var(--nr-menu-pad-x) 12px; }
+[data-new-reader="1"] .nr-settings-label { margin: 10px 0 2px; font: 500 var(--nr-menu-type-small) var(--nr-font-ui); }
+[data-new-reader="1"] .nr-settings-hint { margin: 2px 0 6px; font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .nr-settings-hint.is-scope { margin-top: 8px; }
+[data-new-reader="1"] .nr-length { gap: 4px; font-size: var(--nr-menu-type); }
+[data-new-reader="1"] :is(.nr-length-heads, .nr-length-row) { grid-template-columns: 1fr repeat(3, 76px); gap: 4px; }
+[data-new-reader="1"] .nr-length.is-phone :is(.nr-length-heads, .nr-length-row) { grid-template-columns: 1fr repeat(3, 60px); }
+[data-new-reader="1"] .nr-length-head { font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .nr-settings .nr-length-choice { height: 28px; }
+[data-new-reader="1"] .nr-settings-reset-row { margin-top: 6px; font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .nr-settings .nr-settings-reset { font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .nr-settings-upload-row { margin-top: 8px; }
+[data-new-reader="1"] .nr-settings .nr-settings-upload { font-size: var(--nr-menu-type-small); padding: 4px 10px; }
+[data-new-reader="1"] .nr-settings .nr-settings-input { min-height: 64px; padding: 8px 40px 8px 12px; font-size: var(--nr-menu-type-book); }
+[data-new-reader="1"] .nr-settings .nr-settings-input.is-instructions { min-height: 76px; padding-right: 12px; }
+[data-new-reader="1"] .nr-settings .nr-settings-input.is-angle { min-height: 64px; }
+[data-new-reader="1"] .nr-settings .nr-settings-input.is-action { min-height: 46px; padding-right: 12px; }
+[data-new-reader="1"] .nr-settings .nr-settings-per-action { margin-top: 8px; font-size: var(--nr-menu-type); }
+[data-new-reader="1"] .nr-settings-actions { margin-top: 6px; }
+[data-new-reader="1"] .nr-settings-action-name { margin-bottom: 2px; font-size: var(--nr-menu-type); }
+
+/* The pointer (D17, Anders, 17 Dec 2026: "the grey lines and the triangle are not aligned perfectly"): the card's edge is a 1px
+   ring (--nr-sh-card) outside it. The arrow is the half of a 12px square that stands outside the card, its centre on the card's
+   edge, painted in the card's colour over the ring, with a 1px stroke (a border, so a true 1px across the diagonal, in the ring's
+   colour) on its two outer sides; its left is snapped to a whole pixel. Same colour, same width, no shadow offset. */
+[data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) > .nr-card-arrow,
+[data-new-reader="1"] .nr-card:is(.nr-note-card, .nr-chooser) > .nr-card-arrow {
+  --nr-arrow-line: rgba(32,26,19,.14);
+  position: absolute;
+  left: var(--nr-arrow-x, 40px);
+  width: 12px;
+  height: 12px;
+  margin-left: 0;
+  box-sizing: border-box;
+  background: var(--nr-card);
+  border: 0 solid var(--nr-arrow-line);
+  box-shadow: none;
+  transform: rotate(45deg);
+}
+@supports (left: round(1.4px, 1px)) {
+  [data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) > .nr-card-arrow,
+  [data-new-reader="1"] .nr-card:is(.nr-note-card, .nr-chooser) > .nr-card-arrow { left: round(var(--nr-arrow-x, 40px), 1px); }
+}
+[data-new-reader="1"][data-theme="dark"] .nr-card > .nr-card-arrow { --nr-arrow-line: rgba(255,255,255,.08); }
+[data-new-reader="1"][data-eink="true"] .nr-card > .nr-card-arrow { --nr-arrow-line: #000; }
+[data-new-reader="1"] .nr-card[data-side="below"] > .nr-card-arrow,
+[data-new-reader="1"] .nr-card.is-below > .nr-card-arrow { top: -6px; border-width: 1px 0 0 1px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+[data-new-reader="1"] .nr-card[data-side="above"] > .nr-card-arrow,
+[data-new-reader="1"] .nr-card.is-above > .nr-card-arrow { bottom: -6px; border-width: 0 1px 1px 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+
+/* The loading bar a card is until its answer is complete (NrAiCard `waiting`): a slim card, a thin track with a moving
+   stretch of ink; the whole card then fades in (D4, 17 Dec 2026). */
+[data-new-reader="1"] .nr-card.is-waiting:not(.is-sheet) { padding-top: 15px; padding-bottom: 15px; }
+[data-new-reader="1"] .nr-card .nr-card-load { position: relative; height: 3px; margin: 2px 0; border-radius: 2px; overflow: hidden; background: var(--nr-label-line); }
+[data-new-reader="1"] .nr-card .nr-card-load i { position: absolute; top: 0; bottom: 0; left: 0; width: 38%; border-radius: 2px; background: var(--nr-meta); animation: nr-card-load 1300ms ease-in-out infinite; }
+@keyframes nr-card-load { from { transform: translateX(-100%); } to { transform: translateX(263%); } }
+[data-new-reader="1"] .nr-card:not(.is-waiting) > :is(.nr-card-head, .nr-card-body) { animation: nr-card-fade 160ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  [data-new-reader="1"] .nr-card .nr-card-load i { animation: none; width: 100%; opacity: .5; }
+}
+[data-new-reader="1"][data-eink="true"] .nr-card .nr-card-load i { animation: none; width: 100%; }

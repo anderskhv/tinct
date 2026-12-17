@@ -44,7 +44,9 @@ export class ScrollBar {
   private pendingStart = -Infinity
   private flippedAt = -Infinity
 
-  constructor(state: ScrollBarState = 'quiet') { this.state = state; this.from = this.to = TARGET[state] }
+  /** `backZone`: scrolling up brings the bar back only within this many px of the scroll's top (Anders, 17 Dec 2026: the
+   *  bar "shouldn't follow you", it is only at the top). Infinity keeps the reference's "any upward movement". */
+  constructor(state: ScrollBarState = 'quiet', private readonly backZone = Infinity) { this.state = state; this.from = this.to = TARGET[state] }
 
   /** The bar at time t: opacity of "← Title · Chapter", of the controls, and the rise (px). Rounded as the reference. */
   private k(t: number): number { return this.start === -Infinity ? 1 : E.inOut(seg(t, this.start, this.start + SCROLL_BAR_MS)) }
@@ -89,7 +91,7 @@ export class ScrollBar {
     this.last = top; this.lastT = t
     if (t - this.flippedAt <= SCROLL_FLIP_MS) return false
     if (this.travelled >= SCROLL_AWAY_PX && this.state !== 'away') return this.go('away', t, this.runStart + SCROLL_BAR_DELAY_MS)
-    if (this.travelled <= -SCROLL_BACK_PX && this.state !== 'full') return this.go('full', t, this.runStart + SCROLL_BAR_DELAY_MS)
+    if (this.travelled <= -SCROLL_BACK_PX && this.state !== 'full' && top <= this.backZone) return this.go('full', t, this.runStart + SCROLL_BAR_DELAY_MS)
     return false
   }
 

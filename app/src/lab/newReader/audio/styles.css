@@ -453,21 +453,24 @@
    Every other settings sheet took the --nr-menu-* tokens at the owner ruling of 10 Dec 2026 (panels/styles.css, "Settings
    panels"); this card kept its first sizes (a 22px title, 20px sides, 46px rows, 16px sections). It now has the same head,
    side padding, 44px tap rows and 12/11px type as Appearance, Advanced and Font. */
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-settings { font-size: var(--nr-menu-type); }
+[data-new-reader="1"] .nr-audio-settings { font-size: var(--nr-menu-type); }
+[data-new-reader="1"] .nr-audio-head { box-sizing: border-box; min-height: var(--nr-menu-head); padding: 8px var(--nr-menu-pad-x); gap: 8px; }
 [data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-head { box-sizing: border-box; min-height: var(--nr-menu-head); padding: 4px var(--nr-menu-pad-x) 8px; gap: 8px; }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-title { font: 500 var(--nr-type-panel-title-size)/var(--nr-type-panel-title-line) var(--nr-font-book); }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-settings .nr-audio-back,
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-settings .nr-audio-close { font-size: 15px; }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-body { padding: 0 var(--nr-menu-pad-x) 12px; }
+[data-new-reader="1"] .nr-audio-title { font: 500 var(--nr-type-panel-title-size)/var(--nr-type-panel-title-line) var(--nr-font-book); }
+[data-new-reader="1"] .nr-audio-settings .nr-audio-back,
+[data-new-reader="1"] .nr-audio-settings .nr-audio-close { font-size: 15px; }
+[data-new-reader="1"] .nr-audio-body { padding: 0 var(--nr-menu-pad-x) 12px; }
+[data-new-reader="1"] .nr-audio-settings .nr-audio-row { min-height: var(--nr-menu-row); padding: 3px 0; gap: var(--nr-menu-gap); }
 [data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-settings .nr-audio-row { min-height: var(--nr-menu-row-phone); padding: 3px 0; gap: var(--nr-menu-gap); }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-settings .nr-audio-row.nr-voice-row { padding: 3px 0; }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-row-label,
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-voice-name { font-size: var(--nr-menu-type); }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-settings .nr-audio-row.is-edition .nr-audio-row-value,
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-voice-persona { font-size: var(--nr-menu-type-small); }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-section { margin: 10px 0 2px; font-size: var(--nr-menu-type-small); }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-chevron { font-size: 15px; }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-voice-tick { font-size: 14px; }
+[data-new-reader="1"] .nr-audio-settings .nr-audio-row.nr-voice-row { padding: 3px 0; }
+[data-new-reader="1"] .nr-audio-row-label,
+[data-new-reader="1"] .nr-voice-name { font-size: var(--nr-menu-type); }
+[data-new-reader="1"] .nr-audio-settings .nr-audio-row.is-edition .nr-audio-row-value,
+[data-new-reader="1"] .nr-voice-persona { font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .nr-audio-section { margin: 10px 0 2px; font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .nr-audio-chevron { font-size: 15px; }
+[data-new-reader="1"] .nr-voice-tick { font-size: 14px; }
+[data-new-reader="1"] .nr-audio-settings .nr-speed-row { min-height: var(--nr-menu-row); font-size: var(--nr-menu-type); }
 [data-new-reader="1"] .nr-panel.is-phone-sheet .nr-speed-row { min-height: var(--nr-menu-row-phone); font-size: var(--nr-menu-type); }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-speed-step { font-size: var(--nr-menu-type); }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-speed-step.is-on { font-size: 13px; }
+[data-new-reader="1"] .nr-audio-settings .nr-speed-step { font-size: var(--nr-menu-type); }
+[data-new-reader="1"] .nr-audio-settings .nr-speed-step.is-on { font-size: 13px; }
