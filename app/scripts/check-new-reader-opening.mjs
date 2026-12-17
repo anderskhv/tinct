@@ -22,6 +22,9 @@
  *      "make the standard desktop mode two page spread"); nothing is stored for it.
  *   1d. A late reader (proposed change to rule 15.1a, 10 Dec 2026): ready over 1.5 s after the tap, the cover still opens on the
  *      phone and the spread; ready past 4 s, the book settles in (c).
+ *   1e. A whole-book card from Book mode's title page and back: after the Primer is closed, paging back from the first
+ *      page brings the title page back live (data-nr-fly "flyleaf", its links shown and working), no place written;
+ *      with and without reduced motion (release 3 regression, 17 Dec 2026).
  *   2. A book already begun opens at its place: no opening, no title page at any moment, the saved chapter on screen.
  *   3. The switch off: the library writes no opening and the reader draws none.
  *   4. Reduced motion: a cross-fade, no cover motion.
@@ -357,6 +360,56 @@ for (const [view, delay, expect] of [['phone', 1300, 'cover'], ['desk', 1300, 'b
         JSON.stringify({ mode: trace.mode, settled: trace.settled, readyAfter }))
     }
     check(`${name}: the overlay has gone`, !(await page.evaluate(() => !!document.getElementById('nr-opening') || document.documentElement.hasAttribute('data-nr-book-opening'))))
+  } catch (error) {
+    check(`${name}: ran`, false, String(error).slice(0, 300))
+  }
+  await close()
+}
+
+// 1e. A whole-book card from Book mode's title page, then back to it (release 3 regression, 17 Dec 2026): the Primer
+//     opened from the title page and closed leaves the reader on the book's first page; paging back from there brings the
+//     title page back live, at rest (data-nr-fly "flyleaf"), its links working. In 4b's first build the flyController
+//     waited in "back" for a leaf it had dropped with the landing: the title page came back hidden and its links dead.
+//     Nothing is written as a place throughout. With and without reduced motion.
+for (const reduced of [false, true]) {
+  const name = `desk light, Primer and back${reduced ? ', reduced motion' : ''}`
+  const { page, desk, close } = await open({ view: 'desk', reduced })
+  try {
+    await page.route('**/api/**', route => route.fulfill({ status: 404, contentType: 'application/json', body: '{"error":"stubbed"}' }))
+    // The whole-book line is offered once the reader has used the selection actions (as in check-added-books-new-design).
+    await page.evaluate(() => localStorage.setItem('tinct:selection-actions-used', '1'))
+    await tapHero(page, desk)
+    const lab = () => page.evaluate(() => { const r = document.querySelector('[data-testid="lab-root"]'); return { fly: r?.dataset.nrFly ?? null, chapter: r?.getAttribute('data-chapter') ?? null } })
+    await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrFly === 'flyleaf', null, { timeout: 30000 })
+    await page.waitForTimeout(2200)
+    const primer = page.locator('[data-testid="nr-front-landing"] [data-testid="nr-title-page"] [data-testid="nr-primer-line-primer"]').first()
+    await primer.waitFor({ state: 'visible', timeout: 10000 })
+    await primer.click()
+    const body = page.locator('[data-testid="lab-book-primer-body"]').first()
+    await body.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {})
+    check(`${name}: the title page's Primer link opens the Primer`, await body.isVisible().catch(() => false))
+    await page.keyboard.press('Escape')
+    await body.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {})
+    await page.waitForTimeout(600)
+    const closed = await lab()
+    check(`${name}: closing the Primer keeps the reader in chapter 1, no place written`, closed.chapter === '1' && (await placeOf(page)) === null, JSON.stringify({ ...closed, place: await placeOf(page) }))
+    await page.keyboard.press('ArrowLeft')
+    await page.waitForTimeout(2500)
+    const back = await lab()
+    const links = await page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-front-landing"] [data-testid="nr-title-page"] .nr-tp-link')].map(el => {
+      const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+      return { id: el.getAttribute('data-testid'), shown: r.width > 0 && getComputedStyle(el).visibility !== 'hidden' && Number(getComputedStyle(el).opacity) > 0.5, hit: !!hit && (hit === el || el.contains(hit)) }
+    }))
+    fs.writeFileSync(path.join(OUT, `primer-back${reduced ? '-reduced' : ''}.png`), await page.screenshot())
+    check(`${name}: paging back from the first page brings the title page back at rest (data-nr-fly "flyleaf")`, back.fly === 'flyleaf'
+      && await visible(page, '[data-testid="nr-front-landing"] [data-testid="nr-title-page"]'), JSON.stringify(back))
+    check(`${name}: the title page's links are shown and take the pointer`, links.length > 0 && links.every(l => l.shown && l.hit), JSON.stringify(links))
+    const gallery = page.locator('[data-testid="nr-front-landing"] [data-testid="nr-title-page"] [data-testid="nr-primer-line-characters"]').first()
+    if (await gallery.isVisible().catch(() => false)) await gallery.click({ timeout: 3000 }).catch(() => {})
+    const people = page.locator('[data-testid="lab-book-characters"]').first()
+    await people.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {})
+    check(`${name}: its Character gallery link opens the gallery`, await people.isVisible().catch(() => false))
+    check(`${name}: still no place written`, (await placeOf(page)) === null, JSON.stringify(await placeOf(page)))
   } catch (error) {
     check(`${name}: ran`, false, String(error).slice(0, 300))
   }

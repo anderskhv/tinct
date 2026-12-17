@@ -149,6 +149,9 @@ export function flyController(hooks: FlyHooks) {
     },
     /** Back from chapter 1's first page: the flyleaf turns back over the endpaper (nothing before the endpaper). */
     back(): boolean {
+      // No turned leaf to bring back (the landing went away, e.g. for a whole-book card, and its pictures with it): the
+      // title page comes back at rest, live, as after the opening (release 3: it stayed hidden in 'back', the links dead).
+      if (!op && (stage === null || !s?.landing)) { show('flyleaf'); h.land(); return true }
       if (stage === 'first' || !s?.landing) { show('back'); h.land() }
       return true
     },
