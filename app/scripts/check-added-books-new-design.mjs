@@ -200,25 +200,26 @@ for (const book of BOOKS) for (const surface of ['spread', 'phone']) for (const 
       const opening = await body.textContent().catch(() => '')
       check(`${tag}: the Primer is the reviewed one`, opening.includes(primer.opening.slice(0, 60)))
       await page.screenshot({ path: path.join(OUT, `${book.kind}-${surface}-${which}-primer.png`) })
-      await page.keyboard.press('Escape')
-      await body.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {})
-      await page.waitForTimeout(400)
-      const gallery = page.locator('[data-testid="nr-title-page"] [data-testid="nr-primer-line-characters"]').first()
-      if (!await gallery.isVisible().catch(() => false)) {
-        // Escape put the reader on the book's first page: back to its title page.
-        await page.keyboard.press('ArrowLeft').catch(() => {})
-        await gallery.waitFor({ state: 'visible', timeout: 8000 }).catch(() => {})
-      }
+      // The Character gallery from a fresh opening of the same book (a new tab: its own session, so the library's
+      // first-opening hand-off again): closing the Primer leaves the title page (on the spread, Book mode lands on the
+      // book's first page), so the gallery is reached the way a reader first meets it.
+      const galleryPage = await context.newPage()
+      galleryPage.on('pageerror', error => errors.push(error.message))
+      await galleryPage.goto(`${BASE}/reader?sharedReader=1&layout=${desk ? 'desktop&view=two-page' : 'phone'}`, { waitUntil: 'domcontentloaded' })
+      const galleryTitle = galleryPage.locator('[data-testid="nr-title-page"]').filter({ has: galleryPage.locator('[data-testid="nr-title-title"]') }).first()
+      await galleryTitle.waitFor({ state: 'visible', timeout: 45000 }).catch(() => {})
+      const gallery = galleryTitle.locator('[data-testid="nr-primer-line-characters"]').first()
+      await gallery.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {})
       const galleryShown = await gallery.isVisible().catch(() => false)
       check(`${tag}: the whole-book line offers the Character gallery`, galleryShown)
       if (galleryShown) {
         await gallery.click()
-        const people = page.locator('[data-testid="lab-book-characters"] li')
+        const people = galleryPage.locator('[data-testid="lab-book-characters"] li')
         await people.first().waitFor({ state: 'visible', timeout: 15000 }).catch(() => {})
         await page.waitForTimeout(300)
         const names = await people.evaluateAll(items => items.map(item => item.querySelector('strong')?.textContent?.trim()))
         check(`${tag}: the Character gallery lists its People (${wanted.length})`, wanted.length > 0 && JSON.stringify(names) === JSON.stringify(wanted), JSON.stringify(names))
-        await page.screenshot({ path: path.join(OUT, `${book.kind}-${surface}-${which}-characters.png`) })
+        await galleryPage.screenshot({ path: path.join(OUT, `${book.kind}-${surface}-${which}-characters.png`) })
       }
     }
     const outside = apiCalls.filter(p => p !== `/api/public-books/${book.id}` && /chat|assistant|chapter-notes|primer|summary|catch-up|narration\/ensure|voice-session|explain/.test(p))
