@@ -220,7 +220,30 @@ for (const [width, height] of [[844, 390], [659, 393]]) {
   await page.evaluate(() => {
     window.__flips = 0
     const header = document.querySelector('[data-testid="nr-header"]')
-    new MutationObserver(() => { window.__flips += 1 }).observe(header, { attributes: true, attributeFilter: ['data-quiet'] })
+    // What the page said at each change of the bar, for the failure line only: what is counted is as it was. On CI the
+    // jitter flipped the bar twice (17 Dec 2026) where no local run does; the line now says what moved it: the scroll
+    // step before the change, Scroll mode's bar, a panel or card open, focus, what lay under the pointer.
+    window.__flipLog = []
+    const root = document.querySelector('[data-testid="lab-root"]')
+    const t0 = performance.now()
+    let wheelAt = -Infinity, top = null, step = null
+    window.addEventListener('wheel', () => { wheelAt = performance.now() }, { capture: true, passive: true })
+    document.addEventListener('scroll', event => {
+      const scroller = event.target
+      if (!(scroller instanceof HTMLElement) || !scroller.matches('[data-testid="continuous-reader"]')) return
+      if (top != null) step = Math.round((scroller.scrollTop - top) * 10) / 10
+      top = scroller.scrollTop
+    }, { capture: true, passive: true })
+    new MutationObserver(() => {
+      window.__flips += 1
+      const under = document.elementFromPoint(720, 500)
+      window.__flipLog.push({
+        t: Math.round(performance.now() - t0), quiet: header.getAttribute('data-quiet'), top: top == null ? null : Math.round(top), lastStep: step, sinceWheel: Math.round(performance.now() - wheelAt),
+        scrollBar: root?.getAttribute('data-nr-scroll-bar') ?? null, scroll: root?.getAttribute('data-nr-scroll') ?? null, unrolling: !!root?.hasAttribute('data-nr-scroll-open'), ready: root?.getAttribute('data-reader-ready') ?? null,
+        panel: document.querySelector('[data-testid="nr-panel"]')?.getAttribute('data-panel') ?? null, card: document.querySelector('[data-testid="nr-card"]')?.getAttribute('data-kind') ?? null,
+        focus: document.activeElement?.getAttribute?.('data-testid') ?? document.activeElement?.tagName ?? null, under: under?.closest('[data-testid]')?.getAttribute('data-testid') ?? under?.tagName ?? null,
+      })
+    }).observe(header, { attributes: true, attributeFilter: ['data-quiet'] })
   })
   const flips = () => page.evaluate(() => window.__flips)
   for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 14); await page.waitForTimeout(30) }
@@ -231,7 +254,7 @@ for (const [width, height] of [[844, 390], [659, 393]]) {
   for (let i = 0; i < 30; i++) { for (const dy of [22, 20, 18, -3, -4, -4, 20, 22, -3]) { await page.mouse.wheel(0, dy); await page.waitForTimeout(24) } await page.waitForTimeout(80) }
   await page.waitForTimeout(600)
   const noisy = (await flips()) - base
-  check('E6 a trackpad\'s jitter while reading does not flicker the bar', noisy === 0 && await state() === 'true', `${noisy} changes, state ${await state()}`)
+  check('E6 a trackpad\'s jitter while reading does not flicker the bar', noisy === 0 && await state() === 'true', `${noisy} changes, state ${await state()}${noisy ? ' ' + JSON.stringify((await page.evaluate(() => window.__flipLog)).slice(base)) : ''}`)
   for (let i = 0; i < 10; i++) { await page.mouse.wheel(0, -12); await page.waitForTimeout(40) }
   await page.waitForTimeout(700)
   check('E6 a clear upward scroll brings the bar back', await state() === 'false', String(await state()))
