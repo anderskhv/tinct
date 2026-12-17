@@ -13,6 +13,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerContext, readerReady, serveDist } from './lib/newReaderDist.mjs'
+import { frames, until } from './lib/waits.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const dist = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist'))
@@ -33,6 +34,11 @@ const LAYOUTS = [
   { name: 'phone', phone: true, query: 'layout=phone' },
 ]
 const stored = page => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('tinct-lab-highlights') || '[]') } catch { return [] } })
+const drawnMarks = page => page.locator('[data-testid="nr-mark"]').count()
+// What is stored and what is drawn, read together: a wait on both ends when the page shows what the store holds.
+const storedAndDrawn = async page => ({ marks: await stored(page), drawn: await drawnMarks(page) })
+// A note card closed: gone from the page, and two frames on, so what closing it wrote is in the store.
+const noteCardGone = async page => { await until('the note card to close', () => page.locator('[data-testid="nr-card"][data-kind="note"]').count(), count => count === 0); await frames(page, 2) }
 
 /** Select words of the first visible paragraph of the book text: a mouse drag on desktop, the system's selection on the phone. */
 async function select(page, phone, first = 4, last = 9) {
@@ -76,8 +82,7 @@ for (const layout of LAYOUTS) {
   if (layout.phone) ok('phone: a new selection\'s bar is one row, no colours', await page.locator('[data-testid="nr-selection-bar"] [data-testid^="nr-selection-color-"]').count() === 0
     && await page.locator('[data-testid="nr-selection-bar"] .nr-sel-row').count() === 1)
   await page.click('[data-testid="nr-selection-highlight"]')
-  await page.waitForTimeout(400)
-  let marks = await stored(page)
+  let marks = (await until(`${layout.name}: the highlight to be stored and its mark drawn`, () => storedAndDrawn(page), got => got.marks.length === 1 && got.drawn === 1)).marks
   ok(`${layout.name}: the highlight is stored in production's format`, marks.length === 1 && typeof marks[0].color === 'string' && Number.isInteger(marks[0].fromWord) && !('noteOnly' in marks[0]), marks)
   ok(`${layout.name}: the mark is drawn and named`, await page.locator('[data-testid="nr-mark"]').count() === 1)
   await page.keyboard.press('Escape')
@@ -85,7 +90,7 @@ for (const layout of LAYOUTS) {
 
   await page.reload({ waitUntil: 'domcontentloaded' })
   await markingReady(page)
-  await page.waitForTimeout(1500)
+  await until(`${layout.name}: the saved highlight to be drawn after a reload`, () => drawnMarks(page), count => count === 1)
   ok(`${layout.name}: the highlight survives a reload`, await page.locator('[data-testid="nr-mark"]').count() === 1)
 
   await page.locator('[data-testid="nr-mark"]').first().click()
@@ -93,12 +98,13 @@ for (const layout of LAYOUTS) {
   ok(`${layout.name}: a click on the highlight opens its bar with Remove`, bar)
   if (bar) {
     await page.click('[data-testid="nr-selection-remove"]')
-    await page.waitForTimeout(300)
+    // "At once": well inside the undo line's own time (3 s here, where the fixed wait gave it 300 ms).
+    await until(`${layout.name}: Remove to take the highlight out of the store and off the page`, () => storedAndDrawn(page), got => got.marks.length === 0 && got.drawn === 0, { timeout: 3000 })
     ok(`${layout.name}: Remove takes it away at once`, (await stored(page)).length === 0 && await page.locator('[data-testid="nr-mark"]').count() === 0)
     const line = await page.locator('[data-testid="nr-notice"][data-notice="removed"]').innerText().catch(() => '')
     ok(`${layout.name}: "highlight removed · Undo" shows`, line.replace(/\s+/g, ' ').trim() === 'highlight removed · Undo', line)
     await page.click('[data-testid="nr-notice-action"]').catch(() => {})
-    await page.waitForTimeout(400)
+    await until(`${layout.name}: Undo to bring the highlight back`, () => stored(page), marks => marks.length === 1)
     ok(`${layout.name}: undo brings it back`, (await stored(page)).length === 1)
   }
 
@@ -112,8 +118,7 @@ for (const layout of LAYOUTS) {
     await page.keyboard.type('Needles point north')
     await page.waitForTimeout(300)
     await page.click('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-close"]')
-    await page.waitForTimeout(500)
-    marks = await stored(page)
+    marks = (await until('spread: the note to be saved and numbered', async () => ({ marks: await stored(page), numbers: await page.locator('[data-testid="nr-margin-number"][data-kind="note"]').count() }), got => got.marks.some(mark => mark.note === 'Needles point north') && got.numbers >= 1)).marks
     ok('spread: the note is saved as production saves it', marks.some(mark => mark.note === 'Needles point north'), marks.map(mark => mark.note))
     ok('spread: the note has its gold number', await page.locator('[data-testid="nr-margin-number"][data-kind="note"]').count() >= 1)
 
@@ -124,8 +129,8 @@ for (const layout of LAYOUTS) {
     const opened = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
     await page.click('[data-testid="nr-card-input"]'); await page.keyboard.press('Control+A'); await page.keyboard.press('Backspace')
     await page.waitForTimeout(300)
-    await page.click('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-close"]'); await page.waitForTimeout(500)
-    marks = await stored(page)
+    await page.click('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-close"]')
+    marks = await until('spread: the emptied note to be saved without its text', () => stored(page), marks => marks.length === before && marks.every(mark => !mark.note?.trim()))
     ok('spread: a note emptied and closed leaves its highlight', opened && marks.length === before && marks.every(mark => !mark.note?.trim()), marks.map(mark => ({ id: mark.id, note: mark.note })))
     // 2: the pencil on a saved highlight, then Escape.
     await page.mouse.click(5, 300)
@@ -133,9 +138,10 @@ for (const layout of LAYOUTS) {
     const pencil = await page.waitForSelector('[data-testid="nr-selection-note"]', { timeout: 5000 }).then(() => true, () => false)
     if (pencil) await page.click('[data-testid="nr-selection-note"]')
     await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).catch(() => {})
-    await page.keyboard.press('Escape'); await page.waitForTimeout(500)
+    await page.keyboard.press('Escape'); await noteCardGone(page)
     ok('spread: the pencil on a saved highlight, closed empty, leaves the highlight', pencil && (await stored(page)).length === before, (await stored(page)).length)
-    await page.reload({ waitUntil: 'domcontentloaded' }); await markingReady(page); await page.waitForTimeout(1500)
+    await page.reload({ waitUntil: 'domcontentloaded' }); await markingReady(page)
+    await until('spread: the saved highlights to be drawn after a reload', () => storedAndDrawn(page), got => got.marks.length === before && got.drawn === before)
     ok('spread: and it is still there after a reload', (await stored(page)).length === before && await page.locator('[data-testid="nr-mark"]').count() === before)
 
     // The undo line brings back what it removed, even after another change (R-111).
@@ -151,8 +157,7 @@ for (const layout of LAYOUTS) {
     // The new highlight's bar is still open; Escape closes it (a click outside would only close it).
     await page.keyboard.press('Escape'); await page.waitForTimeout(200)
     await page.click('[data-testid="nr-notice-action"]').catch(() => {})
-    await page.waitForTimeout(400)
-    marks = await stored(page)
+    marks = await until('spread: Undo to bring back the removed highlight beside the new one', () => stored(page), marks => marks.length === before + 1)
     // Restored marks may come back under a new id (useLabHighlights restore, after a tombstone): compare the words.
     ok('spread: undo brings back the removed highlight after another highlight was made', other && marks.length === before + 1 && (!removedWords || marks.some(mark => `${mark.paragraphIndex}:${mark.fromWord}:${mark.toWord}` === removedWords)), marks.map(mark => mark.id))
   }
@@ -184,15 +189,15 @@ for (const layout of LAYOUTS) {
   await page.keyboard.type('A note of my own')
   await page.waitForTimeout(400)
   await page.click('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-close"]').catch(() => {})
-  await page.waitForTimeout(800)
-  const marks = await stored(page)
+  const marks = await until(`${layout.name}: the new note to be saved`, () => stored(page), marks => marks.length === 1 && marks[0].note === 'A note of my own')
   const note = marks.find(mark => mark.note === 'A note of my own')
   ok(`${layout.name}: the new note is saved as production saves it`, !!note && marks.length === 1, marks.map(mark => ({ note: mark.note, color: mark.color })))
-  const drawn = note ? await noteDrawing(page, note.id) : null
+  // "At once": the underline is there with the saved note (3 s, where the fixed wait before the read gave both 800 ms).
+  const drawn = note ? await until(`${layout.name}: the new note's underline to be drawn`, () => noteDrawing(page, note.id), drawing => drawing.underline > 0, { timeout: 3000 }) : null
   ok(`${layout.name}: the new note is drawn with its underline at once, not the marker`, !!drawn && drawn.underline > 0 && drawn.stroke === 0, drawn)
   ok(`${layout.name}: (nothing resized the window)`, JSON.stringify(page.viewportSize()) === JSON.stringify(viewport))
-  await page.reload({ waitUntil: 'domcontentloaded' }); await markingReady(page); await page.waitForTimeout(1500)
-  const reloaded = note ? await noteDrawing(page, note.id) : null
+  await page.reload({ waitUntil: 'domcontentloaded' }); await markingReady(page)
+  const reloaded = note ? await until(`${layout.name}: the note's underline to be drawn after a reload`, () => noteDrawing(page, note.id), drawing => drawing.underline > 0) : null
   ok(`${layout.name}: after a reload the note is still drawn with its underline`, !!reloaded && reloaded.underline > 0 && reloaded.stroke === 0, reloaded)
   ok(`${layout.name}: no page error (new note)`, errors.length === 0, errors)
   await context.close()
@@ -238,8 +243,8 @@ for (const layout of LAYOUTS) {
   const cards = () => page.locator('[data-testid="nr-card"]').count()
   const x = (geo.text.right + geo.pages.right.right) / 2
   const before = await placeOf()
-  await page.mouse.move(x, geo.y + 2, { steps: 4 }); await page.waitForTimeout(250)
-  const shown = await hint()
+  await page.mouse.move(x, geo.y + 2, { steps: 4 })
+  const shown = await until('spread margin: the pencil to show beside the hovered line', hint, Boolean)
   ok('spread margin: hovering the outer margin beside a line shows the pencil level with it', !!shown && shown.side === 'right' && Math.abs(shown.mid - geo.y) <= 4 && shown.left > geo.text.right && shown.left < geo.pages.right.right, { shown, y: geo.y })
   // Not a note: the inner gutter, the running head, the folio, the room by the page and the page-turn button.
   const misses = []
@@ -270,8 +275,7 @@ for (const layout of LAYOUTS) {
   await page.waitForTimeout(300)
   // The note card closes with its × (owner ruling 10 Dec 2026, #1032: one note card, no minimise).
   await page.click('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-close"]').catch(() => {})
-  await page.waitForTimeout(700)
-  let marks = await stored(page)
+  let marks = (await until('spread margin: the note to be saved and numbered', async () => ({ marks: await stored(page), numbers: await page.locator('[data-testid="nr-margin-number"][data-kind="note"]').count() }), got => got.marks.length === 1 && got.marks[0].note === 'From the margin' && got.numbers === 1)).marks
   const note = marks.find(mark => mark.note === 'From the margin')
   const paintedStrokes = await page.locator('.lab-highlight-stroke, .nr-note-underline').count()
   ok('spread margin: the note anchors on the clicked line as a highlight-free point note [owner ruling 14 Dec 2026]', !!note && marks.length === 1 && note.chapterNumber === 2
@@ -286,12 +290,12 @@ for (const layout of LAYOUTS) {
   await page.mouse.click(x + 6, geo.y + 2)
   const reopened = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
   const reopenedText = reopened ? await page.locator('[data-testid="nr-card-input"]').innerText().catch(() => '') : ''
-  await page.keyboard.press('Escape'); await page.waitForTimeout(400)
+  await page.keyboard.press('Escape'); await noteCardGone(page)
   ok('spread margin: beside a numbered line there is no pencil and a click opens that note', !hintOnNumbered && reopened && reopenedText.includes('From the margin') && (await stored(page)).length === 1, { hintOnNumbered, reopenedText })
   // The number itself keeps opening its note.
   await page.locator('[data-testid="nr-margin-number"][data-kind="note"]').first().click()
   const byNumber = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
-  await page.keyboard.press('Escape'); await page.waitForTimeout(400)
+  await page.keyboard.press('Escape'); await noteCardGone(page)
   ok('spread margin: the number still opens its note', byNumber && (await stored(page)).length === 1)
   // A note started in the margin and closed empty leaves nothing (the pencil's `created` rule).
   const other = await page.evaluate(({ y }) => {
@@ -302,11 +306,11 @@ for (const layout of LAYOUTS) {
   }, { y: geo.y })
   if (other) {
     const lx = (geo.pages.left.left + other.left) / 2
-    await page.mouse.move(lx, other.y, { steps: 2 }); await page.waitForTimeout(150)
-    const leftHint = await hint()
+    await page.mouse.move(lx, other.y, { steps: 2 })
+    const leftHint = await until('spread margin: the pencil to show beside the left page\'s line', hint, Boolean)
     await page.mouse.click(lx, other.y)
     const opened = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
-    await page.keyboard.press('Escape'); await page.waitForTimeout(500)
+    await page.keyboard.press('Escape'); await noteCardGone(page)
     ok('spread margin: the left page\'s outer margin works too, and a note closed empty leaves nothing', leftHint?.side === 'left' && opened && (await stored(page)).length === 1, { leftHint, opened, marks: (await stored(page)).length })
   }
   const writes = await page.evaluate(() => window.__qaPlaceWrites)
@@ -318,7 +322,8 @@ for (const layout of LAYOUTS) {
     ok('spread margin: the page-turn button starts no note', await cards() === 0 && (await stored(page)).length === 1)
     await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(900)
   }
-  await page.reload({ waitUntil: 'domcontentloaded' }); await markingReady(page); await page.waitForTimeout(1500)
+  await page.reload({ waitUntil: 'domcontentloaded' }); await markingReady(page)
+  await until('spread margin: the saved note and its number to be drawn after a reload', async () => ({ marks: (await stored(page)).length, numbers: (await numberAt()).length }), got => got.marks === 1 && got.numbers >= 1)
   marks = await stored(page)
   numbers = await numberAt()
   ok('spread margin: after a reload the note and its number are still there', marks.length === 1 && marks[0].note === 'From the margin' && numbers.length >= 1, { marks: marks.length, numbers })
@@ -366,8 +371,7 @@ for (const layout of LAYOUTS) {
   await page.waitForTimeout(300)
   // The note card closes with its × (owner ruling 10 Dec 2026, #1032: one note card, no minimise).
   await page.click('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-close"]').catch(() => {})
-  await page.waitForTimeout(800)
-  let marks = await stored(page)
+  let marks = (await until('margin reader: the note to be saved and numbered in the notes column', async () => ({ marks: await stored(page), numbered: await page.locator('[data-testid="nr-margin-note"][data-kind="note"]').count() }), got => got.marks.length === 1 && got.marks[0].note === 'Margin reader note' && got.numbered === 1)).marks
   const note = marks.find(mark => mark.note === 'Margin reader note')
   const paintedStrokes = await page.locator('.lab-highlight-stroke, .nr-note-underline').count()
   ok('margin reader: the note anchors on the clicked line as a highlight-free point note [owner ruling 14 Dec 2026]', !!note && marks.length === 1 && note.chapterNumber === 2
@@ -377,11 +381,12 @@ for (const layout of LAYOUTS) {
   // A blank-margin note closed empty leaves nothing.
   await page.mouse.click(geo.x, geo.y + 120)
   const second = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
-  await page.keyboard.press('Escape'); await page.waitForTimeout(500)
+  await page.keyboard.press('Escape'); await noteCardGone(page)
   ok('margin reader: a blank-margin note closed empty leaves nothing', second && (await stored(page)).length === 1, (await stored(page)).length)
   const writes = await page.evaluate(() => window.__qaPlaceWrites)
   ok('margin reader: no reading place is written and the place is unchanged', writes === 0 && await placeOf() === before, { writes, before, after: await placeOf() })
-  await page.reload({ waitUntil: 'domcontentloaded' }); await markingReady(page); await page.waitForTimeout(1500)
+  await page.reload({ waitUntil: 'domcontentloaded' }); await markingReady(page)
+  await until('margin reader: the saved note to be drawn, numbered, after a reload', async () => ({ marks: (await stored(page)).length, numbered: await page.locator('[data-testid="nr-margin-note"][data-kind="note"]').count() }), got => got.marks === 1 && got.numbered === 1)
   marks = await stored(page)
   ok('margin reader: after a reload the note is still there, numbered', marks.length === 1 && marks[0].note === 'Margin reader note'
     && await page.locator('[data-testid="nr-margin-note"][data-kind="note"]').count() === 1)

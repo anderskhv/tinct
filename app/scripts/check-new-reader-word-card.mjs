@@ -22,6 +22,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerContext, readerReady, REMOTE_ORIGIN, serveDist } from './lib/newReaderDist.mjs'
+import { steadyBox, until } from './lib/waits.mjs'
 
 if (REMOTE_ORIGIN) { console.error('This check runs on a local build only (it answers the AI route itself).'); process.exit(2) }
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -74,7 +75,8 @@ async function openExplain(page, phone) {
   await page.waitForTimeout(500)
   await page.click('[data-testid="nr-selection-explain"]')
   await page.waitForFunction(() => [...document.querySelectorAll('[data-testid="nr-card"][data-kind="explain"]')].some(el => el.textContent.includes('malicious')), null, { timeout: 15000 })
-  await page.waitForTimeout(900)
+  // The card is read where it comes to rest (its opening motion over), not after a time.
+  await steadyBox(page, '[data-testid="nr-card"][data-kind="explain"]')
 }
 
 async function openDefine(page, phone) {
@@ -120,6 +122,8 @@ for (const phone of [false, true]) for (const view of phone ? ['margin'] : ['mar
   await openExplain(page, phone)
   const explain = await read(page, 'explain')
   if (OUT) await page.screenshot({ path: path.join(OUT, `${phone ? 'phone' : 'desktop-' + view}-${theme}-explain.png`) })
+  // A reader's pause, not a wait for the page: the first click soon after an action only dismisses (one-shot O2), so the
+  // click that opens Define must come a moment after the Escape. The time is the input.
   await page.keyboard.press('Escape'); await page.waitForTimeout(700)
   await openDefine(page, phone)
   const define = await read(page, 'define')
@@ -138,7 +142,7 @@ for (const phone of [false, true]) for (const view of phone ? ['margin'] : ['mar
   }
   // The card closes as Explain does: the × on the desktop; Escape (and the scrim) on the phone.
   if (phone) await page.keyboard.press('Escape'); else await page.click('[data-testid="nr-card"][data-kind="define"] [data-testid="nr-card-close"]')
-  await page.waitForTimeout(700)
+  await until(`${name}: the Define card to close`, () => read(page, 'define'), card => card === null)
   ok(`${name}: the card closes`, (await read(page, 'define')) === null)
   ok(`${name}: no page error`, errors.length === 0, errors)
   await context.close()

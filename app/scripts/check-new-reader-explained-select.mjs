@@ -26,6 +26,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerReady, REMOTE_ORIGIN, serveDist } from './lib/newReaderDist.mjs'
+import { until } from './lib/waits.mjs'
 
 if (REMOTE_ORIGIN) { console.error('This check runs on a local build only (it answers the AI route itself).'); process.exit(2) }
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -226,8 +227,7 @@ for (const c of CASES) {
       return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null
     }, { a, b })
     if (middle) await page.mouse.click(middle.x, middle.y)
-    await page.waitForTimeout(900)
-    const cards = await visibleCards(page)
+    const cards = await until(`${c.name}: the explanation to open again on a tap of its passage`, () => visibleCards(page), cards => cards.includes('explain'))
     ok(`${c.name}: tapping the explained passage opens its explanation again`, cards.includes('explain'), cards)
     await page.locator('[data-testid="nr-card-close"]:visible').first().click().catch(() => page.keyboard.press('Escape'))
     await page.waitForTimeout(800)
@@ -253,21 +253,20 @@ for (const c of CASES) {
   const reachable = await highlighter.count() > 0
   ok(`${c.name}: a highlight colour is one tap away in the bar`, reachable)
   if (reachable) await highlighter.click()
-  await page.waitForTimeout(900)
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('tinct-lab-highlights') || '[]'))
-  const mark = saved.find(m => m.paragraphIndex === a.p && m.fromWord <= a.w && (m.endParagraphIndex > b.p || (m.endParagraphIndex === b.p && m.toWord > b.w)))
+  const over = m => m.paragraphIndex === a.p && m.fromWord <= a.w && (m.endParagraphIndex > b.p || (m.endParagraphIndex === b.p && m.toWord > b.w))
+  const saved = await until(`${c.name}: the tap to save a highlight over the explained words`, () => page.evaluate(() => JSON.parse(localStorage.getItem('tinct-lab-highlights') || '[]')), saved => saved.some(over))
+  const mark = saved.find(over)
   ok(`${c.name}: that tap saves a highlight over the explained words`, !!mark, saved.map(m => `${m.paragraphIndex}:${m.fromWord}-${m.endParagraphIndex}:${m.toWord}`))
   await clear(page, c.phone)
   // The stroke is painted after the save settles. Over the highlight the underline is judged on the page's elements
   // (every word and space carries it, the first word's AI mark too): the marker's grain and its tip, denser where it
   // lands, vary the band's pixels too much for the space-against-word comparison used for the selection.
-  await page.waitForTimeout(1200)
-  const line = await underline(page, a, b)
-  const both = await page.evaluate(id => ({
+  const both = await until(`${c.name}: the highlight's mark and stroke and the explained passage's mark to be drawn`, () => page.evaluate(id => ({
     highlight: !!document.querySelector(`[data-testid="nr-text"] [data-testid="nr-mark"][data-kind="highlight"][data-anchor-id="${id}"]`),
     stroke: document.querySelectorAll(`[data-testid="nr-text"] .lab-highlight-stroke[data-highlight-id="${id}"]`).length,
     ai: !!document.querySelector('[data-testid="nr-text"] [data-testid="nr-mark"][data-kind="ai"]'),
-  }), mark?.id ?? '')
+  }), mark?.id ?? ''), both => both.highlight && both.stroke > 0 && both.ai)
+  const line = await underline(page, a, b)
   ok(`${c.name}: both marks render: the highlight (its mark and stroke) and the explained passage's mark`, both.highlight && both.stroke > 0 && both.ai, both)
   ok(`${c.name}: the explained passage's underline stays whole over the highlight`, line.bare.length === 0 && line.firstOk, { bare: line.bare, firstOk: line.firstOk })
   const past = await strokesHug(page)

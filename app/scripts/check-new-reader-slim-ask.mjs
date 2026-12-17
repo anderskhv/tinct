@@ -22,6 +22,7 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerContext, readerReady, REMOTE_ORIGIN, serveDist } from './lib/newReaderDist.mjs'
+import { steadyBox, until } from './lib/waits.mjs'
 
 if (REMOTE_ORIGIN) { console.error('This check runs on a local build only (it answers the AI route itself).'); process.exit(2) }
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -92,7 +93,9 @@ for (const layout of LAYOUTS) {
   const selected = await painted(page)
   if (shots) await page.screenshot({ path: path.join(shots, `${tag}-1-bar.png`) })
   await page.keyboard.press('W')
-  await page.waitForTimeout(400)
+  // The slim field has the caret and stands still (it takes the bar's place with a short motion): then it is measured.
+  await until(`${layout.name}: the slim Ask field to take the caret`, () => page.evaluate(() => !!document.activeElement?.closest?.('[data-testid="nr-slim-ask"]')))
+  await steadyBox(page, '[data-testid="nr-slim-ask"]')
   const slim = await page.evaluate(() => {
     const field = document.activeElement
     const host = field?.closest?.('[data-testid="nr-slim-ask"]')?.closest('[data-testid="nr-selection-bar"]') ?? field?.closest?.('[data-testid="nr-card"]') ?? null
@@ -123,11 +126,10 @@ for (const layout of LAYOUTS) {
 
   // 2. Escape: back to the selection and its bar.
   await page.keyboard.press('Escape')
-  await page.waitForTimeout(300)
-  const escaped = await page.evaluate(() => ({
+  const escaped = await until(`${layout.name}: Escape to put the selection's bar back in the slim field's place`, () => page.evaluate(() => ({
     slim: !!document.querySelector('[data-testid="nr-slim-ask"]'),
     bar: !!document.querySelector('[data-testid="nr-selection-bar"] [data-testid="nr-selection-ask"]'),
-  }))
+  })), escaped => !escaped.slim && escaped.bar)
   ok(`${layout.name}: Escape returns to the selection's bar`, !escaped.slim && escaped.bar && await painted(page) === selected, escaped)
 
   // 3. A press outside with the field emptied: back to the bar too.
@@ -136,11 +138,10 @@ for (const layout of LAYOUTS) {
   await page.keyboard.press('Backspace')
   const reopened = await page.evaluate(() => document.activeElement?.closest?.('[data-testid="nr-slim-ask"]') ? document.activeElement.value : null)
   await page.mouse.click(8, 450)
-  await page.waitForTimeout(350)
-  const clicked = await page.evaluate(() => ({
+  const clicked = await until(`${layout.name}: a press outside the emptied field to put the bar back`, () => page.evaluate(() => ({
     slim: !!document.querySelector('[data-testid="nr-slim-ask"]'),
     bar: !!document.querySelector('[data-testid="nr-selection-bar"] [data-testid="nr-selection-ask"]'),
-  }))
+  })), clicked => !clicked.slim && clicked.bar)
   ok(`${layout.name}: a press outside with the field empty returns to the bar`, reopened === '' && !clicked.slim && clicked.bar && await painted(page) === selected, { reopened, ...clicked })
 
   // 4. Type a question and send: the request carries the selection; the card shows question and answer, no quote.

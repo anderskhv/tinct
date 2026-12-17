@@ -22,6 +22,7 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerContext, readerReady, REMOTE_ORIGIN, serveDist } from './lib/newReaderDist.mjs'
+import { steadyBox, until } from './lib/waits.mjs'
 
 if (REMOTE_ORIGIN) { console.error('This check runs on a local build only.'); process.exit(2) }
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -103,6 +104,13 @@ const expectOnce = async (page, label) => {
   ok(`${label}: the bulleted line shows its bullet`, got.bullets?.length === 1 && got.bullets[0] === '"•"', got.bullets)
 }
 
+/** The open note card shows the note, alone, and stands still (its opening motion over): then it is judged. */
+const noteShown = async page => {
+  await until('one note card to be open, showing the note', () => painted(page), got => got.cards === 1 && got.card && (got.input ?? '').includes(NOTE))
+  await steadyBox(page, '[data-testid="nr-card"][data-kind="note"]')
+}
+const noteGone = page => until('the note card to close', () => noteCards(page), count => count === 0)
+
 /** Type a note with the bullet button: the bullet opens no second card. */
 const writeWithBullet = async (page, label) => {
   await page.waitForTimeout(400)
@@ -110,7 +118,7 @@ const writeWithBullet = async (page, label) => {
   await page.waitForTimeout(250)
   ok(`${label}: the bullet button opens no second card`, (await noteCards(page)) === 1, await noteCards(page))
   await page.keyboard.type(NOTE)
-  await page.waitForTimeout(800)
+  await noteShown(page)
   await expectOnce(page, `${label} (writing)`)
 }
 
@@ -127,23 +135,23 @@ const pickLayout = async (page, option) => {
   await page.mouse.click(sheet + 160, 400)
   await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 })
   await writeWithBullet(page, 'margin')
-  await page.keyboard.press('Escape'); await page.waitForTimeout(600)
-  await page.click('[data-testid="nr-margin-note"]'); await page.waitForTimeout(800)
+  await page.keyboard.press('Escape'); await noteGone(page)
+  await page.click('[data-testid="nr-margin-note"]'); await noteShown(page)
   await expectOnce(page, 'margin: reopened from its line')
-  await page.keyboard.press('Escape'); await page.waitForTimeout(600)
+  await page.keyboard.press('Escape'); await noteGone(page)
   await page.reload({ waitUntil: 'domcontentloaded' }); await readerReady(page); await page.waitForTimeout(2500)
-  await page.click('[data-testid="nr-margin-note"]'); await page.waitForTimeout(800)
+  await page.click('[data-testid="nr-margin-note"]'); await noteShown(page)
   await expectOnce(page, 'margin: reopened after a reload')
-  await page.keyboard.press('Escape'); await page.waitForTimeout(600)
+  await page.keyboard.press('Escape'); await noteGone(page)
   // Anders's path: the spread first, then the margin reader. The column must ride in the scroller, under the card.
   await pickLayout(page, 'two-page')
   await pickLayout(page, 'margin')
   ok('margin after two-page → margin: the notes column rides in the scroller', await page.evaluate(() => !!document.querySelector('.continuous-reader .nr-margin-notes.is-in-scroll')))
-  await page.click('[data-testid="nr-margin-note"]'); await page.waitForTimeout(800)
+  await page.click('[data-testid="nr-margin-note"]'); await noteShown(page)
   await shot(page, 'margin-reopened.png')
   await expectOnce(page, 'margin after two-page → margin: reopened from its line')
-  await page.keyboard.press('Escape'); await page.waitForTimeout(600)
-  await page.click('[data-testid="nr-margin-note"] [data-testid="nr-margin-number"]'); await page.waitForTimeout(800)
+  await page.keyboard.press('Escape'); await noteGone(page)
+  await page.click('[data-testid="nr-margin-note"] [data-testid="nr-margin-number"]'); await noteShown(page)
   await expectOnce(page, 'margin after two-page → margin: reopened from its number')
   ok('margin: no page error', errors.length === 0, errors)
   await context.close()
@@ -161,8 +169,8 @@ const pickLayout = async (page, option) => {
   await page.mouse.click(m.left - 30, m.y)
   await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 })
   await writeWithBullet(page, 'spread')
-  await page.keyboard.press('Escape'); await page.waitForTimeout(600)
-  await page.click('[data-testid="nr-margin-number"][data-kind="note"]'); await page.waitForTimeout(800)
+  await page.keyboard.press('Escape'); await noteGone(page)
+  await page.click('[data-testid="nr-margin-number"][data-kind="note"]'); await noteShown(page)
   await shot(page, 'spread-reopened.png')
   await expectOnce(page, 'spread: reopened from its number')
   ok('spread: no page error', errors.length === 0, errors)

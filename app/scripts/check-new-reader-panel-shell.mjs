@@ -20,6 +20,7 @@ import http from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
+import { atRest } from './lib/waits.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist'))
@@ -85,7 +86,8 @@ for (const theme of ['book', 'dark']) {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       return { joins: [...shell.querySelectorAll('[data-testid="nr-panel-join"]')].map(join => { const r = join.getBoundingClientRect(); return [r.x, r.y, r.width, r.height] }), flushRight }
     }, panel)
-    await page.waitForTimeout(400)
+    // The bar takes its open colour with a transition: the picture is taken once nothing on the page is still moving.
+    await atRest(page)
     const shot = await page.screenshot()
     const colours = await page.evaluate(async ({ png, probes }) => {
       const image = new Image()

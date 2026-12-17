@@ -17,6 +17,7 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerContext, readerReady, REMOTE_ORIGIN, serveDist } from './lib/newReaderDist.mjs'
+import { steadyBox, until } from './lib/waits.mjs'
 
 if (REMOTE_ORIGIN) { console.error('This check runs on a local build only.'); process.exit(2) }
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -60,32 +61,32 @@ const noteCards = page => page.evaluate(() => [...document.querySelectorAll('[da
   const sheet = await page.evaluate(() => document.querySelector('.continuous-reader-paper').getBoundingClientRect().right)
   await page.mouse.click(sheet + 160, clickY)
   await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 })
-  await page.waitForTimeout(600)
+  await steadyBox(page, '[data-testid="nr-card"][data-kind="note"]')
   const card = await page.evaluate(() => { const r = document.querySelector('[data-testid="nr-card"][data-kind="note"]').getBoundingClientRect(); return { top: r.top, bottom: r.bottom } })
   await shot(page, 'd2-margin-after.png')
   // The box opens exactly at the click's height: its head/field starts on the clicked line.
   const labelY = await page.evaluate(() => { const r = document.querySelector('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-label"]').getBoundingClientRect(); return (r.top + r.bottom) / 2 })
   ok('D2 margin reader: the note box opens at the click height (its head label level with the click, within 4px)', Math.abs(labelY - clickY) <= 4, { clickY, labelY, top: card.top })
-  await page.keyboard.press('Escape'); await page.waitForTimeout(400)
+  await page.keyboard.press('Escape'); await until('the note card to close', () => noteCards(page), count => count === 0)
   // A click between two lines (nearer the line below): the box is where the click was, not on the line it snapped to.
   const gap = words.find((w, i) => words[i + 1] && words[i + 1].y - w.bottom > 3 && words[i + 1].p === w.p)
   const gapY = gap ? Math.round(gap.bottom + 1) : clickY + 7
   await page.mouse.click(sheet + 160, gapY)
   await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 })
-  await page.waitForTimeout(600)
+  await steadyBox(page, '[data-testid="nr-card"][data-kind="note"]')
   const gapLabel = await page.evaluate(() => { const r = document.querySelector('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-label"]').getBoundingClientRect(); return (r.top + r.bottom) / 2 })
   ok('D2 margin reader: a click between two lines opens the box at the click, not on the next line', Math.abs(gapLabel - gapY) <= 4, { gapY, gapLabel })
-  await page.keyboard.press('Escape'); await page.waitForTimeout(400)
+  await page.keyboard.press('Escape'); await until('the note card to close', () => noteCards(page), count => count === 0)
   // Near the window's foot the box is held inside the window.
   await page.mouse.click(sheet + 160, 880)
   await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 })
-  await page.waitForTimeout(600)
+  await steadyBox(page, '[data-testid="nr-card"][data-kind="note"]')
   const foot = await page.evaluate(() => { const r = document.querySelector('[data-testid="nr-card"][data-kind="note"]').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, h: innerHeight } })
   ok('D2 margin reader: a click near the foot keeps the box inside the window', foot.bottom <= foot.h && foot.top >= 0, foot)
-  await page.keyboard.press('Escape'); await page.waitForTimeout(400)
+  await page.keyboard.press('Escape'); await until('the note card to close', () => noteCards(page), count => count === 0)
   await page.mouse.click(sheet + 160, clickY)
   await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 })
-  await page.waitForTimeout(600)
+  await steadyBox(page, '[data-testid="nr-card"][data-kind="note"]')
 
   // D3: type, press the bullet control, type.
   await page.keyboard.type('first line')
@@ -95,16 +96,14 @@ const noteCards = page => page.evaluate(() => [...document.querySelectorAll('[da
   await page.keyboard.type('a bullet item')
   // The keyboard: Mod+Shift+8 toggles the same bullet (off, then on again).
   await page.keyboard.press('Control+Shift+8'); await page.keyboard.press('Control+Shift+8')
-  await page.waitForTimeout(300)
-  const body = await page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-card-input"] > div')].map(d => ({ depth: d.dataset.depth, text: d.textContent })))
+  const body = await until('D3 the line with the caret to be a bullet again', () => page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-card-input"] > div')].map(d => ({ depth: d.dataset.depth, text: d.textContent }))), body => body.some(d => d.depth !== '-1'))
   ok('D3 the line with the caret became a bullet in the same note', body.some(d => d.depth !== '-1' && d.text.includes('a bullet item')) || body.some(d => d.depth !== '-1'), body)
   await shot(page, 'd3-bullet-after.png')
-  await page.waitForTimeout(800)
-  const saved = (await marks(page)).map(m => m.note)
+  const saved = await until('D3 the bullet to be saved in the note', async () => (await marks(page)).map(m => m.note), saved => saved.some(n => /^\s*[-*•]/m.test(n || '')))
   ok('D3 the bullet is saved in the note', saved.some(n => /^\s*[-*•]/m.test(n || '')), saved)
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await readerReady(page); await page.waitForTimeout(2500)
-  const after = await marks(page)
+  await readerReady(page)
+  const after = await until('D3 the saved note to be read back after the reload', () => marks(page), after => after.some(m => /^\s*[-*•]/m.test(m.note || '')))
   ok('D3 the bullet persists after reload', after.some(m => /^\s*[-*•]/m.test(m.note || '')), after.map(m => m.note))
   ok('D2/D3 no page error', errors.length === 0, errors)
   await context.close()
@@ -118,7 +117,7 @@ const noteCards = page => page.evaluate(() => [...document.querySelectorAll('[da
   await page.mouse.move(m.left - 30, mid); await page.waitForTimeout(150)
   await page.mouse.click(m.left - 30, mid)
   await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 })
-  await page.waitForTimeout(600)
+  await steadyBox(page, '[data-testid="nr-card"][data-kind="note"]')
   const top = await page.evaluate(() => document.querySelector('[data-testid="nr-card"][data-kind="note"]').getBoundingClientRect().top)
   await shot(page, 'd2-spread-after.png')
   ok('D2 spread: the box starts within 9px under the clicked line (was 12px)', top - bottom <= 9 && top > bottom - 2, { clickY: mid, lineBottom: bottom, top })
@@ -136,7 +135,7 @@ for (const theme of ['book', 'light', 'white', 'dark']) {
   await page.waitForSelector('[data-testid="nr-selection-bar"]', { timeout: 8000 })
   await page.click('[data-testid="nr-selection-explain"]')
   await page.waitForFunction(() => [...document.querySelectorAll('[data-testid="nr-card"][data-kind="explain"]')].some(el => el.textContent.includes('malicious')), null, { timeout: 15000 })
-  await page.waitForTimeout(500)
+  await steadyBox(page, '[data-testid="nr-card"][data-kind="explain"] .nr-ask')
   const line = await page.evaluate(() => {
     const ask = document.querySelector('[data-testid="nr-card"][data-kind="explain"] .nr-ask'); if (!ask) return null
     const after = getComputedStyle(ask, '::before'); const r = ask.getBoundingClientRect()
@@ -155,13 +154,13 @@ for (const theme of ['book', 'light', 'white', 'dark']) {
   await page.waitForSelector('[data-testid="nr-contents-search"]', { timeout: 8000 })
   await page.click('[data-testid="nr-contents-search"]')
   await page.waitForSelector('[data-testid="nr-search-input"]')
-  await page.waitForTimeout(300)
+  await until('D6 the search input to take the caret', () => page.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'nr-search-input'))
   ok('D6 search: the input has the caret on open', await page.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'nr-search-input'))
   await page.keyboard.type('creature')
   ok('D6 search: typing fills the input', (await page.inputValue('[data-testid="nr-search-input"]')) === 'creature')
   // Corrected by the owner ruling of 16 Dec 2026 ("escape should always close the fields"; one-shot R, ERRATA.md): one
   // Escape closes the panel from the search field; it no longer clears the query first.
-  await page.keyboard.press('Escape'); await page.waitForTimeout(500)
+  await page.keyboard.press('Escape'); await until('D6 the panel to close on Escape', () => page.locator('[data-testid="nr-panel"]').count(), count => count === 0)
   ok('D6 search: one Escape from the search field closes the panel', await page.locator('[data-testid="nr-panel"]').count() === 0)
   ok('D6 no page error', errors.length === 0, errors)
   await context.close()
@@ -180,36 +179,37 @@ async function phoneOpen() {
   await page.waitForTimeout(2000)
   return { context, page, errors }
 }
-const fromMenu = async (page, row) => {
+const fromMenu = async (page, row, panel) => {
   await page.click('[data-testid="nr-header-t"]', { timeout: 30000 })
   await page.waitForSelector('[data-testid="nr-panel"][data-panel="t"]', { timeout: 30000 })
   await page.evaluate(id => document.querySelector(`[data-testid="nr-menu-row"][data-row="${id}"]`)?.click(), row)
-  await page.waitForTimeout(700)
+  // A row that opens a panel: the panel is up. (Chat has no panel; its caller waits for the chat card.)
+  if (panel) await until(`D4 ${row}: its card to open from the menu`, () => panelOpen(page, panel))
 }
 const swipeDown = async (page, selector, dy = 150) => {
   const r = await page.evaluate(selector => { const e = document.querySelector(selector); if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + Math.min(8, b.height / 2) } }, selector)
   if (!r) return false
   await page.mouse.move(r.x, r.y); await page.mouse.down(); await page.mouse.move(r.x, r.y + dy, { steps: 8 }); await page.mouse.up()
-  await page.waitForTimeout(600)
   return true
 }
 const panelOpen = (page, name) => page.locator(`[data-testid="nr-panel"][data-panel="${name}"]`).count().then(n => n > 0)
 for (const [row, panel, selectors] of [['audio-settings', 'audio-settings', ['.nr-sheet-grab', '.nr-audio-head']], ['appearance', 'aa', ['.nr-sheet-grab', '.nr-panel-head']], ['ai-settings', 'ai-settings', ['.nr-sheet-grab', '.nr-panel-head']]]) {
   for (const handle of selectors) {
     const { context, page, errors } = await phoneOpen()
-    await fromMenu(page, row)
+    await fromMenu(page, row, panel)
     const opened = await panelOpen(page, panel)
     if (!opened) { ok(`D4 ${row}: the card opens`, false); await context.close(); continue }
     if (handle === selectors[0]) await shot(page, `d4-${row}-after.png`)
     await swipeDown(page, `[data-testid="nr-panel"][data-panel="${panel}"] ${handle}`)
+    await until(`D4 ${row}: the card to be dismissed by a swipe down on its ${handle.replace('.', '')}`, () => panelOpen(page, panel), open => !open)
     ok(`D4 ${row}: a swipe down on its ${handle.replace('.', '')} dismisses the card`, !(await panelOpen(page, panel)))
     await context.close()
   }
   for (const [how, act] of [['Escape', page => page.keyboard.press('Escape')], ['the scrim', page => page.mouse.click(195, 90)]]) {
     const { context, page } = await phoneOpen()
-    await fromMenu(page, row)
+    await fromMenu(page, row, panel)
     if (!(await panelOpen(page, panel))) { ok(`D4 ${row}: the card opens (${how})`, false); await context.close(); continue }
-    await act(page); await page.waitForTimeout(600)
+    await act(page); await until(`D4 ${row}: the card to be dismissed by ${how}`, () => panelOpen(page, panel), open => !open)
     ok(`D4 ${row}: ${how} dismisses the card`, !(await panelOpen(page, panel)))
     await context.close()
   }
@@ -226,6 +226,7 @@ for (const [row, panel, selectors] of [['audio-settings', 'audio-settings', ['.n
   ok('D7 the phone chat card has no ×', head.close === 0, head)
   ok('D7 its title has no letter-spacing, in sentence case', (head.spacing === 'normal' || head.spacing === '0px') && /^⁂\s*Chat$/.test(head.text || ''), head)
   await swipeDown(page, '[data-testid="nr-chat-swipe"]')
+  await until('D7 the chat card to be dismissed by a swipe down', () => page.locator('[data-testid="nr-chat"]').count(), count => count === 0)
   ok('D7 a swipe down dismisses the chat card', await page.locator('[data-testid="nr-chat"]').count() === 0)
   ok('D4/D7 no page error', errors.length === 0, errors)
   await context.close()
