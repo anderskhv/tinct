@@ -205,17 +205,19 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
     for (let i = 0; i < n; i++) {
       // Each face is shown only while it faces the reader: the front up to 90°, the back from there. Said in the
       // keyframes rather than left to backface-visibility, which WebKit did not honour on these strips (the old page
-      // showed mirrored over the new one past 90°; release review, 16 Dec 2026).
+      // showed mirrored over the new one past 90°; release review, 16 Dec 2026). As opacity 1 / 0 with the jump at the
+      // edge-on moment, not `visibility`: visibility cannot run on the compositor and took the strips' transforms onto the
+      // main thread, a long task at the key press (S1 V4, release 2).
       const facing = p.phis[i] < 90
-      frames.front[i].push({ offset, transform: frontAt(p, i), visibility: facing ? 'visible' : 'hidden' })
-      frames.back[i].push({ offset, transform: backAt(p, i), visibility: facing ? 'hidden' : 'visible' })
+      frames.front[i].push({ offset, transform: frontAt(p, i), opacity: facing ? 1 : 0 })
+      frames.back[i].push({ offset, transform: backAt(p, i), opacity: facing ? 0 : 1 })
       // The moment the strip stands edge-on, between this sample and the next: the faces swap exactly there.
       if (k < SAMPLES && facing !== (phiAt(i, (k + 1) / SAMPLES) < 90)) {
         let lo = offset, hi = (k + 1) / SAMPLES
         for (let step = 0; step < 24; step++) { const mid = (lo + hi) / 2; if ((phiAt(i, mid) < 90) === facing) lo = mid; else hi = mid }
         const edge = pose(hi)
-        frames.front[i].push({ offset: hi, transform: frontAt(edge, i), visibility: facing ? 'visible' : 'hidden' }, { offset: hi, transform: frontAt(edge, i), visibility: facing ? 'hidden' : 'visible' })
-        frames.back[i].push({ offset: hi, transform: backAt(edge, i), visibility: facing ? 'hidden' : 'visible' }, { offset: hi, transform: backAt(edge, i), visibility: facing ? 'visible' : 'hidden' })
+        frames.front[i].push({ offset: hi, transform: frontAt(edge, i), opacity: facing ? 1 : 0 }, { offset: hi, transform: frontAt(edge, i), opacity: facing ? 0 : 1 })
+        frames.back[i].push({ offset: hi, transform: backAt(edge, i), opacity: facing ? 0 : 1 }, { offset: hi, transform: backAt(edge, i), opacity: facing ? 1 : 0 })
       }
       frames.frontIn[i].push({ offset, opacity: lit[i].front.dark }); frames.frontOut[i].push({ offset, opacity: lit[i + 1].front.dark })
       frames.backIn[i].push({ offset, opacity: lit[i].back.dark }); frames.backOut[i].push({ offset, opacity: lit[i + 1].back.dark })
