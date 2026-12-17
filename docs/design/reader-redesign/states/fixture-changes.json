@@ -314,9 +314,5 @@
   {
     "frame": "F067",
     "reason": "Leather book step 3 (Anders, 16 Dec 2026, ruling 10: \"start with the top menu faded out as it is when you flip a page\"): on the spread the top bar lands quiet and a click on a highlight does not light it, so the frame's bar is quiet (header: quiet). Without it the compare script lit the bar by moving the pointer to the window's top, which closes the selection bar and its More list before the picture."
-  },
-  {
-    "frame": "F078",
-    "reason": "Leather book step 3 (Anders, 16 Dec 2026: no rule under the chapter title) makes chapter 1's first page one line longer, so paragraph 3 now starts on the last line of the spread's left page and characters 504-534 (\"magnetic virtue of the needles\") stand in its second fragment, on the right page. The select step names that fragment (index 1, as click and hover steps may); the words selected are unchanged."
   }
 ]

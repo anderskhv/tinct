@@ -125,6 +125,8 @@ import {
   labPageTurnSurfaceEnabled,
   labNeedsGestureAudioUnlock,
   labPhoneSurfaceInput,
+  labAppearanceDevice,
+  labAppearanceDeviceInput,
 } from './labChrome'
 import { LabContentsV2, type LegacyOwnEpubNotebookItem } from './LabContentsV2'
 import type { OwnTextCardsSync } from './userBook/ownTextCardsSync'
@@ -755,7 +757,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const phone = readPhoneSurface(surfaceOverride(initialHandheldMargin))
     return readPhoneFooter(surfaceOverride(initialHandheldMargin), phone)
   })
-  const appearanceProfile: LabAppearanceProfile = showPhoneChrome ? 'phone' : 'desktop'
+  // Settings follow the device, layout the window (Anders, 17 Dec 2026): in the new reader a computer keeps its
+  // desktop appearance in a window narrow enough for the phone layout, and a phone its phone appearance held sideways
+  // (labChrome.labAppearanceDevice). A tablet, and the old reader, keep the surface's profile.
+  const [appearanceDevice] = useState(() => newReader ? labAppearanceDevice(labAppearanceDeviceInput()) : null)
+  const layoutProfile: LabAppearanceProfile = showPhoneChrome ? 'phone' : 'desktop'
+  const appearanceProfile: LabAppearanceProfile = appearanceDevice ?? layoutProfile
   // The full-screen call interface is Chrome V2, phone only. Every other
   // surface keeps the conversation overlay it ships with, untouched.
   // Chrome V2 models Talk as a call on both platforms: the reader's own
@@ -907,10 +914,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Once, for the link this page opened with.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  /** The reader's own Compare toggle: remembered for this book in this layout. */
+  /** The reader's own Compare toggle: remembered for this book in this layout (the phone's or the desktop's, by the window). */
   const rememberCompareView = useCallback((on: boolean) => {
-    if (!userBook) storeCompareView(appearanceProfile, compareViewBookId, on)
-  }, [appearanceProfile, compareViewBookId, userBook])
+    if (!userBook) storeCompareView(layoutProfile, compareViewBookId, on)
+  }, [layoutProfile, compareViewBookId, userBook])
   // Read by the text load (not one of its triggers): until the first page is
   // up, a Compare view that is not on screen gets its edition after it.
   const firstPageShownRef = useRef(false)
@@ -9512,7 +9519,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nrTurnTabs])
   // The default setting for this window and surface: the size the frames draw (DESIGN-RULES.md 2.9, N-68).
-  const nrDefaultFontSize = labReadingFontSize({ fontSize: readingFontSize, fontSizeExplicit: false }, appearanceProfile, desktopDefaultFontSize)
+  const nrDefaultFontSize = labReadingFontSize({ fontSize: readingFontSize, fontSizeExplicit: false }, layoutProfile, desktopDefaultFontSize)
   const nrCloth = nr ? nr.clothFor(privateBook ? null : book.bookId || 'bible') : null
   const nrRootStyle: Record<string, string> = nrCloth ? {
     '--nr-setting-scale': String(readingFontSize / Math.max(.1, nrDefaultFontSize)),
@@ -9569,11 +9576,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // layout's text size (tokens --nr-text-*-size), the line height and the face's capital height.
     const text = nrLayout === 'phone' ? 19 : nrLayout === 'margin' ? 21.5 : nrLayout === 'sideways' ? 17.5 : 19.5
     const side = (2 * 1.5 * labLineHeight(prefs.lineSpacing) / 1.48 + labFontMetrics(readingFont).cap) * text
-    const block = nrLayout === 'phone' ? width - 52
+    // A computer's window in the phone layout centres the page at 532 px (editions/edges.css, 17 Dec 2026).
+    const block = nrLayout === 'phone' ? (appearanceDevice === 'desktop' ? Math.min(532, width - 52) : width - 52)
       // The margin reader's measure (core/styles.css; owner ruling 10 Dec 2026): 744 px, less where the window is narrow.
       : nrLayout === 'margin' ? Math.min(744, Math.max(620, width - Math.min(112, Math.max(64, width * 104 / 1440)) - 30 - Math.min(300, Math.max(240, 300 - (1440 - width))) - 22 - 192))
       : nrLayout === 'sideways' ? width - 324
-      : nrPane === 'one' ? Math.min(656, width - 48) * 532 / 656
       : nrPane === 'tall' ? Math.min(532, Math.min(788, width - 48) - 96)
       : nrPane === 'flat' ? (width - 86) / 2 - 108
       : Math.min(1312, width - 128) / 2 - 124
@@ -10493,7 +10500,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         editions={nrFrontEditions}
         chosen={prefs.primaryEdition}
         opening={nrOpeningLine}
-        wholeBook={selectionActions !== 'used' || !isOnline ? null : {
+        wholeBook={!isOnline ? null : { // always on the title page (Anders, 17 Dec 2026), not only after the AI actions were used
           primer: bookPrimer,
           onPrimer: () => { setNrFront(null); nrOpenBookCard('primer') },
           // The book's people, the Character gallery (Anders, 16 Dec 2026), opened where the whole-book Primer opens.
@@ -10513,7 +10520,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {nrLandingLeaf && nrOpening && <nrOpening.NrFrontMatter
         surface="spread" landing bookId={book.bookId || 'bible'} title={nrBookTitle} subtitle={nrSubtitle} editions={nrFrontEditions}
         chosen={prefs.primaryEdition} opening={null}
-        wholeBook={selectionActions !== 'used' || !isOnline ? null : {
+        wholeBook={!isOnline ? null : { // always on the title page (Anders, 17 Dec 2026), not only after the AI actions were used
           primer: bookPrimer,
           onPrimer: () => { setNrFront(null); nrOpenBookCard('primer') },
           // The book's people, the Character gallery (Anders, 16 Dec 2026), opened where the whole-book Primer opens.
@@ -11645,7 +11652,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             // S6: a quiet line takes the progress text's place (R-154); the title pages and the phone's End have no foot.
             // While the audio ribbon is up it takes the foot's place (rules 5.8, 7.3): the line is not drawn at all.
             // Free mode on the phone (S7b, rule 7.11): the switch "original · modern" stands at the foot beside the line.
-            nrBarHidden || (nrEndShown && showPhoneChrome) || nrRibbonUp || nrTalkUp ? null : <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
+            nrBarHidden || (nrEndShown && showPhoneChrome) || ((nrRibbonUp || nrTalkUp) && nrLayout !== 'spread') ? null : <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
               hidden={!footProgressLabel} off={fullscreen && !showPhoneChrome}
               extra={modernReadyShown ? <nr.NrModernReady onSwitch={modernSwitchBack} /> : nrUndoLine ?? nrNoticeLine ?? (nrFootHint ? <nr.NrFootHint /> : undefined)} />
               {showPhoneChrome && FREE_MODE && <nr.NrFreeSwitch phone editions={bookEditions} current={prefs.primaryEdition} both={false} onChoose={chooseFreeModeView} />}</>

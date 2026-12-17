@@ -12,21 +12,20 @@
   font-size: calc(var(--nr-text-phone-size) * var(--nr-scale));
 }
 
-/* ── One page: the narrow window and the tablet upright (N-05, N-62; "Geometry as formulas of the window") ──────── */
-
-/* Narrow window, one pane, W up to 1100 px: page 656 px or W − 48, centred; top 95; height H − 164; margins left
-   74 × page ÷ 656, right 50 × page ÷ 656, top 50, bottom 60; folio 16 px above the page foot; foot 21 px under. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="one"][data-nr-layout="spread"] {
-  --nr-book-w: min(656px, calc(100vw - 48px));
-  --nr-book-h: calc(100vh - 164px);
-  --nr-book-y: 95px;
-  --nr-pane-left: calc(var(--nr-book-w) * 74 / 656);
-  --nr-pane-right: calc(var(--nr-book-w) * 50 / 656);
-  --nr-pane-top: 50px;
-  --nr-pane-bottom: 60px;
-  --nr-pane-folio: 16px;
-  --nr-pane-foot: 21px;
+/* A computer's window in the phone layout (owner ruling, Anders, 17 Dec 2026: the spread holds down to 1070 px, the
+   phone layout below): the page stands centred at the spread page's measure, 532 px, not stretched across the window.
+   The hidden measuring copy sits in the same box, so the pages break as they are painted. A phone or tablet cannot
+   hover and keeps W − 52. */
+@media (hover: hover) {
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] {
+    left: max(var(--nr-phone-side), calc(50vw - 266px));
+    width: min(calc(100vw - 2 * var(--nr-phone-side)), 532px);
+  }
 }
+
+/* ── One page: the tablet upright (N-62; "Geometry as formulas of the window"). A narrow desktop window keeps the spread
+   or reads the phone layout (owner ruling, Anders, 17 Dec 2026; replaces N-05's one page). ──────────────────────── */
+
 /* Tablet upright, one tall page: page 788 px or W − 48, centred; top 97; height H − 176; text block 532 px or
    page − 96, centred in the page; top 70, bottom 60; folio 28 px above the page foot; foot 31 px under. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="tall"][data-nr-layout="spread"] {
@@ -40,23 +39,23 @@
   --nr-pane-folio: 28px;
   --nr-pane-foot: 31px;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-pane="one"], [data-nr-pane="tall"])[data-nr-layout="spread"] .lab-page-wrap[data-nr-surface] {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="tall"][data-nr-layout="spread"] .lab-page-wrap[data-nr-surface] {
   --desktop-pad-x: var(--nr-pane-left);
   --desktop-pad-top: var(--nr-pane-top);
   --desktop-pad-bottom: var(--nr-pane-bottom);
   --desktop-gutter: 0px;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-pane="one"], [data-nr-pane="tall"])[data-nr-layout="spread"] .lab-page-wrap[data-nr-surface] > .lab-passage {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="tall"][data-nr-layout="spread"] .lab-page-wrap[data-nr-surface] > .lab-passage {
   padding: var(--nr-pane-top) var(--nr-pane-right) var(--nr-pane-bottom) var(--nr-pane-left);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-pane="one"], [data-nr-pane="tall"])[data-nr-layout="spread"] .lab-page-wrap[data-nr-surface] .lab-book-columns {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="tall"][data-nr-layout="spread"] .lab-page-wrap[data-nr-surface] .lab-book-columns {
   grid-template-columns: minmax(0, 1fr);
 }
 /* The measuring copy has the painted page's own box. */
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-pane="one"], [data-nr-pane="tall"])[data-nr-layout="spread"] .lab-desktop-measure {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="tall"][data-nr-layout="spread"] .lab-desktop-measure {
   inset: var(--nr-pane-top) var(--nr-pane-right) var(--nr-pane-bottom) var(--nr-pane-left);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-pane="one"], [data-nr-pane="tall"])[data-nr-layout="spread"] .lab-desktop-measure .lab-desktop-measure-page {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="tall"][data-nr-layout="spread"] .lab-desktop-measure .lab-desktop-measure-page {
   width: 100%;
 }
 [data-new-reader="1"] .nr-book.is-pane .nr-page.is-right { left: 0; width: 100%; }
@@ -64,7 +63,7 @@
 [data-new-reader="1"] .nr-book.is-pane .nr-page.is-right .nr-page-shade { background: var(--nr-page-shade-right); }
 [data-new-reader="1"] .nr-book.is-pane .nr-running-head { padding: 0 var(--nr-pane-right) 0 var(--nr-pane-left); }
 [data-new-reader="1"] .nr-book.is-pane .nr-folio { bottom: var(--nr-pane-folio); }
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-pane="one"], [data-nr-pane="tall"])[data-nr-layout="spread"] .nr-foot.is-desktop {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="tall"][data-nr-layout="spread"] .nr-foot.is-desktop {
   top: calc(var(--nr-book-y) + var(--nr-book-h) + var(--nr-pane-foot));
 }
 
@@ -121,7 +120,7 @@
   left: calc(50% + var(--desktop-gutter) / 2);
   right: var(--desktop-pad-x);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-pane="one"], [data-nr-pane="tall"])[data-nr-layout="spread"] .nr-load-error {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="tall"][data-nr-layout="spread"] .nr-load-error {
   left: var(--nr-pane-left);
   right: var(--nr-pane-right);
 }

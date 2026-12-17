@@ -229,25 +229,22 @@ Reference frame: F034. Device scale of the pictures: 1x.
 | Folio | `.pg.R > .fol` | F034 | 683 | 887 | 640 | 17 |
 | Foot line | `.foot` | F034 | 0 | 970 | 1366 | 18 |
 
-### Narrow window, one pane: 1100 x 760
+### Narrow window, the spread holds: 1100 x 760
 
 Reference frame: F035. Device scale of the pictures: 1x.
+
+**Owner ruling, Anders, 17 Dec 2026** ("we should stick with 2 page book until it's small enough we go to mobile style"): a narrow desktop window keeps the two-page spread down to 1070px wide and reads the phone layout below it, with nothing in between. This replaces the one pane of `../states/NEW-BEHAVIOUR.md` N-05 (until then F035 drew one page, 656 x 596 at x 222, y 95, text block 532 x 486). F035 is re-drawn as the spread at its own formulas ("Two-page spread and Compare, desktop" below): chapter 1 opens on the right-hand page (rule 5.3), the left page blank.
 
 | Measure | Value | Measured from |
 |---|---|---|
 | Header height | 56px | box of .hdr |
-| Room left of the book | 222px | book x |
-| Room right of the book | 222px | window width - book right edge |
-| Book top | 95px (39px under the header) | book y |
-| Room under the book | 69px | window height - book bottom |
-| Book size | 656 x 596px | box of .book |
-| Cloth showing | left 11px, top 11px, right 11px, bottom 13px | cloth box - book box |
-| Page size | 656 x 596px | box of .pg |
-| Text block | 532 x 486px | box of .win |
-| Text top / bottom margin | 50px / 60px | window box inside page box |
-| Left / right margin | 74px / 50px | window box inside page box |
-| Folio | box bottom 16px above the page bottom, box 17px high, centred on the page | box of .fol |
-| Foot line | box top y = 712px (21px under the book), 18px high, centred | box of .foot |
+| Room left and right of the book | 64px | book x; window width - book right edge |
+| Book top | 78px | book y |
+| Book size | 972 x 646px (`W − 128` by `H − 114`) | box of .book |
+| Page size | 486 x 646px | box of .pg |
+| Text block | 362 x 568.6px (page − 124 wide) | box of .win |
+| Right page: inner / outer margin | 50px / 74px | window box inside page box |
+| Foot line | box top y = 741px (17px under the book), 18px high, centred | box of .foot |
 | Columns | 1 per page; the next page shows the next column | CSS columns on .flow: column-width = text block width |
 
 | Element | Selector | Frame | x | y | width | height |
@@ -256,12 +253,13 @@ Reference frame: F035. Device scale of the pictures: 1x.
 | Back arrow | `.hdr > .back` | F035 | 30 | 16 | 19.09 | 24 |
 | Book title . chapter | `.hdr > .trig` | F035 | 351.64 | 0 | 396.72 | 56 |
 | Header icons | `.hdr > .hicons` | F035 | 967.64 | 14.5 | 102.36 | 27 |
-| Book (the paper) | `.book` | F035 | 222 | 95 | 656 | 596 |
-| Cloth | `.book > .cloth` | F035 | 211 | 84 | 678 | 620 |
-| The page | `.pg.R` | F035 | 222 | 95 | 656 | 596 |
-| Text window | `.pg.R > .win` | F035 | 296 | 145 | 532 | 486 |
-| Folio | `.pg.R > .fol` | F035 | 222 | 658 | 656 | 17 |
-| Foot line | `.foot` | F035 | 0 | 712 | 1100 | 18 |
+| Book (the paper) | `.book` | F035 | 64 | 78 | 972 | 646 |
+| Cloth | `.book > .cloth` | F035 | 53 | 67 | 994 | 670 |
+| Left page | `.pg.L` | F035 | 64 | 78 | 486 | 646 |
+| Right page | `.pg.R` | F035 | 550 | 78 | 486 | 646 |
+| Text window | `.pg.R > .win` | F035 | 600 | 119.3 | 362 | 568.59 |
+| Folio | `.pg.R > .fol` | F035 | 550 | 700 | 486 | 17 |
+| Foot line | `.foot` | F035 | 0 | 741 | 1100 | 18 |
 
 ### Compare (desktop only): 1440 x 900
 
@@ -305,7 +303,7 @@ The table gives the px for every setting at the window of the layout's frame. Co
 | Two-page spread (× 1.1 when the window is at least 860px high: 21.45px at `d`) | desktop | 1440 x 900 | F021 | 1.1 | 14.18 | 15.95 | 17.73 | **19.5** | 21.27 | 23.05 | 24.82 | 26.59 | 28.36 | 30.14 | 31.91 | 33.68 | 35.45 | 37.23 | 39 |
 | Compare (× 1.1 as the spread) | desktop | 1440 x 900 | F323 | 1.1 | 14.18 | 15.95 | 17.73 | **19.5** | 21.27 | 23.05 | 24.82 | 26.59 | 28.36 | 30.14 | 31.91 | 33.68 | 35.45 | 37.23 | 39 |
 | Margin reader | desktop | 1440 x 900 | F017 | 1.1 | 15.64 | 17.59 | 19.55 | **21.5** | 23.45 | 25.41 | 27.36 | 29.32 | 31.27 | 33.23 | 35.18 | 37.14 | 39.09 | 41.05 | 43 |
-| Narrow window, one pane | desktop | 1100 x 760 | F035 | 1.0 | 15.6 | 17.55 | **19.5** | 21.45 | 23.4 | 25.35 | 27.3 | 29.25 | 31.2 | 33.15 | 35.1 | 37.05 | 39 | 40.95 | 42.9 |
+| Narrow window, the spread (owner ruling 17 Dec 2026; the spread's sizes, × 1.1 from 860px high) | desktop | 1100 x 760 | F035 | 1.0 | 15.6 | 17.55 | **19.5** | 21.45 | 23.4 | 25.35 | 27.3 | 29.25 | 31.2 | 33.15 | 35.1 | 37.05 | 39 | 40.95 | 42.9 |
 | Tablet flat (the spread) | desktop | 1366 x 1024 | F034 | 1.1 | 14.18 | 15.95 | 17.73 | **19.5** | 21.27 | 23.05 | 24.82 | 26.59 | 28.36 | 30.14 | 31.91 | 33.68 | 35.45 | 37.23 | 39 |
 | Tablet upright (one tall page) | desktop | 1024 x 1366 | F032 | 1.0 | 15.6 | 17.55 | **19.5** | 21.45 | 23.4 | 25.35 | 27.3 | 29.25 | 31.2 | 33.15 | 35.1 | 37.05 | 39 | 40.95 | 42.9 |
 | Phone sideways | desktop | 844 x 390 | F026 | 1.0 | 14 | 15.75 | **17.5** | 19.25 | 21 | 22.75 | 24.5 | 26.25 | 28 | 29.75 | 31.5 | 33.25 | 35 | 36.75 | 38.5 |
@@ -315,9 +313,9 @@ Default setting at other desktop window widths: 1.0 up to 1363px; 1.1 from 1364p
 
 ### Geometry as formulas of the window
 
-`W` and `H` are the window's width and height in CSS px. Nothing is fixed to a frame's window (`../DESIGN-RULES.md` 4.9). Each formula gives the frame's number at the frame's window; the last column shows it. Which layout a window gets is production's decision and does not change (`app/src/lab/labChrome.ts:141-157`, `app/src/lab/labDesktopLayout.ts:65-99`), except for the one pane (`../states/NEW-BEHAVIOUR.md` N-05).
+`W` and `H` are the window's width and height in CSS px. Nothing is fixed to a frame's window (`../DESIGN-RULES.md` 4.9). Each formula gives the frame's number at the frame's window; the last column shows it. Which layout a window gets is production's decision and does not change (`app/src/lab/labChrome.ts:141-157`, `app/src/lab/labDesktopLayout.ts:65-99`), except for a computer's narrow window, which keeps the spread down to 1070px and reads the phone layout below it (`../states/NEW-BEHAVIOUR.md` N-05, owner ruling 17 Dec 2026).
 
-**Two-page spread and Compare, desktop, `W` from 1101px**
+**Two-page spread and Compare, desktop, `W` from 1070px** (owner ruling, Anders, 17 Dec 2026: the spread holds down to 1070px, the narrowest spread whose column holds the phone's 17.8 em measure at 19.5px, `2 × (347 + 124) + 128`; below it a computer's window reads the phone layout, its page centred at 532px; `app/src/lab/labChrome.ts` `NR_SPREAD_MIN_WIDTH`)
 
 | Measure | Formula | At 1440 x 900 (F021) |
 |---|---|---|
@@ -336,19 +334,14 @@ Default setting at other desktop window widths: 1.0 up to 1363px; 1.1 from 1364p
 
 Owner ruling 9 Dec 2026 (owner round 1), item 2: the largest book. At 1280 x 720 the page held 17 lines (was 13), at 1000 x 520 11 lines (was 7). Owner ruling 10 Dec 2026 (book margins): 16 lines at 1280 x 720, 20 at 1440 x 900, 26 at 1792 x 1120, 30 at 2000 x 1250.
 
-Production's spread has no room and no board: the two leaves fill the window. Under the switch these production values are replaced (`app/src/lab/lab.css:7119-7122`): `--desktop-pad-x` `clamp(28px, 3vw, 64px)` becomes the outer margin 74px; `--desktop-gutter` 56px becomes 100px (two inner margins); `--desktop-pad-top` 12px and `--desktop-pad-bottom` 30px become the page margins above. The room round the book (64px at the sides, 33px above, 56px below at 1440 x 900; owner ruling 10 Dec 2026) is new. Production's narrower values for windows up to 1100px (`lab.css:7358-7362`) are not used: such a window shows the one pane.
+Production's spread has no room and no board: the two leaves fill the window. Under the switch these production values are replaced (`app/src/lab/lab.css:7119-7122`): `--desktop-pad-x` `clamp(28px, 3vw, 64px)` becomes the outer margin 74px; `--desktop-gutter` 56px becomes 100px (two inner margins); `--desktop-pad-top` 12px and `--desktop-pad-bottom` 30px become the page margins above. The room round the book (64px at the sides, 33px above, 56px below at 1440 x 900; owner ruling 10 Dec 2026) is new. Production's narrower values for windows up to 1100px (`lab.css:7358-7362`) are not used: the spread's formulas hold down to 1070px.
 
-**Narrow window, one pane, desktop, `W` up to 1100px**
+**Narrow window, desktop, `W` under 1070px: the phone layout** (owner ruling, Anders, 17 Dec 2026; replaces the one pane, `W` up to 1100px, of N-05)
 
-| Measure | Formula | At 1100 x 760 (F035) |
+| Measure | Formula | At 1000 x 760 |
 |---|---|---|
-| Header | 56px high, full width | 56 |
-| Page width | 656px, or `W − 48` when that is less; the page is centred | 656 (room 222 each side) |
-| Book top | 95px | 95 |
-| Book height | `H − 164` | 596 |
-| Page margins | left `74 × page width ÷ 656`, right `50 × page width ÷ 656`, top 50px, bottom 60px | 74, 50, 50, 60 |
-| Text block | `page width × 532 ÷ 656` wide, `H − 274` high | 532 x 486 |
-| Foot line | box top = book bottom + 21px | 712 |
+| Layout | the phone layout ("Phone upright" below; `T` = 0), the device's own settings kept | phone |
+| Text block | `min(W − 52, 532)` wide, centred in the window (a pointer that hovers; a phone or tablet keeps `W − 52`) | 532, x 234 |
 
 **Tablet flat (the spread), tablet in landscape**
 
@@ -373,7 +366,7 @@ Production's spread has no room and no board: the two leaves fill the window. Un
 | Text block | 532px wide, or `page width − 96` when that is less, centred in the page; `H − 306` high; top margin 70px, bottom margin 60px | 532 x 1060 |
 | Foot line | box top = book bottom + 31px | 1318 |
 
-**Margin reader, desktop, `W` from 1101px**
+**Margin reader, desktop, `W` from 1070px**
 
 | Measure | Formula | At 1440 x 900 (F017, F018) |
 |---|---|---|
@@ -389,7 +382,7 @@ Production's spread has no room and no board: the two leaves fill the window. Un
 | Sheet padding top and bottom | 84px and 56px (64px when the sheet ends with the chapter-end line) | 84, 56 |
 | Open card | starts 4px left of the notes column and is 4px wider than it | x 1114, 304 wide |
 
-At `W` = 1101px the formulas give: room left 79.5px, notes column 240px, sheet 729.5px, sheet padding 54.75px, measure 620px. The notes column narrows first (from 1440px down to 1380px); below 1380px the sheet narrows and the measure stays 620px. A window up to 1100px shows the one pane, not the margin reader.
+At `W` = 1101px the formulas give: room left 79.5px, notes column 240px, sheet 729.5px, sheet padding 54.75px, measure 620px. The notes column narrows first (from 1440px down to 1380px); below 1380px the sheet narrows and the measure stays 620px. A computer's window under 1070px reads the phone layout, not the margin reader (owner ruling, Anders, 17 Dec 2026).
 
 Under the switch these production values are replaced (`app/src/lab/sharedReader/continuousReader.css:35-40`): the measure `clamp(40rem, 50vw, 52rem)` becomes 620px; `--continuous-paper-pad` `clamp(28px, 3.4vw, 54px)` becomes the sheet padding above; the left margin `clamp(4rem, 7vw, 7rem)` becomes the room left of the sheet above; the card rail `clamp(20rem, 28vw, 26rem)` becomes the gap, the notes column and the 22px.
 

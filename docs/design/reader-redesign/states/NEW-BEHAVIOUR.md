@@ -47,7 +47,7 @@ These settle points where some frames, or a first reading of the code, suggest s
 | N-02 | Cloth colour per book | S1 | F350, F351, every book frame |
 | N-03 | The spread as a bound book | S1 | F008, F020–F023, F047, F054, F058, F238, F240 |
 | N-04 | Book-wide page numbers | S1, S2 | F020–F023, F111–F116, F128–F130, F134–F138, F287–F290 |
-| N-05 | One pane | S7 | F035 |
+| N-05 | Narrow desktop window: the spread holds, then the phone layout (owner ruling 17 Dec 2026) | S7 | F035 |
 | N-06 | The margin reader's top bar fades | S1 | F018, F026, F027 |
 | N-07 | Whole-book scroll always; one sheet per chapter; no minimap | S1 | F017–F019, F146, F147 |
 | N-08 | Chapter head and chapter end lines | S1, S4 | F019, F024, F055–F062 |
@@ -145,12 +145,12 @@ Section 11 lists, for each of the 38 `new` frames, the item that covers it. Sect
 - **Needed:** A page number for the first page of every chapter (contents and search rows), and for any saved note or highlight ("p. 2"). Front matter uses lower-case roman numerals (i, ii, iii). Numbers at or above 1,000 carry a thousands comma.
 - **How:** Add one function beside `labBookPageEstimate()` and use its own arithmetic so the contents and the folio always agree. First page of chapter c = `Math.round(wordsBefore(c) / wordsPerPage) + 1`, where `wordsBefore` sums `labChapterWordWeights()` over the earlier chapters, exactly as `labBookPageEstimate()` computes `pagesBefore`. Page of a mark in chapter c = first page of c + `Math.floor(wordsBeforeMark / wordsPerPage)`; when chapter c's text is not in memory, use the first page of c (designer default). `wordsPerPage` is `measuredWordsPerPage` in a paged layout; in the margin reader it is the value stored for the two-page layout on this device, and 300 when none is stored (designer default). The numbers are estimates and move when the window or text size changes: compute them when the panel opens, never store them. Format with production's `labPageFolio()` (`labPrefs.ts:702`), which adds the thousands comma. The row numbers in the pictures ("11", "17", "p. 2", "313") are example figures, not results of this arithmetic: on the state page each is pinned by the fixture (`pagination.chapterPages`, `frontPages`, `markPages`; [`../build/STATE-PAGE.md`](../build/STATE-PAGE.md) § 2, "The display pin"), so a frame never fails because the build's own estimate differs.
 
-### N-05 One pane
+### N-05 A narrow desktop window: the spread holds, then the phone layout
 
-- **Frames:** F035 (`new`).
-- **Today:** There is no such layout. A desktop window stays in the margin reader or the spread at any width above 430 px; below that it becomes a phone surface (`app/src/lab/labChrome.ts:141-157` `isLabPhoneSurface()`). The CSS already has a breakpoint at 1100 px (`lab.css:4306` `@media (max-width: 1100px)`).
-- **Needed:** A desktop window 1100 px wide or narrower shows one paged page: the spread's right-hand page alone, centred, with the desktop header (R-006). Page turns, cards and panels behave as on the spread. The reader's stored layout choice is kept and returns when the window widens.
-- **How:** Add a derived flag in `LabApp` next to `desktopSpread` (`LabApp.tsx:1214-1215`): desktop surface and `window.innerWidth <= 1100`. When true, render `LabDesktopPaginator` with one leaf, whatever the stored layout is. Do not write `tinct:reader-desktop-layout` (`app/src/lab/labDesktopLayout.ts:5`) on this change. Crossing the breakpoint is a view change: save the place first and restore to the same paragraph, as the layout switch does (`LabApp.tsx:4955`). Words per page is measured per layout key, so give one pane its own key. Check with `app/scripts/check-reader-resize.cjs`.
+- **Frames:** F035 (`new`; re-drawn 17 Dec 2026 as the spread at 1100 × 760).
+- **Ruling:** Owner ruling, Anders, 17 Dec 2026: "we should stick with 2 page book until it's small enough we go to mobile style ... a mobile style UI on desktop should retain desktop settings even when small". It replaces the one pane this entry asked for until then (a desktop window 1100 px wide or narrower showed the spread's right-hand page alone).
+- **Needed:** A computer's window (`labAppearanceDevice` 'desktop': its main pointer hovers) keeps the two-page spread, at the spread's own formulas, down to 1070 px wide, and reads the phone layout below it, with nothing in between. 1070 px is the narrowest spread whose column holds the phone's measure (338 px at 19 px, 17.8 em) at the spread's 19.5 px: `2 × (347 + 124) + 128` (DECISIONS.md, 17 Dec 2026). In the phone layout the page stands centred at 532 px. The window keeps the device's settings (theme, face, size), and crossing 1070 px is a view change that keeps the paragraph. The stored layout choice is never written by the width. Tablets keep their own panes (N-62).
+- **How:** `app/src/lab/labChrome.ts` `NR_SPREAD_MIN_WIDTH` and `labNarrowDesktopWindow()` (read by `labPhoneSurfaceInput`, so every surface test agrees); `newReader/editions/edges/pane.ts` gives a desktop window no pane; `newReader/editions/edges.css` centres the phone page for a hovering pointer. Checks: `app/scripts/check-new-reader-narrow-window.mjs` (every width from 1440 to 500 px and back), `check-new-reader-place-s7b.mjs`, compare F035.
 
 ### N-06 The margin reader's top bar fades
 
