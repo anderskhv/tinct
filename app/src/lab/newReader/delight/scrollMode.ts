@@ -23,6 +23,7 @@ import { ScrollBar, SCROLL_FLIP_MS, type ScrollBarState } from './scrollBar'
 /** The top of the window where the pointer brings the bar back (rule 6.8; NrHeader's TOP_ZONE_PX). */
 const TOP_ZONE_PX = 56
 import { leatherCoverForBook } from '../realism/covers'
+import { READER_REANCHOR_EVENT } from '../../sharedReader/readerReanchor'
 
 /** The rollers' leather: the binding's (realism/covers.ts, the plate's own choice for this book), its top colour. */
 export function rollerLeather(bookId: string | null, clothTop: string, clothBottom: string): string {
@@ -223,8 +224,14 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
   window.addEventListener('pointermove', pointerAway, { passive: true })
   const watchHeader = () => { const h = header(); if (h) headerSeen.observe(h, { attributes: true, attributeFilter: ['data-quiet'] }) }
   watchHeader()
-  // NrHeader answers the 'quiet' told at mount in its next render: look again after it.
-  requestAnimationFrame(() => requestAnimationFrame(takeHeader))
+  // Scroll mounting under a header that stays lit: only a panel hanging from it keeps it lit through the 'quiet' told
+  // above (NrHeader takes the told state whatever lit it, and a later return comes as a change of data-quiet, seen
+  // above). So the bar is taken here for a panel, and not for a header that has not answered yet: the margin
+  // reader's header starts lit and answers two renders of the whole reader later, and "two frames on" read it before it
+  // had on a slow frame. The bar then stood in full over a quiet header until the pointer moved, and that move's return
+  // to quiet began the 500 ms in which a scroll does not move the bar (CI on main, 17 Dec 2026, Scroll check B1: "a
+  // downward scroll takes the bar away", title 0.5; 1 landing in 3 here).
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (document.querySelector('[data-testid="nr-panel"]')) takeHeader() }))
 
   // Only the reader's own scrolling counts (as NrHeader's margin bar): opening at a place, a jump from contents or
   // narration following the voice scroll the page too.
@@ -248,6 +255,13 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     if (bar.sample(y, now)) { byPointer = false; tellHeader(bar.state); animateBar() }
   }
   document.addEventListener('scroll', onScroll, { capture: true, passive: true })
+  // The reader putting the held word back after the text above changed size is not the reader scrolling, however soon
+  // after a wheel it comes (the 900 ms above cannot tell them apart): the bar measures from the moved place.
+  const onReanchor = (event: Event) => {
+    const by = (event as CustomEvent<{ by: number }>).detail?.by
+    if (event.target === scroller() && typeof by === 'number') bar.shift(by)
+  }
+  document.addEventListener(READER_REANCHOR_EVENT, onReanchor, { capture: true })
 
   const relayout = () => { geo(); ends(); grains(scroller()?.scrollTop ?? 0); watchHeader() }
   const resize = new ResizeObserver(() => relayout())
@@ -375,6 +389,7 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
       offRead(); offEnd()
       cancelAnimationFrame(raf); cancelAnimationFrame(barRaf)
       document.removeEventListener('scroll', onScroll, { capture: true })
+      document.removeEventListener(READER_REANCHOR_EVENT, onReanchor, { capture: true })
       window.removeEventListener('pointermove', pointerAway)
       for (const name of INPUTS) window.removeEventListener(name, input, { capture: true })
       for (const name of PRESSES) window.removeEventListener(name, press, { capture: true })

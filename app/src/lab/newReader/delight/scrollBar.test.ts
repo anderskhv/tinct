@@ -38,4 +38,21 @@ describe('Scroll mode top bar (delight.js S.scrollread)', () => {
     bar.sample(-5, 520)
     expect(bar.state).toBe('full')
   })
+  it('the page putting the held word back is not the reader scrolling: only the reader\'s own movement counts', () => {
+    // E6 on CI, 17 Dec 2026: a line left the text above while the reader scrolled down; the reader moved its scroll
+    // 32 px up to keep the words in place, 140 ms after a wheel, and the bar came back.
+    const bar = new ScrollBar('quiet')
+    bar.sample(1900, 0); bar.sample(1992, 600)
+    expect(bar.state).toBe('away')
+    bar.shift(-32)
+    expect(bar.sample(1960, 1200)).toBe(false)
+    expect(bar.state).toBe('away')
+    // The same scroll event carries a wheel's 20 px too: those 20 px are the reader's.
+    bar.shift(-32)
+    bar.sample(1948, 1300)
+    expect(bar.state).toBe('away')
+    // And a real 32 px up still brings it back.
+    bar.sample(1916, 1400)
+    expect(bar.state).toBe('full')
+  })
 })

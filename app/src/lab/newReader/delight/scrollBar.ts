@@ -96,6 +96,15 @@ export class ScrollBar {
   /** A scroll that is not the reader's (a jump, narration): seen, so the next run measures from here, and no more. */
   forget(top: number, t: number): void { this.last = top; this.lastT = t; this.travelled = 0; this.pending = 0 }
 
+  /**
+   * The page moved itself by `by` px to keep the words where they were (text above grew or shrank and the reader put
+   * the held word back; BookScrollReader's reanchor). Not scrolling: the next sample is measured from the moved place,
+   * so the reader's own movement in the same scroll event still counts, and the page's does not. Without it a line
+   * that left the text above while the reader scrolled read as 32 px scrolled up and brought the bar back (E6 on CI,
+   * 17 Dec 2026: two flips at scrollTop 1992 → 1960, 140 ms after a wheel of -4).
+   */
+  shift(by: number): void { if (this.last != null) this.last += by }
+
   /** Is the bar moving at t? */
   moving(t: number): boolean { return t < this.start + SCROLL_BAR_MS }
 }

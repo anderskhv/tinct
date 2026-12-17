@@ -33,6 +33,7 @@ import { chromium } from '@playwright/test'
 import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
+import { atRest, until } from './lib/waits.mjs'
 
 const args = process.argv.slice(2)
 const option = (name, fallback) => { const at = args.indexOf(name); return at >= 0 && args[at + 1] ? args[at + 1] : fallback }
@@ -127,8 +128,46 @@ async function open(base, { state, theme, viewport, scale = 1, touch = false, tr
     }
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
   })
-  await page.waitForTimeout(400)
+  await still(page)
   return { context, page, requests }
+}
+
+/**
+ * The page as it stays: what a picture of it may be taken of. A fixed 400 ms stood here, and on a loaded runner the
+ * picture was taken before the page had got there (CI, 17 Dec 2026, PR #1151: 7 to 120 px one level off along the top
+ * edge of the Scroll sheet, y 88 to 106, in a different set of margin frames each run; this build against itself did
+ * the same under load). What is waited for is the thing itself:
+ *   - Scroll's opening has ended (data-nr-scroll-open is gone: the unroll runs on the reader's own clock, so finishing
+ *     the page's CSS animations does not end it, and its curl is still fading over the sheet's top edge);
+ *   - every image the page paints is decoded: the <img>s, and each file a background or mask of the reader names (the
+ *     leather and paper grain come after settle, and a texture still decoding paints a frame late);
+ *   - no finite animation or transition is running, and two frames have been drawn since.
+ */
+async function still(page) {
+  await until('Scroll to finish unrolling (data-nr-scroll-open gone)', () => page.evaluate(() => !document.querySelector('.lab[data-nr-scroll-open]')), Boolean, { timeout: 30000 })
+  await until('every image and texture the page paints to be decoded', () => page.evaluate(async () => {
+    const urls = new Set()
+    const take = value => { for (const match of String(value || '').matchAll(/url\((["']?)(.*?)\1\)/g)) if (match[2] && !match[2].startsWith('data:')) urls.add(new URL(match[2], document.baseURI).href) }
+    for (const element of document.querySelectorAll('.lab, .lab *')) {
+      for (const pseudo of [null, '::before', '::after']) {
+        const style = getComputedStyle(element, pseudo)
+        if (pseudo && style.content === 'none') continue
+        take(style.backgroundImage); take(style.maskImage || style.webkitMaskImage)
+      }
+    }
+    const failed = []
+    await Promise.all([...urls].map(url => { const image = new Image(); image.src = url; return image.decode().catch(() => { failed.push(url.replace(/^.*\//, '')) }) }))
+    await Promise.all([...document.images].filter(image => image.currentSrc && image.getClientRects().length).map(image => image.decode().catch(() => { failed.push(image.currentSrc.replace(/^.*\//, '')) })))
+    return { painted: urls.size, failed }
+  }), seen => seen.failed.length === 0, { timeout: 30000, every: 200 })
+  await atRest(page, null, { timeout: 30000 })
+}
+
+/** The pointer at the top of the window lights the top bar: wait for the bar to say so, then for the page to be still. */
+async function lightBar(page) {
+  await page.mouse.move(2, 2)
+  await until('the top bar to light with the pointer at the top', () => page.evaluate(() => document.querySelector('[data-testid="nr-header"]')?.getAttribute('data-quiet') ?? null), quiet => quiet !== 'true')
+  await still(page)
 }
 
 /** The page-turn buttons of the desktop's spread and Compare (their tabs, owner, Anders, 12 & 14 Dec 2026), in CSS px. */
@@ -483,12 +522,12 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
           const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: side === 'before' ? beforeCss : '' })
           // Leather step 3 (ruling 10): an opening lands with the top bar quiet; the pointer at the top lights it, so both
           // builds are shot with the bar lit, as the base build lands.
-          await page.mouse.move(2, 2); await page.waitForTimeout(400)
+          await lightBar(page)
           files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))
           masks = masks.concat(await bookRects(page))
           tabs = tabs.concat(await buttonRects(page))
           await page.addStyleTag({ content: STRIP })
-          await page.waitForTimeout(150)
+          await atRest(page)
           files[`${side}Strip`] = await shoot(page, path.join(shots, `${name}-${side}-stripped.png`))
           await context.close()
         }
@@ -520,7 +559,7 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         // The tablet held flat shows the spread: its running heads go as the desktop's do (16 Dec 2026).
         const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' ? `${noHeads}\n${noRule}` : '' })
         // The tablet held flat lands with its bar quiet, as the desktop spread (leather step 3): both shot lit.
-        if (hand.layout === 'tablet-flat') { await page.mouse.move(2, 2); await page.waitForTimeout(400) }
+        if (hand.layout === 'tablet-flat') await lightBar(page)
         files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))
         await context.close()
       }
