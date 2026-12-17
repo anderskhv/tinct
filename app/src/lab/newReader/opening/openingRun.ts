@@ -29,6 +29,8 @@
 import { clothFor } from '../core/cloth'
 import { manualClock } from '../delight/clock'
 import { phoneScene, type PhoneScene } from './phoneOpening'
+import { scrollFlight, type ScrollFlight } from './scrollFlight'
+import { SCROLL_OPEN, SCROLL_OPEN_READY, startAfterTip, type ScrollOpen } from './scrollHandOver'
 import {
   OPENING_EASE, OPENING_FADE_MS, OPENING_GIVE_UP_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SETTLE_MS, OPENING_LATE_MS,
   OPENING_SPREAD, OPENING_STACK, OPENING_BOOK, openingDesktopLayout, openingTooLate, openingFitsWindow, pageGroundStart, pageStart, roomBackground, sheetOpening,
@@ -87,6 +89,8 @@ export interface OpeningTrace {
   landed?: number
   /** The book waited (breathing) for the reader; when the library's picture went under the reader's book. */
   waited?: boolean
+  /** Scroll mode's flight (scrollFlight.ts): the tip's start, and whether the reader was in time for the reference's. */
+  scroll?: { tip: number; inTime: boolean }
   boxes?: { from: OpeningRect; to: OpeningRect }
   handover?: number
   /** Test hold only: where the board lands (ms from the first frame), and a way to show any moment. */
@@ -306,6 +310,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     style.remove()
     html.removeAttribute('data-nr-book-opening')
     html.removeAttribute('data-nr-delight-opening')
+    html.removeAttribute('data-nr-scroll-flight')
     if ((window as unknown as { __tinctOpening?: OpeningBridge }).__tinctOpening === bridge) delete (window as unknown as { __tinctOpening?: OpeningBridge }).__tinctOpening
   }
   /** The overlay goes over `ms`; the reader underneath is what remains. */
@@ -349,12 +354,14 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   }
 
   let startScene: () => void = () => {}
+  /** Scroll mode's flight from the shelf (?opening=2; below): the library's picture is kept, not faded at the first frame. */
+  let scrolling = false
   let phone: PhoneScene | null = null
   let swing: (readyAt: number) => void = () => { settle() }
 
   if (mode !== 'cover') {
     el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;${view === 'spread' ? roomBackground(theme, W, H) : `background:${view === 'sheet' ? room.margin : room.paper};`}`, roomLayer)
-    startScene = () => { if (mode === 'settle') fadeLibrary(OPENING_SETTLE_MS, 'ease-out') }
+    startScene = () => { if (mode === 'settle' && !scrolling) fadeLibrary(OPENING_SETTLE_MS, 'ease-out') }
   } else if (view === 'spread') {
     const geo = spreadOpening(W, H, theme)
     ;({ startScene, swing } = spreadScene(geo))
@@ -648,16 +655,19 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
 
   // ── Book mode's flight (D12): the library navigated at the tap; the book flies here while the reader loads ──────
   // The library says so by leaving `tinct:desk-shelf` (only with ?opening=2, library_2/app.js `openingTwo`).
-  let kept: { picture?: unknown; card?: unknown } | null = null
-  try { const src = window.sessionStorage.getItem('tinct:desk-shelf'); window.sessionStorage.removeItem('tinct:desk-shelf'); kept = src ? JSON.parse(src) as { picture?: unknown; card?: unknown } : null } catch { kept = null }
-  const flight = delight && mode === 'fade' && !!kept && !options.reduced
+  let kept: { picture?: unknown; card?: unknown; scroll?: unknown } | null = null
+  try { const src = window.sessionStorage.getItem('tinct:desk-shelf'); window.sessionStorage.removeItem('tinct:desk-shelf'); kept = src ? JSON.parse(src) as { picture?: unknown; card?: unknown; scroll?: unknown } : null } catch { kept = null }
+  const flight = delight && mode === 'fade' && !!kept && kept.scroll !== true && !options.reduced
+  // Scroll mode (the margin reader on the leather book): the library kept its picture for the scroll's own flight
+  // (PROPOSAL.md § 3, the reference's S.fromlib 'scroll'; scrollFlight.ts). Without it the opening is as it was.
+  const scrollFly = !flight && !!kept && kept.scroll === true && view === 'sheet' && leather && mode === 'settle' && !options.reduced && !hold && !manual && desktopLayout(record.bookId) === 'margin'
   // The library's picture (library_2/app.js, shelf-picture.js), kept behind the book until the cover opens; the
   // view transition's own picture ends once this one is on screen (Anders, 17 Dec 2026: the background changes only
   // as the book opens, gradually).
   let shelf: HTMLImageElement | null = null
   let card: HTMLImageElement | null = null
   try {
-    if (flight && kept && typeof kept.picture === 'string' && typeof kept.card === 'string') {
+    if ((flight || scrollFly) && kept && typeof kept.picture === 'string' && typeof kept.card === 'string') {
       shelf = doc.createElement('img'); shelf.alt = ''; shelf.src = kept.picture
       shelf.setAttribute('data-nr-opening-shelf', 'over')
       shelf.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;pointer-events:none;will-change:opacity;`
@@ -670,6 +680,57 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       roomLayer.append(card)
     }
   } catch { shelf = null; card = null }
+  scrolling = scrollFly && !!shelf && !!card
+  // The reader's Scroll mode makes its unroll ahead and holds it for this flight (delight/scrollMode.ts).
+  if (scrolling) html.setAttribute('data-nr-scroll-flight', '')
+  let scroll: ScrollFlight | null = null
+  const startScroll = () => {
+    if (!scrolling || !shelf) return
+    const picture = shelf
+    scroll = scrollFlight({
+      bookId: record.bookId, cover: record.cover, from: record.rect, W, H, layer: bookLayer,
+      // The flying book and the library's picture are on screen: the view transition's picture is no longer needed.
+      shown: () => { card?.remove(); endTransition(); trace.flight = performance.now(); try { performance.mark('nr-opening-flight') } catch { /* no marks */ } },
+      landed: waiting => { trace.landed = performance.now(); if (waiting) trace.waited = true },
+      // The library's picture goes under the reader's scroll (the room's own layer, under the sheet and the bar),
+      // whole, and dissolves into the room as the scroll opens: from the rollers' first frame, over 1.5 s.
+      under: start => {
+        const room = doc.querySelector<HTMLElement>('.lab[data-new-reader="1"] > .nr-room')
+        if (!room || done) return false
+        picture.style.position = 'absolute'
+        room.prepend(picture)
+        picture.setAttribute('data-nr-opening-shelf', 'under')
+        roomLayer.style.visibility = 'hidden'
+        trace.handover = performance.now()
+        trace.scroll = { tip: start.at ?? (document.timeline.currentTime as number) + start.lead, inTime: start.lead > 0 }
+        try { performance.mark('nr-opening-handover') } catch { /* no marks */ }
+        const fade = picture.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SCROLL_OPEN.dissolveMs, easing: SCROLL_OPEN.dissolveEase, fill: 'both' })
+        startAfterTip(fade, start, SCROLL_OPEN.dissolveAt - SCROLL_OPEN.tip)
+        fade.finished.then(() => picture.remove(), () => picture.remove())
+        return true
+      },
+      done: finish,
+      fail: () => leave(OPENING_FADE_MS),
+    })
+    listeners.push(() => scroll?.stop())
+  }
+  /** The reader is laid out: its Scroll mode says when the unroll is made (it comes with a lazy part of the reader). */
+  const scrollReady = () => {
+    const w = window as unknown as { __tinctScrollOpen?: ScrollOpen }
+    let timer = 0
+    const go = () => {
+      window.clearTimeout(timer)
+      window.removeEventListener(SCROLL_OPEN_READY, go)
+      if (done) return
+      if (w.__tinctScrollOpen && scroll) scroll.ready(w.__tinctScrollOpen)
+      else leave(OPENING_FADE_MS)
+    }
+    if (w.__tinctScrollOpen) { go(); return }
+    window.addEventListener(SCROLL_OPEN_READY, go)
+    // No scroll to unroll (a reader that did not land at the book's start, or in another layout): a cross-fade.
+    timer = window.setTimeout(go, 2500)
+    listeners.push(() => { window.clearTimeout(timer); window.removeEventListener(SCROLL_OPEN_READY, go) })
+  }
   let flightDone = () => {}
   const flightLanded = flight ? new Promise<void>(done => { flightDone = done }) : Promise.resolve()
   // The book lies still where the reader draws it and this overlay is gone: the reader's board may open.
@@ -799,6 +860,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       }))
       return
     }
+    if (scrolling) { scrollReady(); return }
     if (mode === 'fade') { fade(); return }
     if (mode === 'settle') { settle(); return }
     if (hurry) { finish(); return }
@@ -870,6 +932,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       }
       startScene()
       startFlight()
+      startScroll()
       onReady()
     })
   }

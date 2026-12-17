@@ -514,10 +514,10 @@ var leatherModule=null;
 function leatherBook(){return leatherModule??=import('./leather-book.js?v=20261216leather');}
 function leatherShelf(){try{return newReaderOn()&&matchMedia('(hover: hover) and (pointer: fine)').matches&&document.documentElement.dataset.eink!=='true';}catch{return false;}}
 // Book mode is the two-page layout (stored per book; the default) on a window that is not a phone's or an upright tablet's.
-function opensBookMode(id,W,H){if(W<900||matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches)return false;
+function opensBookMode(id,W,H,layout='two-page'){if(W<900||matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches)return false;
  let stored=null;try{stored=JSON.parse(localStorage.getItem('tinct:reader-desktop-layout')||'{}')?.[id]??null;}catch{}
  const linked=new URLSearchParams(location.search).get('view');const known=v=>v==='two-page'||v==='margin'||v==='compare';
- return (known(linked)?linked:known(stored)?stored:'two-page')==='two-page';}
+ return (known(linked)?linked:known(stored)?stored:'two-page')===layout;}
 /** A shelf card's cover as the leather hardcover (drawCover style 'inset'), over the painting paintCover drew. */
 function paintLeather(c,id){
  if(!c.closest('.book-card')||c.dataset.leather==='1')return;
@@ -533,7 +533,7 @@ function paintLeather(c,id){
  * frame is the closed book where the reader draws it, and the reader opens it from S.open's t = 450 (record.delight).
  * `?animClock=manual` holds the flight for a frame-by-frame capture: window.__tinctAnim.frame('flight', t).
  */
-async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false}){
+async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false,scroll=false}){
  // D12 (Anders, 17 Dec 2026): the library navigates at the tap and the reader's page flies the book while it loads
  // (newReader/opening/openingRun.ts startFlight), so the flight, the load and the board's swing run as one motion. Only a
  // frame-by-frame capture (?animClock=manual) still draws the flight here.
@@ -542,15 +542,18 @@ async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false}){
   let picture=null;try{picture=await shelfPicture({skip:canvas,scale:Math.min(2,devicePixelRatio||1)});}catch{}
   let card=null;try{card=canvas.toDataURL('image/png');}catch{}
   // Its presence tells the reader's page to fly the book (openingRun.ts); without it this function flies it, as before.
-  let told=false;try{sessionStorage.setItem('tinct:desk-shelf',JSON.stringify(picture&&card?{picture,card}:{}));told=true;}catch{try{sessionStorage.setItem('tinct:desk-shelf','{}');told=true;}catch{}}
+  // Scroll mode's flight (openingRun.ts `scrollFly`) needs the picture: without it the opening is the one every reader has.
+  if(scroll&&!(picture&&card))throw new Error('no picture of the shelf');
+  let told=false;try{sessionStorage.setItem('tinct:desk-shelf',JSON.stringify(picture&&card?{picture,card,...(scroll?{scroll:true}:{})}:{}));told=true;}catch{try{sessionStorage.setItem('tinct:desk-shelf','{}');told=true;}catch{}}
   if(told){
-  const record={v:1,bookId:book.id,cover:coverSource(book,COVER_OPEN_PX).src,ground:null,theme,rect:source,at:Date.now(),vw:innerWidth,vh:innerHeight,motion:'settle',vt,delight:ret?'return':1};
+  const record={v:1,bookId:book.id,cover:coverSource(book,COVER_OPEN_PX).src,ground:null,theme,rect:source,at:Date.now(),vw:innerWidth,vh:innerHeight,motion:'settle',vt,...(scroll?{}:{delight:ret?'return':1})};
   try{sessionStorage.setItem('tinct:opening',JSON.stringify(record));}catch{}
   if(vt)addEventListener('pageswap',event=>{if(event.viewTransition)canvas.style.viewTransitionName='nr-opening-cover';},{once:true});
   addEventListener('pageshow',event=>{if(!event.persisted)return;canvas.style.viewTransitionName='';try{sessionStorage.removeItem('tinct:opening');}catch{}holdScene(false);newOpening=null;leaving=false;},{once:true});
   if(vt){const style=el('style');style.textContent='@view-transition{navigation:auto;}';document.head.append(style);}requestAnimationFrame(()=>location.assign(href));return;
   }
  }
+ if(scroll)throw new Error('no scroll flight');
  const L=await leatherBook(),grain=await L.leatherGrain();L.flightStyles();
  const art=textures.get(book.id)||canvas,colours=L.leatherOf(book.id),A=source,B=L.closedBookRect(L.readerBookGeom(innerWidth,innerHeight));
  const room=NEW_OPENING_ROOM[theme]||NEW_OPENING_ROOM.light;
@@ -603,6 +606,9 @@ async function openNewReaderBook(book,canvas){
  // library dims to the paper itself and the book lifts over the paper.
  const vt=typeof window.PageSwapEvent==='function'&&!!window.CSS?.supports?.('view-transition-name: a')&&!(newOpeningPhone(W)&&!navigator.userAgentData);
  if(leatherShelf()&&!reduced.matches&&opensBookMode(book.id,W,H)){try{await leatherFlight(book,canvas,{source,theme,vt,href});return;}catch{}}
+ // Scroll mode (the margin reader) behind ?opening=2: the reader's page flies the book to the top of the sheet, where it
+ // becomes the top roller and the scroll unrolls (the design's S.fromlib 'scroll'; newReader/opening/scrollFlight.ts).
+ if(openingTwo()&&leatherShelf()&&!reduced.matches&&opensBookMode(book.id,W,H,'margin')){try{await leatherFlight(book,canvas,{source,theme,vt,href,scroll:true});return;}catch{try{sessionStorage.removeItem('tinct:desk-shelf');}catch{}}}
  // The cover's own ground (the colour its design sits on), or none when the art runs to the edges: then the reader
  // settles the open book in (c) rather than crop the art.
  const ground=coverGround(textures.get(book.id));

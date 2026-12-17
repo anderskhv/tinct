@@ -3,6 +3,7 @@
  * on the library or the reader turns it on for this device (`localStorage['tinct:opening-version']`), `?opening=1`
  * turns it off. Without it the opening is the one every reader has. The library reads the same key
  * (public/lab/library_2/app.js `openingTwo`). Asked once per page load.
+ * It covers Book mode (openingRun.ts `startFlight`) and Scroll mode (scrollFlight.ts; the design's S.fromlib 'scroll').
  */
 export const OPENING_TWO_KEY = 'tinct:opening-version'
 let once: boolean | null = null
