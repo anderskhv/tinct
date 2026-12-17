@@ -9869,8 +9869,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   if (!nrScrollSheet) nrScrollUp.current = false
   else if (readerReady) nrScrollUp.current = true
   const nrScrollOn = nrScrollSheet && nrScrollUp.current
-  // TEMP E6 diagnosis: logged only when the touch check defines window.__barLog.
-  useEffect(() => { (window as unknown as { __barLog?: unknown[] }).__barLog?.push(['lab', readerReady, nrScrollOn, nrScrollSheet, Math.round(performance.now())]) }, [readerReady, nrScrollOn, nrScrollSheet])
   useEffect(() => {
     const root = labRootRef.current
     if (!nrScrollOn || !root) return
