@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /**
  * The place across the new reader's panes (slice S7b; NEW-BEHAVIOUR.md N-05, N-62; build/TESTS.md § 3, P2 for the
- * tablet and the narrow window): a reader on the spread whose window narrows to one page, and widens again, and a
- * tablet turned from flat to upright and back, keeps the paragraph it was reading. Against the state page
+ * tablet and the narrow window): a reader on the spread whose window narrows to the narrowest spread (1070 px; owner
+ * ruling, Anders, 17 Dec 2026: the spread holds until the phone layout, no one page between) and widens again, and a
+ * tablet turned from flat to upright and back, keeps the paragraph it was reading. The narrowed window must still show
+ * the spread: both pages, no pane. Against the state page
  * (scripts/reader-states/serve.mjs): node scripts/check-new-reader-place-s7b.mjs [--base http://127.0.0.1:3210/reader]
  */
 import { chromium } from '@playwright/test'
@@ -26,8 +28,10 @@ const visible = page => page.evaluate(() => {
   return [...seen]
 })
 const pane = page => page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-pane') ?? 'none')
+/** How many of the spread's two pages are drawn. */
+const pages = page => page.evaluate(() => ['nr-page-left', 'nr-page-right'].filter(id => { const r = document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect(); return !!r && r.width > 0 && r.height > 0 }).length)
 
-async function run(name, state, viewports, hasTouch) {
+async function run(name, state, viewports, hasTouch, spread = false) {
   const context = await browser.newContext({ viewport: viewports[0], serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC', hasTouch })
   const page = await context.newPage()
   await page.goto(`${base}?state=${state}`)
@@ -42,12 +46,19 @@ async function run(name, state, viewports, hasTouch) {
     const kept = first.length > 0 && now.includes(first[0])
     const label = `${name}: ${viewport.width}×${viewport.height} (pane ${await pane(page)}) keeps ${first[0]} — shows [${now.join(', ')}]`
     if (kept) { passed += 1; console.log(`ok   ${label}`) } else { failed += 1; console.log(`FAIL ${label}`) }
+    if (spread) {
+      const shown = { pane: await pane(page), pages: await pages(page) }
+      const whole = shown.pane === 'none' && shown.pages === 2
+      const line = `${name}: ${viewport.width}×${viewport.height} shows the spread (both pages, no pane) — ${JSON.stringify(shown)}`
+      if (whole) { passed += 1; console.log(`ok   ${line}`) } else { failed += 1; console.log(`FAIL ${line}`) }
+    }
   }
   await context.close()
 }
 
-// The spread deep in Moby-Dick chapter 1 (F305's place, page 3, without its turn): narrow to one page and back.
-await run('spread → one page → spread', 'F305', [{ width: 1440, height: 900 }, { width: 1100, height: 760 }, { width: 1440, height: 900 }], false)
+// The spread deep in Moby-Dick chapter 1 (F305's place, page 3, without its turn): narrow to the narrowest spread
+// (F035's window, then 1070 px) and back.
+await run('spread → narrow spread → spread', 'F305', [{ width: 1440, height: 900 }, { width: 1100, height: 760 }, { width: 1070, height: 760 }, { width: 1440, height: 900 }], false, true)
 // A tablet lying flat (F034's place) turned upright and back.
 await run('tablet flat → upright → flat', 'F034', [{ width: 1366, height: 1024 }, { width: 1024, height: 1366 }, { width: 1366, height: 1024 }], true)
 await browser.close()
