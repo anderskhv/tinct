@@ -287,9 +287,8 @@
   margin-left: -6px;
   background: var(--nr-card);
   transform: rotate(45deg);
+  box-shadow: none;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card:is(.nr-note-card, .nr-chooser).is-above .nr-card-arrow { bottom: -6px; box-shadow: 1px 1px 0 rgba(32,26,19,.14); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card:is(.nr-note-card, .nr-chooser).is-below .nr-card-arrow { top: -6px; box-shadow: -1px -1px 0 rgba(32,26,19,.14); }
 [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-note-card, .nr-chooser) .nr-card-head {
   display: flex;
   align-items: center;
