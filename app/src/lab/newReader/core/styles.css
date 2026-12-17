@@ -885,7 +885,6 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll-sheet="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper > .continuous-reader-window:not(:has(.book-scroll-chapter)) {
   padding: var(--nr-sheet-pad-top) var(--nr-sheet-side) var(--nr-sheet-pad-bottom);
-  background: var(--nr-paper);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .lab-page-wrap[data-nr-surface] {
   position: fixed;

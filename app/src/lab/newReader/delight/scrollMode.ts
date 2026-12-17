@@ -200,12 +200,16 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     root.setAttribute('data-nr-scroll-ease', '1')
     paintBar(state === 'full' ? { bar: 1, modes: 1, lift: 0 } : { bar: QUIET, modes: 0, lift: Number((-6 * (1 - QUIET)).toFixed(2)) })
   }
-  const headerSeen = new MutationObserver(() => {
+  // The header lit (a panel hangs from it, the pointer at the top, keyboard focus): the bar in full, so a panel hangs at
+  // the shared join (rule 9.2c; lead's ruling 17 Dec 2026). Also when Scroll mounts or its unroll ends with it lit.
+  const takeHeader = () => {
     const h = header()
-    if (opening || !h || h.getAttribute('data-quiet') !== 'false' || bar.state === 'full') return
+    // During the unroll only a panel takes the bar (it hangs from it at once); the pointer waits for the unroll's end.
+    if ((opening && !document.querySelector('[data-testid="nr-panel"]')) || !h || h.getAttribute('data-quiet') !== 'false' || bar.state === 'full') return
     byPointer = true; easedAt = performance.now()
     bar.go('full', performance.now()); root.setAttribute('data-nr-scroll-bar', 'full'); easeTo('full')
-  })
+  }
+  const headerSeen = new MutationObserver(takeHeader)
   const pointerAway = (event: PointerEvent) => {
     if (!byPointer || bar.state !== 'full' || event.pointerType === 'touch' || event.clientY <= TOP_ZONE_PX) return
     const h = header()
@@ -219,6 +223,8 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
   window.addEventListener('pointermove', pointerAway, { passive: true })
   const watchHeader = () => { const h = header(); if (h) headerSeen.observe(h, { attributes: true, attributeFilter: ['data-quiet'] }) }
   watchHeader()
+  // NrHeader answers the 'quiet' told at mount in its next render: look again after it.
+  requestAnimationFrame(() => requestAnimationFrame(takeHeader))
 
   // Only the reader's own scrolling counts (as NrHeader's margin bar): opening at a place, a jump from contents or
   // narration following the voice scroll the page too.
@@ -316,7 +322,7 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     }
     for (const e of root.querySelectorAll<HTMLElement>(SHEET_PARTS)) e.style.visibility = 'hidden'
     // the top bar arrives quiet, as after a page turn; the controls stay away
-    paintBar({ bar: f.bar, modes: f.modes, lift: Number((-6 * (1 - f.bar)).toFixed(2)) })
+    if (bar.state !== 'full') paintBar({ bar: f.bar, modes: f.modes, lift: Number((-6 * (1 - f.bar)).toFixed(2)) })
   }
   const openEnd = () => {
     opening = false
@@ -327,13 +333,8 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     for (const e of root.querySelectorAll<HTMLElement>(SHEET_PARTS)) e.style.visibility = ''
     paintBar(bar.value(performance.now()))
     bar.forget(scroller()?.scrollTop ?? 0, performance.now())
-    // A panel opened (or the pointer came to the top) during the unroll: the bar takes the header's state now, so a
-    // panel hangs from the bar in full at the shared join (rule 9.2c; lead's ruling 17 Dec 2026).
-    const h = header()
-    if (h?.getAttribute('data-quiet') === 'false' && bar.state !== 'full') {
-      byPointer = true; easedAt = performance.now()
-      bar.go('full', performance.now()); root.setAttribute('data-nr-scroll-bar', 'full'); easeTo('full')
-    }
+    // A panel opened (or the pointer came to the top) during the unroll: the bar takes the header's state now.
+    takeHeader()
   }
   /** The opening's own time where it starts: with no flight from the shelf, the rollers appear at once. */
   const OPEN_FROM = 1500

@@ -22,6 +22,8 @@
   background-blend-mode: normal, multiply;
   --nr-scroll-text-paper: color-mix(in srgb, var(--nr-paper) 72%, transparent);
 }
+/* Dark (and e-ink) keep the plain paper: with "Continue into the next chapter" off the chapter's window is the sheet. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper > .continuous-reader-window:not(:has(.book-scroll-chapter)) { background: var(--nr-paper); }
 /* At the end of the book the text can scroll until the lower roller is about 190 px above the bottom of the screen
    (delight.js `.paperview .spacer`): room after the last sheet only, so nothing above the reader's place moves. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper { padding-bottom: 182px; }
@@ -34,8 +36,9 @@
 /* The rollers: leather of the binding with grain (overlay), shading and gilt finials. */
 .nr-roller { position: absolute; height: 30px; border-radius: 6px; background: var(--c); filter: drop-shadow(0 4px 5px rgba(40,28,10,.35)); pointer-events: none; }
 .nr-roller > .grain { position: absolute; inset: 0; border-radius: 6px; background-size: 256px; mix-blend-mode: overlay; opacity: .9; }
-/* The grain is a texture: fetched only once the reader has settled (leather gate 2; lead's ruling 17 Dec 2026). */
-.lab[data-nr-settled="true"] .nr-roller > .grain { background-image: url('../realism/leather-grain.webp'); }
+/* The grain is a texture: fetched only once the reader has settled, and as the plate's textures never in Dark or e-ink
+   (leather gate 2; lead's ruling 17 Dec 2026). */
+.lab[data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-roller > .grain { background-image: url('../realism/leather-grain.webp'); }
 .nr-roller > .shade { position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(255,240,210,.20) 26%, rgba(255,250,235,.06) 38%, rgba(0,0,0,.12) 66%, rgba(0,0,0,.62)); }
 .nr-roller > .fin { position: absolute; top: -5px; width: 15px; height: calc(100% + 10px); border-radius: 7px;
   background: linear-gradient(180deg, #6e5224, #f3dc9c 24%, #c59c48 46%, #8a6a2c 72%, #4a3814); }
