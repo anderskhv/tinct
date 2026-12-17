@@ -927,7 +927,13 @@
       return
     }
     // The new reader asks for its marking (slice S3) once the reader is ready; the state is ready when it has come.
-    if (F.layout === 'library' ? document.readyState === 'complete' : root && root.getAttribute('data-reader-ready') === 'true' && html.getAttribute('data-nr-marking') !== 'loading') { finish(); return }
+    // Scroll mode (leather book step 5) mounts after the reader is ready and may unroll the sheet on arrival (about 2 s,
+    // drawn frame by frame): the state is the reader at rest, so it waits for Scroll mode to be up and the unroll done.
+    // While the reader is still finding its place behind the veil (data-nr-veil; ready through nrFindingReady), Scroll
+    // mode has not mounted yet (it waits for the page to be laid out at the place). Such a fixture is a frame of the veil
+    // by design (spec/MOTION.md M-04: F037, F039, F040 are the "waiting" frames of "Finding your place…").
+    var scrollSettled = !root || root.getAttribute('data-nr-scroll-sheet') !== '1' || root.getAttribute('data-nr-veil') === 'true' || (root.getAttribute('data-nr-scroll') === '1' && !root.hasAttribute('data-nr-scroll-open'))
+    if (F.layout === 'library' ? document.readyState === 'complete' : root && root.getAttribute('data-reader-ready') === 'true' && html.getAttribute('data-nr-marking') !== 'loading' && scrollSettled) { finish(); return }
     if (NATIVE.Date.now() - started > 20000) { fail('20 seconds passed without the reader being ready'); return }
     NATIVE.setTimeout(poll, 50)
   }

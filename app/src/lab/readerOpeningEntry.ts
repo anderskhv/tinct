@@ -18,9 +18,10 @@ try {
   const record = parseOpeningRecord(raw, Date.now())
   let handoff: { kind?: unknown; bookId?: unknown; firstOpening?: unknown } | null = null
   try { handoff = JSON.parse(window.sessionStorage.getItem('tinct:lab-reader-handoff') || 'null') } catch { handoff = null }
-  // Only the library's first opening of this very book, with the new reader on and no e-ink (MOTION.md 0.5).
+  // Only the library's first opening of this very book, with the new reader on and no e-ink (MOTION.md 0.5); and Book
+  // mode's leather book flown back for a return (the design's S.fromlib 'return'; library_2/leather-book.js).
   if (record && location.pathname === '/reader' && document.documentElement.getAttribute('data-new-reader') === '1'
-    && handoff?.kind === 'open-reader' && handoff.firstOpening === true && handoff.bookId === record.bookId) {
+    && handoff?.kind === 'open-reader' && (handoff.firstOpening === true || record.delight === 'return') && handoff.bookId === record.bookId) {
     startOpening(record, { reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches, phoneQuery: LAB_PHONE_QUERY })
   }
 } catch {

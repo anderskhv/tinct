@@ -13,8 +13,9 @@
  *   - When the reader says its landing is laid out (openingBridge.ts), the front board swings open on the spine
  *     (400 → 1080 ms when the reader is ready in time; otherwise from the closed book, the same motion later). Its back
  *     carries the reader's own left half, so the last frame is the reader; the overlay leaves the frame after.
- *   - The phone: the cover grows to the whole screen, edge to edge (owner ruling 10 Dec 2026), and swings off about the
- *     left edge to −100°.
+ *   - The phone and an upright iPad (leather book step 6, Anders 16 Dec 2026): the book lifts to the middle at its own
+ *     shape, its board swings open on the marbled endpaper, and you go into the page, the reader's own title page
+ *     (phoneOpening.ts, the reference's S.phonemorph; it replaces the 10 Dec full-screen cover).
  *   - The margin reader and Compare (owner, 10 Dec 2026): a bound stack of sheets lands on the table over the title
  *     page's sheet, rests, and its front sheet turns over the spine with a curl, onto the reader's own front matter.
  *   - (c) settle when the cover motion cannot start within 1.5 s of the tap, when the reader is still not ready 4 s
@@ -26,9 +27,11 @@
  * or a preference: the reader underneath holds its place while this is up (LabApp `nrHoldsPlace`).
  */
 import { clothFor } from '../core/cloth'
+import { manualClock } from '../delight/clock'
+import { phoneScene, type PhoneScene } from './phoneOpening'
 import {
   OPENING_EASE, OPENING_FADE_MS, OPENING_GIVE_UP_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SETTLE_MS, OPENING_LATE_MS,
-  OPENING_SPREAD, OPENING_STACK, OPENING_BOOK, openingDesktopLayout, openingTooLate, openingFitsWindow, pageGroundStart, pageOpening, pageStart, pageSwing, roomBackground, sheetOpening,
+  OPENING_SPREAD, OPENING_STACK, OPENING_BOOK, openingDesktopLayout, openingTooLate, openingFitsWindow, pageGroundStart, pageStart, roomBackground, sheetOpening,
   spreadOpening, spreadStart, spreadSwing, stackAngles, stackSwing, type OpeningRecord, type OpeningTheme, type OpeningView, type PageOpening, type SpreadOpening,
 } from './openingScene'
 
@@ -140,6 +143,8 @@ export function startOpening(record: OpeningRecord, options: { reduced: boolean;
   const doc = document
   const html = doc.documentElement
   html.setAttribute('data-nr-book-opening', '')
+  // The library flew the leather book here (delight S.fromlib): the reader knows from its first render (LabApp).
+  if (record.delight) html.setAttribute('data-nr-delight-opening', record.delight === 'return' ? 'flight-return' : 'flight')
   // The view transition (where the library started one): the library's picture is the page's old image and stays on
   // top, held, until the opening fades it into the new one, the reader with the room drawn over it; the book has a layer
   // of its own above both. Nothing else animates.
@@ -163,6 +168,7 @@ export function startOpening(record: OpeningRecord, options: { reduced: boolean;
       try { vt?.skipTransition() } catch { /* already over */ }
       style.remove()
       html.removeAttribute('data-nr-book-opening')
+      html.removeAttribute('data-nr-delight-opening')
       return
     }
     runOpening(record, options, { vt, style })
@@ -182,12 +188,27 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   // Too slow to start: the motion's first frame could not be drawn within 1.5 s of the tap.
   const slow = () => openingTooLate(Date.now() - record.at, false)
   // Too late to open onto: once the motion has started, the closed book waits for the reader until 4 s after the tap.
-  const late = () => openingTooLate(Date.now() - record.at, true)
-  let mode: Mode = options.reduced ? 'fade' : record.motion === 'cover' && !slow() ? 'cover' : 'settle'
+  // The animation clock's manual mode (delight/clock.ts, `?animClock=manual`): the frames are a test's to show, so nothing gives up.
+  const manual = manualClock()
+  const late = () => !manual && openingTooLate(Date.now() - record.at, true)
+  // Book mode on the desktop's leather book (Anders, 16 Dec 2026; delight/bookOpening.ts): the reader opens the book
+  // itself, on its own plate, from the closed book. Here the library's picture only fades into the room once the
+  // reader is laid out. The phone (leather book step 6): the book lifts from the shelf whatever the cover's ground (it
+  // is drawn in leather).
+  const delight = view === 'spread' && leather
+  let mode: Mode = options.reduced || delight ? 'fade' : (record.motion === 'cover' || view === 'page') && (manual || !slow()) ? 'cover' : 'settle'
+  // Scroll mode on the leather book (step 5, Anders 16 Dec 2026): the reader unrolls the scroll itself
+  // (delight/scrollMode.ts); the stack of sheets is not drawn, the shelf gives way to the room.
+  // Scroll is the margin reader only: Compare keeps its stack of sheets (it has no scroll to unroll).
+  if (view === 'sheet' && leather && mode === 'cover' && desktopLayout(record.bookId) === 'margin') mode = 'settle'
   const theme = record.theme
   const room = OPENING_ROOM[theme]
   const spreadPaper = room.paper
   html.setAttribute('data-nr-book-opening', view)
+  // The reader draws its plate under this overlay (the opening is cut from it) and opens the book from S.open's t = 450,
+  // where the library's flight left it (record.delight; library_2/leather-book.js).
+  if (delight) html.setAttribute('data-nr-delight-opening', record.delight === 'return' ? 'flight-return' : record.delight ? 'flight' : '')
+  else html.removeAttribute('data-nr-delight-opening')
   const trace: OpeningTrace = { view, mode, viewTransition: false, t0: null, ready: null, swing: null, end: null, settled: null }
   ;(window as unknown as { __tinctOpeningLast?: OpeningTrace }).__tinctOpeningLast = trace
 
@@ -255,12 +276,14 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     if (done) return
     done = true
     trace.end = performance.now()
+    phone?.stop()
     trace.mode = mode
     endTransition()
     for (const off of listeners) off()
     stage.remove()
     style.remove()
     html.removeAttribute('data-nr-book-opening')
+    html.removeAttribute('data-nr-delight-opening')
     if ((window as unknown as { __tinctOpening?: OpeningBridge }).__tinctOpening === bridge) delete (window as unknown as { __tinctOpening?: OpeningBridge }).__tinctOpening
   }
   /** The overlay goes over `ms`; the reader underneath is what remains. */
@@ -304,6 +327,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   }
 
   let startScene: () => void = () => {}
+  let phone: PhoneScene | null = null
   let swing: (readyAt: number) => void = () => { settle() }
 
   if (mode !== 'cover') {
@@ -313,7 +337,19 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     const geo = spreadOpening(W, H, theme)
     ;({ startScene, swing } = spreadScene(geo))
   } else {
-    ;({ startScene, swing } = view === 'sheet' ? stackScene(sheetOpening(W, H)) : pageScene(pageOpening(W, H)))
+    if (view === 'sheet') ({ startScene, swing } = stackScene(sheetOpening(W, H)))
+    else {
+      // The phone and an upright iPad: S.phonemorph (phoneOpening.ts).
+      phone = phoneScene({ record, W, H, bookLayer, roomLayer, style, paper: spreadPaper, vt: () => vt, held: !!hold, finish: () => finish() })
+      const scene = phone
+      startScene = scene.startScene
+      swing = () => {
+        trace.landsAt = scene.landsAt
+        if (hurry) { finish(); return }
+        scene.swing(clock())
+        trace.swing = performance.now()
+      }
+    }
   }
 
   function frontBoard(parent: HTMLElement, geo: SpreadOpening, cloth: { top: string; bottom: string }) {
@@ -427,47 +463,6 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       swingNow(Math.max(readyAt, clock()))
     }
     return { startScene: start, swing: (readyAt: number) => { void prepare(readyAt) } }
-  }
-
-  function pageScene(geo: PageOpening) {
-    // The phone: the board is the whole screen, edge to edge (owner ruling 10 Dec 2026). The margin reader and Compare:
-    // the board is the title page's sheet. The art stands uncropped and centred on the cover's own ground, which is drawn
-    // down to the art at the first frame and grows with the lift to fill the board.
-    const { book: b, art } = geo
-    const artMiddle = `${art.x + art.w / 2}px ${art.y + art.h / 2}px`
-    // Under the paper (the margin reader's room, bar included): the reader's page, shaded until the board has swung away.
-    const shade = el(`position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;will-change:opacity;background:linear-gradient(90deg,rgba(20,14,6,.28),rgba(20,14,6,.1));`, roomLayer)
-    const paper = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;background:${view === 'sheet' ? room.margin : spreadPaper};will-change:opacity;`, roomLayer)
-    const persp = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;perspective:${view === 'sheet' ? 2400 : 1100}px;perspective-origin:${b.x + b.w / 2}px ${b.y + b.h / 2}px;`, bookLayer)
-    const book = el(`position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;transform-origin:0 0;transform-style:preserve-3d;will-change:transform;`, persp)
-    const lifted = el(`position:absolute;left:0;top:0;width:${b.w}px;height:${b.h}px;opacity:0;transform-origin:${artMiddle};will-change:transform,opacity;box-shadow:0 10px 24px rgba(8,4,2,.24),0 28px 56px -10px rgba(8,4,2,.3);`, book)
-    const turning = el(`position:absolute;left:0;top:0;width:${b.w}px;height:${b.h}px;transform-style:preserve-3d;transform-origin:0 50%;will-change:transform;`, book)
-    const face = el('', turning)
-    face.className = 'nr-op-face'
-    const ground = el(`position:absolute;left:0;top:0;width:${b.w}px;height:${b.h}px;background:${record.ground};transform-origin:${artMiddle};will-change:transform;`, face)
-    ground.dataset.nrOpeningGround = 'page'
-    coverImg(`position:absolute;left:${art.x}px;top:${art.y}px;width:${art.w}px;height:${art.h}px;display:block;`, face).dataset.nrOpeningArt = 'page'
-    const faceDark = el('position:absolute;inset:0;background:#000;opacity:0;will-change:opacity;', face)
-    held(book, [{ transform: pageStart(geo, record.rect) }, { transform: 'none' }], { duration: OPENING_PAGE.lift, easing: OPENING_EASE.grow })
-    for (const part of [ground, lifted]) held(part, [{ transform: pageGroundStart(geo) }, { transform: 'none' }], { duration: OPENING_PAGE.lift, easing: OPENING_EASE.grow })
-    held(lifted, [{ opacity: 0 }, { opacity: 1, offset: 0.45 }, { opacity: 0 }], { duration: OPENING_PAGE.edges, easing: 'ease-in-out' })
-    const start = () => {
-      if (!hold) for (const animation of lift) animation.play()
-      fadeLibrary(OPENING_PAGE.roomEnd, OPENING_EASE.room)
-    }
-    const swingNow = (readyAt: number) => {
-      const now = clock()
-      const times = pageSwing(Math.max(readyAt, now))
-      trace.swing = t0 + times.start
-      trace.landsAt = times.land
-      const at = (ms: number) => Math.max(0, ms - now)
-      run(paper, [{ opacity: 1 }, { opacity: 0 }], { delay: at(times.pageIn), duration: times.pageInEnd - times.pageIn, easing: OPENING_EASE.room })
-      run(shade, [{ opacity: 1 }, { opacity: 0 }], { delay: at(times.start), duration: OPENING_PAGE.swing, easing: 'ease-in' })
-      run(faceDark, [{ opacity: 0 }, { opacity: 0.3 }], { delay: at(times.start), duration: OPENING_PAGE.swing, easing: 'ease-in' })
-      const turn = run(turning, [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-100deg)' }], { delay: at(times.start), duration: OPENING_PAGE.swing, easing: OPENING_EASE.swing })
-      turn.finished.then(() => requestAnimationFrame(finish), () => {})
-    }
-    return { startScene: start, swing: (readyAt: number) => { if (hurry) finish(); else swingNow(readyAt) } }
   }
 
   /**
@@ -647,13 +642,19 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     bookId: record.bookId,
     view,
     ready(info) { if (!readyInfo) { readyInfo = info; onReady() } },
-    abort() { if (!readyHandled) { readyHandled = true; window.clearTimeout(giveUp); leave(OPENING_FADE_MS) } },
+    // A book flown back to its page (Book mode's return): the reader's opening says when it is ready, not the landing's
+    // absence (LabApp aborts every opening that does not land); the give-up still holds.
+    abort() { if (!readyHandled && (gaveUp || html.getAttribute('data-nr-delight-opening') !== 'flight-return')) { readyHandled = true; window.clearTimeout(giveUp); leave(OPENING_FADE_MS) } },
   }
   ;(window as unknown as { __tinctOpening?: OpeningBridge }).__tinctOpening = bridge
-  const giveUp = hold ? 0 : window.setTimeout(() => bridge.abort(), OPENING_GIVE_UP_MS)
+  let gaveUp = false
+  const giveUp = hold || manual ? 0 : window.setTimeout(() => { gaveUp = true; bridge.abort() }, OPENING_GIVE_UP_MS)
+  // The reader asked to abort before this bridge was up (openingBridge.ts openingAbort).
+  if ((window as unknown as { __tinctOpeningAbortWanted?: boolean }).__tinctOpeningAbortWanted) bridge.abort()
   if (hold) {
     trace.control = {
       seek(ms: number) {
+        phone?.seek(ms)
         // The view transition's own hold must not run out while a test takes its pictures.
         for (const animation of document.getAnimations()) {
           const pseudo = (animation.effect as KeyframeEffect | null)?.pseudoElement ?? ''
@@ -704,6 +705,6 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     })
   }
   if (!decoded) {
-    cover.decode().then(() => { decoded = true; begin() }, () => { mode = 'settle'; decoded = true; begin() })
+    ;(phone ? phone.prepared : cover.decode()).then(() => { decoded = true; begin() }, () => { mode = 'settle'; trace.settled = 'the cover could not be drawn'; decoded = true; begin() })
   } else begin()
 }

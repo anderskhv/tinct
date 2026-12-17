@@ -160,6 +160,11 @@ try {
     await page.goto(`${origin}/reader?newReader=1&sharedReader=1&${query}`, { waitUntil: 'load', timeout: 60000 })
     await page.waitForFunction(() => document.querySelector('.lab')?.dataset.nrSettled === 'true', null, { timeout: 30000 }).catch(() => {})
     await page.waitForTimeout(1500)
+    // The baseline is the book at rest: its plate drawn and nothing on the book still fading in (on CI's software GPU
+    // the Bible's 1920 × 1080 plate was still fading 1.5 s after settle, 17 Dec 2026: luminance 199 before, 232 after).
+    const atRest = await page.waitForFunction(() => { const book = document.querySelector('.nr-book'); const plate = book?.getAttribute('data-nr-plate'); return (!plate || plate === 'ready') && !document.getAnimations().some(a => a.playState === 'running' && a.effect?.target instanceof Element && !!a.effect.target.closest('.nr-book, .lab-page-wrap')) }, null, { timeout: 15000 }).then(() => true, () => false)
+    ok(`${run}: the book comes to rest (plate drawn, nothing fading) within 15 s of settle`, atRest, await page.evaluate(() => ({ plate: document.querySelector('.nr-book')?.getAttribute('data-nr-plate') ?? null, running: document.getAnimations().filter(a => a.playState === 'running').length })))
+    if (!atRest) { await context.close(); continue }
     const before = await leftPageLuminance(page, shot('0-before'))
     await page.mouse.move(viewport.width / 2, 20); await page.waitForTimeout(400)
     await page.click('[data-testid="nr-header"] button[aria-label="Play"]')

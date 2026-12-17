@@ -10,14 +10,21 @@
  *      at most 0.3 % by more than 96 (nothing moved or missing; QUESTIONS.md Q-OR1-16). The book lands where the ruling says: on the spread the title page (no cover) facing chapter 1; on the
  *      phone the title page, its edition pills and difficulty, the front matter after it, then chapter 1 (owner ruling
  *      10 Dec 2026: "Phone opening is missing the pages where you select edition, people and ideas etc"). Nothing is written as a place while the overlay is up. On the phone the first frame is the
- *      shelf's cover in its place, and the cover takes the full screen, edge to edge, before it swings away (owner ruling
- *      10 Dec 2026).
+ *      shelf's cover in its place, and the book stands in the middle at its own shape before it opens (leather book step
+ *      6, Anders 16 Dec 2026; it replaces the 10 Dec full-screen cover).
  *      In the margin reader and Compare (owner ruling 10 Dec 2026) the book settles in onto the reader's own layout, its
  *      bar above, the title page's sheet over the next page's, never a two-page spread; no cover motion there for now.
+ *   1b. The desktop's two-page view is Book mode (Anders, 16 Dec 2026, leather book; the design's S.fromlib / S.open):
+ *      the library flies the cover to the closed book, the reader opens it itself (board, endpaper, flyleaf) and rests on
+ *      the endpaper facing the title page; a page turn turns the flyleaf onto chapter 1, paging back turns it back
+ *      (`bookMode`). It replaces the desk's M-01 cover swing and its hold.
  *   1c. A fresh desktop reader (no layout stored) lands with the two-page opening (owner ruling, Anders, 10 Dec 2026:
  *      "make the standard desktop mode two page spread"); nothing is stored for it.
  *   1d. A late reader (proposed change to rule 15.1a, 10 Dec 2026): ready over 1.5 s after the tap, the cover still opens on the
  *      phone and the spread; ready past 4 s, the book settles in (c).
+ *   1e. A whole-book card from Book mode's title page and back: after the Primer is closed, paging back from the first
+ *      page brings the title page back live (data-nr-fly "flyleaf", its links shown and working), no place written;
+ *      with and without reduced motion (release 3 regression, 17 Dec 2026).
  *   2. A book already begun opens at its place: no opening, no title page at any moment, the saved chapter on screen.
  *   3. The switch off: the library writes no opening and the reader draws none.
  *   4. Reduced motion: a cross-fade, no cover motion.
@@ -116,13 +123,49 @@ async function differ(a, b, levels = [16, 96]) {
   return share
 }
 
+/**
+ * Book mode on the desktop's leather book (Anders, 16 Dec 2026; docs/design/leather-book-2026-12-11/delight, the design's
+ * S.fromlib and S.open): the library flies the cover to the reader's closed book and the reader opens the book itself,
+ * board, endpaper and flyleaf (newReader/delight/readerOpening.ts). The overlay only fades the library's picture away
+ * once the closed book is drawn; the board swings; the book rests on the marbled endpaper facing the title page (on the
+ * right-hand page), chapter 1 under the flyleaf; a page turn turns the flyleaf onto a blank page | chapter 1, and paging
+ * back from there turns it back over the endpaper. The M-01 cover swing these checks held before is replaced by it.
+ */
+async function bookMode(page, name, file) {
+  await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+  const trace = await page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
+  check(`${name}: Book mode: the library's picture fades and the reader opens the book itself`, trace.view === 'spread' && trace.mode === 'fade' && !trace.settled, JSON.stringify(trace))
+  check(`${name}: the library hands over with a view transition`, trace.viewTransition === true)
+  const placeDuring = await placeOf(page)
+  const fly = () => page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrFly ?? null)
+  const endpaper = () => page.evaluate(() => { const p = document.querySelector('.nr-delight-fx .pastedown'); return !!p && getComputedStyle(p).display !== 'none' })
+  await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrFly === 'flyleaf' && document.querySelector('.nr-delight-fx'), null, { timeout: 20000 })
+  await page.waitForTimeout(2200)
+  fs.writeFileSync(path.join(OUT, `${file}-endpaper.png`), await page.screenshot())
+  const title = await page.evaluate(() => { const r = document.querySelector('[data-testid="nr-front-landing"] [data-testid="nr-title-page"]')?.getBoundingClientRect(); return r ? { x: r.x, w: r.width } : null })
+  check(`${name}: rests on the marbled endpaper facing the title page, the title page on the right-hand page`, await endpaper() && !!title && title.x >= 1440 / 2 - 2
+    && await visible(page, '[data-testid="nr-front-landing"] [data-testid="nr-title-page"]'), JSON.stringify(title))
+  check(`${name}: chapter 1 waits under the flyleaf`, !(await visible(page, '[data-testid="nr-chapter-head"]')))
+  check(`${name}: the top bar is there, quiet (the book does not move when it comes back)`, await visible(page, '[data-testid="nr-header"]'))
+  check(`${name}: no place written while the opening was up`, placeDuring === null && (await placeOf(page)) === null, JSON.stringify(await placeOf(page)))
+  await page.keyboard.press('ArrowRight')
+  await page.waitForTimeout(1500)
+  fs.writeFileSync(path.join(OUT, `${file}-first.png`), await page.screenshot())
+  check(`${name}: the page turn turns the flyleaf onto a blank page | chapter 1`, (await fly()) === 'first' && !(await endpaper()) && await visible(page, '[data-testid="nr-chapter-head"]'), JSON.stringify(await fly()))
+  await page.keyboard.press('ArrowLeft')
+  await page.waitForTimeout(2000)
+  check(`${name}: paging back from chapter 1 turns the flyleaf back over the endpaper`, (await fly()) === 'flyleaf' && await endpaper() && !(await visible(page, '[data-testid="nr-chapter-head"]')), JSON.stringify(await fly()))
+}
+
 // 1. The hand-off, held and let go.
 for (const [view, theme] of [['desk', 'light'], ['desk', 'dark'], ['phone', 'light'], ['phone', 'dark']]) {
   const name = `${view} ${theme}`
-  // The phone's reader is taken as ready at 400 ms, after its lift (380 ms), so the full-screen cover stands still once.
-  const { page, desk, close } = await open({ view, theme, hold: 400 })
+  // The phone's reader is taken as ready at 400 ms after the first frame (its page shows from 930 ms: step 6).
+  // The desk is Book mode (the reader opens the book itself, on its own clock): nothing to hold.
+  const { page, desk, close } = await open({ view, theme, hold: view === 'phone' ? 400 : null })
   try {
     const shelf = await tapHero(page, desk)
+    if (desk) { await bookMode(page, name, `${view}-${theme}`); await close(); continue }
     await page.waitForFunction(() => window.__tinctOpeningLast?.landsAt != null || window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
     const trace = await page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
     check(`${name}: the cover opens (not settled)`, trace.mode === 'cover' && !trace.settled && trace.landsAt != null, JSON.stringify(trace))
@@ -130,23 +173,21 @@ for (const [view, theme] of [['desk', 'light'], ['desk', 'dark'], ['phone', 'lig
     if (trace.landsAt == null) { await close(); continue }
     const placeDuring = await placeOf(page)
     if (view === 'phone') {
-      // Owner ruling 10 Dec 2026 (item 11): on the phone the cover takes the full screen, edge to edge, then swings away.
-      const boxes = () => page.evaluate(() => Object.fromEntries(['ground', 'art'].map(part => {
-        const node = document.querySelector(`[data-nr-opening-${part}]`), r = node?.getBoundingClientRect()
-        return [part, r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null]
-      })))
+      // Leather book step 6 (Anders, 16 Dec 2026, PROPOSAL.md § 4; replaces the 10 Dec full-screen cover): the book lifts
+      // from the card at its own 2:3 shape to the middle of the screen, then opens (S.phonemorph; its every frame is held
+      // to the reference by scripts/check-new-reader-phone-opening.mjs).
+      const book = () => page.evaluate(() => { const r = document.querySelector('#nr-opening .pho .bk')?.getBoundingClientRect(); return r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null })
       const near = (a, b, tolerance) => !!a && !!b && ['x', 'y', 'w', 'h'].every(k => Math.abs(a[k] - b[k]) <= tolerance)
       await page.evaluate(() => window.__tinctOpeningLast.control.seek(0))
       await frames(page)
-      const first = await boxes()
-      check(`${name}: the first frame is the shelf's cover, in the same place`, near(first.art, shelf, 1) && near(first.ground, first.art, 0.5), JSON.stringify({ shelf, ...first }))
-      await page.evaluate(() => window.__tinctOpeningLast.control.seek(399))
+      const first = await book()
+      check(`${name}: the first frame is the shelf's cover, in the same place`, near(first, shelf, 1), JSON.stringify({ shelf, first }))
+      await page.evaluate(() => window.__tinctOpeningLast.control.seek(1350 - 520))
       await frames(page)
-      const grown = await boxes()
-      const screen = { x: 0, y: 0, w: 390, h: 844 }
-      check(`${name}: the cover takes the full screen before it swings away, its art whole (owner ruling 10 Dec 2026)`,
-        near(grown.ground, screen, 0.5) && !!grown.art && Math.abs(grown.art.w - 390) <= 0.5 && Math.abs(grown.art.h / grown.art.w - 1.5) <= 0.01, JSON.stringify(grown))
-      fs.writeFileSync(path.join(OUT, `${view}-${theme}-full-screen.png`), await page.screenshot())
+      const lifted = await book()
+      const w = Math.min(390 * .8, 844 * .66 * shelf.w / shelf.h), middle = { x: (390 - w) / 2, y: (844 - w * shelf.h / shelf.w) / 2 - 844 * .02, w, h: w * shelf.h / shelf.w }
+      check(`${name}: the book stands in the middle at its own shape before it opens (step 6)`, near(lifted, middle, 1), JSON.stringify({ lifted, middle }))
+      fs.writeFileSync(path.join(OUT, `${view}-${theme}-lifted.png`), await page.screenshot())
     }
     await page.evaluate(t => window.__tinctOpeningLast.control.seek(t), trace.landsAt)
     await frames(page)
@@ -205,10 +246,24 @@ for (const [view, theme] of [['margin', 'light'], ['margin', 'dark'], ['compare'
     await tapHero(page, desk)
     await page.waitForFunction(() => window.__tinctOpeningLast?.landsAt != null || window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
     const trace = await page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
-    check(`${name}: the stack lands and its front sheet turns (not settled)`, trace.view === 'sheet' && trace.mode === 'cover' && !trace.settled && trace.landsAt != null, JSON.stringify(trace))
+    // Leather book step 5 (Anders, 16 Dec 2026; openingRun.ts): the margin reader is Scroll mode, which unrolls the scroll
+    // itself; the library's stack of sheets is not drawn there (the shelf gives way to the room). Compare keeps the stack.
+    const scroll = view === 'margin'
+    if (scroll) check(`${name}: Scroll mode: the shelf gives way to the room, no stack of sheets (leather step 5)`, trace.view === 'sheet' && trace.mode === 'settle' && trace.landsAt == null, JSON.stringify(trace))
+    else check(`${name}: the stack lands and its front sheet turns (not settled)`, trace.view === 'sheet' && trace.mode === 'cover' && !trace.settled && trace.landsAt != null, JSON.stringify(trace))
     check(`${name}: the library hands over with a view transition`, trace.viewTransition === true)
-    if (trace.landsAt == null) { await close(); continue }
     const placeDuring = await placeOf(page)
+    if (scroll) {
+      await page.waitForFunction(() => window.__tinctOpeningLast?.end != null && !document.documentElement.hasAttribute('data-nr-book-opening'), null, { timeout: 30000 }).catch(() => {})
+      await page.waitForFunction(() => { const r = document.querySelector('[data-testid="lab-root"]'); return r?.getAttribute('data-nr-scroll') === '1' && !r.hasAttribute('data-nr-scroll-open') }, null, { timeout: 30000 }).catch(() => {})
+      const state = await page.evaluate(() => ({ layout: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-layout'), scroll: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-scroll'), spreadSeen: window.__spreadSeen }))
+      fs.writeFileSync(path.join(OUT, `${view}-${theme}-landed.png`), await page.screenshot())
+      check(`${name}: lands in Scroll mode in the reader's own layout (margin), no two-page spread at any moment`, state.layout === 'margin' && state.scroll === '1' && state.spreadSeen === false, JSON.stringify(state))
+      check(`${name}: the overlay has gone`, !(await page.evaluate(() => !!document.getElementById('nr-opening') || document.documentElement.hasAttribute('data-nr-book-opening'))))
+      check(`${name}: no place written while the opening was up`, placeDuring === null, JSON.stringify(placeDuring))
+      await close(); continue
+    }
+    if (trace.landsAt == null) { await close(); continue }
     const box = () => page.evaluate(() => { const r = document.querySelector('[data-nr-opening-ground="sheet"]')?.getBoundingClientRect(); return r ? [r.x, r.y, r.width, r.height].map(v => Math.round(v * 10) / 10) : null })
     const seek = async t => { await page.evaluate(t => window.__tinctOpeningLast.control.seek(t), t); await frames(page) }
     // It lands on the title page's sheet and rests there before the turn.
@@ -260,12 +315,11 @@ for (const [view, theme] of [['margin', 'light'], ['margin', 'dark'], ['compare'
 //     page spread"): the cover opens onto the spread, the title page facing chapter 1, and no layout is stored for it.
 {
   const name = 'fresh desk light'
-  const { page, desk, close } = await open({ view: 'desk', hold: 400, chosen: false })
+  const { page, desk, close } = await open({ view: 'desk', chosen: false })
   try {
     await tapHero(page, desk)
-    await page.waitForFunction(() => window.__tinctOpeningLast?.landsAt != null || window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+    await bookMode(page, name, 'fresh-desk-light')
     const trace = await page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
-    check(`${name}: the cover opens onto the spread (M-01), not settled`, trace.view === 'spread' && trace.mode === 'cover' && !trace.settled && trace.landsAt != null, JSON.stringify(trace))
     if (trace.landsAt != null) {
       await page.evaluate(t => window.__tinctOpeningLast.control.seek(t), trace.landsAt)
       await frames(page)
@@ -280,8 +334,7 @@ for (const [view, theme] of [['margin', 'light'], ['margin', 'dark'], ['compare'
     await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 }).catch(() => {})
     const state = await page.evaluate(book => ({ layout: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-layout'),
       stored: (() => { try { return JSON.parse(localStorage.getItem('tinct:reader-desktop-layout') || 'null')?.[book] ?? null } catch { return 'damaged' } })() }), BOOK)
-    check(`${name}: lands in the two-page spread, the title page facing chapter 1`, state.layout === 'spread' && await visible(page, '[data-testid="nr-front-landing"] [data-testid="nr-title-page"]')
-      && await visible(page, '[data-testid="nr-chapter-head"]'), JSON.stringify(state))
+    check(`${name}: lands in the two-page spread (Book mode)`, state.layout === 'spread', JSON.stringify(state))
     check(`${name}: no layout stored for a reader who never chose`, state.stored === null, JSON.stringify(state))
   } catch (error) {
     check(`${name}: ran`, false, String(error).slice(0, 300))
@@ -292,7 +345,7 @@ for (const [view, theme] of [['margin', 'light'], ['margin', 'dark'], ['compare'
 // 1d. A late reader (proposed change to rule 15.1a, 10 Dec 2026, pending the owner): once the cover motion has started,
 //     the closed book waits for the reader and the board still swings, until 4 s after the tap; a reader later still
 //     settles in (c). The reader is made late by holding back its chapter's text.
-for (const [view, delay, expect] of [['phone', 1300, 'cover'], ['desk', 1300, 'cover'], ['phone', 4100, 'settle']]) {
+for (const [view, delay, expect] of [['phone', 1300, 'cover'], ['desk', 1300, 'book'], ['phone', 4100, 'settle']]) {
   const name = expect === 'settle' ? `late reader, ${view}, its text held until ${delay} ms after the tap` : `late reader, ${view}, its text ${delay} ms late`
   const { page, desk, close } = await open({ view })
   try {
@@ -309,7 +362,11 @@ for (const [view, delay, expect] of [['phone', 1300, 'cover'], ['desk', 1300, 'c
     await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
     const trace = await page.evaluate(() => { const t = window.__tinctOpeningLast; return { ...t, control: undefined, readyEpoch: t.ready == null ? null : performance.timeOrigin + t.ready } })
     const readyAfter = trace.readyEpoch == null ? null : Math.round(trace.readyEpoch - tapAt)
-    if (expect === 'cover') {
+    if (expect === 'book') {
+      // Book mode (leather book, 16 Dec 2026): the library's picture waits for the reader's closed book, then fades.
+      check(`${name}: ready ${readyAfter} ms after the tap, over 1.5 s, and the library's picture waits for the closed book (Book mode)`, readyAfter > 1500 && trace.mode === 'fade' && !trace.settled,
+        JSON.stringify({ mode: trace.mode, settled: trace.settled, readyAfter }))
+    } else if (expect === 'cover') {
       check(`${name}: ready ${readyAfter} ms after the tap, over 1.5 s, and the cover still opens`, readyAfter > 1500 && trace.mode === 'cover' && !trace.settled && trace.swing != null,
         JSON.stringify({ mode: trace.mode, settled: trace.settled, readyAfter }))
     } else {
@@ -317,6 +374,56 @@ for (const [view, delay, expect] of [['phone', 1300, 'cover'], ['desk', 1300, 'c
         JSON.stringify({ mode: trace.mode, settled: trace.settled, readyAfter }))
     }
     check(`${name}: the overlay has gone`, !(await page.evaluate(() => !!document.getElementById('nr-opening') || document.documentElement.hasAttribute('data-nr-book-opening'))))
+  } catch (error) {
+    check(`${name}: ran`, false, String(error).slice(0, 300))
+  }
+  await close()
+}
+
+// 1e. A whole-book card from Book mode's title page, then back to it (release 3 regression, 17 Dec 2026): the Primer
+//     opened from the title page and closed leaves the reader on the book's first page; paging back from there brings the
+//     title page back live, at rest (data-nr-fly "flyleaf"), its links working. In 4b's first build the flyController
+//     waited in "back" for a leaf it had dropped with the landing: the title page came back hidden and its links dead.
+//     Nothing is written as a place throughout. With and without reduced motion.
+for (const reduced of [false, true]) {
+  const name = `desk light, Primer and back${reduced ? ', reduced motion' : ''}`
+  const { page, desk, close } = await open({ view: 'desk', reduced })
+  try {
+    await page.route('**/api/**', route => route.fulfill({ status: 404, contentType: 'application/json', body: '{"error":"stubbed"}' }))
+    // The whole-book line is offered once the reader has used the selection actions (as in check-added-books-new-design).
+    await page.evaluate(() => localStorage.setItem('tinct:selection-actions-used', '1'))
+    await tapHero(page, desk)
+    const lab = () => page.evaluate(() => { const r = document.querySelector('[data-testid="lab-root"]'); return { fly: r?.dataset.nrFly ?? null, chapter: r?.getAttribute('data-chapter') ?? null } })
+    await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrFly === 'flyleaf', null, { timeout: 30000 })
+    await page.waitForTimeout(2200)
+    const primer = page.locator('[data-testid="nr-front-landing"] [data-testid="nr-title-page"] [data-testid="nr-primer-line-primer"]').first()
+    await primer.waitFor({ state: 'visible', timeout: 10000 })
+    await primer.click()
+    const body = page.locator('[data-testid="lab-book-primer-body"]').first()
+    await body.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {})
+    check(`${name}: the title page's Primer link opens the Primer`, await body.isVisible().catch(() => false))
+    await page.keyboard.press('Escape')
+    await body.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {})
+    await page.waitForTimeout(600)
+    const closed = await lab()
+    check(`${name}: closing the Primer keeps the reader in chapter 1, no place written`, closed.chapter === '1' && (await placeOf(page)) === null, JSON.stringify({ ...closed, place: await placeOf(page) }))
+    await page.keyboard.press('ArrowLeft')
+    await page.waitForTimeout(2500)
+    const back = await lab()
+    const links = await page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-front-landing"] [data-testid="nr-title-page"] .nr-tp-link')].map(el => {
+      const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+      return { id: el.getAttribute('data-testid'), shown: r.width > 0 && getComputedStyle(el).visibility !== 'hidden' && Number(getComputedStyle(el).opacity) > 0.5, hit: !!hit && (hit === el || el.contains(hit)) }
+    }))
+    fs.writeFileSync(path.join(OUT, `primer-back${reduced ? '-reduced' : ''}.png`), await page.screenshot())
+    check(`${name}: paging back from the first page brings the title page back at rest (data-nr-fly "flyleaf")`, back.fly === 'flyleaf'
+      && await visible(page, '[data-testid="nr-front-landing"] [data-testid="nr-title-page"]'), JSON.stringify(back))
+    check(`${name}: the title page's links are shown and take the pointer`, links.length > 0 && links.every(l => l.shown && l.hit), JSON.stringify(links))
+    const gallery = page.locator('[data-testid="nr-front-landing"] [data-testid="nr-title-page"] [data-testid="nr-primer-line-characters"]').first()
+    if (await gallery.isVisible().catch(() => false)) await gallery.click({ timeout: 3000 }).catch(() => {})
+    const people = page.locator('[data-testid="lab-book-characters"]').first()
+    await people.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {})
+    check(`${name}: its Character gallery link opens the gallery`, await people.isVisible().catch(() => false))
+    check(`${name}: still no place written`, (await placeOf(page)) === null, JSON.stringify(await placeOf(page)))
   } catch (error) {
     check(`${name}: ran`, false, String(error).slice(0, 300))
   }
@@ -394,7 +501,7 @@ const pagesInView = page => page.evaluate(() => {
   const words = [...document.querySelectorAll('[data-testid="lab-word"]')].filter(seen)
   const key = w => w ? { p: Number(w.dataset.paragraphIndex), w: Number(w.dataset.wordIndex) } : null
   const left = words.filter(w => w.getBoundingClientRect().left < innerWidth / 2), right = words.filter(w => w.getBoundingClientRect().left >= innerWidth / 2)
-  return { chapter: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-chapter') ?? null, first: key(words[0]),
+  return { chapter: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-chapter') ?? null, flyleaf: document.querySelector('[data-testid="lab-root"]')?.dataset.nrFly ?? null, first: key(words[0]),
     left: left.length ? [key(left[0]), key(left.at(-1))] : null, right: right.length ? [key(right[0]), key(right.at(-1))] : null }
 })
 const textOnScreen = () => !document.getElementById('nr-opening') && !document.documentElement.hasAttribute('data-nr-book-opening')
@@ -412,8 +519,11 @@ for (const book of ['bible', BOOK]) {
     if (book === 'bible') {
       // The give-up is 6 s; a reader that is ready in about a second must not be hidden behind it (triage bug 14).
       // (Under 1 s on a desktop; the bound leaves a slow runner room and still sits far below the give-up.)
-      check(`${name}: the opening leaves without waiting for its 6 s give-up; text on screen in ${shownAfter} ms (< 4000 ms)`,
-        shownAfter < 4000 && !!trace && trace.overlayMs !== null && trace.overlayMs < 4000, JSON.stringify({ shownAfter, trace }))
+      // Book mode (Anders, 16 Dec 2026): the library's flight (S.fromlib, 500 → 1520 ms of the design's clock, 1020 ms)
+      // comes before the navigation, so the bound from the tap carries it; the overlay's own bound is unchanged.
+      const flight = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches) ? 1020 : 0
+      check(`${name}: the opening leaves without waiting for its 6 s give-up; text on screen in ${shownAfter} ms (< ${4000 + flight} ms, the library's flight ${flight} ms included)`,
+        shownAfter < 4000 + flight && !!trace && trace.overlayMs !== null && trace.overlayMs < 4000, JSON.stringify({ shownAfter, trace }))
     } else {
       console.log(`  ${name}: text on screen ${shownAfter} ms after the tap (control, report only) ${JSON.stringify(trace)}`)
     }
@@ -431,6 +541,14 @@ for (const book of ['bible', BOOK]) {
     const back = await pagesInView(page)
     const same = (a, b) => !!a && !!b && a.p === b.p && a.w === b.w
     const firstSeen = seen.right?.[0] ?? seen.first
+    // Book mode: a first opening rests on the title page, chapter 1 under the flyleaf (no words in view); it comes back there.
+    const flyleaf = await page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrFly ?? null)
+    if (!firstSeen && seen.chapter === '1' && seen.flyleaf === 'flyleaf') {
+      check(`${book} glance and return: no place was written by the glance (the return comes from the reading log)`, placeBefore === null, JSON.stringify(placeBefore))
+      check(`${book} glance and return: Book mode, it comes back on the title page it was opened on (the flyleaf, chapter 1)`, back.chapter === '1' && flyleaf === 'flyleaf', JSON.stringify({ seen, back, flyleaf }))
+      await close()
+      continue
+    }
     const backPages = [back.left, back.right].filter(Boolean)
     check(`${book} glance and return: no place was written by the glance (the return comes from the reading log)`, placeBefore === null, JSON.stringify(placeBefore))
     check(`${book} glance and return: it comes back on the page that was seen, chapter ${seen.chapter}, from ${JSON.stringify(firstSeen)}`,

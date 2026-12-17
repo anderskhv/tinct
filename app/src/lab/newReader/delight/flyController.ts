@@ -1,0 +1,161 @@
+/**
+ * Book mode's opening, the reader's side of it as one state machine (step 4b; Anders, 16 Dec 2026): everything LabApp
+ * would otherwise carry. LabApp only decides that an opening is wanted, imports this module (a lazy chunk, with
+ * readerOpening.ts behind it), calls `update` after each render and hands it its page turns (`forward`, `back`). The
+ * reader's state is read from the root's attributes (`readState`), so LabApp carries no more than the trigger.
+ *
+ * Stages, written on the reader root as `data-nr-fly` (opening/styles.css):
+ *   pending  the opening is being made (the book hidden; LabApp's `data-nr-fly-boot` stands for it until this loads)
+ *   flyleaf  at rest on the marbled endpaper | the title page (on the right), chapter 1 under the flyleaf
+ *   first    the flyleaf has turned: a blank page | chapter 1
+ *   back     the flyleaf is turning back over the endpaper
+ * A return flown from the shelf (`data-nr-delight-opening="flight-return"`) opens the board onto the reader's page.
+ */
+import { readerOpening, type ReaderOpening } from './readerOpening'
+
+export interface FlyState {
+  /** Book mode on the desktop's leather book (spread, plate, not e-ink). */
+  book: boolean
+  /** The landing (the title page) is up in Book mode. */
+  landing: boolean
+  /** A first opening's landing, not yet seen. */
+  fresh: boolean
+  /** The landing is laid out and settled (LabApp's nrLandingReady). */
+  landingReady: boolean
+  /** The landing's title page is drawn. */
+  leafReady: boolean
+  settled: boolean
+  laidOut: boolean
+  /** The reader lands somewhere (a landing or front matter): a return's board does not open there. */
+  lands: boolean
+  bookId: string
+  reduced: boolean
+}
+
+/** The reader's state, from the reader root (LabApp's data-* attributes). */
+export function readState(root: HTMLElement | null): FlyState | null {
+  if (!root) return null
+  const d = root.dataset, fine = matchMedia('(hover: hover) and (pointer: fine)').matches
+  const settled = d.nrSettled === 'true', laidOut = d.readerReady === 'true'
+  const leafReady = !!root.querySelector('[data-testid="nr-front-landing"] [data-testid="nr-title-page"]')
+  return {
+    book: d.nrLayout === 'spread' && fine && d.eink !== 'true' && document.documentElement.dataset.eink !== 'true',
+    landing: d.nrFlyBoot != null, fresh: d.nrFlyBoot === 'pending', landingReady: settled && laidOut && leafReady, leafReady, settled, laidOut,
+    lands: d.nrFront != null, bookId: d.bookId || 'bible', reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+  }
+}
+
+export interface FlyHooks {
+  /** The library's picture may go (openingBridge ready, the spread); also when a return's board does not open here. */
+  ready: () => void
+  /** Back onto the landing (LabApp: setNrFront({ mode: 'land', fresh: false })). */
+  land: () => void
+}
+
+type Stage = 'pending' | 'flyleaf' | 'first' | 'back' | null
+
+export function flyController(hooks: FlyHooks) {
+  const h = { ...hooks, root: () => document.querySelector<HTMLElement>('.lab[data-new-reader="1"]') }
+  let s: FlyState | null = null
+  let stage: Stage = null
+  let op: ReaderOpening | null = null
+  let busy = false
+  let looking = false
+  let ret = document.documentElement.getAttribute('data-nr-delight-opening') === 'flight-return'
+  const flown = () => !!document.documentElement.getAttribute('data-nr-delight-opening')?.startsWith('flight')
+
+  const show = (next: Stage) => {
+    stage = next
+    const root = h.root()
+    if (!root) return
+    if (next) root.setAttribute('data-nr-fly', next); else root.removeAttribute('data-nr-fly')
+  }
+  const drop = () => { op?.dispose(); op = null }
+
+  /** The opening's pictures, cut from the plate once it is drawn. */
+  const mount = async (variant: 'after' | 'return' = 'after'): Promise<ReaderOpening | null> => {
+    const root = h.root()
+    if (!root || !s) return null
+    for (let i = 0; i < 240 && !root.querySelector('[data-nr-plate="ready"] > .nr-book-plate'); i++) await new Promise((r) => requestAnimationFrame(r))
+    return readerOpening({ root, bookId: s.bookId, reduced: s.reduced, variant, onPages: (pages) => { if (variant === 'after') show(stage === 'back' && pages === 'first' ? 'back' : pages) } }).catch(() => null)
+  }
+
+  const turn = async (dir: 1 | -1) => {
+    busy = true
+    try {
+      op ??= await mount()
+      if (!op) { show(dir === 1 ? 'first' : 'flyleaf'); return }
+      await op.turn(dir)
+    } finally { busy = false }
+  }
+
+  // A resized window drops the pictures (cut to the book's size): made again at rest, or at the next turn.
+  let timer = 0
+  const onResize = () => { window.clearTimeout(timer); timer = window.setTimeout(() => { if (op && !busy) { drop(); if (stage === 'flyleaf') void rest() } }, 250) }
+  window.addEventListener('resize', onResize)
+
+  const rest = async () => {
+    busy = true
+    try { const o = await mount(); if (op || stage !== 'flyleaf') { o?.dispose(); return } op = o; o?.rest() } finally { busy = false }
+  }
+
+  const step = () => {
+    if (!s) return
+    // A return flown from the shelf: the board opens onto the reader's own page.
+    if (ret) {
+      // Not Book mode's landing (the Bible has none): the library's picture goes once the reader has settled. The reader
+      // may not render again after it settles, so look again each frame until it has (release 3: the Bible's first
+      // opening waited behind the picture for the 6 s give-up when no render followed).
+      if (!s.book || s.lands) {
+        if (s.settled) { ret = false; show(null); h.ready() }
+        else if (!looking) { looking = true; requestAnimationFrame(() => { looking = false; s = readState(h.root()); step() }) }
+        return
+      }
+      if (stage !== 'pending') show('pending')
+      if (busy || !s.settled || !s.laidOut) return
+      busy = true
+      void mount('return').then(async (o) => {
+        ret = false; busy = false; show(null); h.ready()
+        if (!o) return
+        await o.open(450)
+        if (!o.manual) o.dispose()
+      })
+      return
+    }
+    if (!s.book || !s.landing) { if (stage) { drop(); show(null) } return }
+    if (stage === null) show(s.fresh ? 'pending' : 'flyleaf')
+    if (busy) return
+    if (stage === 'pending' && s.landingReady) {
+      busy = true
+      void mount().then((o) => {
+        busy = false
+        op = o
+        show('flyleaf')
+        h.ready()
+        // From the library's flight the book is already on the table: S.open from t = 450 (S.fromlib hands over there).
+        void o?.open(flown() ? 450 : 0)
+      })
+    } else if (stage === 'flyleaf' && !op && s.leafReady && s.settled) void rest()
+    else if (stage === 'back' && s.leafReady) void turn(-1)
+  }
+
+  return {
+    update() { s = readState(h.root()); step() },
+    /** The page turn forward: from the title page it turns the flyleaf. */
+    forward(): boolean {
+      if (stage !== 'flyleaf' || busy) return false
+      void turn(1)
+      return true
+    },
+    /** Back from chapter 1's first page: the flyleaf turns back over the endpaper (nothing before the endpaper). */
+    back(): boolean {
+      // No turned leaf to bring back (the landing went away, e.g. for a whole-book card, and its pictures with it): the
+      // title page comes back at rest, live, as after the opening (release 3: it stayed hidden in 'back', the links dead).
+      if (!op && (stage === null || !s?.landing)) { show('flyleaf'); h.land(); return true }
+      if (stage === 'first' || !s?.landing) { show('back'); h.land() }
+      return true
+    },
+    dispose() { window.clearTimeout(timer); window.removeEventListener('resize', onResize); drop(); show(null) },
+  }
+}
+export type FlyController = ReturnType<typeof flyController>
