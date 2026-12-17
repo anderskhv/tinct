@@ -29,7 +29,6 @@
   z-index: 70;
   color: var(--nr-ink);
   font-family: var(--nr-font-book);
-  -webkit-tap-highlight-color: transparent;
 }
 /* Its book's geometry is the reader's (core/styles.css, "The largest book"), centred in the window. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread {
