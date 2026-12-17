@@ -150,8 +150,10 @@ export function NrRibbon(props: NrRibbonProps) {
   }, [])
 
   const place: Record<string, string | number> = {}
-  if (props.layout === 'spread' && props.bookBox) { place.left = props.bookBox.left; place.width = props.bookBox.width; place.top = props.bookBox.bottom + 5 }
-  if ((props.layout === 'margin' || props.layout === 'sideways') && props.sheetBox) { place.left = props.sheetBox.left - 6; place.width = props.sheetBox.width + 6 }
+  // 17 Dec 2026 (Anders, round 2): the ribbon is the foot of the cloth itself: its ends are the painted leather's edges (0.5 px in
+  // from the pages' left, 1.41 % of the width past their right; the photographed leather slides 17.9 px left over a whole book, measured on the plate), and it starts 8 px above the pages' foot so it covers the dark fold at the gutter.
+  if (props.layout === 'spread' && props.bookBox) { place.left = props.bookBox.left - 17.9 * (parseFloat(getComputedStyle(document.querySelector('[data-testid="nr-book"]') ?? document.body).getPropertyValue('--nr-book-progress')) || 0); place.width = props.bookBox.width * 1.0141; place.top = props.bookBox.bottom - 8 }
+  if ((props.layout === 'margin' || props.layout === 'sideways') && props.sheetBox) { place.left = props.sheetBox.left; place.width = props.sheetBox.width } // 17 Dec 2026 (Anders): aligned to the paper, no 6 px out on the left
 
   // A chapter name too long for the phone's ribbon ends in "…" (its CSS): designed clipping (COMPARE.md § 9, data-audit).
   const label = <span className="nr-ribbon-label" data-testid="nr-ribbon-label" data-audit="clip-ok">

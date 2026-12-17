@@ -12,8 +12,8 @@
  *       one face of each strip is shown (computed visibility and opacity). WebKit did not honour backface-visibility on the strips, so past 90° the old
  *       page showed mirrored over the new one (release review, 16 Dec 2026); the faces now swap in the keyframes
  *   P1  the book stands 12 px lower ("slightly closer to the bottom, slightly further from the top"): at 1280 × 800,
- *       1440 × 900 and 1920 × 1080 the book is at y 78, H − 114 high, W − 128 wide (at most 1712); the foot line 17 px
- *       under the pages, inside the window; beside docked chat it keeps y 78 and its full height
+ *       1440 × 900 and 1920 × 1080 the book is at y 76, H − 130 high, W − 128 wide (at most 1712; Anders's round-2 pick, 17 Dec 2026: option c, 4 px higher); the foot line 17 px
+ *       under the pages, inside the window; beside docked chat it keeps y 76 and its full height
  *   H1  the plate takes over without a flash (audit 2 F4): data-nr-plate goes "painting" → "fading" → "ready"; while
  *       "painting" the canvas is drawn but transparent and the CSS book is whole; "fading" comes at least two frames
  *       after the draw; nothing moves (no layout shift, the book's box the same in every state); at "ready" the CSS
@@ -211,8 +211,8 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 1440, height: 900
   })
   const { width: W, height: H } = viewport
   const w = Math.min(1712, W - 128)
-  ok(`P1 ${W} × ${H}: the book at y 78, H − 114 high, W − 128 wide, centred [owner, 16 Dec 2026]`,
-    !!g.book && Math.abs(g.book.y - 78) < 0.6 && Math.abs(g.book.h - (H - 114)) < 0.6 && Math.abs(g.book.w - w) < 0.6 && Math.abs(g.book.x - (W - w) / 2) < 0.6, g.book)
+  ok(`P1 ${W} × ${H}: the book at y 76, H − 130 high, W − 128 wide, centred [owner, 17 Dec 2026]`,
+    !!g.book && Math.abs(g.book.y - 76) < 0.6 && Math.abs(g.book.h - (H - 130)) < 0.6 && Math.abs(g.book.w - w) < 0.6 && Math.abs(g.book.x - (W - w) / 2) < 0.6, g.book)
   ok(`P1 ${W} × ${H}: the foot line 17 px under the pages, inside the window`, !!g.foot && Math.abs(g.foot.y - (g.book.bottom + 17)) < 0.6 && g.foot.bottom <= H, g.foot)
   ok(`P1 ${W} × ${H}: no page error`, errors.length === 0, errors)
   await context.close()
@@ -252,7 +252,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 1440, height: 900
   await page.waitForSelector('[data-testid="nr-chat"]', { timeout: 30000 })
   await page.waitForTimeout(1500)
   const docked = await page.evaluate(() => { const b = document.querySelector('[data-testid="nr-book"]').getBoundingClientRect(); return { y: b.y, h: b.height } })
-  ok('P1 1440 × 900, chat docked: the book keeps y 78 and its full height', Math.abs(docked.y - 78) < 0.6 && Math.abs(docked.h - 786) < 0.6, docked)
+  ok('P1 1440 × 900, chat docked: the book keeps y 76 and its full height', Math.abs(docked.y - 76) < 0.6 && Math.abs(docked.h - 770) < 0.6, docked)
   const dockedPicture = await picture()
   await page.click('[data-testid="nr-chat-close"]')
   await page.waitForSelector('[data-testid="nr-chat"]', { state: 'detached', timeout: 30000 })
