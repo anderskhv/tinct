@@ -228,7 +228,7 @@ import { LabVoiceCall } from './LabVoiceCall.tsx'
 import { LabAudioSpeedPopover } from './LabAudioSpeedPopover.tsx'
 import { LabVoiceDesktopPanel, LabVoicePill } from './LabVoiceDesktop.tsx'
 import { labCallRestore, labCallView, type LabCallAnchor } from './labVoiceCall'
-import { LabPageMeasurePaint, LabPassage } from './LabPassage'
+import { LabPageMeasurePaint, LabPassage, labPassageScrolledToTopThisCommit } from './LabPassage'
 import { LabInTheBook } from './LabInTheBook'
 import { editionDifficulty, readerEditionLabel } from './editionDifficulty'
 import { bibleEditionHasChapter, bibleVerseNumbersCorrespond } from '../data/bibleEditionChapters'
@@ -3550,6 +3550,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   traceChapterRef.current = book.chapterNumber
   pageMetricsRef.current = pageMetrics
   const pageMetricGeometryRef = useRef<{ width: number; height: number } | null>(null)
+  const pageMetricDepsRef = useRef<unknown[] | null>(null)
   const settledPageGeometryRef = useRef<{ width: number; height: number } | null>(null)
   // How tall the shell was when the page map on screen was laid out (0: not measured). A page freeze carries it.
   const settledShellHeightRef = useRef(0)
@@ -4115,6 +4116,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [settleIndex, draftPages, phoneAskOpen, readerParagraphs, book.chapterTitle, measuredPaging])
 
   useLayoutEffect(() => {
+    // A run caused only by the desktop's controls hiding or showing (the first page turn on the spread hides them)
+    // measures in the next frame, still before its paint, instead of forcing a layout inside the turn's own task;
+    // every other cause measures here as before.
+    const deps = [isPhone, showPhoneChrome, listen.playing, chrome, phoneAskOpen, readingFont, readingFontSize, readingAlignment, flowingShakespeare, prefs.lineSpacing, prefs.margins, prefs.paragraphSpacing, fullscreen, measuredPaging]
+    const before = pageMetricDepsRef.current
+    pageMetricDepsRef.current = deps
+    const controlsOnly = !isPhone && !showPhoneChrome && before !== null && deps.every((value, index) => Object.is(value, before[index]))
     const wrap = pageWrapRef.current
     if (!wrap) return
     pageMetricGeometryRef.current = null
@@ -4175,7 +4183,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         return metrics
       })
     }
-    apply()
+    let frame = 0
+    if (controlsOnly && typeof requestAnimationFrame === 'function') frame = requestAnimationFrame(() => { frame = 0; flushSync(apply) })
+    else apply()
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(apply) : null
     ro?.observe(wrap)
     if (bottomChromeRef.current) ro?.observe(bottomChromeRef.current)
@@ -4186,6 +4196,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       apply()
     })
     return () => {
+      if (frame) cancelAnimationFrame(frame)
       cancelPaint()
       ro?.disconnect()
       viewport?.removeEventListener('resize', apply)
@@ -4473,7 +4484,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!wrap) return
     const passage = [...wrap.querySelectorAll('.lab-passage')]
       .find(node => !node.closest('.lab-page-measure')) as HTMLElement | undefined
-    if (passage) passage.scrollTop = 0
+    if (!passage) return
+    // The passage's own effect put it at its top earlier in this commit (every page turn): writing scrollTop again
+    // here, after the turning leaf has dirtied the whole book's style, forces a second full layout inside the turn.
+    // The write is kept, in the next frame before its paint, in case anything scrolled the passage since.
+    if (!labPassageScrolledToTopThisCommit(passage) || typeof requestAnimationFrame !== 'function') {
+      passage.scrollTop = 0
+      return
+    }
+    const frame = requestAnimationFrame(() => { passage.scrollTop = 0 })
+    return () => cancelAnimationFrame(frame)
   }, [book.chapterTitle, readingPageIndex, readingPage?.paragraphIndex, readingPage?.from, readingPage?.to, readingPage?.segments])
   const readingTail = chapterPageTail(readingPage)
   // Typography that reaches the page as root CSS variables; LabPassage

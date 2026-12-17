@@ -786,20 +786,32 @@ export function labPaginationPaintRoot(root: HTMLElement): HTMLElement {
   return root.querySelector<HTMLElement>('.lab-book-col:not(.lab-book-col-compare)') ?? root
 }
 
-/** After document.fonts.ready + first paint (rAF). Never a pre-paint guess. */
+/**
+ * After document.fonts.ready + first paint (rAF). Never a pre-paint guess.
+ *
+ * `document.fonts.ready` brings style and layout up to date when it is read (Blink does so to start any font load
+ * the pending layout needs), so it is read in the next frame's rAF, where that layout is the frame's own, and not in
+ * the caller's task, which is often a page turn's commit (a forced layout of the whole book, 17 Dec 2026). The run
+ * keeps its frame: fonts already loaded, it runs in the frame after that one, as when two frames followed the
+ * resolved promise; fonts still loading, two frames follow their arrival, as before.
+ */
 export function afterLabPaint(run: () => void): () => void {
   let cancelled = false
   const raf: (cb: FrameRequestCallback) => number = typeof requestAnimationFrame === 'function'
     ? requestAnimationFrame
     : ((cb: FrameRequestCallback) => window.setTimeout(() => cb(0), 0) as unknown as number)
-  const fonts = typeof document !== 'undefined' ? document.fonts : undefined
-  const ready = fonts?.ready ?? Promise.resolve()
-  void Promise.resolve(ready).then(() => {
-    raf(() => {
-      raf(() => {
-        if (!cancelled) run()
-      })
+  const later = () => { if (!cancelled) run() }
+  raf(() => {
+    if (cancelled) return
+    const fonts = typeof document !== 'undefined' ? document.fonts : undefined
+    const ready = fonts?.ready ?? Promise.resolve()
+    // A promise already settled answers before this microtask; one that settles later finds `sameFrame` false.
+    let sameFrame = true
+    void Promise.resolve(ready).then(() => {
+      if (sameFrame) raf(later)
+      else raf(() => raf(later))
     })
+    queueMicrotask(() => { sameFrame = false })
   })
   return () => { cancelled = true }
 }
