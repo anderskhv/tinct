@@ -14383,6 +14383,11 @@
      "rule": "rule 2.3"
     },
     {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "\"YOUR NOTE\" and \"EXPLAIN\" in small capitals; no delete",
      "build": "The card as drawn (owner ruling 10 Dec 2026, \"design is correct here over prod\"), with \"Note\" and \"Explain\" in sentence case and delete in the foot before \"⁂ ask\". Tools in system UI 700 13.5px",
      "rule": "rule 11.6, 2.6"
@@ -15639,6 +15644,11 @@
      "rule": "rule 2.3"
     },
     {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
      "rule": "rule 9.2a"
@@ -16252,6 +16262,11 @@
      "rule": "rule 2.3"
     },
     {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
      "rule": "rule 9.2a"
@@ -16751,6 +16766,11 @@
     {
      "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
      "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
      "rule": "rule 2.3"
     },
     {
@@ -17482,6 +17502,11 @@
     {
      "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
      "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
      "rule": "rule 2.3"
     },
     {
@@ -18705,6 +18730,11 @@
      "rule": "rule 2.3"
     },
     {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
      "rule": "rule 9.2a"
@@ -18873,6 +18903,11 @@
     {
      "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
      "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
      "rule": "rule 2.3"
     },
     {
@@ -19518,6 +19553,11 @@
      "rule": "rule 2.3"
     },
     {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
      "rule": "rule 9.2a"
@@ -19848,6 +19888,11 @@
     {
      "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
      "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
      "rule": "rule 2.3"
     }
    ]
@@ -21406,6 +21451,11 @@
      "rule": "rule 2.3"
     },
     {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "Header edition part \"· original · 1851 ∨\" on a Bible frame",
      "build": "The translation's short name: \"Berean Standard ∨\"",
      "rule": "rule 9.1"
@@ -21719,6 +21769,11 @@
      "rule": "rule 2.3"
     },
     {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "Header edition part \"· original · 1851 ∨\" on a Bible frame",
      "build": "The translation's short name: \"Berean Standard ∨\"",
      "rule": "rule 9.1"
@@ -22021,6 +22076,11 @@
     {
      "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
      "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
      "rule": "rule 2.3"
     },
     {
@@ -22330,6 +22390,11 @@
     {
      "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
      "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
      "rule": "rule 2.3"
     },
     {
@@ -24273,6 +24338,11 @@
      "rule": "rule 2.3"
     },
     {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "Search for \"whale\": the fourth title row \"61 Stubb Kills a Whale 479\"; \"776 passages\"; a second row from the same paragraph (\"…he rolled his island bulk; …\"); \"show more · 773 remaining\"",
      "build": "The rows production's `searchContents()` finds in the edition's text (`../states/NEW-BEHAVIOUR.md` N-16). Title rows: 42, 55, 56, then 57 \"Of Whales in Paint; in Teeth; in Wood; in Sheet-Iron; in\" (cut with \"…\" where it meets the leader; page 461, pinned), then \"10 more chapters\". \"779 passages\", one row for each paragraph that holds the word: row 1 as drawn; row 2 is the picture's third row (\"…two there floated into my inmost soul, …\"); row 3 is \"Chapter 2 · The Carpet-Bag\" with \"…Tyre of this Carthage;—the place where the first dead American whale was stranded. Where else but from Nantucket did those…\". Then \"show more · 776 remaining\". F128 and F129 stay `pixel`: declare as accepted regions the fourth title row, the two counts and passage rows 2 and 3 (about 8% of the frame). F130 is compared `structural`",
      "rule": "`../states/NEW-BEHAVIOUR.md` N-16 (designer default)"
@@ -24811,6 +24881,11 @@
      "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
      "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
+     "rule": "rule 2.3"
     }
    ]
   },
@@ -25103,6 +25178,11 @@
     {
      "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
      "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
      "rule": "rule 2.3"
     },
     {
@@ -25574,6 +25654,11 @@
     {
      "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
      "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
      "rule": "rule 2.3"
     }
    ]
@@ -26600,6 +26685,11 @@
      "rule": "rule 2.3"
     },
     {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "Header \"· original · 1851 ∨\" while the reader is in Modern English",
      "build": "\"· modern english · ai ∨\", the fixture's edition",
      "rule": "rule 9.1, 15.6"
@@ -26892,6 +26982,11 @@
     {
      "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
      "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
      "rule": "rule 2.3"
     },
     {
@@ -28054,6 +28149,11 @@
      "rule": "rule 2.3"
     },
     {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades",
      "build": "Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom",
      "rule": "rule 2.3"
@@ -28409,6 +28509,11 @@
     {
      "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
      "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
      "rule": "rule 2.3"
     },
     {
@@ -29273,6 +29378,11 @@
     {
      "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
      "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
      "rule": "rule 2.3"
     },
     {
@@ -30277,6 +30387,11 @@
      "rule": "rule 2.3"
     },
     {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "Book settings row \"Main version\"",
      "build": "Owner ruling 9 Dec 2026 (owner round 1): \"Edition\"",
      "rule": "R-158"
@@ -30616,6 +30731,11 @@
     {
      "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
      "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
      "rule": "rule 2.3"
     },
     {
@@ -33982,6 +34102,11 @@
     {
      "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
      "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
      "rule": "rule 2.3"
     },
     {
@@ -44570,6 +44695,11 @@
      "rule": "rule 2.3"
     },
     {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
      "rule": "rule 9.2a"
@@ -48085,6 +48215,11 @@
      "rule": "rule 2.3"
     },
     {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
      "rule": "rule 9.2a"
@@ -50447,6 +50582,11 @@
     {
      "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
      "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
      "rule": "rule 2.3"
     },
     {
@@ -53750,6 +53890,11 @@
      "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
      "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
+     "rule": "rule 2.3"
     }
    ]
   },
@@ -54054,6 +54199,11 @@
     {
      "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
      "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
+     "shows": "The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`)",
+     "build": "The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed",
      "rule": "rule 2.3"
     }
    ]
