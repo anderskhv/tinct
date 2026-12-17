@@ -24,6 +24,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerContext, readerReady, REMOTE_ORIGIN, serveDist } from './lib/newReaderDist.mjs'
+import { pause, until } from './lib/waits.mjs'
 
 if (REMOTE_ORIGIN) { console.error('This check runs on a local build only (it answers the AI route itself).'); process.exit(2) }
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -165,8 +166,9 @@ for (const [name, at] of [['Moby-Dick ch 23', ['moby-dick', 23, 1]], ['Psalm 23 
   await page.keyboard.type('The land burns him; he cannot stay ashore.')
   await page.waitForTimeout(300)
   await page.click('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-close"]')
-  await page.waitForTimeout(600)
+  await until('covered note: the note to be saved with its text', () => marks(page), saved => saved.some(mark => mark.note === 'The land burns him; he cannot stay ashore.'))
   ok('covered note: the note is saved with its text', (await marks(page)).some(mark => mark.note === 'The land burns him; he cannot stay ashore.'))
+  await pause(page, 600)
   await explainAt(page)
   const under = await underCard(page)
   const covered = await page.evaluate(card => [...document.querySelectorAll('[data-testid="nr-margin-note"][data-kind="note"]')].map(el => {
@@ -177,7 +179,8 @@ for (const [name, at] of [['Moby-Dick ch 23', ['moby-dick', 23, 1]], ['Psalm 23 
   ok('covered note: a note under the open card is neither drawn nor clickable', covered.filter(item => item.overlaps).every(item => item.hidden && item.events === 'none'), covered)
   ok('covered note: the card\'s × and body take the clicks', under.onX && under.body, under)
   await page.mouse.click(under.x.cx, under.x.cy)
-  await page.waitForTimeout(600)
+  await until('covered note: the × to close the card and the note to be drawn again', async () => !(await openCards(page)).includes('explain')
+    && await page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-margin-note"][data-kind="note"]')].every(el => getComputedStyle(el).visibility !== 'hidden')))
   ok('covered note: the × closes the card and the note is drawn again', !(await openCards(page)).includes('explain')
     && await page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-margin-note"][data-kind="note"]')].every(el => getComputedStyle(el).visibility !== 'hidden')))
   ok('covered note: no page error', errors.length === 0, errors)

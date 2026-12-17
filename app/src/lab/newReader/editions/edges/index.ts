@@ -3,7 +3,7 @@
  * accessibility, free mode, pages that fail to load, and the edge cases (long names, parts, verse, plays, letters).
  * Re-exported by the core (../../core/index.ts), so it arrives with the new reader's lazy chunk only.
  */
-export { nrPaneFor, nrIsTablet, nrSinglePane, NR_ONE_PANE_MAX_WIDTH, type NrPane } from './pane'
+export { nrPaneFor, nrIsTablet, nrSinglePane, type NrPane } from './pane'
 export { NrPaneBook } from './NrPaneBook'
 export { NrLoadError, type NrLoadErrorKind, type NrLoadErrorProps } from './NrLoadError'
 export { nrChapterTitle } from './chapterTitle'

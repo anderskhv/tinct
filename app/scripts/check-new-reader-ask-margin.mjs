@@ -14,6 +14,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerContext, readerReady, REMOTE_ORIGIN, serveDist } from './lib/newReaderDist.mjs'
+import { pause, until } from './lib/waits.mjs'
 
 if (REMOTE_ORIGIN) { console.error('This check runs on a local build only (it answers the AI route itself).'); process.exit(2) }
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -97,8 +98,7 @@ for (const layout of LAYOUTS) {
   await page.waitForTimeout(400)
   await page.reload({ waitUntil: 'domcontentloaded' })
   await markingReady(page)
-  await page.waitForTimeout(2000)
-  const after = await savedAsks(page)
+  const after = (await until(`${layout.name}: the saved Ask and its number to be back after the reload`, async () => ({ asks: await savedAsks(page), numbered: !!id && await aiNumber(page, id).isVisible().catch(() => false) }), got => got.asks.length === 1 && got.numbered)).asks
   ok(`${layout.name}: the saved Ask survives a reload`, after.length === 1 && after[0].card.id === id && !!after[0].card.anchor)
   const number = aiNumber(page, id)
   const visible = !!id && await number.isVisible().catch(() => false)
@@ -115,6 +115,7 @@ for (const layout of LAYOUTS) {
   }
 
   // It reopens from its number: the same answer, not asked again.
+  await pause(page, 2000)
   if (visible) await number.click()
   const reopened = await page.waitForFunction(text => [...document.querySelectorAll('[data-testid="nr-card"][data-kind="ask"]')].some(el => el.textContent.includes(text)), ANSWER, { timeout: 10000 }).then(() => true, () => false)
   ok(`${layout.name}: the number opens the saved answer again`, reopened)
