@@ -445,11 +445,10 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   const welcomePage = <div className="nr-front-win is-page nr-welcome" data-testid="nr-text" data-welcome="1">
     <div className="nr-welcome-body" data-testid="nr-title-page">
       <div className="nr-welcome-top" aria-hidden="true" />
-      {titleBlock(true, true, false)}
-      {/* The whole-book line halfway between the difficulty line and the band, "swipe to turn" just under it. */}
+      {/* 17 Dec 2026 (Anders): no sample line from the translation and no "swipe to turn": the page is the title block and the whole-book line. */}
+      {titleBlock(true, false, false)}
       <div className="nr-welcome-mid">
         {wholeLine(true)}
-        <div className="nr-welcome-swipe" data-testid="nr-welcome-swipe">{t('nr.title.swipe')}</div>
       </div>
     </div>
     {band(true)}

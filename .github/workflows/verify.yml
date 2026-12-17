@@ -707,6 +707,11 @@ jobs:
       - name: Layout switches keep the place seen; a missing chapter keeps the saved place (A1, A2)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-layout-place.mjs --engines chromium,webkit
+      # Anders, 17 Dec 2026: a desktop window narrowed to the phone layout keeps the desktop's settings (theme, face),
+      # from the first paint of a reload too; layout follows the width, settings the device; the paragraph stays.
+      - name: A narrowing desktop window keeps its settings and its place (layout by width, settings by device)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
+        run: node scripts/check-new-reader-narrow-window.mjs --engines chromium,webkit
       # Owner ruling, Anders, 10 Dec 2026: the desktop default is the spread, an own PDF's the margin reader; a stored
       # choice wins; Two-page first in Aa; the place is kept.
       - name: Default desktop layouts (spread; own PDF in the margin reader; stored choice wins; place kept)

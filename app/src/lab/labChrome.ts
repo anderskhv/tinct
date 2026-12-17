@@ -165,6 +165,7 @@ export function labPhoneSurfaceInput(override?: LabLayoutHint): Parameters<typeo
   if (typeof window === 'undefined') return { override }
   let matchMediaPhone = false
   try { matchMediaPhone = typeof window.matchMedia === 'function' ? window.matchMedia(LAB_PHONE_QUERY).matches : false } catch { matchMediaPhone = false }
+  if (!matchMediaPhone && labNarrowDesktopWindow()) matchMediaPhone = true
   return {
     override,
     matchMediaPhone,
@@ -172,6 +173,79 @@ export function labPhoneSurfaceInput(override?: LabLayoutHint): Parameters<typeo
     innerWidth: window.innerWidth,
     maxTouchPoints: typeof navigator !== 'undefined' ? navigator.maxTouchPoints : 0,
     screenWidth: window.screen?.width,
+  }
+}
+
+/**
+ * Which appearance profile (labPrefs: theme, face, size, spacing, margins) the device keeps, whatever its window's
+ * width (Anders, 17 Dec 2026: "a mobile style UI on desktop should retain desktop settings even when small"). Layout
+ * follows the width; settings follow the device. Read from the device itself, never from the window:
+ *
+ * - 'phone': the browser says it is a mobile (UA-CH `navigator.userAgentData.mobile`), an iPhone or iPod, an Android
+ *   phone (an Android tablet leaves `Mobile` out of its user agent), or a touch screen whose short side is a phone's
+ *   (at most 500 CSS px; labDesktopLayout.isPhoneDevice);
+ * - 'desktop': a computer: none of those, not an iPad (whose Safari names a Mac but touches), and a main pointer that
+ *   can hover (a mouse or trackpad; a touchscreen laptop counts). The reader's boot script asks the same of
+ *   `(hover: hover)` for its first paint (readerBootEntry.ts);
+ * - null: a touch-first device that is not a phone (a tablet), or nothing known. Its profile follows the surface as
+ *   before, so an iPad keeps the settings it has in each orientation.
+ */
+export type LabAppearanceDeviceInput = {
+  userAgent?: string
+  platform?: string
+  /** UA-CH `navigator.userAgentData.mobile`; undefined where the browser has no client hints. */
+  mobileHint?: boolean
+  maxTouchPoints?: number
+  screenShortSide?: number
+  /** `(hover: none)`: the main pointer cannot hover. */
+  primaryHoverNone?: boolean
+}
+
+export function labAppearanceDevice(input: LabAppearanceDeviceInput): 'phone' | 'desktop' | null {
+  const ua = input.userAgent ?? ''
+  const touch = input.maxTouchPoints ?? 0
+  if (input.mobileHint === true || isIosHandheldUserAgent(ua) || (/\bAndroid\b/.test(ua) && /\bMobile\b/.test(ua))) return 'phone'
+  if (touch > 0 && typeof input.screenShortSide === 'number' && input.screenShortSide > 0 && input.screenShortSide <= 500) return 'phone'
+  if (/\biPad\b/.test(ua) || ((input.platform === 'MacIntel' || /\bMacintosh\b/.test(ua)) && touch > 1)) return null
+  if (input.primaryHoverNone) return null
+  // Nothing known about the pointer (no matchMedia): a screen with touch is left to the surface.
+  if (input.primaryHoverNone === undefined && touch > 0) return null
+  return 'desktop'
+}
+
+/**
+ * The narrowest window the new reader's two-page spread is read in on a computer (owner ruling, Anders, 17 Dec 2026:
+ * "stick with 2 page book until it's small enough we go to mobile style"; DECISIONS.md). The narrowest line the design
+ * accepts is the phone's text block, 338 px at 19 px (17.8 em; measurements.md "Phone upright"); the spread sets 19.5 px
+ * at the default setting, so a column needs 347 px; the spread's text block is (W − 128) ÷ 2 − 124, so a readable
+ * spread needs W ≥ 2 × (347 + 124) + 128 = 1070 px. Below it the phone layout takes over, with nothing in between.
+ */
+export const NR_SPREAD_MIN_WIDTH = 1070
+
+/**
+ * A computer's window too narrow for the new reader's spread: the new reader is on (the boot script's mark on
+ * `<html>`), the device is a computer (`labAppearanceDevice`) and the window is under `NR_SPREAD_MIN_WIDTH`. Tablets and
+ * phones keep their own rules; the old reader keeps `LAB_PHONE_QUERY`.
+ */
+export function labNarrowDesktopWindow(): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false
+  if (document.documentElement.getAttribute('data-new-reader') !== '1' || !(window.innerWidth < NR_SPREAD_MIN_WIDTH)) return false
+  return labAppearanceDevice(labAppearanceDeviceInput()) === 'desktop'
+}
+
+/** The browser's inputs to `labAppearanceDevice`, read now. */
+export function labAppearanceDeviceInput(): LabAppearanceDeviceInput {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return {}
+  const media = (query: string) => { try { return typeof window.matchMedia === 'function' ? window.matchMedia(query).matches : undefined } catch { return undefined } }
+  const hint = (navigator as Navigator & { userAgentData?: { mobile?: unknown } }).userAgentData?.mobile
+  const screen = window.screen
+  return {
+    userAgent: navigator.userAgent,
+    platform: navigator.platform,
+    mobileHint: typeof hint === 'boolean' ? hint : undefined,
+    maxTouchPoints: navigator.maxTouchPoints,
+    screenShortSide: screen?.width > 0 && screen?.height > 0 ? Math.min(screen.width, screen.height) : undefined,
+    primaryHoverNone: media('(hover: none)'),
   }
 }
 

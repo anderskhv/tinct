@@ -8017,16 +8017,16 @@
    "judged_in": "S7",
    "compare": "structural",
    "name": "eg-narrow",
-   "caption": "Narrow window: one page",
+   "caption": "Narrow window: the spread holds",
    "section": "reading",
    "section_title": "Reading",
    "row": "Other screens",
    "png": "../frames/03-reading/F035-eg-narrow.png",
    "device": "narrow desktop window 1100x760",
-   "layout": "one pane (single paged page)",
+   "layout": "two-page spread (a narrow window keeps it down to 1070 px)",
    "theme": "Book",
    "edition": "original-en",
-   "what_it_shows": "Narrow desktop window (1100x760): desktop header; one centred paper page with cloth edges showing chapter 1 (title, head, engraved initial, text, folio 1) and \"0% of chapter\" below. No second page, no margin column.",
+   "what_it_shows": "Narrow desktop window (1100x760): desktop header; the two-page spread at the spread's formulas, chapter 1 opening on the right-hand page (title, head, engraved initial, text, folio 2) with the left page blank, and \"0% of chapter\" below. Re-drawn for the owner ruling of 17 Dec 2026 (the spread holds until the phone layout); the picture until then showed one page.",
    "production": {
     "status": "new",
     "components": [
@@ -8072,7 +8072,7 @@
     "· original · 1851 ∨"
    ],
    "changes": [
-    "When the desktop window is too narrow for the margin reader or the spread, show one paged page (the right-hand page of the spread, centred). Threshold: production's breakpoint, window width 1100 px or narrower (lab.css:4306; ../spec/INTERACTION.md R-006). The stored layout choice is kept and returns when the window widens.",
+    "A narrow desktop window keeps the two-page spread down to 1070 px wide (labChrome.ts NR_SPREAD_MIN_WIDTH: the narrowest spread whose column holds the phone's 17.8 em measure at 19.5 px) and reads the phone layout below it, with nothing in between (owner ruling, Anders, 17 Dec 2026: \"we should stick with 2 page book until it's small enough we go to mobile style\"; replaces the one page of N-05). At 1100 x 760 the spread follows its own formulas (tokens/measurements.md): book 972 x 646 at x 64, y 78; pages 486; text block 362 from the inner margin. The stored layout choice is never written by the width.",
     "Cards open as on the spread. Page turns as on the spread.",
     "Header: remove the notebook button; show \"· original · 1851 ∨\" (edition control) after the chapter line; title from the display title (\"Moby-Dick\"). See F021."
    ],
@@ -14110,8 +14110,7 @@
        "do": "select",
        "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"3\"]",
        "from": 504,
-       "to": 534,
-       "index": 1
+       "to": 534
       },
       {
        "do": "wait",
