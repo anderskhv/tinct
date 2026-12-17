@@ -453,7 +453,10 @@ for (const [name, engine] of [['Chromium', null], ['WebKit', webkit]]) {
     }, BOOK)
     const page = await context.newPage()
     const errors = []
-    page.on('pageerror', error => errors.push(error.message))
+    // The tap leaves the library while it is still fetching its own covers and modules: WebKit reports each load cut off
+    // by leaving the page as "… due to access control checks." (same origin, so nothing else can refuse them; CI, 17 Dec
+    // 2026). Those are the library's unfinished loads, not an error on the page.
+    page.on('pageerror', error => { if (!/^\S*127\.0\.0\.1:\d+\/\S* due to access control checks\.$/.test(error.message)) errors.push(error.message) })
     await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, route => route.abort())
     await page.route('**/api/**', route => route.fulfill({ status: 404, contentType: 'application/json', body: '{"error":"stubbed"}' }))
     await page.goto(`${STATE_ORIGIN}/library?sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
