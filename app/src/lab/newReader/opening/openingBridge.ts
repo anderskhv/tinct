@@ -32,6 +32,11 @@ export function openingReady(surface: OpeningView): void {
   void faces.then(() => fonts?.ready).catch(() => undefined).then(() => api.ready({ surface }))
 }
 
+/** Book mode's flight drawn by the opening (D12): resolves once the book lies closed where the reader draws it. */
+export function openingLanded(): Promise<void> {
+  return bridge()?.landed?.() ?? Promise.resolve()
+}
+
 export function openingAbort(): void {
   const api = bridge()
   if (api) { api.abort(); return }

@@ -10,6 +10,7 @@ import { coverArtSrc } from '../../../../public/lab/book-cover.js'
 import { leatherCoverForBook } from '../realism/covers'
 import grainUrl from '../realism/leather-grain.webp'
 import { mountBookOpening, type BookOpening } from './bookOpening'
+import { warmMarble } from './edges'
 import { manualClock, play } from './clock'
 import { bookGeom } from './motion'
 
@@ -99,6 +100,14 @@ export interface ReaderOpening {
   dispose: () => void
   /** Under `?animClock=manual` the frames are the test's: nothing is taken down when a motion "ends". */
   manual: boolean
+}
+
+/** The marbled endpaper made ahead, at the page block's size (D12): called while the closed book waits for the plate. */
+export function warmEndpaper(root: HTMLElement, bookId: string): void {
+  const wrap = root.querySelector<HTMLElement>('.lab-page-wrap[data-nr-surface]') ?? root.querySelector<HTMLElement>('.lab-page-wrap')
+  const b = wrap?.getBoundingClientRect()
+  if (!b || b.width <= 0) return
+  warmMarble(b.width / 2 - .015 * b.height, b.height, leatherCoverForBook(bookId, '#2a3a2f', '#1d2a22').top)
 }
 
 export async function readerOpening(o: ReaderOpeningOptions): Promise<ReaderOpening | null> {

@@ -11,7 +11,7 @@
  *   back     the flyleaf is turning back over the endpaper
  * A return flown from the shelf (`data-nr-delight-opening="flight-return"`) opens the board onto the reader's page.
  */
-import { readerOpening, type ReaderOpening } from './readerOpening'
+import { readerOpening, warmEndpaper, type ReaderOpening } from './readerOpening'
 
 export interface FlyState {
   /** Book mode on the desktop's leather book (spread, plate, not e-ink). */
@@ -48,6 +48,8 @@ export function readState(root: HTMLElement | null): FlyState | null {
 export interface FlyHooks {
   /** The library's picture may go (openingBridge ready, the spread); also when a return's board does not open here. */
   ready: () => void
+  /** The flight drawn by the opening has landed (D12): the board opens only then. */
+  landed?: () => Promise<void>
   /** Back onto the landing (LabApp: setNrFront({ mode: 'land', fresh: false })). */
   land: () => void
 }
@@ -61,6 +63,7 @@ export function flyController(hooks: FlyHooks) {
   let op: ReaderOpening | null = null
   let busy = false
   let looking = false
+  let warmed = false
   let ret = document.documentElement.getAttribute('data-nr-delight-opening') === 'flight-return'
   const flown = () => !!document.documentElement.getAttribute('data-nr-delight-opening')?.startsWith('flight')
 
@@ -115,8 +118,10 @@ export function flyController(hooks: FlyHooks) {
       if (busy || !s.settled || !s.laidOut) return
       busy = true
       void mount('return').then(async (o) => {
+        const landed = h.landed?.() ?? Promise.resolve()
         ret = false; busy = false; show(null); h.ready()
         if (!o) return
+        await landed
         await o.open(450)
         if (!o.manual) o.dispose()
       })
@@ -124,16 +129,24 @@ export function flyController(hooks: FlyHooks) {
     }
     if (!s.book || !s.landing) { if (stage) { drop(); show(null) } return }
     if (stage === null) show(s.fresh ? 'pending' : 'flyleaf')
+    // While the closed book waits for the plate, its endpaper is made (once the flight has landed: it would take frames
+    // from the flight).
+    if (stage === 'pending' && !warmed && s.laidOut) {
+      warmed = true
+      const bookId = s.bookId
+      void (h.landed?.() ?? Promise.resolve()).then(() => setTimeout(() => { const root = h.root(); if (root) warmEndpaper(root, bookId) }, 0))
+    }
     if (busy) return
     if (stage === 'pending' && s.landingReady) {
       busy = true
       void mount().then((o) => {
         busy = false
         op = o
+        const landed = h.landed?.() ?? Promise.resolve()
         show('flyleaf')
         h.ready()
-        // From the library's flight the book is already on the table: S.open from t = 450 (S.fromlib hands over there).
-        void o?.open(flown() ? 450 : 0)
+        // From the flight the book is already on the table: S.open from t = 450 (S.fromlib hands over there), once landed.
+        void landed.then(() => o?.open(flown() ? 450 : 0))
       })
     } else if (stage === 'flyleaf' && !op && s.leafReady && s.settled) void rest()
     else if (stage === 'back' && s.leafReady) void turn(-1)

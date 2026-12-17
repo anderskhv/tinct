@@ -4,7 +4,7 @@
  * page turns. Kept here, in the new reader's opening module, so LabApp's own chunk carries only the calls.
  */
 import type { FlyController } from '../delight/flyController'
-import { openingReady } from './openingBridge'
+import { openingLanded, openingReady } from './openingBridge'
 
 let ctl: FlyController | null = null
 let loading = false
@@ -21,7 +21,7 @@ export function fly(book: boolean, land: () => void): void {
   if (loading || !(book || document.documentElement.getAttribute('data-nr-delight-opening') === 'flight-return')) return
   loading = true
   void import('../delight/flyController').then((m) => {
-    ctl = m.flyController({ ready: () => openingReady('spread'), land: () => landing() })
+    ctl = m.flyController({ ready: () => openingReady('spread'), landed: openingLanded, land: () => landing() })
     if (backWanted) { backWanted = false; ctl.back() }
     ctl.update()
   }, () => { loading = false })
