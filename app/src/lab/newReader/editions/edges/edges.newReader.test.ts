@@ -10,10 +10,9 @@ const ipad = { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safar
 const iphone = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Safari', platform: 'iPhone', maxTouchPoints: 5, screenShortSide: 390 }
 
 describe('the pane a window asks for (N-05, N-62; F032–F035)', () => {
-  it('reads one page in a desktop window 1100 px wide or narrower, and the chosen layout above it', () => {
-    expect(nrPaneFor(desktop, { width: 1100, height: 760 }, false)).toBe('one')
-    expect(nrPaneFor(desktop, { width: 1101, height: 760 }, false)).toBeNull()
-    expect(nrPaneFor(desktop, { width: 1440, height: 900 }, false)).toBeNull()
+  // Owner ruling, Anders, 17 Dec 2026: "stick with 2 page book until it's small enough we go to mobile style".
+  it('gives a desktop window no pane at any width: the chosen layout, or the phone layout below the spread', () => {
+    for (const width of [1440, 1101, 1100, 1070, 1000, 900]) expect(nrPaneFor(desktop, { width, height: 760 }, false)).toBeNull()
   })
   it('reads a tablet upright as one tall page and lying flat as the scaled spread', () => {
     expect(nrPaneFor(ipad, { width: 1024, height: 1366 })).toBe('tall')
@@ -28,8 +27,7 @@ describe('the pane a window asks for (N-05, N-62; F032–F035)', () => {
   it('gives a phone held sideways no pane: it reads the margin reader, not one page (F026, F027)', () => {
     expect(nrPaneFor(iphone, { width: 844, height: 390 }, true)).toBeNull()
   })
-  it('turns one page at a time only in the one and tall panes', () => {
-    expect(nrSinglePane('one')).toBe(true)
+  it('turns one page at a time only in the tall pane', () => {
     expect(nrSinglePane('tall')).toBe(true)
     expect(nrSinglePane('flat')).toBe(false)
     expect(nrSinglePane(null)).toBe(false)
