@@ -230,19 +230,19 @@
    }
   },
   {
-   "name": "evaluate card [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "evaluate card [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [Anders 17 Dec 2026, feedback D4: a waiting card is a slim loading bar, then the whole card] [Anders 17 Dec 2026, feedback D4: a waiting card is a slim loading bar, then the whole card; it waits at the answered card's width, 460px, so nothing moves when the answer comes]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"]",
    "attrs": {
     "data-compare": "anchored"
    },
    "anchored": {
-    "dy": -124
+    "dy": -49
    },
    "box": {
     "x": 793.3,
-    "y": 540.25,
-    "width": 440,
-    "height": 112.5
+    "y": 615.75,
+    "width": 460,
+    "height": 37
    }
   },
   {
@@ -273,46 +273,47 @@
    }
   },
   {
-   "name": "card label [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026]",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"] [data-testid=\"nr-card-label\"]",
-   "text": "⁂ Fact check",
-   "style": {
-    "font-size": "token:nr-type-label-size",
-    "color": "token:nr-meta",
-    "font-family~": "EB Garamond",
-    "font-variant-caps": "normal"
-   },
-   "domText": "⁂ Fact check"
-  },
-  {
-   "name": "the ⁂ of the card label",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"] [data-testid=\"nr-card-label-mark\"]",
-   "text": "⁂",
-   "style": {
-    "color": "token:nr-accent"
-   }
-  },
-  {
-   "name": "close (×), production's name \"Close card\" (readerCopy card.close)",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"] [data-testid=\"nr-card-close\"]",
-   "text": "×",
-   "attrs": {
-    "aria-label": "Close card"
-   }
-  },
-  {
-   "name": "the one wait line under the dots (M-28)",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"] [data-testid=\"nr-wait-line\"]",
-   "text": "Still looking, back in a moment.",
-   "style": {
-    "font-style": "italic",
-    "color": "token:nr-meta"
-   }
-  },
-  {
-   "name": "only one wait line stands (M-28)",
-   "selector": "[data-testid=\"nr-wait-line\"]",
+   "name": "the loading bar, the one thing in a waiting card [Anders 17 Dec 2026, feedback D4: a waiting card is a slim loading bar, then the whole card]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"] [data-testid=\"nr-card-load\"]",
    "count": 1
+  },
+  {
+   "name": "the loading bar says \"Loading\" to a screen reader (readerCopy card.loading)",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"] [data-testid=\"nr-card-load\"]",
+   "attrs": {
+    "role": "status",
+    "aria-label": "Loading"
+   }
+  },
+  {
+   "name": "no label on a waiting card [Anders 17 Dec 2026, feedback D4: a waiting card is a slim loading bar, then the whole card]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"] [data-testid=\"nr-card-label\"]",
+   "count": 0
+  },
+  {
+   "name": "no close (×) on a waiting card [Anders 17 Dec 2026, feedback D4: a waiting card is a slim loading bar, then the whole card]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"] [data-testid=\"nr-card-close\"]",
+   "count": 0
+  },
+  {
+   "name": "no wait dots [Anders 17 Dec 2026, feedback D4: a waiting card is a slim loading bar, then the whole card]",
+   "selector": "[data-testid=\"nr-wait-dots\"]",
+   "count": 0
+  },
+  {
+   "name": "no status line: nothing is written before the answer is whole [Anders 17 Dec 2026, feedback D4: a waiting card is a slim loading bar, then the whole card]",
+   "selector": "[data-testid=\"nr-wait-line\"]",
+   "count": 0
+  },
+  {
+   "name": "no words of an answer yet [Anders 17 Dec 2026, feedback D4: a waiting card is a slim loading bar, then the whole card]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"] [data-testid=\"nr-card-answer\"]",
+   "count": 0
+  },
+  {
+   "name": "no ask field until the answer is in [Anders 17 Dec 2026, feedback D4: a waiting card is a slim loading bar, then the whole card]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"] [data-testid=\"nr-card-input\"]",
+   "count": 0
   },
   {
    "name": "folio left fades to .78 while a card is open (rule 5.6, M-15)",
@@ -327,11 +328,6 @@
    "style": {
     "opacity": "0.78"
    }
-  },
-  {
-   "name": "the three wait dots (M-28)",
-   "selector": "[data-testid=\"nr-wait-dots\"]",
-   "count": 1
   }
  ],
  "accept": [

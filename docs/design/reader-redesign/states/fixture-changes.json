@@ -318,5 +318,9 @@
   {
     "frame": "F078",
     "reason": "Leather book step 3 (Anders, 16 Dec 2026: no rule under the chapter title) makes chapter 1's first page one line longer, so paragraph 3 now starts on the last line of the spread's left page and characters 504-534 (\"magnetic virtue of the needles\") stand in its second fragment, on the right page. The select step names that fragment (index 1, as click and hover steps may); the words selected are unchanged."
+  },
+  {
+    "frame": "F094",
+    "reason": "Anders, 17 Dec 2026 (feedback D4: \"a small loading bar, then the card appears when it's ready\"): a card that waits for its answer is a slim loading bar, with no dots and no status line. The last step waited for the status line (nr-wait-line); it now waits for the loading bar (nr-card-load). The selection, the action chosen and the fixture's data are unchanged."
   }
 ]

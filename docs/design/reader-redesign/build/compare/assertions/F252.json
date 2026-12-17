@@ -170,19 +170,19 @@
    }
   },
   {
-   "name": "explain card [book margins, 10 Dec 2026] [round 2: merged rulings]",
+   "name": "explain card [book margins, 10 Dec 2026] [round 2: merged rulings] [Anders 17 Dec 2026, feedback D4: the follow-up field is 36px high]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"]",
    "attrs": {
     "data-compare": "anchored"
    },
    "anchored": {
-    "dy": -138
+    "dy": -132
    },
    "box": {
     "x": 278,
     "y": 504.25,
     "width": 400,
-    "height": 126.5
+    "height": 120.5
    }
   },
   {
