@@ -465,14 +465,14 @@ export async function loadLabSource(
     const threadsPromise = editions?.readingFirst ? undefined : loadThreadsJson().catch(() => ({ characters: [] }))
     const manifest = await loadBibleManifest(primary)
     const entry = manifest.chapters.find(item => item.number === chapterNumber) || manifest.chapters[0]
-    if (!entry) return bibleFallbackSource()
+    if (!entry) throw new Error('bible chapter not in manifest')
 
     const [paragraphs, compareParagraphs] = await Promise.all([
       loadBibleChapterText(primary, entry.number),
       // A chapter the compare edition does not have (Tobit in a 66-book Bible) is never fetched: Compare says so instead.
       (editions?.readingFirst && !editions.compare) || !bibleEditionHasChapter(compare, entry.number) ? Promise.resolve([]) : loadBibleChapterText(compare, entry.number).catch(() => []),
     ])
-    if (paragraphs.length === 0) return bibleFallbackSource()
+    if (paragraphs.length === 0) throw new Error('bible chapter text unavailable')
 
     const chapters = manifest.chapters.map(item => ({
       number: item.number,
@@ -501,7 +501,11 @@ export async function loadLabSource(
       sections: manifest.sections,
       cast: supporting.cast,
     }), ...(editions?.readingFirst ? { supplement } : {}) }
-  } catch {
+  } catch (error) {
+    // The reader's own loads (readingFirst) are told: the placeholder Genesis is never another chapter, so the reader
+    // dropped it and stood empty, with no retry, until a refresh (Anders, 17 Dec 2026, D16: Scroll with no text, the
+    // phone's empty page and chapter picker). Told, the load is tried again (labTextRetry) and then says it failed.
+    if (editions?.readingFirst) throw error
     return bibleFallbackSource()
   }
 }
@@ -569,6 +573,32 @@ async function applyVerseLines(
       registerVerseLines(paragraphs, sidecar.chapters[String(chapterNumber)])
     }
   }
+}
+
+/**
+ * The next chapter, made ready while the page is read (Anders, 17 Dec 2026, D14: "when I change chapters it takes a ms
+ * to load the chapter page, that should just be loaded while I'm reading"). One at a time; a failure is forgotten, so
+ * the turn loads the chapter itself as before.
+ */
+const preparedSources = new Map<string, Promise<LabSource>>()
+const sourceKey = (input: LabBookSourceSelection) => JSON.stringify([input.bookId, input.chapterNumber, input.primaryEditionKey, input.compareEditionKey ?? '', input.audioEditionKey ?? ''])
+
+export function prepareLabBookSource(input: LabBookSourceSelection): void {
+  const key = sourceKey(input)
+  if (preparedSources.has(key)) return
+  preparedSources.clear()
+  const pending = loadLabBookSource(input)
+  preparedSources.set(key, pending)
+  pending.catch(() => { if (preparedSources.get(key) === pending) preparedSources.delete(key) })
+}
+
+/** loadLabBookSource, taking the prepared chapter when it is this one. */
+export function loadPreparedLabBookSource(input: LabBookSourceSelection): Promise<LabSource> {
+  const key = sourceKey(input)
+  const pending = preparedSources.get(key)
+  if (!pending) return loadLabBookSource(input)
+  preparedSources.delete(key)
+  return pending.catch(() => loadLabBookSource(input))
 }
 
 export async function loadLabBookSource(input: LabBookSourceSelection): Promise<LabSource> {

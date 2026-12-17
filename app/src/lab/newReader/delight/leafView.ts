@@ -30,6 +30,10 @@ export interface LeafOptions {
   parent: HTMLElement
   /** The window the viewer stands before (the reference reads innerWidth / innerHeight). */
   view?: () => { width: number; height: number }
+  /** A page, not a board: turned without perspective, so it keeps the page's height and never stands over the book's
+   *  head and foot (Anders, 17 Dec 2026, sg3: the flyleaf over the marble rose past the book; the spread's own turn was
+   *  made flat for the same reason on 16 Dec, NrLeafCurl). */
+  flat?: boolean
 }
 
 /**
@@ -41,13 +45,15 @@ export class LeafView {
   readonly G: BookGeom
   readonly w: number; readonly h: number; readonly top: number; readonly dir: 1 | -1; readonly n: number; readonly du: number
   readonly castShadow: boolean
+  readonly flat: boolean
   readonly root: HTMLElement
   readonly shadow: HTMLElement
   readonly strips: Array<{ s: HTMLElement; fr: HTMLElement; bk: HTMLElement }> = []
   shiftX = 0
   private readonly view: () => { width: number; height: number }
 
-  constructor({ G, w = G.W / 2, h = G.H, top = 0, front, back, dir = 1, n = 44, castShadow = true, parent, view }: LeafOptions) {
+  constructor({ G, w = G.W / 2, h = G.H, top = 0, front, back, dir = 1, n = 44, castShadow = true, parent, view, flat = false }: LeafOptions) {
+    this.flat = flat
     this.G = G; this.w = w; this.h = h; this.top = top; this.dir = dir; this.n = n; this.du = w / n; this.castShadow = castShadow
     this.view = view ?? (() => ({ width: innerWidth, height: innerHeight }))
     this.root = el('div', 'leaf', `left:${G.mid}px;top:${top}px;transform:scaleX(${dir})`)
@@ -68,7 +74,7 @@ export class LeafView {
   /** phi(u): the leaf's angle at u px from the spine. 0 = flat where it started, π = flat on the other side. */
   set(phi: Phi): void {
     const { G, n, du, dir } = this, { width, height } = this.view()
-    const { strips, shadow } = leafStrips(phi, { n, du, dir, ox: G.L + G.mid + this.shiftX, oy: G.T + this.top, innerWidth: width, innerHeight: height, W: G.W, castShadow: this.castShadow })
+    const { strips, shadow } = leafStrips(phi, { n, du, dir, ox: G.L + G.mid + this.shiftX, oy: G.T + this.top, innerWidth: width, innerHeight: height, W: G.W, castShadow: this.castShadow, flat: this.flat })
     strips.forEach((p, i) => {
       const st = this.strips[i]
       st.s.style.transform = `translate(${p.x}px,${p.y}px) scale(${p.sx},${p.f})`

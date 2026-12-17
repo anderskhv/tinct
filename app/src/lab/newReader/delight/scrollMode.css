@@ -33,7 +33,9 @@
   mask-image: linear-gradient(transparent var(--nr-scroll-fade0, 23px), #000 var(--nr-scroll-fade1, 51px));
 }
 
-/* The rollers: leather of the binding with grain (overlay), shading and gilt finials. */
+/* The rollers: leather of the binding with grain (overlay), shading and gilt finials. The gilt is old, matte gold leaf
+   as on the leather book's tooling: low in saturation and soft in its light, no bright band (Anders, 17 Dec 2026: "the
+   gold of the scroll looks cheap"; was #f3dc9c over #c59c48, a polished brass). */
 .nr-roller { position: absolute; height: 30px; border-radius: 6px; background: var(--c); filter: drop-shadow(0 4px 5px rgba(40,28,10,.35)); pointer-events: none; }
 .nr-roller > .grain { position: absolute; inset: 0; border-radius: 6px; background-size: 256px; mix-blend-mode: overlay; opacity: .9; }
 /* The grain is a texture: fetched only once the reader has settled, and as the plate's textures never in Dark or e-ink
@@ -41,7 +43,8 @@
 .lab[data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-roller > .grain { background-image: url('../realism/leather-grain.webp'); }
 .nr-roller > .shade { position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(255,240,210,.20) 26%, rgba(255,250,235,.06) 38%, rgba(0,0,0,.12) 66%, rgba(0,0,0,.62)); }
 .nr-roller > .fin { position: absolute; top: -5px; width: 15px; height: calc(100% + 10px); border-radius: 7px;
-  background: linear-gradient(180deg, #6e5224, #f3dc9c 24%, #c59c48 46%, #8a6a2c 72%, #4a3814); }
+  background: linear-gradient(180deg, #4a3c22, #8a7548 20%, #a8915f 36%, #9a8152 54%, #76623a 76%, #463821);
+  box-shadow: inset 0 0 0 .5px rgba(40,28,10,.4), inset 0 1px 0 rgba(255,244,214,.12); }
 .nr-roller > .fin.l { left: -13px; } .nr-roller > .fin.r { right: -13px; }
 .nr-scroll-layer > .nr-roller { position: fixed; z-index: 3; }
 .nr-scroll-layer > .nr-roller.is-top { z-index: 4; }

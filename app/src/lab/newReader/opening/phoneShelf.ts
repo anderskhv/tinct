@@ -9,10 +9,13 @@ export const PHONE_LEATHER_SRC = '/lab/delight/leather-grain.webp'
 /** What the library keeps of the shelf at a phone's tap (library_2/app.js): its picture without the tapped cover, the cover. */
 export interface PhoneShelf { v: 1; bookId: string; rect: { x: number; y: number; w: number; h: number }; cover: string; picture: string | null; card: string | null; vw: number; vh: number; at: number }
 export const PHONE_SHELF_KEY = 'tinct:phone-shelf'
-export function readPhoneShelf(bookId: string, W: number, H: number): PhoneShelf | null {
+/** How much taller or shorter the reader's window may be than the library's for the opening to use its picture: Safari's
+ *  toolbar, shown on the new page and collapsed on the scrolled shelf (sg4, 17 Dec 2026). */
+export const PHONE_SHELF_SLACK = 160
+export function readPhoneShelf(bookId: string, W: number, H: number, slack = 1): PhoneShelf | null {
   try {
     const shelf = JSON.parse(sessionStorage.getItem(PHONE_SHELF_KEY) || 'null') as PhoneShelf | null
-    return shelf && shelf.v === 1 && shelf.bookId === bookId && Math.abs(shelf.vw - W) < 1 && Math.abs(shelf.vh - H) < 1 && shelf.rect ? shelf : null
+    return shelf && shelf.v === 1 && shelf.bookId === bookId && Math.abs(shelf.vw - W) < 1 && Math.abs(shelf.vh - H) < slack && shelf.rect ? shelf : null
   } catch { return null }
 }
 

@@ -655,6 +655,9 @@ jobs:
       - name: A page turn into another chapter turns like any other page on the spread (rules 5.3, 5.7)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-chapter-turn.mjs
+      - name: A failed or late first chapter fetch never leaves the reader empty (D16)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        run: node scripts/check-new-reader-text-retry.mjs
       - name: The spread's folios, pairing and chapter figure; the Bible's chapter openings (read-through bugs 5-8, 10, 11)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-spread-bible.mjs

@@ -1,5 +1,5 @@
 import { Component } from 'react'
-import { runCurl } from './NrLeafCurl'
+import { leafClip, runCurl } from './NrLeafCurl'
 import { nrBookDockSync } from './nrBookDock'
 
 /**
@@ -74,7 +74,7 @@ function copyPage(wrap: HTMLElement, side: Side): HTMLElement | null {
   leaf.className = `nr-leaf is-${side}`
   Object.assign(leaf.style, {
     left: `${pageBox.left - wrapBox.left}px`, top: `${pageBox.top - wrapBox.top}px`,
-    width: `${pageBox.width}px`, height: `${pageBox.height}px`,
+    width: `${pageBox.width}px`, height: `${pageBox.height}px`, clipPath: leafClip(side, pageBox.width, pageBox.height, 0, pageBox.width),
   })
   const inner = document.createElement('div')
   inner.className = 'nr-leaf-inner'
@@ -215,7 +215,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     this.heldTimer = null
     this.held = null
     this.layer?.replaceChildren()
-    if (this.layer) { this.layer.style.perspective = ''; this.layer.style.perspectiveOrigin = ''; this.layer.style.contain = '' }
+    if (this.layer) this.layer.style.contain = ''
   }
 
   render() {

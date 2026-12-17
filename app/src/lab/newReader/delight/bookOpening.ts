@@ -93,7 +93,7 @@ export async function mountBookOpening(o: BookOpeningOptions): Promise<BookOpeni
   const paste = imageFace(inside, lw, lh); paste.classList.add('pastedown'); paste.style.cssText += `;left:${G.mid - lw}px;top:${-G.ov.t}px`
   fx.prepend(paste)
   // the flyleaf's back is a clean page, so page 1 opens on the right (Anders, 16 Dec)
-  const fly = new LeafView({ G, w: right.w, h: right.h, top: 0, front: shapeFace(G, right, o.titlePage(), 'r'), back: shapeFace(G, left, null, 'l'), parent: fx })
+  const fly = new LeafView({ G, w: right.w, h: right.h, top: 0, front: shapeFace(G, right, o.titlePage(), 'r'), back: shapeFace(G, left, null, 'l'), parent: fx, flat: true })
   if (ret && o.leftPage) {
     const pg = el('div', 'page l', `left:${lw - G.mid}px;top:${G.ov.t}px;width:${G.mid}px;height:${G.H}px`); pg.append(o.leftPage())
     board.strips.forEach((st) => st.bk.append(pg.cloneNode(true))); paste.append(pg)

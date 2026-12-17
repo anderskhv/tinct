@@ -233,7 +233,7 @@ import { LabInTheBook } from './LabInTheBook'
 import { editionDifficulty, readerEditionLabel } from './editionDifficulty'
 import { bibleEditionHasChapter, bibleVerseNumbersCorrespond } from '../data/bibleEditionChapters'
 import { withTextRetries } from './labTextRetry'
-import { bibleBookOpeningTitle, bibleFallbackSource, loadLabBookSource, nextLabChapter, prevLabChapter, prefetchLabChapterTexts, type LabMark, type LabSource } from './labSource'
+import { bibleBookOpeningTitle, bibleFallbackSource, loadLabBookSource, loadPreparedLabBookSource, prepareLabBookSource, nextLabChapter, prevLabChapter, prefetchLabChapterTexts, type LabMark, type LabSource } from './labSource'
 import { bootLabReading, remoteResumeAudioEditionKey, remoteResumeSelection, useLabPositionSync } from './useLabPositionSync'
 import { readCachedSupabaseUser, readLabLibraryBootSnapshot, snapshotWithReaderPlace, writeLabLibraryBootSnapshot } from './labLibraryBoot'
 import { LAB_THEME_PAPER, READER_BOOT_POSITION_PREFETCH } from './readerBoot'
@@ -5868,7 +5868,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     })
     let loaded: LabSource
     try {
-      loaded = await loadLabBookSource({
+      loaded = await loadPreparedLabBookSource({
         readingFirst: true,
         bookId: book.bookId || 'bible',
         chapterNumber: number,
@@ -5962,7 +5962,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     let loaded: LabSource
     try {
-      loaded = await loadLabBookSource({
+      loaded = await loadPreparedLabBookSource({
         readingFirst: true,
         bookId: book.bookId || 'bible',
         chapterNumber: number,
@@ -7130,6 +7130,26 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }, 1000)
     return () => { window.clearTimeout(id); if (idle && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle) }
   }, [nr, readerReady, selectionActions])
+  // The next chapter is made ready while this page is read (D14, Anders 17 Dec 2026): two seconds after the page has
+  // settled, when the browser is idle, so a chapter turn does not wait for it. The new reader only.
+  const nrNextChapter = newReader && !userBook && readerReady ? nextLabChapter(book.chapters, book.chapterNumber) : null
+  useEffect(() => {
+    if (nrNextChapter == null) return
+    const prepare = () => prepareLabBookSource({
+      readingFirst: true,
+      bookId: book.bookId || 'bible',
+      chapterNumber: nrNextChapter,
+      primaryEditionKey: prefs.primaryEdition,
+      compareEditionKey: prefs.compareOpen && prefs.compareEdition !== prefs.primaryEdition ? prefs.compareEdition : undefined,
+      audioEditionKey: bookEditions.some(edition => edition.key === audioEditionKey && edition.hasAudio) ? audioEditionKey : undefined,
+    })
+    let idle = 0
+    const id = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(prepare, { timeout: 3000 })
+      else prepare()
+    }, 2000)
+    return () => { window.clearTimeout(id); if (idle && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle) }
+  }, [nrNextChapter, book.bookId, prefs.primaryEdition, prefs.compareEdition, prefs.compareOpen, bookEditions, audioEditionKey])
   // The book's finest drawings (its leaf edges, the board's weave and its deep shadows, newReader/realism) wait until
   // the reader has first been ready and the page is idle, so they add no work before it (TESTS.md V3); once drawn they
   // stay. A styling flag only: set on the root itself, so nothing renders again for it.

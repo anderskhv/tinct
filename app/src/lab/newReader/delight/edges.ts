@@ -54,17 +54,17 @@ export async function pageShape(G: BookGeom, P: PlateSource, side: 'l' | 'r', cu
 
 const marbles = new Map<string, HTMLCanvasElement>()
 /** The marble for a size and leather, made once (it is drawn pixel by pixel: about half a second for a page). */
-function marbleOnce(w: number, h: number, top: string): HTMLCanvasElement {
-  const key = `${w}x${h}|${top}`
+function marbleOnce(w: number, h: number, top: string, dpr: number): HTMLCanvasElement {
+  const key = `${w}x${h}@${dpr}|${top}`
   let m = marbles.get(key)
-  if (!m) { m = marble(w, h, top); marbles.clear(); marbles.set(key, m) }
+  if (!m) { m = marble(w, h, top, undefined, dpr); marbles.clear(); marbles.set(key, m) }
   return m
 }
 
 /** The marbled endpaper in a page's shape: the pastedown's picture, shaded into the gutter, cut to `shp`. */
 export function endpaperShape(shp: PageShape, top: string, dpr: number): HTMLCanvasElement {
   const t = canvas(shp.canvas.width, shp.canvas.height), tx = t.getContext('2d')!
-  tx.drawImage(marbleOnce(Math.round(shp.w), Math.round(shp.h), top), 0, 0, t.width, t.height)
+  tx.drawImage(marbleOnce(Math.round(shp.w), Math.round(shp.h), top, dpr), 0, 0, t.width, t.height)
   const sh = tx.createLinearGradient(t.width, 0, t.width - 40 * dpr, 0); sh.addColorStop(0, 'rgba(30,20,8,.28)'); sh.addColorStop(1, 'rgba(30,20,8,0)')
   tx.fillStyle = sh; tx.fillRect(0, 0, t.width, t.height)
   tx.globalCompositeOperation = 'destination-in'; tx.drawImage(shp.canvas, 0, 0)
