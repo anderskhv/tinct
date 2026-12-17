@@ -194,6 +194,10 @@ for (const [name, engine] of engines) {
   // chunk, so highlights appeared 1-2 s after the text on a normal load (and 3 s here).
   for (const view of ['two-page', 'margin']) {
     const { context, page, held } = await openFirstPaint(browser, view)
+    // The record is taken on animation frames: let one more frame run so it has seen the page as it now stands (CI
+    // 17 Dec 2026, WebKit: the underline went in within 30 ms of the marking chunk, then a 2-3 s task held the next
+    // frame, and the record was read before that frame).
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     const timing = await page.evaluate(() => window.__inkTiming)
     ok(`${name} ${view}, first paint: exactly one script (the marking chunk) was held back`, held.size === 1, [...held])
     const late = timing.marks.filter(mark => mark.at === null || mark.at - timing.textAt > FIRST_PAINT_SLACK_MS)

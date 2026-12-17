@@ -936,6 +936,9 @@ async function settleHeader(page, fstate, vp, timeout) {
   if (!(await quiet()) || hovering) return null
   await page.mouse.move(2, 2)
   try { await page.waitForFunction(() => { const el = document.querySelector('[data-testid="nr-header"]'); return el && el.getAttribute('data-quiet') !== 'true' }, null, { timeout }) } catch { return 'the fixture says the header is lit; it stayed quiet with the pointer at the top of the window' }
+  // Scroll mode eases the bar back in with a CSS transition (leather book step 5): the picture is the bar at rest, once
+  // its transitions have ended, not the frame data-quiet changes in.
+  await page.waitForFunction(() => { const el = document.querySelector('[data-testid="nr-header"]'); return !el || !el.getAnimations({ subtree: true }).some(a => a.playState === 'running') }, null, { timeout }).catch(() => {})
   return null
 }
 

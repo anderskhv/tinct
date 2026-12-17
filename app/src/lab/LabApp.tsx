@@ -228,7 +228,7 @@ import { LabVoiceCall } from './LabVoiceCall.tsx'
 import { LabAudioSpeedPopover } from './LabAudioSpeedPopover.tsx'
 import { LabVoiceDesktopPanel, LabVoicePill } from './LabVoiceDesktop.tsx'
 import { labCallRestore, labCallView, type LabCallAnchor } from './labVoiceCall'
-import { LabPageMeasurePaint, LabPassage } from './LabPassage'
+import { LabPageMeasurePaint, LabPassage, labPassageScrolledToTopThisCommit } from './LabPassage'
 import { LabInTheBook } from './LabInTheBook'
 import { editionDifficulty, readerEditionLabel } from './editionDifficulty'
 import { bibleEditionHasChapter, bibleVerseNumbersCorrespond } from '../data/bibleEditionChapters'
@@ -3550,6 +3550,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   traceChapterRef.current = book.chapterNumber
   pageMetricsRef.current = pageMetrics
   const pageMetricGeometryRef = useRef<{ width: number; height: number } | null>(null)
+  const pageMetricDepsRef = useRef<unknown[] | null>(null)
   const settledPageGeometryRef = useRef<{ width: number; height: number } | null>(null)
   // How tall the shell was when the page map on screen was laid out (0: not measured). A page freeze carries it.
   const settledShellHeightRef = useRef(0)
@@ -4115,6 +4116,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [settleIndex, draftPages, phoneAskOpen, readerParagraphs, book.chapterTitle, measuredPaging])
 
   useLayoutEffect(() => {
+    // A run caused only by the desktop's controls hiding or showing (the first page turn on the spread hides them)
+    // measures in the next frame, still before its paint, instead of forcing a layout inside the turn's own task;
+    // every other cause measures here as before.
+    const deps = [isPhone, showPhoneChrome, listen.playing, chrome, phoneAskOpen, readingFont, readingFontSize, readingAlignment, flowingShakespeare, prefs.lineSpacing, prefs.margins, prefs.paragraphSpacing, fullscreen, measuredPaging]
+    const before = pageMetricDepsRef.current
+    pageMetricDepsRef.current = deps
+    const controlsOnly = !isPhone && !showPhoneChrome && before !== null && deps.every((value, index) => Object.is(value, before[index]))
     const wrap = pageWrapRef.current
     if (!wrap) return
     pageMetricGeometryRef.current = null
@@ -4175,7 +4183,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         return metrics
       })
     }
-    apply()
+    let frame = 0
+    if (controlsOnly && typeof requestAnimationFrame === 'function') frame = requestAnimationFrame(() => { frame = 0; flushSync(apply) })
+    else apply()
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(apply) : null
     ro?.observe(wrap)
     if (bottomChromeRef.current) ro?.observe(bottomChromeRef.current)
@@ -4186,6 +4196,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       apply()
     })
     return () => {
+      if (frame) cancelAnimationFrame(frame)
       cancelPaint()
       ro?.disconnect()
       viewport?.removeEventListener('resize', apply)
@@ -4473,7 +4484,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!wrap) return
     const passage = [...wrap.querySelectorAll('.lab-passage')]
       .find(node => !node.closest('.lab-page-measure')) as HTMLElement | undefined
-    if (passage) passage.scrollTop = 0
+    if (!passage) return
+    // The passage's own effect put it at its top earlier in this commit (every page turn): writing scrollTop again
+    // here, after the turning leaf has dirtied the whole book's style, forces a second full layout inside the turn.
+    // The write is kept, in the next frame before its paint, in case anything scrolled the passage since.
+    if (!labPassageScrolledToTopThisCommit(passage) || typeof requestAnimationFrame !== 'function') {
+      passage.scrollTop = 0
+      return
+    }
+    const frame = requestAnimationFrame(() => { passage.scrollTop = 0 })
+    return () => cancelAnimationFrame(frame)
   }, [book.chapterTitle, readingPageIndex, readingPage?.paragraphIndex, readingPage?.from, readingPage?.to, readingPage?.segments])
   const readingTail = chapterPageTail(readingPage)
   // Typography that reaches the page as root CSS variables; LabPassage
@@ -6125,6 +6145,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [desktopPaging, listen.playing])
 
   const goNext = useCallback(() => {
+    // Book mode (leather book): forward from the title page turns the flyleaf (newReader/opening/flyTrigger.ts).
+    if (newReaderOpening()?.flyForward()) return
     // A page still being written in Modern English is covered: the reader waits there, never turning on into text they cannot see.
     if (modernBlocksNextRef.current) return
     setNotebookReturn(null)
@@ -7376,6 +7398,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [resolvedDarkMode, showPhoneChrome, authUser?.id, book.bookId, book.bookTitle, signedIn, authToken])
   const openAiSettingsRef = useRef(openAiSettings)
   openAiSettingsRef.current = openAiSettings
+  // The phone's way back to the library in reverse (leather book step 6): the book it applies to, set below with the
+  // new reader's phone surface, and whether it is playing.
+  const nrPhoneReturnRef = useRef<string | null>(null)
+  const nrPhoneReturningRef = useRef(false)
   const handleSuperMenuSelect = useCallback((id: LabSuperMenuId, from: 'menu' | 'elsewhere' = 'menu') => {
     setSuperMenuOpen(false)
     // Sprog: its choices, in the settings sheet (free mode keeps it too: /nudansk opens there).
@@ -7445,7 +7471,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (id === 'account') { setSuperSheet('account'); return }
     rememberLibraryPlace()
     if (typeof window === 'undefined') return
-    leaveForLibrary(privateLibraryDestination(`${LAB_LIBRARY_URL}${readerPreviewSearch(window.location.search)}`, sharedReader))
+    const libraryUrl = privateLibraryDestination(`${LAB_LIBRARY_URL}${readerPreviewSearch(window.location.search)}`, sharedReader)
+    // The phone (leather book step 6): the opening in reverse, back onto the shelf, then the library; loaded only now.
+    const returnBook = nrPhoneReturnRef.current
+    if (returnBook && !nrPhoneReturningRef.current) {
+      nrPhoneReturningRef.current = true
+      import('./newReader/delight')
+        .then(module => nr ? module.playPhoneReturn(returnBook, nr.clothFor(returnBook)) : false)
+        .then(played => { if (played) window.location.assign(libraryUrl); else { nrPhoneReturningRef.current = false; leaveForLibrary(libraryUrl) } },
+          () => { nrPhoneReturningRef.current = false; leaveForLibrary(libraryUrl) })
+      return
+    }
+    leaveForLibrary(libraryUrl)
   }, [handleChat, handleTalk, handleChapterChat, rememberLibraryPlace, privateBook, ownEditions, openChapterNotes, signedIn, sharedReader, continuousReader, openAiSettings, book.bookId, book.bookTitle, book.chapterNumber, book.chapters, book.chaptersProvisional, initialResolving, readerEditionKey, notePlace])
 
   // A PDF's Original pages, picked in Book editions: the same spot, kept as the
@@ -9817,6 +9854,31 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrLibraryBook = !!nrOpening && !privateBook && !FREE_MODE && !TRY_DEMO && (book.bookId || 'bible') !== 'bible'
   const nrAtBookStart = book.chapters.length > 0 && book.chapterNumber === book.chapters[0].number
   const nrFrontShown = nrLibraryBook && nrFront?.mode === 'open'
+  // Leather book (Anders, 16 Dec 2026): Scroll mode for the desktop margin reader, from the one lazy entry
+  // newReader/delight/index.ts (rollers, unroll, the bar). Its sheet geometry is set from the first render (data-nr-scroll-sheet).
+  const nrScrollSheet = !!nr && nrLayout === 'margin' && !isPhone && !privateBook && !(typeof document !== 'undefined' && document.documentElement.dataset.eink === 'true')
+  const nrScrollReader = useRef({ book, cloth: nrCloth, start: nrAtBookStart, reducedMotion })
+  nrScrollReader.current = { book, cloth: nrCloth, start: nrAtBookStart, reducedMotion }
+  // Scroll mode's bar, quiet or not, as it tells it (null: no Scroll mode); NrHeader takes it (scrollTold).
+  const [nrScrollTold, setNrScrollTold] = useState<{ quiet: boolean } | null>(null)
+  // Up once the reader is first ready, Scroll mode stays up while the reader lays out more of the book (readerReady can
+  // drop for a moment as chapters load on a slow machine): a remount would retell the bar and replay its state.
+  const nrScrollUp = useRef(false)
+  const nrScrollBook = useRef(book.bookId)
+  if (nrScrollBook.current !== book.bookId) { nrScrollBook.current = book.bookId; nrScrollUp.current = false }
+  if (!nrScrollSheet) nrScrollUp.current = false
+  else if (readerReady) nrScrollUp.current = true
+  const nrScrollOn = nrScrollSheet && nrScrollUp.current
+  useEffect(() => {
+    const root = labRootRef.current
+    if (!nrScrollOn || !root) return
+    const told = (event: Event) => { const d = (event as CustomEvent<{ quiet: boolean; gone?: boolean }>).detail; setNrScrollTold(d.gone ? null : { quiet: d.quiet }) }
+    root.addEventListener('nr-scroll-bar', told)
+    let off: (() => void) | undefined, gone = false
+    void import('./newReader/delight').then(d => { if (!gone) off = d.scrollMode(root, nrScrollReader.current) }, () => {})
+    return () => { gone = true; off?.(); root.removeEventListener('nr-scroll-bar', told); setNrScrollTold(null) }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nrScrollOn, book.bookId])
   // A biblical book's title page on the phone, a page of its own (Anders, 16 Dec 2026: never a chapter opening cut
   // mid-page): shown on arriving forward at the book's chapter 1, and on turning back from that chapter's first page.
   // Not a place: it lies over chapter 1's first page, whose place is the chapter's start; nothing here writes a place.
@@ -9876,11 +9938,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     : nrLayout === 'spread' ? 'spread' : 'sheet'
   // The title page, the landing and chapter 1's first page are full screen: no top bar, no foot (rule 15.2; N-48). The
   // margin reader's and Compare's front matter keeps the reader's bar.
-  const nrBarHidden = (nrFrontShown && nrFrontSurface !== 'sheet') || nrFrontLand
   // On the spread the landing's left page is the title page (no cover; owner ruling 9 Dec 2026, item 11). The margin
   // reader and Compare have no left page to land on: their first opening lands on the front matter's sheets (`first`).
   const nrLandingLeaf = nrFrontLand && nrFrontSurface === 'spread' && nrLayout === 'spread'
   const nrTitleInFront = nrFrontSurface === 'page' || nrLayout !== 'spread'
+  // Book mode's opening on the desktop's leather book (Anders, 16 Dec 2026; newReader/delight/readerOpening.ts, ported
+  // from the design's `S.open`): the closed book on the table, the board swings open and the book glides to the centre,
+  // onto the marbled endpaper | the title page (the title page on the RIGHT); turning the page turns the flyleaf onto a
+  // blank page | page 1; paging back from page 1 turns it back over the endpaper. Desktop plate only (the board, the
+  // endpaper and the flyleaf are cut from it); e-ink and the iPad keep the landing as it was.
+  const nrDelightBook = !!nr && nrLayout === 'spread' && nrFrontSurface === 'spread' && !showPhoneChrome
+    && !!window.matchMedia?.('(hover:hover) and (pointer:fine)').matches && document.documentElement.dataset.eink !== 'true'
+  const nrDelight = nrDelightBook && nrLandingLeaf
+  // Book mode's opening lands with the top bar quiet (the design's S.open: the bar at QUIET from the start), the book where
+  // it reads: no jump when the bar would come back on the first turn.
+  const nrBarHidden = (nrFrontShown && nrFrontSurface !== 'sheet') || (nrFrontLand && !nrDelight)
   useEffect(() => {
     // The phone and one pane land on the title page too (owner ruling 10 Dec 2026: "Phone opening is missing the pages
     // where you select edition, people and ideas etc"): the reader pages forward through the front matter into chapter 1.
@@ -9901,11 +9973,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrLandingReady = nrSettledNow && (nrFirstFront ? nrFrontLaidOut
     : nrFrontLand && nrFront?.mode === 'land' && nrFront.fresh && nrPageLaidOut && nrAtBookStart && readingPageIndex === 0 && (!nrLandingLeaf || nrLandingLeafReady))
   useEffect(() => {
-    if (nrLandingReady && nrOpening) nrOpening.openingReady(nrFirstFront ? nrFrontSurface : nrLandingLeaf ? 'spread' : 'page')
-  }, [nrLandingReady, nrOpening, nrFirstFront, nrFrontSurface, nrLandingLeaf])
+    // Book mode: the library's picture goes once the reader's closed book is drawn where the flight left it.
+    if (nrLandingReady && nrOpening && !nrDelight) nrOpening.openingReady(nrFirstFront ? nrFrontSurface : nrLandingLeaf ? 'spread' : 'page')
+  }, [nrLandingReady, nrOpening, nrFirstFront, nrFrontSurface, nrLandingLeaf, nrDelight])
   // The same book condition as the landing itself (`nrLibraryBook`): the Bible has no landing, so its opening must leave
   // at once rather than wait for a "ready" that never comes (its 6 s give-up; triage 11 Dec 2026, bug 14).
   const nrOpeningLands = nrFrontLand || nrFirstFront
+  // Book mode (leather book, 16 Dec 2026): the opening's state machine is a lazy chunk (newReader/opening/flyTrigger.ts,
+  // delight/flyController.ts), which reads the reader's state from the root's attributes after each render.
+  useEffect(() => { nrOpening?.fly(nrDelight, () => setNrFront({ mode: 'land', fresh: false })) })
   useEffect(() => {
     if (nrOpening && !nrOpeningLands) nrOpening.openingAbort()
   }, [nrOpening, nrOpeningLands])
@@ -9924,6 +10000,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     kind: 'account', statement: [ui('nr.title.accountLine')],
     action: { template: ui('nr.title.createOne'), href: nrSignInHref() },
   } : null
+  nrPhoneReturnRef.current = nr && showPhoneChrome && !privateBook && !FREE_MODE ? (book.bookId || null) : null
   const nrLeave = () => {
     if (FREE_MODE) { notePlace('hide'); window.location.assign(FREE_MODE_HOME); return }
     handleSuperMenuSelect('library')
@@ -9931,7 +10008,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Back from chapter 1's first page (the landing): the front matter from its start, the introduction's first spread (on
   // the phone the title page), read on into the landing again (owner ruling 9 Dec 2026, item 11). On past the last
   // page: The End.
-  nrTurnBackRef.current = nrLibraryBook && !continuousReader && nrAtBookStart && !nrFrontShown
+  nrTurnBackRef.current = nrLibraryBook && !continuousReader && nrAtBookStart && !nrFrontShown && nrDelightBook && readingPageIndex === 0
+    // Book mode: back from page 1 turns the flyleaf back over the endpaper, onto the title page.
+    ? () => !!nrOpening?.flyBack()
+    : nrLibraryBook && !continuousReader && nrAtBookStart && !nrFrontShown
     ? () => { setNrFront({ mode: 'open', startAtEnd: false }); return true } : null
   nrTurnPastEndRef.current = nr && !continuousReader && nrLastChapter && !nrEndOpen && (showPhoneChrome || nrEndRightReady)
     ? () => { setNrEndOpen(true); return true } : null
@@ -10307,6 +10387,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-shared-reader={sharedReader ? 'true' : undefined}
       data-new-reader={newReader ? '1' : undefined}
       data-nr-layout={nr ? nrLayout : undefined}
+      data-nr-scroll-sheet={nrScrollSheet ? '1' : undefined}
       // Large text (1.2 times the layout's default and up): the phone sets the lines beside the initial ragged (bug F).
       data-nr-text={nr && readingFontSize / Math.max(.1, nrDefaultFontSize) >= 1.2 ? 'large' : undefined}
       data-nr-pane={nrPane ?? undefined}
@@ -10314,6 +10395,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-nr-address-lines={nr && nrAddressLines(book.chapterNumber) ? nrAddressLines(book.chapterNumber) : undefined}
       data-nr-front={nrFrontShown ? 'open' : nrFrontLand ? 'tail' : undefined}
       data-nr-landing={nrLandingLeaf ? 'title' : undefined}
+      data-nr-fly-boot={nrDelight ? (nrFront?.mode === 'land' && nrFront.fresh ? 'pending' : 'rest') : undefined}
       // (c) settle (owner ruling 9 Dec 2026, item 11): a book opened at its start with no book opening over it (a direct
       // link, an own book) settles in, fading in and rising 10 px, in place of the plain first fade (MOTION.md M-03).
       data-nr-arrive={nr && firstReveal && nrAtBookStart && readingPageIndex === 0 && typeof document !== 'undefined' && !document.documentElement.hasAttribute('data-nr-book-opening') ? 'settle' : undefined}
@@ -10366,6 +10448,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-voice-history-fixture={voiceHistoryFixture ? 'true' : 'false'}
       data-audio-speed={String(listen.speed)}
       style={{
+        // Scroll mode's sheet (leather book step 5; delight.js scrollGeo): x 117, min(946 px, window − 494 px) wide, from
+        // the first render so the text is laid out once; the measure is unchanged, so only the side margins deepen.
+        ...(nrScrollSheet ? { ['--nr-sheet-left' as string]: '117px', ['--nr-sheet-width' as string]: 'min(946px, calc(100vw - 494px))' } : null),
         ['--lab-font-reader' as string]: labFontFamilyCss(readingFont),
         ['--lab-font-ascent' as string]: String(labFontMetrics(readingFont).ascent),
         ['--lab-font-descent' as string]: String(labFontMetrics(readingFont).descent),
@@ -10458,6 +10543,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         chapter={nrHeaderChapter}
         edition={nrEdition}
         controlsLit={readerControlsVisible}
+        scrollTold={nrScrollTold}
         // An AI card lights the bar, except on the phone held sideways, which reads with no bar (F027: the card open
         // from its number, the bar away).
         panelOpen={tocOpen || bookSwitcherOpen || superSheet != null || nrEditionOpen || !!nrChapterCard || !!nrAiSettings || !!(nrAi && nrLayout !== 'sideways' && (nrSavedCard || nrPassageKindOf(phoneCard)))}
@@ -11046,7 +11132,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             ? <nr.NrPaneBook motion={nrBookMotion} progress={nr.bookStackProgress(bookPageEstimate.page, bookPageEstimate.totalPages)}
               leaf={{ runningHead: nrSpreadLeaves.left.runningHead == null ? null : nrChapterName(nrLoadingChapter?.title || book.chapterTitle), folio: nrSpreadLeaves.left.folio }} />
             : <nr.NrSpreadBook motion={nrBookMotion} left={nrSpreadLeaves.left} right={nrSpreadLeaves.right}
-              progress={nr.bookStackProgress(bookPageEstimate.page, bookPageEstimate.totalPages)} />)}
+              // Book mode's opening: no read pages at the book's first page (the endpaper and flyleaf are cut to it).
+              progress={nrDelight ? 0 : nr.bookStackProgress(bookPageEstimate.page, bookPageEstimate.totalPages)} />)}
           {/* Compare (S7): the two pages' text blocks, named as the book's text for the checks (STATE-PAGE.md § 6): the
               aligned rows themselves lie in one grid across both pages (production's is-aligned-compare). */}
           {nrSpreadLeaves && nr && nrLayout === 'compare' && <nr.NrCompareRegions />}

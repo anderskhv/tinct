@@ -76,23 +76,23 @@
    }
   },
   {
-   "name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text]",
+   "name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
    "selector": "[data-testid=\"nr-sheet\"]",
    "box": {
-    "x": 104,
-    "width": 936
+    "x": 117,
+    "width": 946
    }
   },
   {
-   "name": "text region [owner ruling 10 Dec 2026: notes closer to the text]",
+   "name": "text region [owner ruling 10 Dec 2026: notes closer to the text] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 200,
+    "x": 218,
     "width": 744
    }
   },
   {
-   "name": "margin note 1 [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings] [owner ruling 14 Dec 2026]",
+   "name": "margin note 1 [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings] [owner ruling 14 Dec 2026] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
    "selector": "[data-testid=\"nr-margin-note\"][data-number=\"1\"]",
    "attrs": {
     "data-compare": "anchored",
@@ -102,15 +102,15 @@
     "dy": -2
    },
    "box": {
-    "x": 1070,
+    "x": 1093,
     "y": 121,
-    "width": 346,
+    "width": 323,
     "height": 38.75
    },
    "text": "1 Explain Manhattan, given an old, slightly Dutch name, as if it were a foreign island."
   },
   {
-   "name": "margin note 2 [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings] [owner ruling 14 Dec 2026]",
+   "name": "margin note 2 [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings] [owner ruling 14 Dec 2026] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
    "selector": "[data-testid=\"nr-margin-note\"][data-number=\"2\"]",
    "attrs": {
     "data-compare": "anchored",
@@ -120,15 +120,15 @@
     "dy": -2
    },
    "box": {
-    "x": 1070,
+    "x": 1093,
     "y": 411.25,
-    "width": 346,
+    "width": 323,
     "height": 63.25
    },
    "text": "2 Note Everyone ends up at the edge, staring. Still true at any beach."
   },
   {
-   "name": "margin note 3 [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings] [owner ruling 14 Dec 2026]",
+   "name": "margin note 3 [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings] [owner ruling 14 Dec 2026] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
    "selector": "[data-testid=\"nr-margin-note\"][data-number=\"3\"]",
    "attrs": {
     "data-compare": "anchored",
@@ -138,15 +138,15 @@
     "dy": -2
    },
    "box": {
-    "x": 1070,
+    "x": 1093,
     "y": 540.25,
-    "width": 346,
+    "width": 323,
     "height": 38.75
    },
    "text": "3 Explain Indoor walls: people shut in at work all week."
   },
   {
-   "name": "margin note 4 [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings] [owner ruling 14 Dec 2026]",
+   "name": "margin note 4 [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings] [owner ruling 14 Dec 2026] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
    "selector": "[data-testid=\"nr-margin-note\"][data-number=\"4\"]",
    "attrs": {
     "data-compare": "anchored",
@@ -156,15 +156,15 @@
     "dy": -2
    },
    "box": {
-    "x": 1070,
+    "x": 1093,
     "y": 862.75,
-    "width": 346,
+    "width": 323,
     "height": 38.75
    },
    "text": "4 Ask Half-joking: the ships’ compasses pulling landsmen to the shore."
   },
   {
-   "name": "explain card [owner ruling 10 Dec 2026: notes closer to the text] [owner ruling 14 Dec 2026]",
+   "name": "explain card [owner ruling 10 Dec 2026: notes closer to the text] [owner ruling 14 Dec 2026] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"]",
    "attrs": {
     "data-compare": "anchored"
@@ -173,9 +173,9 @@
     "dy": -12
    },
    "box": {
-    "x": 1066,
+    "x": 1089,
     "y": 530.25,
-    "width": 350,
+    "width": 327,
     "height": 124
    }
   },

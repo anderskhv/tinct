@@ -6062,6 +6062,11 @@
      "rule": "rule 8.1, 5.3a"
     },
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
      "rule": "rule 9.2a"
@@ -6206,6 +6211,16 @@
    ],
    "errata": [
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
+     "shows": "The margin reader's top bar slid up out of the window while reading (y −56), the reading window rising to the top of the window",
+     "build": "In Scroll mode the bar goes away on scrolling down by fading and rising 6 px (Scroll mode's bar timeline, the reference's S.scrollread): it stands at y −6 with its words and controls at opacity 0, and the reading window stays under the top roller (y 56). Rule 6.8 still brings it back with the pointer at the top or keyboard focus (DECISIONS, 16 Dec 2026, \"6.8 applies in Scroll\"). Frame and reference picture re-baselined, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 6.8, M-09"
+    },
+    {
      "shows": "The margin reader's top bar fully lit while reading",
      "build": "The top bar hides immediately (no gradual fade) on a downward scroll and returns on an upward scroll; hidden, the reading window spans top to bottom (`top: 0; bottom: 0; mask-image: none`) with no top or bottom bar or blur fade (owner ruling 14 Dec 2026, superseding 10 Dec 14px/30px blur-line fade)",
      "rule": "rule 6.8, MOTION M-09"
@@ -6343,6 +6358,11 @@
      "shows": "A short tapered rule under the chapter title (and its name), 34% of the measure, 2px",
      "build": "No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: \"remove the rule under the chapter title, everywhere\"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later",
      "rule": "rule 8.1, 5.3a"
+    },
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
     }
    ]
   },
@@ -10432,6 +10452,11 @@
      "rule": "rule 8.1, 5.3a"
     },
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and \"Evaluate\"",
      "build": "Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; \"Fact check\". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share)",
      "rule": "rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10"
@@ -10988,6 +11013,11 @@
     }
    },
    "errata": [
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
     {
      "shows": "The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and \"Evaluate\"",
      "build": "Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; \"Fact check\". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share)",
@@ -11619,6 +11649,11 @@
     "moreOpen": true
    },
    "errata": [
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
     {
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
@@ -13039,6 +13074,16 @@
      "rule": "rule 8.1, 5.3a"
     },
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
+     "shows": "The margin reader's top bar lit, with its edition menu, while the reader marks a passage",
+     "build": "Scroll mode lands with the top bar quiet (\"← Title · Chapter\" at half strength, risen 3 px, the edition menu, ▶, Aa and t away) and marking a passage does not light it, as on the spread (row F028, F067, F070); the pointer at the top or keyboard focus lights it (rule 6.8 in Scroll). Frame and reference picture re-baselined, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 6.8"
+    },
+    {
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
      "rule": "rule 2.3"
@@ -14333,6 +14378,11 @@
    },
    "errata": [
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "\"YOUR NOTE\" and \"EXPLAIN\" in small capitals; no delete",
      "build": "The card as drawn (owner ruling 10 Dec 2026, \"design is correct here over prod\"), with \"Note\" and \"Explain\" in sentence case and delete in the foot before \"⁂ ask\". Tools in system UI 700 13.5px",
      "rule": "rule 11.6, 2.6"
@@ -15584,6 +15634,11 @@
    ],
    "errata": [
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
      "rule": "rule 9.2a"
@@ -16192,6 +16247,11 @@
    },
    "errata": [
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
      "rule": "rule 9.2a"
@@ -16688,6 +16748,11 @@
     "The steps select the single word \"reveries\" (paragraph 4, characters 274 to 282) and choose Define in More."
    ],
    "errata": [
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
     {
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
@@ -17414,6 +17479,11 @@
     ]
    },
    "errata": [
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
     {
      "shows": "\"Show page\" greyed in More",
      "build": "Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026)",
@@ -18630,6 +18700,11 @@
    "fixture_notes": [],
    "errata": [
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
      "rule": "rule 9.2a"
@@ -18795,6 +18870,11 @@
     "The card is a fresh one: the steps select \"There is magic in it.\" (paragraph 4, characters 192 to 213), choose Ask, type the question and send it. A fresh card has no margin number while it is open (`../spec/INTERACTION.md` R-108)."
    ],
    "errata": [
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
     {
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
@@ -19433,6 +19513,11 @@
    ],
    "errata": [
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
      "rule": "rule 9.2a"
@@ -19758,6 +19843,13 @@
    },
    "fixture_notes": [
     "The ochre dash on chapters 1 to 3 comes from the mark set `moby-7-entries`, which has entries in those chapters and none in chapter 4, so the page behind the panel shows no mark. The page numbers of the rows are pinned (`pagination.chapterPages`, `pagination.frontPages`)."
+   ],
+   "errata": [
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    }
    ]
   },
   {
@@ -20292,6 +20384,11 @@
     "The ochre dash on chapters 1 to 3 comes from the mark set `moby-7-entries`, which has entries in those chapters and none in chapter 4, so the page behind the panel shows no mark. The page numbers of the rows are pinned (`pagination.chapterPages`, `pagination.frontPages`)."
    ],
    "errata": [
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
     {
      "shows": "Dark theme in slightly different greys (`#202124`, `#8e8b85`, `#a19d95`)",
      "build": "The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`)",
@@ -20964,6 +21061,11 @@
    ],
    "errata": [
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "Dark theme in slightly different greys (`#202124`, `#8e8b85`, `#a19d95`)",
      "build": "The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`)",
      "rule": "rule 3.2"
@@ -21299,6 +21401,11 @@
    ],
    "errata": [
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "Header edition part \"· original · 1851 ∨\" on a Bible frame",
      "build": "The translation's short name: \"Berean Standard ∨\"",
      "rule": "rule 9.1"
@@ -21607,6 +21714,11 @@
    ],
    "errata": [
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "Header edition part \"· original · 1851 ∨\" on a Bible frame",
      "build": "The translation's short name: \"Berean Standard ∨\"",
      "rule": "rule 9.1"
@@ -21906,6 +22018,11 @@
     "No drill-in steps: contents opens in the biblical book the reader is in, at their chapter's row (rule 10.5; `../spec/INTERACTION.md` R-127, R-203)."
    ],
    "errata": [
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
     {
      "shows": "Header edition part \"· original · 1851 ∨\" on a Bible frame",
      "build": "The translation's short name: \"Berean Standard ∨\"",
@@ -22210,6 +22327,11 @@
     "No drill-in steps: contents opens in the biblical book the reader is in, at their chapter's row (rule 10.5; `../spec/INTERACTION.md` R-127, R-203)."
    ],
    "errata": [
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
     {
      "shows": "Header edition part \"· original · 1851 ∨\" on a Bible frame",
      "build": "The translation's short name: \"Berean Standard ∨\"",
@@ -24146,6 +24268,11 @@
    ],
    "errata": [
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "Search for \"whale\": the fourth title row \"61 Stubb Kills a Whale 479\"; \"776 passages\"; a second row from the same paragraph (\"…he rolled his island bulk; …\"); \"show more · 773 remaining\"",
      "build": "The rows production's `searchContents()` finds in the edition's text (`../states/NEW-BEHAVIOUR.md` N-16). Title rows: 42, 55, 56, then 57 \"Of Whales in Paint; in Teeth; in Wood; in Sheet-Iron; in\" (cut with \"…\" where it meets the leader; page 461, pinned), then \"10 more chapters\". \"779 passages\", one row for each paragraph that holds the word: row 1 as drawn; row 2 is the picture's third row (\"…two there floated into my inmost soul, …\"); row 3 is \"Chapter 2 · The Carpet-Bag\" with \"…Tyre of this Carthage;—the place where the first dead American whale was stranded. Where else but from Nantucket did those…\". Then \"show more · 776 remaining\". F128 and F129 stay `pixel`: declare as accepted regions the fourth title row, the two counts and passage rows 2 and 3 (about 8% of the frame). F130 is compared `structural`",
      "rule": "`../states/NEW-BEHAVIOUR.md` N-16 (designer default)"
@@ -24678,6 +24805,13 @@
    },
    "fixture_notes": [
     "The last step chooses the scope \"Chats\". The canned `/api/lab-chat-history` fails (`routes`), so only conversations saved on this device are searched, and none matches."
+   ],
+   "errata": [
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    }
    ]
   },
   {
@@ -24966,6 +25100,11 @@
     "`scroll` puts the first verse line where the picture has it: its top stands 101px under the top of the window, so the chapter head is above the window."
    ],
    "errata": [
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
     {
      "shows": "Header edition part \"· original · 1851 ∨\" on a Bible frame",
      "build": "The translation's short name: \"Berean Standard ∨\"",
@@ -25430,6 +25569,13 @@
    "fixture_notes": [
     "Seven entries over chapters 1 to 4: canned marks file `moby-7-entries`.",
     "The page number of each entry (\"p. 2\") is pinned by mark id (`pagination.markPages`)."
+   ],
+   "errata": [
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    }
    ]
   },
   {
@@ -26040,6 +26186,11 @@
    ],
    "errata": [
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "The summary line \"301 entries · 10 chapters\" after one entry was removed; \"18 more in this chapter\" under two entries of a chapter that holds 21; rows of chapter 3 that quote “Landlord, I’ll not sleep with him.”, which is not in the edition's text",
      "build": "The count after the removal: \"300 entries · 10 chapters\". The open chapter shows its first two entries, with the line \"removed · undo\" where the removed one stood, then \"19 more in this chapter\": the entries of the chapter that are not shown (`../states/NEW-BEHAVIOUR.md` N-18). The list is in reading order and quotes the edition's text (the set `moby-301-entries` in `../states/states.json`), so its rows are not the picture's rows. The frame is compared `structural`",
      "rule": "`../states/STATES.md` F137 (designer default)"
@@ -26444,6 +26595,11 @@
    ],
    "errata": [
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "Header \"· original · 1851 ∨\" while the reader is in Modern English",
      "build": "\"· modern english · ai ∨\", the fixture's edition",
      "rule": "rule 9.1, 15.6"
@@ -26733,6 +26889,11 @@
     "books": 1
    },
    "errata": [
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
     {
      "shows": "Reading now in 77px rows (phone 94px) under a \"READING NOW\" label, as tall as its books",
      "build": "Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, \"Reading now\"",
@@ -27512,6 +27673,11 @@
      "rule": "rule 4.1"
     },
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades",
      "build": "Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom",
      "rule": "rule 2.3"
@@ -27883,6 +28049,11 @@
      "rule": "rule 8.1, 5.3a"
     },
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades",
      "build": "Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom",
      "rule": "rule 2.3"
@@ -28234,6 +28405,11 @@
      "shows": "A short tapered rule under the chapter title (and its name), 34% of the measure, 2px",
      "build": "No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: \"remove the rule under the chapter title, everywhere\"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later",
      "rule": "rule 8.1, 5.3a"
+    },
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
     },
     {
      "shows": "Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades",
@@ -29093,6 +29269,11 @@
      "shows": "A short tapered rule under the chapter title (and its name), 34% of the measure, 2px",
      "build": "No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: \"remove the rule under the chapter title, everywhere\"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later",
      "rule": "rule 8.1, 5.3a"
+    },
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
     },
     {
      "shows": "The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line \"Resets 1 January\"",
@@ -30091,6 +30272,11 @@
      "rule": "rule 8.1, 5.3a"
     },
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "Book settings row \"Main version\"",
      "build": "Owner ruling 9 Dec 2026 (owner round 1): \"Edition\"",
      "rule": "R-158"
@@ -30426,6 +30612,11 @@
      "shows": "A short tapered rule under the chapter title (and its name), 34% of the measure, 2px",
      "build": "No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: \"remove the rule under the chapter title, everywhere\"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later",
      "rule": "rule 8.1, 5.3a"
+    },
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
     },
     {
      "shows": "Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades",
@@ -31865,6 +32056,11 @@
      "rule": "rule 8.1, 5.3a"
     },
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades",
      "build": "Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom",
      "rule": "rule 2.3"
@@ -32241,6 +32437,11 @@
      "shows": "A short tapered rule under the chapter title (and its name), 34% of the measure, 2px",
      "build": "No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: \"remove the rule under the chapter title, everywhere\"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later",
      "rule": "rule 8.1, 5.3a"
+    },
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
     },
     {
      "shows": "Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades",
@@ -33175,6 +33376,11 @@
      "rule": "rule 8.1, 5.3a"
     },
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades",
      "build": "Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom",
      "rule": "rule 2.3"
@@ -33310,6 +33516,11 @@
      "shows": "A short tapered rule under the chapter title (and its name), 34% of the measure, 2px",
      "build": "No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: \"remove the rule under the chapter title, everywhere\"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later",
      "rule": "rule 8.1, 5.3a"
+    },
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
     },
     {
      "shows": "Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades",
@@ -33463,6 +33674,11 @@
      "rule": "rule 8.1, 5.3a"
     },
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "Talk as a panel hanging from the t on the desktop (360px, \"⁂ Talk\" with –, a minimised tab \"⁂ talk · listening\" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them",
      "build": "Owner ruling, Anders, 11 Dec 2026 (option A, \"Yes A\", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed \"1×\" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`)",
      "rule": "rule 12.5a"
@@ -33610,6 +33826,11 @@
      "shows": "A short tapered rule under the chapter title (and its name), 34% of the measure, 2px",
      "build": "No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: \"remove the rule under the chapter title, everywhere\"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later",
      "rule": "rule 8.1, 5.3a"
+    },
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
     }
    ]
   },
@@ -33758,6 +33979,11 @@
     "percent": 34
    },
    "errata": [
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
     {
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
@@ -44339,6 +44565,11 @@
    ],
    "errata": [
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
      "rule": "rule 9.2a"
@@ -47849,6 +48080,11 @@
    "fixture_notes": [],
    "errata": [
     {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
+    {
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
      "rule": "rule 9.2a"
@@ -48856,6 +49092,11 @@
     }
    },
    "errata": [
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
     {
      "shows": "\"AI use\" row with no padding",
      "build": "Padding 6px 0, as in the t menu",
@@ -50203,6 +50444,11 @@
     "scrollY": 300
    },
    "errata": [
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    },
     {
      "shows": "A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick",
      "build": "Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1",
@@ -53498,7 +53744,14 @@
     "notebookFilter": "all",
     "marks": []
    },
-   "fixture_notes": []
+   "fixture_notes": [],
+   "errata": [
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    }
+   ]
   },
   {
    "id": "F312",
@@ -53796,7 +54049,14 @@
     "query": "whael",
     "scope": "all"
    },
-   "fixture_notes": []
+   "fixture_notes": [],
+   "errata": [
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
+    }
+   ]
   },
   {
    "id": "F314",
@@ -55501,6 +55761,11 @@
      "shows": "A short tapered rule under the chapter title (and its name), 34% of the measure, 2px",
      "build": "No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: \"remove the rule under the chapter title, everywhere\"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later",
      "rule": "rule 8.1, 5.3a"
+    },
+    {
+     "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
+     "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
+     "rule": "rule 2.3"
     },
     {
      "shows": "Free mode header still shows \"· original · 1851 ∨\"",

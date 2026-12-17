@@ -113,7 +113,10 @@ for (const layout of LAYOUTS) {
     if (layout.name === 'spread') await docked(page, before)
     if (layout.name === 'margin') {
       const column = await box(page, '[data-testid="nr-chat-margin"]')
-      ok('margin D: chat fills the notes column to 24px from window right edge [owner ruling 14 Dec 2026]', !!column && Math.abs(column.x - 1070) < 3 && Math.abs(column.x + column.width - 1416) < 3, column)
+      // Scroll mode (leather book step 5) deepens the sheet's side margins: the notes column starts 23 px further right
+      // (ERRATA, the Scroll sheet geometry, re-baselined with Anders's approval of 17 Dec 2026); it still ends 24 px in.
+      const scroll = await page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-scroll-sheet') === '1')
+      ok('margin D: chat fills the notes column to 24px from window right edge [owner ruling 14 Dec 2026]', !!column && Math.abs(column.x - (scroll ? 1093 : 1070)) < 3 && Math.abs(column.x + column.width - 1416) < 3, { ...column, scroll })
       ok('margin D: no Margin | Chat tab toggle UI [owner ruling 14 Dec 2026]', await page.locator('[data-testid="nr-chat-tab-margin"]').count() === 0 && await page.locator('[data-testid="nr-chat-minimise"]').count() === 0)
     }
     if (layout.phone) {

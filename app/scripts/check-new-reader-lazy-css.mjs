@@ -126,6 +126,8 @@ async function run(browser, delayed) {
   await page.waitForSelector(SURFACES.slim, { timeout: 30000 })
   await page.waitForTimeout(300)
   const first = await page.evaluate(() => window.__firstStyle)
+  // Routes still in flight (a held chunk's fetch) end quietly with the context (CI 17 Dec 2026: route.fetch threw TargetClosedError).
+  await context.unrouteAll({ behavior: 'ignoreErrors' })
   await context.close()
   return { first, held, errors, readyAfter }
 }
@@ -166,6 +168,8 @@ async function runHalf(browser, delayed) {
   const chapter = await page.evaluate(() => document.querySelector('[data-testid="nr-chapter-head"]')?.getAttribute('data-chapter') ?? document.querySelector('.lab')?.getAttribute('data-chapter'))
   await page.waitForTimeout(300)
   const first = await page.evaluate(() => window.__firstStyle)
+  // Routes still in flight (a held chunk's fetch) end quietly with the context (CI 17 Dec 2026: route.fetch threw TargetClosedError).
+  await context.unrouteAll({ behavior: 'ignoreErrors' })
   await context.close()
   return { first, held, errors, chapter }
 }
