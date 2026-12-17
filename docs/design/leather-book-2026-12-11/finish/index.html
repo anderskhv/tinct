@@ -122,6 +122,36 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outlin
 .next{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font:italic 400 16px/1.3 var(--serif)}
 .next span{border-bottom:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
 
+/* the celebration: a warm bloom, gold leaf drifting down, a line of congratulation */
+.stage::before{content:'';position:absolute;inset:0;background:radial-gradient(42% 52% at 50% 56%,rgba(232,196,110,.38),transparent 70%);opacity:0;transition:opacity 1.2s 1.2s;pointer-events:none}
+.stage[data-step="2"]::before{opacity:1}
+.stage[data-step="2"] .book{transform:translate(-50%,-43%)}
+.hail{position:absolute;left:0;right:0;top:3.5%;text-align:center;opacity:0;transform:translateY(-8px);transition:opacity .9s,transform .9s;pointer-events:none;padding:0 16px}
+.stage[data-step="2"] .hail{opacity:1;transform:none;transition-delay:1.5s}
+.hail .h{font:italic 500 clamp(26px,3vw,38px)/1.1 var(--serif)}
+.hail .s{font:400 14px/1.4 var(--ui);color:var(--meta);margin-top:6px}
+.flecks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fleck{position:absolute;top:-14px;width:var(--s);height:calc(var(--s) * 1.4);border-radius:1px 4px 1px 3px;background:linear-gradient(135deg,var(--gold-hi),var(--gold) 50%,var(--gold-lo));opacity:0}
+.stage[data-step="2"] .fleck{animation:fall var(--d) var(--dl) cubic-bezier(.3,.1,.6,1) both}
+@keyframes fall{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:.95}80%{opacity:.8}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+/* read next */
+.nextbook{position:absolute;inset:0;display:grid;grid-template-columns:auto minmax(0,560px);gap:clamp(24px,4vw,56px);align-content:center;justify-content:center;align-items:center;padding:0 clamp(16px,4vw,48px);opacity:0;pointer-events:none;transition:opacity .8s .2s}
+.stage[data-step="7"] .nextbook{opacity:1;pointer-events:auto}
+.stage[data-step="7"] .book{opacity:0;transition:opacity .4s}
+.nextbook .hc{--w:clamp(170px,19vw,250px)}
+.stage[data-step="7"] .nextbook .hc{animation:pull 1s .3s cubic-bezier(.3,0,.2,1) both}
+@keyframes pull{from{transform:translateX(-30px) rotate(-2deg);opacity:0}to{transform:none;opacity:1}}
+.nb .rt{margin-bottom:4px}
+.nb .by{font:italic 400 18px/1.3 var(--serif);color:var(--meta);margin:0 0 10px}
+.nb .fit{font:400 14px/1.4 var(--ui);color:var(--meta);margin:0 0 14px}
+.why{list-style:none;padding:0;margin:0 0 14px;border-top:1px solid var(--rule)}
+.why li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:16px;line-height:1.4}
+.why b{font:500 12.5px/1.5 var(--ui);color:var(--meta)}
+.alts{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}
+.alt{display:flex;gap:10px;align-items:center;max-width:250px}
+.nextbook .alt .hc{--w:46px;flex:none;animation:none}
+.alt p{margin:0;font-size:14.5px;line-height:1.35}.alt p i{display:block;font-style:normal;font-weight:500}
+:root[data-theme=dark] .nextbook .board{filter:brightness(.85)}
 /* phone and narrow panes: the book above, the record below */
 @media (max-width:760px){
  .stage{height:auto;min-height:640px;padding:20px 14px 40px}
@@ -129,7 +159,9 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outlin
  .stage:is([data-step="3"],[data-step="4"],[data-step="5"]) .book{left:auto;transform:none;--w:110px;margin:0 auto}
  .record{position:relative;inset:auto;width:auto;margin-top:16px;display:none}
  .stage:is([data-step="3"],[data-step="4"],[data-step="5"]) .record{display:block}
- .shelf{position:relative;display:none}.stage[data-step="6"] .shelf{display:flex}.stage[data-step="6"] .book{display:none}
+ .shelf{position:relative;display:none}.stage[data-step="6"] .shelf{display:flex}.stage:is([data-step="6"],[data-step="7"]) .book{display:none}
+ .nextbook{position:relative;display:none;grid-template-columns:1fr;justify-items:center;padding:0}.stage[data-step="7"] .nextbook{display:grid}.nextbook .hc{--w:150px}.why li{grid-template-columns:1fr;gap:0}
+ .hail{position:relative;top:auto;display:none}.stage[data-step="2"] .hail{display:block}.stage[data-step="2"] .book{transform:none}
  .row .hc:nth-child(n+4){display:none}
  .big b{font-size:22px;white-space:nowrap}
  .cap{position:static;margin-top:14px}
@@ -163,6 +195,8 @@ ol.dec{padding-left:1.3em;max-width:46em}ol.dec li{margin:0 0 10px}
 </div>
 
 <div class="stage" id="stage" data-step="1">
+ <div class="flecks" id="flecks" aria-hidden="true"></div>
+ <div class="hail"><div class="h" id="hailh"></div><div class="s" id="hails"></div></div>
  <div class="book" id="book">
   <div class="board back"><div class="leaf"><div class="ch" id="lastch"></div><p class="last" id="lasttext"></p><div class="finis"><div class="orn">❦</div><div class="w">Finis</div></div></div></div>
   <div class="board cover"><div class="paint" id="paint"></div><div class="stamp" id="stamp"></div><div class="sheen"></div></div>
@@ -187,8 +221,9 @@ ol.dec{padding-left:1.3em;max-width:46em}ol.dec li{margin:0 0 10px}
 
  <div class="shelf" id="shelf">
   <div class="row" id="row"></div>
-  <div class="shelfcap"><p class="rp" id="shelfline"></p><div class="next" id="next"></div></div>
+  <div class="shelfcap"><p class="rp" id="shelfline"></p></div>
  </div>
+ <div class="nextbook" id="nextbook"></div>
  <div class="cap" id="cap"></div>
 </div>
 <p class="sample">Every reading figure, highlight count and conversation here is sample data for the mock-up. The quoted lines are from the books.</p>
@@ -200,7 +235,9 @@ ol.dec{padding-left:1.3em;max-width:46em}ol.dec li{margin:0 0 10px}
  <div><h3>Each book closes in its own cover</h3><p>The first study closed a plain stamped board. Now the front board is the book's library hardcover, its painting set into its leather with a gilt fillet, so the book you finish is the one you picked off the shelf. The finish date is stamped in the foot margin, below the painting.</p></div>
  <div><h3>A record of the reading</h3><p>When you started, the day you finished, and the days in between. Time with the book and the number of sittings. A small calendar, one square a day, darker where you read longer. A strip of the chapters, showing where you slowed down.</p></div>
  <div><h3>What you were reading for</h3><p>The angle you picked before page one, set against what you actually marked and asked about: three themes, each with its count, one of your own highlights and one line from your conversations. It says where the reading kept its promise and where it went somewhere else.</p></div>
- <div><h3>A line of your own, then the shelf</h3><p>One sentence, written on the back endpaper with the date: the reading journal's closing entry. Then the book stands back on the shelf, the gold date at its foot, with two books that follow from what you marked.</p></div>
+ <div><h3>A moment that feels like an achievement</h3><p>When the cover shuts, a warm light comes up behind the book, gold leaf drifts down for a few seconds, and one line says well done: "You finished Pride and Prejudice. Your fourth classic in Tinct · 43 days." Once per book, never on a reload, and still under reduced motion.</p></div>
+ <div><h3>A line of your own, then your shelf</h3><p>One sentence, written on the back endpaper with the date: the reading journal's closing entry. Then the book joins the other classics you have finished, each with its gold date.</p></div>
+ <div><h3>One book next, and why</h3><p>A single recommendation in its own leather, with four plain reasons, each naming its source: your highlights (the themes), Explain (what you kept asking about), your shelf (what you have finished, and how quickly) and how you read (listening or reading, sitting length). Its length is given at your own pace. Two alternatives sit underneath.</p></div>
 </div>
 </div></section>
 
@@ -216,6 +253,8 @@ ol.dec{padding-left:1.3em;max-width:46em}ol.dec li{margin:0 0 10px}
 <tr><td data-l="Figure">Where you slowed down</td><td data-l="Source">Session anchors (chapter) and their minutes; chapter word counts</td><td data-l="Adds">Minutes per chapter, normalised by length, so a long chapter isn't a slow one</td></tr>
 <tr><td data-l="Figure">Highlights, notes, conversations</td><td data-l="Source">Existing stores, counted per book</td><td data-l="Adds">—</td></tr>
 <tr><td data-l="Figure">The angle</td><td data-l="Source">The reading angle chosen at Book Onboarding</td><td data-l="Adds">— (left out if the reader skipped it)</td></tr>
+<tr><td data-l="Figure">Listening vs reading</td><td data-l="Source">Audio playback (paragraph-level, already tracked for auto-advance) and reading sessions</td><td data-l="Adds">Tag each session as listening or reading, so the share and time of day can be counted</td></tr>
+<tr><td data-l="Figure">Read next</td><td data-l="Source">The themes; Explain requests per book; finished books with their dates; listening share; the library taxonomy (Houses, Shelves, era)</td><td data-l="Adds">Candidates: unread books from the catalogue only, ranked by shared shelf and theme, length fit and narration. The four reason lines come from the same AI call as the themes; without it, rule-based lines ("Same shelf as…", "About N days at your pace")</td></tr>
 <tr><td data-l="Figure">Three themes</td><td data-l="Source">Highlights, notes and the existing session summaries</td><td data-l="Adds">One AI call at finish (Premium allowance), stored with the book. Without Premium or with too little marked: the record shows your most-marked chapters and a few of your highlights instead, with no AI</td></tr>
 </tbody></table></div>
 </div></section>
@@ -225,6 +264,7 @@ ol.dec{padding-left:1.3em;max-width:46em}ol.dec li{margin:0 0 10px}
 <ol class="dec">
 <li><b>Privacy.</b> The themes are a new stored summary, derived from highlights, notes and chats the account already holds. Per the Privacy section of AGENTS.md this probably fits the existing notice, but it is a new derived item, so it's your call. Recommend: stored with the book, deletable, never shared unless you choose to share.</li>
 <li><b>Sharing.</b> Should the record have a "make a card" option (cover, dates, your line, no themes)? Recommend: later, and opt-in only.</li>
+<li><b>Recommendations.</b> Only from Tinct's own catalogue, never sponsored, and "Save for later" puts the book on a want-to-read shelf. Recommend: Explain counts may name topics but not quote the passages.</li>
 <li><b>Re-reading.</b> A second finish makes a second record, and the cover carries both dates. Recommend yes.</li>
 <li><b>Dark.</b> Dark has no board in the reader. Recommend: the cover still closes here, since this is a one-off moment, with the boards deepened as on the hubs.</li>
 <li><b>Signed out.</b> Recommend: the record works from the device's own sessions; the themes and the kept line ask for an account.</li>
@@ -243,7 +283,14 @@ const BOOKS=[
    {t:'Marriage as money, and as choice',h:11,n:4,c:3,q:'I am not romantic, you know; I never was.',where:'Chapter 22',talk:'You asked what Charlotte’s choice says about the women’s options, and whether Austen judges her.'},
    {t:'Coming to know yourself',h:9,n:2,c:1,q:'Till this moment I never knew myself.',where:'Chapter 36',talk:'You asked what exactly Elizabeth realises here, beyond being wrong about Wickham.'}],
   totals:{h:47,n:12,c:9},drift:'You set out to read for first impressions, and you did. You also kept coming back to money and marriage: 11 of your 47 highlights, and 3 of your 9 conversations.',
-  line:'Being sure of someone is not the same as knowing them.',next:['sense-and-sensibility','middlemarch']},
+  line:'Being sure of someone is not the same as knowing them.',next:['sense-and-sensibility','middlemarch'],
+  audio:'About a third of it you listened to, mostly on weekday mornings.',
+  rec:{id:'middlemarch',title:'Middlemarch',author:'George Eliot',leather:'black',hours:32,why:[
+   ['Your highlights','Marriage as money and as choice was your second theme. Middlemarch makes it the whole book: Dorothea, Lydgate, Rosamond, and the cost of a wrong match.'],
+   ['Explain','You asked Explain about entails, settlements and rank 14 times. Middlemarch runs on the same machinery: wills, inheritance and a town’s opinion.'],
+   ['Your shelf','You have finished every classic you started since October. This is the longest yet, and the natural next step after Austen.'],
+   ['How you read','A third of your time was listening. Middlemarch has full narration, and the modern English is there for its long sentences.']],
+   alts:[['sense-and-sensibility','Austen again: two sisters, money and judgement. Shorter.'],['great-expectations','Ambition, money and a hero who misjudges everyone.']]}},
  {id:'frankenstein',title:'Frankenstein',author:'Mary Shelley',leather:'forest',chapters:24,lastCh:'Walton, in continuation',
   last:'He sprang from the cabin-window as he said this, upon the ice raft which lay close to the vessel. He was soon borne away by the waves and lost in darkness and distance.',
   begun:[2026,9,12],done:[2026,9,29],days:12,avg:34,peaks:{10:'',16:'',20:''},
@@ -253,7 +300,14 @@ const BOOKS=[
    {t:'Loneliness',h:9,n:2,c:2,q:'I am alone and miserable; man will not associate with me.',talk:'You asked why the creature wants a companion more than revenge.'},
    {t:'The cost of knowing',h:6,n:1,c:1,q:'Learn from me, if not by my precepts, at least by my example, how dangerous is the acquirement of knowledge.',talk:'You asked what Walton is meant to learn from the story he’s told.'}],
   totals:{h:31,n:8,c:6},drift:'You came for the maker’s duty and found it. The creature’s loneliness took nearly as much of your attention: 9 of 31 highlights.',
-  line:'He made a life and then looked away from it. That is the horror.',next:['jekyll-and-hyde','heart-of-darkness']},
+  line:'He made a life and then looked away from it. That is the horror.',next:['jekyll-and-hyde','heart-of-darkness'],
+  audio:'You read almost all of it as text, late in the evening.',
+  rec:{id:'jekyll-and-hyde',title:'Strange Case of Dr Jekyll and Mr Hyde',author:'Robert Louis Stevenson',leather:'black',hours:2.5,why:[
+   ['Your highlights','What a maker owes what he makes was your strongest theme. Jekyll makes his monster out of himself.'],
+   ['Explain','You used Explain most on the science: galvanism, Agrippa, alchemy (9 times). Jekyll’s is a chemist’s story.'],
+   ['Your shelf','This was your first classic in Tinct. A short one next keeps the habit going.'],
+   ['How you read','You read in long evening sittings. This one fits in two of them.']],
+   alts:[['heart-of-darkness','Another story told by a voyager to a listener, about what lies under civilisation.'],['wuthering-heights','A frame story with a creature-like outsider at its centre.']]}},
  {id:'jane-eyre',title:'Jane Eyre',author:'Charlotte Brontë',leather:'black',chapters:38,lastCh:'Chapter 38',
   last:'My Master, he says, has forewarned me. Daily he announces more distinctly,—“Surely I come quickly!” and hourly I more eagerly respond,—“Amen; even so come, Lord Jesus!”',
   begun:[2026,8,20],done:[2026,9,30],days:24,avg:31,peaks:{23:'',27:'',37:''},
@@ -263,7 +317,14 @@ const BOOKS=[
    {t:'Self-respect',h:10,n:3,c:2,q:'The more solitary, the more friendless, the more unsustained I am, the more I will respect myself.',talk:'You asked why Jane leaves Thornfield when she loves him.'},
    {t:'Love on equal terms',h:8,n:2,c:2,q:'Reader, I married him.',talk:'You asked whether Rochester’s blindness makes them equal, or only changes the balance.'}],
   totals:{h:40,n:11,c:8},drift:'Freedom was your angle, and it held. Belonging showed up less than you expected; self-respect took its place.',
-  line:'She never asked to be rescued, only to be met.',next:['wuthering-heights','middlemarch']},
+  line:'She never asked to be rescued, only to be met.',next:['wuthering-heights','middlemarch'],
+  audio:'You listened to about half of it, mostly in the morning.',
+  rec:{id:'wuthering-heights',title:'Wuthering Heights',author:'Emily Brontë',leather:'navy',hours:12,why:[
+   ['Your highlights','Love on equal terms was your third theme. Wuthering Heights asks what happens when love will not accept any terms at all.'],
+   ['Explain','You asked Explain about governesses, class and inheritance 11 times. The Heights and the Grange are that same divide.'],
+   ['Your shelf','Your second classic, after Frankenstein. Written by Charlotte’s sister, and published the same year.'],
+   ['How you read','You listened to half of Jane Eyre. Wuthering Heights is told aloud by Nelly Dean, and listens well.']],
+   alts:[['middlemarch','A woman’s mind against the limits of her world, at full length.'],['great-expectations','An orphan, a strange benefactor and a love that will not be reasoned with.']]}},
  {id:'wuthering-heights',title:'Wuthering Heights',author:'Emily Brontë',leather:'navy',chapters:34,lastCh:'Chapter 34',
   last:'I lingered round them, under that benign sky: watched the moths fluttering among the heath and hare-bells, listened to the soft wind breathing through the grass, and wondered how any one could ever imagine unquiet slumbers for the sleepers in that quiet earth.',
   begun:[2026,10,1],done:[2026,10,30],days:17,avg:33,peaks:{9:'',15:'',33:''},
@@ -273,10 +334,17 @@ const BOOKS=[
    {t:'Revenge down the generations',h:10,n:4,c:3,q:'I have no pity! I have no pity!',talk:'You asked whether Heathcliff ever stops wanting revenge, or just stops caring.'},
    {t:'The moor, and what’s wild',h:7,n:1,c:1,q:'My love for Heathcliff resembles the eternal rocks beneath.',talk:'You asked why the second generation ends indoors, reading.'}],
   totals:{h:35,n:9,c:7},drift:'Love as identity was where you began. Revenge took over in the second half: most of your notes after chapter 15 are about it.',
-  line:'It is less a love story than a story about what love refuses to let go of.',next:['jane-eyre','great-expectations']}];
+  line:'It is less a love story than a story about what love refuses to let go of.',next:['jane-eyre','great-expectations'],
+  audio:'You switched to listening for the second half.',
+  rec:{id:'great-expectations',title:'Great Expectations',author:'Charles Dickens',leather:'black',hours:19,why:[
+   ['Your highlights','Revenge down the generations took over your second half. Miss Havisham raises a girl to break hearts as her revenge.'],
+   ['Explain','You asked Explain about Joseph’s Yorkshire dialect 16 times. Dickens is easier going there, and the modern English sits beside it.'],
+   ['Your shelf','Your third classic since October, each finished in under six weeks.'],
+   ['How you read','You moved to audio when the book got dark. Great Expectations is long; its narration carries it.']],
+   alts:[['middlemarch','The long view of a whole town, and of choices that cannot be undone.'],['heart-of-darkness','Short and dark: obsession at the edge of the map.']]}}];
 const SHELFMATE={'sense-and-sensibility':['Sense and Sensibility','forest'],'middlemarch':['Middlemarch','black'],'great-expectations':['Great Expectations','black'],'heart-of-darkness':['Heart of Darkness','forest'],'jekyll-and-hyde':['Strange Case of Dr Jekyll and Mr Hyde','black'],'jane-eyre':['Jane Eyre','black'],'wuthering-heights':['Wuthering Heights','navy'],'frankenstein':['Frankenstein','forest']};
-const STEPS=['The last page','The cover closes','Your reading','What you read for','A line to keep','On the shelf'];
-const CAPS=['The last paragraph, then Finis. The book waits a moment before it closes.','The front board swings shut. The finish date is stamped in gold, and a sheen runs across it once.','The book moves aside and a leaf slides out: how long the reading took, and where you slowed down.','The angle you chose before page one, set against what you actually marked and asked about.','One line of your own, written on the back endpaper with the date.','Back on the shelf with the gold date at its foot, and what to read next.'];
+const STEPS=['The last page','Finished','Your reading','What you read for','A line to keep','On the shelf','Read next'];
+const CAPS=['The last paragraph, then Finis. The book waits a moment before it closes.','The front board swings shut. The date is stamped in gold, a warm light comes up, gold leaf drifts down, and the book says well done, once.','The book moves aside and a leaf slides out: how long the reading took, and where you slowed down.','The angle you chose before page one, set against what you actually marked and asked about.','One line of your own, written on the back endpaper with the date.','Back on your shelf beside the other classics you have finished, each with its gold date.','One book, chosen from what you marked, what you asked Explain about, what you have finished and how you like to read.'];
 const $=id=>document.getElementById(id), stage=$('stage');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(d,o)=>d.toLocaleDateString('en-GB',o);
@@ -320,7 +388,7 @@ function render(){
  const ls=R.longest, lsd=fmt(ls.d,{weekday:'long',day:'numeric',month:'long'});
  $('p1').innerHTML=`<p class="kick">${esc(b.title)} · ${esc(b.author)}</p><h2 class="rt">Your reading</h2>
  <div class="big"><div><b>${R.nDays-1}</b><span>days, first page to last</span></div><div><b>${hm(R.total).replace(' min','m').replace(' h','h')}</b><span>with the book</span></div><div><b>${R.sits.length}</b><span>sittings</span></div></div>
- <p class="rp">Begun ${esc(fmt(R.start,{weekday:'long',day:'numeric',month:'long'}))}. Finished ${esc(fmt(R.end,{weekday:'long',day:'numeric',month:'long'}))}, at 22:14. You read mostly ${R.eve>.6?'in the evening':'at weekends'}; the longest sitting was ${hm(ls.m).replace(/^0 h /,'')} on ${esc(lsd)}, ${ls.from===ls.to?'in chapter '+ls.from:'chapters '+ls.from+' to '+ls.to}.</p>
+ <p class="rp">Begun ${esc(fmt(R.start,{weekday:'long',day:'numeric',month:'long'}))}. Finished ${esc(fmt(R.end,{weekday:'long',day:'numeric',month:'long'}))}, at 22:14. You read mostly ${R.eve>.6?'in the evening':'at weekends'}; the longest sitting was ${hm(ls.m).replace(/^0 h /,'')} on ${esc(lsd)}, ${ls.from===ls.to?'in chapter '+ls.from:'chapters '+ls.from+' to '+ls.to}. ${esc(b.audio)}</p>
  <div class="calwrap"><div class="cal" aria-label="Calendar of reading days">${cells}</div><div class="legend">One square a day, Monday at the top; darker where you read longer. The ringed square is the day you finished.</div></div>
  <p class="rp" style="margin-top:6px">Where you slowed down: <b style="font-weight:500">chapter ${peakN}${esc(peakLabel)}</b>, about ${Math.round(R.chm[peakN-1])} minutes.</p>
  <div class="chs" aria-hidden="true">${R.chm.map((m,i)=>`<i class="${b.peaks[i+1]!==undefined?'pk':''}" style="height:${(10+90*m/cm).toFixed(0)}%"></i>`).join('')}</div>
@@ -333,10 +401,22 @@ function render(){
  <p class="foot">Drawn from your ${b.totals.h} highlights, ${b.totals.n} notes and ${b.totals.c} conversations about this book. Only you see this.</p>`;
  $('line').value=b.line; $('p3').classList.remove('done');
  $('keptline').textContent=b.line; $('keptdate').textContent='Written in the back of '+b.title+', '+finished;
- const mates=[b.next[0],b.id,b.next[1],'great-expectations'===b.id?'heart-of-darkness':'great-expectations'].filter((x,i,a)=>a.indexOf(x)===i&&(x===b.id||SHELFMATE[x]));
- $('row').innerHTML=mates.map(id=>{const me=id===b.id,l=LEATHER[me?b.leather:SHELFMATE[id][1]];return `<div class="hc${me?' me':''}"><div class="board" style="--l1:${l[0]};--l2:${l[1]}"><div class="paint" style="background-image:url(covers/${id}.webp)"></div>${me?`<div class="stamp">${esc(fmt(R.end,{day:'numeric',month:'short',year:'numeric'}))}</div>`:''}</div></div>`}).join('');
- $('shelfline').textContent=`${b.title} is back on the shelf, read in ${R.nDays-1} days.`;
- $('next').innerHTML='<span style="border:0;font-style:normal" class="ui meta">From what you marked:</span>'+b.next.map(id=>`<span>${esc(SHELFMATE[id][0])}</span>`).join('');
+ const doneAt=x=>new Date(...x.done), read=BOOKS.filter(x=>doneAt(x)<=R.end).sort((a,c)=>doneAt(a)-doneAt(c)), nth=read.length;
+ const ORD=['first','second','third','fourth','fifth','sixth'][nth-1]||nth+'th';
+ $('hailh').textContent=`You finished ${b.title}.`;
+ $('hails').textContent=`Your ${ORD} classic in Tinct · ${R.nDays-1} days · ${hm(R.total).replace(' min','m').replace(' h','h')} with the book`;
+ const hc=(id,l,stamp,me)=>`<div class="hc${me?' me':''}"><div class="board" style="--l1:${l[0]};--l2:${l[1]}"><div class="paint" style="background-image:url(covers/${id}.webp)"></div>${stamp?`<div class="stamp">${esc(stamp)}</div>`:''}</div></div>`;
+ const short=d=>fmt(d,{day:'numeric',month:'short',year:'numeric'});
+ $('row').innerHTML=read.map(x=>hc(x.id,LEATHER[x.leather],short(doneAt(x)),x.id===b.id)).join('');
+ $('shelfline').textContent=nth===1?`${b.title} is the first book on your shelf: read in ${R.nDays-1} days.`:`${b.title} joins your shelf: your ${ORD} classic since ${fmt(doneAt(read[0]),{month:'long'})}, read in ${R.nDays-1} days.`;
+ const rc=b.rec, rl=LEATHER[rc.leather], pace=R.total/(R.nDays-1), dd=Math.max(1,Math.round(rc.hours*60/pace));
+ const fit=dd<=4?`About ${Math.max(1,Math.round(rc.hours*60/(R.total/R.sits.length)))} sittings at your pace`:dd<21?`About ${dd} days at your pace`:`About ${Math.round(dd/7)} weeks at your pace`;
+ $('nextbook').innerHTML=`${hc(rc.id,rl,'',false)}<div class="nb" style="--rc:${rl[2]}">
+  <p class="kick">Next, from what you have read</p><h2 class="rt">${esc(rc.title)}</h2><p class="by">${esc(rc.author)}</p>
+  <p class="fit">${fit} · modern English beside the original · narration available</p>
+  <ul class="why">${rc.why.map(([k,v])=>`<li><b>${esc(k)}</b><span>${esc(v)}</span></li>`).join('')}</ul>
+  <div class="acts"><button class="keep" type="button" style="--l1:${rl[0]};--l2:${rl[1]}">Open ${esc(rc.title.length>24?'it':rc.title)}</button><button type="button">Save for later</button></div>
+  <div class="alts">${rc.alts.map(([id,w])=>`<div class="alt">${hc(id,LEATHER[(SHELFMATE[id]||[0,'forest'])[1]],'',false)}<p><i>${esc(SHELFMATE[id][0])}</i>${esc(w)}</p></div>`).join('')}</div></div>`;
  document.querySelectorAll('#books button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===b.id));
 }
 function go(n){step=n;stage.dataset.step=n;$('cap').textContent=CAPS[n-1];document.querySelectorAll('#steps button').forEach((x,i)=>x.setAttribute('aria-pressed',i+1===n))}
@@ -345,12 +425,13 @@ $('steps').innerHTML=STEPS.map((s,i)=>`<button type="button" data-n="${i+1}">${i
 $('books').onclick=e=>{const id=e.target.dataset?.id;if(!id)return;stop();book=BOOKS.find(b=>b.id===id);render();go(1)};
 $('steps').onclick=e=>{const n=+e.target.dataset?.n;if(n){stop();go(n)}};
 function stop(){clearTimeout(timer);timer=null;$('play').textContent='Play it through'}
-const DWELL=[2600,3800,5200,6000,4200,5000];
-$('play').onclick=()=>{if(timer){stop();return}$('play').textContent='Stop';go(1);const tick=()=>{if(step>=6){stop();return}timer=setTimeout(()=>{go(step+1);tick()},DWELL[step-1])};tick()};
+const DWELL=[2600,5200,5200,6000,4200,4200,6000];
+$('play').onclick=()=>{if(timer){stop();return}$('play').textContent='Stop';go(1);const tick=()=>{if(step>=7){stop();return}timer=setTimeout(()=>{go(step+1);tick()},DWELL[step-1])};tick()};
 $('keep').onclick=()=>{$('keptline').textContent=$('line').value.trim()||book.line;$('p3').classList.add('done')};
 $('skip').onclick=()=>{stop();go(6)};
-addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;if(e.key==='ArrowRight'&&step<6){stop();go(step+1)}if(e.key==='ArrowLeft'&&step>1){stop();go(step-1)}});
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;if(e.key==='ArrowRight'&&step<7){stop();go(step+1)}if(e.key==='ArrowLeft'&&step>1){stop();go(step-1)}});
 const q=new URLSearchParams(location.search); if(q.get('book')) book=BOOKS.find(b=>b.id===q.get('book'))||book;
+{const r2=rng(42);$('flecks').innerHTML=Array.from({length:44},()=>`<i class="fleck" style="left:${(8+r2()*84).toFixed(1)}%;--s:${(4+r2()*6).toFixed(1)}px;--d:${(2.6+r2()*2.2).toFixed(2)}s;--dl:${(1.2+r2()*1.6).toFixed(2)}s;--x:${(r2()*80-40).toFixed(0)}px;--y:${(380+r2()*320).toFixed(0)}px;--r:${(r2()*720-360).toFixed(0)}deg"></i>`).join('')}
 render(); go(+q.get('step')||1);
 }</script>
 </body>
