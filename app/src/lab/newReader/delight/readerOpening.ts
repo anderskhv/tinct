@@ -113,7 +113,7 @@ export function warmEndpaper(root: HTMLElement, bookId: string): void {
   if (!b || b.width <= 0) return
   const G = bookGeom({ x: b.left, y: b.top, w: b.width, h: b.height })
   const leather = leatherCoverForBook(bookId, '#2a3a2f', '#1d2a22')
-  warmMarble(G.mid - .015 * G.H, G.H, leather.top)
+  warmMarble(G.mid - .015 * G.H, G.H, leather.top, window.devicePixelRatio || 1)
   void Promise.all([image(coverArtSrc(bookId, { twoX: true })), image(grainUrl)])
     .then(([art, grain]) => coverURL(G.W / 2 + G.ov.r, G.H + G.ov.t + G.ov.b, { art, colours: { top: leather.top, bottom: leather.bottom }, grain }))
     .catch(() => {})
