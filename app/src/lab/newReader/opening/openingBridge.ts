@@ -33,5 +33,9 @@ export function openingReady(surface: OpeningView): void {
 }
 
 export function openingAbort(): void {
-  bridge()?.abort()
+  const api = bridge()
+  if (api) { api.abort(); return }
+  // The opening may not have set up its bridge yet (Book mode's fade waits for its pictures): it reads this when it does,
+  // so the reader that will not land (the Bible) is never left behind the picture for the 6 s give-up (release 3).
+  if (typeof window !== 'undefined') (window as unknown as { __tinctOpeningAbortWanted?: boolean }).__tinctOpeningAbortWanted = true
 }

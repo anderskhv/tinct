@@ -60,6 +60,7 @@ export function flyController(hooks: FlyHooks) {
   let stage: Stage = null
   let op: ReaderOpening | null = null
   let busy = false
+  let looking = false
   let ret = document.documentElement.getAttribute('data-nr-delight-opening') === 'flight-return'
   const flown = () => !!document.documentElement.getAttribute('data-nr-delight-opening')?.startsWith('flight')
 
@@ -102,7 +103,14 @@ export function flyController(hooks: FlyHooks) {
     if (!s) return
     // A return flown from the shelf: the board opens onto the reader's own page.
     if (ret) {
-      if (!s.book || s.lands) { if (s.settled) { ret = false; show(null); h.ready() } return }
+      // Not Book mode's landing (the Bible has none): the library's picture goes once the reader has settled. The reader
+      // may not render again after it settles, so look again each frame until it has (release 3: the Bible's first
+      // opening waited behind the picture for the 6 s give-up when no render followed).
+      if (!s.book || s.lands) {
+        if (s.settled) { ret = false; show(null); h.ready() }
+        else if (!looking) { looking = true; requestAnimationFrame(() => { looking = false; s = readState(h.root()); step() }) }
+        return
+      }
       if (stage !== 'pending') show('pending')
       if (busy || !s.settled || !s.laidOut) return
       busy = true

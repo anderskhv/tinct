@@ -645,6 +645,8 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   ;(window as unknown as { __tinctOpening?: OpeningBridge }).__tinctOpening = bridge
   let gaveUp = false
   const giveUp = hold || manual ? 0 : window.setTimeout(() => { gaveUp = true; bridge.abort() }, OPENING_GIVE_UP_MS)
+  // The reader asked to abort before this bridge was up (openingBridge.ts openingAbort).
+  if ((window as unknown as { __tinctOpeningAbortWanted?: boolean }).__tinctOpeningAbortWanted) bridge.abort()
   if (hold) {
     trace.control = {
       seek(ms: number) {
