@@ -19,6 +19,7 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import { until } from './lib/waits.mjs'
 
 const playwright = await import(process.env.PLAYWRIGHT_MODULE || '@playwright/test')
 const { chromium, webkit, devices } = playwright.chromium ? playwright : playwright.default
@@ -141,8 +142,8 @@ async function hitAreas(page, names) {
   check('E3 no part of the reading page forbids pinch zoom with touch-action', reading.length === 0, JSON.stringify(reading))
   // A page turn still works at normal zoom: a tap on the right of the page moves on.
   const before = await page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-page') ?? document.querySelector('[data-testid="nr-folio"]')?.textContent ?? document.body.innerText.slice(0, 80))
-  await page.touchscreen.tap(340, 420); await page.waitForTimeout(900)
-  const after = await page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-page') ?? document.querySelector('[data-testid="nr-folio"]')?.textContent ?? document.body.innerText.slice(0, 80))
+  await page.touchscreen.tap(340, 420)
+  const after = await until('E3 the page to turn on a tap at normal zoom', () => page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-page') ?? document.querySelector('[data-testid="nr-folio"]')?.textContent ?? document.body.innerText.slice(0, 80)), after => after !== before)
   check('E3 a tap on the page still turns it at normal zoom', before !== after, `${String(before).replace(/\s+/g, ' ').slice(0, 30)} -> ${String(after).replace(/\s+/g, ' ').slice(0, 30)}`)
   await context.close()
 }
@@ -188,8 +189,7 @@ for (const [width, height] of [[844, 390], [659, 393]]) {
   await page.screenshot({ path: path.join(OUT, 'e5-slow-desktop.png') })
   check('E5 slow connection: nothing before 800 ms, then a quiet line', early === '' && shown === 'Opening your book', `at 450 ms "${early}", at 1750 ms "${shown}"`)
   await page.waitForSelector('[data-testid="lab-root"][data-reader-ready="true"]', { timeout: 90000 })
-  await page.waitForTimeout(400)
-  const gone = await page.evaluate(() => { const el = document.getElementById('boot-wait'); return el ? { cls: el.className, text: el.textContent } : null })
+  const gone = await until('E5 the loading line to be gone once the reader is ready', () => page.evaluate(() => { const el = document.getElementById('boot-wait'); return el ? { cls: el.className, text: el.textContent } : null }), gone => !!gone && gone.cls === '' && gone.text === '')
   check('E5 the line is gone when the reader is ready', !!gone && gone.cls === '' && gone.text === '', JSON.stringify(gone))
   await context.close()
   const phoneSlow = await open(webkitBrowser, { ...devices['iPhone 15'] }, '&layout=phone', { ready: false, route: context => context.route(/\/assets\/(?!reader-boot).*\.js$/, async route => { await new Promise(resolve => setTimeout(resolve, 4500)); await route.continue() }) })
@@ -220,7 +220,30 @@ for (const [width, height] of [[844, 390], [659, 393]]) {
   await page.evaluate(() => {
     window.__flips = 0
     const header = document.querySelector('[data-testid="nr-header"]')
-    new MutationObserver(() => { window.__flips += 1 }).observe(header, { attributes: true, attributeFilter: ['data-quiet'] })
+    // What the page said at each change of the bar, for the failure line only: what is counted is as it was. On CI the
+    // jitter flipped the bar twice (17 Dec 2026) where no local run does; the line now says what moved it: the scroll
+    // step before the change, Scroll mode's bar, a panel or card open, focus, what lay under the pointer.
+    window.__flipLog = []
+    const root = document.querySelector('[data-testid="lab-root"]')
+    const t0 = performance.now()
+    let wheelAt = -Infinity, top = null, step = null
+    window.addEventListener('wheel', () => { wheelAt = performance.now() }, { capture: true, passive: true })
+    document.addEventListener('scroll', event => {
+      const scroller = event.target
+      if (!(scroller instanceof HTMLElement) || !scroller.matches('[data-testid="continuous-reader"]')) return
+      if (top != null) step = Math.round((scroller.scrollTop - top) * 10) / 10
+      top = scroller.scrollTop
+    }, { capture: true, passive: true })
+    new MutationObserver(() => {
+      window.__flips += 1
+      const under = document.elementFromPoint(720, 500)
+      window.__flipLog.push({
+        t: Math.round(performance.now() - t0), quiet: header.getAttribute('data-quiet'), top: top == null ? null : Math.round(top), lastStep: step, sinceWheel: Math.round(performance.now() - wheelAt),
+        scrollBar: root?.getAttribute('data-nr-scroll-bar') ?? null, scroll: root?.getAttribute('data-nr-scroll') ?? null, unrolling: !!root?.hasAttribute('data-nr-scroll-open'), ready: root?.getAttribute('data-reader-ready') ?? null,
+        panel: document.querySelector('[data-testid="nr-panel"]')?.getAttribute('data-panel') ?? null, card: document.querySelector('[data-testid="nr-card"]')?.getAttribute('data-kind') ?? null,
+        focus: document.activeElement?.getAttribute?.('data-testid') ?? document.activeElement?.tagName ?? null, under: under?.closest('[data-testid]')?.getAttribute('data-testid') ?? under?.tagName ?? null,
+      })
+    }).observe(header, { attributes: true, attributeFilter: ['data-quiet'] })
   })
   const flips = () => page.evaluate(() => window.__flips)
   for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 14); await page.waitForTimeout(30) }
@@ -231,7 +254,7 @@ for (const [width, height] of [[844, 390], [659, 393]]) {
   for (let i = 0; i < 30; i++) { for (const dy of [22, 20, 18, -3, -4, -4, 20, 22, -3]) { await page.mouse.wheel(0, dy); await page.waitForTimeout(24) } await page.waitForTimeout(80) }
   await page.waitForTimeout(600)
   const noisy = (await flips()) - base
-  check('E6 a trackpad\'s jitter while reading does not flicker the bar', noisy === 0 && await state() === 'true', `${noisy} changes, state ${await state()}`)
+  check('E6 a trackpad\'s jitter while reading does not flicker the bar', noisy === 0 && await state() === 'true', `${noisy} changes, state ${await state()}${noisy ? ' ' + JSON.stringify((await page.evaluate(() => window.__flipLog)).slice(base)) : ''}`)
   for (let i = 0; i < 10; i++) { await page.mouse.wheel(0, -12); await page.waitForTimeout(40) }
   await page.waitForTimeout(700)
   // D5 (Anders, 17 Dec 2026): mid-book an upward scroll leaves the bar away; near the top it brings the bar back.
@@ -261,8 +284,7 @@ for (const [width, height] of [[844, 390], [659, 393]]) {
     check(`E7 ${name}: page 1 of a chapter reads 0% of chapter`, percent(first) === 0, first.replace(/\s+/g, ' ').trim())
     await page.screenshot({ path: path.join(OUT, `e7-${name}.png`) })
     if (turn === 'tap') await page.touchscreen.tap(350, 420); else await page.keyboard.press(turn)
-    await page.waitForTimeout(1200)
-    const second = await foot(page)
+    const second = await until(`E7 ${name}: the figure at the foot to rise after a page turn`, () => foot(page), second => percent(second) > 0 || /100/.test(second))
     check(`E7 ${name}: the figure rises as pages turn`, percent(second) > 0 || /100/.test(second), second.replace(/\s+/g, ' ').trim())
     await context.close()
   }
