@@ -19,6 +19,7 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import { until } from './lib/waits.mjs'
 
 const playwright = await import(process.env.PLAYWRIGHT_MODULE || '@playwright/test')
 const { chromium, webkit, devices } = playwright.chromium ? playwright : playwright.default
@@ -141,8 +142,8 @@ async function hitAreas(page, names) {
   check('E3 no part of the reading page forbids pinch zoom with touch-action', reading.length === 0, JSON.stringify(reading))
   // A page turn still works at normal zoom: a tap on the right of the page moves on.
   const before = await page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-page') ?? document.querySelector('[data-testid="nr-folio"]')?.textContent ?? document.body.innerText.slice(0, 80))
-  await page.touchscreen.tap(340, 420); await page.waitForTimeout(900)
-  const after = await page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-page') ?? document.querySelector('[data-testid="nr-folio"]')?.textContent ?? document.body.innerText.slice(0, 80))
+  await page.touchscreen.tap(340, 420)
+  const after = await until('E3 the page to turn on a tap at normal zoom', () => page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-page') ?? document.querySelector('[data-testid="nr-folio"]')?.textContent ?? document.body.innerText.slice(0, 80)), after => after !== before)
   check('E3 a tap on the page still turns it at normal zoom', before !== after, `${String(before).replace(/\s+/g, ' ').slice(0, 30)} -> ${String(after).replace(/\s+/g, ' ').slice(0, 30)}`)
   await context.close()
 }
@@ -188,8 +189,7 @@ for (const [width, height] of [[844, 390], [659, 393]]) {
   await page.screenshot({ path: path.join(OUT, 'e5-slow-desktop.png') })
   check('E5 slow connection: nothing before 800 ms, then a quiet line', early === '' && shown === 'Opening your book', `at 450 ms "${early}", at 1750 ms "${shown}"`)
   await page.waitForSelector('[data-testid="lab-root"][data-reader-ready="true"]', { timeout: 90000 })
-  await page.waitForTimeout(400)
-  const gone = await page.evaluate(() => { const el = document.getElementById('boot-wait'); return el ? { cls: el.className, text: el.textContent } : null })
+  const gone = await until('E5 the loading line to be gone once the reader is ready', () => page.evaluate(() => { const el = document.getElementById('boot-wait'); return el ? { cls: el.className, text: el.textContent } : null }), gone => !!gone && gone.cls === '' && gone.text === '')
   check('E5 the line is gone when the reader is ready', !!gone && gone.cls === '' && gone.text === '', JSON.stringify(gone))
   await context.close()
   const phoneSlow = await open(webkitBrowser, { ...devices['iPhone 15'] }, '&layout=phone', { ready: false, route: context => context.route(/\/assets\/(?!reader-boot).*\.js$/, async route => { await new Promise(resolve => setTimeout(resolve, 4500)); await route.continue() }) })
@@ -255,8 +255,7 @@ for (const [width, height] of [[844, 390], [659, 393]]) {
     check(`E7 ${name}: page 1 of a chapter reads 0% of chapter`, percent(first) === 0, first.replace(/\s+/g, ' ').trim())
     await page.screenshot({ path: path.join(OUT, `e7-${name}.png`) })
     if (turn === 'tap') await page.touchscreen.tap(350, 420); else await page.keyboard.press(turn)
-    await page.waitForTimeout(1200)
-    const second = await foot(page)
+    const second = await until(`E7 ${name}: the figure at the foot to rise after a page turn`, () => foot(page), second => percent(second) > 0 || /100/.test(second))
     check(`E7 ${name}: the figure rises as pages turn`, percent(second) > 0 || /100/.test(second), second.replace(/\s+/g, ' ').trim())
     await context.close()
   }
