@@ -1,0 +1,25 @@
+{
+  "note": "Reviewed-copy draft for books/wip/remaining-content-20260929/book-copy.json (books[]); not appended yet (publish step). Opening below is the primer opening / book-openers.json entry.",
+  "books": [
+    {
+      "id": "house-of-the-seven-gables",
+      "title": "The House of the Seven Gables",
+      "author": {
+        "name": "Nathaniel Hawthorne",
+        "years": "1804–1864",
+        "occupation": "American novelist and short-story writer",
+        "biography": "Born in Salem, Massachusetts, he descended from a judge in the 1692 witch trials, and added a w to the family name. He wrote this novel the year after The Scarlet Letter."
+      },
+      "hook": { "text": "Can a family be freed from what its ancestors did?" },
+      "preface": {
+        "paragraphs": [
+          "A Puritan colonel builds a seven-gabled mansion on land taken from a poor neighbor, who is hanged as a wizard and curses him. Two hundred years later, Hepzibah Pyncheon, the last of the family to live there, is too poor to stay unless she opens a shop.",
+          "Hawthorne calls this a romance, not a novel. He wants the freedom to let the marvelous touch the everyday, and he uses it to follow one question: does the wrong of one generation live on in the next?",
+          "A cheerful cousin, a radical lodger with a camera, a brother returned from long absence and a rich judge who resembles the portrait on the wall each press that question in a different way. The book is comic, eerie and humane, and it leaves the reader to decide what the curse really is."
+        ]
+      },
+      "opening": "Hepzibah Pyncheon, poor, proud and short-sighted, lives alone in a decaying mansion in a Massachusetts town. When money runs out she does what her ancestors would have thought unthinkable: she opens a shop in the front room and sells pennies' worth of gingerbread. Then a cheerful young cousin arrives from the country, a lodger photographs the neighbors, and a brother long thought lost comes home. Hawthorne lets the house itself hold the past, and the family has to decide whether an old wrong has a hold on the living.",
+      "authorImage": "Not selected. Needs a public-domain or free-licence portrait of Hawthorne (several 19th-century portraits exist); source, licence and sha256 to be recorded by the publish step."
+    }
+  ]
+}
