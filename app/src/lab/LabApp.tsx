@@ -9576,11 +9576,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // layout's text size (tokens --nr-text-*-size), the line height and the face's capital height.
     const text = nrLayout === 'phone' ? 19 : nrLayout === 'margin' ? 21.5 : nrLayout === 'sideways' ? 17.5 : 19.5
     const side = (2 * 1.5 * labLineHeight(prefs.lineSpacing) / 1.48 + labFontMetrics(readingFont).cap) * text
-    const block = nrLayout === 'phone' ? width - 52
+    // A computer's window in the phone layout centres the page at 532 px (editions/edges.css, 17 Dec 2026).
+    const block = nrLayout === 'phone' ? (appearanceDevice === 'desktop' ? Math.min(532, width - 52) : width - 52)
       // The margin reader's measure (core/styles.css; owner ruling 10 Dec 2026): 744 px, less where the window is narrow.
       : nrLayout === 'margin' ? Math.min(744, Math.max(620, width - Math.min(112, Math.max(64, width * 104 / 1440)) - 30 - Math.min(300, Math.max(240, 300 - (1440 - width))) - 22 - 192))
       : nrLayout === 'sideways' ? width - 324
-      : nrPane === 'one' ? Math.min(656, width - 48) * 532 / 656
       : nrPane === 'tall' ? Math.min(532, Math.min(788, width - 48) - 96)
       : nrPane === 'flat' ? (width - 86) / 2 - 108
       : Math.min(1312, width - 128) / 2 - 124

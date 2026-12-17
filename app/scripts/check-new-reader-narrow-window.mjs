@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 /**
- * A desktop window narrowed and widened again (Anders, 17 Dec 2026: "if you like eg light theme on desktop and dark on
- * mobile, we should not switch themes, so a mobile style UI on desktop should retain desktop settings even when small").
- * Layout follows the window's width; settings follow the device.
+ * A desktop window narrowed and widened again (Anders, 17 Dec 2026: "I think we should stick with 2 page book until it's
+ * small enough we go to mobile style... if you like eg light theme on desktop and dark on mobile, we should not switch
+ * themes, so a mobile style UI on desktop should retain desktop settings even when small"). Layout follows the window's
+ * width; settings follow the device.
  *
  * One desktop browser (a mouse: fine pointer, hover, no touch) with a light desktop appearance in Libre Baskerville and
  * a dark phone appearance in Literata stored, reading Frankenstein chapter 10 a few pages in on the two-page spread. The
  * window steps down to 500 px wide and back up to 1440 px. At every width:
  *
- *   W1  the layout the width asks for: the spread from 1101 px, one page (NEW-BEHAVIOUR.md N-05, F035) from 900 to
- *       1100 px, the phone layout under 900 px (labChrome LAB_PHONE_QUERY);
+ *   W1  the layout the width asks for: the two-page spread from 1070 px (labChrome NR_SPREAD_MIN_WIDTH), the phone
+ *       layout under it, and nothing in between (no one-page pane at any width);
  *   W2  the desktop's theme (light paper, not night) and face (Libre Baskerville) in every layout, the phone layout too;
  *   W3  the paragraph the reader was at is on screen, in the same chapter, and the stored place stays in that chapter;
  *   W4  nothing is written to the phone's appearance, and no page error;
@@ -34,12 +35,11 @@ const enginesAt = args.indexOf('--engines')
 const ENGINES = (enginesAt >= 0 ? args[enginesAt + 1] : 'chromium').split(',').filter(Boolean)
 
 /** The window's widths, narrowing and then widening again, and the layout each asks for. */
-const SPREAD_FROM = 1101
-const PHONE_UNDER = 900
-const WIDTHS = [1440, 1280, 1101, 1100, 1000, 900, 899, 760, 500, 760, 899, 900, 1100, 1101, 1440]
+const SPREAD_FROM = 1070
+const WIDTHS = [1440, 1280, 1100, 1070, 1069, 1000, 900, 899, 760, 500, 760, 899, 1000, 1069, 1070, 1100, 1440]
 // Landscape at every width: an upright window up to 1024 px wide is the phone layout (LAB_PHONE_QUERY), a tablet's.
 const HEIGHT = 800
-const expected = width => width >= SPREAD_FROM ? { layout: 'spread', pane: 'none' } : width >= PHONE_UNDER ? { layout: 'spread', pane: 'one' } : { layout: 'phone', pane: 'none' }
+const expected = width => width >= SPREAD_FROM ? { layout: 'spread', pane: 'none' } : { layout: 'phone', pane: 'none' }
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url || '/', 'http://127.0.0.1')
@@ -86,6 +86,7 @@ const look = page => page.evaluate(() => {
   return {
     layout: root?.dataset.nrLayout ?? null,
     pane: root?.getAttribute('data-nr-pane') ?? 'none',
+    pages: ['nr-page-left', 'nr-page-right'].filter(id => { const r = document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect(); return !!r && r.width > 0 && r.height > 0 }).length,
     theme: document.documentElement.getAttribute('data-theme'),
     night: !!root?.classList.contains('is-night'),
     face,
@@ -134,7 +135,8 @@ for (const engine of ENGINES) {
     while (!settled(now) && Date.now() < until) { await page.waitForTimeout(400); now = await look(page) }
     await page.waitForTimeout(600)
     now = await look(page)
-    ok(`${engine} W1 ${width} px: ${want.layout}${want.pane === 'none' ? '' : ` (${want.pane} page)`}`, now.layout === want.layout && now.pane === want.pane, { layout: now.layout, pane: now.pane })
+    ok(`${engine} W1 ${width} px: ${want.layout === 'spread' ? 'the two-page spread (both pages shown)' : 'the phone layout'}, no pane`,
+      now.layout === want.layout && now.pane === 'none' && (want.layout !== 'spread' || now.pages === 2), { layout: now.layout, pane: now.pane, pages: now.pages })
     ok(`${engine} W2 ${width} px: the desktop's light theme and Libre Baskerville`, now.theme === 'light' && !now.night && /Libre Baskerville/.test(now.face || ''), { theme: now.theme, night: now.night, face: now.face })
     ok(`${engine} W3 ${width} px: paragraph ${paragraph} of chapter 10 on screen, stored in chapter 10`,
       now.chapter === '10' && !!now.shown && now.shown[0] <= paragraph && paragraph <= now.shown[1] && now.stored?.chapter === 10,

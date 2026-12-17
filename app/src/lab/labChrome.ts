@@ -165,6 +165,7 @@ export function labPhoneSurfaceInput(override?: LabLayoutHint): Parameters<typeo
   if (typeof window === 'undefined') return { override }
   let matchMediaPhone = false
   try { matchMediaPhone = typeof window.matchMedia === 'function' ? window.matchMedia(LAB_PHONE_QUERY).matches : false } catch { matchMediaPhone = false }
+  if (!matchMediaPhone && labNarrowDesktopWindow()) matchMediaPhone = true
   return {
     override,
     matchMediaPhone,
@@ -210,6 +211,26 @@ export function labAppearanceDevice(input: LabAppearanceDeviceInput): 'phone' | 
   // Nothing known about the pointer (no matchMedia): a screen with touch is left to the surface.
   if (input.primaryHoverNone === undefined && touch > 0) return null
   return 'desktop'
+}
+
+/**
+ * The narrowest window the new reader's two-page spread is read in on a computer (owner ruling, Anders, 17 Dec 2026:
+ * "stick with 2 page book until it's small enough we go to mobile style"; DECISIONS.md). The narrowest line the design
+ * accepts is the phone's text block, 338 px at 19 px (17.8 em; measurements.md "Phone upright"); the spread sets 19.5 px
+ * at the default setting, so a column needs 347 px; the spread's text block is (W − 128) ÷ 2 − 124, so a readable
+ * spread needs W ≥ 2 × (347 + 124) + 128 = 1070 px. Below it the phone layout takes over, with nothing in between.
+ */
+export const NR_SPREAD_MIN_WIDTH = 1070
+
+/**
+ * A computer's window too narrow for the new reader's spread: the new reader is on (the boot script's mark on
+ * `<html>`), the device is a computer (`labAppearanceDevice`) and the window is under `NR_SPREAD_MIN_WIDTH`. Tablets and
+ * phones keep their own rules; the old reader keeps `LAB_PHONE_QUERY`.
+ */
+export function labNarrowDesktopWindow(): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false
+  if (document.documentElement.getAttribute('data-new-reader') !== '1' || !(window.innerWidth < NR_SPREAD_MIN_WIDTH)) return false
+  return labAppearanceDevice(labAppearanceDeviceInput()) === 'desktop'
 }
 
 /** The browser's inputs to `labAppearanceDevice`, read now. */
