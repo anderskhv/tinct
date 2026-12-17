@@ -99,8 +99,15 @@ function overlay(hingeLeft: boolean, fromHinge: boolean | null, rgb: string): HT
   return element
 }
 
-/** One strip of a page copy (NrLeafTurn's copyPage), cut to u0…u1 from the spine. */
-function strip(leaf: HTMLElement, side: Side, s: Strip): Built {
+/**
+ * One strip of a page copy (NrLeafTurn's copyPage), cut to u0…u1 from the spine. `opacity` is its base style: 0 for a
+ * strip of the leaf's back. At rest a strip shows what its first keyframe shows, the front and not the back, which
+ * stands turned away until its strip passes edge-on. The keyframes say so for the whole turn (fill: both), in either
+ * direction; the base style says it too, for a frame WebKit draws with a strip's transform from the keyframes and its
+ * opacity not yet (CI, 17 Dec 2026, twice on one commit: in the first frame of the first turn all eight strips were
+ * opaque, the four backs facing away, so the new page stood mirrored over the old for a frame).
+ */
+function strip(leaf: HTMLElement, side: Side, s: Strip, opacity: 0 | '' = ''): Built {
   const width = parseFloat(leaf.style.width)
   const hingeLeft = side === 'right'
   // Each strip reaches 1.5 px under the next one (away from its hinge), so no seam opens between them as they turn.
@@ -110,7 +117,7 @@ function strip(leaf: HTMLElement, side: Side, s: Strip): Built {
   element.className = 'nr-leaf nr-strip'
   Object.assign(element.style, {
     left: `${parseFloat(leaf.style.left) + x0}px`, top: leaf.style.top, width: `${s.u1 - s.u0 + ext}px`, height: leaf.style.height,
-    transformOrigin: hingeLeft ? '0 50%' : '100% 50%',
+    transformOrigin: hingeLeft ? '0 50%' : '100% 50%', opacity,
   })
   // The head dip, as the pages have it (every theme with a turn: e-ink, the one without the dip, has no turn).
   const clip = dipClip(width, s.u0, s.u1 + ext, hingeLeft)
@@ -142,11 +149,11 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
   const width = parseFloat(folding.style.width)
   // The layer has the wrap's size: nothing put in it lays out anything outside it. No perspective: the leaf keeps the
   // page's height throughout (16 Dec 2026, see the head of this file).
-  Object.assign(layer.style, { contain: 'size layout style' })
+  layer.style.contain = 'size layout style'
 
   const cut = strips(width)
   const fronts = cut.map(s => strip(folding, startSide, s))
-  const backs = cut.map(s => strip(unfolding, endSide, s))
+  const backs = cut.map(s => strip(unfolding, endSide, s, 0))
 
   // The shadow on the page beneath: one on the page the leaf leaves, one on the page it comes down on.
   const shadow = (side: Side) => {
