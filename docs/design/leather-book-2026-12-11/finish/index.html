@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Finishing the book</title>
+<meta name="claude:search" content="A design study for the moment a reader finishes a book in Tinct: the last page and Finis, the book closing in its own leather cover with the date stamped in gold, then a reader's record of the reading (days, hours, sittings, a calendar, where they slowed down), the themes they marked and discussed against the angle they chose, a line to keep in the book, and the book back on the shelf. Interactive, with four sample books.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --room:light-dark(#ddd8cd,#111214);--paper:light-dark(#f1ece1,#1e1f22);--ink:light-dark(#1a1712,#d4cfc5);--meta:light-dark(#6a6256,#9c9890);
+ --rule:light-dark(rgba(60,45,20,.16),rgba(255,255,255,.1));--wash:light-dark(rgba(60,45,20,.06),rgba(255,255,255,.05));
+ --gold-hi:#f4e2a8;--gold:#c9a14f;--gold-lo:#9c7a2c;
+ --serif:'EB Garamond',Georgia,serif;--ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--room);color:var(--ink);font:17px/1.55 var(--serif);overflow-x:clip;-webkit-font-smoothing:antialiased}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1{font:500 clamp(34px,4.6vw,50px)/1.05 var(--serif);margin:0 0 10px}
+h2{font:500 clamp(25px,2.8vw,32px)/1.12 var(--serif);margin:0 0 10px}
+h3{font:500 20px/1.25 var(--serif);margin:0 0 6px}
+p{margin:0 0 12px;max-width:42em}
+.lede{font-size:20px;max-width:40em}
+.meta{color:var(--meta)}
+.ui{font-family:var(--ui);font-size:14px}
+section+section{border-top:1px solid var(--rule)}
+
+/* ——— the stage ——— */
+.controls{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:18px 0 14px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills button{font:400 15px/1.2 var(--serif);color:var(--meta);background:none;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:999px;min-height:36px;padding:6px 14px;cursor:pointer}
+.pills button:hover{color:var(--ink);border-color:var(--ink)}
+.pills button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.play{font:500 15px/1 var(--serif);min-height:36px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:var(--paper);cursor:pointer}
+.stage{position:relative;height:clamp(600px,54vw,720px);border-radius:6px;background:radial-gradient(120% 90% at 50% 30%,color-mix(in srgb,var(--room) 92%,#fff 8%),var(--room));box-shadow:inset 0 0 0 1px var(--rule);overflow:hidden;perspective:2200px}
+.cap{position:absolute;left:18px;bottom:12px;font:400 13px/1.3 var(--ui);color:var(--meta)}
+
+/* the book: back board with the last leaf, and the front board that closes over it */
+.book{--w:min(360px,30vw);position:absolute;top:50%;left:50%;width:var(--w);aspect-ratio:.78;transform:translate(-50%,-50%);transform-style:preserve-3d;transition:left 1.1s cubic-bezier(.6,0,.25,1),transform 1.1s cubic-bezier(.6,0,.25,1)}
+.board{position:absolute;inset:0;border-radius:3px 7px 7px 3px;background:url(../handoff/leather-grain.webp) 0 0/280px,linear-gradient(170deg,var(--l1),var(--l2));background-blend-mode:overlay,normal}
+:root[data-theme=dark] .board{filter:brightness(.78)}
+.back{box-shadow:0 30px 50px -26px rgba(15,10,4,.6),0 6px 14px rgba(15,10,4,.22)}
+.leaf{position:absolute;inset:2.4% 3% 2.4% 1.6%;border-radius:1px 3px 3px 1px;background:var(--paper) url(../handoff/paper-grain.webp) 0 0/512px;background-blend-mode:multiply;box-shadow:inset 10px 0 14px -10px rgba(0,0,0,.22);padding:14% 12% 10%;display:flex;flex-direction:column;font-size:calc(var(--w) * .043);line-height:1.5;text-align:justify;hyphens:auto}
+.leaf .ch{font:500 .72em/1 var(--serif);letter-spacing:.18em;text-transform:uppercase;text-align:center;color:var(--meta);margin-bottom:1.6em}
+.leaf .last{margin:0;text-indent:1.2em}
+.finis{margin-top:auto;text-align:center;opacity:0;transform:translateY(6px);transition:opacity .9s,transform .9s}
+.finis .orn{font-size:1.5em;color:var(--meta);line-height:1}
+.finis .w{font:italic 500 1.5em/1.2 var(--serif);margin-top:.2em}
+.stage[data-step="1"] .finis,.stage[data-step="2"] .finis{opacity:1;transform:none}
+.cover{transform-origin:0 50%;transform:rotateY(-179deg);backface-visibility:hidden;transition:transform 1.5s cubic-bezier(.55,0,.2,1);box-shadow:0 30px 50px -26px rgba(15,10,4,.6),inset 12px 0 0 -10px rgba(0,0,0,.35);overflow:hidden}
+.stage[data-step="2"] .cover,.stage[data-step="3"] .cover,.stage[data-step="4"] .cover,.stage[data-step="5"] .cover{transform:none}
+.cover::before{content:'';position:absolute;left:5.5%;top:0;bottom:0;width:1px;background:rgba(0,0,0,.35);box-shadow:1px 0 0 rgba(255,235,200,.1)}
+.paint{position:absolute;left:17%;width:70%;top:6%;aspect-ratio:2/3;background:center/cover;box-shadow:inset 1px 1px 2px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.35),0 0 0 5px transparent,0 0 0 6px color-mix(in srgb,var(--gold) 85%,transparent)}
+.stamp{position:absolute;left:17%;width:70%;bottom:3.2%;text-align:center;font:italic 500 calc(var(--w) * .047)/1 var(--serif);background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.5));opacity:0;transition:opacity .8s .9s}
+.stage[data-step="2"] .stamp,.stage[data-step="3"] .stamp,.stage[data-step="4"] .stamp,.stage[data-step="5"] .stamp{opacity:1}
+.sheen{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,240,200,.22) 50%,transparent 60%) -200% 0/300% 100% no-repeat;pointer-events:none}
+.stage[data-step="2"] .sheen{animation:sheen 1.6s 1.7s ease-out both}
+@keyframes sheen{to{background-position:200% 0}}
+
+/* the record: a leaf that slides out beside the closed book */
+.stage:is([data-step="3"],[data-step="4"],[data-step="5"]) .book{left:25%;transform:translate(-50%,-50%) scale(.86)}
+.record{position:absolute;top:3.5%;bottom:3.5%;right:4%;width:min(640px,56%);border-radius:2px;background:var(--paper) url(../handoff/paper-grain.webp) 0 0/512px;background-blend-mode:multiply;box-shadow:0 0 0 1px var(--rule),0 24px 50px -26px rgba(15,10,4,.55),0 4px 12px rgba(15,10,4,.14);padding:clamp(20px,2.6vw,34px) clamp(20px,3.4vw,46px);overflow:auto;opacity:0;transform:translateX(40px);transition:opacity .7s .5s,transform .9s .4s cubic-bezier(.3,0,.2,1);pointer-events:none}
+.stage:is([data-step="3"],[data-step="4"],[data-step="5"]) .record{opacity:1;transform:none;pointer-events:auto}
+.page{display:none}
+.stage[data-step="3"] .p1,.stage[data-step="4"] .p2,.stage[data-step="5"] .p3{display:block;animation:fade .6s both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.kick{font:italic 400 16px/1.3 var(--serif);color:var(--meta);margin:0 0 4px}
+.rt{font:500 clamp(24px,2.4vw,30px)/1.1 var(--serif);margin:0 0 18px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px;padding:14px 0;border-block:1px solid var(--rule)}
+.big b{display:block;font:500 clamp(26px,2.6vw,34px)/1 var(--serif);font-variant-numeric:lining-nums}
+.big span{font:400 13px/1.3 var(--ui);color:var(--meta)}
+.rp{font-size:16.5px;line-height:1.5;margin:0 0 12px}
+.cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;width:max-content;margin:6px 0 4px}
+.cal i{width:17px;height:17px;border-radius:2px;background:var(--wash)}
+.cal i.r{background:color-mix(in srgb,var(--lc) calc(var(--a) * 100%),var(--wash))}
+.cal i.f{outline:1.5px solid var(--gold);outline-offset:1px}
+.calwrap{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.legend{font:400 12.5px/1.4 var(--ui);color:var(--meta);max-width:22em}
+.chs{display:flex;align-items:flex-end;gap:1px;height:54px;margin:8px 0 4px}
+.chs i{flex:1;background:color-mix(in srgb,var(--lc) 45%,var(--wash));border-radius:1px 1px 0 0}
+.chs i.pk{background:var(--lc)}
+.chl{display:flex;justify-content:space-between;font:400 12px/1 var(--ui);color:var(--meta)}
+.angle{border-left:2px solid var(--gold);padding:2px 0 2px 14px;margin:0 0 12px}
+.angle .q{font:italic 400 19px/1.35 var(--serif)}
+.theme{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:9px 0;border-top:1px solid var(--rule)}
+.theme h3{font-size:19px;margin:0}
+.theme .n{font:400 13px/1.6 var(--ui);color:var(--meta);text-align:right}
+.theme .bar{grid-column:1/-1;height:3px;border-radius:2px;background:var(--wash);margin:5px 0 6px}
+.theme .bar i{display:block;height:100%;border-radius:2px;background:var(--lc)}
+.theme blockquote{grid-column:1/-1;margin:0;font:italic 400 16px/1.4 var(--serif)}
+.theme blockquote small{font:400 12.5px/1 var(--ui);font-style:normal;color:var(--meta);margin-left:6px}
+.theme .talk{grid-column:1/-1;margin:3px 0 0;font:400 13.5px/1.4 var(--ui);color:var(--meta)}
+.foot{font:400 12.5px/1.45 var(--ui);color:var(--meta);margin-top:14px}
+.hand{font:italic 400 21px/1.5 var(--serif);width:100%;min-height:6.5em;resize:vertical;border:0;border-radius:2px;padding:10px 12px;background:repeating-linear-gradient(transparent 0 calc(1.5em - 1px),var(--rule) calc(1.5em - 1px) 1.5em) 0 10px/100% 1.5em,var(--wash);color:var(--ink);line-height:1.5em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts button{min-height:44px;padding:0 18px;border-radius:999px;font:500 16px/1 var(--serif);cursor:pointer;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);background:none;color:var(--ink)}
+.acts .keep{background:linear-gradient(180deg,var(--l1),var(--l2));color:var(--gold-hi);border:0;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 55%,transparent)}
+.kept{display:none;margin-top:14px;padding:16px 18px;border:1px solid var(--rule);border-radius:2px}
+.kept p{font:italic 400 20px/1.5 var(--serif);margin:0 0 6px}
+.p3.done .kept{display:block}.p3.done .form{display:none}
+
+/* the shelf */
+.shelf{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;opacity:0;pointer-events:none;transition:opacity .8s .3s}
+.stage[data-step="6"] .shelf{opacity:1;pointer-events:auto}
+.stage[data-step="6"] .book{opacity:0;transition:opacity .4s}
+.row{display:flex;align-items:flex-end;gap:clamp(10px,2vw,26px);padding:0 24px 0;position:relative}
+.row::after{content:'';position:absolute;left:0;right:0;bottom:-10px;height:10px;border-radius:2px;background:color-mix(in srgb,var(--ink) 14%,var(--room));box-shadow:0 8px 14px -8px rgba(0,0,0,.4)}
+.hc{--w:clamp(92px,11vw,150px);position:relative;width:var(--w);aspect-ratio:.78;transition:transform .9s cubic-bezier(.3,0,.2,1)}
+.hc .board{box-shadow:0 18px 26px -16px rgba(15,10,4,.6)}
+.hc.me{transform:translateY(-14px)}
+.stage[data-step="6"] .hc.me{animation:shelve 1.1s .2s cubic-bezier(.3,0,.2,1) both}
+@keyframes shelve{from{transform:translateY(-60px) scale(1.25);opacity:0}to{transform:translateY(-14px)}}
+.hc .stamp{opacity:1;transition:none;font-size:calc(var(--w) * .07)}
+.hc.me .stamp{animation:fade .8s 1.2s both}
+.shelfcap{text-align:center;max-width:36em;padding:0 20px}
+.shelfcap .rp{margin:0 auto 6px}
+.next{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font:italic 400 16px/1.3 var(--serif)}
+.next span{border-bottom:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+
+/* phone and narrow panes: the book above, the record below */
+@media (max-width:760px){
+ .stage{height:auto;min-height:640px;padding:20px 14px 40px}
+ .book{--w:min(250px,62vw);position:relative;top:auto;left:auto;margin:10px auto 0;transform:none}
+ .stage:is([data-step="3"],[data-step="4"],[data-step="5"]) .book{left:auto;transform:none;--w:110px;margin:0 auto}
+ .record{position:relative;inset:auto;width:auto;margin-top:16px;display:none}
+ .stage:is([data-step="3"],[data-step="4"],[data-step="5"]) .record{display:block}
+ .shelf{position:relative;display:none}.stage[data-step="6"] .shelf{display:flex}.stage[data-step="6"] .book{display:none}
+ .row .hc:nth-child(n+4){display:none}
+ .big b{font-size:22px;white-space:nowrap}
+ .cap{position:static;margin-top:14px}
+}
+
+/* below the stage */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 40px;margin-top:20px}
+.src{width:100%;border-collapse:collapse;font:400 15px/1.45 var(--ui)}
+.src th{text-align:left;font-weight:600;padding:8px 12px 8px 0;border-bottom:1px solid var(--rule)}
+.src td{padding:9px 12px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.scroll{overflow-x:auto}
+ol.dec{padding-left:1.3em;max-width:46em}ol.dec li{margin:0 0 10px}
+.sample{font:400 12.5px/1.4 var(--ui);color:var(--meta)}
+@media(max-width:600px){.src{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--meta)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-delay:0s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="in">
+<p class="kick">Leather book · delight study, part two</p>
+<h1>Finishing the book</h1>
+<p class="lede">The last page ends with Finis, the book closes in its own cover and the date is stamped in gold. Then the book gives you a record of the reading — how long it took, where you slowed down, what you kept marking and asking about — and a place for one line of your own, before it goes back on the shelf.</p>
+
+<div class="controls">
+ <div class="pills" id="books" role="group" aria-label="Book"></div>
+</div>
+<div class="controls" style="margin-top:0">
+ <div class="pills" id="steps" role="group" aria-label="Step"></div>
+ <button class="play" id="play" type="button">Play it through</button>
+</div>
+
+<div class="stage" id="stage" data-step="1">
+ <div class="book" id="book">
+  <div class="board back"><div class="leaf"><div class="ch" id="lastch"></div><p class="last" id="lasttext"></p><div class="finis"><div class="orn">❦</div><div class="w">Finis</div></div></div></div>
+  <div class="board cover"><div class="paint" id="paint"></div><div class="stamp" id="stamp"></div><div class="sheen"></div></div>
+ </div>
+
+ <div class="record" id="record">
+  <div class="page p1" id="p1"></div>
+  <div class="page p2" id="p2"></div>
+  <div class="page p3" id="p3">
+   <p class="kick">Last, in your own words</p>
+   <h2 class="rt">A line to keep</h2>
+   <div class="form">
+    <p class="rp">What will you take from it? A sentence is enough. It's written on the back endpaper, with today's date, and it's there the next time you open the book.</p>
+    <label class="sample" for="line">Your line (sample text below; type over it)</label>
+    <textarea class="hand" id="line"></textarea>
+    <div class="acts"><button class="keep" id="keep" type="button">Keep it in the book</button><button type="button" id="skip">Not now</button></div>
+   </div>
+   <div class="kept"><p id="keptline"></p><div class="sample" id="keptdate"></div></div>
+   <p class="foot">Saved with your journal; it also appears in the Feed. Only you see it.</p>
+  </div>
+ </div>
+
+ <div class="shelf" id="shelf">
+  <div class="row" id="row"></div>
+  <div class="shelfcap"><p class="rp" id="shelfline"></p><div class="next" id="next"></div></div>
+ </div>
+ <div class="cap" id="cap"></div>
+</div>
+<p class="sample">Every reading figure, highlight count and conversation here is sample data for the mock-up. The quoted lines are from the books.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>What changes from the first finishing study</h2>
+<div class="grid">
+ <div><h3>Each book closes in its own cover</h3><p>The first study closed a plain stamped board. Now the front board is the book's library hardcover, its painting set into its leather with a gilt fillet, so the book you finish is the one you picked off the shelf. The finish date is stamped in the foot margin, below the painting.</p></div>
+ <div><h3>A record of the reading</h3><p>When you started, the day you finished, and the days in between. Time with the book and the number of sittings. A small calendar, one square a day, darker where you read longer. A strip of the chapters, showing where you slowed down.</p></div>
+ <div><h3>What you were reading for</h3><p>The angle you picked before page one, set against what you actually marked and asked about: three themes, each with its count, one of your own highlights and one line from your conversations. It says where the reading kept its promise and where it went somewhere else.</p></div>
+ <div><h3>A line of your own, then the shelf</h3><p>One sentence, written on the back endpaper with the date: the reading journal's closing entry. Then the book stands back on the shelf, the gold date at its foot, with two books that follow from what you marked.</p></div>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Where every figure comes from</h2>
+<p>Nothing here needs new tracking. Most of it is already on the device and in the account. The themes need one AI call, made once when the book is finished.</p>
+<div class="scroll"><table class="src stack">
+<thead><tr><th>On the record</th><th>Source today</th><th>What production adds</th></tr></thead>
+<tbody>
+<tr><td data-l="Figure">Begun, finished, days</td><td data-l="Source">Reading-memory sessions (<i>startedAt</i>, <i>completedAt</i>); the finish date the first study stores</td><td data-l="Adds">A per-book <i>firstOpenedAt</i>, so old sessions can be pruned without losing the start</td></tr>
+<tr><td data-l="Figure">Time, sittings, longest sitting</td><td data-l="Source">Sessions: <i>lastActiveAt − startedAt</i>, one sitting per session</td><td data-l="Adds">A running per-book total of active minutes; gaps over 5 min don't count. Shown as "about" where devices overlap</td></tr>
+<tr><td data-l="Figure">The calendar</td><td data-l="Source">Sessions grouped by local day</td><td data-l="Adds">—</td></tr>
+<tr><td data-l="Figure">Where you slowed down</td><td data-l="Source">Session anchors (chapter) and their minutes; chapter word counts</td><td data-l="Adds">Minutes per chapter, normalised by length, so a long chapter isn't a slow one</td></tr>
+<tr><td data-l="Figure">Highlights, notes, conversations</td><td data-l="Source">Existing stores, counted per book</td><td data-l="Adds">—</td></tr>
+<tr><td data-l="Figure">The angle</td><td data-l="Source">The reading angle chosen at Book Onboarding</td><td data-l="Adds">— (left out if the reader skipped it)</td></tr>
+<tr><td data-l="Figure">Three themes</td><td data-l="Source">Highlights, notes and the existing session summaries</td><td data-l="Adds">One AI call at finish (Premium allowance), stored with the book. Without Premium or with too little marked: the record shows your most-marked chapters and a few of your highlights instead, with no AI</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Decisions for Anders</h2>
+<ol class="dec">
+<li><b>Privacy.</b> The themes are a new stored summary, derived from highlights, notes and chats the account already holds. Per the Privacy section of AGENTS.md this probably fits the existing notice, but it is a new derived item, so it's your call. Recommend: stored with the book, deletable, never shared unless you choose to share.</li>
+<li><b>Sharing.</b> Should the record have a "make a card" option (cover, dates, your line, no themes)? Recommend: later, and opt-in only.</li>
+<li><b>Re-reading.</b> A second finish makes a second record, and the cover carries both dates. Recommend yes.</li>
+<li><b>Dark.</b> Dark has no board in the reader. Recommend: the cover still closes here, since this is a one-off moment, with the boards deepened as on the hubs.</li>
+<li><b>Signed out.</b> Recommend: the record works from the device's own sessions; the themes and the kept line ask for an account.</li>
+</ol>
+</div></section>
+
+<script>{
+const LEATHER={cognac:['#6a4024','#52311c','#8a5a35'],forest:['#2a3a2f','#233127','#4d6b55'],black:['#252423','#1a1918','#5a554e'],navy:['#1f2b45','#172036','#4a5f8c']};
+const BOOKS=[
+ {id:'pride-and-prejudice',title:'Pride and Prejudice',author:'Jane Austen',leather:'cognac',chapters:61,lastCh:'Chapter 61',
+  last:'With the Gardiners, they were always on the most intimate terms. Darcy, as well as Elizabeth, really loved them; and they were both ever sensible of the warmest gratitude towards the persons who, by bringing her into Derbyshire, had been the means of uniting them.',
+  begun:[2026,10,3],done:[2026,11,16],days:26,avg:27,peaks:{34:'the first proposal',35:"Darcy's letter",43:'Pemberley',56:'Lady Catherine calls'},
+  angle:'How first impressions harden into judgement',
+  themes:[
+   {t:'First impressions, and how they harden',h:14,n:3,c:2,q:'I could easily forgive his pride, if he had not mortified mine.',where:'Chapter 5',talk:'You asked whether Elizabeth’s prejudice is worse than Darcy’s pride, and came back to it after the letter.'},
+   {t:'Marriage as money, and as choice',h:11,n:4,c:3,q:'I am not romantic, you know; I never was.',where:'Chapter 22',talk:'You asked what Charlotte’s choice says about the women’s options, and whether Austen judges her.'},
+   {t:'Coming to know yourself',h:9,n:2,c:1,q:'Till this moment I never knew myself.',where:'Chapter 36',talk:'You asked what exactly Elizabeth realises here, beyond being wrong about Wickham.'}],
+  totals:{h:47,n:12,c:9},drift:'You set out to read for first impressions, and you did. You also kept coming back to money and marriage: 11 of your 47 highlights, and 3 of your 9 conversations.',
+  line:'Being sure of someone is not the same as knowing them.',next:['sense-and-sensibility','middlemarch']},
+ {id:'frankenstein',title:'Frankenstein',author:'Mary Shelley',leather:'forest',chapters:24,lastCh:'Walton, in continuation',
+  last:'He sprang from the cabin-window as he said this, upon the ice raft which lay close to the vessel. He was soon borne away by the waves and lost in darkness and distance.',
+  begun:[2026,9,12],done:[2026,9,29],days:12,avg:34,peaks:{10:'',16:'',20:''},
+  angle:'What a maker owes what he makes',
+  themes:[
+   {t:'What a maker owes what he makes',h:12,n:4,c:3,q:'I was benevolent and good; misery made me a fiend.',talk:'You asked whether Victor’s real failure is the making or the leaving.'},
+   {t:'Loneliness',h:9,n:2,c:2,q:'I am alone and miserable; man will not associate with me.',talk:'You asked why the creature wants a companion more than revenge.'},
+   {t:'The cost of knowing',h:6,n:1,c:1,q:'Learn from me, if not by my precepts, at least by my example, how dangerous is the acquirement of knowledge.',talk:'You asked what Walton is meant to learn from the story he’s told.'}],
+  totals:{h:31,n:8,c:6},drift:'You came for the maker’s duty and found it. The creature’s loneliness took nearly as much of your attention: 9 of 31 highlights.',
+  line:'He made a life and then looked away from it. That is the horror.',next:['jekyll-and-hyde','heart-of-darkness']},
+ {id:'jane-eyre',title:'Jane Eyre',author:'Charlotte Brontë',leather:'black',chapters:38,lastCh:'Chapter 38',
+  last:'My Master, he says, has forewarned me. Daily he announces more distinctly,—“Surely I come quickly!” and hourly I more eagerly respond,—“Amen; even so come, Lord Jesus!”',
+  begun:[2026,8,20],done:[2026,9,30],days:24,avg:31,peaks:{23:'',27:'',37:''},
+  angle:'Freedom, and where you belong',
+  themes:[
+   {t:'A will of her own',h:15,n:5,c:3,q:'I am no bird; and no net ensnares me: I am a free human being with an independent will.',talk:'You asked whether Jane’s freedom depends on the inheritance.'},
+   {t:'Self-respect',h:10,n:3,c:2,q:'The more solitary, the more friendless, the more unsustained I am, the more I will respect myself.',talk:'You asked why Jane leaves Thornfield when she loves him.'},
+   {t:'Love on equal terms',h:8,n:2,c:2,q:'Reader, I married him.',talk:'You asked whether Rochester’s blindness makes them equal, or only changes the balance.'}],
+  totals:{h:40,n:11,c:8},drift:'Freedom was your angle, and it held. Belonging showed up less than you expected; self-respect took its place.',
+  line:'She never asked to be rescued, only to be met.',next:['wuthering-heights','middlemarch']},
+ {id:'wuthering-heights',title:'Wuthering Heights',author:'Emily Brontë',leather:'navy',chapters:34,lastCh:'Chapter 34',
+  last:'I lingered round them, under that benign sky: watched the moths fluttering among the heath and hare-bells, listened to the soft wind breathing through the grass, and wondered how any one could ever imagine unquiet slumbers for the sleepers in that quiet earth.',
+  begun:[2026,10,1],done:[2026,10,30],days:17,avg:33,peaks:{9:'',15:'',33:''},
+  angle:'Love as identity',
+  themes:[
+   {t:'Two souls, one substance',h:13,n:3,c:2,q:'Whatever our souls are made of, his and mine are the same.',talk:'You asked whether Catherine’s love is love at all, or a kind of selfhood.'},
+   {t:'Revenge down the generations',h:10,n:4,c:3,q:'I have no pity! I have no pity!',talk:'You asked whether Heathcliff ever stops wanting revenge, or just stops caring.'},
+   {t:'The moor, and what’s wild',h:7,n:1,c:1,q:'My love for Heathcliff resembles the eternal rocks beneath.',talk:'You asked why the second generation ends indoors, reading.'}],
+  totals:{h:35,n:9,c:7},drift:'Love as identity was where you began. Revenge took over in the second half: most of your notes after chapter 15 are about it.',
+  line:'It is less a love story than a story about what love refuses to let go of.',next:['jane-eyre','great-expectations']}];
+const SHELFMATE={'sense-and-sensibility':['Sense and Sensibility','forest'],'middlemarch':['Middlemarch','black'],'great-expectations':['Great Expectations','black'],'heart-of-darkness':['Heart of Darkness','forest'],'jekyll-and-hyde':['Strange Case of Dr Jekyll and Mr Hyde','black'],'jane-eyre':['Jane Eyre','black'],'wuthering-heights':['Wuthering Heights','navy'],'frankenstein':['Frankenstein','forest']};
+const STEPS=['The last page','The cover closes','Your reading','What you read for','A line to keep','On the shelf'];
+const CAPS=['The last paragraph, then Finis. The book waits a moment before it closes.','The front board swings shut. The finish date is stamped in gold, and a sheen runs across it once.','The book moves aside and a leaf slides out: how long the reading took, and where you slowed down.','The angle you chose before page one, set against what you actually marked and asked about.','One line of your own, written on the back endpaper with the date.','Back on the shelf with the gold date at its foot, and what to read next.'];
+const $=id=>document.getElementById(id), stage=$('stage');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(d,o)=>d.toLocaleDateString('en-GB',o);
+const hm=m=>`${Math.floor(m/60)} h ${String(Math.round(m%60)).padStart(2,'0')} min`;
+let book=BOOKS[0], step=1, timer=null;
+
+function rng(seed){let s=seed;return()=>(s=(s*16807)%2147483647)/2147483647}
+function reading(b){
+ const r=rng(b.id.length*7919+b.chapters), start=new Date(...b.begun), end=new Date(...b.done);
+ const nDays=Math.round((end-start)/864e5)+1, days=new Array(nDays).fill(0), sits=[];
+ const pick=new Set([0,nDays-1]); while(pick.size<b.days) pick.add(Math.floor(r()*nDays));
+ [...pick].sort((a,c)=>a-c).forEach(i=>{
+  const d=new Date(start);d.setDate(d.getDate()+i); const wk=d.getDay()%6===0;
+  const n=wk&&r()>.5?2:1;
+  for(let k=0;k<n;k++){const m=Math.round(b.avg*(.45+r()*(wk?1.9:1.2)));const h=wk?(k?20:10)+Math.floor(r()*2):(r()<.75?20+Math.floor(r()*3):7);days[i]+=m;sits.push({i,d,m,h})}
+ });
+ const total=sits.reduce((a,s)=>a+s.m,0);
+ const w=Array.from({length:b.chapters},(_,c)=>(0.7+r()*.6)*(b.peaks[c+1]!==undefined?2.6:1));
+ const ws=w.reduce((a,x)=>a+x,0), chm=w.map(x=>x/ws*total);
+ let acc=0; const cum=chm.map(x=>acc+=x), chAt=t=>cum.findIndex(c=>c>=t-1e-6)+1;
+ let t=0; sits.forEach(s=>{s.from=chAt(t+.01);t+=s.m;s.to=chAt(t)});
+ const longest=sits.reduce((a,s)=>s.m>a.m?s:a), eve=sits.filter(s=>s.h>=18).length/sits.length;
+ return {start,end,nDays,days,sits,total,chm,longest,eve};
+}
+
+function cover(el,b,stamp){
+ const L=LEATHER[b.leather]; el.style.setProperty('--l1',L[0]); el.style.setProperty('--l2',L[1]);
+}
+function render(){
+ const b=book, R=reading(b), L=LEATHER[b.leather];
+ stage.style.setProperty('--l1',L[0]); stage.style.setProperty('--l2',L[1]); stage.style.setProperty('--lc',L[2]);
+ document.querySelectorAll('.acts .keep').forEach(x=>{x.style.setProperty('--l1',L[0]);x.style.setProperty('--l2',L[1])});
+ $('paint').style.backgroundImage=`url(covers/${b.id}.webp)`;
+ const finished=fmt(R.end,{day:'numeric',month:'long',year:'numeric'});
+ $('stamp').textContent='Finished '+finished;
+ $('lastch').textContent=b.lastCh; $('lasttext').textContent='… '+b.last;
+ const mx=Math.max(...R.days), dow=(R.start.getDay()+6)%7;
+ const cells=Array(dow).fill('<i style="visibility:hidden"></i>').concat(R.days.map((m,i)=>m?`<i class="r${i===R.nDays-1?' f':''}" style="--a:${(.3+.7*m/mx).toFixed(2)}" title="${m} min"></i>`:'<i></i>')).join('');
+ const cm=Math.max(...R.chm), peakN=Object.keys(b.peaks).map(Number).sort((a,c)=>R.chm[c-1]-R.chm[a-1])[0];
+ const peakLabel=b.peaks[peakN]?`, ${b.peaks[peakN]}`:'';
+ const ls=R.longest, lsd=fmt(ls.d,{weekday:'long',day:'numeric',month:'long'});
+ $('p1').innerHTML=`<p class="kick">${esc(b.title)} · ${esc(b.author)}</p><h2 class="rt">Your reading</h2>
+ <div class="big"><div><b>${R.nDays-1}</b><span>days, first page to last</span></div><div><b>${hm(R.total).replace(' min','m').replace(' h','h')}</b><span>with the book</span></div><div><b>${R.sits.length}</b><span>sittings</span></div></div>
+ <p class="rp">Begun ${esc(fmt(R.start,{weekday:'long',day:'numeric',month:'long'}))}. Finished ${esc(fmt(R.end,{weekday:'long',day:'numeric',month:'long'}))}, at 22:14. You read mostly ${R.eve>.6?'in the evening':'at weekends'}; the longest sitting was ${hm(ls.m).replace(/^0 h /,'')} on ${esc(lsd)}, ${ls.from===ls.to?'in chapter '+ls.from:'chapters '+ls.from+' to '+ls.to}.</p>
+ <div class="calwrap"><div class="cal" aria-label="Calendar of reading days">${cells}</div><div class="legend">One square a day, Monday at the top; darker where you read longer. The ringed square is the day you finished.</div></div>
+ <p class="rp" style="margin-top:6px">Where you slowed down: <b style="font-weight:500">chapter ${peakN}${esc(peakLabel)}</b>, about ${Math.round(R.chm[peakN-1])} minutes.</p>
+ <div class="chs" aria-hidden="true">${R.chm.map((m,i)=>`<i class="${b.peaks[i+1]!==undefined?'pk':''}" style="height:${(10+90*m/cm).toFixed(0)}%"></i>`).join('')}</div>
+ <div class="chl"><span>Chapter 1</span><span>${b.chapters}</span></div>`;
+ const hmax=Math.max(...b.themes.map(t=>t.h));
+ $('p2').innerHTML=`<p class="kick">From your highlights, notes and conversations</p><h2 class="rt">What you read for</h2>
+ <div class="angle"><div class="sample">The angle you chose before page one</div><div class="q">${esc(b.angle)}</div></div>
+ <p class="rp">${esc(b.drift)}</p>
+ ${b.themes.map(t=>`<div class="theme"><h3>${esc(t.t)}</h3><div class="n">${t.h} highlights · ${t.n} note${t.n>1?'s':''} · ${t.c} conversation${t.c>1?'s':''}</div><div class="bar"><i style="width:${(100*t.h/b.totals.h*2.4).toFixed(0)}%"></i></div><blockquote>“${esc(t.q)}”${t.where?`<small>${esc(t.where)}</small>`:''}</blockquote><p class="talk">${esc(t.talk)}</p></div>`).join('')}
+ <p class="foot">Drawn from your ${b.totals.h} highlights, ${b.totals.n} notes and ${b.totals.c} conversations about this book. Only you see this.</p>`;
+ $('line').value=b.line; $('p3').classList.remove('done');
+ $('keptline').textContent=b.line; $('keptdate').textContent='Written in the back of '+b.title+', '+finished;
+ const mates=[b.next[0],b.id,b.next[1],'great-expectations'===b.id?'heart-of-darkness':'great-expectations'].filter((x,i,a)=>a.indexOf(x)===i&&(x===b.id||SHELFMATE[x]));
+ $('row').innerHTML=mates.map(id=>{const me=id===b.id,l=LEATHER[me?b.leather:SHELFMATE[id][1]];return `<div class="hc${me?' me':''}"><div class="board" style="--l1:${l[0]};--l2:${l[1]}"><div class="paint" style="background-image:url(covers/${id}.webp)"></div>${me?`<div class="stamp">${esc(fmt(R.end,{day:'numeric',month:'short',year:'numeric'}))}</div>`:''}</div></div>`}).join('');
+ $('shelfline').textContent=`${b.title} is back on the shelf, read in ${R.nDays-1} days.`;
+ $('next').innerHTML='<span style="border:0;font-style:normal" class="ui meta">From what you marked:</span>'+b.next.map(id=>`<span>${esc(SHELFMATE[id][0])}</span>`).join('');
+ document.querySelectorAll('#books button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===b.id));
+}
+function go(n){step=n;stage.dataset.step=n;$('cap').textContent=CAPS[n-1];document.querySelectorAll('#steps button').forEach((x,i)=>x.setAttribute('aria-pressed',i+1===n))}
+$('books').innerHTML=BOOKS.map(b=>`<button type="button" data-id="${b.id}">${esc(b.title)}</button>`).join('');
+$('steps').innerHTML=STEPS.map((s,i)=>`<button type="button" data-n="${i+1}">${i+1} · ${s}</button>`).join('');
+$('books').onclick=e=>{const id=e.target.dataset?.id;if(!id)return;stop();book=BOOKS.find(b=>b.id===id);render();go(1)};
+$('steps').onclick=e=>{const n=+e.target.dataset?.n;if(n){stop();go(n)}};
+function stop(){clearTimeout(timer);timer=null;$('play').textContent='Play it through'}
+const DWELL=[2600,3800,5200,6000,4200,5000];
+$('play').onclick=()=>{if(timer){stop();return}$('play').textContent='Stop';go(1);const tick=()=>{if(step>=6){stop();return}timer=setTimeout(()=>{go(step+1);tick()},DWELL[step-1])};tick()};
+$('keep').onclick=()=>{$('keptline').textContent=$('line').value.trim()||book.line;$('p3').classList.add('done')};
+$('skip').onclick=()=>{stop();go(6)};
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;if(e.key==='ArrowRight'&&step<6){stop();go(step+1)}if(e.key==='ArrowLeft'&&step>1){stop();go(step-1)}});
+const q=new URLSearchParams(location.search); if(q.get('book')) book=BOOKS.find(b=>b.id===q.get('book'))||book;
+render(); go(+q.get('step')||1);
+}</script>
+</body>
+</html>
