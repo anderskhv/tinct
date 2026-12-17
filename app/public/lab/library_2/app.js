@@ -435,10 +435,21 @@ async function openBook(book,canvas){if(activeBook)return;const release=quiet.ho
 // transition where the browser has one, so its own picture fades into the reader's room there; elsewhere it first dims
 // to the room itself, keeping the cover on top. Nothing here runs with the switch off.
 let newOpening=null;
-// The reader's theme as the reader will paint it (the same resolution as boot.js's leave veil and readerBoot.ts).
+// The device's own appearance profile, as the new reader picks it whatever the window's width (src/lab/labChrome.ts
+// labAppearanceDevice; Anders, 17 Dec 2026): null for a tablet, which follows the layout.
+function newReaderDevice(){
+ const ua=navigator.userAgent||'',touch=navigator.maxTouchPoints||0,side=typeof screen!=='undefined'&&screen.width>0&&screen.height>0?Math.min(screen.width,screen.height):0;
+ const media=q=>{try{return matchMedia(q).matches;}catch{return undefined;}};
+ if(navigator.userAgentData?.mobile===true||/iPhone|iPod/i.test(ua)||(/\bAndroid\b/.test(ua)&&/\bMobile\b/.test(ua))||(touch>0&&side>0&&side<=500))return 'phone';
+ if(/\biPad\b/.test(ua)||((navigator.platform==='MacIntel'||/\bMacintosh\b/.test(ua))&&touch>1))return null;
+ const noHover=media('(hover: none)');
+ if(noHover||(noHover===undefined&&touch>0))return null;
+ return 'desktop';
+}
+// The reader's theme as the reader will paint it (the same resolution as readerBoot.ts with the new reader on).
 function newOpeningTheme(){
  const pick=v=>['light','book','white','dark','system'].includes(v)?v:null;
- try{const prefs=JSON.parse(localStorage.getItem('tinct-lab-prefs')||'null')||{},phone=innerWidth<=430||matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches;
+ try{const prefs=JSON.parse(localStorage.getItem('tinct-lab-prefs')||'null')||{},device=newReaderDevice(),phone=device?device==='phone':innerWidth<=430||matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches;
   let theme=prefs.version===2&&prefs.shared&&typeof prefs.shared==='object'?(pick(phone?prefs.phone:prefs.desktop)||'light'):(pick(prefs.theme)||(prefs.darkMode===true?'dark':'light'));
   if(theme==='system')theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';return theme;}catch{return 'light';}
 }

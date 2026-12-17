@@ -27,7 +27,7 @@ Order of authority: `../DESIGN-RULES.md`, then `../tokens/` (with `inconsistenci
 | `css/opening-motion.css`, `css/phone-cover.css` | Stylesheets of the two stills F001 and F003. |
 | `assets/` | 31 pictures (covers, portraits, textures), each stored once and named by its content hash. `assets/index.json` lists them. |
 
-Counts: 143 two-page spread 1440 × 900, 121 phone upright 390 × 844, 74 margin reader 1440 × 900, 4 compare 1440 × 900 (desktop only), 2 phone sideways 844 × 390, 2 tablet upright 1024 × 1366, 1 desktop opening motion (stage 1240 × 741), 1 phone cover (drawn at 301 × 621), 1 tablet flat 1366 × 1024, 1 narrow window 1100 × 760, one pane, 1 desktop sheet 1440 × 900 (not a reader layout). Themes: 335 Book, 12 Dark (charcoal), 2 e-ink, 1 Light, 1 White. Folder size: 13.5 MB.
+Counts: 143 two-page spread 1440 × 900, 121 phone upright 390 × 844, 74 margin reader 1440 × 900, 4 compare 1440 × 900 (desktop only), 2 phone sideways 844 × 390, 2 tablet upright 1024 × 1366, 1 desktop opening motion (stage 1240 × 741), 1 phone cover (drawn at 301 × 621), 1 tablet flat 1366 × 1024, 1 narrow window 1100 × 760, the two-page spread (re-drawn 17 Dec 2026), 1 desktop sheet 1440 × 900 (not a reader layout). Themes: 335 Book, 12 Dark (charcoal), 2 e-ink, 1 Light, 1 White. Folder size: 13.5 MB.
 
 Each page starts with a comment that gives: frame id and name, caption, section, viewport, device scale, theme, layout, the picture it matches and its stylesheet.
 
