@@ -659,7 +659,7 @@
    account line (and any quiet line that takes its slot) moves to the page's foot, on a band a shade darker than the paper,
    full width, 92 px tall on the book's page (72 px on the phone and in Scroll); same copy, size and link colour as today. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole { margin: 22px auto 0; text-align: center; font: italic 400 16px var(--nr-font-book); letter-spacing: normal; color: #6a6252; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole .nr-ast { font-style: normal; font-size: 28px; line-height: 1; margin: 0 0 10px; color: #6a6252; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole .nr-ast { font-style: normal; font-size: 28px; line-height: 1; margin: 0 0 12px; position: relative; top: -6px; color: #6a6252; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole b { font-weight: 400; font-style: normal; margin: 0 1.05em; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole .nr-tp-link { appearance: none; background: none; border: 0; padding: 0; margin: 0; min-height: 0; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; text-decoration: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole .nr-tp-link:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; border-radius: 3px; }

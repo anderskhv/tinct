@@ -41,7 +41,7 @@
 .lab[data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-roller > .grain { background-image: url('../realism/leather-grain.webp'); }
 .nr-roller > .shade { position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(255,240,210,.20) 26%, rgba(255,250,235,.06) 38%, rgba(0,0,0,.12) 66%, rgba(0,0,0,.62)); }
 .nr-roller > .fin { position: absolute; top: -5px; width: 15px; height: calc(100% + 10px); border-radius: 7px;
-  background: linear-gradient(180deg, #6e5224, #f3dc9c 24%, #c59c48 46%, #8a6a2c 72%, #4a3814); }
+  background: linear-gradient(180deg, #5c4724, #cdb27a 24%, #a98a4c 46%, #7a6234 72%, #44341a); box-shadow: inset 0 0 0 .5px rgba(60,44,16,.45), inset 0 1px 0 rgba(236,220,170,.35); }
 .nr-roller > .fin.l { left: -13px; } .nr-roller > .fin.r { right: -13px; }
 .nr-scroll-layer > .nr-roller { position: fixed; z-index: 3; }
 .nr-scroll-layer > .nr-roller.is-top { z-index: 4; }
