@@ -665,8 +665,10 @@ for (const book of ['bible', BOOK]) {
       } else {
         check('opening 2, a reader too late: the overlay leaves at the give-up', t.handover == null && t.end - t.t0 > 5500 && t.end - t.t0 < 7500 && moved > waiting.length * .8, JSON.stringify({ ms: Math.round(t.end - t.t0), frames: waiting.length, moved }))
       }
-      await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrFly === 'flyleaf', null, { timeout: 30000 }).catch(() => {})
-      await page.waitForTimeout(1500)
+      // The state asserted, not a fixed wait: the board has opened and the library's picture has finished dissolving
+      // (1.5 s from the hand-over; a fixed 1.5 s wait raced it on CI).
+      await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrFly === 'flyleaf' && !document.getElementById('nr-opening') && !document.querySelector('[data-nr-opening-shelf]'), null, { timeout: 30000 }).catch(() => {})
+      await page.waitForTimeout(300)
       check(`opening 2, a reader ${name}: ends on the reader's spread`, await onSpread(page) && await visible(page, '[data-testid="nr-front-landing"]'))
     } catch (error) {
       check(`opening 2, a reader ${name}: ran`, false, String(error).slice(0, 300))
