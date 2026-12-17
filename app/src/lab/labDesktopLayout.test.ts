@@ -75,7 +75,8 @@ it('rejects damaged preferences and clears book choices on sign-out', () => {
   expect(() => storeDesktopReaderLayout('a', 'margin')).not.toThrow()
 })
 
-// Anders, 4 Nov 2026: a phone sideways and an iPad upright read the Margin reader by default.
+// Anders, 4 Nov 2026: a phone sideways reads the Margin reader (Scroll) by default. An iPad upright read it too until
+// 16 Dec 2026, when the leather-book ruling made an iPad upright the phone reader (ruling 6: "iPad upright = the phone reader").
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
 const ANDROID_PHONE = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Mobile Safari/537.36'
 const ANDROID_TABLET = 'Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36'
@@ -109,10 +110,15 @@ it('defaults Margin everywhere but an iPad in landscape', () => {
   expect(initialDesktopReaderLayout({ bookId: 'frankenstein', device: devices.ipadPortrait })).toBe('margin')
   expect(initialDesktopReaderLayout({ bookId: 'frankenstein', device: devices.phoneLandscape })).toBe('margin')
 })
-it('reads the Margin reader on a phone sideways and an iPad upright, and nowhere else the phone reader is', () => {
+it('reads the Margin reader on a phone sideways, and nowhere else the phone reader is (an iPad upright reads the phone reader, Anders 16 Dec 2026)', () => {
   expect(readsMarginOnHandheld(devices.phoneLandscape, 'margin')).toBe(true)
-  expect(readsMarginOnHandheld(devices.ipadPortrait, 'margin')).toBe(true)
-  for (const width of [768, 834, 1024]) expect(readsMarginOnHandheld({ ...devices.ipadPortrait, width }, 'margin')).toBe(true)
+  // 16 Dec 2026 ruling: iPad upright = the phone reader, at every iPad width.
+  expect(readsMarginOnHandheld(devices.ipadPortrait, 'margin')).toBe(false)
+  for (const width of [768, 834, 1024]) expect(readsMarginOnHandheld({ ...devices.ipadPortrait, width }, 'margin')).toBe(false)
+  // The old reader (frozen in release 2) keeps the 4 Nov 2026 rule: an iPad upright reads its Margin reader.
+  for (const width of [768, 834, 1024]) expect(readsMarginOnHandheld({ ...devices.ipadPortrait, width }, 'margin', false, false)).toBe(true)
+  expect(readsMarginOnHandheld({ ...devices.ipadPortrait, width: 700 }, 'margin', false, false)).toBe(false)
+  expect(readsMarginOnHandheld(devices.ipadPortrait, 'two-page', false, false)).toBe(false)
   for (const width of [932, 915]) expect(readsMarginOnHandheld({ ...devices.phoneLandscape, width }, 'margin')).toBe(true)
   // A phone upright keeps the phone reader; the desktop and an iPad in landscape are the desktop surface already.
   expect(readsMarginOnHandheld(devices.phonePortrait, 'margin')).toBe(false)
@@ -129,9 +135,14 @@ it('keeps the phone reader on a handheld for a reader who chose Two-page or Comp
     expect(readsMarginOnHandheld(device, 'margin', true)).toBe(false)
     storeDesktopReaderLayout('x', 'two-page')
     expect(readsMarginOnHandheld(device, initialDesktopReaderLayout({ bookId: 'x', device }))).toBe(false)
-    expect(readsMarginOnHandheld(device, initialDesktopReaderLayout({ bookId: 'x', search: '?view=margin', device }))).toBe(true)
+    expect(readsMarginOnHandheld(device, initialDesktopReaderLayout({ bookId: 'x', search: '?view=margin', device }))).toBe(device === devices.phoneLandscape)
     localStorage.clear()
   }
+})
+it('accepts ?view=book and ?view=scroll as the 16 Dec 2026 names of two-page and margin', () => {
+  expect(initialDesktopReaderLayout({ bookId: 'x', search: '?view=book', device: devices.desktop })).toBe('two-page')
+  expect(initialDesktopReaderLayout({ bookId: 'x', search: '?view=scroll', device: devices.desktop })).toBe('margin')
+  expect(readsMarginOnHandheld(devices.phoneLandscape, initialDesktopReaderLayout({ bookId: 'x', search: '?view=scroll', device: devices.phoneLandscape }))).toBe(true)
 })
 it('gives the text more room only on an iPad upright in the Margin reader', () => {
   expect(marginReaderRoom(devices.ipadPortrait, true)).toBe('tablet-portrait')
@@ -181,5 +192,6 @@ it('keeps the handhelds\' rules with the new reader on', () => {
   expect(defaultDesktopReaderLayout(devices.phoneLandscape, { newReader: true })).toBe('margin')
   expect(defaultDesktopReaderLayout(devices.phonePortrait, { newReader: true })).toBe('margin')
   expect(readsMarginOnHandheld(devices.phoneLandscape, initialDesktopReaderLayout({ bookId: 'x', device: devices.phoneLandscape, newReader: true }))).toBe(true)
-  expect(readsMarginOnHandheld(devices.ipadPortrait, initialDesktopReaderLayout({ bookId: 'x', device: devices.ipadPortrait, newReader: true }))).toBe(true)
+  // iPad upright = the phone reader (Anders, 16 Dec 2026).
+  expect(readsMarginOnHandheld(devices.ipadPortrait, initialDesktopReaderLayout({ bookId: 'x', device: devices.ipadPortrait, newReader: true }))).toBe(false)
 })

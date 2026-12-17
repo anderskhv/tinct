@@ -39,8 +39,10 @@ const MARKS = [
   ['yellow', 'ochre'], ['pink', 'rose'], ['green', 'sage'], ['blue', 'sky'], ['purple', 'lavender'], ['red', 'rose'],
 ]
 const now = Date.now()
-/** Three words each, apart, in Moby-Dick's chapter 1, paragraphs 3 to 5 (on the first spread and the first sheet). */
-const SLOTS = [[3, 0], [3, 6], [3, 12], [3, 18], [4, 0], [4, 6], [4, 12], [5, 0], [5, 6], [5, 12], [5, 18]]
+/** Three words each, apart, in Moby-Dick's chapter 1, paragraphs 3 to 5 (on the first spread and the first sheet).
+ * Release 2: since leather step 3 the spread opened at paragraph 3 ends a dozen words into paragraph 5, so the last two
+ * slots are later words of paragraph 4 (wholly on that spread) instead of paragraph 5's words 12 and 18. */
+const SLOTS = [[3, 0], [3, 6], [3, 12], [3, 18], [4, 0], [4, 6], [4, 12], [5, 0], [5, 6], [4, 30], [4, 36]]
 const highlights = MARKS.map(([color], index) => {
   const [paragraph, from] = SLOTS[index]
   return { id: `ink-${color}`, bookId: 'moby-dick', editionKey: 'original-en', chapterNumber: 1, paragraphIndex: paragraph, fromWord: from, endParagraphIndex: paragraph, toWord: from + 3, color, updatedAt: now }

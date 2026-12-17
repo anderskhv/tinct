@@ -170,7 +170,7 @@
    }
   },
   {
-   "name": "margin number 1 [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "name": "margin number 1 [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title, so the marked sentence now starts on the left page's last line and ends on the right page]",
    "selector": "[data-testid=\"nr-margin-number\"][data-number=\"1\"]",
    "attrs": {
     "data-compare": "anchored",
@@ -178,6 +178,26 @@
    },
    "anchored": {
     "dy": 5
+   },
+   "box": {
+    "x": 98,
+    "y": 260.75,
+    "width": 30,
+    "height": 13.5
+   },
+   "style": {
+    "color": "token:nr-note-mine"
+   }
+  },
+  {
+   "name": "margin number 1 on the right-hand page, beside the line where the marked sentence ends [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title, so the marked sentence now starts on the left page's last line and ends on the right page]",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"1\"].is-right",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "note"
+   },
+   "anchored": {
+    "dy": -638.4
    },
    "box": {
     "x": 1318,
@@ -190,17 +210,17 @@
    }
   },
   {
-   "name": "card [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "name": "card [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title, so the marked sentence now starts on the left page's last line and ends on the right page]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"]",
    "attrs": {
     "data-compare": "anchored",
     "data-anchor-line": "last"
    },
    "anchored": {
-    "dy": 72.2
+    "dy": -172
    },
    "box": {
-    "x": 910,
+    "x": 278,
     "y": 323,
     "width": 400,
     "height": 160

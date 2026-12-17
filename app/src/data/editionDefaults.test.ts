@@ -1,4 +1,4 @@
-import { isBookTemporarilyHeld } from './editionAvailability'
+import { editionHold, isBookTemporarilyHeld } from './editionAvailability'
 import { describe, expect, it } from 'vitest'
 import { BOOKS, getBook } from './bookRegistry'
 import { defaultCompareEditionKey, defaultPrimaryEditionKey, humanPrimaryEditionKey, isMachineMadeOriginal, savedPlaceFallbackEditionKey } from './editionDefaults'
@@ -11,42 +11,52 @@ const defaults = (id: string) => {
   return { primary, compare: defaultCompareEditionKey(id, book.editions, primary, book.year) }
 }
 
-describe('default editions (approved 2026-09-25)', () => {
+describe('default editions (Anders, 16 Dec 2026: the original; replaces 2026-09-25)', () => {
   it('uses approved defaults only where an edition remains available', () => {
     for (const book of BOOKS) {
       const overrides: Record<string, string | undefined> = { bible: 'bsb-en' }
       // A book held whole has no available edition, so it has no default.
-      // A book already in modern English has no Modern English edition: it opens in its original.
-      const expected = isBookTemporarilyHeld(book.id) ? undefined : book.id in overrides ? overrides[book.id] : book.noModernEdition ? 'original-en' : 'modern-en'
+      // The original is the default; a book with no human English original reads Modern English.
+      const original = book.editions.some(e => e.key === 'original-en' && !editionHold(book.id, e.key) && !isMachineMadeOriginal(book.id, e.key))
+      const expected = isBookTemporarilyHeld(book.id) ? undefined : book.id in overrides ? overrides[book.id] : original ? 'original-en' : 'modern-en'
       expect(defaultPrimaryEditionKey(book.id, book.editions), book.id).toBe(expected)
     }
   })
 
-  it('compares recent English works with their original', () => {
-    expect(defaults('pride-and-prejudice')).toEqual({ primary: 'modern-en', compare: 'original-en' })
+  it('reads the original and compares with Tinct Modern English (16 Dec 2026)', () => {
+    expect(defaults('pride-and-prejudice')).toEqual({ primary: 'original-en', compare: 'modern-en' })
+    expect(defaults('romeo-and-juliet')).toEqual({ primary: 'original-en', compare: 'modern-en' })
+    // A translated work: the classic English translation (Butler's Odyssey), never the Greek.
+    expect(defaults('odyssey')).toEqual({ primary: 'original-en', compare: 'modern-en' })
   })
 
-  it('four Shakespeare titles: Modern English, Compare in the original, Danish offered (30 Nov 2026)', () => {
+  it('a reader in Modern English still compares recent English works with their original', () => {
+    const book = getBook('pride-and-prejudice')!
+    expect(defaultCompareEditionKey(book.id, book.editions, 'modern-en', book.year)).toBe('original-en')
+  })
+
+  it('four Shakespeare titles: the original, Compare in Modern English, Danish offered (30 Nov; default 16 Dec 2026)', () => {
     for (const id of ['henry-iv-part-1', 'richard-ii', 'two-gentlemen-of-verona', 'sonnets']) {
-      expect(defaults(id), id).toEqual({ primary: 'modern-en', compare: 'original-en' })
+      expect(defaults(id), id).toEqual({ primary: 'original-en', compare: 'modern-en' })
       const book = PRE_READER_CATALOGUE.booksById.get(id)!
-      expect(book.defaultEditionKey, id).toBe('modern-en')
-      expect(book.defaultCompareEditionKey, id).toBe('original-en')
+      expect(book.defaultEditionKey, id).toBe('original-en')
+      expect(book.defaultCompareEditionKey, id).toBe('modern-en')
       expect(book.editions.map(edition => edition.key).sort(), id).toEqual(['modern-da', 'modern-en', 'original-en'])
     }
   })
 
-  it('the eight young-reader books: Tinct Modern English, Compare in the English original (20 Nov 2026)', () => {
+  it('the eight young-reader books: the English original, Compare in Tinct Modern English (20 Nov; default 16 Dec 2026)', () => {
     for (const id of ['odyssey-for-boys-and-girls', 'iliad-for-boys-and-girls', 'merry-adventures-of-robin-hood', 'wonder-book-and-tanglewood-tales', 'beautiful-stories-from-shakespeare', 'wind-in-the-willows', 'story-of-king-arthur-and-his-knights', 'the-secret-garden']) {
-      expect(defaults(id), id).toEqual({ primary: 'modern-en', compare: 'original-en' })
+      expect(defaults(id), id).toEqual({ primary: 'original-en', compare: 'modern-en' })
       const book = PRE_READER_CATALOGUE.booksById.get(id)!
-      expect(book.defaultEditionKey, id).toBe('modern-en')
-      expect(book.defaultCompareEditionKey, id).toBe('original-en')
+      expect(book.defaultEditionKey, id).toBe('original-en')
+      expect(book.defaultCompareEditionKey, id).toBe('modern-en')
     }
   })
 
   it('compares translated and older works with the easiest human translation', () => {
-    expect(defaults('odyssey').compare).toBe('original-en')
+    const odyssey = getBook('odyssey')!
+    expect(defaultCompareEditionKey('odyssey', odyssey.editions, 'modern-en', odyssey.year)).toBe('original-en')
     // WEB is rated easier than KJV; BSB is the main edition.
     expect(defaults('bible')).toEqual({ primary: 'bsb-en', compare: 'web-en' })
   })

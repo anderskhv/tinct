@@ -346,7 +346,7 @@ Steps are for things a person does after the page has loaded: open a panel, sele
 | `focus` | `target` | Focuses it |
 | `key` | `key` (`"Tab"`, `"Escape"`, `"ArrowRight"`, `"Shift+Tab"`) | Presses a key. Keyboard focus rings (frame F304) are reached with `Tab` steps. |
 | `type` | `target`, `text` | Types the text key by key |
-| `select` | `target`, `from`, `to`, optional `"via": "range"` | Selects characters `from`–`to` of the element's text by dragging the mouse. With `"via": "range"` (phone layouts, where a drag scrolls) it sets the selection directly and fires `selectionchange`, `mouseup` and `pointerup`. |
+| `select` | `target`, `from`, `to`, optional `"via": "range"`, optional `index` (the element of that many before it that match; a paragraph split over two pages has two, release 2, 16 Dec 2026) | Selects characters `from`–`to` of the element's text by dragging the mouse. With `"via": "range"` (phone layouts, where a drag scrolls) it sets the selection directly and fires `selectionchange`, `mouseup` and `pointerup`. |
 | `scroll` | `paragraph`, `top`, optional `chapter` | The same movement as `state.scroll`, made at this point of the steps. For a frame where the reader scrolls after something else has happened (F233: the voice starts, then the reader scrolls away). |
 | `wait` | `for` (selector), optional `"gone": true`; or `ms` (at most 5000) | Waits for an element to appear or disappear |
 

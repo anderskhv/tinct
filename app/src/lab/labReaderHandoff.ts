@@ -1,6 +1,7 @@
 import { editionHold, isBookTemporarilyHeld } from '../data/editionAvailability'
 import { getBook } from '../data/bookRegistry'
-import { defaultCompareEditionKey, defaultPrimaryEditionKey } from '../data/editionDefaults'
+import { defaultCompareEditionKey, defaultPrimaryEditionKey, modernPrimaryEditionKey } from '../data/editionDefaults'
+import { effectiveNewBooksOpenIn } from '../social/socialClient'
 import { createReaderHandoffIntent, PRE_READER_CATALOGUE, type ReaderHandoffIntent } from '../preReader/catalogue'
 import { clearPendingPurchase, markPendingPurchase, modernReturnFromParams, pendingPurchase, type ModernReturn } from './labModernEditionApi'
 import type { LabPrefs } from './labPrefs'
@@ -72,7 +73,8 @@ export function sceneHandoffForPage(): PageSceneHandoff | null {
 export type LabDeepLinkView = 'margin' | 'two-page' | 'compare'
 export function deepLinkView(params: URLSearchParams | null): LabDeepLinkView | null {
   const view = params?.get('view')
-  return view === 'margin' || view === 'two-page' || view === 'compare' ? view : null
+  // `book` and `scroll` are the 16 Dec 2026 names of two-page and margin (labDesktopLayout VIEW_ALIASES).
+  return view === 'margin' || view === 'two-page' || view === 'compare' ? view : view === 'book' ? 'two-page' : view === 'scroll' ? 'margin' : null
 }
 export function deepLinkViewForPage(): LabDeepLinkView | null {
   return pageDeepLinkView
@@ -91,7 +93,7 @@ export function modernReturnForPage(): ModernReturn | null {
 export function modernReturnHandoff(bookId: string, linkedEdition?: string | null): ReaderHandoffIntent | null {
   const book = getBook(bookId)
   if (!book) return null
-  const primaryEditionKey = defaultPrimaryEditionKey(bookId, book.editions) ?? 'original-en'
+  const primaryEditionKey = newBookPrimaryEdition(bookId, book.editions) ?? 'original-en'
   // The edition the link asks for (linkedEditionKey), when this reader may open it. It is taken here only for a
   // book with no place on this device; a saved place opens in its own edition and the reader changes edition after.
   const linked = linkedEdition && book.editions.some(edition => edition.key === linkedEdition)
@@ -134,6 +136,16 @@ export function freeModeHandoff(bookId: string): ReaderHandoffIntent | null {
   const compareEditionKey = otherFreeModeEdition(primaryEditionKey)
   return createReaderHandoffIntent({ bookId, primaryEditionKey, compareEditionKey, compareChosen: true, resumeLatest: true, savedPlace })
     ?? createReaderHandoffIntent({ bookId, primaryEditionKey, resumeLatest: true, savedPlace })
+}
+
+/**
+ * The edition a link opens a book this reader has never opened in: Modern English for a reader whose default for
+ * new books is Modern English (chosen, or reading before Original became the default, Anders 16 Dec 2026), else
+ * the book's default edition.
+ */
+function newBookPrimaryEdition(bookId: string, editions: Parameters<typeof defaultPrimaryEditionKey>[1]): string | undefined {
+  return (effectiveNewBooksOpenIn() === 'modern' ? modernPrimaryEditionKey(bookId, editions) : undefined)
+    ?? defaultPrimaryEditionKey(bookId, editions)
 }
 
 function localPlace(bookId: string): LabBookPlace | null {
@@ -263,7 +275,12 @@ export function readerHandoffFromUrlParams(params: URLSearchParams | null): Read
   const named = params.get('edition')
   if (!named) {
     const book = getBook(bookId)!
-    const primary = defaultPrimaryEditionKey(bookId, book.editions)
+    // A book this reader has opened keeps its edition (Anders, 16 Dec 2026: "never change an edition for an already
+    // open book"); a new one opens in their default for new books (a reader from before 16 Dec keeps Modern English).
+    const saved = localPlace(bookId)?.primaryEditionKey
+    const kept = saved && book.editions.some(edition => edition.key === saved) && !editionHold(bookId, saved) && !isEditionWithheld(bookId, saved) ? saved : null
+    if (kept) return open(kept) ?? open('original-en')
+    const primary = newBookPrimaryEdition(bookId, book.editions)
     const compare = primary ? defaultCompareEditionKey(bookId, book.editions, primary, book.year) : undefined
     const paired = primary && compare
       ? createReaderHandoffIntent({ bookId, primaryEditionKey: primary, compareEditionKey: compare, savedPlace, startAtSavedPlace: true })

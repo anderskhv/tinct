@@ -123,9 +123,58 @@ const reviewed: Record<string, EditionDifficulty> = {
   "pinocchio:original-it": "Medium"
 }
 
+// The 42 books added through Add to Tinct (`pd-…`), rated in the same terms on 16 Dec 2026
+// (books/wip/added-books-new-design-20261216/content/difficulty.json; scripts/check-added-books-new-design.mjs keeps the
+// two equal). Their records in R2 carry no rating, so the reader falls back to these.
+const addedBooks: Record<string, EditionDifficulty> = {
+  "pd-pg-779:original-en": "Hard",
+  "pd-pg-135:original-en": "Medium",
+  "pd-pg-64576:original-en": "Medium",
+  "pd-pg-56075:original-en": "Hard",
+  "pd-pg-2542:original-en": "Easy",
+  "pd-pg-8209:original-en": "Hard",
+  "pd-pg-2944:original-en": "Hard",
+  "pd-pg-1080:original-en": "Medium",
+  "pd-pg-3800:original-en": "Hard",
+  "pd-pg-47935:original-en": "Medium",
+  "pd-pg-9296:original-en": "Medium",
+  "pd-pg-15491:original-en": "Hard",
+  "pd-pg-3794:original-en": "Medium",
+  "pd-pg-1257:original-en": "Medium",
+  "pd-pg-1672:original-en": "Medium",
+  "pd-pg-2467:original-en": "Easy",
+  "pd-pg-105:original-en": "Medium",
+  "pd-pg-2197:original-en": "Medium",
+  "pd-pg-202:original-en": "Medium",
+  "pd-pg-71865:original-en": "Hard",
+  "pd-ws-en-q131705044-der9ly:original-en": "Medium",
+  "pd-pg-67466:original-en": "Medium",
+  "pd-pg-46:original-en": "Medium",
+  "pd-pg-35:original-en": "Easy",
+  "pd-pg-550:original-en": "Medium",
+  "pd-pg-155:original-en": "Medium",
+  "pd-pg-394:original-en": "Medium",
+  "pd-pg-308:original-en": "Easy",
+  "pd-pg-844:original-en": "Easy",
+  "pd-pg-1952:original-en": "Easy",
+  "pd-pg-32:original-en": "Easy",
+  "pd-pg-97:original-en": "Medium",
+  "pd-pg-100:original-en": "Hard",
+  "pd-ws-en-q62656433-1vl0imw:original-en": "Hard",
+  "pd-pg-2523:original-en": "Medium",
+  "pd-ws-en-q30055204-12ry0ne:original-en": "Hard",
+  "pd-pg-1911:original-en": "Medium",
+  "pd-pg-38219:original-en": "Medium",
+  "pd-ws-en-q19096385-qdgaow:original-en": "Hard",
+  "pd-pg-3600:original-en": "Hard",
+  "pd-ws-en-q371558-5zoa54:original-en": "Hard",
+  "pd-pg-67363:original-en": "Hard"
+}
+
 export function editionDifficulty(bookId: string, edition: Edition): EditionDifficulty | undefined {
   if (edition.key === 'modern-en') return 'Easy'
-  return reviewed[bookId + ':' + edition.key]
+  const key = bookId + ':' + edition.key
+  return reviewed[key] ?? addedBooks[key]
 }
 
 /** The edition picker names Tinct's modern edition in the same words as sign-up and Settings (NEW_BOOKS_COPY). */

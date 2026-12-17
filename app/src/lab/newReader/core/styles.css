@@ -171,13 +171,15 @@
   transition: opacity 140ms ease;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-title, .nr-header-dot, .nr-header-chapter) { transition: color 140ms ease; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet :is(.nr-header-back, .nr-header-edition, .nr-header-icons, .nr-header-chevron) {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet :is(.nr-header-edition, .nr-header-icons, .nr-header-chevron) {
   opacity: 0;
   transition: opacity 240ms ease;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet :is(.nr-header-title, .nr-header-dot, .nr-header-chapter) {
-  color: var(--nr-chrome-paper-dim);
-  transition: color 240ms ease;
+/* Quiet (Anders, 16 Dec 2026, leather-book ruling 10): only "← Title · Chapter" shows, at half strength (delight.js
+   QUIET = .5); the edition menu, play, Aa and t come with the pointer at the top or over the bar, and on keyboard focus. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet :is(.nr-header-back, .nr-header-title, .nr-header-dot, .nr-header-chapter) {
+  opacity: .5;
+  transition: opacity 240ms ease;
 }
 /* The title keeps its weight, so "Book · Chapter" stays exactly where it stood (owner ruling 9 Dec 2026 (owner round 1)). */
 /* The margin reader (owner ruling, Anders, 14 Dec 2026): hard-hide the top bar completely on downward scroll with no
@@ -641,14 +643,7 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   line-height: normal;
   color: var(--nr-meta);
 }
-/* A short tapered rule under the title (and its name), over the primer line: 34 % of the measure, 2 px. */
-[data-new-reader="1"] .nr-head-rule {
-  width: 34%;
-  height: 2px;
-  margin: calc(14px * var(--u) * var(--nr-scale)) auto 0;
-  background: radial-gradient(50% 50% at 50% 50%, var(--nr-ink) 0, var(--nr-ink) 50%, color-mix(in srgb, var(--nr-ink) 45%, transparent) 85%, transparent 100%);
-}
-[data-new-reader="1"][data-eink="true"] .nr-head-rule { background: #000; height: 1px; }
+/* No rule under the chapter title, on every surface (Anders, 16 Dec 2026). */
 [data-new-reader="1"] .nr-primer-line {
   margin: calc(16px * var(--u) * var(--nr-scale)) 0 0;
   font: 400 calc(14px * var(--nr-scale)) var(--nr-font-book);
@@ -1183,3 +1178,19 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
    tab finds it and shows on hover or keyboard focus. Leaving is `f` or Escape, as the key hint says (morning review). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-fullscreen-exit-hotspot { opacity: 0; transition: opacity 150ms ease-out; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-fullscreen-exit-hotspot:is(:hover, :focus-visible) { opacity: 1; }
+
+/* ── An iPad held upright reads the phone reader (Anders, 16 Dec 2026, leather-book ruling 6) ─────────────────────────
+   at iPad sizes: the phone page scaled 1.5× (the mock-up, delight/media/p/ipad-up.jpg, is the phone reader laid out at
+   547 px and scaled 1.5×), so the text is 28.5 px on 42.75 px lines and the measure about 65 characters, centred. Only
+   a touch screen at least 744 px wide (the smallest iPad's short side) held upright reads the phone layout that wide. */
+@media (min-width: 744px) and (orientation: portrait) and (pointer: coarse) {
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {
+    --nr-window-scale: 1.5;
+    --nr-phone-side: 39px;
+    --nr-phone-top: 78px;
+    --nr-phone-bottom: 82.5px;
+  }
+  /* Chrome and the page's px-set lines follow the same 1.5× (chrome only: never the paginated text). */
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] :is(.nr-header, .nr-first-hint, .nr-end-line, .nr-end-quiet) { zoom: 1.5; }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot .nr-progress { font-size: 19.5px; }
+}

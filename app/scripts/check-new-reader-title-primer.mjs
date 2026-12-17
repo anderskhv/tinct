@@ -4,10 +4,10 @@
  * Colossians: the card hung under chapter 1's Primer link). The card's request is shown, never sent: `/api` is stubbed,
  * the service worker blocked, and the request is read from the page's fetch.
  *
- * Scope: the Worker makes a Primer only for a chapter (`ChapterNotesRequest`: bookId, chapterNumber, kind); a book of
- * the Bible has no book-level Primer, and the static whole-book Primers (`primer-data/<id>.en.json`) are per Tinct book
- * ("bible" is one book). So the title page asks for the book's first chapter, as before, and this check pins that
- * request so a change of scope shows here. When a book-level Primer exists the expectation below is the one to change.
+ * Scope: the title page asks for the whole book's card (`scope: "book:<name>"`, from the book's first chapter; Anders,
+ * 16 Dec 2026, "1 yes": "he wanted a Primer for the book of Colossians"), as check-new-reader-bible-book-primer.mjs
+ * checks in full. Before it the title page asked for chapter 1's; this check pinned that and its expectation is the
+ * one changed (ERRATA.md, 16 Dec 2026).
  *   node scripts/check-new-reader-title-primer.mjs [--base http://127.0.0.1:3210/reader]
  */
 import { chromium } from '@playwright/test'
@@ -70,7 +70,7 @@ for (const c of cases) for (const kind of ['primer', 'summary']) {
   const label = `${c.name}, ${name}: ${kind}`
   check(`${label}: the card hangs on the title page's own link`, m.arrow && distance(m.arrow, own) < distance(m.arrow, chapterOne), JSON.stringify({ arrow: m.arrow, own, chapterOne }))
   const request = m.requests[0]
-  check(`${label}: asks for the Bible's first chapter of the book, once`, m.requests.length === 1 && request.bookId === 'bible' && request.chapterNumber === c.chapter && request.kind === (kind === 'primer' ? 'primer' : 'end'), JSON.stringify(m.requests))
+  check(`${label}: asks for the whole book (scope book:${name}, from its first chapter), once`, m.requests.length === 1 && request.bookId === 'bible' && request.scope === `book:${name}` && request.chapterNumber === c.chapter && request.kind === (kind === 'primer' ? 'primer' : 'end'), JSON.stringify(m.requests))
   await context.close()
 }
 await browser.close()

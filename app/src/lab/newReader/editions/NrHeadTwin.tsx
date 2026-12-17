@@ -17,7 +17,6 @@ export function NrHeadTwin({ unit, name, primer, drawing }: {
   return <div className="nr-head-twin" aria-hidden="true">
     <div className="nr-head-chapter is-twin">{unit}</div>
     {name && <div className="nr-head-name">{name}</div>}
-    <div className="nr-head-rule" />
     {primer && <div className="nr-primer-line"><span className="nr-ast">⁂</span>{' '}<span className="nr-head-link">{t('card.primer')}</span><span className="nr-sep"> · </span><span className="nr-head-link">{t('card.summary')}</span></div>}
     {drawing && <span className="nr-initial is-twin" dangerouslySetInnerHTML={{ __html: drawing }} />}
   </div>

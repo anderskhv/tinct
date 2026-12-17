@@ -293,6 +293,24 @@ export function useLabHighlights(chapterNumber: number, scope?: {
     setHighlights(current => current.map(h => h.id === id ? withNoteCardPlace(h, place) : h))
   }, [])
 
+  /**
+   * A note dragged to another passage in its chapter (Anders, 16 Dec 2026): the same mark, its own range rewritten
+   * (paragraph and words; book, chapter and edition stay), so it saves and syncs as any edit does. A moved card's
+   * place in the margin is dropped: it sits at its new passage. A mark in a group (one selection over several
+   * records) is not moved. False when nothing moved.
+   */
+  const moveTo = useCallback((id: string, range: LabHighlightRange) => {
+    const before = markById(id)
+    if (!before || before.groupId || isLabChapterNote(before)) return false
+    if (before.paragraphIndex === range.paragraphIndex && before.fromWord === range.fromWord
+      && before.endParagraphIndex === range.endParagraphIndex && before.toWord === range.toWord) return false
+    // withNoteCardPlace stamps a newer updatedAt, so the move wins over the row it replaces.
+    setHighlights(current => current.map(h => h.id === id ? { ...withNoteCardPlace(h, null),
+      paragraphIndex: range.paragraphIndex, fromWord: range.fromWord, endParagraphIndex: range.endParagraphIndex, toWord: range.toWord,
+      text: range.text } : h))
+    return true
+  }, [])
+
   const setNote = useCallback((id: string, note: string, options?: { undoable?: boolean }) => {
     const before = markById(id)
     if (options?.undoable !== false && before && (before.note ?? '') !== note) record({ kind: 'note', id, note: before.note ?? '' })
@@ -449,6 +467,7 @@ export function useLabHighlights(chapterNumber: number, scope?: {
     addGroup,
     setColor,
     setNote,
+    moveTo,
     setCardPlace,
     keep,
     remove,

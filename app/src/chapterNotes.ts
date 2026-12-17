@@ -35,6 +35,36 @@ export const CHAPTER_NOTES_PROMPT_VERSIONS: Readonly<Record<ChapterNotesKind, st
   end: 'notes-v4',
   primer: 'notes-v5',
 })
+/**
+ * A whole book of a collection (the Bible's Colossians): `book:<name>` on a Primer or Summary pressed on that book's
+ * title page (Anders, 16 Dec 2026: "1 yes"). It covers every chapter of that book; a chapter page keeps the chapter's
+ * scope (no `scope`). Its cards have their own prompts, so their own versions, the first segment of their keys.
+ */
+export const BOOK_SCOPE_PREFIX = 'book:'
+export type BookNotesKind = Extract<ChapterNotesKind, 'primer' | 'end'>
+export const BOOK_NOTES_PROMPT_VERSIONS: Readonly<Record<BookNotesKind, string>> = Object.freeze({
+  primer: 'book-notes-v1',
+  end: 'book-notes-v1',
+})
+/** A book's name as the edition's sections tree gives it: "Colossians", "1 Corinthians", "Esther (Greek)". */
+const BOOK_NAME_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N} ().,'’-]{0,59}$/u
+
+/** `book:Colossians` → "Colossians"; null for anything else (no scope, a chapter's, a malformed one). */
+export function bookScopeName(scope: unknown): string | null {
+  if (typeof scope !== 'string' || !scope.startsWith(BOOK_SCOPE_PREFIX)) return null
+  const name = scope.slice(BOOK_SCOPE_PREFIX.length)
+  return name === name.trim() && BOOK_NAME_PATTERN.test(name) ? name : null
+}
+
+export function bookScope(name: string): string {
+  return `${BOOK_SCOPE_PREFIX}${name}`
+}
+
+/** The book's segment in a cache key: "book-colossians", "book-1-corinthians", "book-esther-greek". */
+export function bookScopeSlug(name: string): string {
+  return `book-${name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`
+}
+
 /** `items`: a beat that is a list (a Primer's people, terms, threads), one entry a line; `text` is them joined. */
 export interface ChapterNotesBeat { title: string; text: string; items?: string[] }
 
@@ -46,6 +76,11 @@ export interface ChapterNotesRequest {
   /** "So far" only: the paragraph the reader is in. */
   paragraphIndex?: number
   bookTitle?: string
+  /**
+   * `book:<name>`: the card is the whole book's (a biblical book's title page), not the chapter's; `chapterNumber`
+   * is then that book's first chapter. Primer and the whole-chapter summary (`end`) only.
+   */
+  scope?: string
   /**
    * The reader's AI settings for this card (aiSettings.ts): Summary's row for
    * "so far" and "in brief", Primer's for a primer. A card with settings is
@@ -60,6 +95,8 @@ export interface ChapterNotesResponse {
   chapterNumber: number
   /** "So far": the last paragraph covered; null for whole-chapter kinds. */
   through: number | null
+  /** The book's scope (`book:<name>`) when the card is a whole book's. */
+  scope?: string
   /**
    * `static`: a pre-made card shipped with the edition (premadeSummaries.ts). `store`: the durable shared store
    * (worker/lib/sharedAiCards.ts), the edge cache having missed.
@@ -99,7 +136,7 @@ export function parseChapterNotesBeats(raw: unknown, maxBeats = MAX_BEATS): Chap
   return beats.length ? beats : null
 }
 
-export function chapterNotesCacheKey(input: { bookId: string; editionKey: string; chapterNumber: number; kind: ChapterNotesKind; through?: number | null; ai?: AiRequestPrefs }): string {
+export function chapterNotesCacheKey(input: { bookId: string; editionKey: string; chapterNumber: number; kind: ChapterNotesKind; through?: number | null; ai?: AiRequestPrefs; scope?: string }): string {
   // One shared card per shorter length (Standard, Brief); a reader with instructions has their own; Detailed and
   // a request that names no length share the key the cards always had.
   const prefs = aiPrefsSignature(input.ai)
@@ -107,5 +144,9 @@ export function chapterNotesCacheKey(input: { bookId: string; editionKey: string
   // keys; `reply-<code>` otherwise, so a Danish card never shares an English one's key and a Danish edition's cards
   // from before (no language rule) are never served again.
   const language = replyLanguageKeyFor(input.bookId, input.editionKey, input.ai?.replyLanguage)
-  return `${CHAPTER_NOTES_PROMPT_VERSIONS[input.kind]}/${input.bookId}/${input.editionKey}/${input.chapterNumber}/${input.kind}/${input.through ?? 'all'}${prefs ? `/${prefs}` : ''}${language ? `/${language}` : ''}`
+  const tail = `${prefs ? `/${prefs}` : ''}${language ? `/${language}` : ''}`
+  // A whole book's card: by edition, book and language (and the shared length), never by chapter.
+  const book = input.kind !== 'sofar' ? bookScopeName(input.scope) : null
+  if (book) return `${BOOK_NOTES_PROMPT_VERSIONS[input.kind as BookNotesKind]}/${input.bookId}/${input.editionKey}/${bookScopeSlug(book)}/${input.kind}/all${tail}`
+  return `${CHAPTER_NOTES_PROMPT_VERSIONS[input.kind]}/${input.bookId}/${input.editionKey}/${input.chapterNumber}/${input.kind}/${input.through ?? 'all'}${tail}`
 }

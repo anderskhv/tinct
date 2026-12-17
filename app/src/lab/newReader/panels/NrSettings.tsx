@@ -142,13 +142,13 @@ export function NrSettings(props: NrSettingsProps) {
     {props.readerLayout && !phone && <>
       <Label id="layout">{t('sheet.layout')}</Label>
       <div className="nr-s-group" role="radiogroup" aria-label={t('sheet.layout')}>
-        {/* Two-page first, the desktop's default (owner ruling, Anders, 10 Dec 2026: "put two page spread as the first option when Aa is opened on desktop"). */}
+        {/* Book (two-page) first, the desktop's default (owner ruling, Anders, 10 Dec 2026), then Scroll, then Compare (16 Dec 2026). */}
         {(['two-page', 'margin', ...(props.readerLayout.compareAvailable || compareBlocked ? ['compare' as const] : [])] as const).map(layout => {
           const on = props.readerLayout!.active === layout
           // S7 (F326): Compare is greyed, not removed, when the two versions cannot be compared; the reason stands at the foot.
           const off = layout === 'compare' && !!compareBlocked
-          const name = t(layout === 'two-page' ? 'sheet.layoutTwoPage' : layout === 'compare' ? 'sheet.layoutCompare' : 'sheet.layoutMargin')
-          const hint = t(layout === 'two-page' ? 'sheet.layoutTwoPageHint' : layout === 'compare' ? 'sheet.layoutCompareHint' : 'sheet.layoutMarginHint')
+          const name = t(layout === 'two-page' ? 'sheet.layoutBook' : layout === 'compare' ? 'sheet.layoutCompare' : 'sheet.layoutScroll')
+          const hint = t(layout === 'two-page' ? 'sheet.layoutBookHint' : layout === 'compare' ? 'sheet.layoutCompareHint' : 'sheet.layoutScrollHint')
           return <button type="button" key={layout} role="radio" className={`nr-s-row is-layout${off ? ' is-off' : ''}`} data-testid="nr-option" data-option={layout} aria-checked={on}
             aria-disabled={off || undefined} onClick={() => { if (!off) props.readerLayout!.onChoose(layout) }}>
             <i className={`nr-s-mini is-${layout}`} aria-hidden="true"><b /><b /><u /></i>
@@ -165,7 +165,7 @@ export function NrSettings(props: NrSettingsProps) {
         return <button type="button" key={theme} role="radio" className={`nr-s-theme is-${theme}${on ? ' is-on' : ''}`} data-testid="nr-option" data-option={theme} aria-checked={on}
           onClick={() => { setEinkProfile(false); window.dispatchEvent(new Event('tinct:appearance-reset')); onPrefs({ ...prefs, theme, darkMode: theme === 'dark' }) }}>
           <i><span data-testid="nr-option-face">Aa</span></i>
-          <span data-testid="nr-option-name">{t(`sheet.theme${theme.charAt(0).toUpperCase()}${theme.slice(1)}` as ReaderCopyKey) || label}</span>
+          <span data-testid="nr-option-name">{t(theme === 'book' ? 'sheet.themePaper' : `sheet.theme${theme.charAt(0).toUpperCase()}${theme.slice(1)}` as ReaderCopyKey) || label}</span>
         </button>
       })}
       {(eink || einkOffered) && <button type="button" role="radio" className={`nr-s-theme is-eink${eink ? ' is-on' : ''}`} data-testid="nr-option" data-option="eink" aria-checked={eink}

@@ -116,8 +116,14 @@ const CASES = [
   { id: 'ask', name: 'Ask field (selection → Ask)', surface: '[data-testid="nr-card"]', field: '[data-testid="nr-card"] textarea',
     open: async page => { if (!await select(page)) throw new Error('no selection bar'); await page.click('[data-testid="nr-selection-ask"]'); await page.waitForSelector('[data-testid="nr-card"] textarea', { timeout: 8000 }) },
     reopen: async page => { if (!await select(page)) throw new Error('no selection bar'); await page.click('[data-testid="nr-selection-ask"]'); await page.waitForSelector('[data-testid="nr-card"] textarea', { timeout: 8000 }) } },
-  { id: 'type-to-ask', name: 'Type-to-ask (selection, then typing)', surface: '[data-testid="nr-card"]', field: '[data-testid="nr-card"] textarea', typed: true, desktopOnly: true,
-    open: async page => { if (!await select(page)) throw new Error('no selection bar'); await page.keyboard.type('w'); await page.waitForSelector('[data-testid="nr-card"] textarea', { timeout: 8000 }) } },
+  // Type-to-ask opens the slim field in the bar's place (group M, Anders, 16 Dec 2026: "slim field where the pop-up
+  // was"); one Escape closes that field (back to the selection's bar, check-new-reader-slim-ask.mjs). Release 2.
+  { id: 'type-to-ask', name: 'Type-to-ask (selection, then typing)', surface: '[data-testid="nr-slim-ask"]', field: '[data-testid="nr-slim-ask"] textarea', typed: true, desktopOnly: true,
+    // Escape from the slim field leaves the selection and its bar (M), so a second opening types over that bar.
+    open: async page => {
+      if (!await visible(page, '[data-testid="nr-selection-bar"]') && !await select(page)) throw new Error('no selection bar')
+      await page.keyboard.type('w'); await page.waitForSelector('[data-testid="nr-slim-ask"] textarea', { timeout: 8000 })
+    } },
   { id: 'explain', name: 'Explain follow-up field', surface: '[data-testid="nr-card"][data-kind="explain"]', field: cardField('explain'),
     open: async page => { if (!await select(page)) throw new Error('no selection bar'); await page.click('[data-testid="nr-selection-explain"]'); await answered(page, 'explain') } },
   { id: 'saved', name: 'A saved card reopened from its margin number (follow-up field)', surface: '[data-testid="nr-card"]', field: '[data-testid="nr-card"] textarea', layouts: ['margin', 'spread', 'tablet'],

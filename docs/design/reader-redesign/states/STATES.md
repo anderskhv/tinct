@@ -59,8 +59,8 @@ How each frame is compared:
 
 | `compare` | Frames |
 |---|---|
-| `pixel` | 95 |
-| `structural` | 247: F002, F005–F008, F013, F014, F017, F019–F024, F028, F029, F032–F038, F042, F044, F047–F049, F051, F054–F060, F062–F072, F077, F078, F082–F085, F088, F090, F091, F093–F095, F097, F098, F102, F103, F106–F108, F112, F115, F122, F123, F129, F130, F135, F137, F138, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F181, F183–F222, F224, F225, F228–F232, F235, F238–F243, F246, F248–F252, F255–F265, F267–F273, F275, F277–F282, F284–F290, F292–F296, F298–F301, F304, F305, F307–F310, F315–F321, F323–F329, F332–F345, F347–F349 |
+| `pixel` | 93 |
+| `structural` | 249: F002, F005–F008, F013, F014, F017, F019–F024, F028, F029, F032–F038, F042, F044, F047–F049, F051, F054–F072, F077, F078, F082–F085, F088, F090, F091, F093–F095, F097, F098, F102, F103, F106–F108, F112, F115, F122, F123, F129, F130, F135, F137, F138, F142–F147, F149, F151–F154, F156–F160, F162, F164–F181, F183–F222, F224, F225, F228–F232, F235, F238–F243, F246, F248–F252, F255–F265, F267–F273, F275, F277–F282, F284–F290, F292–F296, F298–F301, F304, F305, F307–F310, F315–F321, F323–F329, F332–F345, F347–F349 |
 | `manual` | 9: F001, F003, F074–F076, F100, F346, F350, F351 |
 
 The owner's sample (`owner_sample`): twelve frames per slice that the owner looks at on the committed contact sheet ([`../build/COMPARE.md`](../build/COMPARE.md) § 7).
@@ -171,7 +171,7 @@ Every key is defined in STATE-PAGE.md § 3. This table says which frames use it.
 | `followRequests` | 2: F159, F160 |
 | `freeMode` | 3: F327–F329 |
 | `guestAiActions` | 4: F275–F278 |
-| `header` | 17: F018, F022, F023, F214, F217, F221, F222, F229, F238–F242, F248, F262–F264 |
+| `header` | 18: F018, F022, F023, F067, F214, F217, F221, F222, F229, F238–F242, F248, F262–F264 |
 | `lastReadAt` | 3: F051–F053 |
 | `link` | 3: F054, F098, F101 |
 | `marks` | 95: F018, F021, F022, F025–F031, F034, F036, F050, F063, F064, F067, F069–F090, F094, F095, F097–F099, F102–F105, F108, F109, F111–F127, F132–F140, F252, F253, F255, F268, F275, F276, F296, F297, F301–F305, F316–F320, F332, F333 |
@@ -1239,6 +1239,7 @@ Caption on the board: First visit: one hint above the text
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
@@ -1368,6 +1369,12 @@ Caption on the board: Each chapter on its own sheet
 
 **Shows.** Margin reader at the end of chapter 1: last lines, a teal ⁂, "summary · next chapter →" in teal small caps, a short hairline, the quiet line "keep your place on every device · create a free account"; the sheet ends; 28 px of room; a new sheet begins with "CHAPTER 2.", "The Carpet-Bag.", "⁂ primer · summary" and an engraved initial I. No book title on chapter 2.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+
 **Code.**
 - app/src/lab/LabApp.tsx:1187 continuousReader, :1200 bookScroll, :8290 <BookScrollReader>
 - app/src/lab/sharedReader/BookScrollReader.tsx, sharedReader/bookScroll.css, sharedReader/continuousReader.css
@@ -1432,6 +1439,7 @@ Caption on the board: First visit: chapter 1 on the right page
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The first-visit hint at the top of the right page, above the book title, in `#6a6256` | The hint sits directly under the "⁂ primer · summary" line, centred on the page, in the pale AI grey of the hint, `--nr-hint` (`#8a8273`, as F017) | rule 5.3b |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
@@ -1677,6 +1685,7 @@ Caption on the board: First visit: the hint under the primer
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
@@ -1880,6 +1889,7 @@ Caption on the board: Spread foot: % of chapter
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The spread's top bar lit, with its edition menu, while the reader marks a passage or rests on the foot line | Every opening on the spread and in Compare lands with the top bar quiet (Anders, 16 Dec 2026, leather-book ruling 10: "start with the top menu faded out as it is when you flip a page"): "← Title · Chapter" at half strength, the edition menu, ▶, Aa and t hidden until the pointer comes to the top or a control has keyboard focus. Marking a passage does not light it. F067's fixture says so (`../states/fixture-changes.json`) | rule 6.8a |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 
 **Code.**
@@ -2106,6 +2116,12 @@ Caption on the board: Tablet upright: one tall page
 
 **Shows.** Tablet upright: full desktop header; one tall paper page with cloth edges, chapter 1 head with engraved initial, about 30 lines of justified text, folio 1, "0% of chapter" under the page. No margin column.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+
 **Code.**
 - app/src/lab/labDesktopLayout.ts:55-80 readerDeviceClass(), defaultDesktopReaderLayout() (iPad upright -> margin reader; iPad landscape -> two-page)
 - app/src/lab/labDesktopLayout.ts:101-102 marginReaderRoom() "tablet-portrait"
@@ -2159,6 +2175,7 @@ Caption on the board: Tablet upright: a card
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
@@ -2265,6 +2282,12 @@ Caption on the board: Tablet flat: the spread, scaled to the height
 Caption on the board: Narrow window: one page
 
 **Shows.** Narrow desktop window (1100x760): desktop header; one centred paper page with cloth edges showing chapter 1 (title, head, engraved initial, text, folio 1) and "0% of chapter" below. No second page, no margin column.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 
 **Code.**
 - app/src/lab/labChrome.ts:141-157 isLabPhoneSurface() (a desktop window is a phone surface only at innerWidth <= 430)
@@ -3343,6 +3366,7 @@ Caption on the board: Primer under the chapter head
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The page at full strength behind an open card | The rest of the spread fades to opacity .78 while a card is open | rule 5.6, MOTION M-15 |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
@@ -3416,6 +3440,7 @@ Caption on the board: Margin reader: primer in the margin
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
@@ -3487,6 +3512,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
@@ -3740,7 +3766,7 @@ Caption on the board: Summary in the margin
 <a id="f061"></a>
 ### F061 — end-phone
 
-[picture](../frames/05-chapter/F061-end-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: pixel · owner's sample
+[picture](../frames/05-chapter/F061-end-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: structural · owner's sample
 
 Caption on the board: Chapter end
 
@@ -3750,6 +3776,7 @@ Caption on the board: Chapter end
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Chapter 1's spread and phone pages broken where the rule under the chapter title still stood | With no rule under the title (rule 8.1, 16 Dec 2026) chapter 1's first page holds one more line, so later pages break one line later: F078's paragraph 3 starts on the left page's last line (its select step names the right page's fragment, `../states/fixture-changes.json`), F091's defined word stands a line higher (its card above it 5.5px taller), F296's marked sentence starts on the left page and ends on the right (a number beside each end; the note card opens beside the number on the left page), and F061's last phone page holds more lines (structural, `../build/COMPARE.md`) | rule 8.1 |
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Body text set ragged-right | Justified, as on every other phone page (F245 shows the same page justified) | rule 2.4 |
 
@@ -4073,6 +4100,7 @@ Caption on the board: One fixed list
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 | "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
@@ -4159,6 +4187,7 @@ Caption on the board: A saved highlight: Simplify and Remove
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The spread's top bar lit, with its edition menu, while the reader marks a passage or rests on the foot line | Every opening on the spread and in Compare lands with the top bar quiet (Anders, 16 Dec 2026, leather-book ruling 10: "start with the top menu faded out as it is when you flip a page"): "← Title · Chapter" at half strength, the edition menu, ▶, Aa and t hidden until the pointer comes to the top or a control has keyboard focus. Marking a passage does not light it. F067's fixture says so (`../states/fixture-changes.json`) | rule 6.8a |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 | "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
@@ -4233,7 +4262,7 @@ Caption on the board: A saved highlight: Simplify and Remove
 **Fixture.**
 
 ```json
-{"id": "F067", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m1\"]"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}], "marks": "moby-ch1-c", "pagination": {"chapterPercent": 14, "folio": 2}}}
+{"id": "F067", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m1\"]"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}], "marks": "moby-ch1-c", "pagination": {"chapterPercent": 14, "folio": 2}, "header": "quiet"}}
 ```
 
 <a id="f068"></a>
@@ -4389,6 +4418,7 @@ Caption on the board: Five colours
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The spread's top bar lit, with its edition menu, while the reader marks a passage or rests on the foot line | Every opening on the spread and in Compare lands with the top bar quiet (Anders, 16 Dec 2026, leather-book ruling 10: "start with the top menu faded out as it is when you flip a page"): "← Title · Chapter" at half strength, the edition menu, ▶, Aa and t hidden until the pointer comes to the top or a control has keyboard focus. Marking a passage does not light it. F067's fixture says so (`../states/fixture-changes.json`) | rule 6.8a |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 
 **Code.**
@@ -4463,6 +4493,7 @@ Caption on the board: Margin reader
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
@@ -4845,6 +4876,7 @@ Caption on the board: Writing a note
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Chapter 1's spread and phone pages broken where the rule under the chapter title still stood | With no rule under the title (rule 8.1, 16 Dec 2026) chapter 1's first page holds one more line, so later pages break one line later: F078's paragraph 3 starts on the left page's last line (its select step names the right page's fragment, `../states/fixture-changes.json`), F091's defined word stands a line higher (its card above it 5.5px taller), F296's marked sentence starts on the left page and ends on the right (a number beside each end; the note card opens beside the number on the left page), and F061's last phone page holds more lines (structural, `../build/COMPARE.md`) | rule 8.1 |
 | The note being written is drawn as a lit AI card: its number 5 in teal `#1f4a5c`, the passage on a grey wash with a teal underline | A note is saved as it is typed: number 5 in gold and the passage in the full soft-ochre stroke, as F077 draws a note that is open | rule 5.5, 5.5a, 11.3 |
 
 **Code.**
@@ -4903,7 +4935,7 @@ Caption on the board: Writing a note
 **Fixture.**
 
 ```json
-{"id": "F078", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"chapterPercent": 14, "folio": 2}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"3\"]", "from": 504, "to": 534}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-note\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "Needles point north; we point at water"}], "open": {"card": "note"}}}
+{"id": "F078", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"chapterPercent": 14, "folio": 2}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"3\"]", "from": 504, "to": 534, "index": 1}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-note\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "Needles point north; we point at water"}], "open": {"card": "note"}}}
 ```
 - A note being written: the steps select "magnetic virtue of the needles", choose the note icon in the bar and type the note into the card's field. Production saves a note as it is typed, so the passage carries its number, 5, in gold, and the two marks after it print 6 and 7 (rule 5.5a).
 - The other marks are the set `moby-ch1-b` without its card on the same passage.
@@ -5675,6 +5707,7 @@ Caption on the board: The sense that fits first
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Chapter 1's spread and phone pages broken where the rule under the chapter title still stood | With no rule under the title (rule 8.1, 16 Dec 2026) chapter 1's first page holds one more line, so later pages break one line later: F078's paragraph 3 starts on the left page's last line (its select step names the right page's fragment, `../states/fixture-changes.json`), F091's defined word stands a line higher (its card above it 5.5px taller), F296's marked sentence starts on the left page and ends on the right (a number beside each end; the note card opens beside the number on the left page), and F061's last phone page holds more lines (structural, `../build/COMPARE.md`) | rule 8.1 |
 | A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 | The Define card with no label row: the word is its first line and only × stands at its head (the phone has neither a label nor a ×). A click on a word on the desktop opens production's dark brown popover with "•••" and × instead of this card | Owner ruling 16 Dec 2026 (Anders, on his screenshot of "salvation": "the word cards should be designed more like the explain cards. They have the right content though."): the Define card is the Explain card's shell: a small grey "Define" label at the top left, × at the right (none on the phone's sheet), the word as the heading in the book face, then its numbered senses in Explain's body type, in every theme. A click on a word in the new reader opens this card, never the dark popover. The cards' boxes, drawn without the label row, are unchanged: the label stands in the row the × already had | rule 11.8, 7.5a, check-new-reader-word-card.mjs |
@@ -9730,6 +9763,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Reading now in 77px rows (phone 94px) under a "READING NOW" label, as tall as its books | Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, "Reading now" | rule 9.2d |
 
 **Code.**
@@ -9785,6 +9819,7 @@ Caption on the board: Several books
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Reading now in 77px rows (phone 94px) under a "READING NOW" label, as tall as its books | Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, "Reading now" | rule 9.2d |
 | The open book's row reads "Chapter 4 — The Counterpane" while the page behind is chapter 1 | The row prints the open book's place: "Chapter 1 — Loomings" | `../spec/INTERACTION.md` R-063 |
 
@@ -9850,6 +9885,7 @@ Caption on the board: Offline
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Reading now in 77px rows (phone 94px) under a "READING NOW" label, as tall as its books | Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, "Reading now" | rule 9.2d |
 | The open book's row reads "Chapter 4 — The Counterpane" while the page behind is chapter 1 | The row prints the open book's place: "Chapter 1 — Loomings" | `../spec/INTERACTION.md` R-063 |
 
@@ -9907,7 +9943,7 @@ Caption on the board: Offline
 <a id="f146"></a>
 ### F146 — f-appearance-mr
 
-[picture](../frames/08-panels/F146-f-appearance-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F146-f-appearance-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Appearance
 
@@ -9917,6 +9953,8 @@ Caption on the board: Appearance
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Aa → Layout rows "Two-page" ("Turn through two facing pages.") and "Margin" ("Flowing text with room for passage cards."); the theme "Book" | In the new reader the layouts are **Book** ("Turn the pages of the book.") and **Scroll** ("One long page, with room for passage cards beside it."), and the theme is **Paper** (Anders, 16 Dec 2026, leather book: Two-page → Book, Margin → Scroll, theme Book → Paper). The Scroll hint takes two lines in the desktop sheet, so the rows under it stand 12.8px lower and the sheet is 12.8px taller. The old reader keeps its names | rule 4.1 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -9995,6 +10033,7 @@ Caption on the board: Spread
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Aa → Layout rows "Two-page" ("Turn through two facing pages.") and "Margin" ("Flowing text with room for passage cards."); the theme "Book" | In the new reader the layouts are **Book** ("Turn the pages of the book.") and **Scroll** ("One long page, with room for passage cards beside it."), and the theme is **Paper** (Anders, 16 Dec 2026, leather book: Two-page → Book, Margin → Scroll, theme Book → Paper). The Scroll hint takes two lines in the desktop sheet, so the rows under it stand 12.8px lower and the sheet is 12.8px taller. The old reader keeps its names | rule 4.1 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -10074,6 +10113,7 @@ Caption on the board: Advanced
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -10209,6 +10249,7 @@ Caption on the board: Font, with ← back
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -10342,6 +10383,8 @@ Caption on the board: Appearance
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Aa → Layout rows "Two-page" ("Turn through two facing pages.") and "Margin" ("Flowing text with room for passage cards."); the theme "Book" | In the new reader the layouts are **Book** ("Turn the pages of the book.") and **Scroll** ("One long page, with room for passage cards beside it."), and the theme is **Paper** (Anders, 16 Dec 2026, leather book: Two-page → Book, Margin → Scroll, theme Book → Paper). The Scroll hint takes two lines in the desktop sheet, so the rows under it stand 12.8px lower and the sheet is 12.8px taller. The old reader keeps its names | rule 4.1 |
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
@@ -10409,6 +10452,7 @@ Caption on the board: Advanced
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
@@ -10472,6 +10516,7 @@ Caption on the board: Font
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
@@ -10534,6 +10579,7 @@ Caption on the board: From the t
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line "Resets 1 January" | Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row "55% ›", a button to Profile | rule 7.6, 12.4 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
@@ -10669,6 +10715,7 @@ Caption on the board: Phone: flows from the lit top bar
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line "Resets 1 January" | Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row "55% ›", a button to Profile | rule 7.6, 12.4 |
 
 **Code.**
@@ -10940,6 +10987,7 @@ Caption on the board: Reading angle last
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Book settings row "Main version" | Owner ruling 9 Dec 2026 (owner round 1): "Edition" | R-158 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
@@ -11075,6 +11123,7 @@ Caption on the board: Main version
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -11198,6 +11247,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Book settings row "Main version" | Owner ruling 9 Dec 2026 (owner round 1): "Edition" | R-158 |
 
 **Code.**
@@ -11256,6 +11306,12 @@ Caption on the board: Phone
 Caption on the board: Main version, phone
 
 **Shows.** Phone bottom card "← Main version ×" with the two editions and their difficulty dots; the original is checked.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:265-275 picker (mainEdition / compareEdition / audioEdition), :540-562 edition options, difficulty, "AI-generated", modern offer (lab-v2-modern-offer)
@@ -11617,6 +11673,7 @@ Caption on the board: This book: reading angle
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -11748,6 +11805,7 @@ Caption on the board: General
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -11909,6 +11967,12 @@ Caption on the board: Phone, this book
 
 **Shows.** Phone bottom card "← AI settings ×", tab "This book": the scope line, READING ANGLE, hint and field with mic.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+
 **Code.**
 - app/src/lab/LabAiSettings.tsx:26-40 AI_SETTINGS_COPY, :93-135 General (Length grid, instructions, per action), :212 reading angle field
 - app/src/lab/labAiPrefs.ts
@@ -11964,6 +12028,12 @@ Caption on the board: Phone, this book
 Caption on the board: Phone, general
 
 **Shows.** Phone: AI settings (General) as a tall bottom card: LENGTH grid, "Reset to defaults", YOUR INSTRUCTIONS with "Upload .md", hint, text area, the per-action line.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 
 **Code.**
 - app/src/lab/LabAiSettings.tsx:26-40 AI_SETTINGS_COPY, :93-135 General (Length grid, instructions, per action), :212 reading angle field
@@ -12121,6 +12191,7 @@ Caption on the board: Chat in the margin
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 | The line "4 earlier messages" above two exchanges | No line. Production folds earlier messages only beyond 40 (`LAB_ASK_WINDOW`, `app/src/lab/LabAskPane.tsx:70`), and that stands; the canned chat holds the two exchanges the picture shows (`chat/moby-earlier-2-turns.json`). The thread starts with the divider "chapter 3 — the spouter-inn", 28px higher than drawn. Declare the thread, x 1020 to 1420, y 116 to 472, as an accepted region | `../spec/INTERACTION.md` § 22, "Chat: one thread per book" (production kept) |
 
@@ -12192,6 +12263,7 @@ Caption on the board: A conversation
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -12258,6 +12330,7 @@ Caption on the board: Talk
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
@@ -12321,6 +12394,12 @@ Caption on the board: Talk
 Caption on the board: Chapter 1: you are here
 
 **Shows.** Margin reader, top of chapter 1: a catch-me-up card in the notes column: "⁂ catch me up ×", one entry "you are here · Chapter 1 — Loomings, at the start", "Ask a follow-up".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 
 **Code.**
 - app/src/lab/LabCatchUpSheet.tsx:204-266 (lab-catch-up, -body, -entry, -fold, -here, -chat, -talk, -close)
@@ -12786,6 +12865,7 @@ Caption on the board: Chat
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
 **Code.**
@@ -12843,6 +12923,7 @@ Caption on the board: A conversation
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
 | The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
@@ -12907,6 +12988,7 @@ Caption on the board: Talk
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
@@ -12971,6 +13053,7 @@ Caption on the board: Catch me up
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
@@ -13315,6 +13398,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
 | The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
@@ -13801,6 +13885,7 @@ Caption on the board: Talk moves the book, with undo
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
@@ -13877,6 +13962,7 @@ Caption on the board: Connecting
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
@@ -13942,6 +14028,7 @@ Caption on the board: Thinking
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
@@ -14005,6 +14092,7 @@ Caption on the board: Speaking
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
@@ -14068,6 +14156,7 @@ Caption on the board: Microphone off
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
@@ -14132,6 +14221,7 @@ Caption on the board: Minimised
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
@@ -14365,6 +14455,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
 **Code.**
@@ -17257,6 +17348,7 @@ Caption on the board: Chat busy, phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
 | The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
@@ -17475,6 +17567,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | Talk heading "Connection lost" | Production's "Disconnected" | rule 12.1 |
 
@@ -17545,6 +17638,7 @@ Caption on the board: Phone, microphone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
@@ -18064,6 +18158,7 @@ Caption on the board: Chat
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
 **Code.**
@@ -18762,6 +18857,7 @@ Caption on the board: Talk, phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
@@ -18828,6 +18924,7 @@ Caption on the board: Running low
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | "AI use" row with no padding | Padding 6px 0, as in the t menu | rule 2.3 |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
@@ -19176,6 +19273,7 @@ Caption on the board: Phone, chat
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
 | The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
@@ -19247,6 +19345,7 @@ Caption on the board: John 3
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Other books drawn with older cloth colours | The cloth table wins | rule 2.7 |
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
 | The left page blank; the chapter opens on the right page | A chapter after the first opens on a right-hand page only when the reader reads on through a chapter that ends on the left-hand page facing it. The fixture opens the chapter directly, so it opens on the left-hand page of the spread and runs on to the right-hand page. No page is blank. The frame is compared `structural` | rule 5.3 |
@@ -19385,6 +19484,7 @@ Caption on the board: Psalm 23 as poetry
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Other books drawn with older cloth colours | The cloth table wins | rule 2.7 |
 | The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
 
@@ -19489,7 +19589,7 @@ Caption on the board: Malachi ends; Matthew begins
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Half-title line "⁂ primer for the book" | "⁂ primer · summary", the ordinary line. It opens the primer and the summary of chapter 1 of the biblical book; production has no primer and no summary for a single biblical book | rule 8.2 |
+| Half-title line "⁂ primer for the book" | "⁂ primer · summary", the ordinary line. It opens the whole biblical book's primer and summary (scope `book:<name>`, cards labelled "Colossians · Primer" / "Colossians · Summary"). Amended 16 Dec 2026: Anders approved a book-level Primer and Summary for each book of the Bible ("1 yes"; the bug: "pressing Primer on the title page of Colossians opened chapter 1's Primer"); before it, the links opened chapter 1's. check-new-reader-title-primer.mjs's request expectation changed with it | rule 8.2 |
 | Other books drawn with older cloth colours | The cloth table wins | rule 2.7 |
 
 **Code.**
@@ -19630,6 +19730,7 @@ Caption on the board: Psalm 23, phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
@@ -19775,6 +19876,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Tobit's half-title at the top of the phone's first page of the book, above chapter 1's head | On the phone a biblical book's title page is a page of its own before its chapter 1 (Anders, 16 Dec 2026, leather book step 3: "the title block and chapter 1's drop cap never share a page"); chapter 1's page starts with its own head | rule 8.2 |
 | The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title) | The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294), Tobit's half-title on the spread's left-hand page (N-58). F293 and F294 are compared `structural`, as F177 is: the page differs over most of the picture | `../states/STATES.md` (the fixture) |
 | Rows "World English Bible, Catholic" and "King James Version" | Production's edition labels: "World English Bible, Catholic Edition", "King James Version (1611)" | `../README.md` § 4 (production stands) |
 
@@ -19916,6 +20018,12 @@ Caption on the board: The edition control
 Caption on the board: Same paragraph; the note says where it was made
 
 **Shows.** Two-page spread in Modern English at the same paragraph (header "· modern english · ai ∨"): the sentence "Nothing will satisfy them but the very outermost edge of the land" is highlighted; its note card is open ("1 your note", – and bin): "Everyone heads for the edge of the land.", under it in small italic grey "made in the original · 1851", then B I • and "⁂ ask"; foot "14% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Chapter 1's spread and phone pages broken where the rule under the chapter title still stood | With no rule under the title (rule 8.1, 16 Dec 2026) chapter 1's first page holds one more line, so later pages break one line later: F078's paragraph 3 starts on the left page's last line (its select step names the right page's fragment, `../states/fixture-changes.json`), F091's defined word stands a line higher (its card above it 5.5px taller), F296's marked sentence starts on the left page and ends on the right (a number beside each end; the note card opens beside the number on the left page), and F061's last phone page holds more lines (structural, `../build/COMPARE.md`) | rule 8.1 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:265-275 picker (mainEdition / compareEdition / audioEdition), :540-562 edition options, difficulty, "AI-generated", modern offer (lab-v2-modern-offer)
@@ -20639,6 +20747,7 @@ Caption on the board: Smallest text
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
@@ -21449,6 +21558,12 @@ Caption on the board: Dark
 
 **Shows.** Phone in the Dark theme at the top of chapter 1: charcoal page, grey text, chapter head, "⁂ primer · summary" in grey, the engraved initial C in outline on charcoal; foot "page 1 of 20 · 0% of chapter".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+
 **Code.**
 - app/src/lab/labPrefs.ts:88 LabTheme = "system" | "light" | "white" | "dark" | "book"; :96 labStoredTheme(); :238 default theme
 - app/src/lab/LabApp.tsx:2439-2456 (writes `data-theme` on <html>), :7801-7810 (reader root classes and `data-theme={resolvedTheme}`)
@@ -21498,6 +21613,12 @@ Caption on the board: Dark
 Caption on the board: e-ink
 
 **Shows.** Phone in e-ink mode at the top of chapter 1: white page, black text, the tapered rule as a plain 1 px line, initial C in solid black; foot "page 1 of 20 · 0% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 
 **Code.**
 - app/src/lab/labPrefs.ts:88 LabTheme = "system" | "light" | "white" | "dark" | "book"; :96 labStoredTheme(); :238 default theme
@@ -21621,6 +21742,7 @@ Caption on the board: Chapter opening
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
 | "¶n" at the gutter edge of each page at each paragraph's first line; one folio, centred under the gutter | Owner ruling 11 Dec 2026: no paragraph numbers; the same folio at the foot of each page, centred on it, as the spread's folios | rule 16.1 |
 
@@ -21753,6 +21875,7 @@ Caption on the board: Not available for two versions
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Aa → Layout rows "Two-page" ("Turn through two facing pages.") and "Margin" ("Flowing text with room for passage cards."); the theme "Book" | In the new reader the layouts are **Book** ("Turn the pages of the book.") and **Scroll** ("One long page, with room for passage cards beside it."), and the theme is **Paper** (Anders, 16 Dec 2026, leather book: Two-page → Book, Margin → Scroll, theme Book → Paper). The Scroll hint takes two lines in the desktop sheet, so the rows under it stand 12.8px lower and the sheet is 12.8px taller. The old reader keeps its names | rule 4.1 |
 | Aa → Layout rows in the order Margin, Two-page, Compare | Two-page first, then Margin, then Compare, on the desktop (owner ruling, Anders, 10 Dec 2026: "also put two page spread as the first option when Aa is opened on desktop"). F146 and F147 are redrawn in those rows from the built reader | rule 4.1 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | Compare greyed for the two versions, with "Compare isn’t available for these two versions: their paragraphs don’t line up." at the foot | No greyed row and no reason line: since the owner's ruling of 9 Dec 2026 (owner round 1, item 11) Compare never offers a pair whose paragraphs do not line up, and a stored one falls back to None. Compare is offered for the book's partner (Q-S7-43) | rule 15.6 |
@@ -21841,6 +21964,7 @@ Caption on the board: Original · Modern
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Free mode header still shows "· original · 1851 ∨" | No edition part in free mode; the switch "original · modern · both" names the edition. The header string that remains is centred as a whole, like every header string | `../states/NEW-BEHAVIOUR.md` N-66 (designer default) |
 | The first-visit hint in the notes column, on two lines | One line near the top of the sheet, as F017 | rule 6.10 |
 
@@ -21976,6 +22100,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Phone foot "1 / 15" in free mode | "page 1 of 15 · 0% of chapter", at the right of the "ORIGINAL · MODERN" band | rule 7.3 |
 
@@ -22163,6 +22288,12 @@ Caption on the board: A scan: its pages only
 Caption on the board: As a Tinct book
 
 **Shows.** An uploaded PDF read as a Tinct book in the margin reader: header "Symposium · The Gathering ∨" with ▶, Aa, t; the sheet has "SYMPOSIUM", "CHAPTER 1.", "The Gathering.", the small-caps line "FROM YOUR PDF · PLATO, SYMPOSIUM", an engraved initial C and the text with two underlined passages; in the margin a collapsed explain note (1) and the reader's note (2, gold) "So the whole book is a report of a report."
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 
 **Code.**
 - app/src/lab/userBook/UserBookReader.tsx (own-book reader shell; :415-420 conversion errors)
@@ -22562,6 +22693,7 @@ Caption on the board: Numbered only
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Edition part without the middle dot: "original 1813", "butler 1900", "original 1674" | One format, style · year: "original · 1813", "butler · 1900", "original · 1674" | rule 9.1, 15.6a |
 
 **Code.**
@@ -22628,6 +22760,7 @@ Caption on the board: A long name set whole
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The left page blank; the chapter opens on the right page | A chapter after the first opens on a right-hand page only when the reader reads on through a chapter that ends on the left-hand page facing it. The fixture opens the chapter directly, so it opens on the left-hand page of the spread and runs on to the right-hand page. No page is blank. The frame is compared `structural` | rule 5.3 |
 | Edition part without the middle dot: "original 1813", "butler 1900", "original 1674" | One format, style · year: "original · 1813", "butler · 1900", "original · 1674" | rule 9.1, 15.6a |
 | Header and pill "Book 17 — Telemachus and his mother meet…"; F340 sets the argument in five lines | "Book 17" alone (phone pill "Book 17 ∨"); the argument shows two lines, then "…", and opens on a click | rule 16.3 |
@@ -22694,6 +22827,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Header and pill "Book 17 — Telemachus and his mother meet…"; F340 sets the argument in five lines | "Book 17" alone (phone pill "Book 17 ∨"); the argument shows two lines, then "…", and opens on a click | rule 16.3 |
 
@@ -22754,6 +22888,7 @@ Caption on the board: A long book title on two lines
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
 | Phone pill "A Case of Id… ∨" with no number | "3 · A Case of Identity ∨", the book's short title cut first: "Sherlock Ho… · 3 · A Case of Identity ∨" (owner ruling, Anders, 11 Dec 2026: the chapter leads) | rule 7.1 |
@@ -22816,6 +22951,7 @@ Caption on the board: A part title faces its chapter
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Other books drawn with older cloth colours | The cloth table wins | rule 2.7 |
 | Edition part "· original · 1851 ∨" on Hamlet (F177); "· original ∨" on The Brothers Karamazov (F342) and on every small header of the two boards (F350, F351) | Style · year from the registry label (`app/src/data/bookRegistry.ts`). Hamlet: "original" (the label "Original Text" has no year). The Brothers Karamazov: "garnett · 1912". On the boards: Moby-Dick "original · 1851", Frankenstein "original · 1831", Pride and Prejudice "original · 1813", The Odyssey "butler · 1900", Crime and Punishment "garnett · 1914", The Bible "Berean Standard" | rule 15.6a, 9.1 |
 
@@ -22883,6 +23019,7 @@ Caption on the board: Verse keeps its lines
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Other books drawn with older cloth colours | The cloth table wins | rule 2.7 |
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
 | Edition part without the middle dot: "original 1813", "butler 1900", "original 1674" | One format, style · year: "original · 1813", "butler · 1900", "original · 1674" | rule 9.1, 15.6a |
@@ -22975,6 +23112,7 @@ Caption on the board: A play: no initial
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
@@ -23044,6 +23182,7 @@ Caption on the board: A letter: address and date first
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
 | Phone foot "1 / 8 of letter · 0%" | "page 1 of 8 · 0% of letter" | rule 7.3 |
@@ -23168,6 +23307,7 @@ Caption on the board: Chapter 1
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
 
 **Code.**
@@ -23230,6 +23370,7 @@ Caption on the board: Chapter 2
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
 | The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
 
@@ -23295,6 +23436,7 @@ Caption on the board: Chapter 3
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
 | The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
 

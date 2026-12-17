@@ -10,6 +10,7 @@
  * below the top of the passage's first line box.
  */
 import { useLayoutEffect, useState } from 'react'
+import { startNoteDrag, type NoteDropLine } from './noteDrag'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 
@@ -76,9 +77,11 @@ export interface NrMarginNumbersProps {
   /** Several numbers in one place (the stack): the chooser lists them (rule 5.5a, F082). Without it the one clicked opens. */
   onChoose?: (ids: string[]) => void
   openId?: string | null
+  /** Your note's number dragged and let go over another line of the text (noteDrag); a stack is not dragged. */
+  onMove?: (id: string, line: NoteDropLine) => void
 }
 
-export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, onChoose, openId }: NrMarginNumbersProps) {
+export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, onChoose, openId, onMove }: NrMarginNumbersProps) {
   const t = useReaderText()
   const [placed, setPlaced] = useState<Placed[]>([])
   const [host, setHost] = useState<HTMLElement | null>(null)
@@ -128,6 +131,7 @@ export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, onCho
           data-audit={index > 0 ? 'over-ok' : undefined}
           aria-label={`${t(item.kind === 'note' ? 'nr.note.label' as ReaderCopyKey : 'card.note')} ${item.number}`}
           style={{ left: item.left, top: item.top, zIndex: index + 1, pointerEvents: index > 0 ? 'none' : undefined }}
+          onPointerDown={onMove && item.kind === 'note' && group.length === 1 ? event => startNoteDrag(event.nativeEvent, { chapterNumber, onDrop: line => onMove(item.id, line) }) : undefined}
           onClick={() => { if (group.length > 1 && onChoose) onChoose([...group].sort((x, y) => x.number - y.number).map(entry => entry.id)); else onOpen(item.id, item.part) }}>
           {item.number}
         </button>

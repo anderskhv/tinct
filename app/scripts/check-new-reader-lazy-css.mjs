@@ -11,6 +11,9 @@
  *     element in it: nothing is ever drawn unstyled;
  *   - the delay really held the chunks back (the surfaces appear only after it);
  *   - the reader page links no lazy CSS before ready (app.html's stylesheets are the eager ones only).
+ * Release 2 (16 Dec 2026) moved three more surfaces' rules out of the eager CSS, each checked the same way: type-to-ask's
+ * slim field and a note card's drag handle (cursor) with marking; the phone's own title page for a biblical book
+ * (NrHalfTitlePage) with editions/later, held back 3 s on the phone at Colossians 1 and turned back to at once.
  * Built dist, every /api/ stubbed (no AI calls), service workers blocked. Desktop, margin reader.
  *   cd app && npm run build && node scripts/check-new-reader-lazy-css.mjs
  */
@@ -29,12 +32,15 @@ const ok = (label, pass, detail) => { if (!pass) failed++; console.log(`${pass ?
 
 // A string each lazy chunk carries in its JS and in its CSS, and nothing loaded before ready does.
 const MARKERS = { marking: 'nr-sel-ast', ai: 'nr-card-grab' }
+const LATER_MARKER = 'nr-half-page'
 const SURFACES = {
   bar: '[data-testid="nr-selection-bar"]',
   note: '[data-testid="nr-card"][data-kind="note"]',
   explain: '[data-testid="nr-card"][data-kind="explain"]',
+  slim: '[data-testid="nr-slim-ask"]',
+  half: '[data-testid="nr-half-page"]',
 }
-const PROPS = ['background-color', 'border-top-left-radius', 'border-bottom-right-radius', 'font-family', 'font-size', 'padding-top', 'padding-left', 'padding-bottom', 'padding-right', 'color', 'display', 'margin-left', 'margin-top']
+const PROPS = ['background-color', 'border-top-left-radius', 'border-bottom-right-radius', 'font-family', 'font-size', 'padding-top', 'padding-left', 'padding-bottom', 'padding-right', 'color', 'display', 'margin-left', 'margin-top', 'cursor', 'height', 'z-index', 'justify-content', 'border-top-color']
 
 // app.html links only eager stylesheets.
 {
@@ -111,15 +117,69 @@ async function run(browser, delayed) {
   await page.click('[data-testid="nr-selection-explain"]')
   await page.waitForSelector(SURFACES.explain, { timeout: 30000 })
   await page.waitForTimeout(300)
+  // Type-to-ask's slim field (M): the bar, then a letter.
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300)
+  await page.mouse.click(5, 300); await page.waitForTimeout(300)
+  await select()
+  await page.waitForSelector(SURFACES.bar, { timeout: 30000 })
+  await page.keyboard.type('w')
+  await page.waitForSelector(SURFACES.slim, { timeout: 30000 })
+  await page.waitForTimeout(300)
   const first = await page.evaluate(() => window.__firstStyle)
   await context.close()
   return { first, held, errors, readyAfter }
+}
+
+const EDITION = 'bsb-en'
+const bibleManifest = JSON.parse(fs.readFileSync(path.join(DIST, 'data', 'editions-chapters', `bible-${EDITION}`, 'manifest.json'), 'utf8'))
+const COLOSSIANS_1 = bibleManifest.chapters.find(chapter => chapter.title === 'Colossians 1')?.number
+/** The phone at Colossians 1's start: turned back from at once, its own title page shows when editions/later is in. */
+async function runHalf(browser, delayed) {
+  const context = await readerContext(browser, origin, { phone: true, init: { handoff: handoffAt('bible', COLOSSIANS_1, 0, 0, EDITION) } })
+  const held = []
+  if (delayed) {
+    await context.route(/\/assets\/[^?]+\.(js|css)(\?|$)/, async route => {
+      const response = await route.fetch()
+      const body = await response.text()
+      if (body.includes(LATER_MARKER)) { held.push({ url: route.request().url().replace(origin, ''), at: Date.now() }); await new Promise(resolve => setTimeout(resolve, DELAY)) }
+      await route.fulfill({ response, body })
+    })
+  }
+  await context.addInitScript(watchSurfaces, { SURFACES: { half: SURFACES.half }, PROPS })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto(`${origin}/reader?layout=phone&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+  await readerReady(page)
+  // Turn back as soon as the title page can be turned to (the page waits for its module), then once more if needed.
+  const shown = async () => page.locator(SURFACES.half).count()
+  // The turn is pressed only while the title page is not up, checked and pressed in one step in the page, so a press
+  // never lands on the title page itself (its own back turn goes on to the chapter before).
+  const turnBackUnlessShown = () => page.evaluate(selector => {
+    if (document.querySelector(selector)) return
+    for (const type of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(type, { key: 'ArrowLeft', code: 'ArrowLeft', bubbles: true, cancelable: true }))
+  }, SURFACES.half)
+  for (let i = 0; i < 60 && !await shown(); i++) {
+    if (i % 8 === 0) await turnBackUnlessShown()
+    await page.waitForTimeout(250)
+  }
+  const chapter = await page.evaluate(() => document.querySelector('[data-testid="nr-chapter-head"]')?.getAttribute('data-chapter') ?? document.querySelector('.lab')?.getAttribute('data-chapter'))
+  await page.waitForTimeout(300)
+  const first = await page.evaluate(() => window.__firstStyle)
+  await context.close()
+  return { first, held, errors, chapter }
 }
 
 const browser = await chromium.launch({ headless: true })
 try {
   const plain = await run(browser, false)
   const slow = await run(browser, true)
+  const halfPlain = await runHalf(browser, false)
+  const halfSlow = await runHalf(browser, true)
+  plain.first.half = halfPlain.first.half; slow.first.half = halfSlow.first.half
+  plain.errors.push(...halfPlain.errors); slow.errors.push(...halfSlow.errors)
+  ok('the delay held back editions/later (JS and CSS)', halfSlow.held.length >= 2, halfSlow.held)
+  ok('the phone stayed at Colossians 1 while the title page waited for its module (no turn past it)', halfSlow.chapter === String(COLOSSIANS_1), { chapter: halfSlow.chapter, want: COLOSSIANS_1 })
   ok('the delay held back both lazy chunks (JS and CSS)', ['marking', 'ai'].every(chunk => slow.held.filter(h => h.chunk === chunk).length >= 2), slow.held)
   for (const name of Object.keys(SURFACES)) {
     const a = plain.first[name], b = slow.first[name]

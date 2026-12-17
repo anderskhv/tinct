@@ -468,7 +468,10 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
   // Running heads stand only in Compare since 16 Dec 2026 (owner: "we should actually cut these top headers, except for
   // compare mode"; DESIGN-RULES 5.1): the base build's are taken away too, outside Compare, so glyphs are compared alike.
   const noHeads = `html[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="compare"]) .nr-running-head { display: none !important; }`
-  const beforeCss = `${declared ? `html[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-fullscreen="true"]):not([data-nr-front="tail"]) { ${declared} }` : ''}\n${noHeads}`
+  // Leather book step 3 (Anders, 16 Dec 2026: "remove the rule under the chapter title, everywhere"): the base build's
+  // rule goes too, so the lines under a chapter head stand where this build sets them.
+  const noRule = `html[data-new-reader="1"] .nr-head-rule { display: none !important; }`
+  const beforeCss = `${declared ? `html[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-fullscreen="true"]):not([data-nr-front="tail"]) { ${declared} }` : ''}\n${noHeads}\n${noRule}`
   console.log(`  the base build is shot with this build's book geometry: ${declared || '(none read)'}`)
   for (const size of SIZES) {
     for (const layout of DESKTOP) {
@@ -478,6 +481,9 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         let masks = [], tabs = []
         for (const [side, base] of [['before', BEFORE], ['after', AFTER]]) {
           const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: side === 'before' ? beforeCss : '' })
+          // Leather step 3 (ruling 10): an opening lands with the top bar quiet; the pointer at the top lights it, so both
+          // builds are shot with the bar lit, as the base build lands.
+          await page.mouse.move(2, 2); await page.waitForTimeout(400)
           files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))
           masks = masks.concat(await bookRects(page))
           tabs = tabs.concat(await buttonRects(page))
@@ -503,12 +509,18 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
     }
   }
   for (const hand of HANDHELD) {
+    // An iPad held upright reads the phone reader since 16 Dec 2026 (Anders, leather-book ruling 6), where the base build
+    // reads the margin reader: there is no like-for-like picture to diff. Its layout is gated by
+    // check-new-reader-default-layouts.mjs and check-new-reader-touch.mjs.
+    if (hand.layout === 'tablet-upright') { console.log('  tablet-upright: not diffed (the phone reader since 16 Dec 2026; the base build reads the margin reader)'); continue }
     for (const theme of THEMES) {
       const name = `${hand.layout}-${theme.name}`
       const files = {}
       for (const [side, base] of [['before', BEFORE], ['after', AFTER]]) {
         // The tablet held flat shows the spread: its running heads go as the desktop's do (16 Dec 2026).
-        const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' ? noHeads : '' })
+        const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' ? `${noHeads}\n${noRule}` : '' })
+        // The tablet held flat lands with its bar quiet, as the desktop spread (leather step 3): both shot lit.
+        if (hand.layout === 'tablet-flat') { await page.mouse.move(2, 2); await page.waitForTimeout(400) }
         files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))
         await context.close()
       }

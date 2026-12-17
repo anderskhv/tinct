@@ -170,14 +170,15 @@ for (const [view, theme] of [['desk', 'light'], ['desk', 'dark'], ['phone', 'lig
       // The front matter lies over the reader (chapter 1 is laid out under it), so "on screen" is what stands at the page's middle.
       const front = () => page.evaluate(() => !!document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.nr-front.is-page'))
       check(`${name}: lands on the title page with its edition pills, not on chapter 1 (owner ruling 10 Dec 2026)`, await visible(page, '[data-testid="nr-title-page"]') && await front())
-      // Paging forward goes through the front matter (the author, Structure, People & ideas, the introduction) into chapter 1.
+      // Paging forward goes from the title page straight into chapter 1: the front-matter pages are gone on every surface
+      // (Anders, 16 Dec 2026, leather book step 3; Introduction and Structure are the whole-book Primer, People the Character gallery).
       let turns = 0
       while (turns < 40 && await front()) {
         await page.touchscreen.tap(360, 422)
         await page.waitForTimeout(450)
         turns++
       }
-      check(`${name}: paging forward from the title page reaches chapter 1 through the front matter (${turns} turns)`, turns > 1 && !(await front()) && await visible(page, '[data-testid="nr-chapter-head"]'))
+      check(`${name}: paging forward from the title page reaches chapter 1 in one turn, no front matter (leather step 3; ${turns} turns)`, turns === 1 && !(await front()) && await visible(page, '[data-testid="nr-chapter-head"]'))
     }
     check(`${name}: no top bar on the landing`, !(await visible(page, '[data-testid="nr-header"]')))
     check(`${name}: no place written while the opening was up`, placeDuring === null && (await placeOf(page)) === null, JSON.stringify(await placeOf(page)))
@@ -240,8 +241,10 @@ for (const [view, theme] of [['margin', 'light'], ['margin', 'dark'], ['compare'
     })
     fs.writeFileSync(path.join(OUT, `${view}-${theme}-landed.png`), await page.screenshot())
     check(`${name}: lands in the reader's own layout (${view}), no two-page spread at any moment`, state.layout === view && state.spreadSeen === false, JSON.stringify(state))
-    check(`${name}: the title page's sheet, the next page's under it (owner ruling 10 Dec 2026)`, state.title && state.next && state.sheets.length === 2
-      && state.sheets[0].kind === 'title' && state.sheets[1].kind === 'next' && state.sheets[1].y >= state.sheets[0].y + state.sheets[0].h && Math.abs(state.sheets[1].x - state.sheets[0].x) < 1, JSON.stringify(state.sheets))
+    // Leather book step 3 (Anders, 16 Dec 2026): the front-matter pages are gone on every surface, so the title page's sheet
+    // stands alone (owner ruling 10 Dec 2026 had the next front-matter page under it); chapter 1 follows in the reader.
+    check(`${name}: the title page's sheet alone, no front-matter page under it (leather step 3)`, state.title && !state.next && state.sheets.length === 1
+      && state.sheets[0].kind === 'title' && Math.abs(state.sheets[0].x - 104) <= 1, JSON.stringify(state.sheets))
     check(`${name}: the reader's bar stands above the front matter`, await visible(page, '[data-testid="nr-header"]'))
     // Owner ruling 10 Dec 2026: on the front matter the bar names the section the reader is in.
     const barChapter = await page.evaluate(() => document.querySelector('[data-testid="nr-header-chapter"]')?.textContent?.trim() ?? null)

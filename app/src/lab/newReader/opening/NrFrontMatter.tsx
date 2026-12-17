@@ -43,6 +43,13 @@ export interface NrFrontEdition {
  */
 export const SHOW_AUTHOR_BLOCK = false
 
+/**
+ * The front-matter pages (the introduction, the structure, the people) go on every surface (Anders, 16 Dec 2026,
+ * leather book): the title page leads straight to chapter 1. The introduction and the structure are the whole-book
+ * Primer, the people the Character gallery, both opened from the whole-book line. Set to true to bring the pages back.
+ */
+export const SHOW_INTRO_PAGES = false
+
 interface IntroData {
   author?: { name?: string; years?: string; occupation?: string; biography?: string }
 }
@@ -99,6 +106,8 @@ function splitRow(title: string): { range: string; name: string | null } {
   return at < 0 ? { range: title, name: null } : { range: title.slice(0, at), name: title.slice(at + 3) }
 }
 
+const id2 = (ids: boolean, value: string) => ids ? value : undefined
+
 const stopped = (text: string) => (/[.!?…]$/.test(text) ? text : `${text}.`)
 
 /** The opening's first words in small capitals, as the drawn introduction sets them ("Ishmael goes to sea"). */
@@ -120,8 +129,12 @@ export interface NrFrontMatterProps {
   chosen: string
   /** The opening line, already cut (frontMatter.ts openingLine), or null until chapter 1's text is in. */
   opening: string | null
-  /** "⁂ the whole book · primer · summary" (rule 8.2): not on a first visit (F002), shown on a later one (F013). */
-  wholeBook: { primer: boolean; onPrimer: () => void; onSummary: () => void } | null
+  /**
+   * The whole-book line (Anders, 16 Dec 2026, set like the Colossians title page): ⁂ on its own line, then
+   * "Primer · Character gallery · Summary" in plain italic, widely spaced. `characters` opens the Character gallery
+   * (the book's people), shown when the book has them.
+   */
+  wholeBook: { primer: boolean; onPrimer: () => void; onSummary: () => void; onCharacters?: () => void } | null
   /** The one quiet line under the opening line: account, or offline (N-50). */
   notice: NrNotice | null
   offline: boolean
@@ -174,8 +187,8 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   // alone (author, title, edition pills, difficulty, the quote, the book's primer and summary, the account line);
   // the introduction's columns follow it as ordinary pages, page 1 on.
   const phonePages = surface === 'page'
-  const introPresent = offline || !!(data?.primer?.opening || data?.primer?.structure?.some(row => row.title && row.text) || data?.primer?.people?.some(row => row.name && row.text))
-    || (SHOW_AUTHOR_BLOCK && !!data?.intro?.author?.name)
+  const introPresent = SHOW_INTRO_PAGES && (offline || !!(data?.primer?.opening || data?.primer?.structure?.some(row => row.title && row.text) || data?.primer?.people?.some(row => row.name && row.text))
+    || (SHOW_AUTHOR_BLOCK && !!data?.intro?.author?.name))
   const lastPage = spread ? frontSpreadCount(columns) - 1 : phonePages ? (introPresent ? Math.max(0, columns) : 0) : Math.max(0, columns - 1)
 
   // The flow's columns, counted from where its last part ends (fonts and images in).
@@ -283,9 +296,9 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   const primer = data?.primer
   const structure = (primer?.structure ?? []).filter(row => row.title && row.text)
   const people = (primer?.people ?? []).filter(row => row.name && row.text)
-  const hasIntro = !!(primer?.opening || structure.length || people.length)
+  const hasIntro = SHOW_INTRO_PAGES && !!(primer?.opening || structure.length || people.length)
   // On the spread a book with neither an author block nor an introduction has nothing one turn back: the landing stays.
-  const nothingBack = spread && !landing && !withTitle && !!data && !authorBlock && !hasIntro && !offline
+  const nothingBack = spread && !landing && !withTitle && !!data && !authorBlock && !hasIntro && !(SHOW_INTRO_PAGES && offline)
   useEffect(() => { if (nothingBack) onFinish() }, [nothingBack, onFinish])
 
   const titleBlock = (ids: boolean, withOpening: boolean, withLines = true): ReactNode => {
@@ -305,17 +318,28 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
           <span>{t('nr.title.difficulty')}</span> <span className="nr-tp-dots" aria-hidden="true">{difficultyDots(dots)}</span>
         </div>}
         {withOpening && opening && <div className="nr-tp-opening" data-testid={id('nr-title-opening')}>{opening}</div>}
-        {withLines && wholeBook && <div className="nr-primer-line nr-tp-whole" data-testid={id('nr-whole-book-line')}>
-          <span className="nr-ast" aria-hidden="true">⁂</span>{' '}
-          <span>{t('start.wholeBook')}</span>
-          {wholeBook.primer && <><span className="nr-sep" aria-hidden="true"> · </span>
-            <button type="button" className="nr-head-link" data-testid={id('nr-primer-line-primer')} tabIndex={ids ? 0 : -1} onClick={wholeBook.onPrimer}>{t('card.primer')}</button></>}
-          <span className="nr-sep" aria-hidden="true"> · </span>
-          <button type="button" className="nr-head-link" data-testid={id('nr-primer-line-summary')} tabIndex={ids ? 0 : -1} onClick={wholeBook.onSummary}>{t('card.summary')}</button>
-        </div>}
-        {withLines && notice && <div className="nr-tp-quiet">{ids ? <NrQuietLine notice={notice} /> : <span className="nr-notice"><NrQuietLineCopy notice={notice} /></span>}</div>}
+        {withLines && wholeLine(ids)}
+        {withLines && band(ids)}
       </div>
   }
+  const characters = !!wholeBook?.onCharacters && !!data?.primer?.people?.some(row => row.name)
+  /** ⁂ on its own line, then Primer · Character gallery · Summary: plain italic, widely spaced, not link-styled. */
+  const wholeLine = (ids: boolean): ReactNode => {
+    if (!wholeBook) return null
+    const id = (value: string) => ids ? value : undefined
+    const links: ReactNode[] = []
+    if (wholeBook.primer) links.push(<button key="p" type="button" className="nr-tp-link" data-testid={id('nr-primer-line-primer')} tabIndex={ids ? 0 : -1} onClick={wholeBook.onPrimer}>{t('card.primer')}</button>)
+    if (characters) links.push(<button key="c" type="button" className="nr-tp-link" data-testid={id('nr-primer-line-characters')} tabIndex={ids ? 0 : -1} onClick={wholeBook.onCharacters}>{t('card.characters')}</button>)
+    links.push(<button key="s" type="button" className="nr-tp-link" data-testid={id('nr-primer-line-summary')} tabIndex={ids ? 0 : -1} onClick={wholeBook.onSummary}>{t('card.summary')}</button>)
+    return <div className="nr-tp-whole" data-testid={id('nr-whole-book-line')}>
+      <div className="nr-ast" aria-hidden="true">⁂</div>
+      {links.flatMap((link, index) => index ? [<b key={`b${index}`} aria-hidden="true">·</b>, link] : [link])}
+    </div>
+  }
+  /** The account line (and the quiet lines that take its slot) at the page's foot, on a band a shade darker than the paper. */
+  const band = (ids: boolean): ReactNode => notice
+    ? <div className="nr-tp-band" data-testid={id2(ids, 'nr-title-band')}>{ids ? <NrQuietLine notice={notice} /> : <span className="nr-notice"><NrQuietLineCopy notice={notice} /></span>}</div>
+    : null
 
   const flow = (ids: boolean, withTitle: boolean): ReactNode => <div className="nr-front-flow" data-testid={ids ? (withTitle ? 'nr-title-page' : 'nr-intro-flow') : undefined}>
       {withTitle && titleBlock(ids, true)}
@@ -336,7 +360,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
         </div>
       </div>}
       {/* Offline with the introduction not on this device: its head alone, at 40% ink (N-50). */}
-      {!hasIntro && offline && <div className="nr-intro-head is-offline" data-testid={id('nr-intro-head')}><span>{t('nr.title.introduction')}</span></div>}
+      {!hasIntro && SHOW_INTRO_PAGES && offline && <div className="nr-intro-head is-offline" data-testid={id('nr-intro-head')}><span>{t('nr.title.introduction')}</span></div>}
       {hasIntro && <>
         {/* On the spread, while the offline line shows, "introduction" stands at 40 % ink (STATES.md F271 change 3); the
             phone page draws it in full ink with its text (F016 change 1). Q-S6-04. */}
@@ -362,7 +386,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   // and under it the next page's, the author block and the introduction; they scroll as the margin reader's sheets do,
   // the reader's own bar above them. At their foot the next step down is chapter 1.
   if (sheet) {
-    const more = authorBlock || hasIntro || offline
+    const more = authorBlock || hasIntro || (SHOW_INTRO_PAGES && offline)
     const onWheel = (event: React.WheelEvent) => {
       const box = sheetRef.current
       if (box && event.deltaY > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2) onFinish()
@@ -410,7 +434,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
         {leafWindow('left', leaves.left.column, true, true)}
         {leafWindow('right', rightColumn, false, false)}
       </div>
-      {back}
+      {/* No ← on the title page inside the book (Anders, 16 Dec 2026): leaving is the top bar's ←. */}
     </div>
   }
 
@@ -420,15 +444,15 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   const welcome = page === 0
   const welcomePage = <div className="nr-front-win is-page nr-welcome" data-testid="nr-text" data-welcome="1">
     <div className="nr-welcome-body" data-testid="nr-title-page">
+      <div className="nr-welcome-top" aria-hidden="true" />
       {titleBlock(true, true, false)}
-      {wholeBook && <div className="nr-welcome-primer" data-testid="nr-whole-book-line">
-        {wholeBook.primer && <><button type="button" className="nr-head-link" data-testid="nr-primer-line-primer" onClick={wholeBook.onPrimer}>{t('card.primer')}</button>
-          <span className="nr-sep" aria-hidden="true"> · </span></>}
-        <button type="button" className="nr-head-link" data-testid="nr-primer-line-summary" onClick={wholeBook.onSummary}>{t('card.summary')}</button>
-      </div>}
-      <div className="nr-welcome-swipe" data-testid="nr-welcome-swipe">{t('nr.title.swipe')}</div>
+      {/* The whole-book line halfway between the difficulty line and the band, "swipe to turn" just under it. */}
+      <div className="nr-welcome-mid">
+        {wholeLine(true)}
+        <div className="nr-welcome-swipe" data-testid="nr-welcome-swipe">{t('nr.title.swipe')}</div>
+      </div>
     </div>
-    {notice && <div className="nr-welcome-quiet"><NrQuietLine notice={notice} /></div>}
+    {band(true)}
   </div>
   return <div className="nr-front is-page" data-testid="nr-front" data-front-page={page} onClick={onClick} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
     {welcome && welcomePage}

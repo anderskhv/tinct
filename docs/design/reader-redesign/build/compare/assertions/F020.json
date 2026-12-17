@@ -137,21 +137,21 @@
    }
   },
   {
-   "name": "chapter head [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
+   "name": "chapter head [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
     "x": 770,
     "y": 128.8,
     "width": 532,
-    "height": 114.5
+    "height": 101.6
    }
   },
   {
-   "name": "drawn initial [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
+   "name": "drawn initial [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 770,
-    "y": 282.5,
+    "y": 269.6,
     "width": 78.1,
     "height": 78.1
    }
@@ -166,11 +166,11 @@
    }
   },
   {
-   "name": "the first-visit hint [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
+   "name": "the first-visit hint [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
    "selector": "[data-testid=\"nr-first-hint\"]",
    "text": "Highlight any passage to have it explained, simplified, or to ask about it.",
    "box": {
-    "y": 247.4
+    "y": 234.5
    },
    "style": {
     "color": "token:nr-hint"

@@ -7,6 +7,10 @@
  *   L1  the turning leaf keeps the page's exact height: its strips' bounding box, sampled every frame of a turn forward
  *       and back on the Bible's spread, never reaches above the page's head or below its foot (it reached 26–56 px past
  *       them in perspective: "the left page becomes too big (height) when it turns")
+ *   L2  the turning leaf shows only the faces that face the reader, in Chromium and WebKit: sampled every frame of a
+ *       turn forward and back, no strip is shown while it faces away (its normal points from the reader) and exactly
+ *       one face of each strip is shown (computed visibility and opacity). WebKit did not honour backface-visibility on the strips, so past 90° the old
+ *       page showed mirrored over the new one (release review, 16 Dec 2026); the faces now swap in the keyframes
  *   P1  the book stands 12 px lower ("slightly closer to the bottom, slightly further from the top"): at 1280 × 800,
  *       1440 × 900 and 1920 × 1080 the book is at y 78, H − 114 high, W − 128 wide (at most 1712); the foot line 17 px
  *       under the pages, inside the window; beside docked chat it keeps y 78 and its full height
@@ -25,7 +29,7 @@
  * L1 and P1 serve the built dist themselves; the chat cases (P1 docked, H1, S1) use the state page (scripts/reader-states/
  * serve.mjs) at --base, whose fixture F315 is the spread with chat available.
  */
-import { chromium } from '@playwright/test'
+import { chromium, webkit } from '@playwright/test'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
@@ -149,6 +153,53 @@ async function leafDuring(page, key) {
   }
   ok('L1: no page error', errors.length === 0, errors)
   await context.close()
+}
+
+// ---- L2: each strip shows the face that faces the reader, and only that one, in every frame (Chromium and WebKit) ----
+for (const [name, engine] of [['Chromium', null], ['WebKit', webkit]]) {
+  const own = engine ? await markInternal(await engine.launch({ headless: true })) : browser
+  const context = await readerContext(own, origin, { init: { handoff: handoffAt('moby-dick', 1, 0) } })
+  // Headless WebKit draws a frame of the turn only every 100–300 ms here: its turn runs at a tenth of the speed, so every
+  // part of the turn is sampled (the same keyframes, met in the same order).
+  const slow = engine ? 10 : 1
+  if (slow > 1) await context.addInitScript(rate => {
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (...args) { const a = animate.apply(this, args); if (this.closest?.('.nr-leaf-layer')) a.playbackRate = rate; return a }
+  }, 1 / slow)
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto(`${origin}/reader?layout=desktop&view=two-page&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+  await readerReady(page)
+  await page.waitForTimeout(2500)
+  for (const [turn, key] of ['ArrowRight', 'ArrowRight', 'ArrowLeft'].entries()) {
+    await page.evaluate(window_ms => {
+      window.__faces = new Promise(resolve => {
+        const out = []
+        const t0 = performance.now()
+        const tick = () => {
+          const strips = [...document.querySelectorAll('.nr-leaf-layer .nr-strip')]
+          if (strips.length) {
+            const shown = strips.filter(strip => { const cs = getComputedStyle(strip); return cs.visibility !== 'hidden' && Number(cs.opacity) > 0.5 })
+            const away = shown.filter(strip => { const t = getComputedStyle(strip).transform; return t !== 'none' && new DOMMatrix(t).m33 < -1e-3 }).length
+            out.push({ t: Math.round(performance.now() - t0), strips: strips.length, shown: shown.length, away })
+          }
+          if (performance.now() - t0 < window_ms) requestAnimationFrame(tick)
+          else resolve(out)
+        }
+        requestAnimationFrame(tick)
+      })
+    }, 1000 * slow + 600)
+    await page.keyboard.press(key)
+    const frames = await page.evaluate(() => window.__faces)
+    const bad = frames.filter(f => f.away > 0 || f.shown * 2 !== f.strips)
+    ok(`L2 ${name} turn ${turn + 1} ${key === 'ArrowRight' ? 'forward' : 'back'}: every frame shows one face per strip, none facing away`, frames.length >= 5 && bad.length === 0,
+      { frames: frames.length, bad: bad.length, first: bad[0] ?? null })
+    await page.waitForTimeout(900 * slow)
+  }
+  ok(`L2 ${name}: no page error`, errors.length === 0, errors)
+  await context.close()
+  if (engine) await own.close()
 }
 
 // ---- P1: where the book stands ----
