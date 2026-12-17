@@ -9925,7 +9925,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // While the title page shows, nrHalfBackRef is null, so this back turn goes on to the chapter before.
   const nrHalfBack = () => { setNrHalfPage(null); goPrev() }
   const nrLiveHeaderChapter = !nr ? '' : nrFrontShown ? ui('nr.title.introduction')
-    : nr.headerChapterLabel(nrBibleLabel(nrEdgeLabel(nrHeaderChapterTitle || (nrFinding ? book.chapterTitle : '')))).replace(/(\p{L})'(\p{L})/gu, '$1\u2019$2')
+    : nr.headerChapterLabel(nrBibleLabel(nrEdgeLabel(nrHeaderChapterTitle || (initialResolving && !nrFinding ? '' : book.chapterTitle)))).replace(/(\p{L})'(\p{L})/gu, '$1\u2019$2')
   const nrHeaderChapter = nrHeldChrome ? nrHeldChrome.chapter : nrLiveHeaderChapter
   const nrFootNumbers = nrHeldChrome ? nrHeldChrome.foot as typeof nrLiveFootNumbers : nrLiveFootNumbers
   nrShownChromeRef.current = nr ? { chapter: nrHeaderChapter, foot: nrFootNumbers } : null

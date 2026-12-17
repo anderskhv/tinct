@@ -98,7 +98,6 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-sel-button {
   display: flex;

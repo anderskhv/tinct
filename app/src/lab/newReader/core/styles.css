@@ -12,6 +12,7 @@
 /* The harness and the device set the inset and a fixture's cloth on <html>; the reader root re-declares the tokens,
    so it takes those two from <html> again. */
 [data-new-reader="1"] .lab[data-new-reader="1"] {
+  -webkit-tap-highlight-color: transparent; /* fb17 M2: inherited, so no control draws Safari's blue flash */
   --nr-safe-top: inherit;
   /* Text size: the frame's size × the reader's setting ÷ the default setting for this window (DESIGN-RULES.md 2.9;
      LabApp sets --nr-setting-scale), × 1.1 on a spread window at least 860 px high (--nr-window-scale, below). */
@@ -150,6 +151,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-aa { font: 600 17px var(--nr-font-book); line-height: normal; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-t { font: 500 21px var(--nr-font-book); line-height: normal; position: relative; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header-t-mark { display: inline-block; }
+[data-new-reader="1"] .is-phone .nr-header-t-mark { position: relative; top: -2px }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header-t.is-spinning .nr-header-t-mark { animation: nr-t-spin 440ms cubic-bezier(.45, 0, .55, 1) 1; }
 @keyframes nr-t-spin {
   0% { transform: rotate(0deg); }

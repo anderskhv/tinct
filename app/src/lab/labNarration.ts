@@ -319,6 +319,7 @@ export function narrationFailureMessage(reason: string | undefined): string {
     case 'unavailable': return 'This passage has no narration yet. Try again.'
     case 'validation_failed': return 'The narration came back damaged and was not saved. Try again.'
     case 'rate_limited': return 'Too many narration requests. Wait a moment and try again.'
+    case 'playback': return 'Tap to play'
     case 'modern_pending': return 'This chapter can be narrated once its Modern English text is ready.'
     case 'own_book_limit':
     case 'own_book_cap':
