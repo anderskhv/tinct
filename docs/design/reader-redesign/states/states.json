@@ -10436,6 +10436,15 @@
      },
      "steps": [
       {
+       "do": "wait",
+       "for": "[data-testid=\"lab-root\"][data-nr-scroll=\"1\"]"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"lab-root\"][data-nr-scroll-open=\"1\"]",
+       "gone": true
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-primer-line-primer\"]"
       },
@@ -10477,8 +10486,8 @@
      "rule": "rule 11.10"
     },
     {
-     "shows": "The sheet scrolled 223 px when the primer card opened (chapter head at y −47, the card at y 56 under the top bar)",
-     "build": "Opening a card moves no text: the card appears whole where it will stand, the chapter head stays at y 176 as in F017 and the primer card stands level with it (y 267). Owner feedback, Anders, 17 Dec 2026, item D4: \"Cards jump up\"",
+     "shows": "The sheet 223 px down the chapter with the primer card open (chapter head at y −47, the card at y 56 under the top bar)",
+     "build": "Opening the primer card moves no text: the chapter head stays at y 176 as in F017 and the card stands level with it (y 267). The 223 px were the compare click, sent while Scroll mode still unrolled the sheet and retried by Playwright, which scrolls its target to the window's top between tries; the fixture now waits for the opening to end (`../states/fixture-changes.json`). A card that appears whole where it stands is the owner's feedback of 17 Dec 2026, item D4 (\"Cards jump up\")",
      "rule": "rule 5.6"
     }
    ]
