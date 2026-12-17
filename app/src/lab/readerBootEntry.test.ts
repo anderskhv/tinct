@@ -2,7 +2,7 @@ import { JSDOM } from 'jsdom'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildReaderBootScript } from '../../scripts/readerBootScript'
 import { CHAPTER_SHARDED_EDITION_IDS } from '../data/editionShardRegistry'
-import { READER_BOOT_DEFAULT_FACE_URL, readerBootHandoff, readerBootPreloads } from './readerBoot'
+import { LAB_PHONE_QUERY, READER_BOOT_DEFAULT_FACE_URL, readerBootHandoff, readerBootPreloads } from './readerBoot'
 
 // The shipped artifact, not the module: the script the build puts in <head>.
 let script = ''
@@ -179,6 +179,29 @@ describe('reader boot script', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
     expect(document.documentElement.style.backgroundColor).toBe('rgb(23, 20, 17)')
     expect(document.documentElement.style.colorScheme).toBe('dark')
+  })
+
+  // Anders, 17 Dec 2026: settings follow the device, layout the window (labChrome.labAppearanceDevice).
+  it('paints a computer\'s desktop paper in a window narrow enough for the phone layout, with the new reader on', () => {
+    const narrowMouse = (query: string) => ({ matches: query === '(hover: hover)' || query === LAB_PHONE_QUERY })
+    const prefs = JSON.stringify({ version: 2, shared: {}, phone: { theme: 'dark' }, desktop: { theme: 'book' } })
+    page('/reader?sharedReader=1&newReader=1')
+    Object.assign(window, { matchMedia: narrowMouse })
+    localStorage.setItem('tinct-lab-prefs', prefs)
+    runBootScript()
+    expect(document.documentElement.getAttribute('data-theme')).toBe('book')
+    // The old reader keeps the layout's profile.
+    page('/reader?sharedReader=1&newReader=0')
+    Object.assign(window, { matchMedia: narrowMouse })
+    localStorage.setItem('tinct-lab-prefs', prefs)
+    runBootScript()
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
+    // A finger (no hover) keeps the layout's profile with the new reader too.
+    page('/reader?sharedReader=1&newReader=1')
+    Object.assign(window, { matchMedia: (query: string) => ({ matches: query === LAB_PHONE_QUERY }) })
+    localStorage.setItem('tinct-lab-prefs', prefs)
+    runBootScript()
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
   })
 
   it('does nothing outside the reader, or with unusable storage', () => {

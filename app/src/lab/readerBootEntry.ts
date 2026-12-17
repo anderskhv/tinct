@@ -47,6 +47,9 @@ function read(storage: () => Storage, key: string): string | null {
 /** A localStorage value, or null. */
 const local = (key: string): string | null => read(() => localStorage, key)
 
+/** Whether a media query matches (false where the browser has no matchMedia). */
+const media = (query: string): boolean => typeof matchMedia === 'function' && matchMedia(query).matches
+
 function preload(href: string, as: 'fetch' | 'font'): void {
   const link = document.createElement('link')
   link.rel = 'preload'
@@ -72,14 +75,16 @@ try {
     const eink = readerBootEink(location.search, local('tinct:display-profile'), navigator.userAgent)
     const theme = readerBootTheme(
       prefs,
-      typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches,
+      media('(prefers-color-scheme: dark)'),
       eink,
-      readerBootProfile({
+      // The new reader keeps a computer's desktop profile at any window width (LabApp's appearanceProfile,
+      // labChrome.labAppearanceDevice: a main pointer that hovers); otherwise the layout's profile.
+      newReader && media('(hover: hover)') ? 'desktop' : readerBootProfile({
         userAgent: navigator.userAgent,
         innerWidth: window.innerWidth,
         maxTouchPoints: navigator.maxTouchPoints,
         screenWidth: typeof screen !== 'undefined' ? screen.width : undefined,
-        matchMediaPhone: typeof matchMedia === 'function' && matchMedia(LAB_PHONE_QUERY).matches,
+        matchMediaPhone: media(LAB_PHONE_QUERY),
       }),
     )
     if (theme) {

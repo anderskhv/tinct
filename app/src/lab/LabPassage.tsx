@@ -864,8 +864,8 @@ export function LabPassage({
   // On the phone the head stands inside the page's column, as on the spread: the column is the text block
   // (measurements.md "Phone upright", 338 × 627). The hidden measuring copies keep it above the column; neither the
   // column nor its stage starts a formatting context there (newReader/core/styles.css), so both lay out alike.
-  // One page in a narrow window or on a tablet upright (S7b) sets its head in the column as the spread does.
-  const headInColumn = desktopSpread || newReader?.layout === 'phone' || newReader?.pane === 'one' || newReader?.pane === 'tall'
+  // One tall page on a tablet upright (S7b) sets its head in the column as the spread does.
+  const headInColumn = desktopSpread || newReader?.layout === 'phone' || newReader?.pane === 'tall'
   // The new reader's marks (newReader/marking, slice S3): a saved mark's first word on a page names the mark
   // (`nr-mark`), a note's words are drawn with its underline, and a browser selection opens the bar. Null when off.
   const nrMarking = newReader ? newReaderMarking() : null
