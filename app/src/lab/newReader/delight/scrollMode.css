@@ -17,7 +17,7 @@
   /* Readability wins under the text column (gate 2.10, lead's ruling 17 Dec 2026): the paper lightens there to keep the
      ink's contrast within 2 % of the other modes, blended into the reference's grain and tone by a soft gradient; the
      margins and sheet edges keep the reference's paper. The text column is the sheet's middle 744 px (the measure). */
-  background: linear-gradient(90deg, transparent calc(50% - 404px), var(--nr-scroll-text-paper) calc(50% - 372px), var(--nr-scroll-text-paper) calc(50% + 372px), transparent calc(50% + 404px)),
+  background: linear-gradient(90deg, transparent calc(50% - 436px), var(--nr-scroll-text-paper) calc(50% - 372px), var(--nr-scroll-text-paper) calc(50% + 372px), transparent calc(50% + 436px)),
     var(--nr-paper-grain, none) 0 0 / 512px 512px, var(--nr-paper);
   background-blend-mode: normal, multiply;
   --nr-scroll-text-paper: color-mix(in srgb, var(--nr-paper) 72%, transparent);

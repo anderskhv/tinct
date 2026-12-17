@@ -31,8 +31,9 @@ export interface NrHeaderProps {
   controlsLit: boolean
   /** A panel is open (the bar stays lit). */
   panelOpen: boolean
-  /** Scroll mode (leather book step 5) draws the bar on scroll and says whether it is quiet (LabApp); null otherwise. */
-  scrollQuiet?: boolean | null
+  /** Scroll mode (leather book step 5) draws the bar on scroll; each time it says whether the bar is quiet, LabApp passes
+   * a new `{ quiet }` here (null: no Scroll mode). */
+  scrollTold?: { quiet: boolean } | null
   /** Phone: production's controls state (a tap in the middle of the page toggles it). */
   phoneLit: boolean
   /** Phone: bring the quiet bar back (production's `setReaderControlsVisible(true)`). A press on the quiet bar does only
@@ -190,6 +191,7 @@ export function NrHeader(props: NrHeaderProps) {
     for (const name of SCROLL_INPUTS) window.addEventListener(name, input, { capture: true, passive: true })
     for (const name of PRESSES) window.addEventListener(name, press, { capture: true, passive: true })
     const scroll = (event: Event) => {
+      if (ref.current?.closest('[data-nr-scroll]')) return
       const target = event.target as HTMLElement | Document
       const element = target instanceof Document ? target.scrollingElement : target as HTMLElement
       if (!element || !(element instanceof HTMLElement) || !element.closest?.('.continuous-reader, html')) return
@@ -220,9 +222,9 @@ export function NrHeader(props: NrHeaderProps) {
     }
   }, [layout, canQuiet])
 
-  // Scroll mode (leather book step 5) draws its own bar on scroll and tells LabApp, which tells the bar here: while it is
-  // up its state wins over the margin bar's own scroll tracking above.
-  const shownQuiet = phone ? !props.phoneLit : (props.scrollQuiet ?? quiet) && !panelOpen
+  // Scroll mode draws its own bar on scroll (its scrolling is not tracked above) and tells the bar here, as it was.
+  useEffect(() => { if (props.scrollTold) setQuiet(props.scrollTold.quiet) }, [props.scrollTold])
+  const shownQuiet = phone ? !props.phoneLit : quiet && !panelOpen
 
   // The margin reader's thin line (the owner's ruling of 10 Dec 2026, item 6): while the bar is hidden the reading
   // window rises to 14 px under the top (`data-nr-thin` on the reader root; core/styles.css). The text must not move on
@@ -231,7 +233,7 @@ export function NrHeader(props: NrHeaderProps) {
   // of the book it stays under the bar's room). That scroll is not the reader's: the bar's own scroll tracking is told
   // of it, so it neither hides nor brings back the bar.
   // Scroll mode's top roller stays where it is: its window never rises under the bar.
-  const thin = layout === 'margin' && shownQuiet && props.scrollQuiet == null
+  const thin = layout === 'margin' && shownQuiet && !props.scrollTold
   useLayoutEffect(() => {
     const lab = ref.current?.closest<HTMLElement>('.lab')
     if (!lab) return

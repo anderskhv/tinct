@@ -9859,16 +9859,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrScrollSheet = !!nr && nrLayout === 'margin' && !isPhone && !privateBook && !(typeof document !== 'undefined' && document.documentElement.dataset.eink === 'true')
   const nrScrollReader = useRef({ book, cloth: nrCloth, start: nrAtBookStart, reducedMotion })
   nrScrollReader.current = { book, cloth: nrCloth, start: nrAtBookStart, reducedMotion }
-  // Scroll mode's bar, quiet or not, as it tells it (null: no Scroll mode); NrHeader shows it (scrollQuiet).
-  const [nrScrollQuiet, setNrScrollQuiet] = useState<boolean | null>(null)
+  // Scroll mode's bar, quiet or not, as it tells it (null: no Scroll mode); NrHeader takes it (scrollTold).
+  const [nrScrollTold, setNrScrollTold] = useState<{ quiet: boolean } | null>(null)
   useEffect(() => {
     const root = labRootRef.current
     if (!nrScrollSheet || !readerReady || !root) return
-    const told = (event: Event) => { const d = (event as CustomEvent<{ quiet: boolean; gone?: boolean }>).detail; setNrScrollQuiet(d.gone ? null : d.quiet) }
+    const told = (event: Event) => { const d = (event as CustomEvent<{ quiet: boolean; gone?: boolean }>).detail; setNrScrollTold(d.gone ? null : { quiet: d.quiet }) }
     root.addEventListener('nr-scroll-bar', told)
     let off: (() => void) | undefined, gone = false
     void import('./newReader/delight').then(d => { if (!gone) off = d.scrollMode(root, nrScrollReader.current) }, () => {})
-    return () => { gone = true; off?.(); root.removeEventListener('nr-scroll-bar', told); setNrScrollQuiet(null) }
+    return () => { gone = true; off?.(); root.removeEventListener('nr-scroll-bar', told); setNrScrollTold(null) }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nrScrollSheet && readerReady, book.bookId])
   // A biblical book's title page on the phone, a page of its own (Anders, 16 Dec 2026: never a chapter opening cut
@@ -10440,6 +10440,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-voice-history-fixture={voiceHistoryFixture ? 'true' : 'false'}
       data-audio-speed={String(listen.speed)}
       style={{
+        // Scroll mode's sheet (leather book step 5; delight.js scrollGeo): x 117, min(946 px, window − 494 px) wide, from
+        // the first render so the text is laid out once; the measure is unchanged, so only the side margins deepen.
+        ...(nrScrollSheet ? { ['--nr-sheet-left' as string]: '117px', ['--nr-sheet-width' as string]: 'min(946px, calc(100vw - 494px))' } : null),
         ['--lab-font-reader' as string]: labFontFamilyCss(readingFont),
         ['--lab-font-ascent' as string]: String(labFontMetrics(readingFont).ascent),
         ['--lab-font-descent' as string]: String(labFontMetrics(readingFont).descent),
@@ -10532,7 +10535,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         chapter={nrHeaderChapter}
         edition={nrEdition}
         controlsLit={readerControlsVisible}
-        scrollQuiet={nrScrollQuiet}
+        scrollTold={nrScrollTold}
         // An AI card lights the bar, except on the phone held sideways, which reads with no bar (F027: the card open
         // from its number, the bar away).
         panelOpen={tocOpen || bookSwitcherOpen || superSheet != null || nrEditionOpen || !!nrChapterCard || !!nrAiSettings || !!(nrAi && nrLayout !== 'sideways' && (nrSavedCard || nrPassageKindOf(phoneCard)))}
