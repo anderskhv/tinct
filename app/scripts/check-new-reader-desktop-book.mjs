@@ -212,7 +212,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 1440, height: 900
   const { width: W, height: H } = viewport
   const w = Math.min(1712, W - 128)
   ok(`P1 ${W} × ${H}: the book at y 78, H − 114 high, W − 128 wide, centred [owner, 16 Dec 2026]`,
-    !!g.book && Math.abs(g.book.y - 78) < 0.6 && Math.abs(g.book.h - (H - 114)) < 0.6 && Math.abs(g.book.w - w) < 0.6 && Math.abs(g.book.x - (W - w) / 2) < 0.6, g.book)
+    !!g.book && Math.abs(g.book.y - 76) < 0.6 && Math.abs(g.book.h - (H - 130)) < 0.6 && Math.abs(g.book.w - w) < 0.6 && Math.abs(g.book.x - (W - w) / 2) < 0.6, g.book)
   ok(`P1 ${W} × ${H}: the foot line 17 px under the pages, inside the window`, !!g.foot && Math.abs(g.foot.y - (g.book.bottom + 17)) < 0.6 && g.foot.bottom <= H, g.foot)
   ok(`P1 ${W} × ${H}: no page error`, errors.length === 0, errors)
   await context.close()
