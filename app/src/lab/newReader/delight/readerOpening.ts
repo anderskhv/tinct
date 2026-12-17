@@ -9,9 +9,11 @@
 import { coverArtSrc } from '../../../../public/lab/book-cover.js'
 import { leatherCoverForBook } from '../realism/covers'
 import grainUrl from '../realism/leather-grain.webp'
-import { mountBookOpening, type BookOpening } from './bookOpening'
+import { coverURL, mountBookOpening, type BookOpening } from './bookOpening'
+import { warmMarble } from './edges'
 import { manualClock, play } from './clock'
 import { bookGeom } from './motion'
+import { openingTwo } from '../opening/openingTwo'
 
 export type FlyleafPages = 'flyleaf' | 'first'
 
@@ -39,7 +41,9 @@ const image = (src: string) => {
 async function scene(o: ReaderOpeningOptions): Promise<BookOpening | null> {
   const { root } = o
   const wrap = root.querySelector<HTMLElement>('.lab-page-wrap[data-nr-surface]') ?? root.querySelector<HTMLElement>('.lab-page-wrap')
-  const plate = root.querySelector<HTMLCanvasElement>('.nr-book-plate-host[data-nr-plate="ready"] > .nr-book-plate, .nr-book[data-nr-plate="ready"] > .nr-book-plate')
+  const plate = root.querySelector<HTMLCanvasElement>(openingTwo()
+    ? ':is(.nr-book-plate-host, .nr-book):is([data-nr-plate="painting"], [data-nr-plate="fading"], [data-nr-plate="ready"]) > .nr-book-plate'
+    : '.nr-book-plate-host[data-nr-plate="ready"] > .nr-book-plate, .nr-book[data-nr-plate="ready"] > .nr-book-plate')
   const title = root.querySelector<HTMLElement>('.nr-front.is-landing .nr-front-title')
   const ret = o.variant === 'return'
   if (!wrap || !plate || (!title && !ret)) return null
@@ -91,7 +95,8 @@ async function scene(o: ReaderOpeningOptions): Promise<BookOpening | null> {
 
 export interface ReaderOpening {
   /** Plays the board's swing and the glide (from `from` ms); resolves at rest on endpaper | title page. */
-  open: (from?: number) => Promise<void>
+  /** `two` (the second opening, D12): the rest of the swing in `span` ms, made at once and played when `after` resolves. */
+  open: (from?: number, two?: { after: Promise<void>; span: number }) => Promise<void>
   /** Turns the flyleaf (1: onto page 1; −1: back over the endpaper) and resolves when it lies flat. */
   turn: (dir: 1 | -1) => Promise<void>
   /** At rest on endpaper | title page, no motion (a page turned back to, a reload on the title page). */
@@ -99,6 +104,77 @@ export interface ReaderOpening {
   dispose: () => void
   /** Under `?animClock=manual` the frames are the test's: nothing is taken down when a motion "ends". */
   manual: boolean
+}
+
+/** The marbled endpaper and the board's cover made ahead, at the page block's size (D12): while the book flies in. */
+export function warmEndpaper(root: HTMLElement, bookId: string): void {
+  const wrap = root.querySelector<HTMLElement>('.lab-page-wrap[data-nr-surface]') ?? root.querySelector<HTMLElement>('.lab-page-wrap')
+  const b = wrap?.getBoundingClientRect()
+  if (!b || b.width <= 0) return
+  const G = bookGeom({ x: b.left, y: b.top, w: b.width, h: b.height })
+  const leather = leatherCoverForBook(bookId, '#2a3a2f', '#1d2a22')
+  warmMarble(G.mid - .015 * G.H, G.H, leather.top)
+  void Promise.all([image(coverArtSrc(bookId, { twoX: true })), image(grainUrl)])
+    .then(([art, grain]) => coverURL(G.W / 2 + G.ov.r, G.H + G.ov.t + G.ov.b, { art, colours: { top: leather.top, bottom: leather.bottom }, grain }))
+    .catch(() => {})
+}
+
+const BAKED = ['transform', 'translate', 'filter', 'opacity', 'clip-path', 'visibility'] as const
+
+/**
+ * A motion played by the compositor (D12, 17 Dec 2026: the board's swing dropped up to 75 frames while the reader
+ * settled under it). The motion's own frame function is sampled every ~16 ms; each element's changing inline styles
+ * become one keyframe list, played with the Web Animations API. A `display` change is played as `visibility`. At the
+ * end the last frame is written inline and the animations are taken off, so the page is as `frame` leaves it.
+ */
+function baked(root: HTMLElement, a: { dur: number; frame: (t: number) => void }): () => Promise<void> {
+  const els = [...root.querySelectorAll<HTMLElement>('.nr-delight-fx, .nr-delight-fx > *, .nr-delight-fx .leaf > *, .nr-delight-fx .strip > *, .lab-page-wrap, .nr-book-plate-host, .nr-front.is-landing, .lab-desktop-page-footers, .nr-folio, .nr-foot')]
+  const n = Math.max(2, Math.ceil(a.dur / 16)), tracks = els.map(() => [] as Keyframe[])
+  for (let i = 0; i <= n; i++) {
+    a.frame(a.dur * i / n)
+    els.forEach((e, k) => {
+      const kf: Keyframe = { offset: i / n }
+      for (const p of BAKED) kf[p === 'clip-path' ? 'clipPath' : p] = e.style.getPropertyValue(p) || (p === 'opacity' ? '1' : p === 'visibility' ? 'inherit' : p === 'clip-path' || p === 'translate' || p === 'transform' || p === 'filter' ? 'none' : '')
+      if (e.style.display === 'none') kf.visibility = 'hidden'
+      tracks[k].push(kf)
+    })
+  }
+  const runs: Animation[] = [], shades: HTMLElement[] = []
+  // A strip's tone (brightness) is played as two overlays' opacity, black under 1 and white over it: an animated filter
+  // is drawn again on every frame.
+  const tone = (f: Keyframe) => { const m = /brightness\(([\d.]+)\)/.exec(String(f.filter ?? '')); return m ? Number(m[1]) : 1 }
+  els.forEach((e, k) => {
+    const t = tracks[k]
+    if (t.some(f => f.filter !== t[0].filter) && t.every(f => f.filter === 'none' || /^brightness\([\d.]+\)$/.test(String(f.filter)))) {
+      for (const [colour, of] of [['#000', (x: number) => Math.max(0, 1 - x)], ['#fff', (x: number) => Math.max(0, x - 1)]] as const) {
+        const o = document.createElement('div')
+        o.style.cssText = `position:absolute;inset:0;background:${colour};opacity:0;pointer-events:none;will-change:opacity`
+        e.append(o); shades.push(o)
+        runs.push(o.animate(t.map(f => ({ offset: f.offset, opacity: String(of(tone(f))) })), { duration: a.dur, easing: 'linear', fill: 'both' }))
+      }
+      t.forEach(f => { f.filter = 'none' })
+      e.style.filter = 'none'
+    }
+    const changing = BAKED.map(p => p === 'clip-path' ? 'clipPath' : p).filter(p => t.some(f => f[p] !== t[0][p]))
+    if (!changing.length) return
+    const kfs = t.map(f => { const o: Keyframe = { offset: f.offset }; for (const p of changing) if (f[p] !== '') o[p] = f[p]; return o })
+    e.style.display = ''
+    runs.push(e.animate(kfs, { duration: a.dur, easing: 'linear', fill: 'both' }))
+  })
+  // No layout while it plays: each strip keeps one width. The leaf sets a strip's width so neighbours overlap by about
+  // 1.6 screen px (seamless edge-on); here every strip but the free edge's overlaps its neighbour by 11 px of its own
+  // width (seamless down to 15 % of its flat width, i.e. within a few degrees of edge-on), and the free edge's strip
+  // does not reach past the leaf.
+  a.frame(0)
+  for (const leaf of root.querySelectorAll<HTMLElement>('.nr-delight-fx .leaf')) {
+    const strips = [...leaf.querySelectorAll<HTMLElement>(':scope > .strip')]
+    const du = (parseFloat(strips[0]?.style.width ?? '') || 0) - 1.6
+    if (du > 0) strips.forEach((st, i) => { st.style.width = `${du + (i === strips.length - 1 ? 1.6 : 11)}px` })
+  }
+  for (const o of shades) if (o.parentElement) o.parentElement.style.filter = 'none'
+  // Made, and held on the first frame until it is played.
+  runs.forEach(r => r.pause())
+  return () => { runs.forEach(r => r.play()); return Promise.all(runs.map(r => r.finished.catch(() => undefined))).then(() => { a.frame(a.dur); runs.forEach(r => r.cancel()); shades.forEach(o => o.remove()) }) }
 }
 
 export async function readerOpening(o: ReaderOpeningOptions): Promise<ReaderOpening | null> {
@@ -117,7 +193,15 @@ export async function readerOpening(o: ReaderOpeningOptions): Promise<ReaderOpen
     return p.done
   }
   return {
-    open: (from = 0) => run('open', from ? { dur: book.open.dur - from, frame: (t) => book.open.frame(from + t) } : book.open),
+    open: async (from = 0, two) => {
+      if (!two || manualClock() || o.reduced) return run('open', from ? { dur: book.open.dur - from, frame: (t) => book.open.frame(from + t) } : book.open)
+      // The second opening (D12): the rest of S.open in `span` ms, made while the book flies, played once it has landed.
+      const rest = book.open.dur - from
+      stop?.(); stop = null
+      const start = baked(o.root, { dur: two.span, frame: (t) => book.open.frame(from + rest * t / two.span) })
+      await two.after
+      return start()
+    },
     turn: (dir) => run(dir === 1 ? 'turn' : 'turn-back', book.turn(dir)),
     rest: () => { stop?.(); book.rest() },
     dispose: () => { stop?.(); book.dispose() },
