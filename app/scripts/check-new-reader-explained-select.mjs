@@ -26,7 +26,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerReady, REMOTE_ORIGIN, serveDist } from './lib/newReaderDist.mjs'
-import { until } from './lib/waits.mjs'
+import { pause, until } from './lib/waits.mjs'
 
 if (REMOTE_ORIGIN) { console.error('This check runs on a local build only (it answers the AI route itself).'); process.exit(2) }
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -229,6 +229,7 @@ for (const c of CASES) {
     if (middle) await page.mouse.click(middle.x, middle.y)
     const cards = await until(`${c.name}: the explanation to open again on a tap of its passage`, () => visibleCards(page), cards => cards.includes('explain'))
     ok(`${c.name}: tapping the explained passage opens its explanation again`, cards.includes('explain'), cards)
+    await pause(page, 900)
     await page.locator('[data-testid="nr-card-close"]:visible').first().click().catch(() => page.keyboard.press('Escape'))
     await page.waitForTimeout(800)
     await clear(page, false)
@@ -257,6 +258,7 @@ for (const c of CASES) {
   const saved = await until(`${c.name}: the tap to save a highlight over the explained words`, () => page.evaluate(() => JSON.parse(localStorage.getItem('tinct-lab-highlights') || '[]')), saved => saved.some(over))
   const mark = saved.find(over)
   ok(`${c.name}: that tap saves a highlight over the explained words`, !!mark, saved.map(m => `${m.paragraphIndex}:${m.fromWord}-${m.endParagraphIndex}:${m.toWord}`))
+  await pause(page, 900)
   await clear(page, c.phone)
   // The stroke is painted after the save settles. Over the highlight the underline is judged on the page's elements
   // (every word and space carries it, the first word's AI mark too): the marker's grain and its tip, denser where it

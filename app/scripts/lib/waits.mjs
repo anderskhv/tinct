@@ -12,6 +12,15 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 const show = value => { try { const text = JSON.stringify(value); return text === undefined ? String(value) : text.length > 600 ? `${text.slice(0, 600)}…` : text } catch { return String(value) } }
 
 /**
+ * A reader's pause before the next key or press. Not a wait for the page: the reader answers some inputs by when they
+ * come (the first click within 600 ms of an action only dismisses; a bar just drawn is not yet listening for a typed
+ * letter), so the time is part of the input and stays what the check had. A wait on a signal goes before an assertion;
+ * this goes before an input. CI, 17 Dec 2026: with the pause after Escape gone, check-new-reader-slim-ask typed its
+ * next letter before the selection's bar took keys, on a runner slower than any local run.
+ */
+export const pause = (page, ms) => page.waitForTimeout(ms)
+
+/**
  * Read until `pass(value)` holds, then return that value. `read` runs in Node (it may ask the page); the value the
  * assertion needs is the one returned, so the assertion judges exactly what the wait saw.
  *   const marks = await until('the highlight to be stored', () => stored(page), marks => marks.length === 1)

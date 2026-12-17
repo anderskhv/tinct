@@ -24,7 +24,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerContext, readerReady, REMOTE_ORIGIN, serveDist } from './lib/newReaderDist.mjs'
-import { until } from './lib/waits.mjs'
+import { pause, until } from './lib/waits.mjs'
 
 if (REMOTE_ORIGIN) { console.error('This check runs on a local build only (it answers the AI route itself).'); process.exit(2) }
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -168,6 +168,7 @@ for (const [name, at] of [['Moby-Dick ch 23', ['moby-dick', 23, 1]], ['Psalm 23 
   await page.click('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-close"]')
   await until('covered note: the note to be saved with its text', () => marks(page), saved => saved.some(mark => mark.note === 'The land burns him; he cannot stay ashore.'))
   ok('covered note: the note is saved with its text', (await marks(page)).some(mark => mark.note === 'The land burns him; he cannot stay ashore.'))
+  await pause(page, 600)
   await explainAt(page)
   const under = await underCard(page)
   const covered = await page.evaluate(card => [...document.querySelectorAll('[data-testid="nr-margin-note"][data-kind="note"]')].map(el => {

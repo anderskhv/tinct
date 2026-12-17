@@ -22,7 +22,7 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerContext, readerReady, REMOTE_ORIGIN, serveDist } from './lib/newReaderDist.mjs'
-import { steadyBox, until } from './lib/waits.mjs'
+import { pause, steadyBox, until } from './lib/waits.mjs'
 
 if (REMOTE_ORIGIN) { console.error('This check runs on a local build only.'); process.exit(2) }
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -135,14 +135,19 @@ const pickLayout = async (page, option) => {
   await page.mouse.click(sheet + 160, 400)
   await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 })
   await writeWithBullet(page, 'margin')
+  await pause(page, 800)
   await page.keyboard.press('Escape'); await noteGone(page)
+  await pause(page, 600)
   await page.click('[data-testid="nr-margin-note"]'); await noteShown(page)
   await expectOnce(page, 'margin: reopened from its line')
+  await pause(page, 800)
   await page.keyboard.press('Escape'); await noteGone(page)
   await page.reload({ waitUntil: 'domcontentloaded' }); await readerReady(page); await page.waitForTimeout(2500)
   await page.click('[data-testid="nr-margin-note"]'); await noteShown(page)
   await expectOnce(page, 'margin: reopened after a reload')
+  await pause(page, 800)
   await page.keyboard.press('Escape'); await noteGone(page)
+  await pause(page, 600)
   // Anders's path: the spread first, then the margin reader. The column must ride in the scroller, under the card.
   await pickLayout(page, 'two-page')
   await pickLayout(page, 'margin')
@@ -150,7 +155,9 @@ const pickLayout = async (page, option) => {
   await page.click('[data-testid="nr-margin-note"]'); await noteShown(page)
   await shot(page, 'margin-reopened.png')
   await expectOnce(page, 'margin after two-page → margin: reopened from its line')
+  await pause(page, 800)
   await page.keyboard.press('Escape'); await noteGone(page)
+  await pause(page, 600)
   await page.click('[data-testid="nr-margin-note"] [data-testid="nr-margin-number"]'); await noteShown(page)
   await expectOnce(page, 'margin after two-page → margin: reopened from its number')
   ok('margin: no page error', errors.length === 0, errors)
@@ -169,7 +176,9 @@ const pickLayout = async (page, option) => {
   await page.mouse.click(m.left - 30, m.y)
   await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 })
   await writeWithBullet(page, 'spread')
+  await pause(page, 800)
   await page.keyboard.press('Escape'); await noteGone(page)
+  await pause(page, 600)
   await page.click('[data-testid="nr-margin-number"][data-kind="note"]'); await noteShown(page)
   await shot(page, 'spread-reopened.png')
   await expectOnce(page, 'spread: reopened from its number')

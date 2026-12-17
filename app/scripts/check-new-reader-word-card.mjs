@@ -22,7 +22,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerContext, readerReady, REMOTE_ORIGIN, serveDist } from './lib/newReaderDist.mjs'
-import { steadyBox, until } from './lib/waits.mjs'
+import { pause, steadyBox, until } from './lib/waits.mjs'
 
 if (REMOTE_ORIGIN) { console.error('This check runs on a local build only (it answers the AI route itself).'); process.exit(2) }
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -122,6 +122,7 @@ for (const phone of [false, true]) for (const view of phone ? ['margin'] : ['mar
   await openExplain(page, phone)
   const explain = await read(page, 'explain')
   if (OUT) await page.screenshot({ path: path.join(OUT, `${phone ? 'phone' : 'desktop-' + view}-${theme}-explain.png`) })
+  await pause(page, 900)
   // A reader's pause, not a wait for the page: the first click soon after an action only dismisses (one-shot O2), so the
   // click that opens Define must come a moment after the Escape. The time is the input.
   await page.keyboard.press('Escape'); await page.waitForTimeout(700)

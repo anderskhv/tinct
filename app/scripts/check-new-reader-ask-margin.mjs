@@ -14,7 +14,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerContext, readerReady, REMOTE_ORIGIN, serveDist } from './lib/newReaderDist.mjs'
-import { until } from './lib/waits.mjs'
+import { pause, until } from './lib/waits.mjs'
 
 if (REMOTE_ORIGIN) { console.error('This check runs on a local build only (it answers the AI route itself).'); process.exit(2) }
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -115,6 +115,7 @@ for (const layout of LAYOUTS) {
   }
 
   // It reopens from its number: the same answer, not asked again.
+  await pause(page, 2000)
   if (visible) await number.click()
   const reopened = await page.waitForFunction(text => [...document.querySelectorAll('[data-testid="nr-card"][data-kind="ask"]')].some(el => el.textContent.includes(text)), ANSWER, { timeout: 10000 }).then(() => true, () => false)
   ok(`${layout.name}: the number opens the saved answer again`, reopened)

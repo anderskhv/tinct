@@ -5,7 +5,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
-import { steadyBox, until } from './lib/waits.mjs'
+import { pause, steadyBox, until } from './lib/waits.mjs'
 
 const live = process.env.READER_LIVE === '1'
 const expected = process.env.TINCT_EXPECTED_BUNDLE || ''
@@ -601,6 +601,7 @@ async function contentsAndSameEdition(engine,name,phone){
     await tree.locator('.crumbs').waitFor()
     for(const theme of ['book','dark']){
       if(theme==='dark'){
+        await pause(deep,300)
         await deep.keyboard.press('Escape')
         await clickMenu(deep,'theme')
         await deep.getByTestId('lab-v2-theme-dark').click()
@@ -1096,7 +1097,9 @@ async function panelsOpenNearSource(engine,name) {
       const sheet=await page.locator('section.lab-v2-sheet').first().boundingBox()
       assert(Math.abs(sheet.x+sheet.width-(menu.x+menu.width))<=40,`${id} opens right-aligned under the Menu button: ${JSON.stringify(sheet)}`)
       assert(sheet.y>=menu.y+menu.height&&sheet.y<=menu.y+menu.height+60,`${id} opens just below the Menu button: ${JSON.stringify(sheet)}`)
+      await pause(page,700)
       await page.keyboard.press('Escape');await until(`the ${id} sheet to close on Escape`,()=>page.locator('section.lab-v2-sheet').count(),count=>count===0)
+      await pause(page,300)
     }
     const words=page.getByTestId('lab-word');const a=await words.nth(40).boundingBox(),z=await words.nth(52).boundingBox()
     await page.mouse.move(a.x+3,a.y+a.height/2);await page.mouse.down();await page.mouse.move(z.x+z.width-3,z.y+z.height/2,{steps:10});await page.mouse.up()

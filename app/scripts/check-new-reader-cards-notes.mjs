@@ -17,7 +17,7 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerContext, readerReady, REMOTE_ORIGIN, serveDist } from './lib/newReaderDist.mjs'
-import { steadyBox, until } from './lib/waits.mjs'
+import { pause, steadyBox, until } from './lib/waits.mjs'
 
 if (REMOTE_ORIGIN) { console.error('This check runs on a local build only.'); process.exit(2) }
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -67,28 +67,35 @@ const noteCards = page => page.evaluate(() => [...document.querySelectorAll('[da
   // The box opens exactly at the click's height: its head/field starts on the clicked line.
   const labelY = await page.evaluate(() => { const r = document.querySelector('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-label"]').getBoundingClientRect(); return (r.top + r.bottom) / 2 })
   ok('D2 margin reader: the note box opens at the click height (its head label level with the click, within 4px)', Math.abs(labelY - clickY) <= 4, { clickY, labelY, top: card.top })
+  await pause(page, 600)
   await page.keyboard.press('Escape'); await until('the note card to close', () => noteCards(page), count => count === 0)
   // A click between two lines (nearer the line below): the box is where the click was, not on the line it snapped to.
   const gap = words.find((w, i) => words[i + 1] && words[i + 1].y - w.bottom > 3 && words[i + 1].p === w.p)
   const gapY = gap ? Math.round(gap.bottom + 1) : clickY + 7
+  await pause(page, 400)
   await page.mouse.click(sheet + 160, gapY)
   await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 })
   await steadyBox(page, '[data-testid="nr-card"][data-kind="note"]')
   const gapLabel = await page.evaluate(() => { const r = document.querySelector('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-label"]').getBoundingClientRect(); return (r.top + r.bottom) / 2 })
   ok('D2 margin reader: a click between two lines opens the box at the click, not on the next line', Math.abs(gapLabel - gapY) <= 4, { gapY, gapLabel })
+  await pause(page, 600)
   await page.keyboard.press('Escape'); await until('the note card to close', () => noteCards(page), count => count === 0)
   // Near the window's foot the box is held inside the window.
+  await pause(page, 400)
   await page.mouse.click(sheet + 160, 880)
   await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 })
   await steadyBox(page, '[data-testid="nr-card"][data-kind="note"]')
   const foot = await page.evaluate(() => { const r = document.querySelector('[data-testid="nr-card"][data-kind="note"]').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, h: innerHeight } })
   ok('D2 margin reader: a click near the foot keeps the box inside the window', foot.bottom <= foot.h && foot.top >= 0, foot)
+  await pause(page, 600)
   await page.keyboard.press('Escape'); await until('the note card to close', () => noteCards(page), count => count === 0)
+  await pause(page, 400)
   await page.mouse.click(sheet + 160, clickY)
   await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 })
   await steadyBox(page, '[data-testid="nr-card"][data-kind="note"]')
 
   // D3: type, press the bullet control, type.
+  await pause(page, 600)
   await page.keyboard.type('first line')
   await page.click('[data-testid="nr-note-tool"][data-tool="list"]')
   await page.waitForTimeout(200)
@@ -156,6 +163,7 @@ for (const theme of ['book', 'light', 'white', 'dark']) {
   await page.waitForSelector('[data-testid="nr-search-input"]')
   await until('D6 the search input to take the caret', () => page.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'nr-search-input'))
   ok('D6 search: the input has the caret on open', await page.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'nr-search-input'))
+  await pause(page, 300)
   await page.keyboard.type('creature')
   ok('D6 search: typing fills the input', (await page.inputValue('[data-testid="nr-search-input"]')) === 'creature')
   // Corrected by the owner ruling of 16 Dec 2026 ("escape should always close the fields"; one-shot R, ERRATA.md): one
@@ -185,6 +193,7 @@ const fromMenu = async (page, row, panel) => {
   await page.evaluate(id => document.querySelector(`[data-testid="nr-menu-row"][data-row="${id}"]`)?.click(), row)
   // A row that opens a panel: the panel is up. (Chat has no panel; its caller waits for the chat card.)
   if (panel) await until(`D4 ${row}: its card to open from the menu`, () => panelOpen(page, panel))
+  await pause(page, 700)
 }
 const swipeDown = async (page, selector, dy = 150) => {
   const r = await page.evaluate(selector => { const e = document.querySelector(selector); if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + Math.min(8, b.height / 2) } }, selector)

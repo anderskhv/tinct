@@ -28,7 +28,7 @@ import path from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { handoffAt, readerReady, serveDist } from './lib/newReaderDist.mjs'
-import { frames, until } from './lib/waits.mjs'
+import { frames, pause, until } from './lib/waits.mjs'
 
 const { markInternal } = createRequire(import.meta.url)('./lib/internalTraffic.cjs')
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -172,6 +172,7 @@ for (const { width, height, fontSize, label } of [
   await closed(page, panel, 'its x')
   ok('its x closes it and the reader is there', await gone(page, panel) && await page.locator('[data-testid="lab-root"]').count() === 1)
 
+  await pause(page, 500)
   await openFromProfile()
   const grab = await page.locator(`${panel} .nr-sheet-grab`).boundingBox()
   await swipe(session, grab.x + grab.width / 2, grab.y + 6, grab.y + 240)
@@ -182,18 +183,21 @@ for (const { width, height, fontSize, label } of [
   await closed(page, panel, 'Escape')
   ok('Escape closes it', await gone(page, panel))
 
+  await pause(page, 500)
   await openFromProfile()
   const urlBefore = page.url()
   await page.goBack().catch(() => {})
   await closed(page, panel, 'the system Back')
   ok('the system Back (Android) closes it and stays in the reader', await gone(page, panel) && page.url() === urlBefore && await page.locator('[data-testid="lab-root"]').count() === 1, { url: page.url(), urlBefore })
 
+  await pause(page, 700)
   await openFromProfile()
   await page.mouse.click(195, 60)
   await closed(page, panel, 'a tap on its scrim')
   ok('a tap on the page above it (its scrim) closes it', await gone(page, panel))
 
   // From the t menu: the left arrow leads back to the menu; Back closes it all the same.
+  await pause(page, 500)
   await page.getByTestId('nr-header-t').tap()
   await page.waitForSelector('[data-testid="nr-menu-row"]')
   await page.locator('[data-row="ai-settings"]').tap()
@@ -204,6 +208,7 @@ for (const { width, height, fontSize, label } of [
   await page.locator(`${panel} .nr-panel-back`).tap()
   await until('the sheet\'s arrow to lead back to the t menu', async () => await gone(page, panel) && await page.locator('[data-testid="nr-menu-row"]').count() > 0)
   ok('its arrow goes back to the t menu', await gone(page, panel) && await page.locator('[data-testid="nr-menu-row"]').count() > 0)
+  await pause(page, 500)
   await page.locator('[data-row="ai-settings"]').tap()
   await page.waitForSelector(panel, { timeout: 8000 }).catch(() => {})
   await page.waitForTimeout(400)
@@ -277,14 +282,17 @@ for (const { width, height, fontSize, label } of [
     const nt = await jumped('the New Testament\'s heading to come to the top and its chip to stand in ink', nt => nt.nt != null && nt.nt >= 0 && nt.nt <= 40 && nt.scrollTop > 0 && nt.chips.find(c => c.to === 't1')?.on === true && nt.chips[0].on === false)
     ok(`${label}: "New Testament" brings the New Testament's heading to the top of the list`, nt.nt != null && nt.nt >= 0 && nt.nt <= 40 && nt.scrollTop > 0, { nt: nt.nt, scrollTop: nt.scrollTop })
     ok(`${label}: and its chip stands in ink, the book's does not`, nt.chips.find(c => c.to === 't1')?.on === true && nt.chips[0].on === false, nt.chips.filter(c => c.on))
+    await pause(page, 1200)
     await page.locator('[data-testid="nr-contents-jump"][data-jump-to="g1-1"]').tap()
     const history = await jumped('Acts to come to the top and the path to read New Testament, History', history => history.history != null && history.history >= 0 && history.history <= 40 && history.chips.filter(c => c.on).map(c => c.label).join() === 'New Testament,History')
     ok(`${label}: "History" brings the book it starts with (Acts) to the top`, history.history != null && history.history >= 0 && history.history <= 40, { history: history.history })
     ok(`${label}: and the path reads New Testament, History`, history.chips.filter(c => c.on).map(c => c.label).join() === 'New Testament,History', history.chips.filter(c => c.on))
     if (OUT) await page.screenshot({ path: path.join(OUT, `contents-${width}-history.png`) })
+    await pause(page, 1200)
     await page.locator('[data-testid="nr-contents-jump"][data-jump-to="t0"]').tap()
     const ot = await jumped('the Old Testament\'s heading to come back to the top', ot => ot.ot != null && ot.ot >= 0 && ot.ot <= 40)
     ok(`${label}: "Old Testament" goes back up to its heading`, ot.ot != null && ot.ot >= 0 && ot.ot <= 40, { ot: ot.ot })
+    await pause(page, 1200)
     await page.locator('[data-testid="nr-contents-jump"][data-jump-to="book"]').tap()
     const back = await jumped('the list to go back to the book\'s chapters at the top', back => back.scrollTop === 0 && back.chips[0].on)
     ok(`${label}: the book's chip goes back to its chapters at the top`, back.scrollTop === 0 && back.chips[0].on, { scrollTop: back.scrollTop })
