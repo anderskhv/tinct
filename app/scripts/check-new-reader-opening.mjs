@@ -246,10 +246,24 @@ for (const [view, theme] of [['margin', 'light'], ['margin', 'dark'], ['compare'
     await tapHero(page, desk)
     await page.waitForFunction(() => window.__tinctOpeningLast?.landsAt != null || window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
     const trace = await page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
-    check(`${name}: the stack lands and its front sheet turns (not settled)`, trace.view === 'sheet' && trace.mode === 'cover' && !trace.settled && trace.landsAt != null, JSON.stringify(trace))
+    // Leather book step 5 (Anders, 16 Dec 2026; openingRun.ts): the margin reader is Scroll mode, which unrolls the scroll
+    // itself; the library's stack of sheets is not drawn there (the shelf gives way to the room). Compare keeps the stack.
+    const scroll = view === 'margin'
+    if (scroll) check(`${name}: Scroll mode: the shelf gives way to the room, no stack of sheets (leather step 5)`, trace.view === 'sheet' && trace.mode === 'settle' && trace.landsAt == null, JSON.stringify(trace))
+    else check(`${name}: the stack lands and its front sheet turns (not settled)`, trace.view === 'sheet' && trace.mode === 'cover' && !trace.settled && trace.landsAt != null, JSON.stringify(trace))
     check(`${name}: the library hands over with a view transition`, trace.viewTransition === true)
-    if (trace.landsAt == null) { await close(); continue }
     const placeDuring = await placeOf(page)
+    if (scroll) {
+      await page.waitForFunction(() => window.__tinctOpeningLast?.end != null && !document.documentElement.hasAttribute('data-nr-book-opening'), null, { timeout: 30000 }).catch(() => {})
+      await page.waitForFunction(() => { const r = document.querySelector('[data-testid="lab-root"]'); return r?.getAttribute('data-nr-scroll') === '1' && !r.hasAttribute('data-nr-scroll-open') }, null, { timeout: 30000 }).catch(() => {})
+      const state = await page.evaluate(() => ({ layout: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-layout'), scroll: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-scroll'), spreadSeen: window.__spreadSeen }))
+      fs.writeFileSync(path.join(OUT, `${view}-${theme}-landed.png`), await page.screenshot())
+      check(`${name}: lands in Scroll mode in the reader's own layout (margin), no two-page spread at any moment`, state.layout === 'margin' && state.scroll === '1' && state.spreadSeen === false, JSON.stringify(state))
+      check(`${name}: the overlay has gone`, !(await page.evaluate(() => !!document.getElementById('nr-opening') || document.documentElement.hasAttribute('data-nr-book-opening'))))
+      check(`${name}: no place written while the opening was up`, placeDuring === null, JSON.stringify(placeDuring))
+      await close(); continue
+    }
+    if (trace.landsAt == null) { await close(); continue }
     const box = () => page.evaluate(() => { const r = document.querySelector('[data-nr-opening-ground="sheet"]')?.getBoundingClientRect(); return r ? [r.x, r.y, r.width, r.height].map(v => Math.round(v * 10) / 10) : null })
     const seek = async t => { await page.evaluate(t => window.__tinctOpeningLast.control.seek(t), t); await frames(page) }
     // It lands on the title page's sheet and rests there before the turn.
