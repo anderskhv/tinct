@@ -10493,7 +10493,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         editions={nrFrontEditions}
         chosen={prefs.primaryEdition}
         opening={nrOpeningLine}
-        wholeBook={selectionActions !== 'used' || !isOnline ? null : {
+        wholeBook={!isOnline ? null : { // always on the title page (Anders, 17 Dec 2026), not only after the AI actions were used
           primer: bookPrimer,
           onPrimer: () => { setNrFront(null); nrOpenBookCard('primer') },
           // The book's people, the Character gallery (Anders, 16 Dec 2026), opened where the whole-book Primer opens.
@@ -10513,7 +10513,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {nrLandingLeaf && nrOpening && <nrOpening.NrFrontMatter
         surface="spread" landing bookId={book.bookId || 'bible'} title={nrBookTitle} subtitle={nrSubtitle} editions={nrFrontEditions}
         chosen={prefs.primaryEdition} opening={null}
-        wholeBook={selectionActions !== 'used' || !isOnline ? null : {
+        wholeBook={!isOnline ? null : { // always on the title page (Anders, 17 Dec 2026), not only after the AI actions were used
           primer: bookPrimer,
           onPrimer: () => { setNrFront(null); nrOpenBookCard('primer') },
           // The book's people, the Character gallery (Anders, 16 Dec 2026), opened where the whole-book Primer opens.
