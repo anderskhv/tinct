@@ -17,6 +17,14 @@ const el = (tag: string, cls?: string, css?: string): HTMLElement => {
   return e
 }
 
+/** A page's paper as a picture, transparent off the paper (edges.ts PageShape). */
+export interface Paper { url: string; w: number; h: number }
+/** Shows `e` only on the paper: the page's picture laid at x, y in e's own box. */
+export function onPaper(e: HTMLElement, paper: Paper, x: number, y: number): void {
+  const mask = `url(${paper.url}) ${x}px ${y}px / ${paper.w}px ${paper.h}px no-repeat`
+  e.style.setProperty('-webkit-mask', mask); e.style.setProperty('mask', mask)
+}
+
 /** A face: a w × h picture (a data or blob URL) laid on a leaf, the reference's `imageFace`. */
 export function imageFace(url: string, w: number, h: number): HTMLElement {
   return el('div', 'face', `width:${w}px;height:${h}px;background:url(${url}) 0 0/100% 100%`)
@@ -34,6 +42,9 @@ export interface LeafOptions {
    *  head and foot (Anders, 17 Dec 2026, sg3: the flyleaf over the marble rose past the book; the spread's own turn was
    *  made flat for the same reason on 16 Dec, NrLeafCurl). */
   flat?: boolean
+  /** The pages the leaf's shadow falls on, each reaching from the spine: the shadow is kept to their paper, off the
+   *  board's rim and the desk (Anders, 17 Dec 2026: the leather beside the turning flyleaf darkened). */
+  paper?: { l: Paper; r: Paper }
 }
 
 /**
@@ -46,14 +57,15 @@ export class LeafView {
   readonly w: number; readonly h: number; readonly top: number; readonly dir: 1 | -1; readonly n: number; readonly du: number
   readonly castShadow: boolean
   readonly flat: boolean
+  private paper?: { l: Paper; r: Paper }
   readonly root: HTMLElement
   readonly shadow: HTMLElement
   readonly strips: Array<{ s: HTMLElement; fr: HTMLElement; bk: HTMLElement }> = []
   shiftX = 0
   private readonly view: () => { width: number; height: number }
 
-  constructor({ G, w = G.W / 2, h = G.H, top = 0, front, back, dir = 1, n = 44, castShadow = true, parent, view, flat = false }: LeafOptions) {
-    this.flat = flat
+  constructor({ G, w = G.W / 2, h = G.H, top = 0, front, back, dir = 1, n = 44, castShadow = true, parent, view, flat = false, paper }: LeafOptions) {
+    this.flat = flat; this.paper = paper
     this.G = G; this.w = w; this.h = h; this.top = top; this.dir = dir; this.n = n; this.du = w / n; this.castShadow = castShadow
     this.view = view ?? (() => ({ width: innerWidth, height: innerHeight }))
     this.root = el('div', 'leaf', `left:${G.mid}px;top:${top}px;transform:scaleX(${dir})`)
@@ -85,6 +97,8 @@ export class LeafView {
     const s = this.shadow.style
     if (!shadow.opacity) { s.opacity = '0'; return }
     s.left = shadow.left + 'px'; s.width = shadow.width + 'px'
+    const paper = this.paper?.[shadow.side!]
+    if (paper) onPaper(this.shadow, paper, shadow.side === 'r' ? -shadow.left! : -paper.w - shadow.left!, this.top)
     s.background = `linear-gradient(${shadow.side === 'r' ? 90 : 270}deg, rgba(20,12,4,${shadow.a}), rgba(20,12,4,0) ${shadow.ws}px)`
     s.opacity = '1'
   }

@@ -147,7 +147,8 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
     const box = side === startSide ? folding : held
     const clip = document.createElement('div')
     clip.className = 'nr-curl-shadow-clip'
-    Object.assign(clip.style, { left: box.style.left, top: box.style.top, width: box.style.width, height: box.style.height })
+    // Cut to the paper, as the leaf is: the shadow falls on the page, never on the board's rim or the stack.
+    Object.assign(clip.style, { left: box.style.left, top: box.style.top, width: box.style.width, height: box.style.height, clipPath: box.style.clipPath })
     const band = document.createElement('div')
     band.className = `nr-curl-shadow is-${side}`
     clip.append(band)

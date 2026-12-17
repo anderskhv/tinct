@@ -100,6 +100,10 @@ function copyPage(wrap: HTMLElement, side: Side): HTMLElement | null {
       const middle = box.left + box.width / 2
       const onThisPage = box.width > 0 && middle >= pageBox.left && middle <= pageBox.right
       const copy = quiet(column.cloneNode(onThisPage) as HTMLElement)
+      // Where the column stands is the page wrap's to say (chapter 1 opens on the right: data-nr-opening), and the wrap
+      // has moved on to the next spread by the time the copy turns: the copy keeps its own place.
+      const placed = getComputedStyle(column)
+      Object.assign(copy.style, { display: placed.display, gridColumnStart: placed.gridColumnStart, gridRowStart: placed.gridRowStart })
       // The copy's text on this page is book text (COMPARE.md § 5).
       if (onThisPage && column.matches('[data-testid="nr-text"]')) {
         copy.setAttribute('data-testid', 'nr-text')
