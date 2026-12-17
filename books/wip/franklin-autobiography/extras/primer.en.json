@@ -1,0 +1,69 @@
+{
+ "schemaVersion": 1,
+ "workId": "autobiography-of-benjamin-franklin",
+ "language": "en",
+ "revision": 1,
+ "origin": "claude-grant",
+ "authoredOn": "2026-12-15",
+ "structure": [
+  {
+   "title": "Chapters 1–15 · Part 1: A letter to his son",
+   "text": "Written in England in 1771. Franklin traces his family, his apprenticeship in Boston, his flight to Philadelphia, a stay in London, and his early business, marriage and the founding of the first subscription library."
+  },
+  {
+   "title": "Chapters 16–19 · Part 2: Letters, and the virtues",
+   "text": "Written in 1784 in Paris. Two friends, Abel James and Benjamin Vaughan, urge him to continue, and he returns to religion and then to his plan for moral perfection through thirteen virtues."
+  },
+  {
+   "title": "Chapters 20–36 · Part 3: Public life",
+   "text": "Written in 1788. The almanack, the newspaper, the militia, the hospital, the Albany Plan, Braddock's campaign, electricity, and the voyage to England in 1757."
+  },
+  {
+   "title": "Chapter 37 · Part 4: In London",
+   "text": "Franklin arrives to argue the Assembly's case against the proprietaries. The text ends mid-story, marked [Unfinished]."
+  }
+ ],
+ "people": [
+  {
+   "name": "Benjamin Franklin",
+   "role": "Narrator, writing for his son and later for posterity",
+   "text": "He writes about himself with some distance, and tells stories on himself. Notice when he describes a fault, and what he does with it."
+  },
+  {
+   "name": "The Pennsylvania proprietaries",
+   "role": "The Penn family, owners of the colony",
+   "text": "The Penns held the colony as private property and resisted being taxed for its defense. Their quarrel with the Assembly runs through the third part."
+  }
+ ],
+ "context": [
+  {
+   "title": "A colonial city at war",
+   "text": "The French and Indian War (1754–1763) is the background of Part 3. Franklin organizes defense on a frontier where the Quaker majority is reluctant to fund arms.",
+   "level": "recommended"
+  },
+  {
+   "title": "Money, paper and assemblies",
+   "text": "Pennsylvania printed paper money and taxed through an elected Assembly while the proprietaries claimed exemption. You need only that to follow the last chapters.",
+   "level": "optional"
+  }
+ ],
+ "notice": [
+  {
+   "text": "Watch the virtue of humility.",
+   "why": "Franklin admits he never mastered it and says he got the appearance of it instead. Then he adds that pride would show up even if he conquered it, because he would be proud of his humility.",
+   "passages": [
+    {
+     "editionKey": "original-en",
+     "chapterNumber": 19,
+     "paragraphIndex": 10,
+     "quote": "the appearance of it"
+    }
+   ]
+  },
+  {
+   "text": "Count his errata.",
+   "why": "He uses the printer's word for his errors. See how many are small, and how often a mistake becomes a rule for later."
+  }
+ ],
+ "opening": "A printer's son begins by writing to his own son, promising nothing grander than an account of how things went. By the end he has described a city's libraries, hospital and militia, a war, and the start of his own quarrel with the proprietors. He tells it with humor and a salesman's feel for an audience, and he leaves it unfinished in 1757."
+}
