@@ -90,7 +90,7 @@ async function docked(page, before) {
   const book = await box(page, '[data-testid="nr-book"]')
   const scale = (1440 - 280 - 56) / 1312
   ok('spread D1: chat is a 280 px column at the window\'s right, full height to window bottom [owner ruling 14 Dec 2026]', !!chat && Math.abs(chat.x - 1160) < 1.5 && Math.abs(chat.y - 56) < 1.5 && Math.abs(chat.x + chat.width - 1440) < 1 && Math.abs(chat.y + chat.height - 900) <= 2, { chat })
-  ok('spread D1: the book shrinks and slides left, full height (786 at 900 from y 78: owner rulings 14 Dec 2026 and 16 Dec 2026, "slightly closer to the bottom, slightly further from the top")', !!book && Math.abs(book.x - 28) < 1 && Math.abs(book.width - 1312 * scale) < 1.5 && Math.abs(book.y - 78) < 1 && Math.abs(book.height - 786) < 1, { book, scale })
+  ok('spread D1: the book shrinks and slides left, full height (770 at 900 from y 76: owner rulings 14 Dec 2026 and 16 Dec 2026, and Anders's round-2 pick of 17 Dec 2026, option c lifted 4 px)', !!book && Math.abs(book.x - 28) < 1 && Math.abs(book.width - 1312 * scale) < 1.5 && Math.abs(book.y - 76) < 1 && Math.abs(book.height - 770) < 1, { book, scale })
   const lines = await page.evaluate(() => document.querySelectorAll('.lab-page-wrap .nr-dock-line').length)
   ok('spread D1: the text is drawn by its stand-in lines', lines > 20, { lines })
   return chat

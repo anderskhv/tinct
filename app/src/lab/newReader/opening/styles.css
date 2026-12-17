@@ -109,7 +109,6 @@
   hyphens: auto;
   -webkit-hyphens: auto;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-leaf { z-index: 0; }
 
 /* The quiet ← in the page's corner (rule 15.2; measurements.md "Back arrow on the title page"). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-title-back {
@@ -218,9 +217,6 @@
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole .nr-ast { font-size: 1em; margin-right: .5em; letter-spacing: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole .nr-sep { color: inherit; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-quiet { margin: 12px auto 0; max-width: 507px; text-align: center; font: italic 400 15.5px / 1.45 var(--nr-font-book); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-quiet .nr-notice.nr-notice { font: inherit; color: var(--nr-meta); white-space: normal; animation: none; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-quiet .nr-notice .nr-notice-action { letter-spacing: 0; color: var(--nr-accent); white-space: normal; }
 
 /* The author block, set apart from the introduction by a hairline (rule 15.4). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-author {
@@ -676,7 +672,6 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-whole { margin: 0 auto; font-size: 15px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-whole .nr-ast { font-size: 24px; margin-bottom: 8px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-whole b { margin: 0 .8em; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-welcome-swipe { margin-top: 10px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-band { flex: none; height: 72px; margin: 0 calc(-1 * var(--nr-phone-side, 26px)); font-size: 13px; }
 
 /* ── Book mode's opening on the leather book (Anders, 16 Dec 2026; newReader/delight/flyController.ts, the design's
