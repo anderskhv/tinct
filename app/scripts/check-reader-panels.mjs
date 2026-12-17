@@ -5,6 +5,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
+import { pause, steadyBox, until } from './lib/waits.mjs'
 
 const live = process.env.READER_LIVE === '1'
 const expected = process.env.TINCT_EXPECTED_BUNDLE || ''
@@ -592,13 +593,15 @@ async function contentsAndSameEdition(engine,name,phone){
     await deep.getByTestId('lab-header-chapter').click()
     const tree=deep.getByTestId('lab-contents-v2')
     await tree.getByTestId('lab-tree-chapter-597').waitFor()
-    await deep.waitForTimeout(300)
-    const current=tree.getByTestId('lab-tree-chapter-597'), currentBox=await current.boundingBox(), viewport=await tree.locator('.viewport').boundingBox()
+    const current=tree.getByTestId('lab-tree-chapter-597')
+    // The picker scrolls itself to the current chapter after it opens: wait for the row to be inside the list, not a time.
+    const {currentBox,viewport}=await until('the chapter picker to scroll to the current Psalm',async()=>({currentBox:await current.boundingBox(),viewport:await tree.locator('.viewport').boundingBox()}),({currentBox,viewport})=>!!currentBox&&!!viewport&&currentBox.y>=viewport.y&&currentBox.y+currentBox.height<=viewport.y+viewport.height)
     assert(currentBox.y>=viewport.y&&currentBox.y+currentBox.height<=viewport.y+viewport.height,'picker opens at current Psalm')
     assert(await tree.locator('.gold-branch').count()>=2)
     await tree.locator('.crumbs').waitFor()
     for(const theme of ['book','dark']){
       if(theme==='dark'){
+        await pause(deep,300)
         await deep.keyboard.press('Escape')
         await clickMenu(deep,'theme')
         await deep.getByTestId('lab-v2-theme-dark').click()
@@ -1090,11 +1093,13 @@ async function panelsOpenNearSource(engine,name) {
     const {page}=state
     const menu=await page.getByTestId('lab-super').boundingBox()
     for(const id of ['text','editions','audio','catchup']){
-      await clickMenu(page,id);await page.waitForTimeout(700)
+      await clickMenu(page,id);await steadyBox(page,'section.lab-v2-sheet')
       const sheet=await page.locator('section.lab-v2-sheet').first().boundingBox()
       assert(Math.abs(sheet.x+sheet.width-(menu.x+menu.width))<=40,`${id} opens right-aligned under the Menu button: ${JSON.stringify(sheet)}`)
       assert(sheet.y>=menu.y+menu.height&&sheet.y<=menu.y+menu.height+60,`${id} opens just below the Menu button: ${JSON.stringify(sheet)}`)
-      await page.keyboard.press('Escape');await page.waitForTimeout(300)
+      await pause(page,700)
+      await page.keyboard.press('Escape');await until(`the ${id} sheet to close on Escape`,()=>page.locator('section.lab-v2-sheet').count(),count=>count===0)
+      await pause(page,300)
     }
     const words=page.getByTestId('lab-word');const a=await words.nth(40).boundingBox(),z=await words.nth(52).boundingBox()
     await page.mouse.move(a.x+3,a.y+a.height/2);await page.mouse.down();await page.mouse.move(z.x+z.width-3,z.y+z.height/2,{steps:10});await page.mouse.up()
