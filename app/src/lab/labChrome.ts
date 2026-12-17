@@ -1227,7 +1227,8 @@ export function labSwipeTurnDirection(input: {
 
 /**
  * The page-turn zone a selection drag is in: the outer horizontal edges of a
- * desktop spread, the top and bottom of a phone page. Holding the finger there
+ * desktop spread and, on it, below the right page's text or above the left
+ * page's; the top and bottom of a phone page. Holding the finger there
  * extends the selection across the page.
  */
 export function labSelectionEdgeDirection(
@@ -1236,8 +1237,23 @@ export function labSelectionEdgeDirection(
   bounds: { left: number, right: number, top: number, bottom: number },
   spread: boolean,
   zonePx: number,
+  text?: { top: number, bottom: number } | null,
 ): LabPageTurnDirection | null {
-  if (spread) return clientX >= bounds.right - zonePx ? 1 : clientX <= bounds.left + zonePx ? -1 : null
+  if (spread) {
+    if (clientX >= bounds.right - zonePx) return 1
+    if (clientX <= bounds.left + zonePx) return -1
+    // Below the right-hand page's last line turns on, above the left-hand
+    // page's first line turns back (Anders, 16 Dec 2026: a selection dragged to
+    // the foot of the right page could not be carried to the next spread). The
+    // other two corners stay quiet, so crossing the gutter from the foot of the
+    // left leaf to the head of the right never turns. `text` is where the
+    // spread's lines run; without it only the outer edges turn.
+    if (!text) return null
+    const middle = (bounds.left + bounds.right) / 2
+    if (clientX > middle && clientY > Math.min(bounds.bottom - zonePx, text.bottom)) return 1
+    if (clientX < middle && clientY < Math.max(bounds.top + zonePx, text.top)) return -1
+    return null
+  }
   return clientY >= bounds.bottom - zonePx ? 1 : clientY <= bounds.top + zonePx ? -1 : null
 }
 
@@ -1255,8 +1271,9 @@ export function labSelectionEdgeArmedAt(
   bounds: { left: number, right: number, top: number, bottom: number },
   spread: boolean,
   zonePx: number,
+  text?: { top: number, bottom: number } | null,
 ): boolean {
-  return labSelectionEdgeDirection(clientX, clientY, bounds, spread, zonePx) == null
+  return labSelectionEdgeDirection(clientX, clientY, bounds, spread, zonePx, text) == null
 }
 
 /**

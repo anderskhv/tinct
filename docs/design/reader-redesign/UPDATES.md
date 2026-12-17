@@ -14,6 +14,20 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 ---
 
+## Update 17 — 16 December 2026 — the desktop book: the leaf keeps the page's height, the book 12 px lower, no running heads outside Compare, the plate cross-fades in and draws less
+
+**What changed.** Owner, Anders, 16 Dec 2026 (desktop test of the new design; one-shot group C, PR `nr/oneshot-c-book`):
+
+1. The spread's page turn has no perspective: the turning leaf keeps the page's exact height at every moment ("the left page becomes too big (height) when it turns"; rule 5.7a, `spec/MOTION.md` M-06).
+2. The spread's book stands 12 px lower, at y 78, and is 6 px shorter, `H − 114` ("slightly closer to the bottom, slightly further from the top"; rule 5.2). The page's head and foot margins give 3 px each, so the text block keeps its height and every page holds the same words.
+3. The photographic plate takes over from the CSS book only once drawn, by a cross-fade (audit 2 F4; rule 5.1). It is drawn with two reused canvases, the paper gain is baked into `pages-shade.webp`, and going back to the picture before is a copy.
+
+4. No running heads on the spread, its front matter or the one-page view; Compare keeps its edition labels ("we should actually cut these top headers, except for compare mode where they are serving a purpose"; rule 5.1). The head stood in the head margin: text blocks and page breaks are unchanged.
+
+**Assertions.** 256 running-head assertions in 119 non-Compare frames now assert that there is none. 1,063 box assertions in 110 files of `build/compare/assertions/` moved by exactly item 2 (y + 5.5 to 12.5 px, height 0 to −7 px, x and width unchanged; F036, full screen and centred, ± 3 px) or item 1 (the turning leaf's text region in F023); they were set to the built values and tagged `[owner ruling 16 Dec 2026]`. No frame picture changed: every `pixel` frame passes as drawn. `ERRATA.md` has the leaf ruling and the base-build geometry used by `check-new-reader-leather.mjs`.
+
+---
+
 ## Update 16 — 14 December 2026 — desktop polish: taller spread, squared full-height chat, top-to-bottom margin reader, full-width margin cards, flush-left Introduction, inline note Ask
 
 **What changed.** Owner rulings of 14 December 2026 (Anders, desktop feedback; PR `nr/desktop-polish-2026-12-14`):
@@ -256,3 +270,7 @@ The 78 frames: F111, F112, F114, F115, F117–F123, F128, F129, F131, F132, F134
 3. If you have already built any desktop panel, rebuild its shape to rule 9.2b before you continue, and re-run compare for the frames above. If you have copied a skeleton to an assertion file for one of these frames, add the `nr-panel-join` checks from the new skeleton.
 4. Keep the join checks. The picture comparison alone passes a panel built without joins: the joins are too small for its thresholds (tested on F112, F139, F155 and F295). The `nr-panel-join` checks in the assertion files and the pixel test in `build/TESTS.md` (the S2 panel check) are what prove the joins. Look at each panel yourself at full size as well.
 5. Record in `PROGRESS.md` that update 1 was taken, with the commit.
+
+## One-shot D, 16 Dec 2026 (cards, notes, settings)
+
+From Anders's phone and desktop test. D1 hairline above the explain card's Ask field (rule 7.5d). D2 a margin click opens the note box at the click (margin reader: head level with the click, kept inside the window; spread: 8px under the clicked line, was 12px). D3 "the bullet opens a new note card" did not reproduce (margin reader, spread, phone touch, empty and filled notes, bullet then Enter): the control toggles a bullet in the same note and it persists over a reload; a Mod+Shift+8 chord and a regression check were added. D4 every phone settings card, audio settings and the chat card swipes away from its grab or head; audio settings on the phone takes the menu scale. D5 `openAiSettingsLayer` draws the rule 7.5b card under the new reader (own PDFs' t menu, Profile fallback). D6 contents search takes the caret; Escape clears, then closes. D7 the phone chat card has no × and no letter-spacing. Check: `app/scripts/check-new-reader-cards-notes.mjs`, `app/src/lab/openAiSettingsLayer.newReader.test.tsx`.

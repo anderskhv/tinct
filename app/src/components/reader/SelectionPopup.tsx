@@ -415,6 +415,10 @@ export function SelectionPopup({
   useEffect(() => {
     const outside = (event: PointerEvent) => {
       if (popupRef.current?.contains(event.target as Node)) return
+      // Shift+click on a line of a spread that carries this selection on extends it (LabPassage): not outside.
+      if (event.shiftKey && event.pointerType === 'mouse'
+        && (event.target as Element | null)?.closest?.('[data-selection-extends] .lab-hearing-line')
+        && !(event.target as Element).closest('.lab-book-col-compare')) return
       // A sheet opened above the popup (the account sheet after the free AI uses)
       // owns its own taps: its first button tap was eaten here (desktop QA, 9 Oct).
       if ((event.target as Element | null)?.closest?.('.lab-v2-sheet-layer, [aria-modal="true"]')) { dismissRef.current(); return }

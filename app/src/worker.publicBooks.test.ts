@@ -461,6 +461,17 @@ describe('classification rules', () => {
     expect(classifyByRules(work({ subjects: ['Bible -- Commentaries'] })).shelfIds).toEqual(['bible-and-devotion'])
     expect(classifyByRules(work({ subjects: ['Military art and science'] })).shelfIds).toEqual(['strategy'])
     expect(classifyByRules(work({ subjects: ['Greece -- History'], firstPublishedYear: -400 })).shelfIds).toEqual(['ancient-history'])
+    // Treatment audit, 16 Dec 2026 (books/TREATMENT.md): the catalogue's own subjects of books added in production.
+    // Les Misérables (pg:135): "Epic literature" beside "Historical fiction" is a novel, not an epic.
+    expect(classifyByRules(work({ subjects: ['Epic literature', 'Ex-convicts -- Fiction', 'Historical fiction'], bookshelves: ['Category: Novels'] })).form).toBe('novel')
+    // Keats, Poems 1817 (pg:8209): shorter poems are the Poetry shelf, not Sacred Epics.
+    expect(classifyByRules(work({ subjects: ['English poetry -- 19th century'], bookshelves: ['Category: Poetry'], firstPublishedYear: 1817 }))).toMatchObject({ form: 'epic', shelfIds: ['poetry'], houseIds: ['epic'], confidence: 'rule' })
+    // Montaigne's Essays (pg:3600), filed only as "French essays": philosophy, not a novel.
+    expect(classifyByRules(work({ subjects: ['French essays -- Translations into English'], firstPublishedYear: 1580 }))).toMatchObject({ form: 'philosophy', houseIds: ['philosophy'], confidence: 'rule' })
+    // Freud (pg:38219): psychoanalysis reads with the philosophers, not as a novel.
+    expect(classifyByRules(work({ subjects: ['Psychoanalysis'], bookshelves: ['Category: Psychiatry/Psychology'], firstPublishedYear: 1917 })).houseIds).toEqual(['philosophy'])
+    // A Modest Proposal (pg:1080) keeps its political shelf, though Gutenberg also files it under essays.
+    expect(classifyByRules(work({ subjects: ['Political satire, English'], bookshelves: ['Category: Essays, Letters & Speeches'] })).form).toBe('political')
   })
 
   it('marks a work with no signal as low confidence, and only then asks the chooser (mocked: no AI in tests)', async () => {

@@ -74,8 +74,14 @@ const SIZES = [{ width: 1440, height: 900 }, { width: 1280, height: 800 }]
 const TEXTURE = /(pages-shade|board-shade|leather-grain|paper-grain)[^/]*\.webp/
 
 /** Opens a state with a theme at a window; returns the page once it is settled and still. */
-async function open(base, { state, theme, viewport, scale = 1, touch = false, trace = false }) {
+async function open(base, { state, theme, viewport, scale = 1, touch = false, trace = false, css = '' }) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: scale, hasTouch: touch, serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC', colorScheme: 'light', reducedMotion: 'no-preference' })
+  if (css) {
+    await context.addInitScript(text => {
+      const add = () => { const style = document.createElement('style'); style.dataset.check = 'geometry'; style.textContent = text; document.head.append(style) }
+      if (document.head) add(); else document.addEventListener('DOMContentLoaded', add)
+    }, css)
+  }
   const host = new URL(base).host
   const requests = []
   await context.route('**/*', route => {
@@ -434,10 +440,36 @@ if (BEFORE && (!ONLY || ONLY === 'ready')) {
 }
 
 // ── 4. Nothing else moved (with --before) ────────────────────────────────────────────────────────────────────────
+/**
+ * Where the spread's book stands (DESIGN-RULES.md 5.2) is a layout decision, gated by its own checks
+ * (check-new-reader-desktop-book.mjs P1, the Compare assertions, check-new-reader-chat-talk-place.mjs). This diff
+ * compares the book's look, so the base build is shot with this build's book geometry: the spread's --nr-book-y,
+ * --nr-book-h, --nr-foot-gap and page margins (--nr-page-pad-top, --nr-page-pad-bottom), read off this build, are set
+ * on the base build's spread and Compare (not in full
+ * screen or on the title page's landing, which centre the book). Where both builds agree it changes nothing.
+ * (Owner, Anders, 16 Dec 2026: "slightly closer to the bottom, slightly further from the top"; ERRATA.md.)
+ */
+async function geometryOf(base) {
+  const { context, page } = await open(base, { state: DESKTOP[0].state, theme: THEMES[0], viewport: SIZES[0] })
+  const tokens = await page.evaluate(() => {
+    const root = document.querySelector('.lab[data-new-reader="1"]')
+    const style = root && getComputedStyle(root)
+    return Object.fromEntries(['--nr-book-y', '--nr-book-h', '--nr-foot-gap', '--nr-page-pad-top', '--nr-page-pad-bottom'].map(name => [name, style?.getPropertyValue(name).trim() ?? '']))
+  })
+  await context.close()
+  return tokens
+}
 if (BEFORE && (!ONLY || ONLY === 'diff')) {
   const shots = path.join(OUT, 'shots')
   fs.mkdirSync(shots, { recursive: true })
   const rows = []
+  const geometry = await geometryOf(AFTER)
+  const declared = Object.entries(geometry).filter(([, value]) => value).map(([name, value]) => `${name}: ${value};`).join(' ')
+  // Running heads stand only in Compare since 16 Dec 2026 (owner: "we should actually cut these top headers, except for
+  // compare mode"; DESIGN-RULES 5.1): the base build's are taken away too, outside Compare, so glyphs are compared alike.
+  const noHeads = `html[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="compare"]) .nr-running-head { display: none !important; }`
+  const beforeCss = `${declared ? `html[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-fullscreen="true"]):not([data-nr-front="tail"]) { ${declared} }` : ''}\n${noHeads}`
+  console.log(`  the base build is shot with this build's book geometry: ${declared || '(none read)'}`)
   for (const size of SIZES) {
     for (const layout of DESKTOP) {
       for (const theme of THEMES) {
@@ -445,7 +477,7 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         const files = {}
         let masks = [], tabs = []
         for (const [side, base] of [['before', BEFORE], ['after', AFTER]]) {
-          const { context, page } = await open(base, { state: layout.state, theme, viewport: size })
+          const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: side === 'before' ? beforeCss : '' })
           files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))
           masks = masks.concat(await bookRects(page))
           tabs = tabs.concat(await buttonRects(page))
@@ -475,7 +507,8 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
       const name = `${hand.layout}-${theme.name}`
       const files = {}
       for (const [side, base] of [['before', BEFORE], ['after', AFTER]]) {
-        const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true })
+        // The tablet held flat shows the spread: its running heads go as the desktop's do (16 Dec 2026).
+        const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' ? noHeads : '' })
         files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))
         await context.close()
       }

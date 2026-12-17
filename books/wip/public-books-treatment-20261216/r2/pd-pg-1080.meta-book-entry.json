@@ -1,0 +1,130 @@
+{
+ "book": {
+  "id": "pd-pg-1080",
+  "title": "A Modest Proposal",
+  "author": "Jonathan Swift",
+  "description": "Swift's pamphlet proposes, in the calm voice of a policy expert, that the poor of Ireland sell their infants as food to the rich. A satire on how English rule and economic reasoning treated the Irish poor.",
+  "year": 1740,
+  "wordCount": 3386,
+  "coverColor": "#1d1c16",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original",
+    "aligned": false,
+    "hasAudio": false,
+    "year": 1740
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-1080",
+  "title": "A Modest Proposal",
+  "author": "Jonathan Swift",
+  "summary": "Swift's pamphlet proposes, in the calm voice of a policy expert, that the poor of Ireland sell their infants as food to the rich. A satire on how English rule and economic reasoning treated the Irish poor.",
+  "blurb": "Swift's pamphlet proposes, in the calm voice of a policy expert, that the poor of Ireland sell their infants as food to the rich. A satire on how English rule and economic reasoning treated the Irish poor.",
+  "displayYear": "1729",
+  "wordCount": 3386,
+  "cover": {
+   "kind": "generated",
+   "background": "#1d1c16",
+   "accent": "#e9dfc4",
+   "spine": "#1d1c16"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-1080/cover",
+   "srcSet": "/api/public-books/pd-pg-1080/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "on-power"
+  ],
+  "houseIds": [
+   "politics"
+  ],
+  "placement": [
+   {
+    "houseId": "politics",
+    "houseTitle": "Politics & The State",
+    "houseSubtitle": "Power, liberty, foundations",
+    "houseHue": 90,
+    "shelfId": "on-power",
+    "shelfTitle": "On Power & Tyranny",
+    "shelfSubtitle": "Machiavelli, Marx, and the dramatists",
+    "shelfHue": 355
+   }
+  ],
+  "topics": [
+   "political",
+   "early-modern",
+   "On Power & Tyranny",
+   "Politics & The State"
+  ],
+  "form": "political",
+  "era": "early-modern",
+  "year": 1729,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original",
+    "translator": null,
+    "year": 1740,
+    "aligned": false,
+    "group": "human",
+    "provenance": "published-edition",
+    "provenanceLabel": "Published public-domain edition",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 3386,
+    "readingStructure": {
+     "totalParagraphs": 33,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Section 1",
+       "paragraphCount": 33
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 33,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "Section 1",
+     "paragraphCount": 33
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100007,
+  "public": {
+   "workId": "pg:1080",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/1080",
+   "licence": "Public domain",
+   "addedAt": "2026-10-08T15:01:33.769Z"
+  }
+ }
+}

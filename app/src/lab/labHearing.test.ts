@@ -27,6 +27,7 @@ import {
   isOrphanLeftoverPage,
   LAB_ORPHAN_PAGE_WORDS,
   labChapterProgress,
+  labChapterPageStartPercent,
   labNavPageList,
   labVerseMarkerDisplay,
   hearingFollowPaintActive,
@@ -1001,5 +1002,26 @@ describe('paint corrections preserve the native measurement snapshot', () => {
     const grown = growPageTailInParagraph([page], 0, 2, 4)
     expect(chapterPageSegments(grown[0])[1].to).toBe(4)
     expect(page.segments[1].to).toBe(2)
+  })
+})
+
+describe('labChapterPageStartPercent (the new reader\'s "% of chapter": the share read before the visible page)', () => {
+  const paragraphs = Array.from({ length: 8 }, (_, index) => Array.from({ length: 50 }, (__, word) => `w${index}_${word}`).join(' '))
+  const pages: ChapterHearingPage[] = [
+    { paragraphIndex: 0, from: 0, to: 50, segments: [{ paragraphIndex: 0, from: 0, to: 50 }, { paragraphIndex: 1, from: 0, to: 50 }, { paragraphIndex: 2, from: 0, to: 50 }] },
+    { paragraphIndex: 3, from: 0, to: 50, segments: [{ paragraphIndex: 3, from: 0, to: 50 }, { paragraphIndex: 4, from: 0, to: 50 }, { paragraphIndex: 5, from: 0, to: 50 }] },
+    { paragraphIndex: 6, from: 0, to: 50, segments: [{ paragraphIndex: 6, from: 0, to: 50 }, { paragraphIndex: 7, from: 0, to: 50 }] },
+  ]
+  it('reads 0 % on page 1, evenly more after, and 100 % on the last page', () => {
+    const at = (pageIndex: number, reachesEnd = false) => labChapterPageStartPercent({ paragraphs, pages, pageIndex, reachesEnd })
+    expect(at(0)).toBe(0)
+    expect(at(1)).toBe(50)
+    expect(at(2)).toBe(100)
+    // production's figure counted the whole visible page: page 1 of this chapter read 38 %
+    expect(labChapterProgress({ paragraphs, pages, pageIndex: 0 }).percent).toBeGreaterThan(30)
+  })
+  it('reads 100 % on a spread that holds the last page, and 0 % with no pages yet', () => {
+    expect(labChapterPageStartPercent({ paragraphs, pages, pageIndex: 1, reachesEnd: true })).toBe(100)
+    expect(labChapterPageStartPercent({ paragraphs, pages: [], pageIndex: 0, reachesEnd: false })).toBe(0)
   })
 })

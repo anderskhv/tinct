@@ -7,16 +7,15 @@
  * Which stored marks are notes: a mark with note text, unless the reader also highlighted it (the additive field
  * `inked`, written by the new reader only; QUESTIONS.md Q-S3-04). The stored format of every other mark is unchanged.
  */
-import type { LabHighlight } from '../../labHighlights'
+import { isNoteMark, type NrMark as Mark } from '../../newReaderInks'
 
-/** A mark the new reader draws as a note (underline and number), not with the marker. */
-export function isNoteMark(mark: Pick<LabHighlight, 'note'> & { inked?: boolean } | null | undefined): boolean {
-  return !!mark && !!mark.note?.trim() && !mark.inked
-}
+// Kept in the first page's code so a note's words are named at the first paint (newReaderInks.ts).
+export { isNoteMark, lineHasNote, wordAttributes, markSignature } from '../../newReaderInks'
 
-/** The painted words of note `id` in `line` carry `data-nr-note` (LabPassage, new reader only). */
-export function lineHasNote(line: Element, id: string): boolean {
-  return !!line.querySelector(`[data-highlight-id="${CSS.escape(id)}"][data-nr-note]`)
+/** The wrapper around a mark's first word on a page: the mark itself for the reader's checks and clicks (STATE-PAGE.md
+ * § 6 `nr-mark`, `data-anchor-id`). It draws nothing. */
+export function markAttributes(mark: Mark): Record<string, string> {
+  return { 'data-testid': 'nr-mark', 'data-anchor-id': mark.id, 'data-kind': isNoteMark(mark) ? 'note' : 'highlight', 'data-color': mark.color }
 }
 
 /**
@@ -31,24 +30,4 @@ export function noteUnderlineLayer(row: { left: number; top: number; width: numb
   layer.dataset.highlightId = id
   Object.assign(layer.style, { left: `${row.left - lineBox.left}px`, top: `${row.top - lineBox.top}px`, width: `${row.width}px`, height: `${row.height}px` })
   return layer
-}
-
-type Mark = Pick<LabHighlight, 'id' | 'note' | 'color'> & { inked?: boolean }
-
-/** The attributes of every word of a saved mark in the new reader: a note's words carry `data-nr-note`, and
- * `data-nr-open` while its card is open. */
-export function wordAttributes(mark: Mark, openMarkId: string | null): Record<string, string> | null {
-  if (!isNoteMark(mark)) return null
-  return mark.id === openMarkId ? { 'data-nr-note': '', 'data-nr-open': '' } : { 'data-nr-note': '' }
-}
-
-/** The wrapper around a mark's first word on a page: the mark itself for the reader's checks and clicks (STATE-PAGE.md
- * § 6 `nr-mark`, `data-anchor-id`). It draws nothing. */
-export function markAttributes(mark: Mark): Record<string, string> {
-  return { 'data-testid': 'nr-mark', 'data-anchor-id': mark.id, 'data-kind': isNoteMark(mark) ? 'note' : 'highlight', 'data-color': mark.color }
-}
-
-/** What of a mark changes its words in the new reader (LabPassage's stable-line signature). */
-export function markSignature(mark: Mark, openMarkId: string | null): string {
-  return `${isNoteMark(mark) ? 'n' : ''}${mark.id === openMarkId ? 'o' : ''}`
 }

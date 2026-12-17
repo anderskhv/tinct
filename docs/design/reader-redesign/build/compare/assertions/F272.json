@@ -75,84 +75,84 @@
    }
   },
   {
-   "name": "the book [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "the book [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
    "selector": "[data-testid=\"nr-book\"]",
    "box": {
     "x": 64,
-    "y": 66,
+    "y": 78,
     "width": 1312,
-    "height": 792
+    "height": 786
    }
   },
   {
-   "name": "left page [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "left page [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
    "selector": "[data-testid=\"nr-page-left\"]",
    "box": {
     "x": 64,
-    "y": 66,
+    "y": 78,
     "width": 656,
-    "height": 792
+    "height": 786
    }
   },
   {
-   "name": "right page [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "right page [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
    "selector": "[data-testid=\"nr-page-right\"]",
    "box": {
     "x": 720,
-    "y": 66,
+    "y": 78,
     "width": 656,
-    "height": 792
+    "height": 786
    }
   },
   {
-   "name": "right folio [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "right folio [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
    "selector": "[data-testid=\"nr-folio-right\"]",
    "text": "12",
    "box": {
     "x": 720,
-    "y": 825.5,
+    "y": 834.4,
     "width": 656,
     "height": 17
    }
   },
   {
-   "name": "progress line [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "progress line [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
    "selector": "[data-testid=\"nr-progress\"]",
    "text": "0% of chapter",
    "box": {
     "x": 0,
-    "y": 875,
+    "y": 881,
     "width": 1440,
     "height": 18
    }
   },
   {
-   "name": "the left page: head and bars where the text will stand (N-11) [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "the left page: head and bars where the text will stand (N-11) [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
    "selector": "[data-testid=\"nr-loading\"]",
    "box": {
     "x": 138,
-    "y": 119.8,
+    "y": 128.8,
     "width": 532,
     "height": 690.6
    }
   },
   {
-   "name": "the right page: bars over its whole text block (N-11) [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "the right page: bars over its whole text block (N-11) [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
    "selector": "[data-testid=\"nr-loading\"]",
    "index": 1,
    "box": {
     "x": 770,
-    "y": 119.8,
+    "y": 128.8,
     "width": 532,
     "height": 690.6
    }
   },
   {
-   "name": "chapter head [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "chapter head [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
     "x": 138,
-    "y": 119.8,
+    "y": 128.8,
     "width": 532
    }
   },
@@ -171,20 +171,20 @@
    "count": 0
   },
   {
-   "name": "chapter 2 on its head [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "chapter 2 on its head [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"2\"] [data-testid=\"nr-head-chapter\"]",
    "text": "CHAPTER 2.",
    "box": {
-    "y": 130.6,
+    "y": 139.6,
     "height": 29.9
    }
   },
   {
-   "name": "chapter name The Carpet-Bag. [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "chapter name The Carpet-Bag. [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"2\"] [data-testid=\"nr-head-name\"]",
    "text": "The Carpet-Bag.",
    "box": {
-    "y": 165,
+    "y": 174,
     "height": 19
    }
   },
@@ -211,12 +211,12 @@
    }
   },
   {
-   "name": "left folio [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026]",
+   "name": "left folio [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026]",
    "selector": "[data-testid=\"nr-folio-left\"]",
    "text": "11",
    "box": {
     "x": 64,
-    "y": 825.5,
+    "y": 834.4,
     "width": 656,
     "height": 17
    }

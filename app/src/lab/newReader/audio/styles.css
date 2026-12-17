@@ -74,6 +74,12 @@
 [data-new-reader="1"] .nr-ribbon.is-spread .nr-ribbon-row,
 [data-new-reader="1"] .nr-ribbon.is-compare .nr-ribbon-row { inset: 0; padding: 0 18px; }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-ribbon="spread"], [data-nr-ribbon="compare"]) { --nr-board-ribbon: 41px; }
+/* With the photographed plate drawn (realism, data-nr-plate="ready") the plate canvas lies in its own layer under
+   .nr-book, so the CSS cloth that grows under the pages for the ribbon would paint over the whole spread: a dark veil
+   over the text (desktop audit 16 Dec 2026, item 4). Only the strip under the pages, where the ribbon lies, keeps it. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]):is([data-nr-ribbon="spread"], [data-nr-ribbon="compare"]) .nr-book[data-nr-plate="ready"] > .nr-cloth {
+  clip-path: inset(calc(100% - var(--nr-board-ribbon)) 0 0 0);
+}
 /* The phone: a compact band at the screen's foot in the reader's own colours, never the book's cloth (owner ruling 11
    Dec 2026: the cover's dark red was "jarring" on the phone and Safari tinted its bottom bar with it). 52 px for the
    controls row (44 px, at 4), plus the home indicator's room; a hairline sets it off from the page. The page colour
@@ -153,8 +159,9 @@
 [data-new-reader="1"] .nr-ribbon-label > .nr-ribbon-chapter { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The spaces round the dot are in the text (its words read "AI narration · Loomings"); the dot's margins draw the gap. */
 [data-new-reader="1"] .nr-ribbon-gap { font-size: 0; line-height: 0; letter-spacing: 0; }
-[data-new-reader="1"] .nr-ribbon-dot { font-style: normal; font-size: 14px; line-height: 1; letter-spacing: .2em; margin: 0 7px; color: var(--nr-on-cloth-2); }
-[data-new-reader="1"] .nr-ribbon-chapter { font-size: 14px; line-height: 1; letter-spacing: .2em; color: var(--nr-on-cloth); }
+/* No letter-spacing (rule 2.6; Anders's production screenshot of 16 Dec 2026 showed "P h i l i p p i a n s 1"). */
+[data-new-reader="1"] .nr-ribbon-dot { font-style: normal; font-size: 14px; line-height: 1; letter-spacing: 0; margin: 0 7px; color: var(--nr-on-cloth-2); }
+[data-new-reader="1"] .nr-ribbon-chapter { font-size: 14px; line-height: 1; letter-spacing: 0; color: var(--nr-on-cloth); }
 [data-new-reader="1"] .nr-ribbon-track { position: relative; height: 1px; flex: 1; min-width: 60px; cursor: pointer; }
 [data-new-reader="1"] .nr-ribbon-track::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: currentColor; opacity: .28; }
 [data-new-reader="1"] .nr-ribbon-fill { position: absolute; left: 0; top: -.5px; height: 2px; background: currentColor; border-radius: 1px; }
@@ -440,3 +447,27 @@
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-toggle { width: 36px; height: 36px; margin-left: 0; }
 [data-new-reader="1"] .nr-ribbon-toggle svg { display: block; }
 [data-new-reader="1"] .nr-ribbon-toggle > * { pointer-events: none; }
+
+/* ── The phone's audio settings card at the menu scale (owner, 16 Dec 2026, on a real iPhone: "the settings cards look too
+   big (e.g. audio settings), the main problem is spacing") ────────────────────────────────────────────────────────────
+   Every other settings sheet took the --nr-menu-* tokens at the owner ruling of 10 Dec 2026 (panels/styles.css, "Settings
+   panels"); this card kept its first sizes (a 22px title, 20px sides, 46px rows, 16px sections). It now has the same head,
+   side padding, 44px tap rows and 12/11px type as Appearance, Advanced and Font. */
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-settings { font-size: var(--nr-menu-type); }
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-head { box-sizing: border-box; min-height: var(--nr-menu-head); padding: 4px var(--nr-menu-pad-x) 8px; gap: 8px; }
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-title { font: 500 var(--nr-type-panel-title-size)/var(--nr-type-panel-title-line) var(--nr-font-book); }
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-settings .nr-audio-back,
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-settings .nr-audio-close { font-size: 15px; }
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-body { padding: 0 var(--nr-menu-pad-x) 12px; }
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-settings .nr-audio-row { min-height: var(--nr-menu-row-phone); padding: 3px 0; gap: var(--nr-menu-gap); }
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-settings .nr-audio-row.nr-voice-row { padding: 3px 0; }
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-row-label,
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-voice-name { font-size: var(--nr-menu-type); }
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-settings .nr-audio-row.is-edition .nr-audio-row-value,
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-voice-persona { font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-section { margin: 10px 0 2px; font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-chevron { font-size: 15px; }
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-voice-tick { font-size: 14px; }
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-speed-row { min-height: var(--nr-menu-row-phone); font-size: var(--nr-menu-type); }
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-speed-step { font-size: var(--nr-menu-type); }
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-speed-step.is-on { font-size: 13px; }

@@ -39,14 +39,29 @@
    subtle bottom fade whenever more content lies below the fold. */
 [data-new-reader="1"] .nr-card:is(.is-page, .is-column) > .nr-card-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 [data-new-reader="1"] .nr-card:is(.is-page, .is-column) > .nr-card-body::-webkit-scrollbar { display: none; }
+/* Focused by a click in the answer so the keys scroll it (NrAiCard): no ring, the text is what is shown. */
+[data-new-reader="1"] .nr-card:is(.is-page, .is-column) > .nr-card-body:focus { outline: none; }
 [data-new-reader="1"] .nr-card:is(.is-page, .is-column) > .nr-card-body[data-overflow-bottom="1"] {
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent 100%);
   mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent 100%);
+}
+/* Scrolled, the answer stops 6px under the label row, the gap the hairline keeps above the field (.nr-ask::before), so
+   its top line never runs flush under "Ask" (release review, 16 Dec 2026). At rest the answer's own 6px margin is the
+   gap, and nothing is cut. */
+[data-new-reader="1"] .nr-card:is(.is-page, .is-column) > .nr-card-body[data-overflow-top="1"] {
+  -webkit-mask-image: linear-gradient(180deg, transparent 6px, #000 6px);
+  mask-image: linear-gradient(180deg, transparent 6px, #000 6px);
+}
+[data-new-reader="1"] .nr-card:is(.is-page, .is-column) > .nr-card-body[data-overflow-top="1"][data-overflow-bottom="1"] {
+  -webkit-mask-image: linear-gradient(180deg, transparent 6px, #000 6px, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 6px, #000 6px, #000 calc(100% - 28px), transparent 100%);
 }
 /* The field stays at the foot of a card that scrolls (on the page, in the notes column, the phone's sheet), under the
    latest answer. */
 [data-new-reader="1"] .nr-card:is(.is-page, .is-column, .is-sheet) .nr-card-body .nr-ask { position: sticky; bottom: 0; z-index: 1; background: var(--nr-card); box-shadow: 0 -10px 0 0 var(--nr-card); }
 [data-new-reader="1"] .nr-card.is-sheet .nr-card-body .nr-ask { background: var(--nr-sheet); box-shadow: 0 -10px 0 0 var(--nr-sheet), 0 24px 0 0 var(--nr-sheet); }
+/* A thin hairline above the field: the answer ends there, and scrolling text does not run straight into the field (owner, 16 Dec 2026, D1). The label-line token is defined in every theme. */
+[data-new-reader="1"] .nr-card .nr-ask::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 1px; background: var(--nr-label-line); pointer-events: none; }
 [data-new-reader="1"] .nr-card.is-page[data-side="above"] { transform-origin: var(--nr-arrow-x, 40px) 100%; }
 [data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) > .nr-card-arrow {
   position: absolute;
@@ -136,9 +151,6 @@
   box-shadow: var(--nr-sh-sheet);
   animation: nr-card-rise 280ms cubic-bezier(.2, .8, .2, 1) both;
 }
-/* The page under a sheet stays exactly as it was (owner ruling 11 Dec 2026): it is no longer lifted above the sheet. */
-/* Swiped down, the sheet follows the finger (NrAiCard); its grab is the swipe's handle. */
-[data-new-reader="1"] .nr-card.is-sheet .nr-card-grab { touch-action: none; }
 /* Catch me up is a tool sheet, not an answer: 22px corners (D-142; F191, F192). */
 [data-new-reader="1"] .nr-card.is-sheet[data-kind="catch-up"] { border-top-left-radius: var(--nr-r-sheet-tool); border-top-right-radius: var(--nr-r-sheet-tool); }
 /* A passage card's sheet keeps its 28px corners with its field in focus (rule 17.5 as F106 draws it: the ask sheet with
@@ -148,14 +160,7 @@
    shows its way out (owner, 12 Dec 2026: "after asking a follow-up the card can no longer be scrolled away"). The sheet's
    own top padding (--nr-sheet-pt) is the grab's box's, so nothing at rest moves. */
 [data-new-reader="1"] .nr-card.is-sheet { --nr-sheet-pt: 12px; --nr-sheet-gap: 12px; --nr-sheet-grab-h: calc(var(--nr-sheet-pt) + 5px + var(--nr-sheet-gap)); }
-[data-new-reader="1"] .nr-card.is-sheet .nr-card-grab {
-  position: sticky; top: 0; z-index: 2; box-sizing: content-box;
-  height: 5px; margin: 0 -22px; padding: var(--nr-sheet-pt) 0 var(--nr-sheet-gap);
-  background: var(--nr-sheet);
-}
-[data-new-reader="1"] .nr-card.is-sheet .nr-card-grab::after { content: ""; display: block; width: 38px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--nr-grab); }
 [data-new-reader="1"] .nr-card.is-sheet .nr-card-head { position: sticky; top: var(--nr-sheet-grab-h); z-index: 2; background: var(--nr-sheet); box-shadow: 0 6px 0 0 var(--nr-sheet); }
-[data-new-reader="1"] .nr-card:not(.is-sheet) .nr-card-grab { width: 38px; height: 5px; margin: 0 auto 12px; border-radius: 3px; background: var(--nr-grab); }
 
 @media (prefers-reduced-motion: reduce) {
   [data-new-reader="1"] :is(.nr-card, .nr-card-scrim) { animation: nr-card-dim 200ms linear both; }
@@ -173,9 +178,6 @@
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-card-answer { margin-top: 5px; font-size: 15.5px; line-height: 1.4; color: var(--nr-ink-note); }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-card-answer p { margin-bottom: 2px; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-ask { margin-top: 6px; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page textarea.nr-ask-input { min-height: 36px; padding-top: 6.5px; padding-bottom: 6.5px; padding-right: 88px; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page textarea.nr-ask-input::placeholder { font-size: 14px; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-ask-buttons { top: 7px; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page button.nr-ask-button { width: 22px; height: 22px; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-ask-button svg { width: 14px; height: 14px; }
 
@@ -197,8 +199,6 @@
   letter-spacing: 0;
   color: var(--nr-accent);
 }
-/* The space between ⁂ and the word is in the text (textContent "⁂ Primer") but takes no room: the ⁂'s margin is the gap. */
-[data-new-reader="1"] .nr-card-label-space { font-size: 0; letter-spacing: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] button.nr-card-close {
   appearance: none;
   -webkit-appearance: none;
@@ -258,40 +258,6 @@
 /* ── The ask field (rule 11.10) ────────────────────────────────────────────────────────────────────────────── */
 [data-new-reader="1"] .nr-ask { position: relative; margin-top: 10px; }
 [data-new-reader="1"] .nr-card.is-column .nr-ask { margin-top: 8px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] textarea.nr-ask-input {
-  display: block;
-  width: 100%;
-  min-height: 42px;
-  margin: 0;
-  padding: 9.5px 102px 9.5px 14px;
-  border: 1px solid var(--nr-field-line);
-  border-radius: var(--nr-r-field);
-  background: var(--nr-field-fill);
-  box-shadow: none;
-  /* What is typed stands upright; only the placeholder is italic (owner ruling 11 Dec 2026). */
-  font: normal 400 16px var(--nr-font-book);
-  line-height: 21px;
-  letter-spacing: 0;
-  color: var(--nr-ink-note);
-  resize: none;
-  overflow: hidden;
-  outline: none;
-}
-[data-new-reader="1"] .lab[data-new-reader="1"] textarea.nr-ask-input::placeholder { font-size: 15.5px; font-style: italic; color: var(--nr-placeholder); opacity: 1; }
-[data-new-reader="1"] .lab[data-new-reader="1"] textarea.nr-ask-input:focus-visible { border-color: var(--nr-field-line); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column textarea.nr-ask-input { font-size: 15px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column textarea.nr-ask-input::placeholder { font-size: 14.5px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-ask.is-big textarea.nr-ask-input { min-height: 48px; padding-top: 12px; padding-bottom: 12px; border-radius: 18px; line-height: 22px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-ask.is-big textarea.nr-ask-input::placeholder { font-size: 17px; }
-[data-new-reader="1"] .nr-ask-buttons {
-  position: absolute;
-  top: 8px;
-  right: 9px;
-  display: flex;
-  gap: 4px;
-  color: var(--nr-meta);
-}
-[data-new-reader="1"] .nr-ask.is-big .nr-ask-buttons { top: 11px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] button.nr-ask-button {
   appearance: none;
   -webkit-appearance: none;
@@ -314,10 +280,6 @@
 [data-new-reader="1"] .nr-ask-button svg { display: block; width: 18px; height: 18px; }
 /* Recording (owner ruling 11 Dec 2026): stop, in the accent, then send; the field keeps the room of three buttons. */
 [data-new-reader="1"] .lab[data-new-reader="1"] button.nr-ask-button.is-stop { color: var(--nr-accent); }
-[data-new-reader="1"] .nr-ask.is-recording .nr-ask-buttons { gap: 8px; }
-
-/* A card's own quiet line where its answer would be (a failure without part c's line). */
-[data-new-reader="1"] .nr-card-quiet { margin: 6px 0 0; font: italic 400 15px/21.75px var(--nr-font-book); color: var(--nr-meta); }
 
 /* ── The page under an open card (rule 5.6, M-15): furniture and text fade to .78; the card's passage does not ── */
 /* One selector per element rather than :is(), as S3's copy of these rules (V3: a rule ending in :is() is tried on every
@@ -377,31 +339,13 @@
 /* The answer follows its question at once on a page or sheet, 7px under it in the notes column (reference .cb p, .mc7 .cb p; F103, F105). */
 [data-new-reader="1"] .nr-card-question + .nr-card-answer { margin-top: 0; }
 [data-new-reader="1"] .nr-card.is-column .nr-card-question + .nr-card-answer { margin-top: 7px; }
-[data-new-reader="1"] .nr-card-thread { margin-top: 4px; }
-
-/* Evaluate's sources (F095). */
-[data-new-reader="1"] .nr-card-sources {
-  display: grid;
-  gap: 4px;
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(106,98,86,.22);
-  font: 400 13.5px/1.35 var(--nr-font-book);
-  color: var(--nr-meta);
-}
-[data-new-reader="1"] .nr-card-source-word { font-variant-caps: normal; letter-spacing: 0; color: var(--nr-accent); }
 
 /* Define (measurements.md "Card: define"): the word, then the senses; the one that fits the passage first. */
 [data-new-reader="1"] .nr-card-head.is-bare { justify-content: flex-end; }
-[data-new-reader="1"] .nr-card-answer.is-define { margin-top: 6px; } /* 6px under the × row, as every card (F091–F093) */
-[data-new-reader="1"] .nr-define-word { margin-bottom: 6px; font: 500 19px var(--nr-font-book); line-height: normal; color: var(--nr-ink); }
-[data-new-reader="1"] .nr-define-sense { margin-top: 6px; line-height: 1.38; color: #4a443a; }
-[data-new-reader="1"] .nr-define-sense.is-here { color: var(--nr-ink); }
+[data-new-reader="1"] .nr-card-answer.is-define { margin-top: 6px; }
+[data-new-reader="1"] .nr-define-sense { margin-top: 6px; color: inherit; }
 [data-new-reader="1"] .nr-define-sense b { margin-right: 8px; font: 600 12px var(--nr-font-ui); letter-spacing: .04em; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-define-sense.is-here b { color: var(--nr-accent); }
-[data-new-reader="1"][data-theme="dark"] .nr-define-sense { color: var(--nr-meta); }
-[data-new-reader="1"][data-theme="dark"] .nr-define-sense.is-here { color: var(--nr-ink); }
-[data-new-reader="1"] .nr-card.is-column .nr-define-word { color: var(--nr-ink-note); }
 
 /* The wait in a card on a page or sheet (F108: the dots' line is 33px, the field 10px under it; F094: the status line
    under them in the answer's size, 16.5px/1.47). The notes column keeps part c's smaller wait. */

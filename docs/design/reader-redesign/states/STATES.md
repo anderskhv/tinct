@@ -1624,6 +1624,7 @@ Caption on the board: The leaf turns (audio uses the same turn)
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The turning leaf drawn in perspective, reaching above the book's head and below its foot while it stands up | Owner, Anders, 16 Dec 2026 (recording of a Bible page turn: "page turns has an issue where the left page becomes too big (height) when it turns"): no perspective; every strip of the leaf keeps the page's exact height at every moment, the turn shows in its width alone | rule 5.7a, M-06 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 | Book shadow `rgba(0,0,0,.5)` and cloth sheen from `rgba(255,240,210,.06)` in the audio frames | Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` | rule 2.3 |
 
@@ -5676,6 +5677,7 @@ Caption on the board: The sense that fits first
 |---|---|---|
 | A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| The Define card with no label row: the word is its first line and only × stands at its head (the phone has neither a label nor a ×). A click on a word on the desktop opens production's dark brown popover with "•••" and × instead of this card | Owner ruling 16 Dec 2026 (Anders, on his screenshot of "salvation": "the word cards should be designed more like the explain cards. They have the right content though."): the Define card is the Explain card's shell: a small grey "Define" label at the top left, × at the right (none on the phone's sheet), the word as the heading in the book face, then its numbered senses in Explain's body type, in every theme. A click on a word in the new reader opens this card, never the dark popover. The cards' boxes, drawn without the label row, are unchanged: the label stands in the row the × already had | rule 11.8, 7.5a, check-new-reader-word-card.mjs |
 
 **Code.**
 - app/src/components/reader/useDefine.ts, DefinitionFallback.tsx, contextualLookup.ts
@@ -5745,6 +5747,7 @@ Caption on the board: Margin reader
 |---|---|---|
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| The Define card with no label row: the word is its first line and only × stands at its head (the phone has neither a label nor a ×). A click on a word on the desktop opens production's dark brown popover with "•••" and × instead of this card | Owner ruling 16 Dec 2026 (Anders, on his screenshot of "salvation": "the word cards should be designed more like the explain cards. They have the right content though."): the Define card is the Explain card's shell: a small grey "Define" label at the top left, × at the right (none on the phone's sheet), the word as the heading in the book face, then its numbered senses in Explain's body type, in every theme. A click on a word in the new reader opens this card, never the dark popover. The cards' boxes, drawn without the label row, are unchanged: the label stands in the row the × already had | rule 11.8, 7.5a, check-new-reader-word-card.mjs |
 
 **Code.**
 - app/src/components/reader/useDefine.ts, DefinitionFallback.tsx, contextualLookup.ts
@@ -5807,6 +5810,8 @@ Caption on the board: Phone: the card stays below the word
 | The frame shows | Build | Rule |
 |---|---|---|
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| The Define card with no label row: the word is its first line and only × stands at its head (the phone has neither a label nor a ×). A click on a word on the desktop opens production's dark brown popover with "•••" and × instead of this card | Owner ruling 16 Dec 2026 (Anders, on his screenshot of "salvation": "the word cards should be designed more like the explain cards. They have the right content though."): the Define card is the Explain card's shell: a small grey "Define" label at the top left, × at the right (none on the phone's sheet), the word as the heading in the book face, then its numbered senses in Explain's body type, in every theme. A click on a word in the new reader opens this card, never the dark popover. The cards' boxes, drawn without the label row, are unchanged: the label stands in the row the × already had | rule 11.8, 7.5a, check-new-reader-word-card.mjs |
+| The phone's Define sheet 251 px tall, its top at y 593 | The sheet is 274 px tall, its top at y 570: it keeps its foot on the screen's foot and grows by the "Define" label row the owner ruling of 16 Dec 2026 adds (rule 11.8, the row above). The frame's box assertion follows the ruling (±2 px as before). | rule 11.8, 7.5a |
 
 **Code.**
 - app/src/components/reader/useDefine.ts, DefinitionFallback.tsx, contextualLookup.ts
@@ -12041,6 +12046,8 @@ Caption on the board: Advanced: verse lines or flowing text
 | Edition part "· original · 1851 ∨" on Hamlet (F177); "· original ∨" on The Brothers Karamazov (F342) and on every small header of the two boards (F350, F351) | Style · year from the registry label (`app/src/data/bookRegistry.ts`). Hamlet: "original" (the label "Original Text" has no year). The Brothers Karamazov: "garnett · 1912". On the boards: Moby-Dick "original · 1851", Frankenstein "original · 1831", Pride and Prejudice "original · 1813", The Odyssey "butler · 1900", Crime and Punishment "garnett · 1914", The Bible "Berean Standard" | rule 15.6a, 9.1 |
 | The page dimmed behind the Advanced panel (F177) and the Appearance panel (F326) | Appearance, Advanced and Font do not dim the page. The frame is compared `structural` | rule 9.3 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| Clear probe columns over a panel, kept 10 px from every pseudo-element that has content | The probe skips a pseudo-element that marks itself as a hit area (nr-hit, access/styles.css), the invisible 44 px hit area of a touch screen's controls; a pseudo that draws (the phone t's ring) still counts. One-shot group E, 16 Dec 2026 (owner brief: tap targets of at least 44 px without changing how the controls look). | rule 9.2c |
+| The line under the book reads "11% of chapter" | "5% of chapter": the share read before the visible page, so page 1 of a chapter reads 0 % and a chapter's last page 100 % (it counted the whole visible page: 79 % and 92 % on page 1 of a short chapter). On this spread of Hamlet the share before the left-hand page is 5 %. Owner brief via the books audit, 16 Dec 2026. | rule 5.8 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:336 layer "advanced" head, rows Font, Alignment, sliders (line spacing, paragraph spacing, margins), :315-318 Shakespeare layout select
@@ -12775,6 +12782,12 @@ Caption on the board: Chat
 
 **Shows.** Phone, chapter 1 top, dimmed: a short bottom card "⁂ chat ×" with the field "Ask about Chapter 1 — Loomings…" and mic, talk, send.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
+
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
 - app/src/lab/LabApp.tsx:7174-7175 composerPlaceholder "Ask about {chapter}…", desktopCompanion "chat" | "talk"
@@ -12831,6 +12844,7 @@ Caption on the board: A conversation
 | The frame shows | Build | Rule |
 |---|---|---|
 | The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -13302,6 +13316,7 @@ Caption on the board: Phone
 | The frame shows | Build | Rule |
 |---|---|---|
 | The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -14346,6 +14361,12 @@ Caption on the board: Phone
 
 **Shows.** Phone chat card while dictating: field "Listening — tap stop to finish", red square stop button, send.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
+
 **Code.**
 - app/src/lab/useLabDictation.ts:30-41 DICTATION_MAX_SECONDS = 60, DICTATION_COPY
 - app/src/lab/LabAskPane.tsx:470-473 lab-dictation-status ("Listening — tap stop to finish", "Writing down what you said…"), :562 lab-ask-mic
@@ -14400,6 +14421,7 @@ Caption on the board: Margin reader
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| "~" before an estimated chapter total, `2:28 / ~14:12` | No "~", ever (Anders, 16 Dec 2026: "Also dont like the tilde we have for length in the player itself. if we think its inaccurate we should fix the inaccuracy, if we think its fairly accurate we just cut the tilde"). Recorded editions take the manifest's real lengths; streamed narration times groups not yet recorded at the chapter's own recorded pace, else the voice's measured 16 characters a second (`app/src/lab/narrationPace.ts`) | rule 13.1 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
 **Code.**
@@ -14810,6 +14832,7 @@ Caption on the board: Loading
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| ■ in the header whenever the ribbon is up | ■ only while the voice is actually going (playing, starting, resting between chapters). A ribbon up only to say there is no audio, or one paused, keeps ▶, which plays or resumes (desktop audit 16 Dec 2026, item 4; one-shot plan F3, Anders: "start on everything else"). Talk keeps ■ while a call is up | rule 13.4 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
 **Code.**
@@ -15077,6 +15100,7 @@ Caption on the board: Phone, loading
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| ■ in the header whenever the ribbon is up | ■ only while the voice is actually going (playing, starting, resting between chapters). A ribbon up only to say there is no audio, or one paused, keeps ▶, which plays or resumes (desktop audit 16 Dec 2026, item 4; one-shot plan F3, Anders: "start on everything else"). Talk keeps ■ while a call is up | rule 13.4 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
 **Code.**
@@ -17234,6 +17258,7 @@ Caption on the board: Chat busy, phone
 | The frame shows | Build | Rule |
 |---|---|---|
 | The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -18034,6 +18059,12 @@ Caption on the board: Explain needs a connection
 Caption on the board: Chat
 
 **Shows.** Phone offline with the chat card open ("⁂ chat ×"): the field with its placeholder "Ask about Chapter 1 — Loomings…" and under it the line "Chat needs a connection. You can keep reading."
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
 **Code.**
 - app/src/lab/labCopy.ts:71 askUnavailable, :74 offlineCast "You can read this introduction now. Chat needs a connection."
@@ -19146,6 +19177,7 @@ Caption on the board: Phone, chat
 | The frame shows | Build | Rule |
 |---|---|---|
 | The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
 **Code.**
 - app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY (label "AI use", resets "Resets {date}", low "Running low.", usedUpUntil "AI features are paused until {date}. Reading and listening carry on.", topUp "$5", topUpMore "$10", topUpAction "Buy a $5 top-up", topUpMoreAction "Buy a $10 top-up", topUpFailed "Could not open checkout. Try again.")
@@ -19813,7 +19845,7 @@ Caption on the board: The edition control
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | Header "Loomings· ORIGINAL · 1851 ∧" with no space before the dot | The header of F020 with ∧ in place of ∨ while the edition panel is open: "Moby-Dick · Chapter 1 — Loomings · original · 1851 ∧" | rule 9.1 |
-| The edition panel's rows in spaced small caps ("original · 1851", "modern english · ai"), each with "difficulty" and dots, in registry order, and the promise "You stay on this paragraph." at the foot | The owner's ruling of 9 Dec 2026 (owner round 1, item 10, mock C3): rows in sentence case, the edition read first with its check ("Original · 1851 ✓", "Modern English"), no title, no small caps, no difficulty dots, no promise line; on desktop, when the book has a Compare partner, a last line "Read both side by side" in the book's ink and the rows' own type, with no icon, which opens Compare's picker (owner ruling 10 Dec 2026, items 1 and 2); in Compare the last line is "Read one edition" (item 3) | rule 15.6, 15.6a |
+| The edition panel's rows in spaced small caps ("original · 1851", "modern english · ai"), each with "difficulty" and dots, in registry order, and the promise "You stay on this paragraph." at the foot | The owner's ruling of 9 Dec 2026 (owner round 1, item 10, mock C3): rows in sentence case, the edition read first with its check ("Original · 1851 ✓", "Modern English"), no title, no small caps, no difficulty dots, no promise line; on desktop, when the book has a Compare partner, a last line "Read both side by side" ("Read two side by side" when three or more editions are offered; Anders, 16 Dec 2026: books with three or more editions read "Read two side by side"; with exactly two, "Read both side by side") in the book's ink and the rows' own type, with no icon, which opens Compare's picker (owner ruling 10 Dec 2026, items 1 and 2); in Compare the last line is "Read one edition" (item 3) | rule 15.6, 15.6a |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
 **Code.**
@@ -19853,6 +19885,7 @@ Caption on the board: The edition control
 | Original · 1851 | new | The owner's ruling of 9 Dec 2026, owner round 1 item 10 (ERRATA F295; DESIGN-RULES.md 15.6). |
 | Modern English | new | The owner's ruling of 9 Dec 2026, owner round 1 item 10 (ERRATA F295; DESIGN-RULES.md 15.6). |
 | Read both side by side | new | The owner's ruling of 9 Dec 2026, owner round 1 item 10 (ERRATA F295; DESIGN-RULES.md 15.6). |
+| Read two side by side | new | Anders, 16 Dec 2026: books with three or more editions read "Read two side by side"; with exactly two, "Read both side by side" (ERRATA F295; DESIGN-RULES.md 15.6). |
 
 **Wording rulings.**
 - "You stay on this paragraph." is new copy.

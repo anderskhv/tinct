@@ -7,6 +7,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { NrPanelShell } from '../core/NrPanelShell'
+import { useSheetSwipe } from './useSheetSwipe'
 
 export type NrPanelPlace =
   /** Desktop: hangs from the bar at `x`, `width` wide (NrPanelShell). */
@@ -91,7 +92,10 @@ export function NrPanelFrame({ panel, place, scrim, label, onClose, focus, from 
     try { openerKeyboard.current = !!active && active !== document.body && active.matches(':focus-visible') } catch { openerKeyboard.current = false }
     const root = inner.current?.closest<HTMLElement>('[data-testid="nr-panel"]') ?? inner.current
     const target = (focus && root?.querySelector<HTMLElement>(focus)) || root?.querySelector<HTMLElement>(FOCUSABLE)
-    if (openerKeyboard.current) {
+    // A text field the panel names (contents search) takes the caret however the panel was opened: a mouse click on
+    // the magnifier left focus on the panel itself and typing did nothing (UX audit, 16 Dec 2026).
+    const isField = !!target && target.matches('input, textarea, [contenteditable="true"]')
+    if (openerKeyboard.current || isField) {
       target?.focus({ preventScroll: true })
     } else if (root) {
       if (!root.hasAttribute('tabindex')) root.tabIndex = -1
@@ -110,7 +114,10 @@ export function NrPanelFrame({ panel, place, scrim, label, onClose, focus, from 
     const key = (event: KeyboardEvent) => {
       const root = inner.current?.closest<HTMLElement>('[data-testid="nr-panel"]')
       if (!root) return
-      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closedByKey.current = true; closeRef.current(); return }
+      if (event.key === 'Escape') {
+        event.preventDefault(); event.stopPropagation()
+        closedByKey.current = true; closeRef.current(); return
+      }
       if (event.key !== 'Tab') return
       const controls = [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(node => node.getClientRects().length)
       if (!controls.length) return
@@ -126,6 +133,7 @@ export function NrPanelFrame({ panel, place, scrim, label, onClose, focus, from 
   const body = <div ref={inner} className={`nr-panel-inner${className ? ' ' + className : ''}`}>{children}</div>
   // A click outside closes the panel and does nothing else (R-069, R-072, R-073): on the scrim when there is one,
   // else on a clear layer over the page (never over the bar, whose controls keep working).
+  const swipe = useSheetSwipe(() => { closedByKey.current = false; openerKeyboard.current = false; closeRef.current() }, NR_SHEET_SWIPE_HANDLE)
   const pointerClose = () => { closedByKey.current = false; openerKeyboard.current = false; closeRef.current() }
   const catcher = scrim
     ? <div className={`nr-scrim is-${scrim} is-${place.kind}`} data-testid="nr-scrim" aria-hidden="true" onClick={pointerClose} />
@@ -142,8 +150,8 @@ export function NrPanelFrame({ panel, place, scrim, label, onClose, focus, from 
   return <div className="nr-panel-layer" data-nr-from={from}>
     {catcher}
     <div className={`nr-panel is-phone is-${place.kind}${place.kind === 'drop' && place.full ? ' is-full' : ''}`}
-      data-testid="nr-panel" data-panel={panel} role="dialog" aria-modal="true" aria-label={label}>
-      {place.kind === 'sheet' && <SheetGrab onClose={() => closeRef.current()} />}
+      data-testid="nr-panel" data-panel={panel} role="dialog" aria-modal="true" aria-label={label} {...(place.kind === 'sheet' ? swipe : {})}>
+      {place.kind === 'sheet' && <SheetGrab />}
       {/* The t menu hangs from the bar flush right, with one curved join on its left (W1; owner ruling 9 Dec 2026). */}
       {place.kind === 'drop' && !place.full && <span className="nr-panel-join is-left" data-testid="nr-panel-join" aria-hidden="true" />}
       {body}
@@ -155,21 +163,12 @@ export function NrPanelFrame({ panel, place, scrim, label, onClose, focus, from 
  * The grab handle of a bottom card (measurements.md § 3): a downward drag past 80 px, or a quick downward flick,
  * closes the card (R-082; M-11).
  */
-function SheetGrab({ onClose }: { onClose: () => void }) {
-  const start = useRef<{ y: number; at: number } | null>(null)
-  return <div className="nr-sheet-grab" aria-hidden="true"
-    onPointerDown={event => { start.current = { y: event.clientY, at: performance.now() }; event.currentTarget.setPointerCapture?.(event.pointerId) }}
-    onPointerUp={event => {
-      const from = start.current
-      start.current = null
-      if (!from) return
-      const dy = event.clientY - from.y
-      const speed = dy / Math.max(1, performance.now() - from.at)
-      if (dy > 80 || (dy > 24 && speed > .5)) onClose()
-    }}
-    onPointerCancel={() => { start.current = null }}
-  ><span /></div>
+function SheetGrab() {
+  return <div className="nr-sheet-grab" aria-hidden="true"><span /></div>
 }
+
+/** Where a swipe down may start on a bottom card: its grab and its head (rule 7.5a). */
+export const NR_SHEET_SWIPE_HANDLE = '.nr-sheet-grab, .nr-panel-head, .nr-audio-head'
 
 /**
  * The head of a panel or card (R-074; measurements.md "Panel head row"): exactly one control, which says where it goes

@@ -19,7 +19,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 
-export interface NrSpreadMarginLine { paragraphIndex: number; fromWord: number; endParagraphIndex: number; endWord: number }
+export interface NrSpreadMarginLine { paragraphIndex: number; fromWord: number; endParagraphIndex: number; endWord: number; clickY?: number }
 
 interface Strip { side: 'left' | 'right'; left: number; right: number; top: number; bottom: number; text: DOMRect; column: HTMLElement }
 interface Line { top: number; bottom: number; mid: number; first: [number, number]; last: [number, number] }
@@ -144,7 +144,7 @@ export function NrSpreadMarginNote({ chapterNumber, enabled, onNote }: NrSpreadM
       show(null)
       const beside = numberBeside(at.strip, at.line)
       if (beside) { beside.click(); return }
-      note.current({ paragraphIndex: at.line.first[0], fromWord: at.line.first[1], endParagraphIndex: at.line.last[0], endWord: at.line.last[1] })
+      note.current({ paragraphIndex: at.line.first[0], fromWord: at.line.first[1], endParagraphIndex: at.line.last[0], endWord: at.line.last[1], clickY: event.clientY })
     }
     // The pages move under a still pointer (a turn, a key, text arriving): the hint goes until the pointer moves again.
     const drop = () => { cache = null; show(null) }

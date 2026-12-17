@@ -605,6 +605,33 @@ export function labChapterProgress(input: {
   }
 }
 
+/**
+ * The new reader's "% of chapter" (owner brief, 16 Dec 2026, from the books audit): the share of the chapter read BEFORE
+ * the visible page, so page 1 of any chapter reads 0 % (it read 79 % on desktop and 92 % on the phone on a short chapter,
+ * because the whole of the visible page counted as read). The share is taken over the words before the LAST page's
+ * start, so the chapter's last page (or the spread that holds it) still reads 100 % (read-through bug 8) and the figure
+ * rises evenly in between. Contents shows the same figure for the open chapter.
+ */
+export function labChapterPageStartPercent(input: {
+  paragraphs: string[]
+  pages: ChapterHearingPage[]
+  pageIndex: number
+  /** The visible spread or page holds the chapter's last page. */
+  reachesEnd: boolean
+}): number {
+  const { pages } = input
+  if (pages.length === 0) return 0
+  const startOf = (page: ChapterHearingPage | undefined): number => {
+    const first = page ? chapterPageSegments(page)[0] : undefined
+    return first ? wordsBeforePlace(input.paragraphs, first.paragraphIndex, first.from) : 0
+  }
+  const index = Math.max(0, Math.min(input.pageIndex, pages.length - 1))
+  if (input.reachesEnd || index >= pages.length - 1) return 100
+  const lastStart = startOf(pages[pages.length - 1])
+  if (lastStart <= 0) return 0
+  return Math.max(0, Math.min(100, Math.round((startOf(pages[index]) / lastStart) * 100)))
+}
+
 /** N and M come from the same page list. i is 1-based and never > M. */
 export function chapterPageLabel(pages: ChapterHearingPage[], pageIndex: number): {
   currentPage: number

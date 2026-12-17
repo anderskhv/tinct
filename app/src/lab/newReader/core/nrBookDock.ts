@@ -73,6 +73,19 @@ const COPIED = ['fontFamily', 'fontSize', 'fontStyle', 'fontWeight', 'fontStretc
   'textUnderlineOffset'] as const
 
 /** One root's words, measured where they stand: in the root's own (unsqueezed) coordinates. */
+/**
+ * Whether the line break after `text` drew a hyphen. Chromium and WebKit say so by reporting the hyphen's box with the
+ * next letter (`reported`); Firefox does not, so there a break that falls inside a word, where the text itself has no
+ * dash, hyphen or slash, in text that hyphenates, is a drawn hyphen too ("phenom-ena" read "phenom | ena" when chat was
+ * docked; Firefox audit F3, 16 Dec 2026).
+ */
+function hyphenDrawn(reported: boolean, text: string, style: CSSStyleDeclaration): boolean {
+  if (reported) return true
+  // A soft hyphen at the break is always drawn; hyphenation (hyphens: auto) draws one where the text has no dash.
+  if (/\u00ad$/.test(text)) return true
+  return style.hyphens === 'auto' && !/[-\u2010\u2011\u2012\u2013\u2014\u2015/\u200b]$/.test(text)
+}
+
 function measure(root: HTMLElement): Word[] {
   const box = root.getBoundingClientRect()
   const sx = root.offsetWidth > 0 ? box.width / root.offsetWidth : 1
@@ -136,7 +149,7 @@ function measure(root: HTMLElement): Word[] {
         const rect = rectOf(node, part.from, to).find(box => Math.abs(box.top - part.top) <= 2)
         if (!rect) continue
         const text = value.slice(part.from, to)
-        push(parts[k + 1]?.drawnHyphen ? `${text.replace(/­$/, '')}-` : text, rect, style)
+        push(parts[k + 1] && hyphenDrawn(parts[k + 1].drawnHyphen, text, style) ? `${text.replace(/­$/, '')}-` : text, rect, style)
       }
     }
   }

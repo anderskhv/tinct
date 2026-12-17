@@ -15,12 +15,14 @@ import { NrAiCard, type NrCardAnchor } from './NrAiCard'
 const PANEL_WIDTH = 450
 const PANEL_WIDTH_HERE = 420
 
-export function NrCatchUpCard({ placement, anchor, onClose, field, ...body }: Omit<NrCatchUpProps, 'placement' | 'onShown'> & {
+export function NrCatchUpCard({ placement, anchor, onClose, field, thread, ...body }: Omit<NrCatchUpProps, 'placement' | 'onShown'> & {
   placement: NrCardPlacement
   anchor?: NrCardAnchor
   onClose: () => void
   /** The ask field, given a reader of what the timeline shows. */
   field: (shown: () => string) => ReactNode
+  /** The follow-ups asked from the card and their answers, above the field (as the Primer's and Summary's). */
+  thread?: ReactNode
 }) {
   const t = useReaderText()
   const shown = useRef('')
@@ -32,5 +34,6 @@ export function NrCatchUpCard({ placement, anchor, onClose, field, ...body }: Om
     <div className="nr-card-answer is-catch-up" data-testid="nr-card-answer">
       <NrCatchUp {...body} placement={where} onShown={text => { shown.current = text }} onEntries={setEntries} />
     </div>
+    {thread}
   </NrAiCard>
 }

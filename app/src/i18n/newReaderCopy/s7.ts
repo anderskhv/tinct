@@ -17,6 +17,8 @@ export const NR_COPY_S7 = {
   // The owner's rulings of 9 Dec 2026 (owner round 1, items 10 and 11): the edition picker and Compare's picker.
   'nr.edition.modernTitle': { en: 'Modern English', da: 'Moderne engelsk' },
   'nr.edition.sideBySide': { en: 'Read both side by side', da: 'Læs begge side om side' },
+  // Three or more editions (the Bible): "both" would be wrong; the chooser that follows picks the second (Anders, 16 Dec 2026).
+  'nr.edition.sideBySideTwo': { en: 'Read two side by side', da: 'Læs to side om side' },
   // The owner's ruling of 10 Dec 2026 (compare flow, item 3): in Compare the same line leaves it for the left page alone.
   'nr.edition.readOne': { en: 'Read one edition', da: 'Læs én udgave' },
   'nr.compare.title': { en: 'Compare', da: 'Sammenlign' },

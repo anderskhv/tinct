@@ -57,7 +57,7 @@ export interface NrSeam {
   /** Later slices: anything after a chapter end in the margin reader (S6's The End sheet after the last chapter). */
   endExtra?: (chapterNumber: number | undefined) => ReactNode
   /** S4: the primer or summary card open from a chapter head or a chapter end, so its link shows it is open. */
-  chapterCard?: { kind: 'primer' | 'summary'; chapterNumber: number; at: 'head' | 'end' } | null
+  chapterCard?: { kind: 'primer' | 'summary'; chapterNumber: number; at: 'head' | 'end'; /** Opened from a Bible book's title page, not the chapter's head. */ titlePage?: boolean } | null
   /** S3: the saved mark whose card is open (its passage is drawn "on"), or null. */
   openMarkId?: string | null
   /** S4: the paragraphs of the open AI card's passage (a new card's or one opened again), drawn "on" as an open

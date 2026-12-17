@@ -2,12 +2,46 @@ import { createRoot, type Root } from 'react-dom/client'
 import { createElement } from 'react'
 import { LabAiSettings, type LabAiSettingsProps } from './LabAiSettings'
 import { syncAiSettingsToAccount } from './labAiAccount'
+import { useBackCloses } from './useBackCloses'
+import { useReaderText } from '../i18n/useReaderCopy'
+import { nrSettingsTabFromProduction } from './newReader/ai/settings/settingsModel'
+import { loadNrAiSettingsModules } from './nrAiSettingsModules'
 
 let open: { root: Root; host: HTMLElement } | null = null
 
 /** The phone gets the full screen (the mock's 390px screen); anything wider the dialog. */
 export function aiSettingsPhoneLayout(): boolean {
   try { return window.matchMedia('(max-width: 640px)').matches } catch { return false }
+}
+
+/** The new reader is on for this page (the switch is marked on the root before the first paint). */
+function newReaderOn(): boolean {
+  try { return document.documentElement.getAttribute('data-new-reader') === '1' } catch { return false }
+}
+
+type Panels = typeof import('./newReader/panels')
+type Ai = typeof import('./newReader/ai')
+
+/**
+ * AI settings as the new reader draws them, for a page that is not LabApp (an own PDF's reader, Profile opened from a
+ * page with no AI settings of its own): a bottom card on the phone, a panel at the window's right on a desktop, never
+ * the full-screen dialog. It closes by its head control, a swipe down on its grab or head, a tap on the page above it,
+ * Escape and the system Back (DESIGN-RULES.md 7.5b; owner, 12 and 16 Dec 2026: "it isn't a card and can't be exited").
+ */
+function NrAiSettingsCard({ panels, ai, phone, book, tab, focusAngle, dictation, onClose }: {
+  panels: Panels; ai: Ai; phone: boolean; onClose: () => void
+  book?: LabAiSettingsProps['book']; tab?: LabAiSettingsProps['tab']; focusAngle?: boolean; dictation?: LabAiSettingsProps['dictation']
+}) {
+  const t = useReaderText()
+  useBackCloses(true, onClose)
+  return createElement(panels.NrPanelFrame, {
+    panel: 'ai-settings', place: phone ? { kind: 'sheet' } : { kind: 'desktop', x: Math.max(0, window.innerWidth - 540), width: 540 },
+    scrim: phone ? 'sheet' : 'menu', from: 'icons', label: t('menu.aiSettings'), onClose,
+    children: [
+      createElement(panels.NrPanelHead, { key: 'head', title: t('menu.aiSettings'), backLabel: t('nr.panel.back'), closeLabel: t('sheet.close'), onBack: null, onClose }),
+      createElement(ai.NrAiSettings, { key: 'body', book: book ?? null, tab: nrSettingsTabFromProduction(tab), focusAngle, dictation: dictation ?? null, phone }),
+    ],
+  })
 }
 
 /**
@@ -36,6 +70,20 @@ export function openAiSettingsLayer(options: {
     host.remove()
     if (options.userId) void syncAiSettingsToAccount(options.userId)
     options.onClosed?.()
+  }
+  if (newReaderOn()) {
+    // The card's code arrives first; the full-screen dialog is never drawn under the new reader. A failed load leaves
+    // today's dialog (the reader still works without the card).
+    const phone = options.phone ?? aiSettingsPhoneLayout()
+    // The modules come through the reader's seam, never an import() here (nrAiSettingsModules.ts says why).
+    void loadNrAiSettingsModules().then(([panels, ai]) => {
+      if (!open || open.host !== host) return
+      root.render(createElement(NrAiSettingsCard, { panels, ai, phone, book: options.book, tab: options.tab, focusAngle: options.focusAngle, dictation: options.dictation, onClose: close }))
+    }).catch(() => {
+      if (!open || open.host !== host) return
+      root.render(createElement(LabAiSettings, { onClose: close, phone, dark: options.dark, book: options.book, tab: options.tab, focusAngle: options.focusAngle, dictation: options.dictation }))
+    })
+    return
   }
   root.render(createElement(LabAiSettings, { onClose: close, phone: options.phone ?? aiSettingsPhoneLayout(), dark: options.dark, book: options.book, tab: options.tab, focusAngle: options.focusAngle, dictation: options.dictation }))
 }

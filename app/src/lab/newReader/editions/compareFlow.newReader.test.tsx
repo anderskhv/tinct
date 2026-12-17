@@ -41,6 +41,11 @@ describe('the edition panel’s last line (items 1–3)', () => {
     expect(onSideBySide).toHaveBeenCalledTimes(1)
     expect(onChoose).not.toHaveBeenCalled()
   })
+  it('reads "Read two side by side" when three or more editions are offered (Anders, 16 Dec 2026)', async () => {
+    const four = [...moby, { ...moby[0], key: 'third-en', label: 'Third' }, { ...moby[0], key: 'fourth-en', label: 'Fourth' }]
+    await panel({ editions: four })
+    expect(screen.getByTestId('nr-edition-both').textContent).toBe('Read two side by side')
+  })
   it('in Compare reads "Read one edition", which keeps the left page’s edition', async () => {
     const { onChoose } = await panel({ comparing: true, onSideBySide: null })
     expect(screen.queryByTestId('nr-edition-both')).toBeNull()

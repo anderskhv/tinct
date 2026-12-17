@@ -1,0 +1,75 @@
+/* Rules for surfaces only the AI module mounts (the AI cards and the Define card). They load with that module (ai/index.ts), not with the
+   eager stylesheet (../newReaderStyles.ts): a lazy chunk's CSS is in before its code runs, so nothing they style ever
+   shows unstyled, and the first page carries less CSS (S1 V2, the 120 KB budget). Split from cards.css by subject: a rule
+   stays there if any class or attribute it styles is written by code outside ai/ or named by another stylesheet.
+   One-shot release, 16 Dec 2026. */
+
+/* The page under a sheet stays exactly as it was (owner ruling 11 Dec 2026): it is no longer lifted above the sheet. */
+/* Swiped down, the sheet follows the finger (NrAiCard); its grab is the swipe's handle. */
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-grab { touch-action: none; }
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-grab {
+  position: sticky; top: 0; z-index: 2; box-sizing: content-box;
+  height: 5px; margin: 0 -22px; padding: var(--nr-sheet-pt) 0 var(--nr-sheet-gap);
+  background: var(--nr-sheet);
+}
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-grab::after { content: ""; display: block; width: 38px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--nr-grab); }
+[data-new-reader="1"] .nr-card:not(.is-sheet) .nr-card-grab { width: 38px; height: 5px; margin: 0 auto 12px; border-radius: 3px; background: var(--nr-grab); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page textarea.nr-ask-input { min-height: 36px; padding-top: 6.5px; padding-bottom: 6.5px; padding-right: 88px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page textarea.nr-ask-input::placeholder { font-size: 14px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-ask-buttons { top: 7px; }
+/* The space between ⁂ and the word is in the text (textContent "⁂ Primer") but takes no room: the ⁂'s margin is the gap. */
+[data-new-reader="1"] .nr-card-label-space { font-size: 0; letter-spacing: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] textarea.nr-ask-input {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  margin: 0;
+  padding: 9.5px 102px 9.5px 14px;
+  border: 1px solid var(--nr-field-line);
+  border-radius: var(--nr-r-field);
+  background: var(--nr-field-fill);
+  box-shadow: none;
+  /* What is typed stands upright; only the placeholder is italic (owner ruling 11 Dec 2026). */
+  font: normal 400 16px var(--nr-font-book);
+  line-height: 21px;
+  letter-spacing: 0;
+  color: var(--nr-ink-note);
+  resize: none;
+  overflow: hidden;
+  outline: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] textarea.nr-ask-input::placeholder { font-size: 15.5px; font-style: italic; color: var(--nr-placeholder); opacity: 1; }
+[data-new-reader="1"] .lab[data-new-reader="1"] textarea.nr-ask-input:focus-visible { border-color: var(--nr-field-line); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column textarea.nr-ask-input { font-size: 15px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column textarea.nr-ask-input::placeholder { font-size: 14.5px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-ask.is-big textarea.nr-ask-input { min-height: 48px; padding-top: 12px; padding-bottom: 12px; border-radius: 18px; line-height: 22px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-ask.is-big textarea.nr-ask-input::placeholder { font-size: 17px; }
+[data-new-reader="1"] .nr-ask-buttons {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  display: flex;
+  gap: 4px;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-ask.is-big .nr-ask-buttons { top: 11px; }
+[data-new-reader="1"] .nr-ask.is-recording .nr-ask-buttons { gap: 8px; }
+
+/* A card's own quiet line where its answer would be (a failure without part c's line). */
+[data-new-reader="1"] .nr-card-quiet { margin: 6px 0 0; font: italic 400 15px/21.75px var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-card-thread { margin-top: 4px; }
+
+/* Evaluate's sources (F095). */
+[data-new-reader="1"] .nr-card-sources {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(106,98,86,.22);
+  font: 400 13.5px/1.35 var(--nr-font-book);
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-card-source-word { font-variant-caps: normal; letter-spacing: 0; color: var(--nr-accent); } /* 6px under the × row, as every card (F091–F093) */
+[data-new-reader="1"] .nr-define-word { margin-bottom: 6px; font: 500 19px var(--nr-font-book); line-height: normal; color: var(--nr-ink); }
+[data-new-reader="1"] .nr-card.is-sheet .nr-define-word { font-size: 20px; }
+[data-new-reader="1"] .nr-card.is-column .nr-define-word { color: var(--nr-ink-note); }

@@ -25,6 +25,9 @@ export interface NrNoteCardProps {
   value: string
   /** Which page's part of the passage it opens from (the number clicked: 0 the first page's, 1 the next). */
   part: number
+  /** A note started by a click in the blank margin: the window's y of the click. The box opens there (margin reader:
+   * its head level with the click; spread: just under the clicked line), kept inside the visible window. */
+  clickY?: number
   paragraphIndex: number
   fromWord: number
   endParagraphIndex: number
@@ -42,6 +45,10 @@ export interface NrNoteCardProps {
 
 const CARD_W = 400
 const GAP = 12
+/** A note from a margin click sits closer under its line (the line stays readable). */
+const POINT_GAP = 8
+/** From the box's top to the middle of its head label (measured from the margin card). */
+const HEAD_AT = 23
 
 function inRange(props: NrNoteCardProps, paragraph: number, word: number): boolean {
   if (props.paragraphIndex === props.endParagraphIndex && props.fromWord === props.toWord) {
@@ -62,6 +69,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
   change.current = props.onChange
   const closeRef = useRef(props.onClose)
   closeRef.current = props.onClose
+  const opened = useRef<number | false>(false)
   const [, setState] = useState<NoteEditorState>({ bold: false, italic: false, bullet: false })
   const [place, setPlace] = useState<{ left: number; top: number; width?: number; scroll?: boolean; above: boolean; arrow: number } | null>(null)
   const [scrollHost] = useState<HTMLElement | null>(() => props.layout === 'margin' && typeof document !== 'undefined'
@@ -107,9 +115,17 @@ export function NrNoteCard(props: NrNoteCardProps) {
         const colWidth = Math.max(240, Math.round(window.innerWidth - 24 - viewLeft))
         if (scrollHost) {
           const box = scrollHost.getBoundingClientRect()
+          // The head's label stands level with the click (HEAD_AT below the box's top), clamped to the window the
+          // reader sees at the moment it opens; it then rides the page's scroll with the text.
+          let viewTop = props.clickY !== undefined ? props.clickY - HEAD_AT : first.top - 15
+          if (props.clickY !== undefined && !opened.current) {
+            viewTop = Math.max(box.top + 8, Math.min(viewTop, box.bottom - card.offsetHeight - 8))
+            opened.current = viewTop + scrollHost.scrollTop - box.top
+          }
+          const contentTop = props.clickY !== undefined && opened.current ? opened.current : viewTop - box.top + scrollHost.scrollTop
           setPlace({
             left: viewLeft - box.left + scrollHost.scrollLeft,
-            top: first.top - 15 - box.top + scrollHost.scrollTop,
+            top: contentTop,
             width: colWidth,
             scroll: true,
             above: false,
@@ -117,7 +133,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
           })
           return
         }
-        setPlace({ left: viewLeft, top: first.top - 15, width: colWidth, above: false, arrow: 40 })
+        setPlace({ left: viewLeft, top: props.clickY !== undefined ? Math.max(8, Math.min(props.clickY - HEAD_AT, window.innerHeight - card.offsetHeight - 8)) : first.top - 15, width: colWidth, above: false, arrow: 40 })
         return
       }
       const column = part.column.getBoundingClientRect()
@@ -126,7 +142,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
         .map(leaf => leaf.getBoundingClientRect()).find(leaf => leaf.width && middle >= leaf.left && middle <= leaf.right)
       const foot = page ? page.bottom : column.bottom
       const height = card.offsetHeight
-      const below = last.bottom + GAP
+      const below = last.bottom + (props.clickY !== undefined ? POINT_GAP : GAP)
       const above = below + height > foot
       const top = above ? first.top - GAP - height : below
       const left = Math.max(column.left - 8, column.right + 8 - CARD_W)
@@ -140,7 +156,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
     const observer = typeof ResizeObserver === 'function' && ref.current ? new ResizeObserver(schedule) : null
     if (ref.current) observer?.observe(ref.current)
     return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', schedule); observer?.disconnect() }
-  }, [props.markId, props.part, props.paragraphIndex, props.fromWord, props.endParagraphIndex, props.toWord, props.chapterNumber, props.layout, scrollHost])
+  }, [props.markId, props.part, props.paragraphIndex, props.fromWord, props.endParagraphIndex, props.toWord, props.chapterNumber, props.layout, props.clickY, scrollHost])
 
   useEffect(() => {
     const root = document.documentElement

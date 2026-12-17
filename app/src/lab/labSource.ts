@@ -15,7 +15,7 @@ import { labAudioManifestUrl, type LabAudioTitleClip } from './labListen'
 import { hasRecordedAudio } from '../data/audioAvailability'
 import { bookHasThreads } from '../data/threadsAvailability'
 import { LAB_COPY } from './labCopy'
-import { loadVerseLines, registerVerseLines, registerNewlineVerseLines, registerShakespeareSpeakers } from './labVerseLines'
+import { loadVerseLines, registerVerseLines, registerNewlineVerseLines, registerShakespeareSpeakers, isPlayText, isPlayBook, notePlayBook } from './labVerseLines'
 import { registerChapterStructure, registerArgument } from './labParagraphStyle'
 import { bookFigures, type LabFigure } from './labFigures'
 import { isUserBookId } from './userBook/userBookId'
@@ -655,7 +655,7 @@ export async function loadLabBookSource(input: LabBookSourceSelection): Promise<
       const paragraphs = chapter?.paragraphs ?? []
       registerChapterStructure(chapter)
       if (setsNewlineVerse(compareEdition)) registerNewlineVerseLines(paragraphs)
-      if (primaryData.speakers || later?.speakers) {
+      if (primaryData.speakers || later?.speakers || isPlayBook(registryBook.id) || isPlayText(entry.paragraphs)) {
         registerShakespeareSpeakers(entry.paragraphs)
         registerShakespeareSpeakers(paragraphs)
       }
@@ -666,7 +666,10 @@ export async function loadLabBookSource(input: LabBookSourceSelection): Promise<
   registerChapterStructure(entry)
   registerChapterStructure(compareChapter)
   // A play set with its speakers in its speeches (Shakespeare, or a play a reader added: EditionData.speakers).
-  if (registryBook.author === 'William Shakespeare' || primaryData.speakers || compareData?.speakers) {
+  // Any chapter that reads as a play (isPlayText: Faust, The Importance of Being Earnest, ...) gets the same speaker
+  // typography: the speaker's label on its own line, the speech under it (owner ruling, Anders, 16 Dec 2026).
+  const playBook = notePlayBook(registryBook.id, primaryData)
+  if (registryBook.author === 'William Shakespeare' || primaryData.speakers || compareData?.speakers || playBook || isPlayText(entry.paragraphs)) {
     registerShakespeareSpeakers(entry.paragraphs)
     registerShakespeareSpeakers(compareParagraphs)
   }

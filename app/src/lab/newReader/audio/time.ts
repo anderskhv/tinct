@@ -3,6 +3,7 @@
  * NEW-BEHAVIOUR.md N-41, N-42). Pure, so the unit tests read the same rules the ribbon draws.
  */
 import { AUDIO_SPEED_MAX, AUDIO_SPEED_MIN, AUDIO_SPEED_STEP } from '../../LabAudioSpeedPopover'
+import { NARRATION_CHARS_PER_SECOND, estimatedNarrationSeconds } from '../../narrationPace'
 
 /** DATA.md § 4 rule 2: whole seconds, `m:ss` under an hour, `h:mm:ss` from an hour, no leading zero. */
 export function formatChapterTime(seconds: number): string {
@@ -15,35 +16,34 @@ export function formatChapterTime(seconds: number): string {
 }
 
 /**
- * DATA.md § 4 rules 1, 4, 6: "elapsed / total" from production's numbers, "~" before an estimated total, elapsed never
- * above the total, and no text while there is no total.
+ * DATA.md § 4 rules 1, 6: "elapsed / total" from production's numbers, elapsed never above the total, and no text while
+ * there is no total. No "~" (Anders, 16 Dec 2026: "if we think its inaccurate we should fix the inaccuracy, if we think
+ * its fairly accurate we just cut the tilde"): totals are the manifest's real lengths, or for streamed narration the
+ * chapter's own recorded pace (../../narrationPace.ts), so the mark is gone (ERRATA.md, DATA.md § 4 rule 4).
  */
-export function chapterTimeText(chapterTime: number, chapterDuration: number, estimated: boolean): string | null {
+export function chapterTimeText(chapterTime: number, chapterDuration: number): string | null {
   if (!(chapterDuration > 0)) return null
-  return `${formatChapterTime(Math.min(chapterTime, chapterDuration))} / ${estimated ? '~' : ''}${formatChapterTime(chapterDuration)}`
+  return `${formatChapterTime(Math.min(chapterTime, chapterDuration))} / ${formatChapterTime(chapterDuration)}`
 }
-
-/** Production's estimate of a narrated paragraph before its audio is in (useLabListen estimatedClipDuration): 14 characters a second. */
-const ESTIMATED_CHARS_PER_SECOND = 14
 
 /**
  * The ribbon's clock while the narration's clips are not built yet, from the chapter's text and the place Play starts
  * from (read-through 2, bug E, 11 Dec 2026): after an edition change the voice's clips belong to the old edition and
- * are dropped until the next Play, and the ribbon lost its time and its bar. Production's own estimate (14 characters a
- * second, at least a second a paragraph), so the clock reads "~" as an estimated one does, and the first Play
- * replaces it with the clips' own numbers.
+ * are dropped until the next Play, and the ribbon lost its time and its bar. Production's own estimate (the voice's
+ * measured pace, ../../narrationPace.ts, at least a second a paragraph); the first Play replaces it with the clips'
+ * own numbers.
  */
 export function estimatedChapterClock(paragraphs: readonly string[], place: { paragraphIndex: number; wordIndex: number } | null): { time: number; duration: number } {
   let time = 0
   let duration = 0
   paragraphs.forEach((text, index) => {
     const words = text.split(/\s+/).filter(Boolean)
-    const seconds = Math.max(1, (words.join(' ').length || text.length) / ESTIMATED_CHARS_PER_SECOND)
+    const seconds = estimatedNarrationSeconds(words.join(' ').length || text.length)
     duration += seconds
     if (!place || index > place.paragraphIndex) return
     if (index < place.paragraphIndex) { time += seconds; return }
     const before = words.slice(0, Math.max(0, Math.min(place.wordIndex, words.length))).join(' ').length
-    time += Math.min(seconds, before / ESTIMATED_CHARS_PER_SECOND)
+    time += Math.min(seconds, before / NARRATION_CHARS_PER_SECOND)
   })
   return { time, duration }
 }

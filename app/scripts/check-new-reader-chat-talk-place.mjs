@@ -90,7 +90,7 @@ async function docked(page, before) {
   const book = await box(page, '[data-testid="nr-book"]')
   const scale = (1440 - 280 - 56) / 1312
   ok('spread D1: chat is a 280 px column at the window\'s right, full height to window bottom [owner ruling 14 Dec 2026]', !!chat && Math.abs(chat.x - 1160) < 1.5 && Math.abs(chat.y - 56) < 1.5 && Math.abs(chat.x + chat.width - 1440) < 1 && Math.abs(chat.y + chat.height - 900) <= 2, { chat })
-  ok('spread D1: the book shrinks and slides left, full height (792 at 900, owner ruling 14 Dec 2026)', !!book && Math.abs(book.x - 28) < 1 && Math.abs(book.width - 1312 * scale) < 1.5 && Math.abs(book.y - 66) < 1 && Math.abs(book.height - 792) < 1, { book, scale })
+  ok('spread D1: the book shrinks and slides left, full height (786 at 900 from y 78: owner rulings 14 Dec 2026 and 16 Dec 2026, "slightly closer to the bottom, slightly further from the top")', !!book && Math.abs(book.x - 28) < 1 && Math.abs(book.width - 1312 * scale) < 1.5 && Math.abs(book.y - 78) < 1 && Math.abs(book.height - 786) < 1, { book, scale })
   const lines = await page.evaluate(() => document.querySelectorAll('.lab-page-wrap .nr-dock-line').length)
   ok('spread D1: the text is drawn by its stand-in lines', lines > 20, { lines })
   return chat
@@ -116,7 +116,13 @@ for (const layout of LAYOUTS) {
       ok('margin D: chat fills the notes column to 24px from window right edge [owner ruling 14 Dec 2026]', !!column && Math.abs(column.x - 1070) < 3 && Math.abs(column.x + column.width - 1416) < 3, column)
       ok('margin D: no Margin | Chat tab toggle UI [owner ruling 14 Dec 2026]', await page.locator('[data-testid="nr-chat-tab-margin"]').count() === 0 && await page.locator('[data-testid="nr-chat-minimise"]').count() === 0)
     }
-    await page.click('[data-testid="nr-chat-close"]')
+    if (layout.phone) {
+      // The phone's card has no × (rule 7.5a; owner ruling 11 Dec 2026, one-shot D7): it goes by a swipe down from its grab.
+      ok('phone: the chat card has no ×', await page.locator('[data-testid="nr-chat-close"]').count() === 0)
+      const grab = await box(page, '[data-testid="nr-chat-swipe"]')
+      await page.mouse.move(grab.x + grab.width / 2, grab.y + 8); await page.mouse.down()
+      await page.mouse.move(grab.x + grab.width / 2, grab.y + 160, { steps: 8 }); await page.mouse.up()
+    } else await page.click('[data-testid="nr-chat-close"]')
     await gone(page, 'nr-chat')
     await page.waitForTimeout(600)
     const after = await place(page)

@@ -2,8 +2,11 @@
  * The turning leaf of the page turn on the spread (spec/MOTION.md M-06; owner ruling 10 Dec 2026: "slightly more
  * realistic" page turns, variant C of the review). NrLeafTurn makes the page copies; this file turns them.
  *
- * One leaf turns through 180° about the spine with real perspective: its front is the old page, its back the new one
- * (backface-visibility). The text lies on one rigid panel, so the type never bends; the paper margins bend instead, at
+ * One leaf turns through 180° about the spine: its front is the old page, its back the new one (backface-visibility).
+ * It is drawn without perspective (owner, Anders, 16 Dec 2026, on the recording of a turn: "the left page becomes too
+ * big (height) when it turns"): a lifted leaf seen in perspective grew up to 26 px past the book's head and foot, so
+ * the leaf now keeps the page's exact height at every moment and only its width shows the turn.
+ * The text lies on one rigid panel, so the type never bends; the paper margins bend instead, at
  * the spine root and at the fore-edge, so the leaf rises out of the gutter on a curve and its fore-edge leads as it
  * lifts and trails as it falls. The leaf lifts slowly, lands at 90 % of the turn, and the fore-edge settles last (it
  * rises a hair once). Each strip is lit by the lamp at the upper left (rule 5.1) from its own angle, the shade
@@ -16,7 +19,6 @@ type Side = 'left' | 'right'
 interface Strip { u0: number; u1: number; c: number; text: boolean }
 
 export const CURL_MS = 620
-const PERSPECTIVE = 8000
 const SAMPLES = 20
 
 function bezier(x1: number, y1: number, x2: number, y2: number) {
@@ -136,11 +138,9 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
   const startSide: Side = forward ? 'right' : 'left'
   const endSide: Side = forward ? 'left' : 'right'
   const width = parseFloat(folding.style.width)
-  const height = parseFloat(folding.style.height)
-  const top = parseFloat(folding.style.top)
-  const spineX = parseFloat(folding.style.left) + (forward ? 0 : width)
-  // The layer has the wrap's size: nothing put in it lays out anything outside it.
-  Object.assign(layer.style, { contain: 'size layout style', perspective: `${PERSPECTIVE}px`, perspectiveOrigin: `${spineX}px ${top + height / 2}px` })
+  // The layer has the wrap's size: nothing put in it lays out anything outside it. No perspective: the leaf keeps the
+  // page's height throughout (16 Dec 2026, see the head of this file).
+  Object.assign(layer.style, { contain: 'size layout style' })
 
   const cut = strips(width)
   const fronts = cut.map(s => strip(folding, startSide, s))
@@ -194,9 +194,8 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
       frames.frontLight[i].push({ offset, opacity: shade(-d * sin, cos).light }); frames.backLight[i].push({ offset, opacity: shade(d * sin, -cos).light })
       px += d * (s.u1 - s.u0) * cos
       pz += (s.u1 - s.u0) * sin
-      const seen = (px * PERSPECTIVE) / (PERSPECTIVE - pz)
-      far = Math.max(far, d * seen)
-      near = Math.max(near, -d * seen)
+      far = Math.max(far, d * px)
+      near = Math.max(near, -d * px)
     }
     const rise = clamp(pz / width, 0, 1)
     // On the page it leaves: beside the leaf's far edge, spreading as it rises, gone by the time it stands up.

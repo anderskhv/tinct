@@ -403,8 +403,10 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
     return <div className="nr-front is-spread" data-testid="nr-front" data-front-page={page} onClick={onClick}>
       <div className="nr-front-book">
         <NrSpreadBook
-          left={{ runningHead: leaves.left.runningHead ? t('nr.title.introduction') : null, folio: leaves.left.folio }}
-          right={{ runningHead: rightColumn != null ? t('nr.title.introduction') : null, folio: rightColumn != null ? leaves.right.folio : null }} />
+          // No running heads on the front matter's spread either (owner, Anders, 16 Dec 2026: "we should actually cut
+          // these top headers, except for compare mode where they are serving a purpose").
+          left={{ runningHead: null, folio: leaves.left.folio }}
+          right={{ runningHead: null, folio: rightColumn != null ? leaves.right.folio : null }} />
         {leafWindow('left', leaves.left.column, true, true)}
         {leafWindow('right', rightColumn, false, false)}
       </div>

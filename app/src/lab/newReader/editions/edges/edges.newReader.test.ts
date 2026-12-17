@@ -73,6 +73,19 @@ describe('a part and its length (N-60; F342)', () => {
   })
 })
 
+describe('a play\'s act and scene titles keep their own unit (owner round, 16 Dec 2026)', () => {
+  it('are not given a "Chapter N." unit', () => {
+    for (const title of ['First Act.', 'Act the First', 'Act I', 'Scene II', 'Third Scene', 'Prologue', 'Epilogue', ]) {
+      expect(edgeChapterParts(title, 4)).toBeNull()
+      expect(edgeHeadLines(title, 4, 'Faust')).toBeNull()
+    }
+  })
+  it('still gives a prose chapter named by its words a unit', () => {
+    expect(edgeChapterParts('A Scene at the Inn', 4)).toEqual({ number: '4', name: 'A Scene at the Inn' })
+    expect(edgeChapterParts('A Case of Identity', 4)).toEqual({ number: '4', name: 'A Case of Identity' })
+  })
+})
+
 describe('a letter’s address and date lines (F345)', () => {
   const letter = ['_To Mrs. Saville, England._', 'St. Petersburgh, Dec. 11th, 17—.', 'You will rejoice to hear that no disaster has accompanied the commencement of an enterprise.']
   it('counts at most two short leading lines that end in a full stop, in a chapter titled "Letter"', () => {

@@ -236,14 +236,91 @@ const PICTURE_PLACEHOLDER = '\uFFFC'
  * and footer (licence) blocks, Standard Ebooks' imprint, colophon and
  * uncopyright sections.
  */
-function libraryMatter(el: Element, v6 = false): boolean {
+function libraryMatter(el: Element, v6 = false, v14 = false): boolean {
   const id = (el.getAttribute('id') || '').toLowerCase()
   if (id === 'pg-header' || id === 'pg-footer') return true
   const cls = (el.getAttribute('class') || '').toLowerCase()
   if (/(^|\s)(pg-boilerplate|pgheader|pgfooter)(\s|$)/.test(cls)) return true
   // Rules 6: Wikisource's licence banner ("This work is in the public domain in the United States …").
   if (v6 && /(^|\s)(licensecontainer|licencecontainer|ws-noexport)(\s|$)/.test(cls)) return true
+  // Rules 14: a Gutenberg producer's note about the e-text ("Transcriber's Notes", "Original Comments on the
+  // preparation of the E-Text"): a box of its own, never the book's text.
+  if (v14 && producerNote(el)) return true
   return /(^|\s)(imprint|colophon|copyright-page)(\s|$)/.test(epubType(el))
+}
+
+/** Rules 14: the opening words of a Gutenberg producer's note about the e-text, not the book. */
+const PRODUCER_NOTE = /^(?:transcriber[’']?s?|producer[’']?s?|e-?text)\s+notes?\b|^original comments on the preparation of the e-?text\b|^notes? on the e-?text\b/i
+/** Classes Gutenberg producers give that box ("mynote", "transnote", "tnote"). */
+const PRODUCER_NOTE_CLASS = /(^|\s)(mynote|transnote|transnotes|tnote|tnotes|transcriber-?notes?|trnote)(\s|$)/
+
+/**
+ * Rules 14: a box (div, section, aside, table) that is a producer's note about the e-text, by its class or by its
+ * opening words. Only a short box: a note that opens a long stretch is never taken for the book's whole text.
+ */
+function producerNote(el: Element): boolean {
+  if (!/^(div|section|aside|table|blockquote)$/i.test(el.localName)) return false
+  const classed = PRODUCER_NOTE_CLASS.test((el.getAttribute('class') || '').toLowerCase())
+  if (!classed) {
+    // Its first words, read from its first text (a box's title is its own element: "Transcriber’s Notes").
+    const walker = el.ownerDocument.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+    let first = ''
+    while (!first && walker.nextNode()) first = (walker.currentNode.textContent || '').replace(/\s+/g, ' ').trim()
+    if (!first || !PRODUCER_NOTE.test(first)) return false
+  }
+  // Only a short box: measured last, as a wrapper's text is the whole book's.
+  const text = (el.textContent || '').trim()
+  return !!text && text.length <= 4000
+}
+
+/**
+ * Rules 14: a list or table that only links to chapter headings in the book (a printed contents set inside a page,
+ * Gutenberg's "DRAMATIS PERSONAE. / THE TRAGICAL HISTORY … / FOOTNOTES"): the reader has its own chapter menu.
+ * Every row's words are one link, two rows at least, and every link goes to a heading of this document or to the
+ * start of another document. A list of pictures or notes (links to anything else) is the book's and stays.
+ */
+const DOCUMENT_IDS = new WeakMap<Document, Map<string, Element>>()
+function contentsLinks(el: Element, base: string): boolean {
+  const name = el.localName.toLowerCase()
+  if (name !== 'table' && name !== 'ul' && name !== 'ol') return false
+  const rows = [...el.getElementsByTagName('*')].filter(child => /^(tr|li)$/i.test(child.localName))
+  const filled = rows.filter(row => (row.textContent || '').trim())
+  if (filled.length < 2) return false
+  const doc = el.ownerDocument
+  let ids = DOCUMENT_IDS.get(doc)
+  if (!ids) {
+    ids = new Map()
+    for (const node of doc.getElementsByTagName('*')) {
+      const id = node.getAttribute('id') || (node.localName.toLowerCase() === 'a' ? node.getAttribute('name') : null)
+      if (id && !ids.has(id)) ids.set(id, node)
+    }
+    DOCUMENT_IDS.set(doc, ids)
+  }
+  const byId = (id: string): Element | null => ids!.get(id) ?? null
+  const isHeading = (node: Element | null | undefined) => !!node && /^h[1-6]$/i.test(node.localName)
+  const toHeading = (href: string): boolean => {
+    const at = href.indexOf('#')
+    const file = at < 0 ? href : href.slice(0, at)
+    const fragment = at < 0 ? '' : href.slice(at + 1)
+    const sameDocument = !file || resolveHref(base, file) === base
+    if (!fragment) return !sameDocument
+    if (!sameDocument) return false
+    let id = fragment
+    try { id = decodeURIComponent(fragment) } catch { /* as written */ }
+    const target = byId(id)
+    if (!target) return false
+    if (isHeading(target) || isHeading(target.firstElementChild) || isHeading(target.nextElementSibling)) return true
+    for (let up = target.parentElement; up; up = up.parentElement) if (isHeading(up)) return true
+    return false
+  }
+  return filled.every(row => {
+    const links = [...row.getElementsByTagName('*')].filter(child => child.localName.toLowerCase() === 'a')
+    if (!links.length) return false
+    const linked = links.map(link => link.textContent || '').join(' ').replace(/\s+/g, ' ').trim()
+    const all = (row.textContent || '').replace(/\s+/g, ' ').trim()
+    const hrefs = links.map(link => (link.getAttribute('href') || '').trim())
+    return linked === all && wordCount(all) <= 20 && hrefs.every(href => !!href && !/^[a-z][a-z0-9+.-]*:/i.test(href) && toHeading(href))
+  })
 }
 
 /** A whole document that is a Wikisource export's own page (about the digital edition, credits). */
@@ -387,7 +464,7 @@ function opensOnName(line: string): boolean {
   return !!match && !VERSE_OPENERS.has(match[1].toLowerCase())
 }
 
-function documentBlocks(source: string, base = '', v6 = false, v8 = false, v9 = false): DocumentBlocks {
+function documentBlocks(source: string, base = '', v6 = false, v8 = false, v9 = false, v14 = false): DocumentBlocks {
   let wikisourceStamp = false
   let doc = new DOMParser().parseFromString(source, 'application/xhtml+xml')
   if (doc.getElementsByTagName('parsererror').length) doc = new DOMParser().parseFromString(source, 'text/html')
@@ -418,6 +495,18 @@ function documentBlocks(source: string, base = '', v6 = false, v8 = false, v9 = 
   const open: Element[] = []
   // Pictures met inside a sentence: they stand after their paragraph, never in it.
   let pending: Picture[] = []
+  // Rules 14: inside a <pre>, how deep, and whether the line being read has any ink yet.
+  let preDepth = 0
+  let preLineInk = false
+  /** Rules 14: a <pre>'s line ends; a line without ink (a blank line) ends the paragraph. */
+  const preNewline = (em: boolean, strong: boolean, link: number | undefined) => {
+    if (!preLineInk) { dropTrailingBreaks(); if (segments.some(segment => segment.text.trim())) flush(); else segments = [] }
+    else if (segments.length) segments.push({ text: ' ', em, strong, link, br: true })
+    preLineInk = false
+  }
+  const dropTrailingBreaks = () => {
+    while (segments.length && (segments[segments.length - 1].br || !segments[segments.length - 1].text.trim())) segments.pop()
+  }
 
   /** A picture element as a figure, or null for decoration or a picture the book does not hold. */
   const pictureOf = (el: Element): Picture | null => {
@@ -507,8 +596,23 @@ function documentBlocks(source: string, base = '', v6 = false, v8 = false, v9 = 
       for (const group of groups) emit(group, true)
       return
     }
+    // Rules 14: lines from a <pre> are the print's own. A third of them or more running on in lower case is prose
+    // wrapped by the print (one paragraph); otherwise they are verse lines, whatever a single line looks like.
+    if (preDepth > 0) {
+      const pairs = lines.slice(1).filter((line, index) => line && lines[index]).length
+      const runOn = lines.filter((line, index) => index > 0 && /\p{L}[,;:]?$/u.test(lines[index - 1]) && /^\p{Ll}/u.test(line)).length
+      if (pairs && runOn / pairs >= 1 / 3) { emit(gathered); return }
+      for (const run of runs) emit(run, true)
+      return
+    }
     // Earlier conversions keep their paragraph coordinates on every device.
-    const wrapped = lines.some((line, index) => index > 0 && ((/\p{L}$/u.test(lines[index - 1]) && /^\p{Ll}/u.test(line))
+    // Rules 14: four lines or more, under a third of them running on in lower case, are verse (Keats's "Woman! when I
+    // behold thee flippant, vain, / Inconstant, childish, …"): a capitalised word after a comma opens the next line,
+    // not a name running the print's wrapped prose on.
+    const inked = lines.filter(Boolean)
+    const runOnLines = lines.filter((line, index) => index > 0 && /\p{L}[,;:]?$/u.test(lines[index - 1]) && /^\p{Ll}/u.test(line)).length
+    const verseLines = v14 && inked.length >= 4 && runOnLines / (inked.length - 1) < 1 / 3
+    const wrapped = !verseLines && lines.some((line, index) => index > 0 && ((/\p{L}$/u.test(lines[index - 1]) && /^\p{Ll}/u.test(line))
       || (/,$/.test(lines[index - 1]) && opensOnName(line))
       // A title at the printed line end continues into the following name.
       || (v8 && /\b(?:Mr|Mrs|Ms|Dr)\.$/.test(lines[index - 1]) && /^\p{Lu}/u.test(line))))
@@ -641,6 +745,20 @@ function documentBlocks(source: string, base = '', v6 = false, v8 = false, v9 = 
   const walk = (node: Node, em: boolean, inHeading: boolean, strong: boolean, link: number | undefined, large = false) => {
     for (const child of [...node.childNodes]) {
       if (child.nodeType === 3 || child.nodeType === 4) {
+        if (v14 && preDepth > 0) {
+          // Rules 14: preformatted text (a play or poem set in <pre>) keeps its lines: a line break is a <br>, a
+          // blank line ends the paragraph, and the lines' own indentation is kept for gather() to read.
+          const parts = (child.nodeValue || '').split('\n')
+          parts.forEach((part, index) => {
+            if (index > 0) preNewline(em, strong, link)
+            if (!part) return
+            if (part.trim()) preLineInk = true
+            if (segments.length === 0 && !part.trim()) return
+            if (segments.length === 0) heading = inHeading
+            segments.push({ text: part, em, strong, link, ...(large ? { large } : {}) })
+          })
+          continue
+        }
         if (segments.length === 0 && !(child.nodeValue || '').trim()) continue
         if (segments.length === 0) heading = inHeading
         segments.push({ text: child.nodeValue || '', em, strong, link, ...(large ? { large } : {}) })
@@ -652,7 +770,17 @@ function documentBlocks(source: string, base = '', v6 = false, v8 = false, v9 = 
       if (DROP.has(name)) continue
       // Rules 6: text set in a larger type than the page's (only inline sizes are read).
       const big = v6 ? inlineFontLarge(el) ?? large : false
-      if (libraryMatter(el, v6)) {
+      const printedContents = v14 && contentsLinks(el, base)
+      if (printedContents) {
+        // Its "Contents" heading goes with it.
+        flush()
+        const last = blocks[blocks.length - 1]
+        if (last && !last.figure && /^(?:table of )?contents\.?:?$/i.test(plain(last.text).trim())) {
+          blocks.pop()
+          for (const [id, at] of anchors) if (at > blocks.length) anchors.set(id, blocks.length)
+        }
+      }
+      if (printedContents || libraryMatter(el, v6, v14)) {
         libraryMatterSeen = true
         for (const inner of [el, ...el.getElementsByTagName('*')]) { const id = inner.getAttribute('id'); if (id) dropped.add(id) }
         continue
@@ -710,7 +838,10 @@ function documentBlocks(source: string, base = '', v6 = false, v8 = false, v9 = 
         }
         flush()
         open.push(el)
+        const pre = v14 && name === 'pre'
+        if (pre) { preDepth++; preLineInk = false }
         walk(el, em, inHeading || /^h[1-6]$/.test(name), strong, inner, big)
+        if (pre) { dropTrailingBreaks(); flush(); preDepth-- }
         flush()
         open.pop()
         continue
@@ -1614,7 +1745,7 @@ export async function convertEpub(input: ArrayBuffer | Uint8Array, options: Epub
   let droppedImages = 0
   for (const item of spine) {
     const source = await zip.readText(item.href)
-    const parsed = documentBlocks(source || '', item.href, v6, rules >= 8, rules >= 9)
+    const parsed = documentBlocks(source || '', item.href, v6, rules >= 8, rules >= 9, rules >= 14)
     for (const id of parsed.dropped) droppedPlaces.add(`${item.href}#${id}`)
     if (parsed.libraryOnly || wikisourceMatter(parsed.blocks)) { droppedPlaces.add(item.href); continue }
     // Rules 6: Wikisource's title page (title, author, year and its export stamp).

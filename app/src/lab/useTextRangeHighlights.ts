@@ -1,7 +1,8 @@
 import { lexicalWords } from './labLookupWord'
 import { CARE_INKS, CARE_INKS_NIGHT, careSeed, careStroke, careStrokeBox } from './careHighlight'
 import { useId, useLayoutEffect, useRef, type RefObject } from 'react'
-import { newReaderMarking } from './newReaderMarkingSeam'
+import { newReaderMarking, newReaderMarkingSettled, onNewReaderMarking } from './newReaderMarkingSeam'
+import { lineHasNote, markerInk } from './newReaderInks'
 
 type PaintRect = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom' | 'height'>
 /** Full-sized line fragments; raised verse glyphs do not grow the band. */
@@ -78,6 +79,8 @@ type Mounted = {
   careful: CarePaper | null
   /** Takes the runs again from the words on the page and publishes them (when a reflow has left them stale). */
   rescan: () => void
+  /** Unsubscribes the repaint waiting for the marking module (a note's underline), while it is still loading. */
+  awaitingMarking: (() => void) | null
 }
 
 /**
@@ -189,7 +192,7 @@ export function useTextRangeHighlights(ref: RefObject<HTMLElement | null>, layou
     if (!mounted) {
       ensureSharedStyle()
       root.classList.add('has-text-range-highlights')
-      const created: Mounted = { root, observer: null, onReflow: () => {}, frame: 0, signature: '', layoutKey, inputs: null, runs: [], layers: [], registry, careful: null, rescan: () => {} }
+      const created: Mounted = { root, observer: null, onReflow: () => {}, frame: 0, signature: '', layoutKey, inputs: null, runs: [], layers: [], registry, careful: null, rescan: () => {}, awaitingMarking: null }
       // Continued-tail alignment and reflow move the rows: measure them again.
       created.onReflow = () => schedulePaint(created)
       created.observer = typeof ResizeObserver === 'function' ? new ResizeObserver(created.onReflow) : null
@@ -380,8 +383,12 @@ function paintRanges(mounted: Mounted): void {
   mounted.layers.splice(0).forEach(layer => layer.remove())
   if (!root.isConnected || !mounted.runs.length) return
   const careful = drawsCarefulHand(root)
-  // The new reader (newReaderMarkingSeam.ts) draws the same strokes in its own inks; null with the switch off.
-  const nr = root.closest('.lab[data-new-reader="1"]') ? newReaderMarking() : null
+  // The new reader draws the same strokes in its own inks (newReaderInks.ts, in the first page's code), so saved
+  // highlights are drawn in their inks in the text's first frame. Its marking module (newReaderMarkingSeam.ts: a note's
+  // underline and its styles, the selection's first pass) arrives after the first paint, on an idle callback, and
+  // LabPassage paints again then; null with the switch off.
+  const inNewReader = !!root.closest('.lab[data-new-reader="1"]')
+  const nr = inNewReader ? newReaderMarking() : null
   // A saved highlight's line fragments, in reading order, so each knows its index within the highlight and whether
   // it is the highlight's first (the tip lands) or last (the tip lifts).
   const strokes: Array<{ id: string; line: Element; box: DOMRect; fontSize: number; color: string; row: PaintRow; firstPass?: boolean }> = []
@@ -392,7 +399,13 @@ function paintRanges(mounted: Mounted): void {
     const rows = highlightRows(rects, fontSize).map(r => ({ left: r.left, top: r.top, width: r.right - r.left, height: r.bottom - r.top, seam: false }))
     if (careful && id && !selecting) {
       // The new reader draws a passage that has a note with its underline, not the marker (newReader/marking/marks.ts).
-      if (nr?.lineHasNote(line, id)) {
+      // Never the marker for a note: its underline comes with the marking module (one that failed leaves the marker).
+      if (inNewReader && (nr || !newReaderMarkingSettled()) && lineHasNote(line, id)) {
+        if (!nr) {
+          // The words and ranges do not change when the module arrives, so nothing else would paint the note again.
+          mounted.awaitingMarking ??= onNewReaderMarking(() => { mounted.awaitingMarking = null; schedulePaint(mounted) })
+          continue
+        }
         const open = !!line.querySelector(`[data-highlight-id="${CSS.escape(id)}"][data-nr-open]`)
         for (const row of rows) { const layer = nr.noteUnderlineLayer(row, box, id, open); line.append(layer); mounted.layers.push(layer) }
         continue
@@ -432,7 +445,8 @@ function paintRanges(mounted: Mounted): void {
     const k = fragmentIndex.get(id) ?? 0
     fragmentIndex.set(id, k + 1)
     const inks = carePaper(root) === 'night' ? CARE_INKS_NIGHT : CARE_INKS
-    const ink = nr?.markerInk(root, color, firstPass) ?? inks[color as keyof typeof inks] ?? inks.warm
+    // Where the theme names no ink (tokens missing), today's inks rather than nothing.
+    const ink = (inNewReader ? markerInk(root, color, firstPass) : null) ?? inks[color as keyof typeof inks] ?? inks.warm
     const at = careStrokeBox({ left: row.left - box.left, top: row.top - box.top, bottom: row.top + row.height - box.top, width: row.width }, fontSize)
     const layer = document.createElement('span')
     layer.className = 'lab-highlight-stroke'
@@ -448,6 +462,8 @@ function paintRanges(mounted: Mounted): void {
 function unmount(mounted: Mounted | null, prefix: string): void {
   if (!mounted) return
   cancelAnimationFrame(mounted.frame)
+  mounted.awaitingMarking?.()
+  mounted.awaitingMarking = null
   mounted.observer?.disconnect()
   window.removeEventListener('resize', mounted.onReflow)
   document.fonts?.removeEventListener?.('loadingdone', mounted.onReflow)

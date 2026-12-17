@@ -444,7 +444,7 @@ try {
   }
   // E (read-through 2, 11 Dec 2026): the paused ribbon keeps its clock and bar across an edition change. The voice's
   // clips belong to the old edition and are dropped until the next Play; the clock is then the estimate for the new
-  // edition's text at the reader's place ("~"), never blank.
+  // edition's text at the reader's place (no "~" since 16 Dec 2026), never blank.
   {
     const ribbon = () => page.evaluate(() => ({ time: document.querySelector('[data-testid="nr-ribbon-time"]')?.textContent ?? null,
       label: document.querySelector('[data-testid="nr-ribbon-label"]')?.textContent ?? null }))
@@ -458,8 +458,10 @@ try {
     await page.keyboard.press('Escape')
     await page.waitForTimeout(800)
     const changed = { ...(await ribbon()), edition: await page.evaluate(() => document.querySelector('[data-testid="nr-header-edition"]')?.textContent ?? null) }
-    ok('desktop E: paused, the ribbon shows its clock', /^\d+:\d\d \/ ~?\d+:\d\d$/.test(paused.time || ''), paused)
-    ok('desktop E: after an edition change the paused ribbon still shows a clock (estimated) and its label', listed && /^\d+:\d\d \/ ~\d+:\d\d$/.test(changed.time || '') && !!changed.label, { listed, other, changed })
+    // No "~" before the total, estimated or not (Anders, 16 Dec 2026: "if we think its fairly accurate we just cut the
+    // tilde"; ERRATA.md F213): the estimated clock reads like any other.
+    ok('desktop E: paused, the ribbon shows its clock', /^\d+:\d\d \/ \d+:\d\d$/.test(paused.time || ''), paused)
+    ok('desktop E: after an edition change the paused ribbon still shows a clock (estimated, no "~") and its label', listed && /^\d+:\d\d \/ \d+:\d\d$/.test(changed.time || '') && !!changed.label, { listed, other, changed })
   }
   ok('desktop: no page errors', errors.length === 0, errors)
   await context.close()

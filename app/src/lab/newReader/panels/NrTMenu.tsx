@@ -106,7 +106,9 @@ export function NrTMenu({ phone, privateBook, ownPdf, libraryLabel, followReques
   const request = followRequests > 0
     ? (followRequests === 1 ? t('nr.menu.followRequest', { n: 1 }) : t('menu.followRequestsCount', { n: followRequests }))
     : null
-  const row = (item: Row) => <button type="button" key={item.id} className="nr-tm-row" data-testid="nr-menu-row" data-row={item.id} onClick={() => onSelect(item.menu)}>
+  // Chat and Talk have a key on desktop and tablet (C and T; LabApp chatTalkKeyRef): the tooltip and aria-keyshortcuts say so.
+  const row = (item: Row) => <button type="button" key={item.id} className="nr-tm-row" data-testid="nr-menu-row" data-row={item.id} onClick={() => onSelect(item.menu)}
+    {...(!phone && (item.id === 'chat' || item.id === 'talk') ? { title: `${item.label}  ${item.id === 'chat' ? 'C' : 'T'}`, 'aria-keyshortcuts': item.id === 'chat' ? 'C' : 'T' } : {})}>
     <span className={`nr-tm-icon${item.ai ? ' is-ai' : ''}`} data-testid="nr-row-icon" aria-hidden="true">{item.icon}</span>
     <span className="nr-tm-label" data-testid="nr-row-label">{item.label}</span>
     {item.id === 'profile' && request && <span className="nr-tm-request" data-testid="nr-menu-request">{request}</span>}

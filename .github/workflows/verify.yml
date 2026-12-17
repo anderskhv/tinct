@@ -57,6 +57,12 @@ jobs:
         run: |
           node scripts/ci-suites.mjs | tee -a "$GITHUB_OUTPUT"
           { echo '### Suites'; echo; node scripts/ci-suites.mjs | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+      # The full Tinct treatment (books/TREATMENT.md): every book edition or content package this change touches.
+      # No dependencies; HEAD^1..HEAD is the change (a pull request's merge commit, or the push to main).
+      - name: Book treatment gate
+        run: |
+          node --test books/tools/check-book-treatment.test.mjs
+          node books/tools/check-book-treatment.mjs --changed --warnings
 
   # Unit tests, the docs check, the build and its gates: every change.
   app:
@@ -499,7 +505,9 @@ jobs:
     needs: changes
     if: ${{ needs.changes.outputs.newreader == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    # 120 (was 90): the one-shot release (16 Dec 2026) adds about twenty new-reader steps; the job took 89 min on
+    # 86e3574a9d and was stopped at 90 on 13c2d99273 with every step so far passing. A wall-clock limit, not a check.
+    timeout-minutes: 120
     defaults:
       run:
         working-directory: app
@@ -520,7 +528,7 @@ jobs:
       - uses: ./.github/actions/prepare
         id: prepare
         with:
-          browsers: chromium
+          browsers: chromium webkit
       # The design frames were drawn with Inter as the system font and unhinted greyscale text;
       # the runner's stock fontconfig hints text and falls back to DejaVu, which moves glyphs by
       # half a pixel and changes the width of "←". Give the runner the frames' font setup.
@@ -561,6 +569,20 @@ jobs:
       - name: The leather book's gates (2.10 contrast, textures after settle, the leaf's paper)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-leather.mjs --after http://127.0.0.1:3210 --only gates --out artifacts/new-reader/leather
+      # The desktop book (owner, Anders, 16 Dec 2026): the turning leaf keeps the page's height, the book 12 px lower,
+      # the plate cross-fades in only once drawn (audit 2 F4), drawn once and put back by a copy; and the baked paper
+      # gain in pages-shade.webp decodes to the old in-browser gain's pixels.
+      - name: The desktop book (leaf height, placement, plate hand-over and redraws; owner 16 Dec 2026)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-desktop-book.mjs --base http://127.0.0.1:3210/reader
+      # Owner, Anders, 16 Dec 2026 (Philippians 1:27, a last line cut at the page's foot): on the spread, every word of
+      # every page of a sample of chapters lies inside its page's text area (two windows, default and odd Aa settings).
+      - name: No line cut at the foot of a page (owner 16 Dec 2026)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-page-foot.mjs --quick
+      - name: The plate's baked paper gain is the old in-browser gain, pixel for pixel
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/bake-plate-gain.mjs --check
       # When the book's look itself changes (newReader/realism/), against the base build: nothing outside the book's
       # surfaces moves (masked pixel diff, desktop layouts at 1440 × 900 and 1280 × 800 in every theme; the phone and
       # tablet identical in full), the page turn adds no long frames on the spread and in Compare, and the CPU time to the
@@ -633,6 +655,23 @@ jobs:
       - name: S7 place checks of the panes (P2 narrow window and tablet)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-place-s7b.mjs
+      - name: Letter chapters keep the address above the initial (Chromium, WebKit, Firefox where installed)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-letter-initial.mjs
+      - name: A drawn hyphen survives the chat dock (Chromium; Firefox where installed)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-dock-hyphens.mjs
+      - name: A Bible book's title page hangs its Primer and Summary card on its own link
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-title-primer.mjs
+      - name: Plays and set-apart lines (speakers, stage directions, headings, bylines, lines)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-typeset-plays.mjs
+      # One-shot 16 Dec 2026, group A: Margin → Two-page/Compare opens on the page of the Margin reader's first whole
+      # line, every switch keeps the place, and a deep link to a chapter that does not exist keeps the saved place.
+      - name: Layout switches keep the place seen; a missing chapter keeps the saved place (A1, A2)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-layout-place.mjs --engines chromium,webkit
       # Owner ruling, Anders, 10 Dec 2026: the desktop default is the spread, an own PDF's the margin reader; a stored
       # choice wins; Two-page first in Aa; the place is kept.
       - name: Default desktop layouts (spread; own PDF in the margin reader; stored choice wins; place kept)
@@ -677,12 +716,59 @@ jobs:
       - name: Margin reader cards (the card's ×, empty notes, a covered note, contrast in four themes)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-margin-cards.mjs
+      - name: 'Cards, notes and settings (one-shot D, 16 Dec 2026: hairline above the Ask field, a note opens at the click, the bullet, settings cards swipe away, contents search focus and Escape, the phone chat card)'
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-cards-notes.mjs
+      # The CSS of surfaces only a lazy module mounts (the selection bar, note card, AI cards) loads with that module, not
+      # in the eager stylesheet (S1 V2's 120 KB budget unchanged): with the marking and AI chunks held back 3 s, each
+      # surface has its full computed style the moment it appears (one-shot release, 16 Dec 2026).
+      - name: Lazy modules' surfaces arrive styled (selection bar, note card, Explain card; chunks held back)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-lazy-css.mjs
+      - name: Word card is the Explain card (computed surface, label, body in Book and Dark; desktop and phone)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-word-card.mjs
+      - name: 'An open note is drawn once (one-shot P, 16 Dec 2026: one card, one text layer, one "Note", the bullet opens no second card and shows its bullet; margin reader incl. two-page → margin, spread, phone)'
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-note-once.mjs
+      # One-shot O1 (Anders, 16 Dec 2026, James 2: "you cant really scroll to see the bottom of a card"): a long answer in
+      # Ask (and its follow-up) and Explain scrolls to its last line by wheel, finger and keys, the line whole above the
+      # field, and keeps the reader's place as it grows (spread, margin reader, Bible, tablet both ways, phone sheet).
+      - name: A card's long answer scrolls to its last line (one-shot O1; page, notes column, sheet)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-card-scroll.mjs
+      # One-shot O2 (Anders, 16 Dec 2026: "clicks right after actions are not opening define cards, rather would have to
+      # click twice"): a word clicked 150 or 450ms after Highlight, a colour, Explain's × or Escape, a note or Copy opens
+      # no define card; the next click does; a plain click with nothing open defines at once (spread, margin, phone).
+      - name: The first click after an action only dismisses (one-shot O2; spread, margin reader, phone)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-define-after-action.mjs
+      - name: 'Selecting an explained passage (owner, 16 Dec 2026: the bar alone, the AI underline whole, a highlight one tap away and both marks drawn; margin, spread, phone)'
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-explained-select.mjs
       - name: Own books' whole-book primer (EPUB, pasted text, PDF; made through the stubbed primer route, kept, reopened)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-own-book-primer.mjs
+      # Production bug, Anders 16 Dec 2026 ("asking a follow-up on a primer does nothing just clears the text field"): a
+      # follow-up in a chapter's Primer or Summary, the whole book's Primer and Catch me up is asked once, about the
+      # chapter, with what the card showed, and the question and its streamed answer show in the card (three layouts).
+      - name: Primer, Summary and Catch me up follow-ups answer in their card (spread, margin reader, phone)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-primer-followup.mjs
       - name: S4 chat and Talk keep the place (C1-C4; spread, margin reader, phone)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-chat-talk-place.mjs
+      # C opens and closes Chat, T starts and ends Talk, on desktop and tablet (Anders, 16 Dec 2026); microphone and Talk stubbed.
+      - name: C and T open Chat and start Talk (typing, selection, panels and modifiers keep their keys; palette on; not on the phone)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-chat-talk-keys.mjs
+      # One Escape closes the field's surface (Anders, 16 Dec 2026: "escape should always close the fields"): every text field
+      # (Chat, Ask, type-to-ask, the follow-ups of Explain, Define, Primer, Summary and a saved card, the note editor, a margin
+      # note, contents search, AI settings) on the margin reader, the spread, a tablet and the phone with a keyboard; the page
+      # does not move, an unsent Chat or Ask line is there again on reopen, and an Escape while an IME composes closes nothing.
+      - name: One Escape closes the field's chat, card or panel (four layouts; drafts kept; not while composing)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-esc.mjs
       - name: The docked spread breaks every line where the page does (L1-L4; dashes, hyphens, soft hyphens, zero-width spaces)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-dock-lines.mjs
@@ -700,6 +786,12 @@ jobs:
         env:
           TINCT_PHONE_CHROMIUM: '1'
         run: node scripts/check-new-reader-audio.mjs
+      # Desktop audit 16 Dec 2026, item 4 (one-shot F3): Play on the spread leaves the pages paper (no cloth veil over the
+      # plate), the header is ■ only while the voice is going, and an unreachable narration service says "Audio couldn't
+      # start · Retry". Run with the narration answered here and with every /api/ failing.
+      - name: Play on the spread, no veil and ▶/■ that tells the truth (F3)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-play-veil.mjs
       # Owner, 10 Dec 2026, on a real iPhone: the phone's page turn lost its last line for a moment and the text jumped.
       # The slide's first and last frames against the page before and after, the copy's words against the page's, and
       # the page standing still after the turn (Chromium with the iPhone's viewport and touch, 390 × 844 and 390 × 664).
@@ -722,6 +814,21 @@ jobs:
       - name: A phone highlight runs across a page boundary as one range (11.4a)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-cross-page-highlight.mjs
+      # Owner, 16 Dec 2026, Philippians 2 on the desktop spread: "I can't highlight across a page in two page spread".
+      - name: A spread highlight runs on to the next spread and back, by drag, Shift+Arrow and Shift+click (11.4a)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        env:
+          TINCT_SPREAD_WEBKIT: '1'
+        run: node scripts/check-new-reader-spread-crosspage.mjs
+      # Anders, 16 Dec 2026, production, Safari, the Bible (BSB): "I refreshed the page and the highlights changed into
+      # some less pleasant colors". Saved highlights, under today's names and the old reader's, are drawn in the new
+      # reader's inks after a load and a refresh, with the marking chunk held back, in the spread and the margin reader;
+      # and in the text's first frame (within 100 ms), with the marking chunk held back 3 s. Chromium and WebKit.
+      - name: Saved highlights keep the new reader's inks through a refresh, from the first paint
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        env:
+          TINCT_WEBKIT: '1'
+        run: node scripts/check-new-reader-highlight-inks.mjs
       # Owner ruling, Anders, 11 Dec 2026, on Notes from Underground ("Notes from Underground · Part…"): "more 'Notes
       # From...' and then more space for chapter". At 390, 360, 340 and 308 px, lit and quiet, the chapter reads whole and the title
       # gives way, nothing overlaps and nothing moves between lit and quiet (DESIGN-RULES.md 7.1).
@@ -734,6 +841,12 @@ jobs:
       - name: The phone's second round (lines per page, AI settings card, Contents jumps, a card after a follow-up)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-phone-round2.mjs
+      # Owner, Anders, 16 Dec 2026 (one-shot, group E): iOS's blue selection over a highlight; 44 px hit areas on touch;
+      # pinch zoom; the t menu on a phone held sideways; a quiet loading line on a slow connection; the margin reader's
+      # top bar flickering while he read (WebKit and Chromium).
+      - name: Touch, access and the short phone (selection, hit areas, zoom, sideways menu, loading line, flicker)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-touch.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/touch
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') }}
         working-directory: .
@@ -774,7 +887,7 @@ jobs:
           const carries = { 'reader-panels': on('panels'), library: on('signin', 'library'), 'profile-flow-sql': on('signin', 'library'), 'page-layout': on('shakespeare', 'typeset'),
             'margin-layout': on('margin'), 'audio-and-menu': on('audio', 'featured'), app: true, 'reading-benchmark': true, publication: true, 'new-reader': on('newreader') }
           const problems = []
-          if (needs.changes.result !== 'success') problems.push(`changes: ${needs.changes.result} (the suites could not be chosen)`)
+          if (needs.changes.result !== 'success') problems.push(`changes: ${needs.changes.result} (the suites could not be chosen, or the book treatment gate failed)`)
           for (const [job, { result }] of Object.entries(needs)) {
             if (job === 'changes') continue
             const ok = result === 'success' || (result === 'skipped' && !carries[job])

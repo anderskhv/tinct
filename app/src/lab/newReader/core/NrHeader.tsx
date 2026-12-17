@@ -9,7 +9,7 @@
  * Every control calls the handler production's header calls (LabApp passes them down). The bar's quiet state is its
  * own (M-09): on the spread it goes quiet (fades) after a page turn and after the pointer has rested 3 s; in the margin
  * reader it hides (slides up and fades, band and hairline with it) on a downward scroll of 24 px. It returns when the
- * pointer comes to the top 56 px, on focus, on a press, on an upward scroll of 8 px and while a panel is open. On the
+ * pointer comes to the top 56 px, on focus, on a press, on an upward scroll of 40 px (8 until 16 Dec 2026) and while a panel is open. On the
  * phone production decides (its controls state) and the bar mirrors production's phone bar (owner ruling 10 Dec 2026):
  * the page's own paper, and after a page turn the title and chapter greyed, the pill without its bubble, ▶ and t gone; a
  * press on the quiet bar brings it back and does nothing else.
@@ -69,7 +69,15 @@ function StopGlyph({ size }: { size: number }) {
 
 const QUIET_AFTER_IDLE_MS = 3000
 const SCROLL_QUIET_PX = 24
-const SCROLL_LIT_PX = 8
+/** An upward scroll brings the bar back only when it is clearly meant: 40 px in one direction (owner report, Anders,
+ * 16 Dec 2026: the bar flickered in and out while he read; the 8 px of rule 6.8 was less than a trackpad's own jitter).
+ * A reversal under JITTER_PX is the hand's noise and counts for nothing; a flip within FLIP_COOLDOWN_MS of the last one
+ * is the momentum tail of the same gesture. The top of the book and the pointer at the top edge still bring it back at once. */
+const SCROLL_LIT_PX = 40
+const JITTER_PX = 4
+const FLIP_COOLDOWN_MS = 500
+/** A pointer move counts as a move only past this distance: a scroll under a resting pointer sends its own. */
+const POINTER_MOVE_PX = 3
 const TOP_ZONE_PX = 56
 /** The margin reader's window top while the bar is hidden: 0px (top-to-bottom paper, owner ruling 14 Dec 2026). */
 const THIN_TOP_PX = 0
@@ -137,8 +145,11 @@ export function NrHeader(props: NrHeaderProps) {
       if (!idleQuiets) return
       timer = window.setTimeout(() => { if (canQuiet()) setQuiet(true) }, QUIET_AFTER_IDLE_MS)
     }
+    let lastX = -1, lastY = -1
     const move = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return
+      if (Math.abs(event.clientX - lastX) < POINTER_MOVE_PX && Math.abs(event.clientY - lastY) < POINTER_MOVE_PX) return
+      lastX = event.clientX; lastY = event.clientY
       pointerTop.current = event.clientY <= TOP_ZONE_PX
       if (pointerTop.current) setQuiet(false)
       arm()
@@ -153,13 +164,19 @@ export function NrHeader(props: NrHeaderProps) {
     }
   }, [phone, layout, canQuiet])
 
-  // The margin reader: a downward scroll of 24 px hides the bar, an upward one of 8 px brings it back (rule 6.8).
+  // The margin reader: a downward scroll of 24 px hides the bar, an upward one of 40 px brings it back (rule 6.8).
   // Only the reader's own scrolling counts: the reader opening at its place, a jump from contents or narration
   // following the voice scroll the page too, and must not take the bar away (the bar is lit when the reader opens).
   useEffect(() => {
     if (layout !== 'margin' && layout !== 'sideways') return
     const last = scrollSeen.current
     let travelled = 0
+    let flippedAt = -Infinity
+    const flip = (value: boolean) => {
+      if (ref.current?.classList.contains('is-quiet') === value) return
+      flippedAt = performance.now(); setQuiet(value)
+    }
+    const settled = () => performance.now() - flippedAt > FLIP_COOLDOWN_MS
     let inputAt = -Infinity
     let pressed = false
     const input = () => { inputAt = performance.now() }
@@ -179,13 +196,17 @@ export function NrHeader(props: NrHeaderProps) {
       const delta = top - before
       if (delta === 0) return
       if (!pressed && performance.now() - inputAt > SCROLL_INPUT_MS) { travelled = 0; if (top <= 0) setQuiet(false); return }
-      if (Math.sign(delta) !== Math.sign(travelled)) travelled = 0
+      if (Math.sign(delta) !== Math.sign(travelled)) {
+        if (Math.abs(delta) < JITTER_PX) return
+        travelled = 0
+      }
       travelled += delta
-      if (travelled >= SCROLL_QUIET_PX && canQuiet()) setQuiet(true)
+      if (travelled >= SCROLL_QUIET_PX && canQuiet() && settled()) flip(true)
       // Hidden near the top, the window waited under the bar's room until its scroll could take the thin line's move.
       if (delta > 0 && layout === 'margin' && top >= TOP_ZONE_PX && ref.current?.classList.contains('is-quiet')
         && ref.current.closest('.lab')?.getAttribute('data-nr-thin') !== '1') setThinTry(n => n + 1)
-      if (travelled <= -SCROLL_LIT_PX || top <= 0) setQuiet(false)
+      if (top <= 0) setQuiet(false)
+      else if (travelled <= -SCROLL_LIT_PX && settled()) flip(false)
     }
     document.addEventListener('scroll', scroll, { capture: true, passive: true })
     return () => {
@@ -390,13 +411,37 @@ function cutTitle(title: HTMLElement, full: string) {
   const context = document.createElement('canvas').getContext('2d')
   if (!context) { title.removeAttribute('data-shown'); return }
   context.font = getComputedStyle(title).font
-  const text = full.trim()
-  let shown = `${text.slice(0, 1)}…`
-  for (let end = text.length - 1; end > 1; end--) {
-    const start = text.slice(0, end).replace(/[\s,;:.·—–-]+$/u, '')
-    if (!start) continue
-    const candidate = `${start}…`
-    if (context.measureText(candidate).width <= room - 1) { shown = candidate; break }
-  }
+  const shown = cutTitleText(full, candidate => context.measureText(candidate).width <= room - 1)
   if (title.getAttribute('data-shown') !== shown) title.setAttribute('data-shown', shown)
+}
+
+const ARTICLE = /^(?:the|a|an)$/i
+
+/**
+ * The cut title for a box: the longest start of `full` that `fits` with "…" and no space or stop left before it. A start
+ * that is only a leading article ("The…", "A…") says nothing, so the title is cut again without its article
+ * ("Brothers Karamazov…", else "Brothers…"; owner ruling, Anders, 16 Dec 2026). Where not even the first meaningful word
+ * fits, it is still the word that is shown, never a lone article. Pure: the caller measures.
+ */
+export function cutTitleText(full: string, fits: (candidate: string) => boolean): string {
+  const text = full.trim()
+  const longest = (from: string): string | null => {
+    for (let end = from.length - 1; end > 1; end--) {
+      const start = from.slice(0, end).replace(/[\s,;:.·—–-]+$/u, '')
+      if (!start) continue
+      if (fits(`${start}…`)) return `${start}…`
+    }
+    return null
+  }
+  const cut = longest(text)
+  const article = /^(?:the|a|an)\s+(?=\S)/i.exec(text)
+  // No leading article: the longest start that fits, as before.
+  if (!article) return cut ?? `${text.slice(0, 1)}…`
+  const rest = text.slice(article[0].length)
+  const firstWord = rest.split(/\s+/)[0].replace(/[\s,;:.·—–-]+$/u, '')
+  // The article and the first meaningful word are both whole in the cut: it says something.
+  if (cut && cut.length - 1 >= article[0].length + firstWord.length) return cut
+  // Else the title again without its article; if even its first word does not fit, the word is shown whole.
+  const restCut = longest(rest)
+  return restCut && restCut.length - 1 >= firstWord.length ? restCut : `${firstWord}…`
 }
