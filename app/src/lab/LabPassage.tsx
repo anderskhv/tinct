@@ -580,6 +580,14 @@ function nearestWordPlaceIn(line: Element, clientX: number, clientY: number): La
 
 const EMPTY_COMPARE_PARAGRAPHS: string[] = []
 
+// Passages put back at the top by their own layout effect in the commit now running (cleared by the microtask after
+// it): LabApp's own reset of the same passage, later in that commit, is then a second forced layout for nothing.
+const scrolledToTopThisCommit = new WeakSet<Element>()
+/** True while the commit now running has already put this passage back at its top (LabPassage's layout effect). */
+export function labPassageScrolledToTopThisCommit(passage: Element): boolean {
+  return scrolledToTopThisCommit.has(passage)
+}
+
 /** One line's words, rendered again only when its `signature` (everything the words show) changes. */
 const StableLine = memo(function StableLine({ render }: { signature: string; render: () => ReactNode }) {
   return <>{render()}</>
@@ -1018,6 +1026,8 @@ export function LabPassage({
     const article = articleRef.current
     if (!article) return
     article.scrollTop = 0
+    scrolledToTopThisCommit.add(article)
+    queueMicrotask(() => scrolledToTopThisCommit.delete(article))
     if (!measureEndOverflow) return
     const check = () => {
       const card = article.querySelector<HTMLElement>('.lab-chapter-end')
