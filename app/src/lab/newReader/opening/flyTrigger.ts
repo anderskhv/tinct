@@ -20,6 +20,8 @@ export function fly(book: boolean, land: () => void): void {
   if (ctl) { ctl.update(); return }
   if (loading || !(book || document.documentElement.getAttribute('data-nr-delight-opening') === 'flight-return')) return
   loading = true
+  // The plate's runtime and pictures while the book still flies (D12): the opening is cut from the plate.
+  void import('../realism/plateRuntime').then(rt => rt.loadBookPlate(true)).catch(() => {})
   void import('../delight/flyController').then((m) => {
     ctl = m.flyController({ ready: () => openingReady('spread'), landed: openingLanded, land: () => landing() })
     if (backWanted) { backWanted = false; ctl.back() }

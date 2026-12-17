@@ -79,7 +79,7 @@ export function flyController(hooks: FlyHooks) {
   const mount = async (variant: 'after' | 'return' = 'after'): Promise<ReaderOpening | null> => {
     const root = h.root()
     if (!root || !s) return null
-    for (let i = 0; i < 240 && !root.querySelector('[data-nr-plate="ready"] > .nr-book-plate'); i++) await new Promise((r) => requestAnimationFrame(r))
+    for (let i = 0; i < 240 && !root.querySelector(':is([data-nr-plate="painting"], [data-nr-plate="fading"], [data-nr-plate="ready"]) > .nr-book-plate'); i++) await new Promise((r) => requestAnimationFrame(r))
     return readerOpening({ root, bookId: s.bookId, reduced: s.reduced, variant, onPages: (pages) => { if (variant === 'after') show(stage === 'back' && pages === 'first' ? 'back' : pages) } }).catch(() => null)
   }
 
@@ -129,12 +129,11 @@ export function flyController(hooks: FlyHooks) {
     }
     if (!s.book || !s.landing) { if (stage) { drop(); show(null) } return }
     if (stage === null) show(s.fresh ? 'pending' : 'flyleaf')
-    // While the closed book waits for the plate, its endpaper is made (once the flight has landed: it would take frames
-    // from the flight).
+    // While the book flies in (on the compositor), its endpaper and its board's cover are made.
     if (stage === 'pending' && !warmed && s.laidOut) {
       warmed = true
       const bookId = s.bookId
-      void (h.landed?.() ?? Promise.resolve()).then(() => setTimeout(() => { const root = h.root(); if (root) warmEndpaper(root, bookId) }, 0))
+      setTimeout(() => { const root = h.root(); if (root) warmEndpaper(root, bookId) }, 0)
     }
     if (busy) return
     if (stage === 'pending' && s.landingReady) {

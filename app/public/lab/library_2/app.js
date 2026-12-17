@@ -519,11 +519,15 @@ async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false}){
  // (newReader/delight/headFlight.ts), so the flight, the load and the board's swing run as one motion. Only a
  // frame-by-frame capture (?animClock=manual) still draws the flight here.
  if(vt&&new URLSearchParams(location.search).get('animClock')!=='manual'){
+  // The shelf as it stands, without the tapped cover: the reader keeps it behind the book until the cover opens.
+  let picture=null;try{picture=await shelfPicture({skip:canvas,scale:Math.min(2,devicePixelRatio||1)});}catch{}
+  let card=null;try{card=canvas.toDataURL('image/png');}catch{}
+  try{if(picture&&card)sessionStorage.setItem('tinct:desk-shelf',JSON.stringify({picture,card}));else sessionStorage.removeItem('tinct:desk-shelf');}catch{}
   const record={v:1,bookId:book.id,cover:coverSource(book,COVER_OPEN_PX).src,ground:null,theme,rect:source,at:Date.now(),vw:innerWidth,vh:innerHeight,motion:'settle',vt,delight:ret?'return':1,flight:true};
   try{sessionStorage.setItem('tinct:opening',JSON.stringify(record));}catch{}
   addEventListener('pageswap',event=>{if(event.viewTransition)canvas.style.viewTransitionName='nr-opening-cover';},{once:true});
   addEventListener('pageshow',event=>{if(!event.persisted)return;canvas.style.viewTransitionName='';try{sessionStorage.removeItem('tinct:opening');}catch{}holdScene(false);newOpening=null;leaving=false;},{once:true});
-  const style=el('style');style.textContent='@view-transition{navigation:auto;}';document.head.append(style);location.assign(href);return;
+  const style=el('style');style.textContent='@view-transition{navigation:auto;}';document.head.append(style);requestAnimationFrame(()=>location.assign(href));return;
  }
  const L=await leatherBook(),grain=await L.leatherGrain();L.flightStyles();
  const art=textures.get(book.id)||canvas,colours=L.leatherOf(book.id),A=source,B=L.closedBookRect(L.readerBookGeom(innerWidth,innerHeight));
