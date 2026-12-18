@@ -496,7 +496,10 @@ function warmReader(){
  const take=url=>stop.signal.aborted?null:fetch(url,{priority:'low',...(coverSet.has(url)?{signal:stop.signal}:{})}).then(res=>res.ok?res.arrayBuffer():null).catch(()=>null);
  fetch('/lab/reader-warm.json',{signal:stop.signal}).then(res=>res.ok?res.json():null).then(async list=>{
   // The reader's code and styles first, the covers in view after them: a tap waits for the code, not for the covers.
-  const urls=[...new Set([...(list?.files||[]),...(newReaderOn()?list?.newReader||[]:[]),...covers.slice(0,12)])];
+  // Behind ?opening=2, `opening` too (vite.config.ts reader-warm): the default reading face and the phone opening's
+  // leather, which a first opening otherwise fetches under the motion (Anders, 18 Dec 2026); and on a desktop
+  // `openingDesk`, the pictures of the reader's leather book.
+  const urls=[...new Set([...(list?.files||[]),...(newReaderOn()?list?.newReader||[]:[]),...(openingTwo()?[...(list?.opening||[]),...(leatherShelf()?list?.openingDesk||[]:[])]:[]),...covers.slice(0,12)])];
   for(let i=0;i<urls.length&&!stop.signal.aborted;i+=4)await Promise.all(urls.slice(i,i+4).map(take));
  }).catch(()=>{});
 }

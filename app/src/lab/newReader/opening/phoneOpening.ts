@@ -23,6 +23,8 @@ import { clothFor } from '../core/cloth'
 import { leatherCoverForBook } from '../realism/covers'
 import type { OpeningRecord } from './openingScene'
 import { PHONE_LEATHER_SRC, PHONE_SHELF_SLACK, phoneShelfTone, readPhoneShelf } from './phoneShelf'
+import { openingTwo } from './openingTwo'
+import { PHONE_HOLD_CAP_MS, whenQuiet } from './phoneHold'
 
 export { PHONE_LEATHER_SRC, PHONE_SHELF_KEY, readPhoneShelf, type PhoneShelf } from './phoneShelf'
 
@@ -30,7 +32,6 @@ export { PHONE_LEATHER_SRC, PHONE_SHELF_KEY, readPhoneShelf, type PhoneShelf } f
 export const PHONE_START = 520
 /** The page shows from here (the board starts to swing): the reader must be laid out by then. */
 export const PHONE_PAGE = 1450
-
 export interface PhoneSceneHost {
   record: OpeningRecord
   W: number
@@ -56,6 +57,8 @@ export interface PhoneScene {
   seek: (ms: number) => void
   /** ms from the first frame at which the overlay is the reader. */
   landsAt: number
+  /** When the book started to move (performance.now()), or null while the first frame still stands (`?opening=2`). */
+  movedAt: () => number | null
   stop: () => void
 }
 
@@ -161,6 +164,22 @@ export function phoneScene(host: PhoneSceneHost): PhoneScene {
     raf = requestAnimationFrame(tick)
   }
 
+  // `?opening=2`: the first frame is held until the reader is laid out (`swing`) and quiet (`settle`), or the cap.
+  let holding = false
+  let holdTimer = 0
+  let stopQuiet = () => {}
+  let moved: number | null = null
+  const move = () => {
+    if (!holding) return
+    holding = false
+    window.clearTimeout(holdTimer)
+    stopQuiet()
+    moved = performance.now()
+    raf = requestAnimationFrame(tick)
+  }
+  /** The reader is laid out: the book moves once the page has gone quiet (phoneHold.ts). */
+  const settle = () => { stopQuiet = whenQuiet(move) }
+
   const startScene = () => {
     if (!view) return
     // No view transition (WebKit): the backdrop put up at once (above) is the library's picture of its shelf
@@ -169,6 +188,8 @@ export function phoneScene(host: PhoneSceneHost): PhoneScene {
     render(PHONE_START)
     if (manual) { play('phone', { dur: PHONE_DUR, frame: render }); return }
     if (host.held) return
+    if (openingTwo()) { holding = true; holdTimer = window.setTimeout(move, PHONE_HOLD_CAP_MS); return }
+    moved = performance.now()
     raf = requestAnimationFrame(tick)
   }
 
@@ -181,11 +202,13 @@ export function phoneScene(host: PhoneSceneHost): PhoneScene {
       folios = copy.folios
     }
     copied = true
+    if (holding) settle()
   }
 
   return {
     prepared,
-    stop: () => { cancelAnimationFrame(raf) },
+    movedAt: () => moved,
+    stop: () => { cancelAnimationFrame(raf); stopQuiet(); window.clearTimeout(holdTimer); holding = false },
     startScene,
     swing,
     seek: (ms: number) => render(Math.min(PHONE_DUR, PHONE_START + ms)),

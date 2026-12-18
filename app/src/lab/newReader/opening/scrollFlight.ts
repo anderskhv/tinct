@@ -156,7 +156,10 @@ export function scrollFlight(o: ScrollFlightOptions): ScrollFlight {
         void calm().then(() => { if (!stopped) tip(SCROLL_OPEN.land, { at: null, lead: 0 }) })
       }
     }
-    tryTip()
+    // A reader already laid out when the book appears (the first frame was held for it, openingRun.ts `deskHeld`): the
+    // tip is set two frames on, so the library's picture goes under the reader in a frame of its own, not in the frame
+    // the flying book takes the card's place.
+    if (open) requestAnimationFrame(() => requestAnimationFrame(tryTip))
     await flight.finished.catch(() => undefined)
     if (stopped) return
     landed = true
