@@ -109,13 +109,13 @@
    }
   },
   {
-   "name": "summary card [owner ruling 10 Dec 2026: notes closer to the text] [owner ruling 14 Dec 2026] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
+   "name": "summary card [owner ruling 10 Dec 2026: notes closer to the text] [owner ruling 14 Dec 2026] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"summary\"]",
    "box": {
     "x": 1089,
     "y": 503.8,
     "width": 327,
-    "height": 156
+    "height": 152.9
    }
   },
   {
@@ -163,21 +163,21 @@
    "text": "Next chapter →"
   },
   {
-   "name": "the card's paper",
+   "name": "the card's paper [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"summary\"]",
    "style": {
-    "background-color": "token:nr-card",
-    "border-top-left-radius": "token:nr-r-card",
-    "box-shadow": "token:nr-sh-card-margin"
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-top-left-radius": "0px",
+    "box-shadow": "none"
    }
   },
   {
-   "name": "card label [owner ruling 10 Dec 2026]",
+   "name": "card label [owner ruling 10 Dec 2026] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"summary\"] [data-testid=\"nr-card-label\"]",
    "text": "⁂ Summary",
    "style": {
-    "font-size": "token:nr-type-label-size",
-    "color": "token:nr-meta",
+    "font-size": "14px",
+    "color": "rgb(86, 78, 67)",
     "font-family~": "EB Garamond",
     "font-variant-caps": "normal"
    },
@@ -192,9 +192,9 @@
    }
   },
   {
-   "name": "close (×), production's name \"Close card\" (readerCopy card.close)",
+   "name": "close (×), production's name \"Close card\" (readerCopy card.close) [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"summary\"] [data-testid=\"nr-card-close\"]",
-   "text": "×",
+   "text": "–",
    "attrs": {
     "aria-label": "Close card"
    }

@@ -179,7 +179,10 @@ for (const item of CASES) {
     }
   }, { selector: item.card })
   if (item.card !== bookPrimer.card) ok(`${tag}: the thread keeps the field's side insets`, !!insets
-    && Math.abs(insets.inner[0] - insets.field[0]) <= 1 && Math.abs(insets.inner[1] - insets.field[1]) <= 1 && insets.field[0] >= 12 && insets.field[1] >= 12, insets)
+    && Math.abs(insets.inner[0] - insets.field[0]) <= 1 && Math.abs(insets.inner[1] - insets.field[1]) <= 1 && insets.field[0] >= 12
+    // The margin reader's card has no box since the owner's ruling of 18 Dec 2026 ("both the lines and how they look on
+    // screen is better than the boxes"): its text and its field run to the column's right edge together.
+    && (tag.startsWith('margin reader') ? insets.field[1] >= 0 : insets.field[1] >= 12), insets)
   ok(`${tag}: no page error`, errors.length === 0, errors)
   if (process.env.PRIMER_FOLLOWUP_SHOTS) await page.screenshot({ path: path.join(process.env.PRIMER_FOLLOWUP_SHOTS, `${tag.replace(/[^a-z0-9]+/gi, '-')}.png`) })
   await context.close()

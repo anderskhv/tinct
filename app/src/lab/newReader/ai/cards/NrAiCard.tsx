@@ -108,7 +108,7 @@ export interface NrAiCardProps {
   /** How many questions the reader has asked in the card: a new one is brought into view in a card that scrolls (the
    *  reader's own send; an answer arriving never scrolls the card). */
   asked?: number
-  /** The answer is not complete: the card is a slim loading bar where it will stand and shows its answer, whole, once it is in
+  /** The answer is not complete: no card stands; it is shown, whole, once its answer is in
    *  (Anders, 17 Dec 2026: no words appearing one by one, no jump-in). */
   waiting?: boolean
   /** The card's content is not complete but must stay mounted to load (catch me up's timeline, the quiz's questions).
@@ -116,6 +116,8 @@ export interface NrAiCardProps {
   hold?: boolean
   /** The card is shown (its wait is over): the selection's bar, kept through the wait, can go. */
   onShown?: () => void
+  /** In the notes column: the card's bin beside its – (a kept card is removed; as the PDF reader's margin card). */
+  onRemove?: () => void
 }
 
 /** The phone sheet's one rise (the approved mock, 18 Dec 2026). */
@@ -159,7 +161,7 @@ function lineBoxes(element: Element): { first: NrRect; last: NrRect } | null {
   return { first: row(top, 'top'), last: row(bottom, 'bottom') }
 }
 
-export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, busy = false, account = null, askFirst = false, asked = 0, waiting = false, hold = false, onShown }: NrAiCardProps) {
+export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, account = null, askFirst = false, asked = 0, waiting = false, hold = false, onShown, onRemove }: NrAiCardProps) {
   const allowance = useNrAllowance({ signedIn: !!account?.signedIn, getToken: account?.getToken })
   const [folded, setFolded] = useState(false)
   const t = useReaderText()
@@ -175,10 +177,11 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   // Wait, then rise (owner ruling, Anders, 18 Dec 2026: "not a fan of the load icon at the bottom of cards and then the
   // cards springing up"): on the phone and on a page no card stands until its answer is whole. Until then this is an
   // unseen holder, not a card (no role, no name, nothing drawn): the wait shows on what the reader pressed
-  // (nrWaitMark.ts). Once shown, the card is never held back again. The margin reader (Scroll) keeps its loading bar.
-  const quiet = placement !== 'column'
+  // (nrWaitMark.ts). Once shown, the card is never held back again. In the margin reader too (owner feedback 18 Dec
+  // 2026: "don't like the scroll loading horizontal bar in the margin ... the same type of loading on the explain itself
+  // as we decided for mobile"): its loading bar is gone, and the card arrives in the notes column once, complete.
   const risen = useRef(false)
-  const held = quiet && (waiting || hold) && !risen.current
+  const held = (waiting || hold) && !risen.current
   if (!held) risen.current = true
   const shownRef = useRef(onShown)
   shownRef.current = onShown
@@ -188,7 +191,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   anchorRef.current = anchor
   // The wait's marks, while the answer is on its way: before the card stands, and in a card that already stands when
   // its own answer is asked for (an Ask card's first question, Try again), which then stays as it is.
-  const marking = held || (quiet && waiting)
+  const marking = held || waiting
   const markingRef = useRef(marking)
   markingRef.current = marking
   useLayoutEffect(() => {
@@ -521,7 +524,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const style = held ? { position: 'fixed' as const, left: 0, top: 0, width: placement === 'page' ? width : '100%', visibility: 'hidden' as const, pointerEvents: 'none' as const }
+  const style = held ? { position: 'fixed' as const, left: 0, top: 0, width: placement === 'page' ? width : placement === 'column' ? 'var(--nr-notes-card-w)' : '100%', visibility: 'hidden' as const, pointerEvents: 'none' as const }
     : placement === 'sheet' || placement === 'panel' ? undefined : {
     width: placement === 'page' ? width : place?.width,
     left: place?.left ?? 0,
@@ -532,15 +535,12 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     ...(place?.arrow != null ? { '--nr-arrow-x': `${place.arrow}px` } : {}),
   }
   const scrolls = placement === 'page' || placement === 'column'
-  // The margin reader's loading bar (D4, 17 Dec 2026); a card on the phone or a page never is one.
-  const bar = waiting && !quiet
   const anchored = scrolls && anchor?.id
   const cardBox = <div
     ref={ref}
     {...(held ? { className: 'nr-card-holder', 'data-testid': 'nr-card-holder', 'aria-hidden': true } : {
-      className: `nr-card is-${placement}${folded ? ' is-folded' : ''}${bar ? ' is-waiting' : ''}`,
+      className: `nr-card is-${placement}${folded ? ' is-folded' : ''}`,
       'data-testid': 'nr-card', 'data-kind': kind, 'data-side': place?.side, role: 'dialog', 'aria-label': label,
-      'aria-busy': (busy && !quiet) || undefined,
       ...(anchored ? { 'data-compare': 'anchored', 'data-anchor': anchor!.id, ...(place?.side === 'below' ? { 'data-anchor-line': 'last' } : {}) } : {}),
     })}
     style={style}
@@ -550,7 +550,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   >
     {!held && placement === 'page' && place?.side && <i className="nr-card-arrow" aria-hidden="true" />}
     {!held && placement === 'sheet' && <div className="nr-card-grab" data-testid="nr-card-grab" aria-hidden="true" />}
-    {held && waiting ? null : bar ? <div className="nr-card-load" data-testid="nr-card-load" role="status" aria-label={t('card.loading')}><i /></div> : <>
+    {held && waiting ? null : <>
     <div className={`nr-card-head${bare ? ' is-bare' : ''}`}>
       {!bare && <span className="nr-card-label" data-testid="nr-card-label">
         {mark && <span className="nr-card-label-mark" data-testid="nr-card-label-mark" aria-hidden="true">⁂</span>}
@@ -559,7 +559,11 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       </span>}
       {minimise && <button type="button" className="nr-card-minimise" data-testid="nr-card-minimise" aria-label={t('rail.minimise')} aria-expanded={!folded} onClick={() => setFolded(value => !value)}>–</button>}
       {/* The phone's sheet has no ×: it is swiped down, or closed by its scrim and Escape (owner ruling 11 Dec 2026). */}
-      {placement !== 'sheet' && <button type="button" className="nr-card-close" data-testid="nr-card-close" aria-label={t('card.close')} onClick={() => close.current()}>×</button>}
+      {/* In the notes column the card is the PDF reader's margin card (owner, 18 Dec 2026): a – that puts it away, a bin. */}
+      {placement !== 'sheet' && <button type="button" className="nr-card-close" data-testid="nr-card-close" aria-label={t('card.close')} onClick={() => close.current()}>{placement === 'column' ? '–' : '×'}</button>}
+      {placement === 'column' && onRemove && <button type="button" className="nr-card-remove" data-testid="nr-card-remove" aria-label={t('nr.sel.remove' as never)} title={t('nr.sel.remove' as never)} onClick={onRemove}>
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 5h11M7.2 5V3.4h3.6V5M5 5l.8 9.6h6.4L13 5" /></svg>
+      </button>}
     </div>
     {/* A click in the answer lets the keys scroll it (arrows, Page Up/Down, Space, Home, End), not turn the page under
         it (Anders, 16 Dec 2026: the end of an answer could not be reached). */}
@@ -574,7 +578,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     </div>}
     </>}
   </div>
-  const card = <NrCardQuiet.Provider value={quiet && !held ? quietCard : null}>{cardBox}</NrCardQuiet.Provider>
+  const card = <NrCardQuiet.Provider value={held ? null : quietCard}>{cardBox}</NrCardQuiet.Provider>
   // The notes column belongs to the margin reader's surface: the card is drawn inside it, so the surface's fades at
   // the window's top and foot (core styles.css, the page wrap's mask) fade the card too, as they fade the text. Inside
   // the window's own scroll, so it moves with the text (a card that stands at the column's foot stays in the surface).

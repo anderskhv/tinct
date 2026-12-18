@@ -6,7 +6,12 @@
  * passage breathes, and a polite live region says the answer is being prepared and, later, that it is ready.
  *
  * The line is its own element laid over the control (fixed, from the control's box), so nothing is added to a control
- * another module draws and no control changes its own layout. The margin reader (Scroll) never calls this.
+ * another module draws and no control changes its own layout.
+ *
+ * Owner feedback 18 Dec 2026: the margin reader (Scroll) waits the same way ("the same type of loading on the explain
+ * itself as we decided for mobile"), and a question typed and sent shows its wait as a thin ring turning around the
+ * send arrow ("a loading sequence for ask where you just start typing, whilst thinking, maybe a ring around ask?"):
+ * the slim type-to-ask field here, a card's own field in NrAskField. Still, and whole, with reduced motion or e-ink.
  */
 import { createContext } from 'react'
 import type { NrRect } from './placement'
@@ -103,10 +108,20 @@ export function nrWaitBegin(input: NrWaitInput): (outcome: 'ready' | 'off') => v
   line.className = 'nr-wait-u'
   line.setAttribute('data-testid', 'nr-wait-u')
   line.setAttribute('aria-hidden', 'true')
+  // A send arrow's wait is a ring around it, not a line under it.
+  const ring = !!control?.matches('.nr-ask-button')
+  if (ring) line.className = 'nr-wait-u is-ring'
   const place = () => {
-    const box = control ? (control.isConnected ? inkBox(control) : null) : input.line?.() ?? null
-    if (!box) { line.style.display = 'none'; return }
+    const box = control ? (control.isConnected ? (ring ? control.getBoundingClientRect() : inkBox(control)) : null) : input.line?.() ?? null
+    if (!box || box.right - box.left <= 0) { line.style.display = 'none'; return }
     line.style.display = ''
+    if (ring) {
+      line.style.left = `${box.left - 1}px`
+      line.style.top = `${box.top - 1}px`
+      line.style.width = `${box.right - box.left + 2}px`
+      line.style.height = `${box.bottom - box.top + 2}px`
+      return
+    }
     line.style.left = `${box.left}px`
     line.style.top = `${Math.round(box.bottom)}px`
     line.style.width = `${box.right - box.left}px`

@@ -131,7 +131,7 @@ export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, onCho
           data-audit={index > 0 ? 'over-ok' : undefined}
           aria-label={`${t(item.kind === 'note' ? 'nr.note.label' as ReaderCopyKey : 'card.note')} ${item.number}`}
           style={{ left: item.left, top: item.top, zIndex: index + 1, pointerEvents: index > 0 ? 'none' : undefined }}
-          onPointerDown={onMove && item.kind === 'note' && group.length === 1 ? event => startNoteDrag(event.nativeEvent, { chapterNumber, onDrop: line => onMove(item.id, line) }) : undefined}
+          onPointerDown={onMove && item.kind === 'note' && group.length === 1 ? event => startNoteDrag(event.nativeEvent, { chapterNumber, onDrop: line => onMove(item.id, line), carry: event.currentTarget }) : undefined}
           onClick={() => { if (group.length > 1 && onChoose) onChoose([...group].sort((x, y) => x.number - y.number).map(entry => entry.id)); else onOpen(item.id, item.part) }}>
           {item.number}
         </button>

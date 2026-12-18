@@ -224,7 +224,7 @@
    }
   },
   {
-   "name": "selection bar",
+   "name": "selection bar [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
    "selector": "[data-testid=\"nr-selection-bar\"]",
    "attrs": {
     "data-compare": "anchored",
@@ -234,7 +234,7 @@
    "box": {
     "x": 269,
     "y": 611.25,
-    "width": 510.75,
+    "width": 477.6,
     "height": 42
    }
   },
@@ -316,9 +316,12 @@
    }
   },
   {
-   "name": "Remove",
+   "name": "Remove [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
    "selector": "[data-testid=\"nr-selection-remove\"]",
-   "text": "Remove"
+   "text": "",
+   "attrs": {
+    "aria-label": "Remove"
+   }
   },
   {
    "name": "the colour's name on hover",

@@ -56,6 +56,9 @@ function BeatBlock({ beat }: { beat: ChapterNotesBeat }) {
   </>
 }
 
+/** The pause before the one unseen second try of a chapter's notes. */
+export const NR_NOTES_RETRY_MS = 1200
+
 export type NrChapterNotesState =
   | { state: 'loading' }
   | { state: 'ok'; beats: ChapterNotesBeat[] }
@@ -83,7 +86,13 @@ export function useNrChapterNotes(asked: ChapterNotesRequest, options: { readTok
       ? fetchOwnChapterNotes(request.kind, own, { readToken }).then(answer => { if (answer.ok) keepChapterNotes(request, answer.beats); return answer })
       : isUserBookId(request.bookId) ? Promise.resolve<ChapterNotesResult>({ ok: false, status: 0 })
       : fetchChapterNotes(request, { readToken })
-    void notes.then(answer => {
+    // One more try, unseen, when the first one timed out or the server failed (owner, Anders, 18 Dec 2026: a Summary
+    // said "could not be loaded" and Try again then worked): the card is not shown while it waits, so the second try
+    // is part of the same wait. Never after a refusal, a limit or an allowance at zero.
+    const again = (answer: ChapterNotesResult): Promise<ChapterNotesResult> => answer.ok || answer.allowanceUsed || answer.resting || answer.guest || !(answer.status === 0 || answer.status === 202 || answer.status >= 500) || isUserBookId(request.bookId) || !nrReadOnline()
+      ? Promise.resolve(answer)
+      : new Promise<void>(resolve => setTimeout(resolve, NR_NOTES_RETRY_MS)).then(() => live.current ? fetchChapterNotes(request, { readToken }) : answer)
+    void notes.then(again).then(answer => {
       if (!live.current) return
       setResult(answer.ok ? { state: 'ok', beats: answer.beats }
         : { state: 'error', allowanceUsed: answer.allowanceUsed === true, resting: answer.resting === true, status: answer.status })
@@ -125,11 +134,12 @@ export function NrChapterNotesCard({ request, kind, placement, anchor, onClose, 
   const failed = useRef<Extract<NrChapterNotesState, { state: 'error' }> | null>(null)
   if (result.state === 'error') failed.current = result
   else if (result.state === 'ok') failed.current = null
-  const shown: NrChapterNotesState = result.state === 'loading' && placement !== 'column' && failed.current ? failed.current : result
+  const shown: NrChapterNotesState = result.state === 'loading' && failed.current ? failed.current : result
   const noRetry = shown !== result
   return <NrAiCard kind={kind} placement={placement} label={`${scopeLabel ? `${scopeLabel} · ` : ''}${t(kind === 'primer' ? 'card.primer' : 'card.summary')}`} mark
     anchor={anchor} width={PAGE_WIDTH[kind]} onClose={onClose} busy={result.state === 'loading'} waiting={result.state === 'loading'} account={account}
-    field={field?.(beats)}>
+    // A card that failed has nothing to follow up on: its notice and Try again alone (owner, Anders, 18 Dec 2026).
+    field={shown.state === 'error' ? null : field?.(beats)}>
     {shown.state === 'ok' ? <NrChapterNotesBody kind={kind} beats={shown.beats} />
       : shown.state === 'loading' ? <NrWait />
       : failure ? failure(shown, noRetry ? () => {} : retry)
