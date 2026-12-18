@@ -1208,3 +1208,21 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] :is(.nr-header, .nr-first-hint, .nr-end-line, .nr-end-quiet) { zoom: 1.5; }
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot .nr-progress { font-size: 19.5px; }
 }
+
+/* The entry hold (NrSpreadBook, owner feedback 18 Dec 2026: "a returning book flickers quite a bit"): a book the reader
+   comes back to is shown once and whole. While the root says data-nr-enter="hold" (from the book's first layout until
+   its plate is drawn: 2.4 s at most after the reader has settled, 6 s in all) the room's own colour lies over the reader, which is laid out and painted under
+   it (so the plate's canvas is on screen when the cover goes); at "in" the cover fades off in 140 ms and is removed. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-enter]::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: inherit;
+  pointer-events: none;
+  opacity: 1;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-enter="in"]::after { opacity: 0; transition: opacity 140ms linear; }
+@media (prefers-reduced-motion: reduce) {
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-enter="in"]::after { transition: none; }
+}

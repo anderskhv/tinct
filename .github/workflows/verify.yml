@@ -600,6 +600,9 @@ jobs:
       # The leather book on the desktop (owner, Anders, 11 Dec 2026; docs/design/leather-book-2026-12-11/handoff): ink/paper
       # contrast on the text columns within 2 % in every theme (2.10), the leather and paper grain fetched only after
       # settle with no layout shift (V3) and never on a handheld, in Dark or e-ink, and the turning leaf on the same paper.
+      - name: The library-drawn opening flies the full-size cover, one picture throughout (owner 18 Dec 2026)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        run: node scripts/check-new-reader-opening-cover.mjs
       - name: The leather book's gates (2.10 contrast, textures after settle, the leaf's paper)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
         run: node scripts/check-new-reader-leather.mjs --after http://127.0.0.1:3210 --only gates --out artifacts/new-reader/leather
@@ -695,9 +698,13 @@ jobs:
       - name: Letter chapters keep the address above the initial (Chromium, WebKit, Firefox where installed)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-letter-initial.mjs
-      - name: A drawn hyphen survives the chat dock (Chromium; Firefox where installed)
+      # Owner feedback 18 Dec 2026: beside the docked chat the book is set again at the narrower width (no squeeze, no
+      # stand-in lines: the two checks of those lines, dock-hyphens and dock-lines, went with them; ERRATA), its turn
+      # and its marks are a book's at that width, the bar's menus open over the column, each turn tab shows only in its
+      # own zone, chat opens clean with its history above, and the desktop field is slim.
+      - name: The book beside the docked chat, the turn tabs' zones, chat opening clean (owner 18 Dec 2026)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
-        run: node scripts/check-new-reader-dock-hyphens.mjs
+        run: node scripts/check-new-reader-chat-dock.mjs
       - name: A Bible book's title page hangs its Primer and Summary card on its own link
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-title-primer.mjs
@@ -844,9 +851,6 @@ jobs:
       - name: One Escape closes the field's chat, card or panel (four layouts; drafts kept; not while composing)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
         run: node scripts/check-new-reader-esc.mjs
-      - name: The docked spread breaks every line where the page does (L1-L4; dashes, hyphens, soft hyphens, zero-width spaces)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
-        run: node scripts/check-new-reader-dock-lines.mjs
       # The S4 frames that pass today (progress/S4.md "Frames", with the owner-approved check corrections of 9 Dec 2026,
       # and F064, F079, F081, F104 after the owner's rulings of 10 Dec 2026); the rest are listed there with what differs.
       - name: Compare S4 (AI cards, chat, Talk, settings, allowance)

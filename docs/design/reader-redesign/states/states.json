@@ -34423,6 +34423,11 @@
      "shows": "The right page has padding 6px 0 and a 1px bottom line while a panel is open",
      "build": "No padding, no line",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left",
+     "build": "The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: \"the book format goes bad when you open chat\", \"page turns are bad when chat is up\", \"when chat is closed the highlight now is missing the text to the right\". The frames' box assertions follow (±2 px as before); the frames stay structural.",
+     "rule": "rule 10.4a"
     }
    ]
   },
@@ -34563,6 +34568,11 @@
      "shows": "The right page has padding 6px 0 and a 1px bottom line while a panel is open",
      "build": "No padding, no line",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left",
+     "build": "The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: \"the book format goes bad when you open chat\", \"page turns are bad when chat is up\", \"when chat is closed the highlight now is missing the text to the right\". The frames' box assertions follow (±2 px as before); the frames stay structural.",
+     "rule": "rule 10.4a"
     }
    ]
   },
@@ -35928,6 +35938,11 @@
      "shows": "The right page has padding 6px 0 and a 1px bottom line while a panel is open",
      "build": "No padding, no line",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left",
+     "build": "The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: \"the book format goes bad when you open chat\", \"page turns are bad when chat is up\", \"when chat is closed the highlight now is missing the text to the right\". The frames' box assertions follow (±2 px as before); the frames stay structural.",
+     "rule": "rule 10.4a"
     }
    ]
   },
@@ -36089,6 +36104,11 @@
      "shows": "The right page has padding 6px 0 and a 1px bottom line while a panel is open",
      "build": "No padding, no line",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left",
+     "build": "The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: \"the book format goes bad when you open chat\", \"page turns are bad when chat is up\", \"when chat is closed the highlight now is missing the text to the right\". The frames' box assertions follow (±2 px as before); the frames stay structural.",
+     "rule": "rule 10.4a"
     }
    ]
   },
@@ -36276,6 +36296,11 @@
      "shows": "Two wait lines one under the other (\"I’ll look that up.\" and, greyer, \"Still looking, back in a moment.\"), and no dots",
      "build": "Production's form: the three wait dots, and under them one status line; a new line takes the earlier one's place (`../spec/MOTION.md` M-28; `app/src/lab/LabAskPane.tsx:678-681`). The frame is taken when the last line stands: \"Still looking, back in a moment.\"",
      "rule": "`../spec/MOTION.md` M-28"
+    },
+    {
+     "shows": "The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left",
+     "build": "The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: \"the book format goes bad when you open chat\", \"page turns are bad when chat is up\", \"when chat is closed the highlight now is missing the text to the right\". The frames' box assertions follow (±2 px as before); the frames stay structural.",
+     "rule": "rule 10.4a"
     }
    ]
   },
@@ -36590,6 +36615,11 @@
      "shows": "The page behind the chat is chapter 1 (its text and the running head \"loomings\") although the header and the chat place the reader in chapter 9",
      "build": "The page shows the fixture's chapter, chapter 9: the right-hand running head reads \"the sermon\". The text is a book-text region; declare the running head as an accepted region",
      "rule": "rule 5.1, 9.1"
+    },
+    {
+     "shows": "The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left",
+     "build": "The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: \"the book format goes bad when you open chat\", \"page turns are bad when chat is up\", \"when chat is closed the highlight now is missing the text to the right\". The frames' box assertions follow (±2 px as before); the frames stay structural.",
+     "rule": "rule 10.4a"
     }
    ]
   },
@@ -38524,6 +38554,11 @@
      "shows": "The right page has padding 6px 0 and a 1px bottom line while a panel is open",
      "build": "No padding, no line",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left",
+     "build": "The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: \"the book format goes bad when you open chat\", \"page turns are bad when chat is up\", \"when chat is closed the highlight now is missing the text to the right\". The frames' box assertions follow (±2 px as before); the frames stay structural.",
+     "rule": "rule 10.4a"
     }
    ]
   },
@@ -38664,6 +38699,11 @@
      "shows": "The right page has padding 6px 0 and a 1px bottom line while a panel is open",
      "build": "No padding, no line",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left",
+     "build": "The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: \"the book format goes bad when you open chat\", \"page turns are bad when chat is up\", \"when chat is closed the highlight now is missing the text to the right\". The frames' box assertions follow (±2 px as before); the frames stay structural.",
+     "rule": "rule 10.4a"
     }
    ]
   },
@@ -38810,6 +38850,11 @@
      "shows": "The right page has padding 6px 0 and a 1px bottom line while a panel is open",
      "build": "No padding, no line",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left",
+     "build": "The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: \"the book format goes bad when you open chat\", \"page turns are bad when chat is up\", \"when chat is closed the highlight now is missing the text to the right\". The frames' box assertions follow (±2 px as before); the frames stay structural.",
+     "rule": "rule 10.4a"
     }
    ]
   },
@@ -45489,6 +45534,11 @@
      "shows": "The right page has padding 6px 0 and a 1px bottom line while a panel is open",
      "build": "No padding, no line",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left",
+     "build": "The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: \"the book format goes bad when you open chat\", \"page turns are bad when chat is up\", \"when chat is closed the highlight now is missing the text to the right\". The frames' box assertions follow (±2 px as before); the frames stay structural.",
+     "rule": "rule 10.4a"
     }
    ]
   },
@@ -48778,6 +48828,11 @@
      "shows": "The right page has padding 6px 0 and a 1px bottom line while a panel is open",
      "build": "No padding, no line",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left",
+     "build": "The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: \"the book format goes bad when you open chat\", \"page turns are bad when chat is up\", \"when chat is closed the highlight now is missing the text to the right\". The frames' box assertions follow (±2 px as before); the frames stay structural.",
+     "rule": "rule 10.4a"
     }
    ]
   },
@@ -49793,6 +49848,11 @@
      "shows": "The right page has padding 6px 0 and a 1px bottom line while a panel is open",
      "build": "No padding, no line",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left",
+     "build": "The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: \"the book format goes bad when you open chat\", \"page turns are bad when chat is up\", \"when chat is closed the highlight now is missing the text to the right\". The frames' box assertions follow (±2 px as before); the frames stay structural.",
+     "rule": "rule 10.4a"
     }
    ]
   },
@@ -49962,6 +50022,11 @@
      "shows": "The right page has padding 6px 0 and a 1px bottom line while a panel is open",
      "build": "No padding, no line",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left",
+     "build": "The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: \"the book format goes bad when you open chat\", \"page turns are bad when chat is up\", \"when chat is closed the highlight now is missing the text to the right\". The frames' box assertions follow (±2 px as before); the frames stay structural.",
+     "rule": "rule 10.4a"
     }
    ]
   },
@@ -54697,6 +54762,11 @@
      "shows": "The right page has padding 6px 0 and a 1px bottom line while a panel is open",
      "build": "No padding, no line",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left",
+     "build": "The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: \"the book format goes bad when you open chat\", \"page turns are bad when chat is up\", \"when chat is closed the highlight now is missing the text to the right\". The frames' box assertions follow (±2 px as before); the frames stay structural.",
+     "rule": "rule 10.4a"
     }
    ]
   },

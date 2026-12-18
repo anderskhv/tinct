@@ -10,10 +10,12 @@
  *       12.5a: it was minimising and reopening Talk's panel or card, which no longer exist), and the place holds
  *       while it is up.
  * The docked chat (owner, 11 Dec 2026; DESIGN-RULES.md 10.4a):
- *   D1  on the spread chat is a 280 px column at the window's right; the book shrinks and slides left (scale
- *       (1440 − 280 − 56) / 1312) and keeps its full height; the words on the pages are the same words; a page turn
- *       while chat is open turns the page and the way back returns to the place; closing puts every box back and leaves
- *       no trace (no stand-in lines, no dock attribute, no variables);
+ *   D1  on the spread chat is a 280 px column at the window's right; the book stands in the room left of it, 28 px
+ *       from the window and from the column, at its full height, set again at that width (owner feedback 18 Dec 2026:
+ *       it was squeezed sideways and its lines redrawn by stand-ins; ERRATA): no stand-in lines, the page shown holds
+ *       the words the reader was at; a page turn while chat is open turns the page and the way back returns to the
+ *       docked page; closing puts every box back, keeps the place the docked book was at and leaves no trace (no dock
+ *       attribute, no variables). The docked book itself is check-new-reader-chat-dock.mjs's;
  *   D2  with reduced motion the book stands at its end state at once, and back at once;
  *   D3  the column hangs from the bar (owner ruling, Anders, 11 Dec 2026: "Option 1 alt, ending at page bottom"; rules
  *       9.2a, 10.4a) in Book, Light and Dark at 900 and 760 high: it ends level with the book's bottom edge (±2 px), the
@@ -88,11 +90,11 @@ async function docked(page, before) {
   await page.waitForTimeout(700)
   const chat = await box(page, '[data-testid="nr-chat"]')
   const book = await box(page, '[data-testid="nr-book"]')
-  const scale = (1440 - 280 - 56) / 1312
+  const width = 1440 - 280 - 56
   ok('spread D1: chat is a 280 px column at the window\'s right, full height to window bottom [owner ruling 14 Dec 2026]', !!chat && Math.abs(chat.x - 1160) < 1.5 && Math.abs(chat.y - 56) < 1.5 && Math.abs(chat.x + chat.width - 1440) < 1 && Math.abs(chat.y + chat.height - 900) <= 2, { chat })
-  ok('spread D1: the book shrinks and slides left, full height (770 at 900 from y 76: owner rulings 14 Dec 2026 and 16 Dec 2026, and the round-2 pick of 17 Dec 2026, option c lifted 4 px)', !!book && Math.abs(book.x - 28) < 1 && Math.abs(book.width - 1312 * scale) < 1.5 && Math.abs(book.y - 76) < 1 && Math.abs(book.height - 770) < 1, { book, scale })
+  ok('spread D1: the book stands in the room left of the column, full height (770 at 900 from y 76: owner rulings 14 Dec 2026 and 16 Dec 2026, and the round-2 pick of 17 Dec 2026, option c lifted 4 px)', !!book && Math.abs(book.x - 28) < 1 && Math.abs(book.width - width) < 1.5 && Math.abs(book.y - 76) < 1 && Math.abs(book.height - 770) < 1, { book, width })
   const lines = await page.evaluate(() => document.querySelectorAll('.lab-page-wrap .nr-dock-line').length)
-  ok('spread D1: the text is drawn by its stand-in lines', lines > 20, { lines })
+  ok('spread D1: the text is the page\'s own, set at the docked width: no stand-in lines (owner feedback 18 Dec 2026)', lines === 0, { lines })
   return chat
 }
 const LAYOUTS = [
@@ -161,70 +163,36 @@ for (const layout of LAYOUTS) {
   }
 }
 
-// The docked page against the closed page, only scaled (owner review, 11 Dec 2026: "pixel-identical to the closed
-// spread, only scaled"): each closed line is scaled by s about its middle and slid to its docked place, and the picture
-// is compared with the docked screen over the lines' boxes (PSNR, dB). Glyphs drawn afresh at the smaller size snap to
-// whole pixels and run words together ("Siamunfurling"), which scores far lower.
-async function dockedLikeClosed(page, closedPng) {
-  const dockedPng = await page.screenshot()
-  return page.evaluate(async ([closed, docked]) => {
-    const load = src => new Promise(resolve => { const image = new Image(); image.onload = () => resolve(image); image.src = src })
-    const [A, B] = await Promise.all([load(closed), load(docked)])
-    const s = parseFloat(getComputedStyle(document.querySelector('.lab[data-new-reader="1"]')).getPropertyValue('--nr-dock-s'))
-    const book = document.querySelector('[data-testid="nr-book"]').getBoundingClientRect()
-    const canvas = document.createElement('canvas')
-    canvas.width = A.width; canvas.height = A.height
-    const draw = canvas.getContext('2d')
-    draw.fillStyle = '#ff00ff'
-    draw.fillRect(0, 0, canvas.width, canvas.height)
-    for (const line of document.querySelectorAll('.lab-page-wrap .lab-book-col .nr-dock-line')) {
-      const words = [...line.querySelectorAll('.nr-dock-w')].map(word => word.getBoundingClientRect())
-      if (!words.length) continue
-      const box = line.getBoundingClientRect()
-      const left = Math.min(...words.map(word => word.left)), right = Math.max(...words.map(word => word.right))
-      const middle = box.top + box.height / 2, height = box.height / s
-      draw.drawImage(A, 64 + (left - book.left) / s, middle - height / 2, (right - left) / s, height, left, box.top, right - left, box.height)
-    }
-    const want = draw.getImageData(0, 0, canvas.width, canvas.height).data
-    draw.drawImage(B, 0, 0)
-    const got = draw.getImageData(0, 0, canvas.width, canvas.height).data
-    let error = 0, count = 0
-    for (let i = 0; i < want.length; i += 4) {
-      if (want[i] === 255 && want[i + 1] === 0 && want[i + 2] === 255) continue
-      for (let k = 0; k < 3; k++) { const e = want[i + k] - got[i + k]; error += e * e; count++ }
-    }
-    return { scale: s, pixels: count / 3, psnr: Math.round(10 * Math.log10(255 * 255 / (error / count)) * 10) / 10 }
-  }, [`data:image/png;base64,${closedPng.toString('base64')}`, `data:image/png;base64,${dockedPng.toString('base64')}`])
-}
-
-// D1: the words, the docked page against the closed one, a page turn beside the chat and back, no trace after closing.
+// D1: the words the reader was at, a page turn beside the chat and back, no trace after closing.
 {
   const { context, page, errors } = await open('F315', false)
   await advance(page, LAYOUTS[0])
   const before = await place(page)
   const words = await pageWords(page)
   const book = await box(page, '[data-testid="nr-book"]')
-  const closedPng = await page.screenshot()
   await page.keyboard.press('c')
   await shown(page, 'nr-chat')
   await docked(page, before)
-  ok('spread D1: the words on the pages are the same words', await pageWords(page) === words)
-  const likeness = await dockedLikeClosed(page, closedPng)
-  ok('spread D1: the docked page is the closed page, only scaled (PSNR over the lines at least 30 dB; letters snapped to whole pixels score about 18)', likeness.psnr >= 30 && likeness.pixels > 100000, likeness)
+  const dockedWords = await pageWords(page)
+  // The docked spread is the one that holds the reader's place: the words the closed left page opened with are on it.
+  const opening = words.split(' ').slice(0, 8).join(' ')
+  ok('spread D1: the docked pages hold the words the reader was at', dockedWords.includes(opening) && same(await place(page), before), { opening, place: await place(page), before })
   await page.click('[data-testid="lab-page-next"]')
   await page.waitForTimeout(1400)
   const turned = await place(page)
-  ok('spread D1: a page turn beside the chat turns the page', !same(turned, before) || await pageWords(page) !== words, { before, turned })
-  ok('spread D1: the turned page is drawn docked too', (await traces(page)).lines > 0 && Math.abs((await box(page, '[data-testid="nr-book"]')).x - 28) < 1)
+  ok('spread D1: a page turn beside the chat turns the page', !same(turned, before) || await pageWords(page) !== dockedWords, { before, turned })
+  ok('spread D1: the turned page is drawn docked too', (await traces(page)).lines === 0 && Math.abs((await box(page, '[data-testid="nr-book"]')).x - 28) < 1)
   await page.click('[data-testid="lab-page-prev"]')
   await page.waitForTimeout(1400)
-  ok('spread D1: and the way back returns to the place and its words', same(await place(page), before) && await pageWords(page) === words, { before, back: await place(page) })
+  ok('spread D1: and the way back returns to the docked page and its words', await pageWords(page) === dockedWords, { before, back: await place(page) })
+  const atClose = await place(page)
   await page.click('[data-testid="nr-chat-close"]')
   await gone(page, 'nr-chat')
-  await page.waitForTimeout(800)
+  await page.waitForTimeout(1400)
   ok('spread D1: closing puts the book back where it stood', JSON.stringify(await box(page, '[data-testid="nr-book"]')) === JSON.stringify(book), { book, after: await box(page, '[data-testid="nr-book"]') })
   ok('spread D1: closing leaves no trace', JSON.stringify(await traces(page)) === JSON.stringify({ dock: null, lines: 0, vars: false }), await traces(page))
-  ok('spread D1: closing keeps the place', same(await place(page), before), { before, after: await place(page) })
+  // The docked book was turned on and back: its page begins a little before the closed page did, and that is the place.
+  ok('spread D1: closing keeps the place the docked book was at', same(await place(page), atClose) && (await pageWords(page)).includes(dockedWords.split(' ').slice(0, 6).join(' ')), { atClose, after: await place(page) })
   ok('spread D1: no page error', errors.length === 0, errors)
   await context.close()
 }
