@@ -19,7 +19,9 @@
  *   M7  "Dragging notes up/down should not have a horizontal line that follows in the text, and rn it feels laggy and
  *       slow": no line is drawn; the note follows the pointer in every frame (within one move), then settles on its line
  *   M8  "for notes don't collapse them by default but keep them expanded, but allow users to collapse them": a note
- *       is drawn whole (its list as a list); its mark folds it to one line and opens it again; a reload keeps the fold
+ *       is drawn whole (its list as a list); its mark folds it to one line and opens it again; a reload keeps the fold.
+ *       "we should definitely remember those per account": the fold is a field of the stored note (`folded`), written
+ *       as any edit to it; a fold an earlier build kept on the device is moved into its note once and forgotten there
  *   M9  "remove should just be a trash icon": the selection bar's Remove is a bin named "Remove"; an AI line in the
  *       notes column has a bin named "Remove" that removes its card with no question, and the removal can be undone
  *   M10 "after returning to book from scroll reader the cards didnt work": on the spread, a passage of the next
@@ -275,7 +277,7 @@ if (runs('M5')) {
 // ── M8, M6 (notes), M7: your notes in the column ──────────────────────────────────────────────────────────────────
 if (runs('M8') || runs('M7')) {
   const notes = [seedNote(1, 2, 4, '- imitate the sea\n- do it again', 0), seedNote(1, 4, 6, 'A longer note of mine that runs over more than one line in the column, so that all of it shows.', 1)]
-  const { context, page, errors } = await open({ local: { 'tinct-lab-highlights': JSON.stringify(notes) } })
+  let { context, page, errors } = await open({ local: { 'tinct-lab-highlights': JSON.stringify(notes) } })
   const read = () => page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-margin-note"][data-kind="note"]')].map(el => { const text = el.querySelector('[data-testid="nr-margin-note-text"]'); return { height: el.offsetHeight, folded: el.classList.contains('is-folded'), items: text.querySelectorAll('li').length, clipped: text.scrollWidth > text.clientWidth + 1 || text.scrollHeight > text.clientHeight + 1, top: Math.round(el.getBoundingClientRect().top), words: text.textContent } }))
   let got = await read()
   ok('M8: a note is drawn whole by default: its list as a list, a long note on all its lines, nothing cut', got.length === 2 && got.every(note => !note.folded && !note.clipped) && got[0].items === 2 && got[0].height > 55 && got[1].height > 55 && got[1].words.endsWith('all of it shows.'), got)
@@ -290,6 +292,9 @@ if (runs('M8') || runs('M7')) {
   got = await read()
   ok('M8: the mark folds the note to one line; the other note stays whole', got[0].folded && got[0].height < 45 && !got[1].folded && await fold.getAttribute('aria-expanded') === 'false', got.map(note => [note.folded, note.height]))
   await shot(page, 'm8-note-folded')
+  // (The context seeds the notes again on every load: what the reader has stored now is put back after that seed.)
+  await page.evaluate(() => sessionStorage.setItem('qa:notes', localStorage.getItem('tinct-lab-highlights')))
+  await page.addInitScript(() => { const kept = sessionStorage.getItem('qa:notes'); if (kept) localStorage.setItem('tinct-lab-highlights', kept) })
   await page.reload({ waitUntil: 'domcontentloaded' }); await ready(page)
   got = await read()
   ok('M8: a reload keeps the fold', got[0]?.folded && !got[1]?.folded, got.map(note => note.folded))
@@ -297,7 +302,24 @@ if (runs('M8') || runs('M7')) {
   await page.locator('[data-testid="nr-margin-note-fold"]').first().click(); await page.waitForTimeout(400)
   got = await read()
   ok('M8: the mark opens it again', !got[0].folded && got[0].items === 2, got.map(note => [note.folded, note.items]))
-  ok('M8: the fold is no part of the note (the saved note is unchanged)', await page.evaluate(() => { const saved = JSON.parse(localStorage.getItem('tinct-lab-highlights') || '[]'); return saved.length === 2 && saved.every(mark => !('folded' in mark) && !('collapsed' in mark)) }))
+  ok('M8: opened again, the stored note carries no fold', await page.evaluate(() => { const saved = JSON.parse(localStorage.getItem('tinct-lab-highlights') || '[]'); return saved.length === 2 && saved.every(mark => !('folded' in mark)) }))
+  // Per account: the fold is a field of the stored note itself, stamped as an edit; nothing is kept beside it.
+  await page.locator('[data-testid="nr-margin-note"][data-kind="note"]').nth(1).hover(); await page.waitForTimeout(200)
+  await page.locator('[data-testid="nr-margin-note-fold"]').nth(1).click(); await page.waitForTimeout(500)
+  const kept = await page.evaluate(() => ({ marks: JSON.parse(localStorage.getItem('tinct-lab-highlights') || '[]').map(mark => ({ id: mark.id, folded: mark.folded ?? null, updatedAt: mark.updatedAt, note: mark.note })), device: localStorage.getItem('tinct-nr-notes-folded') }))
+  ok('M8: a fold is stored with its note (`folded: true`, a newer `updatedAt`), and nothing is kept on the device beside it', kept.marks.find(mark => mark.id === 'hl-seed-1-4')?.folded === true && kept.marks.find(mark => mark.id === 'hl-seed-1-4').updatedAt > 1797587851328 && kept.marks.find(mark => mark.id === 'hl-seed-1-2').folded === null && kept.device === null && kept.marks.every(mark => !!mark.note), kept)
+  await context.close()
+  // A fold an earlier build kept on this device: moved into its note on the first load, then forgotten here.
+  {
+    const old = await open({ local: { 'tinct-lab-highlights': JSON.stringify(notes), 'tinct-nr-notes-folded': JSON.stringify(['hl-seed-1-2', 'gone-note']) } })
+    await old.page.waitForTimeout(800)
+    const moved = await old.page.evaluate(() => ({ folded: JSON.parse(localStorage.getItem('tinct-lab-highlights') || '[]').filter(mark => mark.folded === true).map(mark => mark.id), device: localStorage.getItem('tinct-nr-notes-folded'), drawn: document.querySelector('[data-testid="nr-margin-note"][data-kind="note"]')?.classList.contains('is-folded') }))
+    ok('M8: a fold kept on the device by an earlier build is moved into its note and drawn folded', moved.folded.length === 1 && moved.folded[0] === 'hl-seed-1-2' && moved.drawn === true, moved)
+    ok('M8: the device keeps only what it could not place (a note that is not here)', moved.device === JSON.stringify(['gone-note']), moved.device)
+    ok('M8 (migration): no page errors', old.errors.length === 0, old.errors)
+    await old.context.close()
+  }
+  ;({ context, page, errors } = await open({ local: { 'tinct-lab-highlights': JSON.stringify(notes) } }))
 
   // M7: the drag, frame by frame.
   if (runs('M7')) {

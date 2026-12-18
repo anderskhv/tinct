@@ -53,6 +53,19 @@ export interface LabHighlight {
    * with it.
    */
   cardPlace?: LabNoteCardPlace
+  /**
+   * The reader folded this note to one line in the new reader's notes column (owner, Anders, 18 Dec 2026: notes are
+   * drawn whole, "but allow users to collapse them"; "we should definitely remember those per account"). A display
+   * preference of the note, stored and synced with it; absent: drawn whole. Only on a catalogue book's notes: an own
+   * book's mark record takes no unknown key (userBook/ownTextMarksSync), so its fold stays on the device.
+   */
+  folded?: true
+}
+
+/** A note folded or opened again in the notes column: the flag set or dropped, stamped `now` so it syncs as an edit. */
+export function withNoteFolded(highlight: LabHighlight, folded: boolean, now = Date.now()): LabHighlight {
+  const { folded: _old, ...rest } = highlight
+  return { ...rest, ...(folded ? { folded: true as const } : {}), updatedAt: Math.max(now, (highlight.updatedAt ?? 0) + 1) }
 }
 
 export interface LabNoteCardPlace {

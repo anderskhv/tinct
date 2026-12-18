@@ -6237,7 +6237,7 @@
     },
     {
      "shows": "A note closed to its first words (up to six lines) in the notes column",
-     "build": "A note is drawn whole, with its lists and emphasis; a mark at the right of its label folds it to one line and opens it again (kept on the device). Owner feedback, Anders, 18 Dec 2026: \"for notes don't collapse them by default but keep them expanded, but allow users to collapse them\". A chapter's Primer and Summary keep a line in the column too (\"Summaries and Primers disappear from the margin - all actions should stay\")",
+     "build": "A note is drawn whole, with its lists and emphasis; a mark at the right of its label folds it to one line and opens it again. The fold is kept with the note in the reader's account, a field of the stored note (\"we should definitely remember those per account\"); an own book's notes keep it on the device, because their stored record takes no new field. Owner feedback, Anders, 18 Dec 2026: \"for notes don't collapse them by default but keep them expanded, but allow users to collapse them\". A chapter's Primer and Summary keep a line in the column too (\"Summaries and Primers disappear from the margin - all actions should stay\")",
      "rule": "rule 6.4"
     }
    ]
@@ -14546,7 +14546,7 @@
     },
     {
      "shows": "A note closed to its first words (up to six lines) in the notes column",
-     "build": "A note is drawn whole, with its lists and emphasis; a mark at the right of its label folds it to one line and opens it again (kept on the device). Owner feedback, Anders, 18 Dec 2026: \"for notes don't collapse them by default but keep them expanded, but allow users to collapse them\". A chapter's Primer and Summary keep a line in the column too (\"Summaries and Primers disappear from the margin - all actions should stay\")",
+     "build": "A note is drawn whole, with its lists and emphasis; a mark at the right of its label folds it to one line and opens it again. The fold is kept with the note in the reader's account, a field of the stored note (\"we should definitely remember those per account\"); an own book's notes keep it on the device, because their stored record takes no new field. Owner feedback, Anders, 18 Dec 2026: \"for notes don't collapse them by default but keep them expanded, but allow users to collapse them\". A chapter's Primer and Summary keep a line in the column too (\"Summaries and Primers disappear from the margin - all actions should stay\")",
      "rule": "rule 6.4"
     }
    ]

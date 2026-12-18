@@ -11,7 +11,9 @@
  * Owner feedback 18 Dec 2026 (the margin reader):
  * - "for notes don't collapse them by default but keep them expanded, but allow users to collapse them": your note is
  *   drawn in full, with its lists and emphasis; the small mark beside its label folds it to its first words and opens
- *   it again. What is folded is kept on this device (`tinct-nr-notes-folded`, the notes' ids only).
+ *   it again. The fold is kept with the note, in the reader's account ("we should definitely remember those per
+ *   account"); what an earlier build kept on this device (`tinct-nr-notes-folded`) is moved into the notes once and
+ *   forgotten. Only an own book's notes still keep it on the device (their stored record takes no new field).
  * - "when you scroll up in margin, the cards 'appear in a blink', they should always be there, feel printed": the
  *   column is laid out in the same frame the text is (when a chapter of the scroll is painted or changes its height),
  *   never a frame or a render later, and in one pass over the paragraphs.
@@ -19,7 +21,7 @@
  *   while its line here is pointed at or has the focus (`data-nr-lit` on its words), or its card is open.
  * - A bin on an AI line removes its card, as a note's bin removes the note (no question asked; the line of undo).
  */
-import { useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import { startNoteDrag, type NoteDropLine } from './noteDrag'
 import { noteHtml } from '../../notes/noteMarkdown'
@@ -39,6 +41,10 @@ export interface NrMarginNoteItem {
   /** Where the passage ends (the last word exclusive): an AI line lights its passage's underline. */
   endParagraphIndex?: number
   toWord?: number
+  /** Your note, folded to one line: kept with the note in the reader's account (labHighlights `folded`). */
+  folded?: boolean
+  /** The note keeps its own fold (a catalogue book's note). An own book's note cannot: its fold stays on this device. */
+  keepsFold?: boolean
 }
 
 const FOLDED_KEY = 'tinct-nr-notes-folded'
@@ -135,23 +141,40 @@ function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>,
 
 /** `bare`: the phone held sideways has room for the numbers only (F026, F027): each number level with its passage,
  * 30px right of the sheet. */
-export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = false, onMove, onRemove }: { items: readonly NrMarginNoteItem[]; onOpen: (id: string) => void; openId?: string | null; /** S4: the open card is a new AI card, not one opened again (F096). */ openNew?: boolean; bare?: boolean
+export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = false, onMove, onRemove, onFold }: { items: readonly NrMarginNoteItem[]; onOpen: (id: string) => void; openId?: string | null; /** S4: the open card is a new AI card, not one opened again (F096). */ openNew?: boolean; bare?: boolean
   /** Your note dragged by its line (or its number, sideways) and let go over another line of the text (noteDrag). */
   onMove?: (id: string, line: NoteDropLine) => void
   /** An AI line's bin: its card is removed. */
-  onRemove?: (id: string) => void }) {
+  onRemove?: (id: string) => void
+  /** Your note folded or opened again: kept with the note (an item with `keepsFold`). */
+  onFold?: (id: string, folded: boolean) => void }) {
   const t = useReaderText()
   // The note itself is carried with the pointer, down and up its column (noteDrag).
   const drag = (item: NrMarginNoteItem) => onMove && item.kind === 'note'
     ? (event: ReactPointerEvent<HTMLElement>) => startNoteDrag(event.nativeEvent, { chapterNumber: item.chapterNumber, onDrop: line => onMove(item.id, line), carry: event.currentTarget, axis: bare ? undefined : 'y' })
     : undefined
-  const [folded, setFolded] = useState(readFolded)
-  const fold = (id: string) => setFolded(current => {
-    const next = new Set(current)
-    if (!next.delete(id)) next.add(id)
-    try { localStorage.setItem(FOLDED_KEY, JSON.stringify([...next].slice(-400))) } catch { /* kept for this visit only */ }
+  // On this device: an own book's folds, and what an earlier build kept here until it is moved into the notes.
+  const [local, setLocal] = useState(readFolded)
+  const keepLocal = (next: Set<string>) => {
+    try { if (next.size) localStorage.setItem(FOLDED_KEY, JSON.stringify([...next].slice(-400))); else localStorage.removeItem(FOLDED_KEY) } catch { /* kept for this visit only */ }
     return next
-  })
+  }
+  const inNote = (item: NrMarginNoteItem) => !!item.keepsFold && !!onFold
+  const folded = { has: (id: string) => { const item = items.find(entry => entry.id === id); return !!item && (inNote(item) ? !!item.folded || local.has(id) : local.has(id)) } }
+  const fold = (id: string) => {
+    const item = items.find(entry => entry.id === id)
+    if (item && inNote(item)) { onFold!(id, !folded.has(id)); if (local.has(id)) setLocal(current => { const next = new Set(current); next.delete(id); return keepLocal(next) }); return }
+    setLocal(current => { const next = new Set(current); if (!next.delete(id)) next.add(id); return keepLocal(next) })
+  }
+  // Once: the folds an earlier build kept on this device go into their notes, and are forgotten here.
+  const moved = items.filter(item => inNote(item) && local.has(item.id)).map(item => item.id).join(',')
+  useEffect(() => {
+    if (!moved) return
+    const ids = moved.split(',')
+    for (const id of ids) if (!items.find(item => item.id === id)?.folded) onFold?.(id, true)
+    setLocal(current => { const next = new Set(current); ids.forEach(id => next.delete(id)); return keepLocal(next) })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [moved])
   useLayoutEffect(() => () => light(items[0], false), []) // eslint-disable-line react-hooks/exhaustive-deps
   // Portal into .continuous-reader on desktop margin reader so notes scroll natively 1:1 with the text (zero jumpiness;
   // owner report, Anders, 14 Dec 2026). Sideways phone (`bare`) stays viewport-fixed.

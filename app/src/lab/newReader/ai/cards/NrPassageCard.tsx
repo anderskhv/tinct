@@ -207,7 +207,7 @@ export function NrPassageCard({ kind, placement, anchor, passage, request, onRea
     // Part c's quiet line where the answer would be (R-182–R-184, N-36, N-37); offline it offers no retry.
     if (stream.state === 'error') return failureOf(stream.error, stream.retry)
     if (kind === 'define') return <NrDefineBody word={word ?? passage} lookup={stream.answer} dictionary={dictionary ?? undefined} />
-    return <NrAnswer text={stream.answer} streaming={stream.state === 'streaming'} />
+    return <NrAnswer text={stream.answer} />
   })()
   // Follow-ups asked from an answered card: the chat's turns under the answer.
   const thread = kind !== 'ask' && shownTurns.length > 0 ? <div className="nr-card-thread">

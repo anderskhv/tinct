@@ -8000,8 +8000,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   ] : []
   // The notes column of the margin reader and the phone held sideways (newReader/marking NrMarginNotes; F018, F026):
   // every note and saved AI card of the chapters on the sheet, numbered per chapter in reading order.
-  /** A kept Primer or Summary is stored as its title and then a line per part: its parts, each a paragraph. */
-  const nrUnitBody = (kind: string | undefined, raw: string) => kind === 'primer' || kind === 'recap' ? raw.split('\n').slice(1).join('\n\n') || raw : raw
+  /** A kept Primer or Summary is stored as its title and then a line per part ("What happens: …"). Opened again it is
+   *  the card it was: a Primer's parts each under its heading, a Summary's as paragraphs without theirs (NrChapterNotesBody). */
+  const nrUnitBody = (kind: string | undefined, raw: string, headed = false) => {
+    if (kind !== 'primer' && kind !== 'recap') return raw
+    const parts = raw.split('\n').slice(1).map(line => { const cut = line.indexOf(': '); return cut > 0 ? { title: line.slice(0, cut), text: line.slice(cut + 2) } : { title: '', text: line } }).filter(part => part.text.trim())
+    if (!parts.length) return raw
+    return parts.map(part => headed && kind === 'primer' && part.title ? `**${part.title}**\n\n${part.text}` : headed ? part.text : `${part.title ? `${part.title}: ` : ''}${part.text}`).join('\n\n')
+  }
   const nrAnswerOf = (id: string) => {
     const conversation = ask.conversations.find(item => item.card?.id === id)
     const raw = conversation?.messages.find(message => message.role === 'assistant')?.content ?? ''
@@ -8019,7 +8025,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const notes = [...highlightsApi.allHighlights.filter(mark => mark.bookId === (book.bookId || 'bible') && (!mark.editionKey || mark.editionKey === readerEditionKey)),
       ...crossEdition.highlights].filter(mark => mark.kind !== 'chapter' && nrMarking.isNoteMark(mark))
     const all = [
-      ...notes.map(mark => ({ id: mark.id, kind: 'note' as const, label: ui('nr.note.label' as ReaderCopyKey), text: (mark.note ?? '').trim(), chapterNumber: mark.chapterNumber, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord })),
+      ...notes.map(mark => ({ id: mark.id, kind: 'note' as const, label: ui('nr.note.label' as ReaderCopyKey), text: (mark.note ?? '').trim(), chapterNumber: mark.chapterNumber, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord,
+        // A note's fold is kept with the note, in the account (owner, 18 Dec 2026); an own book's stays on the device.
+        folded: !!mark.folded, keepsFold: !userBook && !crossEdition.highlights.includes(mark) })),
       ...nrAiAnchors.map(item => ({ id: item.id, kind: 'ai' as const, label: nrKindLabel(item.kind), text: nrAnswerOf(item.id), chapterNumber: item.chapterNumber, paragraphIndex: item.paragraphIndex, fromWord: item.fromWord, endParagraphIndex: item.endParagraphIndex, toWord: item.toWord })),
     ]
     const chapters = [...new Set(all.map(item => item.chapterNumber))].sort((a, b) => a - b)
@@ -8882,7 +8890,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrRemoveAiCard = (id: string) => {
     const item = ask.conversations.find(entry => entry.card?.id === id)
     if (nrSavedCard === id) setNrSavedCard(null)
-    if (phoneCardRef.current && 'openedAt' in phoneCardRef.current && `react_${phoneCardRef.current.openedAt}` === id) closePhoneCard()
+    const open = phoneCardRef.current as { openedAt?: number } | null
+    if (open?.openedAt != null && `react_${open.openedAt}` === id) closePhoneCard()
     // An Ask of this visit is not saved again from its turns once it is removed.
     nrAskCardsRef.current = nrAskCardsRef.current.filter(card => `react_${card.openedAt}` !== id)
     if (item) deleteMarginConversationRef.current(item)
@@ -9014,7 +9023,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!kind) return null
     const messages = saved.messages.filter(message => message.content?.trim())
     const firstAnswer = messages.findIndex(message => message.role === 'assistant')
-    const answer = firstAnswer >= 0 ? nrUnitBody(savedCard.kind, messages[firstAnswer].content) : ''
+    const answer = firstAnswer >= 0 ? nrUnitBody(savedCard.kind, messages[firstAnswer].content, true) : ''
     const rest = messages.slice(firstAnswer + 1).map((message, i) => ({ id: `${saved.id}:${i}`, role: message.role as 'user' | 'assistant', content: message.content }))
     const anchorRange = { chapterNumber: savedCard.anchor.chapterNumber, range: savedCard.anchor }
     const anchor = nrPassageAnchor(`saved:${savedCard.id}`, [anchorRange])
@@ -12211,7 +12220,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {nrMarking && continuousReader && nrMarginNoteItems.length > 0 && (() => {
         const NrMarginNotes = nrMarking.NrMarginNotes
         return <NrMarginNotes items={nrMarginNoteItems} bare={nrLayout === 'sideways'} openId={nrNoteOpen?.id ?? nrOpenAiCardId() ?? nrUnitCardIdRef.current()} openNew={!nrNoteOpen && !nrSavedCard} onMove={nrMoveNote}
-          onRemove={nrRemoveAiCard}
+          onRemove={nrRemoveAiCard} onFold={highlightsApi.setFolded}
           onOpen={id => {
           // A note opens its card beside the column; a saved AI card through the same door as its number.
           if (nrOpenMarkAt(id, 0)) return

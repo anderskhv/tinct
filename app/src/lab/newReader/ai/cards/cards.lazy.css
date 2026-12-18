@@ -267,3 +267,9 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column > * { --nr-meta: var(--nr-desk-quiet); --nr-placeholder: var(--nr-desk-quiet); }
 [data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-card.is-column { --nr-desk-quiet: #a8a8a8; }
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-card.is-column { --nr-desk-quiet: #000; }
+
+/* A kept Primer opened again from its line in the notes column: each part under its heading, as the card it was
+   (its heading is a paragraph of one bold phrase; NrPassageCard draws the kept text). */
+[data-new-reader="1"] .nr-card[data-kind="primer"] .nr-card-answer p:has(> b:only-child) { margin: 10px 0 0; }
+[data-new-reader="1"] .nr-card[data-kind="primer"] .nr-card-answer p > b:only-child { font: 400 12px var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-card[data-kind="primer"] .nr-card-answer p:has(> b:only-child) + p { margin-top: 2px; }
