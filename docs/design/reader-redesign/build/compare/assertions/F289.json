@@ -189,10 +189,10 @@
    }
   },
   {
-   "name": "verse numbers in the accent (N-57)",
+   "name": "verse numbers in the text's own ink, as the words beside them (N-57; owner feedback 18 Dec 2026)",
    "selector": "[data-testid=\"nr-verse-number\"]",
    "style": {
-    "color": "token:nr-accent"
+    "color": "rgb(32, 26, 19)"
    }
   },
   {

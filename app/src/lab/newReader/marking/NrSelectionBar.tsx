@@ -18,7 +18,7 @@ import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 import { useReaderSelectionCopy } from '../../../components/reader/useReaderSelectionCopy'
 import { NR_COLORS } from './inks'
 import { ensureHighlightOverride } from './highlightOverride'
-import { holdPaintedSelection, paintedSelectionWords, releaseHeldSelection } from './nrSelection'
+import { holdPaintedSelection, ownPaintedSelection, paintedSelectionWords, readerOwnsSelection, releaseHeldSelection, selectionAnchor } from './nrSelection'
 import { NrMoreList, type NrMoreRowId } from './NrMoreList'
 
 export type NrBarVariant = 'desk' | 'phone'
@@ -122,8 +122,10 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
     // eslint-disable-next-line react-hooks/rules-of-hooks
     useReaderSelectionCopy(props.text)
   }
-  // The passage stays the document's selection while the bar is up (nrSelection.ts).
+  // The passage stays the document's selection while the bar is up (nrSelection.ts); on a touch screen the document
+  // keeps none, as in production, so iOS has no selection to draw in its blue (owner, 18 Dec 2026).
   useLayoutEffect(() => {
+    if (readerOwnsSelection()) return ownPaintedSelection(paintedSelectionWords())
     const held = holdPaintedSelection(paintedSelectionWords())
     return () => releaseHeldSelection(held)
   }, [props.text, fallback.x, fallback.y])
@@ -411,7 +413,7 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
       // Anchored to the selection (COMPARE.md § 5, difference 3), except while the phone's More card stands in its
       // place and the bar is hidden under the scrim.
       data-compare={phone && moreOpen ? undefined : 'anchored'}
-      data-anchor={phone && moreOpen ? undefined : 'selection'}
+      data-anchor={phone && moreOpen ? undefined : selectionAnchor()}
       data-bar-state={saved ? 'existing' : marked ? 'colors' : 'menu'}
       role="toolbar"
       aria-label={askOpen ? t('bar.askLabel') : t('bar.selection')}

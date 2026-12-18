@@ -11,6 +11,7 @@ import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import type { DeskBox } from '../../../components/reader/deskBarPlace'
 import { useReaderText } from '../../../i18n/useReaderCopy'
+import { selectionAnchor } from './nrSelection'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 
 export type NrMoreRowId = 'evaluate' | 'counterpoint' | 'copy' | 'share-image' | 'define' | 'show-page'
@@ -94,7 +95,7 @@ export function NrMoreList(props: NrMoreListProps) {
   </>
   if (!sheet) {
     return (
-      <div ref={ref} className={`nr-more is-drop${at ? '' : ' is-measuring'}`} data-testid="nr-more" data-compare="anchored" data-anchor="selection"
+      <div ref={ref} className={`nr-more is-drop${at ? '' : ' is-measuring'}`} data-testid="nr-more" data-compare="anchored" data-anchor={selectionAnchor()}
         role="menu" aria-label={t('bar.more')} style={{ left: at?.left ?? 0, top: at?.top ?? 0 }} onKeyDown={onKeyDown}>
         {groups}
       </div>

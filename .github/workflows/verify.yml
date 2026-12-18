@@ -901,6 +901,14 @@ jobs:
       - name: The highlighter is the drawn one, and verse numbers keep their handling and take the text's ink
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-drawn-highlighter.mjs
+      # Owner, iPhone Safari, 18 Dec 2026 ("The iOS blue still comes at highlights"; "the production version we have
+      # right now, I never see anything blue when I use Safari, but in ours I do"): on a touch screen the new reader
+      # keeps no selection of the document in the book text, as the reader with the switch off (during the drag, after
+      # the lift, once highlighted, on a tapped highlight); its own selection paint is there; a desktop pointer keeps
+      # the document's selection. WebKit and Chromium, iPhone profile.
+      - name: A touch screen keeps no browser selection in the book text, as the old reader (no iOS blue)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-new-reader-touch-selection.mjs
       # Owner ruling, Anders, 11 Dec 2026, on Notes from Underground ("Notes from Underground · Part…"): "more 'Notes
       # From...' and then more space for chapter". At 390, 360, 340 and 308 px, lit and quiet, the chapter reads whole and the title
       # gives way, nothing overlaps and nothing moves between lit and quiet (DESIGN-RULES.md 7.1).
