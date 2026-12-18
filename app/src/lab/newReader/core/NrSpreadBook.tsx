@@ -72,6 +72,9 @@ function isDesktopPlateEligible(book: HTMLElement): { eligible: boolean; root: H
   return { eligible: root.dataset.nrSettled === 'true', root, dark }
 }
 
+/** The audio or Talk controls lie along the spread's foot: the board's foot is drawn deeper to carry them. */
+const wantsDeepFoot = (root: HTMLElement): boolean => root.dataset.nrRibbon === 'spread' || root.dataset.nrRibbon === 'compare'
+
 function readDrawParams(root: HTMLElement, dark: boolean, leatherCoverForBook: PlateRuntime['leatherCoverForBook']) {
   const style = getComputedStyle(root)
   const paper = style.getPropertyValue('--nr-paper').trim() || (dark ? '#1e1f22' : '#ede8dc')
@@ -214,7 +217,11 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     const step = Math.round(Math.max(0, Math.min(1, progressRef.current)) * 50)
     const sKey = dock.s.toFixed(4)
     const dxKey = dock.dx.toFixed(1)
-    const key = `${box.x.toFixed(1)},${box.y.toFixed(1)},${box.w.toFixed(1)}x${box.h.toFixed(1)}@${dpr}|${paper}|${coverTop}|${coverBottom}|${room}|${check.dark ? 0 : 1}|${step}|${sKey},${dxKey}`
+    // The board's deeper foot, while the audio or Talk controls lie on it (audio/styles.css --nr-board-ribbon).
+    const foot = plate.foot && !check.dark && wantsDeepFoot(check.root) ? parseFloat(getComputedStyle(check.root).getPropertyValue('--nr-board-ribbon')) || 0 : 0
+    if (foot > 0) check.root.dataset.nrPlateFoot = '1'
+    else delete check.root.dataset.nrPlateFoot
+    const key = `${box.x.toFixed(1)},${box.y.toFixed(1)},${box.w.toFixed(1)}x${box.h.toFixed(1)}@${dpr}|${paper}|${coverTop}|${coverBottom}|${room}|${check.dark ? 0 : 1}|${step}|${sKey},${dxKey}${foot > 0 ? `|foot${foot}` : ''}`
     const drawn = plateDrawn(book.dataset.nrPlate)
     if (!force && drawn && lastDrawKeyRef.current === key) return false
     // The canvas is laid out (transparent, under the CSS book) before it is drawn: its size is the window's.
@@ -241,6 +248,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
         drawBoard: !check.dark,
         shadowReach: rt.computeShadowReach(plate.geo, box.h),
         room,
+        foot,
         dpr,
       })
       mark('nr-plate-drawn')
@@ -442,7 +450,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
       try {
         const rt = await loadPlateRuntime()
         plateRuntimeRef.current = rt
-        const plate = await rt.loadBookPlate(drawBoard)
+        const plate = await rt.loadBookPlate(drawBoard, wantsDeepFoot(root))
         if (cancelled || dockAnimatingRef.current) return
         loadedPlateRef.current = plate
         const check = isDesktopPlateEligible(book)
@@ -514,7 +522,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     const root = book.closest<HTMLElement>('.lab[data-new-reader="1"]')
     const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(schedule) : null
     if (mo) {
-      if (root) mo.observe(root, { attributes: true, attributeFilter: ['data-nr-settled', 'data-theme', 'data-eink', 'data-nr-layout', 'data-book-id', 'style'] })
+      if (root) mo.observe(root, { attributes: true, attributeFilter: ['data-nr-settled', 'data-theme', 'data-eink', 'data-nr-layout', 'data-nr-ribbon', 'data-book-id', 'style'] })
       mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-eink', 'data-nr-book-opening', 'style'] })
     }
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null

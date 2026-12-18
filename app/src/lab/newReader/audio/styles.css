@@ -70,17 +70,19 @@
    (owner round 1, item 2) leaves the foot line's 41 px under the pages: the ribbon stands 5 px under them and the board
    reaches down to the window's foot (realism/styles.css reads --nr-board-ribbon). */
 [data-new-reader="1"] .nr-ribbon.is-spread,
-[data-new-reader="1"] .nr-ribbon.is-compare { height: 37px; border-radius: 0 0 7px 7px; background: url('../realism/leather-grain.webp') 0 0 / 280px 280px color-mix(in srgb, var(--nr-cloth-mid) 82%, #000); background-blend-mode: overlay; box-shadow: inset 0 9px 7px -6px rgba(0,0,0,.5), inset 1px 0 rgba(255,246,230,.07), inset -1px 0 rgba(0,0,0,.22), inset 0 -1px rgba(0,0,0,.3), inset 0 -3px 3px -1.5px rgba(0,0,0,.22); } /* the leather board's own foot: grain, tint, rim and the pages' shadow as on its sides */
+[data-new-reader="1"] .nr-ribbon.is-compare { height: 37px; } /* no fill of its own: the controls lie on the board's foot, as in F214 (Anders, 17 Dec 2026: "looks inserted, not like an organic piece") */
 [data-new-reader="1"] .nr-ribbon.is-spread .nr-ribbon-row,
-[data-new-reader="1"] .nr-ribbon.is-compare .nr-ribbon-row { inset: 0; padding: 0 18px; }
+[data-new-reader="1"] .nr-ribbon.is-compare .nr-ribbon-row { inset: 8px 0 0; padding: 0 18px; } /* centred on the leather under the pages */
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-ribbon="spread"], [data-nr-ribbon="compare"]) { --nr-board-ribbon: 29px; --nr-foot-gap: 32px; /* the % line stays, 3 px under the ribbon's cloth */ }
 /* With the photographed plate drawn (realism, data-nr-plate="ready") the plate canvas lies in its own layer under
    .nr-book, so the CSS cloth that grows under the pages for the ribbon would paint over the whole spread: a dark veil
    over the text (desktop audit 16 Dec 2026, item 4). Only the strip under the pages, where the ribbon lies, keeps it. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]):is([data-nr-ribbon="spread"], [data-nr-ribbon="compare"]) .nr-book[data-nr-plate="ready"] > .nr-cloth {
-  /* the ribbon is the cover's foot itself, rounded like the leather: the cloth strip under it is not drawn */
-  clip-path: inset(100% 0 0 0);
+  clip-path: inset(calc(100% - var(--nr-board-ribbon)) 0 0 0);
 }
+/* Once the photographed board is drawn deeper to hold the controls (realism/bookPlate.ts `foot`, data-nr-plate-foot),
+   the leather under them is the plate's own and the CSS strip is not drawn at all. */
+[data-new-reader="1"] .lab[data-nr-plate-foot] .nr-book[data-nr-plate="ready"] > .nr-cloth.nr-cloth { clip-path: inset(100%) !important; }
 /* The phone: a compact band at the screen's foot in the reader's own colours, never the book's cloth (owner ruling 11
    Dec 2026: the cover's dark red was "jarring" on the phone and Safari tinted its bottom bar with it). 52 px for the
    controls row (44 px, at 4), plus the home indicator's room; a hairline sets it off from the page. The page colour

@@ -13,6 +13,7 @@
  */
 import pagesShadeUrl from './pages-shade.webp'
 import boardShadeUrl from './board-shade.webp'
+import boardFootUrl from './board-foot.webp'
 import { layout, PLATE_GEO, plateOverhangs, plateStrips, type LoadedPlate, type PlateGeo, type PlatePageBox } from './plateGeometry'
 
 export { PLATE_GEO, plateOverhangs, plateStrips }
@@ -33,6 +34,9 @@ export interface DrawBookOptions {
   shadowReach?: number
   /** Colour behind the book ('#e4ddcd' or 'rgb(…)'), deepened so the shadow darkens the room without greying it. */
   room?: string
+  /** How far under the pages the board's foot reaches (CSS px) while the audio or Talk controls lie on it: the board is
+   *  drawn deeper by that much (its sides run on down, its own foot and corners move down, plate leather between). */
+  foot?: number
   dpr?: number
 }
 
@@ -48,6 +52,12 @@ export const PAGES_SHADE_GAIN = 1.026
 
 let pagesPromise: Promise<CanvasImageSource> | null = null
 let boardPromise: Promise<HTMLImageElement> | null = null
+let footPromise: Promise<HTMLImageElement> | null = null
+
+/** The board's foot in the photograph: its leather shows for 13 rows under the pages (18 less the 5 its outline leaves
+ *  clear), and the deeper foot is let in right under the pages, above those rows. */
+const FOOT_ROWS = 18
+const FOOT_CLEAR = 5
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -81,14 +91,16 @@ function pagesSource(img: HTMLImageElement): CanvasImageSource {
 }
 
 /** Lazy-loads the plate images once; skips board-shade.webp when `needBoard` is false (Dark). */
-export async function loadBookPlate(needBoard: boolean): Promise<LoadedPlate> {
+export async function loadBookPlate(needBoard: boolean, needFoot = false): Promise<LoadedPlate> {
   if (!pagesPromise) pagesPromise = loadImage(pagesShadeUrl).then(pagesSource)
   if (needBoard && !boardPromise) boardPromise = loadImage(boardShadeUrl)
-  const [pages, board] = await Promise.all([
+  if (needBoard && needFoot && !footPromise) footPromise = loadImage(boardFootUrl)
+  const [pages, board, foot] = await Promise.all([
     pagesPromise,
     needBoard ? boardPromise! : Promise.resolve(null),
+    needBoard && needFoot ? footPromise!.catch(() => null) : Promise.resolve(null),
   ])
-  return { geo: GEO, pages, board }
+  return { geo: GEO, pages, board, foot }
 }
 
 /**
@@ -177,6 +189,7 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
     shadow = 1,
     shadowReach,
     room,
+    foot = 0,
     dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
   } = opts
   if (pageBox.w <= 0 || pageBox.h <= 0) return
@@ -186,19 +199,57 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
   if (canvas.width !== W) canvas.width = W
   if (canvas.height !== H) canvas.height = H
 
-  const { GH, S, top, bottom, columns } = layout(geo, pageBox, progress, dpr)
+  const { GH, X, S, top, bottom, columns } = layout(geo, pageBox, progress, dpr)
   const { top: t, bottom: b } = geo.insets
+  // The deeper foot (device px): only the board grows, and only with its leather loaded.
+  const footImg = drawBoard && board ? plate.foot ?? null : null
+  const deep = footImg && foot > 0 ? Math.max(0, X(foot) - S(FOOT_ROWS - FOOT_CLEAR)) : 0
+  const footTop = bottom - S(FOOT_ROWS)
 
   const paint = (ctx: CanvasRenderingContext2D, img: CanvasImageSource) => {
     setHighQualitySmoothing(ctx)
+    const grow = img === board ? deep : 0
     const sy = [0, t, GH - b, GH]
     const dy = [top, top + S(t), bottom - S(b), bottom]
-    for (const [sx0, sx1, dx0, dx1] of columns) {
-      for (let j = 0; j < sy.length - 1; j++) {
-        if (sx1 <= sx0 || dx1 <= dx0 || dy[j + 1] <= dy[j]) continue
-        ctx.drawImage(img, sx0, sy[j], sx1 - sx0, sy[j + 1] - sy[j], dx0, dy[j], dx1 - dx0, dy[j + 1] - dy[j])
+    // The deeper board: its two edges (the side margins and the corners) run on down, so their middle run is that much
+    // longer; between them the board's own foot moves down whole and the plate's leather is let in under the pages.
+    const edgeDy = [top, top + S(t), bottom - S(b) + grow, bottom + grow]
+    const footSy = [0, t, GH - b, GH - FOOT_ROWS, GH]
+    const footDy = [top, top + S(t), bottom - S(b), footTop, bottom]
+    columns.forEach(([sx0, sx1, dx0, dx1], i) => {
+      if (sx1 <= sx0 || dx1 <= dx0) return
+      const edge = i === 0 || i === columns.length - 1
+      const ys = grow ? (edge ? sy : footSy) : sy
+      const yd = grow ? (edge ? edgeDy : footDy) : dy
+      for (let j = 0; j < ys.length - 1; j++) {
+        if (yd[j + 1] <= yd[j]) continue
+        const down = grow && !edge && j === ys.length - 2 ? grow : 0
+        ctx.drawImage(img, sx0, ys[j], sx1 - sx0, ys[j + 1] - ys[j], dx0, yd[j] + down, dx1 - dx0, yd[j + 1] - yd[j])
       }
+    })
+    if (!grow || !footImg) return
+    // The let-in leather, at the photograph's own scale, between the two side margins; then how the light falls on it:
+    // the pages' foot shadow at its head (as on the plate's own foot) and the turn of the board's edge at its tail.
+    // Nothing else is drawn on it (reference F214: the controls lie on the bare board).
+    const x0 = columns[0][3]
+    const x1 = columns[columns.length - 1][2]
+    const tw = Math.max(1, S(footImg.naturalWidth))
+    const th = Math.max(grow, S(footImg.naturalHeight))
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(x0, footTop, x1 - x0, grow)
+    ctx.clip()
+    for (let x = x0; x < x1; x += tw) ctx.drawImage(footImg, x, footTop, tw, th)
+    const shade = (y0: number, y1: number, stops: [number, number][]) => {
+      const g = ctx.createLinearGradient(0, y0, 0, y1)
+      for (const [at, a] of stops) g.addColorStop(at, `rgba(0,0,0,${a})`)
+      ctx.fillStyle = g
+      ctx.fillRect(x0, Math.min(y0, y1), x1 - x0, Math.abs(y1 - y0))
     }
+    const u = Math.max(1, Math.round(dpr))
+    shade(footTop, footTop + 5 * u, [[0, 0.5], [0.4, 0.18], [1, 0]])
+    shade(footTop + grow - 4 * u, footTop + grow, [[0, 0], [1, 0.38]])
+    ctx.restore()
   }
 
   const ctx = canvas.getContext('2d')
@@ -268,7 +319,7 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
       layer(
         board,
         x => {
-          const g = x.createLinearGradient(0, top, 0, bottom)
+          const g = x.createLinearGradient(0, top, 0, bottom + deep)
           g.addColorStop(0, coverTop)
           g.addColorStop(1, coverBottom)
           return g
