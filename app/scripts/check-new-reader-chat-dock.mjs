@@ -258,13 +258,28 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
     return { boxes: found.boxes.map(b => b.map(Math.round)), texts: found.texts, outside, ...paint }
   }
   const before = await marks()
+  const beforePng = await page.screenshot()
   await shot(page, 'h1-closed.png')
   const chat = await page.keyboard.press('c').then(() => page.waitForSelector('[data-testid="nr-chat"]', { timeout: 8000 })).catch(() => null)
   ok('H1: the page has marks, painted from end to end of each line, and chat opens on it', before.boxes.length > 1 && before.unpainted === 0 && before.outside === 0 && !!chat, { boxes: before.boxes.length, unpainted: before.unpainted, outside: before.outside })
   if (chat) {
     await settled(page)
-    const docked = await marks()
+    // The marks are drawn again after the docked re-fit has laid the page out (the highlight ranges follow the new
+    // words): wait for the same words to be marked, up to 8 s, then judge what was last read.
+    let docked = await marks()
+    for (let waited = 0; waited < 8000 && JSON.stringify(docked.texts) !== JSON.stringify(before.texts); waited += 250) {
+      await page.waitForTimeout(250)
+      docked = await marks()
+    }
     await shot(page, 'h1-docked.png')
+    // On a failure the pictures and both reads go with the CI artifacts (artifacts/new-reader/chat-dock-h1).
+    if (!(docked.boxes.length > 1 && docked.unpainted === 0 && docked.outside === 0 && JSON.stringify(docked.texts) === JSON.stringify(before.texts))) {
+      const dump = path.join('artifacts', 'new-reader', 'chat-dock-h1')
+      fs.mkdirSync(dump, { recursive: true })
+      await page.screenshot({ path: path.join(dump, 'h1-docked.png') })
+      fs.writeFileSync(path.join(dump, 'h1-closed.png'), beforePng)
+      fs.writeFileSync(path.join(dump, 'h1-marks.json'), JSON.stringify({ before, docked, viewport: page.viewportSize(), fonts: await page.evaluate(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => `${f.family} ${f.weight} ${f.style}`)) }, null, 1))
+    }
     ok('H1: docked, the same words are marked, each line of a mark painted from end to end inside its column', docked.boxes.length > 1 && docked.unpainted === 0 && docked.outside === 0 && JSON.stringify(docked.texts) === JSON.stringify(before.texts), { boxes: docked.boxes.length, unpainted: docked.unpainted, outside: docked.outside })
     await closeChat(page)
     const after = await marks()

@@ -176,6 +176,10 @@ for (const { width, height, fontSize, label } of [
   await openFromProfile()
   const grab = await page.locator(`${panel} .nr-sheet-grab`).boundingBox()
   await swipe(session, grab.x + grab.width / 2, grab.y + 6, grab.y + 240)
+  // The sheet slides away after the swipe; the next open waits for it to be gone, as the one after its x does (on CI the
+  // t was tapped while the sheet and its scrim were still closing, and the menu never opened).
+  await closed(page, panel, 'a swipe down').catch(() => {})
+  await until('the scrim to go after the swipe', () => gone(page, '[data-testid="nr-scrim"]')).catch(() => {})
   ok('a swipe down on its grab closes it', await gone(page, panel))
 
   await openFromProfile()
