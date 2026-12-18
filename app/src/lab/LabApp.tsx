@@ -157,7 +157,7 @@ import { OWN_BOOK_PRIMER_CHAPTER, type OwnChapterNotesSource } from './userBook/
 import { LabChapterNotesSheet } from './LabChapterNotesSheet'
 import { CHAPTER_SUMMARY_KIND, chapterNotesText, chapterNotesTitle, saveExplanation, storedChapterNotes } from './labChapterNotes'
 import type { ChapterNotesBeat, ChapterNotesKind, ChapterNotesRequest } from '../chapterNotes'
-import { bookScope, bookScopeName, bookScopeSlug } from '../chapterNotes'
+import { WHOLE_BOOK_SCOPE, bookScope, bookScopeName, notesScopeSlug } from '../chapterNotes'
 import { LAB_V2_VERSION_PILL_MS, labPrefsForMainEdition, type LabV2SheetLayer } from './labV2Sheet'
 import { formatModernPrice, markPendingPurchase, MODERN_EDITION_KEY, MODERN_PREMIUM_REQUIRED, startModernCheckout, useLabModernEdition, type ModernVisible } from './labModernEdition'
 import { LabModernReadyNotice, LabModernWait, MODERN_WAIT_COPY } from './LabModernWait'
@@ -354,6 +354,8 @@ function headFirstPending(since: number): boolean {
 /** Longest the first text waits for hyphenation patterns before paging without them. */
 const LAB_HYPHENATION_WAIT_MS = 300
 /** How long "Deleted. Undo" stays after a margin card or note is deleted. */
+/** The whole edition's Summary on a page or the phone hangs on no line: its wait shows on the bar's t (nrWaitMark.ts). */
+const NR_WHOLE_SUMMARY_ANCHOR = { element: () => document.querySelector('.lab[data-new-reader="1"] [data-testid="nr-header-t"]') }
 const MARGIN_UNDO_MS = 6000
 /** How long the line saying what Ctrl+Z undid stays. */
 const HIGHLIGHT_UNDO_NOTICE_MS = 2500
@@ -7328,7 +7330,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   // Free reading mode: the AI cards this page has already counted against the device's free actions (freeModeAiRows.ts).
   const freeModeAiMadeRef = useRef(new Set<string>())
-  const openChapterNotes = useCallback((kind: ChapterNotesKind, chapterNumber = book.chapterNumber, from: 'pill' | 'menu' = 'menu', as?: 'summary', at?: 'end', titlePage?: boolean, wholeBook?: string) => {
+  const openChapterNotes = useCallback((kind: ChapterNotesKind, chapterNumber = book.chapterNumber, from: 'pill' | 'menu' = 'menu', as?: 'summary', at?: 'end', titlePage?: boolean, wholeBook?: string, wholeEdition?: boolean) => {
     if (initialResolving || book.chaptersProvisional) return
     const chapter = book.chapters.find(item => item.number === chapterNumber)
     // A reader's own book: Primer and Recap are made from this device's text of the chapter (userBook/ownChapterNotes.ts),
@@ -7341,7 +7343,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       return
     }
     // A biblical book's title page: the whole book's card ("Primer · Colossians"), scope `book:<name>` (16 Dec 2026).
-    const label = wholeBook ?? (chapter?.title || `Chapter ${chapterNumber}`).split(/\s+[—–:]\s+/)[0]
+    // The book's own title page: the whole edition's Summary ("Summary · Moby Dick"), scope `whole` (18 Dec 2026).
+    const label = wholeEdition ? book.bookTitle || 'This book' : wholeBook ?? (chapter?.title || `Chapter ${chapterNumber}`).split(/\s+[—–:]\s+/)[0]
     // The sheets carry the names the page uses for them: the heading's ✧ Primer, the chapter end's ✧ Recap (Anders, 10 Oct 2026).
     // 'sofar' is the chapter pill's Summary (start actions, 9 Nov 2026).
     // The chapter pill's Summary is the whole chapter, the chapter end's Recap under the pill's own name (Anders, 11 Nov 2026).
@@ -7349,7 +7352,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const request: ChapterNotesRequest = {
       bookId: book.bookId || 'bible', editionKey: readerEditionKey, chapterNumber, kind, bookTitle: book.bookTitle,
       ...(kind === 'sofar' ? { paragraphIndex: Math.max(0, placeRef.current.paragraphIndex) } : {}),
-      ...(wholeBook && kind !== 'sofar' ? { scope: bookScope(wholeBook) } : {}),
+      ...(wholeEdition && kind === 'end' ? { scope: WHOLE_BOOK_SCOPE } : wholeBook && kind !== 'sofar' ? { scope: bookScope(wholeBook) } : {}),
     }
     dictation.stop()
     setSuperMenuOpen(false)
@@ -8171,7 +8174,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The new reader's whole-book links (the title page, The End, an own book's first chapter): the margin reader keeps
   // the whole book's cards in its margin; every other layout (the spread, Compare, the phone) opens them over the
   // page as the start actions do. The spread had opened margin cards it never draws, so nothing opened there.
-  const nrOpenBookCard = (kind: 'primer' | 'summary' | 'characters') => (continuousReader && !showPhoneChrome ? openDesktopBookCard : openBookAction)(kind)
+  // The Summary of a library book is one summary of the whole book, written once and shared (Anders, 18 Dec 2026:
+  // "generate by book and store"): the chapter-notes card with scope `whole`, in every layout. It was Catch me up's
+  // timeline over the whole book. An own book keeps that: its text is on this device only.
+  const nrOpenBookCard = (kind: 'primer' | 'summary' | 'characters') => {
+    if (kind === 'summary' && nr && !privateBook && book.chapters[0]) {
+      if (initialResolving || book.chaptersProvisional) return
+      closePhoneCard(); setSuperSheet(null); setBookAction(null)
+      openChapterNotes(CHAPTER_SUMMARY_KIND, book.chapters[0].number, 'pill', 'summary', undefined, true, undefined, true)
+      return
+    }
+    (continuousReader && !showPhoneChrome ? openDesktopBookCard : openBookAction)(kind)
+  }
   const nrOpenBookCardRef = useRef(nrOpenBookCard)
   nrOpenBookCardRef.current = nrOpenBookCard
   // An own book's whole-book Primer in the new reader (Anders, 10 Dec 2026: "book-level primers are missing from your
@@ -9652,6 +9666,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     return anchor
   }
+  // The whole edition's Summary: in the margin reader it stands where Catch me up does; elsewhere it needs no line, and
+  // its wait shows on what was pressed (The End's link) or, that gone with the title page, on the bar's t.
+  const nrWholeSummary = chapterNotes?.request.scope === WHOLE_BOOK_SCOPE
+  const nrWholeSummaryAnchor = (chapterNumber: number) => nrLayout === 'margin' ? nrCatchUpAnchor(chapterNumber) : NR_WHOLE_SUMMARY_ANCHOR
   // The paragraphs of the open AI card's passage stay at full strength under the card (rule 5.6, as an open note's do).
   const nrOpenAiPassage = (() => {
     if (!nrAi) return null
@@ -10093,7 +10111,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   nrEndExtraRef.current = chapterNumber => nrEndSheetChapter != null && chapterNumber === nrEndSheetChapter && nrOpening && !nrRibbonUpRef.current ? <nrOpening.NrEndPage
     surface="sheet" fullTitle={nrFullTitle}
     source={{ bookId: book.bookId || 'bible', privateBook, chapters: book.chapters.length, signedIn, owner: signedIn ? (authUser?.id ?? null) : null }}
-    onSummary={() => openDesktopBookCard('summary')}
+    onSummary={() => nrOpenBookCard('summary')}
     share={finishedCard ? { title: nrBookTitle, busy: finishedCard.busy, onShare: finishedCard.onShare } : null}
     onLibrary={nrLeave} /> : null
 
@@ -11095,16 +11113,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         request={chapterNotes.request}
         kind={nrChapterCard.kind}
         own={chapterNotes.own}
-        scopeLabel={bookScopeName(chapterNotes.request.scope) ?? undefined}
-        placement={nrAi.nrCardPlacement(nrLayout)}
-        anchor={nrChapterCardAnchor(nrChapterCard)}
+        scopeLabel={nrWholeSummary ? book.bookTitle || undefined : bookScopeName(chapterNotes.request.scope) ?? undefined}
+        // The whole edition's Summary has no line of its own on the page (its title page closes): a panel from the t
+        // on a page, as Catch me up's; in the margin reader beside the first chapter's head or at the column's foot.
+        placement={nrWholeSummary && nrLayout !== 'phone' && nrLayout !== 'margin' ? 'panel' : nrAi.nrCardPlacement(nrLayout)}
+        anchor={nrWholeSummary ? nrWholeSummaryAnchor(chapterNotes.request.chapterNumber) : nrChapterCardAnchor(nrChapterCard)}
         onClose={() => setChapterNotes(null)}
         onReady={continuousReader ? beats => {
           const text = chapterNotesText(chapterNotes.title, beats)
           if (!text.trim()) return
           // A whole book's card is its own entry, never chapter 1's.
-          const wholeBook = bookScopeName(chapterNotes.request.scope)
-          const id = `unit_${nrChapterCard.kind}_${wholeBook ? `${bookScopeSlug(wholeBook)}_` : ''}${nrChapterCard.chapterNumber}_${readerEditionKey}`
+          const wholeBook = notesScopeSlug(chapterNotes.request.scope)
+          const id = `unit_${nrChapterCard.kind}_${wholeBook ? `${wholeBook}_` : ''}${nrChapterCard.chapterNumber}_${readerEditionKey}`
           const existing = ask.conversations.find(item => item.card?.id === id)
           if (existing?.messages.find(message => message.role === 'assistant')?.content === text) return
           const anchorPara = nrChapterCard.at === 'end' ? Math.max(0, book.paragraphs.length - 1) : 0

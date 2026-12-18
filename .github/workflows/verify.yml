@@ -704,6 +704,10 @@ jobs:
       - name: A biblical book's title page asks for the whole book's Primer and Summary, generated once (spread, phone; API stubbed)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-bible-book-primer.mjs
+      # Anders, 18 Dec 2026 ("generate by book and store"): the title page's Summary is one summary of the whole book.
+      - name: The title page's Summary is one whole-book card from one request, no ranges (spread, Scroll, phone; API stubbed)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        run: node scripts/check-new-reader-book-summary.mjs
       # Release 2, 16 Dec 2026: the 42 added books (pd-) in the new design. Their files as reviewed, the holds, the
       # difficulty table; then a novel, an essay collection and a translation on the spread and the phone, with today's
       # R2 record and the corrected one (fixtures stand in for R2): byline, edition pill, difficulty, Primer and People.

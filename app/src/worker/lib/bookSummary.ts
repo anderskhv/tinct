@@ -7,7 +7,7 @@
  * all of them (premadeSummaries.ts `bookSummary`).
  *
  * What the model reads is capped at BOOK_SUMMARY_MAX_INPUT_CHARS whatever the book's length, so a book costs a few
- * cents once (see the worked figures in the tests' header and in DECISIONS.md). In order:
+ * cents once (the worked figures are in src/worker.labBookSummary.test.ts and DECISIONS.md, 18 Dec 2026). In order:
  *   1. the book's hand-written introduction, where the library has one (`/lab/library_2/primer-data/<id>.en.json`):
  *      its opening, its parts and its people. Spoiler-free by design, so it orients but never supplies the ending;
  *   2. the table of contents, every chapter title in order;
