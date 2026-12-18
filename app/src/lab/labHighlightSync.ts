@@ -119,13 +119,16 @@ function parseHighlight(raw: unknown, bucket: string): LabHighlight | null {
   }
   const bookId = typeof src.bookId === 'string' && src.bookId ? src.bookId : undefined
   if ((bookId ?? LAB_HIGHLIGHTS_UNASSIGNED) !== bucket) return null
+  // A folded note's flag (labHighlights.folded) is kept only when it is `true`; anything else is dropped.
+  let checked = src
+  if ('folded' in checked && checked.folded !== true) { const { folded: _drop, ...rest } = checked; checked = rest }
   // A moved note's card place (labHighlights.cardPlace) is kept only when it is one; anything else is dropped.
-  if ('cardPlace' in src) {
-    const place = validNoteCardPlace(src.cardPlace)
-    const { cardPlace: _drop, ...rest } = src
+  if ('cardPlace' in checked) {
+    const place = validNoteCardPlace(checked.cardPlace)
+    const { cardPlace: _drop, ...rest } = checked
     return (place ? { ...rest, cardPlace: place } : rest) as unknown as LabHighlight
   }
-  return src as unknown as LabHighlight
+  return checked as unknown as LabHighlight
 }
 
 function parseTombstone(raw: unknown, bucket: string): LabHighlightTombstone | null {

@@ -352,9 +352,10 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
     </button>
   )
   const remove = (
-    <button type="button" className="nr-sel-button is-remove" data-testid="nr-selection-remove" aria-label={t('bar.removeHighlight')} onClick={props.onRemove}
+    <button type="button" className="nr-sel-button is-remove" data-testid="nr-selection-remove" aria-label={t('nr.sel.remove' as ReaderCopyKey)} onClick={props.onRemove}
       onPointerEnter={showTip(t('bar.removeHighlight'))} onPointerLeave={hideTip} onFocus={showTip(t('bar.removeHighlight'))} onBlur={hideTip}>
-      {t('nr.sel.remove' as ReaderCopyKey)}
+      {/* A bin, not the word (owner feedback 18 Dec 2026: "remove should just be a trash icon"); its name stays "Remove". */}
+      <svg className="nr-sel-icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 5h11M7.2 5V3.4h3.6V5M5 5l.8 9.6h6.4L13 5" /></svg>
     </button>
   )
   const highlighter = (

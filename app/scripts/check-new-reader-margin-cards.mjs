@@ -215,9 +215,10 @@ const contrast = page => page.evaluate(() => {
     const size = parseFloat(style.fontSize), bold = Number(style.fontWeight) >= 700
     parts.push({ group, text: text.slice(0, 24), ratio: Math.round(ratio * 100) / 100, need: size >= 24 || (bold && size >= 18.66) ? 3 : 4.5, color: style.color, bg: `rgb(${Math.round(bg.r)}, ${Math.round(bg.g)}, ${Math.round(bg.b)})` })
   }
+  // A note is drawn whole in the column, its paragraphs and list items as elements (owner feedback 18 Dec 2026).
   // An open note's line is stood down under its card, as an open AI card's is (one-shot P, 16 Dec 2026): the resting
   // pass below still judges it.
-  for (const el of document.querySelectorAll('[data-testid="nr-margin-note"][data-kind="note"]:not(.is-open) :is(.nr-margin-note-label, .nr-margin-note-text)')) add('your note in the column', el)
+  for (const el of document.querySelectorAll('[data-testid="nr-margin-note"][data-kind="note"]:not(.is-open) :is(.nr-margin-note-label, .nr-margin-note-text, .nr-margin-note-text :is(p, li))')) add('your note in the column', el)
   for (const el of document.querySelectorAll('[data-testid="nr-margin-note"][data-kind="note"] [data-testid="nr-margin-number"]')) add('your margin number', el)
   for (const el of document.querySelectorAll('[data-testid="nr-margin-note"][data-kind="ai"] [data-testid="nr-margin-number"]')) add('AI margin number (rule 2.5, reported)', el)
   for (const el of document.querySelectorAll('[data-testid="nr-margin-note"][data-kind="ai"]:not(.is-open) :is(.nr-margin-note-label, .nr-margin-note-text)')) add('resting AI note (rule 2.5, reported)', el)

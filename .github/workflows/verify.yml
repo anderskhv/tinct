@@ -812,10 +812,18 @@ jobs:
       # Wait, then rise (Anders, 18 Dec 2026: "not a fan of the load icon at the bottom of cards and then the cards
       # springing up"): with every AI answer held back 2.5 s, no card stands on the phone or the spread while it waits,
       # the wait shows on what was pressed, the card then has one height in every frame of its first second, calling it
-      # off works, a follow-up keeps the sheet's height, and the margin reader (Scroll) still shows its loading bar.
-      - name: 'An AI card waits on what was pressed, then appears once, whole (phone, spread; the margin reader as before)'
+      # off works, a follow-up keeps the sheet's height. Since the owner's feedback of 18 Dec 2026 the margin reader
+      # (Scroll) waits the same way (no loading bar), and a question sent from a field waits as a ring around its arrow.
+      - name: 'An AI card waits on what was pressed, then appears once, whole (phone, spread, margin reader; a ring around a send arrow)'
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
         run: node scripts/check-new-reader-card-wait.mjs --out artifacts/new-reader/card-wait
+      # Owner feedback, Anders, 18 Dec 2026, on the margin reader and the AI cards: a saved card opens once (never the
+      # rail's card under it), the card's trims, notes printed in the column while scrolling, Primer and Summary keep
+      # their lines, AI underlines only for the line pointed at, a note dragged by its transform with no line in the
+      # text, notes whole with a fold, bins named Remove, and a card on the next chapter's opening on the spread.
+      - name: 'Margin reader and AI cards, owner feedback 18 Dec 2026 (one card, trims, printed notes, Primer and Summary stay, underlines, drag, whole notes, bins, next-chapter card)'
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
+        run: node scripts/check-new-reader-margin-feedback.mjs --out artifacts/new-reader/margin-feedback
       # One-shot O2 (Anders, 16 Dec 2026: "clicks right after actions are not opening define cards, rather would have to
       # click twice"): a word clicked 150 or 450ms after Highlight, a colour, Explain's × or Escape, a note or Copy opens
       # no define card; the next click does; a plain click with nothing open defines at once (spread, margin, phone).

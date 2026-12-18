@@ -16,7 +16,13 @@
  *       and no partial answer in the card, the answer is added whole
  *   W6  a failure rises once with its notice; a card that is already there opens at once with no wait shown
  *   W7  reduced motion and e-ink: the line is drawn whole and still, the passage steady, the card appears with no rise
- *   W8  the margin reader (Scroll) is as before: the card stands at once as its loading bar
+ *   W8  the margin reader (Scroll) waits the same way (owner feedback, Anders, 18 Dec 2026, over the exception he made
+ *       that morning: "don't like the scroll loading horizontal bar in the margin, but I guess we could do the same
+ *       type of loading on the explain itself as we decided for mobile?"): no card and no loading bar in the notes
+ *       column while the answer is on its way, the wait on what was pressed, then the card once, whole, in the column
+ *   W9  a question sent from a field waits as a thin ring turning around its send arrow (owner feedback 18 Dec 2026:
+ *       "a loading sequence for ask where you just start typing, whilst thinking, maybe a ring around ask?"): the slim
+ *       type-to-ask field and a card's follow-up field alike; whole and still with reduced motion
  *
  * Built dist served on 127.0.0.1; every AI route is answered here after the delay (no AI call leaves the machine);
  * every other host is stubbed; service workers blocked; headless and muted.
@@ -238,10 +244,12 @@ for (const layout of LAYOUTS.filter(item => !item.margin)) {
       const send = card?.querySelector('[data-testid="nr-card-input-button"][data-button="send"]')
       const own = send?.querySelector('.nr-wait-u')
       const visible = el => { const style = getComputedStyle(el), box = el.getBoundingClientRect(); return style.visibility !== 'hidden' && style.display !== 'none' && box.width > 0 && box.height > 0 }
+      const ownBox = own?.getBoundingClientRect(), sendBox = send?.getBoundingClientRect()
       return { height: card?.offsetHeight, top: card?.getBoundingClientRect().top, sendBusy: send?.getAttribute('aria-busy'), line: own ? getComputedStyle(own).animationName : null,
+        ring: !!own && getComputedStyle(own).borderTopLeftRadius === '50%' && getComputedStyle(own).borderTopWidth === '1px' && !!ownBox && !!sendBox && Math.abs(ownBox.width - ownBox.height) < 4 && Math.abs((ownBox.left + ownBox.right) / 2 - (sendBox.left + sendBox.right) / 2) < 1.5 && Math.abs((ownBox.top + ownBox.bottom) / 2 - (sendBox.top + sendBox.bottom) / 2) < 1.5,
         dots: [...(card?.querySelectorAll('.nr-wait') ?? [])].filter(visible).length, text: card?.textContent ?? '', field: !!card?.querySelector('[data-testid="nr-card-input"]') }
     })
-    ok(`${tag} W5: a follow-up on its way shows on the send control (busy, the line under it); the field stays`, during.sendBusy === 'true' && during.line === 'nr-wait-draw' && during.field, { sendBusy: during.sendBusy, line: during.line, field: during.field })
+    ok(`${tag} W5, W9: a follow-up on its way shows on the send control (busy, a thin ring turning around the arrow); the field stays`, during.sendBusy === 'true' && during.line === 'nr-wait-turn' && during.ring && during.field, { sendBusy: during.sendBusy, line: during.line, ring: during.ring, field: during.field })
     ok(`${tag} W5: no dots and no part of the answer in the card meanwhile; the question is shown`, during.dots === 0 && !during.text.includes(FOLLOW.slice(0, 20)) && during.text.includes('What does he mean by that?'), { dots: during.dots })
     const answered = await page.waitForFunction(text => (document.querySelector('[data-testid="nr-card"]')?.textContent ?? '').includes(text), FOLLOW.slice(-30), { timeout: 15000 }).then(() => true, () => false)
     await page.waitForTimeout(700)
@@ -426,32 +434,73 @@ if (LAYOUTS.some(layout => layout.phone)) {
   await context.close()
 }
 
-// ── W8: the margin reader (Scroll) is as before ──────────────────────────────────────────────────────────────
+// ── W8: the margin reader (Scroll) waits the same way ─────────────────────────────────────────────────────────
 for (const layout of LAYOUTS.filter(item => item.margin)) {
-  const { context, page, errors } = await open(layout, { paragraph: 0 })
+  const { context, page, state, errors } = await open(layout, { paragraph: 2 })
   const tag = layout.name
+  const EXPLAIN = '[data-testid="nr-selection-explain"]'
+  const inColumn = () => page.evaluate(() => { const card = document.querySelector('[data-testid="nr-card"]'), box = card.getBoundingClientRect(), sheet = document.querySelector('.continuous-reader-paper').getBoundingClientRect(); return { column: card.classList.contains('is-column'), seen: getComputedStyle(card).visibility === 'visible', left: Math.round(box.left), sheetRight: Math.round(sheet.right), top: Math.round(box.top), bottom: Math.round(box.bottom), height: card.offsetHeight, viewport: innerHeight } })
   ok(`${tag}: a selection opens the bar`, await select(page, false))
-  await page.click('[data-testid="nr-selection-explain"]')
-  await page.waitForTimeout(700)
-  const during = await page.evaluate(() => {
-    const card = document.querySelector('[data-testid="nr-card"][data-kind="explain"]')
-    const box = card?.getBoundingClientRect(), sheet = document.querySelector('.continuous-reader-paper')?.getBoundingClientRect()
-    return { card: !!card, column: card?.classList.contains('is-column'), waiting: card?.classList.contains('is-waiting'), bar: !!card?.querySelector('[data-testid="nr-card-load"]'), height: card?.offsetHeight,
-      seen: !!card && getComputedStyle(card).visibility === 'visible' && box.width > 200, inColumn: !!box && !!sheet && box.left > sheet.right && box.top > 56 && box.bottom < innerHeight,
-      holder: !!document.querySelector('[data-testid="nr-card-holder"]'), line: !!document.querySelector('.nr-wait-u'), selectionBar: !!document.querySelector('[data-testid="nr-selection-bar"]'), busy: card?.getAttribute('aria-busy') }
-  })
-  ok(`${tag} W8: Explain stands at once as today's loading bar (a slim card in the notes column), with none of the new marks`, during.card && during.seen && during.inColumn && during.column && during.waiting && during.bar && during.height < 60 && !during.holder && !during.line && !during.selectionBar && during.busy === 'true', during)
+  await page.click(EXPLAIN)
+  await waitShown(page, `${tag} Explain W8`, EXPLAIN, { passage: true })
   await shot(page, 'margin-explain-wait')
-  const whole = await page.waitForFunction(() => (document.querySelector('[data-testid="nr-card"][data-kind="explain"]')?.textContent ?? '').includes('nothing left for him'), null, { timeout: 15000 }).then(() => true, () => false)
-  const stands = await page.evaluate(() => { const card = document.querySelector('[data-testid="nr-card"][data-kind="explain"]'), box = card.getBoundingClientRect(), sheet = document.querySelector('.continuous-reader-paper').getBoundingClientRect(); return { seen: getComputedStyle(card).visibility === 'visible', left: Math.round(box.left), sheetRight: Math.round(sheet.right), height: card.offsetHeight } })
-  ok(`${tag} W8: the answer then stands in the same card, in the notes column`, whole && stands.seen && stands.left > stands.sheetRight && stands.height > 100 && !(await page.evaluate(() => window.__waitLineSeen)), stands)
-  await page.keyboard.press('Escape')
-  await page.waitForTimeout(400)
-  await page.locator('[data-testid="nr-primer-line-summary"]:visible').first().click()
+  await cardRises(page, `${tag} Explain W8`, layout, 'nothing left for him', EXPLAIN)
+  const stands = await inColumn()
+  ok(`${tag} W8: the card stands in the notes column, whole, inside the window`, stands.column && stands.seen && stands.left > stands.sheetRight && stands.height > 100 && stands.top > 56 && stands.bottom < stands.viewport, stands)
+  await shot(page, 'margin-explain-card')
+  // W5 in the column: a follow-up keeps the card and its field; the ring turns around the send arrow.
+  state.follow = true
+  await page.locator('[data-testid="nr-card-input"]').first().pressSequentially('What does he mean by that?')
+  await page.keyboard.press('Enter')
+  await page.waitForTimeout(1200)
+  const during = await page.evaluate(() => {
+    const card = document.querySelector('[data-testid="nr-card"]'), send = card?.querySelector('[data-testid="nr-card-input-button"][data-button="send"]'), own = send?.querySelector('.nr-wait-u')
+    const visible = el => { const style = getComputedStyle(el), box = el.getBoundingClientRect(); return style.visibility !== 'hidden' && style.display !== 'none' && box.width > 0 && box.height > 0 }
+    return { sendBusy: send?.getAttribute('aria-busy'), line: own ? getComputedStyle(own).animationName : null, field: !!card?.querySelector('[data-testid="nr-card-input"]'), dots: [...(card?.querySelectorAll('.nr-wait') ?? [])].filter(visible).length, text: card?.textContent ?? '' }
+  })
+  ok(`${tag} W8, W9: a follow-up in the column keeps the field, the ring turning around its send arrow, no dots and no partial answer`, during.sendBusy === 'true' && during.line === 'nr-wait-turn' && during.field && during.dots === 0 && !during.text.includes(FOLLOW.slice(0, 20)) && during.text.includes('What does he mean by that?'), { ...during, text: undefined })
+  await shot(page, 'margin-follow-ring')
+  ok(`${tag} W8: the follow-up's answer is added whole`, await page.waitForFunction(text => (document.querySelector('[data-testid="nr-card"]')?.textContent ?? '').includes(text), FOLLOW.slice(-30), { timeout: 15000 }).then(() => true, () => false))
+  state.follow = false
+  await closeCard(page)
+  // Summary from the chapter head, in the column.
+  await page.evaluate(() => document.querySelector('.continuous-reader')?.scrollTo(0, 0))
   await page.waitForTimeout(700)
-  const summary = await page.evaluate(() => { const card = document.querySelector('[data-testid="nr-card"][data-kind="summary"]'); return { card: !!card, seen: !!card && getComputedStyle(card).visibility === 'visible', waiting: card?.classList.contains('is-waiting'), bar: !!card?.querySelector('[data-testid="nr-card-load"]'), line: !!document.querySelector('.nr-wait-u') } })
-  ok(`${tag} W8: Summary stands at once as today's loading bar`, summary.card && summary.seen && summary.waiting && summary.bar && !summary.line, summary)
+  const SUMMARY_LINK = '[data-testid="nr-primer-line-summary"]'
+  await page.locator(`${SUMMARY_LINK}:visible`).first().click()
+  await waitShown(page, `${tag} Summary W8`, SUMMARY_LINK, { passage: false })
+  await cardRises(page, `${tag} Summary W8`, layout, 'pull toward water', SUMMARY_LINK)
+  await closeCard(page)
+  // W9: type-to-ask's slim field: sent, the ring turns around its send arrow until the answered card stands.
+  ok(`${tag}: a second selection opens the bar`, await select(page, false, 30, 34))
+  await page.keyboard.type('why so')
+  await page.waitForSelector('[data-testid="nr-slim-ask"]', { timeout: 5000 }).catch(() => {})
+  await page.keyboard.press('Enter')
+  await page.waitForTimeout(900)
+  const slim = await page.evaluate(() => {
+    const send = document.querySelector('[data-testid="nr-slim-ask"] [data-button="send"]'), ring = document.querySelector('.nr-wait-u.is-ring')
+    const a = send?.getBoundingClientRect(), b = ring?.getBoundingClientRect()
+    return { slim: !!send, busy: send?.getAttribute('aria-busy') ?? null, ring: !!ring, animation: ring ? getComputedStyle(ring).animationName : null, round: ring ? getComputedStyle(ring).borderTopLeftRadius : null,
+      around: !!a && !!b && Math.abs((a.left + a.right) / 2 - (b.left + b.right) / 2) < 1.5 && Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) < 1.5 && ring.offsetWidth >= a.width && ring.offsetWidth <= a.width + 6,
+      cards: document.querySelectorAll('[data-testid="nr-card"]').length, live: document.querySelector('[data-testid="nr-wait-live"]')?.textContent }
+  })
+  ok(`${tag} W9: type-to-ask waits as a thin ring turning around its send arrow, the slim field staying, no card yet`, slim.slim && slim.busy === 'true' && slim.ring && slim.animation === 'nr-wait-turn' && slim.round === '50%' && slim.around && slim.cards === 0 && slim.live === 'Preparing the answer', slim)
+  await shot(page, 'margin-slim-ask-ring')
+  ok(`${tag} W9: the answered Ask card then stands in the column and the ring is gone`, await page.waitForFunction(() => (document.querySelector('[data-testid="nr-card"][data-kind="ask"]')?.textContent ?? '').includes('nothing left for him') && !document.querySelector('.nr-wait-u'), null, { timeout: 15000 }).then(() => true, () => false))
   ok(`${tag}: no page errors`, errors.length === 0, errors)
+  await context.close()
+}
+// W9 with reduced motion: the ring is whole and still.
+for (const layout of LAYOUTS.filter(item => item.margin)) {
+  const { context, page, errors } = await open(layout, { paragraph: 2, reducedMotion: 'reduce' })
+  ok('reduced motion (margin reader): a selection opens the bar', await select(page, false))
+  await page.keyboard.type('why so')
+  await page.waitForSelector('[data-testid="nr-slim-ask"]', { timeout: 5000 }).catch(() => {})
+  await page.keyboard.press('Enter')
+  await page.waitForTimeout(900)
+  const still = await page.evaluate(() => { const ring = document.querySelector('.nr-wait-u.is-ring'), style = ring ? getComputedStyle(ring) : null; return style ? { animation: style.animationName, top: style.borderTopColor, left: style.borderLeftColor, bottom: style.borderBottomColor } : null })
+  ok('W9 reduced motion: the ring is drawn whole and does not turn', !!still && still.animation === 'none' && still.top === still.left && still.top === still.bottom && !/, 0\)$/.test(still.top), still)
+  ok('reduced motion (margin reader): no page errors', errors.length === 0, errors)
   await context.close()
 }
 

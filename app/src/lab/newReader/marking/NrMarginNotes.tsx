@@ -7,10 +7,26 @@
  * Where (measurements.md "Margin reader"): the column starts 30px right of the sheet and is 300px wide (narrower when the
  * window is: it keeps 22px from the window's edge); a closed note's top is its passage's first line box top − 2px; its
  * number hangs 24px left of the column; its text starts 16px inside. A note that would overlap the one above moves down.
+ *
+ * Owner feedback 18 Dec 2026 (the margin reader):
+ * - "for notes don't collapse them by default but keep them expanded, but allow users to collapse them": your note is
+ *   drawn in full, with its lists and emphasis; the small mark beside its label folds it to its first words and opens
+ *   it again. The fold is kept with the note, in the reader's account ("we should definitely remember those per
+ *   account"); what an earlier build kept on this device (`tinct-nr-notes-folded`) is moved into the notes once and
+ *   forgotten. Only an own book's notes still keep it on the device (their stored record takes no new field).
+ * - "when you scroll up in margin, the cards 'appear in a blink', they should always be there, feel printed": the
+ *   column is laid out in the same frame the text is (when a chapter of the scroll is painted or changes its height),
+ *   never a frame or a render later, and in one pass over the paragraphs.
+ * - "the underlines to only be there if you highlight the card, not by default": an AI passage's underline is drawn
+ *   while its line here is pointed at or has the focus (`data-nr-lit` on its words), or its card is open.
+ * - A bin on an AI line removes its card, as a note's bin removes the note (no question asked; the line of undo).
  */
-import { useLayoutEffect, useState, type PointerEvent as ReactPointerEvent } from 'react'
-import { createPortal } from 'react-dom'
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { createPortal, flushSync } from 'react-dom'
 import { startNoteDrag, type NoteDropLine } from './noteDrag'
+import { noteHtml } from '../../notes/noteMarkdown'
+import { useReaderText } from '../../../i18n/useReaderCopy'
+import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 
 export interface NrMarginNoteItem {
   id: string
@@ -22,6 +38,56 @@ export interface NrMarginNoteItem {
   chapterNumber: number
   paragraphIndex: number
   fromWord: number
+  /** Where the passage ends (the last word exclusive): an AI line lights its passage's underline. */
+  endParagraphIndex?: number
+  toWord?: number
+  /** Your note, folded to one line: kept with the note in the reader's account (labHighlights `folded`). */
+  folded?: boolean
+  /** The note keeps its own fold (a catalogue book's note). An own book's note cannot: its fold stays on this device. */
+  keepsFold?: boolean
+}
+
+const FOLDED_KEY = 'tinct-nr-notes-folded'
+function readFolded(): Set<string> {
+  try { const list = JSON.parse(localStorage.getItem(FOLDED_KEY) || '[]'); return new Set(Array.isArray(list) ? list.filter(id => typeof id === 'string') : []) } catch { return new Set() }
+}
+
+/** The paragraphs of the text now in the page, by chapter and number: one pass, however many notes there are. */
+function paragraphsNow(): Map<string, HTMLElement[]> {
+  const out = new Map<string, HTMLElement[]>()
+  for (const el of document.querySelectorAll<HTMLElement>('[data-testid="nr-paragraph"]')) {
+    const key = `${el.dataset.chapter}:${el.dataset.paragraph}`
+    const list = out.get(key)
+    if (list) list.push(el); else out.set(key, [el])
+  }
+  return out
+}
+const wordIn = (paragraphs: Map<string, HTMLElement[]>, chapter: number, paragraph: number, word: number): HTMLElement | null => {
+  for (const el of paragraphs.get(`${chapter}:${paragraph}`) ?? []) {
+    const found = Array.from(el.querySelectorAll<HTMLElement>(`[data-testid="lab-word"][data-word-index="${word}"]`)).find(item => item.getClientRects().length)
+    if (found) return found
+  }
+  return null
+}
+
+/** Light, or put out, the underline of an AI line's passage: its words and the spaces between them (LabPassage). */
+export function nrLightPassage(item: Pick<NrMarginNoteItem, 'kind' | 'chapterNumber' | 'paragraphIndex' | 'fromWord' | 'endParagraphIndex' | 'toWord'> | undefined, on: boolean) { light(item as NrMarginNoteItem, on) }
+function light(item: NrMarginNoteItem, on: boolean) {
+  if (!on) { document.querySelectorAll('[data-nr-lit]').forEach(el => el.removeAttribute('data-nr-lit')); return }
+  if (item.kind !== 'ai' || item.endParagraphIndex == null || item.toWord == null) return
+  const paragraphs = paragraphsNow()
+  const first = wordIn(paragraphs, item.chapterNumber, item.paragraphIndex, item.fromWord)
+  const last = wordIn(paragraphs, item.chapterNumber, item.endParagraphIndex, Math.max(item.fromWord, item.toWord - 1))
+  if (!first || !last) return
+  for (let p = item.paragraphIndex; p <= item.endParagraphIndex; p++) {
+    for (const paragraph of paragraphs.get(`${item.chapterNumber}:${p}`) ?? []) {
+      for (const el of paragraph.querySelectorAll('[data-nr-ai], .nr-ai-first')) {
+        const afterFirst = el === first || first.contains(el) || !!(first.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)
+        const beforeLast = el === last || last.contains(el) || !!(last.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING)
+        if (afterFirst && beforeLast) el.setAttribute('data-nr-lit', '')
+      }
+    }
+  }
 }
 
 interface Placed { top: number; left: number; width: number; height: number }
@@ -53,9 +119,9 @@ function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>,
   const dx = scrollHost && hostBox ? scrollHost.scrollLeft - hostBox.left : 0
   const dy = scrollHost && hostBox ? scrollHost.scrollTop - hostBox.top : 0
   let floor = -Infinity
+  const paragraphs = paragraphsNow()
   for (const item of items) {
-    const word = Array.from(document.querySelectorAll<HTMLElement>(`[data-testid="nr-paragraph"][data-chapter="${item.chapterNumber}"] [data-testid="lab-word"][data-paragraph-index="${item.paragraphIndex}"][data-word-index="${item.fromWord}"]`))
-      .find(el => el.getClientRects().length)
+    const word = wordIn(paragraphs, item.chapterNumber, item.paragraphIndex, item.fromWord)
     if (!word) continue
     const line = word.getClientRects()[0]
     const sheet = word.closest<HTMLElement>('[data-testid="nr-sheet"]')?.getBoundingClientRect()
@@ -75,12 +141,41 @@ function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>,
 
 /** `bare`: the phone held sideways has room for the numbers only (F026, F027): each number level with its passage,
  * 30px right of the sheet. */
-export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = false, onMove }: { items: readonly NrMarginNoteItem[]; onOpen: (id: string) => void; openId?: string | null; /** S4: the open card is a new AI card, not one opened again (F096). */ openNew?: boolean; bare?: boolean
+export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = false, onMove, onRemove, onFold }: { items: readonly NrMarginNoteItem[]; onOpen: (id: string) => void; openId?: string | null; /** S4: the open card is a new AI card, not one opened again (F096). */ openNew?: boolean; bare?: boolean
   /** Your note dragged by its line (or its number, sideways) and let go over another line of the text (noteDrag). */
-  onMove?: (id: string, line: NoteDropLine) => void }) {
+  onMove?: (id: string, line: NoteDropLine) => void
+  /** An AI line's bin: its card is removed. */
+  onRemove?: (id: string) => void
+  /** Your note folded or opened again: kept with the note (an item with `keepsFold`). */
+  onFold?: (id: string, folded: boolean) => void }) {
+  const t = useReaderText()
+  // The note itself is carried with the pointer, down and up its column (noteDrag).
   const drag = (item: NrMarginNoteItem) => onMove && item.kind === 'note'
-    ? (event: ReactPointerEvent) => startNoteDrag(event.nativeEvent, { chapterNumber: item.chapterNumber, onDrop: line => onMove(item.id, line) })
+    ? (event: ReactPointerEvent<HTMLElement>) => startNoteDrag(event.nativeEvent, { chapterNumber: item.chapterNumber, onDrop: line => onMove(item.id, line), carry: event.currentTarget, axis: bare ? undefined : 'y' })
     : undefined
+  // On this device: an own book's folds, and what an earlier build kept here until it is moved into the notes.
+  const [local, setLocal] = useState(readFolded)
+  const keepLocal = (next: Set<string>) => {
+    try { if (next.size) localStorage.setItem(FOLDED_KEY, JSON.stringify([...next].slice(-400))); else localStorage.removeItem(FOLDED_KEY) } catch { /* kept for this visit only */ }
+    return next
+  }
+  const inNote = (item: NrMarginNoteItem) => !!item.keepsFold && !!onFold
+  const folded = { has: (id: string) => { const item = items.find(entry => entry.id === id); return !!item && (inNote(item) ? !!item.folded || local.has(id) : local.has(id)) } }
+  const fold = (id: string) => {
+    const item = items.find(entry => entry.id === id)
+    if (item && inNote(item)) { onFold!(id, !folded.has(id)); if (local.has(id)) setLocal(current => { const next = new Set(current); next.delete(id); return keepLocal(next) }); return }
+    setLocal(current => { const next = new Set(current); if (!next.delete(id)) next.add(id); return keepLocal(next) })
+  }
+  // Once: the folds an earlier build kept on this device go into their notes, and are forgotten here.
+  const moved = items.filter(item => inNote(item) && local.has(item.id)).map(item => item.id).join(',')
+  useEffect(() => {
+    if (!moved) return
+    const ids = moved.split(',')
+    for (const id of ids) if (!items.find(item => item.id === id)?.folded) onFold?.(id, true)
+    setLocal(current => { const next = new Set(current); ids.forEach(id => next.delete(id)); return keepLocal(next) })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [moved])
+  useLayoutEffect(() => () => light(items[0], false), []) // eslint-disable-line react-hooks/exhaustive-deps
   // Portal into .continuous-reader on desktop margin reader so notes scroll natively 1:1 with the text (zero jumpiness;
   // owner report, Anders, 14 Dec 2026). Sideways phone (`bare`) stays viewport-fixed.
   const findHost = () => !bare && typeof document !== 'undefined'
@@ -98,16 +193,14 @@ export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = f
   // The AI card open in the column (S4, rule 6.6) is drawn in the page's layer, under this column: a note it covers
   // would paint over it and take the clicks meant for it (read-through 10 Dec 2026, bug 1: its × could not be clicked).
   const [cover, setCover] = useState<Box | null>(null)
-  const key = items.map(item => `${item.id}:${item.number}:${item.chapterNumber}:${item.paragraphIndex}:${item.fromWord}:${item.text.length}`).join(',')
+  const key = items.map(item => `${item.id}:${item.number}:${item.chapterNumber}:${item.paragraphIndex}:${item.fromWord}:${item.text.length}:${folded.has(item.id) ? 1 : 0}`).join(',')
+  const column = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     let frame = 0
     const measure = () => {
       frame = 0
       const heights = new Map<string, number>()
-      for (const item of items) {
-        const el = document.querySelector<HTMLElement>(`[data-testid="nr-margin-note"][data-anchor="${CSS.escape(item.id)}"]`)
-        if (el) heights.set(item.id, el.offsetHeight)
-      }
+      for (const el of column.current?.querySelectorAll<HTMLElement>('[data-testid="nr-margin-note"]') ?? []) heights.set(el.dataset.anchor ?? '', el.offsetHeight)
       const got = place(items, heights, scrollHost, bare ? 6 : 40)
       setPlaced(current => {
         if (current.size === got.size && [...got].every(([id, at]) => { const was = current.get(id); return was && Math.abs(was.top - at.top) < .5 && Math.abs(was.left - at.left) < .5 && Math.abs(was.width - at.width) < .5 && Math.abs(was.height - at.height) < .5 })) return current
@@ -116,15 +209,34 @@ export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = f
       setCover(sameBox(openCardBox(scrollHost)))
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure) }
+    // With the text, in its frame: a chapter of the scroll painted, released or grown moves every line under it, and
+    // the notes move in that same frame (an observer's callback runs after layout and before the frame is painted).
+    let inFrame = false
+    const withText = () => { if (inFrame) return; inFrame = true; try { flushSync(measure) } finally { inFrame = false } }
     measure()
     const late = window.setTimeout(schedule, 150)
     // Only chase scroll when viewport-fixed (not portaled into scrollHost); inside scrollHost notes ride native scroll!
     if (!scrollHost) document.addEventListener('scroll', schedule, { capture: true, passive: true })
     window.addEventListener('resize', schedule)
     document.fonts?.addEventListener?.('loadingdone', schedule)
-    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null
-    document.querySelectorAll('[data-testid="nr-text"], [data-testid="nr-sheet"]').forEach(column => observer?.observe(column))
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(withText) : null
+    // The scroll's chapters come and go, and are painted in place (a placeholder of the same height becomes text).
+    const chapters = scrollHost && typeof MutationObserver === 'function' ? new MutationObserver(() => { watch(); withText() }) : null
+    const watched = new Set<Element>()
+    const watch = () => {
+      document.querySelectorAll('[data-testid="nr-text"], [data-testid="nr-sheet"], .book-scroll-chapter').forEach(el => {
+        if (watched.has(el)) return
+        watched.add(el)
+        observer?.observe(el)
+        if (el.classList.contains('book-scroll-chapter')) chapters?.observe(el, { attributes: true, attributeFilter: ['data-book-scroll-painted', 'class'] })
+      })
+      for (const el of watched) if (!el.isConnected) { watched.delete(el); observer?.unobserve(el) }
+    }
+    watch()
+    const list = scrollHost?.querySelector('.book-scroll-chapter')?.parentElement
+    if (list) chapters?.observe(list, { childList: true })
     return () => {
+      chapters?.disconnect()
       cancelAnimationFrame(frame); window.clearTimeout(late)
       if (!scrollHost) document.removeEventListener('scroll', schedule, { capture: true })
       window.removeEventListener('resize', schedule)
@@ -139,24 +251,15 @@ export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = f
     root.dataset.nrMarginNotes = '1'
     return () => { delete root.dataset.nrMarginNotes }
   }, [])
-  // Text arriving, a theme or a size change move the lines: measure again after each render, once.
+  // A card opened, grown or closed beside the column (its own renders are not this one's): what it covers, a frame on.
   useLayoutEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const heights = new Map<string, number>()
-      for (const item of items) {
-        const el = document.querySelector<HTMLElement>(`[data-testid="nr-margin-note"][data-anchor="${CSS.escape(item.id)}"]`)
-        if (el) heights.set(item.id, el.offsetHeight)
-      }
-      const got = place(items, heights, scrollHost, bare ? 6 : 40)
-      setPlaced(current => [...got].every(([id, at]) => { const was = current.get(id); return was && Math.abs(was.top - at.top) < .5 && Math.abs(was.left - at.left) < .5 && Math.abs(was.width - at.width) < .5 && Math.abs(was.height - at.height) < .5 }) && current.size === got.size ? current : got)
-      setCover(sameBox(openCardBox(scrollHost)))
-    })
+    const frame = requestAnimationFrame(() => setCover(sameBox(openCardBox(scrollHost))))
     return () => cancelAnimationFrame(frame)
   })
   const node = (
     // The column moves with the text: a note at the window's edge is cut there as its line is (F018 draws note 5 cut at
     // the foot), so its clipping is designed (COMPARE.md § 9, data-audit).
-    <div className={`nr-margin-notes${scrollHost ? ' is-in-scroll' : ''}`} data-testid="nr-margin-notes" data-audit="clip-ok">
+    <div ref={column} className={`nr-margin-notes${scrollHost ? ' is-in-scroll' : ''}`} data-testid="nr-margin-notes" data-audit="clip-ok">
       {items.map(item => {
         const at = placed.get(item.id)
         const covered = !!at && !!cover && !(openId === item.id && item.kind === 'ai') && at.top < cover.bottom && at.top + at.height > cover.top
@@ -169,16 +272,28 @@ export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = f
             style={at ? { left: at.left, top: at.top + 7 } : { left: 0, top: -9999, visibility: 'hidden' }}
             onPointerDown={drag(item)} onClick={() => onOpen(item.id)}>{item.number}</button>
         )
-        return (
-          <button type="button" key={item.id} className={`nr-margin-note is-${item.kind === 'note' ? 'mine' : 'ai'}${openId === item.id ? ' is-open' : ''}${openId === item.id && openNew ? ' is-new' : ''}${covered ? ' is-covered' : ''}`}
+        const mine = item.kind === 'note'
+        const isFolded = mine && folded.has(item.id)
+        const lit = mine ? undefined : { onPointerEnter: () => light(item, true), onPointerLeave: () => light(item, false), onFocus: () => light(item, true), onBlur: () => light(item, false) }
+        const tool = mine
+          ? <button type="button" className="nr-margin-note-tool is-fold" data-testid="nr-margin-note-fold" aria-expanded={!isFolded} aria-label={t(isFolded ? 'rail.open' : 'rail.minimise')} title={t(isFolded ? 'rail.open' : 'rail.minimise')}
+              onClick={() => fold(item.id)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d={isFolded ? 'M4 6.5 8 10.5l4-4' : 'M4 9.5 8 5.5l4 4'} /></svg></button>
+          : onRemove ? <button type="button" className="nr-margin-note-tool is-remove" data-testid="nr-margin-note-remove" aria-label={t('nr.sel.remove' as ReaderCopyKey)} title={t('nr.sel.remove' as ReaderCopyKey)}
+              onClick={() => { light(item, false); onRemove(item.id) }} {...lit}><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 5h11M7.2 5V3.4h3.6V5M5 5l.8 9.6h6.4L13 5" /></svg></button> : null
+        const hidden = !at || covered || (openId === item.id && (mine || openNew))
+        return [
+          <button type="button" key={item.id} className={`nr-margin-note is-${mine ? 'mine' : 'ai'}${isFolded ? ' is-folded' : ''}${openId === item.id ? ' is-open' : ''}${openId === item.id && openNew ? ' is-new' : ''}${covered ? ' is-covered' : ''}`}
             data-testid="nr-margin-note" data-number={item.number} data-kind={item.kind} data-compare={shown ? 'anchored' : undefined} data-anchor={item.id}
             style={at ? { top: at.top, left: at.left, width: at.width } : { top: -9999, left: 0, width: 300, visibility: 'hidden' }}
-            onPointerDown={drag(item)} onClick={() => onOpen(item.id)}>
+            onPointerDown={drag(item)} onClick={() => onOpen(item.id)} {...lit}>
             <span className="nr-margin-note-number" data-testid="nr-margin-number" data-number={item.number} data-kind={item.kind}>{item.number}</span>{' '}
             <span className="nr-margin-note-label">{item.label}</span>{' '}
-            <span className="nr-margin-note-text">{item.text}</span>
-          </button>
-        )
+            {mine && !isFolded
+              ? <span className="nr-margin-note-text is-whole" data-testid="nr-margin-note-text" dangerouslySetInnerHTML={{ __html: noteHtml(item.text) }} />
+              : <span className="nr-margin-note-text" data-testid="nr-margin-note-text">{item.text}</span>}
+          </button>,
+          tool && <span key={`${item.id}:tool`} className="nr-margin-note-tools" style={hidden || !at ? { display: 'none' } : { top: at.top, left: at.left + at.width - 24 }}>{tool}</span>,
+        ]
       })}
     </div>
   )

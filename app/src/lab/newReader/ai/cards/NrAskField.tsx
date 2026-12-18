@@ -48,8 +48,9 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
   const t = useReaderText()
   const field = useRef<HTMLTextAreaElement>(null)
   const recordingNow = !FREE_MODE && !!onMic && micOn
-  // In a card that stands on the phone or a page, a question on its way shows on the send control: a line drawing
-  // under the arrow (owner ruling, Anders, 18 Dec 2026). The card does not change until the answer is whole.
+  // In a card that stands, a question on its way shows on the send control: a thin ring turning around the arrow
+  // (owner feedback 18 Dec 2026: "maybe a ring around ask?"; it was a line under it). The card does not change until
+  // the answer is whole.
   const card = useContext(NrCardQuiet)
   const onWay = !!card && disabled
   useLayoutEffect(() => { if (onWay) card?.hold() }, [onWay, card])
@@ -118,7 +119,7 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
         onPointerDown={event => event.preventDefault()} onClick={talk}><NrTalkIcon /></button>}
       <button type="button" className="nr-ask-button" data-testid="nr-card-input-button" data-button="send"
         aria-label={t('card.send')} aria-disabled={!value.trim() || disabled} aria-busy={onWay || undefined}
-        onPointerDown={event => event.preventDefault()} onClick={send}><NrSendIcon />{onWay && <i className="nr-wait-u is-own" data-testid="nr-wait-u" aria-hidden="true" />}</button>
+        onPointerDown={event => event.preventDefault()} onClick={send}><NrSendIcon />{onWay && <i className="nr-wait-u is-own is-ring" data-testid="nr-wait-u" aria-hidden="true" />}</button>
     </span>}
   </div>
 }

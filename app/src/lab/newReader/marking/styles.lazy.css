@@ -253,17 +253,11 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-no { flex-basis: 26px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-count { font-size: var(--nr-menu-type-small); }
 /* ── Dragging a note to another line (noteDrag; Anders, 16 Dec 2026) ─────────────────────────────────────────────────
-   The line it will land on is marked by a 2px rule in the accent at that line's top, the text column's width. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-drop {
-  position: fixed;
-  z-index: 400;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--nr-accent);
-  pointer-events: none;
-}
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-drop[hidden] { display: none; }
-[data-nr-note-dragging], [data-nr-note-dragging] * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
+   The note is carried with the pointer, by its transform alone (owner feedback 18 Dec 2026: no line that follows in
+   the text); let go, it settles on its line. */
+[data-new-reader="1"] .lab[data-new-reader="1"] [data-nr-carried] { z-index: 40; opacity: .86; cursor: grabbing; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note[data-nr-carried] + .nr-margin-note-tools { visibility: hidden; }
+/* The grabbing hand is on what is carried (it stays under the pointer); a rule on every element restyled the whole book. */
 
 /* Type-to-ask's slim field (owner ruling, Anders, 16 Dec 2026: "a slim text field where the pop-up was"): the bar's
    box holds the Ask field alone (no label, no quoted passage), as tall as the bar until a longer question grows it. */
@@ -278,3 +272,65 @@
   user-select: text;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-head[data-draggable] { cursor: grab; }
+
+/* ── The margin reader's notes column, owner feedback 18 Dec 2026 ────────────────────────────────────────────────────
+   Your note is drawn whole ("for notes don't collapse them by default but keep them expanded, but allow users to
+   collapse them"): its paragraphs and lists as written. The mark at the right of its label row folds it to its first
+   words; an AI line's is a bin ("should we [have] a trash icon for AI cards in margin reader"). They show while the
+   line is pointed at or has the focus, and always where there is no pointer to hover with. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note.is-mine .nr-margin-note-text.is-whole { display: block; -webkit-line-clamp: unset; overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note-text.is-whole :is(p, ul) { margin: 0; padding: 0; text-indent: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note-text.is-whole ul { list-style: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note-text.is-whole li { position: relative; padding-left: 14px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note-text.is-whole li::before { content: "•"; position: absolute; left: 1px; font-style: normal; color: var(--nr-note-mine-label); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note-text.is-whole b { font-weight: 600; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note.is-mine.is-folded .nr-margin-note-text { display: block; white-space: nowrap; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note-tools { position: fixed; z-index: 1; display: flex; width: 24px; height: 16px; justify-content: flex-end; pointer-events: auto; opacity: 0; transition: opacity 120ms ease-out; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes.is-in-scroll .nr-margin-note-tools { position: absolute; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note:is(:hover, :focus-visible) + .nr-margin-note-tools,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note-tools:is(:hover, :focus-within) { opacity: 1; }
+@media (hover: none) { [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note-tools { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note-tools { transition: none; } }
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-margin-note-tool {
+  appearance: none; -webkit-appearance: none; display: block; width: 20px; height: 16px; min-width: 0; min-height: 0; margin: 0; padding: 0 2px;
+  border: 0; border-radius: 3px; background: none; box-shadow: none; color: var(--nr-note-label); cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-margin-note-tool:hover { color: var(--nr-ink-note); }
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-margin-note-tool:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 1px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note-tool svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+/* The label row keeps room for its mark. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes .nr-margin-note-label { padding-right: 26px; }
+
+/* An AI passage's underline, in every layout, only while its line or number is pointed at or has the focus
+   (`data-nr-lit`: NrMarginNotes, NrMarginNumbers) or its card is open (owner, Anders, 18 Dec 2026: "I'd also prefer
+   the underlines to only be there if you highlight the card, not by default, exception is for notes", and of the other
+   layouts: "this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it
+   only shows up if you click that particular [one]"). Your notes keep theirs (.nr-note-underline). The attribute is
+   repeated to outweigh the rule that draws it (styles.css), as that rule outweighs production's. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-hearing-line [data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai]:not([data-nr-ai-open], [data-nr-lit]),
+[data-new-reader="1"] .lab[data-new-reader="1"] [data-nr-ai][data-nr-ai]:not([data-nr-ai-open], [data-nr-lit]),
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-ai-first.nr-ai-first:not([data-nr-lit], [data-nr-ai-open] .nr-ai-first) { background-image: none !important; }
+
+/* The selection bar's Remove is a bin (owner feedback 18 Dec 2026: "remove should just be a trash icon"). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-sel-button.is-remove,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar.is-phone .nr-sel-button.is-remove { padding: 0 8px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-sel-button.is-remove svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Your note's card in the notes column takes the same look as the AI's (the PDF reader's margin card; owner ruling,
+   Anders, 18 Dec 2026): no box, a rule down its left, its label in italic, the note written straight on the desk. */
+/* On the desk, not on a card's paper: the quiet inks are the notes column's own (WCAG AA against the desk). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-margin {
+  --nr-desk-quiet: #564e43;
+  padding: 2px 0 8px 16px; border-left: 1px solid var(--nr-field-line); border-radius: 0; background: transparent; box-shadow: none;
+}
+/* The leader (sourceMarginLeaderPath): from the page's edge at the passage's line, along the channel 12px before the
+   rule, to the head's height, 6px short of the rule; the rail's .7px stroke at 40%. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-margin::before { content: ""; position: absolute; left: -27px; top: 16px; width: 14px; height: 17px; box-sizing: border-box; border: solid var(--nr-meta); border-width: 0 1px 1px 0; opacity: .4; pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-margin::after { content: ""; position: absolute; left: -13px; top: 16px; width: 7px; height: 1px; background: var(--nr-meta); opacity: .4; pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin .nr-card-head { min-height: 30px; align-items: center; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin .nr-card-label { font-size: 14px; font-style: italic; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin .nr-note-body { margin-top: 2px; }
+
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-margin > * { --nr-meta: var(--nr-desk-quiet); --nr-placeholder: var(--nr-desk-quiet); }
+[data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-margin { --nr-desk-quiet: #a8a8a8; }
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-margin { --nr-desk-quiet: #000; }
