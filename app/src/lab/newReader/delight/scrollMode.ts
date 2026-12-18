@@ -122,6 +122,18 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     if (top.style.translate !== t) top.style.translate = curl.style.translate = t
   }
 
+  // The scroll timeline is taken when the page is idle and no opening plays (scrollMode.css): until then, and in a
+  // browser without one, `away` above moves the roller.
+  let gone = false, timelineTimer = 0
+  const takeTimeline = (after: number) => {
+    window.clearTimeout(timelineTimer)
+    timelineTimer = window.setTimeout(() => {
+      const take = () => { if (!gone && !opening) root.setAttribute('data-nr-scroll-tl', '1') }
+      const idle = (window as unknown as { requestIdleCallback?: (run: () => void, options?: { timeout: number }) => void }).requestIdleCallback
+      if (idle) idle(take, { timeout: 3000 }); else take()
+    }, after)
+  }
+
   // ── The chapter ends: a lower roller 56 px under each end, the next chapter's name 30 px under it (last sheet only) ──
   const ends = () => {
     const p = paper()
@@ -414,6 +426,7 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     bar.forget(scroller()?.scrollTop ?? 0, performance.now())
     // A panel opened (or the pointer came to the top) during the unroll: the bar takes the header's state now.
     takeHeader()
+    takeTimeline(1500)
   }
   /**
    * The opening handed over by the shelf's flight (?opening=2; opening/scrollFlight.ts): the same frames, from 1500 to
@@ -524,9 +537,12 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     }
   }
 
+  if (!opening) takeTimeline(1500)
+
   return {
     relayout,
     destroy() {
+      gone = true; window.clearTimeout(timelineTimer); root.removeAttribute('data-nr-scroll-tl')
       stopOpen?.()
       if (opening) openEnd()
       offRead(); offEnd()

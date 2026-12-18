@@ -47,15 +47,18 @@
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper > .continuous-reader-window[data-nr-scroll-start]:not(:has(.book-scroll-chapter)) { box-shadow: inset 0 var(--nr-scroll-axis, 17px) 0 var(--nr-room-margin); }
 /* The roller and its shade are drawn over the reader and moved by the scroll itself, 1 px for 1 px, until they are off
    the screen (160 px: the shade ends at y 119). Where there is no scroll timeline scrollMode.ts sets the same
-   `translate`. They pass under the top bar's band as the paper does: cut 6 px above it, clear of the finials at rest. */
+   `translate`, as it does until the timeline is taken: scrollMode.ts marks the root (data-nr-scroll-tl) when the page
+   is idle, after the opening, because taking it restyles the reader (a long task under the unroll otherwise). They pass under the top bar's band as the paper does: cut 6 px above it, clear of the finials at rest. */
 .lab[data-nr-scroll="1"]:not([data-nr-scroll-open]) > .nr-scroll-layer { position: fixed; inset: 0; z-index: 4; pointer-events: none; clip-path: inset(calc(var(--nr-header-h, 56px) - 6px) 0 0 0); }
 @keyframes nr-scroll-away { from { translate: 0 0; } to { translate: 0 -160px; } }
 @supports (animation-timeline: scroll()) and (timeline-scope: --nr-scroll-y) {
-  .lab[data-nr-scroll="1"] { timeline-scope: --nr-scroll-y; }
-  /* The title page's own sheet lies over the reader at the start of a book and scrolls itself: it is the scroll then. */
-  .lab[data-nr-scroll="1"]:not(:has(> .nr-front.is-sheet)) .lab-page-wrap[data-nr-surface] [data-testid="continuous-reader"],
-  .lab[data-nr-scroll="1"] > .nr-front.is-sheet { scroll-timeline: --nr-scroll-y block; }
-  .lab[data-nr-scroll="1"]:not([data-nr-scroll-open]) > .nr-scroll-layer > :is(.nr-roller.is-top, .nr-scroll-curl.is-top) {
+  .lab[data-nr-scroll="1"][data-nr-scroll-tl] { timeline-scope: --nr-scroll-y; }
+  /* The title page's own sheet lies over the reader at the start of a book and scrolls itself: it is the scroll then
+     (LabApp's data-nr-front; not :has(), which restyles the reader whenever a part is added to the root: long tasks
+     under the unroll, check-new-reader-opening-first). */
+  .lab[data-nr-scroll="1"][data-nr-scroll-tl]:not([data-nr-front="open"]) .lab-page-wrap[data-nr-surface] [data-testid="continuous-reader"],
+  .lab[data-nr-scroll="1"][data-nr-scroll-tl][data-nr-front="open"] > .nr-front.is-sheet { scroll-timeline: --nr-scroll-y block; }
+  .lab[data-nr-scroll="1"][data-nr-scroll-tl]:not([data-nr-scroll-open]) > .nr-scroll-layer > :is(.nr-roller.is-top, .nr-scroll-curl.is-top) {
     animation: nr-scroll-away linear both; animation-timeline: --nr-scroll-y; animation-range: 0px 160px;
   }
 }
