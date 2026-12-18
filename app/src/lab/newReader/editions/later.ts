@@ -7,7 +7,7 @@
 import './later.css'
 // The turning leaf's clip (core/leafClip.ts): installed here, after the first page.
 import '../core/leafClip'
-// The library's first frame, fetched while the reader sits idle (core/libraryWarm.ts): for the way back.
+// The pictures of the library's first frame, fetched while the reader sits idle (core/libraryWarm.ts): for the way back.
 import '../core/libraryWarm'
 
 export { NrEditionPanel } from './NrEditionPanel'

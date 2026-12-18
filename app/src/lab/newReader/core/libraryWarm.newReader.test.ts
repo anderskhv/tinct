@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { libraryRoomAsset, libraryWarmPictures, pageModules } from './libraryWarm'
+import { libraryRoomAsset, libraryWarmPictures } from './libraryWarm'
 
 const pub = (url: string) => join(process.cwd(), 'public', url.split('?')[0])
 
@@ -23,12 +23,5 @@ describe('the library\'s first frame, fetched from the idle reader (owner feedba
     expect(existsSync(pub(urls[3]))).toBe(true)
     expect(libraryWarmPictures('../x', 9, true, { v: 1, cover: 'https://elsewhere.example/a.png', spine: '../../etc' })).toEqual(['/lab/library_2/assets/table-morning-wide.jpg'])
     expect(libraryWarmPictures(null, 9, true, null)).toHaveLength(1)
-  })
-  it('reads the modules and style sheets the library\'s page names, same origin only', () => {
-    const html = readFileSync(join(process.cwd(), 'public/lab/library_2/index.html'), 'utf8')
-    const found = pageModules(html, 'https://tinct.app/lab/library_2/')
-    expect(found.some(url => url.startsWith('/lab/library_2/app.js'))).toBe(true)
-    expect(found.every(url => url.startsWith('/'))).toBe(true)
-    expect(pageModules('<script src="https://other.example/x.js"></script>', 'https://tinct.app/lab/library_2/')).toEqual([])
   })
 })

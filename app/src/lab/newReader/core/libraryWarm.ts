@@ -1,14 +1,14 @@
 /**
- * The library's first frame, fetched while the reader sits idle (owner feedback 18 Dec 2026, the return to the
- * library: "for someone going from reader to library we have plenty of time to dload images"). Going back, the library
- * drew its room's flat colour, then the room, then the desk's book as a bare board, then its cover: each picture came
- * off the network after the page. The reader now asks for them ahead, so they are in the browser's cache when the
- * library's own boot (public/lab/library_2/boot.js) preloads them:
+ * The pictures of the library's first frame, fetched while the reader sits idle (owner feedback 18 Dec 2026, the
+ * return to the library: "for someone going from reader to library we have plenty of time to dload images"). The
+ * library's page and the files it names are already kept for the way back (labLeaveForLibrary.ts `warmLibrary`, the
+ * service worker). What that does not reach are the pictures the library's boot chooses on the day
+ * (public/lab/library_2/boot.js), which then came off the network after the page: the room's flat colour stood before
+ * the room, and the desk's book stood as a bare board before its cover. The reader asks for them ahead:
  *
  *   - the room the library will show (boot.js: the reading table by the hour of the day, wide or phone);
  *   - the desk's first book as the last visit left it (boot.js reads `tinct:library-2-first-paint`): its cover and its
- *     spine's texture; and the cover of the book being read, at the shelf's size and at 2×;
- *   - the library's page and the modules its page names.
+ *     spine's texture; and the cover of the book being read, at the shelf's size and at 2×.
  *
  * Installed by the chunk that loads after the first page (editions/later.ts), so the reader's first bundle carries
  * none of it. It runs once, in idle time, at the lowest priority, at least 4 s after it was installed, and never
@@ -46,15 +46,6 @@ export function libraryWarmPictures(bookId: string | null, hour: number, wide: b
   return [...new Set(urls)]
 }
 
-/** The module scripts and style sheets a page's HTML names, same origin only (pure; tested). */
-export function pageModules(html: string, base: string): string[] {
-  const out: string[] = []
-  for (const match of html.matchAll(/<(?:script[^>]*\ssrc|link[^>]*\srel="(?:stylesheet|modulepreload)"[^>]*\shref)="([^"]+)"/g)) {
-    try { const url = new URL(match[1], base); if (url.origin === new URL(base).origin) out.push(url.pathname + url.search) } catch { /* not an address */ }
-  }
-  return [...new Set(out)]
-}
-
 function busy(): boolean {
   const html = document.documentElement
   if (html.hasAttribute('data-nr-book-opening') || html.hasAttribute('data-nr-delight-opening')) return true
@@ -71,18 +62,12 @@ function allowed(): boolean {
 
 const quiet = (url: string) => fetch(url, { priority: 'low', credentials: 'same-origin' } as RequestInit).then(response => response, () => null)
 
-async function warm(): Promise<void> {
+function warm(): void {
   const root = document.querySelector<HTMLElement>('.lab[data-new-reader="1"]')
   let firstPaint: unknown = null
   try { firstPaint = JSON.parse(localStorage.getItem(FIRST_PAINT_KEY) || 'null') } catch { /* no record */ }
   const wide = window.innerWidth / window.innerHeight > 1.2
   for (const url of libraryWarmPictures(root?.dataset.bookId ?? null, new Date().getHours(), wide, firstPaint)) void quiet(url)
-  // The library's page, as the reader's back link asks for it, and what it names.
-  const page = `/library${document.documentElement.dataset.newReader === '1' ? '?sharedReader=1' : ''}`
-  const response = await quiet(page)
-  if (!response || !response.ok) return
-  const html = await response.text().catch(() => '')
-  for (const url of pageModules(html, new URL(LIBRARY, location.href).href)) void quiet(url)
 }
 
 let installed = false
@@ -95,7 +80,7 @@ export function installLibraryWarm(): void {
   const attempt = () => {
     if (busy()) { if (++tries < 40) window.setTimeout(() => idle(attempt), RETRY_MS); return }
     try { performance.mark('nr-library-warm') } catch { /* no marks */ }
-    void warm()
+    warm()
   }
   window.setTimeout(() => idle(attempt), WAIT_MS)
 }

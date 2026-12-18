@@ -65,21 +65,25 @@ const loadPlateRuntime = (): Promise<PlateRuntime> => (plateRuntimePromise ??= i
  * plate is drawn (core/styles.css lays the room's colour over the reader meanwhile), and the plate goes straight to
  * "ready" under the hold, with no cross-fade. The plate is still asked for only once the reader has settled (TESTS.md
  * V2, V3: nothing of it before the first page), so the hold ends a draw after that: at once for a reader whose browser
- * has the plate's files, as a returning reader's has. It never lasts longer than ENTER_CAP_MS from the book's first
- * layout, after which the book shows as it stands and the plate cross-fades in as before. Once per page load, and only
+ * has the plate's files, as a returning reader's has. It never lasts longer than ENTER_CAP_MS from that settle, nor
+ * than ENTER_MAX_MS from the book's first layout, after which the book shows as it stands and the plate cross-fades
+ * in as before. Once per page load, and only
  * for a reader who came from another page of Tinct (the library's Continue, a book's card): a reload or a link from
  * elsewhere loads as before. Never under a book opening (its own overlay covers the load), on the title page, in
  * e-ink or on a touch device.
  */
 const ENTER_CAP_MS = 2400
+/** The longest the hold lasts in all, from the book's first layout: a chapter that will not load shows its wait. */
+const ENTER_MAX_MS = 6000
 const ENTER_FADE_MS = 140
 let enterTried = false
-let enterHold: { root: HTMLElement; timer: number } | null = null
+let enterHold: { root: HTMLElement; timer: number; settled: number | null } | null = null
 function enterRelease() {
   const hold = enterHold
   if (!hold) return
   enterHold = null
   window.clearTimeout(hold.timer)
+  if (hold.settled !== null) window.clearTimeout(hold.settled)
   // The cover fades off the finished book (core/styles.css), then goes.
   hold.root.dataset.nrEnter = 'in'
   window.setTimeout(() => { if (hold.root.dataset.nrEnter === 'in') delete hold.root.dataset.nrEnter }, ENTER_FADE_MS + 40)
@@ -164,7 +168,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     const layout = root.dataset.nrLayout
     if (layout !== 'spread' && layout !== 'compare') return
     root.dataset.nrEnter = 'hold'
-    enterHold = { root, timer: window.setTimeout(enterRelease, ENTER_CAP_MS) }
+    enterHold = { root, timer: window.setTimeout(enterRelease, ENTER_MAX_MS), settled: null }
   }, [])
 
   // Portal the plate canvas out of `.lab-page-wrap` into `.lab[data-new-reader="1"]` (sibling layer, z-index 1)
@@ -501,6 +505,8 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
       const { eligible, root, dark } = isDesktopPlateEligible(book)
       // No plate will come here (e-ink, another layout): the hold has nothing to wait for. Not yet settled is a wait.
       if (!eligible && (!root || root.dataset.nrSettled === 'true')) enterRelease()
+      // Settled: the plate is asked for now, and the hold waits ENTER_CAP_MS for it at most.
+      if (eligible && enterHold && enterHold.settled === null) enterHold.settled = window.setTimeout(enterRelease, ENTER_CAP_MS)
       if (!eligible || !root) { clearPlate(); return }
       const w = book.clientWidth
       const h = book.clientHeight
