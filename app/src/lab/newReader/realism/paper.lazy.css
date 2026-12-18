@@ -48,7 +48,13 @@
   background: var(--nr-phone-paper);
   background-blend-mode: multiply;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-front.is-page {
+/* The title page's stock is laid by a pseudo-element under its content (the page is a stacking context of its own), so
+   the page's own computed style is the same before and after settle (check-new-reader-lazy-css.mjs). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-front.is-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--nr-paper-grain) 0 0 / 512px 512px, var(--nr-paper-lift);
   background-blend-mode: multiply;
 }
