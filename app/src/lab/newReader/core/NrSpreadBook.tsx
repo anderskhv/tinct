@@ -27,6 +27,7 @@ import {
   type PlateDockController,
 } from '../realism/plateDock'
 import { NR_DOCK_EASE, NR_DOCK_MS } from './nrBookDock'
+import type { NrThrough } from '../realism/showThrough'
 
 export interface NrLeaf {
   /** Nothing on the leaf: chapter 1's left page before the opening. */
@@ -77,7 +78,7 @@ const wantsDeepFoot = (root: HTMLElement): boolean => root.dataset.nrRibbon === 
 
 function readDrawParams(root: HTMLElement, dark: boolean, leatherCoverForBook: PlateRuntime['leatherCoverForBook']) {
   const style = getComputedStyle(root)
-  const paper = style.getPropertyValue('--nr-paper').trim() || (dark ? '#1e1f22' : '#ede8dc')
+  const paper = style.getPropertyValue('--nr-paper').trim() || (dark ? '#1f1f1f' : '#ece7d8')
   const clothTop = style.getPropertyValue('--nr-cloth-top').trim() || '#3b3329'
   const clothBottom = style.getPropertyValue('--nr-cloth-bottom').trim() || '#2d271f'
   const leather = leatherCoverForBook(root.dataset.bookId, clothTop, clothBottom)
@@ -85,12 +86,22 @@ function readDrawParams(root: HTMLElement, dark: boolean, leatherCoverForBook: P
   const room = bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent'
     ? bg
     : style.getPropertyValue('--nr-room-spread').trim()
-  return { paper, coverTop: leather.top, coverBottom: leather.bottom, room }
+  // The theme's paper stock (realism/styles.css --nr-paper-grain, --nr-paper-lift): the tile's address is read from the
+  // stylesheet, so the plate and the turning leaf lay the same file. None in Dark.
+  const grainUrl = dark ? '' : style.getPropertyValue('--nr-paper-grain').match(/url\((['"]?)(.+?)\1\)/)?.[2] ?? ''
+  const lift = style.getPropertyValue('--nr-paper-lift').trim() || paper
+  return { paper, coverTop: leather.top, coverBottom: leather.bottom, room, grainUrl, lift }
 }
 
-export function NrSpreadBook({ left, right, progress = 0, motion }: {
+/** How long after a spread comes to stand its show-through is drawn: past the page turn (620 ms), then in idle time. */
+const THROUGH_AFTER_MS = 700
+
+export function NrSpreadBook({ left, right, progress = 0, motion, through }: {
   left: NrLeaf
   right: NrLeaf
+  /** The spread's pages as the paginator holds them, for the show-through (realism/showThrough.ts): the two-page spread
+   *  only, absent in Compare. */
+  through?: NrThrough | null
   /** How far into the book, 0…1 (bookStackProgress): the left stack is the pages read, the right the pages to come. */
   progress?: number
   /** How the pages change (S7b, rule 17.3): "fade" under reduced motion, "none" in e-ink; absent for the turn. */
@@ -116,6 +127,102 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
   const activeStripsRef = useRef<HTMLCanvasElement[]>([])
 
   const progressStep = Math.round(Math.max(0, Math.min(1, progress)) * 50)
+
+  // Show-through (realism/showThrough.ts): each page's print of its leaf's other side, drawn once the spread has stood
+  // for THROUGH_AFTER_MS, in idle time; cleared the moment the spread changes. On the title page's spread nothing is
+  // drawn: the title page is remembered there, for the blank page that is its other side.
+  const ghostLeftRef = useRef<HTMLCanvasElement | null>(null)
+  const ghostRightRef = useRef<HTMLCanvasElement | null>(null)
+  const throughRef = useRef<NrThrough | null>(null)
+  throughRef.current = through ?? null
+  useEffect(() => {
+    const book = bookRef.current
+    if (!book) return
+    let idle: number | null = null
+    let cancelled = false
+    const canvases = { left: ghostLeftRef.current, right: ghostRightRef.current }
+    const clear = () => { for (const c of Object.values(canvases)) plateRuntimeRef.current?.clearPrint(c) }
+    clear()
+    const draw = async () => {
+      idle = null
+      const check = isDesktopPlateEligible(book)
+      const root = check.root
+      if (cancelled || !check.eligible || !root || check.dark) return
+      const front = book.closest<HTMLElement>('.nr-front.is-spread')
+      if (!front && root.dataset.nrLayout !== 'spread') return
+      const rt = plateRuntimeRef.current ?? await loadPlateRuntime()
+      plateRuntimeRef.current = rt
+      if (cancelled || book.dataset.nrPlate !== 'ready') return
+      const bookId = root.dataset.bookId || ''
+      const pages = { left: book.querySelector<HTMLElement>(':scope > .nr-page.is-left'), right: book.querySelector<HTMLElement>(':scope > .nr-page.is-right') }
+      // The title page stands on this spread (the front matter's own book, or the landing over the reader's): nothing
+      // shows through it (its other side is blank); it is remembered for the blank page behind it.
+      // (Book mode's opening keeps the landing's mark while the flyleaf lies turned: data-nr-fly "first" is chapter 1.)
+      if (front || root.dataset.nrFront === 'open' || (root.dataset.nrLanding && root.dataset.nrFly !== 'first')) {
+        const title = (front ?? root).querySelector<HTMLElement>('[data-testid="nr-title-page"]')
+        if (title && pages.right && title.getBoundingClientRect().width > 0 && (root.dataset.nrLanding === 'title' || front?.classList.contains('is-landing')) && (!root.dataset.nrFly || root.dataset.nrFly === 'flyleaf')) rt.rememberTitlePage(bookId, pages.right, title)
+        return
+      }
+      const t = throughRef.current
+      const wrap = book.closest<HTMLElement>('.lab-page-wrap')
+      if (!t || !wrap || !pages.left || !pages.right || wrap.querySelector('.nr-leaf-layer > *')) return
+      const ink = getComputedStyle(root).getPropertyValue('--nr-ink').trim() || '#14110d'
+      const reverse = rt.reversePages(t)
+      // The text block of each page, in its page (the docked chat scales the wrap: offsets are taken unscaled).
+      const scale = pages.left.getBoundingClientRect().width / (pages.left.offsetWidth || 1) || 1
+      const columns = [...wrap.querySelectorAll<HTMLElement>('.lab-passage [data-testid="nr-text"]')].filter(c => c.getBoundingClientRect().width > 0)
+      const blockOf = (side: 'left' | 'right') => {
+        const page = pages[side]!.getBoundingClientRect()
+        const column = columns.find(c => { const b = c.getBoundingClientRect(), mid = b.left + b.width / 2; return mid >= page.left && mid <= page.right })
+        if (!column) return null
+        const b = column.getBoundingClientRect()
+        return { column, box: { x: (b.left - page.left) / scale, y: (b.top - page.top) / scale, w: b.width / scale, h: b.height / scale } }
+      }
+      const blocks = { left: blockOf('left'), right: blockOf('right') }
+      const any = blocks.left ?? blocks.right
+      if (!any) return
+      const style = getComputedStyle(any.column)
+      const fontSize = parseFloat(style.fontSize) || 20
+      const paragraph = [...any.column.querySelectorAll<HTMLElement>('p, [data-paragraph-index]')].slice(0, 8).map(el => parseFloat(getComputedStyle(el).textIndent) || 0).find(v => v > 0)
+      const type = { font: `${style.fontStyle} ${style.fontWeight} ${fontSize}px ${style.fontFamily}`, lineHeight: parseFloat(style.lineHeight) || fontSize * 1.45, indent: paragraph ?? fontSize * 1.5, ink }
+      for (const side of ['left', 'right'] as const) {
+        const canvas = canvases[side], page = pages[side]!, at = reverse[side]
+        if (!canvas || at == null) continue
+        const size = { w: page.offsetWidth, h: page.offsetHeight }
+        if (at === 'title') { rt.drawTitlePrint(canvas, size, bookId, ink); continue }
+        // The reverse page stands on the other hand: its text block is the facing page's, or this page's own mirrored.
+        const other = blocks[side === 'left' ? 'right' : 'left']?.box
+        const own = blocks[side]?.box
+        const box = other ?? (own ? { ...own, x: size.w - own.x - own.w } : null)
+        if (!box) continue
+        rt.drawTextPrint(canvas, size, box, rt.pageWords(t.pages[at], t.paragraphs), type, at === 0 ? box.h * 0.34 : 0)
+      }
+    }
+    let timer: number | null = null
+    const arm = () => {
+      if (timer !== null) window.clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        timer = null
+        if (cancelled || idle !== null) return
+        idle = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(() => { void draw() }, { timeout: 600 }) : window.setTimeout(() => { void draw() }, 60)
+      }, THROUGH_AFTER_MS)
+    }
+    arm()
+    // The plate takes over from the CSS book after the first draw: the print waits for it.
+    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(() => { if (book.dataset.nrPlate === 'ready' && idle === null && !canvases.left?.dataset.print && !canvases.right?.dataset.print) void draw() }) : null
+    mo?.observe(book, { attributes: true, attributeFilter: ['data-nr-plate'] })
+    const root = book.closest<HTMLElement>('.lab[data-new-reader="1"]')
+    const themed = typeof MutationObserver !== 'undefined' ? new MutationObserver(() => { clear(); arm() }) : null
+    if (root) themed?.observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-eink', 'data-nr-layout', 'data-nr-landing', 'data-nr-front', 'data-nr-fly'] })
+    return () => {
+      cancelled = true
+      if (timer !== null) window.clearTimeout(timer)
+      if (idle !== null) { if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle); else window.clearTimeout(idle) }
+      mo?.disconnect()
+      themed?.disconnect()
+      clear()
+    }
+  }, [through?.pages, through?.index, through?.paragraphs, through?.right, through?.first, left.blank, right.blank])
 
   // Portal the plate canvas out of `.lab-page-wrap` into `.lab[data-new-reader="1"]` (sibling layer, z-index 1)
   // so the photographed book never inherits the chat dock's horizontal scaleX. Title-page spreads (.nr-front.is-spread)
@@ -212,7 +319,8 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     if (!check.eligible || !check.root) return false
     const box = pageBoxAt(dock.s, dock.dx)
     if (!box) return false
-    const { paper, coverTop, coverBottom, room } = readDrawParams(check.root, check.dark, rt.leatherCoverForBook)
+    const { paper, coverTop, coverBottom, room, grainUrl, lift } = readDrawParams(check.root, check.dark, rt.leatherCoverForBook)
+    const tile = grainUrl ? rt.paperTile(grainUrl) : null
     const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1
     const step = Math.round(Math.max(0, Math.min(1, progressRef.current)) * 50)
     const sKey = dock.s.toFixed(4)
@@ -221,7 +329,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     const foot = plate.foot && !check.dark && wantsDeepFoot(check.root) ? parseFloat(getComputedStyle(check.root).getPropertyValue('--nr-board-ribbon')) || 0 : 0
     if (foot > 0) check.root.dataset.nrPlateFoot = '1'
     else delete check.root.dataset.nrPlateFoot
-    const key = `${box.x.toFixed(1)},${box.y.toFixed(1)},${box.w.toFixed(1)}x${box.h.toFixed(1)}@${dpr}|${paper}|${coverTop}|${coverBottom}|${room}|${check.dark ? 0 : 1}|${step}|${sKey},${dxKey}${foot > 0 ? `|foot${foot}` : ''}`
+    const key = `${box.x.toFixed(1)},${box.y.toFixed(1)},${box.w.toFixed(1)}x${box.h.toFixed(1)}@${dpr}|${paper}|${coverTop}|${coverBottom}|${room}|${check.dark ? 0 : 1}|${step}|${sKey},${dxKey}${foot > 0 ? `|foot${foot}` : ''}${tile ? `|${grainUrl}|${lift}` : ''}`
     const drawn = plateDrawn(book.dataset.nrPlate)
     if (!force && drawn && lastDrawKeyRef.current === key) return false
     // The canvas is laid out (transparent, under the CSS book) before it is drawn: its size is the window's.
@@ -249,6 +357,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
         shadowReach: rt.computeShadowReach(plate.geo, box.h),
         room,
         foot,
+        grain: tile ? { tile, lift } : null,
         dpr,
       })
       mark('nr-plate-drawn')
@@ -450,7 +559,8 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
       try {
         const rt = await loadPlateRuntime()
         plateRuntimeRef.current = rt
-        const plate = await rt.loadBookPlate(drawBoard, wantsDeepFoot(root))
+        const grainUrl = readDrawParams(root, dark, rt.leatherCoverForBook).grainUrl
+        const [plate] = await Promise.all([rt.loadBookPlate(drawBoard, wantsDeepFoot(root)), grainUrl ? rt.loadPaperTile(grainUrl) : null])
         if (cancelled || dockAnimatingRef.current) return
         loadedPlateRef.current = plate
         const check = isDesktopPlateEligible(book)
@@ -527,6 +637,8 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     }
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null
     if (ro) ro.observe(book)
+    // The paper stock's rules arrive after the first page (editions/later.ts): the plate is drawn again with the tile.
+    window.addEventListener('tinct:nr-paper-stock', schedule)
 
     return () => {
       cancelled = true
@@ -536,6 +648,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
       if (progressTimer !== null) window.clearTimeout(progressTimer)
       mo?.disconnect()
       ro?.disconnect()
+      window.removeEventListener('tinct:nr-paper-stock', schedule)
     }
   }, [progressStep, plateRoot])
 
@@ -555,11 +668,13 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     <div className="nr-block" />
     <div className={`nr-page is-left${left.blank ? ' is-blank' : ''}`} data-testid="nr-page-left">
       <div className="nr-page-shade" />
+      <canvas ref={ghostLeftRef} className="nr-ghost" aria-hidden="true" />
       {!left.blank && left.runningHead && <div className="nr-running-head" data-testid="nr-running-head-left">{left.runningHead}</div>}
       {!left.blank && left.folio && <div className="nr-folio" data-testid="nr-folio-left">{left.folio}</div>}
     </div>
     <div className={`nr-page is-right${right.blank ? ' is-blank' : ''}`} data-testid="nr-page-right">
       <div className="nr-page-shade" />
+      <canvas ref={ghostRightRef} className="nr-ghost" aria-hidden="true" />
       {!right.blank && right.runningHead && <div className="nr-running-head" data-testid="nr-running-head-right">{right.runningHead}</div>}
       {!right.blank && right.folio && <div className="nr-folio" data-testid="nr-folio-right">{right.folio}</div>}
     </div>

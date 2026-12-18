@@ -37,6 +37,10 @@ export interface DrawBookOptions {
   /** How far under the pages the board's foot reaches (CSS px) while the audio or Talk controls lie on it: the board is
    *  drawn deeper by that much (its sides run on down, its own foot and corners move down, plate leather between). */
   foot?: number
+  /** The theme's paper stock (owner feedback 18 Dec 2026): its tile, 512 CSS px wide, multiplied over the lifted paper
+   *  `lift` in place of the flat `paper`, each page's tile laid from that page's own top-left corner as the turning
+   *  leaf's CSS lays it (realism/styles.css). Absent in Dark and until the tile has loaded. */
+  grain?: { tile: CanvasImageSource; lift: string } | null
   dpr?: number
 }
 
@@ -190,6 +194,7 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
     shadowReach,
     room,
     foot = 0,
+    grain = null,
     dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
   } = opts
   if (pageBox.w <= 0 || pageBox.h <= 0) return
@@ -269,7 +274,7 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
     shapeOf = img
   }
 
-  const layer = (img: CanvasImageSource, fill: (x: CanvasRenderingContext2D) => string | CanvasGradient, blend: GlobalCompositeOperation) => {
+  const layer = (img: CanvasImageSource, fill: (x: CanvasRenderingContext2D) => string | CanvasGradient, blend: GlobalCompositeOperation, over?: (x: CanvasRenderingContext2D) => void) => {
     shapeFrom(img)
     onFresh(work, x => {
       setHighQualitySmoothing(x)
@@ -279,6 +284,7 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
       x.fillRect(0, 0, W, H)
       x.globalCompositeOperation = blend
       paint(x, img)
+      over?.(x)
       x.globalCompositeOperation = 'destination-in'
       setHighQualitySmoothing(x)
       x.drawImage(shape, 0, 0)
@@ -331,7 +337,40 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
     )
   }
   setHighQualitySmoothing(ctx)
-  ctx.drawImage(layer(pages, () => paper, 'multiply'), 0, 0)
+  // The paper stock: the tile multiplied over the whole paper, a page at a time, from the page's top-left corner.
+  const stock = grain ? (x: CanvasRenderingContext2D) => {
+    const tw = (grain.tile as HTMLImageElement).naturalWidth || (grain.tile as HTMLCanvasElement).width
+    const pattern = tw > 0 ? x.createPattern(grain.tile, 'repeat') : null
+    if (!pattern) return
+    const k = (PAPER_TILE_PX * dpr) / tw
+    const half = X(pageBox.x + pageBox.w / 2)
+    x.globalCompositeOperation = 'multiply'
+    x.fillStyle = pattern
+    for (const [x0, x1, ox] of [[0, half, X(pageBox.x)], [half, W, half]] as const) {
+      pattern.setTransform(new DOMMatrix().translate(ox, X(pageBox.y)).scale(k))
+      x.fillRect(x0, 0, x1 - x0, H)
+    }
+  } : undefined
+  ctx.drawImage(layer(pages, () => (grain ? grain.lift : paper), 'multiply', stock), 0, 0)
+}
+
+/** The paper tile's width on the page, CSS px (realism/styles.css: `512px 512px`). */
+export const PAPER_TILE_PX = 512
+
+const tiles = new Map<string, HTMLImageElement | Promise<HTMLImageElement | null> | null>()
+/** The paper tile at `url`, once it has loaded (null until then, and when it cannot be loaded). */
+export function paperTile(url: string): HTMLImageElement | null {
+  const got = tiles.get(url)
+  return got instanceof HTMLImageElement ? got : null
+}
+/** Loads the paper tile at `url` once; resolves when `paperTile(url)` has it (or null: it could not be loaded). */
+export function loadPaperTile(url: string): Promise<HTMLImageElement | null> {
+  const got = tiles.get(url)
+  if (got instanceof HTMLImageElement || got === null) return Promise.resolve(got ?? null)
+  if (got) return got
+  const loading = loadImage(url).then(img => { tiles.set(url, img); return img }, () => { tiles.set(url, null); return null })
+  tiles.set(url, loading)
+  return loading
 }
 
 /**

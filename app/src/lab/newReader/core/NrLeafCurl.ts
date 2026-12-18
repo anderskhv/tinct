@@ -61,7 +61,9 @@ function strips(width: number): Strip[] {
 const LIGHT = (() => { const x = -0.45, y = 0.35, z = 0.82; const n = Math.hypot(x, y, z); return { x: x / n, z: z / n } })()
 function shade(nx: number, nz: number) {
   const lit = (Math.max(0, LIGHT.x * nx + LIGHT.z * nz) + 0.12) / (LIGHT.z + 0.12)
-  return { dark: clamp((1 - lit) * 0.3, 0, 0.24), light: clamp((lit - 1) * 0.55, 0, 0.1) }
+  // The side turned from the lamp darkens by 13 % at most (it was 24 %: a leaf standing on edge read as a flat grey
+  // slab over the page, owner feedback 18 Dec 2026).
+  return { dark: clamp((1 - lit) * 0.17, 0, 0.13), light: clamp((lit - 1) * 0.55, 0, 0.1) }
 }
 
 /**

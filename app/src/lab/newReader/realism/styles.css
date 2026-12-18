@@ -58,22 +58,13 @@
   --nr-page-clip-left: polygon(0 0, 88% 0, 93% .3px, 96% .9px, 98% 1.7px, 99.3% 2.5px, 100% 3px, 100% 100%, 0 100%);
   --nr-page-clip-right: polygon(0 3px, .7% 2.5px, 2% 1.7px, 4% .9px, 7% .3px, 12% 0, 100% 0, 100% 100%, 0 100%);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="light"] {
+/* White (a stored Light is read as White: tokens.css). */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-theme="light"], [data-theme="white"]) {
   --nr-stack-edge: #ebe4d5;
   --nr-stack-edge-2: #d3c8b1;
   --nr-stack-edge-3: #ddd4c2;
   --nr-table-rgb: 60,45,20;
   --nr-table-k: .5;
-}
-[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="white"] {
-  --nr-stack-edge: #f1f1ee;
-  --nr-stack-edge-2: #d6d6d1;
-  --nr-stack-edge-3: #e3e3df;
-  --nr-fold-rgb: 0,0,0;
-  --nr-fold-k: .8;
-  --nr-fold-warm: rgba(0,0,0,0);
-  --nr-fold-lift: rgba(255,255,255,0);
-  --nr-table-k: .4;
 }
 /* E-ink: lines only, no dip. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-eink="true"] { --nr-page-clip-left: none; --nr-page-clip-right: none; }
@@ -314,20 +305,20 @@
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]) .nr-block::before {
   background-image:
-    linear-gradient(90deg, rgba(0,0,0,0) 40%, #1b1c1f),
+    linear-gradient(90deg, rgba(0,0,0,0) 40%, #1c1c1c),
     var(--nr-leaves-read, none),
     linear-gradient(90deg, rgba(0,0,0,.1), rgba(0,0,0,0) 70%),
-    linear-gradient(180deg, #1b1c1f, #121315);
+    linear-gradient(180deg, #1c1c1c, #131313);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]) .nr-block::after {
   background-image:
-    linear-gradient(270deg, rgba(0,0,0,0) 40%, #1b1c1f),
+    linear-gradient(270deg, rgba(0,0,0,0) 40%, #1c1c1c),
     var(--nr-leaves-to-come, none),
     linear-gradient(270deg, rgba(0,0,0,.16), rgba(0,0,0,0) 70%),
-    linear-gradient(180deg, #17181b, #121315);
+    linear-gradient(180deg, #181818, #131313);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]) .nr-book::before {
-  background-color: #121315;
+  background-color: #131313;
   background-image:
     var(--nr-leaves-tail, none),
     linear-gradient(0deg, rgba(0,0,0,.12), rgba(0,0,0,0) 6px),
@@ -338,7 +329,7 @@
   background:
     linear-gradient(270deg, rgba(0,0,0,.51) 0, rgba(0,0,0,.221) 2px, rgba(0,0,0,.085) 7px, rgba(0,0,0,0) 16px),
     linear-gradient(270deg, rgba(0,0,0,.17) 0, rgba(0,0,0,.119) 12px, rgba(0,0,0,.06) 26px, rgba(0,0,0,.02) 40px, rgba(0,0,0,.007) 52px, rgba(0,0,0,0) 70px),
-    linear-gradient(90deg, rgba(255,236,210,.018), rgba(255,255,255,0) 70px),
+    linear-gradient(90deg, rgba(239,239,239,.018), rgba(255,255,255,0) 70px),
     linear-gradient(90deg, rgba(0,0,0,.102) 0, rgba(0,0,0,.034) 6px, rgba(0,0,0,0) 22px),
     linear-gradient(180deg, rgba(0,0,0,.051) 0, rgba(0,0,0,0) 14px),
     linear-gradient(0deg, rgba(0,0,0,.068) 0, rgba(0,0,0,0) 18px);
@@ -349,7 +340,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]) .nr-page.is-right .nr-page-shade {
   background:
     linear-gradient(90deg, rgba(0,0,0,.714) 0, rgba(0,0,0,.306) 2px, rgba(0,0,0,.085) 6px, rgba(0,0,0,0) 10px),
-    linear-gradient(90deg, rgba(255,255,255,0) 6px, rgba(255,236,210,.018) 14px, rgba(255,255,255,0) 40px),
+    linear-gradient(90deg, rgba(255,255,255,0) 6px, rgba(239,239,239,.018) 14px, rgba(255,255,255,0) 40px),
     linear-gradient(90deg, rgba(0,0,0,.102) 0, rgba(0,0,0,.051) 10px, rgba(0,0,0,.014) 40px, rgba(0,0,0,0) 56px),
     linear-gradient(270deg, rgba(0,0,0,.136) 0, rgba(0,0,0,.043) 6px, rgba(0,0,0,0) 24px),
     linear-gradient(180deg, rgba(0,0,0,.051) 0, rgba(0,0,0,0) 14px),
@@ -438,7 +429,7 @@
    board-shade.webp, nine-sliced with dynamic realistic reading-progress stack scaling) onto `.nr-book-plate` once
    `.lab[data-nr-settled="true"]` is set. Colour comes from `--nr-paper` and `--nr-cloth-top/-bottom`; Dark skips the
    board layer (owner ruling 14 Dec 2026: boardless Dark). The margin reader and the turning leaf (`.nr-leaf .nr-page`)
-   keep the grain tiles (`leather-grain.webp`, `paper-grain.webp`). Handhelds and e-ink stay pixel-identical. */
+   keep the grain tiles (`leather-grain.webp`, the theme's `paper-grain-*.webp`). */
 [data-new-reader="1"] .nr-book-plate {
   display: none;
   position: absolute;
@@ -471,32 +462,20 @@
   pointer-events: none;
   will-change: transform;
 }
+/* The paper stock (the theme's tile over its lifted paper) arrives with realism/paper.lazy.css once the first page has
+   settled; until then the lift is the paper itself and there is no tile. */
 [data-new-reader="1"] .lab[data-new-reader="1"] {
-  --nr-paper-lift: #f1ece0;
-}
-[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="light"] {
-  --nr-paper-lift: #faf7f0;
+  --nr-paper-lift: var(--nr-paper);
 }
 @media (hover: hover) and (pointer: fine) {
   /* Desktop spread/Compare use the photographic book-plate canvas instead of board-cloth.webp. */
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-theme="dark"]):not([data-eink="true"]) {
     --nr-board-photo: none;
   }
-  /* Margin reader sheets keep the leather & paper grain tiles after settle (Book, Light, White). */
+  /* Margin reader sheets keep the leather grain tile after settle (White and Paper). */
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"][data-nr-layout="margin"]:not([data-theme="dark"]):not([data-eink="true"]) {
     --nr-leather: url('./leather-grain.webp');
-    --nr-paper-grain: url('./paper-grain.webp');
   }
-  /* Turning leaf on spread/Compare keeps paper-grain.webp (fetched only when a leaf turns, never at idle). */
-  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-theme="dark"]):not([data-eink="true"]) .nr-leaf .nr-page {
-    background: url('./paper-grain.webp') 0 0 / 512px 512px, var(--nr-paper-lift);
-    background-blend-mode: multiply;
-  }
-  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:is([data-nr-layout="spread"], [data-nr-layout="compare"])[data-theme="white"]:not([data-eink="true"]) .nr-leaf .nr-page {
-    background: linear-gradient(rgba(255,255,255,.8), rgba(255,255,255,.8)), url('./paper-grain.webp') 0 0 / 512px 512px, var(--nr-paper);
-    background-blend-mode: normal, multiply;
-  }
-
   /* Once the photographic plate canvas has drawn on desktop spread/Compare (including Dark boardless),
      it replaces the CSS board, stacks, tail, page shades, and table shadow (.nr-book::after — the plate draws
      its own outline shadow) while keeping .nr-cloth's layout box and DOM text untouched.

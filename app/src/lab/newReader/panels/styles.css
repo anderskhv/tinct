@@ -367,17 +367,17 @@
 [data-new-reader="1"] :is(.nr-s-mini.is-two-page, .nr-s-mini.is-compare) > b:nth-child(2) { left: 23px; width: 17px; }
 [data-new-reader="1"] .nr-s-mini.is-compare > b:nth-child(2) { opacity: .55; }
 [data-new-reader="1"] :is(.nr-s-mini.is-two-page, .nr-s-mini.is-compare) > u { display: none; }
-[data-new-reader="1"] .nr-s-themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 4px; }
-[data-new-reader="1"] .nr-s-themes:has(.is-eink) { grid-template-columns: repeat(5, 1fr); }
+/* White, Paper and Dark (owner feedback 18 Dec 2026), and E-ink where the device offers it. */
+[data-new-reader="1"] .nr-s-themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
+[data-new-reader="1"] .nr-s-themes:has(.is-eink) { grid-template-columns: repeat(4, 1fr); }
 [data-new-reader="1"] .nr-s-theme { display: grid; gap: 6px; justify-items: center; font: 12.5px var(--nr-font-ui); color: var(--nr-meta); }
 [data-new-reader="1"] .nr-s-theme > i {
   display: grid; place-items: center; width: 100%; height: 58px; border-radius: 10px;
   font: normal 400 19px var(--nr-font-book); box-shadow: inset 0 0 0 1px rgba(32,26,19,.16);
 }
-[data-new-reader="1"] .nr-s-theme.is-book > i { background: #ede8dc; color: #1a1712; }
-[data-new-reader="1"] .nr-s-theme.is-light > i { background: #f6f3ec; color: #14110d; }
-[data-new-reader="1"] .nr-s-theme.is-white > i { background: #ffffff; color: #1a1a1a; }
-[data-new-reader="1"] .nr-s-theme.is-dark > i { background: #2a2b2c; color: #c9c6c0; }
+[data-new-reader="1"] .nr-s-theme.is-book > i { background: #ece7d8; color: #1a1712; }
+[data-new-reader="1"] .nr-s-theme.is-white > i { background: #f1eee7; color: #14110d; }
+[data-new-reader="1"] .nr-s-theme.is-dark > i { background: #2a2a2a; color: #c6c6c6; }
 [data-new-reader="1"] .nr-s-theme.is-eink > i { background: #ffffff; color: #000000; }
 [data-new-reader="1"] .nr-s-theme.is-on { color: var(--nr-ink); }
 [data-new-reader="1"] .nr-s-theme.is-on > i { box-shadow: inset 0 0 0 1px rgba(32,26,19,.16), 0 0 0 2px var(--nr-paper), 0 0 0 3.5px var(--nr-ink); }
@@ -418,7 +418,7 @@
 
 /* Every theme's desktop panel casts --nr-bar-shadow (owner ruling 9 Dec 2026 (owner round 1)); the dark value of Q-S2-17 is retired. */
 
-/* Dark: Aa, Advanced and Font leave the page undimmed (rule 9.3), and --nr-bar (#222327) is lighter than the page (#1e1f22),
+/* Dark: Aa, Advanced and Font leave the page undimmed (rule 9.3), and --nr-bar (#232323) is lighter than the page (#1f1f1f),
    so the panel barely separated from the book, as the docked chat did. While one of the three is open on a desktop layout,
    bar, panel and joins take --nr-bar-docked, darker than the page, so the page stays the lightest surface and bar and panel
    stay one colour (owner ruling, Anders, 11 Dec 2026: "go"; rule 9.2c). The panels draw no exit animation, so there is no

@@ -216,21 +216,27 @@ export const OPENING_ROOM: Record<OpeningTheme, { room: string; lamp: string | n
     // The theme's light room (owner ruling 11 Dec 2026; it was a dark room).
     room: '#e4ddcd',
     lamp: 'radial-gradient(60% 70% at 18% 30%, rgba(255,220,160,.1), rgba(255,220,160,0) 70%)',
-    paper: '#ede8dc',
+    paper: '#ece7d8',
     margin: '#e4ddcd',
   },
   light: {
     room: '#d6cfbf',
     lamp: 'radial-gradient(60% 70% at 18% 30%, rgba(255,236,200,.18), rgba(0,0,0,0) 70%)',
-    paper: '#f6f3ec',
+    paper: '#f1eee7',
     margin: '#d6cfbf',
   },
-  white: { room: '#e9e9e6', lamp: null, paper: '#ffffff', margin: '#e9e9e6' },
+  // White is Light's room (owner feedback 18 Dec 2026: the themes are White, Paper and Dark; tokens.css).
+  white: {
+    room: '#d6cfbf',
+    lamp: 'radial-gradient(60% 70% at 18% 30%, rgba(255,236,200,.18), rgba(0,0,0,0) 70%)',
+    paper: '#f1eee7',
+    margin: '#d6cfbf',
+  },
   dark: {
-    room: 'radial-gradient(90% 80% at 46% 44%, #1a1b1e, #111214 70%, #0d0e10)',
+    room: 'radial-gradient(90% 80% at 46% 44%, #1b1b1b, #121212 70%, #0e0e0e)',
     lamp: 'radial-gradient(60% 70% at 18% 30%, rgba(235,235,235,.02), rgba(0,0,0,0) 70%)',
-    paper: '#1e1f22',
-    margin: '#151618',
+    paper: '#1f1f1f',
+    margin: '#161616',
   },
 }
 

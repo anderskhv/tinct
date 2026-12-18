@@ -5,5 +5,6 @@
  * first bundle. Until it arrives the book draws exactly as before (no plate, no flash); the geometry the tabs need is
  * already in `plateGeometry.ts`.
  */
-export { computeShadowReach, drawBookPlate, keepPlatePicture, loadBookPlate, restorePlatePicture } from './bookPlate'
+export { computeShadowReach, drawBookPlate, keepPlatePicture, loadBookPlate, loadPaperTile, paperTile, restorePlatePicture } from './bookPlate'
 export { leatherCoverForBook } from './covers'
+export { clearPrint, drawTextPrint, drawTitlePrint, pageWords, rememberTitlePage, reversePages } from './showThrough'
