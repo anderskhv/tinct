@@ -648,8 +648,9 @@ try {
 
   // H1: the voice inside and outside a saved highlight (owner ruling 9 Dec 2026, owner round 1, items 12 and 13).
   // Paragraphs 0–2 hold one sage highlight; the voice starts inside it (the saved place, 0:40), then runs past it.
-  const IN_HIGHLIGHT = { light: 'rgba(70, 55, 25, 0.24)', dark: 'rgba(207, 202, 192, 0.12)' }
-  const M21_WASH = { light: 'rgba(204, 160, 80, 0.27)', dark: 'rgba(207, 202, 192, 0.14)' }
+  // Dark is neutral grey since 18 Dec 2026 (fb18-paper: White/Paper/Dark), so its washes are #cacaca, no longer warm.
+  const IN_HIGHLIGHT = { light: 'rgba(70, 55, 25, 0.24)', dark: 'rgba(202, 202, 202, 0.12)' }
+  const M21_WASH = { light: 'rgba(204, 160, 80, 0.27)', dark: 'rgba(202, 202, 202, 0.14)' }
   for (const theme of ['light', 'dark']) {
     const marked = await newContext(browser, `desktop-highlight-${theme}`, { viewport: { width: 1440, height: 900 } }, 0,
       { theme, highlights: [{ paragraphIndex: 0, fromWord: 0, endParagraphIndex: 2, toWord: 100000, color: 'sage' }] })

@@ -257,8 +257,8 @@ for (const [width, height] of [[844, 390], [659, 393]]) {
   check('E6 a trackpad\'s jitter while reading does not flicker the bar', noisy === 0 && await state() === 'true', `${noisy} changes, state ${await state()}${noisy ? ' ' + JSON.stringify((await page.evaluate(() => window.__flipLog)).slice(base)) : ''}`)
   for (let i = 0; i < 10; i++) { await page.mouse.wheel(0, -12); await page.waitForTimeout(40) }
   await page.waitForTimeout(700)
-  // D5 (Anders, 17 Dec 2026): mid-book an upward scroll leaves the bar away; near the top it brings the bar back.
-  check('E6 mid-book a clear upward scroll leaves the bar away', await state() === 'true', String(await state()))
+  // Scroll mode, owner feedback 18 Dec 2026 (fb18-scroll; replaces D5 of 17 Dec): an upward scroll anywhere brings the bar back.
+  check('E6 mid-book a clear upward scroll brings the bar back', await state() === 'false', String(await state()))
   await page.evaluate(() => { document.querySelector('[data-testid="continuous-reader"]').scrollTo(0, 400) })
   await page.waitForTimeout(1200)
   for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, -40); await page.waitForTimeout(40) }
