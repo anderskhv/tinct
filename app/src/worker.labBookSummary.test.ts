@@ -29,6 +29,7 @@ import { handleLabChapterNotes, parseChapterNotesRequest } from './worker/routes
 import { resetPremadeSummariesMemo } from './worker/lib/premadeSummaries'
 import { premadeBookSummary, type PremadeSummariesFile } from './premadeSummaries'
 import { getBook } from './data/bookRegistry'
+import { chapterNotesPlainText, chapterNotesText } from './lab/labChapterNotes'
 import type { SharedCardStore } from './worker/lib/sharedAiCards'
 import type { RecapCache } from './worker/routes/labRecap'
 
@@ -150,9 +151,10 @@ describe('what the model is given', () => {
     expect(made.content).toContain('[The opening, Chapter 1]\nChapter 1\nLONG-1-OPENS')
     expect(made.content).toContain('[The close, Chapter 135]')
     expect(made.content).toMatch(/c135p149 the sea runs high and the men keep watch aloft\.\n\nWrite the summary as JSON\.$/)
-    const passages = made.content.split(/\n\n(?=\[)/).slice(1)
+    const passages = made.content.replace(/\n\nWrite the summary as JSON\.$/, '').split(/\n\n(?=\[)/).slice(1)
     const sizes = passages.map(passage => passage.length)
-    expect(Math.max(...sizes)).toBe(sizes[sizes.length - 1] - '\n\nWrite the summary as JSON.'.length > sizes[0] ? sizes[sizes.length - 1] : -1)
+    expect(sizes[sizes.length - 1]).toBe(Math.max(...sizes))
+    expect(sizes[0]).toBeGreaterThan(sizes[1])
     // Spread through the whole book: each quarter of it is sampled, in order.
     const chaptersSeen = passages.map(passage => Number(/c(\d+)p\d+/.exec(passage)?.[1] ?? /LONG-(\d+)/.exec(passage)?.[1]))
     expect(chaptersSeen).toEqual([...chaptersSeen].sort((a, b) => a - b))
@@ -231,6 +233,14 @@ describe('the prompt and the parser', () => {
     const long = parseBookSummary(JSON.stringify({ paragraphs: [`${'The ship sails on through the night. '.repeat(40)}`, P2] }), 'M')!
     expect(long[0].text.length).toBeLessThanOrEqual(700)
     expect(long[0].text.endsWith('night.')).toBe(true)
+  })
+
+  it('kept, copied or carried into Chat, the summary is its paragraphs: the book\'s name is not repeated before each', () => {
+    const beats = parseBookSummary(summaryJson, 'Moby Dick')!
+    expect(chapterNotesText('Summary · Moby Dick', beats)).toBe(`Summary · Moby Dick\n${P1}\n${P2}\n${P3}`)
+    expect(chapterNotesPlainText('Summary · Moby Dick', beats)).toBe(`Summary · Moby Dick\n\n${P1}\n\n${P2}\n\n${P3}`)
+    // A chapter card's beats keep their titles.
+    expect(chapterNotesText('Recap · Chapter 1', [{ title: 'Loomings', text: 'Ishmael goes to sea.' }, { title: 'The Inn', text: 'He meets Queequeg.' }])).toBe('Recap · Chapter 1\nLoomings: Ishmael goes to sea.\nThe Inn: He meets Queequeg.')
   })
 
   it('refuses what is not a summary', () => {
