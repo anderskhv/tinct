@@ -10,14 +10,16 @@
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] [data-testid="nr-text"] { font-size: calc(var(--nr-text-sideways-size) * var(--nr-scale)); }
 
 /* ── The Bible (measurements.md "Bible: verse and poetry setting"; NEW-BEHAVIOUR.md N-57) ───────────────────────── */
-/* Verse numbers: small raised figures in the line, UI face 600, the accent. */
+/* Verse numbers: small raised figures in the line, UI face 600, in the text's own ink in every theme (owner feedback
+   18 Dec 2026: "lets have black verse numbers not blue in our texts"; they were the accent). Inherited from the
+   number's word, so it follows the text wherever the text's ink changes (Dark, a word over a stroke, e-ink). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-verse-mark {
   font-family: var(--nr-font-ui);
   font-weight: 600;
   font-size: .58em;
   line-height: 0;
   vertical-align: .62em;
-  color: var(--nr-accent);
+  color: inherit;
   letter-spacing: 0;
 }
 /* Verse 1 is not printed: the initial opens the chapter. */

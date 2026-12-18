@@ -61,9 +61,10 @@ let strokeId = 0
 
 /**
  * One stroke, drawn at true size w × h: the handoff's `stroke()`. `first` is the highlight's first fragment (the tip
- * lands there), `last` its last (the tip lifts there). The SVG is (w + 16) × (h + 4), origin at (−8, −2).
+ * lands there), `last` its last (the tip lifts there). The SVG is (w + 16) × (h + 4), origin at (−8, −2). Without
+ * `hug` (the reader with the new reader's switch off) every value is as before.
  */
-export function careStroke(w: number, h: number, ink: CareInk, seed: number, first: boolean, last: boolean): string {
+export function careStroke(w: number, h: number, ink: CareInk, seed: number, first: boolean, last: boolean, hug = false): string {
   const r = careRnd(seed), j = (n: number) => (r() - 0.5) * n, id = 'tch' + (strokeId++)
   // The ends (Anders, 1 Dec 2026; the handoff cut both ends straight at one slant, min(0.26 h, 8)). Each end leans its
   // own way and by its own amount: back, upright or forward (from −0.12 h to +0.2 h), never more than 15% of the
@@ -73,7 +74,12 @@ export function careStroke(w: number, h: number, ink: CareInk, seed: number, fir
   const lean = () => { const v = h * (-0.12 + ra() * 0.32), cap = Math.min(8, w * 0.15); return Math.max(-cap, Math.min(cap, v)) / 2 }
   const hsL = lean(), hsR = lean(), bowL = h * (0.04 + ra() * 0.1), bowR = h * (0.04 + ra() * 0.1)
   const top = 1.2 + j(0.5), bot = h - 1.2 + j(0.5), drift = j(1.2)
-  const x0 = first ? -1.5 + j(1) : -3, x1 = w + (last ? 1.5 + j(1.5) : 3)
+  let x0 = first ? -1.5 + j(1) : -3, x1 = w + (last ? 1.5 + j(1.5) : 3)
+  // `hug` (the new reader; owner feedback 18 Dec 2026, "lets do the drawn highlighter"): the same leaning, bowed ends,
+  // each drawn inside the fragment, its furthest point at the fragment's own edge, so the tip lands on the first letter
+  // and lifts on the last and nothing shows past the words (the ruling of 16 Dec 2026 stands). `e` is how far an end
+  // reaches past x0 or x1: the bowed curve's furthest point, or the leaning corner where the lean is the greater.
+  if (hug) { const e = (b: number, s: number) => Math.min(s * s < b * b ? b / 2 + s * s / 2 / b : Math.abs(s), w * 0.2); x0 = e(bowL, hsL); x1 = w - e(bowR, hsR) }
   const yT = (t: number) => top + drift * t + Math.sin(t * Math.PI * (1 + r())) * 0.25, yB = (t: number) => bot + drift * t + Math.sin(t * Math.PI * (1 + r())) * 0.25
   const d = `M${x0 + hsL},${yT(0)} C${w * 0.3},${yT(0.3)} ${w * 0.7},${yT(0.7)} ${x1 + hsR},${yT(1)} Q${x1 + bowR},${(yT(1) + yB(1)) / 2} ${x1 - hsR},${yB(1)} C${w * 0.7},${yB(0.7)} ${w * 0.3},${yB(0.3)} ${x0 - hsL},${yB(0)} Q${x0 - bowL},${(yT(0) + yB(0)) / 2} ${x0 + hsL},${yT(0)} Z`
   const a = ink.a, c = `rgb(${ink.rgb})`

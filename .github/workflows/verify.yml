@@ -893,6 +893,14 @@ jobs:
         env:
           TINCT_WEBKIT: '1'
         run: node scripts/check-new-reader-highlight-inks.mjs
+      # Owner feedback 18 Dec 2026 ("the highlighting in the new design feels more artificial than the one in the old
+      # design… the new one gets verse numbers right when it highlights tho, dont wanna lose that"; "lets have black
+      # verse numbers not blue in our texts"): the stroke's ends are the drawn ones, inside the words (nothing past
+      # them, the 16 Dec ruling), the same after a reload, a page turn and a resize; a verse number in a highlight
+      # has no box and one stroke runs through it; verse numbers are the text's ink in every theme; e-ink stays flat.
+      - name: The highlighter is the drawn one, and verse numbers keep their handling and take the text's ink
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-new-reader-drawn-highlighter.mjs
       # Owner ruling, Anders, 11 Dec 2026, on Notes from Underground ("Notes from Underground · Part…"): "more 'Notes
       # From...' and then more space for chapter". At 390, 360, 340 and 308 px, lit and quiet, the chapter reads whole and the title
       # gives way, nothing overlaps and nothing moves between lit and quiet (DESIGN-RULES.md 7.1).

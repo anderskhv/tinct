@@ -31,6 +31,37 @@ describe('careful-hand strokes', () => {
     }
   })
 
+  it('hug (the new reader): the same drawn ends, wholly inside the fragment, reaching its edges; without it nothing changes', () => {
+    // The outline's reach in x: its two bowed ends (quadratic curves) sampled; the long edges run between their ends.
+    const reach = (svg: string) => {
+      const d = /<path d="([^"]+)"/.exec(svg)![1]
+      const m = /^M([-\d.e]+),\S+ C\S+ \S+ ([-\d.e]+),\S+ Q([-\d.e]+),\S+ ([-\d.e]+),\S+ C\S+ \S+ ([-\d.e]+),\S+ Q([-\d.e]+),/.exec(d)!.slice(1).map(Number)
+      const curve = (a: number, c: number, b: number) => Array.from({ length: 101 }, (_, i) => { const t = i / 100; return a * (1 - t) ** 2 + 2 * c * t * (1 - t) + b * t * t })
+      return { left: Math.min(...curve(m[4], m[5], m[0])), right: Math.max(...curve(m[1], m[2], m[3])) }
+    }
+    for (const w of [6, 30, 300]) for (let i = 0; i < 40; i++) {
+      const seed = careSeed('hug-' + i, i % 3), first = i % 2 === 0, last = i % 3 === 0
+      const hugged = careStroke(w, 22, CARE_INKS.sage, seed, first, last, true)
+      // Nothing is drawn past the words, and each end's furthest point is at the fragment's own edge. (A fragment a few
+      // pixels wide keeps a body: its ends are drawn within a fifth of it and the layer's cut does the rest.)
+      if (w >= 30) {
+        const { left, right } = reach(hugged)
+        expect(left).toBeGreaterThanOrEqual(-1e-9); expect(left).toBeLessThan(0.01)
+        expect(right).toBeLessThanOrEqual(w + 1e-9); expect(right).toBeGreaterThan(w - 0.01)
+      }
+      // The same stroke every time (a reload, a page turn, a resize back to the same width).
+      expect(strip(careStroke(w, 22, CARE_INKS.sage, seed, first, last, true))).toBe(strip(hugged))
+      // The switch-off reader's stroke is the one it has always drawn.
+      expect(strip(careStroke(w, 22, CARE_INKS.sage, seed, first, last, false))).toBe(strip(careStroke(w, 22, CARE_INKS.sage, seed, first, last)))
+      expect(strip(hugged)).not.toBe(strip(careStroke(w, 22, CARE_INKS.sage, seed, first, last)))
+    }
+    // The ends are drawn, not cut: each leans its own way, some forward, some back, and the two differ.
+    const drawn = Array.from({ length: 60 }, (_, i) => ends(careStroke(300, 22, CARE_INKS.sky, careSeed('hug-' + i, 0), true, true, true)))
+    expect(drawn.some(({ start }) => lean(start) > 0.5)).toBe(true)
+    expect(drawn.some(({ start }) => lean(start) < -0.5)).toBe(true)
+    expect(drawn.some(({ start, end }) => Math.abs(lean(start) - lean(end)) > 1)).toBe(true)
+  })
+
   it('uses the ink it is given, with unique ids per stroke', () => {
     const one = careStroke(100, 22, CARE_INKS_NIGHT.sage, 7, true, false), two = careStroke(100, 22, CARE_INKS_NIGHT.sage, 7, true, false)
     expect(one).toContain('stop-color="rgb(90,235,70)"')
