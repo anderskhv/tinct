@@ -619,3 +619,19 @@
 }
 [data-new-reader="1"] .tcards.tcards .tc-card { --tc-radius: var(--nr-r-sheet-tool); box-shadow: var(--nr-sh-sheet); }
 [data-new-reader="1"] .tcards.tcards .tc-scrim { background: var(--nr-scrim-sheet); }
+
+/* ── The margin reader's bar while a menu hangs from it (owner feedback 18 Dec 2026, on Scroll with the t menu and with
+   Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the
+   icons"; and of the curved join at the panel's corner: "you also see some weirdness here … in all themes"). This
+   replaces rule 9.2c on the margin reader: the bar stays the desk it sits on, under the same scrim as the desk when the
+   menu has one (the scrim runs to the top of the window, behind the bar; clicks on the bar are still the bar's); its
+   words and icons keep their own ink at full strength; and the panel hangs as a sheet of its own, with no join filling
+   the corner beside it in the bar's colour. The spread and Compare keep rule 9.2c. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-scrim:is(.is-desktop, .is-edition) { top: 0; }
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"][data-nr-layout="margin"] .nr-header.is-desktop.is-desktop { background: none; box-shadow: none; color: var(--nr-chrome-paper); }
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"][data-nr-layout="margin"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > :where(.nr-free-switch, .nr-header-edition, .nr-header-play, .nr-header-aa, .nr-header-t)):not([aria-expanded="true"]) { color: var(--nr-chrome-paper); opacity: 1; }
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"][data-nr-layout="margin"] .nr-header.is-desktop .nr-header-line { opacity: 1; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-panel-join { display: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-panel.is-desktop { border-top-width: 1px; border-radius: var(--nr-r-panel); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-panel.is-desktop.is-flush-right { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-panel.is-desktop.is-flush-left { border-top-left-radius: 0; border-bottom-left-radius: 0; }

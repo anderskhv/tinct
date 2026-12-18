@@ -4,11 +4,19 @@
  * against the approved reference (delight/delight.js, served from the repository), on the manual clock
  * (`?animClock=manual`, `window.__tinctAnim.frame(name, t)`), 1440 × 900 at dpr 1:
  *
- *   G1  the rollers: the top roller 30 px tall at y 58, 16 px wider than the sheet each side; the lower roller's top
- *       56 px under the chapter's end, moving with the text; both rollers' grain moves with scrollTop.
- *   G2  the top roller stays where it is while reading; the bar arrives quiet ("← Title · Chapter" at .5, the rest away).
+ *   G1  the rollers: at the book's start the top roller 30 px tall at y 58, 16 px wider than the sheet each side, the
+ *       sheet starting at its axis; the lower roller's top 56 px under the book's end, moving with the text; the
+ *       rollers' grain moves with scrollTop.
+ *   G2  the top roller goes up with the paper, 1 px for 1 px, and is off the screen in the middle of the book, where the
+ *       paper runs to the top of the reader's window; it is back at the top of the book (owner feedback 18 Dec 2026).
+ *       The bar arrives quiet ("← Title · Chapter" at .5, the rest away).
  *   B1  the bar (S.scrollread; one-shot E6): a downward scroll takes it away (fading and rising), a trackpad's jitter
- *       never flickers it, an upward scroll brings it back in full, the pointer at the top edge too.
+ *       never flickers it, an upward scroll anywhere in the book brings it back in full, a press at the top of the
+ *       window and the pointer at the top edge too; no line of text moves when it comes or goes (owner feedback 18 Dec).
+ *   D   Dark: the rollers and their finials are dark and all but grey (owner feedback 18 Dec 2026).
+ *   M   a menu open from the bar (t, Appearance), in every theme, at the top of the book and in its middle: the bar is the
+ *       desk's colour (the same pixel as the desk under the same scrim), its words and icons at 4.5:1 or more, and no
+ *       shape beside the panel's top corner (owner feedback 18 Dec 2026).
  *   T1  timing, reading (S.scrollread): the scroll offset, the bar's and the controls' opacity and its rise at 24
  *       timestamps equal the reference's (1e-3; the reference rounds to 3 places).
  *   T2  timing, the chapter's end (S.scrollend): the scroll's distance from its end equals the reference's (0.5 px).
@@ -56,9 +64,11 @@ const REF = `http://127.0.0.1:${ref.address().port}`
 
 const browser = await chromium.launch({ args: GL })
 
-async function appPage(query) {
+async function appPage(query, theme = 'light') {
+  const prefs = typeof theme === 'string' ? { theme, darkMode: theme === 'dark' } : theme
   const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: W, height: H }, deviceScaleFactor: 1 })
   await context.route('**/api/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }))
+  if (theme !== 'light') await context.addInitScript(p => { try { localStorage.setItem('tinct-lab-prefs', JSON.stringify(p)) } catch { /* optional */ } }, prefs)
   const page = await context.newPage()
   page.on('pageerror', e => console.log('  page error:', e.message))
   await page.goto(`${BASE}/reader?newReader=1&sharedReader=1&layout=desktop&view=margin&edition=original-en&${query}`)
@@ -89,8 +99,18 @@ async function refPage(study, variant, theme = '') {
     const op = (s) => Number(getComputedStyle(header.querySelector(s)).opacity)
     return { paper, top, end, lower, quiet: header.getAttribute('data-quiet'), title: op('.nr-header-title'), icons: op('.nr-header-icons') }
   })
-  check('G1 the top roller: y 58, 30 px tall, 16 px wider than the sheet each side',
-    !!g.top && !!g.paper && Math.abs(g.top.y - 58) < .5 && Math.abs(g.top.h - 30) < .5 && Math.abs(g.top.x - (g.paper.x - 16)) < .5 && Math.abs(g.top.w - (g.paper.w + 32)) < .5, JSON.stringify({ top: g.top, paper: g.paper }))
+  // Owner feedback 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper
+  // take the full width of the page until you get to the bottom scroller at the end of the book".
+  const mid = await page.evaluate(() => {
+    const top = document.querySelector('.nr-scroll-layer > .nr-roller.is-top').getBoundingClientRect()
+    const curl = document.querySelector('.nr-scroll-layer > .nr-scroll-curl.is-top').getBoundingClientRect()
+    const wrap = document.querySelector('.lab-page-wrap[data-nr-surface]'), w = wrap.getBoundingClientRect()
+    const paper = document.querySelector('.continuous-reader-paper').getBoundingClientRect()
+    const at = document.elementFromPoint(paper.x + paper.width / 2, w.top + 2)
+    return { rollerBottom: top.bottom + 12, curlBottom: curl.bottom, mask: getComputedStyle(wrap).maskImage || getComputedStyle(wrap).webkitMaskImage, paperAtTop: !!at?.closest('.book-scroll-chapter, .continuous-reader-window'), wrapTop: w.top }
+  })
+  check('G2 in the middle of the book there is no top roller on the screen, and the paper runs to the top of the window with no fade',
+    mid.rollerBottom < 0 && mid.curlBottom < 0 && (mid.mask === 'none' || mid.mask === '') && mid.paperAtTop, JSON.stringify(mid))
   // D5 (Anders, 17 Dec 2026): the lower roller belongs to the very end of the book, not to each chapter's end.
   check('G1 a chapter in the middle of the book has no lower roller', !g.lower, JSON.stringify({ lower: g.lower }))
   check('G2 the bar arrives quiet: "← Title · Chapter" at .5, the rest away', g.quiet === 'true' && Math.abs(g.title - .5) < .01 && g.icons === 0, JSON.stringify({ quiet: g.quiet, title: g.title, icons: g.icons }))
@@ -103,10 +123,125 @@ async function refPage(study, variant, theme = '') {
     return { st: sc.scrollTop, top: document.querySelector('.nr-scroll-layer > .nr-roller.is-top').getBoundingClientRect().y,
       grains: [...document.querySelectorAll('.nr-roller:not(.is-unroll) > .grain')].map(g => parseFloat(g.style.backgroundPositionY)) }
   })
-  check('G2 the top roller stays where it is while reading', Math.abs(s.top - 58) < .5, String(s.top))
+  check('G2 the top roller stays away while reading on', s.top + 42 < 0, String(s.top))
   check('G1 both rollers\' grain moves with scrollTop', s.grains.length >= 1 && s.grains.every(v => Math.abs(v + s.st) < .5), JSON.stringify({ st: s.st, grains: s.grains }))
   await page.screenshot({ path: path.join(OUT, 'g-reading.png') })
   await context.close()
+}
+// G1, G2 at the book's start: the top roller at y 58 with the sheet from its axis; it goes up with the paper and comes back.
+for (const query of ['book=romeo-and-juliet&chapter=1', 'book=romeo-and-juliet&chapter=1&bookScroll=0']) {
+  const tag = query.includes('bookScroll=0') ? ' (one chapter at a time)' : ''
+  const { context, page } = await appPage(query)
+  const read = () => page.evaluate(() => {
+    const box = (e) => { const b = e?.getBoundingClientRect(); return b ? { x: b.x, y: b.y, w: b.width, h: b.height } : null }
+    const sc = document.querySelector('[data-testid="continuous-reader"]')
+    const first = document.querySelector('[data-nr-scroll-start]')
+    const word = document.querySelector('.continuous-reader-paper .lab-passage') || document.querySelector('.continuous-reader-paper p')
+    return { st: sc.scrollTop, top: box(document.querySelector('.nr-scroll-layer > .nr-roller.is-top')), curl: box(document.querySelector('.nr-scroll-layer > .nr-scroll-curl.is-top')), paper: box(document.querySelector('.continuous-reader-paper')),
+      starts: document.querySelectorAll('[data-nr-scroll-start]').length, axis: parseFloat(document.querySelector('.lab').style.getPropertyValue('--nr-scroll-axis')), wrapTop: document.querySelector('.lab-page-wrap[data-nr-surface]').getBoundingClientRect().top,
+      sheetTop: first ? (first.matches('.book-scroll-chapter') ? first.getBoundingClientRect().top + parseFloat(getComputedStyle(first, '::after').top) : first.getBoundingClientRect().top + parseFloat(getComputedStyle(first).boxShadow.match(/(-?[\d.]+)px (-?[\d.]+)px/)?.[2] ?? 'NaN')) : null,
+      word: word?.getBoundingClientRect().top ?? null }
+  })
+  const g = await read()
+  check(`G1 the top roller at the book's start${tag}: y 58, 30 px tall, 16 px wider than the sheet each side`,
+    !!g.top && !!g.paper && Math.abs(g.top.y - 58) < .5 && Math.abs(g.top.h - 30) < .5 && Math.abs(g.top.x - (g.paper.x - 16)) < .5 && Math.abs(g.top.w - (g.paper.w + 32)) < .5, JSON.stringify({ top: g.top, paper: g.paper }))
+  check(`G1 the book's first sheet starts at the top roller's axis${tag}`, g.starts === 1 && Math.abs(g.sheetTop - 73) < .6 && Math.abs(g.axis - (73 - g.wrapTop)) < .6, JSON.stringify({ starts: g.starts, sheetTop: g.sheetTop, axis: g.axis }))
+  await page.mouse.move(720, 500)
+  await page.mouse.wheel(0, 20); await page.waitForTimeout(40); await page.mouse.wheel(0, 20)
+  await page.waitForTimeout(700)
+  const a = await read()
+  check(`G2 the top roller and its shade go up with the paper, 1 px for 1 px${tag}`, a.st > 20 && a.st < 160 && Math.abs(a.top.y - (58 - a.st)) < .6 && Math.abs(a.curl.y - (73 - a.st)) < .6 && Math.abs((a.word - g.word) + a.st) < .6, JSON.stringify({ st: a.st, top: a.top.y, curl: a.curl.y, word: [g.word, a.word] }))
+  await page.screenshot({ path: path.join(OUT, `g-start-going${tag ? '-chapter' : ''}.png`) })
+  for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 60); await page.waitForTimeout(40) }
+  await page.waitForTimeout(700)
+  const b = await read()
+  // A chapter shorter than the window (the Prologue alone) cannot scroll that far: the roller is then as far up as the paper.
+  check(`G2 past the top of the book the roller is off the screen${tag}`, b.st >= 160 ? b.top.y + b.top.h + 12 < 0 && b.curl.y + b.curl.h < 0 : b.st > a.st && Math.abs(b.top.y - (58 - b.st)) < .6, JSON.stringify({ st: b.st, top: b.top.y }))
+  await page.evaluate(() => document.querySelector('[data-testid="continuous-reader"]').scrollTo(0, 0))
+  await page.waitForTimeout(700)
+  const c = await read()
+  check(`G2 back at the top of the book the roller is at y 58 again and the text where it was${tag}`, c.st === 0 && Math.abs(c.top.y - 58) < .5 && Math.abs(c.word - g.word) < .6, JSON.stringify({ st: c.st, top: c.top.y, word: [g.word, c.word] }))
+  await context.close()
+}
+// D (owner feedback 18 Dec 2026: "dark mode scroll should also have a dark scroll top / bottom … fully greyscale - maybe
+// dark red/brown is OK, but should feel dark"): in Dark the rollers and their finials are dark and all but grey.
+{
+  const { context, page } = await appPage('book=romeo-and-juliet&chapter=25&bookScroll=0', 'dark')
+  await page.evaluate(() => { const s = document.querySelector('[data-testid="continuous-reader"]'); s.scrollTop = s.scrollHeight })
+  await page.waitForTimeout(900)
+  const file = path.join(OUT, 'd-dark-end.png')
+  await page.screenshot({ path: file })
+  const boxes = await page.evaluate(() => [...document.querySelectorAll('.nr-roller')].filter(r => { const b = r.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight }).map(r => { const b = r.getBoundingClientRect(); return { x: Math.round(b.x) - 13, y: Math.round(b.y) - 5, w: Math.round(b.width) + 26, h: Math.round(b.height) + 10 } }))
+  let worstSat = 0, worstLum = 0
+  for (const b of boxes) {
+    const { data, info } = await sharp(file).extract({ left: b.x, top: b.y, width: b.w, height: b.h }).removeAlpha().raw().toBuffer({ resolveWithObject: true })
+    for (let i = 0; i < data.length; i += info.channels) {
+      const r = data[i], g = data[i + 1], bl = data[i + 2]
+      worstSat = Math.max(worstSat, Math.max(r, g, bl) - Math.min(r, g, bl)); worstLum = Math.max(worstLum, (r * 299 + g * 587 + bl * 114) / 1000)
+    }
+  }
+  check('D Dark: the lower roller and its finials are dark (no pixel brighter than 120 of 255) and all but grey (no channel more than 24 from another)', boxes.length === 1 && worstLum <= 120 && worstSat <= 24, JSON.stringify({ rollers: boxes.length, brightest: Math.round(worstLum), mostColour: worstSat }))
+  await context.close()
+}
+{
+  const { context, page } = await appPage('book=bible&chapter=1152', 'dark')
+  const file = path.join(OUT, 'd-dark-start.png')
+  await page.screenshot({ path: file })
+  const { data, info } = await sharp(file).extract({ left: 86, top: 52, width: 1008, height: 42 }).removeAlpha().raw().toBuffer({ resolveWithObject: true })
+  let sat = 0, lum = 0
+  for (let i = 0; i < data.length; i += info.channels) { const r = data[i], g = data[i + 1], bl = data[i + 2]; sat = Math.max(sat, Math.max(r, g, bl) - Math.min(r, g, bl)); lum = Math.max(lum, (r * 299 + g * 587 + bl * 114) / 1000) }
+  check('D Dark: the top roller of a red-bound book is dark and all but grey too', lum <= 120 && sat <= 24, JSON.stringify({ brightest: Math.round(lum), mostColour: sat }))
+  await context.close()
+}
+// M (owner feedback 18 Dec 2026, Scroll with a menu open: "the top bar in this layout is wrong, should be same color as
+// background and you can't see the icons"; and of the join beside the panel: "you also see some weirdness here … in all
+// themes"). This replaces rule 9.2c (the bar as the panel's lighter band, the rest of the bar at .55, a curved join in
+// the bar's colour beside the panel) on the margin reader.
+{
+  const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b) }
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) }
+  const near = (a, b, by = 2) => a.every((v, i) => Math.abs(v - b[i]) <= by)
+  for (const [name, prefs] of [['Paper', { theme: 'book' }], ['Light', { theme: 'light' }], ['White', { theme: 'light', paper: 'white' }], ['Dark', { theme: 'dark', darkMode: true }]]) {
+    const { context, page } = await appPage('book=bible&chapter=1110', prefs)
+    for (const where of ['at the top', 'mid-scroll']) {
+      if (where === 'mid-scroll') { await page.mouse.move(600, 500); for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, 90); await page.waitForTimeout(30) } await page.waitForTimeout(700) }
+      for (const [menu, button] of [['t', '.nr-header-t'], ['Appearance', '.nr-header-aa']]) {
+        const tag = `M ${name}, ${where}, ${menu} open`
+        await page.mouse.move(1300, 20); await page.mouse.move(1310, 24)
+        await page.waitForFunction(() => document.querySelector('[data-testid="nr-header"]')?.getAttribute('data-quiet') === 'false', null, { timeout: 4000 }).catch(() => {})
+        await page.locator(`[data-testid="nr-header"] ${button}`).first().click()
+        await page.waitForSelector('.nr-panel.is-desktop', { timeout: 5000 })
+        await page.waitForTimeout(600)
+        await page.mouse.move(40, 500)
+        await page.waitForTimeout(300)
+        const file = path.join(OUT, `m-${name.toLowerCase()}-${where === 'mid-scroll' ? 'mid' : 'top'}-${menu === 't' ? 't' : 'aa'}.png`)
+        await page.screenshot({ path: file })
+        const dom = await page.evaluate(() => {
+          const h = document.querySelector('[data-testid="nr-header"]'), p = document.querySelector('.nr-panel.is-desktop').getBoundingClientRect()
+          const rgb = (c) => (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number)
+          const parts = [...h.querySelectorAll('.nr-header-back, .nr-header-title, .nr-header-icons > .nr-header-edition, .nr-header-icons > .nr-header-play, .nr-header-icons > .nr-header-aa, .nr-header-icons > .nr-header-t')].filter(e => e.getBoundingClientRect().width > 0).map(e => {
+            let o = 1; for (let n = e; n && n !== h.parentElement; n = n.parentElement) o *= Number(getComputedStyle(n).opacity)
+            return { name: e.className.toString().split(' ')[0], colour: rgb(getComputedStyle(e).color), opacity: o }
+          })
+          return { panel: { x: Math.round(p.x), y: Math.round(p.y) }, parts, joins: [...document.querySelectorAll('.nr-panel-join')].filter(j => getComputedStyle(j).display !== 'none').length }
+        })
+        const { data, info } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true })
+        const px = (x, y) => { const i = (y * info.width + x) * info.channels; return [data[i], data[i + 1], data[i + 2]] }
+        // The desk: the room left of the sheet's shade, well under the bar. The bar: between the back arrow and the title.
+        const desk = px(30, 700), bar = [px(300, 28), px(120, 8), px(1040, 48)]
+        check(`${tag}: the bar is the desk's colour, no band`, bar.every(b => near(b, desk)), JSON.stringify({ desk, bar }))
+        const worst = dom.parts.map(part => ({ name: part.name, ratio: contrast(part.colour.map((v, i) => v * part.opacity + desk[i] * (1 - part.opacity)), desk) })).sort((a, b) => a.ratio - b.ratio)
+        check(`${tag}: the bar's words and icons read at 4.5:1 or more`, dom.parts.length >= 5 && worst[0].ratio >= 4.5, JSON.stringify(worst.map(w => `${w.name} ${w.ratio.toFixed(2)}`)))
+        // Beside the panel's top corner: the desk (no join, no slab; the old join stood 30 levels off it), within the panel's own soft shadow.
+        const beside = [px(dom.panel.x - 4, dom.panel.y + 4), px(dom.panel.x - 12, dom.panel.y + 12), px(dom.panel.x - 3, dom.panel.y + 14), px(dom.panel.x - 16, dom.panel.y + 2)]
+        check(`${tag}: nothing beside the panel's top corner but the desk`, dom.joins === 0 && beside.every(b => near(b, desk, 8)), JSON.stringify({ joins: dom.joins, desk, beside }))
+        await page.keyboard.press('Escape')
+        await page.waitForSelector('.nr-panel.is-desktop', { state: 'detached', timeout: 5000 }).catch(() => {})
+        await page.waitForTimeout(300)
+      }
+    }
+    await context.close()
+  }
 }
 // G1 at the book's very end: the lower roller 56 px under the last chapter's end.
 {
@@ -150,18 +285,29 @@ async function refPage(study, variant, theme = '') {
   for (let i = 0; i < 10; i++) { await page.mouse.wheel(0, -12); await page.waitForTimeout(40) }
   await page.waitForTimeout(900)
   st = await state()
-  // D5 (Anders, 17 Dec 2026): mid-book, scrolling up does not bring the bar; it comes back only near the top.
-  const midTop = await page.evaluate(() => document.querySelector('[data-testid="continuous-reader"]').scrollTop)
-  check('B1 mid-book an upward scroll does not bring the bar back', midTop > 300 && (await state()).quiet === 'true', JSON.stringify({ midTop, ...(await state()) }))
-  await page.evaluate(() => { document.querySelector('[data-testid="continuous-reader"]').scrollTo(0, 400) })
-  await page.waitForTimeout(1200)
-  for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, -40); await page.waitForTimeout(40) }
-  await page.waitForTimeout(700); await settle('false', 1)
+  // Owner feedback 18 Dec 2026 ("top menu bar only appears once you scroll to the very top, it should appear at any
+  // scroll up or click on the top"): this replaces D5 of 17 Dec (the bar only near the top of the scroll).
+  await settle('false', 1)
   st = await state()
-  check('B1 an upward scroll near the top brings the bar back in full, controls and all', st.quiet === 'false' && st.title === 1 && st.icons === 1, JSON.stringify(st))
+  const midTop = await page.evaluate(() => document.querySelector('[data-testid="continuous-reader"]').scrollTop)
+  check('B1 an upward scroll in the middle of the book brings the bar back in full, controls and all', midTop > 300 && st.quiet === 'false' && st.title === 1 && st.icons === 1, JSON.stringify({ midTop, ...st }))
+  // No line moves when the bar goes or comes: a word's place changes by the scroll and by nothing else.
+  const place = () => page.evaluate(() => { const sc = document.querySelector('[data-testid="continuous-reader"]'); return { st: sc.scrollTop, y: sc.querySelector('.continuous-reader-paper').getBoundingClientRect().top } })
+  const p0 = await place()
   await page.mouse.wheel(0, 200); await page.waitForTimeout(900); await settle('true', 0)
   st = await state()
   check('B1 and a downward one takes it away again', st.quiet === 'true' && st.title === 0, JSON.stringify(st))
+  const p1 = await place()
+  // A press at the top of the window, by finger (no pointer rests there): the bar in full, and it stays.
+  await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', clientX: 500, clientY: 20, bubbles: true })))
+  await page.waitForTimeout(700); await settle('false', 1)
+  st = await state()
+  const p2 = await place()
+  check('B1 a press at the top of the window brings the bar back in full', st.quiet === 'false' && st.title === 1 && st.icons === 1, JSON.stringify(st))
+  check('B1 the text moves by the scroll alone when the bar goes and comes (no layout shift, the place kept)', Math.abs((p1.y - p0.y) + (p1.st - p0.st)) < .6 && p2.st === p1.st && Math.abs(p2.y - p1.y) < .6, JSON.stringify({ p0, p1, p2 }))
+  await page.mouse.wheel(0, 200); await page.waitForTimeout(900); await settle('true', 0)
+  st = await state()
+  check('B1 a downward scroll takes it away after a press too', st.quiet === 'true' && st.title === 0, JSON.stringify(st))
   await page.mouse.move(720, 20); await page.mouse.move(740, 24); await page.waitForTimeout(600); await settle('false', 1)
   st = await state()
   check('B1 the pointer at the top edge brings it back', st.quiet === 'false' && st.title === 1, JSON.stringify(st))

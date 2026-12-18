@@ -141,9 +141,9 @@
    }
   },
   {
-   "name": "no join: chat does not hang from the bar [owner ruling 11 Dec 2026: chat in the notes column, rule 10.4a]",
+   "name": "no join: chat does not hang from the bar [owner ruling 11 Dec 2026: chat in the notes column, rule 10.4a] [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
    "selector": "[data-testid=\"nr-panel-join\"]",
-   "count": 0
+   "visible": false
   },
   {
    "name": "dot between book title and chapter",

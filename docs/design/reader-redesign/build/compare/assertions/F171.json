@@ -121,14 +121,9 @@
    }
   },
   {
-   "name": "join between the bar and the panel",
+   "name": "join between the bar and the panel [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
    "selector": "[data-testid=\"nr-panel-join\"]",
-   "box": {
-    "x": 884,
-    "y": 56,
-    "width": 16,
-    "height": 16
-   }
+   "visible": false
   },
   {
    "name": "dot between book title and chapter",
@@ -149,10 +144,10 @@
    }
   },
   {
-   "name": "top bar in the panel's colour while the panel is open (rule 9.2c) [owner round 1, 9 Dec 2026]",
+   "name": "top bar in the panel's colour while the panel is open (rule 9.2c) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
    "selector": "[data-testid=\"nr-header\"]",
    "style": {
-    "background-color": "token:nr-bar"
+    "background-color": "rgba(0, 0, 0, 0)"
    }
   },
   {
@@ -168,12 +163,12 @@
    "domText": "Summary"
   },
   {
-   "name": "panel paper, same colour as the bar (rule 9.2c) [owner round 1, 9 Dec 2026]",
+   "name": "panel paper, same colour as the bar (rule 9.2c) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"]",
    "style": {
     "background-color": "token:nr-bar",
     "border-bottom-left-radius": "token:nr-r-panel",
-    "border-top-left-radius": "0px"
+    "border-top-left-radius": "token:nr-r-panel"
    }
   },
   {

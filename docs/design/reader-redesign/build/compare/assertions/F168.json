@@ -127,23 +127,14 @@
    }
   },
   {
-   "name": "one join, on the left: the panel is flush with the window (rule 9.2b)",
+   "name": "one join, on the left: the panel is flush with the window (rule 9.2b) [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
    "selector": "[data-testid=\"nr-panel-join\"]",
-   "box": {
-    "x": 1024,
-    "y": 56,
-    "width": 16,
-    "height": 16
-   },
-   "style": {
-    "width": "16px",
-    "height": "16px"
-   }
+   "visible": false
   },
   {
-   "name": "one join only",
+   "name": "one join only [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
    "selector": "[data-testid=\"nr-panel-join\"]",
-   "count": 1
+   "visible": false
   },
   {
    "name": "no notebook button (rule 9.1, § 14)",
@@ -178,10 +169,10 @@
    }
   },
   {
-   "name": "the bar takes the panel colour while the panel is open (rule 9.2c) [owner round 1, 9 Dec 2026]: the bar and every panel are one surface, --nr-bar",
+   "name": "the bar takes the panel colour while the panel is open (rule 9.2c) [owner round 1, 9 Dec 2026]: the bar and every panel are one surface, --nr-bar [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
    "selector": "[data-testid=\"nr-header\"]",
    "style": {
-    "background-color": "token:nr-bar"
+    "background-color": "rgba(0, 0, 0, 0)"
    }
   },
   {
