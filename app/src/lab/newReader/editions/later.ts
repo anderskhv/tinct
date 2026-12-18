@@ -5,9 +5,6 @@
  * never wait the first page: S1's V2 (bytes before the first page) and V3 (time to it) keep their headroom.
  */
 import './later.css'
-// The paper stock and the turning leaf's fold (realism/paper.lazy.css): drawn only once the first page has settled. The
-// spread's plate reads the stock from these rules, so it is told when they are in (NrSpreadBook draws again).
-import '../realism/paper.lazy.css'
 // The turning leaf's clip (core/leafClip.ts): installed here, after the first page.
 import '../core/leafClip'
 
@@ -20,5 +17,3 @@ export { NrComparePicker } from './NrComparePicker'
 // arriving at its chapter 1 or turning back from it) and the spread's turn tabs on hover (hidden until then).
 export { NrHalfTitlePage } from './NrHalfTitlePage'
 export { installTurnTabs } from '../core/turnTabs'
-
-if (typeof window !== 'undefined') window.dispatchEvent(new Event('tinct:nr-paper-stock'))

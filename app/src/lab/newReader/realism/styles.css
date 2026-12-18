@@ -151,10 +151,6 @@
     4px 10px 18px -3px rgba(var(--nr-table-rgb), calc(.32 * var(--nr-table-k))),
     10px 34px 64px -14px rgba(var(--nr-table-rgb), calc(.55 * var(--nr-table-k)));
 }
-/* The cloth photo is fetched once the reader is ready (on the desktop the leather replaces it: "The leather book"). */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) {
-  --nr-board-photo: url('./board-cloth.webp');
-}
 /* The block stands on the board with plain corners: its shadow falls right and down. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-cloth::after {
   content: '';
@@ -205,16 +201,6 @@
     linear-gradient(180deg, var(--nr-stack-edge-3), var(--nr-stack-edge-2));
 }
 
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:not([data-theme="dark"]) {
-  --nr-leaves-read: url('./leaves-read.svg');
-  --nr-leaves-to-come: url('./leaves-to-come.svg');
-  --nr-leaves-tail: url('./leaves-tail.svg');
-}
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"][data-theme="dark"] {
-  --nr-leaves-read: url('./leaves-read-dark.svg');
-  --nr-leaves-to-come: url('./leaves-to-come-dark.svg');
-  --nr-leaves-tail: url('./leaves-tail-dark.svg');
-}
 
 /* Leaves at the tail, facing the reader: straight leaves of uneven thickness, full width, thinning into the spine. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book::before {
@@ -227,10 +213,6 @@
   top: calc(100% - 6px);
   height: 14px;
   background-size: 100% 100%;
-}
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:not([data-eink="true"]) .nr-book::before {
-  -webkit-mask: url('./tail-taper.svg') 0 0 / 100% 100% no-repeat;
-  mask: url('./tail-taper.svg') 0 0 / 100% 100% no-repeat;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-book::before {
   background-color: var(--nr-stack-edge-2);
@@ -468,14 +450,6 @@
   --nr-paper-lift: var(--nr-paper);
 }
 @media (hover: hover) and (pointer: fine) {
-  /* Desktop spread/Compare use the photographic book-plate canvas instead of board-cloth.webp. */
-  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-theme="dark"]):not([data-eink="true"]) {
-    --nr-board-photo: none;
-  }
-  /* Margin reader sheets keep the leather grain tile after settle (White and Paper). */
-  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"][data-nr-layout="margin"]:not([data-theme="dark"]):not([data-eink="true"]) {
-    --nr-leather: url('./leather-grain.webp');
-  }
   /* Once the photographic plate canvas has drawn on desktop spread/Compare (including Dark boardless),
      it replaces the CSS board, stacks, tail, page shades, and table shadow (.nr-book::after — the plate draws
      its own outline shadow) while keeping .nr-cloth's layout box and DOM text untouched.
@@ -534,74 +508,13 @@
     background: transparent;
   }
 
-  /* Page-turn buttons (owner ruling, Anders, 15 Dec 2026): translucent dark grey tabs sitting flush with the
-     outer leather edge (extending inward across the leather rim onto the page stack), both at rest and when chat
-     is docked — never inside the chat panel. Dark (boardless) sits flush with the outer page edge. */
-  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn {
-    position: fixed;
-    top: calc(var(--nr-book-y, 89px) + var(--nr-book-h, 755px) / 2);
-    transform: translateY(-50%);
-    width: 24px;
-    height: 48px;
-    border-radius: 0;
-    background: none;
-    color: rgba(255,255,255,.94);
-    outline: none;
-    z-index: 10;
-  }
-  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(28,26,24,.82);
-    box-shadow: 0 1px 3px rgba(0,0,0,.25);
-    transition: background-color 140ms ease;
-  }
-  /* Shown only while a pointer is over the book (Anders, 16 Dec 2026; delight.js .turntab): fade in 150 ms on enter, out
-     150 ms on leave; a key that turns the page hides them until the pointer moves (turnTabs.ts); never on touch. Keyboard
-     focus on one shows it with the focus ring. */
+  /* The page-turn buttons on the spread and in Compare are hidden until a pointer is over the book or one takes the
+     keyboard's focus; their look and those two states arrive with realism/paper.lazy.css, as the code that shows them
+     does a moment later (core/turnTabs.ts), so until then they stay unseen. */
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn {
     opacity: 0;
-    transition: opacity 150ms ease;
-  }
-  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-tabs="shown"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn,
-  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn:focus-visible { opacity: 1; }
-  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev {
-    left: max(0px, calc(var(--nr-book-x, 64px) - var(--nr-plate-left-overhang, 17px)));
-    right: auto;
-  }
-  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-next {
-    left: auto;
-    right: max(0px, calc(var(--nr-book-x, 64px) - var(--nr-plate-right-overhang, 17px)));
-  }
-  [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev {
-    left: var(--nr-book-x, 64px);
-  }
-  [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-next {
-    right: var(--nr-book-x, 64px);
-  }
-  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev::before { border-radius: 0 6px 6px 0; }
-  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-next::before { border-radius: 6px 0 0 6px; }
-  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn svg {
-    position: relative;
-    width: 15px;
-    height: 15px;
-  }
-  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn svg path { stroke-width: 1.65; }
-  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn:hover::before { background: rgba(20,18,16,.96); }
-  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn:focus-visible::before {
-    background: rgba(20,18,16,.96);
-    box-shadow: inset 0 0 0 2px rgba(255,255,255,.9);
-  }
-  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn:is(:disabled, [aria-disabled="true"]) {
-    opacity: .35;
-    pointer-events: none;
   }
 }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
-  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-turn .lab-page-turn-btn::before { transition: none; }
-}
-
 /* The CSS book giving way to the drawn plate (NrSpreadBook, 16 Dec 2026). */
 @keyframes nr-plate-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes nr-plate-css-out { from { opacity: 1; } to { opacity: 0; } }

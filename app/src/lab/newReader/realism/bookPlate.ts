@@ -14,6 +14,8 @@
 import pagesShadeUrl from './pages-shade.webp'
 import boardShadeUrl from './board-shade.webp'
 import boardFootUrl from './board-foot.webp'
+// The paper stock's rules are in before the first draw reads them (paperStock below).
+import './paperStock'
 import { layout, PLATE_GEO, plateOverhangs, plateStrips, type LoadedPlate, type PlateGeo, type PlatePageBox } from './plateGeometry'
 
 export { PLATE_GEO, plateOverhangs, plateStrips }
@@ -40,7 +42,7 @@ export interface DrawBookOptions {
   /** The theme's paper stock (owner feedback 18 Dec 2026): its tile, 512 CSS px wide, multiplied over the lifted paper
    *  `lift` in place of the flat `paper`, each page's tile laid from that page's own top-left corner as the turning
    *  leaf's CSS lays it (realism/styles.css). Absent in Dark and until the tile has loaded. */
-  grain?: { tile: CanvasImageSource; lift: string } | null
+  grain?: { tile: CanvasImageSource; lift: string; key?: string } | null
   dpr?: number
 }
 
@@ -357,18 +359,30 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
 /** The paper tile's width on the page, CSS px (realism/styles.css: `512px 512px`). */
 export const PAPER_TILE_PX = 512
 
-const tiles = new Map<string, HTMLImageElement | Promise<HTMLImageElement | null> | null>()
-/** The paper tile at `url`, once it has loaded (null until then, and when it cannot be loaded). */
-export function paperTile(url: string): HTMLImageElement | null {
-  const got = tiles.get(url)
-  return got instanceof HTMLImageElement ? got : null
+const tiles = new Map<string, HTMLImageElement | Promise<unknown> | null>()
+/** The theme's stock as the stylesheet has it (realism/paper.lazy.css --nr-paper-grain, --nr-paper-lift): the tile's
+ *  address is read from the rule, so the plate and the turning leaf lay the same file. None in Dark. */
+function stockOf(root: HTMLElement, dark: boolean): { url: string; lift: string } | null {
+  if (dark) return null
+  const style = getComputedStyle(root)
+  const url = style.getPropertyValue('--nr-paper-grain').match(/url\((['"]?)(.+?)\1\)/)?.[2]
+  const lift = style.getPropertyValue('--nr-paper-lift').trim()
+  return url && lift ? { url, lift } : null
 }
-/** Loads the paper tile at `url` once; resolves when `paperTile(url)` has it (or null: it could not be loaded). */
-export function loadPaperTile(url: string): Promise<HTMLImageElement | null> {
+/** The stock to draw with, once its tile has loaded (null until then, in Dark, and before the stock's rules are in);
+ *  `key` names it in a picture's key. */
+export function paperStock(root: HTMLElement, dark: boolean): { tile: CanvasImageSource; lift: string; key: string } | null {
+  const stock = stockOf(root, dark)
+  const tile = stock ? tiles.get(stock.url) : null
+  return stock && tile instanceof HTMLImageElement ? { tile, lift: stock.lift, key: `|${stock.url}|${stock.lift}` } : null
+}
+/** Loads the theme's tile once; resolves when `paperStock` has it (or it cannot be loaded). */
+export function loadPaperStock(root: HTMLElement, dark: boolean): Promise<unknown> {
+  const url = stockOf(root, dark)?.url
+  if (!url) return Promise.resolve()
   const got = tiles.get(url)
-  if (got instanceof HTMLImageElement || got === null) return Promise.resolve(got ?? null)
-  if (got) return got
-  const loading = loadImage(url).then(img => { tiles.set(url, img); return img }, () => { tiles.set(url, null); return null })
+  if (got !== undefined) return Promise.resolve(got)
+  const loading = loadImage(url).then(img => { tiles.set(url, img) }, () => { tiles.set(url, null) })
   tiles.set(url, loading)
   return loading
 }

@@ -30,7 +30,7 @@
   --nr-label-line: rgba(106,98,86,.14);
 
   /* Colour: text */
-  --nr-ink: #1a1712;
+  --nr-ink: #14110d;  /* the Paper stock's ink is White's (owner feedback 18 Dec 2026: the stock he chose was shown with it; it was #1a1712) */
   --nr-ink-note: #2a251e;
   --nr-meta: #6a6256;
   --nr-hint: #8a8273;

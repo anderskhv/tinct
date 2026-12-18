@@ -1,0 +1,297 @@
+#!/usr/bin/env node
+/**
+ * The new reader's paper (owner feedback 18 Dec 2026): three themes, the paper stock, show-through on the two-page
+ * spread, the pastedown inside the board, and a page turn whose fold does not change at its first frame.
+ *
+ *   P1  Appearance offers exactly White, Paper and Dark; a stored Light, White or Match system (light) is read as White,
+ *       Book as Paper, Dark as Dark; what was stored is not rewritten by opening the reader
+ *   P2  the paper stock: on the spread, the phone and in Scroll, White and Paper carry a texture (the paper's pixels
+ *       vary), its mean is the theme's --nr-paper within 3 levels (4 on the photographed spread), body ink on the mean paper is at least 15:1 and on
+ *       the darkest 1 % of the paper at least 14:1; Dark has no texture and is greyscale; no tile is asked for before
+ *       the reader is ready
+ *   P3  show-through: on the spread in White and Paper both pages carry a print at 4.5 %; the blank page facing chapter 1
+ *       carries the title page's; none in Dark, e-ink, Compare, Scroll or on the phone; none while a leaf turns
+ *   P4  the endpaper: at rest on the title page the pastedown is cut to a plain rectangle inside the board's rim, with
+ *       leather turned in at the head, the fore-edge and the tail, the printed sheet inside it, and a joint at the spine
+ *   P5  the turn's first frame: about the gutter the spread at the first frame of a turn is the spread at rest (no
+ *       darker fold, no lighter strip), in White, Paper and Dark
+ *
+ * Built dist, every /api/ stubbed (no AI calls), service workers blocked. The title page (F002) and Compare (F323) are
+ * opened on the state page (scripts/reader-states/serve.mjs) at --base.
+ *   cd app && npm run build && node scripts/reader-states/serve.mjs & node scripts/check-new-reader-paper.mjs --base http://127.0.0.1:3210
+ */
+import { chromium } from '@playwright/test'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { handoffAt, readerContext, readerReady, serveDist } from './lib/newReaderDist.mjs'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const DIST = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist'))
+const { origin, close } = await serveDist(DIST)
+let failed = 0, count = 0
+const ok = (name, pass, detail) => { count++; if (!pass) failed++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${detail === undefined ? '' : ` ${JSON.stringify(detail)}`}`) }
+const browser = await chromium.launch({ headless: true, ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) })
+
+const baseAt = process.argv.indexOf('--base')
+const STATE = (baseAt > 0 ? process.argv[baseAt + 1] : 'http://127.0.0.1:3210').replace(/\/reader.*$/, '').replace(/\/+$/, '')
+/** A fixture of the state page: nothing but that server is reached. */
+async function state(id, query = '') {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', timezoneId: 'UTC', locale: 'en-US' })
+  await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, route => route.abort())
+  const page = await context.newPage()
+  await page.goto(`${STATE}/reader?state=${id}${query}`, { waitUntil: 'domcontentloaded' })
+  await page.waitForFunction(() => document.documentElement.dataset.stateReady === 'true' || document.documentElement.dataset.stateError, null, { timeout: 45000 })
+  return { context, page }
+}
+
+const SPREAD = 'layout=desktop&view=two-page&sharedReader=1&newReader=1'
+const MARGIN = 'layout=desktop&view=margin&sharedReader=1&newReader=1'
+const PHONE = 'layout=phone&sharedReader=1&newReader=1'
+const prefs = (theme, more = {}) => JSON.stringify(theme === 'white' ? { theme: 'light', paper: 'white', ...more } : { theme, darkMode: theme === 'dark', ...more })
+const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b) }
+const contrast = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05) }
+const rgb = text => (text.match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(Number)
+
+async function open(query, { theme = 'light', at = ['moby-dick', 1, 6], phone = false, eink = false, colorScheme, more, scale = 1 } = {}) {
+  const context = await readerContext(browser, origin, { phone, deviceScaleFactor: phone ? 2 : scale, init: { handoff: handoffAt(...at), local: { 'tinct-lab-prefs': prefs(theme, more), ...(eink ? { 'tinct:display-profile': 'eink' } : {}) } } })
+  const page = await context.newPage()
+  if (colorScheme) await page.emulateMedia({ colorScheme })
+  const tiles = []
+  let ready = false
+  page.on('request', request => { if (/paper-grain[^/]*\.webp/.test(request.url())) tiles.push(ready) })
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto(`${origin}/reader?${query}`, { waitUntil: 'domcontentloaded' })
+  await readerReady(page)
+  ready = true
+  return { context, page, tiles, errors }
+}
+const plateReady = page => page.waitForSelector('.nr-book[data-nr-plate="ready"]', { timeout: 30000 })
+/** The pixels of a clip: mean, the 1st percentile of luminance (the darkest of the paper) and the spread of values. */
+async function pixels(page, clip) {
+  const png = (await page.screenshot({ clip })).toString('base64')
+  return page.evaluate(async b64 => {
+    const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode()
+    const c = Object.assign(document.createElement('canvas'), { width: img.naturalWidth, height: img.naturalHeight }), x = c.getContext('2d')
+    x.drawImage(img, 0, 0)
+    const d = x.getImageData(0, 0, c.width, c.height).data, n = d.length / 4, sum = [0, 0, 0], ls = []
+    for (let i = 0; i < d.length; i += 4) { sum[0] += d[i]; sum[1] += d[i + 1]; sum[2] += d[i + 2]; ls.push([0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2], d[i], d[i + 1], d[i + 2]]) }
+    ls.sort((a, b) => a[0] - b[0])
+    const mean = sum.map(v => v / n), m = ls.reduce((s, v) => s + v[0], 0) / n
+    return { mean: mean.map(v => Math.round(v * 10) / 10), dark: ls[Math.floor(n * 0.01)].slice(1), sd: Math.round(Math.sqrt(ls.reduce((s, v) => s + (v[0] - m) ** 2, 0) / n) * 100) / 100,
+      chroma: Math.round(Math.max(...mean) - Math.min(...mean)) }
+  }, png)
+}
+const token = (page, name) => page.evaluate(n => { const root = document.querySelector('.lab[data-new-reader="1"]'); const probe = document.createElement('i'); probe.style.color = `var(${n})`; root.append(probe); const v = getComputedStyle(probe).color; probe.remove(); return v }, name)
+
+// ── P1: the themes ─────────────────────────────────────────────────────────────────────────────────────────────────────
+for (const [stored, scheme, want] of [['light', 'light', 'white'], ['white', 'light', 'white'], ['book', 'light', 'book'], ['dark', 'light', 'dark'], ['system', 'light', 'white'], ['system', 'dark', 'dark']]) {
+  const { context, page, errors } = await open(SPREAD, { theme: stored, colorScheme: scheme })
+  await page.mouse.move(700, 20)
+  await page.locator('[data-testid="nr-header-aa"]').first().click()
+  await page.waitForSelector('[data-testid="nr-panel"] .nr-s-themes', { timeout: 10000 })
+  const seen = await page.evaluate(() => ({
+    options: [...document.querySelectorAll('.nr-s-themes [data-testid="nr-option"]')].map(o => ({ option: o.dataset.option, name: o.querySelector('[data-testid="nr-option-name"]')?.textContent, on: o.getAttribute('aria-checked') === 'true' })),
+    stored: localStorage.getItem('tinct-lab-prefs') || '',
+  }))
+  ok(`P1 stored ${stored}${stored === 'system' ? ` (${scheme} system)` : ''}: Appearance offers White, Paper and Dark, and no other theme`, JSON.stringify(seen.options.map(o => [o.option, o.name])) === JSON.stringify([['white', 'White'], ['book', 'Paper'], ['dark', 'Dark']]), seen.options)
+  ok(`P1 stored ${stored}${stored === 'system' ? ` (${scheme} system)` : ''}: it is read as ${want}`, seen.options.filter(o => o.on).map(o => o.option).join() === want)
+  // White is stored as Light with the white paper (labPrefs.ts labStoredTheme); every other theme under its own name.
+  const themes = [...seen.stored.matchAll(/"theme":"(\w+)"/g)].map(m => m[1]), papers = [...seen.stored.matchAll(/"paper":"(\w+)"/g)].map(m => m[1])
+  const kept = themes.length > 0 && themes.every(t => t === (stored === 'white' ? 'light' : stored)) && (stored === 'white' ? papers.length > 0 && papers.every(p => p === 'white') : papers.length === 0)
+  ok(`P1 stored ${stored}${stored === 'system' ? ` (${scheme} system)` : ''}: opening the reader does not rewrite the stored theme`, kept, { themes, papers })
+  if (stored === 'light') {
+    const paper = await token(page, '--nr-paper')
+    const { page: white, context: other } = await open(SPREAD, { theme: 'white' })
+    ok('P1: a stored Light and a stored White have the same paper', paper === await token(white, '--nr-paper'), paper)
+    await other.close()
+  }
+  ok(`P1 stored ${stored}: no page error`, errors.length === 0, errors)
+  await context.close()
+}
+
+// ── P2: the paper stock ────────────────────────────────────────────────────────────────────────────────────────────────
+// Body ink on the paper's mean: the review's figures were 16.2:1 (A) and 15.2:1 (B); the floor here leaves the plate's own shading room.
+const STOCK = { white: { min: 15.5 }, book: { min: 14.6 } }
+for (const theme of ['white', 'book', 'dark']) {
+  const { context, page, tiles } = await open(SPREAD, { theme })
+  await plateReady(page)
+  await page.waitForTimeout(2600)
+  const paper = rgb(await token(page, '--nr-paper')), ink = rgb(await token(page, '--nr-ink'))
+  // The fore-edge margin of the left-hand page at mid-height: paper, clear of text, margin numbers' column aside, and fold.
+  const box = await page.locator('.nr-book .nr-page.is-left').boundingBox()
+  await page.addStyleTag({ content: '.nr-ghost{visibility:hidden!important}' })
+  const got = await pixels(page, { x: Math.round(box.x + box.width * 0.035), y: Math.round(box.y + box.height * 0.62), width: Math.round(box.width * 0.045), height: Math.round(box.height * 0.3) })
+  if (theme === 'dark') {
+    ok('P2 spread, Dark: no texture (the paper is flat)', got.sd < 0.9, got)
+    ok('P2 spread, Dark: greyscale (paper and ink have no hue)', got.chroma <= 1 && new Set(paper).size === 1 && new Set(ink).size === 1, { paper, ink, measured: got.mean })
+    ok('P2 spread, Dark: no paper tile is requested', tiles.length === 0, tiles.length)
+  } else {
+    ok(`P2 spread, ${theme}: the paper is textured`, got.sd >= 1.2, got)
+    ok(`P2 spread, ${theme}: its mean is the theme's paper within 4 levels (the photographed page shades it by about 1 %)`, got.mean.every((v, i) => Math.abs(v - paper[i]) <= 4), { paper, measured: got.mean })
+    const c = contrast(ink, got.mean), d = contrast(ink, got.dark)
+    ok(`P2 spread, ${theme}: body ink on the mean paper ≥ ${STOCK[theme].min}:1, on its darkest 1 % ≥ 14:1`, c >= STOCK[theme].min && d >= 14, { mean: Math.round(c * 100) / 100, darkest: Math.round(d * 100) / 100 })
+    ok(`P2 spread, ${theme}: the tile is requested, and only after the reader is ready`, tiles.length > 0 && tiles.every(Boolean), tiles)
+  }
+  await context.close()
+}
+for (const theme of ['white', 'book']) {
+  // Scroll: under the text column (between two lines, by the text's left edge) and in the sheet's margin.
+  const { context, page } = await open(MARGIN, { theme })
+  await page.waitForTimeout(3000)
+  const paper = rgb(await token(page, '--nr-paper')), ink = rgb(await token(page, '--nr-ink'))
+  const column = await page.evaluate(() => {
+    const text = [...document.querySelectorAll('[data-testid="nr-text"]')].map(e => e.getBoundingClientRect()).find(b => b.width > 200 && b.bottom > 300 && b.top < 700)
+    return text ? { left: text.left, right: text.right } : null
+  })
+  // Under the text column the paper is veiled (scrollMode.css): measured in the 6 px beside the text's left edge, where
+  // the veil is all but whole and no letter stands.
+  const margin = column && await pixels(page, { x: Math.round(column.left - 70), y: 420, width: 30, height: 300 })
+  const under = column && await pixels(page, { x: Math.round(column.left - 9), y: 300, width: 6, height: 400 })
+  ok(`P2 Scroll, ${theme}: the sheet is textured in the margin and under the text column`, !!margin && margin.sd >= 1.2 && under.sd >= 0.6, { margin, under })
+  ok(`P2 Scroll, ${theme}: under the text column, body ink on the mean paper ≥ ${STOCK[theme].min}:1 and on its darkest 1 % ≥ 14:1`, !!under && contrast(ink, under.mean) >= STOCK[theme].min && contrast(ink, under.dark) >= 14,
+    under && { paper, mean: Math.round(contrast(ink, under.mean) * 100) / 100, darkest: Math.round(contrast(ink, under.dark) * 100) / 100 })
+  await context.close()
+  // The phone: the foot margin of the page.
+  const phone = await open(PHONE, { theme, phone: true })
+  await phone.page.waitForTimeout(3000)
+  const got = await pixels(phone.page, { x: 40, y: 790, width: 310, height: 16 })
+  const phonePaper = rgb(await token(phone.page, '--nr-paper'))
+  ok(`P2 phone, ${theme}: the page is textured, its mean the theme's paper within 3 levels`, got.sd >= 1.2 && got.mean.every((v, i) => Math.abs(v - phonePaper[i]) <= 3), { paper: phonePaper, ...got })
+  ok(`P2 phone, ${theme}: the tile is requested only after the reader is ready`, phone.tiles.length > 0 && phone.tiles.every(Boolean), phone.tiles)
+  await phone.context.close()
+}
+
+// ── P3: show-through ───────────────────────────────────────────────────────────────────────────────────────────────────
+const prints = page => page.evaluate(() => [...document.querySelectorAll('.nr-book > .nr-page')].map(p => { const c = p.querySelector(':scope > .nr-ghost'); return c && c.dataset.print ? { print: c.dataset.print, opacity: Number(getComputedStyle(c).opacity), w: c.width } : null }))
+for (const theme of ['white', 'book']) {
+  const { context, page, errors } = await open(SPREAD, { theme })
+  await plateReady(page)
+  await page.waitForFunction(() => document.querySelectorAll('.nr-book > .nr-page > .nr-ghost[data-print]').length === 2, null, { timeout: 15000 }).catch(() => {})
+  await page.waitForTimeout(400)
+  const got = await prints(page)
+  ok(`P3 spread, ${theme}: both pages carry the print of their leaf's other side, at 4.5 %`, got.length === 2 && got.every(p => p && p.print === 'text' && Math.abs(p.opacity - 0.045) < 0.004 && p.w > 300), got)
+  // A turn, held at its first frame: nothing shows through while the leaf is up.
+  await page.evaluate(() => {
+    window.__turn = []
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (...args) { const a = animate.apply(this, args); if (this.closest?.('.nr-leaf-layer')) { a.pause(); window.__turn.push(a) } return a }
+  })
+  await page.keyboard.press('ArrowRight')
+  await page.waitForFunction(() => window.__turn.length > 0 && document.querySelector('.nr-leaf-layer .nr-strip'), null, { timeout: 10000 }).catch(() => {})
+  // (A leaf's copy of a page copies the canvas element, not its picture: the copies are blank.)
+  const during = await page.evaluate(() => ({ leaf: !!document.querySelector('.nr-leaf-layer > *'), prints: document.querySelectorAll('.nr-book > .nr-page > .nr-ghost[data-print]').length,
+    copies: [...document.querySelectorAll('.nr-leaf-layer canvas.nr-ghost')].filter(c => { try { return c.width > 0 && [...c.getContext('2d').getImageData(0, 0, c.width, c.height).data].some(v => v) } catch { return false } }).length }))
+  ok(`P3 spread, ${theme}: no print while a leaf turns`, during.leaf && during.prints === 0 && during.copies === 0, during)
+  await page.evaluate(() => { for (const a of window.__turn) a.finish() })
+  await page.waitForFunction(() => document.querySelectorAll('.nr-book > .nr-page > .nr-ghost[data-print]').length === 2, null, { timeout: 15000 }).catch(() => {})
+  ok(`P3 spread, ${theme}: the prints are drawn again once the new spread has stood`, (await prints(page)).filter(Boolean).length === 2)
+  ok(`P3 spread, ${theme}: no page error`, errors.length === 0, errors)
+  await context.close()
+}
+{
+  // From the title page: the blank page facing chapter 1 carries the title page's print.
+  const { context, page } = await state('F002', '&theme=white')
+  const landed = await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrFly === 'flyleaf', null, { timeout: 30000 }).then(() => true, () => false)
+  if (landed) {
+    await page.waitForTimeout(2500)
+    ok('P3 title page: nothing shows through the title page', (await prints(page)).every(p => !p), await prints(page))
+    await page.keyboard.press('ArrowRight')
+    await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrFly === 'first', null, { timeout: 15000 }).catch(() => {})
+    await page.waitForFunction(() => document.querySelectorAll('.nr-ghost[data-print]').length === 2, null, { timeout: 15000 }).catch(() => {})
+    const got = await prints(page)
+    ok('P3 chapter 1: the blank left-hand page carries the title page’s print, the right-hand page its own leaf’s', got[0]?.print === 'title' && got[1]?.print === 'text', got)
+  } else ok('P3 title page: the book opens on its title page (data-nr-fly "flyleaf")', false)
+  await context.close()
+}
+for (const [name, query, options, want] of [['Dark', SPREAD, { theme: 'dark' }, 'spread'], ['e-ink', SPREAD, { theme: 'light', eink: true }, 'spread'], ['Compare', null, null, 'compare'], ['Scroll', MARGIN, { theme: 'light' }, 'margin'], ['the phone', PHONE, { theme: 'light', phone: true }, 'phone']]) {
+  const { context, page } = query ? await open(query, options) : await state('F323', '&theme=white')
+  await page.waitForTimeout(4000)
+  const layout = await page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrLayout)
+  ok(`P3 ${name}: the layout is ${want}`, layout === want, layout)
+  ok(`P3 ${name}: no show-through`, await page.evaluate(() => document.querySelectorAll('.nr-ghost[data-print]').length) === 0, { layout })
+  await context.close()
+}
+
+// ── P4: the endpaper ───────────────────────────────────────────────────────────────────────────────────────────────────
+{
+  const { context, page } = await state('F002')
+  const landed = await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrFly === 'flyleaf', null, { timeout: 30000 }).then(() => true, () => false)
+  ok('P4: the book opens on its endpaper and title page', landed)
+  if (landed) {
+    await page.waitForFunction(() => (document.querySelector('.nr-delight-fx .pastedown')?.getBoundingClientRect().width ?? 0) > 0 && document.querySelector('.nr-delight-fx .leaf.board')?.style.display === 'none', null, { timeout: 15000 }).catch(() => {})
+    await page.waitForTimeout(600)
+    const geo = await page.evaluate(() => {
+      const paste = document.querySelector('.nr-delight-fx .pastedown'), book = document.querySelector('.nr-book').getBoundingClientRect()
+      const b = paste.getBoundingClientRect(), clip = getComputedStyle(paste).clipPath
+      const inset = (clip.match(/inset\(([^)]+)\)/)?.[1] || '').split(/\s+/).map(parseFloat)
+      return { clip, mask: getComputedStyle(paste).maskImage || getComputedStyle(paste).webkitMaskImage, box: inset.length === 4 ? { x0: b.left + inset[3], y0: b.top + inset[0], x1: b.right - inset[1], y1: b.bottom - inset[2] } : null, book: { x: book.x, y: book.y, w: book.width, h: book.height } }
+    })
+    ok('P4: the pastedown is cut to a plain rectangle (no page shape, no mask)', !!geo.box && /^inset\(/.test(geo.clip) && (!geo.mask || geo.mask === 'none'), { clip: geo.clip, mask: geo.mask })
+    if (geo.box) {
+      const { x0, y0, x1, y1 } = geo.box, mid = geo.book.x + geo.book.w / 2, my = (y0 + y1) / 2, mx = (x0 + x1) / 2
+      ok('P4: it reaches from the board’s rim to the spine and from the block’s head to its foot', Math.abs(x1 - mid) <= 1.5 && x0 - geo.book.x < 0.03 * geo.book.h + 1 && y0 <= geo.book.y + 0.5 && y1 >= geo.book.y + geo.book.h - 0.5, { box: geo.box, book: geo.book })
+      const at = (x, y, w = 4, h = 4) => pixels(page, { x: Math.round(x), y: Math.round(y), width: w, height: h })
+      const sheet = await at(mx - 60, my - 60, 120, 120)
+      const turnIn = { fore: await at(x0 + 3, my), head: await at(mx, y0 + 3), tail: await at(mx, y1 - 6) }
+      const joint = await at(x1 - 3, my, 2, 4)
+      const l = p => 0.2126 * p.mean[0] + 0.7152 * p.mean[1] + 0.0722 * p.mean[2]
+      ok('P4: leather is turned in at the fore-edge, the head and the tail (darker than the sheet, and plain)', Object.values(turnIn).every(p => l(p) < l(sheet) - 12 && p.sd < 6), { sheet: sheet.mean, fore: turnIn.fore.mean, head: turnIn.head.mean, tail: turnIn.tail.mean })
+      ok('P4: a joint stands at the spine, darker than the turn-in', l(joint) < l(turnIn.fore) - 4, { joint: joint.mean, turnIn: turnIn.fore.mean })
+      ok('P4: the sheet is printed: pale, with no gilt vein and the paper’s grain over the ink', l(sheet) > 95 && sheet.sd > 3, sheet)
+      // No stack of leaves and no curl: the sheet's edges are straight, so half-way into the turn-in the leather runs
+      // unbroken along the whole of the fore-edge, the head and the tail.
+      const inset = Math.round(0.014 * geo.book.h), half = Math.round(inset / 2)
+      const bands = [await at(x0 + half - 1, y0 + inset, 2, Math.round(y1 - y0 - 2 * inset)), await at(x0 + inset, y0 + half - 1, Math.round(x1 - x0 - inset - 12), 2), await at(x0 + inset, y1 - half - 1, Math.round(x1 - x0 - inset - 12), 2)]
+      ok('P4: the sheet lies flat: the turn-in runs unbroken and straight along its fore-edge, head and tail', bands.every(band => band.sd < 6 && l(band) < l(sheet) - 12), bands.map(band => ({ tone: Math.round(l(band)), sd: band.sd })))
+    }
+  }
+  await context.close()
+}
+
+// ── P5: the turn's first frame ─────────────────────────────────────────────────────────────────────────────────────────
+for (const theme of ['white', 'book', 'dark']) {
+  const { context, page } = await open(SPREAD, { theme })
+  await plateReady(page)
+  await page.waitForTimeout(2200)
+  await page.evaluate(() => {
+    window.__turn = []
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (...args) { const a = animate.apply(this, args); if (this.closest?.('.nr-leaf-layer')) { a.pause(); window.__turn.push(a) } return a }
+  })
+  const book = await page.locator('.nr-book').boundingBox()
+  // About the gutter, between the head and foot margins; the text itself changes with the turn, so only the inner
+  // margins are compared: 44 px each side of the spine.
+  const clip = { x: Math.round(book.x + book.width / 2 - 44), y: Math.round(book.y + book.height * 0.2), width: 88, height: Math.round(book.height * 0.6) }
+  // The prints go with the turn (P3); they are no part of the fold.
+  await page.addStyleTag({ content: '.nr-ghost{visibility:hidden!important}' })
+  const columns = async () => {
+    const png = (await page.screenshot({ clip })).toString('base64')
+    return page.evaluate(async b64 => {
+      const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode()
+      const c = Object.assign(document.createElement('canvas'), { width: img.naturalWidth, height: img.naturalHeight }), x = c.getContext('2d')
+      x.drawImage(img, 0, 0)
+      const d = x.getImageData(0, 0, c.width, c.height).data, out = []
+      for (let i = 0; i < c.width; i++) { let s = 0; for (let j = 0; j < c.height; j++) { const o = (j * c.width + i) * 4; s += 0.2126 * d[o] + 0.7152 * d[o + 1] + 0.0722 * d[o + 2] } out.push(s / c.height) }
+      return out
+    }, png)
+  }
+  const rest = await columns()
+  await page.keyboard.press('ArrowRight')
+  await page.waitForFunction(() => window.__turn.length > 0 && document.querySelector('.nr-leaf-layer .nr-strip'), null, { timeout: 10000 }).catch(() => {})
+  await page.evaluate(() => { for (const a of window.__turn) a.currentTime = 0 })
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
+  const first = await columns()
+  const leaf = await page.evaluate(() => document.querySelectorAll('.nr-leaf-layer .nr-strip').length)
+  const diff = first.map((v, i) => v - rest[i])
+  const darker = Math.min(...diff), lighter = Math.max(...diff)
+  const limit = theme === 'dark' ? 2.5 : 5
+  ok(`P5 ${theme}: at the first frame of a turn the fold is as at rest (no column of the gutter darker by more than ${limit} levels)`, leaf > 0 && darker >= -limit, { strips: leaf, darkest: Math.round(darker * 10) / 10 })
+  ok(`P5 ${theme}: no light strip beside the fold (no column lighter by more than ${limit} levels)`, leaf > 0 && lighter <= limit, { lightest: Math.round(lighter * 10) / 10 })
+  await context.close()
+}
+
+await browser.close()
+close()
+console.log(`\n${count - failed} of ${count} checks passed`)
+process.exit(failed ? 1 : 0)

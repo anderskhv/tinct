@@ -71,6 +71,7 @@ export function clearPrint(canvas: HTMLCanvasElement | null): void {
   if (!canvas || !canvas.width) return
   canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height)
   canvas.width = 0
+  canvas.style.opacity = '0'
   delete canvas.dataset.print
 }
 
@@ -110,6 +111,7 @@ export function drawTextPrint(canvas: HTMLCanvasElement, size: { w: number; h: n
     if (y > foot) break
   }
   canvas.dataset.print = 'text'
+  canvas.style.opacity = String(SHOW_THROUGH_ALPHA)
   return true
 }
 
@@ -152,5 +154,116 @@ export function drawTitlePrint(canvas: HTMLCanvasElement, size: { w: number; h: 
     x.fillText(line.text, line.x, line.y)
   }
   canvas.dataset.print = 'title'
+  canvas.style.opacity = String(SHOW_THROUGH_ALPHA)
   return true
+}
+
+/** How long after a spread comes to stand its prints are drawn: past the page turn (620 ms) or a flyleaf's (720 ms). */
+const SETTLE_MS = 760
+
+/**
+ * Keeps a spread's prints for NrSpreadBook, from the plate's first draw until `off`: makes each page's canvas (`.nr-ghost`,
+ * under the page's furniture; a turning leaf's copy of a page clones it empty), draws both in idle time, and draws them
+ * again after `spread()` (the pages changed: cleared at once, drawn after SETTLE_MS), when the plate takes over from the
+ * CSS book, and when the theme, the layout or the title page's state changes. Never while a leaf turns.
+ * `eligible`: NrSpreadBook's own rule for the desktop plate (the reader root, settled, not e-ink; whether Dark).
+ */
+export function attachShowThrough(book: HTMLElement, through: () => NrThrough | null,
+  eligible: () => { eligible: boolean; root: HTMLElement | null; dark: boolean }): { spread: () => void; off: () => void } {
+  const page = (side: 'left' | 'right') => book.querySelector<HTMLElement>(`:scope > .nr-page.is-${side}`)
+  const canvasOf = (side: 'left' | 'right'): HTMLCanvasElement | null => {
+    const host = page(side)
+    if (!host) return null
+    let canvas = host.querySelector<HTMLCanvasElement>(':scope > .nr-ghost')
+    if (!canvas) {
+      canvas = document.createElement('canvas')
+      canvas.className = 'nr-ghost'
+      // Its whole look is set here (no stylesheet rule): under the furniture, the page's size, unseen until drawn.
+      canvas.style.cssText = `position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity ${window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 240}ms ease-out`
+      canvas.setAttribute('aria-hidden', 'true')
+      host.querySelector(':scope > .nr-page-shade')?.after(canvas)
+      if (!canvas.parentElement) host.prepend(canvas)
+    }
+    return canvas
+  }
+  let idle: number | null = null, timer: number | null = null, off = false
+  const clear = () => { for (const side of ['left', 'right'] as const) clearPrint(page(side)?.querySelector<HTMLCanvasElement>(':scope > .nr-ghost') ?? null) }
+  const draw = () => {
+    idle = null
+    const check = eligible(), root = check.root
+    if (off || !check.eligible || !root || check.dark || book.dataset.nrPlate !== 'ready') return
+    const front = book.closest<HTMLElement>('.nr-front.is-spread')
+    if (!front && root.dataset.nrLayout !== 'spread') return
+    const bookId = root.dataset.bookId || ''
+    const pages = { left: page('left'), right: page('right') }
+    // The title page stands on this spread (the front matter's own book, or the landing over the reader's): nothing
+    // shows through it (its other side is blank); it is remembered for the blank page behind it. Book mode's opening
+    // keeps the landing's mark while the flyleaf lies turned: data-nr-fly "first" is chapter 1.
+    if (front || root.dataset.nrFront === 'open' || (root.dataset.nrLanding && root.dataset.nrFly !== 'first')) {
+      const title = (front ?? root).querySelector<HTMLElement>('[data-testid="nr-title-page"]')
+      if (title && pages.right && title.getBoundingClientRect().width > 0 && (root.dataset.nrLanding === 'title' || front?.classList.contains('is-landing')) && (!root.dataset.nrFly || root.dataset.nrFly === 'flyleaf')) rememberTitlePage(bookId, pages.right, title)
+      return
+    }
+    const t = through()
+    const wrap = book.closest<HTMLElement>('.lab-page-wrap')
+    if (!t || !wrap || !pages.left || !pages.right || wrap.querySelector('.nr-leaf-layer > *')) return
+    const ink = getComputedStyle(root).getPropertyValue('--nr-ink').trim() || '#14110d'
+    const reverse = reversePages(t)
+    // The text block of each page, in its page (the docked chat scales the wrap: offsets are taken unscaled).
+    const scale = pages.left.getBoundingClientRect().width / (pages.left.offsetWidth || 1) || 1
+    const columns = [...wrap.querySelectorAll<HTMLElement>('.lab-passage [data-testid="nr-text"]')].filter(c => c.getBoundingClientRect().width > 0)
+    const blockOf = (side: 'left' | 'right') => {
+      const at = pages[side]!.getBoundingClientRect()
+      const column = columns.find(c => { const b = c.getBoundingClientRect(), mid = b.left + b.width / 2; return mid >= at.left && mid <= at.right })
+      if (!column) return null
+      const b = column.getBoundingClientRect()
+      return { column, box: { x: (b.left - at.left) / scale, y: (b.top - at.top) / scale, w: b.width / scale, h: b.height / scale } }
+    }
+    const blocks = { left: blockOf('left'), right: blockOf('right') }
+    const any = blocks.left ?? blocks.right
+    if (!any) return
+    const style = getComputedStyle(any.column)
+    const fontSize = parseFloat(style.fontSize) || 20
+    const indent = [...any.column.querySelectorAll<HTMLElement>('p, [data-paragraph-index]')].slice(0, 8).map(el => parseFloat(getComputedStyle(el).textIndent) || 0).find(v => v > 0)
+    const type = { font: `${style.fontStyle} ${style.fontWeight} ${fontSize}px ${style.fontFamily}`, lineHeight: parseFloat(style.lineHeight) || fontSize * 1.45, indent: indent ?? fontSize * 1.5, ink }
+    for (const side of ['left', 'right'] as const) {
+      const at = reverse[side], canvas = at == null ? null : canvasOf(side)
+      if (!canvas || at == null) continue
+      const size = { w: pages[side]!.offsetWidth, h: pages[side]!.offsetHeight }
+      if (at === 'title') { drawTitlePrint(canvas, size, bookId, ink); continue }
+      // The reverse page stands on the other hand: its text block is the facing page's, or this page's own mirrored.
+      const other = blocks[side === 'left' ? 'right' : 'left']?.box
+      const own = blocks[side]?.box
+      const box = other ?? (own ? { ...own, x: size.w - own.x - own.w } : null)
+      if (!box) continue
+      drawTextPrint(canvas, size, box, pageWords(t.pages[at], t.paragraphs), type, at === 0 ? box.h * 0.34 : 0)
+    }
+  }
+  const arm = (after: number) => {
+    if (timer !== null) window.clearTimeout(timer)
+    timer = window.setTimeout(() => {
+      timer = null
+      if (off || idle !== null) return
+      idle = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(draw, { timeout: 600 }) : window.setTimeout(draw, 60)
+    }, after)
+  }
+  arm(0)
+  const Observer = typeof MutationObserver !== 'undefined' ? MutationObserver : null
+  // The plate takes over from the CSS book after its first draw: the print waits for it.
+  const plate = Observer ? new Observer(() => { if (book.dataset.nrPlate === 'ready' && !book.querySelector('.nr-ghost[data-print]')) arm(0) }) : null
+  plate?.observe(book, { attributes: true, attributeFilter: ['data-nr-plate'] })
+  const root = eligible().root
+  const state = Observer ? new Observer(() => { clear(); arm(SETTLE_MS) }) : null
+  if (root) state?.observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-eink', 'data-nr-layout', 'data-nr-landing', 'data-nr-front', 'data-nr-fly', 'data-nr-settled'] })
+  return {
+    spread: () => { clear(); arm(SETTLE_MS) },
+    off: () => {
+      off = true
+      if (timer !== null) window.clearTimeout(timer)
+      if (idle !== null) { if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle); else window.clearTimeout(idle) }
+      plate?.disconnect()
+      state?.disconnect()
+      clear()
+    },
+  }
 }

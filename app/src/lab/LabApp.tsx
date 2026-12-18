@@ -7153,7 +7153,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useEffect(() => {
     const root = labRootRef.current
     if (!newReader || !root || root.dataset.nrSettled === 'true' || !(readerReady || nrFindingReady || nrLandingLaidOut)) return
-    const settle = () => { root.dataset.nrSettled = 'true'; setNrSettledNow(true) }
+    // With it come the paper stock's rules (newReader/realism/paperStock.ts), which draw nothing before this.
+    const settle = () => { root.dataset.nrSettled = 'true'; setNrSettledNow(true); void import('./newReader/realism/paperStock').catch(() => {}) }
     if (typeof window.requestIdleCallback === 'function') {
       const idle = window.requestIdleCallback(settle, { timeout: 300 })
       return () => window.cancelIdleCallback(idle)

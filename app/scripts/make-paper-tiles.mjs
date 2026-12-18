@@ -26,7 +26,7 @@ const TILES = [
   // mean: the tile's mean per channel (share of the lift); gain: how much deeper the grain is than the source's;
   // mottle: depth of the soft clouds (cells of 128 to 512 px, at a seam-free period of the whole tile).
   { name: 'paper-grain-white.webp', mean: [0.964, 0.964, 0.964], gain: 1.7, mottle: 0, floor: 0.928 },
-  { name: 'paper-grain-warm.webp', mean: [0.966, 0.966, 0.958], gain: 3.6, mottle: 0.012, floor: 0.905 },
+  { name: 'paper-grain-warm.webp', mean: [0.966, 0.966, 0.958], gain: 2.6, mottle: 0.006, floor: 0.936 },
 ]
 
 function draw({ src, mean, gain, mottle, floor }) {
