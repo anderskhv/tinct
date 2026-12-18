@@ -42,10 +42,22 @@ export const CHAPTER_NOTES_PROMPT_VERSIONS: Readonly<Record<ChapterNotesKind, st
  */
 export const BOOK_SCOPE_PREFIX = 'book:'
 export type BookNotesKind = Extract<ChapterNotesKind, 'primer' | 'end'>
+/**
+ * The whole-book Summary's prompt and content version (worker/lib/bookSummary.ts): the first segment of its key in the
+ * edge cache, the shared store and on the device. Bump it when the prompt or what the model is given changes, so every
+ * book's summary is written again.
+ */
+export const BOOK_SUMMARY_PROMPT_VERSION = 'book-summary-v1'
 export const BOOK_NOTES_PROMPT_VERSIONS: Readonly<Record<BookNotesKind, string>> = Object.freeze({
   primer: 'book-notes-v1',
-  end: 'book-notes-v1',
+  end: BOOK_SUMMARY_PROMPT_VERSION,
 })
+/**
+ * The whole edition as one unit: `scope: "whole"` on a Summary (`end`) pressed on a book's title page (Anders, 18 Dec
+ * 2026: "generate by book and store"). One summary per book, edition and answer language, written the first time a
+ * reader asks and served to every reader after. A book of the Bible is its own unit (`book:<name>`), as before.
+ */
+export const WHOLE_BOOK_SCOPE = 'whole'
 /** A book's name as the edition's sections tree gives it: "Colossians", "1 Corinthians", "Esther (Greek)". */
 const BOOK_NAME_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N} ().,'’-]{0,59}$/u
 
@@ -65,6 +77,21 @@ export function bookScopeSlug(name: string): string {
   return `book-${name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`
 }
 
+/** The scope's segment in a key: "whole", "book-colossians"; null for a chapter's card or a malformed scope. */
+export function notesScopeSlug(scope: unknown): string | null {
+  if (scope === WHOLE_BOOK_SCOPE) return WHOLE_BOOK_SCOPE
+  const name = bookScopeName(scope)
+  return name ? bookScopeSlug(name) : null
+}
+
+/**
+ * The whole-book Summary: `end` with a scope (the whole edition, or one book of the Bible). It is the same for every
+ * reader: the reader's length and instructions are not part of it (its key carries the answer language only).
+ */
+export function isBookSummary(input: { kind: ChapterNotesKind; scope?: unknown }): boolean {
+  return input.kind === 'end' && notesScopeSlug(input.scope) !== null
+}
+
 /** `items`: a beat that is a list (a Primer's people, terms, threads), one entry a line; `text` is them joined. */
 export interface ChapterNotesBeat { title: string; text: string; items?: string[] }
 
@@ -78,7 +105,8 @@ export interface ChapterNotesRequest {
   bookTitle?: string
   /**
    * `book:<name>`: the card is the whole book's (a biblical book's title page), not the chapter's; `chapterNumber`
-   * is then that book's first chapter. Primer and the whole-chapter summary (`end`) only.
+   * is then that book's first chapter. Primer and the whole-chapter summary (`end`) only. `whole`: the whole
+   * edition's Summary (`end` only), from the book's own title page; `chapterNumber` is its first chapter.
    */
   scope?: string
   /**
@@ -145,8 +173,10 @@ export function chapterNotesCacheKey(input: { bookId: string; editionKey: string
   // from before (no language rule) are never served again.
   const language = replyLanguageKeyFor(input.bookId, input.editionKey, input.ai?.replyLanguage)
   const tail = `${prefs ? `/${prefs}` : ''}${language ? `/${language}` : ''}`
-  // A whole book's card: by edition, book and language (and the shared length), never by chapter.
-  const book = input.kind !== 'sofar' ? bookScopeName(input.scope) : null
-  if (book) return `${BOOK_NOTES_PROMPT_VERSIONS[input.kind as BookNotesKind]}/${input.bookId}/${input.editionKey}/${bookScopeSlug(book)}/${input.kind}/all${tail}`
+  // A whole book's card: by edition, book and language (and the shared length), never by chapter. The whole-book
+  // Summary is one per book, edition and language: no length, nothing of the reader's own.
+  const slug = input.kind !== 'sofar' ? notesScopeSlug(input.scope) : null
+  if (slug && input.kind === 'end') return `${BOOK_SUMMARY_PROMPT_VERSION}/${input.bookId}/${input.editionKey}/${slug}/end/all${language ? `/${language}` : ''}`
+  if (slug && slug !== WHOLE_BOOK_SCOPE) return `${BOOK_NOTES_PROMPT_VERSIONS[input.kind as BookNotesKind]}/${input.bookId}/${input.editionKey}/${slug}/${input.kind}/all${tail}`
   return `${CHAPTER_NOTES_PROMPT_VERSIONS[input.kind]}/${input.bookId}/${input.editionKey}/${input.chapterNumber}/${input.kind}/${input.through ?? 'all'}${tail}`
 }

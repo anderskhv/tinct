@@ -1,5 +1,6 @@
 /**
- * A whole biblical book's Primer and Summary (`scope: "book:<name>"` on /api/lab-chapter-notes), pressed on that
+ * A whole biblical book's Primer (`scope: "book:<name>"` on /api/lab-chapter-notes; its Summary is the whole-book
+ * Summary, bookSummary.ts, with this file's single flight), pressed on that
  * book's title page (Anders, 16 Dec 2026: "1 yes"; before it, the title page's Primer opened chapter 1's).
  *
  * The Worker finds the book in the edition's own sections tree (never a chapter list from the client), reads its
@@ -12,7 +13,7 @@
  * isolates and datacenters the first writes a short-lived pending marker in the shared store, and the others are
  * told to ask again shortly (202) instead of generating a second time.
  */
-import type { BookNotesKind, ChapterNotesBeat } from '../../chapterNotes'
+import type { ChapterNotesBeat } from '../../chapterNotes'
 import { aiPrefsPromptLines, aiShorterLength, type AiRequestPrefs } from '../../aiSettings'
 import { replyLanguageLine, type ReplyLanguage } from '../../companion/replyLanguage'
 import type { ChapterEntry, ChapterText, SectionNode } from './bookRetrieval'
@@ -27,7 +28,7 @@ export const BOOK_NOTES_HEADINGS_SHARE = 0.4
 /** Of what is left, the opening's share; the close has the rest. */
 export const BOOK_NOTES_OPENING_SHARE = 0.75
 /** The same model and bound as a chapter Primer's (a book's beats carry chapter ranges, a little longer). */
-export const BOOK_NOTES_MAX_TOKENS: Readonly<Record<BookNotesKind, number>> = Object.freeze({ primer: 800, end: 700 })
+export const BOOK_NOTES_MAX_TOKENS: Readonly<Record<'primer', number>> = Object.freeze({ primer: 800 })
 /** A pending marker older than this is a generation that died: the next reader makes the card. */
 export const BOOK_NOTES_PENDING_MS = 60_000
 /** What a reader told "pending" waits before asking again. */
@@ -140,12 +141,12 @@ const PLAIN_RULES = [
 ]
 
 /**
- * A whole book's prompts. The Primer has the chapter Primer's three parts at the book's scale: its place in the
- * collection, how the whole book is built (parts with chapter ranges), and what to watch for across it. The Summary
- * is three or four beats covering the book from its first chapter to its last. Changing either means bumping
- * BOOK_NOTES_PROMPT_VERSIONS (chapterNotes.ts).
+ * A whole book's Primer prompt: the chapter Primer's three parts at the book's scale: its place in the collection,
+ * how the whole book is built (parts with chapter ranges), and what to watch for across it. Changing it means bumping
+ * BOOK_NOTES_PROMPT_VERSIONS.primer (chapterNotes.ts). The book's Summary is the whole-book Summary (bookSummary.ts;
+ * until 18 Dec 2026 it was three or four beats with chapter ranges, written here).
  */
-export const BOOK_NOTES_SYSTEM: Readonly<Record<BookNotesKind, string>> = Object.freeze({
+export const BOOK_NOTES_SYSTEM: Readonly<Record<'primer', string>> = Object.freeze({
   primer: [
     'You write a primer a reader sees on the title page of one book of a collection (a book of the Bible such as Colossians), before starting it. Its job is to orient them: what kind of book this is and where it stands in the collection, how the whole book is built, and what to watch for across it. It is not a recap.',
     'Give exactly three beats, in this order. Never more than three beats.',
@@ -159,41 +160,27 @@ export const BOOK_NOTES_SYSTEM: Readonly<Record<BookNotesKind, string>> = Object
     'The first text is two or three plain sentences in the present tense, at most 50 words. The second is two to four plain sentences, at most 70 words. The third is one or two plain sentences, at most 35 words.',
     ...PLAIN_RULES,
   ].join('\n'),
-  end: [
-    'You write a short card summing up one whole book of a collection (a book of the Bible such as Colossians) for a reader on its title page.',
-    'Give three or four beats, in order, covering the whole book from its first chapter to its last. Never more than four beats.',
-    'Answer with JSON only, no prose around it: {"beats":[{"title":"…","text":"…"}]}.',
-    'Each title is two to five words naming what is particular to that stretch of the book: a person, place, act, claim or image from the text. Never a generic label such as "Opening Greeting" or "Final Words". No quotation marks inside titles.',
-    'Each text is two plain sentences in the present tense, at most 45 words together. The first says what that stretch of the book does and names its chapters, for example "In chapters 1–2". The second points out one specific thing in it a reader would not get from a table of contents: a telling detail, a surprising name or number, a tension, an echo of something earlier.',
-    'Ground every observation in the book\'s own words, names, numbers or order.',
-    NOT_GIVEN_RULE,
-    ...PLAIN_RULES,
-  ].join('\n'),
 })
 
 const CARD_LENGTH_TAIL = 'This replaces any other beat count or length above; keep the JSON shape.'
-export const BOOK_NOTES_LENGTH_LINES: Readonly<Record<BookNotesKind, Readonly<Record<'brief' | 'standard', string>>>> = Object.freeze({
+export const BOOK_NOTES_LENGTH_LINES: Readonly<Record<'primer', Readonly<Record<'brief' | 'standard', string>>>> = Object.freeze({
   primer: Object.freeze({
     brief: `Length, as the reader set it: brief. Three beats, each text one sentence of at most 22 words; "How it's built" names two or three parts. ${CARD_LENGTH_TAIL}`,
     standard: `Length, as the reader set it: standard. Three beats: the first text at most 35 words, the second at most 50 words with two to four parts, the third one sentence of at most 25 words. ${CARD_LENGTH_TAIL}`,
   }),
-  end: Object.freeze({
-    brief: `Length, as the reader set it: brief. Two or three beats, each text one sentence of at most 22 words. ${CARD_LENGTH_TAIL}`,
-    standard: `Length, as the reader set it: standard. Three beats, never more; each text one or two sentences, at most 32 words together. ${CARD_LENGTH_TAIL}`,
-  }),
 })
 const BOOK_PRIMER_LAST_BEAT = 'The card keeps the primer\'s order: the first beat is still the book\'s place in its collection, the second is still titled "How it\'s built" with chapter ranges, and the last is still titled "Watch for".'
 
-/** As chapterNotesSystem: the kind's prompt, the reader's settings, then the reply-language line. */
-export function bookNotesSystem(kind: BookNotesKind, ai: AiRequestPrefs | undefined, reply?: ReplyLanguage): string {
+/** As chapterNotesSystem: the Primer's prompt, the reader's settings, then the reply-language line. */
+export function bookNotesSystem(ai: AiRequestPrefs | undefined, reply?: ReplyLanguage): string {
   const length = aiShorterLength(ai)
   const language = replyLanguageLine(reply)
   const lines = [
-    ...(length ? [BOOK_NOTES_LENGTH_LINES[kind][length], ...(kind === 'primer' ? [BOOK_PRIMER_LAST_BEAT] : [])] : []),
+    ...(length ? [BOOK_NOTES_LENGTH_LINES.primer[length], BOOK_PRIMER_LAST_BEAT] : []),
     ...aiPrefsPromptLines(ai, { length: false }),
     ...(language ? [language] : []),
   ]
-  return lines.length ? `${BOOK_NOTES_SYSTEM[kind]}\n${lines.join('\n')}` : BOOK_NOTES_SYSTEM[kind]
+  return lines.length ? `${BOOK_NOTES_SYSTEM.primer}\n${lines.join('\n')}` : BOOK_NOTES_SYSTEM.primer
 }
 
 /** The user message: where the book sits, then its text (whole or cut). */

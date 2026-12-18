@@ -10,6 +10,7 @@ import { COMPANION_MODEL } from './companionModel'
 import { BOOK_NOTES_PROMPT_VERSIONS, CHAPTER_NOTES_PROMPT_VERSIONS, bookScopeName, bookScopeSlug, chapterNotesCacheKey } from './chapterNotes'
 import { resetBookRetrievalCache, type ChapterText } from './worker/lib/bookRetrieval'
 import { BOOK_NOTES_MAX_PASSAGE_CHARS, BOOK_NOTES_MAX_TOKENS, BOOK_NOTES_PENDING_MS, BOOK_NOTES_SYSTEM, bookNotesPassage, collectionBook, pendingLive, resetBookNotesInflight } from './worker/lib/bookNotes'
+import { BOOK_SUMMARY_MAX_TOKENS, BOOK_SUMMARY_SYSTEM } from './worker/lib/bookSummary'
 import { handleLabChapterNotes, parseChapterNotesRequest } from './worker/routes/labChapterNotes'
 import type { SharedCardStore } from './worker/lib/sharedAiCards'
 import type { RecapCache } from './worker/routes/labRecap'
@@ -128,10 +129,10 @@ describe('book scope: the book, its prompt and a long book', () => {
     expect(user).toContain('It has 4 chapters (Colossians 1 to Colossians 4).')
     for (let n = 1; n <= 4; n++) expect(user).toContain(`¹ Colossians ${n} opens here.`)
     expect(user).not.toMatch(/Philippians \d opens|Thessalonians \d opens/)
-    // The summary: its own prompt, the same model.
+    // The summary is the whole-book Summary (worker.labBookSummary.test.ts): its own prompt, the same model.
     const end = anthropic()
     await handleLabChapterNotes(post({ ...colossians, kind: 'end' }), env, ctx().ctx, allow, { cache: null, store: null, fetchAnthropic: end, holdGuestSpend: spend })
-    expect((end.mock.calls[0] as unknown as [Record<string, unknown>])[0]).toMatchObject({ model: COMPANION_MODEL, system: BOOK_NOTES_SYSTEM.end, max_tokens: BOOK_NOTES_MAX_TOKENS.end })
+    expect((end.mock.calls[0] as unknown as [Record<string, unknown>])[0]).toMatchObject({ model: COMPANION_MODEL, system: BOOK_SUMMARY_SYSTEM, max_tokens: BOOK_SUMMARY_MAX_TOKENS })
   })
 
   it('refuses a book the edition has not got, and a chapter outside the book', async () => {
