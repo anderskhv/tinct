@@ -121,7 +121,7 @@
    }
   },
   {
-   "name": "join between the bar and the panel [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
+   "name": "join between the bar and the panel [owner feedback 18 Dec 2026: on the margin reader bar and panel are one surface in the desk's colour, no join]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "visible": false
   },
@@ -144,10 +144,10 @@
    }
   },
   {
-   "name": "top bar in the panel's colour while the panel is open (rule 9.2c) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
+   "name": "top bar in the panel's colour while the panel is open (rule 9.2c) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader bar and panel are one surface in the desk's colour, no join]",
    "selector": "[data-testid=\"nr-header\"]",
    "style": {
-    "background-color": "rgba(0, 0, 0, 0)"
+    "background-color": "token:nr-room-margin"
    }
   },
   {
@@ -163,12 +163,12 @@
    "domText": "Summary"
   },
   {
-   "name": "panel paper, same colour as the bar (rule 9.2c) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
+   "name": "panel paper, same colour as the bar (rule 9.2c) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader bar and panel are one surface in the desk's colour, no join]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"]",
    "style": {
-    "background-color": "token:nr-bar",
+    "background-color": "token:nr-room-margin",
     "border-bottom-left-radius": "token:nr-r-panel",
-    "border-top-left-radius": "token:nr-r-panel"
+    "border-top-left-radius": "0px"
    }
   },
   {

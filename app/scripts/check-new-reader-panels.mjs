@@ -180,17 +180,16 @@ async function pixels(page, probes) {
 const same = (a, b) => a.every((value, index) => value === b[index])
 // Owner feedback, Anders, 18 Dec 2026 (Scroll with the t menu and Appearance open: "the top bar in this layout is wrong,
 // should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"):
-// on the margin reader the open bar stays the desk (no paint of its own), the panel hangs as a sheet of its own and no
-// join fills the corner beside it. Rule 9.2c stands on the spread and in Compare. ERRATA.md, the row of 18 Dec 2026.
-const CLEAR = 'rgba(0, 0, 0, 0)'
+// and of the first build of it, "shouldn't the menu be the same color as the top bar?"): on the margin reader the open bar
+// and the panel are one surface in the desk's own colour (--nr-room-margin, not --nr-bar), and no join fills the corner
+// beside the panel. Rule 9.2c stands on the spread and in Compare. ERRATA.md, the row of 18 Dec 2026.
 const deskBar = layout => layout.name === 'margin'
-/** The margin reader's panel: above its top edge the bar is one colour (the desk), below it the panel's paper is one colour, and they differ. */
-const sheetUnderDesk = (seen, perColumn) => {
-  const above = [], below = []
-  seen.forEach((px, i) => ((i % perColumn) < perColumn - 2 ? above : below).push(px))
-  // Within 2 levels above: in Scroll the top roller's soft shadow reaches the bar's last pixels, open or closed.
+const roomOf = page => page.evaluate(() => getComputedStyle(document.querySelector('.lab[data-new-reader="1"]')).backgroundColor)
+/** The margin reader's bar and panel: one colour across the panel's top edge (within 2 levels above it: in Scroll the top roller's soft shadow reaches the bar's last pixels, open or closed). */
+const oneSurface = (seen, perColumn) => {
   const near = (a, b) => a.every((value, index) => Math.abs(value - b[index]) <= 2)
-  return above.every(px => near(px, above[0])) && below.every(px => same(px, below[0])) && !same(above[0], below[0])
+  const below = seen.filter((_, i) => (i % perColumn) >= perColumn - 2)
+  return below.every(px => same(px, below[0])) && seen.every(px => near(px, below[0]))
 }
 
 for (const layout of LAYOUTS) {
@@ -210,9 +209,11 @@ for (const layout of LAYOUTS) {
         const probes = m.columns.flatMap(x => (m.reach === 20 ? [-20, -8, -2, 2, 8] : [-8, -2, 2, 8]).map(dy => [x, top + dy]))
         const seen = probes.length ? await pixels(page, probes) : [[-1, -1, -1], [0, 0, 0]]
         if (deskBar(layout)) {
-          ok(`${label}: above the panel's top edge the bar is one colour, the desk's, and the panel under it is a sheet of its own (owner feedback 18 Dec 2026)`, seen.length > 0 && sheetUnderDesk(seen, m.reach === 20 ? 5 : 4), seen)
-          ok(`${label}: the open bar has no paint of its own and no join is drawn (owner feedback 18 Dec 2026)`, m.bar.bg === CLEAR && m.joins.every(join => join.w === 0 && join.h === 0), { bar: m.bar.bg, joins: m.joins })
-          const out = m.panel.x > 0.5 ? await pixels(page, [[m.columns[1] ?? m.panel.x + m.panel.w / 2, top + 2], [m.panel.x - 2, m.panel.y + 3]]) : null
+          const room = await roomOf(page)
+          ok(`${label}: across the panel's top edge bar and panel are one colour (owner feedback 18 Dec 2026)`, seen.length > 0 && oneSurface(seen, m.reach === 20 ? 5 : 4), seen)
+          ok(`${label}: bar and panel compute the desk's own colour and no join is drawn (owner feedback 18 Dec 2026)`, m.bar.bg === room && m.panel.bg === room && m.joins.every(join => join.w === 0 && join.h === 0), { room, bar: m.bar.bg, panel: m.panel.bg, joins: m.joins })
+          // Where a scrim dims the desk the corner beside the panel is the dimmed desk, not the panel's colour.
+          const out = m.panel.x > 0.5 && await page.locator('[data-testid="nr-scrim"]').count() ? await pixels(page, [[m.columns[1] ?? m.panel.x + m.panel.w / 2, top + 2], [m.panel.x - 2, m.panel.y + 3]]) : null
           if (out) ok(`${label}: beside the panel's top corner there is no shape in the panel's colour (owner feedback 18 Dec 2026)`, !same(out[0], out[1]), out)
         } else {
         ok(`${label}: ${m.reach === 20 ? "20, " : ""}8 and 2px above the top edge and 2 and 8px below are one colour (rule 9.2c)`, seen.every(px => same(px, seen[0])), seen)
@@ -298,15 +299,19 @@ for (const layout of LAYOUTS.filter(entry => !entry.phone)) {
       return { docked: resolve(style.getPropertyValue('--nr-bar-docked').trim()), paper: resolve(style.getPropertyValue('--nr-paper').trim()), panel: document.querySelector('[data-testid="nr-panel"]').dataset.panel }
     })
     ok(`${label}: the panel is ${name}`, tokens.panel === name.toLowerCase(), tokens)
-    if (deskBar(layout)) ok(`${label}: the panel is --nr-bar-docked under a bar with no paint of its own, no join drawn (owner feedback 18 Dec 2026)`, m.bar.bg === CLEAR && m.panel.bg === tokens.docked && m.joins.every(join => join.w === 0), { bar: m.bar.bg, panel: m.panel.bg, joins: m.joins, docked: tokens.docked })
+    const room = deskBar(layout) ? await roomOf(page) : null
+    if (deskBar(layout)) ok(`${label}: bar and panel are the desk's own colour, no join drawn (owner feedback 18 Dec 2026)`, m.bar.bg === room && m.panel.bg === room && m.joins.every(join => join.w === 0), { bar: m.bar.bg, panel: m.panel.bg, joins: m.joins, room })
     else ok(`${label}: bar, panel and every join are --nr-bar-docked, one colour`, m.bar.bg === tokens.docked && m.panel.bg === tokens.docked && m.joins.every(join => join.bg === tokens.docked), { bar: m.bar.bg, panel: m.panel.bg, joins: m.joins.map(join => join.bg), docked: tokens.docked })
     const top = Math.round(m.panel.y)
     const probes = m.columns.flatMap(x => (m.reach === 20 ? [-20, -8, -2, 2, 8] : [-8, -2, 2, 8]).map(dy => [x, top + dy]))
     const seen = probes.length ? await pixels(page, probes) : []
-    if (deskBar(layout)) ok(`${label}: above the panel's top edge the bar is the desk, one colour; the panel under it one colour of its own`, m.columns.length === 3 && sheetUnderDesk(seen, m.reach === 20 ? 5 : 4), seen)
+    if (deskBar(layout)) ok(`${label}: no seam: bar and panel are one colour across the panel's top edge`, m.columns.length === 3 && oneSurface(seen, m.reach === 20 ? 5 : 4), seen)
     else ok(`${label}: no seam: the pixels above and below the panel's top edge are the same`, m.columns.length === 3 && seen.every(px => same(px, seen[0])), seen)
-    const difference = Math.round((lightness(tokens.paper) - lightness(deskBar(layout) ? m.panel.bg : m.bar.bg)) * 100) / 100
-    ok(`${label}: the page is at least 5 L* lighter than bar and panel`, difference >= 5, { paper: tokens.paper, bar: m.bar.bg, difference })
+    const difference = Math.round((lightness(tokens.paper) - lightness(m.bar.bg)) * 100) / 100
+    // On the margin reader bar and panel are the desk itself (owner feedback 18 Dec 2026), 4.55 L* under Dark's page:
+    // the 5 L* of the 11 Dec approval was --nr-bar-docked's, which the margin reader no longer takes.
+    if (deskBar(layout)) ok(`${label}: the page is lighter than bar and panel, the desk's own colour`, difference > 0, { paper: tokens.paper, bar: m.bar.bg, difference })
+    else ok(`${label}: the page is at least 5 L* lighter than bar and panel`, difference >= 5, { paper: tokens.paper, bar: m.bar.bg, difference })
   }
   ok(`${label0}: Aa opens`, await openPanel(page, 'nr-header-aa'))
   await read('aa')
@@ -318,9 +323,9 @@ for (const layout of LAYOUTS.filter(entry => !entry.phone)) {
   ok(`${label0}: closed again`, await waitPanel(page, false))
   // Closed, and with the t menu (which dims the page), Dark's own --nr-bar is unchanged.
   ok(`${label0}: the t menu keeps Dark's --nr-bar (#222327), not --nr-bar-docked`, await openPanel(page, 'nr-header-t') && await page.waitForTimeout(500).then(() => true) && await page.evaluate(desk => {
-    // On the margin reader the bar has no paint of its own (owner feedback 18 Dec 2026): the panel carries the colour.
-    const bar = getComputedStyle(document.querySelector(desk ? '[data-testid="nr-panel"]' : '[data-testid="nr-header"]')).backgroundColor
-    return bar === 'rgb(34, 35, 39)' && (!desk || getComputedStyle(document.querySelector('[data-testid="nr-header"]')).backgroundColor === 'rgba(0, 0, 0, 0)')
+    // On the margin reader bar and panel are the desk's own colour (owner feedback 18 Dec 2026), Dark's #151618.
+    const bar = getComputedStyle(document.querySelector('[data-testid="nr-header"]')).backgroundColor
+    return desk ? bar === 'rgb(21, 22, 24)' && getComputedStyle(document.querySelector('[data-testid="nr-panel"]')).backgroundColor === bar : bar === 'rgb(34, 35, 39)'
   }, deskBar(layout)))
   ok(`${label0}: no page error`, errors.length === 0, errors)
   await context.close()

@@ -15,8 +15,8 @@
  *       window and the pointer at the top edge too; no line of text moves when it comes or goes (owner feedback 18 Dec).
  *   D   Dark: the rollers and their finials are dark and all but grey (owner feedback 18 Dec 2026).
  *   M   a menu open from the bar (t, Appearance), in every theme, at the top of the book and in its middle: the bar is the
- *       desk's colour (the same pixel as the desk under the same scrim), its words and icons at 4.5:1 or more, and no
- *       shape beside the panel's top corner (owner feedback 18 Dec 2026).
+ *       desk's own colour, not dimmed and with no band; the panel is the bar's colour, one surface with it; the bar's
+ *       words and icons read at 4.5:1 or more; no shape beside the panel's top corner (owner feedback 18 Dec 2026).
  *   T1  timing, reading (S.scrollread): the scroll offset, the bar's and the controls' opacity and its rise at 24
  *       timestamps equal the reference's (1e-3; the reference rounds to 3 places).
  *   T2  timing, the chapter's end (S.scrollend): the scroll's distance from its end equals the reference's (0.5 px).
@@ -223,18 +223,25 @@ for (const query of ['book=romeo-and-juliet&chapter=1', 'book=romeo-and-juliet&c
             let o = 1; for (let n = e; n && n !== h.parentElement; n = n.parentElement) o *= Number(getComputedStyle(n).opacity)
             return { name: e.className.toString().split(' ')[0], colour: rgb(getComputedStyle(e).color), opacity: o }
           })
-          return { panel: { x: Math.round(p.x), y: Math.round(p.y) }, parts, joins: [...document.querySelectorAll('.nr-panel-join')].filter(j => getComputedStyle(j).display !== 'none').length }
+          const bg = e => rgb(getComputedStyle(e).backgroundColor)
+          return { barBg: bg(h), panelBg: bg(document.querySelector('.nr-panel.is-desktop')), room: bg(document.querySelector('.lab')), panel: { x: Math.round(p.x), y: Math.round(p.y) }, parts, joins: [...document.querySelectorAll('.nr-panel-join')].filter(j => getComputedStyle(j).display !== 'none').length }
         })
         const { data, info } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true })
         const px = (x, y) => { const i = (y * info.width + x) * info.channels; return [data[i], data[i + 1], data[i + 2]] }
-        // The desk: the room left of the sheet's shade, well under the bar. The bar: between the back arrow and the title.
-        const desk = px(30, 700), bar = [px(300, 28), px(120, 8), px(1040, 48)]
-        check(`${tag}: the bar is the desk's colour, no band`, bar.every(b => near(b, desk)), JSON.stringify({ desk, bar }))
-        const worst = dom.parts.map(part => ({ name: part.name, ratio: contrast(part.colour.map((v, i) => v * part.opacity + desk[i] * (1 - part.opacity)), desk) })).sort((a, b) => a.ratio - b.ratio)
+        // The bar: between the back arrow and the title, and at its ends. The desk under the bar may be dimmed by the
+        // menu's scrim; the bar is the desk's own colour, as the room is painted with no menu open.
+        const bar = [px(300, 28), px(120, 8), px(1040, 48)]
+        check(`${tag}: the bar is the desk's own colour, not dimmed, no band`, near(dom.barBg, dom.room, 0) && bar.every(b => near(b, dom.room)), JSON.stringify({ room: dom.room, barBg: dom.barBg, bar }))
+        // The panel is the bar's colour: computed, and the pixel 3 px inside its top-left corner against the bar above it.
+        const inside = px(dom.panel.x + 4, dom.panel.y + 4), above = px(dom.panel.x + 4, dom.panel.y - 4)
+        check(`${tag}: the panel is the bar's colour, one surface with it`, near(dom.panelBg, dom.barBg, 0) && near(inside, above), JSON.stringify({ panelBg: dom.panelBg, barBg: dom.barBg, inside, above }))
+        const worst = dom.parts.map(part => ({ name: part.name, ratio: contrast(part.colour.map((v, i) => v * part.opacity + dom.room[i] * (1 - part.opacity)), dom.room) })).sort((a, b) => a.ratio - b.ratio)
         check(`${tag}: the bar's words and icons read at 4.5:1 or more`, dom.parts.length >= 5 && worst[0].ratio >= 4.5, JSON.stringify(worst.map(w => `${w.name} ${w.ratio.toFixed(2)}`)))
-        // Beside the panel's top corner: the desk (no join, no slab; the old join stood 30 levels off it), within the panel's own soft shadow.
+        // Beside the panel's top corner: what lies beside it further out too (the desk, dimmed or not), within the
+        // panel's own soft shadow; no join and no slab in the bar's colour.
+        const out = px(dom.panel.x - 12, dom.panel.y + 60)   // clear of the top roller's cap and its shadow
         const beside = [px(dom.panel.x - 4, dom.panel.y + 4), px(dom.panel.x - 12, dom.panel.y + 12), px(dom.panel.x - 3, dom.panel.y + 14), px(dom.panel.x - 16, dom.panel.y + 2)]
-        check(`${tag}: nothing beside the panel's top corner but the desk`, dom.joins === 0 && beside.every(b => near(b, desk, 8)), JSON.stringify({ joins: dom.joins, desk, beside }))
+        check(`${tag}: nothing beside the panel's top corner but the desk`, dom.joins === 0 && beside.every(b => near(b, out, 8)), JSON.stringify({ joins: dom.joins, out, beside }))
         await page.keyboard.press('Escape')
         await page.waitForSelector('.nr-panel.is-desktop', { state: 'detached', timeout: 5000 }).catch(() => {})
         await page.waitForTimeout(300)

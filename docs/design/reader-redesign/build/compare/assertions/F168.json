@@ -115,7 +115,7 @@
    }
   },
   {
-   "name": "the Audio settings panel [owner round 1, 9 Dec 2026]: the bar and every panel are one surface, --nr-bar",
+   "name": "the Audio settings panel [owner round 1, 9 Dec 2026]: the bar and every panel are one surface, --nr-bar [owner feedback 18 Dec 2026: on the margin reader bar and panel are one surface in the desk's colour, no join]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"]",
    "box": {
     "x": 1040,
@@ -123,16 +123,16 @@
     "width": 400
    },
    "style": {
-    "background-color": "token:nr-bar"
+    "background-color": "token:nr-room-margin"
    }
   },
   {
-   "name": "one join, on the left: the panel is flush with the window (rule 9.2b) [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
+   "name": "one join, on the left: the panel is flush with the window (rule 9.2b) [owner feedback 18 Dec 2026: on the margin reader bar and panel are one surface in the desk's colour, no join]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "visible": false
   },
   {
-   "name": "one join only [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
+   "name": "one join only [owner feedback 18 Dec 2026: on the margin reader bar and panel are one surface in the desk's colour, no join]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "visible": false
   },
@@ -169,10 +169,10 @@
    }
   },
   {
-   "name": "the bar takes the panel colour while the panel is open (rule 9.2c) [owner round 1, 9 Dec 2026]: the bar and every panel are one surface, --nr-bar [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
+   "name": "the bar takes the panel colour while the panel is open (rule 9.2c) [owner round 1, 9 Dec 2026]: the bar and every panel are one surface, --nr-bar [owner feedback 18 Dec 2026: on the margin reader bar and panel are one surface in the desk's colour, no join]",
    "selector": "[data-testid=\"nr-header\"]",
    "style": {
-    "background-color": "rgba(0, 0, 0, 0)"
+    "background-color": "token:nr-room-margin"
    }
   },
   {

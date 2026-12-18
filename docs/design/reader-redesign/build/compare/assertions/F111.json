@@ -129,10 +129,10 @@
    "count": 1
   },
   {
-   "name": "the whole bar has the panel colour while the panel is open (rules 9.2a, 9.2c; R-067) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
+   "name": "the whole bar has the panel colour while the panel is open (rules 9.2a, 9.2c; R-067) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader bar and panel are one surface in the desk's colour, no join]",
    "selector": "[data-testid=\"nr-header\"]",
    "style": {
-    "background-color": "rgba(0, 0, 0, 0)"
+    "background-color": "token:nr-room-margin"
    },
    "box": {
     "x": 0,
@@ -142,28 +142,29 @@
    }
   },
   {
-   "name": "the panel is the same colour as the bar; top edge on the bar, no top radius; foot radius 16px (rules 9.2b, 9.2c) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
+   "name": "the panel is the same colour as the bar; top edge on the bar, no top radius; foot radius 16px (rules 9.2b, 9.2c) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader bar and panel are one surface in the desk's colour, no join]",
    "selector": "[data-testid=\"nr-panel\"]",
    "style": {
-    "background-color": "token:nr-bar",
-    "border-top-left-radius": "token:nr-r-panel",
-    "border-top-right-radius": "token:nr-r-panel",
+    "background-color": "token:nr-room-margin",
+    "border-top-left-radius": "0px",
+    "border-top-right-radius": "0px",
     "border-bottom-left-radius": "token:nr-r-panel",
-    "border-bottom-right-radius": "token:nr-r-panel"
+    "border-bottom-right-radius": "token:nr-r-panel",
+    "border-top-width": "0px"
    }
   },
   {
-   "name": "two joins between bar and panel (rule 9.2b) [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
+   "name": "two joins between bar and panel (rule 9.2b) [owner feedback 18 Dec 2026: on the margin reader bar and panel are one surface in the desk's colour, no join]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "visible": false
   },
   {
-   "name": "join 1 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
+   "name": "join 1 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader bar and panel are one surface in the desk's colour, no join]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "visible": false
   },
   {
-   "name": "join 2 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
+   "name": "join 2 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader bar and panel are one surface in the desk's colour, no join]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "visible": false
   },
@@ -182,7 +183,7 @@
    }
   },
   {
-   "name": "book title dimmed while contents is open [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
+   "name": "book title dimmed while contents is open [owner feedback 18 Dec 2026: on the margin reader bar and panel are one surface in the desk's colour, no join]",
    "selector": "[data-testid=\"nr-header-title\"]",
    "style": {
     "color": "token:nr-chrome-paper",
@@ -190,7 +191,7 @@
    }
   },
   {
-   "name": "edition dimmed while contents is open [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
+   "name": "edition dimmed while contents is open [owner feedback 18 Dec 2026: on the margin reader bar and panel are one surface in the desk's colour, no join]",
    "selector": "[data-testid=\"nr-header-edition\"]",
    "style": {
     "color": "token:nr-chrome-paper",
@@ -203,13 +204,13 @@
    "count": 1
   },
   {
-   "name": "the scrim starts under the bar (R-072) [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
+   "name": "the scrim starts under the bar (R-072)",
    "selector": "[data-testid=\"nr-scrim\"]",
    "style": {
     "background-color": "token:nr-scrim-panel"
    },
    "box": {
-    "y": 0
+    "y": 56
    }
   },
   {
@@ -1150,12 +1151,12 @@
    }
   },
   {
-   "name": "join between the bar and the panel 1 [owner ruling 10 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
+   "name": "join between the bar and the panel 1 [owner ruling 10 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader bar and panel are one surface in the desk's colour, no join]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "visible": false
   },
   {
-   "name": "join between the bar and the panel 2 [owner ruling 10 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader the open bar stays the desk, no join]",
+   "name": "join between the bar and the panel 2 [owner ruling 10 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader bar and panel are one surface in the desk's colour, no join]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "visible": false
   }
