@@ -115,7 +115,7 @@
    }
   },
   {
-   "name": "the Audio settings panel [owner round 1, 9 Dec 2026]: the bar and every panel are one surface, --nr-bar",
+   "name": "the Audio settings panel [owner round 1, 9 Dec 2026]: the bar and every panel are one surface, --nr-bar [owner feedback 18 Dec 2026: on the margin reader bar, panel and joins are one surface in the desk's colour]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"]",
    "box": {
     "x": 1040,
@@ -123,7 +123,7 @@
     "width": 400
    },
    "style": {
-    "background-color": "token:nr-bar"
+    "background-color": "token:nr-room-margin"
    }
   },
   {
@@ -178,10 +178,10 @@
    }
   },
   {
-   "name": "the bar takes the panel colour while the panel is open (rule 9.2c) [owner round 1, 9 Dec 2026]: the bar and every panel are one surface, --nr-bar",
+   "name": "the bar takes the panel colour while the panel is open (rule 9.2c) [owner round 1, 9 Dec 2026]: the bar and every panel are one surface, --nr-bar [owner feedback 18 Dec 2026: on the margin reader bar, panel and joins are one surface in the desk's colour]",
    "selector": "[data-testid=\"nr-header\"]",
    "style": {
-    "background-color": "token:nr-bar"
+    "background-color": "token:nr-room-margin"
    }
   },
   {

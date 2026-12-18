@@ -376,7 +376,10 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .n
 [data-new-reader="1"] .nr-half-title-rule { width: 60px; height: 1px; margin: 18px auto 0; background: var(--nr-meta); opacity: .6; }
 [data-new-reader="1"] .nr-half-title-full { margin-top: 20px; font: italic 400 19px var(--nr-font-book); line-height: normal; color: var(--nr-ink); }
 [data-new-reader="1"] .nr-half-title-count { margin-top: 8px; font: 400 14px var(--nr-font-book); line-height: normal; letter-spacing: 0; font-variant-caps: normal; text-transform: none; color: var(--nr-meta); }
-[data-new-reader="1"] .nr-half-title .nr-half-title-primer { margin-top: 36px; }
+/* About three lines of the page's text above "⁂ Primer · Summary" (owner feedback 18 Dec 2026: "Primer and summary
+   should have some more space over them - say 3 enters or so"): 96 px, was 36. One rule for the spread's half-title,
+   the phone's title page and the scroll's. */
+[data-new-reader="1"] .nr-half-title .nr-half-title-primer { margin-top: 96px; }
 [data-new-reader="1"] .nr-half-title .nr-half-title-primer .nr-ast { display: block; margin: 0 0 16px; font-size: 1.5em; }
 
 
@@ -448,5 +451,15 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .n
    1's head starts fresh under it. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-half-title.is-top {
   min-height: calc(var(--lab-vvh, 100svh) - 120px); box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; margin-bottom: 72px;
+}
+/* In Scroll the title block stands higher on its sheet, and the sheet ends before chapter 1 as a chapter's does: the
+   paper's 56 px foot, the room's 28 px, then chapter 1's sheet with its 84 px head (owner feedback 18 Dec 2026: "we
+   should have this slightly higher on the page and have a 'between chapter page break' before chapter 1"). The block
+   keeps its height (its foot and the 72 px under it hold the break), so chapter 1 starts where it did. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll-sheet="1"] .nr-half-title.is-top { position: relative; padding-bottom: 136px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll-sheet="1"] .nr-half-title.is-top::after {
+  content: ''; position: absolute; left: calc(-1 * var(--nr-sheet-side)); right: calc(-1 * var(--nr-sheet-side)); bottom: calc(var(--nr-sheet-pad-top) - 72px);
+  height: var(--nr-sheet-gap); pointer-events: none;
+  background: linear-gradient(rgba(60,45,20,.22), rgba(60,45,20,.06) 5px, rgba(60,45,20,0) 16px), var(--nr-room-margin);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-half="1"] :is(.nr-header, .nr-foot) { visibility: hidden; }

@@ -1,7 +1,8 @@
 /**
  * Scroll mode's top bar while reading (Anders, 16 Dec 2026; delight.js `S.scrollread`, PROPOSAL.md § 3): it arrives
  * quiet ("← Title · Chapter" at QUIET, the rest away); scrolling down takes it away, fading and rising 6 px over 240 ms;
- * scrolling up brings it back in full, controls and all, over 240 ms. The top roller never moves.
+ * scrolling up brings it back in full, controls and all, over 240 ms, anywhere in the book (owner feedback 18 Dec 2026:
+ * "it should appear at any scroll up or click on the top"; the 17 Dec zone near the top of the scroll is no longer used).
  *
  * As a pure function of the scroll's samples (top, t), so a frame at t is exact under the manual clock. The reference
  * starts each fade 20 ms after the scroll starts to move (down at 300 → 320, up at 2900 → 2920); a fade here starts
@@ -44,8 +45,8 @@ export class ScrollBar {
   private pendingStart = -Infinity
   private flippedAt = -Infinity
 
-  /** `backZone`: scrolling up brings the bar back only within this many px of the scroll's top (Anders, 17 Dec 2026: the
-   *  bar "shouldn't follow you", it is only at the top). Infinity keeps the reference's "any upward movement". */
+  /** `backZone`: scrolling up brings the bar back only within this many px of the scroll's top. Scroll mode passes none
+   *  since the owner feedback of 18 Dec 2026: Infinity, the reference's "any upward movement". */
   constructor(state: ScrollBarState = 'quiet', private readonly backZone = Infinity) { this.state = state; this.from = this.to = TARGET[state] }
 
   /** The bar at time t: opacity of "← Title · Chapter", of the controls, and the rise (px). Rounded as the reference. */

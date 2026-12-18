@@ -178,6 +178,19 @@ async function pixels(page, probes) {
   }, { png: shot.toString('base64'), probes })
 }
 const same = (a, b) => a.every((value, index) => value === b[index])
+// Owner feedback, Anders, 18 Dec 2026 (Scroll with the t menu and Appearance open: "the top bar in this layout is wrong,
+// should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"):
+// and of the first build of it, "shouldn't the menu be the same color as the top bar?"): on the margin reader the open bar
+// and the panel are one surface in the desk's own colour (--nr-room-margin, not --nr-bar), the curved joins with them
+// ("I want the curve"). Rule 9.2c stands on the spread and in Compare. ERRATA.md, the row of 18 Dec 2026.
+const deskBar = layout => layout.name === 'margin'
+const roomOf = page => page.evaluate(() => getComputedStyle(document.querySelector('.lab[data-new-reader="1"]')).backgroundColor)
+/** The margin reader's bar and panel: one colour across the panel's top edge (within 2 levels above it: in Scroll the top roller's soft shadow reaches the bar's last pixels, open or closed). */
+const oneSurface = (seen, perColumn) => {
+  const near = (a, b) => a.every((value, index) => Math.abs(value - b[index]) <= 2)
+  const below = seen.filter((_, i) => (i % perColumn) >= perColumn - 2)
+  return below.every(px => same(px, below[0])) && seen.every(px => near(px, below[0]))
+}
 
 for (const layout of LAYOUTS) {
   for (const theme of ['book', 'dark']) {
@@ -195,9 +208,15 @@ for (const layout of LAYOUTS) {
         const top = Math.round(m.panel.y)
         const probes = m.columns.flatMap(x => (m.reach === 20 ? [-20, -8, -2, 2, 8] : [-8, -2, 2, 8]).map(dy => [x, top + dy]))
         const seen = probes.length ? await pixels(page, probes) : [[-1, -1, -1], [0, 0, 0]]
+        if (deskBar(layout)) {
+          const room = await roomOf(page)
+          ok(`${label}: across the panel's top edge bar and panel are one colour (owner feedback 18 Dec 2026)`, seen.length > 0 && oneSurface(seen, m.reach === 20 ? 5 : 4), seen)
+          ok(`${label}: bar, panel and every join compute the desk's own colour (owner feedback 18 Dec 2026)`, m.bar.bg === room && m.panel.bg === room && m.joins.every(join => join.bg === room), { room, bar: m.bar.bg, panel: m.panel.bg, joins: m.joins })
+        } else {
         ok(`${label}: ${m.reach === 20 ? "20, " : ""}8 and 2px above the top edge and 2 and 8px below are one colour (rule 9.2c)`, seen.every(px => same(px, seen[0])), seen)
         ok(`${label}: the bar, the panel and every join compute one background (rule 9.2c)`,
           m.bar.bg === m.panel.bg && m.joins.every(join => join.bg === m.panel.bg), { bar: m.bar.bg, panel: m.panel.bg, joins: m.joins.map(join => join.bg) })
+        }
         if (!m.phone) {
           const leftEdge = m.panel.x <= 0.5
           const rightEdge = m.panel.x + m.panel.w >= m.windowWidth - 0.5
@@ -214,9 +233,11 @@ for (const layout of LAYOUTS) {
           const paperAt = [m.columns[1] ?? m.panel.x + m.panel.w / 2, top + 2]
           const curve = await pixels(page, [paperAt, ...sides.flatMap(([inX, outX]) => [[inX, m.panel.y + 3], [outX, m.panel.y + 15]])])
           const paper = curve[0]
+          const scrimmed = await page.locator('[data-testid="nr-scrim"]').count() > 0
           for (let i = 0; i < sides.length; i++) {
             ok(`${label}: join ${i + 1} is the panel's colour 2px out and 3px down, and not 14px out and 15px down (rule 9.2b)`,
-              same(curve[1 + i * 2], paper) && !same(curve[2 + i * 2], paper), { inside: curve[1 + i * 2], outside: curve[2 + i * 2], paper })
+              // On the margin reader the desk is the panel's own colour where no scrim dims it (Appearance): only the join's side is read there.
+              same(curve[1 + i * 2], paper) && (!same(curve[2 + i * 2], paper) || (deskBar(layout) && !scrimmed)), { inside: curve[1 + i * 2], outside: curve[2 + i * 2], paper })
           }
         }
       }
@@ -277,13 +298,19 @@ for (const layout of LAYOUTS.filter(entry => !entry.phone)) {
       return { docked: resolve(style.getPropertyValue('--nr-bar-docked').trim()), paper: resolve(style.getPropertyValue('--nr-paper').trim()), panel: document.querySelector('[data-testid="nr-panel"]').dataset.panel }
     })
     ok(`${label}: the panel is ${name}`, tokens.panel === name.toLowerCase(), tokens)
-    ok(`${label}: bar, panel and every join are --nr-bar-docked, one colour`, m.bar.bg === tokens.docked && m.panel.bg === tokens.docked && m.joins.every(join => join.bg === tokens.docked), { bar: m.bar.bg, panel: m.panel.bg, joins: m.joins.map(join => join.bg), docked: tokens.docked })
+    const room = deskBar(layout) ? await roomOf(page) : null
+    if (deskBar(layout)) ok(`${label}: bar, panel and every join are the desk's own colour (owner feedback 18 Dec 2026)`, m.bar.bg === room && m.panel.bg === room && m.joins.every(join => join.bg === room), { bar: m.bar.bg, panel: m.panel.bg, joins: m.joins, room })
+    else ok(`${label}: bar, panel and every join are --nr-bar-docked, one colour`, m.bar.bg === tokens.docked && m.panel.bg === tokens.docked && m.joins.every(join => join.bg === tokens.docked), { bar: m.bar.bg, panel: m.panel.bg, joins: m.joins.map(join => join.bg), docked: tokens.docked })
     const top = Math.round(m.panel.y)
     const probes = m.columns.flatMap(x => (m.reach === 20 ? [-20, -8, -2, 2, 8] : [-8, -2, 2, 8]).map(dy => [x, top + dy]))
     const seen = probes.length ? await pixels(page, probes) : []
-    ok(`${label}: no seam: the pixels above and below the panel's top edge are the same`, m.columns.length === 3 && seen.every(px => same(px, seen[0])), seen)
+    if (deskBar(layout)) ok(`${label}: no seam: bar and panel are one colour across the panel's top edge`, m.columns.length === 3 && oneSurface(seen, m.reach === 20 ? 5 : 4), seen)
+    else ok(`${label}: no seam: the pixels above and below the panel's top edge are the same`, m.columns.length === 3 && seen.every(px => same(px, seen[0])), seen)
     const difference = Math.round((lightness(tokens.paper) - lightness(m.bar.bg)) * 100) / 100
-    ok(`${label}: the page is at least 5 L* lighter than bar and panel`, difference >= 5, { paper: tokens.paper, bar: m.bar.bg, difference })
+    // On the margin reader bar and panel are the desk itself (owner feedback 18 Dec 2026), 4.55 L* under Dark's page:
+    // the 5 L* of the 11 Dec approval was --nr-bar-docked's, which the margin reader no longer takes.
+    if (deskBar(layout)) ok(`${label}: the page is lighter than bar and panel, the desk's own colour`, difference > 0, { paper: tokens.paper, bar: m.bar.bg, difference })
+    else ok(`${label}: the page is at least 5 L* lighter than bar and panel`, difference >= 5, { paper: tokens.paper, bar: m.bar.bg, difference })
   }
   ok(`${label0}: Aa opens`, await openPanel(page, 'nr-header-aa'))
   await read('aa')
@@ -294,10 +321,11 @@ for (const layout of LAYOUTS.filter(entry => !entry.phone)) {
   await page.keyboard.press('Escape')
   ok(`${label0}: closed again`, await waitPanel(page, false))
   // Closed, and with the t menu (which dims the page), Dark's own --nr-bar is unchanged.
-  ok(`${label0}: the t menu keeps Dark's --nr-bar (#222327), not --nr-bar-docked`, await openPanel(page, 'nr-header-t') && await page.waitForTimeout(500).then(() => true) && await page.evaluate(() => {
+  ok(`${label0}: the t menu keeps Dark's --nr-bar (#222327), not --nr-bar-docked`, await openPanel(page, 'nr-header-t') && await page.waitForTimeout(500).then(() => true) && await page.evaluate(desk => {
+    // On the margin reader bar and panel are the desk's own colour (owner feedback 18 Dec 2026), Dark's #151618.
     const bar = getComputedStyle(document.querySelector('[data-testid="nr-header"]')).backgroundColor
-    return bar === 'rgb(34, 35, 39)'
-  }))
+    return desk ? bar === 'rgb(21, 22, 24)' && getComputedStyle(document.querySelector('[data-testid="nr-panel"]')).backgroundColor === bar : bar === 'rgb(34, 35, 39)'
+  }, deskBar(layout)))
   ok(`${label0}: no page error`, errors.length === 0, errors)
   await context.close()
 }

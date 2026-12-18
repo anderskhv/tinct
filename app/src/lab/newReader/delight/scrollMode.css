@@ -5,7 +5,19 @@
 .lab[data-nr-scroll="1"] { --nr-sheet-spine: none; }
 
 /* The sheet: one sheet of the book's paper per chapter, no leather band along spine and top (the rollers hold it). */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::before { display: none; }
+/* In the band's place the sheet casts a soft shade on the desk along its left edge (owner's pick 18 Dec 2026, "For
+   scroll shade I like A … just starting it from the middle of the scroll bar"): it starts where the sheet does, the top
+   roller's axis on the book's first sheet, so it never goes round the roller's cap. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::before,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper > .continuous-reader-window:not(:has(.book-scroll-chapter))::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none; border-radius: 0;
+  left: -46px; right: auto; width: 46px; top: var(--nr-sheet-room, 0px); bottom: var(--nr-scroll-cut, 0px);
+  background: linear-gradient(270deg, rgba(60,45,20,.20), rgba(60,45,20,.10) 22%, rgba(60,45,20,.03) 62%, rgba(60,45,20,0)) !important;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader :is(.book-scroll-chapter, .continuous-reader-window)[data-nr-scroll-start]::before { top: var(--nr-scroll-axis, 17px); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-theme="dark"] .lab-page-wrap[data-nr-surface] .continuous-reader :is(.book-scroll-chapter, .continuous-reader-window)::before {
+  background: linear-gradient(270deg, rgba(0,0,0,.42), rgba(0,0,0,.20) 22%, rgba(0,0,0,.06) 62%, rgba(0,0,0,0)) !important;
+}
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::after {
   box-shadow: 0 2px 3px rgba(60,45,20,.16), 0 14px 34px rgba(60,45,20,.20);
   bottom: var(--nr-scroll-cut, 0px);
@@ -27,11 +39,34 @@
 /* At the end of the book the text can scroll until the lower roller is about 190 px above the bottom of the screen
    (delight.js `.paperview .spacer`): room after the last sheet only, so nothing above the reader's place moves. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper { padding-bottom: 182px; }
-/* Only the top has a fade (6 → 34 px under the top roller's axis); no fade at the bottom of the screen. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] {
-  -webkit-mask-image: linear-gradient(transparent var(--nr-scroll-fade0, 23px), #000 var(--nr-scroll-fade1, 51px));
-  mask-image: linear-gradient(transparent var(--nr-scroll-fade0, 23px), #000 var(--nr-scroll-fade1, 51px));
+/* The top of the scroll (owner feedback 18 Dec 2026: "the top part of the scroll should disappear once you scroll past
+   it"): the book's first sheet starts at the top roller's axis and the roller goes up with it; past it there is only
+   paper, to the top of the reader's window, with no fade and no roller until the lower one at the end of the book. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter[data-nr-scroll-start]::after { top: var(--nr-scroll-axis, 17px); }
+/* With "Continue into the next chapter" off the first chapter's window is that sheet: the room shows above the axis. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper > .continuous-reader-window[data-nr-scroll-start]:not(:has(.book-scroll-chapter)) { box-shadow: inset 0 var(--nr-scroll-axis, 17px) 0 var(--nr-room-margin); }
+/* The roller and its shade are drawn over the reader and moved by the scroll itself, 1 px for 1 px, until they are off
+   the screen (160 px: the shade ends at y 119). Where there is no scroll timeline scrollMode.ts sets the same
+   `translate`, as it does until the timeline is taken: scrollMode.ts marks the root (data-nr-scroll-tl) when the page
+   is idle, after the opening, because taking it restyles the reader (a long task under the unroll otherwise). They pass under the top bar's band as the paper does: cut 6 px above it, clear of the finials at rest. */
+.lab[data-nr-scroll="1"]:not([data-nr-scroll-open]) > .nr-scroll-layer { position: fixed; inset: 0; z-index: 4; pointer-events: none; clip-path: inset(calc(var(--nr-header-h, 56px) - 6px) 0 0 0); }
+@keyframes nr-scroll-away { from { translate: 0 0; } to { translate: 0 -160px; } }
+@supports (animation-timeline: scroll()) and (timeline-scope: --nr-scroll-y) {
+  .lab[data-nr-scroll="1"][data-nr-scroll-tl] { timeline-scope: --nr-scroll-y; }
+  /* The title page's own sheet lies over the reader at the start of a book and scrolls itself: it is the scroll then
+     (LabApp's data-nr-front; not :has(), which restyles the reader whenever a part is added to the root: long tasks
+     under the unroll, check-new-reader-opening-first). */
+  .lab[data-nr-scroll="1"][data-nr-scroll-tl]:not([data-nr-front="open"]) .lab-page-wrap[data-nr-surface] [data-testid="continuous-reader"],
+  .lab[data-nr-scroll="1"][data-nr-scroll-tl][data-nr-front="open"] > .nr-front.is-sheet { scroll-timeline: --nr-scroll-y block; }
+  .lab[data-nr-scroll="1"][data-nr-scroll-tl]:not([data-nr-scroll-open]) > .nr-scroll-layer > :is(.nr-roller.is-top, .nr-scroll-curl.is-top) {
+    animation: nr-scroll-away linear both; animation-timeline: --nr-scroll-y; animation-range: 0px 160px;
+  }
 }
+
+/* The End's sheet in Scroll: no band of the binding along its top (the rollers hold the scroll; a sheet's band is hidden
+   above), and its paper runs on to the lower roller's axis, 56 px under it, so the roller's shade lies on paper. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-scroll="1"] .nr-end-page.is-sheet { position: relative; background: var(--nr-paper); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-scroll="1"] .nr-end-page.is-sheet::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 71px; background: var(--nr-paper); pointer-events: none; }
 
 /* The rollers: leather of the binding with grain (overlay), shading and gilt finials. */
 .nr-roller { position: absolute; height: 30px; border-radius: 6px; background: var(--c); filter: drop-shadow(0 4px 5px rgba(40,28,10,.35)); pointer-events: none; }
@@ -43,6 +78,12 @@
 .nr-roller > .fin { position: absolute; top: -5px; width: 15px; height: calc(100% + 10px); border-radius: 7px;
   background: linear-gradient(180deg, #5c4724, #cdb27a 24%, #a98a4c 46%, #7a6234 72%, #44341a); box-shadow: inset 0 0 0 .5px rgba(60,44,16,.45), inset 0 1px 0 rgba(236,220,170,.35); }
 .nr-roller > .fin.l { left: -13px; } .nr-roller > .fin.r { right: -13px; }
+/* Dark is dark throughout (owner feedback 18 Dec 2026: "dark mode scroll should also have a dark scroll top / bottom …
+   fully greyscale - maybe dark red/brown is OK"): the leather a near-black with a trace of its colour, the finials
+   pewter, no gold. */
+.lab[data-theme="dark"] .nr-roller { background: color-mix(in srgb, var(--c) 16%, #1a1918); filter: drop-shadow(0 4px 5px rgba(0,0,0,.5)); }
+.lab[data-theme="dark"] .nr-roller > .shade { background: linear-gradient(180deg, rgba(0,0,0,.5), rgba(255,255,255,.10) 26%, rgba(255,255,255,.03) 38%, rgba(0,0,0,.12) 66%, rgba(0,0,0,.6)); }
+.lab[data-theme="dark"] .nr-roller > .fin { background: linear-gradient(180deg, #232221, #5c5a56 24%, #45433f 46%, #302f2c 72%, #191817); box-shadow: inset 0 0 0 .5px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12); }
 .nr-scroll-layer > .nr-roller { position: fixed; z-index: 3; }
 .nr-scroll-layer > .nr-roller.is-top { z-index: 4; }
 .lab[data-nr-scroll="1"] .continuous-reader-window { position: relative; }
@@ -58,9 +99,8 @@
 .nr-scroll-curl { position: absolute; height: 46px; pointer-events: none; }
 .nr-scroll-curl.is-top { position: fixed; z-index: 3; background: linear-gradient(rgba(40,28,10,.30), rgba(40,28,10,.08) 40%, rgba(40,28,10,0)); }
 .nr-scroll-curl.is-b { left: 0; right: 0; z-index: 1; background: linear-gradient(0deg, rgba(40,28,10,.30), rgba(40,28,10,.08) 40%, rgba(40,28,10,0)); }
-/* Under the top roller's axis the paper shows through the fade: the sheet's own paper, behind the reader's window. */
-.nr-scroll-head { position: fixed; z-index: 1; height: 34px; pointer-events: none; background: var(--nr-paper-grain, none) 0 0 / 512px 512px, var(--nr-paper); background-blend-mode: multiply; }
-.lab[data-theme="dark"] .nr-scroll-head { background: var(--nr-paper); }
+.lab[data-theme="dark"] .nr-scroll-curl.is-top { background: linear-gradient(rgba(0,0,0,.34), rgba(0,0,0,.10) 40%, rgba(0,0,0,0)); }
+.lab[data-theme="dark"] .nr-scroll-curl.is-b { background: linear-gradient(0deg, rgba(0,0,0,.34), rgba(0,0,0,.10) 40%, rgba(0,0,0,0)); }
 
 /* The next chapter's name, 30 px under the lower roller. */
 :is(.book-scroll-chapter, .continuous-reader-window) > .nr-scroll-next { position: absolute; left: 0; right: 0; text-align: center; font: 17px var(--nr-font-book, 'EB Garamond', serif); color: var(--nr-ink); cursor: pointer; z-index: 2; }
