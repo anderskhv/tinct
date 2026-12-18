@@ -27,8 +27,8 @@
 
 /* The paper stock (owner feedback 18 Dec 2026: "On White we go A, on 'Paper' we go B warm"). Each theme's tile is
    multiplied over its lifted paper, so the textured page's mean is the theme's --nr-paper and a page drawn before the
-   tile arrives (flat --nr-paper) does not change tone when it does: White #fbf8f1 × paper-grain-white.webp (a fine
-   neutral tooth, mean .963) = 241, 238, 231; Paper #f5f0e3 × paper-grain-warm.webp (a stronger warm grain with soft
+   tile arrives (flat --nr-paper) does not change tone when it does: White #fdfdfb × paper-grain-white.webp (a fine
+   neutral tooth, mean .982, a little over the paper to answer the photographed page's own shade) = 248, 248, 246; Paper #f5f0e3 × paper-grain-warm.webp (a stronger warm grain with soft
    mottling, mean .965, .965, .957) = 236, 231, 216. The texture lies under the type: the text layer is untouched.
    Dark and e-ink have no texture. The tiles (scripts/make-paper-tiles.mjs) are separate files, requested once the
    reader is ready and only where a rule draws them: the phone's page, the margin reader's and Scroll's sheets, the
@@ -38,7 +38,7 @@
   --nr-paper-grain: url('./paper-grain-warm.webp');
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:is([data-theme="light"], [data-theme="white"]):not([data-eink="true"]) {
-  --nr-paper-lift: #fbf8f1;
+  --nr-paper-lift: #fdfdfb;
   --nr-paper-grain: url('./paper-grain-white.webp');
 }
 /* The phone's page: the same stock on the room behind the text and on the title page. NrPageSlide lays --nr-phone-paper

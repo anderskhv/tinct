@@ -24,7 +24,12 @@ describe('the three themes', () => {
     const tokens = css('tokens.css')
     const block = (theme: string) => { const at = tokens.indexOf(`[data-new-reader="1"][data-theme="${theme}"] {`); return tokens.slice(tokens.indexOf('{', at), tokens.indexOf('}', at)) }
     expect(block('white')).toBe(block('light'))
-    expect(block('light')).toContain('--nr-paper: #f1eee7;')
+    expect(block('light')).toContain('--nr-paper: #f7f7f5;')
+    // neutral: no cream left in White's surfaces
+    for (const [, hex] of block('white').matchAll(/--nr-(?:paper|room-spread|room-margin|card|sheet|panel|bar): #([0-9a-f]{6});/g)) {
+      const [r, g, b] = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16))
+      expect([hex, Math.max(r, g, b) - Math.min(r, g, b) <= 2]).toEqual([hex, true])
+    }
   })
   it('keep Dark greyscale, its highlight inks aside', () => {
     const tokens = css('tokens.css')

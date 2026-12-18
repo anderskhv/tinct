@@ -26,8 +26,8 @@ export function bookPages(source,target,t,flap=target,viewWidth=Infinity){const 
 // browser has no cross-document view transition.
 export const NEW_OPENING_ROOM={
  book:{room:'#e4ddcd',lamp:'radial-gradient(60% 70% at 18% 30%, rgba(255,220,160,.1), rgba(255,220,160,0) 70%)',paper:'#ece7d8',margin:'#e4ddcd'},
- light:{room:'#d6cfbf',lamp:'radial-gradient(60% 70% at 18% 30%, rgba(255,236,200,.18), rgba(0,0,0,0) 70%)',paper:'#f1eee7',margin:'#d6cfbf'},
- white:{room:'#d6cfbf',lamp:'radial-gradient(60% 70% at 18% 30%, rgba(255,236,200,.18), rgba(0,0,0,0) 70%)',paper:'#f1eee7',margin:'#d6cfbf'},
+ light:{room:'#e8e8e6',lamp:null,paper:'#f7f7f5',margin:'#e8e8e6'},
+ white:{room:'#e8e8e6',lamp:null,paper:'#f7f7f5',margin:'#e8e8e6'},
  dark:{room:'radial-gradient(90% 80% at 46% 44%, #1b1b1b, #121212 70%, #0e0e0e)',lamp:'radial-gradient(60% 70% at 18% 30%, rgba(235,235,235,.02), rgba(0,0,0,0) 70%)',paper:'#1f1f1f',margin:'#161616'},
 };
 // A cover's ground (owner ruling 9 Dec 2026, item 11): the plain colour its design sits on, read once from the shelf's

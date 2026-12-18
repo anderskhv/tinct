@@ -7,8 +7,8 @@
  *       Book as Paper, Dark as Dark; what was stored is not rewritten by opening the reader
  *   P2  the paper stock: on the spread, the phone and in Scroll, White and Paper carry a texture (the paper's pixels
  *       vary), its mean is the theme's --nr-paper within 3 levels (4 on the photographed spread), body ink on the mean paper is at least 15:1 and on
- *       the darkest 1 % of the paper at least 14:1; Dark has no texture and is greyscale; no tile is asked for before
- *       the reader is ready
+ *       the darkest 1 % of the paper at least 14:1; White is a neutral near-white in a light grey room, apart from Paper;
+ *       Dark has no texture and is greyscale; no tile is asked for before the reader is ready
  *   P3  show-through: on the spread in White and Paper both pages carry a print at 4.5 %; the blank page facing chapter 1
  *       carries the title page's; none in Dark, e-ink, Compare, Scroll or on the phone; none while a leaf turns
  *   P4  the endpaper: at rest on the title page the pastedown is cut to a plain rectangle inside the board's rim, with
@@ -112,7 +112,9 @@ for (const [stored, scheme, want] of [['light', 'light', 'white'], ['white', 'li
 
 // ── P2: the paper stock ────────────────────────────────────────────────────────────────────────────────────────────────
 // Body ink on the paper's mean: the review's figures were 16.2:1 (A) and 15.2:1 (B); the floor here leaves the plate's own shading room.
-const STOCK = { white: { min: 15.5 }, book: { min: 14.6 } }
+// White is a neutral near-white (#f7f7f5, 17.5:1 flat; owner, 18 Dec 2026: "white should be more white background but not
+// complete - maybe a grey tone").
+const STOCK = { white: { min: 16.5 }, book: { min: 14.6 } }
 for (const theme of ['white', 'book', 'dark']) {
   const { context, page, tiles } = await open(SPREAD, { theme })
   await plateReady(page)
@@ -132,6 +134,13 @@ for (const theme of ['white', 'book', 'dark']) {
     const c = contrast(ink, got.mean), d = contrast(ink, got.dark)
     ok(`P2 spread, ${theme}: body ink on the mean paper ≥ ${STOCK[theme].min}:1, on its darkest 1 % ≥ 14:1`, c >= STOCK[theme].min && d >= 14, { mean: Math.round(c * 100) / 100, darkest: Math.round(d * 100) / 100 })
     ok(`P2 spread, ${theme}: the tile is requested, and only after the reader is ready`, tiles.length > 0 && tiles.every(Boolean), tiles)
+    if (theme === 'white') {
+      const room = rgb(await page.evaluate(() => { const root = document.querySelector('.lab[data-new-reader="1"]'); const probe = document.createElement('i'); probe.style.background = 'var(--nr-room-spread)'; root.append(probe); const v = getComputedStyle(probe).backgroundColor; probe.remove(); return v }))
+      const spread = v => Math.max(...v) - Math.min(...v)
+      ok('P2 spread, white: White is neutral (no cream in the paper, the measured page or the room) and not pure white', spread(paper) <= 2 && got.chroma <= 3 && spread(room) <= 2 && paper[0] < 252 && paper[0] >= 244, { paper, measured: got.mean, room })
+      ok('P2 spread, white: the room is a clear step darker than the paper (at least 10 levels)', paper[0] - room[0] >= 10, { paper, room })
+      ok('P2 spread, white: White reads apart from Paper (#ece7d8): at least 8 levels lighter and 15 less yellow', paper[0] - 236 >= 8 && (236 - 216) - (paper[0] - paper[2]) >= 15, { paper })
+    }
   }
   await context.close()
 }

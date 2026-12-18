@@ -219,19 +219,10 @@ export const OPENING_ROOM: Record<OpeningTheme, { room: string; lamp: string | n
     paper: '#ece7d8',
     margin: '#e4ddcd',
   },
-  light: {
-    room: '#d6cfbf',
-    lamp: 'radial-gradient(60% 70% at 18% 30%, rgba(255,236,200,.18), rgba(0,0,0,0) 70%)',
-    paper: '#f1eee7',
-    margin: '#d6cfbf',
-  },
-  // White is Light's room (owner feedback 18 Dec 2026: the themes are White, Paper and Dark; tokens.css).
-  white: {
-    room: '#d6cfbf',
-    lamp: 'radial-gradient(60% 70% at 18% 30%, rgba(255,236,200,.18), rgba(0,0,0,0) 70%)',
-    paper: '#f1eee7',
-    margin: '#d6cfbf',
-  },
+  // White is a neutral near-white in a light grey room, with no lamp (owner feedback 18 Dec 2026); a stored Light is
+  // read as White (tokens.css).
+  light: { room: '#e8e8e6', lamp: null, paper: '#f7f7f5', margin: '#e8e8e6' },
+  white: { room: '#e8e8e6', lamp: null, paper: '#f7f7f5', margin: '#e8e8e6' },
   dark: {
     room: 'radial-gradient(90% 80% at 46% 44%, #1b1b1b, #121212 70%, #0e0e0e)',
     lamp: 'radial-gradient(60% 70% at 18% 30%, rgba(235,235,235,.02), rgba(0,0,0,0) 70%)',

@@ -282,48 +282,74 @@
   --nr-z-keyboard: 40;
 }
 
-/* Light: read as White (owner feedback 18 Dec 2026: the themes are White, Paper and Dark; a stored Light is shown as White) */
+/* Light: read as White (owner feedback 18 Dec 2026: the themes are White, Paper and Dark; a stored Light is shown as White). White is a neutral near-white with a light grey room and no cream (owner, 18 Dec 2026: "white should be more white background but not complete - maybe a grey tone"); every colour White takes from the paper is restated here in neutral greys. */
 [data-new-reader="1"][data-theme="light"] {
-  --nr-paper: #f1eee7;
-  --nr-room-spread: #d6cfbf;
-  --nr-lamp: radial-gradient(60% 70% at 18% 30%, rgba(255,236,200,.18), rgba(0,0,0,0) 70%);
-  --nr-room-margin: #d6cfbf;  /* (designer default) */
-  --nr-card: #fffdf8;  /* (designer default) */
-  --nr-sheet: #fffdf8;  /* (designer default) */
-  --nr-panel: #fffdf8;  /* (designer default) */
-  /* The top bar and every panel it opens: one tinted surface with a drawn edge (owner ruling 9 Dec 2026, owner round 1; DESIGN-RULES.md 9.2a, 9.2c) */
-  --nr-bar: #e2dccf;
+  --nr-paper: #f7f7f5;
+  --nr-room-spread: #e8e8e6;
+  --nr-lamp: none;
+  --nr-room-margin: #e8e8e6;
+  --nr-card: #fdfdfc;
+  --nr-sheet: #fdfdfc;
+  --nr-panel: #fcfcfb;
+  --nr-bar: #f0f0ee;
   --nr-ink: #14110d;
-  --nr-note-mine: #70540c;  /* WCAG AA on this theme's darker margin room (margin-number contrast, 10 Dec 2026) */
-  --nr-note-mine-label: #6e5315;  /* WCAG AA on this theme's darker margin room (read-through 10 Dec 2026, bug 3) */
-  --nr-meta: #635b50;
-  --nr-chrome: #4a443a;
-  --nr-chrome-dim: #a59c88;  /* (designer default) */
-  --nr-chrome-2: #5d564b;
-  --nr-quiet-link-room: #1f4a5c;  /* (designer default) */
-  --nr-quiet-sep-room: #635b50;  /* (designer default) */
+  --nr-ink-note: #262624;
+  --nr-meta: #5c5c5a;
+  --nr-hint: #838381;
+  --nr-chrome: #454543;
+  --nr-chrome-dim: #a3a3a0;
+  --nr-chrome-2: #5c5c5a;
+  --nr-chrome-paper: #393937;
+  --nr-chrome-paper-dim: #a3a3a0;
+  --nr-chrome-open: #454543;
+  --nr-placeholder: #949492;
+  --nr-note-margin: #686866;
+  --nr-note-label: #747472;
+  --nr-quiet-link-room: #1f4a5c;
+  --nr-quiet-sep-room: #5c5c5a;
+  --nr-note-mine: #70540c;  /* WCAG AA on the margin room (margin-number contrast, 10 Dec 2026) */
+  --nr-note-mine-label: #6e5315;  /* WCAG AA on the margin room (read-through 10 Dec 2026, bug 3) */
+  --nr-sheet-spine: linear-gradient(90deg, rgba(20,20,20,.12), rgba(30,30,30,.035) 24px, transparent 44px);
+  --nr-audio-trail: #5c5c5a;
+  --nr-field-line: #cdcdca;
+  --nr-grab: #d3d3d0;
+  --nr-track: #d0d0cd;
+  --nr-tooltip-fill: #262624;
 }
 
 /* White: the same values as Light above */
 [data-new-reader="1"][data-theme="white"] {
-  --nr-paper: #f1eee7;
-  --nr-room-spread: #d6cfbf;
-  --nr-lamp: radial-gradient(60% 70% at 18% 30%, rgba(255,236,200,.18), rgba(0,0,0,0) 70%);
-  --nr-room-margin: #d6cfbf;  /* (designer default) */
-  --nr-card: #fffdf8;  /* (designer default) */
-  --nr-sheet: #fffdf8;  /* (designer default) */
-  --nr-panel: #fffdf8;  /* (designer default) */
-  /* The top bar and every panel it opens: one tinted surface with a drawn edge (owner ruling 9 Dec 2026, owner round 1; DESIGN-RULES.md 9.2a, 9.2c) */
-  --nr-bar: #e2dccf;
+  --nr-paper: #f7f7f5;
+  --nr-room-spread: #e8e8e6;
+  --nr-lamp: none;
+  --nr-room-margin: #e8e8e6;
+  --nr-card: #fdfdfc;
+  --nr-sheet: #fdfdfc;
+  --nr-panel: #fcfcfb;
+  --nr-bar: #f0f0ee;
   --nr-ink: #14110d;
-  --nr-note-mine: #70540c;  /* WCAG AA on this theme's darker margin room (margin-number contrast, 10 Dec 2026) */
-  --nr-note-mine-label: #6e5315;  /* WCAG AA on this theme's darker margin room (read-through 10 Dec 2026, bug 3) */
-  --nr-meta: #635b50;
-  --nr-chrome: #4a443a;
-  --nr-chrome-dim: #a59c88;  /* (designer default) */
-  --nr-chrome-2: #5d564b;
-  --nr-quiet-link-room: #1f4a5c;  /* (designer default) */
-  --nr-quiet-sep-room: #635b50;  /* (designer default) */
+  --nr-ink-note: #262624;
+  --nr-meta: #5c5c5a;
+  --nr-hint: #838381;
+  --nr-chrome: #454543;
+  --nr-chrome-dim: #a3a3a0;
+  --nr-chrome-2: #5c5c5a;
+  --nr-chrome-paper: #393937;
+  --nr-chrome-paper-dim: #a3a3a0;
+  --nr-chrome-open: #454543;
+  --nr-placeholder: #949492;
+  --nr-note-margin: #686866;
+  --nr-note-label: #747472;
+  --nr-quiet-link-room: #1f4a5c;
+  --nr-quiet-sep-room: #5c5c5a;
+  --nr-note-mine: #70540c;  /* WCAG AA on the margin room (margin-number contrast, 10 Dec 2026) */
+  --nr-note-mine-label: #6e5315;  /* WCAG AA on the margin room (read-through 10 Dec 2026, bug 3) */
+  --nr-sheet-spine: linear-gradient(90deg, rgba(20,20,20,.12), rgba(30,30,30,.035) 24px, transparent 44px);
+  --nr-audio-trail: #5c5c5a;
+  --nr-field-line: #cdcdca;
+  --nr-grab: #d3d3d0;
+  --nr-track: #d0d0cd;
+  --nr-tooltip-fill: #262624;
 }
 
 /* Dark (charcoal, greyscale: owner feedback 18 Dec 2026, "dark mode needs to be fully greyscale"; the highlight inks keep their colours) */
@@ -338,7 +364,7 @@
   /* The top bar and every panel it opens: one tinted surface with a drawn edge (owner ruling 9 Dec 2026, owner round 1; DESIGN-RULES.md 9.2a, 9.2c) */
   --nr-bar: #232323;
   /* The bar and the docked chat column while chat is docked on the spread: darker than the page, so the page stays the lightest surface (owner ruling, Anders, 11 Dec 2026: "B"; DESIGN-RULES.md 9.2c) */
-  --nr-bar-docked: #151515;
+  --nr-bar-docked: #131313;
   --nr-bar-line: rgba(255,255,255,.10);
   --nr-bar-shadow: 0 14px 32px rgba(0,0,0,.45);
   --nr-panel-line: rgba(255,255,255,.08);
