@@ -1,5 +1,6 @@
 import { fetchExplainResponse } from './explainFetch'
 import { parseContextualLookup } from '../components/reader/contextualLookup'
+import { SHOWN_EXPLANATION_QUESTION, defineQuestion, lookupAnswerText } from './readingChatTurns'
 import type { CompanionRequest } from '../companion/companionRequest'
 import { withAuthorship, type Authorship } from '../companion/authorship'
 import { LAB_VOICE_HISTORY_INSTRUCTIONS, PERSONAL_HISTORY_TOOL, personalHistoryEvidence, requestsPersonalHistory } from './labPersonalHistory'
@@ -135,9 +136,11 @@ export function explanationKey(input: {
   text: string
   intent?: string
   quiz?: unknown
+  /** Define: the pressed use of the word (labDefineOccurrence.ts). The same word twice in a paragraph is two requests. */
+  inSentence?: string
 }): string {
   return JSON.stringify([input.viewerId ?? null, COMPANION_MODEL, input.readingAngle ?? null, input.aiSettings, input.bookId, input.chapterNumber ?? null,
-    input.editionKey, input.paragraphIndex, input.text.replace(/\s+/g, ' ').trim(), input.intent ?? null, input.quiz ?? null])
+    input.editionKey, input.paragraphIndex, input.text.replace(/\s+/g, ' ').trim(), input.intent ?? null, input.quiz ?? null, input.inSentence ?? null])
 }
 
 function nextId() {
@@ -1324,9 +1327,11 @@ export function useLabAsk(options: UseLabAskOptions) {
     if (recordedExplanationsRef.current.has(identity)) return
     recordedExplanationsRef.current.add(identity)
     const timestamp = Date.now()
+    // A Define card's answer is its JSON: Chat and Talk are given what the card said, under the word's own line.
+    const lookup = lookupAnswerText(answer)
     const added: LabAskTurn[] = [
-      { id: nextId(), bookId, chapterNumber, paragraphIndex, timestamp, role: 'user', source: 'typed', content: 'Explain this passage.', highlightedText: passage, shownExplanation: true, ...(conversationId ? { conversationId } : {}) },
-      { id: nextId(), bookId, chapterNumber, paragraphIndex, timestamp: timestamp + 1, role: 'assistant', source: 'typed', content: answer, shownExplanation: true, ...(conversationId ? { conversationId } : {}) },
+      { id: nextId(), bookId, chapterNumber, paragraphIndex, timestamp, role: 'user', source: 'typed', content: lookup !== null && passage.trim() ? defineQuestion(passage) : SHOWN_EXPLANATION_QUESTION, highlightedText: passage, shownExplanation: true, ...(conversationId ? { conversationId } : {}) },
+      { id: nextId(), bookId, chapterNumber, paragraphIndex, timestamp: timestamp + 1, role: 'assistant', source: 'typed', content: lookup ?? answer, shownExplanation: true, ...(conversationId ? { conversationId } : {}) },
     ]
     turnsNowRef.current = [...turnsNowRef.current, ...added]
     setTurns(current => [...current, ...added])
@@ -1378,6 +1383,8 @@ export function useLabAsk(options: UseLabAskOptions) {
      */
     intent?: 'define' | 'simplify' | 'factcheck' | 'counterpoint' | 'quiz' | 'quiz_check'
     quiz?: { question: string; expected: string; why?: string; answer: string; turns?: import('../companion/companionRequest').QuizTurn[] }
+    /** Define: the sentence the pressed word stands in, that use marked `[[word]]` (labDefineOccurrence.ts). */
+    inSentence?: string
     /** The stream's status lines before the answer's first word (the new reader's wait line, M-28). Optional; today's reader passes none. */
     onStatus?: (text: string) => void
   }, onDelta: (text: string) => void): Promise<string> => {
@@ -1391,7 +1398,8 @@ export function useLabAsk(options: UseLabAskOptions) {
     if ((!text && !textless) || (input.speculative && !signedIn)) throw new LabChatError('unavailable')
     const requestBookId = chatBookIdRef.current
     const requestChapter = input.chapterNumber ?? optionsRef.current.chapterNumber
-    const key = explanationKey({ viewerId, readingAngle: labReadingAngle(requestBookId), aiSettings: readAiSettings(), bookId: requestBookId, chapterNumber: requestChapter, editionKey: input.editionKey, paragraphIndex: input.paragraphIndex, text, intent: input.intent, quiz: input.quiz })
+    const inSentence = input.intent === 'define' ? input.inSentence?.trim() || undefined : undefined
+    const key = explanationKey({ viewerId, readingAngle: labReadingAngle(requestBookId), aiSettings: readAiSettings(), bookId: requestBookId, chapterNumber: requestChapter, editionKey: input.editionKey, paragraphIndex: input.paragraphIndex, text, intent: input.intent, quiz: input.quiz, inSentence })
     const entries = explanationsRef.current
     for (const [held, entry] of entries) if (entry.settled && Date.now() - entry.time >= EXPLANATION_REUSE_MS) entries.delete(held)
     const cached = entries.get(key)
@@ -1471,7 +1479,7 @@ export function useLabAsk(options: UseLabAskOptions) {
           companion: withAiPrefs(input.intent && input.intent !== 'define'
             // The margin's actions: the Worker builds each prompt from its intent (companionRequest.ts).
             ? { intent: input.intent, context, ...(text && input.intent !== 'quiz_check' ? { selection: text } : {}), ...(input.intent === 'quiz_check' && input.quiz ? { quiz: input.quiz } : {}) }
-            : { intent: input.intent === 'define' ? 'define' : 'explain', context, selection: text, ...(input.speculative ? { speculative: true } : {}) } satisfies CompanionRequest),
+            : { intent: input.intent === 'define' ? 'define' : 'explain', context, selection: text, ...(inSentence ? { inSentence } : {}), ...(input.speculative ? { speculative: true } : {}) } satisfies CompanionRequest),
         }),
         // A speculation nobody has opened is asked once: if it fails, the reader's tap asks again (one request, not
         // two). Once a tap has joined it, it recovers as a tapped Explain does.

@@ -5,7 +5,7 @@
  * with the shared builders. The client never sends a system prompt.
  * Pure: no browser or Worker APIs.
  */
-import { CONTEXTUAL_LOOKUP_PROMPT } from '../components/reader/contextualLookup'
+import { BOOK_CONTEXTUAL_LOOKUP_PROMPT } from '../components/reader/contextualLookup'
 import { COMPANION_EFFORT_TYPED, COMPANION_EFFORT_VOICE, COMPANION_MODEL, type CompanionEffort } from '../companionModel'
 import { libraryAssistantSystem, type LibraryCatalogue, type LibraryShelf } from '../lab/libraryLibrarian'
 import type { ChapterChatAction } from '../types'
@@ -92,6 +92,11 @@ export interface CompanionRequest {
   context?: LabAskContext
   /** The selected passage (explain) or word (define). */
   selection?: string
+  /**
+   * define, a registered book only: the sentence the pressed word stands in, that one use marked `[[word]]`
+   * (labDefineOccurrence.ts). Absent from older clients and from a word the reader typed.
+   */
+  inSentence?: string
   /**
    * Fetched ahead of a tap (the reader may never ask): Explain, Define, or Before you start made as a PDF opens.
    * Metered as `explain_speculative`, never against an allowance.
@@ -318,6 +323,8 @@ const CHAPTER_CHARS = 200_000
 const MAX_TRAIL = 20
 const ACTIVITY_ITEMS = 10
 const WORD_CHARS = 200
+/** Define's marked sentence: the client sends at most 400 characters; anything longer is cut here. */
+const IN_SENTENCE_CHARS = 600
 const MAX_SENSES = 5
 const SENSE_CHARS = 500
 const QUIZ_FIELD_CHARS = 1_000
@@ -335,6 +342,18 @@ function text(value: unknown, max: number): string | undefined {
   if (typeof value !== 'string') return undefined
   const trimmed = value.trim()
   return trimmed ? trimmed.slice(0, max) : undefined
+}
+
+/**
+ * Define's marked sentence, or undefined (the request then reads as an older client's): it must mark exactly one
+ * use, `[[word]]`, and that use must be the word asked about.
+ */
+function markedSentence(value: unknown, selection: string): string | undefined {
+  const sentence = text(value, IN_SENTENCE_CHARS)?.replace(/\s+/g, ' ')
+  if (!sentence) return undefined
+  const marks = [...sentence.matchAll(/\[\[([^[\]]{1,200})\]\]/g)]
+  if (marks.length !== 1 || sentence.replace(marks[0][0], '').includes('[[') || sentence.replace(marks[0][0], '').includes(']]')) return undefined
+  return marks[0][1].trim().toLocaleLowerCase() === selection.trim().toLocaleLowerCase() ? sentence : undefined
 }
 
 function int(value: unknown, min: number, max: number): number | undefined {
@@ -556,7 +575,9 @@ function parseCompanionRequestBody(raw: unknown): CompanionRequest | null {
     const selection = text(r.selection, SELECTION_CHARS)
     if (!selection) return null
     const figure = intent === 'explain' && parsed.pdf && r.figure === true ? { figure: true as const } : {}
-    return { intent, context: { ...context, lookups: false }, selection, ...(r.speculative === true ? { speculative: true } : {}), ...figure, ...pdf }
+    // Which use of the word was pressed: the book reader's Define only (the PDF reader has its own prompt).
+    const inSentence = intent === 'define' && !parsed.pdf ? markedSentence(r.inSentence, selection) : undefined
+    return { intent, context: { ...context, lookups: false }, selection, ...(inSentence ? { inSentence } : {}), ...(r.speculative === true ? { speculative: true } : {}), ...figure, ...pdf }
   }
   if (intent === 'factcheck' || intent === 'counterpoint' || intent === 'related') {
     const selection = text(r.selection, SELECTION_CHARS)
@@ -741,15 +762,19 @@ export function buildCompanionSystemParts(request: CompanionRequest, extras: Com
 
 /** The reader's data inside our own wrapper tags cannot close or open one of them. */
 function tagData(value: string): string {
-  return value.replace(/<\/?(?:selected_passage|word|senses|question|expected|why|reader_answer|reader_reply|your_marking)(?:\s[^<>]*)?\s*>/gi, '')
+  return value.replace(/<\/?(?:selected_passage|word|in_sentence|senses|question|expected|why|reader_answer|reader_reply|your_marking)(?:\s[^<>]*)?\s*>/gi, '')
 }
 
 /** Explain, Define and the margin actions carry no conversation: the one user turn is built here. */
 export function companionSelectionMessage(request: CompanionRequest): string | null {
   if (isPrimerRequest(request)) return primerUserTurn(request.chapter.action)
   switch (request.intent) {
-    case 'define':
-      return `${request.pdf ? PDF_CONTEXTUAL_LOOKUP_PROMPT : CONTEXTUAL_LOOKUP_PROMPT}\n<word>${request.selection}</word>`
+    case 'define': {
+      if (request.pdf) return `${PDF_CONTEXTUAL_LOOKUP_PROMPT}\n<word>${request.selection}</word>`
+      // The pressed use, marked in its sentence; without it (an older client, a typed word) the turn is as it was.
+      const sentence = request.inSentence ? `\n<in_sentence>${tagData(request.inSentence)}</in_sentence>` : ''
+      return `${BOOK_CONTEXTUAL_LOOKUP_PROMPT}\n<word>${request.selection}</word>${sentence}`
+    }
     case 'explain': {
       // The reader's Explain length (AI settings), last, so it replaces the prompt's own word counts.
       const length = companionLength(request)

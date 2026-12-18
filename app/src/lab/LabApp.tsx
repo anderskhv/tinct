@@ -9,6 +9,7 @@ import type {ChapterSelectionPart,SelectionChapter} from './labChapterSelection'
 import { readNarrationReplay, storeNarrationReplay } from './narrationReplayCache'
 import { useDesktopCommands, useDesktopAppearance } from '../desktopCommands'
 import { lookupWordAtPoint } from './labLookupWord'
+import { markedOccurrence } from './labDefineOccurrence'
 import { registerLoadedChapter } from './labPoetry'
 import { useBackCloses } from './useBackCloses'
 import { editionHold, TEMPORARY_HOLD_NOTICE } from '../data/editionAvailability'
@@ -3478,7 +3479,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   /** The chapter-end Note pill's editor: a private note on the whole chapter. */
   const [chapterNoteEditor, setChapterNoteEditor] = useState<{ bookId: string; chapterNumber: number; left: number; top: number; bottom: number } | null>(null)
   const openChapterNoteRef = useRef<(chapterNumber: number, pill: DOMRect) => void>(() => {})
-  const [selectionPopup, setSelectionPopup] = useState<(SelectionInfo & { chapterRanges?: ChapterSelectionPart[]; range?: LabHighlightRange; editionKey?: string; side?: 'compare'; defineText?: string; chapterNumber?: number; chapterLabel?: string; paragraphs?: string[]; openedAt?: number; joinsHighlightId?: string }) | null>(null)
+  const [selectionPopup, setSelectionPopup] = useState<(SelectionInfo & { chapterRanges?: ChapterSelectionPart[]; range?: LabHighlightRange; editionKey?: string; side?: 'compare'; defineText?: string; /** The pressed word marked in its sentence, for Define (labDefineOccurrence.ts). */ defineSentence?: string; chapterNumber?: number; chapterLabel?: string; paragraphs?: string[]; openedAt?: number; joinsHighlightId?: string }) | null>(null)
   const selectionPopupRef = useRef(selectionPopup)
   selectionPopupRef.current = selectionPopup
   const [popupMode, setPopupMode] = useState<PopupMode>('colors')
@@ -5616,6 +5617,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       startOffset: chosen.fromWord,
       endOffset: chosen.toWord,
       defineText: clickedWordText,
+      // Which use of the word was pressed: from the pressed word's own place (the click's range), not the highlight around it.
+      defineSentence: pickedOneWord ? markedOccurrence(paragraph, range.fromWord, clickedWordText) : undefined,
       showBelow,
       mobilePlacement: shouldFloatAbove ? 'above-selection' : 'bottom',
       existingHighlightId: highlight?.id,
@@ -7645,8 +7648,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
   }
   /** One of the companion's actions on a passage, on the routes Explain uses (useLabAsk.explainSelection). */
-  const phoneCompanion = (passage: PhonePassage, intent: 'define' | 'simplify' | 'factcheck' | 'counterpoint' | 'quiz' | 'quiz_check' | undefined, onDelta: (text: string) => void, quiz?: { question: string; expected: string; why?: string; answer: string; turns?: import('../companion/companionRequest').QuizTurn[] }) => ask.explainSelection({
-    text: passage.text, intent, quiz,
+  const phoneCompanion = (passage: PhonePassage, intent: 'define' | 'simplify' | 'factcheck' | 'counterpoint' | 'quiz' | 'quiz_check' | undefined, onDelta: (text: string) => void, quiz?: { question: string; expected: string; why?: string; answer: string; turns?: import('../companion/companionRequest').QuizTurn[] }, inSentence?: string) => ask.explainSelection({
+    text: passage.text, intent, quiz, inSentence,
     editionKey: passage.editionKey, editionLabel: editionLabelFor(passage.editionKey, allBookEditions),
     paragraphs: passage.paragraphs, chapterNumber: passage.chapterNumber, chapterLabel: passage.chapterLabel,
     paragraphIndex: passage.paragraphIndex,
@@ -7949,7 +7952,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (kind === 'define') {
       const word = selection.defineText || selection.text
       define.begin(word)
-      openPhoneCard({ kind: 'define', passage, word, namesakes: selection.namesakes, openedAt: Date.now() })
+      openPhoneCard({ kind: 'define', passage, word, inSentence: selection.defineSentence, namesakes: selection.namesakes, openedAt: Date.now() })
       return
     }
     if (kind === 'quiz') { openPhoneCard({ kind: 'quiz', passage, chapterNumber: passage.chapterNumber, chapterLabel: passage.chapterLabel, openedAt: Date.now() }); return }
@@ -8064,7 +8067,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!nrAiRef.current) return false
     const word = selection.defineText || selection.text
     selectionPopupRef.current = null
-    openPhoneCard({ kind: 'define', passage: phonePassageOf(selection), word, namesakes: selection.namesakes, openedAt: Date.now() })
+    openPhoneCard({ kind: 'define', passage: phonePassageOf(selection), word, inSentence: selection.defineSentence, namesakes: selection.namesakes, openedAt: Date.now() })
     return true
   }
   nrOpenAiAtRef.current = (chapterNumber, paragraphIndex, word) => {
@@ -8668,7 +8671,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       : card.kind === 'define' ? (
         <div className="lab-pcard-define" data-testid="lab-phone-define">
           <DefinitionWithHeadword key={card.word} className="lab-pcard-headword popup-define-word" headword={!/\s/.test(card.word.trim()) ? define.result?.word || card.word : undefined} word={card.word} namesakes={card.namesakes}
-            request={(onDelta, word) => phoneCompanion({ ...card.passage, text: word }, 'define', onDelta).then(answer => { keep(answer); return answer })}
+            request={(onDelta, word) => phoneCompanion({ ...card.passage, text: word }, 'define', onDelta, undefined, word === card.word ? card.inSentence : undefined).then(answer => { keep(answer); return answer })}
             dictionaryDefinitions={define.loading ? undefined : define.result?.definitions} />
         </div>
       )
@@ -8832,6 +8835,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const fresh = (onDelta: (text: string) => void) => ask.explainSelection({
       text: word ?? passage.text, intent, editionKey: passage.editionKey, editionLabel: editionLabelFor(passage.editionKey, allBookEditions),
       paragraphs: passage.paragraphs, chapterNumber: passage.chapterNumber, chapterLabel: passage.chapterLabel, paragraphIndex: passage.paragraphIndex,
+      ...(card.kind === 'define' ? { inSentence: card.inSentence } : {}),
       onStatus: nrStatus(key),
     }, onDelta)
     return onDelta => {
@@ -12079,7 +12083,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         </LabPhoneCard>
       )}
       {selectionPopup && marginPhone && popupMode === 'define' && renderPhoneCard({
-        kind: 'define', passage: phonePassageOf(selectionPopup), word: selectionPopup.defineText || selectionPopup.text,
+        kind: 'define', passage: phonePassageOf(selectionPopup), word: selectionPopup.defineText || selectionPopup.text, inSentence: selectionPopup.defineSentence,
         namesakes: selectionPopup.namesakes, openedAt: selectionPopup.openedAt ?? 0,
       }, true)}
       {selectionPopup && marginPhone && popupMode !== 'character' && popupMode !== 'define' && nrMarking && (() => {
@@ -12384,6 +12388,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             return ask.explainSelection({
               text: text ?? selectionPopup.text,
               intent,
+              // The pressed use rides only with the pressed word, not with one the reader typed into the card.
+              ...(intent === 'define' && (text ?? selectionPopup.text).trim() === (selectionPopup.defineText || selectionPopup.text).trim() ? { inSentence: selectionPopup.defineSentence } : {}),
               editionKey,
               editionLabel: editionLabelFor(editionKey, allBookEditions),
               paragraphs: selectionPopup.paragraphs ?? (compare ? book.compareParagraphs : book.paragraphs),
