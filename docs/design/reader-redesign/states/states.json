@@ -9402,6 +9402,11 @@
      "shows": "A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick",
      "build": "Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1",
      "rule": "rule 2.8"
+    },
+    {
+     "shows": "Verse numbers in teal (`#1f4a5c`, `--nr-accent`; `../tokens/measurements.md`, \"Verse number\")",
+     "build": "Verse numbers are the text's own ink in every theme: ink in Light, Book and White, the Dark text colour in Dark, never the accent. Owner feedback 18 Dec 2026: \"btw lets have black verse numbers not blue in our texts, also fix\". Size, face, weight and place are unchanged. Re-baselined: the assertion \"verse numbers in the accent (N-57)\" of F287, F288, F289, F291 and F292 is now \"verse numbers in the text's own ink, as the words beside them\", `rgb(32, 26, 19)` (the words' ink in these Book-theme frames); the pictures did not change their verdict (a verse number is book text, judged by its region's mean colour). `app/scripts/check-new-reader-drawn-highlighter.mjs` D4 holds the colour against the words in every theme, in the spread, Scroll and on the phone",
+     "rule": "rule 16.2"
     }
    ]
   },
@@ -11957,6 +11962,11 @@
      "rule": "rule 2.3"
     },
     {
+     "shows": "The phone's selection bar anchored to the document's selection (`data-anchor=\"selection\"`)",
+     "build": "On a touch screen the document keeps no selection in the book text, as in the reader with the switch off, so iOS has none to draw in its blue (owner, iPhone Safari, 18 Dec 2026: \"The iOS blue still comes at highlights - can we fix once and for all?\"; \"the production version we have right now, I never see anything blue when I use Safari, but in ours I do\"). The bar hangs on the first painted word of the selection instead: `data-anchor=\"nr-selection\"`, the word carrying `data-anchor-id=\"nr-selection\"`; its place is unchanged. Re-baselined: that attribute in the two assertions. A desktop pointer keeps `selection`. `app/scripts/check-new-reader-touch-selection.mjs`",
+     "rule": "rule 11.3, R-088"
+    },
+    {
      "shows": "The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and \"Evaluate\"",
      "build": "Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; \"Fact check\". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share)",
      "rule": "rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10"
@@ -13421,6 +13431,11 @@
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "The phone's selection bar anchored to the document's selection (`data-anchor=\"selection\"`)",
+     "build": "On a touch screen the document keeps no selection in the book text, as in the reader with the switch off, so iOS has none to draw in its blue (owner, iPhone Safari, 18 Dec 2026: \"The iOS blue still comes at highlights - can we fix once and for all?\"; \"the production version we have right now, I never see anything blue when I use Safari, but in ours I do\"). The bar hangs on the first painted word of the selection instead: `data-anchor=\"nr-selection\"`, the word carrying `data-anchor-id=\"nr-selection\"`; its place is unchanged. Re-baselined: that attribute in the two assertions. A desktop pointer keeps `selection`. `app/scripts/check-new-reader-touch-selection.mjs`",
+     "rule": "rule 11.3, R-088"
     },
     {
      "shows": "The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and \"Evaluate\"",
@@ -21585,7 +21600,7 @@
     },
     {
      "shows": "The sheet behind the panel in an older drawing: verse 1 carries \"¹\" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line \"Psalm 24\"",
-     "build": "Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, \"forever.\", the reader sees the chapter-end line (⁂ over \"summary · next chapter →\"), then the end of the paper, 28px of room, and a new sheet that begins with \"PSALM 24.\", \"⁂ primer · summary\" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture)",
+     "build": "Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are the text's own ink (`../states/NEW-BEHAVIOUR.md` N-57; owner feedback 18 Dec 2026, they were `--nr-accent` before). After the last line of Psalm 23, \"forever.\", the reader sees the chapter-end line (⁂ over \"summary · next chapter →\"), then the end of the paper, 28px of room, and a new sheet that begins with \"PSALM 24.\", \"⁂ primer · summary\" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture)",
      "rule": "rule 6.2, 2.8"
     },
     {
@@ -21935,7 +21950,7 @@
     },
     {
      "shows": "The sheet behind the panel in an older drawing: verse 1 carries \"¹\" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line \"Psalm 24\"",
-     "build": "Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, \"forever.\", the reader sees the chapter-end line (⁂ over \"summary · next chapter →\"), then the end of the paper, 28px of room, and a new sheet that begins with \"PSALM 24.\", \"⁂ primer · summary\" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture)",
+     "build": "Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are the text's own ink (`../states/NEW-BEHAVIOUR.md` N-57; owner feedback 18 Dec 2026, they were `--nr-accent` before). After the last line of Psalm 23, \"forever.\", the reader sees the chapter-end line (⁂ over \"summary · next chapter →\"), then the end of the paper, 28px of room, and a new sheet that begins with \"PSALM 24.\", \"⁂ primer · summary\" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture)",
      "rule": "rule 6.2, 2.8"
     },
     {
@@ -22268,7 +22283,7 @@
     },
     {
      "shows": "The sheet behind the panel in an older drawing: verse 1 carries \"¹\" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line \"Psalm 24\"",
-     "build": "Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, \"forever.\", the reader sees the chapter-end line (⁂ over \"summary · next chapter →\"), then the end of the paper, 28px of room, and a new sheet that begins with \"PSALM 24.\", \"⁂ primer · summary\" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture)",
+     "build": "Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are the text's own ink (`../states/NEW-BEHAVIOUR.md` N-57; owner feedback 18 Dec 2026, they were `--nr-accent` before). After the last line of Psalm 23, \"forever.\", the reader sees the chapter-end line (⁂ over \"summary · next chapter →\"), then the end of the paper, 28px of room, and a new sheet that begins with \"PSALM 24.\", \"⁂ primer · summary\" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture)",
      "rule": "rule 6.2, 2.8"
     },
     {
@@ -22593,7 +22608,7 @@
     },
     {
      "shows": "The sheet behind the panel in an older drawing: verse 1 carries \"¹\" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line \"Psalm 24\"",
-     "build": "Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, \"forever.\", the reader sees the chapter-end line (⁂ over \"summary · next chapter →\"), then the end of the paper, 28px of room, and a new sheet that begins with \"PSALM 24.\", \"⁂ primer · summary\" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture)",
+     "build": "Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are the text's own ink (`../states/NEW-BEHAVIOUR.md` N-57; owner feedback 18 Dec 2026, they were `--nr-accent` before). After the last line of Psalm 23, \"forever.\", the reader sees the chapter-end line (⁂ over \"summary · next chapter →\"), then the end of the paper, 28px of room, and a new sheet that begins with \"PSALM 24.\", \"⁂ primer · summary\" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture)",
      "rule": "rule 6.2, 2.8"
     },
     {
@@ -22922,7 +22937,7 @@
     },
     {
      "shows": "The sheet behind the panel in an older drawing: verse 1 carries \"¹\" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line \"Psalm 24\"",
-     "build": "Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, \"forever.\", the reader sees the chapter-end line (⁂ over \"summary · next chapter →\"), then the end of the paper, 28px of room, and a new sheet that begins with \"PSALM 24.\", \"⁂ primer · summary\" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture)",
+     "build": "Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are the text's own ink (`../states/NEW-BEHAVIOUR.md` N-57; owner feedback 18 Dec 2026, they were `--nr-accent` before). After the last line of Psalm 23, \"forever.\", the reader sees the chapter-end line (⁂ over \"summary · next chapter →\"), then the end of the paper, 28px of room, and a new sheet that begins with \"PSALM 24.\", \"⁂ primer · summary\" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture)",
      "rule": "rule 6.2, 2.8"
     },
     {
@@ -25740,7 +25755,7 @@
     },
     {
      "shows": "The sheet behind the panel in an older drawing: verse 1 carries \"¹\" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line \"Psalm 24\"",
-     "build": "Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, \"forever.\", the reader sees the chapter-end line (⁂ over \"summary · next chapter →\"), then the end of the paper, 28px of room, and a new sheet that begins with \"PSALM 24.\", \"⁂ primer · summary\" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture)",
+     "build": "Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are the text's own ink (`../states/NEW-BEHAVIOUR.md` N-57; owner feedback 18 Dec 2026, they were `--nr-accent` before). After the last line of Psalm 23, \"forever.\", the reader sees the chapter-end line (⁂ over \"summary · next chapter →\"), then the end of the paper, 28px of room, and a new sheet that begins with \"PSALM 24.\", \"⁂ primer · summary\" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture)",
      "rule": "rule 6.2, 2.8"
     },
     {
@@ -51009,6 +51024,11 @@
      "shows": "The left page blank; the chapter opens on the right page",
      "build": "A chapter after the first opens on a right-hand page only when the reader reads on through a chapter that ends on the left-hand page facing it. The fixture opens the chapter directly, so it opens on the left-hand page of the spread and runs on to the right-hand page. No page is blank. The frame is compared `structural`",
      "rule": "rule 5.3"
+    },
+    {
+     "shows": "Verse numbers in teal (`#1f4a5c`, `--nr-accent`; `../tokens/measurements.md`, \"Verse number\")",
+     "build": "Verse numbers are the text's own ink in every theme: ink in Light, Book and White, the Dark text colour in Dark, never the accent. Owner feedback 18 Dec 2026: \"btw lets have black verse numbers not blue in our texts, also fix\". Size, face, weight and place are unchanged. Re-baselined: the assertion \"verse numbers in the accent (N-57)\" of F287, F288, F289, F291 and F292 is now \"verse numbers in the text's own ink, as the words beside them\", `rgb(32, 26, 19)` (the words' ink in these Book-theme frames); the pictures did not change their verdict (a verse number is book text, judged by its region's mean colour). `app/scripts/check-new-reader-drawn-highlighter.mjs` D4 holds the colour against the words in every theme, in the spread, Scroll and on the phone",
+     "rule": "rule 16.2"
     }
    ]
   },
@@ -51129,6 +51149,11 @@
      "shows": "A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick",
      "build": "Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1",
      "rule": "rule 2.8"
+    },
+    {
+     "shows": "Verse numbers in teal (`#1f4a5c`, `--nr-accent`; `../tokens/measurements.md`, \"Verse number\")",
+     "build": "Verse numbers are the text's own ink in every theme: ink in Light, Book and White, the Dark text colour in Dark, never the accent. Owner feedback 18 Dec 2026: \"btw lets have black verse numbers not blue in our texts, also fix\". Size, face, weight and place are unchanged. Re-baselined: the assertion \"verse numbers in the accent (N-57)\" of F287, F288, F289, F291 and F292 is now \"verse numbers in the text's own ink, as the words beside them\", `rgb(32, 26, 19)` (the words' ink in these Book-theme frames); the pictures did not change their verdict (a verse number is book text, judged by its region's mean colour). `app/scripts/check-new-reader-drawn-highlighter.mjs` D4 holds the colour against the words in every theme, in the spread, Scroll and on the phone",
+     "rule": "rule 16.2"
     }
    ]
   },
@@ -51292,6 +51317,11 @@
      "rule": "rule 2.7"
     },
     {
+     "shows": "Verse numbers in teal (`#1f4a5c`, `--nr-accent`; `../tokens/measurements.md`, \"Verse number\")",
+     "build": "Verse numbers are the text's own ink in every theme: ink in Light, Book and White, the Dark text colour in Dark, never the accent. Owner feedback 18 Dec 2026: \"btw lets have black verse numbers not blue in our texts, also fix\". Size, face, weight and place are unchanged. Re-baselined: the assertion \"verse numbers in the accent (N-57)\" of F287, F288, F289, F291 and F292 is now \"verse numbers in the text's own ink, as the words beside them\", `rgb(32, 26, 19)` (the words' ink in these Book-theme frames); the pictures did not change their verdict (a verse number is book text, judged by its region's mean colour). `app/scripts/check-new-reader-drawn-highlighter.mjs` D4 holds the colour against the words in every theme, in the spread, Scroll and on the phone",
+     "rule": "rule 16.2"
+    },
+    {
      "shows": "The end of one chapter on the left page and the head of the next on the right",
      "build": "The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural`",
      "rule": "rule 5.3"
@@ -51448,6 +51478,11 @@
      "shows": "Other books drawn with older cloth colours",
      "build": "The cloth table wins",
      "rule": "rule 2.7"
+    },
+    {
+     "shows": "Verse numbers in teal (`#1f4a5c`, `--nr-accent`; `../tokens/measurements.md`, \"Verse number\")",
+     "build": "Verse numbers are the text's own ink in every theme: ink in Light, Book and White, the Dark text colour in Dark, never the accent. Owner feedback 18 Dec 2026: \"btw lets have black verse numbers not blue in our texts, also fix\". Size, face, weight and place are unchanged. Re-baselined: the assertion \"verse numbers in the accent (N-57)\" of F287, F288, F289, F291 and F292 is now \"verse numbers in the text's own ink, as the words beside them\", `rgb(32, 26, 19)` (the words' ink in these Book-theme frames); the pictures did not change their verdict (a verse number is book text, judged by its region's mean colour). `app/scripts/check-new-reader-drawn-highlighter.mjs` D4 holds the colour against the words in every theme, in the spread, Scroll and on the phone",
+     "rule": "rule 16.2"
     }
    ]
   },
@@ -51558,6 +51593,11 @@
      "shows": "A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick",
      "build": "Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1",
      "rule": "rule 2.8"
+    },
+    {
+     "shows": "Verse numbers in teal (`#1f4a5c`, `--nr-accent`; `../tokens/measurements.md`, \"Verse number\")",
+     "build": "Verse numbers are the text's own ink in every theme: ink in Light, Book and White, the Dark text colour in Dark, never the accent. Owner feedback 18 Dec 2026: \"btw lets have black verse numbers not blue in our texts, also fix\". Size, face, weight and place are unchanged. Re-baselined: the assertion \"verse numbers in the accent (N-57)\" of F287, F288, F289, F291 and F292 is now \"verse numbers in the text's own ink, as the words beside them\", `rgb(32, 26, 19)` (the words' ink in these Book-theme frames); the pictures did not change their verdict (a verse number is book text, judged by its region's mean colour). `app/scripts/check-new-reader-drawn-highlighter.mjs` D4 holds the colour against the words in every theme, in the spread, Scroll and on the phone",
+     "rule": "rule 16.2"
     },
     {
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
@@ -51690,6 +51730,11 @@
      "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
      "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
      "rule": "rule 9.2a-phone, MOTION M-09"
+    },
+    {
+     "shows": "Verse numbers in teal (`#1f4a5c`, `--nr-accent`; `../tokens/measurements.md`, \"Verse number\")",
+     "build": "Verse numbers are the text's own ink in every theme: ink in Light, Book and White, the Dark text colour in Dark, never the accent. Owner feedback 18 Dec 2026: \"btw lets have black verse numbers not blue in our texts, also fix\". Size, face, weight and place are unchanged. Re-baselined: the assertion \"verse numbers in the accent (N-57)\" of F287, F288, F289, F291 and F292 is now \"verse numbers in the text's own ink, as the words beside them\", `rgb(32, 26, 19)` (the words' ink in these Book-theme frames); the pictures did not change their verdict (a verse number is book text, judged by its region's mean colour). `app/scripts/check-new-reader-drawn-highlighter.mjs` D4 holds the colour against the words in every theme, in the spread, Scroll and on the phone",
+     "rule": "rule 16.2"
     }
    ]
   },
