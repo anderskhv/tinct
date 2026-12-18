@@ -1101,6 +1101,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const [nrChoice, setNrChoice] = useState<string[] | null>(null)
   // What opens a margin number's card (set where the numbers are drawn; the chooser's rows open through it).
   const nrOpenNumberRef = useRef<(id: string, part: number) => void>(() => {})
+  const nrUnitCardIdRef = useRef<() => string | null>(() => null)
   const nrOpenAiAtRef = useRef<(chapterNumber: number, paragraphIndex: number, word: number) => boolean>(() => false)
   /** A click on a word in the new reader: its definition opens as the Define card, the one card shell Explain uses. */
   const nrOpenDefineRef = useRef<(selection: NonNullable<typeof selectionPopup>) => boolean>(() => false)
@@ -7725,8 +7726,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // answer is on its way, and the wait shows on them; they go when the card is shown (owner ruling, Anders, 18 Dec
   // 2026). The card whose wait keeps them, by its `openedAt`.
   const nrWaitSelectionRef = useRef<number | null>(null)
-  /** The new reader on the phone or on a page: an AI card stands only once its answer is whole. Not the margin reader. */
-  const nrCardsWaitWhole = !!nrAi && (showPhoneChrome || !continuousReader || (handheldMargin && readerDeviceClass(desktopLayoutDevice()) === 'phone-landscape'))
+  /** The new reader, in every layout: an AI card stands only once its answer is whole. The margin reader too (owner
+   *  feedback 18 Dec 2026: "don't like the scroll loading horizontal bar in the margin ... the same type of loading on
+   *  the explain itself as we decided for mobile"). */
+  const nrCardsWaitWhole = !!nrAi
   const openPhoneCard = (card: PhoneCard, options: { asking?: boolean } = {}) => {
     setDesktopAskOpen(false)
     setDraft('')
@@ -7987,17 +7990,22 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrAiAnchors = nrMarking ? ask.conversations.map(inReaderEdition).filter(item => item.bookId === (book.bookId || 'bible') && item.card && !item.card.gone && item.card.anchor && item.card.kind !== 'define'
     && item.card.anchor.editionKey === readerEditionKey)
     .map(item => ({ id: item.card!.id, kind: item.card!.kind as string, paragraphIndex: item.card!.anchor!.paragraphIndex, fromWord: item.card!.anchor!.fromWord, endParagraphIndex: item.card!.anchor!.endParagraphIndex, toWord: item.card!.anchor!.toWord, chapterNumber: item.card!.anchor!.chapterNumber ?? item.chapterNumber })) : []
+  // A chapter's Primer and Summary kept in the margin reader's notes column (owner feedback 18 Dec 2026: "all actions
+  // should stay") stand at their chapter's first or last paragraph; they are no passage: no word carries them.
+  const nrAiPassages = nrAiAnchors.filter(item => item.kind !== 'primer' && item.kind !== 'recap')
   const nrAiAnchorsKey = nrAiAnchors.map(item => `${item.id}:${item.chapterNumber}:${item.paragraphIndex}:${item.fromWord}:${item.endParagraphIndex}:${item.toWord}`).join(',')
   const nrNumbered = nrMarking ? [
     ...nrNoteMarks.map(mark => ({ id: mark.id, kind: 'note' as const, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord, endParagraphIndex: mark.endParagraphIndex, toWord: mark.toWord, chapterNumber: mark.chapterNumber })),
-    ...nrAiAnchors.filter(item => item.chapterNumber === book.chapterNumber).map(item => ({ ...item, kind: 'ai' as const })),
+    ...nrAiPassages.filter(item => item.chapterNumber === book.chapterNumber).map(item => ({ ...item, kind: 'ai' as const })),
   ] : []
   // The notes column of the margin reader and the phone held sideways (newReader/marking NrMarginNotes; F018, F026):
   // every note and saved AI card of the chapters on the sheet, numbered per chapter in reading order.
+  /** A kept Primer or Summary is stored as its title and then a line per part: its parts, each a paragraph. */
+  const nrUnitBody = (kind: string | undefined, raw: string) => kind === 'primer' || kind === 'recap' ? raw.split('\n').slice(1).join('\n\n') || raw : raw
   const nrAnswerOf = (id: string) => {
     const conversation = ask.conversations.find(item => item.card?.id === id)
     const raw = conversation?.messages.find(message => message.role === 'assistant')?.content ?? ''
-    return raw ? answerLead(raw) : ''
+    return raw ? answerLead(nrUnitBody(conversation?.card?.kind, raw)) : ''
   }
   // An AI card's kind as the margin names it, in sentence case and the reader's language (owner ruling 10 Dec 2026: no
   // all caps; the label was the kind's id drawn in small capitals).
@@ -8012,7 +8020,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       ...crossEdition.highlights].filter(mark => mark.kind !== 'chapter' && nrMarking.isNoteMark(mark))
     const all = [
       ...notes.map(mark => ({ id: mark.id, kind: 'note' as const, label: ui('nr.note.label' as ReaderCopyKey), text: (mark.note ?? '').trim(), chapterNumber: mark.chapterNumber, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord })),
-      ...nrAiAnchors.map(item => ({ id: item.id, kind: 'ai' as const, label: nrKindLabel(item.kind), text: nrAnswerOf(item.id), chapterNumber: item.chapterNumber, paragraphIndex: item.paragraphIndex, fromWord: item.fromWord })),
+      ...nrAiAnchors.map(item => ({ id: item.id, kind: 'ai' as const, label: nrKindLabel(item.kind), text: nrAnswerOf(item.id), chapterNumber: item.chapterNumber, paragraphIndex: item.paragraphIndex, fromWord: item.fromWord, endParagraphIndex: item.endParagraphIndex, toWord: item.toWord })),
     ]
     const chapters = [...new Set(all.map(item => item.chapterNumber))].sort((a, b) => a - b)
     return chapters.flatMap(chapter => nrMarking.numberMarks(all.filter(item => item.chapterNumber === chapter)))
@@ -8060,7 +8068,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return true
   }
   nrOpenAiAtRef.current = (chapterNumber, paragraphIndex, word) => {
-    const anchor = nrAiAnchors.find(item => item.chapterNumber === chapterNumber && (paragraphIndex > item.paragraphIndex || (paragraphIndex === item.paragraphIndex && word >= item.fromWord))
+    const anchor = nrAiPassages.find(item => item.chapterNumber === chapterNumber && (paragraphIndex > item.paragraphIndex || (paragraphIndex === item.paragraphIndex && word >= item.fromWord))
       && (paragraphIndex < item.endParagraphIndex || (paragraphIndex === item.endParagraphIndex && word < item.toWord)))
     if (!anchor) return false
     nrOpenNumberRef.current(anchor.id, 0)
@@ -8689,7 +8697,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           const from = p === range.paragraphIndex ? range.fromWord : 0
           // At least one word, should a range ever arrive empty.
           const to = p === last ? Math.max(range.toWord, p === range.paragraphIndex ? range.fromWord + 1 : 1) : Infinity
-          document.querySelectorAll(`[data-testid="nr-text"] [data-testid="nr-paragraph"][data-chapter="${chapterNumber}"][data-paragraph="${p}"] [data-testid="lab-word"]`).forEach(word => {
+          document.querySelectorAll(`[data-testid="nr-text"] [data-testid="nr-paragraph"][data-chapter="${chapterNumber}"][data-paragraph="${p}"] [data-word-index]`).forEach(word => {
             const index = Number(word.getAttribute('data-word-index'))
             // `toWord` is exclusive (LabHighlightRange, marginPreviewAnchors.ts).
             if (index < from || index >= to) return
@@ -8870,6 +8878,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       onTalk={() => { const passage = selectionPopup ? phonePassageOf(selectionPopup) : null; dismissSelectionPopup(); nrTalkAbout(passage)() }}
       disabled={ask.typedLoading} />}</WithDraft>,
   } : undefined
+  /** The bin of an AI line or card in the notes column: its kept card goes, with production's undo. */
+  const nrRemoveAiCard = (id: string) => {
+    const item = ask.conversations.find(entry => entry.card?.id === id)
+    if (nrSavedCard === id) setNrSavedCard(null)
+    if (phoneCardRef.current && 'openedAt' in phoneCardRef.current && `react_${phoneCardRef.current.openedAt}` === id) closePhoneCard()
+    // An Ask of this visit is not saved again from its turns once it is removed.
+    nrAskCardsRef.current = nrAskCardsRef.current.filter(card => `react_${card.openedAt}` !== id)
+    if (item) deleteMarginConversationRef.current(item)
+  }
   const renderNrPassageCard = (card: PhoneCard) => {
     const kind = nrPassageKindOf(card)
     if (!nrAi || !kind || !('passage' in card) || !card.passage || !('openedAt' in card)) return null
@@ -8906,6 +8923,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       onClose={closePhoneCard}
       turnFailure={nrTurnFailure(turns)}
       onShown={nrCardShown(card.openedAt)}
+      onRemove={continuousReader && card.kind !== 'define' ? () => nrRemoveAiCard(`react_${card.openedAt}`) : undefined}
       kept={nrGuestLine === key}
       after={nrGuestLineFor(key)}
       under={sharedReader && (cardSaveWarning || ask.cardAccountFailed(`react_${card.openedAt}`)) && card.kind !== 'ask' && card.kind !== 'define' && <nrAi.NrKeptOnDeviceLine
@@ -8996,7 +9014,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!kind) return null
     const messages = saved.messages.filter(message => message.content?.trim())
     const firstAnswer = messages.findIndex(message => message.role === 'assistant')
-    const answer = firstAnswer >= 0 ? messages[firstAnswer].content : ''
+    const answer = firstAnswer >= 0 ? nrUnitBody(savedCard.kind, messages[firstAnswer].content) : ''
     const rest = messages.slice(firstAnswer + 1).map((message, i) => ({ id: `${saved.id}:${i}`, role: message.role as 'user' | 'assistant', content: message.content }))
     const anchorRange = { chapterNumber: savedCard.anchor.chapterNumber, range: savedCard.anchor }
     const anchor = nrPassageAnchor(`saved:${savedCard.id}`, [anchorRange])
@@ -9013,6 +9031,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       turns={kind === 'ask' ? messages.map((message, i) => ({ id: `${saved.id}:${i}`, role: message.role as 'user' | 'assistant', content: message.content })) : rest}
       pending={ask.typedLoading}
       onClose={() => setNrSavedCard(null)}
+      onRemove={continuousReader ? () => nrRemoveAiCard(savedCard.id) : undefined}
       field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField big={nrLayout === 'phone'} value={draft}
         onChange={text => { dictation.stop(); setDraft(text) }}
         onSend={text => discussSavedCard(saved.id, text, savedCard.text)}
@@ -9151,10 +9170,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     } else setPhoneCard(null)
   }
   toggleMarginRef.current = toggleMargin
+  const deleteMarginConversationRef = useRef<(item: ChatConversation) => void>(() => {})
   const deleteMarginConversation = (item: ChatConversation) => {
     const undo = ask.deleteCard(item.id)
     if (undo) { setMarginUndo(() => () => { undo() }); setDesktopLiveCards(current => current.filter(card => desktopCardId(card) !== item.id)); if (desktopOpenId === item.id) { setDesktopOpenId(null); setPhoneCard(null) } }
   }
+  deleteMarginConversationRef.current = deleteMarginConversation
   // The margin's Catch me up card follows the reader's chapter and edition, asking for each anew. Free reading mode
   // draws it only where one was counted (freeModeAiRows.ts; the book's first chapter asks for nothing), so a change
   // of edition or chapter never makes, and asks for, another by itself.
@@ -9508,7 +9529,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       if (!id || Math.hypot(event.clientX - marginPointerDownRef.current.x, event.clientY - marginPointerDownRef.current.y) > 5) return
       event.preventDefault(); event.stopPropagation(); setSelectionPopup(null)
       const live = desktopLiveCards.find(card => desktopCardId(card) === id)
-      toggleMargin(id, live)
+      // The new reader opens a saved card from its passage itself, in its notes column (nrOpenAiAtRef): never the rail's too.
+      if (!nrAiRef.current) toggleMargin(id, live)
     }
     marginHost.addEventListener('pointerdown', start, true); marginHost.addEventListener('click', click, true)
     return () => { undoMark?.(); observer.disconnect(); cancelAnimationFrame(frame); marginHost.removeEventListener('pointerdown', start, true); marginHost.removeEventListener('click', click, true) }
@@ -9632,6 +9654,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   [nrAi, chapterNotes, nrChapterCardKind, nrChapterCardAt])
   // The line the card hangs on: the head's "⁂ primer · summary" (its arrow at the link pressed), or the end's "summary".
   const nrChapterCardAnchors = useRef(new Map<string, { element: () => Element | null; pointAt: () => number | null; prefer?: 'above'; id?: string; columnLead?: number }>())
+  // The id a chapter's (or a whole book's) Primer or Summary is kept under in the margin reader: its line in the notes
+  // column stands down while its card is open, as a passage card's does. A whole book's card is its own entry.
+  nrUnitCardIdRef.current = () => {
+    if (!chapterNotes || !nrChapterCard) return null
+    const wholeBook = bookScopeName(chapterNotes.request.scope)
+    return `unit_${nrChapterCard.kind}_${wholeBook ? `${bookScopeSlug(wholeBook)}_` : ''}${nrChapterCard.chapterNumber}_${readerEditionKey}`
+  }
   const nrChapterCardAnchor = (card: NonNullable<typeof nrChapterCard>) => {
     const key = `${card.at}:${card.chapterNumber}:${card.kind}:${nrLayout}${card.titlePage ? ':title' : ''}`
     let anchor = nrChapterCardAnchors.current.get(key)
@@ -9718,7 +9747,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     openMarkId: nrNoteOpen?.id ?? null,
     openAiPassage: nrOpenAiPassage,
     openAiId: nrAi ? nrSavedCard : null,
-    aiAnchors: nrAiAnchors,
+    aiAnchors: nrAiPassages,
   } : null, [nrMarkingArrived, nrNoteOpen?.id, nrOpenAiPassageKey, nrSavedCard, nrAiAnchorsKey, nr, nrChapterCard, nrLayout, nrPane, nrInitialLines, book.bookId, nrBookTitle, book.chapters, book.sections, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening, !!nrHalfTitleNext,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
     readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, aheadText?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook, !!ownWholeBookChapters])
@@ -11103,8 +11132,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           const text = chapterNotesText(chapterNotes.title, beats)
           if (!text.trim()) return
           // A whole book's card is its own entry, never chapter 1's.
-          const wholeBook = bookScopeName(chapterNotes.request.scope)
-          const id = `unit_${nrChapterCard.kind}_${wholeBook ? `${bookScopeSlug(wholeBook)}_` : ''}${nrChapterCard.chapterNumber}_${readerEditionKey}`
+          const id = nrUnitCardIdRef.current()!
           const existing = ask.conversations.find(item => item.card?.id === id)
           if (existing?.messages.find(message => message.role === 'assistant')?.content === text) return
           const anchorPara = nrChapterCard.at === 'end' ? Math.max(0, book.paragraphs.length - 1) : 0
@@ -11113,7 +11141,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             id,
             kind: nrChapterCard.kind === 'primer' ? 'primer' : 'recap',
             chapterNumber: nrChapterCard.chapterNumber,
-            anchor: { editionKey: readerEditionKey, chapterNumber: nrChapterCard.chapterNumber, paragraphIndex: anchorPara, fromWord: 0, endParagraphIndex: anchorPara, toWord: 0 },
+            anchor: { editionKey: readerEditionKey, chapterNumber: nrChapterCard.chapterNumber, paragraphIndex: anchorPara, fromWord: 0, endParagraphIndex: anchorPara, toWord: 1 },
             text: '',
             turns: [{ role: 'assistant', content: text }],
             at: existing?.card?.at ?? Date.now(),
@@ -12181,7 +12209,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       })()}
       {nrMarking && continuousReader && nrMarginNoteItems.length > 0 && (() => {
         const NrMarginNotes = nrMarking.NrMarginNotes
-        return <NrMarginNotes items={nrMarginNoteItems} bare={nrLayout === 'sideways'} openId={nrNoteOpen?.id ?? nrOpenAiCardId()} openNew={!nrNoteOpen && !nrSavedCard} onMove={nrMoveNote} onOpen={id => {
+        return <NrMarginNotes items={nrMarginNoteItems} bare={nrLayout === 'sideways'} openId={nrNoteOpen?.id ?? nrOpenAiCardId() ?? nrUnitCardIdRef.current()} openNew={!nrNoteOpen && !nrSavedCard} onMove={nrMoveNote}
+          onRemove={nrRemoveAiCard}
+          onOpen={id => {
           // A note opens its card beside the column; a saved AI card through the same door as its number.
           if (nrOpenMarkAt(id, 0)) return
           nrOpenNumberRef.current(id, 0)

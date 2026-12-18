@@ -6229,6 +6229,16 @@
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
      "rule": "rule 9.2a"
+    },
+    {
+     "shows": "A thin AI underline under the passage of every saved AI card",
+     "build": "In the margin reader an AI passage is underlined only while its line in the notes column is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: \"I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines\". The spread keeps the underline",
+     "rule": "rule 5.5"
+    },
+    {
+     "shows": "A note closed to its first words (up to six lines) in the notes column",
+     "build": "A note is drawn whole, with its lists and emphasis; a mark at the right of its label folds it to one line and opens it again (kept on the device). Owner feedback, Anders, 18 Dec 2026: \"for notes don't collapse them by default but keep them expanded, but allow users to collapse them\". A chapter's Primer and Summary keep a line in the column too (\"Summaries and Primers disappear from the margin - all actions should stay\")",
+     "rule": "rule 6.4"
     }
    ]
   },
@@ -6488,6 +6498,11 @@
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
      "rule": "rule 9.2a"
+    },
+    {
+     "shows": "A thin AI underline under the passage of every saved AI card",
+     "build": "In the margin reader an AI passage is underlined only while its line in the notes column is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: \"I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines\". The spread keeps the underline",
+     "rule": "rule 5.5"
     }
    ]
   },
@@ -6600,6 +6615,11 @@
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
      "rule": "rule 9.2a"
+    },
+    {
+     "shows": "A thin AI underline under the passage of every saved AI card",
+     "build": "In the margin reader an AI passage is underlined only while its line in the notes column is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: \"I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines\". The spread keeps the underline",
+     "rule": "rule 5.5"
     }
    ]
   },
@@ -7087,7 +7107,14 @@
       "kind": "explain"
      }
     ]
-   }
+   },
+   "errata": [
+    {
+     "shows": "A thin AI underline under the passage of every saved AI card",
+     "build": "In the margin reader an AI passage is underlined only while its line in the notes column is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: \"I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines\". The spread keeps the underline",
+     "rule": "rule 5.5"
+    }
+   ]
   },
   {
    "id": "F027",
@@ -7238,7 +7265,14 @@
      "kind": "explain",
      "anchor": "lath and plaster"
     }
-   }
+   },
+   "errata": [
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
+    }
+   ]
   },
   {
    "id": "F028",
@@ -7917,6 +7951,11 @@
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "rule": "rule 5.6, 11.7"
     }
    ]
   },
@@ -10323,6 +10362,16 @@
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "rule": "rule 5.6, 11.7"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
     }
    ]
   },
@@ -10489,6 +10538,16 @@
      "shows": "The sheet 223 px down the chapter with the primer card open (chapter head at y −47, the card at y 56 under the top bar)",
      "build": "Opening the primer card moves no text: the chapter head stays at y 176 as in F017 and the card stands level with it (y 267). The 223 px were the compare click, sent while Scroll mode still unrolled the sheet and retried by Playwright, which scrolls its target to the window's top between tries; the fixture now waits for the opening to end (`../states/fixture-changes.json`). A card that appears whole where it stands is the owner's feedback of 17 Dec 2026, item D4 (\"Cards jump up\")",
      "rule": "rule 5.6"
+    },
+    {
+     "shows": "A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up",
+     "build": "The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: \"One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO\". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 6.6"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
     }
    ]
   },
@@ -10913,6 +10972,16 @@
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "rule": "rule 5.6, 11.7"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
     }
    ]
   },
@@ -11060,6 +11129,16 @@
     {
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 11.10"
+    },
+    {
+     "shows": "A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up",
+     "build": "The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: \"One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO\". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 6.6"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
     }
    ]
@@ -12304,6 +12383,11 @@
      "shows": "The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and \"Evaluate\"",
      "build": "Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; \"Fact check\". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share)",
      "rule": "rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10"
+    },
+    {
+     "shows": "The selection bar of a saved highlight ending in the word \"Remove\"",
+     "build": "A bin, named \"Remove\" for assistive technology; the bar is 33px narrower. Owner feedback, Anders, 18 Dec 2026: \"remove should just be a trash icon\". The AI lines and kept cards of the notes column carry the same bin (\"should we [have] a trash icon for AI cards in margin reader\"): it removes the card with no question, and production's undo line offers it back",
+     "rule": "rule 11.5"
     }
    ]
   },
@@ -12949,6 +13033,11 @@
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "The selection bar of a saved highlight ending in the word \"Remove\"",
+     "build": "A bin, named \"Remove\" for assistive technology; the bar is 33px narrower. Owner feedback, Anders, 18 Dec 2026: \"remove should just be a trash icon\". The AI lines and kept cards of the notes column carry the same bin (\"should we [have] a trash icon for AI cards in margin reader\"): it removes the card with no question, and production's undo line offers it back",
+     "rule": "rule 11.5"
     }
    ]
   },
@@ -13131,6 +13220,11 @@
      "shows": "Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades",
      "build": "Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "The selection bar of a saved highlight ending in the word \"Remove\"",
+     "build": "A bin, named \"Remove\" for assistive technology; the bar is 33px narrower. Owner feedback, Anders, 18 Dec 2026: \"remove should just be a trash icon\". The AI lines and kept cards of the notes column carry the same bin (\"should we [have] a trash icon for AI cards in margin reader\"): it removes the card with no question, and production's undo line offers it back",
+     "rule": "rule 11.5"
     }
    ]
   },
@@ -13301,6 +13395,11 @@
      "shows": "The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and \"Evaluate\"",
      "build": "Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; \"Fact check\". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share)",
      "rule": "rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10"
+    },
+    {
+     "shows": "The selection bar of a saved highlight ending in the word \"Remove\"",
+     "build": "A bin, named \"Remove\" for assistive technology; the bar is 33px narrower. Owner feedback, Anders, 18 Dec 2026: \"remove should just be a trash icon\". The AI lines and kept cards of the notes column carry the same bin (\"should we [have] a trash icon for AI cards in margin reader\"): it removes the card with no question, and production's undo line offers it back",
+     "rule": "rule 11.5"
     }
    ]
   },
@@ -14434,6 +14533,16 @@
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
      "rule": "rule 9.2a"
+    },
+    {
+     "shows": "A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up",
+     "build": "The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: \"One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO\". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 6.6"
+    },
+    {
+     "shows": "A note closed to its first words (up to six lines) in the notes column",
+     "build": "A note is drawn whole, with its lists and emphasis; a mark at the right of its label folds it to one line and opens it again (kept on the device). Owner feedback, Anders, 18 Dec 2026: \"for notes don't collapse them by default but keep them expanded, but allow users to collapse them\". A chapter's Primer and Summary keep a line in the column too (\"Summaries and Primers disappear from the margin - all actions should stay\")",
+     "rule": "rule 6.4"
     }
    ]
   },
@@ -16110,6 +16219,16 @@
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "rule": "rule 5.6, 11.7"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
     }
    ]
   },
@@ -16317,6 +16436,16 @@
     {
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 11.10"
+    },
+    {
+     "shows": "A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up",
+     "build": "The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: \"One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO\". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 6.6"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
     }
    ]
@@ -16688,6 +16817,21 @@
      "shows": "The Define card with three senses: \"here …\", then \"2 a fanciful idea or notion.\" and \"3 in music, a dreamy instrumental piece.\"",
      "build": "The card shows one sense, the one for this context (\"here daydreams: being lost in thought, as if asleep with open eyes.\"), and the dictionary's first sense only when the lookup gave none; it appears once, complete. The card is 57 to 63 px shorter (with the 36 px field). Owner feedback, Anders, 17 Dec 2026, item D15: \"Show only the relevant definition (the sense for this context), and only show the card once it is fully ready\". The pixel frame F092 keeps its pixel comparison against a reference picture redrawn from this build",
      "rule": "rule 11.8"
+    },
+    {
+     "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "rule": "rule 5.6, 11.7"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
+    },
+    {
+     "shows": "The Define card's sense led by a teal \"here\"",
+     "build": "The sense starts its line: \"daydreams: being lost in thought, as if asleep with open eyes.\" Owner feedback, Anders, 18 Dec 2026: \"we should drop the colored 'here'\". One sense is shown (D15), so nothing else needs telling apart",
+     "rule": "rule 11.8"
     }
    ]
   },
@@ -16855,6 +16999,21 @@
      "shows": "The Define card with three senses: \"here …\", then \"2 a fanciful idea or notion.\" and \"3 in music, a dreamy instrumental piece.\"",
      "build": "The card shows one sense, the one for this context (\"here daydreams: being lost in thought, as if asleep with open eyes.\"), and the dictionary's first sense only when the lookup gave none; it appears once, complete. The card is 57 to 63 px shorter (with the 36 px field). Owner feedback, Anders, 17 Dec 2026, item D15: \"Show only the relevant definition (the sense for this context), and only show the card once it is fully ready\". The pixel frame F092 keeps its pixel comparison against a reference picture redrawn from this build",
      "rule": "rule 11.8"
+    },
+    {
+     "shows": "A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up",
+     "build": "The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: \"One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO\". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 6.6"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
+    },
+    {
+     "shows": "The Define card's sense led by a teal \"here\"",
+     "build": "The sense starts its line: \"daydreams: being lost in thought, as if asleep with open eyes.\" Owner feedback, Anders, 18 Dec 2026: \"we should drop the colored 'here'\". One sense is shown (D15), so nothing else needs telling apart",
+     "rule": "rule 11.8"
     }
    ]
   },
@@ -17006,6 +17165,16 @@
     {
      "shows": "The Define card with three senses: \"here …\", then \"2 a fanciful idea or notion.\" and \"3 in music, a dreamy instrumental piece.\"",
      "build": "The card shows one sense, the one for this context (\"here daydreams: being lost in thought, as if asleep with open eyes.\"), and the dictionary's first sense only when the lookup gave none; it appears once, complete. The card is 57 to 63 px shorter (with the 36 px field). Owner feedback, Anders, 17 Dec 2026, item D15: \"Show only the relevant definition (the sense for this context), and only show the card once it is fully ready\". The pixel frame F092 keeps its pixel comparison against a reference picture redrawn from this build",
+     "rule": "rule 11.8"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
+    },
+    {
+     "shows": "The Define card's sense led by a teal \"here\"",
+     "build": "The sense starts its line: \"daydreams: being lost in thought, as if asleep with open eyes.\" Owner feedback, Anders, 18 Dec 2026: \"we should drop the colored 'here'\". One sense is shown (D15), so nothing else needs telling apart",
      "rule": "rule 11.8"
     }
    ]
@@ -17447,6 +17616,16 @@
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "rule": "rule 5.6, 11.7"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
     }
    ]
   },
@@ -17608,6 +17787,16 @@
     {
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 11.10"
+    },
+    {
+     "shows": "A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up",
+     "build": "The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: \"One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO\". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 6.6"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
     }
    ]
@@ -18427,6 +18616,16 @@
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "rule": "rule 5.6, 11.7"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
     }
    ]
   },
@@ -18679,6 +18878,16 @@
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "rule": "rule 5.6, 11.7"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
     }
    ]
   },
@@ -18843,6 +19052,16 @@
     {
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 11.10"
+    },
+    {
+     "shows": "A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up",
+     "build": "The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: \"One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO\". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 6.6"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
     }
    ]
@@ -19024,6 +19243,16 @@
     {
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 11.10"
+    },
+    {
+     "shows": "A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up",
+     "build": "The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: \"One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO\". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 6.6"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
     }
    ]
@@ -19679,6 +19908,16 @@
      "shows": "The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and \"Evaluate\"",
      "build": "Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; \"Fact check\". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share)",
      "rule": "rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10"
+    },
+    {
+     "shows": "A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up",
+     "build": "The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: \"One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO\". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 6.6"
+    },
+    {
+     "shows": "The margin reader's card standing as a slim loading bar while its answer is on its way (17 Dec 2026), then streaming into the card",
+     "build": "No loading bar and no card in the notes column while the answer is on its way: the wait shows on what was pressed (the line under the control, the passage breathing, the bar kept, the live region), and the card arrives once, complete. A question sent from a field waits as a thin ring turning around its send arrow. Owner feedback, Anders, 18 Dec 2026: \"don't like the scroll loading horizontal bar in the margin, but I guess we could do the same type of loading on the explain itself as we decided for mobile?\" and \"we also need a loading sequence for ask where you just start typing, whilst thinking, maybe a ring around ask?\". This overrules the exception of the row above for F094, F108, F110 (\"but not margin reader/scroll\"). F109 shows the Ask card as it stood before its question was sent",
+     "rule": "M-28"
     }
    ]
   },
@@ -19808,6 +20047,11 @@
      "shows": "A card standing while its answer is on its way: on the spread the slim loading bar of 17 Dec 2026 where the card will be (F094 Evaluate, F108 Explain), on the phone the \"⁂ ask\" bottom card with the question and three wait dots, no field (F110)",
      "build": "On the phone and on a page no card stands until its answer is whole. The wait shows on what was pressed: a 1px ink line draws back and forth under the control (the selection bar's \"Explain\", the ··· of a More row, \"Summary\" or \"Primer\" under a title, the t of catch me up, a send arrow), the selected passage breathes, the selection's bar stays, the control is `aria-busy` and a polite live region says \"Preparing the answer\", then \"The answer is ready\". The card then appears once, complete, at its final size: the phone's sheet rises by transform alone (320 ms) and afterwards keeps its height (a follow-up's answer is added whole and scrolls inside it); a card on a page appears where it stays. F110: the Ask card stays as it stood (the quoted passage and the field, which shows the question sent) with the line under its send arrow; question and answer are drawn together when the answer is whole. The margin reader keeps the loading bar of 17 Dec 2026 (F109 and every margin frame are unchanged). Owner ruling, Anders, 18 Dec 2026: \"not a fan of the load icon at the bottom of cards and then the cards springing up\"; of three mocks he picked \"wait, then rise\": \"Let's go with that for all AI cards everywhere (phone, two page spread) - but not margin reader/scroll there we just do what we currently do\". F094 and F108 stay `structural`, their last step waiting for the line under the pressed control (`../states/fixture-changes.json`); F110 keeps its pixel comparison, against a reference picture redrawn from this build with `compare.cjs --snapshot` and the pinned Chromium (the line and the breathing are endless animations, which a compare picture draws at their start)",
      "rule": "rule 5.6, M-28"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
     }
    ]
   },
@@ -34124,6 +34368,16 @@
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up",
+     "build": "The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: \"One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO\". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 6.6"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
     }
    ]
   },
@@ -34290,6 +34544,16 @@
     {
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 11.10"
+    },
+    {
+     "shows": "A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up",
+     "build": "The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: \"One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO\". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 6.6"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
     }
    ]
@@ -34887,6 +35151,11 @@
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
     }
    ]
   },
@@ -35052,6 +35321,11 @@
     {
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 11.10"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
     }
    ]
@@ -44715,6 +44989,16 @@
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "rule": "rule 5.6, 11.7"
+    },
+    {
+     "shows": "A card whose answer failed, with the follow-up field under its notice",
+     "build": "Its notice and Try again alone: there is nothing to follow up on. Owner feedback, Anders, 18 Dec 2026, on a Summary that said \"The answer could not be loaded\" and worked on Try again. A chapter's notes and a catch-me-up entry that time out or fail with a server error are also asked for once more, unseen, before a failure is shown (never after a refusal or a limit)",
+     "rule": "R-182"
     }
    ]
   },
@@ -44901,6 +45185,16 @@
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up",
+     "build": "The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: \"One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO\". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 6.6"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
     }
    ]
   },
@@ -45057,6 +45351,11 @@
      "shows": "The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and \"Evaluate\"",
      "build": "Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; \"Fact check\". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share)",
      "rule": "rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
     }
    ]
   },
@@ -45317,6 +45616,16 @@
     {
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 11.10"
+    },
+    {
+     "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "rule": "rule 5.6, 11.7"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
     }
    ]
@@ -47332,6 +47641,11 @@
      "shows": "The card that is waiting (F108) or failed (F252, F268) is drawn as saved card 4: number 4 lit in the left margin, \"lath and plaster\" underlined, numbers 5 and 6 on the right page",
      "build": "The card is a fresh one: the steps select \"lath and plaster\" and choose Explain. Nothing is saved until an answer arrives, so its passage carries the thin first pass and no underline and has no margin number. The left margin shows 1, 2, 3; the right page shows 4 and 5",
      "rule": "rule 5.5a, 11.3, `spec/INTERACTION.md` R-110"
+    },
+    {
+     "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "rule": "rule 5.6, 11.7"
     }
    ]
   },
@@ -48252,6 +48566,16 @@
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "rule": "rule 5.6, 11.7"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
     }
    ]
   },
@@ -48443,6 +48767,16 @@
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up",
+     "build": "The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: \"One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO\". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 6.6"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
     }
    ]
   },
@@ -48598,6 +48932,11 @@
     {
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 11.10"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
     }
    ]
@@ -49294,6 +49633,16 @@
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "rule": "rule 5.6, 11.7"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
     }
    ]
   },
@@ -49461,6 +49810,16 @@
      "shows": "\"AI use\" row with no padding",
      "build": "Padding 6px 0, as in the t menu",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up",
+     "build": "The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: \"One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO\". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
+     "rule": "rule 6.6"
+    },
+    {
+     "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
+     "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
+     "rule": "rule 11.10"
     }
    ]
   },

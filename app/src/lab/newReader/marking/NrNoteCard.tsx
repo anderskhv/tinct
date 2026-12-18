@@ -50,8 +50,8 @@ const CARD_W = 400
 const GAP = 12
 /** A note from a margin click sits closer under its line (the line stays readable). */
 const POINT_GAP = 8
-/** From the box's top to the middle of its head label (measured from the margin card). */
-const HEAD_AT = 23
+/** From the box's top to the middle of its head label (measured from the margin card: 2px, then half its 30px head). */
+const HEAD_AT = 17
 
 function inRange(props: NrNoteCardProps, paragraph: number, word: number): boolean {
   if (props.paragraphIndex === props.endParagraphIndex && props.fromWord === props.toWord) {
@@ -210,7 +210,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
         onPointerDown={props.onMove ? event => {
           if ((event.target as Element).closest('button')) return
           const move = props.onMove!
-          startNoteDrag(event.nativeEvent, { chapterNumber: props.chapterNumber, onDrop: move })
+          startNoteDrag(event.nativeEvent, { chapterNumber: props.chapterNumber, onDrop: move, carry: ref.current })
         } : undefined}>
         <span className="nr-card-label" data-testid="nr-card-label">{t('nr.note.label' as ReaderCopyKey)}</span>
         <span className="nr-card-tools">

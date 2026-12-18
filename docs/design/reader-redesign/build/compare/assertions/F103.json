@@ -310,23 +310,23 @@
    }
   },
   {
-   "name": "the card's paper",
+   "name": "the card's paper [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"]",
    "style": {
-    "background-color": "token:nr-card",
-    "border-top-left-radius": "token:nr-r-card",
-    "box-shadow": "token:nr-sh-card"
+    "background-color": "rgb(241, 236, 224)",
+    "border-top-left-radius": "1px",
+    "box-shadow": "rgba(32, 26, 19, 0.17) 0px 0px 0px 1px, rgba(40, 30, 15, 0.1) 0px 1px 2px 0px, rgba(40, 30, 15, 0.15) 0px 9px 22px 0px"
    }
   },
   {
-   "name": "card label [owner ruling 10 Dec 2026: no all caps, #1032; round 2]",
+   "name": "card label [owner ruling 10 Dec 2026: no all caps, #1032; round 2] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-label\"]",
    "text": "⁂ Ask",
    "style": {
-    "font-size": "token:nr-type-label-size",
+    "font-size": "16px",
     "color": "token:nr-meta",
     "font-family~": "EB Garamond",
-    "font-variant-caps": "normal"
+    "font-variant-caps": "all-small-caps"
    },
    "domText": "⁂ Ask"
   },
@@ -367,12 +367,12 @@
    }
   },
   {
-   "name": "the ask field",
+   "name": "the ask field [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-input\"]",
    "style": {
-    "border-top-color": "token:nr-field-line",
-    "background-color": "token:nr-field-fill",
-    "border-top-left-radius": "token:nr-r-field"
+    "border-top-color": "rgb(42, 37, 30)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-top-left-radius": "0px"
    },
    "attrs": {
     "placeholder": "Ask a follow-up"

@@ -133,7 +133,9 @@ export function NrCatchUp(props: NrCatchUpProps) {
         token = await tokenRef.current
       }
       let result = await fetchCatchUpEntry(entry, { token })
-      if (!result.ok && result.status === 502 && mounted.current) {
+      // One more try, unseen, after a timeout or a server failure (it was after a 502 only; owner, 18 Dec 2026): never
+      // after a refusal, a limit, an allowance at zero or an entry with nothing to say.
+      if (!result.ok && !result.empty && !result.beyond && !result.allowanceUsed && !result.resting && (result.status === 0 || result.status >= 500) && mounted.current) {
         await new Promise(resolve => setTimeout(resolve, CATCH_UP_RETRY_MS))
         if (mounted.current) result = await fetchCatchUpEntry(entry, { token })
       }
