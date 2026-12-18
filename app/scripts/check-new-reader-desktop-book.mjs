@@ -18,6 +18,13 @@
  *       "painting" the canvas is drawn but transparent and the CSS book is whole; "fading" comes at least two frames
  *       after the draw; nothing moves (no layout shift, the book's box the same in every state); at "ready" the CSS
  *       book's board is gone
+ *   H2  a book the reader comes back to from the library is shown once (owner feedback 18 Dec 2026: "a returning book
+ *       flickers quite a bit"): arriving from /library, the entry hold (data-nr-enter="hold": the room's colour over
+ *       the reader) is on from the book's first layout, before any word; under it data-nr-plate goes "painting" →
+ *       "ready" with the canvas drawn; the cover comes off (data-nr-enter="in", once) at least two frames after
+ *       "ready" with the page's words in place and is then removed; nothing moves; and in every painted frame the
+ *       reader is either under the cover or whole (plate ready, the page's words in place). A reload (no referrer)
+ *       loads as in H1, with no hold
  *   S1  the plate draws once at load with no pixel read-back (the paper gain is baked into pages-shade.webp); chat
  *       docked and closed again puts the earlier picture back by a copy, not a draw, and it is the same picture to the
  *       pixel; the draw times are printed
@@ -90,6 +97,13 @@ function watchPlate() {
       box: box && [box.x, box.y, box.width, box.height].map(v => Math.round(v * 10) / 10),
     })
   }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-nr-plate'], childList: true })
+  // The entry hold (owner feedback 18 Dec 2026): the root's data-nr-enter as it changes, by frame.
+  w.enter = []
+  new MutationObserver(() => {
+    const value = document.querySelector('.lab[data-new-reader="1"]')?.getAttribute('data-nr-enter') ?? null
+    if (w.enter.length && w.enter[w.enter.length - 1].value === value) return
+    w.enter.push({ value, frame: w.frames, plate: document.querySelector('.nr-book')?.dataset.nrPlate ?? 'none', words: document.querySelectorAll('.lab-page-wrap [data-testid="lab-word"]').length })
+  }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-nr-enter'], childList: true })
 }
 
 async function settled(page) {
@@ -180,6 +194,9 @@ for (const [name, engine] of [['Chromium', null], ['WebKit', webkit]]) {
   page.on('pageerror', error => errors.push(error.message))
   await page.goto(`${origin}/reader?layout=desktop&view=two-page&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
   await readerReady(page)
+  // The book at rest, its plate drawn (as T1 waits): in slow headless WebKit the entry hold's cap (18 Dec 2026) and the
+  // plate's draw otherwise land on the first turn's frames.
+  await page.waitForSelector('[data-nr-plate="ready"]', { timeout: 30000 }).catch(() => {})
   await page.waitForTimeout(2500)
   for (const [turn, key] of ['ArrowRight', 'ArrowRight', 'ArrowLeft'].entries()) {
     await page.evaluate(window_ms => {
@@ -278,6 +295,54 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 1440, height: 900
   })
   console.log(`     plate draw times (ms, this machine): ${JSON.stringify(times)}`)
   ok('H1/S1: no page error', errors.length === 0, errors)
+  await context.close()
+}
+
+// ---- H2: a returning book is shown once ----
+{
+  const context = await readerContext(browser, origin, { init: { handoff: handoffAt('bible', 11, 0, 0, 'web-en') } })
+  await context.addInitScript(watchPlate)
+  // Every painted frame, with what the reader showed in it: the hold, the plate, the words on the pages.
+  await context.addInitScript(() => {
+    window.__shown = []
+    const tick = () => {
+      const lab = document.querySelector('.lab[data-new-reader="1"]')
+      if (lab) window.__shown.push({ enter: lab.getAttribute('data-nr-enter'), plate: document.querySelector('.nr-book')?.dataset.nrPlate ?? 'none', words: document.querySelectorAll('.lab-page-wrap [data-testid="lab-word"]').length, book: !!document.querySelector('.nr-book') })
+      requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto(`${origin}/reader?layout=desktop&view=two-page&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded', referer: `${origin}/library?sharedReader=1` })
+  await readerReady(page)
+  await settled(page)
+  await page.waitForTimeout(400)
+  const w = await page.evaluate(() => window.__plate)
+  const shown = await page.evaluate(() => window.__shown)
+  const seq = w.states.map(s => s.state).filter(s => s !== 'none')
+  ok('H2: under the entry hold the plate goes painting → ready', seq.join('>') === 'painting>ready', { states: w.states.map(s => s.state), enter: w.enter })
+  const painting = w.states.find(s => s.state === 'painting'), ready = w.states.find(s => s.state === 'ready')
+  const held = w.enter.find(e => e.value === 'hold'), off = w.enter.find(e => e.value === 'in'), last = w.enter[w.enter.length - 1]
+  ok('H2: the hold is on from the book\'s first layout, before any word of the page, and the plate is drawn under it',
+    !!held && held.words === 0 && held.plate === 'none' && !!painting && painting.drawn === 255 && painting.canvasDisplay === 'block', { held, painting })
+  ok('H2: the cover comes off once, at least two frames after the plate is ready, with the page\'s words in place, and is then removed',
+    !!ready && !!off && off.plate === 'ready' && off.frame - ready.frame >= 2 && off.words > 100 && w.enter.filter(e => e.value === 'in').length === 1 && last?.value === null, { ready: ready?.frame, off, last })
+  // No frame shows the book in an earlier state: whenever the cover is not on (or is fading off), the plate is ready and the words are there.
+  const early = shown.filter(f => f.book && f.enter !== 'hold' && (f.plate !== 'ready' || f.words < 100))
+  ok('H2: in every painted frame the reader is either under the cover or whole (plate ready, the page\'s words in place)', shown.length > 10 && early.length === 0, { frames: shown.length, early: early.length, first: early[0] ?? null })
+  const boxes = new Set(w.states.filter(s => s.box).map(s => s.box.join(',')))
+  ok('H2: nothing moves: one book box through every state', boxes.size === 1, [...boxes])
+  ok('H2: no page error', errors.length === 0, errors)
+  await context.close()
+}
+{
+  // A reload, or a link from elsewhere (no referrer of Tinct's): no hold, the load of H1.
+  const { context, page, errors } = await open(handoffAt('bible', 11, 0, 0, 'web-en'))
+  const w = await page.evaluate(() => window.__plate)
+  ok('H2: without a referrer of Tinct\'s there is no hold and the plate cross-fades in as in H1', w.enter.every(e => e.value === null) && w.states.map(s => s.state).filter(s => s !== 'none').join('>') === 'painting>fading>ready', { enter: w.enter, states: w.states.map(s => s.state) })
+  ok('H2 (no hold): no page error', errors.length === 0, errors)
   await context.close()
 }
 

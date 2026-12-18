@@ -136,17 +136,32 @@ function continuationLines(paragraphs: string[]): boolean[] {
   })
 }
 
-/** A Bible chapter of a lineated edition where more than half the paragraphs are continuation lines (designer default). */
+/**
+ * A Bible chapter of a lineated edition where more than half the paragraphs are continuation lines (designer default)
+ * and the chapter is not mostly prose by its words. 1 Peter 2 quotes the Prophets line by line between long prose
+ * paragraphs: 17 of its 31 paragraphs are lines, but nearly three quarters of its words stand in prose paragraphs, and
+ * set as a poem every prose paragraph hung indented under its verse number (owner feedback 18 Dec). Such a chapter
+ * is prose with quotations, joined as every other edition sets it.
+ */
 export function isPoetryChapter(paragraphs: string[]): boolean {
   if (!lineated.has(chapterKey(paragraphs))) return false
   const lines = continuationLines(paragraphs)
-  return lines.filter(Boolean).length * 2 > paragraphs.length
+  if (lines.filter(Boolean).length * 2 <= paragraphs.length) return false
+  const words = paragraphs.map(wordCount)
+  const prose = words.reduce((sum, count) => sum + (count > PROSE_LINE_MAX_WORDS ? count : 0), 0)
+  return prose * 2 <= words.reduce((sum, count) => sum + count, 0)
 }
 
-/** In a poetry chapter set as lines: whether paragraph `index` opens a verse ('start') or continues one ('line'). */
+/**
+ * In a poetry chapter set as lines: whether paragraph `index` opens a verse ('start') or continues one ('line').
+ * A paragraph too long to be a line of verse is the prose a poetry chapter carries (a narrative frame in the
+ * Prophets): null, an ordinary paragraph with no hanging indent (owner feedback 18 Dec).
+ */
 export function poetryLineKind(paragraphs: string[], index: number): 'start' | 'line' | null {
   if (!poetryAsLines || !isPoetryChapter(paragraphs)) return null
-  return verseNumber(paragraphs[index] ?? '') != null || index === 0 ? 'start' : 'line'
+  const text = paragraphs[index] ?? ''
+  if (wordCount(text) > PROSE_LINE_MAX_WORDS) return null
+  return verseNumber(text) != null || index === 0 ? 'start' : 'line'
 }
 
 /** Join flags for a chapter; all false for any chapter not registered as lineated. */

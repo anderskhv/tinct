@@ -1,0 +1,20 @@
+import { chromium } from '@playwright/test'
+const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] })
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' })
+const page = await context.newPage()
+await page.goto(`http://127.0.0.1:3317/reader?state=F315`)
+await page.waitForSelector('html[data-state-ready="true"]', { timeout: 60000 })
+await page.waitForTimeout(1500)
+const read = () => page.evaluate(() => {
+  const cols = [...document.querySelectorAll('.lab-page-wrap .lab-book-col')].filter(c => !c.closest('.nr-leaf-layer'))
+  const c = cols[0]; const p = c.querySelector('.lab-hearing-line')
+  const cs = getComputedStyle(p)
+  const w = p.querySelector('[data-testid="lab-word"]'); const ws = getComputedStyle(w)
+  return { n: cols.length, colW: c.getBoundingClientRect().width, colScroll: c.scrollWidth, pW: p.getBoundingClientRect().width, ls: ws.letterSpacing, wsp: cs.wordSpacing, fs: ws.fontSize, stretch: ws.fontStretch, tr: ws.transform, zoom: cs.zoom, html: p.outerHTML.slice(0, 600), text: c.textContent.slice(0, 80), pages: document.querySelector('[data-testid="lab-root"]').dataset.page }
+})
+console.log(JSON.stringify(await read(), null, 1))
+await page.keyboard.press('c')
+await page.waitForSelector('[data-testid="nr-chat"]')
+await page.waitForTimeout(2500)
+console.log(JSON.stringify(await read(), null, 1))
+await browser.close()
