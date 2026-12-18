@@ -103,12 +103,19 @@ export function saveExplanation(entry: Omit<StoredExplanation, 'at'>, now = Date
   writeMap(EXPLANATIONS_STORAGE_KEY, map, EXPLANATIONS_MAX)
 }
 
+/** Beats that all stand under one title are one text in paragraphs (the whole-book Summary's, under the book's name). */
+function plainParagraphs(beats: ChapterNotesBeat[]): boolean {
+  return beats.length > 1 && beats.every(beat => beat.title === beats[0].title)
+}
+
 export function chapterNotesText(title: string, beats: ChapterNotesBeat[]): string {
+  if (plainParagraphs(beats)) return [title, ...beats.map(beat => beat.text)].join('\n')
   return [title, ...beats.map(beat => `${beat.title}: ${beat.text}`)].join('\n')
 }
 
 /** The card as plain text for Copy: its title, then each beat's title and text, blocks separated by blank lines. */
 export function chapterNotesPlainText(title: string, beats: ChapterNotesBeat[]): string {
+  if (plainParagraphs(beats)) return [title, ...beats.map(beat => beat.text)].join('\n\n')
   return [title, ...beats.map(beat => `${beat.title}\n${beat.text}`)].join('\n\n')
 }
 

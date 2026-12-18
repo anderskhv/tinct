@@ -12,7 +12,8 @@
  *     "length": "standard",
  *     "promptVersions": { "end": "notes-v4", "primer": "notes-v5", "summary": "catch-up-v5" },
  *     "chapters": { "1": { "end": { "beats": [{ "title": "…", "text": "…" }] }, "primer": { "beats": [ … ] } } },
- *     "summary": { "<unitId>": "entry text" }
+ *     "summary": { "<unitId>": "entry text" },
+ *     "bookSummary": { "whole": ["first paragraph", "second paragraph"], "book-colossians": ["…", "…"] }
  *   }
  *
  * `chapters` holds a chapter's "in brief" (`end`) and Primer cards, the beats exactly as production returns them
@@ -20,6 +21,11 @@
  * book, by unit id: catchUpPlan wholeBook). Any part may be missing; what is missing is generated as before. A kind
  * is served only while its prompt version is production's, so a prompt bump retires it. Checked by
  * `scripts/validate-summaries.cjs`.
+ *
+ * `bookSummary` holds the title page's whole-book Summary (worker/lib/bookSummary.ts) written by hand: one to four
+ * paragraphs for the whole edition (`whole`) or for one book of the Bible (`book-<name>`, chapterNotes.ts
+ * bookScopeSlug). It answers every reader in the file's language before the cache, the store and the model, and is
+ * tied to no prompt version: a hand-written summary stays until the file changes.
  */
 import { CHAPTER_NOTES_PROMPT_VERSIONS, parseChapterNotesBeats, type ChapterNotesBeat } from './chapterNotes'
 import { CATCH_UP_PROMPT_VERSION } from './catchUp'
@@ -41,6 +47,7 @@ export interface PremadeSummariesFile {
   promptVersions: Partial<Record<PremadeChapterKind | 'summary', string>>
   chapters?: Record<string, Partial<Record<PremadeChapterKind, { beats: ChapterNotesBeat[] }>>>
   summary?: Record<string, string>
+  bookSummary?: Record<string, string[]>
 }
 
 /** The file for this book, edition and answer language. */
@@ -74,4 +81,18 @@ export function premadeSummaryEntry(file: PremadeSummariesFile | null, unitId: s
   if (!file || file.promptVersions.summary !== CATCH_UP_PROMPT_VERSION) return null
   const text = file.summary?.[unitId]
   return isUsableRecapSummary(text) ? text.trim() : null
+}
+
+/** The most paragraphs a hand-written whole-book Summary has (a card holds four beats). */
+export const PREMADE_BOOK_SUMMARY_MAX_PARAGRAPHS = 4
+
+/**
+ * A hand-written whole-book Summary as the card's beats, by the scope's slug ("whole", "book-colossians"): each
+ * paragraph one beat under `title`. Null when the file has none, or it is not one to four paragraphs of text.
+ */
+export function premadeBookSummary(file: PremadeSummariesFile | null, slug: string, title: string): ChapterNotesBeat[] | null {
+  const paragraphs = file?.bookSummary?.[slug]
+  if (!Array.isArray(paragraphs) || paragraphs.length === 0 || paragraphs.length > PREMADE_BOOK_SUMMARY_MAX_PARAGRAPHS) return null
+  if (paragraphs.some(paragraph => typeof paragraph !== 'string' || !paragraph.trim())) return null
+  return parseChapterNotesBeats({ beats: paragraphs.map(text => ({ title: title.trim().slice(0, 60) || 'Summary', text })) })
 }

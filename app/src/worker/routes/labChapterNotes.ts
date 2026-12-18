@@ -17,9 +17,11 @@ import { recapCoverageThrough } from '../../recapSummary'
 import {
   CHAPTER_NOTES_CACHE_TTL_SECONDS,
   CHAPTER_NOTES_ROUTE,
+  WHOLE_BOOK_SCOPE,
   bookScope,
   bookScopeName,
   chapterNotesCacheKey,
+  notesScopeSlug,
   type BookNotesKind,
   parseChapterNotesBeats,
   type ChapterNotesKind,
@@ -36,7 +38,12 @@ import { createAiMeter, ledgerGuestKey, type LedgerEnv } from '../lib/aiUsage'
 import type { RecapCache } from './labRecap'
 import { bookAssets } from './publicBooks'
 import { loadPremadeSummaries } from '../lib/premadeSummaries'
-import { premadeChapterCard, premadeServes } from '../../premadeSummaries'
+import { premadeBookSummary, premadeChapterCard, premadeServes } from '../../premadeSummaries'
+import { getBook } from '../../data/bookRegistry'
+import { catchUpBookKey, catchUpFindUnit, catchUpUnits, CATCH_UP_PROMPT_VERSION, type CatchUpBookFile } from '../../catchUp'
+import { isUsableRecapSummary } from '../../recapSummary'
+import type { Section } from '../../types/index'
+import { BOOK_SUMMARY_MAX_TOKENS, bookSummaryContent, bookSummaryIntro, bookSummarySystem, parseBookSummary, plainBookTitle, wholeBookUnit, type BookSummaryNote } from '../lib/bookSummary'
 import { chapterNotesShareable, readSharedCard, sharedCardPath, sharedCardStore, writeSharedCard, type SharedCardStore } from '../lib/sharedAiCards'
 import {
   BOOK_NOTES_MAX_TOKENS,
@@ -45,6 +52,7 @@ import {
   bookNotesContent,
   bookNotesSystem,
   collectionBook,
+  type CollectionBook,
   joinBookNotes,
   leadBookNotes,
   pendingLive,
@@ -210,7 +218,10 @@ export interface ParsedChapterNotesRequest {
   paragraphIndex: number
   bookTitle: string | null
   ai?: AiRequestPrefs
-  /** `book:<name>`: a whole biblical book's card (lib/bookNotes.ts); `chapterNumber` is then one of its chapters. */
+  /**
+   * `book:<name>`: a whole biblical book's card (lib/bookNotes.ts); `chapterNumber` is then one of its chapters.
+   * `whole`: the whole edition's Summary (lib/bookSummary.ts), any book, `end` only.
+   */
   scope?: string
 }
 
@@ -230,7 +241,11 @@ export function parseChapterNotesRequest(raw: unknown): ParsedChapterNotesReques
   const ai = parseAiRequestPrefs(value.ai)
   // A whole book's card: a collection's book only (the Bible's), Primer or the whole-chapter summary only.
   let scope: string | undefined
-  if (value.scope !== undefined && value.scope !== null) {
+  if (value.scope === WHOLE_BOOK_SCOPE) {
+    // The whole edition's Summary, any book. Its Primer is the library's hand-written introduction, never a card.
+    if (kind !== 'end') return null
+    scope = WHOLE_BOOK_SCOPE
+  } else if (value.scope !== undefined && value.scope !== null) {
     const name = bookScopeName(value.scope)
     if (!name || kind === 'sofar' || !COLLECTION_BOOK_IDS.has(book.bookId)) return null
     scope = bookScope(name)
@@ -464,9 +479,55 @@ export async function handleLabChapterNotes(
 }
 
 /**
- * A whole biblical book's card (`scope: "book:<name>"`; lib/bookNotes.ts). The chapter card's lookups (edge cache,
- * shared store), rate limits, model, guardrails and accounting (allowance, guest ceiling, meter), with the book's
- * own prompt and text, and one generation per card however many readers ask at once.
+ * The notes already written on parts of this book (lib/bookSummary.ts, what the model reads): the Catch me up entries
+ * in the book's file in the shared store, one read, in reading order, those inside `book` only. None on any failure.
+ */
+async function writtenNotes(
+  store: SharedCardStore | null,
+  parsed: ParsedChapterNotesRequest,
+  index: { chapters: ChapterEntry[]; sections?: SectionNode[] },
+  book: CollectionBook,
+): Promise<BookSummaryNote[]> {
+  try {
+    const file = await readSharedCard(store, sharedCardPath('catch-up-book', catchUpBookKey(parsed))) as Partial<CatchUpBookFile> | null
+    if (!file || file.version !== CATCH_UP_PROMPT_VERSION || !file.entries || typeof file.entries !== 'object') return []
+    const units = catchUpUnits({ title: book.name, chapters: index.chapters, sections: index.sections as Section[] | undefined, bible: parsed.bookId === 'bible' })
+    const inBook = new Set(book.chapters)
+    const order = new Map(index.chapters.map((chapter, i) => [chapter.number, i]))
+    const notes: Array<BookSummaryNote & { at: number; span: number }> = []
+    for (const [unitId, text] of Object.entries(file.entries)) {
+      const unit = catchUpFindUnit(units, index.chapters, unitId)
+      if (!unit || !isUsableRecapSummary(text) || unit.chapters.length === 0 || !unit.chapters.every(number => inBook.has(number))) continue
+      // The whole unit's own entry would stand in for the summary itself: parts only.
+      if (unit.chapters.length === book.chapters.length && book.chapters.length > 1) continue
+      notes.push({ title: unit.title, text: text.trim(), at: order.get(unit.chapters[0]) ?? 0, span: unit.chapters.length })
+    }
+    return notes.sort((a, b) => a.at - b.at || b.span - a.span).map(({ title, text }) => ({ title, text }))
+  } catch {
+    return []
+  }
+}
+
+/** The library's hand-written introduction to a book (`/lab/library_2/primer-data/<id>.en.json`), as text; null without one. */
+async function handWrittenIntro(assets: AssetsBinding | undefined, origin: string, bookId: string): Promise<string | null> {
+  if (!assets) return null
+  try {
+    const response = await assets.fetch(new Request(new URL(`/lab/library_2/primer-data/${encodeURIComponent(bookId)}.en.json`, origin)))
+    return response.ok ? bookSummaryIntro(await response.json()) : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * A whole book's card: a biblical book's Primer or Summary (`scope: "book:<name>"`; lib/bookNotes.ts), or the whole
+ * edition's Summary (`scope: "whole"`, any book; lib/bookSummary.ts). The chapter card's lookups (edge cache, shared
+ * store), rate limits, model, guardrails and accounting (allowance, guest ceiling, meter), with the book's own prompt
+ * and text, and one generation per card however many readers ask at once.
+ *
+ * The Summary (`end`) is one per book, edition and answer language: the reader's length and instructions are not
+ * part of it, so it is always shared; a hand-written one shipped as a file (premadeSummaries.ts `bookSummary`)
+ * answers before the cache, the store and the model.
  */
 async function handleBookNotes(
   request: Request,
@@ -474,26 +535,42 @@ async function handleBookNotes(
   ctx: ExecutionContext,
   checkRateLimit: CheckRateLimit,
   deps: LabChapterNotesDeps,
-  parsed: ParsedChapterNotesRequest,
+  asked: ParsedChapterNotesRequest,
   ip: string,
   origin: string,
 ): Promise<Response> {
-  const name = bookScopeName(parsed.scope)
-  const kind = parsed.kind as BookNotesKind
-  if (!name || (kind !== 'primer' && kind !== 'end')) return jsonResponse({ error: 'Invalid chapter notes request' }, 400, request)
+  const whole = asked.scope === WHOLE_BOOK_SCOPE
+  const name = whole ? null : bookScopeName(asked.scope)
+  const kind = asked.kind as BookNotesKind
+  const slug = notesScopeSlug(asked.scope)
+  if (!slug || (whole ? kind !== 'end' : !name || (kind !== 'primer' && kind !== 'end'))) return jsonResponse({ error: 'Invalid chapter notes request' }, 400, request)
+  const summary = kind === 'end'
+  // The Summary is the same for every reader: only the answer's language is taken from the reader's settings.
+  const parsed: ParsedChapterNotesRequest = summary
+    ? { ...asked, ai: asked.ai?.replyLanguage ? { replyLanguage: asked.ai.replyLanguage } : undefined }
+    : asked
+  const reply = resolveReplyLanguage(parsed.bookId, parsed.editionKey, parsed.ai?.replyLanguage)
+  // The whole edition's name: the registry's; an added book's comes from the reader's page, as plain words only.
+  const title = whole ? getBook(parsed.bookId)?.title ?? plainBookTitle(parsed.bookTitle) ?? 'This book' : name!
+  const scope = parsed.scope!
+  const answer = (beats: ChapterNotesResponse['beats'], source: ChapterNotesResponse['source'], chapterNumber: number) => jsonResponse({
+    beats, kind, chapterNumber, through: null, source, scope,
+  } satisfies ChapterNotesResponse, 200, request)
+  // A summary written by hand and shipped as a file: no fetch of the text, no store, no model.
+  if (summary) {
+    const premade = premadeBookSummary(await loadPremadeSummaries(env.ASSETS, origin, parsed.bookId, parsed.editionKey, reply), slug, title)
+    if (premade) return answer(premade, 'static', parsed.chapterNumber)
+  }
   const retrieval: BookRetrieval = (deps.createRetrieval ?? createBookRetrieval)({
     assets: bookAssets(env), origin, book: { bookId: parsed.bookId, editionKey: parsed.editionKey, chapterNumber: parsed.chapterNumber },
   })
   const index = await retrieval.editionIndex().catch(() => null)
   if (!index) return jsonResponse({ error: 'Chapter not available' }, 404, request)
   // The book's chapters come from the edition's own tree, never from the request; the request's chapter must be one.
-  const book = collectionBook(index, name)
+  const book = whole ? wholeBookUnit(index, title) : collectionBook(index, name!)
   if (!book) return jsonResponse({ error: 'Unknown book' }, 400, request)
   if (!book.chapters.includes(parsed.chapterNumber)) return jsonResponse({ error: 'Chapter not in book' }, 400, request)
-  const scope = bookScope(name)
-  const respond = (beats: ChapterNotesResponse['beats'], source: ChapterNotesResponse['source']) => jsonResponse({
-    beats, kind, chapterNumber: book.chapters[0], through: null, source, scope,
-  } satisfies ChapterNotesResponse, 200, request)
+  const respond = (beats: ChapterNotesResponse['beats'], source: ChapterNotesResponse['source']) => answer(beats, source, book.chapters[0])
 
   const cache = deps.cache === undefined ? defaultCache() : deps.cache
   const key = chapterNotesCacheKey({ ...parsed, through: null, scope })
@@ -542,13 +619,21 @@ async function handleBookNotes(
     if (store) { try { await store.put(pendingPath, pendingMarker()); claimed = true } catch { /* no marker: this isolate's flight still holds */ } }
     let made: ChapterNotesResponse['beats'] | null = null
     try {
-      const chapters = (await retrieval.chaptersText(book.chapters)).filter((chapter): chapter is ChapterText => !!chapter && chapter.paragraphs.length > 0)
+      // The Summary also reads the hand-written introduction (the whole edition's) and the notes already written.
+      const [texts, intro, notes] = await Promise.all([
+        retrieval.chaptersText(book.chapters),
+        summary && whole ? handWrittenIntro(env.ASSETS, origin, parsed.bookId) : null,
+        summary ? writtenNotes(store, parsed, index, book) : [],
+      ])
+      const chapters = texts.filter((chapter): chapter is ChapterText => !!chapter && chapter.paragraphs.length > 0)
       if (chapters.length === 0) return none(jsonResponse({ error: 'Chapter not available' }, 404, request))
-      const content = bookNotesContent({ book, collectionTitle: parsed.bookTitle, chapters })
-      const system = bookNotesSystem(kind, parsed.ai, resolveReplyLanguage(parsed.bookId, parsed.editionKey, parsed.ai?.replyLanguage))
+      const content = summary
+        ? bookSummaryContent({ book, collectionTitle: whole ? null : parsed.bookTitle, intro, notes, chapters }).content
+        : bookNotesContent({ book, collectionTitle: parsed.bookTitle, chapters })
+      const system = summary ? bookSummarySystem(reply) : bookNotesSystem(parsed.ai, reply)
       // A chapter Primer's model, for both: written once per book and served to every reader.
       const model = CHAPTER_NOTES_MODEL.primer
-      const maxTokens = BOOK_NOTES_MAX_TOKENS[kind]
+      const maxTokens = summary ? BOOK_SUMMARY_MAX_TOKENS : BOOK_NOTES_MAX_TOKENS.primer
       const estimate = estimateAiCostMicros({ inputChars: system.length + content.length, maxTokens })
       const gate = await gateSharedAiGeneration(request, deps, estimate)
       if (!gate.ok) return none('allowanceUsed' in gate ? jsonResponse(allowanceUsedBody(), 402, request) : jsonResponse(aiRestingBody(gate.cause), 503, request))
@@ -568,8 +653,11 @@ async function handleBookNotes(
         const message = await response.json() as AnthropicMessage
         meter.anthropic(message.usage)
         const text = message.stop_reason === 'refusal' ? '' : (message.content ?? []).filter(block => block?.type === 'text').map(block => block.text ?? '').join('')
-        const json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)
-        try { made = parseChapterNotesBeats(JSON.parse(json)) } catch { made = null }
+        if (summary) made = parseBookSummary(text, book.name)
+        else {
+          const json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)
+          try { made = parseChapterNotesBeats(JSON.parse(json)) } catch { made = null }
+        }
         if (!made) {
           logChapterNotesFailure('unparseable', kind)
           return none(jsonResponse({ error: 'Notes unavailable' }, 502, request))

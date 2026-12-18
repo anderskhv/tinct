@@ -12,7 +12,8 @@
  * beats (3 asked), texts at most two sentences and 28 words; Primer exactly three beats titled "In …",
  * "How it's built", "Watch for", texts at most 35, 42 and 25 words, the last one sentence; every title two to five
  * words without quotation marks. Summary entries: a unit of the edition that does not cross a part, at most one
- * sentence of 25 words for a chapter or two of 45 for a group. Warnings: not three "in brief" beats, a verb the
+ * sentence of 25 words for a chapter or two of 45 for a group. `bookSummary` (the title page's whole-book Summary,
+ * written by hand): "whole" or a book of the Bible, one to four paragraphs of at most 700 characters. Warnings: not three "in brief" beats, a verb the
  * prompts forbid, "we"/"us", a Summary unit the whole-book plan never asks for.
  */
 const fs = require('node:fs')
@@ -28,7 +29,7 @@ function loadModules() {
     export { BOOKS } from './src/data/bookRegistry'
     export { catchUpUnits, catchUpPlan, catchUpFindUnit, catchUpCrossesParts, CATCH_UP_CHAPTER_LIMIT, CATCH_UP_BLOCK_LIMIT, CATCH_UP_PROMPT_VERSION } from './src/catchUp'
     export { CHAPTER_NOTES_PROMPT_VERSIONS, parseChapterNotesBeats } from './src/chapterNotes'
-    export { PREMADE_SUMMARIES_FORMAT, PREMADE_SUMMARIES_LENGTH } from './src/premadeSummaries'
+    export { PREMADE_SUMMARIES_FORMAT, PREMADE_SUMMARIES_LENGTH, premadeBookSummary } from './src/premadeSummaries'
     export { isUsableRecapSummary } from './src/recapSummary'
     export { entryFits, entrySentences, entryWordCount } from './src/worker/lib/entryLength'
     export { editionLanguage } from './src/i18n/languages'
@@ -88,7 +89,7 @@ function validate(m, file) {
   const editionData = loadEdition(book.id, edition.key)
   if (!editionData) return { errors: [...errors, `${name}: no edition data for ${book.id}-${edition.key}`], warnings }
   const numbers = new Set(editionData.chapters.map(c => c.number))
-  const known = Object.keys(data).filter(key => !['format', 'bookId', 'editionKey', 'language', 'length', 'promptVersions', 'chapters', 'summary'].includes(key))
+  const known = Object.keys(data).filter(key => !['format', 'bookId', 'editionKey', 'language', 'length', 'promptVersions', 'chapters', 'summary', 'bookSummary'].includes(key))
   if (known.length) errors.push(`${name}: unknown fields ${known.join(', ')}`)
 
   for (const [chapter, cards] of Object.entries(data.chapters || {})) {
@@ -144,6 +145,17 @@ function validate(m, file) {
       if (!m.entryFits(text, limit)) errors.push(`${where}: at most ${limit.sentences} sentence(s) and ${limit.words} words, has ${m.entrySentences(text).length} and ${m.entryWordCount(text)}`)
       if (!planned.has(unitId)) warnings.push(`${where}: the whole book's Summary never asks for this unit (see --plan)`)
     }
+  }
+  // The title page's whole-book Summary, written by hand (worker/lib/bookSummary.ts): tied to no prompt version.
+  for (const [slug, paragraphs] of Object.entries(data.bookSummary || {})) {
+    const where = `${name} bookSummary ${slug}`
+    if (slug !== 'whole' && !/^book-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) { errors.push(`${where}: the key is "whole" or "book-<name>" (bookScopeSlug)`); continue }
+    if (slug !== 'whole' && book.id !== 'bible') { errors.push(`${where}: only the Bible has books of its own`); continue }
+    const beats = m.premadeBookSummary(data, slug, book.title)
+    if (!beats) { errors.push(`${where}: one to four non-empty paragraphs`); continue }
+    if (beats.some((beat, i) => beat.text !== String(paragraphs[i]).replace(/\s+/g, ' ').trim())) errors.push(`${where}: a paragraph is longer than a card holds (700 characters)`)
+    const words = beats.reduce((sum, beat) => sum + m.entryWordCount(beat.text), 0)
+    if (words < 100 || words > 260) warnings.push(`${where}: ${words} words; a summary is about 150 to 220`)
   }
   return { errors, warnings }
 }
