@@ -29,6 +29,8 @@
 import { clothFor } from '../core/cloth'
 import { manualClock } from '../delight/clock'
 import { phoneScene, type PhoneScene } from './phoneOpening'
+import { PHONE_HOLD_CAP_MS, whenQuiet } from './phoneHold'
+import { openingTwo } from './openingTwo'
 import { scrollFlight, type ScrollFlight } from './scrollFlight'
 import { SCROLL_OPEN, SCROLL_OPEN_READY, startAfterTip, type ScrollOpen } from './scrollHandOver'
 import {
@@ -89,6 +91,8 @@ export interface OpeningTrace {
   landed?: number
   /** The book waited (breathing) for the reader; when the library's picture went under the reader's book. */
   waited?: boolean
+  /** Behind ?opening=2: when the book started to move, the first frame having stood until the reader was laid out and quiet (or the cap). */
+  moved?: number
   /** Scroll mode's flight (scrollFlight.ts): the tip's start, and whether the reader was in time for the reference's. */
   scroll?: { tip: number; inTime: boolean }
   boxes?: { from: OpeningRect; to: OpeningRect }
@@ -109,6 +113,8 @@ interface OpeningHold { readyAt?: number }
 type Mode = 'cover' | 'settle' | 'fade'
 
 const STAGE_ID = 'nr-opening'
+/** The library's leather book (library_2/leather-book.js), as scrollFlight.ts names it too. */
+const LEATHER_BOOK_URL = '/lab/library_2/leather-book.js?v=20261216leather'
 /** The desktop's stacks are cooler grey than the cloth book's (realism/styles.css). */
 const LEATHER_LEAVES = ['#e9e6dd', '#c2beb2', '#d3cfc4'] as const
 const PAGE_LEAVES = {
@@ -301,6 +307,8 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     if (done) return
     done = true
     trace.end = performance.now()
+    const moved = phone?.movedAt()
+    if (moved != null) trace.moved = moved
     phone?.stop()
     trace.mode = mode
     endTransition()
@@ -745,7 +753,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     try { performance.mark('nr-opening-flight') } catch { /* no marks */ }
     // The library's own copy of the leather book (library_2/leather-book.js, held to the reader's engine by
     // delight/leatherBook.parity.test.ts): already in the cache from the shelf, and not bundled into this head script.
-    const url = '/lab/library_2/leather-book.js?v=20261216leather'
+    const url = LEATHER_BOOK_URL
     const image = (src: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src })
     ;(import(/* @vite-ignore */ url) as Promise<LeatherBookModule>).then(async L => {
       const [art, grain] = await Promise.all([image(record.cover), L.leatherGrain()])
@@ -838,6 +846,13 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     trace.ready = performance.now()
     if (readyInfo.surface !== view && mode === 'cover') { mode = 'settle'; trace.settled = `the reader landed on a ${readyInfo.surface}` }
     if (mode === 'cover' && late()) { mode = 'settle'; trace.settled = `the reader was not ready ${OPENING_LATE_MS / 1000} s after the tap` }
+    // The desktop's flights behind ?opening=2 stood on the shelf for the reader: the page quiet, the book flies.
+    if (deskHeld && !deskMoved) { deskReady = true; stopDeskQuiet = whenQuiet(deskMove); return }
+    landReady()
+  }
+  /** The reader is laid out (and, where the first frame was held for it, the book has started): the hand-over. */
+  const landReady = () => {
+    if (done) return
     if (mode === 'fade' && flight) {
       void flightLanded.then(() => calm()).then(() => requestAnimationFrame(() => {
         // The library's picture goes under the reader's book, and dissolves into the reader's room as the cover
@@ -915,6 +930,36 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     listeners.push(() => target.removeEventListener(type, interrupt, { capture: true }))
   }
 
+  // ── Behind ?opening=2 the desktop's flights (Book mode's, Scroll mode's) wait on the shelf for the reader ──────────
+  // (Anders, 18 Dec 2026: the first opening choppy, the second smooth; "is there a similar trick we can pull on
+  // desktop?"). The card stands in its place, as the library drew it, until the reader is laid out and the page has
+  // gone quiet; the flight, the landing and the opening then run through with nothing loading or compiling under them,
+  // on a first opening as on a later one. A reader not there PHONE_HOLD_CAP_MS after the first frame gets the flight as
+  // before (the book breathes on the table for it).
+  const deskHeld = openingTwo() && (flight || scrolling) && !hold && !manual
+  let deskMoved = false
+  let deskReady = false
+  let deskTimer = 0
+  let stopDeskQuiet = () => {}
+  const deskMove = () => {
+    if (deskMoved || done) return
+    deskMoved = true
+    window.clearTimeout(deskTimer)
+    stopDeskQuiet()
+    trace.moved = performance.now()
+    startFlight()
+    startScroll()
+    // The reader said it was laid out while the card stood (the page then went quiet, or the cap came first): on.
+    if (deskReady) landReady()
+  }
+  listeners.push(() => { window.clearTimeout(deskTimer); stopDeskQuiet() })
+  // What the flight draws with (startFlight, scrollFlight.ts) is fetched and decoded while the card stands: the leather
+  // book's module (the reader's address of it is not the one the library's page cached), its grain and the cover.
+  if (deskHeld) {
+    void (import(/* @vite-ignore */ LEATHER_BOOK_URL) as Promise<LeatherBookModule>).then(L => L.leatherGrain()).catch(() => undefined)
+    try { const art = new Image(); art.src = record.cover; void art.decode().catch(() => undefined) } catch { /* drawn when the flight asks */ }
+  }
+
   // ── The first frame: the library's view transition (if any) has started, the cover is decoded ───────────────────
   const revealed = true
   let decoded = mode !== 'cover'
@@ -931,8 +976,8 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
         style.textContent += '::view-transition-old(nr-opening-cover) { opacity: 0; }\n'
       }
       startScene()
-      startFlight()
-      startScroll()
+      if (deskHeld) deskTimer = window.setTimeout(deskMove, PHONE_HOLD_CAP_MS)
+      else { startFlight(); startScroll() }
       onReady()
     })
   }

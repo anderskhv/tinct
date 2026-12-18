@@ -13,6 +13,7 @@
  * Low-priority public assets only. Never mounts a library or reads/writes
  * positions. Same-origin public paths only; anything else is skipped.
  */
+import { openingTwoPlaying } from '../lab/nrOpeningBusy'
 const LIBRARY_BASE = '/lab/library_2/'
 const PUBLIC_ASSET = /^\/(?:lab|omarchy|assets|covers)\/[A-Za-z0-9/_.-]+(?:\?v=[A-Za-z0-9_.-]+)?$/
 const PUBLIC_IMAGE = /^\/(?:lab\/library_2\/assets|covers)\/[A-Za-z0-9/_@-]+\.(?:jpg|png|webp)$/i
@@ -105,6 +106,9 @@ export function warmLibraryPreview() {
   const get = (url: string) => fetch(url, { priority: 'low', signal: controller.signal } as RequestInit)
   const warm = () => {
     if (stopped) return
+    // A book opening behind ?opening=2 is still playing (lab/nrOpeningBusy.ts): the library's page is fetched after it,
+    // not under the moving book.
+    if (openingTwoPlaying()) { window.setTimeout(warm, 2500); return }
     const hour = new Date().getHours(), room = hour >= 6 && hour < 12 ? 'morning' : hour >= 12 && hour < 17 ? 'afternoon' : hour >= 17 && hour < 21 ? 'evening' : 'night'
     const scene = LIBRARY_BASE + `assets/table-${room}-${innerWidth / innerHeight > 1.2 ? 'wide' : 'phone'}.jpg`
     void (async () => {

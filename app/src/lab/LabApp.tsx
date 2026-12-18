@@ -149,6 +149,8 @@ import { BOOK_SUMMARY_TITLE, CATCH_UP_TITLE, LabCatchUpSheet } from './LabCatchU
 import { BOOK_CHARACTERS_TITLE, BOOK_PRIMER_TITLE, LabBookPrimerSheet, useBookPrimerAvailable } from './LabBookPrimerSheet'
 import { LabOwnCatchUpSheet } from './userBook/LabOwnCatchUpSheet'
 import { getLibraryMeta } from '../data/libraryTaxonomy'
+import { bookHasCharacters } from './labBookCharacters'
+import { useNrOpeningBusy } from './useNrOpeningBusy'
 import { LabFigureCard } from './LabFigure'
 import { figureReadingText, type LabFigure } from './labFigures'
 import { figureImageBlock } from './labFigureImage'
@@ -663,7 +665,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return () => window.removeEventListener('keydown', ime, true)
   }, [newReader])
   // Slice S4's AI cards, chat, Talk and settings (newReader/ai): asked for after the core, null until they arrive.
-  const nrAi = useNewReaderAi(!!nr)
+  // A book opening behind ?opening=2 is still playing: the reader's later loads wait for it (useNrOpeningBusy.ts).
+  const nrOpeningBusy = useNrOpeningBusy(newReader)
+  const nrAi = useNewReaderAi(!!nr && !nrOpeningBusy)
   // Chat and Talk (newReader/ai/chat, S4 part b): drawn in place of LabAskPane and the voice surfaces with the same
   // engines and handlers. Null with the switch off.
   const nrChat = nrAi
@@ -3436,10 +3440,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return () => { cancelled = true }
   }, [book.compareLater, firstPageShown])
   // The new reader checks the cards at idle or at the first selection, once per text version (useCharacterCards).
-  const primaryCharacters = useCharacterCards(firstPageShown && !privateBook ? book.bookId : undefined, prefs.primaryEdition, newReader)
+  const primaryCharacters = useCharacterCards(firstPageShown && !privateBook && !nrOpeningBusy ? book.bookId : undefined, prefs.primaryEdition, newReader)
   // Verifying cards downloads their complete source edition. Do not fetch an
   // unused second book alongside the chapter when Compare is disabled.
-  const compareCharacters = useCharacterCards(firstPageShown && prefs.compareOpen && !privateBook ? book.bookId : undefined, prefs.compareEdition, newReader)
+  const compareCharacters = useCharacterCards(firstPageShown && prefs.compareOpen && !privateBook && !nrOpeningBusy ? book.bookId : undefined, prefs.compareEdition, newReader)
   // The whole book, readable offline with no tap: main edition plus compare,
   // saved in the background once the first page is up (useLabAutoOffline.ts).
   // A reader's own books are already on this device; an added book's paid
@@ -3452,11 +3456,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     bookId: offlineBookId,
     editionKeys: autoOfflineEditions,
     hasVerseLines: bookEditions.some(edition => edition.hasVerseLines),
-    enabled: firstPageShown && !privateBook && !ownPdf && !isUserBookId(offlineBookId),
+    enabled: firstPageShown && !privateBook && !ownPdf && !isUserBookId(offlineBookId) && !nrOpeningBusy,
   })
   // Back to the library opens at once, and offline: its exact address (the one the library button below goes to)
   // is kept by the service worker once the first page is up (useLabLibraryWarm.ts).
-  useLabLibraryWarm(firstPageShown && typeof window !== 'undefined'
+  useLabLibraryWarm(firstPageShown && !nrOpeningBusy && typeof window !== 'undefined'
     ? privateLibraryDestination(privateBook ? USER_BOOKS_SHELF_URL : `${LAB_LIBRARY_URL}${readerPreviewSearch(window.location.search)}`, sharedReader)
     : null)
   // Author footnotes, for the edition actually on the page; other editions never request any.
@@ -4755,7 +4759,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // the one that lays the chapter out after the crossing, so a crossing no longer waits on a whole-chapter layout. It
   // writes nothing and changes no state of the reader: its pages go only to that shared map.
   const aheadChapterNumber = nr && !book.chaptersProvisional && !initialResolving && !userBook ? nextChapterNumber : null
-  const aheadWanted = aheadChapterNumber != null && !!nextChapterTitle && readingPages.length > 0
+  // Not under a book opening behind ?opening=2 (useNrOpeningBusy.ts): the next chapter is laid out when it is over.
+  const aheadWanted = aheadChapterNumber != null && !!nextChapterTitle && readingPages.length > 0 && !nrOpeningBusy
     // Any page, once it has settled (the timers below wait for stillness): the next chapter is laid out in idle time, not
     // only near the end, so a chapter change is instant (Anders, 17 Dec 2026, D14). Never before this chapter's own whole
     // map is in: a hidden paginator measuring beside the live one kept the reader from ever becoming ready (WebKit, a
@@ -7134,14 +7139,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // S7's panel-only parts (editions/later.ts) are asked for once the first page is up and has settled (a second on,
   // when the browser is idle); a panel that needs them sooner asks for them itself.
   useEffect(() => {
-    if (!nr || !readerReady || selectionActions === 'unknown') return
+    if (!nr || !readerReady || selectionActions === 'unknown' || nrOpeningBusy) return
     let idle = 0
     const id = window.setTimeout(() => {
       if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(() => { void loadNewReaderLater() }, { timeout: 2000 })
       else void loadNewReaderLater()
     }, 1000)
     return () => { window.clearTimeout(id); if (idle && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle) }
-  }, [nr, readerReady, selectionActions])
+  }, [nr, readerReady, selectionActions, nrOpeningBusy])
   // The book's finest drawings (its leaf edges, the board's weave and its deep shadows, newReader/realism) wait until
   // the reader has first been ready and the page is idle, so they add no work before it (TESTS.md V3); once drawn they
   // stay. A styling flag only: set on the root itself, so nothing renders again for it.
@@ -7157,7 +7162,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return () => window.clearTimeout(timer)
   }, [newReader, readerReady, nrFindingReady, nrLandingLaidOut])
   // The new reader's marking (slice S3) is asked for once the reader is ready (V3; newReaderMarkingSeam.ts).
-  const nrAskMarking = !!nr && (readerReady || nrFindingReady) && selectionActions !== 'unknown'
+  const nrAskMarking = !!nr && (readerReady || nrFindingReady) && selectionActions !== 'unknown' && !nrOpeningBusy
   // It waits a moment past the first page and then for an idle main thread, so its parse and the redraw it causes do
   // not land on the frames right after the reader says ready. The root says data-nr-marking="loading" meanwhile.
   useEffect(() => {
@@ -10508,8 +10513,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         wholeBook={!isOnline ? null : { // always on the title page (Anders, 17 Dec 2026), not only after the AI actions were used
           primer: bookPrimer,
           onPrimer: () => { setNrFront(null); nrOpenBookCard('primer') },
-          // The book's people, the Character gallery (Anders, 16 Dec 2026), opened where the whole-book Primer opens.
-          onCharacters: () => { setNrFront(null); nrOpenBookCard('characters') },
+          // The book's people, the Character gallery (Anders, 16 Dec 2026), opened where the whole-book Primer opens;
+          // not on a book with no characters (Anders, 18 Dec 2026; labBookCharacters.ts).
+          onCharacters: bookHasCharacters(getLibraryMeta(book.bookId || 'bible')) ? () => { setNrFront(null); nrOpenBookCard('characters') } : undefined,
           onSummary: () => { setNrFront(null); nrOpenBookCard('summary') },
         }}
         notice={nrTitleNotice}
@@ -10528,8 +10534,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         wholeBook={!isOnline ? null : { // always on the title page (Anders, 17 Dec 2026), not only after the AI actions were used
           primer: bookPrimer,
           onPrimer: () => { setNrFront(null); nrOpenBookCard('primer') },
-          // The book's people, the Character gallery (Anders, 16 Dec 2026), opened where the whole-book Primer opens.
-          onCharacters: () => { setNrFront(null); nrOpenBookCard('characters') },
+          // The book's people, the Character gallery (Anders, 16 Dec 2026), opened where the whole-book Primer opens;
+          // not on a book with no characters (Anders, 18 Dec 2026; labBookCharacters.ts).
+          onCharacters: bookHasCharacters(getLibraryMeta(book.bookId || 'bible')) ? () => { setNrFront(null); nrOpenBookCard('characters') } : undefined,
           onSummary: () => { setNrFront(null); nrOpenBookCard('summary') },
         }}
         notice={nrTitleNotice} offline={!isOnline}

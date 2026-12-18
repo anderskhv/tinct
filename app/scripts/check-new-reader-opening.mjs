@@ -53,6 +53,14 @@ const OUT = option('--out', 'artifacts/new-reader/opening')
 fs.mkdirSync(OUT, { recursive: true })
 const BOOK = 'frankenstein'
 const results = []
+// Behind ?opening=2 the desktop's flights wait on the shelf for the reader, at most 2.5 s from the first frame
+// (Anders, 18 Dec 2026: the first opening choppy, the second smooth; openingRun.ts `deskHeld`, phoneHold.ts
+// PHONE_HOLD_CAP_MS). A late reader is one that is laid out after that hold has ended and the book has flown, and before
+// the give-up (6 s): with each of its bundles arriving this late it is laid out a little over 4 s after the first frame,
+// in Book mode and in Scroll mode (whose reader is laid out sooner). (The 700 and 900 ms these cases used made a reader
+// late for a flight that started at the first frame; such a reader is now simply waited for on the shelf, which
+// scripts/check-new-reader-opening-first.mjs holds.)
+const LATE_READER_MS = { book: 1300, scroll: 1800 }
 const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`) }
 
 const browser = await chromium.launch({ headless: true, args: ['--mute-audio'], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) })
@@ -657,7 +665,7 @@ for (const book of ['bible', BOOK]) {
     await close()
   }
   // A late reader: the book keeps moving on the table, then opens. Too late: the overlay goes and the reader is shown.
-  for (const [name, slow] of [['late', 700], ['too late', 9000]]) {
+  for (const [name, slow] of [['late', LATE_READER_MS.book], ['too late', 9000]]) {
     const { page, desk, close } = await openTwo({}, { slow })
     try {
       await tapHero(page, desk)
@@ -918,7 +926,7 @@ for (const book of ['bible', BOOK]) {
   }
   // A late reader: the book lands at the top of the sheet and keeps moving until the scroll is made, then tips. Too
   // late (OPENING_GIVE_UP_MS): the overlay leaves and the reader unrolls the scroll over its own room.
-  for (const [name, slow] of [['late', 900], ['too late', 9000]]) {
+  for (const [name, slow] of [['late', LATE_READER_MS.scroll], ['too late', 9000]]) {
     const { page, desk, close } = await openScroll({}, { slow })
     try {
       await tapHero(page, desk)

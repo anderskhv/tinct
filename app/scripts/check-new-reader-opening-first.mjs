@@ -1,0 +1,169 @@
+#!/usr/bin/env node
+/**
+ * A first book opening does the same work under the moving book as a later one (Anders, 18 Dec 2026, iPhone: "my first
+ * book opening on phone was rather choppy, my second one was smooth"; and for the desktop: "is there a similar trick we
+ * can pull on desktop?"). Behind ?opening=2 the first frame stands until the reader is laid out and the page has gone
+ * quiet (newReader/opening/phoneHold.ts, phoneOpening.ts, openingRun.ts), the library warms what the opening needs
+ * (library_2/app.js warmReader, lab/reader-warm.json `opening`, `openingDesk`), and the reader starts none of its later
+ * loads until the opening is over (src/lab/useNrOpeningBusy.ts).
+ *
+ * On a built app, in one fresh browser profile per case, the library's cover is opened twice: the first time nothing of
+ * the reader has ever run in this profile (its files are in the HTTP cache only because the library warmed them; nothing
+ * is compiled, decoded or laid out yet), the second time everything has. Three cases: the phone (390 × 844, touch), the
+ * desktop's Book mode and the desktop's Scroll mode (1440 × 900). For both openings of each case, between the moment the
+ * book starts to move and the end of the motion:
+ *   1. the motion is the full one (never the settle or the give-up), and the book did not move before the reader was
+ *      laid out;
+ *   2. no request is answered by the network (what the animation needs was fetched before it; `/api/` aside, which the
+ *      server here answers empty);
+ *   3. no long task over 50 ms (Chromium's own measure);
+ * so the first opening's work under the motion is the later one's: none. There is no GPU here: this is the work on the
+ * main thread and the network, not the frames drawn.
+ *
+ * The browser's HTTP cache is the thing measured, and Playwright's routing turns it off. So no route is installed:
+ * the server here answers every /api/ itself (empty), and the browser can resolve no host but this one
+ * (--host-resolver-rules). Service workers are blocked. Nothing leaves the machine.
+ *
+ *   node scripts/check-new-reader-opening-first.mjs [--out artifacts/new-reader/opening-first] [--only phone,book,scroll]
+ *   (NEW_READER_DIST=<dir> for another build)
+ */
+import { chromium } from '@playwright/test'
+import fs from 'node:fs'
+import http from 'node:http'
+import path from 'node:path'
+import zlib from 'node:zlib'
+import { fileURLToPath } from 'node:url'
+import { markInternal } from './lib/internalTraffic.cjs'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const args = process.argv.slice(2)
+const option = (name, fallback) => { const at = args.indexOf(name); return at >= 0 && args[at + 1] ? args[at + 1] : fallback }
+const OUT = path.resolve(option('--out', 'artifacts/new-reader/opening-first'))
+const ONLY = option('--only', 'phone,book,scroll').split(',')
+fs.mkdirSync(OUT, { recursive: true })
+const dist = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist'))
+if (!fs.existsSync(path.join(dist, 'app.html'))) throw new Error(`no ${dist}/app.html; run npm run build`)
+const results = []
+const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` ${detail}` : ''}`) }
+
+/** The longest a task may run under the motion (TESTS.md § 6 V4's measure). */
+const LONG_TASK_MS = 50
+/** After the overlay has gone the reader finishes the opening itself: Book mode's board (bookOpening.ts OPEN_REST), Scroll
+ *  mode's unroll (scrollHandOver.ts SCROLL_OPEN: lift 500 to end 3600). */
+const BOOK_REST_MS = 1800
+const SCROLL_MS = 3100
+
+// The built app, as the host serves it: pages revalidate, everything else is kept by the browser; text gzipped.
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg' }
+const zipped = new Map()
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url || '/', 'http://127.0.0.1')
+  let pathname = decodeURIComponent(url.pathname)
+  if (pathname.startsWith('/api/')) { res.writeHead(pathname === '/api/edition-patches' ? 200 : 404, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(pathname === '/api/edition-patches' ? '[]' : '{}'); return }
+  const page = pathname === '/reader' || pathname === '/library' || pathname === '/'
+  if (pathname === '/reader') pathname = '/app.html'
+  else if (pathname === '/library' || pathname === '/') pathname = '/lab/library_2/index.html'
+  const file = path.join(dist, pathname)
+  if (!file.startsWith(dist + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); res.end(); return }
+  const type = TYPES[path.extname(file)] || 'application/octet-stream'
+  const headers = { 'content-type': type, 'cache-control': page ? 'no-cache' : 'public, max-age=86400' }
+  if (/^(text|application\/json)/.test(type) && /gzip/.test(String(req.headers['accept-encoding']))) {
+    if (!zipped.has(file)) zipped.set(file, zlib.gzipSync(fs.readFileSync(file)))
+    res.writeHead(200, { ...headers, 'content-encoding': 'gzip' }); res.end(zipped.get(file)); return
+  }
+  res.writeHead(200, headers); fs.createReadStream(file).pipe(res)
+})
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+const origin = `http://127.0.0.1:${server.address().port}`
+
+const CASES = [
+  { name: 'phone', label: 'phone', desk: false, layout: null },
+  { name: 'book', label: 'desktop Book mode', desk: true, layout: 'two-page' },
+  { name: 'scroll', label: 'desktop Scroll mode', desk: true, layout: 'margin' },
+].filter(item => ONLY.includes(item.name))
+
+/** In the reader's page, from its first script: the long tasks, and nothing else. */
+function readerProbe() {
+  try { localStorage.setItem('tinct:new-reader', '1'); localStorage.setItem('tinct:opening-version', '2'); localStorage.setItem('tinct:wipe-v1-done', '1') } catch { /* storage is optional */ }
+  if (location.pathname !== '/reader') return
+  window.__longTasks = []
+  try { new PerformanceObserver(list => { for (const entry of list.getEntries()) window.__longTasks.push({ start: entry.startTime, duration: entry.duration }) }).observe({ type: 'longtask', buffered: true }) } catch { /* no long tasks API */ }
+}
+
+for (const item of CASES) {
+  // A profile of its own: no file, no compiled code and no decoded picture from another case.
+  const browser = await markInternal(await chromium.launch({ headless: true, executablePath: process.env.PW_CHROMIUM || undefined,
+    args: ['--mute-audio', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] }))
+  const context = await browser.newContext({
+    serviceWorkers: 'block',
+    ...(item.desk ? { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 } : { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }),
+  })
+  await context.addInitScript(readerProbe)
+  const page = await context.newPage()
+  const errors = []
+  // The library's own warm-up fetches, cut off by the navigation to the reader, are not the reader's errors.
+  page.on('pageerror', error => { if (!/access control checks|Failed to fetch|aborted/i.test(error.message)) errors.push(error.message) })
+  const runs = []
+  try {
+    for (const turn of ['first', 'later']) {
+      const tag = `${item.label}, ${turn} opening`
+      await page.goto(`${origin}/library?sharedReader=1&newReader=1&opening=2`, { waitUntil: 'domcontentloaded' })
+      await page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 60000 })
+      // The library's warm-up is done: every file of its list for this device has been fetched (idle, on this device).
+      const warmed = await page.waitForFunction(async desk => {
+        const list = await (window.__warmList ??= fetch('/lab/reader-warm.json').then(response => response.json()))
+        const want = [...list.files, ...list.newReader, ...(list.opening || []), ...(desk ? list.openingDesk || [] : [])].map(url => new URL(url, location.href).href)
+        const have = new Set(performance.getEntriesByType('resource').filter(entry => entry.responseEnd > 0).map(entry => entry.name))
+        return want.length > 0 && want.every(url => have.has(url))
+      }, item.desk, { timeout: 90000, polling: 250 }).then(() => true, () => false)
+      if (turn === 'first') check(`${item.label}: the library warmed the reader's files and the opening's before the tap`, warmed)
+      const card = await page.evaluate(layout => {
+        const canvas = document.querySelector('#hero-book canvas'), box = canvas.getBoundingClientRect()
+        // The desktop layout this book opens in (labDesktopLayout.ts), as a reader's own choice stores it.
+        if (layout) localStorage.setItem('tinct:reader-desktop-layout', JSON.stringify({ [canvas.dataset.book]: layout }))
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2, book: canvas.dataset.book }
+      }, item.layout)
+      await page.waitForTimeout(600)
+      if (item.desk) { await page.mouse.move(card.x, card.y); await page.waitForTimeout(400); await page.mouse.click(card.x, card.y) }
+      else await page.touchscreen.tap(card.x, card.y)
+      await page.waitForURL(/\/reader/, { waitUntil: 'commit', timeout: 30000 })
+      await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 60000 })
+      // The reader's own part of the desktop's openings, and a moment past the end.
+      await page.waitForTimeout((item.name === 'phone' ? 0 : item.name === 'book' ? BOOK_REST_MS : SCROLL_MS) + 800)
+      const seen = await page.evaluate(() => ({
+        trace: { ...(window.__tinctOpeningLast || {}), control: undefined, boxes: undefined },
+        requests: performance.getEntriesByType('resource').map(entry => ({ url: entry.name.replace(location.origin, ''), start: entry.startTime, end: entry.responseEnd, bytes: entry.transferSize })),
+        longTasks: window.__longTasks || [],
+        place: document.querySelector('[data-testid="lab-root"]')?.dataset.place ?? null,
+      }))
+      const { trace } = seen
+      const from = trace.moved ?? null
+      const to = from == null ? null : item.name === 'phone' ? trace.end : item.name === 'book' ? (trace.handover ?? trace.end) + BOOK_REST_MS : from + SCROLL_MS
+      const within = from != null && to != null
+      const network = within ? seen.requests.filter(request => request.end > from && request.start < to && request.bytes > 0 && !request.url.startsWith('/api/')) : []
+      const long = within ? seen.longTasks.filter(task => task.start + task.duration > from && task.start < to && task.duration > LONG_TASK_MS) : []
+      const before = seen.requests.filter(request => from != null && request.end <= from && request.bytes > 0 && !request.url.startsWith('/api/'))
+      runs.push({ turn, trace, network, long, before: before.length })
+      fs.writeFileSync(path.join(OUT, `${item.name}-${turn}.json`), JSON.stringify({ book: card.book, trace, window: [from, to], network, long, requests: seen.requests, longTasks: seen.longTasks }, null, 1))
+      await page.screenshot({ path: path.join(OUT, `${item.name}-${turn}-landed.png`) })
+      const full = item.name === 'phone' ? trace.mode === 'cover' && trace.swing != null : trace.mode === 'fade' || trace.mode === 'settle'
+      check(`${tag}: the motion is the full one`, within && full && !trace.settled && (item.name !== 'scroll' || !!trace.scroll), JSON.stringify({ mode: trace.mode, settled: trace.settled, moved: from, scroll: trace.scroll ?? null }))
+      check(`${tag}: the book did not move before the reader was laid out`, within && trace.ready != null && from >= trace.ready, `first frame ${Math.round(trace.t0 ?? -1)}, laid out ${Math.round(trace.ready ?? -1)}, moved ${Math.round(from ?? -1)}, over ${Math.round(to ?? -1)} ms`)
+      check(`${tag}: nothing is fetched from the network under the motion`, within && network.length === 0, JSON.stringify(network.map(request => `${request.url} ${Math.round(request.start)}-${Math.round(request.end)} ${request.bytes} B`)).slice(0, 900))
+      check(`${tag}: no long task over ${LONG_TASK_MS} ms under the motion`, within && long.length === 0, JSON.stringify(long.map(task => [Math.round(task.start), Math.round(task.duration)])))
+      console.log(`     ${tag}: held ${Math.round((from ?? 0) - (trace.t0 ?? 0))} ms on its first frame; ${before.length} files came over the network before the book moved`)
+    }
+    const [first, later] = runs
+    if (first && later) check(`${item.label}: the first opening's work under the motion is the later one's (none)`, first.network.length === later.network.length && first.long.length === later.long.length && first.network.length === 0 && first.long.length === 0,
+      JSON.stringify({ first: { network: first.network.length, long: first.long.length }, later: { network: later.network.length, long: later.long.length } }))
+    check(`${item.label}: no page error`, errors.length === 0, JSON.stringify(errors).slice(0, 600))
+  } catch (error) {
+    check(`${item.label}: both openings ran`, false, String(error).slice(0, 400))
+  } finally {
+    await browser.close()
+  }
+}
+server.close()
+const failed = results.filter(ok => !ok).length
+console.log(`\n${results.length - failed}/${results.length} passed`)
+process.exit(failed || !results.length ? 1 : 0)

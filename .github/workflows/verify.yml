@@ -911,6 +911,26 @@ jobs:
       - name: Touch, access and the short phone (selection, hit areas, zoom, sideways menu, loading line, flicker)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-touch.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/touch
+      # Owner, Anders, 18 Dec 2026 (iPhone, Poetics): "there's a character gallery when there's no characters - let's cut
+      # that for books that don't have characters". The title page's whole-book line on the phone and the spread: no
+      # gallery on Poetics, the Ethics and On Liberty; the gallery, opening the book's people, on a novel, a play and a
+      # dialogue (src/lab/labBookCharacters.ts).
+      - name: The Character gallery only on books with characters (title page; phone, spread)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
+        run: node scripts/check-new-reader-character-gallery.mjs --out artifacts/new-reader/character-gallery
+      # Same day: "You can't see the load icon for audio loading when you wait just looks empty". At 390 x 844 with touch,
+      # the narration answered late: the ribbon's ring is drawn in ink (contrast and pixels), "Cancel" beside it, from the
+      # tap to the answer; the bar's play control turns a ring while the voices are asked for. Chromium and WebKit, Light and Dark.
+      - name: The wait for the voice shows on the phone (the ribbon's ring in ink, the bar's wait; Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-new-reader-audio-wait.mjs --out artifacts/new-reader/audio-wait
+      # Same day: "my first book opening on phone was rather choppy, my second one was smooth", and the same asked for the
+      # desktop. Behind ?opening=2, a first opening in a fresh profile and a later one, on the phone and in the desktop's
+      # Book and Scroll modes: the book does not move before the reader is laid out, and under the motion nothing comes
+      # over the network and no task runs over 50 ms, the first time as the second (the HTTP cache is on: no routing).
+      - name: A first book opening does a later one's work under the motion (phone, Book mode, Scroll mode; ?opening=2)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
+        run: node scripts/check-new-reader-opening-first.mjs --out artifacts/new-reader/opening-first
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') && matrix.shard == 2 }}
         working-directory: .
