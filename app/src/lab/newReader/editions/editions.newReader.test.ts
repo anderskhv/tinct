@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { bibleChapterLabel, bibleHeadLines, bibleTitleParts, BIBLE_SHORT_NAMES } from './bible'
 import { ownHeadLines, ownPdfSource } from './own'
 import { difficultyDots } from './NrEditionPanel'
@@ -52,6 +54,32 @@ describe('poetry set as lines (rule 16.2)', () => {
     setPoetryAsLines(true)
     expect(proseJoins(lines).some(Boolean)).toBe(false)
     expect(lines.map((_, i) => poetryLineKind(lines, i))).toEqual(['start', 'line', 'line', 'start', 'line'])
+  })
+})
+
+describe('prose with quoted verse is not a poetry chapter (owner feedback 18 Dec)', () => {
+  afterEach(() => setPoetryAsLines(false))
+  const peter = JSON.parse(readFileSync(join(process.cwd(), 'public/data/editions-chapters/bible-bsb-en/ch1153.json'), 'utf8')).paragraphs as string[]
+  const psalm = JSON.parse(readFileSync(join(process.cwd(), 'public/data/editions-chapters/bible-bsb-en/ch0501.json'), 'utf8')).paragraphs as string[]
+  it('1 Peter 2 in the Berean is set as prose: no paragraph hangs under its verse number', () => {
+    registerLoadedChapter('bsb-en', peter)
+    setPoetryAsLines(true)
+    expect(peter[1]).toContain('As you come to Him')
+    expect(isPoetryChapter(peter)).toBe(false)
+    expect(peter.map((_, i) => poetryLineKind(peter, i)).every(kind => kind === null)).toBe(true)
+    expect(proseJoins(peter).some(Boolean)).toBe(true)
+  })
+  it('a psalm stays a poem, and a long prose paragraph inside a poetry chapter is an ordinary paragraph', () => {
+    registerLoadedChapter('bsb-en', psalm)
+    setPoetryAsLines(true)
+    expect(isPoetryChapter(psalm)).toBe(true)
+    const framed = ['¹ The word came:', 'Hear this,', 'you who listen,', '² and answer,', 'you who hear.',
+      '³ ' + Array.from({ length: 24 }, () => 'word').join(' ') + '.', 'A last line of the poem that is longer,', 'and one more line of it besides,', 'and then the end of the whole poem.']
+    registerLoadedChapter('bsb-en', framed)
+    expect(isPoetryChapter(framed)).toBe(true)
+    expect(poetryLineKind(framed, 5)).toBeNull()
+    expect(poetryLineKind(framed, 6)).toBe('line')
+    expect(poetryLineKind(framed, 3)).toBe('start')
   })
 })
 
