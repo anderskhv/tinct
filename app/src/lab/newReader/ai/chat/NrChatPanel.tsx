@@ -93,6 +93,15 @@ export function nrChatRows(turns: ReadonlyArray<Pick<LabAskTurn, 'chapterNumber'
   return rows
 }
 
+/**
+ * A divider's chapter name. The Bible's chapters are numbered through the whole book (Colossians 3 is its 1110th):
+ * there the name alone is the label, as the page's head has it (Anders, 18 Dec 2026, "Chapter 1110 — Colossians 3").
+ */
+export function nrChatChapterTitle(number: number, title: string, bookId?: string): string {
+  if (!title) return `Chapter ${number}`
+  return bookId === 'bible' || /^\s*(chapter|kapitel)\s+\d+/i.test(title) ? title : `Chapter ${number} — ${title}`
+}
+
 /** An answer: production's Markdown, with a "> " block drawn as the quoted passage (italic, its own paragraph). */
 export function NrChatAnswerBody({ content }: { content: string }) {
   const blocks = content.trim().split(/\n{2,}/).filter(Boolean)
@@ -163,9 +172,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
   // ── The chapter names of the dividers: "chapter 1 — loomings" is "Chapter 1 — Loomings" in small caps ──
   const chapterTitle = useCallback((number: number) => {
     const found = seam?.chapters.find(chapter => chapter.number === number)
-    const title = found?.title ?? ''
-    if (!title) return `Chapter ${number}`
-    return /^\s*(chapter|kapitel)\s+\d+/i.test(title) ? title : `Chapter ${number} — ${title}`
+    return nrChatChapterTitle(number, found?.title ?? '', seam?.bookId)
   }, [seam])
 
   // ── Notices: dictation's under the field, the answer's where the answer would be ──

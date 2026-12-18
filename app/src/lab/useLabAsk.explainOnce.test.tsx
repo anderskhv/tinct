@@ -141,3 +141,49 @@ it('the key names the words, not the caller’s copy of the chapter', () => {
   expect(key('Hath Israel no sons?')).not.toBe(key('Hath Israel no sons?', { editionKey: 'bsb' }))
   expect(key('Hath Israel no sons?')).not.toBe(key('Hath Israel no sons?', { viewerId: 'other' }))
 })
+
+// Define's pressed use (Anders, 18 Dec 2026, "wrath" at Colossians 3:8 answered as verse 6's "wrath of God").
+const WRATH = 'For these things’ sake the wrath of God comes. Put them all away: anger, wrath, malice.'
+const defined = () => new Response(JSON.stringify({ content: [{ text: JSON.stringify({ kind: 'definition', definition: 'Noun. Rage.' }) }] }), { headers: { 'Content-Type': 'application/json' } })
+const word = { text: 'wrath', intent: 'define' as const, editionKey: 'web-en', paragraphs: [WRATH], paragraphIndex: 0 }
+const FIRST = 'For these things’ sake the [[wrath]] of God comes.'
+const SECOND = 'Put them all away: anger, [[wrath]], malice.'
+
+it('the key tells two uses of one word in a paragraph apart', () => {
+  const key = (inSentence?: string) => explanationKey({ viewerId: 'u', readingAngle: undefined, aiSettings: {}, bookId: 'bible', chapterNumber: 1, editionKey: 'web-en', paragraphIndex: 0, text: 'wrath', intent: 'define', inSentence })
+  expect(key(FIRST)).not.toBe(key(SECOND))
+  expect(key(FIRST)).toBe(key(FIRST))
+  expect(key(FIRST)).not.toBe(key())
+})
+
+it('Define sends the pressed use, and the same word pressed elsewhere in the paragraph is its own request', async () => {
+  const fetcher = vi.fn().mockImplementation(async () => defined()); vi.stubGlobal('fetch', fetcher)
+  const { result } = renderHook(() => useLabAsk(base))
+  await act(async () => { await result.current.explainSelection({ ...word, inSentence: SECOND }, vi.fn()) })
+  await act(async () => { await result.current.explainSelection({ ...word, inSentence: FIRST }, vi.fn()) })
+  // The same use again within the minute joins its answer.
+  await act(async () => { await result.current.explainSelection({ ...word, inSentence: SECOND }, vi.fn()) })
+  expect(fetcher).toHaveBeenCalledTimes(2)
+  const sent = fetcher.mock.calls.map(call => JSON.parse(call[1].body).companion)
+  expect(sent.map(companion => [companion.intent, companion.selection, companion.inSentence])).toEqual([['define', 'wrath', SECOND], ['define', 'wrath', FIRST]])
+})
+
+it('a Define without a pressed use (a typed word), and every other action, sends none', async () => {
+  const fetcher = vi.fn().mockImplementation(async () => defined()); vi.stubGlobal('fetch', fetcher)
+  const { result } = renderHook(() => useLabAsk(base))
+  await act(async () => { await result.current.explainSelection(word, vi.fn()) })
+  await act(async () => { await result.current.explainSelection({ ...passage, inSentence: SECOND }, vi.fn()) })
+  const sent = fetcher.mock.calls.map(call => JSON.parse(call[1].body).companion)
+  expect(sent.map(companion => companion.intent)).toEqual(['define', 'explain'])
+  for (const companion of sent) expect('inSentence' in companion).toBe(false)
+})
+
+it('a Define card handed to Chat is kept as "Define “wrath”." over its definition, never as JSON (Anders, 18 Dec 2026)', () => {
+  const { result } = renderHook(() => useLabAsk(base))
+  act(() => result.current.keepExplanation('wrath', '```json\n{"kind":"definition","definition":"Noun. Rage."}\n```', 0))
+  act(() => result.current.keepExplanation('Hath Israel no sons?', 'A taunt: Israel has heirs.', 1))
+  expect(result.current.turns.map(item => [item.role, item.content, item.highlightedText ?? null, item.shownExplanation])).toEqual([
+    ['user', 'Define “wrath”.', 'wrath', true], ['assistant', 'Noun. Rage.', null, true],
+    ['user', 'Explain this passage.', 'Hath Israel no sons?', true], ['assistant', 'A taunt: Israel has heirs.', null, true],
+  ])
+})
