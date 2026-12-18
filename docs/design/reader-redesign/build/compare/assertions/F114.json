@@ -278,7 +278,7 @@
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "1",
    "style": {
-    "color": "rgb(156, 152, 144)"
+    "color": "rgb(152, 152, 152)"
    },
    "box": {
     "x": 573.3,
@@ -290,7 +290,7 @@
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Loomings",
    "style": {
-    "color": "rgb(156, 152, 144)",
+    "color": "rgb(152, 152, 152)",
     "font-family~": "EB Garamond"
    },
    "box": {
@@ -331,7 +331,7 @@
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "2",
    "style": {
-    "color": "rgb(156, 152, 144)"
+    "color": "rgb(152, 152, 152)"
    },
    "box": {
     "x": 573.3,
@@ -343,7 +343,7 @@
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Carpet-Bag",
    "style": {
-    "color": "rgb(156, 152, 144)",
+    "color": "rgb(152, 152, 152)",
     "font-family~": "EB Garamond"
    },
    "box": {
@@ -384,7 +384,7 @@
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "3",
    "style": {
-    "color": "rgb(156, 152, 144)"
+    "color": "rgb(152, 152, 152)"
    },
    "box": {
     "x": 573.3,
@@ -396,7 +396,7 @@
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Spouter-Inn",
    "style": {
-    "color": "rgb(156, 152, 144)",
+    "color": "rgb(152, 152, 152)",
     "font-family~": "EB Garamond"
    },
    "box": {
@@ -1130,7 +1130,7 @@
    "name": "no teal in Dark: the current chapter number is the accent grey (ERRATA F114–F117, rule 3.2)",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"4\"] [data-testid=\"nr-contents-row-number\"]",
    "style": {
-    "color": "rgb(179, 174, 164)"
+    "color": "rgb(174, 174, 174)"
    }
   },
   {
@@ -1186,7 +1186,7 @@
     14,
     820
    ],
-   "reason": "rule 3.2 (DESIGN-RULES.md): Dark's cloth is #26282b, never a colour; the picture keeps the book's green cloth along the sheet's spine"
+   "reason": "rule 3.2 (DESIGN-RULES.md): Dark's cloth is #282828, never a colour; the picture keeps the book's green cloth along the sheet's spine"
   }
  ]
 }
