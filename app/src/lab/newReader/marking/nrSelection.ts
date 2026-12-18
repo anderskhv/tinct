@@ -2,8 +2,8 @@
  * The live selection the new reader keeps while its selection bar is up (slice S3).
  *
  * Production paints a selection itself (the selected words carry `is-selecting`) and keeps no browser selection in the
- * book text. The new reader keeps one too, over exactly the painted words, so the passage stays the document's
- * selection while its bar is open: Copy, the browser's own find and a screen reader all see what the reader chose, and
+ * book text. With a desktop pointer the new reader keeps one too, over exactly the painted words, so the passage stays the document's
+ * selection while its bar is open (on a touch screen it keeps none, as production: `readerOwnsSelection` below): Copy, the browser's own find and a screen reader all see what the reader chose, and
  * the bar hangs on it (COMPARE.md § 5, difference 3: `data-anchor="selection"`). Its colour is the first pass of the
  * marker (styles.css): the browser's own selection colour never shows.
  */
@@ -43,6 +43,38 @@ export function holdPaintedSelection(words: Element[]): Range | null {
     return null
   }
   return range
+}
+
+/**
+ * A touch screen (the primary pointer is a finger). There the reader owns the selection as production does and the
+ * document keeps none in the book text: iOS draws any selection of the document in its own blue, with its handles,
+ * whatever `::selection` says (owner, iPhone Safari, 18 Dec 2026: "The iOS blue still comes at highlights"; "the
+ * production version we have right now, I never see anything blue when I use Safari, but in ours I do"). Production
+ * prevents the native touch and selectstart on the passage and drops any range at the long press (LabPassage.tsx);
+ * its selection is only the painted words. The same media query as the touch rules of access/styles.css.
+ */
+export function readerOwnsSelection(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches
+}
+
+/** The name the bar hangs on where the document keeps no selection: `data-anchor-id` of the first painted word
+ * (COMPARE.md § 5, difference 3; with a document selection the bar's anchor is `selection`). */
+export const PAINTED_ANCHOR = 'nr-selection'
+export function selectionAnchor(): string {
+  return readerOwnsSelection() ? PAINTED_ANCHOR : 'selection'
+}
+
+/**
+ * On a touch screen, while the bar is up: no selection of the document in the book text (one the system made, which
+ * opened the bar, is dropped: its words are painted now), and the first painted word carries the bar's anchor name.
+ * Returns what undoes the name.
+ */
+export function ownPaintedSelection(words: Element[]): () => void {
+  if (bookTextSelected()) window.getSelection()?.removeAllRanges()
+  const first = words[0]
+  if (!first || first.hasAttribute('data-anchor-id')) return () => {}
+  first.setAttribute('data-anchor-id', PAINTED_ANCHOR)
+  return () => { if (first.getAttribute('data-anchor-id') === PAINTED_ANCHOR) first.removeAttribute('data-anchor-id') }
 }
 
 /** Drop the selection the bar set, if it is still the document's. */
