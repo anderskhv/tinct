@@ -64,26 +64,13 @@ function shade(nx: number, nz: number) {
   return { dark: clamp((1 - lit) * 0.3, 0, 0.24), light: clamp((lit - 1) * 0.55, 0, 0.1) }
 }
 
-/** The head dip (realism/styles.css --nr-page-clip-*), u (px from the spine) → px down, as a strip's own clip. */
-const DIP: [number, number][] = [[0, 3], [0.007, 2.5], [0.02, 1.7], [0.04, 0.9], [0.07, 0.3], [0.12, 0]]
-function dipClip(width: number, u0: number, u1: number, hingeLeft: boolean): string | null {
-  if (u0 >= DIP[DIP.length - 1][0] * width) return null
-  const depth = (u: number) => {
-    const f = u / width
-    for (let i = 1; i < DIP.length; i++) if (f <= DIP[i][0]) {
-      const [a, da] = DIP[i - 1], [b, db] = DIP[i]
-      return da + ((f - a) / (b - a)) * (db - da)
-    }
-    return 0
-  }
-  const points: string[] = []
-  for (let i = 0; i <= 8; i++) {
-    const u = u0 + ((u1 - u0) * i) / 8
-    points.push(`${(hingeLeft ? u - u0 : u1 - u).toFixed(2)}px ${depth(u).toFixed(2)}px`)
-  }
-  if (!hingeLeft) points.reverse()
-  return `polygon(${points.join(', ')}, 100% 100%, 0 100%)`
-}
+/**
+ * The clip of a leaf's cut u0…u1 px from the spine, in that cut's own box (leafClip.ts, set on the window once the
+ * first page has settled: the photographed paper's outline on the desktop plate, else the CSS page's head dip). Until
+ * then the cut is not clipped.
+ */
+export const leafClip = (side: Side, width: number, height: number, u0: number, u1: number): string | undefined =>
+  (window as { nrLeafClip?: typeof leafClip }).nrLeafClip?.(side, width, height, u0, u1)
 
 /**
  * The light on a strip: a shade fading from each edge, so a joint has the same shade on both strips and the curve
@@ -120,7 +107,7 @@ function strip(leaf: HTMLElement, side: Side, s: Strip, opacity: 0 | '' = ''): B
     transformOrigin: hingeLeft ? '0 50%' : '100% 50%', opacity,
   })
   // The head dip, as the pages have it (every theme with a turn: e-ink, the one without the dip, has no turn).
-  const clip = dipClip(width, s.u0, s.u1 + ext, hingeLeft)
+  const clip = leafClip(side, width, parseFloat(leaf.style.height), s.u0, s.u1 + ext)
   if (clip) element.style.clipPath = clip
   const source = leaf.querySelector<HTMLElement>(':scope > .nr-leaf-inner')!
   let inner: HTMLElement
@@ -160,7 +147,8 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
     const box = side === startSide ? folding : held
     const clip = document.createElement('div')
     clip.className = 'nr-curl-shadow-clip'
-    Object.assign(clip.style, { left: box.style.left, top: box.style.top, width: box.style.width, height: box.style.height })
+    // Cut to the paper, as the leaf is: the shadow falls on the page, never on the board's rim or the stack.
+    Object.assign(clip.style, { left: box.style.left, top: box.style.top, width: box.style.width, height: box.style.height, clipPath: box.style.clipPath })
     const band = document.createElement('div')
     band.className = `nr-curl-shadow is-${side}`
     clip.append(band)

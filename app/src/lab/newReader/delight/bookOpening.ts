@@ -17,7 +17,7 @@
  */
 import { drawCover, type Leather } from './cover'
 import { canvasURL, edgeCut, leftHalfURL, pageShape, type PageShape, type PlateSource } from './edges'
-import { LeafView, imageFace } from './leafView'
+import { LeafView, imageFace, onPaper } from './leafView'
 import { OPEN_DUR, openFrame, rigidPhi, type BookGeom } from './motion'
 import type { Animation } from './clock'
 
@@ -99,8 +99,12 @@ export async function mountBookOpening(o: BookOpeningOptions): Promise<BookOpeni
   board.root.classList.add('board')
   const paste = imageFace(inside, lw, lh); paste.classList.add('pastedown'); paste.style.cssText += `;left:${G.mid - lw}px;top:${-G.ov.t}px`
   fx.prepend(paste)
+  // At rest the pastedown lies over the plate's own left half: only its endpaper is shown, cut to the page's paper, so
+  // the board's rim, its rounded corners and the shadow on the desk are the plate's, drawn once (Anders, 17 Dec 2026:
+  // the leather's corner by the marble looked off).
+  if (!ret) onPaper(paste, left, lw - G.mid + left.cut, G.ov.t)
   // the flyleaf's back is a clean page, so page 1 opens on the right (Anders, 16 Dec)
-  const fly = new LeafView({ G, w: right.w, h: right.h, top: 0, front: shapeFace(G, right, o.titlePage(), 'r'), back: shapeFace(G, left, null, 'l'), parent: fx })
+  const fly = new LeafView({ G, w: right.w, h: right.h, top: 0, front: shapeFace(G, right, o.titlePage(), 'r'), back: shapeFace(G, left, null, 'l'), parent: fx, flat: true, paper: { l: left, r: right } })
   if (ret && o.leftPage) {
     const pg = el('div', 'page l', `left:${lw - G.mid}px;top:${G.ov.t}px;width:${G.mid}px;height:${G.H}px`); pg.append(o.leftPage())
     board.strips.forEach((st) => st.bk.append(pg.cloneNode(true))); paste.append(pg)

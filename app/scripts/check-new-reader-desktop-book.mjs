@@ -24,10 +24,19 @@
  *   R1  no running heads (owner, Anders, 16 Dec 2026: "we should actually cut these top headers, except for compare mode
  *       where they are serving a purpose"): none on the spread, its front matter or the margin reader, in Book, Light,
  *       White, Dark and e-ink; in Compare one on each page, naming its edition
+ *   T1  a turn of the spread, frame by frame (Anders, 17 Dec 2026: "the pages expand to fill the pages … the center of
+ *       the book jumps up"): the turn's animations are held and stepped through, in Chromium and WebKit, forward from a
+ *       chapter's first page, forward again and back. In every frame no pixel off the paper differs from the book at
+ *       rest (before or after the turn): nothing on the desk around the book, nothing on the board's rim or the gutter's
+ *       head outside the turning leaf's own columns; and the leaf carries its page's text from the first frame
+ *   T2  the flyleaf's turn from the title page, frame by frame on a held clock, in Chromium and WebKit (Anders, 17 Dec
+ *       2026: "weird artefacts above the page and towards the end a weird shape appearing"): the same in every frame;
+ *       and at rest on the endpaper the book off the paper is the plate's own, pixel for pixel (the marble inside the
+ *       paper, the board's rounded corners and its shadow drawn once)
  *
  *   node scripts/check-new-reader-desktop-book.mjs [--base http://127.0.0.1:3210/reader]
  * L1 and P1 serve the built dist themselves; the chat cases (P1 docked, H1, S1) use the state page (scripts/reader-states/
- * serve.mjs) at --base, whose fixture F315 is the spread with chat available.
+ * serve.mjs) at --base, whose fixture F315 is the spread with chat available; T2 opens its book from that server's library.
  */
 import { chromium, webkit } from '@playwright/test'
 import path from 'node:path'
@@ -291,6 +300,208 @@ for (const theme of ['theme=book', 'theme=light', 'theme=white', 'theme=dark', '
     else ok(`R1 ${layout}, ${theme}: no running head`, shown.length === 0, heads)
     await context.close()
   }
+}
+
+// ---- T1, T2: a turn frame by frame; off the paper nothing differs from the book at rest (Chromium and WebKit) ----
+/** In a blank page: the pictures of one turn, compared pixel by pixel (1440 × 900). */
+function pixelTools() {
+  const W = 1440, H = 900, T = 10
+  const load = async b64 => {
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0))
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }), { colorSpaceConversion: 'none' })
+    const x = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true })
+    x.drawImage(bitmap, 0, 0)
+    return x.getImageData(0, 0, W, H).data
+  }
+  const differs = (a, b, i) => Math.abs(a[i] - b[i]) > T || Math.abs(a[i + 1] - b[i + 1]) > T || Math.abs(a[i + 2] - b[i + 2]) > T
+  let A, B, book, paper, near
+  const ink = d => { let n = 0; for (let p = 0; p < W * H; p++) if (paper[p] && Math.max(d[4 * p], d[4 * p + 1], d[4 * p + 2]) < 110) n++; return n }
+  window.__px = {
+    /**
+     * The book at rest before (a) and after (b) the turn. From b, a spread of two paper pages: `book`, the pixels that
+     * are not the desk, and `paper`, in each row the run of light pixels on either side of the spine (2 px wider, for
+     * the edge's antialiasing). `near`: the book and 40 px of desk around it (the reader's chrome lies further off).
+     */
+    async rest(a64, b64, geo) {
+      A = await load(a64); B = await load(b64)
+      book = new Uint8Array(W * H); paper = new Uint8Array(W * H)
+      const o = 4 * (450 * W + 3), desk = [B[o], B[o + 1], B[o + 2]], spine = Math.round(geo.spine), tight = new Uint8Array(W * H)
+      for (let y = Math.max(0, Math.floor(geo.top) - 8); y < Math.min(H, Math.ceil(geo.bottom) + 8); y++) {
+        let first = -1, last = -1
+        for (let x = 0; x < W; x++) { const i = 4 * (y * W + x); if (Math.abs(B[i] - desk[0]) > 60 || Math.abs(B[i + 1] - desk[1]) > 60 || Math.abs(B[i + 2] - desk[2]) > 60) { if (first < 0) first = x; last = x } }
+        for (let x = first; first >= 0 && x <= last; x++) book[y * W + x] = 1
+        const run = (from, to) => { let s = -1, e = -1; for (let x = from; x < to; x++) { const i = 4 * (y * W + x); if (book[y * W + x] && Math.min(B[i], B[i + 1], B[i + 2]) > 190) { if (s < 0) s = x; e = x } } return [s, e] }
+        const l = run(0, spine), r = run(spine, W)
+        for (let x = l[0]; l[0] >= 0 && x <= l[1]; x++) tight[y * W + x] = 1
+        for (let x = r[0]; r[0] >= 0 && x <= r[1]; x++) tight[y * W + x] = 1
+        if (l[0] >= 0 && r[0] >= 0 && r[0] - l[1] < 14) for (let x = l[1]; x <= r[0]; x++) tight[y * W + x] = 1
+      }
+      for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) if (tight[y * W + x]) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) paper[(y + dy) * W + x + dx] = 1
+      near = (x, y) => x > geo.left - 40 && x < geo.right + 40 && y > geo.top - 40 && y < geo.bottom + 14
+      let apart = 0, papers = 0
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = y * W + x; if (paper[p]) papers++; else if (near(x, y) && differs(A, B, 4 * p)) apart++ }
+      return { apart, paper: papers, ink: ink(A) }
+    },
+    /**
+     * One frame of the turn. A pixel off the paper may differ from the book at rest (before and after) only on the
+     * book and in the columns the turning leaf stands in (`rects`, its strips): `outside` counts the others on the
+     * desk, `rim` those on the book.
+     */
+    async frame(f64, rects) {
+      const F = await load(f64)
+      let outside = 0, rim = 0
+      const box = [W, H, -1, -1]
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const p = y * W + x, i = 4 * p
+        if (paper[p] || !near(x, y) || !differs(F, A, i) || !differs(F, B, i)) continue
+        if (!book[p]) outside++
+        else if (rects.some(r => x >= r[0] - 2 && x <= r[1] + 2)) continue
+        else rim++
+        box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y)
+      }
+      return { outside, rim, box, ink: ink(F) }
+    },
+  }
+}
+const judge = await (await browser.newContext()).newPage()
+await judge.evaluate(pixelTools)
+const b64 = png => png.toString('base64')
+/** The page once it has stopped changing: two pictures alike, 300 ms apart. */
+async function still(page) {
+  let last = await page.screenshot()
+  for (let i = 0; i < 10; i++) { await page.waitForTimeout(300); const next = await page.screenshot(); if (next.equals(last)) return next; last = next }
+  return last
+}
+const twoFrames = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
+const bookBox = page => page.evaluate(() => { const b = document.querySelector('.nr-book').getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, spine: document.querySelector('.nr-page.is-right').getBoundingClientRect().left } })
+/** The columns the turning leaf's strips stand in: [left, right] of each strip shown. */
+const leafColumns = (page, selector) => page.evaluate(sel => [...document.querySelectorAll(sel)].map(s => s.getBoundingClientRect()).filter(b => b.width > 0.3).map(b => [b.left, b.right]), selector)
+/** The frames of one turn against the book at rest before and after it. */
+async function judged(label, before, after, geo, shots, steps) {
+  const rest = await judge.evaluate(([a, b, geo]) => window.__px.rest(a, b, geo), [b64(before), b64(after), geo])
+  const rows = []
+  for (const shot of shots) rows.push({ t: shot.t, strips: shot.columns.length, ...await judge.evaluate(([f, rects]) => window.__px.frame(f, rects), [b64(shot.png), shot.columns]) })
+  const bad = rows.filter(r => r.outside || r.rim)
+  ok(`${label}: in every frame the desk, the board's rim and the gutter's head are as at rest (no pixel off the paper differs, outside the leaf's own columns)`,
+    rows.length === steps && rest.paper > 400000 && bad.length === 0, { frames: rows.length, withLeaf: rows.filter(r => r.strips).length, bad: bad.length, first: bad[0] ?? null, last: bad[bad.length - 1] ?? null })
+  return { rest, rows }
+}
+const STATE_ORIGIN = new URL(STATE_BASE).origin
+for (const [name, engine] of [['Chromium', null], ['WebKit', webkit]]) {
+  const own = engine ? await markInternal(await engine.launch({ headless: true })) : browser
+  // T1: the spread's turn. Its Web Animations are held as they are made and set to each share of the turn in order.
+  {
+    const STEPS = 16
+    const context = await readerContext(own, origin, { init: { handoff: handoffAt('moby-dick', 1, 0) } })
+    await context.addInitScript(() => {
+      window.__turn = []
+      const animate = Element.prototype.animate
+      Element.prototype.animate = function (...args) { const a = animate.apply(this, args); if (this.closest?.('.nr-leaf-layer')) { a.pause(); window.__turn.push(a) } return a }
+    })
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.goto(`${origin}/reader?layout=desktop&view=two-page&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+    await readerReady(page)
+    await page.waitForSelector('[data-nr-plate="ready"]', { timeout: 30000 })
+    await page.waitForTimeout(1500)
+    for (const [turn, key] of ['ArrowRight', 'ArrowRight', 'ArrowLeft'].entries()) {
+      const label = `T1 ${name} turn ${turn + 1} ${key === 'ArrowRight' ? 'forward' : 'back'}`
+      const before = await still(page), geo = await bookBox(page)
+      await page.evaluate(() => { window.__turn = [] })
+      await page.keyboard.press(key)
+      await page.waitForFunction(() => window.__turn.length > 0, null, { timeout: 10000 }).catch(() => {})
+      await page.waitForTimeout(300)
+      const length = await page.evaluate(() => Math.max(0, ...window.__turn.map(a => Number(a.effect.getComputedTiming().endTime))))
+      const shots = []
+      for (let k = 0; k <= STEPS; k++) {
+        await page.evaluate(t => { for (const a of window.__turn) a.currentTime = t }, Math.min(length - 0.01, length * k / STEPS))
+        await twoFrames(page)
+        shots.push({ t: Math.round(length * k / STEPS), columns: await leafColumns(page, '.nr-leaf-layer .nr-strip'), png: await page.screenshot() })
+      }
+      await page.evaluate(() => { for (const a of window.__turn) a.finish() })
+      await page.waitForFunction(() => !document.querySelector('.nr-leaf-layer > *'), null, { timeout: 10000 }).catch(() => {})
+      const after = await still(page)
+      const { rest, rows } = await judged(label, before, after, geo, shots, STEPS + 1)
+      ok(`${label}: the leaf stands in every frame and carries its page's text from the first (the ink of the spread before the turn)`,
+        length > 0 && rows.every(r => r.strips > 0) && rest.ink > 2000 && rows[0].ink >= rest.ink * 0.8, { length, inkBefore: rest.ink, inkFirstFrame: rows[0]?.ink })
+    }
+    ok(`T1 ${name}: no page error`, errors.length === 0, errors)
+    await context.close()
+  }
+  // T2: the flyleaf's turn from the title page. The book is opened from the library, as a reader opens it; the turn
+  // runs on the page's clock (delight/clock.ts), held here and set to each share of the turn in order.
+  {
+    const STEPS = 16, TURN_MS = 720, BOOK = 'frankenstein'
+    const context = await own.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC' })
+    await context.addInitScript(book => {
+      try {
+        if (location.pathname === '/library' && !sessionStorage.getItem('check-desktop-book')) {
+          sessionStorage.setItem('check-desktop-book', '1')
+          localStorage.setItem('tinct:new-reader', '1')
+          localStorage.setItem('tinct:reader-desktop-layout', JSON.stringify({ [book]: 'two-page' }))
+        }
+        if (location.pathname === '/reader') {
+          const real = performance.now.bind(performance), frame = window.requestAnimationFrame.bind(window)
+          let held = null, behind = 0
+          const now = () => held ?? real() - behind
+          window.__clock = { hold: () => (held = now()), set: t => { held = t }, release: () => { behind = real() - held; held = null } }
+          performance.now = now
+          window.requestAnimationFrame = callback => frame(() => callback(now()))
+        }
+      } catch { /* storage is optional */ }
+    }, BOOK)
+    const page = await context.newPage()
+    const errors = []
+    // The tap leaves the library while it is still fetching its own covers and modules: WebKit reports each load cut off
+    // by leaving the page as "… due to access control checks." (same origin, so nothing else can refuse them; CI, 17 Dec
+    // 2026). Those are the library's unfinished loads, not an error on the page.
+    page.on('pageerror', error => { if (!/^\S*127\.0\.0\.1:\d+\/\S* due to access control checks\.$/.test(error.message)) errors.push(error.message) })
+    await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, route => route.abort())
+    await page.route('**/api/**', route => route.fulfill({ status: 404, contentType: 'application/json', body: '{"error":"stubbed"}' }))
+    await page.goto(`${STATE_ORIGIN}/library?sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+    await page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {})
+    await page.waitForTimeout(800)
+    const at = await page.evaluate(book => {
+      const c = [document.querySelector('#hero-book canvas'), ...document.querySelectorAll(`canvas[data-book="${book}"]`)].find(c => c && c.dataset.book === book) || document.querySelector('#hero-book canvas')
+      const b = c.getBoundingClientRect()
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+    }, BOOK)
+    await page.mouse.click(at.x, at.y)
+    await page.waitForURL(/\/reader/, { waitUntil: 'commit', timeout: 20000 })
+    const landed = await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrFly === 'flyleaf', null, { timeout: 30000 }).then(() => true, () => false)
+    ok(`T2 ${name}: the book opens on its endpaper and title page (data-nr-fly "flyleaf")`, landed)
+    if (landed) {
+      await page.waitForTimeout(4500) // the board's opening plays out
+      await page.mouse.move(700, 20)
+      const before = await still(page), geo = await bookBox(page)
+      const t0 = await page.evaluate(() => window.__clock.hold())
+      await page.keyboard.press('ArrowRight')
+      // The turn's first frame stands still while it is painted, then its clock starts, at the held time: the leaf
+      // shows once that clock has moved.
+      await page.waitForTimeout(700)
+      await page.evaluate(t => window.__clock.set(t), t0 + 1)
+      await page.waitForFunction(() => [...document.querySelectorAll('.nr-delight-fx .leaf:not(.board) .strip')].some(s => s.getBoundingClientRect().width > 0.3), null, { timeout: 10000 }).catch(() => {})
+      const shots = []
+      for (let k = 1; k <= STEPS; k++) {
+        await page.evaluate(t => window.__clock.set(t), t0 + (k < STEPS ? TURN_MS * k / STEPS : TURN_MS - 1))
+        await twoFrames(page)
+        shots.push({ t: Math.round(TURN_MS * k / STEPS), columns: await leafColumns(page, '.nr-delight-fx .leaf:not(.board) .strip'), png: await page.screenshot() })
+      }
+      await page.evaluate(t => window.__clock.set(t), t0 + TURN_MS + 40)
+      await twoFrames(page)
+      await page.evaluate(() => window.__clock.release())
+      await page.waitForTimeout(1200)
+      const after = await still(page)
+      const stage = await page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrFly ?? null)
+      const { rest, rows } = await judged(`T2 ${name} the flyleaf's turn`, before, after, geo, shots, STEPS)
+      ok(`T2 ${name}: the flyleaf stands in every frame of its turn, which ends on the first spread`, rows.every(r => r.strips > 0) && stage === 'first', { withLeaf: rows.filter(r => r.strips).length, stage })
+      ok(`T2 ${name}: at rest on the endpaper the book off the paper is the plate's own, pixel for pixel (the marble inside the paper, the rounded corners and the shadow drawn once)`, rest.apart === 0, { apart: rest.apart })
+    }
+    ok(`T2 ${name}: no page error`, errors.length === 0, errors)
+    await context.close()
+  }
+  if (engine) await own.close()
 }
 
 await browser.close()

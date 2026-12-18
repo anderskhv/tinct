@@ -71,7 +71,10 @@ function svgImages(W, H) {
   return Promise.all(list).then(pairs => new Map(pairs.filter(Boolean)));
 }
 
-export async function shelfPicture({ skip = null, scale = 1, type = 'image/jpeg', quality = .82 } = {}) {
+// `info.tone` is set to the picture's mean colour: what the reader shows in the picture's place for the frame or two
+// its decoding takes (the reader's light paper stood there, one white frame between the dark shelf and the opening:
+// WebKit on a slow machine, 17 Dec 2026).
+export async function shelfPicture({ skip = null, scale = 1, type = 'image/jpeg', quality = .82, info = null } = {}) {
   try {
     const icons = await svgImages(innerWidth, innerHeight);
     const W = innerWidth, H = innerHeight;
@@ -119,6 +122,15 @@ export async function shelfPicture({ skip = null, scale = 1, type = 'image/jpeg'
     walk(document.body, 1);
     for (let i = 0; i < later.length; i++) walk(later[i][0], later[i][1], true);
     x.globalAlpha = 1;
+    if (info) try {
+      const small = document.createElement('canvas'); small.width = small.height = 32;
+      const y = small.getContext('2d', { willReadFrequently: true });
+      y.imageSmoothingQuality = 'high'; y.drawImage(c, 0, 0, 32, 32);
+      const d = y.getImageData(0, 0, 32, 32).data;
+      let r = 0, g = 0, b = 0;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+      info.tone = `rgb(${Math.round(r / 1024)},${Math.round(g / 1024)},${Math.round(b / 1024)})`;
+    } catch { /* no tone: the reader keeps its own ground */ }
     return c.toDataURL(type, quality);
   } catch {
     return null;

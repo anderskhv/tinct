@@ -589,6 +589,14 @@ jobs:
       - name: The phone's book opening matches the reference (leather book step 6)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
         run: node scripts/check-new-reader-phone-opening.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/phone-opening
+      # Both book openings frame by frame from the library's tap, Chromium and WebKit: no flash, the reader never before the
+      # opening (Anders, 17 Dec 2026, M1); contact sheets in the artifacts.
+      - name: The book openings have no flash and show in order, frame by frame
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        # WebKit's frames come out of its recorded video, which needs ffmpeg; the runner has none (17 Dec 2026).
+        run: |
+          command -v ffmpeg > /dev/null || sudo apt-get install -y --no-install-recommends ffmpeg
+          node scripts/check-new-reader-opening-frames.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/opening-frames
       # The leather book on the desktop (owner, Anders, 11 Dec 2026; docs/design/leather-book-2026-12-11/handoff): ink/paper
       # contrast on the text columns within 2 % in every theme (2.10), the leather and paper grain fetched only after
       # settle with no layout shift (V3) and never on a handheld, in Dark or e-ink, and the turning leaf on the same paper.
@@ -655,6 +663,9 @@ jobs:
       - name: A page turn into another chapter turns like any other page on the spread (rules 5.3, 5.7)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-chapter-turn.mjs
+      - name: A failed or late first chapter fetch never leaves the reader empty (D16)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        run: node scripts/check-new-reader-text-retry.mjs
       - name: The spread's folios, pairing and chapter figure; the Bible's chapter openings (read-through bugs 5-8, 10, 11)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-spread-bible.mjs

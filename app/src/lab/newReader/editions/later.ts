@@ -5,6 +5,8 @@
  * never wait the first page: S1's V2 (bytes before the first page) and V3 (time to it) keep their headroom.
  */
 import './later.css'
+// The turning leaf's clip (core/leafClip.ts): installed here, after the first page.
+import '../core/leafClip'
 
 export { NrEditionPanel } from './NrEditionPanel'
 export { NrBibleContents } from './NrBibleContents'

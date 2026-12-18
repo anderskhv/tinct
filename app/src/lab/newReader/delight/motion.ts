@@ -53,13 +53,14 @@ export interface LeafShadow { opacity: number; left?: number; width?: number; a?
  * Places a leaf of `n` strips (`du` wide each) hinged at the spine, bent by `phi`, foreshortened with perspective `D`
  * toward the viewer at (innerWidth / 2, innerHeight × .46), lit from the upper left. `ox`, `oy`: the hinge's top on
  * screen; `dir` 1 a leaf lying on the right, −1 on the left. Exactly the arithmetic of the reference's `Leaf.set`.
+ * `flat`: no perspective, the leaf keeps its page's height as it turns (a page, not a board; see LeafView).
  */
-export function leafStrips(phi: Phi, o: { n: number; du: number; dir: 1 | -1; ox: number; oy: number; innerWidth: number; innerHeight: number; W: number; castShadow: boolean }): { strips: LeafStrip[]; shadow: LeafShadow } {
+export function leafStrips(phi: Phi, o: { n: number; du: number; dir: 1 | -1; ox: number; oy: number; innerWidth: number; innerHeight: number; W: number; castShadow: boolean; flat?: boolean }): { strips: LeafStrip[]; shadow: LeafShadow } {
   const { n, du, dir } = o
   const vx = dir * (o.innerWidth / 2 - o.ox), vy = o.innerHeight * .46 - o.oy
   const pts: Array<[number, number, number]> = [[0, 0, 0]]; let x = 0, z = 0
   for (let i = 0; i < n; i++) { const a = phi((i + .5) * du); x += du * Math.cos(a); z += du * Math.sin(a); pts.push([x, z, a]) }
-  const P = (k: number): [number, number] => { const f = D / (D - pts[k][1]); return [vx + (pts[k][0] - vx) * f, f] }
+  const P = (k: number): [number, number] => { const f = o.flat ? 1 : D / (D - pts[k][1]); return [vx + (pts[k][0] - vx) * f, f] }
   const Lx = -.42 * dir, Lz = .9075
   const tone = (a: number, front: boolean) => {
     const lam = (front ? 1 : -1) * (-Math.sin(a) * Lx + Math.cos(a) * Lz) / Lz
