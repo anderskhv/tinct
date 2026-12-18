@@ -120,13 +120,16 @@ function drawPastedown(x: CanvasRenderingContext2D, G: BookGeom, B: Pastedown, p
  * edge (−G.ov.t). pastedown: the inside of the board with the marbled endpaper pasted on it (`cut`: where the board's
  * rim ends).
  */
-export async function leftHalfURL(G: BookGeom, P: PlateSource, w: number, h: number, pastedown: { cut: number; top: string } | null): Promise<string> {
+export async function leftHalfURL(G: BookGeom, P: PlateSource, w: number, h: number, pastedown: { cut: number; top: string; dim?: number } | null): Promise<string> {
   const { dpr } = P, c = canvas(Math.round(w * dpr), Math.round(h * dpr))
   const x = c.getContext('2d')!
   x.drawImage(P.canvas, (P.ox + G.mid - w) * dpr, (P.oy - G.ov.t) * dpr, w * dpr, h * dpr, 0, 0, w * dpr, h * dpr)
   if (pastedown) {
     x.scale(dpr, dpr)
-    drawPastedown(x, G, pastedownBox(G, pastedown.cut), w - G.mid, G.ov.t, pastedown.top, dpr)
+    const B = pastedownBox(G, pastedown.cut)
+    drawPastedown(x, G, B, w - G.mid, G.ov.t, pastedown.top, dpr)
+    // Dark: the pale sheet lies in the dim room's light (owner feedback 18 Dec 2026: Dark "should feel dark").
+    if (pastedown.dim) { x.fillStyle = `rgba(0,0,0,${pastedown.dim})`; x.fillRect(w - G.mid + B.x0, G.ov.t + B.y0, B.x1 - B.x0, B.y1 - B.y0) }
   }
   return canvasURL(c)
 }

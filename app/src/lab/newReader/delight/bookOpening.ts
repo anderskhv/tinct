@@ -92,7 +92,7 @@ export async function mountBookOpening(o: BookOpeningOptions): Promise<BookOpeni
   const ret = o.variant === 'return'
   const cut = edgeCut(G, plate)
   const [left, right] = await Promise.all([pageShape(G, plate, 'l', cut), pageShape(G, plate, 'r', cut)])
-  const [inside, front] = await Promise.all([leftHalfURL(G, plate, lw, lh, ret ? null : { cut, top: o.cover.colours.top }), coverURL(lw, lh, o.cover)])
+  const [inside, front] = await Promise.all([leftHalfURL(G, plate, lw, lh, ret ? null : { cut, top: o.cover.colours.top, dim: document.documentElement.dataset.theme === 'dark' ? .5 : 0 }), coverURL(lw, lh, o.cover)])
   const fx = el('div', 'nr-delight-fx', `position:fixed;left:${G.L}px;top:${G.T}px;width:${G.W}px;height:${G.H}px;z-index:40;pointer-events:none;--h:${G.H}px`)
   o.parent.append(fx)
   const board = new LeafView({ G, w: lw, h: lh, top: -G.ov.t, n: 24, castShadow: false, front: imageFace(front, lw, lh), back: imageFace(inside, lw, lh), parent: fx })
