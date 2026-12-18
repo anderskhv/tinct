@@ -34,6 +34,10 @@ export function scrollMode(root: HTMLElement, readerOrGet: DelightReader | (() =
       const at = book.chapters.findIndex(chapter => chapter.number === (Number.isFinite(number) ? number : book.chapterNumber))
       return at >= 0 && at + 1 < book.chapters.length ? book.chapters[at + 1].title : null
     },
+    bookStart: number => {
+      const book = live().book
+      return book.chapters.length > 0 && book.chapters[0].number === (Number.isFinite(number) ? number : book.chapterNumber)
+    },
     // The chapter just read is the book's last: only then does the scroll end in a roller.
     bookEnd: number => {
       const book = live().book
