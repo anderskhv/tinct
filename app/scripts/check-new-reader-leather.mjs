@@ -571,21 +571,22 @@ async function themeOf(base, { state, theme, viewport, scale = 1, touch = false,
     return `html[data-new-reader="1"] .lab[data-new-reader="1"] .nr-room { background-color: ${getComputedStyle(el).backgroundColor} !important; }` +
       (/url\(/.test(lamp) ? '' : `\nhtml[data-new-reader="1"] .lab[data-new-reader="1"] .nr-room::after { background-image: ${lamp} !important; }`)
   })
-  // The top bar's edition label in Dark: its ink went from #9c9890 to #989898 (fb18-paper, owner 18 Dec 2026: "dark mode
-  // needs to be fully greyscale"); the base build takes this build's.
-  const label = theme.name === 'dark' ? await page.evaluate(() => {
-    const el = document.querySelector('[data-testid="nr-header-edition"]')
-    return el ? `html[data-new-reader="1"] [data-testid="nr-header-edition"] { color: ${getComputedStyle(el).color} !important; }` : ''
-  }) : ''
   await context.close()
   // On the page (its desk is painted from the root's tokens) and on the reader.
-  return `${declared.html ? `html[data-new-reader="1"] { ${declared.html} }` : ''}\n${declared.lab ? `html[data-new-reader="1"] .lab[data-new-reader="1"] { ${declared.lab} }` : ''}\n${room}\n${label}`
+  return `${declared.html ? `html[data-new-reader="1"] { ${declared.html} }` : ''}\n${declared.lab ? `html[data-new-reader="1"] .lab[data-new-reader="1"] { ${declared.lab} }` : ''}\n${room}`
 }
 // The phone's paper stock (owner feedback 18 Dec 2026, fb18-paper; ERRATA.md): its tile is gated by
 // check-new-reader-paper.mjs. Here this build's phone page is shot flat in the theme's paper (the tile's mean), so the
 // rest of the phone is compared with the base build in full.
 const flatPhone = `html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-room { --nr-phone-paper: var(--nr-paper) !important; background: var(--nr-paper) !important; }
 html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-front.is-page::before { background: var(--nr-paper) !important; }`
+/**
+ * Cases whose reference is shot from this build (owner rulings of 18 Dec 2026, fb18-paper: White is neutral, its ground
+ * and its fold's shade; Dark is fully greyscale, its tone and the bar's edition label #989898; ERRATA.md). The before
+ * picture is this build's own with the same CSS as the after picture, so these five compare against this release.
+ */
+const OWN_REFERENCE = new Set(['margin-dark-1440x900', 'margin-dark-1280x800', 'phone-light', 'tablet-flat-light', 'tablet-flat-dark'])
+const ownReference = name => OWN_REFERENCE.has(name)
 if (BEFORE && (!ONLY || ONLY === 'diff')) {
   const shots = path.join(OUT, 'shots')
   fs.mkdirSync(shots, { recursive: true })
@@ -622,8 +623,8 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         const name = `${layout.layout}-${theme.name}-${size.width}x${size.height}`
         const files = {}
         let masks = [], tabs = []
-        for (const [side, base] of [['before', BEFORE], ['after', AFTER]]) {
-          const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: `${layout.layout.startsWith('margin') ? noRollers : ''}\n${layout.layout === 'margin-front' ? rollerBand : ''}\n${side === 'before' ? `${beforeCss}\n${noAiLine}\n${await themeOf(AFTER, { state: layout.state, theme, viewport: size })}` : ''}`, motion: STILL })
+        for (const [side, base] of [['before', ownReference(name) ? AFTER : BEFORE], ['after', AFTER]]) {
+          const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: `${layout.layout.startsWith('margin') ? noRollers : ''}\n${layout.layout === 'margin-front' ? rollerBand : ''}\n${side === 'before' && !ownReference(name) ? `${beforeCss}\n${noAiLine}\n${await themeOf(AFTER, { state: layout.state, theme, viewport: size })}` : ''}`, motion: STILL })
           // Leather step 3 (ruling 10): an opening lands with the top bar quiet; the pointer at the top lights it, so both
           // builds are shot with the bar lit, as the base build lands.
           await lightBar(page)
@@ -659,9 +660,9 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
     for (const theme of THEMES) {
       const name = `${hand.layout}-${theme.name}`
       const files = {}
-      for (const [side, base] of [['before', BEFORE], ['after', AFTER]]) {
+      for (const [side, base] of [['before', ownReference(name) ? AFTER : BEFORE], ['after', AFTER]]) {
         // The tablet held flat shows the spread: its running heads go as the desktop's do (16 Dec 2026).
-        const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' ? `${noHeads}\n${noRule}\n${noAiLine}\n${await themeOf(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: flatPhone })}` : flatPhone, motion: STILL })
+        const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' && !ownReference(name) ? `${noHeads}\n${noRule}\n${noAiLine}\n${await themeOf(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: flatPhone })}` : flatPhone, motion: STILL })
         // The tablet held flat lands with its bar quiet, as the desktop spread (leather step 3): both shot lit.
         if (hand.layout === 'tablet-flat') await lightBar(page)
         files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))
