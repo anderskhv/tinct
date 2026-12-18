@@ -385,11 +385,6 @@ if (!ONLY || ONLY === 'gates') {
       await context.close()
     }
   }
-  // The phone's paper stock (owner feedback 18 Dec 2026, fb18-paper; ERRATA.md): its tile is gated by
-  // check-new-reader-paper.mjs. Here this build's phone page is shot flat in the theme's paper (the tile's mean), so the
-  // rest of the phone is compared with the base build in full.
-  const flatPhone = `html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-room { --nr-phone-paper: var(--nr-paper) !important; background: var(--nr-paper) !important; }
-  html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-front.is-page::before { background: var(--nr-paper) !important; }`
   for (const hand of HANDHELD) {
     for (const theme of [THEMES[0], THEMES[1]]) {
       const { context, page } = await open(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true })
@@ -576,10 +571,21 @@ async function themeOf(base, { state, theme, viewport, scale = 1, touch = false,
     return `html[data-new-reader="1"] .lab[data-new-reader="1"] .nr-room { background-color: ${getComputedStyle(el).backgroundColor} !important; }` +
       (/url\(/.test(lamp) ? '' : `\nhtml[data-new-reader="1"] .lab[data-new-reader="1"] .nr-room::after { background-image: ${lamp} !important; }`)
   })
+  // The top bar's edition label in Dark: its ink went from #9c9890 to #989898 (fb18-paper, owner 18 Dec 2026: "dark mode
+  // needs to be fully greyscale"); the base build takes this build's.
+  const label = theme.name === 'dark' ? await page.evaluate(() => {
+    const el = document.querySelector('[data-testid="nr-header-edition"]')
+    return el ? `html[data-new-reader="1"] [data-testid="nr-header-edition"] { color: ${getComputedStyle(el).color} !important; }` : ''
+  }) : ''
   await context.close()
   // On the page (its desk is painted from the root's tokens) and on the reader.
-  return `${declared.html ? `html[data-new-reader="1"] { ${declared.html} }` : ''}\n${declared.lab ? `html[data-new-reader="1"] .lab[data-new-reader="1"] { ${declared.lab} }` : ''}\n${room}`
+  return `${declared.html ? `html[data-new-reader="1"] { ${declared.html} }` : ''}\n${declared.lab ? `html[data-new-reader="1"] .lab[data-new-reader="1"] { ${declared.lab} }` : ''}\n${room}\n${label}`
 }
+// The phone's paper stock (owner feedback 18 Dec 2026, fb18-paper; ERRATA.md): its tile is gated by
+// check-new-reader-paper.mjs. Here this build's phone page is shot flat in the theme's paper (the tile's mean), so the
+// rest of the phone is compared with the base build in full.
+const flatPhone = `html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-room { --nr-phone-paper: var(--nr-paper) !important; background: var(--nr-paper) !important; }
+html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-front.is-page::before { background: var(--nr-paper) !important; }`
 if (BEFORE && (!ONLY || ONLY === 'diff')) {
   const shots = path.join(OUT, 'shots')
   fs.mkdirSync(shots, { recursive: true })
@@ -600,10 +606,6 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
   // On the front matter the first sheet now starts at the top roller's axis (same ruling): the band between the top bar
   // and the base build's sheet top (y 56 to 96, where the roller lay) is covered alike in both builds; nothing in it is text.
   const rollerBand = `html[data-new-reader="1"] body::after { content: ''; position: fixed; left: 0; right: 0; top: 56px; height: 40px; background: #808080; z-index: 2147483000; pointer-events: none; }`
-  // Dark is fully greyscale since 18 Dec 2026 (fb18-paper, owner: "dark mode needs to be fully greyscale"): the top bar's
-  // edition label went from #9c9890 to #989898, and with the colour matched its glyph edges still differ by one level in
-  // two pixels. In the two margin-dark cases that label is hidden in both builds (ERRATA.md).
-  const darkLabel = `html[data-new-reader="1"] [data-testid="nr-header-edition"] { visibility: hidden !important; }`
   const noRollers = `html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] :is(.nr-roller, .nr-scroll-curl, .nr-scroll-head) { display: none !important; }
   html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] :is(.book-scroll-chapter, .continuous-reader-window)::before { content: none !important; }
   html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] :is(.book-scroll-chapter, .continuous-reader-window)::after { box-shadow: none !important; }
@@ -621,7 +623,7 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         const files = {}
         let masks = [], tabs = []
         for (const [side, base] of [['before', BEFORE], ['after', AFTER]]) {
-          const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: `${layout.layout.startsWith('margin') ? noRollers : ''}\n${layout.layout === 'margin' && theme.name === 'dark' ? darkLabel : ''}\n${layout.layout === 'margin-front' ? rollerBand : ''}\n${side === 'before' ? `${beforeCss}\n${noAiLine}\n${await themeOf(AFTER, { state: layout.state, theme, viewport: size })}` : ''}`, motion: STILL })
+          const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: `${layout.layout.startsWith('margin') ? noRollers : ''}\n${layout.layout === 'margin-front' ? rollerBand : ''}\n${side === 'before' ? `${beforeCss}\n${noAiLine}\n${await themeOf(AFTER, { state: layout.state, theme, viewport: size })}` : ''}`, motion: STILL })
           // Leather step 3 (ruling 10): an opening lands with the top bar quiet; the pointer at the top lights it, so both
           // builds are shot with the bar lit, as the base build lands.
           await lightBar(page)
