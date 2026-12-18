@@ -233,7 +233,13 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
       }
       const cols = [...document.querySelectorAll('.lab-page-wrap .lab-book-col')].filter(c => !c.closest('.nr-leaf-layer')).map(c => { const b = c.getBoundingClientRect(); return [b.left, b.right] })
       const paper = (() => { const b = document.querySelector('.nr-page.is-left').getBoundingClientRect(); return [b.left + 30, b.top + b.height - 24] })()
-      return { boxes, texts, cols, paper }
+      // The words on screen, for which marks the page can show (the docked page is narrower and holds fewer words).
+      const onScreen = [...document.querySelectorAll('[data-testid="lab-word"]')].filter(word => {
+        if (word.closest('.nr-leaf-layer, .lab-page-measure')) return false
+        const b = word.getBoundingClientRect()
+        return b.width > 0 && b.right > 0 && b.bottom > 0 && b.left < innerWidth && b.top < innerHeight && (!word.checkVisibility || word.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
+      }).map(word => word.textContent.trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ')
+      return { boxes, texts, cols, paper, onScreen }
     })
     const png = (await page.screenshot()).toString('base64')
     const paint = await judge.evaluate(async ([b64, boxes, paper]) => {
@@ -260,7 +266,7 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
       return { unpainted, ground }
     }, [png, found.boxes, found.paper])
     const outside = found.boxes.filter(([l, , w]) => !found.cols.some(([a, b]) => l >= a - 1.5 && l + w <= b + 1.5)).length
-    return { boxes: found.boxes.map(b => b.map(Math.round)), texts: found.texts, outside, ...paint }
+    return { boxes: found.boxes.map(b => b.map(Math.round)), texts: found.texts, onScreen: found.onScreen, outside, ...paint }
   }
   const before = await marks()
   const beforePng = await page.screenshot()
@@ -271,21 +277,26 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
     await settled(page)
     // The marks are drawn again after the docked re-fit has laid the page out (the highlight ranges follow the new
     // words): wait for the same words to be marked, up to 8 s, then judge what was last read.
+    // The same words are marked: every mark docked is one of the closed page's, and every closed mark whose words are still
+    // on the docked page is marked there. On CI's metrics the closed spread held "meditation and water are wedded for
+    // ever." at its foot, which the narrower docked page carries over to the next page.
+    const same = docked => docked.texts.length > 0 && docked.texts.every(text => before.texts.includes(text)) &&
+      before.texts.filter(text => docked.onScreen.includes(text.replace(/[.,;:!?]+$/, ''))).every(text => docked.texts.includes(text))
     let docked = await marks()
-    for (let waited = 0; waited < 8000 && JSON.stringify(docked.texts) !== JSON.stringify(before.texts); waited += 250) {
+    for (let waited = 0; waited < 8000 && !same(docked); waited += 250) {
       await page.waitForTimeout(250)
       docked = await marks()
     }
     await shot(page, 'h1-docked.png')
     // On a failure the pictures and both reads go with the CI artifacts (artifacts/new-reader/chat-dock-h1).
-    if (!(docked.boxes.length > 1 && docked.unpainted === 0 && docked.outside === 0 && JSON.stringify(docked.texts) === JSON.stringify(before.texts))) {
+    if (!(docked.boxes.length > 1 && docked.unpainted === 0 && docked.outside === 0 && same(docked))) {
       const dump = path.join('artifacts', 'new-reader', 'chat-dock-h1')
       fs.mkdirSync(dump, { recursive: true })
       await page.screenshot({ path: path.join(dump, 'h1-docked.png') })
       fs.writeFileSync(path.join(dump, 'h1-closed.png'), beforePng)
       fs.writeFileSync(path.join(dump, 'h1-marks.json'), JSON.stringify({ before, docked, viewport: page.viewportSize(), fonts: await page.evaluate(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => `${f.family} ${f.weight} ${f.style}`)) }, null, 1))
     }
-    ok('H1: docked, the same words are marked, each line of a mark painted from end to end inside its column', docked.boxes.length > 1 && docked.unpainted === 0 && docked.outside === 0 && JSON.stringify(docked.texts) === JSON.stringify(before.texts), { boxes: docked.boxes.length, unpainted: docked.unpainted, outside: docked.outside })
+    ok('H1: docked, the same words are marked, each line of a mark painted from end to end inside its column', docked.boxes.length > 1 && docked.unpainted === 0 && docked.outside === 0 && same(docked), { boxes: docked.boxes.length, unpainted: docked.unpainted, outside: docked.outside })
     await closeChat(page)
     const after = await marks()
     await shot(page, 'h1-closed-again.png')

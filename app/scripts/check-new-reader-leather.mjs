@@ -592,6 +592,18 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
   // Leather book step 3 (Anders, 16 Dec 2026: "remove the rule under the chapter title, everywhere"): the base build's
   // rule goes too, so the lines under a chapter head stand where this build sets them.
   const noRule = `html[data-new-reader="1"] .nr-head-rule { display: none !important; }`
+  // Scroll (the margin reader's layout here), owner ruling 18 Dec 2026 on this diff's margin cases ("Ok yes that is a good
+  // call"; ERRATA.md): the top roller scrolls away mid-book, the sheet casts a soft shade on its left, and the words the
+  // roller and its fade covered show. In both builds the rollers, their curls and fade, the window's top fade (a mask) and
+  // the sheet's side drawings and its cast shadow are
+  // taken away, so the words and everything else on the sheet are compared alike.
+  // On the front matter the first sheet now starts at the top roller's axis (same ruling): the band between the top bar
+  // and the base build's sheet top (y 56 to 96, where the roller lay) is covered alike in both builds; nothing in it is text.
+  const rollerBand = `html[data-new-reader="1"] body::after { content: ''; position: fixed; left: 0; right: 0; top: 56px; height: 40px; background: #808080; z-index: 2147483000; pointer-events: none; }`
+  const noRollers = `html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] :is(.nr-roller, .nr-scroll-curl, .nr-scroll-head) { display: none !important; }
+  html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] :is(.book-scroll-chapter, .continuous-reader-window)::before { content: none !important; }
+  html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] :is(.book-scroll-chapter, .continuous-reader-window)::after { box-shadow: none !important; }
+  html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .lab-page-wrap[data-nr-surface] { -webkit-mask-image: none !important; mask-image: none !important; }`
   // Owner feedback 18 Dec 2026 (fb18-margin; ERRATA.md): a saved AI card's passage is not underlined at rest, in every
   // layout; the base build's underline goes too, so the glyphs are compared alike (above the base's
   // .lab-hearing-line rule, which outranks a plain selector). Notes keep theirs in both builds.
@@ -605,7 +617,7 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         const files = {}
         let masks = [], tabs = []
         for (const [side, base] of [['before', BEFORE], ['after', AFTER]]) {
-          const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: side === 'before' ? `${beforeCss}\n${noAiLine}\n${await themeOf(AFTER, { state: layout.state, theme, viewport: size })}` : '', motion: STILL })
+          const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: `${layout.layout.startsWith('margin') ? noRollers : ''}\n${layout.layout === 'margin-front' ? rollerBand : ''}\n${side === 'before' ? `${beforeCss}\n${noAiLine}\n${await themeOf(AFTER, { state: layout.state, theme, viewport: size })}` : ''}`, motion: STILL })
           // Leather step 3 (ruling 10): an opening lands with the top bar quiet; the pointer at the top lights it, so both
           // builds are shot with the bar lit, as the base build lands.
           await lightBar(page)
