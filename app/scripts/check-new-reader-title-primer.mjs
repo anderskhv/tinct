@@ -70,7 +70,7 @@ for (const c of cases) for (const kind of ['primer', 'summary']) {
   const label = `${c.name}, ${name}: ${kind}`
   check(`${label}: the card hangs on the title page's own link`, m.arrow && distance(m.arrow, own) < distance(m.arrow, chapterOne), JSON.stringify({ arrow: m.arrow, own, chapterOne }))
   const request = m.requests[0]
-  check(`${label}: asks for the whole book (scope book:${name}, from its first chapter), once`, m.requests.length === 1 && request.bookId === 'bible' && request.scope === `book:${name}` && request.chapterNumber === c.chapter && request.kind === (kind === 'primer' ? 'primer' : 'end'), JSON.stringify(m.requests))
+  check(`${label}: asks for the whole book (scope book:${name}, from its first chapter), once (the same request again only as the card's silent retry)`, (m.requests.length === 1 || (m.requests.length === 2 && JSON.stringify(m.requests[1]) === JSON.stringify(request))) && request.bookId === 'bible' && request.scope === `book:${name}` && request.chapterNumber === c.chapter && request.kind === (kind === 'primer' ? 'primer' : 'end'), JSON.stringify(m.requests))
   await context.close()
 }
 await browser.close()

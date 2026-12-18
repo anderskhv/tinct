@@ -11,7 +11,7 @@
  *   2. the answer is one card, "<book> · Summary", its paragraphs as written, with no range headings, no timeline;
  *   3. while the answer is on its way no card stands on the spread and the phone (wait, then rise); Scroll shows its
  *      loading bar;
- *   4. a failure is the card's own notice with Try again, and Try again asks once more; the old timeline never opens;
+ *   4. a failure (the first try and its silent retry) is the card's own notice with Try again, and Try again asks once more; the old timeline never opens;
  *   5. the same reader's second press sends nothing (the card is on the device);
  *   6. the chapter's own Summary under its head still asks for the chapter (no `scope`), its own card.
  * And with the new reader off, the same link's place in the old reader (the start actions' Summary) still opens the
@@ -101,7 +101,8 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
 
 const LAYOUTS = [
   { name: 'spread', query: 'desktop&view=two-page', view: 'two-page', quiet: true },
-  { name: 'scroll', query: 'desktop&view=margin', view: 'margin', quiet: false },
+  // The margin reader waits, then rises too (owner feedback 18 Dec 2026, fb18-margin: its loading bar is gone).
+  { name: 'scroll', query: 'desktop&view=margin', view: 'margin', quiet: true },
   { name: 'phone', query: 'phone', phone: true, quiet: true },
 ]
 for (const layout of LAYOUTS) {
@@ -175,18 +176,19 @@ for (const layout of LAYOUTS) {
   await reader.context.close()
 
   // ── 4: a failure is the card's notice with Try again; never the old timeline ─────────────────────────────────
-  const failing = await readerOn(layout, { fail: 1 })
+  // Two failures: the card's first try and its one silent retry (owner, 18 Dec 2026, fb18-margin's NR_NOTES_RETRY_MS).
+  const failing = await readerOn(layout, { fail: 2 })
   const failLink = titleSummary(failing.page)
   if (!await failLink.waitFor({ state: 'visible', timeout: 45000 }).then(() => true, () => false)) { ok(`${tag}: the title page shows its Summary link (failure run)`, false); await failing.context.close(); continue }
   await failing.page.waitForTimeout(600)
   await failLink.click()
   const retry = failing.page.locator(`${CARD} [data-testid="nr-card-retry"], ${CARD} button`).filter({ hasText: /try again/i }).first()
   const noticed = await retry.waitFor({ state: 'visible', timeout: 15000 }).then(() => true, () => false)
-  ok(`${tag}: a failed generation shows the card's notice with Try again`, noticed && failing.state.notes.length === 1 && failing.state.catchUp === 0, { requests: failing.state.notes.length, catchUp: failing.state.catchUp })
+  ok(`${tag}: a failed generation shows the card's notice with Try again`, noticed && failing.state.notes.length === 2 && failing.state.catchUp === 0, { requests: failing.state.notes.length, catchUp: failing.state.catchUp })
   await shot(failing.page, `${tag}-failure`)
   if (noticed) {
     await retry.click()
-    ok(`${tag}: Try again asks once more and the summary stands`, await cardHas(failing.page, 'WHOLE-ONE') && failing.state.notes.length === 2 && failing.state.notes[1]?.scope === 'whole' && failing.state.catchUp === 0, failing.state.notes.length)
+    ok(`${tag}: Try again asks once more and the summary stands`, await cardHas(failing.page, 'WHOLE-ONE') && failing.state.notes.length === 3 && failing.state.notes[2]?.scope === 'whole' && failing.state.catchUp === 0, failing.state.notes.length)
   }
   ok(`${tag}: no page error (failure run)`, failing.errors.length === 0, failing.errors)
   await failing.context.close()
