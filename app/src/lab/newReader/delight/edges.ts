@@ -56,27 +56,28 @@ const marbles = new Map<string, HTMLCanvasElement>()
 /** A marble was made ahead (the second opening only): one within a tenth of the page's size is then used. */
 let warmed = false
 /**
- * The marble for a leather, made once (it is drawn pixel by pixel: about half a second for a page). Made at about the
- * page's size and drawn to the page's shape (endpaperShape scales it), so it can be made ahead (`warmMarble`) while the
- * book flies, not after the plate (D12, 17 Dec 2026: that half second was part of the rest on the closed book).
+ * The marble for a leather, made once (it is drawn pixel by pixel). Made at about the page's size in device px (D11,
+ * 17 Dec 2026: at device resolution, `scale` = device px per CSS px) and drawn to the page's shape (endpaperShape scales
+ * it), so it can be made ahead (`warmMarble`) while the book flies, not after the plate (D12, 17 Dec 2026: that wait
+ * was part of the rest on the closed book).
  */
-function marbleOnce(w: number, h: number, top: string): HTMLCanvasElement {
+function marbleOnce(w: number, h: number, top: string, scale: number): HTMLCanvasElement {
   const m = marbles.get(top)
   const near = warmed ? .1 : 0
   if (m && Math.abs(m.width - w) <= w * near && Math.abs(m.height - h) <= h * near) return m
-  const made = marble(w, h, top); marbles.clear(); marbles.set(top, made)
+  const made = marble(w, h, top, undefined, scale); marbles.clear(); marbles.set(top, made)
   return made
 }
-/** Makes the marbled endpaper ahead of the opening (see marbleOnce). */
-export function warmMarble(w: number, h: number, top: string): void {
+/** Makes the marbled endpaper ahead of the opening (see marbleOnce); w × h in CSS px, `dpr` device px per CSS px. */
+export function warmMarble(w: number, h: number, top: string, dpr: number): void {
   warmed = true
-  marbleOnce(Math.round(w), Math.round(h), top)
+  marbleOnce(Math.round(w * dpr), Math.round(h * dpr), top, dpr)
 }
 
 /** The marbled endpaper in a page's shape: the pastedown's picture, shaded into the gutter, cut to `shp`. */
 export function endpaperShape(shp: PageShape, top: string, dpr: number): HTMLCanvasElement {
   const t = canvas(shp.canvas.width, shp.canvas.height), tx = t.getContext('2d')!
-  tx.drawImage(marbleOnce(Math.round(shp.w), Math.round(shp.h), top), 0, 0, t.width, t.height)
+  tx.drawImage(marbleOnce(t.width, t.height, top, dpr), 0, 0, t.width, t.height)
   const sh = tx.createLinearGradient(t.width, 0, t.width - 40 * dpr, 0); sh.addColorStop(0, 'rgba(30,20,8,.28)'); sh.addColorStop(1, 'rgba(30,20,8,0)')
   tx.fillStyle = sh; tx.fillRect(0, 0, t.width, t.height)
   tx.globalCompositeOperation = 'destination-in'; tx.drawImage(shp.canvas, 0, 0)

@@ -4756,7 +4756,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // writes nothing and changes no state of the reader: its pages go only to that shared map.
   const aheadChapterNumber = nr && !book.chaptersProvisional && !initialResolving && !userBook ? nextChapterNumber : null
   const aheadWanted = aheadChapterNumber != null && !!nextChapterTitle && readingPages.length > 0
-    && readingPageIndex >= readingPages.length - (desktopSpread ? 6 : 5)
+    // Any page, once it has settled (the timers below wait for stillness): the next chapter is laid out in idle time, not
+    // only near the end, so a chapter change is instant (Anders, 17 Dec 2026, D14). Never before this chapter's own whole
+    // map is in: a hidden paginator measuring beside the live one kept the reader from ever becoming ready (WebKit, a
+    // reload a few pages into a chapter on the phone layout; check-new-reader-narrow-window W5). Near the end, as
+    // before D14, the whole map is always in.
+    && (!measuredPaging || (nativeMeasuredContent === readerParagraphs && (!desktopPaging || desktopMeasuredKey === desktopLayoutKey)))
   const aheadKey = aheadWanted ? `${book.bookId || 'bible'}:${readerEditionKey}:${aheadChapterNumber}` : null
   const [ahead, setAhead] = useState<{ key: string; title: string; paragraphs: string[] } | null>(null)
   useEffect(() => {
