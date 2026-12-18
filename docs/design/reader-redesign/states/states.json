@@ -54400,6 +54400,11 @@
      "shows": "A stretched line (\"coral reefs—commerce\") at the largest text size",
      "build": "The frame's line breaks are not matched. Long words hyphenate and no line is stretched",
      "rule": "rule 17.4"
+    },
+    {
+     "shows": "Flat paper on the phone at the largest text size",
+     "build": "The theme's paper stock under the text on the phone, as in F025, F030, F031, F080, F087 and F274 (owner feedback, Anders, 18 Dec 2026, fb18-paper); its grain showed at the page's right edge, the one band outside the masked text. The reference picture is redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the frame stays `pixel`, no threshold or assertion changed",
+     "rule": "rule 2.10"
     }
    ]
   },
@@ -58159,12 +58164,9 @@
       },
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"
+       "for": "[data-testid=\"nr-wait-u\"]"
       }
      ],
-     "open": {
-      "card": "quiz"
-     },
      "text": "own-symposium",
      "place": {
       "paragraph": 11
@@ -58198,6 +58200,11 @@
      "shows": "Header \"Moby-Dick · Chapter 1 — Loomings · your PDF ∨\" and Moby-Dick text standing in for the uploaded book",
      "build": "The fixture's own book: header \"Symposium · The Gathering ∨\" with no edition part, and the text of the text set `own-symposium` (`../states/states.json`, `canned_text`). The words \"your PDF\" never stand in the header. The frame is compared `structural`",
      "rule": "rule 4.8"
+    },
+    {
+     "shows": "The margin reader's quiz card standing while its questions are written: \"⁂ Quiz me ×\" with \"Writing questions…\" and three waiting dots",
+     "build": "No card stands while the questions are on their way: Quiz me at the chapter end is busy (aria-busy) with the wait's line drawn under it, and the card appears once, whole, when the questions are in. Owner feedback, Anders, 18 Dec 2026 (fb18-margin): the margin reader takes the same wait as the phone and the spread. The frame's last step waits for that line; it stays `structural`",
+     "rule": "rule 8.5"
     }
    ]
   },

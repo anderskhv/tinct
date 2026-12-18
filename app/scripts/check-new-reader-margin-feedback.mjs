@@ -105,6 +105,10 @@ async function select(page, from = 4, to = 8, top = 140) {
   const at = await page.evaluate(({ from, to, top }) => {
     const words = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')]
       .filter(word => { const r = word.getBoundingClientRect(); return r.width && r.top > top && r.bottom < innerHeight - 160 && r.left > 0 && r.right < innerWidth })
+    // One paragraph's words: where the reader stops (CI's line breaks put words 4 to 8 across two paragraphs, so the
+    // passage had no inner AI words and M1's door found none), move on to the first span inside one paragraph.
+    const para = word => word?.closest('[data-testid="nr-paragraph"]')
+    while (words[to] && para(words[from]) !== para(words[to])) { from += 1; to += 1 }
     const a = words[from]?.getBoundingClientRect(), b = words[to]?.getBoundingClientRect()
     return a && b ? { x0: a.left + 2, y0: a.top + a.height / 2, x1: b.right - 2, y1: b.top + b.height / 2 } : null
   }, { from, to, top })

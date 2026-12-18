@@ -330,5 +330,9 @@
   {
     "frame": "F108",
     "reason": "Anders, 18 Dec 2026 (\"not a fan of the load icon at the bottom of cards and then the cards springing up\"; he picked \"wait, then rise\" for the phone and the spread): no card stands on the spread while its answer is on its way, so there is no card and no loading bar to wait for. The last step now waits for the line that draws under the pressed control (nr-wait-u). The fixture no longer says a card is open (`open.card`): none is until the answer is whole. The selection, the action chosen and the fixture's data are unchanged."
+  },
+  {
+    "frame": "F335",
+    "reason": "Anders, 18 Dec 2026, margin reader (fb18-margin: \"don't like the scroll loading horizontal bar in the margin ... the same type of loading on the explain itself as we decided for mobile\"): in the margin reader too no card stands while its answer is on its way, so there is no waiting quiz card to wait for. The last step now waits for the line that draws under the pressed Quiz me (nr-wait-u), and the fixture no longer says a card is open. The book, the place and the quiz's data are unchanged."
   }
 ]

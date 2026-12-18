@@ -539,6 +539,31 @@ async function geometryOf(base) {
   await context.close()
   return tokens
 }
+/**
+ * The themes of 18 Dec 2026 (owner feedback, fb18-paper: White, Paper and Dark, every stored theme read as one of them;
+ * Paper's ink; Dark neutral grey; ERRATA.md) are a decision of their own, gated by check-new-reader-paper.mjs and the
+ * frames. This diff compares the book's look, so the base build is shot in this build's theme colours: every colour
+ * token (--nr-*, a colour or gradient, no picture) read off this build's reader in the same case is set on the base
+ * build's reader. Where both builds agree it changes nothing; geometry, pictures and everything else are still compared.
+ */
+async function themeOf(base, { state, theme, viewport, scale = 1, touch = false }) {
+  const { context, page } = await open(base, { state, theme, viewport, scale, touch, motion: STILL })
+  const declared = await page.evaluate(() => {
+    const root = document.querySelector('.lab[data-new-reader="1"]')
+    if (!root) return ''
+    const style = getComputedStyle(root), out = []
+    for (let i = 0; i < style.length; i++) {
+      const name = style[i]
+      if (!name.startsWith('--nr-')) continue
+      const value = style.getPropertyValue(name).trim()
+      if (!value || /url\(/.test(value) || !/^(#[0-9a-f]{3,8}|rgba?\(|hsla?\(|color-mix\(|(radial|linear)-gradient\()/i.test(value)) continue
+      out.push(`${name}: ${value} !important;`)
+    }
+    return out.join(' ')
+  })
+  await context.close()
+  return declared ? `html[data-new-reader="1"] .lab[data-new-reader="1"] { ${declared} }` : ''
+}
 if (BEFORE && (!ONLY || ONLY === 'diff')) {
   const shots = path.join(OUT, 'shots')
   fs.mkdirSync(shots, { recursive: true })
@@ -560,7 +585,7 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         const files = {}
         let masks = [], tabs = []
         for (const [side, base] of [['before', BEFORE], ['after', AFTER]]) {
-          const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: side === 'before' ? beforeCss : '', motion: STILL })
+          const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: side === 'before' ? `${beforeCss}\n${await themeOf(AFTER, { state: layout.state, theme, viewport: size })}` : '', motion: STILL })
           // Leather step 3 (ruling 10): an opening lands with the top bar quiet; the pointer at the top lights it, so both
           // builds are shot with the bar lit, as the base build lands.
           await lightBar(page)
@@ -598,7 +623,7 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
       const files = {}
       for (const [side, base] of [['before', BEFORE], ['after', AFTER]]) {
         // The tablet held flat shows the spread: its running heads go as the desktop's do (16 Dec 2026).
-        const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' ? `${noHeads}\n${noRule}` : '', motion: STILL })
+        const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' ? `${noHeads}\n${noRule}\n${await themeOf(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true })}` : '', motion: STILL })
         // The tablet held flat lands with its bar quiet, as the desktop spread (leather step 3): both shot lit.
         if (hand.layout === 'tablet-flat') await lightBar(page)
         files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))

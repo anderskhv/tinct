@@ -181,7 +181,7 @@ Every key is defined in STATE-PAGE.md § 3. This table says which frames use it.
 | `network` | 6: F016, F145, F268–F271 |
 | `now` | 3: F301–F303 |
 | `offlineBooks` | 4: F145, F161, F162, F165 |
-| `open` | 176: F027, F033, F054–F057, F059, F060, F062, F077–F079, F081, F083, F084, F088–F093, F095–F097, F099, F102–F107, F109–F158, F160–F212, F250–F261, F268, F269, F275–F286, F293–F296, F308–F315, F326, F335–F337 |
+| `open` | 175: F027, F033, F054–F057, F059, F060, F062, F077–F079, F081, F083, F084, F088–F093, F095–F097, F099, F102–F107, F109–F158, F160–F212, F250–F261, F268, F269, F275–F286, F293–F296, F308–F315, F326, F336, F337 |
 | `otherBooks` | 2: F144, F145 |
 | `pagination` | 228: F008, F020–F025, F028–F038, F041, F042, F044, F047, F048, F051, F054, F055, F057–F059, F061–F063, F065–F070, F072, F073, F077, F078, F080–F085, F088, F090, F091, F093–F095, F097–F099, F101–F103, F106–F108, F110–F118, F120–F124, F126–F130, F134–F138, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F167, F169, F170, F172, F174–F177, F182–F212, F214, F217, F221, F222, F229, F238–F242, F248, F250–F252, F254–F264, F268, F269, F272, F275, F277–F281, F283–F290, F292–F301, F304–F307, F315–F326, F328, F329, F338–F345, F347–F351 |
 | `place` | 249: F008, F015, F016, F019–F025, F028–F038, F040–F044, F046, F048–F051, F053, F055, F057–F063, F065–F070, F072–F078, F080–F085, F087, F088, F090, F091, F093–F095, F097, F099, F102, F103, F106–F108, F110, F112, F115, F129, F135, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F167, F169, F170, F172, F174–F177, F183–F212, F214, F215, F217, F218, F221–F227, F229, F231, F232, F235, F238–F252, F254–F264, F266–F270, F272, F274, F275, F277–F290, F292–F310, F312, F314–F326, F328, F329, F333–F345, F347–F349 |
@@ -21042,6 +21042,7 @@ Caption on the board: Largest text: long words break
 |---|---|---|
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | A stretched line ("coral reefs—commerce") at the largest text size | The frame's line breaks are not matched. Long words hyphenate and no line is stretched | rule 17.4 |
+| Flat paper on the phone at the largest text size | The theme's paper stock under the text on the phone, as in F025, F030, F031, F080, F087 and F274 (owner feedback, Anders, 18 Dec 2026, fb18-paper); its grain showed at the page's right edge, the one band outside the masked text. The reference picture is redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the frame stays `pixel`, no threshold or assertion changed | rule 2.10 |
 
 **Code.**
 - app/src/lab/labPrefs.ts:40-42 LAB_MIN_FONT_SIZE 0.8, LAB_MAX_FONT_SIZE 2.2, LAB_FONT_SIZES [0.8, 1.0, 1.2, 1.5, 1.8, 2.2]
@@ -22892,6 +22893,7 @@ Caption on the board: Writing questions…
 |---|---|---|
 | Three buttons in the quiz answer field | Two: microphone and send | rule 11.10 |
 | Header "Moby-Dick · Chapter 1 — Loomings · your PDF ∨" and Moby-Dick text standing in for the uploaded book | The fixture's own book: header "Symposium · The Gathering ∨" with no edition part, and the text of the text set `own-symposium` (`../states/states.json`, `canned_text`). The words "your PDF" never stand in the header. The frame is compared `structural` | rule 4.8 |
+| The margin reader's quiz card standing while its questions are written: "⁂ Quiz me ×" with "Writing questions…" and three waiting dots | No card stands while the questions are on their way: Quiz me at the chapter end is busy (aria-busy) with the wait's line drawn under it, and the card appears once, whole, when the questions are in. Owner feedback, Anders, 18 Dec 2026 (fb18-margin): the margin reader takes the same wait as the phone and the spread. The frame's last step waits for that line; it stays `structural` | rule 8.5 |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneCards.tsx:257-340 quiz card (VERDICT_WORD, one open question at a time, typed answer, verdict, "Show answer", "Next question →", score, "Try another quiz")
@@ -22935,7 +22937,7 @@ Caption on the board: Writing questions…
 **Fixture.**
 
 ```json
-{"id": "F335", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "waiting"}, "quiz": {"status": "loading"}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
+{"id": "F335", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "waiting"}, "quiz": {"status": "loading"}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-wait-u\"]"}], "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
 ```
 - The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
 - Quiz for an uploaded PDF: `ai.kind` "quiz" with the `quiz` key; the steps click "quiz me" in the chapter-end line.
