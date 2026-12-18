@@ -3,7 +3,8 @@
  * `delight.js` (`drawCover` style 'inset', `marble`, `endpaperURL`). The board: the book's leather (gradient top →
  * bottom, grain tile in overlay), a French groove by the spine, lit head and darker foot and fore-edge, and the book's
  * painting set into the leather inside a gilt fillet, recessed. The painting is never stretched or cropped. u = board
- * height / 808 (1 = the reader's closed book). The marble: twice domain-warped fbm noise in the binding's colour.
+ * height / 808 (1 = the reader's closed book). The marble: twice domain-warped fbm noise in the binding's colour, printed
+ * (see `marble`).
  */
 import { clamp, lerp } from './motion'
 
@@ -46,19 +47,28 @@ export function drawCover(x: CanvasRenderingContext2D, w: number, h: number, { a
   x.restore()
 }
 
-/** The marbled endpaper in the binding's colour (`top`), w × h px; w × h are device px, `scale` = device px per CSS px. */
+/**
+ * The marbled endpaper in the binding's colour (`top`), w × h px; w × h are device px, `scale` = device px per CSS px.
+ *
+ * A printed sheet (owner feedback 18 Dec 2026: "the marbled pages looks too shiny IMO. they need to look paler and more
+ * printed - this goes for all colors"; the review's option B): the binding's colour let down with the paper's cream, the
+ * veins cream with no gilt line and no grey sheen beside them, a narrower range from the shallows to the deeps, and the
+ * paper's grain over the ink. The design reference's marble (delight.js `marble`) had a gilt vein and a grey sheen.
+ */
 export function marble(w: number, h: number, top: string, make: (w: number, h: number) => HTMLCanvasElement = (cw, ch) => Object.assign(document.createElement('canvas'), { width: cw, height: ch }), scale = 1): HTMLCanvasElement {
   const hash = (i: number, j: number) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s) }
   const noise = (px: number, py: number) => { const i = Math.floor(px), j = Math.floor(py), fx = px - i, fy = py - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy)
     return lerp(lerp(hash(i, j), hash(i + 1, j), u), lerp(hash(i, j + 1), hash(i + 1, j + 1), u), v) }
   const fbm = (px: number, py: number) => { let a = 0, m = .5; for (let o = 0; o < 4; o++) { a += m * noise(px, py); px *= 2.03; py *= 2.03; m *= .5 } return a }
   const hex = (q: string) => [1, 3, 5].map((i) => parseInt(q.slice(i, i + 2), 16))
-  const base = hex(top), tint = base.map((v) => v * .55 + 255 * .25), cream = [236, 226, 204], gold = [201, 165, 96]
-  const dark = base.map((v) => v * .78)
-  const stops: Array<[number, number[]]> = [[0, dark], [.42, base], [.58, tint], [.625, cream], [.645, gold], [.665, cream], [.7, tint], [.82, base], [1, dark]]
+  const mix = (a: number[], b: number[], f: number) => a.map((v, i) => v + (b[i] - v) * f)
+  const cream = [233, 224, 204], paper = [214, 204, 186]
+  // The ink, printed: the binding's colour let down with the paper; its deeps a little darker, its shallows nearer the cream.
+  const ink = mix(hex(top), paper, .38), deep = ink.map((v) => v * .9), pale = mix(ink, cream, .34)
+  const stops: Array<[number, number[]]> = [[0, deep], [.42, ink], [.6, pale], [.632, cream], [.658, cream], [.69, pale], [.82, ink], [1, deep]]
   const pal = (t: number) => { t = clamp(t); for (let k = 1; k < stops.length; k++) if (t <= stops[k][0]) { const [a, ca] = stops[k - 1], [b, cb] = stops[k], f = (t - a) / (b - a); return ca.map((v, i) => v + (cb[i] - v) * f) } return stops[stops.length - 1][1] }
   // The warp field (v, rx) is smooth: sampled every 4 px of a full-size endpaper and interpolated, while the palette bands
-  // are evaluated per full-size pixel, so the gilt lines stay crisp at 2x (Anders, 17 Dec 2026: "low resolution").
+  // are evaluated per full-size pixel, so the veins stay crisp at 2x (Anders, 17 Dec 2026: "low resolution").
   const ST = 4, gw = Math.ceil(w / ST) + 1, gh = Math.ceil(h / ST) + 1, F = new Float32Array(gw * gh * 2), u = 1 / (2 * 38 * scale)
   for (let gj = 0; gj < gh; gj++) for (let gi = 0; gi < gw; gi++) {
     const px = gi * ST * u, py = gj * ST * u * 38 / 52
@@ -67,14 +77,18 @@ export function marble(w: number, h: number, top: string, make: (w: number, h: n
     const o = (gj * gw + gi) * 2; F[o] = fbm(px + 3.5 * rx, py + 3.5 * ry); F[o + 1] = rx
   }
   const out = make(w, h), ox = out.getContext('2d')!, im = ox.createImageData(w, h)
+  // The paper's grain over the ink: a tooth of about one CSS px, from an integer hash (no trigonometry per pixel).
+  const cell = Math.max(1, Math.round(scale))
   for (let j = 0; j < h; j++) {
-    const gy = j / ST, j0 = Math.floor(gy), fy = gy - j0
+    const gy = j / ST, j0 = Math.floor(gy), fy = gy - j0, cj = Math.floor(j / cell)
     for (let i = 0; i < w; i++) {
       const gx = i / ST, i0 = Math.floor(gx), fx = gx - i0, a = (j0 * gw + i0) * 2, b = a + gw * 2
       const v = lerp(lerp(F[a], F[a + 2], fx), lerp(F[b], F[b + 2], fx), fy), rx = lerp(lerp(F[a + 1], F[a + 3], fx), lerp(F[b + 1], F[b + 3], fx), fy)
       const t = (v * 3.4 + .1 * Math.sin(j / (12 * scale) + rx * 5)) % 1
+      let n = Math.imul(Math.floor(i / cell) + 1, 374761393) ^ Math.imul(cj + 1, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); n ^= n >>> 16
+      const g = .955 + .075 * ((n >>> 0) / 4294967296)
       const col = pal(t < 0 ? t + 1 : t), o = (j * w + i) * 4
-      im.data[o] = col[0]; im.data[o + 1] = col[1]; im.data[o + 2] = col[2]; im.data[o + 3] = 255
+      im.data[o] = col[0] * g; im.data[o + 1] = col[1] * g; im.data[o + 2] = col[2] * g; im.data[o + 3] = 255
     }
   }
   ox.putImageData(im, 0, 0)

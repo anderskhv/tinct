@@ -4350,6 +4350,16 @@
      "shows": "The title page on the right-hand page facing the cover on the left",
      "build": "The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back",
      "rule": "rule 15.2, 15.3, 5.3"
+    },
+    {
+     "shows": "A page shows only its own print",
+     "build": "Owner feedback 18 Dec 2026: \"I like whisper\"; \"Lets do no show through on phone or scroll read - only two page\". On the desktop two-page spread, in White and Paper, each page carries the print of its leaf's other side at 4.5 %, drawn once the spread has stood (`.nr-ghost`, realism/showThrough.ts); the blank page facing chapter 1 carries the title page's. None in Dark, e-ink, Compare, Scroll, on the phone or on a turning leaf. No frame's checks change.",
+     "rule": "rule 5.1"
+    },
+    {
+     "shows": "The marbled endpaper with a gilt vein and a grey sheen, in the left page's own shape over the stack of leaves; T2: \"at rest on the endpaper the book off the paper is the plate's own, pixel for pixel\"; the phone opening's parity with the reference including the reference's marble",
+     "build": "Owner feedback 18 Dec 2026: \"Lets go paler, printed\"; \"rn they look like a page you can turn due to the stitching and 3d, it should look more like the backside of the hardcover front page\". The marble is the binding's colour let down with the paper, cream veins, the paper's grain over the ink (all colours; dimmed in Dark); the pastedown is a plain rectangle inside the board's rim: leather turned in at head, fore-edge and tail, the sheet, a joint at the spine. T2 now holds the book off the paper and off that rectangle to the plate, pixel for pixel, and names the rectangle. The phone opening's parity gives the port the reference's own endpaper picture: it judges the motion, not the marble.",
+     "rule": "rule 15.1"
     }
    ]
   },
@@ -4662,6 +4672,16 @@
      "shows": "The title page on the right-hand page facing the cover on the left",
      "build": "The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back",
      "rule": "rule 15.2, 15.3, 5.3"
+    },
+    {
+     "shows": "A page shows only its own print",
+     "build": "Owner feedback 18 Dec 2026: \"I like whisper\"; \"Lets do no show through on phone or scroll read - only two page\". On the desktop two-page spread, in White and Paper, each page carries the print of its leaf's other side at 4.5 %, drawn once the spread has stood (`.nr-ghost`, realism/showThrough.ts); the blank page facing chapter 1 carries the title page's. None in Dark, e-ink, Compare, Scroll, on the phone or on a turning leaf. No frame's checks change.",
+     "rule": "rule 5.1"
+    },
+    {
+     "shows": "The marbled endpaper with a gilt vein and a grey sheen, in the left page's own shape over the stack of leaves; T2: \"at rest on the endpaper the book off the paper is the plate's own, pixel for pixel\"; the phone opening's parity with the reference including the reference's marble",
+     "build": "Owner feedback 18 Dec 2026: \"Lets go paler, printed\"; \"rn they look like a page you can turn due to the stitching and 3d, it should look more like the backside of the hardcover front page\". The marble is the binding's colour let down with the paper, cream veins, the paper's grain over the ink (all colours; dimmed in Dark); the pastedown is a plain rectangle inside the board's rim: leather turned in at head, fore-edge and tail, the sheet, a joint at the spine. T2 now holds the book off the paper and off that rectangle to the plate, pixel for pixel, and names the rectangle. The phone opening's parity gives the port the reference's own endpaper picture: it judges the motion, not the marble.",
+     "rule": "rule 15.1"
     }
    ]
   },
@@ -4779,6 +4799,16 @@
      "shows": "The title page on the right-hand page facing the cover on the left",
      "build": "The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back",
      "rule": "rule 15.2, 15.3, 5.3"
+    },
+    {
+     "shows": "A page shows only its own print",
+     "build": "Owner feedback 18 Dec 2026: \"I like whisper\"; \"Lets do no show through on phone or scroll read - only two page\". On the desktop two-page spread, in White and Paper, each page carries the print of its leaf's other side at 4.5 %, drawn once the spread has stood (`.nr-ghost`, realism/showThrough.ts); the blank page facing chapter 1 carries the title page's. None in Dark, e-ink, Compare, Scroll, on the phone or on a turning leaf. No frame's checks change.",
+     "rule": "rule 5.1"
+    },
+    {
+     "shows": "The marbled endpaper with a gilt vein and a grey sheen, in the left page's own shape over the stack of leaves; T2: \"at rest on the endpaper the book off the paper is the plate's own, pixel for pixel\"; the phone opening's parity with the reference including the reference's marble",
+     "build": "Owner feedback 18 Dec 2026: \"Lets go paler, printed\"; \"rn they look like a page you can turn due to the stitching and 3d, it should look more like the backside of the hardcover front page\". The marble is the binding's colour let down with the paper, cream veins, the paper's grain over the ink (all colours; dimmed in Dark); the pastedown is a plain rectangle inside the board's rim: leather turned in at head, fore-edge and tail, the sheet, a joint at the spine. T2 now holds the book off the paper and off that rectangle to the plate, pixel for pixel, and names the rectangle. The phone opening's parity gives the port the reference's own endpaper picture: it judges the motion, not the marble.",
+     "rule": "rule 15.1"
     }
    ]
   },
@@ -4896,6 +4926,11 @@
      "shows": "The author block after the title page: portrait, \"the author\", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6)",
      "build": "No author block for now (owner ruling, Anders, 10 Dec 2026: \"Let's skip the about author content for now\"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader",
      "rule": "rule 15.4"
+    },
+    {
+     "shows": "A page shows only its own print",
+     "build": "Owner feedback 18 Dec 2026: \"I like whisper\"; \"Lets do no show through on phone or scroll read - only two page\". On the desktop two-page spread, in White and Paper, each page carries the print of its leaf's other side at 4.5 %, drawn once the spread has stood (`.nr-ghost`, realism/showThrough.ts); the blank page facing chapter 1 carries the title page's. None in Dark, e-ink, Compare, Scroll, on the phone or on a turning leaf. No frame's checks change.",
+     "rule": "rule 5.1"
     }
    ]
   },
@@ -5001,6 +5036,11 @@
      "shows": "The left page before chapter 1 carries the running head \"INTRODUCTION\" and the folio \"x\"",
      "build": "When the introduction ends on a right-hand page, the page facing chapter 1 is blank: no running head, no folio. When it ends on a left-hand page, chapter 1 faces the introduction's last page and no blank page is added. The ← stays in its corner. Which case the build gives depends on its pagination, so the frame is `structural`",
      "rule": "rule 5.3"
+    },
+    {
+     "shows": "A page shows only its own print",
+     "build": "Owner feedback 18 Dec 2026: \"I like whisper\"; \"Lets do no show through on phone or scroll read - only two page\". On the desktop two-page spread, in White and Paper, each page carries the print of its leaf's other side at 4.5 %, drawn once the spread has stood (`.nr-ghost`, realism/showThrough.ts); the blank page facing chapter 1 carries the title page's. None in Dark, e-ink, Compare, Scroll, on the phone or on a turning leaf. No frame's checks change.",
+     "rule": "rule 5.1"
     }
    ]
   },
@@ -5584,6 +5624,16 @@
      "shows": "The title page on the right-hand page facing the cover on the left",
      "build": "The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back",
      "rule": "rule 15.2, 15.3, 5.3"
+    },
+    {
+     "shows": "A page shows only its own print",
+     "build": "Owner feedback 18 Dec 2026: \"I like whisper\"; \"Lets do no show through on phone or scroll read - only two page\". On the desktop two-page spread, in White and Paper, each page carries the print of its leaf's other side at 4.5 %, drawn once the spread has stood (`.nr-ghost`, realism/showThrough.ts); the blank page facing chapter 1 carries the title page's. None in Dark, e-ink, Compare, Scroll, on the phone or on a turning leaf. No frame's checks change.",
+     "rule": "rule 5.1"
+    },
+    {
+     "shows": "The marbled endpaper with a gilt vein and a grey sheen, in the left page's own shape over the stack of leaves; T2: \"at rest on the endpaper the book off the paper is the plate's own, pixel for pixel\"; the phone opening's parity with the reference including the reference's marble",
+     "build": "Owner feedback 18 Dec 2026: \"Lets go paler, printed\"; \"rn they look like a page you can turn due to the stitching and 3d, it should look more like the backside of the hardcover front page\". The marble is the binding's colour let down with the paper, cream veins, the paper's grain over the ink (all colours; dimmed in Dark); the pastedown is a plain rectangle inside the board's rim: leather turned in at head, fore-edge and tail, the sheet, a joint at the spine. T2 now holds the book off the paper and off that rectangle to the plate, pixel for pixel, and names the rectangle. The phone opening's parity gives the port the reference's own endpaper picture: it judges the motion, not the marble.",
+     "rule": "rule 15.1"
     }
    ]
   },
@@ -7036,6 +7086,11 @@
      "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
      "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
      "rule": "rule 9.2a-phone, MOTION M-09"
+    },
+    {
+     "shows": "Flat paper under the text on the phone, the faint 16 Dec grain on the margin reader's sheet, the plate's own photographed paper on the spread",
+     "build": "Owner feedback 18 Dec 2026: \"On White we go A, on 'Paper' we go B warm\"; \"texture once nailed should also be for scroll mode of course\". The theme's paper tile lies under the type on the spread's plate, the turning leaf, the phone's page, the margin reader's and Scroll's sheets (Scroll's veil under the text column 40 % of the paper, was 72 %); the textured mean is the theme's `--nr-paper`, so rule 2.10's gate still holds in every layout (check-new-reader-leather.mjs, unchanged in its limit). Dark and e-ink: no texture. The six phone frames failed on the fold's strip at the fore-edge (12 blocks) and keep their pixel comparison against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the other pixel frames pass against their pictures as they stand.",
+     "rule": "rule 2.10, 7.13"
     }
    ]
   },
@@ -7601,6 +7656,11 @@
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "Flat paper under the text on the phone, the faint 16 Dec grain on the margin reader's sheet, the plate's own photographed paper on the spread",
+     "build": "Owner feedback 18 Dec 2026: \"On White we go A, on 'Paper' we go B warm\"; \"texture once nailed should also be for scroll mode of course\". The theme's paper tile lies under the type on the spread's plate, the turning leaf, the phone's page, the margin reader's and Scroll's sheets (Scroll's veil under the text column 40 % of the paper, was 72 %); the textured mean is the theme's `--nr-paper`, so rule 2.10's gate still holds in every layout (check-new-reader-leather.mjs, unchanged in its limit). Dark and e-ink: no texture. The six phone frames failed on the fold's strip at the fore-edge (12 blocks) and keep their pixel comparison against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the other pixel frames pass against their pictures as they stand.",
+     "rule": "rule 2.10, 7.13"
     }
    ]
   },
@@ -7696,6 +7756,11 @@
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "Flat paper under the text on the phone, the faint 16 Dec grain on the margin reader's sheet, the plate's own photographed paper on the spread",
+     "build": "Owner feedback 18 Dec 2026: \"On White we go A, on 'Paper' we go B warm\"; \"texture once nailed should also be for scroll mode of course\". The theme's paper tile lies under the type on the spread's plate, the turning leaf, the phone's page, the margin reader's and Scroll's sheets (Scroll's veil under the text column 40 % of the paper, was 72 %); the textured mean is the theme's `--nr-paper`, so rule 2.10's gate still holds in every layout (check-new-reader-leather.mjs, unchanged in its limit). Dark and e-ink: no texture. The six phone frames failed on the fold's strip at the fore-edge (12 blocks) and keep their pixel comparison against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the other pixel frames pass against their pictures as they stand.",
+     "rule": "rule 2.10, 7.13"
     }
    ]
   },
@@ -14695,6 +14760,11 @@
      "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
      "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
      "rule": "rule 9.2a-phone, MOTION M-09"
+    },
+    {
+     "shows": "Flat paper under the text on the phone, the faint 16 Dec grain on the margin reader's sheet, the plate's own photographed paper on the spread",
+     "build": "Owner feedback 18 Dec 2026: \"On White we go A, on 'Paper' we go B warm\"; \"texture once nailed should also be for scroll mode of course\". The theme's paper tile lies under the type on the spread's plate, the turning leaf, the phone's page, the margin reader's and Scroll's sheets (Scroll's veil under the text column 40 % of the paper, was 72 %); the textured mean is the theme's `--nr-paper`, so rule 2.10's gate still holds in every layout (check-new-reader-leather.mjs, unchanged in its limit). Dark and e-ink: no texture. The six phone frames failed on the fold's strip at the fore-edge (12 blocks) and keep their pixel comparison against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the other pixel frames pass against their pictures as they stand.",
+     "rule": "rule 2.10, 7.13"
     }
    ]
   },
@@ -16052,6 +16122,11 @@
      "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
      "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
      "rule": "rule 9.2a-phone, MOTION M-09"
+    },
+    {
+     "shows": "Flat paper under the text on the phone, the faint 16 Dec grain on the margin reader's sheet, the plate's own photographed paper on the spread",
+     "build": "Owner feedback 18 Dec 2026: \"On White we go A, on 'Paper' we go B warm\"; \"texture once nailed should also be for scroll mode of course\". The theme's paper tile lies under the type on the spread's plate, the turning leaf, the phone's page, the margin reader's and Scroll's sheets (Scroll's veil under the text column 40 % of the paper, was 72 %); the textured mean is the theme's `--nr-paper`, so rule 2.10's gate still holds in every layout (check-new-reader-leather.mjs, unchanged in its limit). Dark and e-ink: no texture. The six phone frames failed on the fold's strip at the fore-edge (12 blocks) and keep their pixel comparison against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the other pixel frames pass against their pictures as they stand.",
+     "rule": "rule 2.10, 7.13"
     }
    ]
   },
@@ -20916,6 +20991,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Dark as warm and blue-tinted charcoals (paper #1e1f22, ink #cfcac0, bar #222327, accent #b3aea4, …)",
+     "build": "Owner feedback 18 Dec 2026: \"dark mode needs to be fully greyscale - maybe dark red/brown is OK, but should feel dark\". Every Dark token is the grey of its own luminance (paper #1f1f1f, ink #cacaca, bar #232323, accent #aeaeae; `--nr-bar-docked` #131313); the highlight inks and each book's leather keep their colours. The four frames' colour literals follow (structural or pixel as before; their pictures still pass).",
+     "rule": "rule 3.2"
     }
    ]
   },
@@ -21120,6 +21200,11 @@
      "shows": "Teal current-chapter bar in Dark",
      "build": "Accent grey `rgba(179,174,164,.13)`; no teal in Dark",
      "rule": "rule 3.2"
+    },
+    {
+     "shows": "Dark as warm and blue-tinted charcoals (paper #1e1f22, ink #cfcac0, bar #222327, accent #b3aea4, …)",
+     "build": "Owner feedback 18 Dec 2026: \"dark mode needs to be fully greyscale - maybe dark red/brown is OK, but should feel dark\". Every Dark token is the grey of its own luminance (paper #1f1f1f, ink #cacaca, bar #232323, accent #aeaeae; `--nr-bar-docked` #131313); the highlight inks and each book's leather keep their colours. The four frames' colour literals follow (structural or pixel as before; their pictures still pass).",
+     "rule": "rule 3.2"
     }
    ]
   },
@@ -21286,6 +21371,11 @@
     {
      "shows": "Teal current-chapter bar in Dark",
      "build": "Accent grey `rgba(179,174,164,.13)`; no teal in Dark",
+     "rule": "rule 3.2"
+    },
+    {
+     "shows": "Dark as warm and blue-tinted charcoals (paper #1e1f22, ink #cfcac0, bar #222327, accent #b3aea4, …)",
+     "build": "Owner feedback 18 Dec 2026: \"dark mode needs to be fully greyscale - maybe dark red/brown is OK, but should feel dark\". Every Dark token is the grey of its own luminance (paper #1f1f1f, ink #cacaca, bar #232323, accent #aeaeae; `--nr-bar-docked` #131313); the highlight inks and each book's leather keep their colours. The four frames' colour literals follow (structural or pixel as before; their pictures still pass).",
      "rule": "rule 3.2"
     }
    ]
@@ -21617,6 +21707,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Dark as warm and blue-tinted charcoals (paper #1e1f22, ink #cfcac0, bar #222327, accent #b3aea4, …)",
+     "build": "Owner feedback 18 Dec 2026: \"dark mode needs to be fully greyscale - maybe dark red/brown is OK, but should feel dark\". Every Dark token is the grey of its own luminance (paper #1f1f1f, ink #cacaca, bar #232323, accent #aeaeae; `--nr-bar-docked` #131313); the highlight inks and each book's leather keep their colours. The four frames' colour literals follow (structural or pixel as before; their pictures still pass).",
+     "rule": "rule 3.2"
     }
    ]
   },
@@ -28394,6 +28489,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712",
+     "build": "Owner feedback 18 Dec 2026: \"We reduce themes to 'White', 'Paper', and 'Dark'\". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before).",
+     "rule": "rule 9.3"
     }
    ]
   },
@@ -28589,6 +28689,11 @@
      "shows": "The right page has padding 6px 0 and a 1px bottom line while a panel is open",
      "build": "No padding, no line",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712",
+     "build": "Owner feedback 18 Dec 2026: \"We reduce themes to 'White', 'Paper', and 'Dark'\". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before).",
+     "rule": "rule 9.3"
     }
    ]
   },
@@ -29510,6 +29615,11 @@
      "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
      "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
      "rule": "rule 9.2a-phone, MOTION M-09"
+    },
+    {
+     "shows": "Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712",
+     "build": "Owner feedback 18 Dec 2026: \"We reduce themes to 'White', 'Paper', and 'Dark'\". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before).",
+     "rule": "rule 9.3"
     }
    ]
   },
@@ -48768,6 +48878,11 @@
      "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
      "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
      "rule": "rule 9.2a-phone, MOTION M-09"
+    },
+    {
+     "shows": "Flat paper under the text on the phone, the faint 16 Dec grain on the margin reader's sheet, the plate's own photographed paper on the spread",
+     "build": "Owner feedback 18 Dec 2026: \"On White we go A, on 'Paper' we go B warm\"; \"texture once nailed should also be for scroll mode of course\". The theme's paper tile lies under the type on the spread's plate, the turning leaf, the phone's page, the margin reader's and Scroll's sheets (Scroll's veil under the text column 40 % of the paper, was 72 %); the textured mean is the theme's `--nr-paper`, so rule 2.10's gate still holds in every layout (check-new-reader-leather.mjs, unchanged in its limit). Dark and e-ink: no texture. The six phone frames failed on the fold's strip at the fore-edge (12 blocks) and keep their pixel comparison against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the other pixel frames pass against their pictures as they stand.",
+     "rule": "rule 2.10, 7.13"
     }
    ]
   },
@@ -55619,7 +55734,14 @@
    },
    "component_state": {
     "marks": "std"
-   }
+   },
+   "errata": [
+    {
+     "shows": "Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712",
+     "build": "Owner feedback 18 Dec 2026: \"We reduce themes to 'White', 'Paper', and 'Dark'\". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before).",
+     "rule": "rule 9.3"
+    }
+   ]
   },
   {
    "id": "F317",
@@ -55720,7 +55842,19 @@
    },
    "component_state": {
     "marks": "std"
-   }
+   },
+   "errata": [
+    {
+     "shows": "Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712",
+     "build": "Owner feedback 18 Dec 2026: \"We reduce themes to 'White', 'Paper', and 'Dark'\". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before).",
+     "rule": "rule 9.3"
+    },
+    {
+     "shows": "White on Light's cream: paper #f1eee7, room #d6cfbf with a warm lamp, bar #e2dccf, cards #fffdf8 (row above, the first build of 18 Dec)",
+     "build": "Owner on the stills, 18 Dec 2026: \"Looks great but white should be more white background but not complete - maybe a grey tone\". White is a neutral near-white: paper #f7f7f5 (body ink 17.6:1), room #e8e8e6 with no lamp, bar #f0f0ee, cards #fdfdfc, and every grey White took from the paper restated neutral; it reads apart from Paper (#ece7d8) at a glance. The frames are structural and follow the tokens; no picture is redrawn for it.",
+     "rule": "rule 9.3"
+    }
+   ]
   },
   {
    "id": "F318",
@@ -55821,7 +55955,19 @@
    },
    "component_state": {
     "marks": "std"
-   }
+   },
+   "errata": [
+    {
+     "shows": "Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712",
+     "build": "Owner feedback 18 Dec 2026: \"We reduce themes to 'White', 'Paper', and 'Dark'\". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before).",
+     "rule": "rule 9.3"
+    },
+    {
+     "shows": "White on Light's cream: paper #f1eee7, room #d6cfbf with a warm lamp, bar #e2dccf, cards #fffdf8 (row above, the first build of 18 Dec)",
+     "build": "Owner on the stills, 18 Dec 2026: \"Looks great but white should be more white background but not complete - maybe a grey tone\". White is a neutral near-white: paper #f7f7f5 (body ink 17.6:1), room #e8e8e6 with no lamp, bar #f0f0ee, cards #fdfdfc, and every grey White took from the paper restated neutral; it reads apart from Paper (#ece7d8) at a glance. The frames are structural and follow the tokens; no picture is redrawn for it.",
+     "rule": "rule 9.3"
+    }
+   ]
   },
   {
    "id": "F319",
@@ -55922,7 +56068,14 @@
    },
    "component_state": {
     "marks": "std"
-   }
+   },
+   "errata": [
+    {
+     "shows": "Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712",
+     "build": "Owner feedback 18 Dec 2026: \"We reduce themes to 'White', 'Paper', and 'Dark'\". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before).",
+     "rule": "rule 9.3"
+    }
+   ]
   },
   {
    "id": "F320",
@@ -56024,7 +56177,14 @@
    },
    "component_state": {
     "marks": "std"
-   }
+   },
+   "errata": [
+    {
+     "shows": "Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712",
+     "build": "Owner feedback 18 Dec 2026: \"We reduce themes to 'White', 'Paper', and 'Dark'\". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before).",
+     "rule": "rule 9.3"
+    }
+   ]
   },
   {
    "id": "F321",
@@ -56837,6 +56997,11 @@
      "shows": "\"¶n\" at the gutter edge of each page at each paragraph's first line; one folio, centred under the gutter",
      "build": "Owner ruling 11 Dec 2026: no paragraph numbers; the same folio at the foot of each page, centred on it, as the spread's folios",
      "rule": "rule 16.1"
+    },
+    {
+     "shows": "Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712",
+     "build": "Owner feedback 18 Dec 2026: \"We reduce themes to 'White', 'Paper', and 'Dark'\". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before).",
+     "rule": "rule 9.3"
     }
    ]
   },

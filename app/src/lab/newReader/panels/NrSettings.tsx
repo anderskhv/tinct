@@ -15,14 +15,14 @@ import {
   labLineHeight, labMarginScale, labParagraphGap, restoreLabAppearance, LAB_MAX_FONT_SIZE, LAB_MIN_FONT_SIZE,
   labFontFamilyCss, type LabFontFamily, type LabPrefs, type LabTextAlignment,
 } from '../../labPrefs'
-import { LAB_FONT_PICKER_GROUPS, LAB_V2_THEMES, labAlignmentValue, labFontValue, labPrefsForMainEdition, labV2SheetTitle, type LabV2SheetLayer } from '../../labV2Sheet'
+import { LAB_FONT_PICKER_GROUPS, labAlignmentValue, labFontValue, labPrefsForMainEdition, labV2SheetTitle, type LabV2SheetLayer } from '../../labV2Sheet'
+import { NR_THEMES, nrThemeOf } from './themes'
 import type { LabV2SheetProps } from '../../LabV2Sheet.tsx'
 import {
   OFFLINE_BOOK_SAVED_EVENT, offlineBookSaved, offlineBookSupported, offlineEditionKeys, removeBookOffline, requestPersistentStorage, saveBookOffline,
 } from '../../labOfflineBook'
 import { isUserBookId } from '../../userBook/userBookId'
 import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
-import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 import { nrEditionLabel } from '../core/text'
 import { nrEditionPlainName } from '../audio/editionPlainName'
 import { NrPanelFrame, NrPanelHead } from './NrPanelFrame'
@@ -67,6 +67,9 @@ const ICON = (path: ReactNode) => <svg viewBox="0 0 24 24" fill="none" stroke="c
 const LINE_ICON = ICON(<path d="M9 6h11M9 12h11M9 18h11M4 4v16M2.5 6 4 4l1.5 2M2.5 18 4 20l1.5-2" />)
 const PARAGRAPH_ICON = ICON(<path d="M4 5h16M4 9h16M4 15h16M4 19h11" />)
 const MARGIN_ICON = ICON(<path d="M4 4v16M20 4v16M8 12h8M10.5 9.5 8 12l2.5 2.5M13.5 9.5 16 12l-2.5 2.5" />)
+
+/** The system's colour scheme, for a stored Match system (the picker shows which of the three it is read as). */
+const systemDark = (): boolean => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches
 
 function buildVersion(): string {
   return typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : 'dev'
@@ -160,12 +163,12 @@ export function NrSettings(props: NrSettingsProps) {
     </>}
     <Label id="theme">{t('nr.sheet.theme')}</Label>
     <div className="nr-s-themes" role="radiogroup" aria-label={t('nr.sheet.theme')}>
-      {LAB_V2_THEMES.map(({ theme, label }) => {
-        const on = !eink && prefs.theme === theme
+      {NR_THEMES.map(({ theme, name }) => {
+        const on = !eink && nrThemeOf(prefs.theme, systemDark()) === theme
         return <button type="button" key={theme} role="radio" className={`nr-s-theme is-${theme}${on ? ' is-on' : ''}`} data-testid="nr-option" data-option={theme} aria-checked={on}
           onClick={() => { setEinkProfile(false); window.dispatchEvent(new Event('tinct:appearance-reset')); onPrefs({ ...prefs, theme, darkMode: theme === 'dark' }) }}>
           <i><span data-testid="nr-option-face">Aa</span></i>
-          <span data-testid="nr-option-name">{t(theme === 'book' ? 'sheet.themePaper' : `sheet.theme${theme.charAt(0).toUpperCase()}${theme.slice(1)}` as ReaderCopyKey) || label}</span>
+          <span data-testid="nr-option-name">{t(name)}</span>
         </button>
       })}
       {(eink || einkOffered) && <button type="button" role="radio" className={`nr-s-theme is-eink${eink ? ' is-on' : ''}`} data-testid="nr-option" data-option="eink" aria-checked={eink}

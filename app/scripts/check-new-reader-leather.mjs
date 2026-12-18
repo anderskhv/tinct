@@ -150,6 +150,9 @@ async function still(page) {
       for (const pseudo of [null, '::before', '::after']) {
         const style = getComputedStyle(element, pseudo)
         if (pseudo && style.content === 'none') continue
+        // Not drawn, so not asked for: the CSS book's drawings once the plate has taken over (display: none). Their
+        // rules arrive after the first page (realism/paper.lazy.css, 18 Dec 2026), which may be after the plate.
+        if (style.display === 'none' || !element.getClientRects().length) continue
         take(style.backgroundImage); take(style.maskImage || style.webkitMaskImage)
       }
     }
@@ -369,7 +372,8 @@ if (!ONLY || ONLY === 'gates') {
       const expected = theme.name === 'eink'
         ? 0
         : isSpread
-          ? (theme.name === 'dark' ? 1 : 2)
+          // The plate's photographs, and on White and Paper the theme's paper tile laid on the plate (18 Dec 2026).
+          ? (theme.name === 'dark' ? 1 : 3)
           : (GRAINED.has(theme.name) ? 2 : 0)
       const early = timing.textures.filter(entry => timing.settledAt === null || entry.at < timing.settledAt)
       const shiftAfter = timing.shifts.filter(entry => timing.settledAt !== null && entry.at >= timing.settledAt).reduce((s, e) => s + e.value, 0)
@@ -383,8 +387,11 @@ if (!ONLY || ONLY === 'gates') {
   for (const hand of HANDHELD) {
     for (const theme of [THEMES[0], THEMES[1]]) {
       const { context, page } = await open(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true })
-      const textures = await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => /(pages-shade|board-shade|leather-grain|paper-grain)[^/]*\.webp/.test(entry.name)).length)
-      check(`textures ${hand.layout} ${theme.name}: none fetched (the handheld keeps the cloth book)`, textures === 0, `${textures} texture request(s)`)
+      const textures = await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => /(pages-shade|board-shade|leather-grain|paper-grain)[^/]*\.webp/.test(entry.name)).map(entry => entry.name.replace(/^.*\//, '')))
+      // The phone's page is the theme's paper stock (owner feedback 18 Dec 2026): its one tile and nothing else. The
+      // phone held sideways and the tablets keep the cloth book and the plain paper.
+      if (hand.layout === 'phone') check(`textures ${hand.layout} ${theme.name}: the paper tile and nothing else (the handheld keeps the cloth book)`, textures.length === 1 && /^paper-grain/.test(textures[0]), JSON.stringify(textures))
+      else check(`textures ${hand.layout} ${theme.name}: none fetched (the handheld keeps the cloth book)`, textures.length === 0, `${textures.length} texture request(s)`)
       await context.close()
     }
   }

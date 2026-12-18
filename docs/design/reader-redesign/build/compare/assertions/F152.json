@@ -217,7 +217,7 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 49.75,
+    "x": 186.8,
     "y": 632.5
    }
   },
@@ -233,35 +233,7 @@
    "selector": "[data-testid=\"nr-option\"][data-option=\"book\"] [data-testid=\"nr-option-name\"]",
    "text": "Paper",
    "box": {
-    "x": 41,
-    "y": 666
-   }
-  },
-  {
-   "name": "theme \"Light\": its \"Aa\" face [owner ruling 10 Dec 2026]",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"light\"] [data-testid=\"nr-option-face\"]",
-   "text": "Aa",
-   "style": {
-    "font-family~": "EB Garamond"
-   },
-   "box": {
-    "x": 139.75,
-    "y": 632.5
-   }
-  },
-  {
-   "name": "theme \"Light\"",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"light\"]",
-   "attrs": {
-    "aria-checked": "false"
-   }
-  },
-  {
-   "name": "theme \"Light\": name [owner ruling 10 Dec 2026]",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"light\"] [data-testid=\"nr-option-name\"]",
-   "text": "Light",
-   "box": {
-    "x": 135.5,
+    "x": 179.7,
     "y": 666
    }
   },
@@ -273,7 +245,7 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 233.1,
+    "x": 63.5,
     "y": 632.5
    }
   },
@@ -289,7 +261,7 @@
    "selector": "[data-testid=\"nr-option\"][data-option=\"white\"] [data-testid=\"nr-option-name\"]",
    "text": "White",
    "box": {
-    "x": 226.3,
+    "x": 56.7,
     "y": 666
    }
   },
@@ -301,7 +273,7 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 325.6,
+    "x": 310.1,
     "y": 632.5
    }
   },
@@ -317,7 +289,7 @@
    "selector": "[data-testid=\"nr-option\"][data-option=\"dark\"] [data-testid=\"nr-option-name\"]",
    "text": "Dark",
    "box": {
-    "x": 321.5,
+    "x": 306.1,
     "y": 666
    }
   },

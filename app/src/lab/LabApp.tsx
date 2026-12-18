@@ -7159,7 +7159,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useEffect(() => {
     const root = labRootRef.current
     if (!newReader || !root || root.dataset.nrSettled === 'true' || !(readerReady || nrFindingReady || nrLandingLaidOut)) return
-    const settle = () => { root.dataset.nrSettled = 'true'; setNrSettledNow(true) }
+    // With it come the paper stock's rules (newReader/realism/paperStock.ts), which draw nothing before this.
+    const settle = () => { root.dataset.nrSettled = 'true'; setNrSettledNow(true); void import('./newReader/realism/paperStock').catch(() => {}) }
     if (typeof window.requestIdleCallback === 'function') {
       const idle = window.requestIdleCallback(settle, { timeout: 300 })
       return () => window.cancelIdleCallback(idle)
@@ -11245,6 +11246,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             ? <nr.NrPaneBook motion={nrBookMotion} progress={nr.bookStackProgress(bookPageEstimate.page, bookPageEstimate.totalPages)}
               leaf={{ runningHead: nrSpreadLeaves.left.runningHead == null ? null : nrChapterName(nrLoadingChapter?.title || book.chapterTitle), folio: nrSpreadLeaves.left.folio }} />
             : <nr.NrSpreadBook motion={nrBookMotion} left={nrSpreadLeaves.left} right={nrSpreadLeaves.right}
+              // Show-through (newReader/realism/showThrough.ts): the spread's pages as the paginator holds them. Read only.
+              through={nrLayout === 'spread' ? { pages: readingPages, index: readingPageIndex, paragraphs: book.paragraphs, right: openingOnRight, first: nrChapterOneOnRight } : null}
               // Book mode's opening: no read pages at the book's first page (the endpaper and flyleaf are cut to it).
               progress={nrDelight ? 0 : nr.bookStackProgress(bookPageEstimate.page, bookPageEstimate.totalPages)} />)}
           {/* Compare (S7): the two pages' text blocks, named as the book's text for the checks (STATE-PAGE.md § 6): the

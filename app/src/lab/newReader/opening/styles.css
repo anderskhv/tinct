@@ -595,16 +595,12 @@
    once the reader is ready, the band is the book's leather and the sheet the grained paper. Dark and e-ink unchanged. */
 @media (hover: hover) and (pointer: fine) {
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="compare"])[data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-front-sheet::before {
-    background: var(--nr-leather) 0 0 / 280px 280px, linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
+    background: var(--nr-leather, none) 0 0 / 280px 280px, linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
     background-blend-mode: overlay, normal;
   }
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="compare"])[data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-front-sheet::after {
-    background: var(--nr-sheet-spine), var(--nr-paper-grain) 0 0 / 512px 512px, var(--nr-paper-lift);
+    background: var(--nr-sheet-spine), var(--nr-paper-grain, none) 0 0 / 512px 512px, var(--nr-paper-lift);
     background-blend-mode: normal, multiply;
-  }
-  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="compare"])[data-nr-settled="true"][data-theme="white"]:not([data-eink="true"]) .nr-front-sheet::after {
-    background: var(--nr-sheet-spine), linear-gradient(rgba(255,255,255,.8), rgba(255,255,255,.8)), var(--nr-paper-grain) 0 0 / 512px 512px, var(--nr-paper);
-    background-blend-mode: normal, normal, multiply;
   }
 }
 /* The title page fills the sheet the window shows (where the cover lay), its block a little above the middle. */

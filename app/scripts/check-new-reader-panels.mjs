@@ -321,10 +321,10 @@ for (const layout of LAYOUTS.filter(entry => !entry.phone)) {
   await page.keyboard.press('Escape')
   ok(`${label0}: closed again`, await waitPanel(page, false))
   // Closed, and with the t menu (which dims the page), Dark's own --nr-bar is unchanged.
-  ok(`${label0}: the t menu keeps Dark's --nr-bar (#222327), not --nr-bar-docked`, await openPanel(page, 'nr-header-t') && await page.waitForTimeout(500).then(() => true) && await page.evaluate(desk => {
-    // On the margin reader bar and panel are the desk's own colour (owner feedback 18 Dec 2026), Dark's #151618.
+  ok(`${label0}: the t menu keeps Dark's --nr-bar (#232323), not --nr-bar-docked`, await openPanel(page, 'nr-header-t') && await page.waitForTimeout(500).then(() => true) && await page.evaluate(desk => {
+    // On the margin reader bar and panel are the desk's own colour (owner feedback 18 Dec 2026), Dark's #161616.
     const bar = getComputedStyle(document.querySelector('[data-testid="nr-header"]')).backgroundColor
-    return desk ? bar === 'rgb(21, 22, 24)' && getComputedStyle(document.querySelector('[data-testid="nr-panel"]')).backgroundColor === bar : bar === 'rgb(34, 35, 39)'
+    return desk ? bar === 'rgb(22, 22, 22)' && getComputedStyle(document.querySelector('[data-testid="nr-panel"]')).backgroundColor === bar : bar === 'rgb(35, 35, 35)'
   }, deskBar(layout)))
   ok(`${label0}: no page error`, errors.length === 0, errors)
   await context.close()

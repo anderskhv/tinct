@@ -12,7 +12,7 @@
 [data-new-reader="1"] {
 
   /* Colour: surfaces */
-  --nr-paper: #ede8dc;
+  --nr-paper: #ece7d8;
   /* Book: the room around the spread is the theme's light room, the margin reader's, and the chrome over it is dark (owner ruling 11 Dec 2026; it was a dark room) */
   --nr-room-spread: #e4ddcd;
   --nr-lamp: radial-gradient(60% 70% at 18% 30%, rgba(255,220,160,.1), rgba(255,220,160,0) 70%);
@@ -30,7 +30,7 @@
   --nr-label-line: rgba(106,98,86,.14);
 
   /* Colour: text */
-  --nr-ink: #1a1712;
+  --nr-ink: #14110d;  /* the Paper stock's ink is White's (owner feedback 18 Dec 2026: the stock he chose was shown with it; it was #1a1712) */
   --nr-ink-note: #2a251e;
   --nr-meta: #6a6256;
   --nr-hint: #8a8273;
@@ -282,119 +282,147 @@
   --nr-z-keyboard: 40;
 }
 
-/* Light */
+/* Light: read as White (owner feedback 18 Dec 2026: the themes are White, Paper and Dark; a stored Light is shown as White). White is a neutral near-white with a light grey room and no cream (owner, 18 Dec 2026: "white should be more white background but not complete - maybe a grey tone"); every colour White takes from the paper is restated here in neutral greys. */
 [data-new-reader="1"][data-theme="light"] {
-  --nr-paper: #f6f3ec;
-  --nr-room-spread: #d6cfbf;
-  --nr-lamp: radial-gradient(60% 70% at 18% 30%, rgba(255,236,200,.18), rgba(0,0,0,0) 70%);
-  --nr-room-margin: #d6cfbf;  /* (designer default) */
-  --nr-card: #fffdf8;  /* (designer default) */
-  --nr-sheet: #fffdf8;  /* (designer default) */
-  --nr-panel: #fffdf8;  /* (designer default) */
-  /* The top bar and every panel it opens: one tinted surface with a drawn edge (owner ruling 9 Dec 2026, owner round 1; DESIGN-RULES.md 9.2a, 9.2c) */
-  --nr-bar: #e2dccf;
-  --nr-ink: #14110d;
-  --nr-note-mine: #70540c;  /* WCAG AA on this theme's darker margin room (margin-number contrast, 10 Dec 2026) */
-  --nr-note-mine-label: #6e5315;  /* WCAG AA on this theme's darker margin room (read-through 10 Dec 2026, bug 3) */
-  --nr-meta: #635b50;
-  --nr-chrome: #4a443a;
-  --nr-chrome-dim: #a59c88;  /* (designer default) */
-  --nr-chrome-2: #5d564b;
-  --nr-quiet-link-room: #1f4a5c;  /* (designer default) */
-  --nr-quiet-sep-room: #635b50;  /* (designer default) */
-}
-
-/* White */
-[data-new-reader="1"][data-theme="white"] {
-  --nr-paper: #ffffff;
-  --nr-room-spread: #e9e9e6;
+  --nr-paper: #f7f7f5;
+  --nr-room-spread: #e8e8e6;
   --nr-lamp: none;
-  --nr-room-margin: #e9e9e6;  /* (designer default) */
-  --nr-card: #ffffff;  /* (designer default) */
-  --nr-sheet: #ffffff;  /* (designer default) */
-  --nr-panel: #ffffff;  /* (designer default) */
-  /* The top bar and every panel it opens: one tinted surface with a drawn edge (owner ruling 9 Dec 2026, owner round 1; DESIGN-RULES.md 9.2a, 9.2c) */
-  --nr-bar: #f2f2ef;
-  --nr-ink: #1a1a1a;
-  --nr-meta: #5c5c5c;
-  --nr-chrome: #454545;
-  --nr-chrome-dim: #a59c88;  /* (designer default) */
-  --nr-chrome-2: #5c5c5c;
-  --nr-quiet-link-room: #1f4a5c;  /* (designer default) */
-  --nr-quiet-sep-room: #5c5c5c;  /* (designer default) */
+  --nr-room-margin: #e8e8e6;
+  --nr-card: #fdfdfc;
+  --nr-sheet: #fdfdfc;
+  --nr-panel: #fcfcfb;
+  --nr-bar: #f0f0ee;
+  --nr-ink: #14110d;
+  --nr-ink-note: #262624;
+  --nr-meta: #5c5c5a;
+  --nr-hint: #838381;
+  --nr-chrome: #454543;
+  --nr-chrome-dim: #a3a3a0;
+  --nr-chrome-2: #5c5c5a;
+  --nr-chrome-paper: #393937;
+  --nr-chrome-paper-dim: #a3a3a0;
+  --nr-chrome-open: #454543;
+  --nr-placeholder: #949492;
+  --nr-note-margin: #686866;
+  --nr-note-label: #747472;
+  --nr-quiet-link-room: #1f4a5c;
+  --nr-quiet-sep-room: #5c5c5a;
+  --nr-note-mine: #70540c;  /* WCAG AA on the margin room (margin-number contrast, 10 Dec 2026) */
+  --nr-note-mine-label: #6e5315;  /* WCAG AA on the margin room (read-through 10 Dec 2026, bug 3) */
+  --nr-sheet-spine: linear-gradient(90deg, rgba(20,20,20,.12), rgba(30,30,30,.035) 24px, transparent 44px);
+  --nr-audio-trail: #5c5c5a;
+  --nr-field-line: #cdcdca;
+  --nr-grab: #d3d3d0;
+  --nr-track: #d0d0cd;
+  --nr-tooltip-fill: #262624;
 }
 
-/* Dark (charcoal) */
+/* White: the same values as Light above */
+[data-new-reader="1"][data-theme="white"] {
+  --nr-paper: #f7f7f5;
+  --nr-room-spread: #e8e8e6;
+  --nr-lamp: none;
+  --nr-room-margin: #e8e8e6;
+  --nr-card: #fdfdfc;
+  --nr-sheet: #fdfdfc;
+  --nr-panel: #fcfcfb;
+  --nr-bar: #f0f0ee;
+  --nr-ink: #14110d;
+  --nr-ink-note: #262624;
+  --nr-meta: #5c5c5a;
+  --nr-hint: #838381;
+  --nr-chrome: #454543;
+  --nr-chrome-dim: #a3a3a0;
+  --nr-chrome-2: #5c5c5a;
+  --nr-chrome-paper: #393937;
+  --nr-chrome-paper-dim: #a3a3a0;
+  --nr-chrome-open: #454543;
+  --nr-placeholder: #949492;
+  --nr-note-margin: #686866;
+  --nr-note-label: #747472;
+  --nr-quiet-link-room: #1f4a5c;
+  --nr-quiet-sep-room: #5c5c5a;
+  --nr-note-mine: #70540c;  /* WCAG AA on the margin room (margin-number contrast, 10 Dec 2026) */
+  --nr-note-mine-label: #6e5315;  /* WCAG AA on the margin room (read-through 10 Dec 2026, bug 3) */
+  --nr-sheet-spine: linear-gradient(90deg, rgba(20,20,20,.12), rgba(30,30,30,.035) 24px, transparent 44px);
+  --nr-audio-trail: #5c5c5a;
+  --nr-field-line: #cdcdca;
+  --nr-grab: #d3d3d0;
+  --nr-track: #d0d0cd;
+  --nr-tooltip-fill: #262624;
+}
+
+/* Dark (charcoal, greyscale: owner feedback 18 Dec 2026, "dark mode needs to be fully greyscale"; the highlight inks keep their colours) */
 [data-new-reader="1"][data-theme="dark"] {
-  --nr-paper: #1e1f22;
-  --nr-room-spread: radial-gradient(90% 80% at 46% 44%, #1a1b1e, #111214 70%, #0d0e10);
+  --nr-paper: #1f1f1f;
+  --nr-room-spread: radial-gradient(90% 80% at 46% 44%, #1b1b1b, #121212 70%, #0e0e0e);
   --nr-lamp: radial-gradient(60% 70% at 18% 30%, rgba(235,235,235,.02), rgba(0,0,0,0) 70%);
-  --nr-room-margin: #151618;
-  --nr-card: #27282c;  /* (designer default) */
-  --nr-sheet: #27282c;  /* (designer default) */
-  --nr-panel: #26282b;
+  --nr-room-margin: #161616;
+  --nr-card: #282828;  /* (designer default) */
+  --nr-sheet: #282828;  /* (designer default) */
+  --nr-panel: #282828;
   /* The top bar and every panel it opens: one tinted surface with a drawn edge (owner ruling 9 Dec 2026, owner round 1; DESIGN-RULES.md 9.2a, 9.2c) */
-  --nr-bar: #222327;
+  --nr-bar: #232323;
   /* The bar and the docked chat column while chat is docked on the spread: darker than the page, so the page stays the lightest surface (owner ruling, Anders, 11 Dec 2026: "B"; DESIGN-RULES.md 9.2c) */
-  --nr-bar-docked: #131417;
+  --nr-bar-docked: #131313;
   --nr-bar-line: rgba(255,255,255,.10);
   --nr-bar-shadow: 0 14px 32px rgba(0,0,0,.45);
   --nr-panel-line: rgba(255,255,255,.08);
   --nr-row-line: rgba(255,255,255,.08);  /* (designer default) */
   --nr-head-line: rgba(255,255,255,.08);  /* (designer default) */
   --nr-label-line: rgba(255,255,255,.08);  /* (designer default) */
-  --nr-ink: #cfcac0;
-  --nr-ink-note: #cfcac0;  /* (designer default) */
-  --nr-meta: #9c9890;
-  --nr-hint: #8f8b84;  /* (designer default) */
-  --nr-accent: #b3aea4;
-  --nr-chrome: #9c9890;
-  --nr-chrome-dim: #5d5b58;  /* (designer default) */
-  --nr-chrome-2: #8f8b84;
-  --nr-chrome-paper: #9c9890;
-  --nr-chrome-paper-dim: #5d5b58;  /* (designer default) */
-  --nr-chrome-open: #9c9890;
-  --nr-tick: #a19d95;
-  --nr-placeholder: #8f8b84;  /* (designer default) */
-  --nr-note-margin: #9c9890;
-  --nr-note-label: #9c9890;
-  --nr-quiet-link-room: #b3aea4;  /* (designer default) */
-  --nr-quiet-sep-room: #8f8b84;  /* (designer default) */
-  --nr-note-ai: #a4a098;
-  --nr-note-mine: #c2bba9;
-  --nr-note-mine-label: #c2bba9;  /* (designer default) */
-  --nr-note-mine-rule: #8f8778;
-  --nr-note-entry-rule: #8f8778;  /* (designer default) */
-  --nr-note-ai-underline: rgba(156,152,144,.45);
-  --nr-note-mine-underline: rgba(194,187,169,.6);
-  --nr-note-mine-open: rgba(194,187,169,.85);  /* (designer default) */
-  --nr-note-ai-open: #b3aea4;  /* (designer default) */
+  --nr-ink: #cacaca;
+  --nr-ink-note: #cacaca;  /* (designer default) */
+  --nr-meta: #989898;
+  --nr-hint: #8b8b8b;  /* (designer default) */
+  --nr-accent: #aeaeae;
+  --nr-chrome: #989898;
+  --nr-chrome-dim: #5b5b5b;  /* (designer default) */
+  --nr-chrome-2: #8b8b8b;
+  --nr-chrome-paper: #989898;
+  --nr-chrome-paper-dim: #5b5b5b;  /* (designer default) */
+  --nr-chrome-open: #989898;
+  --nr-tick: #9d9d9d;
+  --nr-placeholder: #8b8b8b;  /* (designer default) */
+  --nr-note-margin: #989898;
+  --nr-note-label: #989898;
+  --nr-quiet-link-room: #aeaeae;  /* (designer default) */
+  --nr-quiet-sep-room: #8b8b8b;  /* (designer default) */
+  --nr-note-ai: #a0a0a0;
+  --nr-note-mine: #bbbbbb;
+  --nr-note-mine-label: #bbbbbb;  /* (designer default) */
+  --nr-note-mine-rule: #888888;
+  --nr-note-entry-rule: #888888;  /* (designer default) */
+  --nr-note-ai-underline: rgba(152,152,152,.45);
+  --nr-note-mine-underline: rgba(187,187,187,.6);
+  --nr-note-mine-open: rgba(187,187,187,.85);  /* (designer default) */
+  --nr-note-ai-open: #aeaeae;  /* (designer default) */
   --nr-hl-ochre: rgba(214,170,90,.24);
   --nr-hl-rose: rgba(232,104,150,.30);
   --nr-hl-sage: rgba(112,186,86,.22);
   --nr-hl-sky: rgba(86,156,222,.28);
   --nr-hl-lavender: rgba(150,112,222,.32);
-  --nr-cloth-top: #26282b;
-  --nr-cloth-bottom: #26282b;
+  --nr-cloth-top: #282828;
+  --nr-cloth-bottom: #282828;
   --nr-cloth-sheen: linear-gradient(90deg, rgba(235,235,235,.024), rgba(0,0,0,0) 35%);
-  --nr-cloth-flat: #26282b;
-  --nr-on-cloth: #c9c4ba;
-  --nr-on-cloth-2: rgba(201,196,186,.55);
-  --nr-on-cloth-3: rgba(201,196,186,.18);
+  --nr-cloth-flat: #282828;
+  --nr-on-cloth: #c4c4c4;
+  --nr-on-cloth-2: rgba(196,196,196,.55);
+  --nr-on-cloth-3: rgba(196,196,196,.18);
   --nr-sheet-spine: none;  /* (designer default) */
-  --nr-initial-ground: #2c2d30;
-  --nr-initial-line: #d6d1c7;
-  --nr-audio-trail: #8e8b85;
-  --nr-audio-word: rgba(207,202,192,.14);
-  --nr-audio-word-in-highlight: rgba(207,202,192,.12);
+  --nr-initial-ground: #2d2d2d;
+  --nr-initial-line: #d1d1d1;
+  --nr-audio-trail: #8b8b8b;
+  --nr-audio-word: rgba(202,202,202,.14);
+  --nr-audio-word-in-highlight: rgba(202,202,202,.12);
   --nr-field-line: rgba(255,255,255,.14);  /* (designer default) */
   --nr-field-fill: rgba(255,255,255,.04);  /* (designer default) */
-  --nr-bubble: rgba(207,202,192,.08);  /* (designer default) */
-  --nr-grab: #45474a;  /* (designer default) */
-  --nr-track: #45474a;  /* (designer default) */
-  --nr-pill-on-fill: #cfcac0;  /* (designer default) */
-  --nr-focus-ring: #b3aea4;
-  --nr-focus-ring-on-dark: #b3aea4;
+  --nr-bubble: rgba(202,202,202,.08);  /* (designer default) */
+  --nr-grab: #474747;  /* (designer default) */
+  --nr-track: #474747;  /* (designer default) */
+  --nr-pill-on-fill: #cacaca;  /* (designer default) */
+  --nr-focus-ring: #aeaeae;
+  --nr-focus-ring-on-dark: #aeaeae;
   --nr-scrim-sheet: rgba(0,0,0,.45);  /* (designer default) */
   --nr-scrim-panel: rgba(0,0,0,.3);  /* (designer default) */
   --nr-scrim-menu: rgba(0,0,0,.3);  /* (designer default) */
@@ -404,7 +432,7 @@
   --nr-sh-bar: 0 0 0 1px rgba(255,255,255,.08), 0 10px 26px rgba(0,0,0,.5);  /* (designer default) */
   --nr-sh-menu: 0 0 0 1px rgba(255,255,255,.08), 0 16px 36px rgba(0,0,0,.5);  /* (designer default) */
   --nr-sh-panel: 0 22px 44px rgba(0,0,0,.5);
-  --nr-sh-header-open: 0 1px 0 rgba(255,255,255,.08), 0 10px 24px rgba(30,24,14,.1);
+  --nr-sh-header-open: 0 1px 0 rgba(255,255,255,.08), 0 10px 24px rgba(25,25,25,.1);
   --nr-sh-sheet: 0 -8px 30px rgba(0,0,0,.5);  /* (designer default) */
   --nr-sh-phone-menu: 0 22px 34px rgba(0,0,0,.5);  /* (designer default) */
   --nr-sh-sheet-edge: 0 0 0 1px rgba(255,255,255,.04);  /* (designer default) */

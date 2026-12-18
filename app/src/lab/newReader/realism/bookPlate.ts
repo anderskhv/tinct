@@ -14,6 +14,8 @@
 import pagesShadeUrl from './pages-shade.webp'
 import boardShadeUrl from './board-shade.webp'
 import boardFootUrl from './board-foot.webp'
+// The paper stock's rules are in before the first draw reads them (paperStock below).
+import './paperStock'
 import { layout, PLATE_GEO, plateOverhangs, plateStrips, type LoadedPlate, type PlateGeo, type PlatePageBox } from './plateGeometry'
 
 export { PLATE_GEO, plateOverhangs, plateStrips }
@@ -37,6 +39,10 @@ export interface DrawBookOptions {
   /** How far under the pages the board's foot reaches (CSS px) while the audio or Talk controls lie on it: the board is
    *  drawn deeper by that much (its sides run on down, its own foot and corners move down, plate leather between). */
   foot?: number
+  /** The theme's paper stock (owner feedback 18 Dec 2026): its tile, 512 CSS px wide, multiplied over the lifted paper
+   *  `lift` in place of the flat `paper`, each page's tile laid from that page's own top-left corner as the turning
+   *  leaf's CSS lays it (realism/styles.css). Absent in Dark and until the tile has loaded. */
+  grain?: { tile: CanvasImageSource; lift: string; key?: string } | null
   dpr?: number
 }
 
@@ -190,6 +196,7 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
     shadowReach,
     room,
     foot = 0,
+    grain = null,
     dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
   } = opts
   if (pageBox.w <= 0 || pageBox.h <= 0) return
@@ -269,7 +276,7 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
     shapeOf = img
   }
 
-  const layer = (img: CanvasImageSource, fill: (x: CanvasRenderingContext2D) => string | CanvasGradient, blend: GlobalCompositeOperation) => {
+  const layer = (img: CanvasImageSource, fill: (x: CanvasRenderingContext2D) => string | CanvasGradient, blend: GlobalCompositeOperation, over?: (x: CanvasRenderingContext2D) => void) => {
     shapeFrom(img)
     onFresh(work, x => {
       setHighQualitySmoothing(x)
@@ -279,6 +286,7 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
       x.fillRect(0, 0, W, H)
       x.globalCompositeOperation = blend
       paint(x, img)
+      over?.(x)
       x.globalCompositeOperation = 'destination-in'
       setHighQualitySmoothing(x)
       x.drawImage(shape, 0, 0)
@@ -331,7 +339,52 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
     )
   }
   setHighQualitySmoothing(ctx)
-  ctx.drawImage(layer(pages, () => paper, 'multiply'), 0, 0)
+  // The paper stock: the tile multiplied over the whole paper, a page at a time, from the page's top-left corner.
+  const stock = grain ? (x: CanvasRenderingContext2D) => {
+    const tw = (grain.tile as HTMLImageElement).naturalWidth || (grain.tile as HTMLCanvasElement).width
+    const pattern = tw > 0 ? x.createPattern(grain.tile, 'repeat') : null
+    if (!pattern) return
+    const k = (PAPER_TILE_PX * dpr) / tw
+    const half = X(pageBox.x + pageBox.w / 2)
+    x.globalCompositeOperation = 'multiply'
+    x.fillStyle = pattern
+    for (const [x0, x1, ox] of [[0, half, X(pageBox.x)], [half, W, half]] as const) {
+      pattern.setTransform(new DOMMatrix().translate(ox, X(pageBox.y)).scale(k))
+      x.fillRect(x0, 0, x1 - x0, H)
+    }
+  } : undefined
+  ctx.drawImage(layer(pages, () => (grain ? grain.lift : paper), 'multiply', stock), 0, 0)
+}
+
+/** The paper tile's width on the page, CSS px (realism/styles.css: `512px 512px`). */
+export const PAPER_TILE_PX = 512
+
+const tiles = new Map<string, HTMLImageElement | Promise<unknown> | null>()
+/** The theme's stock as the stylesheet has it (realism/paper.lazy.css --nr-paper-grain, --nr-paper-lift): the tile's
+ *  address is read from the rule, so the plate and the turning leaf lay the same file. None in Dark. */
+function stockOf(root: HTMLElement, dark: boolean): { url: string; lift: string } | null {
+  if (dark) return null
+  const style = getComputedStyle(root)
+  const url = style.getPropertyValue('--nr-paper-grain').match(/url\((['"]?)(.+?)\1\)/)?.[2]
+  const lift = style.getPropertyValue('--nr-paper-lift').trim()
+  return url && lift ? { url, lift } : null
+}
+/** The stock to draw with, once its tile has loaded (null until then, in Dark, and before the stock's rules are in);
+ *  `key` names it in a picture's key. */
+export function paperStock(root: HTMLElement, dark: boolean): { tile: CanvasImageSource; lift: string; key: string } | null {
+  const stock = stockOf(root, dark)
+  const tile = stock ? tiles.get(stock.url) : null
+  return stock && tile instanceof HTMLImageElement ? { tile, lift: stock.lift, key: `|${stock.url}|${stock.lift}` } : null
+}
+/** Loads the theme's tile once; resolves when `paperStock` has it (or it cannot be loaded). */
+export function loadPaperStock(root: HTMLElement, dark: boolean): Promise<unknown> {
+  const url = stockOf(root, dark)?.url
+  if (!url) return Promise.resolve()
+  const got = tiles.get(url)
+  if (got !== undefined) return Promise.resolve(got)
+  const loading = loadImage(url).then(img => { tiles.set(url, img) }, () => { tiles.set(url, null) })
+  tiles.set(url, loading)
+  return loading
 }
 
 /**

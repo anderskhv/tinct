@@ -138,7 +138,10 @@ async function parity() {
         const top = document.getElementById('cover').value.split(',')[0]
         const A = { x: 20.2 + 2 * 116.1, y: 594.9, w: 106.25, h: 159.4 }, R = M.phoneBookRect(A, innerWidth, innerHeight)
         const st = document.createElement('style'); st.textContent = M.PHONE_CSS; document.head.append(st)
-        const v = new M.PhoneView({ A, W: innerWidth, H: innerHeight, leatherBottom: c.bottom, endpaper: M.endpaperURL(R.w, R.h, top), card,
+        // The board's back is the reference's own picture here: the app's marble is paler and printed since 18 Dec 2026
+        // (owner feedback: "Lets go paler, printed"), and this is the motion's parity, not the marble's.
+        const endpaper = getComputedStyle(ref.querySelector('.board .b')).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1] ?? M.endpaperURL(R.w, R.h, top)
+        const v = new M.PhoneView({ A, W: innerWidth, H: innerHeight, leatherBottom: c.bottom, endpaper, card,
           paintCover: (x, w, h, unit) => M.drawCover(x, w, h, { art, colours: { top: c.top, bottom: c.bottom }, leather, unit }),
           shelf: (filter, opacity) => { lib.style.filter = filter; lib.style.opacity = String(opacity) },
           patch: shown => { v.inner.querySelector('.patch').style.display = shown ? '' : 'none' } })

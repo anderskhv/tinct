@@ -1,0 +1,174 @@
+/* The paper stock and the turning leaf's fold: rules that draw nothing before the first page has settled, so they load
+   after it with realism/paperStock.ts (S1 V2: the first page carries none of this). Every rule is scoped to
+   [data-new-reader="1"] and to .lab[data-nr-settled="true"]. The eager sheet (styles.css) holds the fallbacks: the lift
+   is the paper, and no tile. */
+
+/* The book's drawings that wait for the settled reader (they were in styles.css; 18 Dec 2026, moved here to keep the
+   first page's CSS within its budget): the board's cloth photo, the leaves at the fore-edges and the tail, the tail's
+   taper. Until this sheet is in, the stacks, the tail and the board show their plain gradients, as before settle. */
+/* The cloth photo is fetched once the reader is ready (on the desktop the leather replaces it: "The leather book"). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) {
+  --nr-board-photo: url('./board-cloth.webp');
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:not([data-theme="dark"]) {
+  --nr-leaves-read: url('./leaves-read.svg');
+  --nr-leaves-to-come: url('./leaves-to-come.svg');
+  --nr-leaves-tail: url('./leaves-tail.svg');
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"][data-theme="dark"] {
+  --nr-leaves-read: url('./leaves-read-dark.svg');
+  --nr-leaves-to-come: url('./leaves-to-come-dark.svg');
+  --nr-leaves-tail: url('./leaves-tail-dark.svg');
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:not([data-eink="true"]) .nr-book::before {
+  -webkit-mask: url('./tail-taper.svg') 0 0 / 100% 100% no-repeat;
+  mask: url('./tail-taper.svg') 0 0 / 100% 100% no-repeat;
+}
+
+/* The paper stock (owner feedback 18 Dec 2026: "On White we go A, on 'Paper' we go B warm"). Each theme's tile is
+   multiplied over its lifted paper, so the textured page's mean is the theme's --nr-paper and a page drawn before the
+   tile arrives (flat --nr-paper) does not change tone when it does: White #fdfdfb × paper-grain-white.webp (a fine
+   neutral tooth, mean .982, a little over the paper to answer the photographed page's own shade) = 248, 248, 246; Paper #f5f0e3 × paper-grain-warm.webp (a stronger warm grain with soft
+   mottling, mean .965, .965, .957) = 236, 231, 216. The texture lies under the type: the text layer is untouched.
+   Dark and e-ink have no texture. The tiles (scripts/make-paper-tiles.mjs) are separate files, requested once the
+   reader is ready and only where a rule draws them: the phone's page, the margin reader's and Scroll's sheets, the
+   turning leaf. The desktop spread's own paper is the plate's (realism/bookPlate.ts), which lays the same tile. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) {
+  --nr-paper-lift: #f5f0e3;
+  --nr-paper-grain: url('./paper-grain-warm.webp');
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:is([data-theme="light"], [data-theme="white"]):not([data-eink="true"]) {
+  --nr-paper-lift: #fdfdfb;
+  --nr-paper-grain: url('./paper-grain-white.webp');
+}
+/* The phone's page: the same stock on the room behind the text and on the title page. NrPageSlide lays --nr-phone-paper
+   on its sliding copies, at the room's own origin. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-room {
+  --nr-phone-paper: var(--nr-paper-grain) 0 0 / 512px 512px, var(--nr-paper-lift);
+  background: var(--nr-phone-paper);
+  background-blend-mode: multiply;
+}
+/* The title page's stock is laid by a pseudo-element under its content (the page is a stacking context of its own), so
+   the page's own computed style is the same before and after settle (check-new-reader-lazy-css.mjs). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-front.is-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--nr-paper-grain) 0 0 / 512px 512px, var(--nr-paper-lift);
+  background-blend-mode: multiply;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Desktop spread/Compare use the photographic book-plate canvas instead of board-cloth.webp. */
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-theme="dark"]):not([data-eink="true"]) {
+    --nr-board-photo: none;
+  }
+  /* Margin reader sheets keep the leather grain tile after settle (White and Paper). */
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"][data-nr-layout="margin"]:not([data-theme="dark"]):not([data-eink="true"]) {
+    --nr-leather: url('./leather-grain.webp');
+  }
+
+  /* The turning leaf on spread/Compare is the theme's stock, as the plate lays it (the tile is fetched for the plate). */
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-theme="dark"]):not([data-eink="true"]) .nr-leaf .nr-page {
+    background: var(--nr-paper-grain) 0 0 / 512px 512px, var(--nr-paper-lift);
+    background-blend-mode: multiply;
+  }
+
+  /* The turning leaf's fold is the plate's own (owner feedback 18 Dec 2026: "on page turns, we go from a little shade in
+     middle to more (right before turn) - and the turning page has a little white edge in front of it"). A leaf's copy of
+     a page carried the CSS book's fold (a 30 to 42 % crease, a wide shade and a lifted band beside it), which the plate
+     hides on the page itself: the gutter jumped darker at the first frame of a turn, with a light strip beside the
+     crease. The copies now carry the photographed gutter's shade, measured from pages-shade.webp (the mean of rows 300
+     to 1000, each column's darkening as black at that alpha; the two columns at the spine set against the drawn plate), in a box as wide as the plate's unstretched gutter column
+     (180 of the photograph's 1338 px of page height), so a page and its copy have the same fold at the turn's first and
+     last frame, in every theme with a turn. */
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .nr-leaf .nr-page:is(.is-left, .is-right) .nr-page-shade {
+    background: none;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .nr-leaf .nr-page .nr-page-shade::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    height: 100%;
+    aspect-ratio: 180 / 1338;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .nr-leaf .nr-page.is-left .nr-page-shade::before {
+    right: 0;
+    background: linear-gradient(to left, rgba(0,0,0,.13) 0, rgba(0,0,0,.085) 1%, rgba(0,0,0,.068) 2.2%, rgba(0,0,0,.058) 4.4%, rgba(0,0,0,.055) 6.7%, rgba(0,0,0,.055) 15.6%, rgba(0,0,0,.05) 22.2%, rgba(0,0,0,.037) 33.3%, rgba(0,0,0,.022) 44.4%, rgba(0,0,0,.009) 55.6%, rgba(0,0,0,.002) 66.7%, rgba(0,0,0,0) 72%);
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .nr-leaf .nr-page.is-right .nr-page-shade::before {
+    left: 0;
+    background: linear-gradient(to right, rgba(0,0,0,.42) 0, rgba(0,0,0,.17) 1%, rgba(0,0,0,.084) 2.2%, rgba(0,0,0,.057) 3.3%, rgba(0,0,0,.043) 4.4%, rgba(0,0,0,.034) 6.7%, rgba(0,0,0,.025) 8.9%, rgba(0,0,0,.018) 11.1%, rgba(0,0,0,.015) 16.7%, rgba(0,0,0,.011) 33.3%, rgba(0,0,0,.003) 55.6%, rgba(0,0,0,0) 66.7%);
+  }
+
+  /* Page-turn buttons (owner ruling, Anders, 15 Dec 2026): translucent dark grey tabs sitting flush with the
+     outer leather edge (extending inward across the leather rim onto the page stack), both at rest and when chat
+     is docked — never inside the chat panel. Dark (boardless) sits flush with the outer page edge. */
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn {
+    position: fixed;
+    top: calc(var(--nr-book-y, 89px) + var(--nr-book-h, 755px) / 2);
+    transform: translateY(-50%);
+    width: 24px;
+    height: 48px;
+    border-radius: 0;
+    background: none;
+    color: rgba(255,255,255,.94);
+    outline: none;
+    z-index: 10;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(28,26,24,.82);
+    box-shadow: 0 1px 3px rgba(0,0,0,.25);
+    transition: background-color 140ms ease;
+  }
+  /* Each shown only while the pointer is in its own zone at the book's edge (owner feedback 18 Dec 2026; turnTabs.ts):
+     fade in 150 ms on enter, out 150 ms on leave; a key that turns the page hides them until the pointer moves; never
+     on touch. Keyboard focus on one shows it with the focus ring. */
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn {
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-tabs="prev"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev,
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-tabs="next"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-next,
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn:focus-visible { opacity: var(--nr-tab-opacity, 1); }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev {
+    left: max(0px, calc(var(--nr-book-x, 64px) - var(--nr-plate-left-overhang, 17px)));
+    right: auto;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-next {
+    left: auto;
+    right: max(0px, calc(var(--nr-book-x, 64px) - var(--nr-plate-right-overhang, 17px)));
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev {
+    left: var(--nr-book-x, 64px);
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-next {
+    right: var(--nr-book-x, 64px);
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-prev::before { border-radius: 0 6px 6px 0; }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-next::before { border-radius: 6px 0 0 6px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn svg {
+    position: relative;
+    width: 15px;
+    height: 15px;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn svg path { stroke-width: 1.65; }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn:hover::before { background: rgba(20,18,16,.96); }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn:focus-visible::before {
+    background: rgba(20,18,16,.96);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.9);
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-eink="true"]) .lab-page-turn .lab-page-turn-btn:is(:disabled, [aria-disabled="true"]) {
+    /* A tab with nowhere to turn is dimmer when shown, and like the other is not shown outside its zone (owner
+       feedback 18 Dec 2026: it stood at .35 wherever the pointer was). */
+    --nr-tab-opacity: .35;
+    pointer-events: none;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-turn .lab-page-turn-btn::before { transition: none; }
+}

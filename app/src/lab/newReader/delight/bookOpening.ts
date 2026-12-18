@@ -16,8 +16,8 @@
  * the reader's first load (S1 V2).
  */
 import { drawCover, type Leather } from './cover'
-import { canvasURL, edgeCut, leftHalfURL, pageShape, type PageShape, type PlateSource } from './edges'
-import { LeafView, imageFace, onPaper } from './leafView'
+import { canvasURL, edgeCut, leftHalfURL, pageShape, pastedownBox, type PageShape, type PlateSource } from './edges'
+import { LeafView, imageFace } from './leafView'
 import { OPEN_DUR, openFrame, rigidPhi, type BookGeom } from './motion'
 import type { Animation } from './clock'
 
@@ -92,17 +92,21 @@ export async function mountBookOpening(o: BookOpeningOptions): Promise<BookOpeni
   const ret = o.variant === 'return'
   const cut = edgeCut(G, plate)
   const [left, right] = await Promise.all([pageShape(G, plate, 'l', cut), pageShape(G, plate, 'r', cut)])
-  const [inside, front] = await Promise.all([leftHalfURL(G, plate, lw, lh, ret ? null : { left, top: o.cover.colours.top }), coverURL(lw, lh, o.cover)])
+  const [inside, front] = await Promise.all([leftHalfURL(G, plate, lw, lh, ret ? null : { cut, top: o.cover.colours.top, dim: document.documentElement.dataset.theme === 'dark' ? .5 : 0 }), coverURL(lw, lh, o.cover)])
   const fx = el('div', 'nr-delight-fx', `position:fixed;left:${G.L}px;top:${G.T}px;width:${G.W}px;height:${G.H}px;z-index:40;pointer-events:none;--h:${G.H}px`)
   o.parent.append(fx)
   const board = new LeafView({ G, w: lw, h: lh, top: -G.ov.t, n: 24, castShadow: false, front: imageFace(front, lw, lh), back: imageFace(inside, lw, lh), parent: fx })
   board.root.classList.add('board')
   const paste = imageFace(inside, lw, lh); paste.classList.add('pastedown'); paste.style.cssText += `;left:${G.mid - lw}px;top:${-G.ov.t}px`
   fx.prepend(paste)
-  // At rest the pastedown lies over the plate's own left half: only its endpaper is shown, cut to the page's paper, so
-  // the board's rim, its rounded corners and the shadow on the desk are the plate's, drawn once (Anders, 17 Dec 2026:
-  // the leather's corner by the marble looked off).
-  if (!ret) onPaper(paste, left, lw - G.mid + left.cut, G.ov.t)
+  // At rest the pastedown lies over the plate's own left half: only the inside of the board is shown (the turn-in and
+  // the sheet pasted on it, a plain rectangle), so the board's rim, its rounded corners and the shadow on the desk are
+  // the plate's, drawn once (Anders, 17 Dec 2026: the leather's corner by the marble looked off; 18 Dec 2026: the
+  // endpaper is the board's flat inside, not a page).
+  if (!ret) {
+    const B = pastedownBox(G, cut), x = lw - G.mid, y = G.ov.t
+    paste.style.clipPath = `inset(${y + B.y0}px ${lw - (x + B.x1)}px ${lh - (y + B.y1)}px ${x + B.x0}px)`
+  }
   // the flyleaf's back is a clean page, so page 1 opens on the right (Anders, 16 Dec)
   const fly = new LeafView({ G, w: right.w, h: right.h, top: 0, front: shapeFace(G, right, o.titlePage(), 'r'), back: shapeFace(G, left, null, 'l'), parent: fx, flat: true, paper: { l: left, r: right } })
   if (ret && o.leftPage) {

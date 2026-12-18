@@ -612,6 +612,13 @@ jobs:
       - name: The desktop book (leaf height, placement, plate hand-over and redraws; owner 16 Dec 2026)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
         run: node scripts/check-new-reader-desktop-book.mjs --base http://127.0.0.1:3210/reader
+      # Owner feedback 18 Dec 2026: three themes (White, Paper, Dark) with every stored theme read as one of them and none
+      # rewritten; the paper stock under the type on the spread, the phone and in Scroll, with the ink's contrast on it;
+      # show-through on the two-page spread only; the pastedown flat inside the board; the fold unchanged at a turn's
+      # first frame.
+      - name: The paper (themes, stock, show-through, pastedown, the turn's fold; owner 18 Dec 2026)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        run: node scripts/check-new-reader-paper.mjs --base http://127.0.0.1:3210
       # Owner, Anders, 16 Dec 2026 (Philippians 1:27, a last line cut at the page's foot): on the spread, every word of
       # every page of a sample of chapters lies inside its page's text area (two windows, default and odd Aa settings).
       - name: No line cut at the foot of a page (owner 16 Dec 2026)

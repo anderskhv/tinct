@@ -38,8 +38,9 @@
  *       head outside the turning leaf's own columns; and the leaf carries its page's text from the first frame
  *   T2  the flyleaf's turn from the title page, frame by frame on a held clock, in Chromium and WebKit (Anders, 17 Dec
  *       2026: "weird artefacts above the page and towards the end a weird shape appearing"): the same in every frame;
- *       and at rest on the endpaper the book off the paper is the plate's own, pixel for pixel (the marble inside the
- *       paper, the board's rounded corners and its shadow drawn once)
+ *       and at rest on the endpaper the book off the paper and the pastedown is the plate's own, pixel for pixel (the
+ *       pastedown a plain rectangle inside the board's rim since 18 Dec 2026; the board's rounded corners and its shadow
+ *       drawn once)
  *
  *   node scripts/check-new-reader-desktop-book.mjs [--base http://127.0.0.1:3210/reader]
  * L1 and P1 serve the built dist themselves; the chat cases (P1 docked, H1, S1) use the state page (scripts/reader-states/
@@ -404,7 +405,9 @@ function pixelTools() {
       for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) if (tight[y * W + x]) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) paper[(y + dy) * W + x + dx] = 1
       near = (x, y) => x > geo.left - 40 && x < geo.right + 40 && y > geo.top - 40 && y < geo.bottom + 14
       let apart = 0, papers = 0
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = y * W + x; if (paper[p]) papers++; else if (near(x, y) && differs(A, B, 4 * p)) apart++ }
+      // `geo.inside`: a box that is the picture's own at rest and not the paper's (the pastedown inside the board, T2).
+      const k = geo.inside, inside = (x, y) => !!k && x >= k.x0 - 1 && x <= k.x1 + 1 && y >= k.y0 - 1 && y <= k.y1 + 1
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = y * W + x; if (paper[p]) papers++; else if (near(x, y) && !inside(x, y) && differs(A, B, 4 * p)) apart++ }
       return { apart, paper: papers, ink: ink(A) }
     },
     /**
@@ -540,6 +543,12 @@ for (const [name, engine] of [['Chromium', null], ['WebKit', webkit]]) {
       await page.waitForTimeout(4500) // the board's opening plays out
       await page.mouse.move(700, 20)
       const before = await still(page), geo = await bookBox(page)
+      // The pastedown inside the board (18 Dec 2026): a plain rectangle from the board's rim to the spine, its own cut.
+      geo.inside = await page.evaluate(() => {
+        const paste = document.querySelector('.nr-delight-fx .pastedown'), b = paste?.getBoundingClientRect()
+        const cut = (paste ? getComputedStyle(paste).clipPath.match(/inset\(([^)]+)\)/)?.[1] ?? '' : '').split(/\s+/).map(parseFloat)
+        return b && cut.length === 4 ? { x0: b.left + cut[3], y0: b.top + cut[0], x1: b.right - cut[1], y1: b.bottom - cut[2] } : null
+      })
       const t0 = await page.evaluate(() => window.__clock.hold())
       await page.keyboard.press('ArrowRight')
       // The turn's first frame stands still while it is painted, then its clock starts, at the held time: the leaf
@@ -561,7 +570,7 @@ for (const [name, engine] of [['Chromium', null], ['WebKit', webkit]]) {
       const stage = await page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrFly ?? null)
       const { rest, rows } = await judged(`T2 ${name} the flyleaf's turn`, before, after, geo, shots, STEPS)
       ok(`T2 ${name}: the flyleaf stands in every frame of its turn, which ends on the first spread`, rows.every(r => r.strips > 0) && stage === 'first', { withLeaf: rows.filter(r => r.strips).length, stage })
-      ok(`T2 ${name}: at rest on the endpaper the book off the paper is the plate's own, pixel for pixel (the marble inside the paper, the rounded corners and the shadow drawn once)`, rest.apart === 0, { apart: rest.apart })
+      ok(`T2 ${name}: at rest on the endpaper the book off the paper and the pastedown is the plate's own, pixel for pixel (the pastedown a plain rectangle inside the board's rim, the rounded corners and the shadow drawn once)`, !!geo.inside && rest.apart === 0, { apart: rest.apart, pastedown: geo.inside })
     }
     ok(`T2 ${name}: no page error`, errors.length === 0, errors)
     await context.close()
