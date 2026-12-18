@@ -149,6 +149,8 @@ export interface NrPassageCardProps {
   kept?: boolean
   /** S7b's page layout (`one` | `tall` | `flat`), when not the spread: the tablet held upright measures its own widths. */
   pane?: string | null
+  /** The card is shown, its wait over (NrAiCard). */
+  onShown?: () => void
 }
 
 /** Widths on a page, from the frames (measurements.md § 2; F088 400, F091 420, F094 440, F095 460, F102 420, F103 440).
@@ -167,29 +169,43 @@ export function nrPassageCardWidth(kind: NrPassageKind, answered: boolean, pane?
 
 const LABEL = { explain: 'bar.explain', simplify: 'bar.simplify', evaluate: 'nr.more.factcheck' as ReaderCopyKey, counterpoint: 'more.counterpoint', define: 'more.define', ask: 'bar.ask', primer: 'card.primer', summary: 'card.summary' } as const
 
-export function NrPassageCard({ kind, placement, anchor, passage, request, onReady, word, dictionary, turns = [], pending = false, waitLine, field, failure, after, under, onClose, account, turnFailure, kept = false, pane = null }: NrPassageCardProps) {
+export function NrPassageCard({ kind, placement, anchor, passage, request, onReady, word, dictionary, turns = [], pending = false, waitLine, field, failure, after, under, onClose, account, turnFailure, kept = false, pane = null, onShown }: NrPassageCardProps) {
   const t = useReaderText()
   const stream = useNrStream(kind === 'ask' ? null : request ?? null, onReady)
-  const shownTurns = turns.filter(turn => turn.content.trim())
+  // On the phone and on a page an answer is added whole (owner ruling, Anders, 18 Dec 2026): no dots, no words
+  // arriving in the card. The margin reader (Scroll) shows its wait and its stream as before.
+  const quiet = placement !== 'column'
+  const allTurns = turns.filter(turn => turn.content.trim())
+  const arriving = quiet && pending && allTurns[allTurns.length - 1]?.role === 'assistant'
+  const shownTurns = arriving ? allTurns.slice(0, -1) : allTurns
   const lastIsQuestion = shownTurns[shownTurns.length - 1]?.role === 'user'
   const asked = kind === 'ask' && shownTurns.length > 0
+  // An Ask card's first question on its way: the card stays exactly as it stood (the quoted passage and the field,
+  // which shows the question sent); the question and its answer are drawn together once the answer is whole.
+  const firstOnWay = quiet && kind === 'ask' && pending && !shownTurns.some(turn => turn.role === 'assistant')
+  const answered = asked && !firstOnWay
   // Explain has no ⁂ (rule 11.7); Ask gains it with its question (F102 against F103); define, like Explain, has none (owner, 16 Dec 2026).
-  const mark = kind !== 'explain' && kind !== 'define' && (kind !== 'ask' || asked)
+  const mark = kind !== 'explain' && kind !== 'define' && (kind !== 'ask' || answered)
+  // Try again in a card that stands: its notice stays, the wait shows on "Try again", until the answer is whole.
+  const failed = useRef<unknown>(null)
+  if (stream.state === 'error') failed.current = stream.error
+  else if (stream.state === 'ready') failed.current = null
+  const failureOf = (error: unknown, retry: () => void) => failure ? failure(error, retry)
+    : <NrCardFailure notice={nrAiNotice({ error, surface: 'card', action: (kind === 'simplify' ? 'explain' : kind) as NrAiAction, online: nrReadOnline() })} onRetry={retry} />
   const body = (() => {
     if (kind === 'ask') {
-      if (!asked) return null
+      if (!answered) return null
       return <>
         {shownTurns.map((turn, i) => turn.role === 'user'
           ? <p key={turn.id} className="nr-card-question" data-testid="nr-card-question">{turn.content}</p>
           : <NrAnswer key={turn.id} text={turn.content} streaming={pending && i === shownTurns.length - 1} />)}
-        {pending && lastIsQuestion && <NrWait line={waitLine} />}
+        {pending && lastIsQuestion && !quiet && <NrWait line={waitLine} />}
         {!pending && lastIsQuestion && turnFailure}
       </>
     }
-    if (stream.state === 'loading') return <NrWait line={waitLine} />
+    if (stream.state === 'loading' || (quiet && stream.state === 'streaming')) return quiet && failed.current != null ? failureOf(failed.current, () => {}) : <NrWait line={waitLine} />
     // Part c's quiet line where the answer would be (R-182–R-184, N-36, N-37); offline it offers no retry.
-    if (stream.state === 'error') return failure ? failure(stream.error, stream.retry)
-      : <NrCardFailure notice={nrAiNotice({ error: stream.error, surface: 'card', action: (kind === 'simplify' ? 'explain' : kind) as NrAiAction, online: nrReadOnline() })} onRetry={stream.retry} />
+    if (stream.state === 'error') return failureOf(stream.error, stream.retry)
     if (kind === 'define') return <NrDefineBody word={word ?? passage} lookup={stream.answer} dictionary={dictionary ?? undefined} />
     return <NrAnswer text={stream.answer} streaming={stream.state === 'streaming'} />
   })()
@@ -198,19 +214,19 @@ export function NrPassageCard({ kind, placement, anchor, passage, request, onRea
     {shownTurns.map((turn, i) => turn.role === 'user'
       ? <p key={turn.id} className="nr-card-question" data-testid="nr-card-question">{turn.content}</p>
       : <NrAnswer key={turn.id} text={turn.content} streaming={pending && i === shownTurns.length - 1} />)}
-    {pending && lastIsQuestion && <NrWait />}
+    {pending && lastIsQuestion && !quiet && <NrWait />}
     {!pending && lastIsQuestion && turnFailure}
   </div> : null
   // Evaluate and Counterpoint look things up: while they do, the card is the wait alone, no field (F094).
-  const lookingUp = (kind === 'evaluate' || kind === 'counterpoint') && stream.state === 'loading'
+  const lookingUp = !quiet && (kind === 'evaluate' || kind === 'counterpoint') && stream.state === 'loading'
   // Offline, a card that has no answer is its quiet line alone: a follow-up could not be sent either (F268 against F252).
   const offlineFailed = kind !== 'ask' && stream.state === 'error' && !nrReadOnline()
   // On the phone and in the notes column a question on its way is the card alone, no field, until the answer comes
   // (F110, F109 against F108 on the spread).
   return <NrAiCard kind={kind} placement={placement} label={t(LABEL[kind])} mark={mark}
-    anchor={anchor} asked={shownTurns.filter(turn => turn.role === 'user').length} askFirst={kind === 'ask' && !asked} width={nrPassageCardWidth(kind, kind === 'ask' ? asked || kept : true, pane)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} waiting={kind !== 'ask' && (stream.state === 'loading' || stream.state === 'streaming' || (kind === 'define' && dictionary === null && stream.state === 'ready' && !nrDefineSenses(stream.answer, undefined).here))} account={account}
-    lead={kind === 'ask' && !asked && passage ? <p className="nr-card-quote" data-testid="nr-card-quote" data-compare="flow">“{passage}”</p> : null}
-    field={lookingUp || offlineFailed || ((placement === 'sheet' || placement === 'column') && pending) ? null : field} after={after}>
+    anchor={anchor} asked={firstOnWay ? 0 : shownTurns.filter(turn => turn.role === 'user').length} askFirst={kind === 'ask' && !answered} width={nrPassageCardWidth(kind, kind === 'ask' ? answered || kept : true, pane)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} waiting={firstOnWay || (kind !== 'ask' && (stream.state === 'loading' || stream.state === 'streaming' || (kind === 'define' && dictionary === null && stream.state === 'ready' && !nrDefineSenses(stream.answer, undefined).here)))} account={account} onShown={onShown}
+    lead={kind === 'ask' && !answered && passage ? <p className="nr-card-quote" data-testid="nr-card-quote" data-compare="flow">“{passage}”</p> : null}
+    field={lookingUp || offlineFailed || (placement === 'column' && pending) ? null : field} after={after}>
     {body}
     {under}
     {/* Follow-ups above the field, so the field stands under the latest answer (owner ruling 11 Dec 2026). */}

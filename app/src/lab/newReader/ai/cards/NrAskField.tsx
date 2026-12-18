@@ -13,11 +13,12 @@
  * words in the field, send ends it and sends them as soon as they are in. The words show in the field as the dictation
  * gives them (the browser's own recognition gives them while the reader speaks).
  */
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef } from 'react'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../../i18n/readerCopy'
 import { FREE_MODE } from '../../../freeMode/freeModeContext'
 import type { NrAskFieldProps } from '../seam'
+import { NrCardQuiet } from './nrWaitMark'
 
 export function NrMicIcon() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5" /></svg>
@@ -47,6 +48,11 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
   const t = useReaderText()
   const field = useRef<HTMLTextAreaElement>(null)
   const recordingNow = !FREE_MODE && !!onMic && micOn
+  // In a card that stands on the phone or a page, a question on its way shows on the send control: a line drawing
+  // under the arrow (owner ruling, Anders, 18 Dec 2026). The card does not change until the answer is whole.
+  const card = useContext(NrCardQuiet)
+  const onWay = !!card && disabled
+  useLayoutEffect(() => { if (onWay) card?.hold() }, [onWay, card])
   const shownPlaceholder = recordingNow ? t('nr.dict.listening') : placeholder ?? t('card.followPlaceholder')
   // The field grows with what is typed, from one line; the frame's single line is its resting height (CSS min-height).
   useLayoutEffect(() => {
@@ -111,8 +117,8 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
         aria-label={t('card.talkAbout')} disabled={!talk}
         onPointerDown={event => event.preventDefault()} onClick={talk}><NrTalkIcon /></button>}
       <button type="button" className="nr-ask-button" data-testid="nr-card-input-button" data-button="send"
-        aria-label={t('card.send')} aria-disabled={!value.trim() || disabled}
-        onPointerDown={event => event.preventDefault()} onClick={send}><NrSendIcon /></button>
+        aria-label={t('card.send')} aria-disabled={!value.trim() || disabled} aria-busy={onWay || undefined}
+        onPointerDown={event => event.preventDefault()} onClick={send}><NrSendIcon />{onWay && <i className="nr-wait-u is-own" data-testid="nr-wait-u" aria-hidden="true" />}</button>
     </span>}
   </div>
 }

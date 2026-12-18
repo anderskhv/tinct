@@ -21,7 +21,7 @@
  *
  * The card on a page belongs to its line: when the line leaves the screen (a page turn, M-14) the card closes.
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { NrPanelFrame } from '../../panels/NrPanelFrame'
 import { consumeDismissGesture } from '../../../../utils/consumeDismissGesture'
@@ -36,6 +36,7 @@ import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { NrCardKind, NrCardPlacement } from '../seam'
 import { NR_ARROW_AHEAD, NR_CARD_GAP, nrNumberPlace, nrPagePlace, type NrRect } from './placement'
 import { nrCaretToEnd } from './NrAskField'
+import { NrCardQuiet, nrWaitBegin, nrWaitControl } from './nrWaitMark'
 
 /** The room a card on a page is given when it opens, before its answer is in: the side it opens on must hold an answer. */
 const PAGE_ROOM = 220
@@ -110,7 +111,16 @@ export interface NrAiCardProps {
   /** The answer is not complete: the card is a slim loading bar where it will stand and shows its answer, whole, once it is in
    *  (Anders, 17 Dec 2026: no words appearing one by one, no jump-in). */
   waiting?: boolean
+  /** The card's content is not complete but must stay mounted to load (catch me up's timeline, the quiz's questions).
+   *  On the phone and on a page the card is held back like a `waiting` one; the margin reader shows it as it fills. */
+  hold?: boolean
+  /** The card is shown (its wait is over): the selection's bar, kept through the wait, can go. */
+  onShown?: () => void
 }
+
+/** The phone sheet's one rise (the approved mock, 18 Dec 2026). */
+const RISE = '320ms cubic-bezier(.2, .8, .2, 1)'
+const stillMotion = () => typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-eink') === 'true')
 
 type Place = { left: number; top: number; width?: number; side?: 'below' | 'above'; arrow?: number; max?: number; scroll?: boolean }
 
@@ -149,7 +159,7 @@ function lineBoxes(element: Element): { first: NrRect; last: NrRect } | null {
   return { first: row(top, 'top'), last: row(bottom, 'bottom') }
 }
 
-export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, busy = false, account = null, askFirst = false, asked = 0, waiting = false }: NrAiCardProps) {
+export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, busy = false, account = null, askFirst = false, asked = 0, waiting = false, hold = false, onShown }: NrAiCardProps) {
   const allowance = useNrAllowance({ signedIn: !!account?.signedIn, getToken: account?.getToken })
   const [folded, setFolded] = useState(false)
   const t = useReaderText()
@@ -162,6 +172,42 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   const [scrollHost] = useState<HTMLElement | null>(() => anchor?.columnFoot ? null : columnHost?.querySelector<HTMLElement>('.continuous-reader') ?? null)
   const close = useRef(onClose)
   close.current = onClose
+  // Wait, then rise (owner ruling, Anders, 18 Dec 2026: "not a fan of the load icon at the bottom of cards and then the
+  // cards springing up"): on the phone and on a page no card stands until its answer is whole. Until then this is an
+  // unseen holder, not a card (no role, no name, nothing drawn): the wait shows on what the reader pressed
+  // (nrWaitMark.ts). Once shown, the card is never held back again. The margin reader (Scroll) keeps its loading bar.
+  const quiet = placement !== 'column'
+  const risen = useRef(false)
+  const held = quiet && (waiting || hold) && !risen.current
+  if (!held) risen.current = true
+  const shownRef = useRef(onShown)
+  shownRef.current = onShown
+  const waitText = useRef({ preparing: t('nr.ai.preparing'), ready: t('nr.ai.ready') })
+  waitText.current = { preparing: t('nr.ai.preparing'), ready: t('nr.ai.ready') }
+  const anchorRef = useRef(anchor)
+  anchorRef.current = anchor
+  // The wait's marks, while the answer is on its way: before the card stands, and in a card that already stands when
+  // its own answer is asked for (an Ask card's first question, Try again), which then stays as it is.
+  const marking = held || (quiet && waiting)
+  const markingRef = useRef(marking)
+  markingRef.current = marking
+  useLayoutEffect(() => {
+    if (!marking) return
+    const standing = risen.current
+    // What was pressed is read now; its marks come a moment later, so an answer that is already there shows none.
+    const control = nrWaitControl(kind, () => anchorRef.current?.element() ?? null, standing)
+    let end: ((outcome: 'ready' | 'off') => void) | null = null
+    const timer = window.setTimeout(() => {
+      end = nrWaitBegin({
+        control, ...waitText.current,
+        // Pressed again before the card stands, the answer is called off; a standing card is closed as ever.
+        onAgain: standing ? null : () => close.current(),
+        // A word pressed in the text (Define): the line stands under the word itself.
+        line: kind === 'define' && !standing ? () => { const lines = anchorRef.current?.lines?.(); return lines && Math.abs(lines.first.top - lines.last.top) < 4 ? { left: lines.first.left, right: lines.last.right, top: lines.first.top, bottom: lines.last.bottom } : null } : undefined,
+      })
+    }, 90)
+    return () => { window.clearTimeout(timer); end?.(markingRef.current ? 'off' : 'ready') }
+  }, [marking, kind])
   // A card on a page keeps the side it first opened on; a card in the notes column keeps its place in the text.
   const opened = useRef<{ side?: 'below' | 'above'; anchorTop?: number; anchorBottom?: number } | null>(null)
   const placeRef = useRef<Place | null>(null)
@@ -262,11 +308,65 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   // The page under a card on it or a panel card fades (M-15): a flag on the root, not a :has() over the whole reader,
   // which the browser would re-test on every change to the book's pages (S2 review).
   useLayoutEffect(() => {
-    if (placement !== 'page' && placement !== 'panel') return
+    if ((placement !== 'page' && placement !== 'panel') || held) return
     OPEN_CARDS.add(close)
     document.documentElement.setAttribute('data-nr-card-open', '')
     return () => { OPEN_CARDS.delete(close); if (!OPEN_CARDS.size) document.documentElement.removeAttribute('data-nr-card-open') }
+  }, [placement, held])
+
+  // The card is shown: placed for its whole answer before its first frame, so it appears once at its final size and
+  // place. The phone's sheet is as tall as what it shows, as ever; from the moment a follow-up is sent it keeps the
+  // height it had (`hold`), so the answer that comes is added inside it and its body scrolls: nothing that arrives by
+  // itself moves the sheet. Only the reader's own drag does.
+  const wasHeld = useRef(held)
+  const wasMarking = useRef(marking)
+  /** The sheet's height before the commit being drawn (the observer reports after layout). */
+  const stood = useRef(0)
+  const quietCard = useMemo(() => ({
+    hold: () => {
+      const card = ref.current
+      if (!card || placement !== 'sheet' || card.style.height) return
+      card.style.height = `${stood.current || card.getBoundingClientRect().height}px`
+    },
+  }), [placement])
+  useEffect(() => {
+    const card = ref.current
+    if (placement !== 'sheet' || held || !card) return
+    stood.current = card.getBoundingClientRect().height
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => { stood.current = card.getBoundingClientRect().height })
+    observer?.observe(card)
+    // Another window size: the sheet is fitted to what it shows again.
+    const again = () => { card.style.height = '' }
+    window.addEventListener('resize', again)
+    return () => { observer?.disconnect(); window.removeEventListener('resize', again) }
+  }, [placement, held])
+  /** The card's own answer has come into a sheet that already stood (an Ask card's first answer, Try again): the sheet
+   *  has that answer's height at once and rises into it by moving alone, once. Never shorter than it stood. */
+  const riseInto = useCallback(() => {
+    const card = ref.current
+    if (!card || placement !== 'sheet') return
+    const kept = !!card.style.height
+    // As tall as it stood before the answer was drawn into it.
+    const before = kept ? card.getBoundingClientRect().height : stood.current || card.getBoundingClientRect().height
+    card.style.height = ''
+    const natural = card.getBoundingClientRect().height
+    if (kept) card.style.height = `${Math.max(before, natural)}px`
+    stood.current = Math.max(before, natural)
+    if (natural - before < .5 || stillMotion()) return
+    card.style.animation = 'none'
+    card.style.transition = 'none'
+    card.style.transform = `translateY(${natural - before}px)`
+    void card.offsetHeight
+    card.style.transition = `transform ${RISE}`
+    card.style.transform = ''
   }, [placement])
+  useLayoutEffect(() => {
+    if (held) return
+    const answered = wasMarking.current && !marking
+    wasMarking.current = marking
+    if (wasHeld.current) { wasHeld.current = false; measure(); shownRef.current?.(); return }
+    if (answered) riseInto()
+  })
 
   useLayoutEffect(() => {
     measure()
@@ -323,7 +423,8 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   // Any click outside the card closes it and consumes the gesture so the first click away never opens a new card
   // (e.g. Define; owner ruling, Anders, 14 Dec 2026). Header controls keep working.
   useEffect(() => {
-    if (placement !== 'page' && placement !== 'column') return
+    // A held card on the phone has no scrim yet: a press elsewhere calls its answer off.
+    if (placement !== 'page' && placement !== 'column' && !(held && placement !== 'panel')) return
     const outside = (event: PointerEvent) => {
       if (event.button > 0) return
       const target = event.target instanceof Element ? event.target : null
@@ -335,7 +436,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     }
     window.addEventListener('pointerdown', outside, { capture: true, passive: false })
     return () => window.removeEventListener('pointerdown', outside, true)
-  }, [placement, scrollHost])
+  }, [placement, scrollHost, held])
 
   // Subtle bottom fade inside scrolling cards (no scrollbar; owner ruling, Anders, 14 Dec 2026).
   const bodyRef = useRef<HTMLDivElement>(null)
@@ -420,7 +521,8 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const style = placement === 'sheet' || placement === 'panel' ? undefined : {
+  const style = held ? { position: 'fixed' as const, left: 0, top: 0, width: placement === 'page' ? width : '100%', visibility: 'hidden' as const, pointerEvents: 'none' as const }
+    : placement === 'sheet' || placement === 'panel' ? undefined : {
     width: placement === 'page' ? width : place?.width,
     left: place?.left ?? 0,
     top: place?.top ?? 0,
@@ -430,25 +532,25 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     ...(place?.arrow != null ? { '--nr-arrow-x': `${place.arrow}px` } : {}),
   }
   const scrolls = placement === 'page' || placement === 'column'
+  // The margin reader's loading bar (D4, 17 Dec 2026); a card on the phone or a page never is one.
+  const bar = waiting && !quiet
   const anchored = scrolls && anchor?.id
-  const card = <div
+  const cardBox = <div
     ref={ref}
-    className={`nr-card is-${placement}${folded ? ' is-folded' : ''}${waiting ? ' is-waiting' : ''}`}
-    data-testid="nr-card"
-    data-kind={kind}
-    data-side={place?.side}
-    {...(anchored ? { 'data-compare': 'anchored', 'data-anchor': anchor!.id, ...(place?.side === 'below' ? { 'data-anchor-line': 'last' } : {}) } : {})}
-    role="dialog"
-    aria-label={label}
-    aria-busy={busy || undefined}
+    {...(held ? { className: 'nr-card-holder', 'data-testid': 'nr-card-holder', 'aria-hidden': true } : {
+      className: `nr-card is-${placement}${folded ? ' is-folded' : ''}${bar ? ' is-waiting' : ''}`,
+      'data-testid': 'nr-card', 'data-kind': kind, 'data-side': place?.side, role: 'dialog', 'aria-label': label,
+      'aria-busy': (busy && !quiet) || undefined,
+      ...(anchored ? { 'data-compare': 'anchored', 'data-anchor': anchor!.id, ...(place?.side === 'below' ? { 'data-anchor-line': 'last' } : {}) } : {}),
+    })}
     style={style}
     onPointerDown={event => event.stopPropagation()}
     onPointerUp={event => event.stopPropagation()}
     onClick={event => event.stopPropagation()}
   >
-    {placement === 'page' && place?.side && <i className="nr-card-arrow" aria-hidden="true" />}
-    {placement === 'sheet' && <div className="nr-card-grab" data-testid="nr-card-grab" aria-hidden="true" />}
-    {waiting ? <div className="nr-card-load" data-testid="nr-card-load" role="status" aria-label={t('card.loading')}><i /></div> : <>
+    {!held && placement === 'page' && place?.side && <i className="nr-card-arrow" aria-hidden="true" />}
+    {!held && placement === 'sheet' && <div className="nr-card-grab" data-testid="nr-card-grab" aria-hidden="true" />}
+    {held && waiting ? null : bar ? <div className="nr-card-load" data-testid="nr-card-load" role="status" aria-label={t('card.loading')}><i /></div> : <>
     <div className={`nr-card-head${bare ? ' is-bare' : ''}`}>
       {!bare && <span className="nr-card-label" data-testid="nr-card-label">
         {mark && <span className="nr-card-label-mark" data-testid="nr-card-label-mark" aria-hidden="true">⁂</span>}
@@ -472,6 +574,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     </div>}
     </>}
   </div>
+  const card = <NrCardQuiet.Provider value={quiet && !held ? quietCard : null}>{cardBox}</NrCardQuiet.Provider>
   // The notes column belongs to the margin reader's surface: the card is drawn inside it, so the surface's fades at
   // the window's top and foot (core styles.css, the page wrap's mask) fade the card too, as they fade the text. Inside
   // the window's own scroll, so it moves with the text (a card that stands at the column's foot stays in the surface).
@@ -479,6 +582,8 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   if (placement === 'column' && columnHost) return createPortal(card, columnHost)
   // A desktop panel from the t (catch me up on the spread, R-104): S2's frame in S1's one panel shell, joins and all.
   if (placement === 'panel') {
+    // Held back, it is no panel yet: nothing hangs from the bar.
+    if (held) return card
     const windowWidth = typeof window === 'undefined' ? 1440 : window.innerWidth
     return <NrPanelFrame panel={kind} place={{ kind: 'desktop', x: windowWidth - width, width }} scrim={null} from="icons" label={label} onClose={() => close.current()}>
       {card}
@@ -486,7 +591,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   }
   if (placement !== 'sheet') return card
   return <>
-    <div className="nr-card-scrim" data-testid="nr-card-scrim" aria-hidden="true" onClick={() => close.current()} />
+    {!held && <div className="nr-card-scrim" data-testid="nr-card-scrim" aria-hidden="true" onClick={() => close.current()} />}
     {card}
   </>
 }

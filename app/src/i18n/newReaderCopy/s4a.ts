@@ -15,4 +15,8 @@ export const NR_COPY_S4A = {
   'nr.ai.defineHere': { en: 'here', da: 'her' },
   // An Evaluate answer's source line (F095; QUESTIONS.md Q-S4-8): "source · {title}" in the text, so Danish reads "kilde · ".
   'nr.ai.source': { en: 'Source', da: 'Kilde' },
+  // The polite announcements of a card's wait on the phone and on a page (owner ruling, Anders, 18 Dec 2026: no card
+  // stands until its answer is whole).
+  'nr.ai.preparing': { en: 'Preparing the answer', da: 'Svaret er på vej' },
+  'nr.ai.ready': { en: 'The answer is ready', da: 'Svaret er klar' },
 } as const satisfies Record<string, ReaderCopyRow>
