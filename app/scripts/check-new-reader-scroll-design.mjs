@@ -16,7 +16,8 @@
  *   D   Dark: the rollers and their finials are dark and all but grey (owner feedback 18 Dec 2026).
  *   M   a menu open from the bar (t, Appearance), in every theme, at the top of the book and in its middle: the bar is the
  *       desk's own colour, not dimmed and with no band; the panel is the bar's colour, one surface with it; the bar's
- *       words and icons read at 4.5:1 or more; no shape beside the panel's top corner (owner feedback 18 Dec 2026).
+ *       words and icons read at 4.5:1 or more; the curved join beside the panel is there, in the panel's colour, and
+ *       nothing else beside the corner (owner feedback 18 Dec 2026).
  *   T1  timing, reading (S.scrollread): the scroll offset, the bar's and the controls' opacity and its rise at 24
  *       timestamps equal the reference's (1e-3; the reference rounds to 3 places).
  *   T2  timing, the chapter's end (S.scrollend): the scroll's distance from its end equals the reference's (0.5 px).
@@ -224,7 +225,8 @@ for (const query of ['book=romeo-and-juliet&chapter=1', 'book=romeo-and-juliet&c
             return { name: e.className.toString().split(' ')[0], colour: rgb(getComputedStyle(e).color), opacity: o }
           })
           const bg = e => rgb(getComputedStyle(e).backgroundColor)
-          return { barBg: bg(h), panelBg: bg(document.querySelector('.nr-panel.is-desktop')), room: bg(document.querySelector('.lab')), panel: { x: Math.round(p.x), y: Math.round(p.y) }, parts, joins: [...document.querySelectorAll('.nr-panel-join')].filter(j => getComputedStyle(j).display !== 'none').length }
+          return { barBg: bg(h), panelBg: bg(document.querySelector('.nr-panel.is-desktop')), room: bg(document.querySelector('.lab')), panel: { x: Math.round(p.x), y: Math.round(p.y) }, parts,
+            joins: [...document.querySelectorAll('.nr-panel-join')].filter(j => getComputedStyle(j).display !== 'none' && j.getBoundingClientRect().width > 0).map(j => { const r = j.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: r.width, h: r.height, bg: bg(j) } }) }
         })
         const { data, info } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true })
         const px = (x, y) => { const i = (y * info.width + x) * info.channels; return [data[i], data[i + 1], data[i + 2]] }
@@ -237,11 +239,14 @@ for (const query of ['book=romeo-and-juliet&chapter=1', 'book=romeo-and-juliet&c
         check(`${tag}: the panel is the bar's colour, one surface with it`, near(dom.panelBg, dom.barBg, 0) && near(inside, above), JSON.stringify({ panelBg: dom.panelBg, barBg: dom.barBg, inside, above }))
         const worst = dom.parts.map(part => ({ name: part.name, ratio: contrast(part.colour.map((v, i) => v * part.opacity + dom.room[i] * (1 - part.opacity)), dom.room) })).sort((a, b) => a.ratio - b.ratio)
         check(`${tag}: the bar's words and icons read at 4.5:1 or more`, dom.parts.length >= 5 && worst[0].ratio >= 4.5, JSON.stringify(worst.map(w => `${w.name} ${w.ratio.toFixed(2)}`)))
-        // Beside the panel's top corner: what lies beside it further out too (the desk, dimmed or not), within the
-        // panel's own soft shadow; no join and no slab in the bar's colour.
+        // The curved join (rule 9.2b; owner, 18 Dec 2026: "I want the curve"): one, on the panel's free side, 16 × 16 at
+        // the bar's bottom edge, in the panel's colour (computed, and the pixel 2 px out and 3 px down); and nothing else
+        // beside the corner: past the join the desk is as it is further down (dimmed or not), within the panel's shadow.
         const out = px(dom.panel.x - 12, dom.panel.y + 60)   // clear of the top roller's cap and its shadow
-        const beside = [px(dom.panel.x - 4, dom.panel.y + 4), px(dom.panel.x - 12, dom.panel.y + 12), px(dom.panel.x - 3, dom.panel.y + 14), px(dom.panel.x - 16, dom.panel.y + 2)]
-        check(`${tag}: nothing beside the panel's top corner but the desk`, dom.joins === 0 && beside.every(b => near(b, out, 8)), JSON.stringify({ joins: dom.joins, out, beside }))
+        const join = dom.joins[0], inJoin = px(dom.panel.x - 2, dom.panel.y + 3)
+        check(`${tag}: the curved join is there, in the panel's colour`, dom.joins.length === 1 && join.w === 16 && join.h === 16 && Math.abs(join.x - (dom.panel.x - 16)) <= 1 && near(join.bg, dom.panelBg, 0) && near(inJoin, inside), JSON.stringify({ joins: dom.joins, panelBg: dom.panelBg, inJoin, inside }))
+        const beside = [px(dom.panel.x - 14, dom.panel.y + 16), px(dom.panel.x - 20, dom.panel.y + 6), px(dom.panel.x - 18, dom.panel.y + 22), px(dom.panel.x - 3, dom.panel.y + 22)]   // within 20 px: the top roller's cap and its shadow stand 28 px from Appearance
+        check(`${tag}: nothing else beside the panel's top corner but the desk`, beside.every(b => near(b, out, 8)), JSON.stringify({ out, beside }))
         await page.keyboard.press('Escape')
         await page.waitForSelector('.nr-panel.is-desktop', { state: 'detached', timeout: 5000 }).catch(() => {})
         await page.waitForTimeout(300)

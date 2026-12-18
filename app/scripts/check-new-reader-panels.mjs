@@ -181,8 +181,8 @@ const same = (a, b) => a.every((value, index) => value === b[index])
 // Owner feedback, Anders, 18 Dec 2026 (Scroll with the t menu and Appearance open: "the top bar in this layout is wrong,
 // should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"):
 // and of the first build of it, "shouldn't the menu be the same color as the top bar?"): on the margin reader the open bar
-// and the panel are one surface in the desk's own colour (--nr-room-margin, not --nr-bar), and no join fills the corner
-// beside the panel. Rule 9.2c stands on the spread and in Compare. ERRATA.md, the row of 18 Dec 2026.
+// and the panel are one surface in the desk's own colour (--nr-room-margin, not --nr-bar), the curved joins with them
+// ("I want the curve"). Rule 9.2c stands on the spread and in Compare. ERRATA.md, the row of 18 Dec 2026.
 const deskBar = layout => layout.name === 'margin'
 const roomOf = page => page.evaluate(() => getComputedStyle(document.querySelector('.lab[data-new-reader="1"]')).backgroundColor)
 /** The margin reader's bar and panel: one colour across the panel's top edge (within 2 levels above it: in Scroll the top roller's soft shadow reaches the bar's last pixels, open or closed). */
@@ -211,16 +211,13 @@ for (const layout of LAYOUTS) {
         if (deskBar(layout)) {
           const room = await roomOf(page)
           ok(`${label}: across the panel's top edge bar and panel are one colour (owner feedback 18 Dec 2026)`, seen.length > 0 && oneSurface(seen, m.reach === 20 ? 5 : 4), seen)
-          ok(`${label}: bar and panel compute the desk's own colour and no join is drawn (owner feedback 18 Dec 2026)`, m.bar.bg === room && m.panel.bg === room && m.joins.every(join => join.w === 0 && join.h === 0), { room, bar: m.bar.bg, panel: m.panel.bg, joins: m.joins })
-          // Where a scrim dims the desk the corner beside the panel is the dimmed desk, not the panel's colour.
-          const out = m.panel.x > 0.5 && await page.locator('[data-testid="nr-scrim"]').count() ? await pixels(page, [[m.columns[1] ?? m.panel.x + m.panel.w / 2, top + 2], [m.panel.x - 2, m.panel.y + 3]]) : null
-          if (out) ok(`${label}: beside the panel's top corner there is no shape in the panel's colour (owner feedback 18 Dec 2026)`, !same(out[0], out[1]), out)
+          ok(`${label}: bar, panel and every join compute the desk's own colour (owner feedback 18 Dec 2026)`, m.bar.bg === room && m.panel.bg === room && m.joins.every(join => join.bg === room), { room, bar: m.bar.bg, panel: m.panel.bg, joins: m.joins })
         } else {
         ok(`${label}: ${m.reach === 20 ? "20, " : ""}8 and 2px above the top edge and 2 and 8px below are one colour (rule 9.2c)`, seen.every(px => same(px, seen[0])), seen)
         ok(`${label}: the bar, the panel and every join compute one background (rule 9.2c)`,
           m.bar.bg === m.panel.bg && m.joins.every(join => join.bg === m.panel.bg), { bar: m.bar.bg, panel: m.panel.bg, joins: m.joins.map(join => join.bg) })
         }
-        if (!m.phone && !deskBar(layout)) {
+        if (!m.phone) {
           const leftEdge = m.panel.x <= 0.5
           const rightEdge = m.panel.x + m.panel.w >= m.windowWidth - 0.5
           const want = (leftEdge ? 0 : 1) + (rightEdge ? 0 : 1)
@@ -236,9 +233,11 @@ for (const layout of LAYOUTS) {
           const paperAt = [m.columns[1] ?? m.panel.x + m.panel.w / 2, top + 2]
           const curve = await pixels(page, [paperAt, ...sides.flatMap(([inX, outX]) => [[inX, m.panel.y + 3], [outX, m.panel.y + 15]])])
           const paper = curve[0]
+          const scrimmed = await page.locator('[data-testid="nr-scrim"]').count() > 0
           for (let i = 0; i < sides.length; i++) {
             ok(`${label}: join ${i + 1} is the panel's colour 2px out and 3px down, and not 14px out and 15px down (rule 9.2b)`,
-              same(curve[1 + i * 2], paper) && !same(curve[2 + i * 2], paper), { inside: curve[1 + i * 2], outside: curve[2 + i * 2], paper })
+              // On the margin reader the desk is the panel's own colour where no scrim dims it (Appearance): only the join's side is read there.
+              same(curve[1 + i * 2], paper) && (!same(curve[2 + i * 2], paper) || (deskBar(layout) && !scrimmed)), { inside: curve[1 + i * 2], outside: curve[2 + i * 2], paper })
           }
         }
       }
@@ -300,7 +299,7 @@ for (const layout of LAYOUTS.filter(entry => !entry.phone)) {
     })
     ok(`${label}: the panel is ${name}`, tokens.panel === name.toLowerCase(), tokens)
     const room = deskBar(layout) ? await roomOf(page) : null
-    if (deskBar(layout)) ok(`${label}: bar and panel are the desk's own colour, no join drawn (owner feedback 18 Dec 2026)`, m.bar.bg === room && m.panel.bg === room && m.joins.every(join => join.w === 0), { bar: m.bar.bg, panel: m.panel.bg, joins: m.joins, room })
+    if (deskBar(layout)) ok(`${label}: bar, panel and every join are the desk's own colour (owner feedback 18 Dec 2026)`, m.bar.bg === room && m.panel.bg === room && m.joins.every(join => join.bg === room), { bar: m.bar.bg, panel: m.panel.bg, joins: m.joins, room })
     else ok(`${label}: bar, panel and every join are --nr-bar-docked, one colour`, m.bar.bg === tokens.docked && m.panel.bg === tokens.docked && m.joins.every(join => join.bg === tokens.docked), { bar: m.bar.bg, panel: m.panel.bg, joins: m.joins.map(join => join.bg), docked: tokens.docked })
     const top = Math.round(m.panel.y)
     const probes = m.columns.flatMap(x => (m.reach === 20 ? [-20, -8, -2, 2, 8] : [-8, -2, 2, 8]).map(dy => [x, top + dy]))
