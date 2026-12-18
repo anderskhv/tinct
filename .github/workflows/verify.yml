@@ -798,6 +798,13 @@ jobs:
       - name: A card's long answer scrolls to its last line (one-shot O1; page, notes column, sheet)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
         run: node scripts/check-new-reader-card-scroll.mjs
+      # Wait, then rise (Anders, 18 Dec 2026: "not a fan of the load icon at the bottom of cards and then the cards
+      # springing up"): with every AI answer held back 2.5 s, no card stands on the phone or the spread while it waits,
+      # the wait shows on what was pressed, the card then has one height in every frame of its first second, calling it
+      # off works, a follow-up keeps the sheet's height, and the margin reader (Scroll) still shows its loading bar.
+      - name: 'An AI card waits on what was pressed, then appears once, whole (phone, spread; the margin reader as before)'
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
+        run: node scripts/check-new-reader-card-wait.mjs --out artifacts/new-reader/card-wait
       # One-shot O2 (Anders, 16 Dec 2026: "clicks right after actions are not opening define cards, rather would have to
       # click twice"): a word clicked 150 or 450ms after Highlight, a colour, Explain's × or Escape, a note or Copy opens
       # no define card; the next click does; a plain click with nothing open defines at once (spread, margin, phone).

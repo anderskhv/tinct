@@ -7726,7 +7726,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   /** One card at a time: anything else that pops up closes first. */
   const desktopCardId = (card: PhoneCard) => card.kind === 'note' ? `highlight:${card.highlightId}` : card.kind === 'chapter-note' ? `chapter-note:${card.chapterNumber}` : `mc_react_${card.kind === 'quiz' ? 'quiz_' : ''}${card.openedAt}`
-  const openPhoneCard = (card: PhoneCard) => {
+  // The new reader's phone and pages (not its margin reader): the selection and its bar stay while a passage card's
+  // answer is on its way, and the wait shows on them; they go when the card is shown (owner ruling, Anders, 18 Dec
+  // 2026). The card whose wait keeps them, by its `openedAt`.
+  const nrWaitSelectionRef = useRef<number | null>(null)
+  /** The new reader on the phone or on a page: an AI card stands only once its answer is whole. Not the margin reader. */
+  const nrCardsWaitWhole = !!nrAi && (showPhoneChrome || !continuousReader || (handheldMargin && readerDeviceClass(desktopLayoutDevice()) === 'phone-landscape'))
+  const openPhoneCard = (card: PhoneCard, options: { asking?: boolean } = {}) => {
     setDesktopAskOpen(false)
     setDraft('')
     setNotebookCard(null)
@@ -7743,13 +7749,30 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setSuperSheet(current => (current === 'catchup' ? null : current))
     if (phoneAskOpen) { dictation.stop(); closePhoneAsk() }
     if (callOpen) endCall()
-    setSelectionPopup(null)
+    const nrWaits = nrCardsWaitWhole && !!selectionPopup && 'openedAt' in card
+      && (card.kind === 'ask' ? !!options.asking : !!nrPassageKindOf(card))
+    nrWaitSelectionRef.current = nrWaits && 'openedAt' in card ? card.openedAt : null
+    if (!nrWaits) setSelectionPopup(null)
     phoneAnswerRef.current = null
     setSharedCardSaveError(false)
     setPhoneCard(card)
     // The new reader asks for a passage card's answer in the tap itself, not after the card has mounted: the card's
     // own request then joins this one (useLabAsk explainSelection keeps the request in flight for the same passage).
     nrAskEarly(card)
+  }
+  // The selection dismissed while its card's answer was on its way: the answer is called off with it.
+  useEffect(() => {
+    const waitingFor = nrWaitSelectionRef.current
+    if (selectionPopup || waitingFor == null) return
+    nrWaitSelectionRef.current = null
+    const open = phoneCardRef.current
+    if (open && 'openedAt' in open && open.openedAt === waitingFor) closePhoneCard()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectionPopup])
+  const nrCardShown = (openedAt: number) => () => {
+    if (nrWaitSelectionRef.current !== openedAt) return
+    nrWaitSelectionRef.current = null
+    setSelectionPopup(null)
   }
   useLayoutEffect(() => {
     if (showPhoneChrome || !phoneCard || !['note', 'chapter-note', 'ask'].includes(phoneCard.kind)) return
@@ -8825,16 +8848,20 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // stood, with no label and no quoted passage; the passage stays painted in the text. Sent, it opens the Ask card with
   // the question asked about the selection (owner ruling, Anders, 16 Dec 2026: "it shouldn't sort of quote the full
   // paragraph. It should just open a slim text field where the pop-up was"). The bar's Ask button still opens the card.
+  const nrSlimSentRef = useRef('')
   const nrSlimAsk = sharedReader && nrAi ? {
     start: (seed: string) => { dictation.stop(); setDraft(seed) },
-    field: () => <WithDraft store={draftStore}>{draft => <nrAi.NrAskField autoFocus value={draft} placeholder={ui('bar.askLabel')}
+    // While its answer is on its way on a page the slim field stays and shows the question sent (nrCardsWaitWhole).
+    field: () => <WithDraft store={draftStore}>{draft => <nrAi.NrAskField autoFocus value={draft} placeholder={nrCardsWaitWhole && ask.typedLoading && nrSlimSentRef.current ? nrSlimSentRef.current : ui('bar.askLabel')}
       onChange={text => { dictation.stop(); setDraft(text) }}
       onSend={question => {
         const selection = selectionPopup
         if (!selection) return
         const passage = phonePassageOf(selection)
         const openedAt = Date.now()
-        openPhoneCard({ kind: 'ask', passage, openedAt })
+        // On a page the slim field stays, its send arrow showing the wait, until the answered card is shown.
+        nrSlimSentRef.current = question
+        openPhoneCard({ kind: 'ask', passage, openedAt }, { asking: signedIn || !nrAi.nrGuestLimited(false) })
         // A guest past the free questions: the card keeps the question and says so (as the card's own field).
         if (!nrGuestGate(`ask:${openedAt}`, question)) return
         dictation.stop()
@@ -8883,6 +8910,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       waitLine={wait}
       onClose={closePhoneCard}
       turnFailure={nrTurnFailure(turns)}
+      onShown={nrCardShown(card.openedAt)}
       kept={nrGuestLine === key}
       after={nrGuestLineFor(key)}
       under={sharedReader && (cardSaveWarning || ask.cardAccountFailed(`react_${card.openedAt}`)) && card.kind !== 'ask' && card.kind !== 'define' && <nrAi.NrKeptOnDeviceLine
@@ -8894,7 +8922,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         }}
         onCopy={() => { const retained = phoneAnswerRef.current; if (retained?.answer) void navigator.clipboard?.writeText(retained.answer).catch(() => {}) }} />}
       field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField big={nrLayout === 'phone' && nrGuestLine !== key} value={draft}
-        placeholder={card.kind === 'define' ? ui('nr.ai.defineAsk') : card.kind === 'ask' && !turns.length ? ui('bar.askLabel') : undefined}
+        // An Ask card's first question on its way (phone and pages): the card stays as it stood, the question shown in its field.
+        placeholder={card.kind === 'define' ? ui('nr.ai.defineAsk') : card.kind === 'ask' && !turns.length ? ui('bar.askLabel')
+          : nrCardsWaitWhole && card.kind === 'ask' && ask.typedLoading && turns[0]?.role === 'user' && turns.filter(turn => turn.role === 'user').length === 1 ? turns[0].content : undefined}
         autoFocus={card.kind === 'ask' && !turns.length}
         onChange={text => { dictation.stop(); setDraft(text) }}
         onSend={text => { if (nrGuestGate(key, text)) sendPhoneFollow(word ? { ...passage, text: word } : passage, text) }}
@@ -9013,9 +9043,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       }}
       onMic={handleMic} micOn={dictation.state !== 'idle'} onTalk={() => { dictation.stop(); talk() }} inputRef={phoneFieldRef} disabled={ask.typedLoading} />
   )
-  const pillCardThread = (openedAt: number) => {
-    const turns = phoneCardTurns(openedAt)
-    return turns.length ? <div className="lab-pcard-thread" data-testid="lab-pill-card-thread"><PhonePassageBody turns={turns} pending={ask.typedLoading} /></div> : null
+  const pillCardThread = (openedAt: number, whole = false) => {
+    const all = phoneCardTurns(openedAt)
+    // `whole`, the new reader's own cards on the phone and on a page: a follow-up's answer is added whole, its wait on
+    // the send control (NrAskField). Every other card shows the wait and the stream as before.
+    const turns = whole && ask.typedLoading && all[all.length - 1]?.role === 'assistant' ? all.slice(0, -1) : all
+    return turns.length ? <div className="lab-pcard-thread" data-testid="lab-pill-card-thread"><PhonePassageBody turns={turns} pending={ask.typedLoading && !whole} /></div> : null
   }
 
   const unitRailId = (notes: NonNullable<typeof chapterNotes>) => `mc_unit_${notes.as === 'summary' ? 'summary' : notes.request.kind === 'end' ? 'recap' : notes.request.kind}_${notes.request.chapterNumber}_${notes.request.editionKey}`
@@ -11004,7 +11037,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           }}
           onMic={handleMic} micOn={dictation.state !== 'idle'}
           onTalk={() => { dictation.stop(); continueCatchUp('talk', shown()) }} disabled={ask.typedLoading} />}</WithDraft>}
-        thread={pillCardThread(catchUpOpenedAt)}
+        thread={pillCardThread(catchUpOpenedAt, nrCardsWaitWhole)}
       />}
       {!frontispieceVisible && superSheet === 'catchup' && !continuousReader && !userBook && !book.chaptersProvisional && !nrAi && (
         // Read-only over the reader: it takes the place once, at open, and never writes one.
@@ -11111,7 +11144,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onMic={handleMic} micOn={dictation.state !== 'idle'}
           onTalk={() => { dictation.stop(); continueChapterNotes('talk', chapterNotes.title, beats) }}
           disabled={ask.typedLoading} />}</WithDraft>}
-        thread={pillCardThread(notesOpenedAt)}
+        thread={pillCardThread(notesOpenedAt, nrCardsWaitWhole)}
       />}
       {temporaryHold && holdRecovery && <div role="status" data-testid="edition-hold-recovery" style={{ padding: '12px 20px', borderBottom: '1px solid currentColor' }}>
         <strong>Preserved edition · recovery view</strong>

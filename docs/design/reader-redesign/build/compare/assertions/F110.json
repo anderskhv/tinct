@@ -75,13 +75,13 @@
    }
   },
   {
-   "name": "ask card",
+   "name": "ask card: as it stood before the question was sent (the quoted passage and the field) [Anders 18 Dec 2026: wait, then rise]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"]",
    "box": {
     "x": 0,
-    "y": 709,
+    "y": 685,
     "width": 390,
-    "height": 135
+    "height": 159
    }
   },
   {
@@ -108,18 +108,15 @@
    }
   },
   {
-   "name": "card label [owner ruling 10 Dec 2026]",
+   "name": "card label: \"ask\" without its ⁂ until the answer is whole [Anders 18 Dec 2026: wait, then rise]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-label\"]",
-   "text": "⁂ Ask",
-   "domText": "⁂ Ask"
+   "text": "Ask",
+   "domText": "Ask"
   },
   {
-   "name": "the ⁂ of the card label",
+   "name": "no ⁂ on the label yet [Anders 18 Dec 2026: wait, then rise]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-label-mark\"]",
-   "text": "⁂",
-   "style": {
-    "color": "token:nr-accent"
-   }
+   "count": 0
   },
   {
    "name": "no × on the phone's card: it is swiped down (rule 7.5a) [owner ruling 11 Dec 2026]",
@@ -127,17 +124,37 @@
    "count": 0
   },
   {
-   "name": "your question above the answer",
+   "name": "the question is not drawn above an answer that is not there yet [Anders 18 Dec 2026: wait, then rise]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-question\"]",
-   "text": "What magic does he mean?",
-   "style": {
-    "font-style": "italic",
-    "color": "token:nr-meta"
+   "count": 0
+  },
+  {
+   "name": "the quoted passage stays",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-quote\"]",
+   "text": "“There is magic in it.”"
+  },
+  {
+   "name": "the question sent stands in the field while its answer is on its way [Anders 18 Dec 2026: wait, then rise]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-input\"]",
+   "attrs": {
+    "placeholder": "What magic does he mean?"
    }
   },
   {
-   "name": "the three wait dots",
+   "name": "no wait dots in the card [Anders 18 Dec 2026: wait, then rise]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-wait-dots\"]",
+   "count": 0
+  },
+  {
+   "name": "the wait shows on the send control: it is busy [Anders 18 Dec 2026: wait, then rise]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-input-button\"][data-button=\"send\"]",
+   "attrs": {
+    "aria-busy": "true"
+   }
+  },
+  {
+   "name": "the 1px ink line that draws under the send arrow [Anders 18 Dec 2026: wait, then rise]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-wait-u\"]",
    "count": 1
   }
  ],

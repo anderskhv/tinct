@@ -20,7 +20,7 @@ interface Result { verdict: Verdict; feedback: string; answer?: string; turns?: 
 
 /** The parts of S4's card the quiz uses (ai/cards/NrAiCard.tsx, NrAskField.tsx; ai/states/NrWait.tsx). */
 export interface NrQuizCardParts {
-  Shell: ComponentType<{ kind: 'quiz'; placement: never; label: string; mark?: boolean; anchor?: never; width?: number; onClose: () => void;
+  Shell: ComponentType<{ kind: 'quiz'; hold?: boolean; placement: never; label: string; mark?: boolean; anchor?: never; width?: number; onClose: () => void;
     children?: ReactNode; field?: ReactNode; busy?: boolean; account?: never }>
   Field: ComponentType<{ value: string; onChange: (value: string) => void; onSend: (value: string) => void; onMic?: () => void; micOn?: boolean; noTalk?: boolean;
     placeholder?: string; label?: string; disabled?: boolean }>
@@ -128,5 +128,8 @@ export function NrQuizCard({ parts, placement, anchor, account, width, onClose, 
   const field = asking ? <Field value={draft} onChange={setDraft} onSend={submit} onMic={onMic} micOn={micOn} noTalk
     placeholder={t('quiz.yourAnswer')} label={t('quiz.yourAnswer')} disabled={marking} /> : undefined
   return <Shell kind="quiz" placement={placement as never} anchor={anchor as never} account={account as never} label={t('nr.end.quiz')} mark width={width}
-    onClose={onClose} field={field} busy={status === 'loading' || marking}>{body}</Shell>
+    onClose={onClose} field={field} busy={status === 'loading' || marking}
+    // On the phone and on a page the card stands once its questions are all written (NrAiCard `hold`); the margin
+    // reader shows them as they come.
+    hold={status === 'loading' || status === 'streaming'}>{body}</Shell>
 }

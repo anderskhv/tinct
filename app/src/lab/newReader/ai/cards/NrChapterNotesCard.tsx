@@ -121,14 +121,20 @@ export function NrChapterNotesCard({ request, kind, placement, anchor, onClose, 
   const t = useReaderText()
   const { result, retry } = useNrChapterNotes(request, { readToken, own, onReady })
   const beats = result.state === 'ok' ? result.beats : null
+  // Try again in a card that stands on the phone or a page: its notice stays until the notes are whole (NrAiCard).
+  const failed = useRef<Extract<NrChapterNotesState, { state: 'error' }> | null>(null)
+  if (result.state === 'error') failed.current = result
+  else if (result.state === 'ok') failed.current = null
+  const shown: NrChapterNotesState = result.state === 'loading' && placement !== 'column' && failed.current ? failed.current : result
+  const noRetry = shown !== result
   return <NrAiCard kind={kind} placement={placement} label={`${scopeLabel ? `${scopeLabel} · ` : ''}${t(kind === 'primer' ? 'card.primer' : 'card.summary')}`} mark
     anchor={anchor} width={PAGE_WIDTH[kind]} onClose={onClose} busy={result.state === 'loading'} waiting={result.state === 'loading'} account={account}
     field={field?.(beats)}>
-    {result.state === 'ok' ? <NrChapterNotesBody kind={kind} beats={result.beats} />
-      : result.state === 'loading' ? <NrWait />
-      : failure ? failure(result, retry)
-      : <NrCardFailure onRetry={retry} notice={nrAiNotice({
-        error: result.allowanceUsed ? new LabChatError('allowance_used') : result.resting ? new LabChatError('ai_resting') : null,
+    {shown.state === 'ok' ? <NrChapterNotesBody kind={kind} beats={shown.beats} />
+      : shown.state === 'loading' ? <NrWait />
+      : failure ? failure(shown, noRetry ? () => {} : retry)
+      : <NrCardFailure onRetry={noRetry ? () => {} : retry} notice={nrAiNotice({
+        error: shown.allowanceUsed ? new LabChatError('allowance_used') : shown.resting ? new LabChatError('ai_resting') : null,
         surface: 'card', action: kind, online: nrReadOnline() })} />}
     {/* Follow-ups above the field, so the field stands under the latest answer (owner ruling 11 Dec 2026). */}
     {thread}

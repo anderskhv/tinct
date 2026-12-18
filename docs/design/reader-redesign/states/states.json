@@ -17092,7 +17092,7 @@
    ],
    "changes": [
     "Card: paper surface, hairline border, soft shadow, label in lowercase small caps (\"explain\"), × at the right, answer in serif, then the ask field \"Ask a follow-up\" (production card.followPlaceholder) with mic, talk and send icons.",
-    "While waiting, the card is a slim loading bar where it will stand: no label, no dots, no status line and no ask field (Anders, 17 Dec 2026; ERRATA F094, F108). The whole card appears when the answer is complete."
+    "While its answer is on its way no card stands on the spread (Anders, 18 Dec 2026, \"wait, then rise\"; ERRATA F094, F108, F110): the selection and its bar stay, a 1px ink line draws under the control that was pressed, the passage breathes, and the whole card appears once when the answer is complete. The slim loading bar of 17 Dec 2026 is the margin reader's only."
    ],
    "data_needs": [
     "none"
@@ -17142,11 +17142,7 @@
       },
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"]"
-      },
-      {
-       "do": "wait",
-       "for": "[data-testid=\"nr-card-load\"]"
+       "for": "[data-testid=\"nr-wait-u\"]"
       }
      ],
      "marks": [
@@ -17197,9 +17193,6 @@
      "pagination": {
       "chapterPercent": 14,
       "folio": 2
-     },
-     "open": {
-      "card": "evaluate"
      }
     }
    },
@@ -17222,8 +17215,13 @@
     },
     {
      "shows": "A card that waits for its answer drawn as a whole card: label, ×, the three wait dots (F094: one status line under them, \"Still looking, back in a moment.\"), and in F108 the ask field already in place",
-     "build": "A card that waits is a slim loading bar where the card will stand, at the answered card's width (37 px high; \"Loading\" to a screen reader): no label, no ×, no dots, no status line, no field and no words arriving one by one. The whole card takes its place when the answer is complete. Owner feedback, Anders, 17 Dec 2026, item D4: \"Cards jump up and you see the words being generated. Prefer a small loading bar, then the card appears when it's ready.\" F094's last step waits for the bar (`../states/fixture-changes.json`)",
+     "build": "A card that waits is a slim loading bar where the card will stand, at the answered card's width (37 px high; \"Loading\" to a screen reader): no label, no ×, no dots, no status line, no field and no words arriving one by one. The whole card takes its place when the answer is complete. Owner feedback, Anders, 17 Dec 2026, item D4: \"Cards jump up and you see the words being generated. Prefer a small loading bar, then the card appears when it's ready.\" F094's last step waits for the bar (`../states/fixture-changes.json`). Since 18 Dec 2026 this holds in the margin reader only (the row for F094, F108, F110 below)",
      "rule": "rule 5.6"
+    },
+    {
+     "shows": "A card standing while its answer is on its way: on the spread the slim loading bar of 17 Dec 2026 where the card will be (F094 Evaluate, F108 Explain), on the phone the \"⁂ ask\" bottom card with the question and three wait dots, no field (F110)",
+     "build": "On the phone and on a page no card stands until its answer is whole. The wait shows on what was pressed: a 1px ink line draws back and forth under the control (the selection bar's \"Explain\", the ··· of a More row, \"Summary\" or \"Primer\" under a title, the t of catch me up, a send arrow), the selected passage breathes, the selection's bar stays, the control is `aria-busy` and a polite live region says \"Preparing the answer\", then \"The answer is ready\". The card then appears once, complete, at its final size: the phone's sheet rises by transform alone (320 ms) and afterwards keeps its height (a follow-up's answer is added whole and scrolls inside it); a card on a page appears where it stays. F110: the Ask card stays as it stood (the quoted passage and the field, which shows the question sent) with the line under its send arrow; question and answer are drawn together when the answer is whole. The margin reader keeps the loading bar of 17 Dec 2026 (F109 and every margin frame are unchanged). Owner ruling, Anders, 18 Dec 2026: \"not a fan of the load icon at the bottom of cards and then the cards springing up\"; of three mocks he picked \"wait, then rise\": \"Let's go with that for all AI cards everywhere (phone, two page spread) - but not margin reader/scroll there we just do what we currently do\". F094 and F108 stay `structural`, their last step waiting for the line under the pressed control (`../states/fixture-changes.json`); F110 keeps its pixel comparison, against a reference picture redrawn from this build with `compare.cjs --snapshot` and the pinned Chromium (the line and the breathing are endless animations, which a compare picture draws at their start)",
+     "rule": "rule 5.6, M-28"
     }
    ]
   },
@@ -19371,7 +19369,7 @@
     "· original · 1851 ∨"
    ],
    "changes": [
-    "Waiting: a slim loading bar at the card's final width where the card will stand; the whole card appears when the answer is complete, with no words arriving one by one (Anders, 17 Dec 2026; ERRATA F094, F108)."
+    "While its answer is on its way no card stands on the spread (Anders, 18 Dec 2026, \"wait, then rise\"; ERRATA F094, F108, F110): the selection and its bar stay, a 1px ink line draws under the control that was pressed, the passage breathes, and the whole card appears once when the answer is complete. The slim loading bar of 17 Dec 2026 is the margin reader's only."
    ],
    "data_needs": [
     "none"
@@ -19413,7 +19411,7 @@
       },
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-card\"][data-kind=\"explain\"]"
+       "for": "[data-testid=\"nr-wait-u\"]"
       }
      ],
      "marks": [
@@ -19485,9 +19483,6 @@
      "pagination": {
       "chapterPercent": 14,
       "folio": 2
-     },
-     "open": {
-      "card": "explain"
      }
     }
    },
@@ -19513,8 +19508,13 @@
     },
     {
      "shows": "A card that waits for its answer drawn as a whole card: label, ×, the three wait dots (F094: one status line under them, \"Still looking, back in a moment.\"), and in F108 the ask field already in place",
-     "build": "A card that waits is a slim loading bar where the card will stand, at the answered card's width (37 px high; \"Loading\" to a screen reader): no label, no ×, no dots, no status line, no field and no words arriving one by one. The whole card takes its place when the answer is complete. Owner feedback, Anders, 17 Dec 2026, item D4: \"Cards jump up and you see the words being generated. Prefer a small loading bar, then the card appears when it's ready.\" F094's last step waits for the bar (`../states/fixture-changes.json`)",
+     "build": "A card that waits is a slim loading bar where the card will stand, at the answered card's width (37 px high; \"Loading\" to a screen reader): no label, no ×, no dots, no status line, no field and no words arriving one by one. The whole card takes its place when the answer is complete. Owner feedback, Anders, 17 Dec 2026, item D4: \"Cards jump up and you see the words being generated. Prefer a small loading bar, then the card appears when it's ready.\" F094's last step waits for the bar (`../states/fixture-changes.json`). Since 18 Dec 2026 this holds in the margin reader only (the row for F094, F108, F110 below)",
      "rule": "rule 5.6"
+    },
+    {
+     "shows": "A card standing while its answer is on its way: on the spread the slim loading bar of 17 Dec 2026 where the card will be (F094 Evaluate, F108 Explain), on the phone the \"⁂ ask\" bottom card with the question and three wait dots, no field (F110)",
+     "build": "On the phone and on a page no card stands until its answer is whole. The wait shows on what was pressed: a 1px ink line draws back and forth under the control (the selection bar's \"Explain\", the ··· of a More row, \"Summary\" or \"Primer\" under a title, the t of catch me up, a send arrow), the selected passage breathes, the selection's bar stays, the control is `aria-busy` and a polite live region says \"Preparing the answer\", then \"The answer is ready\". The card then appears once, complete, at its final size: the phone's sheet rises by transform alone (320 ms) and afterwards keeps its height (a follow-up's answer is added whole and scrolls inside it); a card on a page appears where it stays. F110: the Ask card stays as it stood (the quoted passage and the field, which shows the question sent) with the line under its send arrow; question and answer are drawn together when the answer is whole. The margin reader keeps the loading bar of 17 Dec 2026 (F109 and every margin frame are unchanged). Owner ruling, Anders, 18 Dec 2026: \"not a fan of the load icon at the bottom of cards and then the cards springing up\"; of three mocks he picked \"wait, then rise\": \"Let's go with that for all AI cards everywhere (phone, two page spread) - but not margin reader/scroll there we just do what we currently do\". F094 and F108 stay `structural`, their last step waiting for the line under the pressed control (`../states/fixture-changes.json`); F110 keeps its pixel comparison, against a reference picture redrawn from this build with `compare.cjs --snapshot` and the pinned Chromium (the line and the breathing are endless animations, which a compare picture draws at their start)",
+     "rule": "rule 5.6, M-28"
     }
    ]
   },
@@ -19729,7 +19729,7 @@
     "What magic does he mean?"
    ],
    "changes": [
-    "Phone waiting card is only as tall as its content; it grows as the answer arrives, up to the height that still leaves the passage visible."
+    "Phone: while the first answer is on its way the Ask card stays exactly as it stood (the quoted passage and the field, which shows the question sent), a 1px ink line draws under the send arrow, and there are no dots; when the answer is whole the question and the answer are drawn together and the sheet rises into their height once, by transform alone (Anders, 18 Dec 2026, \"wait, then rise\"; ERRATA F094, F108, F110)."
    ],
    "data_needs": [
     "none"
@@ -19803,6 +19803,11 @@
      "shows": "The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and \"Evaluate\"",
      "build": "Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; \"Fact check\". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share)",
      "rule": "rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10"
+    },
+    {
+     "shows": "A card standing while its answer is on its way: on the spread the slim loading bar of 17 Dec 2026 where the card will be (F094 Evaluate, F108 Explain), on the phone the \"⁂ ask\" bottom card with the question and three wait dots, no field (F110)",
+     "build": "On the phone and on a page no card stands until its answer is whole. The wait shows on what was pressed: a 1px ink line draws back and forth under the control (the selection bar's \"Explain\", the ··· of a More row, \"Summary\" or \"Primer\" under a title, the t of catch me up, a send arrow), the selected passage breathes, the selection's bar stays, the control is `aria-busy` and a polite live region says \"Preparing the answer\", then \"The answer is ready\". The card then appears once, complete, at its final size: the phone's sheet rises by transform alone (320 ms) and afterwards keeps its height (a follow-up's answer is added whole and scrolls inside it); a card on a page appears where it stays. F110: the Ask card stays as it stood (the quoted passage and the field, which shows the question sent) with the line under its send arrow; question and answer are drawn together when the answer is whole. The margin reader keeps the loading bar of 17 Dec 2026 (F109 and every margin frame are unchanged). Owner ruling, Anders, 18 Dec 2026: \"not a fan of the load icon at the bottom of cards and then the cards springing up\"; of three mocks he picked \"wait, then rise\": \"Let's go with that for all AI cards everywhere (phone, two page spread) - but not margin reader/scroll there we just do what we currently do\". F094 and F108 stay `structural`, their last step waiting for the line under the pressed control (`../states/fixture-changes.json`); F110 keeps its pixel comparison, against a reference picture redrawn from this build with `compare.cjs --snapshot` and the pinned Chromium (the line and the breathing are endless animations, which a compare picture draws at their start)",
+     "rule": "rule 5.6, M-28"
     }
    ]
   },
