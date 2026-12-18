@@ -210,10 +210,10 @@ for (const layout of LAYOUTS) {
   await context.close()
 }
 
-// A new note from the spread's outer margin (owner request, 10 Dec 2026; NrSpreadMarginNote): a click beside a line opens
-// S3's note card on that line, saved as the pencil saves it; the inner gutter, the folio, the running head and the
-// page-turn buttons do not; a line with a number opens that number's note; nothing writes the reading place; a reload
-// keeps the note. The margin reader is unchanged (no hint).
+// The spread's outer margin starts no note and shows no pencil (owner, Anders, 18 Dec 2026: "when you click in the margin
+// in the 2-page spread, you see this small little pencil. Can we just remove that?"; it was the click-to-note he asked
+// for on 10 Dec 2026). Hovering beside a line shows nothing; a click there, on either page, opens no card and saves
+// nothing; the reading place is not written. A note is still made from a selection's pencil (checked above).
 {
   const context = await readerContext(browser, origin, { init: { handoff: handoffAt('moby-dick', 2, 8) } })
   const page = await context.newPage()
@@ -251,95 +251,16 @@ for (const layout of LAYOUTS) {
   const x = (geo.text.right + geo.pages.right.right) / 2
   const before = await placeOf()
   await page.mouse.move(x, geo.y + 2, { steps: 4 })
-  const shown = await until('spread margin: the pencil to show beside the hovered line', hint, Boolean)
-  ok('spread margin: hovering the outer margin beside a line shows the pencil level with it', !!shown && shown.side === 'right' && Math.abs(shown.mid - geo.y) <= 4 && shown.left > geo.text.right && shown.left < geo.pages.right.right, { shown, y: geo.y })
-  // Not a note: the inner gutter, the running head, the folio, the room by the page and the page-turn button.
-  const misses = []
-  const tryAt = async (name, px, py) => {
-    await page.mouse.move(px, py, { steps: 2 }); await page.waitForTimeout(120)
-    const hinted = !!(await hint())
-    await page.mouse.click(px, py); await page.waitForTimeout(400)
-    if (hinted || await cards() > 0 || (await stored(page)).length > 0) misses.push(name)
-    await page.keyboard.press('Escape'); await page.waitForTimeout(150)
-  }
-  await pause(page, 250)
-  await tryAt('the inner gutter (right page)', geo.pages.right.left + 12, geo.y)
-  await tryAt('the inner gutter (left page)', geo.pages.left.right - 12, geo.y)
-  // The spread has no running head since 16 Dec 2026 (owner: "cut these top headers, except for compare mode"); the head
-  // margin where it stood still starts no note.
-  if (geo.head) await tryAt('the running head', (geo.head.left + geo.head.right) / 2, (geo.head.top + geo.head.bottom) / 2)
-  else await tryAt('the head margin above the text block', (geo.text.left + geo.text.right) / 2, (geo.pages.right.top + geo.text.top) / 2)
-  if (geo.folio) await tryAt('the folio', (geo.folio.left + geo.folio.right) / 2, (geo.folio.top + geo.folio.bottom) / 2)
-  await tryAt('the outer margin below the text block (folio band)', x, geo.text.bottom + 14)
-  await tryAt('the room beside the page', geo.pages.right.right + 6, geo.y)
-  ok('spread margin: the gutter, running head, folio and room start no note', misses.length === 0, misses)
-
-  await page.evaluate(() => { window.__qaPlaceWrites = 0 })
-  await page.mouse.move(x, geo.y + 2, { steps: 2 }); await page.waitForTimeout(150)
-  await page.mouse.click(x, geo.y + 2)
-  const card = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
-  ok('spread margin: a click opens S3\'s "your note" card with the cursor in it', card && await page.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'nr-card-input'))
-  await page.keyboard.type('From the margin')
-  await page.waitForTimeout(300)
-  // The note card closes with its × (owner ruling 10 Dec 2026, #1032: one note card, no minimise).
-  await page.click('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-close"]').catch(() => {})
-  let marks = (await until('spread margin: the note to be saved and numbered', async () => ({ marks: await stored(page), numbers: await page.locator('[data-testid="nr-margin-number"][data-kind="note"]').count() }), got => got.marks.length === 1 && got.marks[0].note === 'From the margin' && got.numbers === 1)).marks
-  const note = marks.find(mark => mark.note === 'From the margin')
-  const paintedStrokes = await page.locator('.lab-highlight-stroke, .nr-note-underline').count()
-  ok('spread margin: the note anchors on the clicked line as a highlight-free point note [owner ruling 14 Dec 2026]', !!note && marks.length === 1 && note.chapterNumber === 2
-    && note.paragraphIndex === geo.from.p && note.fromWord === geo.from.w && note.endParagraphIndex === geo.from.p && note.toWord === geo.from.w
-    && paintedStrokes === 0 && note.editionKey === 'original-en', { note, paintedStrokes, line: { from: geo.from, to: geo.to } })
-  const numberAt = () => page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-margin-number"][data-kind="note"]')].map(el => { const r = el.getBoundingClientRect(); return { top: r.top, left: r.left } }))
-  let numbers = await numberAt()
-  ok('spread margin: its gold number stands beside the line', numbers.length === 1 && Math.abs(numbers[0].top - geo.y) < 20 && numbers[0].left > geo.text.right, numbers)
-  // The line now has a number: no hint there, and a click beside it opens that note (no second note).
-  await pause(page, 700)
-  await page.mouse.move(x + 6, geo.y + 2, { steps: 2 }); await page.waitForTimeout(200)
-  const hintOnNumbered = await hint()
-  await page.mouse.click(x + 6, geo.y + 2)
-  const reopened = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
-  const reopenedText = reopened ? await page.locator('[data-testid="nr-card-input"]').innerText().catch(() => '') : ''
-  await page.keyboard.press('Escape'); await noteCardGone(page)
-  ok('spread margin: beside a numbered line there is no pencil and a click opens that note', !hintOnNumbered && reopened && reopenedText.includes('From the margin') && (await stored(page)).length === 1, { hintOnNumbered, reopenedText })
-  // The number itself keeps opening its note.
-  await pause(page, 400)
-  await page.locator('[data-testid="nr-margin-number"][data-kind="note"]').first().click()
-  const byNumber = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
-  await page.keyboard.press('Escape'); await noteCardGone(page)
-  ok('spread margin: the number still opens its note', byNumber && (await stored(page)).length === 1)
-  // A note started in the margin and closed empty leaves nothing (the pencil's `created` rule).
-  const other = await page.evaluate(({ y }) => {
-    const cols = [...document.querySelectorAll('[data-testid="nr-text"]')].filter(c => c.getBoundingClientRect().width)
-    const col = cols[0], box = col.getBoundingClientRect()
-    const r = [...col.querySelectorAll('[data-testid="lab-word"]')].map(w => w.getBoundingClientRect()).find(r => r.top > y + 60)
-    return r ? { y: (r.top + r.bottom) / 2, left: box.left } : null
-  }, { y: geo.y })
-  if (other) {
-    const lx = (geo.pages.left.left + other.left) / 2
-    await pause(page, 400)
-    await page.mouse.move(lx, other.y, { steps: 2 })
-    const leftHint = await until('spread margin: the pencil to show beside the left page\'s line', hint, Boolean)
-    await pause(page, 150)
-    await page.mouse.click(lx, other.y)
-    const opened = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
-    await page.keyboard.press('Escape'); await noteCardGone(page)
-    ok('spread margin: the left page\'s outer margin works too, and a note closed empty leaves nothing', leftHint?.side === 'left' && opened && (await stored(page)).length === 1, { leftHint, opened, marks: (await stored(page)).length })
-  }
+  await page.mouse.move(x, geo.y + 2, { steps: 4 }); await page.waitForTimeout(400)
+  ok('spread margin: hovering the outer margin beside a line shows no pencil', !(await hint()) && await page.locator('[data-testid="nr-margin-new-hint"], .nr-margin-new').count() === 0)
+  await page.mouse.click(x, geo.y + 2); await page.waitForTimeout(600)
+  ok('spread margin: a click in the right page\'s outer margin opens no card and saves nothing', await cards() === 0 && (await stored(page)).length === 0 && !(await hint()), { cards: await cards(), stored: (await stored(page)).length })
+  const lx = (geo.pages.left.left + geo.columns[0].left) / 2
+  await page.mouse.move(lx, geo.y + 2, { steps: 3 }); await page.waitForTimeout(300)
+  await page.mouse.click(lx, geo.y + 2); await page.waitForTimeout(600)
+  ok('spread margin: nor does a click in the left page\'s outer margin', await cards() === 0 && (await stored(page)).length === 0 && !(await hint()))
   const writes = await page.evaluate(() => window.__qaPlaceWrites)
   ok('spread margin: no reading place is written and the place is unchanged', writes === 0 && await placeOf() === before, { writes, before, after: await placeOf() })
-  // The page-turn button turns the page and starts no note.
-  const next = page.locator('.lab-page-next').first()
-  if (await next.isVisible().catch(() => false)) {
-    await pause(page, 500)
-    await next.click(); await page.waitForTimeout(900)
-    ok('spread margin: the page-turn button starts no note', await cards() === 0 && (await stored(page)).length === 1)
-    await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(900)
-  }
-  await page.reload({ waitUntil: 'domcontentloaded' }); await markingReady(page)
-  await until('spread margin: the saved note and its number to be drawn after a reload', async () => ({ marks: (await stored(page)).length, numbers: (await numberAt()).length }), got => got.marks === 1 && got.numbers >= 1)
-  marks = await stored(page)
-  numbers = await numberAt()
-  ok('spread margin: after a reload the note and its number are still there', marks.length === 1 && marks[0].note === 'From the margin' && numbers.length >= 1, { marks: marks.length, numbers })
   ok('spread margin: no page error', errors.length === 0, errors)
   await context.close()
 }

@@ -255,9 +255,9 @@
 /* ── Dragging a note to another line (noteDrag; Anders, 16 Dec 2026) ─────────────────────────────────────────────────
    The note is carried with the pointer, by its transform alone (owner feedback 18 Dec 2026: no line that follows in
    the text); let go, it settles on its line. */
-[data-new-reader="1"] .lab[data-new-reader="1"] [data-nr-carried] { z-index: 40; opacity: .86; }
+[data-new-reader="1"] .lab[data-new-reader="1"] [data-nr-carried] { z-index: 40; opacity: .86; cursor: grabbing; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note[data-nr-carried] + .nr-margin-note-tools { visibility: hidden; }
-[data-new-reader="1"] .nr-note-drag-veil { position: fixed; inset: 0; z-index: 399; cursor: grabbing; }
+/* The grabbing hand is on what is carried (it stays under the pointer); a rule on every element restyled the whole book. */
 
 /* Type-to-ask's slim field (owner ruling, Anders, 16 Dec 2026: "a slim text field where the pop-up was"): the bar's
    box holds the Ask field alone (no label, no quoted passage), as tall as the bar until a longer question grows it. */

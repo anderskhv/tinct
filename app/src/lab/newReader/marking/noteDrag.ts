@@ -140,7 +140,6 @@ export function startNoteDrag(event: PointerEvent | { pointerId: number; pointer
   let at = { x: x0, y: y0 }
   /** Where the carried element stood when it was picked up. */
   let rest = { top: 0, left: 0 }
-  const veil = document.createElement('div')
   const hold = touch ? window.setTimeout(() => { held = true; begin() }, HOLD_MS) : 0
 
   // Once a frame, the transform alone: nothing is read from the page while the note is carried.
@@ -153,10 +152,6 @@ export function startNoteDrag(event: PointerEvent | { pointerId: number; pointer
     dragging = true
     // Read first, then write: nothing is laid out again for the pick-up.
     if (carry) { const box = carry.getBoundingClientRect(); rest = { top: box.top, left: box.left }; carry.style.transition = 'none'; carry.style.willChange = 'transform'; carry.setAttribute('data-nr-carried', '') }
-    // The grabbing hand over the whole window, by one layer (a rule on every element restyled the whole book).
-    veil.className = 'nr-note-drag-veil'
-    veil.setAttribute('aria-hidden', 'true')
-    ;(document.querySelector('.lab[data-new-reader="1"]') ?? document.body).appendChild(veil)
     getSelection()?.removeAllRanges()
     options.onStart?.()
   }
@@ -177,7 +172,6 @@ export function startNoteDrag(event: PointerEvent | { pointerId: number; pointer
     if (dragging) {
       next.preventDefault()
       // The text's lines are read once, when the note is let go.
-      veil.remove()
       const line = lineAt(linesOf(options.chapterNumber, next.clientY), next.clientX, next.clientY)
       at = { x: next.clientX, y: next.clientY }
       cancelAnimationFrame(frame)
@@ -200,7 +194,6 @@ export function startNoteDrag(event: PointerEvent | { pointerId: number; pointer
   function finish(wasDrag: boolean, moved = false) {
     window.clearTimeout(hold)
     cancelAnimationFrame(frame)
-    veil.remove()
     window.removeEventListener('selectstart', noSelect, true)
     if (carry && dragging) settle(carry, moved, rest)
     window.removeEventListener('pointermove', move, true)

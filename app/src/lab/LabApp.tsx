@@ -12137,13 +12137,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {phoneCard && nrQuizNew(phoneCard) && renderNrQuizCard(phoneCard)}
       {nrAi && phoneCard && nrPassageKindOf(phoneCard) && renderNrPassageCard(phoneCard)}
       {nrAi && nrSavedCard && renderNrSavedCard()}
-      {/* A new note from the spread's outer margin: the wide desktop spread only (not Compare, one pane, a tablet or the
-          phone), and only where a mouse click is no page turn (production's tap zones are then for touch alone). */}
-      {nrPaged && nrMarking && nrLayout === 'spread' && !nrPane && pageTurnAffordance.tapZones !== 'all' && !chapterCoverTitle && (() => {
-        const NrSpreadMarginNote = nrMarking.NrSpreadMarginNote
-        return <NrSpreadMarginNote chapterNumber={book.chapterNumber} onNote={nrMarginLineNote}
-          enabled={!selectionPopup && !nrNoteOpen && !nrChoice && !nrSavedCard && !phoneCard && !shareTarget && !notebookCard} />
-      })()}
+      {/* The spread's outer margin starts no note and shows no pencil (owner, Anders, 18 Dec 2026: "when you click in the
+          margin in the 2-page spread, you see this small little pencil. Can we just remove that?"). It was the click-to-note
+          of 10 Dec 2026 (NrSpreadMarginNote, kept in marking/ unmounted). A note is made from a selection's pencil. */}
       {nrPaged && nrMarking && (() => {
         const NrMarginNumbers = nrMarking.NrMarginNumbers
         return <NrMarginNumbers items={nrNumbered} chapterNumber={book.chapterNumber} layoutKey={`${readingPageIndex}:${nrLayout}:${readingFontSize}:${book.paragraphs.length}`}

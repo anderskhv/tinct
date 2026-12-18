@@ -164,7 +164,7 @@ const pickLayout = async (page, option) => {
   await context.close()
 }
 
-// ── The spread: a note from the outer margin, the bullet, close, reopen from its number ────────────────────────────
+// ── The spread: a note from a selection's pencil, the bullet, close, reopen from its number ────────────────────────────
 {
   const { context, page, errors } = await open({ view: 'two-page' })
   const m = await page.evaluate(() => {
@@ -172,8 +172,11 @@ const pickLayout = async (page, option) => {
     const ys = [...column.querySelectorAll('[data-testid="lab-word"]')].map(w => w.getBoundingClientRect()).filter(r => r.width).map(r => Math.round((r.top + r.bottom) / 2))
     return { left: t.left, y: ys[Math.min(8, ys.length - 1)] }
   })
-  await page.mouse.move(m.left - 30, m.y); await page.waitForTimeout(150)
-  await page.mouse.click(m.left - 30, m.y)
+  // The spread's margin starts no note since 18 Dec 2026 (owner: the pencil and its click are gone): the note is made
+  // from a selection's pencil, on the same line.
+  await page.mouse.move(m.left + 40, m.y); await page.mouse.down(); await page.mouse.move(m.left + 150, m.y, { steps: 5 }); await page.mouse.up()
+  await page.waitForSelector('[data-testid="nr-selection-note"]', { timeout: 5000 })
+  await page.click('[data-testid="nr-selection-note"]')
   await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 })
   await writeWithBullet(page, 'spread')
   await pause(page, 800)
