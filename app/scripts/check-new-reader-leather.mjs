@@ -600,6 +600,10 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
   // On the front matter the first sheet now starts at the top roller's axis (same ruling): the band between the top bar
   // and the base build's sheet top (y 56 to 96, where the roller lay) is covered alike in both builds; nothing in it is text.
   const rollerBand = `html[data-new-reader="1"] body::after { content: ''; position: fixed; left: 0; right: 0; top: 56px; height: 40px; background: #808080; z-index: 2147483000; pointer-events: none; }`
+  // Dark is fully greyscale since 18 Dec 2026 (fb18-paper, owner: "dark mode needs to be fully greyscale"): the top bar's
+  // edition label went from #9c9890 to #989898, and with the colour matched its glyph edges still differ by one level in
+  // two pixels. In the two margin-dark cases that label is hidden in both builds (ERRATA.md).
+  const darkLabel = `html[data-new-reader="1"] [data-testid="nr-header-edition"] { visibility: hidden !important; }`
   const noRollers = `html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] :is(.nr-roller, .nr-scroll-curl, .nr-scroll-head) { display: none !important; }
   html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] :is(.book-scroll-chapter, .continuous-reader-window)::before { content: none !important; }
   html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] :is(.book-scroll-chapter, .continuous-reader-window)::after { box-shadow: none !important; }
@@ -617,7 +621,7 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         const files = {}
         let masks = [], tabs = []
         for (const [side, base] of [['before', BEFORE], ['after', AFTER]]) {
-          const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: `${layout.layout.startsWith('margin') ? noRollers : ''}\n${layout.layout === 'margin-front' ? rollerBand : ''}\n${side === 'before' ? `${beforeCss}\n${noAiLine}\n${await themeOf(AFTER, { state: layout.state, theme, viewport: size })}` : ''}`, motion: STILL })
+          const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: `${layout.layout.startsWith('margin') ? noRollers : ''}\n${layout.layout === 'margin' && theme.name === 'dark' ? darkLabel : ''}\n${layout.layout === 'margin-front' ? rollerBand : ''}\n${side === 'before' ? `${beforeCss}\n${noAiLine}\n${await themeOf(AFTER, { state: layout.state, theme, viewport: size })}` : ''}`, motion: STILL })
           // Leather step 3 (ruling 10): an opening lands with the top bar quiet; the pointer at the top lights it, so both
           // builds are shot with the bar lit, as the base build lands.
           await lightBar(page)
