@@ -75,8 +75,8 @@ const SIZES = [{ width: 1440, height: 900 }, { width: 1280, height: 800 }]
 const TEXTURE = /(pages-shade|board-shade|leather-grain|paper-grain)[^/]*\.webp/
 
 /** Opens a state with a theme at a window; returns the page once it is settled and still. */
-async function open(base, { state, theme, viewport, scale = 1, touch = false, trace = false, css = '' }) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor: scale, hasTouch: touch, serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC', colorScheme: 'light', reducedMotion: 'no-preference' })
+async function open(base, { state, theme, viewport, scale = 1, touch = false, trace = false, css = '', motion = 'no-preference' }) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: scale, hasTouch: touch, serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC', colorScheme: 'light', reducedMotion: motion })
   if (css) {
     await context.addInitScript(text => {
       const add = () => { const style = document.createElement('style'); style.dataset.check = 'geometry'; style.textContent = text; document.head.append(style) }
@@ -162,6 +162,17 @@ async function still(page) {
   await atRest(page, null, { timeout: 30000 })
   await drawnAfresh(page)
 }
+
+/**
+ * The two builds' pictures for the diff are taken with reduced motion (18 Dec 2026, PR #1151, the only open change to
+ * newReader/realism/, so the only one this diff ran on). With motion, Scroll's unroll scales and clips the sheet as it
+ * opens, and what the browser keeps of those frames leaves 7 to 13 000 px one level off under the top roller (y 88 to
+ * 106) in a different set of margin frames each run: that PR's build against itself failed so, 2 runs of 7 here and
+ * every run in CI, the redraw below notwithstanding. With reduced motion the reader opens Scroll in place (delight/
+ * index.ts: arrive 'none'), so there is no unroll to leave anything. Both builds are shot the same way and every check
+ * and threshold is as before; the opening's motion keeps its own checks (turns, the opening frames).
+ */
+const STILL = 'reduce'
 
 /**
  * Scroll's sheet drawn again from nothing, where the unroll opened it. CI, 17 Dec 2026 (PR #1151): 7 to 120 px one
@@ -542,7 +553,7 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         const files = {}
         let masks = [], tabs = []
         for (const [side, base] of [['before', BEFORE], ['after', AFTER]]) {
-          const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: side === 'before' ? beforeCss : '' })
+          const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: side === 'before' ? beforeCss : '', motion: STILL })
           // Leather step 3 (ruling 10): an opening lands with the top bar quiet; the pointer at the top lights it, so both
           // builds are shot with the bar lit, as the base build lands.
           await lightBar(page)
@@ -580,7 +591,7 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
       const files = {}
       for (const [side, base] of [['before', BEFORE], ['after', AFTER]]) {
         // The tablet held flat shows the spread: its running heads go as the desktop's do (16 Dec 2026).
-        const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' ? `${noHeads}\n${noRule}` : '' })
+        const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' ? `${noHeads}\n${noRule}` : '', motion: STILL })
         // The tablet held flat lands with its bar quiet, as the desktop spread (leather step 3): both shot lit.
         if (hand.layout === 'tablet-flat') await lightBar(page)
         files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))
