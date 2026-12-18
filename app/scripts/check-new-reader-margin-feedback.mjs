@@ -29,6 +29,9 @@
  *   M15 a Summary that said "The answer could not be loaded" and then worked on Try again: a card that failed shows its
  *       notice and Try again alone, no follow-up field; a chapter's notes that fail with a server error or a timeout
  *       are asked for once more, unseen, inside the same wait, and never after a refusal (a 4xx)
+ *   MD  "in the dark mode, the cards need to be dark as well. They can't be bright": in Dark every card surface (the
+ *       spread's slip for Primer, Explain, Ask and Define, the note card, the selection bar, the margin reader's card
+ *       and note card, the phone's sheet) is darker than its own text and within a small step of the dark page
  *
  * Built dist served on 127.0.0.1; every AI route is answered here (no AI call leaves the machine); every other host
  * is stubbed; service workers blocked; headless and muted.
@@ -61,8 +64,8 @@ const sse = text => `data: ${JSON.stringify({ type: 'content_block_delta', index
 const shot = async (page, name) => { if (OUT) await page.screenshot({ path: path.join(OUT, `${name}.png`) }) }
 const seedNote = (chapter, paragraph, word, text, i = 0) => ({ id: `hl-seed-${chapter}-${paragraph}`, chapterNumber: chapter, text: 'seed', paragraphIndex: paragraph, fromWord: word, endParagraphIndex: paragraph, toWord: word + 3, color: 'gold', updatedAt: 1797587851327 + i, bookId: 'moby-dick', editionKey: 'original-en', note: text })
 
-async function open({ query = 'layout=desktop&view=margin', at = ['moby-dick', 1, 2], local = {}, delay = 0 } = {}) {
-  const context = await readerContext(browser, origin, { init: { handoff: handoffAt(...at), local } })
+async function open({ query = 'layout=desktop&view=margin', at = ['moby-dick', 1, 2], local = {}, delay = 0, phone = false } = {}) {
+  const context = await readerContext(browser, origin, { phone, init: { handoff: handoffAt(...at), local } })
   const state = { chats: 0, notes: 0, delay, notesFail: [], chatFail: false, define: false }
   await context.route('**/api/**', async route => {
     const request = route.request(), url = new URL(request.url())
@@ -488,6 +491,86 @@ if (runs('M15')) {
     ok(`${tag}: an Explain that fails is its notice and Try again alone, with no follow-up field`, !!failedCard && failedCard.notice && failedCard.again && !failedCard.field, failedCard)
     ok(`${tag}: no page errors`, errors.length === 0 && second.errors.length === 0, [...errors, ...second.errors])
     await second.context.close()
+  }
+}
+
+// ── MD: Dark ──────────────────────────────────────────────────────────────────────────────────────────────────────
+if (runs('MD')) {
+  /** The colour painted behind `selector`'s element (backgrounds composited up its ancestors), its text's, and the page's. */
+  const surface = (page, selector) => page.evaluate(selector => {
+    const parse = value => { const m = /rgba?\(([^)]+)\)/.exec(value); if (!m) return null; const [r, g, b, a = 1] = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r, g, b, a } }
+    const lum = ({ r, g, b }) => { const c = [r, g, b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] }
+    const over = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 })
+    const behind = el => { const layers = []; for (let n = el; n; n = n.parentElement) { const bg = parse(getComputedStyle(n).backgroundColor); if (bg && bg.a > 0) { layers.push(bg); if (bg.a >= 1) break } } return layers.reduceRight((acc, layer) => over(layer, acc), { r: 0, g: 0, b: 0, a: 1 }) }
+    const el = [...document.querySelectorAll(selector)].find(item => item.getClientRects().length && getComputedStyle(item).visibility !== 'hidden')
+    if (!el) return null
+    const bg = behind(el), ink = parse(getComputedStyle(el).color)
+    // The dark page: the paper token of this theme.
+    const probe = document.createElement('i'); probe.style.cssText = 'position:fixed;background:var(--nr-paper)'; document.querySelector('.lab[data-new-reader="1"]').appendChild(probe)
+    const paper = parse(getComputedStyle(probe).backgroundColor); probe.remove()
+    const spread = Math.max(bg.r, bg.g, bg.b) - Math.min(bg.r, bg.g, bg.b)
+    return { bg: `rgb(${Math.round(bg.r)}, ${Math.round(bg.g)}, ${Math.round(bg.b)})`, surface: lum(bg), text: lum(ink), paper: lum(paper), spread }
+  }, selector)
+  const judge = (name, got) => ok(`MD ${name}: its surface is dark (darker than its text, within a small step of the dark page, no tint)`,
+    !!got && got.surface < got.text && got.surface < 0.06 && Math.abs(got.surface - got.paper) < 0.03 && got.spread <= 8, got)
+  const dark = view => ({ 'tinct-lab-prefs': JSON.stringify({ theme: 'dark', darkMode: true, view }) })
+  const CARD = '[data-testid="nr-card"]'
+  {
+    const { context, page, state, errors } = await open({ query: 'layout=desktop&view=two-page', at: ['moby-dick', 1, 0], local: dark('two-page') })
+    ok('MD spread: the reader is in Dark', await page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.dataset.theme === 'dark'))
+    await page.locator('[data-testid="nr-primer-line-primer"]:visible').first().click()
+    await page.waitForFunction(() => (document.querySelector('[data-testid="nr-card"]')?.textContent ?? '').includes('takes ship'), null, { timeout: 15000 }).catch(() => {})
+    await page.waitForTimeout(500)
+    judge('spread, Primer slip', await surface(page, `${CARD}[data-kind="primer"]`))
+    judge('spread, the slip\'s pointer', await surface(page, `${CARD}[data-kind="primer"] > .nr-card-arrow`))
+    await closeCard(page)
+    await select(page, 30, 36); await page.click('[data-testid="nr-selection-explain"]'); await explained(page); await page.waitForTimeout(500)
+    judge('spread, Explain slip', await surface(page, `${CARD}[data-kind="explain"]`))
+    judge('spread, its follow-up field', await surface(page, `${CARD}[data-kind="explain"] [data-testid="nr-card-input"]`))
+    await shot(page, 'md-spread-explain-dark')
+    await closeCard(page)
+    await select(page, 60, 64); await page.click('[data-testid="nr-selection-ask"]'); await page.waitForSelector(`${CARD}[data-kind="ask"]`, { timeout: 8000 }); await page.waitForTimeout(500)
+    judge('spread, Ask slip', await surface(page, `${CARD}[data-kind="ask"]`))
+    await closeCard(page)
+    state.define = true
+    await select(page, 80, 80); await page.click('[data-testid="nr-selection-more"]'); await page.locator('[data-testid="nr-more-row"][data-row="define"]').first().click()
+    await page.waitForFunction(() => (document.querySelector('[data-testid="nr-card"][data-kind="define"]')?.textContent ?? '').includes('wish the sailors ill'), null, { timeout: 15000 }).catch(() => {})
+    await page.waitForTimeout(500)
+    judge('spread, Define slip', await surface(page, `${CARD}[data-kind="define"]`))
+    await closeCard(page)
+    state.define = false; state.chatFail = true
+    await select(page, 100, 104); await page.click('[data-testid="nr-selection-explain"]')
+    await page.waitForSelector(`${CARD}[data-kind="explain"] [data-testid="nr-notice"]`, { timeout: 30000 }).catch(() => {})
+    await page.waitForTimeout(400)
+    judge('spread, a failed card', await surface(page, `${CARD}[data-kind="explain"]`))
+    await closeCard(page)
+    await select(page, 120, 124)
+    judge('spread, the selection bar', await surface(page, '[data-testid="nr-selection-bar"]'))
+    await page.click('[data-testid="nr-selection-note"]'); await page.waitForSelector(`${CARD}[data-kind="note"]`, { timeout: 8000 }); await page.waitForTimeout(500)
+    judge('spread, the note card', await surface(page, `${CARD}[data-kind="note"]`))
+    ok('MD spread: no page errors', errors.length === 0, errors)
+    await context.close()
+  }
+  {
+    const { context, page, errors } = await open({ local: { ...dark('margin'), 'tinct-lab-highlights': JSON.stringify([seedNote(1, 4, 6, 'A note of mine.', 0)]) } })
+    await select(page); await page.click('[data-testid="nr-selection-explain"]'); await explained(page); await page.waitForTimeout(500)
+    judge('margin reader, Explain card', await surface(page, `${CARD}[data-kind="explain"]`))
+    judge('margin reader, its follow-up field', await surface(page, `${CARD}[data-kind="explain"] [data-testid="nr-card-input"]`))
+    await closeCard(page)
+    judge('margin reader, a line of the notes column', await surface(page, '[data-testid="nr-margin-note"]'))
+    await page.locator('[data-testid="nr-margin-note"][data-kind="note"]').first().click(); await page.waitForSelector(`${CARD}[data-kind="note"]`, { timeout: 8000 }); await page.waitForTimeout(500)
+    judge('margin reader, the note card', await surface(page, `${CARD}[data-kind="note"]`))
+    ok('MD margin reader: no page errors', errors.length === 0, errors)
+    await context.close()
+  }
+  {
+    const { context, page, errors } = await open({ query: 'layout=phone', at: ['moby-dick', 1, 0], phone: true, local: { 'tinct-lab-prefs': JSON.stringify({ theme: 'dark', darkMode: true }) } })
+    await page.locator('[data-testid="nr-primer-line-summary"]:visible').first().click()
+    await page.waitForFunction(() => (document.querySelector('[data-testid="nr-card"]')?.textContent ?? '').includes('pull toward water'), null, { timeout: 15000 }).catch(() => {})
+    await page.waitForTimeout(700)
+    judge('phone, the sheet', await surface(page, `${CARD}[data-kind="summary"]`))
+    ok('MD phone: no page errors', errors.length === 0, errors)
+    await context.close()
   }
 }
 

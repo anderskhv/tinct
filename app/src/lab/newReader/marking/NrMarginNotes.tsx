@@ -65,6 +65,7 @@ const wordIn = (paragraphs: Map<string, HTMLElement[]>, chapter: number, paragra
 }
 
 /** Light, or put out, the underline of an AI line's passage: its words and the spaces between them (LabPassage). */
+export function nrLightPassage(item: Pick<NrMarginNoteItem, 'kind' | 'chapterNumber' | 'paragraphIndex' | 'fromWord' | 'endParagraphIndex' | 'toWord'> | undefined, on: boolean) { light(item as NrMarginNoteItem, on) }
 function light(item: NrMarginNoteItem, on: boolean) {
   if (!on) { document.querySelectorAll('[data-nr-lit]').forEach(el => el.removeAttribute('data-nr-lit')); return }
   if (item.kind !== 'ai' || item.endParagraphIndex == null || item.toWord == null) return

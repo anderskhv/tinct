@@ -265,5 +265,5 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column .nr-ask:not(.is-big) .nr-ask-buttons { right: 0; }
 
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column > * { --nr-meta: var(--nr-desk-quiet); --nr-placeholder: var(--nr-desk-quiet); }
-[data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-card.is-column { --nr-desk-quiet: #a9a7a2; }
+[data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-card.is-column { --nr-desk-quiet: #a8a8a8; }
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-card.is-column { --nr-desk-quiet: #000; }

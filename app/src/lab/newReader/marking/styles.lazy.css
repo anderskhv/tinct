@@ -301,13 +301,15 @@
 /* The label row keeps room for its mark. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes .nr-margin-note-label { padding-right: 26px; }
 
-/* An AI passage's underline, in the margin reader, only while its line in the notes column is pointed at or has the
-   focus (NrMarginNotes `data-nr-lit`) or its card is open ("I'd also prefer the underlines to only be there if you
-   highlight the card, not by default, exception is for notes"). Your notes keep theirs (.nr-note-underline). The
-   attribute is repeated to outweigh the rule that draws it (styles.css), as that rule outweighs production's. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .lab-hearing-line [data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai]:not([data-nr-ai-open], [data-nr-lit]),
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] [data-nr-ai]:not([data-nr-ai-open], [data-nr-lit]),
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-ai-first:not([data-nr-lit], [data-nr-ai-open] .nr-ai-first) { background-image: none !important; }
+/* An AI passage's underline, in every layout, only while its line or number is pointed at or has the focus
+   (`data-nr-lit`: NrMarginNotes, NrMarginNumbers) or its card is open (owner, Anders, 18 Dec 2026: "I'd also prefer
+   the underlines to only be there if you highlight the card, not by default, exception is for notes", and of the other
+   layouts: "this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it
+   only shows up if you click that particular [one]"). Your notes keep theirs (.nr-note-underline). The attribute is
+   repeated to outweigh the rule that draws it (styles.css), as that rule outweighs production's. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-hearing-line [data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai]:not([data-nr-ai-open], [data-nr-lit]),
+[data-new-reader="1"] .lab[data-new-reader="1"] [data-nr-ai][data-nr-ai]:not([data-nr-ai-open], [data-nr-lit]),
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-ai-first.nr-ai-first:not([data-nr-lit], [data-nr-ai-open] .nr-ai-first) { background-image: none !important; }
 
 /* The selection bar's Remove is a bin (owner feedback 18 Dec 2026: "remove should just be a trash icon"). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-sel-button.is-remove,
@@ -330,5 +332,5 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin .nr-note-body { margin-top: 2px; }
 
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-margin > * { --nr-meta: var(--nr-desk-quiet); --nr-placeholder: var(--nr-desk-quiet); }
-[data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-margin { --nr-desk-quiet: #a9a7a2; }
+[data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-margin { --nr-desk-quiet: #a8a8a8; }
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-margin { --nr-desk-quiet: #000; }

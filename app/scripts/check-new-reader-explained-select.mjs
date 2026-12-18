@@ -243,11 +243,11 @@ for (const c of CASES) {
     const cards = await visibleCards(page)
     ok(`${c.name}: (${attempt}) only the selection bar shows, no card`, cards.length === 0, cards)
     const line = await underline(page, a, b)
-    // The margin reader draws an AI passage's underline only while its line in the notes column is pointed at or its
-    // card is open (owner feedback, Anders, 18 Dec 2026: "I'd also prefer the underlines to only be there if you
-    // highlight the card, not by default"): at rest there is none, on any word or space, so nothing is left in the gaps.
-    if (c.name.startsWith('margin reader')) { const lit = await aiUnderlines(page); ok(`${c.name}: (${attempt}) at rest the explained passage carries no underline, on any word or space`, lit.total > 0 && lit.on === 0, lit) }
-    else ok(`${c.name}: (${attempt}) the explained passage's underline is whole under the selection (every word and space)`, line.bare.length === 0 && line.firstOk, line)
+    // An AI passage's underline is drawn only while its line or number is pointed at or its card is open (owner
+    // feedback, Anders, 18 Dec 2026: "I'd also prefer the underlines to only be there if you highlight the card, not by
+    // default", and "this should also be in all other modes. So this should only be underlined if it's a note"): at
+    // rest there is none, on any word or space, in every layout, so nothing is left in the gaps.
+    { const lit = await aiUnderlines(page); ok(`${c.name}: (${attempt}) at rest the explained passage carries no underline, on any word or space`, lit.total > 0 && lit.on === 0, lit) }
     ok(`${c.name}: (${attempt}) no mark shows in a space between words that the words beside it lack`, line.pixels.length > 0 && line.artefacts.length === 0, { measured: line.pixels.length, artefacts: line.artefacts })
     const past = await strokesHug(page)
     ok(`${c.name}: (${attempt}) the selection's marker shows nothing past its words`, past.length === 0, past)
@@ -276,14 +276,19 @@ for (const c of CASES) {
   }), mark?.id ?? ''), both => both.highlight && both.stroke > 0 && both.ai)
   const line = await underline(page, a, b)
   ok(`${c.name}: both marks render: the highlight (its mark and stroke) and the explained passage's mark`, both.highlight && both.stroke > 0 && both.ai, both)
-  if (c.name.startsWith('margin reader')) {
+  {
     const rest = await aiUnderlines(page)
-    await page.locator('[data-testid="nr-margin-note"][data-kind="ai"]').first().hover()
-    await page.waitForTimeout(250)
-    const lit = await underline(page, a, b)
-    await page.mouse.move(8, 400)
-    ok(`${c.name}: over the highlight the explained passage has no underline at rest, and a whole one while its line is pointed at`, rest.on === 0 && lit.bare.length === 0 && lit.firstOk, { rest, bare: lit.bare, firstOk: lit.firstOk })
-  } else ok(`${c.name}: the explained passage's underline stays whole over the highlight`, line.bare.length === 0 && line.firstOk, { bare: line.bare, firstOk: line.firstOk })
+    // Its line in the notes column (margin reader) or its number (spread): pointed at, the underline is whole. The phone
+    // has no pointer: there it shows only with its card open.
+    const handle = page.locator('[data-testid="nr-margin-note"][data-kind="ai"], [data-testid="nr-margin-number"][data-kind="ai"]').first()
+    if (!c.phone && await handle.count()) {
+      await handle.hover()
+      await page.waitForTimeout(250)
+      const lit = await underline(page, a, b)
+      await page.mouse.move(8, 400)
+      ok(`${c.name}: over the highlight the explained passage has no underline at rest, and a whole one while its line or number is pointed at`, rest.on === 0 && lit.bare.length === 0 && lit.firstOk, { rest, bare: lit.bare, firstOk: lit.firstOk })
+    } else ok(`${c.name}: over the highlight the explained passage has no underline at rest`, rest.total > 0 && rest.on === 0, rest)
+  }
   const past = await strokesHug(page)
   ok(`${c.name}: the highlight's marker shows nothing past its words`, past.length === 0, past)
   await shot('2-highlighted')

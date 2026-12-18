@@ -477,6 +477,16 @@
 [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="light"] {
   --nr-paper-lift: #faf7f0;
 }
+/* The lifted page stock in the themes that had none: it carried Book's cream into Dark, White and e-ink, where nothing
+   read it until the spread's tipped-in card did (owner, Anders, 18 Dec 2026: "in the dark mode, the cards need to be
+   dark as well"). Dark: the charcoal page a step lifted, neutral grey. White and e-ink: the white page itself. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] {
+  --nr-paper-lift: #27282a;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="white"],
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] {
+  --nr-paper-lift: #ffffff;
+}
 @media (hover: hover) and (pointer: fine) {
   /* Desktop spread/Compare use the photographic book-plate canvas instead of board-cloth.webp. */
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-theme="dark"]):not([data-eink="true"]) {

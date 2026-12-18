@@ -117,17 +117,18 @@ const noteCards = page => page.evaluate(() => [...document.querySelectorAll('[da
   await context.close()
 }
 
-// ── D2 in the spread: the margin starts no note (owner, Anders, 18 Dec 2026: "when you click in the margin in the 2-page
-//    spread, you see this small little pencil. Can we just remove that?"; it opened a box under the clicked line) ─────
+// ── D2 in the spread: the box sits right under the clicked line ───────────────────────────────────────────────────
 {
   const { context, page, errors } = await open(['moby-dick', 23, 1], { view: 'spread' })
   const m = await page.evaluate(() => { const t = document.querySelector('[data-testid="nr-text"]').getBoundingClientRect(); const ys = [...document.querySelectorAll('[data-testid="nr-text"]')[0].querySelectorAll('[data-testid="lab-word"]')].map(w => w.getBoundingClientRect()).filter(r => r.width).map(r => [Math.round((r.top + r.bottom) / 2), r.bottom]); return { left: t.left, ys } })
   const [mid, bottom] = m.ys[8]
-  await page.mouse.move(m.left - 30, mid); await page.waitForTimeout(300)
-  const pencil = await page.locator('[data-testid="nr-margin-new-hint"]').count()
-  await page.mouse.click(m.left - 30, mid); await page.waitForTimeout(700)
-  void bottom
-  ok('D2 spread: a click in the outer margin shows no pencil and opens no note', pencil === 0 && await page.locator('[data-testid="nr-card"]').count() === 0 && await page.evaluate(() => JSON.parse(localStorage.getItem('tinct-lab-highlights') || '[]').length === 0))
+  await page.mouse.move(m.left - 30, mid); await page.waitForTimeout(150)
+  await page.mouse.click(m.left - 30, mid)
+  await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 })
+  await steadyBox(page, '[data-testid="nr-card"][data-kind="note"]')
+  const top = await page.evaluate(() => document.querySelector('[data-testid="nr-card"][data-kind="note"]').getBoundingClientRect().top)
+  await shot(page, 'd2-spread-after.png')
+  ok('D2 spread: the box starts within 9px under the clicked line (was 12px)', top - bottom <= 9 && top > bottom - 2, { clickY: mid, lineBottom: bottom, top })
   ok('D2 spread: no page error', errors.length === 0, errors)
   await context.close()
 }

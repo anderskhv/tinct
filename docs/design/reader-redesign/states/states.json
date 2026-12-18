@@ -6232,7 +6232,7 @@
     },
     {
      "shows": "A thin AI underline under the passage of every saved AI card",
-     "build": "In the margin reader an AI passage is underlined only while its line in the notes column is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: \"I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines\". The spread keeps the underline",
+     "build": "In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: \"I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines\", and of the other layouts: \"this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]\". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents",
      "rule": "rule 5.5"
     },
     {
@@ -6501,7 +6501,7 @@
     },
     {
      "shows": "A thin AI underline under the passage of every saved AI card",
-     "build": "In the margin reader an AI passage is underlined only while its line in the notes column is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: \"I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines\". The spread keeps the underline",
+     "build": "In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: \"I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines\", and of the other layouts: \"this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]\". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents",
      "rule": "rule 5.5"
     }
    ]
@@ -6618,7 +6618,7 @@
     },
     {
      "shows": "A thin AI underline under the passage of every saved AI card",
-     "build": "In the margin reader an AI passage is underlined only while its line in the notes column is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: \"I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines\". The spread keeps the underline",
+     "build": "In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: \"I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines\", and of the other layouts: \"this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]\". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents",
      "rule": "rule 5.5"
     }
    ]
@@ -7111,7 +7111,7 @@
    "errata": [
     {
      "shows": "A thin AI underline under the passage of every saved AI card",
-     "build": "In the margin reader an AI passage is underlined only while its line in the notes column is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: \"I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines\". The spread keeps the underline",
+     "build": "In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: \"I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines\", and of the other layouts: \"this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]\". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents",
      "rule": "rule 5.5"
     }
    ]
@@ -7271,6 +7271,11 @@
      "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
      "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "A thin AI underline under the passage of every saved AI card",
+     "build": "In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: \"I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines\", and of the other layouts: \"this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]\". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents",
+     "rule": "rule 5.5"
     }
    ]
   },
@@ -7954,7 +7959,7 @@
     },
     {
      "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
-     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". In Dark the slip is the dark page's stock a step lifted, never cream (\"in the dark mode, the cards need to be dark as well. They can't be bright\"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
      "rule": "rule 5.6, 11.7"
     }
    ]
@@ -10365,7 +10370,7 @@
     },
     {
      "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
-     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". In Dark the slip is the dark page's stock a step lifted, never cream (\"in the dark mode, the cards need to be dark as well. They can't be bright\"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
      "rule": "rule 5.6, 11.7"
     },
     {
@@ -10975,7 +10980,7 @@
     },
     {
      "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
-     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". In Dark the slip is the dark page's stock a step lifted, never cream (\"in the dark mode, the cards need to be dark as well. They can't be bright\"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
      "rule": "rule 5.6, 11.7"
     },
     {
@@ -16222,13 +16227,18 @@
     },
     {
      "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
-     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". In Dark the slip is the dark page's stock a step lifted, never cream (\"in the dark mode, the cards need to be dark as well. They can't be bright\"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
      "rule": "rule 5.6, 11.7"
     },
     {
      "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
      "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "A thin AI underline under the passage of every saved AI card",
+     "build": "In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: \"I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines\", and of the other layouts: \"this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]\". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents",
+     "rule": "rule 5.5"
     }
    ]
   },
@@ -16820,7 +16830,7 @@
     },
     {
      "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
-     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". In Dark the slip is the dark page's stock a step lifted, never cream (\"in the dark mode, the cards need to be dark as well. They can't be bright\"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
      "rule": "rule 5.6, 11.7"
     },
     {
@@ -17619,7 +17629,7 @@
     },
     {
      "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
-     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". In Dark the slip is the dark page's stock a step lifted, never cream (\"in the dark mode, the cards need to be dark as well. They can't be bright\"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
      "rule": "rule 5.6, 11.7"
     },
     {
@@ -18619,7 +18629,7 @@
     },
     {
      "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
-     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". In Dark the slip is the dark page's stock a step lifted, never cream (\"in the dark mode, the cards need to be dark as well. They can't be bright\"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
      "rule": "rule 5.6, 11.7"
     },
     {
@@ -18881,7 +18891,7 @@
     },
     {
      "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
-     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". In Dark the slip is the dark page's stock a step lifted, never cream (\"in the dark mode, the cards need to be dark as well. They can't be bright\"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
      "rule": "rule 5.6, 11.7"
     },
     {
@@ -44992,7 +45002,7 @@
     },
     {
      "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
-     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". In Dark the slip is the dark page's stock a step lifted, never cream (\"in the dark mode, the cards need to be dark as well. They can't be bright\"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
      "rule": "rule 5.6, 11.7"
     },
     {
@@ -45620,7 +45630,7 @@
     },
     {
      "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
-     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". In Dark the slip is the dark page's stock a step lifted, never cream (\"in the dark mode, the cards need to be dark as well. They can't be bright\"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
      "rule": "rule 5.6, 11.7"
     },
     {
@@ -47644,7 +47654,7 @@
     },
     {
      "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
-     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". In Dark the slip is the dark page's stock a step lifted, never cream (\"in the dark mode, the cards need to be dark as well. They can't be bright\"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
      "rule": "rule 5.6, 11.7"
     }
    ]
@@ -48569,7 +48579,7 @@
     },
     {
      "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
-     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". In Dark the slip is the dark page's stock a step lifted, never cream (\"in the dark mode, the cards need to be dark as well. They can't be bright\"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
      "rule": "rule 5.6, 11.7"
     },
     {
@@ -49636,7 +49646,7 @@
     },
     {
      "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
-     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
+     "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". In Dark the slip is the dark page's stock a step lifted, never cream (\"in the dark mode, the cards need to be dark as well. They can't be bright\"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
      "rule": "rule 5.6, 11.7"
     },
     {

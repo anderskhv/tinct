@@ -11,6 +11,7 @@
  */
 import { useLayoutEffect, useState } from 'react'
 import { startNoteDrag, type NoteDropLine } from './noteDrag'
+import { nrLightPassage } from './NrMarginNotes'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 
@@ -132,6 +133,8 @@ export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, onCho
           aria-label={`${t(item.kind === 'note' ? 'nr.note.label' as ReaderCopyKey : 'card.note')} ${item.number}`}
           style={{ left: item.left, top: item.top, zIndex: index + 1, pointerEvents: index > 0 ? 'none' : undefined }}
           onPointerDown={onMove && item.kind === 'note' && group.length === 1 ? event => startNoteDrag(event.nativeEvent, { chapterNumber, onDrop: line => onMove(item.id, line), carry: event.currentTarget }) : undefined}
+          // An AI passage is underlined only while its number is pointed at or has the focus, or its card is open (owner, 18 Dec 2026).
+          {...(item.kind === 'ai' ? (() => { const of = items.find(entry => entry.id === item.id); const lit = (on: boolean) => () => nrLightPassage(of ? { ...of, chapterNumber: of.chapterNumber ?? chapterNumber } : undefined, on); return { onPointerEnter: lit(true), onPointerLeave: lit(false), onFocus: lit(true), onBlur: lit(false) } })() : null)}
           onClick={() => { if (group.length > 1 && onChoose) onChoose([...group].sort((x, y) => x.number - y.number).map(entry => entry.id)); else onOpen(item.id, item.part) }}>
           {item.number}
         </button>

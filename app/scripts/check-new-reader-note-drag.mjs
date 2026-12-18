@@ -131,12 +131,8 @@ async function mouseDrag(page, from, to, finish = 'up') {
   const { context, page, errors } = await open({ view: 'two-page' })
   const start = await lineOf(page, 1)
   const left = await page.evaluate(() => document.querySelector('[data-testid="nr-text"]').getBoundingClientRect().left)
-  // The spread's margin starts no note since 18 Dec 2026 (owner: the pencil and its click are gone): the note is made
-  // from a selection's pencil, on the same line.
-  void left
-  await page.mouse.move(start.x - 20, start.y); await page.mouse.down(); await page.mouse.move(start.x + 30, start.y, { steps: 5 }); await page.mouse.up()
-  await page.waitForSelector('[data-testid="nr-selection-note"]', { timeout: 5000 })
-  await page.click('[data-testid="nr-selection-note"]')
+  await page.mouse.move(left - 30, start.y); await page.waitForTimeout(150)
+  await page.mouse.click(left - 30, start.y)
   await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 })
   await page.keyboard.type(NOTE); await page.waitForTimeout(500)
   await page.keyboard.press('Escape'); await page.waitForTimeout(600)
