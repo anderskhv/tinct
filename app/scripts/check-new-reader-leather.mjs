@@ -385,6 +385,11 @@ if (!ONLY || ONLY === 'gates') {
       await context.close()
     }
   }
+  // The phone's paper stock (owner feedback 18 Dec 2026, fb18-paper; ERRATA.md): its tile is gated by
+  // check-new-reader-paper.mjs. Here this build's phone page is shot flat in the theme's paper (the tile's mean), so the
+  // rest of the phone is compared with the base build in full.
+  const flatPhone = `html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-room { --nr-phone-paper: var(--nr-paper) !important; background: var(--nr-paper) !important; }
+  html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-front.is-page::before { background: var(--nr-paper) !important; }`
   for (const hand of HANDHELD) {
     for (const theme of [THEMES[0], THEMES[1]]) {
       const { context, page } = await open(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true })
@@ -547,8 +552,8 @@ async function geometryOf(base) {
  * token (--nr-*, a colour or gradient, no picture) read off this build's page and reader in the same case is set on the
  * base build's page and reader. Where both builds agree it changes nothing; geometry, pictures and everything else are still compared.
  */
-async function themeOf(base, { state, theme, viewport, scale = 1, touch = false }) {
-  const { context, page } = await open(base, { state, theme, viewport, scale, touch, motion: STILL })
+async function themeOf(base, { state, theme, viewport, scale = 1, touch = false, css = '' }) {
+  const { context, page } = await open(base, { state, theme, viewport, scale, touch, css, motion: STILL })
   const declared = await page.evaluate(() => Object.fromEntries([['html', document.documentElement], ['lab', document.querySelector('.lab[data-new-reader="1"]')]].map(([key, root]) => {
     if (!root) return [key, '']
     const style = getComputedStyle(root), out = []
@@ -638,7 +643,7 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
       const files = {}
       for (const [side, base] of [['before', BEFORE], ['after', AFTER]]) {
         // The tablet held flat shows the spread: its running heads go as the desktop's do (16 Dec 2026).
-        const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' ? `${noHeads}\n${noRule}\n${noAiLine}\n${await themeOf(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true })}` : '', motion: STILL })
+        const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' ? `${noHeads}\n${noRule}\n${noAiLine}\n${await themeOf(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: flatPhone })}` : flatPhone, motion: STILL })
         // The tablet held flat lands with its bar quiet, as the desktop spread (leather step 3): both shot lit.
         if (hand.layout === 'tablet-flat') await lightBar(page)
         files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))

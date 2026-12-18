@@ -222,8 +222,13 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
         if (!/^tinct-mark/.test(name)) continue
         for (const range of highlight) {
           if (!range.startContainer.isConnected || range.startContainer.parentElement?.closest('.nr-leaf-layer, .lab-page-measure')) continue
+          // Only a mark the reader sees: on CI a range of a page laid out ahead (out of sight, "meditation and water are
+          // wedded for ever.", the chapter's last words) was read with the page on screen, closed but not docked.
+          const shown = [...range.getClientRects()].filter(b => b.width > 6 && b.height > 6 && b.right > 0 && b.bottom > 0 && b.left < innerWidth && b.top < innerHeight)
+          const host = range.startContainer.parentElement
+          if (!shown.length || (host?.checkVisibility && !host.checkVisibility({ visibilityProperty: true, opacityProperty: true }))) continue
           texts.push(range.toString().replace(/\s+/g, ' ').trim())
-          for (const b of range.getClientRects()) if (b.width > 6 && b.height > 6) boxes.push([b.left, b.top, b.width, b.height])
+          for (const b of shown) boxes.push([b.left, b.top, b.width, b.height])
         }
       }
       const cols = [...document.querySelectorAll('.lab-page-wrap .lab-book-col')].filter(c => !c.closest('.nr-leaf-layer')).map(c => { const b = c.getBoundingClientRect(); return [b.left, b.right] })
