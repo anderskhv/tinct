@@ -23896,11 +23896,11 @@
       },
       {
        "do": "click",
-       "target": "[data-testid=\"nr-contents-row\"][data-label=\"Ruth\"]"
+       "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Bible\"]"
       },
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-contents-row\"][data-chapter=\"236\"]"
+       "for": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"
       }
      ],
      "pagination": {
@@ -23930,6 +23930,16 @@
     {
      "shows": "The phone's Bible contents with chapter rows titled by the first line of each chapter (\"O LORD, who may abide in Your tent?\") and their counts after the title on the same line, and nothing between the tabs and the list",
      "build": "Owner ruling 12 Dec 2026 (\"I miss the quick navigation at the top that the production table of contents has, for example Bible, NT, History, Acts\"; \"chapter rows should not show the first line of each chapter, show the chapter title instead, plus how many highlights and how many notes\"): one row of quick jumps under the tabs (the shown book, each testament, each group; a chip scrolls the list to that heading and the chips for where the list stands are in ink), chapter rows titled by the chapter (\"Psalm 15\", \"Proverbs 28\"), the counts in words to the right of the title on the same line, then the ✓ or the % (a long title is cut with an ellipsis before the counts lose a word). The rows' checks name `data-label=\"Psalm 15\"` where they named the first line; the four pictures are redrawn from the build (`../UPDATES.md` update 15). The desktop's first-line rows (F117–F123) are unchanged",
+     "rule": "rule 10.5"
+    },
+    {
+     "shows": "The phone's own Bible Contents: one flat list (the shown book's chapters, then every book under its testament; 11 Dec 2026, mock-up \"a\"), no breadcrumb, no \"other books\", and a row of round quick-jump chips under the tabs (\"Proverbs\", \"Old Testament\", \"The Pentateuch\", \"Historical…\"; PR #1071, 12 Dec 2026)",
+     "build": "Anders, 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\", and of the desktop's Contents on the test link: \"this is the toc from the link exactly as I want it\". The phone draws the desktop's Contents (`NrBibleContents`, one level per view): the crumb path Bible › Old Test. › group › book in the desktop's look (meta grey links, ›, the current step in ink, no pills), the book's head with its count and \"other books\", then its chapter rows; sized for the phone (\"Testament\" shortened to \"Test.\", a long group name cut with an ellipsis). Kept from the 12 Dec phone ruling, for the owner to overrule: a phone chapter row is titled by the chapter (\"Proverbs 23\"), not its first line, with the counts to its right. The way-back link stays off the phone (11 Dec). The flat list's assertions (\"mock-up a\") in F124 and F125 and the \"no breadcrumb\" and \"no other books\" assertions are withdrawn; the path assertions take their place",
+     "rule": "rule 10.5"
+    },
+    {
+     "shows": "The short testament name and the retired flat list",
+     "build": "Anders, 19 Dec 2026: “Path \"Bible › New Testament › General Epistles › 2 Peter\", the book head with \"other books\", then the chapter rows. No round pills.” Keep the full testament name. F124 opens Bible, F125 opens Wisdom & Poetry. F126 and F127 use the desktop book head and count, with “Proverbs 23” style chapter titles on the phone.",
      "rule": "rule 10.5"
     }
    ]
@@ -24183,11 +24193,11 @@
       },
       {
        "do": "click",
-       "target": "[data-testid=\"nr-contents-row\"][data-label=\"Job\"]"
+       "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Wisdom & Poetry\"]"
       },
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-contents-row\"][data-chapter=\"478\"]"
+       "for": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"
       }
      ],
      "open": {
@@ -24214,6 +24224,16 @@
     {
      "shows": "The phone's Bible contents with chapter rows titled by the first line of each chapter (\"O LORD, who may abide in Your tent?\") and their counts after the title on the same line, and nothing between the tabs and the list",
      "build": "Owner ruling 12 Dec 2026 (\"I miss the quick navigation at the top that the production table of contents has, for example Bible, NT, History, Acts\"; \"chapter rows should not show the first line of each chapter, show the chapter title instead, plus how many highlights and how many notes\"): one row of quick jumps under the tabs (the shown book, each testament, each group; a chip scrolls the list to that heading and the chips for where the list stands are in ink), chapter rows titled by the chapter (\"Psalm 15\", \"Proverbs 28\"), the counts in words to the right of the title on the same line, then the ✓ or the % (a long title is cut with an ellipsis before the counts lose a word). The rows' checks name `data-label=\"Psalm 15\"` where they named the first line; the four pictures are redrawn from the build (`../UPDATES.md` update 15). The desktop's first-line rows (F117–F123) are unchanged",
+     "rule": "rule 10.5"
+    },
+    {
+     "shows": "The phone's own Bible Contents: one flat list (the shown book's chapters, then every book under its testament; 11 Dec 2026, mock-up \"a\"), no breadcrumb, no \"other books\", and a row of round quick-jump chips under the tabs (\"Proverbs\", \"Old Testament\", \"The Pentateuch\", \"Historical…\"; PR #1071, 12 Dec 2026)",
+     "build": "Anders, 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\", and of the desktop's Contents on the test link: \"this is the toc from the link exactly as I want it\". The phone draws the desktop's Contents (`NrBibleContents`, one level per view): the crumb path Bible › Old Test. › group › book in the desktop's look (meta grey links, ›, the current step in ink, no pills), the book's head with its count and \"other books\", then its chapter rows; sized for the phone (\"Testament\" shortened to \"Test.\", a long group name cut with an ellipsis). Kept from the 12 Dec phone ruling, for the owner to overrule: a phone chapter row is titled by the chapter (\"Proverbs 23\"), not its first line, with the counts to its right. The way-back link stays off the phone (11 Dec). The flat list's assertions (\"mock-up a\") in F124 and F125 and the \"no breadcrumb\" and \"no other books\" assertions are withdrawn; the path assertions take their place",
+     "rule": "rule 10.5"
+    },
+    {
+     "shows": "The short testament name and the retired flat list",
+     "build": "Anders, 19 Dec 2026: “Path \"Bible › New Testament › General Epistles › 2 Peter\", the book head with \"other books\", then the chapter rows. No round pills.” Keep the full testament name. F124 opens Bible, F125 opens Wisdom & Poetry. F126 and F127 use the desktop book head and count, with “Proverbs 23” style chapter titles on the phone.",
      "rule": "rule 10.5"
     }
    ]
@@ -24501,6 +24521,16 @@
      "shows": "The phone's Bible contents with chapter rows titled by the first line of each chapter (\"O LORD, who may abide in Your tent?\") and their counts after the title on the same line, and nothing between the tabs and the list",
      "build": "Owner ruling 12 Dec 2026 (\"I miss the quick navigation at the top that the production table of contents has, for example Bible, NT, History, Acts\"; \"chapter rows should not show the first line of each chapter, show the chapter title instead, plus how many highlights and how many notes\"): one row of quick jumps under the tabs (the shown book, each testament, each group; a chip scrolls the list to that heading and the chips for where the list stands are in ink), chapter rows titled by the chapter (\"Psalm 15\", \"Proverbs 28\"), the counts in words to the right of the title on the same line, then the ✓ or the % (a long title is cut with an ellipsis before the counts lose a word). The rows' checks name `data-label=\"Psalm 15\"` where they named the first line; the four pictures are redrawn from the build (`../UPDATES.md` update 15). The desktop's first-line rows (F117–F123) are unchanged",
      "rule": "rule 10.5"
+    },
+    {
+     "shows": "The phone's own Bible Contents: one flat list (the shown book's chapters, then every book under its testament; 11 Dec 2026, mock-up \"a\"), no breadcrumb, no \"other books\", and a row of round quick-jump chips under the tabs (\"Proverbs\", \"Old Testament\", \"The Pentateuch\", \"Historical…\"; PR #1071, 12 Dec 2026)",
+     "build": "Anders, 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\", and of the desktop's Contents on the test link: \"this is the toc from the link exactly as I want it\". The phone draws the desktop's Contents (`NrBibleContents`, one level per view): the crumb path Bible › Old Test. › group › book in the desktop's look (meta grey links, ›, the current step in ink, no pills), the book's head with its count and \"other books\", then its chapter rows; sized for the phone (\"Testament\" shortened to \"Test.\", a long group name cut with an ellipsis). Kept from the 12 Dec phone ruling, for the owner to overrule: a phone chapter row is titled by the chapter (\"Proverbs 23\"), not its first line, with the counts to its right. The way-back link stays off the phone (11 Dec). The flat list's assertions (\"mock-up a\") in F124 and F125 and the \"no breadcrumb\" and \"no other books\" assertions are withdrawn; the path assertions take their place",
+     "rule": "rule 10.5"
+    },
+    {
+     "shows": "The short testament name and the retired flat list",
+     "build": "Anders, 19 Dec 2026: “Path \"Bible › New Testament › General Epistles › 2 Peter\", the book head with \"other books\", then the chapter rows. No round pills.” Keep the full testament name. F124 opens Bible, F125 opens Wisdom & Poetry. F126 and F127 use the desktop book head and count, with “Proverbs 23” style chapter titles on the phone.",
+     "rule": "rule 10.5"
     }
    ]
   },
@@ -24778,6 +24808,16 @@
     {
      "shows": "The phone's Bible contents with chapter rows titled by the first line of each chapter (\"O LORD, who may abide in Your tent?\") and their counts after the title on the same line, and nothing between the tabs and the list",
      "build": "Owner ruling 12 Dec 2026 (\"I miss the quick navigation at the top that the production table of contents has, for example Bible, NT, History, Acts\"; \"chapter rows should not show the first line of each chapter, show the chapter title instead, plus how many highlights and how many notes\"): one row of quick jumps under the tabs (the shown book, each testament, each group; a chip scrolls the list to that heading and the chips for where the list stands are in ink), chapter rows titled by the chapter (\"Psalm 15\", \"Proverbs 28\"), the counts in words to the right of the title on the same line, then the ✓ or the % (a long title is cut with an ellipsis before the counts lose a word). The rows' checks name `data-label=\"Psalm 15\"` where they named the first line; the four pictures are redrawn from the build (`../UPDATES.md` update 15). The desktop's first-line rows (F117–F123) are unchanged",
+     "rule": "rule 10.5"
+    },
+    {
+     "shows": "The phone's own Bible Contents: one flat list (the shown book's chapters, then every book under its testament; 11 Dec 2026, mock-up \"a\"), no breadcrumb, no \"other books\", and a row of round quick-jump chips under the tabs (\"Proverbs\", \"Old Testament\", \"The Pentateuch\", \"Historical…\"; PR #1071, 12 Dec 2026)",
+     "build": "Anders, 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\", and of the desktop's Contents on the test link: \"this is the toc from the link exactly as I want it\". The phone draws the desktop's Contents (`NrBibleContents`, one level per view): the crumb path Bible › Old Test. › group › book in the desktop's look (meta grey links, ›, the current step in ink, no pills), the book's head with its count and \"other books\", then its chapter rows; sized for the phone (\"Testament\" shortened to \"Test.\", a long group name cut with an ellipsis). Kept from the 12 Dec phone ruling, for the owner to overrule: a phone chapter row is titled by the chapter (\"Proverbs 23\"), not its first line, with the counts to its right. The way-back link stays off the phone (11 Dec). The flat list's assertions (\"mock-up a\") in F124 and F125 and the \"no breadcrumb\" and \"no other books\" assertions are withdrawn; the path assertions take their place",
+     "rule": "rule 10.5"
+    },
+    {
+     "shows": "The short testament name and the retired flat list",
+     "build": "Anders, 19 Dec 2026: “Path \"Bible › New Testament › General Epistles › 2 Peter\", the book head with \"other books\", then the chapter rows. No round pills.” Keep the full testament name. F124 opens Bible, F125 opens Wisdom & Poetry. F126 and F127 use the desktop book head and count, with “Proverbs 23” style chapter titles on the phone.",
      "rule": "rule 10.5"
     }
    ]
@@ -33755,6 +33795,11 @@
      "shows": "AI settings set larger than the other settings panels (the panel 305 px tall on \"This book\", 561 px on \"General\", 364 px on the phone)",
      "build": "AI settings use the menu tokens of Appearance (12 px UI text, 11 px labels and hints, 14.5 px book-face input text, 14 px side padding): the panel is 238 px tall on \"This book\", 437 px on \"General\" and 285 px on the phone. Owner feedback, Anders, 17 Dec 2026, item D7: \"Audio settings and AI settings are bigger (font, spacing) than the other settings. Make them as tight as Appearance.\"",
      "rule": "rule 7.5b"
+    },
+    {
+     "shows": "General as a grid of boxed dot buttons under Brief / Standard / Detailed heads, a pill round \"Upload .md\", an underlined \"Reset to defaults\", and a tall card from y 112",
+     "build": "Anders, 19 Dec 2026: AI settings \"doesn't look like other settings\", from the reader and from Profile. On the phone it is Appearance's card: the same sheet and head (panel class `nr-s … is-phone`), its height its content's, labels as Appearance's, a hairline row per action with the three lengths as one segmented choice in words (the chosen one with the ink ring of a chosen theme), \"Reset to defaults\" drawn as \"Restore defaults\", no pill. F176's column heads (count 0 on the phone) and tall box, and F175's box, are restated. The desktop panel (F171–F174) is unchanged",
+     "rule": "rule 7.5b, 7.5d"
     }
    ]
   },
@@ -33958,6 +34003,11 @@
      "shows": "A short tapered rule under the chapter title (and its name), 34% of the measure, 2px",
      "build": "No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: \"remove the rule under the chapter title, everywhere\"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later",
      "rule": "rule 8.1, 5.3a"
+    },
+    {
+     "shows": "General as a grid of boxed dot buttons under Brief / Standard / Detailed heads, a pill round \"Upload .md\", an underlined \"Reset to defaults\", and a tall card from y 112",
+     "build": "Anders, 19 Dec 2026: AI settings \"doesn't look like other settings\", from the reader and from Profile. On the phone it is Appearance's card: the same sheet and head (panel class `nr-s … is-phone`), its height its content's, labels as Appearance's, a hairline row per action with the three lengths as one segmented choice in words (the chosen one with the ink ring of a chosen theme), \"Reset to defaults\" drawn as \"Restore defaults\", no pill. F176's column heads (count 0 on the phone) and tall box, and F175's box, are restated. The desktop panel (F171–F174) is unchanged",
+     "rule": "rule 7.5b, 7.5d"
     }
    ]
   },

@@ -132,6 +132,14 @@
   box-shadow: var(--nr-sh-sheet);
   animation: nr-card-rise 280ms cubic-bezier(.2, .8, .2, 1) both;
 }
+/* On the keyboard (rule 17.5; core/nrKeyboardSheet.ts, the shared reader's LabPhoneCard): the sheet stands on the keyboard
+   (--nr-kb-inset, from visualViewport) and is held inside the room above it, leaving the first lines of the page visible.
+   On a very short screen prioritise the field and the grab. The page behind is not laid out again. */
+[data-new-reader="1"] .nr-card.is-sheet[data-nr-keyboard] {
+  bottom: var(--nr-kb-inset, 0px);
+  max-height: calc(var(--nr-kb-room, 100%) - clamp(12px, var(--nr-kb-room, 100%) - 200px, 112px));
+  padding-bottom: 12px;
+}
 /* Catch me up is a tool sheet, not an answer: 22px corners (D-142; F191, F192). */
 [data-new-reader="1"] .nr-card.is-sheet[data-kind="catch-up"] { border-top-left-radius: var(--nr-r-sheet-tool); border-top-right-radius: var(--nr-r-sheet-tool); }
 /* A passage card's sheet keeps its 28px corners with its field in focus (rule 17.5 as F106 draws it: the ask sheet with

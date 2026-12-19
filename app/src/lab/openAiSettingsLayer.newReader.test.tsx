@@ -46,6 +46,33 @@ describe('AI settings layer under the new reader', () => {
   })
 })
 
+describe('AI settings layer off the reader page (Profile over the library)', () => {
+  // Anders, 19 Dec 2026: from the test link, which starts in the library, Profile > AI settings drew today's dialog.
+  // With the new reader switched on for the device (openCards passes newReader), the card is drawn and its host carries
+  // the switch, so the new reader's scoped styles reach it; the page's root is left alone.
+  it('draws the card in a host marked for the new reader when the root is not', async () => {
+    document.documentElement.removeAttribute('data-new-reader')
+    act(() => openAiSettingsLayer({ phone: true, newReader: true, dark: true }))
+    await until(() => !!panel())
+    const host = document.querySelector('[data-testid="ai-settings-host"]')!
+    expect(host.getAttribute('data-new-reader')).toBe('1')
+    expect(host.getAttribute('data-theme')).toBe('dark')
+    expect(document.documentElement.hasAttribute('data-new-reader')).toBe(false)
+    expect(panel()?.querySelector('.nr-panel-inner')?.classList.contains('nr-s')).toBe(true)
+    act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
+    await until(() => !aiSettingsLayerOpen())
+  })
+
+  it('keeps today\'s dialog with the switch off', async () => {
+    document.documentElement.removeAttribute('data-new-reader')
+    act(() => openAiSettingsLayer({ phone: true }))
+    await until(() => !!document.querySelector('[data-testid="ai-settings-host"]')?.firstElementChild)
+    expect(panel()).toBeNull()
+    expect(document.querySelector('[data-testid="ai-settings-host"]')?.hasAttribute('data-new-reader')).toBe(false)
+    act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
+  })
+})
+
 describe('AI settings layer and the bundle', () => {
   // The layer is reached from other bundle entries (the library's account cards). An import() of the new reader here
   // split the reader's shared modules into chunks whose CSS the reader page linked first, and the old reader's

@@ -1,5 +1,6 @@
 {
   "frame": "F127",
+  "accept": [{"rect": [102.0, 54.0, 132.0, 36.0], "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"}, {"rect": [202.0, 66.0, 16.0, 12.0], "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"}],
   "checks": [
     {"name": "new reader is on", "selector": "html", "attrs": {"data-new-reader": "1"}},
     {"name": "theme", "selector": "[data-testid=\"lab-root\"]", "attrs": {"data-theme": "book"}},
@@ -12,14 +13,13 @@
     {"name": "tab Notes & highlights", "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]", "text": "Notes & highlights"},
     {"name": "search icon", "selector": "[data-testid=\"nr-contents-search\"]", "attrs": {"aria-label": "Search"}},
     {"name": "rows are rows, never a grid of numbers (rule 10.1)", "selector": "[data-testid=\"lab-contents-grid\"]", "count": 0},
-    {"name": "no breadcrumb on the phone (rule 10.5) [owner ruling 11 Dec 2026, mock-up a]", "selector": "[data-testid=\"nr-contents-crumb\"]", "count": 0},
-    {"name": "one row of quick jumps under the tabs (rule 10.5) [owner ruling 12 Dec 2026]", "selector": "[data-testid=\"nr-contents-jumps\"]", "count": 1},
-    {"name": "quick jump to the shown book, first, in sentence case (rule 10.5, 2.6) [owner ruling 12 Dec 2026]", "selector": "[data-testid=\"nr-contents-jump\"][data-jump-to=\"book\"]", "text": "Proverbs", "style": {"text-transform": "none"}},
-    {"name": "quick jump to the New Testament (rule 10.5) [owner ruling 12 Dec 2026]", "selector": "[data-testid=\"nr-contents-jump\"][data-label=\"New Testament\"]", "count": 1},
-    {"name": "quick jump to a group: History (rule 10.5) [owner ruling 12 Dec 2026]", "selector": "[data-testid=\"nr-contents-jump\"][data-label=\"History\"]", "count": 1},
-    {"name": "book head [owner ruling 11 Dec 2026, mock-up a]", "selector": "[data-testid=\"nr-contents-book-title\"]", "text": "Proverbs", "style": {"font-family~": "EB Garamond", "font-size": "20px"}},
-    {"name": "book count, in chapters (rule 10.5) [owner ruling 11 Dec 2026, mock-up a]", "selector": "[data-testid=\"nr-contents-book-count\"]", "text": "27 of 31 chapters read", "style": {"font-style": "italic", "color": "token:nr-meta"}},
-    {"name": "no \"other books\" on the phone (rule 10.5) [owner ruling 11 Dec 2026, mock-up a]", "selector": "[data-testid=\"nr-contents-other-books\"]", "count": 0},
+    {"name": "the path under the tabs, one line (rule 10.5) [Anders 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\"]", "selector": "[data-testid=\"nr-contents-path\"]", "count": 1},
+    {"name": "no quick-jump chips (rule 10.5) [Anders 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\"]", "selector": "[data-testid=\"nr-contents-jump\"]", "count": 0},
+    {"name": "the path starts at Bible (rule 10.5) [Anders 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\"]", "selector": "[data-testid=\"nr-contents-crumb\"][data-kind=\"bible\"]", "text": "Bible", "style": {"text-transform": "none"}},
+    {"name": "the path names the testament, \"Testament\" in full (rule 10.5) [Anders 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\"]", "selector": "[data-testid=\"nr-contents-crumb\"][data-kind=\"testament\"]", "text": "Old Testament"},
+    {"name": "the path ends at the shown book, where the list stands (rule 10.5) [Anders 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\"]", "selector": "[data-testid=\"nr-contents-crumb\"][data-kind=\"book\"]", "text": "Proverbs", "attrs": {"aria-current": "location"}},
+    {"name": "book head [owner ruling 11 Dec 2026, mock-up a]", "selector": "[data-testid=\"nr-contents-book-title\"]", "text": "Proverbs", "style": {"font-family~": "EB Garamond", "font-size": "16px"}},
+    {"name": "book count, in chapters (rule 10.5) [owner ruling 11 Dec 2026, mock-up a]", "selector": "[data-testid=\"nr-contents-book-count\"]", "text": "31 chapters · 27 read", "style": {"font-style": "italic", "color": "token:nr-meta"}},
     {"name": "chapter row 17", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Proverbs 17\"] [data-testid=\"nr-contents-row-number\"]", "text": "17"},
     {"name": "chapter row 17 read: ✓ (rule 10.1)", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Proverbs 17\"] [data-testid=\"nr-contents-row-tick\"]", "count": 1},
     {"name": "chapter row 18", "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Proverbs 18\"] [data-testid=\"nr-contents-row-number\"]", "text": "18"},
@@ -58,6 +58,5 @@
     {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
     {"name": "no Aa on the phone (rule 7.2)", "selector": "[data-testid=\"nr-header-aa\"]", "count": 0},
     {"name": "no joins on the phone (rule 9.2b)", "selector": "[data-testid=\"nr-panel-join\"]", "count": 0}
-  ],
-  "accept": [{"rect": [102.0, 54.0, 132.0, 36.0], "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"}, {"rect": [202.0, 66.0, 16.0, 12.0], "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries; rule 10.5 (owner ruling 11 Dec 2026): progress counted in chapters at every level, the way back a plain text link with no arrow, testaments in sentence case, the crumb at one size, every read chapter's check"}]
+  ]
 }

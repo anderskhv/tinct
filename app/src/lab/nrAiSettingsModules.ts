@@ -12,6 +12,11 @@ export type NrAiSettingsModules = [typeof import('./newReader/panels'), typeof i
 
 let loader: (() => Promise<NrAiSettingsModules>) | null = null
 
+/** Whether a page part (the reader's seam, or the library's nrAiSettingsLibrary) has provided the modules. */
+export function nrAiSettingsModulesProvided(): boolean {
+  return loader !== null
+}
+
 export function provideNrAiSettingsModules(load: () => Promise<NrAiSettingsModules>): void {
   loader = load
 }

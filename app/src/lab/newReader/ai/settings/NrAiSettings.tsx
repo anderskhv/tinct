@@ -62,9 +62,11 @@ export function NrAiSettings({ book = null, tab: firstTab = 'general', focusAngl
       {tabs.map(id => <button key={id} type="button" role="tab" className="nr-settings-tab" data-testid="nr-settings-tab" data-tab={id}
         aria-selected={tab === id} onClick={() => setTab(id)}>{t(id === 'general' ? 'ai.settingsGeneral' : 'ai.settingsThisBook')}</button>)}
     </div>
-    <div className="nr-settings-body" role="tabpanel" aria-label={t(tab === 'general' ? 'ai.settingsGeneral' : 'ai.settingsThisBook')}>
+    {/* On the phone the body is the Appearance card's (nr-s-body; owner, 19 Dec 2026: AI settings "doesn't look like other
+        settings"): its labels, its rows with hairlines, its segmented choices and its "Restore defaults" line. */}
+    <div className={`nr-settings-body${phone ? ' nr-s-body' : ''}`} role="tabpanel" aria-label={t(tab === 'general' ? 'ai.settingsGeneral' : 'ai.settingsThisBook')}>
       {tab === 'this-book' && book
-        ? <ThisBook book={book} angle={angle} setAngle={setAngle} focus={focusAngle && firstTab === 'this-book'} dictation={dictation} />
+        ? <ThisBook book={book} angle={angle} setAngle={setAngle} focus={focusAngle && firstTab === 'this-book'} dictation={dictation} phone={phone} />
         : <General settings={settings} setSettings={setSettings} phone={phone} />}
     </div>
   </div>
@@ -88,27 +90,34 @@ function General({ settings, setSettings, phone }: { settings: AiSettings; setSe
     }, () => setNotice(t('ai.settingsUploadFailed')))
   }
   const per = nrPerActionParts(t('nr.ai.perAction'))
+  // The phone draws Appearance's own parts (panels/NrSettings.tsx): a label in nr-s-label, a row per action in nr-s-row
+  // with its three lengths as one segmented choice in words (no column heads, no dot boxes), "Restore defaults" centred.
+  const label = `nr-settings-label${phone ? ' nr-s-label' : ''}`
+  const reset = <button type="button" className={`nr-settings-reset${phone ? ' nr-s-restore' : ''}`} data-testid="nr-settings-reset" onClick={() => change({ length: { ...AI_LENGTH_DEFAULTS } })}>{t('ai.settingsReset')}</button>
   return <>
-    <div className="nr-settings-label" data-testid="nr-settings-label" id="nr-settings-length">{t('ai.length')}</div>
+    <div className={label} data-testid="nr-settings-label" id="nr-settings-length">{t('ai.length')}</div>
     <div className={`nr-length${phone ? ' is-phone' : ''}`} role="group" aria-labelledby="nr-settings-length">
-      <div className="nr-length-heads" aria-hidden="true">
+      {!phone && <div className="nr-length-heads" aria-hidden="true">
         <span />
         {AI_LENGTHS.map(length => <span key={length} className="nr-length-head" data-testid="nr-length-head">{t(LENGTH_KEYS[length])}</span>)}
-      </div>
-      {AI_LENGTH_ACTIONS.map(action => <div key={action} className="nr-length-row" data-testid="nr-length-row" data-row={action} role="radiogroup" aria-label={t(ROW_KEYS[action])}>
-        <span className="nr-length-name">{t(ROW_KEYS[action])}</span>
-        {AI_LENGTHS.map(length => {
+      </div>}
+      {AI_LENGTH_ACTIONS.map(action => {
+        const choices = AI_LENGTHS.map(length => {
           const on = settings.length[action] === length
-          return <button key={length} type="button" role="radio" className="nr-length-choice" data-testid="nr-length-choice" data-length={length}
-            aria-checked={on} aria-label={`${t(ROW_KEYS[action])}: ${t(LENGTH_KEYS[length])}`} onClick={() => setLength(action, length)} />
-        })}
-      </div>)}
+          return <button key={length} type="button" role="radio" className={`nr-length-choice${phone && on ? ' is-on' : ''}`} data-testid="nr-length-choice" data-length={length}
+            aria-checked={on} aria-label={`${t(ROW_KEYS[action])}: ${t(LENGTH_KEYS[length])}`} onClick={() => setLength(action, length)}>
+            {phone ? <span aria-hidden="true">{t(LENGTH_KEYS[length])}</span> : null}
+          </button>
+        })
+        return <div key={action} className={`nr-length-row${phone ? ' nr-s-row' : ''}`} data-testid="nr-length-row" data-row={action} role="radiogroup" aria-label={t(ROW_KEYS[action])}>
+          <span className="nr-length-name" data-testid="nr-length-name">{t(ROW_KEYS[action])}</span>
+          {phone ? <span className="nr-length-seg" data-testid="nr-length-seg">{choices}</span> : choices}
+        </div>
+      })}
     </div>
-    <div className="nr-settings-reset-row">
-      <button type="button" className="nr-settings-reset" data-testid="nr-settings-reset" onClick={() => change({ length: { ...AI_LENGTH_DEFAULTS } })}>{t('ai.settingsReset')}</button>
-    </div>
+    {phone ? reset : <div className="nr-settings-reset-row">{reset}</div>}
     <div className="nr-settings-upload-row">
-      <label className="nr-settings-label" data-testid="nr-settings-label" htmlFor="nr-settings-instructions">{t('ai.settingsInstructions')}</label>
+      <label className={label} data-testid="nr-settings-label" htmlFor="nr-settings-instructions">{t('ai.settingsInstructions')}</label>
       <button type="button" className="nr-settings-upload" data-testid="nr-settings-upload" onClick={() => fileRef.current?.click()}>{t('ai.settingsUpload')}</button>
       <input ref={fileRef} type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden onChange={upload} data-testid="nr-settings-file" />
     </div>
@@ -131,7 +140,7 @@ function General({ settings, setSettings, phone }: { settings: AiSettings; setSe
   </>
 }
 
-function ThisBook({ book, angle, setAngle, focus, dictation }: { book: { id: string; title: string }; angle: string; setAngle: (value: string) => void; focus: boolean; dictation: NrAiSettingsProps['dictation'] }) {
+function ThisBook({ book, angle, setAngle, focus, dictation, phone = false }: { book: { id: string; title: string }; angle: string; setAngle: (value: string) => void; focus: boolean; dictation: NrAiSettingsProps['dictation']; phone?: boolean }) {
   const t = useReaderText()
   const ref = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
@@ -143,7 +152,7 @@ function ThisBook({ book, angle, setAngle, focus, dictation }: { book: { id: str
   }, [focus])
   return <>
     <p className="nr-settings-hint is-scope" data-testid="nr-settings-hint">{book.title ? `${book.title}. ` : ''}{t('ai.settingsBookScope')}</p>
-    <label className="nr-settings-label" data-testid="nr-settings-label" htmlFor="nr-settings-angle">{t('menu.readingAngle')}</label>
+    <label className={`nr-settings-label${phone ? ' nr-s-label' : ''}`} data-testid="nr-settings-label" htmlFor="nr-settings-angle">{t('menu.readingAngle')}</label>
     <p className="nr-settings-hint" data-testid="nr-settings-hint">{t('ai.readingAngleHint')}</p>
     <span className="nr-settings-field">
       <textarea ref={ref} className="nr-settings-input is-angle" data-testid="nr-settings-input" id="nr-settings-angle" autoComplete="off" rows={2}

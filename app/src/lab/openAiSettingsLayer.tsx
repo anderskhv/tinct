@@ -37,6 +37,8 @@ function NrAiSettingsCard({ panels, ai, phone, book, tab, focusAngle, dictation,
   return createElement(panels.NrPanelFrame, {
     panel: 'ai-settings', place: phone ? { kind: 'sheet' } : { kind: 'desktop', x: Math.max(0, window.innerWidth - 540), width: 540 },
     scrim: phone ? 'sheet' : 'menu', from: 'icons', label: t('menu.aiSettings'), onClose,
+    // On the phone, Appearance's own card (nr-s ... is-phone: its head, type scale and rows; owner, 19 Dec 2026).
+    className: phone ? 'nr-s is-ai-settings is-phone' : undefined,
     children: [
       createElement(panels.NrPanelHead, { key: 'head', title: t('menu.aiSettings'), backLabel: t('nr.panel.back'), closeLabel: t('sheet.close'), onBack: null, onClose }),
       createElement(ai.NrAiSettings, { key: 'body', book: book ?? null, tab: nrSettingsTabFromProduction(tab), focusAngle, dictation: dictation ?? null, phone }),
@@ -56,6 +58,9 @@ export function openAiSettingsLayer(options: {
   /** 'book': open on This book (a "Set reading angle" entry); `focusAngle` puts the caret in the reading angle. */
   tab?: LabAiSettingsProps['tab']; focusAngle?: boolean
   dictation?: LabAiSettingsProps['dictation']
+  /** The new reader is switched on for this device though this page is not the reader (Profile over the library):
+   *  draw its card, with the new reader's styles scoped to the card's own host. */
+  newReader?: boolean
 } = {}): void {
   if (open || typeof document === 'undefined') return
   const host = document.createElement('div')
@@ -71,7 +76,13 @@ export function openAiSettingsLayer(options: {
     if (options.userId) void syncAiSettingsToAccount(options.userId)
     options.onClosed?.()
   }
-  if (newReaderOn()) {
+  if (newReaderOn() || options.newReader === true) {
+    // Off the reader page the root is not marked: the host carries the switch (and Dark), so the new reader's styles,
+    // every one scoped to [data-new-reader="1"], draw the card and touch nothing else on the page.
+    if (!newReaderOn()) {
+      host.setAttribute('data-new-reader', '1')
+      if (options.dark) host.setAttribute('data-theme', 'dark')
+    }
     // The card's code arrives first; the full-screen dialog is never drawn under the new reader. A failed load leaves
     // today's dialog (the reader still works without the card).
     const phone = options.phone ?? aiSettingsPhoneLayout()

@@ -7,7 +7,7 @@
  *
  * Drawn inside S2's contents panel (`panels/NrContents.tsx`), in place of its flat chapter list, for the Bible only.
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Section } from '../../../types'
 import type { LabChapter } from '../../labSource'
 import { useReaderText } from '../../../i18n/useReaderCopy'
@@ -96,8 +96,6 @@ export function NrBibleContents(props: NrBibleContentsProps) {
     return null
   }, [tree, current])
   const [view, setView] = useState<View>(() => here ? { level: 'book', ...here } : { level: 'top' })
-  // The phone's one list: the book whose chapters stand at its top (null: the reader's own book).
-  const [phoneBook, setPhoneBook] = useState<{ t: number; g: number; b: number } | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const place = bibleChapterLabel(titles.get(current) ?? '')
 
@@ -117,7 +115,7 @@ export function NrBibleContents(props: NrBibleContentsProps) {
     if (!list) return
     // A list that fits is drawn without the fade at its foot (F118: the last group in full ink).
     list.dataset.fits = list.scrollHeight <= list.clientHeight + 1 ? '1' : '0'
-    if (view.level !== 'book' || !holds(view) || (phone && phoneBook)) { list.scrollTop = 0; list.dataset.top = '1'; return }
+    if (view.level !== 'book' || !holds(view)) { list.scrollTop = 0; list.dataset.top = '1'; return }
     const book = tree[view.t].groups[view.g].books[view.b]
     const index = book.chapters.indexOf(current)
     const first = Math.max(0, index - (phone ? 7 : 5))
@@ -125,7 +123,7 @@ export function NrBibleContents(props: NrBibleContentsProps) {
     list.scrollTop = row && first > 0 ? Math.max(0, row.offsetTop - 12) : 0
     list.dataset.top = list.scrollTop > 0 ? '0' : '1'
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, tree, current, phone, lines, phoneBook])
+  }, [view, tree, current, phone, lines])
 
   // A long first line is cut at a word, "…" after it and its ✓ kept, to the room the desktop row leaves before the place's
   // percentage (F121, F123: "…Solomon, which… ✓", "…the burden…"); the phone cuts at the letter as CSS does (F126).
@@ -161,31 +159,33 @@ export function NrBibleContents(props: NrBibleContentsProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, lines, phone, finished])
 
-  const testamentLabel = (name: string, short: boolean) => short ? name.replace(/\bTestament\b/, 'Test.') : name
-  const crumbs: Array<{ label: string; shown: string; go: View }> = [{ label: 'Bible', shown: 'Bible', go: { level: 'top' } }]
+  // The path (DESIGN-RULES.md 10.5): the same on the phone as on the desktop (Anders, 19 Dec 2026, of the desktop's
+  // Contents: "this is the toc from the link exactly as I want it"; "Like Bible -> Old Testament -> Genesis etc not those
+  // round pills"). Keep the full testament name. On narrow phones the separators take less space.
+  const crumbs: Array<{ label: string; shown: string; go: View; kind: 'bible' | 'testament' | 'group' | 'book' }> = [{ label: 'Bible', shown: 'Bible', go: { level: 'top' }, kind: 'bible' }]
   if (view.level !== 'top') {
     const testament = tree[view.t]
     const group = testament.groups[view.g]
-    crumbs.push({ label: testament.name, shown: testamentLabel(testament.name, phone), go: { level: 'top' } })
-    crumbs.push({ label: group.name, shown: phone && view.level === 'book' ? group.name.split(/\s+/)[0] : group.name, go: { level: 'group', t: view.t, g: view.g } })
+    crumbs.push({ label: testament.name, shown: testament.name, go: { level: 'top' }, kind: 'testament' })
+    crumbs.push({ label: group.name, shown: group.name, go: { level: 'group', t: view.t, g: view.g }, kind: 'group' })
     if (view.level === 'book') {
       const book = group.books[view.b]
-      crumbs.push({ label: book.name, shown: book.name, go: view })
+      crumbs.push({ label: book.name, shown: book.name, go: view, kind: 'book' })
     }
   }
   // The phone has no way-back link (owner ruling 11 Dec 2026: "remove the 'back to Proverbs 30' link entirely"); the
   // pill above names the place, and contents opens at it.
   const showPlace = !phone && !!here && !(view.level === 'book' && holds(view))
-  const crumbLine = <div className="nr-bc-crumb">
-    {crumbs.map((crumb, index) => <span key={crumb.label + index} className="nr-bc-crumb-item">
+  const crumbLine = <nav className="nr-bc-crumb" data-testid="nr-contents-path" aria-label={t('nr.bible.goTo')}>
+    {crumbs.map((crumb, index) => <span key={crumb.label + index} className={`nr-bc-crumb-item is-${crumb.kind}`}>
       {index > 0 && <i aria-hidden="true">›</i>}
-      <button type="button" className={`nr-bc-crumb-link${index === crumbs.length - 1 ? ' is-here' : ''}`} data-testid="nr-contents-crumb" data-label={crumb.label}
+      <button type="button" className={`nr-bc-crumb-link${index === crumbs.length - 1 ? ' is-here' : ''}`} data-testid="nr-contents-crumb" data-label={crumb.label} data-kind={crumb.kind}
         aria-current={index === crumbs.length - 1 ? 'location' : undefined} onClick={() => setView(crumb.go)}>{crumb.shown}</button>
     </span>)}
     {showPlace && here && <button type="button" className="nr-bc-place" data-testid="nr-contents-your-place" onClick={() => setView({ level: 'book', ...here })}>
       {t('nr.bible.yourPlace')} · <b>{place}</b> ↩
     </button>}
-  </div>
+  </nav>
 
   // ── A book: its head and its chapters ─────────────────────────────────────────────────────────────────────────────
   let head: ReactNode = null
@@ -205,7 +205,9 @@ export function NrBibleContents(props: NrBibleContentsProps) {
     body = book.chapters.map(number => {
       const title = titles.get(number) ?? ''
       const local = bibleTitleParts(title)?.number ?? number
-      const label = lines?.[String(number)] ?? bibleChapterLabel(title)
+      // The phone titles a chapter by its own title ("Proverbs 24", "Psalm 23"), never its first line (owner, 12 Dec 2026),
+      // its counts to the right of the title, then the ✓ or the %; the desktop shows the first line.
+      const label = phone ? bibleChapterLabel(title) : lines?.[String(number)] ?? bibleChapterLabel(title)
       const isRead = finished.has(number)
       const isCurrent = number === current
       return <button type="button" key={number} className={`nr-bc-ch${isRead ? ' is-read' : ''}${isCurrent ? ' is-current' : ''}`}
@@ -216,8 +218,9 @@ export function NrBibleContents(props: NrBibleContentsProps) {
             The ✓ stands after the cut, never inside it, so every read chapter shows one (owner, 11 Dec 2026: "✓ on only
             some"). */}
         <span className="nr-bc-tt" data-audit="clip-ok"><span data-testid="nr-contents-row-title">{cuts[String(number)] ?? label}</span></span>
+        {phone && <NrMarkCounts marks={marksOf([number])} />}
         {isRead && <span className="nr-bc-tick" data-testid="nr-contents-row-tick">✓</span>}
-        <NrMarkCounts marks={marksOf([number])} />
+        {!phone && <NrMarkCounts marks={marksOf([number])} />}
         <span className="nr-bc-fo">{isCurrent && <span data-testid="nr-contents-row-percent">{props.percent}%</span>}</span>
       </button>
     })
@@ -277,77 +280,6 @@ export function NrBibleContents(props: NrBibleContentsProps) {
     </>
   }
 
-  // ── The phone: one list (owner ruling 11 Dec 2026, mock-up "a": "the current book's chapters first, then all books
-  // grouped by Old/New Testament in one scroll"; "that list also needs to show highlights and notes for each line").
-  // No groups, no crumbs, no "other books", no way-back link: a book's row shows its chapters here, at the top. ───────
-  if (phone) {
-    const shown = phoneBook ?? (here ? { t: here.t, g: here.g, b: here.b } : null)
-    const book = shown ? tree[shown.t]?.groups[shown.g]?.books[shown.b] : null
-    const books = tree.map((testament, ti) => ({ testament, ti, books: testament.groups.flatMap((group, gi) => group.books.map((entry, bi) => ({ entry, key: { t: ti, g: gi, b: bi } }))) }))
-    const status = (chapters: readonly number[], isCurrent: boolean) => {
-      const read = readOf(chapters)
-      if (isCurrent) return <b>{place}</b>
-      return read === chapters.length ? t('nr.bible.read') : read ? t('nr.bible.chaptersOfRead', { n: read, total: chapters.length }) : t('nr.bible.chapters', { n: chapters.length })
-    }
-    // The quick jumps (owner, 12 Dec 2026: "I miss the quick navigation at the top that the production table of contents
-    // has, Bible, NT, History, Acts"): the shown book, then each testament and its groups. Production's sticky path
-    // names the visible chapter's branches; here one row names every branch and jumps to it.
-    const jumps: NrJump[] = []
-    if (book) jumps.push({ id: 'book', label: book.name, kind: 'book' })
-    tree.forEach((testament, ti) => {
-      jumps.push({ id: `t${ti}`, label: testament.name, kind: 'testament' })
-      testament.groups.forEach((group, gi) => { if (group.name !== testament.name) jumps.push({ id: `g${ti}-${gi}`, label: group.name, kind: 'group' }) })
-    })
-    return <>
-      <NrBibleJumps jumps={jumps} listRef={listRef} />
-      <div className="nr-c-lst nr-bc-lst is-flat" ref={listRef} data-testid="nr-bible-list"
-        onScroll={event => { event.currentTarget.dataset.top = event.currentTarget.scrollTop > 0 ? '0' : '1' }}>
-        <div className="nr-c-lin">
-          {book && <>
-            <div className="nr-bc-heading is-book" data-testid="nr-contents-book-head" data-jump="book"><h3 data-testid="nr-contents-book-title">{book.name}</h3>
-              <span data-testid="nr-contents-book-count">{status(book.chapters, false)}</span></div>
-            {book.chapters.map(number => {
-              const title = titles.get(number) ?? ''
-              const local = bibleTitleParts(title)?.number ?? number
-              // The chapter's own title ("Proverbs 24", "Psalm 23"), not its first line (owner, 12 Dec 2026).
-              const label = bibleChapterLabel(title)
-              const isRead = finished.has(number)
-              const isCurrent = number === current
-              return <button type="button" key={number} className={`nr-bc-ch${isRead ? ' is-read' : ''}${isCurrent ? ' is-current' : ''}`}
-                data-testid="nr-contents-row" data-chapter={number} data-label={label} aria-current={isCurrent ? 'true' : undefined}
-                onPointerEnter={() => props.onWarmChapter(number)} onClick={() => props.onSelectChapter(number)}>
-                <span className="nr-bc-no" data-testid="nr-contents-row-number">{local}</span>
-                {/* One line: the title (cut with an ellipsis first when the row is short), then the reader's counts in words,
-                    which are never cut, then the ✓ or the % (owner, 12 Dec 2026). */}
-                <span className="nr-bc-tt" data-audit="clip-ok"><span data-testid="nr-contents-row-title">{label}</span></span>
-                <NrMarkCounts marks={marksOf([number])} />
-                {isRead && <span className="nr-bc-tick" data-testid="nr-contents-row-tick">✓</span>}
-                <span className="nr-bc-fo">{isCurrent && <span data-testid="nr-contents-row-percent">{props.percent}%</span>}</span>
-              </button>
-            })}
-          </>}
-          <div className="nr-bc-front">{props.front}</div>
-          {books.map(({ testament, ti, books: list }) => <section key={testament.name} className="nr-bc-testament">
-            <div className="nr-bc-heading" data-jump={`t${ti}`}><h3 data-testid="nr-contents-heading">{testament.name}</h3>
-              <span data-testid="nr-contents-heading-count">{t('nr.bible.books', { n: list.length })}</span></div>
-            {list.map(({ entry, key }) => {
-              const isCurrent = holds(key)
-              const isShown = !!shown && shown.t === key.t && shown.g === key.g && shown.b === key.b
-              return <button type="button" key={entry.name} className={`nr-bc-row${readOf(entry.chapters) === entry.chapters.length ? ' is-read' : ''}${isCurrent ? ' is-current' : ''}`}
-                data-testid="nr-contents-row" data-label={entry.name} data-jump={key.b === 0 && testament.groups[key.g].name !== testament.name ? `g${key.t}-${key.g}` : undefined}
-                aria-current={isCurrent && !(isShown && book?.chapters.includes(current)) ? 'true' : undefined} aria-expanded={isShown}
-                onClick={() => setPhoneBook(holds(key) ? null : key)}>
-                <span className="nr-bc-name">{entry.name}</span>
-                <NrMarkCounts marks={marksOf(entry.chapters)} />
-                <span className={`nr-bc-status${isCurrent ? ' is-place' : ''}`} data-testid="nr-contents-row-status">{status(entry.chapters, isCurrent)}</span>
-              </button>
-            })}
-          </section>)}
-        </div>
-      </div>
-    </>
-  }
-
   return <>
     {crumbLine}
     {head}
@@ -356,68 +288,4 @@ export function NrBibleContents(props: NrBibleContentsProps) {
       <div className="nr-c-lin">{body}</div>
     </div>
   </>
-}
-
-/** One quick jump of the phone's Bible contents: the shown book, a testament, or one of its groups. */
-interface NrJump { id: string; label: string; kind: 'book' | 'testament' | 'group' }
-
-/**
- * The phone's quick navigation, one row under the tabs (owner, 12 Dec 2026): chips for the shown book, each testament
- * and each group ("Old Testament", "Wisdom", "New Testament", "History" …). A chip scrolls the list to that heading
- * (a group to its first book); the chips whose part of the list is at the top stand in ink, the others in meta grey, and
- * the row follows the list, so it reads as the path to where the reader is looking (Bible › New Testament › History).
- */
-function NrBibleJumps({ jumps, listRef }: { jumps: readonly NrJump[]; listRef: { current: HTMLDivElement | null } }) {
-  const t = useReaderText()
-  const [active, setActive] = useState<ReadonlySet<string>>(() => new Set(['book']))
-  const rowRef = useRef<HTMLElement>(null)
-  const anchor = useCallback((id: string) => listRef.current?.querySelector<HTMLElement>(`[data-jump="${id}"]`) ?? null, [listRef])
-  // Which anchors the list's top has reached: the last testament, the last group of it and, at the top, the shown book.
-  const spy = useCallback(() => {
-    const list = listRef.current
-    if (!list) return
-    const edge = list.getBoundingClientRect().top + 28
-    const reached = (id: string) => { const node = anchor(id); return !!node && node.getBoundingClientRect().top <= edge }
-    const next = new Set<string>()
-    const testaments = jumps.filter(jump => jump.kind === 'testament' && reached(jump.id))
-    const lastTestament = testaments[testaments.length - 1]
-    if (!lastTestament) next.add('book')
-    else {
-      next.add(lastTestament.id)
-      const own = jumps.filter(jump => jump.kind === 'group' && jump.id.startsWith(`g${lastTestament.id.slice(1)}-`) && reached(jump.id))
-      if (own.length) next.add(own[own.length - 1].id)
-    }
-    setActive(previous => previous.size === next.size && [...next].every(id => previous.has(id)) ? previous : next)
-  }, [jumps, listRef, anchor])
-  useEffect(() => {
-    const list = listRef.current
-    if (!list) return
-    spy()
-    list.addEventListener('scroll', spy, { passive: true })
-    return () => list.removeEventListener('scroll', spy)
-  }, [listRef, spy])
-  // The row follows the list: the deepest chip that is on stays in view.
-  useLayoutEffect(() => {
-    const row = rowRef.current
-    if (!row) return
-    const chips = [...row.querySelectorAll<HTMLElement>('[data-on="true"]')]
-    const chip = chips[chips.length - 1]
-    if (!chip) return
-    // At the top of the list the row is at its own start (the same wherever it came from).
-    if (chip.dataset.jumpTo === 'book') { row.scrollLeft = 0; return }
-    const room = row.getBoundingClientRect(), box = chip.getBoundingClientRect()
-    if (box.left < room.left + 12) row.scrollLeft -= room.left + 12 - box.left
-    else if (box.right > room.right - 12) row.scrollLeft += box.right - (room.right - 12)
-  }, [active])
-  const go = (jump: NrJump) => {
-    const list = listRef.current
-    if (!list) return
-    const node = jump.kind === 'book' ? null : anchor(jump.id)
-    const top = !node ? 0 : Math.max(0, list.scrollTop + node.getBoundingClientRect().top - list.getBoundingClientRect().top - 10)
-    list.scrollTo({ top, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-  }
-  return <nav className="nr-bc-jumps" ref={rowRef} data-testid="nr-contents-jumps" aria-label={t('nr.bible.goTo')}>
-    {jumps.map(jump => <button type="button" key={jump.id} className={`nr-bc-jump is-${jump.kind}${active.has(jump.id) ? ' is-on' : ''}`} data-testid="nr-contents-jump" data-jump-to={jump.id}
-      data-label={jump.label} data-on={active.has(jump.id) ? 'true' : 'false'} aria-current={active.has(jump.id) ? 'location' : undefined} onClick={() => go(jump)}>{jump.label}</button>)}
-  </nav>
 }

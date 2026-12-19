@@ -96,62 +96,35 @@
    "count": 0
   },
   {
-   "name": "no breadcrumb on the phone (rule 10.5) [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-crumb\"]",
-   "count": 0
-  },
-  {
-   "name": "no way-back link on the phone (rule 10.5) [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-your-place\"]",
-   "count": 0
-  },
-  {
-   "name": "the shown book heads the list: Job (rule 10.5) [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-book-title\"]",
-   "text": "Job"
-  },
-  {
-   "name": "Job is read [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-book-count\"]",
-   "text": "read"
-  },
-  {
-   "name": "Job 1 counts its highlight in words (rule 10.5) [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"437\"] [data-testid=\"nr-contents-row-marks\"]",
-   "text": "1 highlight"
-  },
-  {
-   "name": "Job 1 read [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"437\"] [data-testid=\"nr-contents-row-tick\"]",
+   "name": "the path under the tabs, one line (rule 10.5) [Anders 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\"]",
+   "selector": "[data-testid=\"nr-contents-path\"]",
    "count": 1
   },
   {
-   "name": "no group rows (rule 10.5) [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Major Prophets\"]",
+   "name": "no quick-jump chips (rule 10.5) [Anders 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\"]",
+   "selector": "[data-testid=\"nr-contents-jump\"]",
    "count": 0
   },
   {
-   "name": "one row of quick jumps under the tabs (rule 10.5) [owner ruling 12 Dec 2026]",
-   "selector": "[data-testid=\"nr-contents-jumps\"]",
-   "count": 1
-  },
-  {
-   "name": "quick jump to the shown book, first, in sentence case (rule 10.5, 2.6) [owner ruling 12 Dec 2026]",
-   "selector": "[data-testid=\"nr-contents-jump\"][data-jump-to=\"book\"]",
-   "text": "Job",
+   "name": "the path starts at Bible (rule 10.5) [Anders 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\"]",
+   "selector": "[data-testid=\"nr-contents-crumb\"][data-kind=\"bible\"]",
+   "text": "Bible",
    "style": {
     "text-transform": "none"
    }
   },
   {
-   "name": "quick jump to the New Testament (rule 10.5) [owner ruling 12 Dec 2026]",
-   "selector": "[data-testid=\"nr-contents-jump\"][data-label=\"New Testament\"]",
-   "count": 1
+   "name": "the path names the testament, \"Testament\" in full (rule 10.5) [Anders 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\"]",
+   "selector": "[data-testid=\"nr-contents-crumb\"][data-kind=\"testament\"]",
+   "text": "Old Testament"
   },
   {
-   "name": "quick jump to a group: History (rule 10.5) [owner ruling 12 Dec 2026]",
-   "selector": "[data-testid=\"nr-contents-jump\"][data-label=\"History\"]",
-   "count": 1
+   "name": "The path ends at the current group",
+   "selector": "[data-testid=\"nr-contents-crumb\"][data-kind=\"group\"]",
+   "text": "Wisdom & Poetry",
+   "attrs": {
+    "aria-current": "location"
+   }
   },
   {
    "name": "row Job",

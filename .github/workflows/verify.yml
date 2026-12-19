@@ -499,6 +499,34 @@ jobs:
   # every suite that ran passed (every part of a split job: page-layout 1-3/3, margin-layout 1-4/4, new-reader 1-6/6;
   # a part that failed, was cancelled or timed out fails it), and every skipped
   # suite was one this change did not need.
+  # Keep the long saved chapter and the original readiness gate on Apple's WebKit.
+  # WebKitGTK runs the same fields on 1 Peter 3 in the browser matrix below.
+  phone-webkit:
+    needs: changes
+    if: ${{ needs.changes.outputs.newreader == 'true' }}
+    runs-on: macos-15
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.0'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: bash ../scripts/cloud-setup.sh
+      - run: CI=true npm run build && npm run verify-bundle
+      - run: npx playwright install webkit
+      - run: node scripts/check-new-reader-phone-keyboard.mjs --engines webkit --out artifacts/phone-webkit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-webkit
+          path: app/artifacts/phone-webkit
+          retention-days: 3
+
   # The new reader (docs/design/reader-redesign/build/TESTS.md § 7): the package checks, the state page's fixtures,
   # the switch off and on, the compare script's own test, every fixture booting on the state page, and on a
   # redesign pull request the old reader drawn pixel for pixel as before (COMPARE.md § 8, § 10).
@@ -954,9 +982,17 @@ jobs:
       # Owner, Anders, 12 Dec 2026, iPhone Safari (Proverbs 29, dark): one more line fits on each page; AI settings was no
       # card and had no way out; Contents misses its quick navigation and should title chapters, not first lines; a card
       # could not be swiped away after a follow-up (DESIGN-RULES.md 7.1e, 7.5a, 7.5b, 10.5; Chromium, iPhone 13 profile, real touch).
-      - name: The phone's second round (lines per page, AI settings card, Contents jumps, a card after a follow-up)
+      # 19 Dec 2026: Contents' navigation is the path Bible › Old Testament › … (no chips); AI settings is Appearance's card (7.5d).
+      - name: The phone's second round (lines per page, AI settings card, Contents path, a card after a follow-up)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-phone-round2.mjs
+      # Owner, Anders, 19 Dec 2026, iPhone: the keyboard covered an Explain card's follow-up field and the page behind
+      # showed one highlighted word. Every phone sheet's text field (card follow-up, Ask, Define, note, Chat, AI settings)
+      # stays above a simulated keyboard (iOS: a shorter visual viewport; Android: a shorter window), the page is not laid
+      # out again and the place is kept (DESIGN-RULES.md 17.5; core/nrKeyboardSheet.ts, ported from PR #915 and #971).
+      - name: Phone sheets stand on the keyboard, their field in view, the page behind untouched (17.5)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-new-reader-phone-keyboard.mjs --webkit-peter --out artifacts/new-reader/phone-keyboard
       # Owner, Anders, 16 Dec 2026 (one-shot, group E): iOS's blue selection over a highlight; 44 px hit areas on touch;
       # pinch zoom; the t menu on a phone held sideways; a quiet loading line on a slow connection; the margin reader's
       # top bar flickering while he read (WebKit and Chromium).
@@ -1007,7 +1043,7 @@ jobs:
 
   ci-summary:
     if: ${{ always() }}
-    needs: [changes, app, reader-panels, library, profile-flow-sql, page-layout, margin-layout, reading-benchmark, audio-and-menu, publication, new-reader]
+    needs: [changes, app, reader-panels, library, profile-flow-sql, page-layout, margin-layout, reading-benchmark, audio-and-menu, publication, phone-webkit, new-reader]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -1021,7 +1057,7 @@ jobs:
           const on = (...names) => names.some(n => s[n] === 'true')
           // Which suites a job carries: it may be skipped only when none of them was needed.
           const carries = { 'reader-panels': on('panels'), library: on('signin', 'library'), 'profile-flow-sql': on('signin', 'library'), 'page-layout': on('shakespeare', 'typeset'),
-            'margin-layout': on('margin'), 'audio-and-menu': on('audio', 'featured'), app: true, 'reading-benchmark': true, publication: true, 'new-reader': on('newreader') }
+            'margin-layout': on('margin'), 'audio-and-menu': on('audio', 'featured'), app: true, 'reading-benchmark': true, publication: true, 'phone-webkit': on('newreader'), 'new-reader': on('newreader') }
           const problems = []
           if (needs.changes.result !== 'success') problems.push(`changes: ${needs.changes.result} (the suites could not be chosen, or the book treatment gate failed)`)
           for (const [job, { result }] of Object.entries(needs)) {

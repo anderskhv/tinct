@@ -304,14 +304,6 @@
     "reason": "The frame is the phone's Talk minimised to a strip under the bar. Owner ruling 11 Dec 2026 (option A refined, DESIGN-RULES.md 12.5a): Talk is the narration ribbon on the phone too and has no minimised form. The fixture no longer asks for `talk.minimised`; the frame is judged as Talk running in the ribbon (ERRATA.md, rule 12.5a)."
   },
   {
-    "frame": "F124",
-    "reason": "Owner ruling 11 Dec 2026 (mock-up \"a\", DESIGN-RULES 10.5): the phone's Bible contents is one list, the reader's book's chapters first and every book under its testament after them, with no groups and no breadcrumb. The steps clicked a crumb (\"Bible\" / \"Wisdom & Poetry\") that no longer exists; they now tap the row of Ruth, whose chapters then head the list, and wait for its last chapter's row. UPDATES.md update 13."
-  },
-  {
-    "frame": "F125",
-    "reason": "Owner ruling 11 Dec 2026 (mock-up \"a\", DESIGN-RULES 10.5): the phone's Bible contents is one list, the reader's book's chapters first and every book under its testament after them, with no groups and no breadcrumb. The steps clicked a crumb (\"Bible\" / \"Wisdom & Poetry\") that no longer exists; they now tap the row of Job, whose chapters then head the list, and wait for its last chapter's row. UPDATES.md update 13."
-  },
-  {
     "frame": "F067",
     "reason": "Leather book step 3 (Anders, 16 Dec 2026, ruling 10: \"start with the top menu faded out as it is when you flip a page\"): on the spread the top bar lands quiet and a click on a highlight does not light it, so the frame's bar is quiet (header: quiet). Without it the compare script lit the bar by moving the pointer to the window's top, which closes the selection bar and its More list before the picture."
   },

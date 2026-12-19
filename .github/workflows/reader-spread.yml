@@ -17,7 +17,7 @@ jobs:
         include:
           - os: ubuntu-24.04
             engines: chromium,webkit
-          - os: macos-14
+          - os: macos-15
             engines: webkit
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30

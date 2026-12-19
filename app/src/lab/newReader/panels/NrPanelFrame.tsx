@@ -8,6 +8,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { NrPanelShell } from '../core/NrPanelShell'
 import { useSheetSwipe } from './useSheetSwipe'
+import { useNrKeyboardSheet } from '../core/nrKeyboardSheet'
 
 export type NrPanelPlace =
   /** Desktop: hangs from the bar at `x`, `width` wide (NrPanelShell). */
@@ -63,6 +64,9 @@ const FOCUSABLE ='button:not([disabled]), input:not([disabled]), select:not([dis
 
 export function NrPanelFrame({ panel, place, scrim, label, onClose, focus, from = 'icons', className, children }: NrPanelFrameProps) {
   const inner = useRef<HTMLDivElement>(null)
+  // A bottom card with a text field (AI settings) rides on the keyboard (rule 17.5; core/nrKeyboardSheet.ts).
+  const sheetRef = useRef<HTMLDivElement>(null)
+  useNrKeyboardSheet(sheetRef, place.kind === 'sheet')
   const closeRef = useRef(onClose)
   closeRef.current = onClose
   const [windowWidth, setWindowWidth] = useState(() => (typeof window === 'undefined' ? 1440 : window.innerWidth))
@@ -149,7 +153,7 @@ export function NrPanelFrame({ panel, place, scrim, label, onClose, focus, from 
   }
   return <div className="nr-panel-layer" data-nr-from={from}>
     {catcher}
-    <div className={`nr-panel is-phone is-${place.kind}${place.kind === 'drop' && place.full ? ' is-full' : ''}`}
+    <div ref={sheetRef} className={`nr-panel is-phone is-${place.kind}${place.kind === 'drop' && place.full ? ' is-full' : ''}`}
       data-testid="nr-panel" data-panel={panel} role="dialog" aria-modal="true" aria-label={label} {...(place.kind === 'sheet' ? swipe : {})}>
       {place.kind === 'sheet' && <SheetGrab />}
       {/* The t menu hangs from the bar flush right, with one curved join on its left (W1; owner ruling 9 Dec 2026). */}

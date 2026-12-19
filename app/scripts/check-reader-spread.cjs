@@ -60,7 +60,17 @@ for(const {fontSize,chapter,height} of [
   assert.deepEqual(seen,keys(bible.chapters.find(c=>c.number===chapter)),'All chapter source words exactly once');
   await p.screenshot({path:path.join(out,name+'-end.png')});
   const expectedNext=bible.chapters.find(c=>c.number===chapter+1),nextKeys=keys(expectedNext);
+  // The facing opening can finish loading during the screenshot (Psalm 117 at 376px).
+  // Capture what was actually visible at keydown, before the reader handles the turn.
+  await p.evaluate(()=>window.addEventListener('keydown',()=>{
+   const preview=document.querySelector('.lab-page-wrap>.lab-passage .lab-next-chapter-opening');
+   window.__spreadAtTurn=preview?{text:preview.innerText,count:preview.querySelectorAll('.lab-hearing-word[data-word-index]').length}:null;
+  },{once:true,capture:true}));
   await turn(p,'ArrowRight');const after=await state(p);states.push(after);
+  const atTurn=await p.evaluate(()=>window.__spreadAtTurn);
+  assert.notEqual(atTurn,undefined,'Captured the outgoing leaf at keydown');
+  if(last.preview)assert.deepEqual(atTurn,last.preview,'A visible opening is stable through the turn');
+  last.preview=atTurn;
   if(last.preview){
    continuations++;
    if(last.preview.count<nextKeys.length){
