@@ -262,8 +262,11 @@
 [data-new-reader="1"] .nr-c:not(.is-phone) .nr-c-lst.nr-bc-lst.has-head { top: 114px; }
 
 /* The path on the phone is the desktop's crumb line (Anders, 19 Dec 2026: the desktop's Contents is "exactly as I want
-   it"; "Bible -> Old Testament -> Genesis etc not those round pills"), sized for the phone above: one line, "Test." for
-   "Testament" (NrBibleContents), and a group name too long for the line cut with an ellipsis before any other step. */
+   it"; "Bible -> Old Testament -> Genesis etc not those round pills"), sized for the phone above: one line with the full testament name. */
+@media (max-width: 360px) {
+  [data-new-reader="1"] .nr-c.is-phone .nr-bc-crumb-item > i { margin: 0 .25em; }
+  [data-new-reader="1"] .nr-c.is-phone .nr-bc-crumb { padding-inline: 12px; }
+}
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-crumb-item { flex: none; min-width: 0; }
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-crumb-item.is-group { flex: 0 1 auto; overflow: hidden; }
 [data-new-reader="1"] .lab .nr-c.is-phone .nr-bc-crumb-item.is-group .nr-bc-crumb-link { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

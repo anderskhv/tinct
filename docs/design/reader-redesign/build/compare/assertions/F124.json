@@ -111,20 +111,25 @@
    "text": "Bible",
    "style": {
     "text-transform": "none"
-   }
-  },
-  {
-   "name": "the path names the testament, \"Testament\" shortened (rule 10.5) [Anders 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\"]",
-   "selector": "[data-testid=\"nr-contents-crumb\"][data-kind=\"testament\"]",
-   "text": "Old Test."
-  },
-  {
-   "name": "the path ends at the shown book, where the list stands (rule 10.5) [Anders 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\"]",
-   "selector": "[data-testid=\"nr-contents-crumb\"][data-kind=\"book\"]",
-   "text": "Ruth",
+   },
    "attrs": {
     "aria-current": "location"
    }
+  },
+  {
+   "name": "No deeper level at the root",
+   "selector": "[data-testid=\"nr-contents-crumb\"][data-kind=\"testament\"]",
+   "count": 0
+  },
+  {
+   "name": "No deeper level at the root",
+   "selector": "[data-testid=\"nr-contents-crumb\"][data-kind=\"book\"]",
+   "count": 0
+  },
+  {
+   "name": "Groups beneath the testaments",
+   "selector": ".nr-bc-row.is-group",
+   "count": 10
   },
   {
    "name": "row Introduction",

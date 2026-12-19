@@ -23896,11 +23896,11 @@
       },
       {
        "do": "click",
-       "target": "[data-testid=\"nr-contents-row\"][data-label=\"Ruth\"]"
+       "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Bible\"]"
       },
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-contents-row\"][data-chapter=\"236\"]"
+       "for": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"
       }
      ],
      "pagination": {
@@ -24183,11 +24183,11 @@
       },
       {
        "do": "click",
-       "target": "[data-testid=\"nr-contents-row\"][data-label=\"Job\"]"
+       "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Wisdom & Poetry\"]"
       },
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-contents-row\"][data-chapter=\"478\"]"
+       "for": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"
       }
      ],
      "open": {
