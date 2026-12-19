@@ -1,0 +1,33 @@
+name: Phone evidence
+on:
+  push:
+    branches: [codex/reader-dec19-evidence]
+permissions:
+  contents: read
+jobs:
+  phone:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: ./.github/actions/prepare
+        with:
+          browsers: chromium webkit
+      - working-directory: app
+        run: |
+          sudo apt-get install -y --no-install-recommends fonts-inter
+          sudo cp scripts/reader-states/fontconfig/*.conf /etc/fonts/conf.d/
+          fc-cache -f
+          CHROME=$(node -e "console.log(require('playwright').chromium.executablePath())")
+          echo "PW_CHROMIUM=$CHROME" >> "$GITHUB_ENV"
+          node scripts/reader-states/serve.mjs --port 3210 > /tmp/serve.log 2>&1 &
+      - working-directory: app
+        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F018,F117,F291,F079,F089,F092,F086,F105,F111,F118 --out artifacts/new-reader/review --png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reader-pixels
+          path: app/artifacts/new-reader
