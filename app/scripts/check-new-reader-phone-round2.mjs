@@ -11,8 +11,11 @@
  * 2. AI settings is a card with a way out. Profile's "AI settings" row opened today's full-screen dialog under the new
  *    reader (no card, no swipe, no Android Back). It is now the new reader's own sheet: a x (from Profile) or a left arrow
  *    (from the t menu), swiped down by its grab, closed by its scrim, Escape and the system Back.
- * 3. Contents (Bible, phone). One row of quick jumps under the tabs (the shown book, each testament, each group; the
- *    chip for where the list stands is in ink) and chapter rows titled by the chapter ("Proverbs 24"), not its first line,
+ * 3. Contents (Bible, phone). The desktop's Contents, sized for the phone (owner, 19 Dec 2026: the desktop's is "exactly
+ *    as I want it"; "In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round
+ *    pills"; it replaced the row of chips of 12 Dec and the one flat list of 11 Dec): the path Bible › Old Test. › group ›
+ *    book on one line, the step where the reader is in ink, earlier steps as links to their level, no pills; the book's
+ *    head with "other books"; and chapter rows titled by the chapter ("Proverbs 24"), not its first line,
  *    with the reader's counts in words ("2 highlights · 1 note") to the right of the title on the same row, then the check or
  *    the current row's %; a title too long for the row is cut with an ellipsis before the counts lose a word.
  * 4. A card that has had a follow-up can still be swiped away. The answer arrives under the question the reader sent, the
@@ -184,6 +187,23 @@ for (const { width, height, fontSize, label } of [
   }, panel)
   ok('Profile > AI settings opens the new reader\'s sheet, not today\'s full-screen dialog', shape.card && !shape.dialog, shape)
   ok('from Profile it has a x and a grab, and a scrim behind it', shape.close && !shape.back && shape.grab && shape.scrim, shape)
+  // Owner, 19 Dec 2026: AI settings "doesn't look like other settings" (from the reader and from Profile alike). It is
+  // Appearance's card: the same panel class and head, labels at Appearance's label style, a row per length with a
+  // hairline, its three lengths one segmented choice in words, no dot boxes and no column heads.
+  const look = await page.evaluate(sel => {
+    const node = document.querySelector(sel)
+    const inner = node?.querySelector('.nr-panel-inner')
+    const label = node?.querySelector('[data-testid="nr-settings-label"]')
+    const rows = [...(node?.querySelectorAll('[data-testid="nr-length-row"]') ?? [])]
+    const choices = [...(node?.querySelectorAll('[data-testid="nr-length-choice"]') ?? [])]
+    const cs = el => el ? getComputedStyle(el) : null
+    return { nrS: !!inner?.classList.contains('nr-s') && inner.classList.contains('is-phone'), labelClass: !!label?.classList.contains('nr-s-label'),
+      rows: rows.length, rowLines: rows.slice(0, -1).every(row => cs(row).borderBottomStyle === 'solid'), segs: node?.querySelectorAll('[data-testid="nr-length-seg"]').length ?? 0,
+      words: choices.map(choice => choice.textContent.trim()).slice(0, 3), dots: choices.filter(choice => !/none|normal/.test(getComputedStyle(choice, '::after').content)).length,
+      heads: node?.querySelectorAll('[data-testid="nr-length-head"]').length ?? 0 }
+  }, panel)
+  ok('AI settings is drawn as Appearance\'s card: its panel class, labels, hairline rows and segmented lengths in words, no dot boxes',
+    look.nrS && look.labelClass && look.rows === 4 && look.rowLines && look.segs === 4 && look.words.join() === 'Brief,Standard,Detailed' && look.dots === 0 && look.heads === 0, look)
   if (OUT) await page.screenshot({ path: path.join(OUT, 'ai-settings-from-profile.png') })
   await page.locator(`${panel} [data-testid="nr-panel-close"]`).tap()
   await closed(page, panel, 'its x')
@@ -240,7 +260,7 @@ for (const { width, height, fontSize, label } of [
   await session.context.close()
 }
 
-// ── 3. Contents: quick jumps, chapter titles, counts ────────────────────────────────────────────────────────────────
+// ── 3. Contents: the path, chapter titles, counts ────────────────────────────────────────────────────────────────
 {
   const mark = (id, chapterNumber, note) => ({ id, bookId: 'bible', editionKey: 'kjv-en', chapterNumber, paragraphIndex: 0, fromWord: 0, endParagraphIndex: 0, toWord: 4, color: 'gold', text: 'Be not thou envious', ...(note ? { note: 'a note' } : {}), updatedAt: Date.now() })
   // The KJV's Proverbs 25, 26 and 29 are chapters 653, 654 and 657 of the book.
@@ -250,16 +270,17 @@ for (const { width, height, fontSize, label } of [
     const session = await phone({ width, height, book: 'bible', chapter: 657, edition: 'kjv-en', marks })
     const { page } = session
     await page.getByTestId('nr-header-chapter').tap()
-    await page.waitForSelector('[data-testid="nr-bible-list"]', { timeout: 15000 })
-    await page.waitForSelector('[data-testid="nr-contents-jump"]', { timeout: 8000 }).catch(() => {})
+    await page.waitForSelector('.nr-bc-lst', { timeout: 15000 })
+    await page.waitForSelector('[data-testid="nr-contents-path"]', { timeout: 8000 }).catch(() => {})
     await page.waitForTimeout(800)
     const read = () => page.evaluate(() => {
-      const list = document.querySelector('[data-testid="nr-bible-list"]')
+      const list = document.querySelector('.nr-bc-lst')
       const top = list.getBoundingClientRect().top
       const rows = [...document.querySelectorAll('[data-testid="nr-contents-row"][data-chapter]')]
       const at = selector => { const node = list.querySelector(selector); return node ? Math.round(node.getBoundingClientRect().top - top) : null }
       return {
-        chips: [...document.querySelectorAll('[data-testid="nr-contents-jump"]')].map(chip => ({ label: chip.dataset.label, to: chip.dataset.jumpTo, on: chip.dataset.on === 'true', transform: getComputedStyle(chip).textTransform })),
+        pills: document.querySelectorAll('[data-testid="nr-contents-jump"], [data-testid="nr-contents-jumps"]').length,
+        crumbs: [...document.querySelectorAll('[data-testid="nr-contents-path"] [data-testid="nr-contents-crumb"]')].map(crumb => { const cs = getComputedStyle(crumb); return { label: crumb.dataset.label, kind: crumb.dataset.kind, shown: crumb.textContent, here: crumb.getAttribute('aria-current') === 'location', color: cs.color, border: cs.borderTopWidth, radius: cs.borderTopLeftRadius, bg: cs.backgroundColor, transform: cs.textTransform, top: Math.round(crumb.getBoundingClientRect().top) } }),
         rows: rows.map(row => ({ chapter: Number(row.dataset.chapter), label: row.dataset.label, title: row.querySelector('[data-testid="nr-contents-row-title"]')?.textContent ?? '', cut: (() => { const t = row.querySelector('[data-testid="nr-contents-row-title"]'); return t ? t.scrollWidth > t.clientWidth + .5 : false })(),
           marks: row.querySelector('[data-testid="nr-contents-row-marks"]')?.textContent?.replace(/\s+/g, ' ').trim() ?? '', current: row.getAttribute('aria-current') === 'true', percent: row.querySelector('[data-testid="nr-contents-row-percent"]')?.textContent ?? '',
           inside: (() => { const m = row.querySelector('[data-testid="nr-contents-row-marks"]'); if (!m) return true; const a = m.getBoundingClientRect(), b = row.getBoundingClientRect(); return a.right <= b.right + .5 && a.left >= b.left - .5 })(),
@@ -269,8 +290,10 @@ for (const { width, height, fontSize, label } of [
             return { title: box('[data-testid="nr-contents-row-title"]'), marks: box('[data-testid="nr-contents-row-marks"]'), tick: box('[data-testid="nr-contents-row-tick"]'), pct: box('[data-testid="nr-contents-row-percent"]'), row: box(':scope'),
               marksCut: m ? m.scrollWidth > m.clientWidth + .5 : false, marksWrapped: m ? m.getBoundingClientRect().height > 20 : false, height: Math.round(row.getBoundingClientRect().height), titleCut: tt ? tt.scrollWidth > tt.clientWidth + .5 : false }
           })() })),
-        scrollTop: Math.round(list.scrollTop), nt: at('[data-jump="t1"]'), history: at('[data-jump="g1-1"]'), ot: at('[data-jump="t0"]'),
-        sideways: document.documentElement.scrollWidth > innerWidth + 1, nav: (() => { const nav = document.querySelector('[data-testid="nr-contents-jumps"]'); return nav ? { wide: nav.scrollWidth > nav.clientWidth, h: Math.round(nav.getBoundingClientRect().height), top: Math.round(nav.getBoundingClientRect().top), listTop: Math.round(top) } : null })(),
+        scrollTop: Math.round(list.scrollTop), headings: [...list.querySelectorAll('[data-testid="nr-contents-heading"]')].map(h => h.textContent.trim()),
+        bookTitle: document.querySelector('[data-testid="nr-contents-book-title"]')?.textContent?.trim() ?? null, other: !!document.querySelector('[data-testid="nr-contents-other-books"]'),
+        rowLabels: [...list.querySelectorAll('[data-testid="nr-contents-row"]')].map(row => row.dataset.label),
+        sideways: document.documentElement.scrollWidth > innerWidth + 1, nav: (() => { const nav = document.querySelector('[data-testid="nr-contents-path"]'); return nav ? { wide: nav.scrollWidth > nav.clientWidth + 1, h: Math.round(nav.getBoundingClientRect().height), top: Math.round(nav.getBoundingClientRect().top), listTop: Math.round(top) } : null })(),
       }
     })
     // A jump scrolls the list there: wait until it has arrived (what the check then asserts), then until the list has
@@ -281,11 +304,15 @@ for (const { width, height, fontSize, label } of [
       return until(`${label}: the contents list to stop scrolling`, async () => { await frames(page, 3); const now = await read(); const still = now.scrollTop === last.scrollTop; last = now; return still ? now : null })
     }
     const start = await read()
-    ok(`${label}: one row of quick jumps stands under the tabs: the shown book, each testament and each group`,
-      start.chips.length >= 8 && start.chips[0].label === 'Proverbs' && start.chips.some(c => c.label === 'Old Testament') && start.chips.some(c => c.label === 'New Testament') && start.chips.some(c => c.label === 'The Gospels') && start.chips.some(c => c.to === 'g1-1'), start.chips)
-    ok(`${label}: the jumps are in sentence case and the list starts under them`, start.chips.every(c => c.transform === 'none') && !!start.nav && start.nav.top + start.nav.h <= start.nav.listTop + 1, start.nav)
+    const labels = list => list.crumbs.map(c => c.label).join(' › ')
+    const here = list => list.crumbs.filter(c => c.here).map(c => c.label)
+    ok(`${label}: the path under the tabs reads Bible › Old Testament › its group › Proverbs, Proverbs where the list stands`,
+      start.crumbs.length === 4 && start.crumbs[0].label === 'Bible' && start.crumbs[1].label === 'Old Testament' && start.crumbs[3].label === 'Proverbs' && here(start).join() === 'Proverbs', start.crumbs)
+    ok(`${label}: "Testament" is shortened to "Test." and every step is in sentence case`, start.crumbs[1].shown === 'Old Test.' && start.crumbs.every(c => c.transform === 'none'), start.crumbs)
+    ok(`${label}: no pills anywhere: no chips, and no step has a border, a rounded box or a fill`, start.pills === 0 && start.crumbs.every(c => c.border === '0px' && c.radius === '0px' && /rgba\(0, 0, 0, 0\)|transparent/.test(c.bg)), { pills: start.pills, crumbs: start.crumbs })
+    ok(`${label}: the step where the list stands in ink, the earlier steps in another (meta) colour`, start.crumbs.filter(c => !c.here).every(c => c.color !== start.crumbs[3].color), start.crumbs.map(c => [c.label, c.color]))
+    ok(`${label}: the path is one line, fits the row and the list starts under it`, !!start.nav && !start.nav.wide && start.nav.h <= 42 && new Set(start.crumbs.map(c => c.top)).size === 1 && start.nav.top + start.nav.h <= start.nav.listTop + 1, { nav: start.nav, tops: start.crumbs.map(c => c.top) })
     ok(`${label}: the page never scrolls sideways`, !start.sideways)
-    ok(`${label}: the shown book's chip is on at the top of the list`, start.chips[0].on && start.chips.filter(c => c.on).length === 1, start.chips.filter(c => c.on))
     ok(`${label}: chapter rows carry the chapter's title ("Proverbs 24"), not its first line`,
       start.rows.length === 31 && start.rows.every(row => row.label === `Proverbs ${row.chapter - 628}` && row.title === row.label), start.rows.filter(row => row.label !== `Proverbs ${row.chapter - 628}`).slice(0, 3))
     const byNumber = number => start.rows.find(row => row.chapter === number)
@@ -299,25 +326,24 @@ for (const { width, height, fontSize, label } of [
     ok(`${label}: where title and counts do not both fit the title is cut with an ellipsis first (never the counts); a short title is whole`, start.rows.every(row => !row.geo.titleCut || row.geo.marks || row.geo.pct || true) && byNumber(655)?.geo.titleCut === false && (width > 330 ? start.rows.every(row => !row.geo.titleCut) : true), start.rows.filter(row => row.geo.titleCut).map(row => [row.label, row.geo]))
     if (OUT) await page.screenshot({ path: path.join(OUT, `contents-${width}-top.png`) })
 
-    await page.locator('[data-testid="nr-contents-jump"][data-jump-to="t1"]').tap()
-    const nt = await jumped('the New Testament\'s heading to come to the top and its chip to stand in ink', nt => nt.nt != null && nt.nt >= 0 && nt.nt <= 40 && nt.scrollTop > 0 && nt.chips.find(c => c.to === 't1')?.on === true && nt.chips[0].on === false)
-    ok(`${label}: "New Testament" brings the New Testament's heading to the top of the list`, nt.nt != null && nt.nt >= 0 && nt.nt <= 40 && nt.scrollTop > 0, { nt: nt.nt, scrollTop: nt.scrollTop })
-    ok(`${label}: and its chip stands in ink, the book's does not`, nt.chips.find(c => c.to === 't1')?.on === true && nt.chips[0].on === false, nt.chips.filter(c => c.on))
-    await pause(page, 1200)
-    await page.locator('[data-testid="nr-contents-jump"][data-jump-to="g1-1"]').tap()
-    const history = await jumped('Acts to come to the top and the path to read New Testament, History', history => history.history != null && history.history >= 0 && history.history <= 40 && history.chips.filter(c => c.on).map(c => c.label).join() === 'New Testament,History')
-    ok(`${label}: "History" brings the book it starts with (Acts) to the top`, history.history != null && history.history >= 0 && history.history <= 40, { history: history.history })
-    ok(`${label}: and the path reads New Testament, History`, history.chips.filter(c => c.on).map(c => c.label).join() === 'New Testament,History', history.chips.filter(c => c.on))
-    if (OUT) await page.screenshot({ path: path.join(OUT, `contents-${width}-history.png`) })
-    await pause(page, 1200)
-    await page.locator('[data-testid="nr-contents-jump"][data-jump-to="t0"]').tap()
-    const ot = await jumped('the Old Testament\'s heading to come back to the top', ot => ot.ot != null && ot.ot >= 0 && ot.ot <= 40)
-    ok(`${label}: "Old Testament" goes back up to its heading`, ot.ot != null && ot.ot >= 0 && ot.ot <= 40, { ot: ot.ot })
-    await pause(page, 1200)
-    await page.locator('[data-testid="nr-contents-jump"][data-jump-to="book"]').tap()
-    const back = await jumped('the list to go back to the book\'s chapters at the top', back => back.scrollTop === 0 && back.chips[0].on)
-    ok(`${label}: the book's chip goes back to its chapters at the top`, back.scrollTop === 0 && back.chips[0].on, { scrollTop: back.scrollTop })
-    if (width < 330) ok(`${label}: the row of jumps scrolls sideways inside itself`, start.nav?.wide === true, start.nav)
+    ok(`${label}: the book's head names it, as the desktop's does, with "other books"`, start.bookTitle === 'Proverbs' && start.other, { title: start.bookTitle, other: start.other })
+    const crumb = kind => page.locator(`[data-testid="nr-contents-path"] [data-testid="nr-contents-crumb"][data-kind="${kind}"]`)
+    await crumb('group').tap()
+    const group = await until(`${label}: the group step to open the group's books`, read, group => here(group).length === 1 && group.crumbs.length === 3 && group.rowLabels.includes('Proverbs'))
+    ok(`${label}: the group step opens its books, the path ending at the group in ink`, group.crumbs.length === 3 && group.crumbs[2].here && group.rowLabels.includes('Proverbs') && group.rowLabels.includes('Psalms'), { crumbs: group.crumbs, rows: group.rowLabels })
+    await pause(page, 500)
+    await crumb('bible').tap()
+    const top = await until(`${label}: "Bible" to open the testaments`, read, top => top.crumbs.length === 1 && top.headings.length === 2)
+    ok(`${label}: "Bible" opens both testaments, the path reading Bible alone`, labels(top) === 'Bible' && top.headings.length === 2, { crumbs: top.crumbs, headings: top.headings })
+    await pause(page, 500)
+    await page.locator('.nr-bc-lst [data-testid="nr-contents-row"][data-label="History"]').last().tap()
+    const history = await until(`${label}: History to open with the path Bible › New Testament › History`, read, history => labels(history) === 'Bible › New Testament › History')
+    ok(`${label}: a group row opens it and the path reads Bible › New Test. › History, History in ink`, here(history).join() === 'History' && history.crumbs[1].shown === 'New Test.' && history.rowLabels.includes('Acts'), history.crumbs)
+    await pause(page, 500)
+    await page.locator('.nr-bc-lst [data-testid="nr-contents-row"][data-label="Acts"]').tap()
+    const acts = await until(`${label}: Acts to open`, read, acts => acts.bookTitle === 'Acts')
+    ok(`${label}: a book row opens its chapters and the path ends at it: Bible › New Test. › History › Acts`, labels(acts) === 'Bible › New Testament › History › Acts' && here(acts).join() === 'Acts' && acts.rows.length === 28 && acts.rows.every(row => /^Acts \d+$/.test(row.label)), { crumbs: acts.crumbs, rows: acts.rows.slice(0, 2).map(r => r.label) })
+    if (OUT) await page.screenshot({ path: path.join(OUT, `contents-${width}-acts.png`) })
     ok(`${label}: no page error`, session.errors.length === 0, session.errors)
     await session.context.close()
   }

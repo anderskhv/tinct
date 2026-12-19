@@ -10926,7 +10926,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       />}
       {!frontispieceVisible && nrp && nrAi && nrAiSettings && <nrp.NrPanelFrame panel="ai-settings"
         place={showPhoneChrome ? { kind: 'sheet' } : { kind: 'desktop', x: window.innerWidth - 540, width: 540 }}
-        scrim={showPhoneChrome ? 'sheet' : 'menu'} from="icons" label={ui('menu.aiSettings')} onClose={() => setNrAiSettings(null)}>
+        scrim={showPhoneChrome ? 'sheet' : 'menu'} from="icons" label={ui('menu.aiSettings')} onClose={() => setNrAiSettings(null)}
+        // On the phone, Appearance's own card (nr-s ... is-phone: its head, type scale and rows; owner, 19 Dec 2026).
+        className={showPhoneChrome ? 'nr-s is-ai-settings is-phone' : undefined}>
         <nrp.NrPanelHead title={ui('menu.aiSettings')} backLabel={ui('nr.panel.back')} closeLabel={ui('sheet.close')}
           onBack={nrAiSettings.from === 'menu' ? () => { setNrAiSettings(null); setSuperMenuOpen(true) } : null} onClose={() => setNrAiSettings(null)} />
         <nrAi.NrAiSettings book={privateBook ? null : { id: book.bookId || 'bible', title: nrBookTitle }} tab={nrAiSettings.tab} focusAngle={nrAiSettings.focusAngle}

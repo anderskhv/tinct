@@ -37,6 +37,7 @@ import type { NrCardKind, NrCardPlacement } from '../seam'
 import { NR_ARROW_AHEAD, NR_CARD_GAP, nrNumberPlace, nrPagePlace, type NrRect } from './placement'
 import { nrCaretToEnd } from './NrAskField'
 import { NrCardQuiet, nrWaitBegin, nrWaitControl } from './nrWaitMark'
+import { useNrKeyboardSheet } from '../../core/nrKeyboardSheet'
 
 /** The room a card on a page is given when it opens, before its answer is in: the side it opens on must hold an answer. */
 const PAGE_ROOM = 220
@@ -463,6 +464,10 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     el.addEventListener('scroll', syncOverflow, { passive: true })
     return () => { observer?.disconnect(); el.removeEventListener('scroll', syncOverflow) }
   }, [placement, syncOverflow, place, children, after, folded])
+
+  // The phone's sheet rides on the keyboard while its field has the focus (rule 17.5; core/nrKeyboardSheet.ts): the field
+  // stays in view above it and the page behind is not laid out again (owner, 19 Dec 2026).
+  useNrKeyboardSheet(ref, placement === 'sheet')
 
   // The phone's sheet: sized to its answer up to the top bar, over the page, which stays exactly as it was (owner ruling
   // 11 Dec 2026; it was lifted above the sheet, read-through 10 Dec bug 13). Swiped down, it goes.

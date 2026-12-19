@@ -14,6 +14,22 @@ beforeEach(() => localStorage.clear())
 afterEach(cleanup)
 
 // F171–F176; DESIGN-RULES.md 8.5; the copy lists of F171 and F173.
+describe('AI settings on the phone: Appearance\'s card (Anders, 19 Dec 2026)', () => {
+  it('draws a row per action with its lengths as one segmented choice in words, no column heads, no dot boxes', () => {
+    render(<NrAiSettings book={BOOK} tab="general" phone />)
+    expect(screen.queryAllByTestId('nr-length-head')).toHaveLength(0)
+    const rows = screen.getAllByTestId('nr-length-row')
+    expect(rows.every(row => row.classList.contains('nr-s-row'))).toBe(true)
+    expect(screen.getAllByTestId('nr-length-name').map(text)).toEqual(['Explain', 'Ask', 'Primer', 'Summary'])
+    expect(screen.getAllByTestId('nr-length-seg')).toHaveLength(4)
+    expect([...rows[0].querySelectorAll('[data-testid="nr-length-choice"]')].map(text)).toEqual(['Brief', 'Standard', 'Detailed'])
+    expect(screen.getAllByTestId('nr-settings-label').every(label => label.classList.contains('nr-s-label'))).toBe(true)
+    expect(screen.getByTestId('nr-settings-reset').classList.contains('nr-s-restore')).toBe(true)
+    fireEvent.click(rows[0].querySelector('[data-length="detailed"]')!)
+    expect(readAiSettings().length.explain).toBe('detailed')
+  })
+})
+
 describe('AI settings: General', () => {
   it('draws the Length grid with production’s defaults chosen (F173, F176)', () => {
     render(<NrAiSettings book={BOOK} tab="general" />)

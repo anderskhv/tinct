@@ -231,11 +231,45 @@
   color: var(--nr-meta);
 }
 
-/* The phone sheet (F175, F176): its grab handle 4px under the sheet's top edge, over the head row's top padding, so
-   the sheet stands 8px lower than S2's 14px grab block would put it. General is the tall card, its top 112px from the
-   window's top whatever its length (F176); This book is as tall as its words (F175). Morning review: the frames are the
-   only source for both (no rule or measurement names the sheet's height). */
-[data-new-reader="1"] .nr-panel.is-sheet[data-panel="ai-settings"] .nr-sheet-grab { position: relative; z-index: 1; padding-top: 4px; margin-bottom: -3px; }
-[data-new-reader="1"] .nr-panel.is-sheet[data-panel="ai-settings"]:has(.nr-settings[data-tab="general"]) { min-height: calc(100vh - 112px); }
-/* The tall card draws its handle 9px under its edge (F176), the short one 4px (F175); the head row stands alike. */
-[data-new-reader="1"] .nr-panel.is-sheet[data-panel="ai-settings"]:has(.nr-settings[data-tab="general"]) .nr-sheet-grab { padding-top: 9px; margin-bottom: -8px; }
+/* ── The phone: the Appearance card's parts (owner, 19 Dec 2026: AI settings "doesn't look like other settings", from
+   the reader and from Profile alike). The panel is Appearance's sheet (className "nr-s ... is-phone": its head, its
+   grab, its height, which is its content's), and the body takes Appearance's type scale and rows (panels/styles.css,
+   the menu-scale rules): labels in --nr-menu-type-small 500 meta, rows of --nr-menu-row-phone with hairlines, the three
+   lengths as one segmented choice in words whose chosen part has the ink ring of a chosen theme, "Reset to defaults" as
+   "Restore defaults" is drawn, no pill round "Upload .md". The desktop panel keeps its grid (F171-F174). Supersedes the
+   tall General card of F176 and the grab offsets of F175/F176 (ERRATA, 19 Dec 2026). */
+[data-new-reader="1"] .nr-settings.is-phone { font: var(--nr-menu-type)/1.4 var(--nr-font-ui); }
+[data-new-reader="1"] .nr-settings.is-phone .nr-settings-tabs { gap: 18px; padding: 0 var(--nr-menu-pad-x); }
+[data-new-reader="1"] .nr-settings.is-phone .nr-settings-tab { padding: 9px 0 8px; font-size: var(--nr-menu-type); line-height: 1.4; }
+[data-new-reader="1"] .nr-settings.is-phone .nr-settings-body { padding: 0 var(--nr-menu-pad-x) 12px; }
+[data-new-reader="1"] .nr-settings.is-phone .nr-settings-label { margin: 10px 0 2px; font: 500 var(--nr-menu-type-small) var(--nr-font-ui); letter-spacing: 0; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-settings.is-phone .nr-settings-hint { font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .nr-settings.is-phone .nr-length { display: block; font-size: inherit; }
+[data-new-reader="1"] .nr-settings.is-phone .nr-length-row {
+  display: flex; align-items: center; gap: var(--nr-menu-gap); min-height: var(--nr-menu-row-phone); padding: 3px 0;
+  border-bottom: 1px solid var(--nr-row-line); color: var(--nr-ink);
+}
+[data-new-reader="1"] .nr-settings.is-phone .nr-length-row:last-child { border-bottom: 0; }
+[data-new-reader="1"] .nr-settings.is-phone .nr-length-name { flex: 1 1 auto; min-width: 0; }
+[data-new-reader="1"] .nr-settings.is-phone .nr-length-seg {
+  flex: none; display: inline-grid; grid-template-columns: repeat(3, auto); gap: 2px; padding: 2px;
+  border-radius: 8px; box-shadow: inset 0 0 0 1px var(--nr-field-line);
+}
+[data-new-reader="1"] .nr-settings.is-phone .nr-length-choice,
+[data-new-reader="1"][data-theme="dark"] .nr-settings.is-phone .nr-length-choice[aria-checked="true"] {
+  height: 32px; padding: 0 10px; border-radius: 6px; background: none; box-shadow: none;
+  font: 400 var(--nr-menu-type-small)/32px var(--nr-font-ui); color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-settings.is-phone .nr-length-choice::after { content: none; }
+[data-new-reader="1"] .nr-settings.is-phone .nr-length-choice[aria-checked="true"],
+[data-new-reader="1"][data-theme="dark"] .nr-settings.is-phone .nr-length-choice[aria-checked="true"] { color: var(--nr-ink); box-shadow: inset 0 0 0 1.5px var(--nr-ink); }
+[data-new-reader="1"] .nr-settings.is-phone .nr-settings-reset {
+  display: block; width: fit-content; margin: 10px auto 0; font: 400 var(--nr-menu-type-small) var(--nr-font-ui); color: var(--nr-meta); text-decoration: none;
+}
+[data-new-reader="1"] .nr-settings.is-phone .nr-settings-upload-row { margin-top: 14px; }
+[data-new-reader="1"] .nr-settings.is-phone .nr-settings-upload { padding: 6px 0; box-shadow: none; border-radius: 0; font: 400 var(--nr-menu-type-small) var(--nr-font-ui); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-settings.is-phone .nr-settings-input { border-radius: 8px; }
+[data-new-reader="1"] .nr-settings.is-phone .nr-settings-per-action {
+  width: 100%; margin-top: 12px; padding: 10px 0 0; border-top: 1px solid var(--nr-row-line); font-size: var(--nr-menu-type-small);
+}
+[data-new-reader="1"] .nr-settings.is-phone .nr-settings-upload-row .nr-settings-label { margin: 0; }

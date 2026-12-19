@@ -954,9 +954,17 @@ jobs:
       # Owner, Anders, 12 Dec 2026, iPhone Safari (Proverbs 29, dark): one more line fits on each page; AI settings was no
       # card and had no way out; Contents misses its quick navigation and should title chapters, not first lines; a card
       # could not be swiped away after a follow-up (DESIGN-RULES.md 7.1e, 7.5a, 7.5b, 10.5; Chromium, iPhone 13 profile, real touch).
-      - name: The phone's second round (lines per page, AI settings card, Contents jumps, a card after a follow-up)
+      # 19 Dec 2026: Contents' navigation is the path Bible › Old Test. › … (no chips); AI settings is Appearance's card (7.5d).
+      - name: The phone's second round (lines per page, AI settings card, Contents path, a card after a follow-up)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-phone-round2.mjs
+      # Owner, Anders, 19 Dec 2026, iPhone: the keyboard covered an Explain card's follow-up field and the page behind
+      # showed one highlighted word. Every phone sheet's text field (card follow-up, Ask, Define, note, Chat, AI settings)
+      # stays above a simulated keyboard (iOS: a shorter visual viewport; Android: a shorter window), the page is not laid
+      # out again and the place is kept (DESIGN-RULES.md 17.5; core/nrKeyboardSheet.ts, ported from PR #915 and #971).
+      - name: Phone sheets stand on the keyboard, their field in view, the page behind untouched (17.5)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-new-reader-phone-keyboard.mjs --out artifacts/new-reader/phone-keyboard
       # Owner, Anders, 16 Dec 2026 (one-shot, group E): iOS's blue selection over a highlight; 44 px hit areas on touch;
       # pinch zoom; the t menu on a phone held sideways; a quiet loading line on a slow connection; the margin reader's
       # top bar flickering while he read (WebKit and Chromium).

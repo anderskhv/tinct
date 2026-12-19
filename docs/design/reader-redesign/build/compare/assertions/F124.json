@@ -96,105 +96,35 @@
    "count": 0
   },
   {
-   "name": "no breadcrumb on the phone (rule 10.5) [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-crumb\"]",
-   "count": 0
-  },
-  {
-   "name": "no way-back link on the phone (rule 10.5) [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-your-place\"]",
-   "count": 0
-  },
-  {
-   "name": "the shown book heads the list: Ruth (rule 10.5) [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-book-title\"]",
-   "text": "Ruth"
-  },
-  {
-   "name": "Ruth is read [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-book-count\"]",
-   "text": "read",
-   "style": {
-    "font-style": "italic",
-    "color": "token:nr-meta"
-   }
-  },
-  {
-   "name": "Ruth's four chapters, each read with its check [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-row\"][data-chapter] [data-testid=\"nr-contents-row-tick\"]",
-   "count": 4
-  },
-  {
-   "name": "no group rows (rule 10.5) [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]",
-   "count": 0
-  },
-  {
-   "name": "one row of quick jumps under the tabs (rule 10.5) [owner ruling 12 Dec 2026]",
-   "selector": "[data-testid=\"nr-contents-jumps\"]",
+   "name": "the path under the tabs, one line (rule 10.5) [Anders 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\"]",
+   "selector": "[data-testid=\"nr-contents-path\"]",
    "count": 1
   },
   {
-   "name": "quick jump to the shown book, first, in sentence case (rule 10.5, 2.6) [owner ruling 12 Dec 2026]",
-   "selector": "[data-testid=\"nr-contents-jump\"][data-jump-to=\"book\"]",
-   "text": "Ruth",
+   "name": "no quick-jump chips (rule 10.5) [Anders 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\"]",
+   "selector": "[data-testid=\"nr-contents-jump\"]",
+   "count": 0
+  },
+  {
+   "name": "the path starts at Bible (rule 10.5) [Anders 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\"]",
+   "selector": "[data-testid=\"nr-contents-crumb\"][data-kind=\"bible\"]",
+   "text": "Bible",
    "style": {
     "text-transform": "none"
    }
   },
   {
-   "name": "quick jump to the New Testament (rule 10.5) [owner ruling 12 Dec 2026]",
-   "selector": "[data-testid=\"nr-contents-jump\"][data-label=\"New Testament\"]",
-   "count": 1
+   "name": "the path names the testament, \"Testament\" shortened (rule 10.5) [Anders 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\"]",
+   "selector": "[data-testid=\"nr-contents-crumb\"][data-kind=\"testament\"]",
+   "text": "Old Test."
   },
   {
-   "name": "quick jump to a group: History (rule 10.5) [owner ruling 12 Dec 2026]",
-   "selector": "[data-testid=\"nr-contents-jump\"][data-label=\"History\"]",
-   "count": 1
-  },
-  {
-   "name": "row Genesis: read [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Genesis\"] [data-testid=\"nr-contents-row-status\"]",
-   "text": "read",
-   "style": {
-    "font-style": "italic",
-    "color": "token:nr-meta"
-   }
-  },
-  {
-   "name": "row Genesis counts its highlight in words (rule 10.5) [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Genesis\"] [data-testid=\"nr-contents-row-marks\"]",
-   "text": "1 highlight"
-  },
-  {
-   "name": "row Exodus: its chapters [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Exodus\"] [data-testid=\"nr-contents-row-status\"]",
-   "text": "40 chapters"
-  },
-  {
-   "name": "row Psalms: the reader's chapter [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"] [data-testid=\"nr-contents-row-status\"]",
-   "text": "Psalm 23",
-   "style": {
-    "color": "token:nr-accent"
-   }
-  },
-  {
-   "name": "the book with the place is current [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]",
+   "name": "the path ends at the shown book, where the list stands (rule 10.5) [Anders 19 Dec 2026: \"In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills\"]",
+   "selector": "[data-testid=\"nr-contents-crumb\"][data-kind=\"book\"]",
+   "text": "Ruth",
    "attrs": {
-    "aria-current": "true"
+    "aria-current": "location"
    }
-  },
-  {
-   "name": "row Proverbs: chapters read [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Proverbs\"] [data-testid=\"nr-contents-row-status\"]",
-   "text": "11 of 31 chapters read"
-  },
-  {
-   "name": "row Matthew in the New Testament [owner ruling 11 Dec 2026, mock-up a]",
-   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Matthew\"]",
-   "count": 1
   },
   {
    "name": "row Introduction",

@@ -16,6 +16,7 @@ import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 import { consumeDismissGesture } from '../../../utils/consumeDismissGesture'
 import { startNoteDrag, type NoteDropLine } from './noteDrag'
+import { useNrKeyboardSheet } from '../core/nrKeyboardSheet'
 
 export interface NrNoteCardProps {
   /** Where it opens: under its passage on the spread; in the notes column of the margin reader (full width to right
@@ -67,6 +68,8 @@ export function NrNoteCard(props: NrNoteCardProps) {
   const t = useReaderText()
   const ref = useRef<HTMLDivElement | null>(null)
   const field = useRef<HTMLDivElement | null>(null)
+  // On the phone the note's sheet rides on the keyboard (rule 17.5; core/nrKeyboardSheet.ts).
+  useNrKeyboardSheet(ref, props.layout === 'phone')
   const editor = useRef<NoteEditorHandle | null>(null)
   const change = useRef(props.onChange)
   change.current = props.onChange

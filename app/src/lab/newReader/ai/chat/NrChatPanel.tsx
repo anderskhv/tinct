@@ -38,6 +38,7 @@ import { nrOfflineNotice, nrReadOnline } from '../states/nrAiNotice'
 import { nrGuestLimited, nrGuestLimitHrefs, nrKeepQuestion, nrTakeKeptQuestion } from '../states/nrGuestLimit'
 import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
 import { NR_DOCK_WIDTH, nrBookDockClose, nrBookDockOpen } from '../../core/nrBookDock'
+import { useNrKeyboardSheet } from '../../core/nrKeyboardSheet'
 
 export type NrChatPanelProps = ComponentProps<typeof LabAskPane> & {
   /** The reader's account as the new chat needs it (LabApp): the allowance row (N-35) and a guest's limit (N-34). */
@@ -272,6 +273,9 @@ export function NrChatPanel(props: NrChatPanelProps) {
 
   // ── A press outside the desktop panel closes it, and does nothing else (N-32; LabAskPane.tsx:152-161) ──
   const panelRef = useRef<HTMLElement | null>(null)
+  // The phone's Chat rides on the keyboard while its field has the focus (rule 17.5; core/nrKeyboardSheet.ts): the field
+  // stays in view, the card keeps its own height for when the keyboard goes (PR #971), the page behind is not laid out again.
+  useNrKeyboardSheet(panelRef, phone)
   const doneRef = useRef(onDone)
   doneRef.current = onDone
   useEffect(() => {

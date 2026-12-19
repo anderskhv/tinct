@@ -307,8 +307,17 @@
   box-shadow: var(--nr-sh-sheet);
   font-family: var(--nr-font-book);
 }
-/* On the keyboard (rule 17.5, erratum F309) the chat's corners are 14px; focus is not that signal here: S4's F196 and
-   F257 draw the phone chat with its field in use and no keyboard, at 22px. Left to a real keyboard signal (S4/S7). */
+/* On the keyboard (rule 17.5, erratum F309) the chat's corners are 14px. Focus alone is not that signal (S4's F196 and
+   F257 draw the phone chat with its field in use and no keyboard, at 22px): data-nr-keyboard is, set while the field has
+   the focus and the keyboard takes room (core/nrKeyboardSheet.ts). The card stands on the keyboard, inside the room
+   above it, its thread shrinking first; its own height (62% with a thread) comes back when the keyboard goes (PR #971). */
+[data-new-reader="1"] .nr-chat.is-phone[data-nr-keyboard] {
+  bottom: var(--nr-kb-inset, 0px);
+  max-height: calc(var(--nr-kb-room, 100%) - 12px);
+  padding-bottom: 12px;
+  border-radius: 14px 14px 0 0;
+}
+[data-new-reader="1"] .nr-chat.is-phone.has-thread[data-nr-keyboard] { height: min(62.32%, calc(var(--nr-kb-room, 100%) - 12px)); }
 [data-new-reader="1"] .nr-chat-swipe { flex: none; touch-action: none; }
 [data-new-reader="1"] .nr-chat-grab { flex: none; padding: 0 0 10px; }
 [data-new-reader="1"] .nr-chat-grab.is-button { appearance: none; display: block; width: 100%; margin: 0; border: 0; background: none; cursor: pointer; }

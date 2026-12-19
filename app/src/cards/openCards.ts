@@ -27,6 +27,20 @@ import { CardStack } from './cardStack'
 import { cardSpec, forgetProfiles, type CardsData, type CardsEnv, type CardsSession } from './cardViews'
 import { readCardsCache, writeCardsCache } from './cardsCache'
 import { CARDS_COPY } from './cardsCopy'
+
+/**
+ * The new reader's per-device switch, read as lab/newReader/newReaderFlag.ts reads it (stored '1' or '0', else the build
+ * default; production builds leave the default off). Read here, not imported: that module belongs to the reader's entry,
+ * and this file is in the library's entry too (nrAiSettingsModules.ts says why a shared module matters).
+ */
+function newReaderSwitchedOn(): boolean {
+  try {
+    const stored = window.localStorage.getItem('tinct:new-reader')
+    return stored === '1' || (stored !== '0' && import.meta.env.VITE_NEW_READER_DEFAULT === '1')
+  } catch {
+    return false
+  }
+}
 import { sessionStorageKey, storedSession, toCardsSession, type StoredAuthSession } from './cardsBoot'
 import { currentBookHint } from '../social/socialClient'
 import { socialEnabledFor } from '../social/socialRules'
@@ -250,6 +264,15 @@ export async function openAccountCards(options: OpenCardsOptions): Promise<boole
     openAiSettings: () => {
       stack?.closeAll()
       if (options.onOpenAiSettings) { options.onOpenAiSettings(); return }
+      // With the new reader switched on for this device, its own AI settings card (owner, 19 Dec 2026: from the
+      // library's Profile the old dialog made the card look unfixed). Off, nothing here changes: today's dialog.
+      if (newReaderSwitchedOn()) {
+        void Promise.all([import('../lab/openAiSettingsLayer'), import('../lab/nrAiSettingsLibrary')]).then(([layer, library]) => {
+          library.provideLibraryNrAiSettings()
+          layer.openAiSettingsLayer({ dark: options.dark, userId: session.userId, newReader: true })
+        })
+        return
+      }
       void import('../lab/openAiSettingsLayer').then(layer => layer.openAiSettingsLayer({ dark: options.dark, userId: session.userId }))
     },
     resetPassword: async () => {

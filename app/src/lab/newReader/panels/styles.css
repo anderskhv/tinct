@@ -109,6 +109,8 @@
   background: var(--nr-sheet); border-radius: var(--nr-r-sheet-tool) var(--nr-r-sheet-tool) 0 0; box-shadow: var(--nr-sh-sheet);
   padding-bottom: 26px;
 }
+/* On the keyboard (rule 17.5; core/nrKeyboardSheet.ts): a card with a field (AI settings) stands on it, inside the room. */
+[data-new-reader="1"] .nr-panel.is-sheet[data-nr-keyboard] { bottom: var(--nr-kb-inset, 0px); max-height: calc(var(--nr-kb-room, 100%) - 12px); padding-bottom: 12px; }
 /* A swipe down starts on a card's grab or head (rule 7.5a): they take the touch, the rest of the card scrolls. */
 [data-new-reader="1"] :is(.nr-panel.is-sheet, .nr-panel.is-phone-sheet) .nr-panel-head, [data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-head { touch-action: none; }
 [data-new-reader="1"] .nr-sheet-grab { display: flex; justify-content: center; padding-top: 9px; touch-action: none; }
