@@ -145,7 +145,10 @@ const FIELDS = [
 ]
 
 for (const engine of ENGINES) {
-  const session = await phone(engine)
+  // The macOS job covers the long saved chapter in WebKit. WebKitGTK also exercises
+  // all six fields, from the reported iPhone passage, with the same readiness gate.
+  const peter = engine === 'webkit' && args.includes('--webkit-peter')
+  const session = await phone(engine, peter ? handoffAt('bible', 1154, 2, 116, 'kjv-en') : undefined)
   const { page, view } = session
   for (const mode of engine === 'chromium' ? ['overlay', 'resize'] : ['overlay']) {
     for (const spec of FIELDS) {
