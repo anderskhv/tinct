@@ -307,6 +307,7 @@ for (const query of ['book=romeo-and-juliet&chapter=1', 'book=romeo-and-juliet&c
   })
   check('B1 the header has left the viewport and paper reaches the top pixel', edge.bar <= 0 && edge.viewport === 0 && edge.sheet, JSON.stringify(edge))
   const progress = page.getByTestId('nr-scroll-progress')
+  check('B1 progress is visible while reading moves', await progress.evaluate(el => getComputedStyle(el).opacity === '1'))
   const bounds = await progress.boundingBox()
   const sheet = await page.locator('.continuous-reader-paper').first().boundingBox()
   check('B1 book progress stays on the desk', bounds && sheet && bounds.x + bounds.width <= sheet.x + 1 && /% of book/.test(await progress.innerText()), JSON.stringify({ bounds, sheet }))
@@ -315,6 +316,8 @@ for (const query of ['book=romeo-and-juliet&chapter=1', 'book=romeo-and-juliet&c
   await progress.click()
   check('B1 a second click gives book progress', /% of book/.test(await progress.innerText()))
   await page.mouse.move(600, 450)
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-testid="nr-scroll-progress"]')).opacity === '0', undefined, { timeout: 4000 })
+  check('B1 progress has faded completely at rest', await progress.evaluate(el => getComputedStyle(el).pointerEvents === 'none'))
   const base = await page.evaluate(() => window.__flips)
   for (let i = 0; i < 30; i++) { for (const dy of [22, 20, 18, -3, -4, -4, 20, 22, -3]) { await page.mouse.wheel(0, dy); await page.waitForTimeout(24) } await page.waitForTimeout(80) }
   await page.waitForTimeout(600)
