@@ -1,3 +1,4 @@
+import { scrollOrigin } from '../core/nrScrollOrigin'
 /**
  * The notes column of the margin reader and of the phone held sideways (DESIGN-RULES.md 6.4, 5.5; INTERACTION.md
  * R-107, R-108; frames F018, F026, F027): beside the sheet, each saved note and AI card closed to its number, its kind
@@ -100,7 +101,7 @@ function openCardBox(scrollHost: HTMLElement | null): Box | null {
   if (scrollHost) {
     const h = scrollHost.getBoundingClientRect()
     const dx = scrollHost.scrollLeft - h.left
-    const dy = scrollHost.scrollTop - h.top
+    const dy = scrollHost.scrollTop - scrollOrigin(scrollHost)
     return { top: r.top + dy, bottom: r.bottom + dy, left: r.left + dx, right: r.right + dx }
   }
   return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }
@@ -117,7 +118,7 @@ function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>,
   const out = new Map<string, Placed>()
   const hostBox = scrollHost?.getBoundingClientRect() ?? null
   const dx = scrollHost && hostBox ? scrollHost.scrollLeft - hostBox.left : 0
-  const dy = scrollHost && hostBox ? scrollHost.scrollTop - hostBox.top : 0
+  const dy = scrollHost && hostBox ? scrollHost.scrollTop - scrollOrigin(scrollHost) : 0
   let floor = -Infinity
   const paragraphs = paragraphsNow()
   for (const item of items) {
@@ -256,15 +257,16 @@ export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = f
     const frame = requestAnimationFrame(() => setCover(sameBox(openCardBox(scrollHost))))
     return () => cancelAnimationFrame(frame)
   })
+  const origin = scrollHost ? scrollOrigin(scrollHost) : 0
   const node = (
     // The column moves with the text: a note at the window's edge is cut there as its line is (F018 draws note 5 cut at
     // the foot), so its clipping is designed (COMPARE.md § 9, data-audit).
-    <div ref={column} className={`nr-margin-notes${scrollHost ? ' is-in-scroll' : ''}`} data-testid="nr-margin-notes" data-audit="clip-ok">
+    <div ref={column} style={scrollHost ? { top: 'var(--nr-scroll-inset, 0px)' } : undefined} className={`nr-margin-notes${scrollHost ? ' is-in-scroll' : ''}`} data-testid="nr-margin-notes" data-audit="clip-ok">
       {items.map(item => {
         const at = placed.get(item.id)
         const covered = !!at && !!cover && !(openId === item.id && item.kind === 'ai') && at.top < cover.bottom && at.top + at.height > cover.top
           && at.left < cover.right && at.left + at.width > cover.left
-        const viewTop = at ? (scrollHost ? at.top - scrollHost.scrollTop + scrollHost.getBoundingClientRect().top : at.top) : -9999
+        const viewTop = at ? (scrollHost ? at.top - scrollHost.scrollTop + origin : at.top) : -9999
         const shown = !!at && viewTop < window.innerHeight && viewTop > -200 && !(openId === item.id && item.kind === 'ai' && openNew) && !covered
         if (bare) return (
           <button type="button" key={item.id} className={`nr-margin-number is-right is-${item.kind === 'note' ? 'mine' : 'ai'}${openId === item.id ? ' is-open' : ''}${openId === item.id && openNew ? ' is-new' : ''}${covered ? ' is-covered' : ''}`}

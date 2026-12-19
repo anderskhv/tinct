@@ -159,7 +159,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll-bar="quiet"] .nr-header.is-desktop.is-quiet { background: transparent; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll-bar="away"] .nr-header.is-desktop { transform: translateY(-100%); pointer-events: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll-bar="away"] .lab-page-wrap[data-nr-surface] { top: 0; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll-bar="away"] .lab-page-wrap[data-nr-surface] .continuous-reader { padding-top: var(--nr-header-h); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll-bar="away"] .lab-page-wrap[data-nr-surface] .continuous-reader { --nr-scroll-inset: var(--nr-header-h); padding-top: var(--nr-scroll-inset); }
 /* The bar's other ways back (rule 6.8 in Scroll: the pointer at the top, keyboard focus; scrollMode.ts easeTo): the same
    240 ms, as a CSS transition to the end values. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll-ease="1"] .nr-header.is-desktop { transition: transform 240ms cubic-bezier(.45, 0, .55, 1); }

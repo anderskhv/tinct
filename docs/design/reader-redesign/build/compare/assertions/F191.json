@@ -71,7 +71,7 @@
     "x": 26,
     "y": 102,
     "width": 338,
-    "height": 684
+    "height": 687
    }
   },
   {
@@ -161,9 +161,9 @@
    "name": "the ask field",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-card-input\"]",
    "style": {
-    "border-top-color": "token:nr-field-line",
-    "background-color": "token:nr-field-fill",
-    "border-top-left-radius": "18px"
+    "border-top-width": "0px", "border-top-color": "token:nr-ink-note",
+    "background-color": "rgba(0,0,0,0)",
+    "border-top-left-radius": "0px"
    },
    "attrs": {
     "placeholder": "Ask a follow-up"

@@ -1,3 +1,4 @@
+import { scrollOrigin, scrollCardTop } from '../../core/nrScrollOrigin'
 /**
  * The one card of the new reader's AI (DESIGN-RULES.md 5.6, 6.6, 7.5, 11.7–11.10; INTERACTION.md R-101–R-104;
  * measurements.md "Primer (card from the primer line)", "Card: explain", "Card: ask", "Card: define", § 3): a label
@@ -287,7 +288,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       if (scrollHost) {
         // From the window's coordinates to the scrolling text's.
         const box = scrollHost.getBoundingClientRect()
-        setPlace({ left: left - box.left + scrollHost.scrollLeft, top: top - box.top + scrollHost.scrollTop, width: colWidth, scroll: true, max, line, fit })
+        setPlace({ left: left - box.left + scrollHost.scrollLeft, top: top - scrollOrigin(scrollHost) + scrollHost.scrollTop, width: colWidth, scroll: true, max, line, fit })
         return
       }
       const next = { left, top, width: colWidth, line }
@@ -557,7 +558,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     : placement === 'sheet' || placement === 'panel' ? undefined : {
     width: placement === 'page' ? width : place?.width,
     left: place?.left ?? 0,
-    top: place?.top ?? 0,
+    top: place?.scroll ? scrollCardTop(place.top) : place?.top ?? 0,
     visibility: place ? undefined : 'hidden' as const,
     ...(place?.scroll ? { position: 'absolute' as const } : {}),
     ...(place?.max != null ? { maxHeight: place.max } : {}),

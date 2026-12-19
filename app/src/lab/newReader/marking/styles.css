@@ -386,7 +386,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-note-ask-inline .nr-ask { margin-top: 8px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin .nr-card-arrow,
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone .nr-card-arrow { display: none; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-phone {
   left: 0 !important;
   right: 0;
   width: auto;
@@ -396,7 +396,7 @@
   box-shadow: var(--nr-sh-sheet);
   z-index: 232;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone { border-top: 3px solid var(--nr-note-mine-rule); padding-top: 10px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-phone { border-top: 3px solid var(--nr-note-mine-rule); padding-top: 10px; }
 /* On the keyboard (rule 17.5; core/nrKeyboardSheet.ts) the note's sheet stands on it, inside the room above it. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone[data-nr-keyboard] {
   top: auto !important;

@@ -59,7 +59,7 @@ const EMPTY: HyphenPlan = new Map()
  * standby) reuses it rather than planning the chapter again.
  */
 interface PlanSet {
-  openingText?: string
+  initials?: Map<string, string>
   plans: Map<string, HyphenPlan>
   /** Each planned paragraph's words, so a break is drawn only in the whole word it was planned for. */
   words: Map<string, readonly string[]>
@@ -328,24 +328,17 @@ export function* planHyphenationSteps(
     const style = getComputedStyle(p)
     const width = p.getBoundingClientRect().width
     if (!(width > 0)) return ''
-    const column = [lang, Math.round(width * 10), style.fontFamily, faceState(style.fontFamily), style.fontSize, style.fontWeight, style.wordSpacing, style.letterSpacing, style.paddingLeft, style.paddingRight].join('|')
-    // A floated initial narrows the opening lines. Keep their plans separate
-    // from ordinary columns, even when the typeface and width match.
-    const key = opening ? JSON.stringify([column, opening.className]) : column
+    const key = [lang, Math.round(width * 10), style.fontFamily, faceState(style.fontFamily), style.fontSize, style.fontWeight, style.wordSpacing, style.letterSpacing, style.paddingLeft, style.paddingRight].join('|')
+    // Current and preloaded chapters share the same column. A new initial
+    // must not evict the plans still used by a turn on the current page.
     const selected = planSetFor(key)
-    if (opening && selected.openingText !== paragraphs[0]) {
-      // A repeated passage can move between ordinary and opening position.
-      for (const text of [selected.openingText, paragraphs[0]]) {
-        if (text) { selected.plans.delete(text); selected.words.delete(text) }
-      }
-      selected.openingText = paragraphs[0]
-    }
     active = selected
     const { plans, words: planWords } = selected
     // Every paragraph is planned in this one face: measure its space and hyphen once.
     let metrics: { space: number; hyphen: number } | undefined
     for (const [paragraphIndex, text] of paragraphs.entries()) {
-      if (plans.has(text)) continue
+      const initialKind = paragraphIndex === 0 ? opening?.className : undefined
+      if (plans.has(text) && selected.initials?.get(text) === initialKind) continue
       const words = tokenizeHearingWords(text)
       if (!plannable(text, words)) continue
       // Never inside a verse number or a link (a link paints its own label).
@@ -370,6 +363,8 @@ export function* planHyphenationSteps(
       } finally {
         if (initial) initial.hidden = true
       }
+      if (initialKind) (selected.initials ??= new Map()).set(text, initialKind)
+      else selected.initials?.delete(text)
       plans.set(text, plan.size ? plan : EMPTY)
       planWords.set(text, words.map(word => word.text))
       yield

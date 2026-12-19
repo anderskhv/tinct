@@ -39,13 +39,17 @@ it('cleans up a cancelled measurement without planning the remaining source', ()
 it('measures only the opening paragraph beside its initial and restores the header before yielding', () => {
   const stage = host()
   const header = document.createElement('header')
+  header.className = 'nr-chapter-head has-initial'
   header.hidden = true
   const states: boolean[] = []
   const observe: typeof paint = (...args) => { states.push(header.hidden); paint(...args) }
   planHyphenation(stage, paragraphs, 'en', paint)
   const steps = planHyphenationSteps(stage, paragraphs, 'en', observe, header)
   while (!steps.next().done) expect(header.hidden).toBe(true)
-  expect(states).toEqual([false, true, true])
+  expect(states).toEqual([false])
+  const ahead = planHyphenationSteps(stage, ['A wholly different chapter begins here.'], 'en', paint)
+  while (!ahead.next().done) expect(header.hidden).toBe(true)
+  expect(hyphenPlanFor(paragraphs[0])).not.toBeNull()
   states.length = 0
   const reordered = planHyphenationSteps(stage, [paragraphs[1], paragraphs[0], paragraphs[2]], 'en', observe, header)
   while (!reordered.next().done) expect(header.hidden).toBe(true)
