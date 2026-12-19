@@ -653,7 +653,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
         // included: the speaker's heavier weight moves the line ends.
         const planKey = yield* planHyphenationSteps(stage, paragraphs, breakLang, (p, words, text, plan, paragraphIndex) => {
           labMeasureParagraphInto(p, words, { text, from: 0 }, { plan, turn: transcriptTurns(paragraphs)?.get(paragraphIndex) })
-        })
+        }, header.matches('.nr-chapter-head.has-initial') ? header : undefined)
         traceLayout('hyphen-plan', planAt)
         onStage = ''
         const lengths = sourceWords.map(words => words.length)

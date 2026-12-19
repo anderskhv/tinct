@@ -7091,6 +7091,11 @@
      "shows": "Flat paper under the text on the phone, the faint 16 Dec grain on the margin reader's sheet, the plate's own photographed paper on the spread",
      "build": "Owner feedback 18 Dec 2026: \"On White we go A, on 'Paper' we go B warm\"; \"texture once nailed should also be for scroll mode of course\". The theme's paper tile lies under the type on the spread's plate, the turning leaf, the phone's page, the margin reader's and Scroll's sheets (Scroll's veil under the text column 40 % of the paper, was 72 %); the textured mean is the theme's `--nr-paper`, so rule 2.10's gate still holds in every layout (check-new-reader-leather.mjs, unchanged in its limit). Dark and e-ink: no texture. The six phone frames failed on the fold's strip at the fore-edge (12 blocks) and keep their pixel comparison against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the other pixel frames pass against their pictures as they stand.",
      "rule": "rule 2.10, 7.13"
+    },
+    {
+     "shows": "The title starts outside the text column and the paper ends below the running head.",
+     "build": "“the text and the title in top menu should be left aligned” and “you have the paper going all the way up. Yes, I agree with that.” Full-frame references from GitHub run 50544032683, shard 2, reviewed at 390 × 844.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },

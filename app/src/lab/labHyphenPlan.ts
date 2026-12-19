@@ -59,6 +59,7 @@ const EMPTY: HyphenPlan = new Map()
  * standby) reuses it rather than planning the chapter again.
  */
 interface PlanSet {
+  openingText?: string
   plans: Map<string, HyphenPlan>
   /** Each planned paragraph's words, so a break is drawn only in the whole word it was planned for. */
   words: Map<string, readonly string[]>
@@ -316,6 +317,7 @@ export function* planHyphenationSteps(
   paragraphs: string[],
   lang: HyphenLang | null,
   paint: (p: HTMLElement, words: Array<{ text: string; emphasis?: boolean }>, text: string, plan: Map<number, number>, paragraphIndex: number) => void,
+  opening?: HTMLElement,
 ): Generator<void, string> {
   if (!lang || !hyphenatorReady(lang) || typeof document === 'undefined') return ''
   const p = document.createElement('p')
@@ -326,8 +328,18 @@ export function* planHyphenationSteps(
     const style = getComputedStyle(p)
     const width = p.getBoundingClientRect().width
     if (!(width > 0)) return ''
-    const key = [lang, Math.round(width * 10), style.fontFamily, faceState(style.fontFamily), style.fontSize, style.fontWeight, style.wordSpacing, style.letterSpacing, style.paddingLeft, style.paddingRight].join('|')
+    const column = [lang, Math.round(width * 10), style.fontFamily, faceState(style.fontFamily), style.fontSize, style.fontWeight, style.wordSpacing, style.letterSpacing, style.paddingLeft, style.paddingRight].join('|')
+    // A floated initial narrows the opening lines. Keep their plans separate
+    // from ordinary columns, even when the typeface and width match.
+    const key = opening ? JSON.stringify([column, opening.className]) : column
     const selected = planSetFor(key)
+    if (opening && selected.openingText !== paragraphs[0]) {
+      // A repeated passage can move between ordinary and opening position.
+      for (const text of [selected.openingText, paragraphs[0]]) {
+        if (text) { selected.plans.delete(text); selected.words.delete(text) }
+      }
+      selected.openingText = paragraphs[0]
+    }
     active = selected
     const { plans, words: planWords } = selected
     // Every paragraph is planned in this one face: measure its space and hyphen once.
@@ -348,9 +360,16 @@ export function* planHyphenationSteps(
       // at a line end and the loose lines it should have mended kept their
       // gaps (Bold Conjectures ch18, Anders, iPhone, 16 Nov 2026).
       p.className = planningClass
-      const plan = planParagraph(p, words, breaksOf, (current, changed) => {
-        if (!changed || !splitWordInPlace(changed.node, changed.at)) paint(p, words, text, current, paragraphIndex)
-      }, PLAN_GAP_EM, PLAN_SECOND_GAP_EM, metrics)
+      const initial = paragraphIndex === 0 && opening?.hidden ? opening : null
+      if (initial) initial.hidden = false
+      let plan: Map<number, number>
+      try {
+        plan = planParagraph(p, words, breaksOf, (current, changed) => {
+          if (!changed || !splitWordInPlace(changed.node, changed.at)) paint(p, words, text, current, paragraphIndex)
+        }, PLAN_GAP_EM, PLAN_SECOND_GAP_EM, metrics)
+      } finally {
+        if (initial) initial.hidden = true
+      }
       plans.set(text, plan.size ? plan : EMPTY)
       planWords.set(text, words.map(word => word.text))
       yield
