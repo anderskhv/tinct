@@ -1,0 +1,50 @@
+name: Phone evidence
+on:
+  push:
+    branches: [codex/fb19-evidence]
+permissions:
+  contents: read
+jobs:
+  phone:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+        with:
+          browsers: chromium webkit
+      - working-directory: app
+        run: |
+          sudo apt-get install -y --no-install-recommends fonts-inter
+          sudo cp scripts/reader-states/fontconfig/*.conf /etc/fonts/conf.d/
+          fc-cache -f
+          node scripts/reader-states/serve.mjs --port 3210 > /tmp/serve.log 2>&1 &
+          mkdir -p artifacts
+          fail=0
+          check() { echo "Checking $1"; node "$@" || fail=1; }
+          check scripts/check-new-reader-phone-keyboard.mjs --engines chromium,webkit --out artifacts/keyboard
+          check scripts/check-new-reader-phone-round2.mjs
+          check ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F124,F125,F126,F127,F171,F172,F173,F174,F175,F176 --out artifacts/frames
+          exit "$fail"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone
+          path: app/artifacts/
+          retention-days: 5
+      - working-directory: app
+        if: always()
+        run: |
+          fail=0
+          for test in touch-selection card-wait audio-wait character-gallery opening-first phone-header phone-turn phone-lastline touch; do
+            node scripts/check-new-reader-$test.mjs --base http://127.0.0.1:3210 --out artifacts/$test || fail=1
+          done
+          exit "$fail"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit
+          path: app/artifacts/
+          retention-days: 5
