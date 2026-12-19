@@ -22,6 +22,10 @@ jobs:
           fc-cache -f
           node scripts/reader-states/serve.mjs --port 3210 > /tmp/serve.log 2>&1 &
           mkdir -p artifacts
+          CHROME=$(node -e "console.log(require('playwright').chromium.executablePath())")
+          test -x "$CHROME"
+          export PW_CHROMIUM="$CHROME"
+          echo "PW_CHROMIUM=$CHROME" >> "$GITHUB_ENV"
           sleep 2
           node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F124,F125,F126,F127 --snapshot artifacts/redrawn
       - uses: actions/upload-artifact@v4
@@ -34,6 +38,7 @@ jobs:
           fail=0
           node scripts/check-new-reader-phone-round2.mjs --out artifacts/round || fail=1
           node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F124,F125,F126,F127,F171,F172,F173,F174,F175,F176 --out artifacts/frames || fail=1
+          node scripts/check-new-reader-phone-keyboard.mjs --engines webkit,chromium --out artifacts/kb || fail=1
           exit "$fail"
       - uses: actions/upload-artifact@v4
         if: always()

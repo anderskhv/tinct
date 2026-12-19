@@ -46,7 +46,7 @@ const KEYBOARD = 336
 const sse = text => `data: ${JSON.stringify({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } })}\n\n`
 const ANSWER = 'The phrase names the sea as an enemy that never rests, cold and patient, waiting for anyone who goes out on it. '.repeat(4)
 
-async function phone(engine) {
+async function phone(engine, handoff = handoffAt('moby-dick', 3, 20, 0)) {
   const browser = await (engine === 'webkit' ? webkit : chromium).launch({ headless: true, args: engine === 'chromium' ? ['--mute-audio'] : [] })
   const { defaultBrowserType: _ignored, ...device } = devices['iPhone 15']
   const context = await browser.newContext({ ...device, deviceScaleFactor: 3, serviceWorkers: 'block', ...(engine === 'chromium' ? { userAgent: undefined } : {}) })
@@ -75,7 +75,7 @@ async function phone(engine) {
     Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => fake })
     real?.addEventListener('resize', () => fake.dispatchEvent(new Event('resize')))
     window.__keyboard = px => { keyboard = px; fake.dispatchEvent(new Event('resize')) }
-  }, handoffAt('moby-dick', 3, 20, 0))
+  }, handoff)
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', error => { if (!/^ResizeObserver loop/.test(error.message)) errors.push(error.message) })
@@ -189,6 +189,35 @@ for (const engine of ENGINES) {
   }
   ok(`${engine}: no page error`, session.errors.length === 0, session.errors)
   await session.browser.close()
+}
+
+// 1 Peter 3:15. Check the actual text above the raised card, not only the shell dimensions.
+for (const engine of ENGINES) {
+  const { browser, page } = await phone(engine, handoffAt('bible', 1154, 2, 116, 'kjv-en'))
+  try {
+    const hope = page.locator('[data-testid="nr-text"] [data-testid="lab-word"]').filter({ hasText: /^\s*hope\s*$/i }).first()
+    await hope.evaluate(word => {
+      const range = document.createRange()
+      range.selectNodeContents(word)
+      const selection = getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      word.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
+    }, undefined, { timeout: 10000 })
+    await page.getByTestId('nr-selection-explain').click()
+    await page.getByTestId('nr-card-input').first().tap()
+    await page.evaluate(px => window.__keyboard(px), KEYBOARD)
+    await page.waitForTimeout(1000)
+    const shown = await page.evaluate(() => {
+      const top = document.querySelector('[data-testid="nr-card"]').getBoundingClientRect().top
+      return [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')].filter(word => {
+        const r = word.getBoundingClientRect()
+        return r.width && r.top >= 0 && r.bottom <= top && r.left >= 0 && r.right <= innerWidth && word.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+      }).map(w => w.textContent.trim())
+    })
+    ok(`${engine}: 1 Peter 3 has running text above Explain with the keyboard up`, shown.length > 1 && shown.some(w => w !== 'hope'), shown)
+    if (OUT) await page.screenshot({ path: path.join(OUT, `${engine}-hope.png`) })
+  } finally { await browser.close() }
 }
 
 close()

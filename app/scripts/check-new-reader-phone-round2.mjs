@@ -350,6 +350,28 @@ for (const { width, height, fontSize, label } of [
 }
 
 // ── 4. A card that has had a follow-up is swiped away ───────────────────────────────────────────────────────────────
+async function selectPassage(page) {
+  await page.evaluate(() => {
+    const words = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')].filter(w => { const r = w.getBoundingClientRect(); return r.width && r.top > 120 && r.bottom < innerHeight - 140 })
+    const range = document.createRange(); range.setStart(words[4], 0); range.setEnd(words[8], words[8].childNodes.length)
+    const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range)
+    words[8].dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
+  })
+  await page.waitForSelector('[data-testid="nr-selection-bar"]', { timeout: 8000 })
+  await page.waitForTimeout(600)
+}
+
+// The last pencil must fit even at the owner's narrowest width (rule 7.10).
+{
+  const { page, context } = await phone({ width: 308, height: 667, book: 'moby-dick', chapter: 1 })
+  await selectPassage(page)
+  const bar = await page.getByTestId('nr-selection-bar').boundingBox()
+  const note = await page.getByTestId('nr-selection-note').boundingBox()
+  ok('308px: Add note fits inside the selection bar', !!bar && !!note && note.x + note.width <= bar.x + bar.width && bar.x + bar.width <= 308, { bar, note })
+  if (OUT) await page.screenshot({ path: path.join(OUT, 'selection-308.png') })
+  await context.close()
+}
+
 for (const { name, words } of [{ name: 'a long answer', words: 14 }, { name: 'a short answer', words: 1 }]) {
   const session = await phone({ book: 'moby-dick', chapter: 1, signedIn: true, reply: answer(SENTENCE.repeat(words)) })
   const { page } = session
@@ -361,14 +383,7 @@ for (const { name, words } of [{ name: 'a long answer', words: 14 }, { name: 'a 
     return { top: Math.round(box.top), height: Math.round(box.height), scrollTop: Math.round(card.scrollTop), scrolls: card.scrollHeight > card.clientHeight + 1,
       headAt: Math.round(head.top - box.top), grabAt: Math.round(grab.top - box.top), headShown: head.top >= box.top - 1 && head.bottom <= box.bottom, grabShown: grab.top >= box.top - 1 }
   })
-  await page.evaluate(() => {
-    const words = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')].filter(w => { const r = w.getBoundingClientRect(); return r.width && r.top > 120 && r.bottom < innerHeight - 140 })
-    const range = document.createRange(); range.setStart(words[4], 0); range.setEnd(words[8], words[8].childNodes.length)
-    const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range)
-    words[8].dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
-  })
-  await page.waitForSelector('[data-testid="nr-selection-bar"]', { timeout: 8000 })
-  await page.waitForTimeout(600)
+  await selectPassage(page)
   await page.click('[data-testid="nr-selection-explain"]')
   await page.waitForSelector('[data-testid="nr-card"]', { timeout: 8000 })
   await page.waitForTimeout(1500)
