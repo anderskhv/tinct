@@ -82,11 +82,16 @@ async function phone(engine, handoff = handoffAt('moby-dick', 3, 20, 0)) {
   page.on('console',m=>{ if(m.type()==='error') console.log('console',m.text().slice(0,200)) })
   page.on('requestfailed',r=>console.log('failed',r.url().slice(0,120),r.failure()))
   page.on('pageerror',e=>console.log('pageerror',e.message,e.stack?.slice(0,450)))
-  await page.goto(`${origin}/reader?layout=phone&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${origin}/reader?layout=phone&sharedReader=1&newReader=1&layoutTrace=1`, { waitUntil: 'domcontentloaded' })
   await page.waitForTimeout(10000)
   console.log('probe',engine,await page.evaluate(()=>[location.pathname,document.body.innerText.slice(0,250), document.querySelector('.lab')?.outerHTML.slice(0,500),window.innerWidth,window.innerHeight,visualViewport.height,performance.getEntriesByType('resource').slice(-6).map(e=>e.name.slice(0,150))]))
   await page.screenshot({path:OUT+'/'+engine+'-'+process.env.PROBE+'.png'})
-  await readerReady(page)
+  for(let n=0;n<12;n++){
+    const [ready,trace]=await page.evaluate(()=>[document.querySelector('.lab')?.dataset.readerReady,JSON.parse(sessionStorage.getItem('tinct-layout-trace')||'{}').e||[]])
+    console.log('status',process.env.PROBE,n,ready,trace.length,JSON.stringify(trace.slice(-2)).slice(0,600))
+    if(ready==='true')break
+    await page.waitForTimeout(10000)
+  }
   await page.waitForTimeout(2500)
   return { browser, context, page, errors, view: device.viewport }
 }
@@ -150,8 +155,10 @@ const FIELDS = [
     open: async page => { await page.getByTestId('nr-header-t').tap(); await page.waitForSelector('[data-testid="nr-menu-row"]'); await page.locator('[data-row="ai-settings"]').tap(); await page.waitForSelector('[data-testid="nr-panel"][data-panel="ai-settings"]', { timeout: 10000 }); await page.waitForTimeout(800) } },
 ]
 
-for(const probe of ['overlay','native','viewport']){
+
+for (const [probe,ch,p,w] of [['hope',1154,2,116],['one',1,3,0],['long',3,20,0]]){
  process.env.PROBE=probe
- try{const x=await phone('webkit');console.log('READY',probe);await x.browser.close()}catch(e){console.error(probe,e.message)}
+ const x=await phone('webkit',handoffAt(ch===1154?'bible':'moby-dick',ch,p,w,ch===1154?'kjv-en':'original-en'))
+ await x.browser.close()
 }
 close();process.exit()
