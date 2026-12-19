@@ -335,11 +335,23 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .n
 [data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] { background: var(--nr-room-margin); }
 [data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"][data-nr-layout="phone"] { background: var(--nr-paper); }
 [data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] > .lab-body { padding-top: var(--nr-header-h); }
-/* Each page a sheet with the cloth at its left and top edge (F333 change 1), as the PDF sheet of F330/F331. The edge is a
-   shadow, so the page box (and the text layer and marks laid on it) keeps production's size. */
+/* Original PDF sheets share Scroll's desk, paper and edge treatment. All depth is painted
+   outside the existing page box. PDF.js owns every pixel inside it, including the text layer. */
 [data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .pdf-original__page {
-  background: var(--nr-sheet);
-  box-shadow: -6px -5px 0 0 var(--nr-cloth-top), 0 1px 3px rgba(40, 32, 20, .12);
+  background: var(--nr-paper);
+  box-shadow: var(--nr-page-shadow);
+}
+html:not([data-eink="true"]) [data-new-reader="1"].pdf-original-reader[data-nr-pdf-pages="pages"] {
+  --nr-page-shadow: -8px 3px 18px -10px rgb(60 45 20 / 24%), 0 1px 3px rgb(40 32 20 / 12%);
+  --lab-ink: var(--nr-ink);
+  --lab-ink-muted: var(--nr-meta);
+}
+html:not([data-eink="true"]) [data-new-reader="1"].pdf-original-reader[data-nr-pdf-pages="pages"][data-theme="dark"] {
+  --nr-page-shadow: -8px 3px 18px -10px rgb(0 0 0 / 46%), 0 1px 3px rgb(0 0 0 / 30%);
+}
+html[data-eink="true"] .lab.pdf-original-reader[data-new-reader="1"] .pdf-original__page {
+  background: white;
+  box-shadow: 0 0 0 1px #777;
 }
 /* Production's page overview strip stands where the room's link stands; the new reader leaves it out (Q-S7-24). */
 [data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .pdf-original__minimap { display: none; }
