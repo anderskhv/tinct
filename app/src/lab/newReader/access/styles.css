@@ -47,6 +47,9 @@
   }
   /* The phone's t already has a larger box (core/styles.css ::before, 44 × 56 px, wider towards the edge). */
   [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t::after { content: none; }
+  /* Reserve the rightmost 44px for t. Play gets the adjoining 44px, even on a short header. */
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-icons { gap: 30px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-play::after { left: auto; right: -14px; transform: translateY(-50%); }
   /* The ← stands 30 px from the window's edge on a tablet: its box grows to the right and downwards only. */
   [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header-back::after { left: 0; transform: translate(-6px, -50%); width: 44px; }
 }

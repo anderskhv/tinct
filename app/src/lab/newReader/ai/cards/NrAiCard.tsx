@@ -37,6 +37,7 @@ import type { NrCardKind, NrCardPlacement } from '../seam'
 import { NR_ARROW_AHEAD, NR_CARD_GAP, nrNumberPlace, nrPagePlace, type NrRect } from './placement'
 import { nrCaretToEnd } from './NrAskField'
 import { NrCardQuiet, nrWaitBegin, nrWaitControl } from './nrWaitMark'
+import { useSheetFocus } from '../../core/useSheetFocus'
 import { useNrKeyboardSheet } from '../../core/nrKeyboardSheet'
 
 /** The room a card on a page is given when it opens, before its answer is in: the side it opens on must hold an answer. */
@@ -44,6 +45,15 @@ const PAGE_ROOM = 220
 
 /** The room a card in the notes column keeps for its answer when it opens low in the window. */
 const COLUMN_ROOM = 300
+/** Make room for up to four more margin lines (17px × 1.45). Longer answers keep their own scroll. */
+const COLUMN_FIT = 100
+
+/** One continuous hairline between the passage and the label, even when the answer opens higher. */
+function ColumnLeader({ line }: { line: number }) {
+  const head = 17, bend = Math.min(5, Math.abs(line - head) / 2) * Math.sign(line - head)
+  const d = `M0 ${line} H${13 - Math.abs(bend)} Q13 ${line} 13 ${line - bend} V${head + bend} Q13 ${head} ${13 + Math.abs(bend)} ${head} H27`
+  return <svg className="nr-card-leader" aria-hidden="true" width="27" height="34"><path d={d} /></svg>
+}
 
 /** A card's height with nothing holding it in (its contents' height): the room it is given is decided from it. Read
  *  from the scrolling body's own overflow, never by lifting the card's max-height for a moment: that put the body's
@@ -125,7 +135,7 @@ export interface NrAiCardProps {
 const RISE = '320ms cubic-bezier(.2, .8, .2, 1)'
 const stillMotion = () => typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-eink') === 'true')
 
-type Place = { left: number; top: number; width?: number; side?: 'below' | 'above'; arrow?: number; max?: number; scroll?: boolean }
+type Place = { left: number; top: number; width?: number; side?: 'below' | 'above'; arrow?: number; max?: number; scroll?: boolean; line?: number; fit?: number }
 
 /** The lowest y a card on the page may rise to: under the top bar (or the window's top when the bar is hidden). */
 function pageTop(): number {
@@ -241,7 +251,18 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     }
     if (placement === 'column') {
       // Placed once, it is carried by the scroll: nothing to do as the text moves (resize places it again).
-      if (placeRef.current?.scroll && opened.current) return
+      const current = placeRef.current
+      if (current?.scroll && opened.current) {
+        // The holder was empty while waiting. Now measure the complete answer at its final column
+        // width. Lift the card only if the whole answer will fit, keeping its foot and passage fixed.
+        if (current.max != null && current.fit && current.line != null && card.classList.contains('nr-card')) {
+          const extra = Math.ceil(naturalHeight(card) - current.max)
+          if (extra > 0 && extra <= current.fit) {
+            setPlace({ ...current, top: current.top - extra, max: current.max + extra, line: current.line + extra, fit: current.fit - extra })
+          }
+        }
+        return
+      }
       // The notes column starts 30px right of the sheet; the card stands 4px into the room before it (measurements.md
       // "Card in the notes column", F056 x 1114).
       const sheet = target ? (target.closest('.book-scroll-chapter') ?? target.closest('.continuous-reader-paper')) : null
@@ -258,16 +279,18 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       // Its height is what the window had under it when it opened: past that its answer scrolls inside it, its field in
       // view at its foot (owner ruling 11 Dec 2026).
       const max = Math.max(160, columnBottom - top)
+      const line = (lines.first.top + lines.first.bottom) / 2 - top
+      const fit = Math.min(COLUMN_FIT, top - columnTop)
       // Its line is the passage's first (the compare anchor: F104, F105, F109).
       anchor?.onPlaced?.('above')
       opened.current = {}
       if (scrollHost) {
         // From the window's coordinates to the scrolling text's.
         const box = scrollHost.getBoundingClientRect()
-        setPlace({ left: left - box.left + scrollHost.scrollLeft, top: top - box.top + scrollHost.scrollTop, width: colWidth, scroll: true, max })
+        setPlace({ left: left - box.left + scrollHost.scrollLeft, top: top - box.top + scrollHost.scrollTop, width: colWidth, scroll: true, max, line, fit })
         return
       }
-      const next = { left, top, width: colWidth }
+      const next = { left, top, width: colWidth, line }
       setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.width === next.width ? current : next)
       return
     }
@@ -468,6 +491,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   // The phone's sheet rides on the keyboard while its field has the focus (rule 17.5; core/nrKeyboardSheet.ts): the field
   // stays in view above it and the page behind is not laid out again (owner, 19 Dec 2026).
   useNrKeyboardSheet(ref, placement === 'sheet')
+  useSheetFocus(ref, placement === 'sheet' && !held)
 
   // The phone's sheet: sized to its answer up to the top bar, over the page, which stays exactly as it was (owner ruling
   // 11 Dec 2026; it was lifted above the sheet, read-through 10 Dec bug 13). Swiped down, it goes.
@@ -553,6 +577,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     onPointerUp={event => event.stopPropagation()}
     onClick={event => event.stopPropagation()}
   >
+    {!held && placement === 'column' && place?.line != null && <ColumnLeader line={place.line} />}
     {!held && placement === 'page' && place?.side && <i className="nr-card-arrow" aria-hidden="true" />}
     {!held && placement === 'sheet' && <div className="nr-card-grab" data-testid="nr-card-grab" aria-hidden="true" />}
     {held && waiting ? null : <>

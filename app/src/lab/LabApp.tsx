@@ -624,7 +624,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // 'open': the title page (phone) and the introduction in front, one turn back from there; on a layout with no landing
   // spread (the margin reader, Compare, and since the owner ruling of 10 Dec 2026 the phone and one pane) the first
   // opening lands on them instead (`first`). Null with the switch off.
-  const [nrFront, setNrFront] = useState<{ mode: 'open'; startAtEnd: boolean; first?: boolean } | { mode: 'land'; fresh: boolean } | null>(
+  const [nrFront, setNrFront] = useState<{ mode: 'open'; startAtEnd: boolean; first?: boolean; revisit?: boolean } | { mode: 'land'; fresh: boolean } | null>(
     () => newReader && !source && !userBook && !FREE_MODE && firstOpeningForPage() ? { mode: 'land', fresh: true } : null)
   const nrFrontOpenRef = useRef(false)
   nrFrontOpenRef.current = nrFront?.mode === 'open'
@@ -2468,6 +2468,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     const classic = layout === 'two-page'
     const compare = layout === 'compare'
+    // The title is an edition chooser. Once a pair is committed, show its text at the same anchor.
+    if (nr && compare) setNrFront(null)
     if (compare && !desktopCompareActive) nrBeforeCompareRef.current = privateDesktopClassic ? 'two-page' : 'margin'
     storeDesktopReaderLayout(compareViewBookId, layout)
     if (privateDesktopClassic === classic && desktopCompareActive === compare) { setSuperSheet(null); return }
@@ -5088,7 +5090,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const phoneWordsPerPage = wordsPerPageRef.current?.wordsPerPage
     ?? freshCapacity?.wordsPerPage
     ?? null
-  const measuredWordsPerPage = phoneWordsPerPage
+  // During a phone reflow the previous layout's density can be off by a factor of five.
+  // Use the actual complete map when available, including very large type below the legacy floor.
+  const nrPhoneMeasured = nr && showPhoneChrome && !continuousReader && !desktopPaging && !headFirstOnScreen && readingPages.length > 1
+  const measuredWordsPerPage = nrPhoneMeasured ? (phoneMedian || Math.max(1, Math.round(chapterProgress.wordsTotal / readingPages.length))) : phoneWordsPerPage
     ?? Math.max(1, Math.round(chapterProgress.wordsTotal / Math.max(1, chapterProgress.totalPages)))
   const bookWordCount = getBook(book.bookId || 'bible')?.wordCount
   // The chapters' words and paragraphs, for the spread's folio estimate (newReader/core/folios.ts).
@@ -5110,6 +5115,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrChapterPages = useMemo(() => {
     if (!nrp || !tocOpen) return new Map<number, number>()
     const pages = nrp.nrChapterFirstPages(book.chapters, continuousReader ? 300 : measuredWordsPerPage, bookWordCount)
+    if (nrPhoneMeasured) {
+      const current = pages.get(book.chapterNumber)
+      const next = book.chapters[book.chapters.findIndex(c => c.number === book.chapterNumber) + 1]
+      const estimated = next && pages.get(next.number)
+      if (current && estimated) {
+        const correction = current + chapterProgress.totalPages - estimated
+        for (const [chapter, page] of pages) if (chapter >= next.number) pages.set(chapter, page + correction)
+      }
+    }
     const chain = nrFolioChainRef.current
     if (desktopSpread && !desktopCompareActive && chain?.key.startsWith(`${book.bookId || 'bible'}|`)) {
       // The spread's own estimate (folios.ts), the one a chapter opened from here starts at: put on the side a chapter
@@ -5123,7 +5137,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return pages
   // nrFolioWeights and the chain are read when contents opens.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nrp, tocOpen, book.chapters, book.bookId, continuousReader, measuredWordsPerPage, bookWordCount, desktopSpread, desktopCompareActive])
+  }, [nrp, tocOpen, book.chapters, book.bookId, continuousReader, measuredWordsPerPage, bookWordCount, desktopSpread, desktopCompareActive, nrPhoneMeasured, book.chapterNumber, chapterProgress.totalPages])
   const progressInput = {
     mode: readerProgressMode,
     currentPage: chapterProgress.currentPage,
@@ -6337,7 +6351,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Space turn forward, ArrowLeft / PageUp turn back. Typing surfaces and open
   // overlays keep their keys; the chapter cover handles its own arrows and
   // marks the event handled, so it never double-turns here.
-  const keyboardPageTurnsBlocked = (Boolean(temporaryHold) && !holdRecovery) || tocOpen || phoneAskOpen || inTheBookOpen || speedPopoverOpen || selectionPopup != null || chapterNoteEditor != null
+  const keyboardPageTurnsBlocked = (!!nr && (nrAiSettings != null || (showPhoneChrome && phoneCard != null))) || (Boolean(temporaryHold) && !holdRecovery) || tocOpen || phoneAskOpen || inTheBookOpen || speedPopoverOpen || selectionPopup != null || chapterNoteEditor != null
   const dockedAskAllowsKeys = Boolean(nr && desktopSpread && desktopAskOpen)
   useLayoutEffect(() => {
     if (continuousReader || keyboardPageTurnsBlocked || (desktopAskOpen && !dockedAskAllowsKeys) || callOpen || bookSwitcherOpen || superMenuOpen || superSheet !== null || accountPrompt !== null) cancelHeadFirstTurn()
@@ -9644,6 +9658,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       : carriedEndingCurrent?.chapterNumber === chapterNumber ? carriedEndingCurrent.paragraphs
       : aheadText && aheadChapterNumber === chapterNumber ? aheadText.paragraphs
       : bookScrollTexts.texts.get(chapterNumber)?.paragraphs ?? null
+    // A tall engraving can cross the page boundary after a letter's address. In a short
+    // measure at large type keep the ordinary first letter in the same word in both layouts.
+    if (nrLayout === 'phone' && readingFontSize >= nrDefaultFontSize * 1.6 &&
+      (window.innerHeight < 500 || window.innerWidth < 340 || (nrAddressLines(chapterNumber) > 0 && window.innerHeight < 760))) return true
     if (!paragraphs?.length) return false
     let plain = nrPlainOpenings.current.get(paragraphs)
     if (plain === undefined) {
@@ -10615,14 +10633,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         notice={nrTitleNotice}
         offline={!isOnline}
         startAtEnd={nrFront?.mode === 'open' && nrFront.startAtEnd}
-        withTitle={nrTitleInFront}
+        onSideBySide={nrLayout === 'spread' && nrComparePartnerKeys.length ? nrSideBySide : undefined}
+        withTitle={nrTitleInFront || (nrFront?.mode === 'open' && nrFront.revisit)}
         onChoose={key => { if (key !== prefs.primaryEdition) updatePrefs({ ...prefs, primaryEdition: key, compareOpen: prefs.compareOpen && prefs.compareEdition !== key }) }}
         onBack={nrLeave}
         onLayout={onNrFrontLayout}
         // Past the margin reader's front matter: the margin reader itself at chapter 1, as it opens with no front matter.
-        onFinish={() => setNrFront(nrFrontSurface === 'sheet' ? null : { mode: 'land', fresh: false })}
+        onFinish={() => setNrFront(nrFrontSurface === 'sheet' || (nrFront?.mode === 'open' && nrFront.revisit) ? null : { mode: 'land', fresh: false })}
       />}
       {nrLandingLeaf && nrOpening && <nrOpening.NrFrontMatter
+        onSideBySide={nrComparePartnerKeys.length ? nrSideBySide : undefined}
         surface="spread" landing bookId={book.bookId || 'bible'} title={nrBookTitle} subtitle={nrSubtitle} editions={nrFrontEditions}
         chosen={prefs.primaryEdition} opening={null}
         wholeBook={!isOnline ? null : { // always on the title page (Anders, 17 Dec 2026), not only after the AI actions were used
@@ -10644,6 +10664,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onSummary={(number, name) => { setNrHalfPage(null); openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true, name) }} />}
       {/* The audio ribbon (S5): a child of the reader root, above the page and its sheets (N-41). */}
       {nrRibbon}
+      {nr && nrScrollOn && !nrFrontShown && !fullscreen && !nrRibbonUp && !nrTalkUp &&
+        <nr.NrScrollProgress key={book.bookId} chapters={nrFolioWeights} chapter={book.chapterNumber} percent={continuousPercent} />}
       {nr && !showPhoneChrome && <nr.NrFullScreenHint fullscreen={fullscreen} ready={(readerReady || nrFindingReady) && selectionActions !== 'unknown'} />}
       {nr && !showPhoneChrome && <nr.NrTooltip />}
       {!frontispieceVisible && nr && !(fullscreen && !showPhoneChrome) && !nrBarHidden && <nr.NrHeader
@@ -11023,7 +11045,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           readerLayout={sharedReader && !showPhoneChrome && !handheldMargin
             ? { active: desktopCompareActive ? 'compare' : continuousReader ? 'margin' : 'two-page',
                 compareAvailable: desktopCompareChoiceAvailable,
-                onChoose: chooseSharedDesktopLayout }
+                onChoose: layout => {
+                  if (layout === 'compare' && (nrFrontShown || nrFrontLand) && nrComparePartnerKeys.length) {
+                    setCompareFromLayout(true)
+                    setSuperSheet('compareEdition')
+                  } else if (continuousReader && layout === 'two-page' && nr) {
+                    nr.revealBook(() => chooseSharedDesktopLayout(layout))
+                  } else chooseSharedDesktopLayout(layout)
+                } }
             : null}
           bookScroll={sharedReader && !showPhoneChrome && !handheldMargin
             ? { on: bookScrollOn, onToggle: () => {
@@ -12023,7 +12052,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         search={contentsSearch}
         touch={showPhoneChrome || handheldMargin}
         sharedNotebook={sharedReader}
-        onOpenIntroduction={privateBook ? undefined : openIntroduction}
+        onOpenIntroduction={privateBook ? undefined : nrLibraryBook ? () => {
+          listen.pause()
+          setTocOpen(false)
+          setNrFront({ mode: 'open', startAtEnd: false, revisit: true })
+        } : openIntroduction}
         onClose={() => setTocOpen(false)}
         onSelectChapter={number => openContentsPassage({ chapterNumber: number, paragraphIndex: 0, wordIndex: 0 }, undefined, true)}
         onWarmChapter={warmChapterTexts}

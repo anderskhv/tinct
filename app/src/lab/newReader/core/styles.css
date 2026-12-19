@@ -208,7 +208,7 @@
 /* The phone's top bar: T + 42 px, padding T 22px 0 (measurements.md "Phone upright"). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone {
   height: calc(var(--nr-safe-top) + 42px);
-  padding: var(--nr-safe-top) 22px 0;
+  padding: var(--nr-safe-top) 22px 0 var(--nr-phone-side, 26px);
   justify-content: flex-start;
   gap: 8px;
   color: var(--nr-ink);
@@ -227,7 +227,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-line { transition: opacity 160ms ease; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill { transition: background-color 160ms ease; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-icons { transition: opacity 160ms ease, visibility 0s linear 0s; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet { pointer-events: auto; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet { pointer-events: auto; background: transparent; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-header-line { opacity: var(--lab-quiet-chrome-opacity, .58); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-header-pill { background-color: transparent; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-pill-chevron { opacity: 0; }
@@ -310,7 +310,7 @@
 }
 /* The t's tap target (owner, 11 Dec 2026, on a real iPhone: "needed several presses"): an invisible 44 × 53 px area round
    the glyph, wider towards the screen's edge, so a thumb anywhere near the t opens the menu; the glyph does not move. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t::before { content: ''; position: absolute; inset: -14px -20px -14px -16px; z-index: 1; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t::before { content: ''; position: absolute; right: -22px; width: 44px; top: -14px; bottom: -14px; z-index: 1; }
 
 /* ── The spread (measurements.md "Two-page spread"; "Geometry as formulas of the window") ──────────────────────── */
 
@@ -1221,4 +1221,12 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-enter="in"]::after { opacity: 0; transition: opacity 140ms linear; }
 @media (prefers-reduced-motion: reduce) {
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-enter="in"]::after { transition: none; }
+}
+
+html[data-nr-switch-book]::view-transition-old(root), html[data-nr-switch-book]::view-transition-new(root) {
+  animation-duration: 125ms;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="lab-word"].is-notebook-passage {
+  background-color: color-mix(in srgb, var(--nr-ink) 16%, transparent) !important;
+  border-radius: 2px;
 }

@@ -647,7 +647,7 @@
 [data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-tp-whole,
 [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-tp-whole,
 [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-tp-whole .nr-ast { color: var(--nr-meta); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing .nr-tp-whole { transform: translateY(72px); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing .nr-tp-whole { transform: translateY(clamp(0px, calc((var(--nr-book-h) - 590px) * .42), 72px)); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-band {
   display: flex; align-items: center; justify-content: center; text-align: center;
   background: rgba(96,74,36,.075);
@@ -690,3 +690,23 @@
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-fly="first"], [data-nr-fly="back"]) .nr-front.is-landing:not(.nr-delight-fx *) { visibility: hidden; }
 /* While the opening is made (its pictures cut from the plate) the table is bare: the closed book is its first frame. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-fly="pending"], [data-nr-fly-boot="pending"]:not([data-nr-fly])) :is(.lab-page-wrap, .nr-book-plate-host, .nr-front.is-landing):not(.nr-delight-fx *) { visibility: hidden; }
+
+[data-new-reader="1"] .nr-title-compare {
+  display: block; margin: 12px auto 0; padding: 3px 8px; border: 0; background: none;
+  color: var(--nr-meta); font: italic 15px/1.3 var(--nr-font-book); cursor: pointer;
+}
+[data-new-reader="1"] .nr-title-compare:hover { color: var(--nr-ink); text-decoration: underline; }
+[data-new-reader="1"] .nr-welcome-next:not(:focus-visible) {
+  position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden;
+}
+@media (max-height: 740px) {
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-fly-boot] .nr-front.is-landing .nr-front-title { padding-bottom: 104px; padding-top: 16px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing .nr-tp-title { font-size: clamp(36px, 6.4vh, 46px); }
+}
+
+/* Introduction reached from Contents uses the flowing title on the left leaf. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread .nr-front-flow .nr-tp-band {
+  margin-top: 30px;
+  min-height: 46px;
+  padding: 0 16px;
+}

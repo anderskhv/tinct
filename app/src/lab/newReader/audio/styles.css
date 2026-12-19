@@ -74,6 +74,10 @@
 [data-new-reader="1"] .nr-ribbon.is-spread .nr-ribbon-row,
 [data-new-reader="1"] .nr-ribbon.is-compare .nr-ribbon-row { inset: 8px 0 0; padding: 0 18px; } /* centred on the leather under the pages */
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-ribbon="spread"], [data-nr-ribbon="compare"]) { --nr-board-ribbon: 29px; --nr-foot-gap: 32px; /* the % line stays, 3 px under the ribbon's cloth */ }
+/* Book's 54px foot holds 36px of leather and the 18px progress line without moving the text.
+   Centre the full 32px play button on the board, clear of the page and the rolled edge. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-ribbon="spread"] { --nr-board-ribbon: 36px; --nr-foot-gap: 35px; }
+[data-new-reader="1"] .nr-ribbon.is-spread { height: 44px; }
 /* With the photographed plate drawn (realism, data-nr-plate="ready") the plate canvas lies in its own layer under
    .nr-book, so the CSS cloth that grows under the pages for the ribbon would paint over the whole spread: a dark veil
    over the text (desktop audit 16 Dec 2026, item 4). Only the strip under the pages, where the ribbon lies, keeps it. */

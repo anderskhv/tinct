@@ -103,7 +103,7 @@ const read = (page, book = 'moby-dick') => page.evaluate(book => {
     stored: place ? { bookId: place.bookId, chapterNumber: place.chapterNumber, paragraphIndex: place.paragraphIndex } : null,
     quiet: header?.getAttribute('data-quiet') ?? null,
     headerBottom: header ? Math.round(header.getBoundingClientRect().bottom) : null,
-    // Scroll mode on the leather book (step 5): its bar fades in place and the top roller holds the window still.
+    // Scroll retains the title fade as well as removing the bar and its reserved height.
     scrollMode: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-scroll') === '1',
     titleOpacity: header?.querySelector('.nr-header-title') ? Number(getComputedStyle(header.querySelector('.nr-header-title')).opacity) : null,
     surfaceTop: surface ? Math.round(surface.getBoundingClientRect().top) : null,
@@ -181,18 +181,17 @@ async function wheel(page, dy, times = 6) {
   // CF5: after Compare the bar hides on a downward scroll, to the thin line; it comes back on an upward scroll.
   await wheel(page, 120)
   const hidden = await read(page)
-  // Scroll mode (Anders, 16 Dec 2026, leather book PROPOSAL § 3: "once you scroll, the top roller stays where it is. The
-  // top bar … fades out and rises 6 px over 240 ms when you scroll down") replaces the 14 Dec thin line on the desktop:
-  // the bar fades where it stands and the window stays under the roller, with its top fade.
-  ok('CF5: after Compare, a downward scroll hides the bar', hidden.quiet === 'true' && (hidden.scrollMode ? hidden.titleOpacity === 0 : hidden.headerBottom <= 0), hidden)
-  ok(hidden.scrollMode ? 'CF5: Scroll: the window stays under the top roller (56 px), the bar fading in place (owner ruling 16 Dec 2026)' : 'CF5: the window spans top to bottom (0 px, no blur mask; owner ruling 14 Dec 2026)',
-    hidden.scrollMode ? hidden.surfaceTop === 56 : hidden.surfaceTop === 0 && (!hidden.surfaceMask || hidden.surfaceMask === 'none'), hidden)
+  // Anders 19 Dec: “When you scroll the top bar should not just go transparent, it should not be there.”
+  ok('CF5: after Compare, a downward scroll takes the whole bar offscreen', hidden.quiet === 'true'
+    && hidden.headerBottom != null && hidden.headerBottom <= 0 && (!hidden.scrollMode || hidden.titleOpacity === 0), hidden)
+  ok('CF5: the window spans top to bottom (0 px, no blur mask)',
+    hidden.surfaceTop === 0 && (!hidden.surfaceMask || hidden.surfaceMask === 'none'), hidden)
   await shot(page, 'after-5-collapsed-bar')
   await wheel(page, -60, 2)
   const back = await read(page)
   // Scroll mode, owner feedback 18 Dec 2026 (fb18-scroll; replaces D5 of 17 Dec): an upward scroll anywhere in the book
-  // brings the bar back, as in the other layouts; the window stays under the top roller.
-  ok(back.scrollMode ? 'CF5: Scroll: an upward scroll mid-book brings the bar back, the window under the roller' : 'CF5: an upward scroll brings the bar back, the window under it again',
+  // brings the bar back. The window returns to its position below the bar.
+  ok(back.scrollMode ? 'CF5: Scroll: an upward scroll mid-book brings the bar back with the window under it' : 'CF5: an upward scroll brings the bar back, the window under it again',
     back.scrollMode ? back.quiet === 'false' && back.surfaceTop === 56 && back.titleOpacity === 1 : back.quiet === 'false' && back.headerBottom === 56 && back.surfaceTop === 56, back)
 
   // CF6: the text stays still on screen as the bar hides and returns. The reader's own scroll is made a known amount

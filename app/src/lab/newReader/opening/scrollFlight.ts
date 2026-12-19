@@ -76,7 +76,7 @@ export function scrollFlight(o: ScrollFlightOptions): ScrollFlight {
     return b && b.width > 0 ? { left: b.left, width: b.width } : null
   }
   // The library's own copy of the leather book (already in the cache from the shelf), as Book mode's flight draws it.
-  const url = '/lab/library_2/leather-book.js?v=20261216leather'
+  const url = '/lab/library_2/leather-book.js?v=20261219scene'
   ;(import(/* @vite-ignore */ url) as Promise<LeatherBook>).then(async L => {
     const [art, grain] = await Promise.all([image(o.cover), L.leatherGrain()])
     if (stopped) return

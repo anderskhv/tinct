@@ -239,10 +239,11 @@
   background: transparent;
   box-shadow: none;
 }
-/* The leader (sourceMarginLeaderPath): from the page's edge at the passage's line, along the channel 12px before the
-   rule, to the head's height, 6px short of the rule; the rail's .7px stroke at 40%. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column::before { content: ""; position: absolute; left: -27px; top: 16px; width: 14px; height: 17px; box-sizing: border-box; border: solid var(--nr-meta); border-width: 0 1px 1px 0; opacity: .4; pointer-events: none; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column::after { content: ""; position: absolute; left: -13px; top: 16px; width: 7px; height: 1px; background: var(--nr-meta); opacity: .4; pointer-events: none; }
+/* The 26px gutter and the 1px rule. The path follows the passage when the card rises to fit. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column .nr-card-leader {
+  position: absolute; left: -27px; top: 0; overflow: visible; pointer-events: none;
+  fill: none; stroke: var(--nr-field-line); stroke-width: 1; stroke-linecap: round;
+}
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column .nr-card-head { min-height: 30px; gap: 6px; font-size: 14px; font-style: italic; color: var(--nr-meta); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column .nr-card-label { flex: 1; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column .nr-card-label-mark { font-style: normal; }

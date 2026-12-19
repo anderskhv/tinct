@@ -172,3 +172,10 @@
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-turn .lab-page-turn-btn::before { transition: none; }
 }
+
+/* The bound fold stays still while a leaf moves around it. Feather only the unprinted gutter. */
+@media (hover: hover) and (pointer: fine) {
+  [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap:has(.nr-book[data-nr-plate="ready"]) .nr-leaf-layer:has(.nr-strip) {
+    mask-image: linear-gradient(to right, black calc(50% - 24px), transparent calc(50% - 6px), transparent calc(50% + 6px), black calc(50% + 24px));
+  }
+}

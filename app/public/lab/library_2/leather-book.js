@@ -56,6 +56,7 @@ export function drawCover(x,w,h,{art,colours,leather,unit=h,stamp}){
  x.fillStyle='rgba(255,240,210,.22)';x.fillRect(px,py+ph-.8*k,pw,.8*k);x.fillRect(px+pw-.8*k,py,.8*k,ph);
  if(stamp)text(stamp,Math.max(8,w*.024),h-m*.42,{italic:true,weight:400});
  x.restore();
+ return {px,py,pw,ph};
 }
 let grain=null;
 /** The leather's grain (realism/leather-grain.webp), loaded once. */

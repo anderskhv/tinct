@@ -637,3 +637,14 @@ html[data-eink="true"] .conj-big img{box-shadow:none}
 a.book-card.cover-button{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .site-footer-books{flex:1 1 100%}.site-footer-books summary{cursor:pointer;padding:5px 0;width:max-content}
 .site-footer-books ul{display:block;columns:4 180px;column-gap:32px;margin-top:8px}.site-footer-books li{break-inside:avoid}
+
+/* Keep the cover on the table and the primary action in view on a short, wide phone. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  html[data-nr-library="1"]:not(.returning) #library .hero { height: 100svh; min-height: 320px; }
+  html[data-nr-library="1"]:not(.returning) #library .hero-copy { top: 54%; bottom: auto; left: 5%; width: 52%; transform: translateY(-45%); text-align: left; }
+  html[data-nr-library="1"]:not(.returning) #library #hero-title { font-size: clamp(26px, 5vw, 40px); }
+  html[data-nr-library="1"]:not(.returning) #library #hero-book { top: auto !important; height: 54% !important; bottom: 17% !important; right: 12%; transform: none; }
+  html[data-nr-library="1"]:not(.returning) #library .hero-actions { justify-content: flex-start; margin-top: 10px; }
+  html[data-nr-library="1"]:not(.returning) #library .hero-dots { bottom: 8px; }
+  html[data-nr-library="1"]:not(.returning) #library #shelves { margin-top: 0; }
+}

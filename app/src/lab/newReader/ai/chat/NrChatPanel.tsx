@@ -38,6 +38,7 @@ import { nrOfflineNotice, nrReadOnline } from '../states/nrAiNotice'
 import { nrGuestLimited, nrGuestLimitHrefs, nrKeepQuestion, nrTakeKeptQuestion } from '../states/nrGuestLimit'
 import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
 import { NR_DOCK_WIDTH, nrBookDockClose, nrBookDockOpen } from '../../core/nrBookDock'
+import { useSheetFocus } from '../../core/useSheetFocus'
 import { useNrKeyboardSheet } from '../../core/nrKeyboardSheet'
 
 export type NrChatPanelProps = ComponentProps<typeof LabAskPane> & {
@@ -276,6 +277,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
   // The phone's Chat rides on the keyboard while its field has the focus (rule 17.5; core/nrKeyboardSheet.ts): the field
   // stays in view, the card keeps its own height for when the keyboard goes (PR #971), the page behind is not laid out again.
   useNrKeyboardSheet(panelRef, phone)
+  useSheetFocus(panelRef, phone)
   const doneRef = useRef(onDone)
   doneRef.current = onDone
   useEffect(() => {
@@ -387,7 +389,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
   />
 
   const body = <section ref={panelRef} className={`nr-chat${phone ? ' is-phone' : ' is-desktop'}${place === 'margin' ? ' is-margin' : place === 'dock' ? ' is-docked' : ''}${empty ? ' is-empty' : ' has-thread'}`}
-    data-testid="nr-chat" data-allowance={allowance?.state} aria-label={t('menu.chat')}>
+    data-testid="nr-chat" role={phone ? 'dialog' : undefined} aria-modal={phone || undefined} data-allowance={allowance?.state} aria-label={t('menu.chat')}>
     {phone ? <div className="nr-chat-swipe" data-testid="nr-chat-swipe" {...swipe}><div className="nr-chat-grab" aria-hidden="true"><span /></div>{head}</div> : head}
     {thread}
     <div className="nr-chat-foot">

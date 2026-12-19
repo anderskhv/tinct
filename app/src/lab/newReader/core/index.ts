@@ -8,13 +8,14 @@
  * `headExtra`), not into these files.
  */
 import '../newReaderStyles'
+export { revealBook } from './revealBook'
 import { loadInitials } from './initials'
 
 export { NrHeader, type NrHeaderProps } from './NrHeader'
 export { NrSpreadBook, type NrLeaf } from './NrSpreadBook'
 export { NrLeafTurn, type NrTurn } from './NrLeafTurn'
 export { NrPanelShell, nrPanelJoins, NR_PANEL_JOIN, type NrPanelShellProps } from './NrPanelShell'
-export { NrFoot, NrFootHint } from './NrFoot'
+export { NrFoot, NrFootHint, NrScrollProgress } from './NrFoot'
 export { NrChapterHead } from './NrChapterHead'
 export { NrChapterEnd } from './NrChapterEnd'
 export { NrLoadingLeaf } from './NrLoadingLeaf'

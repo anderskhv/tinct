@@ -150,6 +150,7 @@ export interface NrFrontMatterProps {
    * Compare): the first opening there lands on this spread, the title page on the left. Else they are the author block
    * and the introduction only, before the landing. The phone's always start with it.
    */
+  onSideBySide?: () => void
   withTitle?: boolean
   /** The landing's title page is drawn (its data in): the book opening may swing onto it (openingBridge.ts). */
   onReady?: () => void
@@ -317,6 +318,8 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
         {dots != null && <div className="nr-tp-difficulty" data-testid={id('nr-difficulty')} aria-label={`${t('nr.title.difficulty')} ${dots}/5`}>
           <span>{t('nr.title.difficulty')}</span> <span className="nr-tp-dots" aria-hidden="true">{difficultyDots(dots)}</span>
         </div>}
+        {props.onSideBySide && spread && <button type="button" className="nr-title-compare" tabIndex={ids ? 0 : -1}
+          data-testid={id('nr-title-compare')} onClick={props.onSideBySide}>{t(editions.length > 2 ? 'nr.edition.sideBySideTwo' : 'nr.edition.sideBySide')}</button>}
         {withOpening && opening && <div className="nr-tp-opening" data-testid={id('nr-title-opening')}>{opening}</div>}
         {withLines && wholeLine(ids)}
         {withLines && band(ids)}
@@ -452,6 +455,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
       </div>
     </div>
     {band(true)}
+    <button type="button" className="nr-welcome-next" onClick={next}>Next page</button>
   </div>
   return <div className="nr-front is-page" data-testid="nr-front" data-front-page={page} onClick={onClick} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
     {welcome && welcomePage}

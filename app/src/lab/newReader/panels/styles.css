@@ -471,7 +471,7 @@
 [data-new-reader="1"] .nr-s-mini.is-margin > u { left: 25px; }
 [data-new-reader="1"] :is(.nr-s-mini.is-two-page, .nr-s-mini.is-compare) > b:first-child { left: 3px; width: 13px; }
 [data-new-reader="1"] :is(.nr-s-mini.is-two-page, .nr-s-mini.is-compare) > b:nth-child(2) { left: 18px; width: 13px; }
-[data-new-reader="1"] .nr-s-themes { gap: 8px; margin-top: 2px; }
+[data-new-reader="1"] .nr-s-themes { gap: 8px; margin-top: 10px; }
 [data-new-reader="1"] .nr-s-theme { gap: 4px; font-size: var(--nr-menu-type-small); }
 [data-new-reader="1"] .nr-s-theme > i { height: 40px; border-radius: 8px; font-size: 15px; }
 [data-new-reader="1"] .nr-s-slider { height: 32px; gap: 10px; }

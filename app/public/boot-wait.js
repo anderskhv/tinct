@@ -5,6 +5,39 @@
   var note = document.getElementById('boot-wait')
   if (!note || location.pathname !== '/reader') return
   var timer = 0
+  // Continue has no opening overlay. Keep the shelf until the saved page (including the desktop plate)
+  // is painted. The slow-load notice still gets its turn at 800 ms. First openings own their transition.
+  var root = document.documentElement
+  if (root.dataset.newReader === '1' && 'onpagereveal' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var style = document.createElement('style')
+    style.textContent = '@view-transition{navigation:auto}'
+    // During a book opening this would override the phone's WebKit opt-out. Install it for the trip back only.
+    if (root.hasAttribute('data-nr-book-opening')) {
+      addEventListener('pageshow', function () { document.head.append(style) }, { once:true })
+    } else addEventListener('pagereveal', function (event) {
+      var transition = event.viewTransition
+      if (!transition) return
+      style.textContent = '::view-transition-new(root){animation:none;mix-blend-mode:normal}::view-transition-old(root){z-index:1;mix-blend-mode:normal;animation:hold-scene 3.5s linear both}@keyframes hold-scene{from,to{opacity:1}}'
+      document.head.append(style)
+      transition.finished.then(function () { style.remove() })
+      var start = performance.now()
+      function reveal() {
+        if (!style.isConnected) return
+        var page = document.querySelector('[data-reader-ready="true"]')
+        // Once the shell exists its header can precede the text by several frames, especially on a phone.
+        // Show the slow-load notice on schedule if the shell itself has not arrived.
+        var limit = page ? 3000 : document.querySelector('[data-testid="lab-root"]') ? 1500 : 750
+        if ((!page || page.hasAttribute('data-nr-enter')) && performance.now() - start < limit) {
+          requestAnimationFrame(reveal)
+          return
+        }
+        root.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-out',fill:'forwards',pseudoElement:'::view-transition-old(root)'})
+          .finished.then(function () { transition.skipTransition() }, function () {})
+      }
+      requestAnimationFrame(reveal)
+    }, { once:true })
+  }
+
   var observer = null
   // Ready, or the reader is already drawing its own loading page (bars): either way this line has nothing to add.
   function ready() { return document.querySelector('[data-testid="lab-root"][data-reader-ready="true"], [data-testid="nr-loading"]') != null }
