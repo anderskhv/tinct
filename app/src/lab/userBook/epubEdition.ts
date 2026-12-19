@@ -787,6 +787,12 @@ function documentBlocks(source: string, base = '', v6 = false, v8 = false, v9 = 
       }
       const id = el.getAttribute('id') || (name === 'a' ? el.getAttribute('name') : null)
       if (id && !anchors.has(id)) anchors.set(id, blocks.length)
+      // A detached picture label is not a paragraph. Keep captions on real
+      // figures (including the unavailable-image placeholder), code and tables.
+      if (name === 'figcaption' && el.parentElement?.localName === 'figure') {
+        const siblings = [...el.parentElement.children].filter(sibling => sibling !== el)
+        if (!siblings.length && !(el.parentElement.textContent || '').replace(el.textContent || '', '').trim()) continue
+      }
       if (name === 'figure') {
         // A figure element: its picture, captioned by its figcaption.
         const inner = [...el.getElementsByTagName('*')].find(child => PICTURE.has(child.localName.toLowerCase()))

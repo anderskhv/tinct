@@ -301,6 +301,10 @@ function writeBlocks(el: El, base: URL, out: Out, title: string): void {
   for (const child of el.children) {
     if (!isEl(child)) { if (squash(child)) run.push(child); continue }
     const tag = child.tag
+    // Recognise publisher image labels before flattening classes. Never guess from
+    // ordinary prose, or remove a table caption or an entire captioned container.
+    if (['p', 'div', 'span', 'small'].includes(tag) && !holdsBlocks(child)
+      && (child.attrs.class || '').split(/\s+/).some(token => /^(?:wp-caption-text|(?:photo|image|picture|fig|figure)[_-]?(?:caption|credit)s?)$/i.test(token))) continue
     if (!BLOCKISH.has(tag) && tag !== 'hr' && !holdsBlocks(child)) { run.push(child); continue }
     flush()
     // A whole block wrapped in a link is a card for another page.
