@@ -212,11 +212,11 @@ The measured disagreements between frames, with both values, are in `tokens/inco
 
 ### 19 December 2026 · reader review
 
-| View | Owner ruling and intended difference |
-|---|---|
-| Phone running head | “the text and the title in top menu should be left aligned” and “you have the paper going all the way up. Yes, I agree with that.” Align to the text inset and continue the paper under the quiet title. |
-| Title and Contents | “Introduction should return you to that page where you can basically pick the version” and “if you are in book layout like here, maybe there should be the side-by-side option.” Keep comparison off the title itself. |
-| Scroll | “When you scroll the top bar should not just go transparent, it should not be there” and “if you click it, you get like a percent of chapter.” The sheet reaches the top and the progress line sits on the desk. |
-| Book audio | “too thin and the fact that its an insert is obviously visible on the left side of it” — deepen the board and continue the leather through the corner. |
-| Margin answers | “fit the content when its fairly close” and “lines that are not quite connecting” — fit short overflow and join the rules. |
-| Flyleaf | “I also like the engravings for the books, so please do that for all the books that we have.” Monochrome title artwork. |
+| Frames or view | Shows | Ruling | Rule |
+|---|---|---|---|
+| Phone running head | Title sits outside the text inset. | “the text and the title in top menu should be left aligned” and “you have the paper going all the way up. Yes, I agree with that.” Align to the text inset and continue the paper under the quiet title. | 19 December review |
+| Title and Contents | Introduction leaves the reader. | “Introduction should return you to that page where you can basically pick the version” and “if you are in book layout like here, maybe there should be the side-by-side option.” Keep comparison off the title itself. | 19 December review |
+| Scroll | The hidden bar reserves space. | “When you scroll the top bar should not just go transparent, it should not be there” and “if you click it, you get like a percent of chapter.” The sheet reaches the top and the progress line sits on the desk. | 19 December review |
+| Book audio | The controls touch the board edges. | “too thin and the fact that its an insert is obviously visible on the left side of it” — deepen the board and continue the leather through the corner. | 19 December review |
+| Margin answers | The rule stops short of the card. | “fit the content when its fairly close” and “lines that are not quite connecting” — fit short overflow and join the rules. | 19 December review |
+| Flyleaf | The title has empty headroom. | “I also like the engravings for the books, so please do that for all the books that we have.” Monochrome title artwork. | 19 December review |

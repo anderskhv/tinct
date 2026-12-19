@@ -258,6 +258,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion, through }: {
       r.frame = window.requestAnimationFrame(() => {
         r.frame = null
         if (bookRef.current?.dataset.nrPlate !== 'painting') return
+        if (!enterHold && document.documentElement.dataset.nrSwitchBook) { setPlateState('ready'); return }
         // Under the entry hold nothing is on screen to cross-fade from: the plate alone, then the book is shown.
         if (enterHold) {
           setPlateState('ready')

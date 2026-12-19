@@ -1230,3 +1230,5 @@ html[data-nr-switch-book]::view-transition-old(root), html[data-nr-switch-book]:
   background-color: color-mix(in srgb, var(--nr-ink) 16%, transparent) !important;
   border-radius: 2px;
 }
+html[data-nr-switch-book="waiting"]::view-transition-old(root),
+html[data-nr-switch-book="waiting"]::view-transition-new(root) { animation-play-state: paused; }

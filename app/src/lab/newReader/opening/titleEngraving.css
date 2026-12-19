@@ -1,0 +1,14 @@
+[data-new-reader="1"] .nr-title-engraving {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  user-select: none;
+  width: 0;
+  aspect-ratio: 320 / 147;
+  background: #243b36;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+[data-new-reader="1"][data-theme="dark"] .nr-title-engraving { background: #b8b2a1; }
+[data-new-reader="1"][data-eink="true"] .nr-title-engraving { background: #000; }

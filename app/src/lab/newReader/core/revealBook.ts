@@ -1,19 +1,27 @@
-/** Keep the last complete Scroll frame until the replacement spread has paper, ink and a cover. */
+/** Hold the old snapshot, keeping frame callbacks free to lay out and paint the new spread. */
 export function revealBook(changeLayout: () => void) {
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.eink === 'true') {
+  const html = document.documentElement
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || html.dataset.eink === 'true') {
     changeLayout()
     return
   }
-  const html = document.documentElement
-  html.dataset.nrSwitchBook = '1'
-  const transition = document.startViewTransition(() => new Promise<void>(resolve => {
-    const done = () => { observer.disconnect(); clearTimeout(timer); resolve() }
-    const observer = new MutationObserver(() => {
-      if (document.querySelector('.lab[data-nr-layout="spread"] .nr-book[data-nr-plate="ready"]')) done()
-    })
-    const timer = setTimeout(done, 650)
-    observer.observe(document.body, { attributes: true, attributeFilter: ['data-nr-plate', 'data-nr-layout'], subtree: true })
-    changeLayout()
-  }))
-  void transition.finished.finally(() => { delete html.dataset.nrSwitchBook })
+  html.dataset.nrSwitchBook = 'waiting'
+  const transition = document.startViewTransition(changeLayout)
+  const reveal = () => {
+    observer.disconnect()
+    clearTimeout(timer)
+    html.dataset.nrSwitchBook = 'showing'
+  }
+  const observer = new MutationObserver(() => {
+    if (document.querySelector('.lab[data-nr-layout="spread"] .nr-book[data-nr-plate="ready"]')) reveal()
+  })
+  // Fall back to the CSS book if the photograph is unavailable.
+  const timer = setTimeout(reveal, 1500)
+  observer.observe(document.body, { attributes: true, attributeFilter: ['data-nr-plate', 'data-nr-layout'], subtree: true })
+  const cleanup = () => {
+    observer.disconnect()
+    clearTimeout(timer)
+    delete html.dataset.nrSwitchBook
+  }
+  void transition.finished.then(cleanup, cleanup)
 }

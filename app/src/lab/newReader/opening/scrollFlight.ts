@@ -37,11 +37,13 @@ export function scrollFlightGeo(W: number, H: number, sheet: { left: number; wid
   return { ...g, sx: sheet.left, sw: sheet.width, book: { ...g.book, x: sheet.left + sheet.width / 2 - 150 } }
 }
 
+export interface CoverInset { px: number; py: number; pw: number; ph: number }
+
 interface LeatherBook {
   leatherOf(id: string): { top: string; bottom: string }
   leatherGrain(): Promise<HTMLImageElement>
   flightStyles(): void
-  drawCover(x: CanvasRenderingContext2D, w: number, h: number, o: { art: HTMLImageElement; colours: { top: string; bottom: string }; leather: HTMLImageElement; unit: number }): void
+  drawCover(x: CanvasRenderingContext2D, w: number, h: number, o: { art: HTMLImageElement; colours: { top: string; bottom: string }; leather: HTMLImageElement; unit: number }): CoverInset
 }
 
 export interface ScrollFlightOptions {
@@ -53,7 +55,7 @@ export interface ScrollFlightOptions {
   H: number
   layer: HTMLElement
   /** The flying book is on screen, in the card's place. */
-  shown(): void
+  shown(book: HTMLElement, shade: HTMLElement, box: Rect, inset: CoverInset | null): void
   landed(waiting: boolean): void
   /** The reader's scroll is made: the library's picture goes under it (false: it could not). */
   under(start: ScrollOpenStart): boolean
@@ -103,7 +105,8 @@ export function scrollFlight(o: ScrollFlightOptions): ScrollFlight {
     front.className = 'front'
     front.width = Math.round(B.w * dpr); front.height = Math.round(B.h * dpr)
     const x = front.getContext('2d')
-    if (x) { x.setTransform(dpr, 0, 0, dpr, 0, 0); L.drawCover(x, B.w, B.h, { art, colours, leather: grain, unit: B.h }) }
+    x?.setTransform(dpr, 0, 0, dpr, 0, 0)
+    const inset = x && L.drawCover(x, B.w, B.h, { art, colours, leather: grain, unit: B.h })
     bk.append(front)
     const dark = el('position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;backface-visibility:hidden;will-change:opacity;', bk)
 
@@ -127,7 +130,7 @@ export function scrollFlight(o: ScrollFlightOptions): ScrollFlight {
     const timing: KeyframeAnimationOptions = { duration: span, easing: 'linear', fill: 'forwards' }
     const flight = bk.animate(flying.book, timing)
     shadow.animate(flying.cast, timing); dark.animate(flying.shade, timing)
-    o.shown()
+    o.shown(bk, dark, B, inset)
 
     let landed = false, tipped = false
     let calm = (): Promise<unknown> => Promise.resolve()
@@ -145,11 +148,10 @@ export function scrollFlight(o: ScrollFlightOptions): ScrollFlight {
     }
     tryTip = () => {
       if (!open || tipped || stopped) return
-      // The library's picture goes under the reader in a frame of its own, after the one where the flying book takes
-      // the card's place: not before the flight's own clock has moved a frame. Two animation frames from the flight's
-      // start were not always that: on a slow machine both could fall before its first frame was drawn, and the two
-      // changes came in one frame (CI of 18 Dec 2026, scroll opening stepped: the book's first frame was the hand-over).
-      if (!landed && Number(flight.currentTime ?? 0) < STEP / 2) { requestAnimationFrame(tryTip); return }
+      // The book can be created between paints. Its first visible sample can already be one step into
+      // the flight, so wait for the second step before moving the shelf under it. The half-step tolerance
+      // covers fractional frame times. The flight and the tip still run on the original timeline.
+      if (!landed && Number(flight.currentTime ?? 0) < STEP * 1.5) { requestAnimationFrame(tryTip); return }
       const flown = Number(flight.currentTime ?? 0), lead = SCROLL_OPEN.tip - SCROLL_OPEN.lift - flown
       // In time: the tip is set to start at the flight's 1250, on the flight's own clock.
       if (!landed && lead >= 40) {

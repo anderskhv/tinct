@@ -22,6 +22,7 @@
  * place writes while these pages are in front (R-048).
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { NrTitleEngraving } from './NrTitleEngraving'
 import { NrSpreadBook } from '../core/NrSpreadBook'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import { difficultyDots, frontPhonePage, frontSpread, frontSpreadCount } from './frontMatter'
@@ -305,6 +306,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   const titleBlock = (ids: boolean, withOpening: boolean, withLines = true): ReactNode => {
     const id = (value: string) => ids ? value : undefined
     return <div className="nr-tp">
+        {ids && (landing || sheet || !spread) && <NrTitleEngraving key={bookId} bookId={bookId} />}
         {author?.name && <div className="nr-tp-author" data-testid={id('nr-title-author')}>{author.name}</div>}
         <div className="nr-tp-title" data-testid={id('nr-title-title')}>{title}</div>
         {subtitle && <div className="nr-tp-subtitle" data-testid={id('nr-title-subtitle')}>{subtitle}</div>}
