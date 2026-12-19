@@ -17,6 +17,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { NrLayout } from '../core/seam'
+import { prepareAudioSettings } from './audioSettingsEntry'
 import { NrSpeedTray } from './NrSpeedTray'
 import { speedLabel } from './time'
 
@@ -126,6 +127,9 @@ function ArrowIcon({ up }: { up: boolean }) {
 
 export function NrRibbon(props: NrRibbonProps) {
   const t = useReaderText()
+  // Only a listener needs the panel on the first click. A failed warmup
+  // is retried by the normal lazy import if the reader opens settings.
+  useEffect(() => { void prepareAudioSettings().catch(() => undefined) }, [])
   const phone = props.layout === 'phone'
   const skip = phone ? SKIP_PHONE : SKIP_DESKTOP
   const ref = useRef<HTMLDivElement>(null)

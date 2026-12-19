@@ -271,55 +271,6 @@
 [data-new-reader="1"] .nr-ribbon.is-phone.is-end .nr-ribbon-skip { display: none; }
 [data-new-reader="1"] .nr-ribbon.is-phone.is-end .nr-ribbon-row { gap: 14px; padding-left: 22px; }
 
-/* ── Audio settings (N-22): the panel's body, desktop and phone ──────────────────────────────────────────────────── */
-/* Desktop: S2's panel frame draws the scrim behind the hanging panel (panels/styles.css, the spread's included).
-   Rule 7.7: the phone card dims the page and the top bar under one scrim, over the reader's foot and S2's cards. */
-[data-new-reader="1"] .nr-scrim.is-sheet.is-audio { position: fixed; inset: 0; z-index: 190; background: var(--nr-scrim-sheet); }
-[data-new-reader="1"] .nr-audio-settings { font: 400 15px/1.4 var(--nr-font-ui); color: var(--nr-ink); }
-[data-new-reader="1"] .nr-audio-settings button {
-  appearance: none;
-  -webkit-appearance: none;
-  background: none;
-  border: 0;
-  margin: 0;
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-[data-new-reader="1"] .nr-audio-head { display: flex; align-items: center; gap: 10px; padding: 13px 20px 9px; border-bottom: 1px solid var(--nr-head-line); }
-[data-new-reader="1"] .nr-audio-settings .nr-audio-back { font: 20px/1 var(--nr-font-ui); color: var(--nr-ink); margin-right: 2px; }
-[data-new-reader="1"] .nr-audio-title { margin: 0; font: 500 22px var(--nr-font-book); line-height: normal; color: var(--nr-ink); }
-[data-new-reader="1"] .nr-audio-settings .nr-audio-close { margin-left: auto; font: 18px var(--nr-font-ui); color: var(--nr-meta); }
-[data-new-reader="1"] .nr-audio-body { padding: 6px 20px 18px; }
-[data-new-reader="1"] .nr-audio-settings .nr-audio-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 46px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--nr-row-line);
-}
-[data-new-reader="1"] .nr-audio-row-text { display: grid; gap: 1px; }
-[data-new-reader="1"] .nr-audio-row-label { font-size: 15px; color: var(--nr-ink); }
-[data-new-reader="1"] .nr-audio-row-value { font: 13px var(--nr-font-ui); color: var(--nr-meta); }
-[data-new-reader="1"] .nr-audio-chevron { margin-left: auto; color: var(--nr-meta); font-size: 17px; }
-/* Section labels in sentence case: "Voice", "Speed" (design-system rule 4; owner ruling 9 Dec 2026 (owner round 1)). */
-[data-new-reader="1"] .nr-audio-section {
-  margin: 16px 0 6px;
-  font: 500 13px var(--nr-font-ui);
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--nr-meta);
-}
-/* The voice rows set their names 2 px lower than a plain row (F168: "Helios" at y 215.25 in a row from 200). */
-[data-new-reader="1"] .nr-audio-settings .nr-audio-row.nr-voice-row { padding: 8px 0 4px; }
-[data-new-reader="1"] .nr-voice-name { font-size: 15px; color: var(--nr-ink); }
-[data-new-reader="1"] .nr-voice-persona { margin-left: auto; color: var(--nr-meta); font-size: 14px; white-space: nowrap; text-transform: lowercase; }
-[data-new-reader="1"] .nr-voice-tick { margin-left: 12px; width: 18px; text-align: right; color: var(--nr-accent); font-size: 16px; flex: none; }
-[data-new-reader="1"] .nr-audio-settings .nr-voice-row.is-locked .nr-voice-name { opacity: .4; }
 /* The one speed control (rule 13.2 as amended by the owner ruling of 9 Dec 2026, owner round 1; NrSpeedControl): one row,
    "Speed" at the left, the chosen speed in a soft pill at the right with its neighbours peeking either side. The figures
    are the system UI's, tabular. The panel's tokens by default; the ribbon's tray gives it the cloth's. */
@@ -394,35 +345,6 @@
   color: var(--nr-speed-meta);
 }
 [data-new-reader="1"] .nr-speed-step.is-on { font-size: 15px; font-weight: 600; color: var(--nr-speed-ink); }
-/* "Audiobook · Original" on one line: the label at the left, the edition at the right before the chevron. */
-[data-new-reader="1"] .nr-audio-settings .nr-audio-row.is-edition .nr-audio-row-text { display: flex; align-items: baseline; flex: 1; }
-[data-new-reader="1"] .nr-audio-settings .nr-audio-row.is-edition .nr-audio-row-value { margin-left: auto; font-size: 14px; }
-[data-new-reader="1"] .nr-audio-settings .nr-audio-row.is-edition .nr-audio-chevron { margin-left: 10px; }
-/* The phone: a tool sheet (measurements.md § 3), as tall as its rows up to the tallest the package draws (F170, top at y 165);
-   taller, its body scrolls. */
-[data-new-reader="1"] .nr-panel.is-phone-sheet {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 191;
-  max-height: calc(100% - 165px);
-  display: flex;
-  flex-direction: column;
-  background: var(--nr-sheet);
-  border-radius: 22px 22px 0 0;
-  box-shadow: var(--nr-sh-sheet);
-  overflow: hidden;
-  padding-bottom: 26px;
-  color: var(--nr-ink);
-}
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-settings { display: flex; flex-direction: column; min-height: 0; }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-body { overflow: auto; min-height: 0; }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-head { padding: 5px 20px 9px; }
-/* The grab handle is S2's (panels/styles.css); in this flex card it keeps its own height. */
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-sheet-grab { flex: none; }
-/* Audio settings is reached from t: while it hangs from the bar, t is its opener, in the opener's ink (F168, F169, F250). */
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel[data-panel="audio-settings"]:not(.is-phone-sheet)) .nr-header.is-desktop .nr-header-t { color: var(--nr-chrome-open); }
 /* The phone ■ stands where the ▶'s triangle stood (F231, F249: its centre 3 px right of the glyph box's centre). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-play[data-state="stop"] svg { transform: translateX(3px); }
 /* The bar's ▶ while it waits (aria-busy: the narration's voices are still being asked for, or the voice is starting with
@@ -463,30 +385,3 @@
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-toggle { width: 36px; height: 36px; margin-left: 0; }
 [data-new-reader="1"] .nr-ribbon-toggle svg { display: block; }
 [data-new-reader="1"] .nr-ribbon-toggle > * { pointer-events: none; }
-
-/* ── The phone's audio settings card at the menu scale (owner, 16 Dec 2026, on a real iPhone: "the settings cards look too
-   big (e.g. audio settings), the main problem is spacing") ────────────────────────────────────────────────────────────
-   Every other settings sheet took the --nr-menu-* tokens at the owner ruling of 10 Dec 2026 (panels/styles.css, "Settings
-   panels"); this card kept its first sizes (a 22px title, 20px sides, 46px rows, 16px sections). It now has the same head,
-   side padding, 44px tap rows and 12/11px type as Appearance, Advanced and Font. */
-[data-new-reader="1"] .nr-audio-settings { font-size: var(--nr-menu-type); }
-[data-new-reader="1"] .nr-audio-head { box-sizing: border-box; min-height: var(--nr-menu-head); padding: 8px var(--nr-menu-pad-x); gap: 8px; }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-head { box-sizing: border-box; min-height: var(--nr-menu-head); padding: 4px var(--nr-menu-pad-x) 8px; gap: 8px; }
-[data-new-reader="1"] .nr-audio-title { font: 500 var(--nr-type-panel-title-size)/var(--nr-type-panel-title-line) var(--nr-font-book); }
-[data-new-reader="1"] .nr-audio-settings .nr-audio-back,
-[data-new-reader="1"] .nr-audio-settings .nr-audio-close { font-size: 15px; }
-[data-new-reader="1"] .nr-audio-body { padding: 0 var(--nr-menu-pad-x) 12px; }
-[data-new-reader="1"] .nr-audio-settings .nr-audio-row { min-height: var(--nr-menu-row); padding: 3px 0; gap: var(--nr-menu-gap); }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-settings .nr-audio-row { min-height: var(--nr-menu-row-phone); padding: 3px 0; gap: var(--nr-menu-gap); }
-[data-new-reader="1"] .nr-audio-settings .nr-audio-row.nr-voice-row { padding: 3px 0; }
-[data-new-reader="1"] .nr-audio-row-label,
-[data-new-reader="1"] .nr-voice-name { font-size: var(--nr-menu-type); }
-[data-new-reader="1"] .nr-audio-settings .nr-audio-row.is-edition .nr-audio-row-value,
-[data-new-reader="1"] .nr-voice-persona { font-size: var(--nr-menu-type-small); }
-[data-new-reader="1"] .nr-audio-section { margin: 10px 0 2px; font-size: var(--nr-menu-type-small); }
-[data-new-reader="1"] .nr-audio-chevron { font-size: 15px; }
-[data-new-reader="1"] .nr-voice-tick { font-size: 14px; }
-[data-new-reader="1"] .nr-audio-settings .nr-speed-row { min-height: var(--nr-menu-row); font-size: var(--nr-menu-type); }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-speed-row { min-height: var(--nr-menu-row-phone); font-size: var(--nr-menu-type); }
-[data-new-reader="1"] .nr-audio-settings .nr-speed-step { font-size: var(--nr-menu-type); }
-[data-new-reader="1"] .nr-audio-settings .nr-speed-step.is-on { font-size: 13px; }

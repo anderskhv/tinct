@@ -17,7 +17,8 @@ import { contentsQuestion, contentsQuote, searchContents, type ContentsPlace } f
 import { notebookAiItem } from '../../labNotebookItem'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 import { sharedNotebookFilename, sharedNotebookMarkdown } from '../../sharedReader/sharedReaderNotebook'
-import { useReaderText } from '../../../i18n/useReaderCopy'
+import { localizedUnit } from '../core/text'
+import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
 import { nrDisplayPin } from '../nrDisplayPin'
 import { newReaderMarking } from '../../newReaderMarkingSeam'
 import { NrPanelFrame } from './NrPanelFrame'
@@ -94,7 +95,9 @@ const isNotebookNote = (h: LabHighlight) => isLabChapterNote(h) || highlightHasN
 
 export function NrContents(props: NrContentsProps) {
   const t = useReaderText()
-  const { open, phone, bookId, editionKey, chapters, currentChapter, onClose } = props
+  const { open, phone, bookId, editionKey, currentChapter, onClose } = props
+  const language = useReaderLanguage()
+  const chapters = useMemo(() => language === 'da' ? props.chapters.map(c => ({ ...c, title: localizedUnit(c.title, language) })) : props.chapters, [props.chapters, language])
   const bible = bookId === 'bible' && !!props.sections?.length
   const later = useNewReaderLater()
   useEffect(() => { if (bible && open) void loadNewReaderLater() }, [bible, open])

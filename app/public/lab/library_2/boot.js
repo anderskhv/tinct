@@ -280,7 +280,7 @@ if ('onpagereveal' in window && document.referrer && new URL(document.referrer).
     const until = performance.now() + 760;
     const reveal = () => {
       if (!style.isConnected) return;
-      const ready = d.classList.contains('library-ready') && !d.matches('.returning-pending,.returning-scene-pending,.linked-pending')
+      const ready = d.classList.contains('library-ready') && !d.matches('.returning-pending,.returning-scene-pending,.linked-pending,.restoring-row')
         && (d.classList.contains('returning') ? document.querySelector('.reading-table.is-ready') : document.querySelector('#hero-book canvas[data-painted]'));
       if (!ready && performance.now() < until) { requestAnimationFrame(reveal); return; }
       d.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-in',fill:'forwards',pseudoElement:'::view-transition-old(root)'})

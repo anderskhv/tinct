@@ -42,6 +42,10 @@ async function bar(page) {
     const box = element => { if (!element) return null; const r = element.getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width } }
     const title = header?.querySelector('[data-testid="nr-header-title"]')
     const label = header?.querySelector('.nr-pill-label')
+    // A subpixel overflow can trigger a CSS ellipsis while textContent and integer scrollWidth still look right.
+    const name = label?.querySelector('.nr-pill-name')
+    const range = document.createRange()
+    if (name) range.selectNodeContents(name)
     const play = header?.querySelector('[data-testid="nr-header-play"]')
     const t = header?.querySelector('[data-testid="nr-header-t"]')
     const firstIcon = [play, t].filter(Boolean).map(box).sort((a, b) => a.left - b.left)[0] ?? null
@@ -55,6 +59,7 @@ async function bar(page) {
       title: box(title),
       dot: box(header?.querySelector('[data-testid="nr-header-sep"]')),
       words: box(label),
+      textFits: !!name && range.getBoundingClientRect().width <= name.getBoundingClientRect().width + .1,
       icon: firstIcon,
       window: window.innerWidth,
       scroll: document.documentElement.scrollWidth,
@@ -87,6 +92,7 @@ try {
     for (const [name, s] of Object.entries(states)) {
       const at = `${width}px ${name}`
       check(`${at}: the pill reads "Part 1, Chapter 1" whole`, s.label === 'Part 1, Chapter 1', `"${s.label}"`)
+      check(`${at}: no CSS ellipsis clips the chapter name`, s.textFits)
       check(`${at}: the title gives way, cut with "…"`, s.titleText === 'Notes from Underground' && s.titleCut && /…$/.test(s.titleShown ?? ''), `"${s.titleShown}", ${s.title?.width.toFixed(1)}px`)
       check(`${at}: no space or stop before the title's "…"`, !/[\s,;:.·—–-]…$/u.test(s.titleShown ?? ''), `"${s.titleShown}"`)
       const ordered = s.title && s.dot && s.words && s.title.right <= s.dot.left + .5 && s.dot.right <= s.words.left + .5

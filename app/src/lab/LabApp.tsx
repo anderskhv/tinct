@@ -891,7 +891,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     bookId: desktopLayoutBookId, search: deepLinkDesktopView ? `?view=${deepLinkDesktopView}` : desktopLayoutSearch, kind: userBook?.kind, hex: userBook?.hex,
     savedMode: labBookSavedReaderMode(desktopLayoutBookId), newReader,
   })
-  const [desktopCompareActive, setDesktopCompareActive] = useState(() => sharedReader ? initialDesktopLayout() === 'compare' : deepLinkDesktopView ? deepLinkDesktopView === 'compare' : initialCompareView('desktop'))
+  const [desktopCompareChosen, setDesktopCompareActive] = useState(() => sharedReader ? initialDesktopLayout() === 'compare' : deepLinkDesktopView ? deepLinkDesktopView === 'compare' : initialCompareView('desktop'))
+  // A narrow viewport temporarily hides Compare. Keep the desktop choice for rotation back.
+  const desktopCompareActive = desktopCompareChosen && !(newReader && showPhoneChrome)
   const [privateDesktopClassic, setPrivateDesktopClassic] = useState(() => sharedReader ? initialDesktopLayout() === 'two-page' : new URLSearchParams(desktopLayoutSearch).get('view') === 'two-page')
   const desktopLayoutBookRef = useRef(desktopLayoutBookId)
   useLayoutEffect(() => {
@@ -1665,8 +1667,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [mobileCompareActive])
 
   useEffect(() => {
-    if (!desktopCompareEnabled && book.paragraphs.length > 0) setDesktopCompareActive(false)
-  }, [book.paragraphs.length, desktopCompareEnabled])
+    if (!desktopCompareEnabled && !(newReader && showPhoneChrome) && book.paragraphs.length > 0) setDesktopCompareActive(false)
+  }, [book.paragraphs.length, desktopCompareEnabled, newReader, showPhoneChrome])
 
   const toggleFullscreen = useCallback(async () => {
     setTocOpen(false)
@@ -9633,7 +9635,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     '--nr-book-cloth-top': nrCloth.top,
     '--nr-book-cloth-bottom': nrCloth.bottom,
   } : {}
-  const nrBookTitle = nr ? nr.displayTitle(privateBook ? null : book.bookId, book.bookTitle) : book.bookTitle
+  // Only the Danish interface needs the alternate catalogue. Keep edition and position keys unchanged.
+  const [danishTitles, setDanishTitles] = useState<typeof import('../data/danishTitles') | null>(null)
+  useEffect(() => {
+    if (newReader && uiLang === 'da' && !privateBook && !danishTitles) {
+      void import('../data/danishTitles').then(setDanishTitles).catch(() => { /* offline: keep the registry title */ })
+    }
+  }, [newReader, uiLang, privateBook, danishTitles])
+  const nrDanishTitle = nr && uiLang === 'da' && !privateBook ? danishTitles?.danishTitlesFor(book.bookId || 'bible')[0] : undefined
+  const nrBookTitle = nrDanishTitle || (nr ? nr.displayTitle(privateBook ? null : book.bookId, book.bookTitle) : book.bookTitle)
   // S7b (F345): a letter's address and date lines come first; the initial opens the paragraph after them.
   const nrChapterParagraphs = (chapterNumber: number): readonly string[] | null => chapterNumber === book.chapterNumber
     ? (book.paragraphs.length ? readerParagraphs : null)
@@ -10054,7 +10064,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // While the title page shows, nrHalfBackRef is null, so this back turn goes on to the chapter before.
   const nrHalfBack = () => { setNrHalfPage(null); goPrev() }
   const nrLiveHeaderChapter = !nr ? '' : nrFrontShown ? ui('nr.title.introduction')
-    : nr.headerChapterLabel(nrBibleLabel(nrEdgeLabel(nrHeaderChapterTitle || (initialResolving && !nrFinding ? '' : book.chapterTitle)))).replace(/(\p{L})'(\p{L})/gu, '$1\u2019$2')
+    : nr.localizedUnit(nr.headerChapterLabel(nrBibleLabel(nrEdgeLabel(nrHeaderChapterTitle || (initialResolving && !nrFinding ? '' : book.chapterTitle)))), uiLang).replace(/(\p{L})'(\p{L})/gu, '$1\u2019$2')
   const nrHeaderChapter = nrHeldChrome ? nrHeldChrome.chapter : nrLiveHeaderChapter
   const nrFootNumbers = nrHeldChrome ? nrHeldChrome.foot as typeof nrLiveFootNumbers : nrLiveFootNumbers
   nrShownChromeRef.current = nr ? { chapter: nrHeaderChapter, foot: nrFootNumbers } : null
@@ -10163,7 +10173,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The margin reader: The End is its own sheet after the last chapter's (N-54).
   const nrEndSheetChapter = nrOpening && continuousReader && !book.chaptersProvisional && book.chapters.length ? book.chapters[book.chapters.length - 1].number : null
   // The End's figures are read by the page itself when it shows (DATA.md § 5): recomputed each time, never stored.
-  const nrSubtitle = nrOpening?.displaySubtitle(privateBook ? null : book.bookId) ?? null
+  const nrSubtitle = nrDanishTitle ? null : nrOpening?.displaySubtitle(privateBook ? null : book.bookId) ?? null
   const nrFullTitle = nrSubtitle ? `${nrBookTitle}; ${nrSubtitle}` : nrBookTitle
   const nrEndPage = nrEndShown && nrOpening ? <nrOpening.NrEndPage
     surface={showPhoneChrome ? 'page' : 'spread'}
@@ -10671,7 +10681,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {!frontispieceVisible && nr && !(fullscreen && !showPhoneChrome) && !nrBarHidden && <nr.NrHeader
         layout={nrLayout}
         // The phone's bar prints the short title where the display-title table has one (DATA.md § 9; F341).
-        title={showPhoneChrome ? nr.displayShortTitle(privateBook ? null : book.bookId, nrBookTitle) : nrBookTitle}
+        title={showPhoneChrome && !nrDanishTitle ? nr.displayShortTitle(privateBook ? null : book.bookId, nrBookTitle) : nrBookTitle}
         // The printed apostrophe in a unit's title (F301: "The Drama’s Done"; DESIGN-RULES.md 9.1).
         // On the front matter (the title page, the author block, the introduction) the bar names the section the reader is
         // in, "Introduction", not chapter 1 behind it (owner ruling 10 Dec 2026), in every layout that shows the bar there.
@@ -11277,6 +11287,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             ? <nr.NrPaneBook motion={nrBookMotion} progress={nr.bookStackProgress(bookPageEstimate.page, bookPageEstimate.totalPages)}
               leaf={{ runningHead: nrSpreadLeaves.left.runningHead == null ? null : nrChapterName(nrLoadingChapter?.title || book.chapterTitle), folio: nrSpreadLeaves.left.folio }} />
             : <nr.NrSpreadBook motion={nrBookMotion} left={nrSpreadLeaves.left} right={nrSpreadLeaves.right}
+              frontispiece={nrChapterOneOnRight && !privateBook && !nrOpensPart && !nrOpensBibleBook && book.bookId !== 'bible' ? book.bookId || undefined : undefined}
               // Show-through (newReader/realism/showThrough.ts): the spread's pages as the paginator holds them. Read only.
               through={nrLayout === 'spread' ? { pages: readingPages, index: readingPageIndex, paragraphs: book.paragraphs, right: openingOnRight, first: nrChapterOneOnRight } : null}
               // Book mode's opening: no read pages at the book's first page (the endpaper and flyleaf are cut to it).
@@ -12035,7 +12046,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         phone={showPhoneChrome}
         open={tocOpen}
         bookId={book.bookId || 'bible'}
-        title={book.bookTitle}
+        title={nrBookTitle}
         editionKey={prefs.primaryEdition}
         chapters={book.chapters}
         chaptersReady={!book.chaptersProvisional}

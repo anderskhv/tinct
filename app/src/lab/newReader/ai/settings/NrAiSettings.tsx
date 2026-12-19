@@ -1,3 +1,4 @@
+import './settings.css'
 /**
  * AI settings in the new reader (slice S4, part c; F171–F176; DESIGN-RULES.md 8.5; prep-s4.md § 3 `AiSettingsPanel`):
  * the panel's body under its head row ("← AI settings ×", the one head every panel shares: panels/NrPanelHead, S2).

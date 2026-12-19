@@ -303,7 +303,7 @@
 [data-new-reader="1"] .nr-tm-group { padding: 4px 0; border-top: 1px solid var(--nr-head-line); }
 [data-new-reader="1"] .nr-tm-group:first-child { border-top: 0; }
 [data-new-reader="1"] .nr-tm-split { display: grid; grid-template-columns: 1fr 1fr; }
-[data-new-reader="1"] .nr-tm-split > .nr-tm-row + .nr-tm-row { box-shadow: inset 1px 0 0 var(--nr-head-line); }
+[data-new-reader="1"] .nr-tm-split > .nr-tm-row + .nr-tm-row { border-left: 1px solid var(--nr-head-line); padding-left: 13px; }
 [data-new-reader="1"] .nr-tm-row { display: flex; align-items: center; gap: 10px; width: 100%; height: 35px; padding: 0 14px; color: var(--nr-ink); }
 [data-new-reader="1"] .nr-tm.is-phone .nr-tm-row { height: 44px; }
 [data-new-reader="1"] .nr-tm-icon { width: 16.5px; display: grid; place-items: center; color: var(--nr-meta); flex: none; }

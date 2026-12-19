@@ -1,0 +1,64 @@
+/* The empty verso is part of the book, so the turn carries its ink too. No extra hit area,
+   page, text or interaction. The large block lives in a separate, Moby-Dick-only asset. */
+[data-new-reader="1"] :is(.nr-frontispiece,.nr-opening-vignette) {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  background: var(--nr-ink);
+  mask: none center / contain no-repeat;
+  -webkit-mask: none center / contain no-repeat;
+}
+[data-new-reader="1"] :is(.nr-frontispiece,.nr-opening-vignette):not([data-ink]) { visibility: hidden; }
+[data-new-reader="1"] .nr-frontispiece {
+  top: 49%;
+  left: 51%;
+  transform: translate(-50%, -50%);
+  width: min(58%, 320px);
+  height: 40%;
+}
+[data-new-reader="1"] .nr-frontispiece[data-ink="whaler"] {
+  width: 75%;
+  height: 78%;
+  mask-image: url('./mobyDickFrontispiece.svg');
+  -webkit-mask-image: url('./mobyDickFrontispiece.svg');
+}
+[data-new-reader="1"] .nr-opening-vignette {
+  right: 2%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--nr-cut-width, 0px);
+  aspect-ratio: 320 / 147;
+}
+[data-new-reader="1"] .nr-chapter-head[data-opening-ink] :is(.nr-head-chapter,.nr-head-name) > span {
+  display: inline-block;
+  transform-origin: center;
+}
+[data-new-reader="1"] .nr-chapter-head[data-opening-ink] .nr-head-chapter > span {
+  transform: translateY(-.35em) scale(.65);
+  /* Keep the same advance width as the measuring copy, even on narrow screens. */
+}
+[data-new-reader="1"] .nr-chapter-head[data-opening-ink] .nr-head-name > span {
+  color: var(--nr-ink);
+  font-style: normal;
+  letter-spacing: -.03em;
+  transform: translateY(-.18em) scale(var(--nr-name-scale));
+}
+[data-new-reader="1"] .nr-chapter-head[data-opening-ink="phone"] :is(.nr-head-chapter,.nr-head-name,.nr-primer-line) { text-align: left; }
+[data-new-reader="1"] .nr-chapter-head[data-opening-ink="phone"] :is(.nr-head-chapter,.nr-head-name) > span { transform-origin: left center; }
+/* The actual textured page and its changing fold already extend behind the controls.
+   A panel still draws the solid, joined header and the scroll layout has its own bar. */
+html[data-new-reader="1"]:not([data-nr-open]) .lab[data-new-reader="1"][data-nr-layout="phone"]:not([data-eink="true"]) .nr-header.is-phone {
+  background: transparent;
+}
+
+/* A first-time reader's hint is a separate line below the links. Keep the engraving
+   alongside the headline even when that hint takes several lines. */
+[data-new-reader="1"] .nr-chapter-head:has(.nr-first-hint.is-phone) .nr-opening-vignette {
+  top: calc(31px * var(--nr-scale));
+}
+/* Leave the descenders of the enlarged chapter name clear of Primer and Summary.
+   Preserve the heading's measured advance and the space for the first line. */
+[data-new-reader="1"] .nr-chapter-head[data-opening-ink] .nr-primer-line {
+  position: relative;
+  top: .32em;
+}

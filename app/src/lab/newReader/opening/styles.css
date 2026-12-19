@@ -664,14 +664,14 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-sheet .nr-tp-whole { margin-top: 39px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-sheet .nr-tp-band { height: 40px; margin: 39px calc(-1 * var(--nr-sheet-side)) 0; }
 /* The phone: the whole-book line halfway between the difficulty line and the band, "swipe to turn" just under it; the
-   band 72 px tall just above the folio, edge to edge (delight.js `.pho .sheet .pwhole / .pswipe / .pband`). */
+   band 40 px tall just above the folio, edge to edge (delight.js `.pho .sheet .pwhole / .pswipe / .pband`). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-welcome-body { justify-content: flex-start; padding-bottom: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-welcome-top { flex: 1; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-welcome-mid { flex: 1; display: flex; flex-direction: column; justify-content: center; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-whole { margin: 0 auto; font-size: 15px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-whole .nr-ast { font-size: 24px; margin-bottom: 8px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-whole .nr-ast { display: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-whole b { margin: 0 .8em; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-band { flex: none; height: 72px; margin: 0 calc(-1 * var(--nr-phone-side, 26px)); font-size: 13px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-band { flex: none; min-height: 40px; padding: 5px 12px; box-sizing: border-box; margin: 0 calc(-1 * var(--nr-phone-side, 26px)); font-size: 13px; }
 
 /* ── Book mode's opening on the leather book (Anders, 16 Dec 2026; newReader/delight/flyController.ts, the design's
    `S.open`). The title page lies on the RIGHT-hand page, the marbled endpaper facing it (drawn by the opening's layer,

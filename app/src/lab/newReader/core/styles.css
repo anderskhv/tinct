@@ -303,14 +303,14 @@
    Chapter 1 ∨ ▶ t" fits lit. The pill's inner gap and padding, the line's gaps and the icons' gap close up a little;
    the type does not change. */
 @media (max-width: 340px) {
-  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone { --nr-phone-dot-room: 15px; --nr-phone-pill-tail: 31px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone { --nr-phone-dot-room: 15px; --nr-phone-pill-tail: 24px; }
   [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-line { gap: 6px; }
-  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill { gap: 10px; padding: 4px 12px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill { gap: 6px; padding: 4px 9px; }
   [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-icons { gap: 20px; }
 }
 /* The t's tap target (owner, 11 Dec 2026, on a real iPhone: "needed several presses"): an invisible 44 × 53 px area round
    the glyph, wider towards the screen's edge, so a thumb anywhere near the t opens the menu; the glyph does not move. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t::before { content: ''; position: absolute; right: -22px; width: 44px; top: -14px; bottom: -14px; z-index: 1; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t::before { content: ''; position: absolute; right: -19px; width: 44px; top: -14px; bottom: -14px; z-index: 1; }
 
 /* ── The spread (measurements.md "Two-page spread"; "Geometry as formulas of the window") ──────────────────────── */
 
@@ -332,7 +332,7 @@
      the top"): 22 px under the 56 px bar (y 78), and H - 114px tall, 36 px left below for the board's foot and the foot
      line 17 px under the pages. The book is 6 px shorter than it was (H - 108), the least that keeps the foot line as
      clear of the board's spine as before and inside the window; the width is unchanged. */
-  --nr-book-h: calc(100vh - 130px); /* 17 Dec 2026 (Anders, round 2): option c lifted 4 px, was H - 114 */
+  --nr-book-h: calc(100dvh - 130px); /* 17 Dec 2026 (Anders, round 2): option c lifted 4 px, was H - 114 */
   --nr-book-w: min(1712px, calc(100vw - 128px));
   --nr-book-x: calc((100vw - var(--nr-book-w)) / 2);
   --nr-book-y: 76px; /* was 78 */
@@ -363,7 +363,7 @@
    layer) and the reader's own page would then rasterise their text and edges half a pixel apart at the hand-off. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"])[data-fullscreen="true"],
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="tail"]:not([data-nr-fly-boot]):is([data-nr-layout="spread"], [data-nr-layout="compare"]),
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread { --nr-book-y: round(down, calc((100vh - var(--nr-book-h)) / 2), 1px); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread { --nr-book-y: round(down, calc((100dvh - var(--nr-book-h)) / 2), 1px); }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap[data-nr-surface] {
   --desktop-pad-x: calc(var(--nr-margin-outer) * var(--lab-reader-margin-scale, 1));
   --desktop-pad-top: var(--nr-page-pad-top);
@@ -1041,7 +1041,7 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 /* ── The phone page (measurements.md "Phone upright") ──────────────────────────────────────────────────────────── */
 
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {
-  /* The text block: x 26, y T + 52, W − 52 wide, as many whole lines as fit in H − T − 107. The page holds 24 px
+  /* The text block: x 26, y T + 52, W − 52 wide, the paginator fits whole lines in H − T − 107. The page holds 24 px
      more below them: production's clearance the paginators keep at a page's foot (LAB_OVERFLOW_CLEAR_PX).
      Owner ruling 10 Dec 2026 ("looks like there could be a few more lines on each page - we want to use the screen real
      estate we have"): the block starts 10 px under the bar (it was 20) and runs to 12 px above the progress line (which
@@ -1053,7 +1053,7 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   --nr-phone-top: 52px;
   --nr-phone-bottom: 55px;
   --nr-phone-line: calc(var(--nr-text-phone-line) * var(--nr-scale) * var(--lab-line-height, 1.48) / 1.48);
-  --nr-phone-block: round(down, calc(var(--lab-vvh, 100svh) - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom)), var(--nr-phone-line));
+  --nr-phone-block: calc(var(--lab-vvh, 100svh) - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom));
   /* The page's hidden layout may hold a last line whose ink ends this far under the block: the block holds whole lines
      and its foot stands 12px above the progress line, but a page counts a line as fitting only if its ink ends above
      the page box's foot less the 24px clearance, and a last line whose ink ended a pixel under the block's foot (font
@@ -1197,11 +1197,19 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {
     --nr-window-scale: 1.5;
     --nr-phone-side: 39px;
+    /* lab.css caps a tablet passage at 50rem. Centre that same measure on wider iPads. */
+    --nr-tablet-inset: max(var(--nr-phone-side), 50vw - 25rem);
     --nr-phone-top: 78px;
     --nr-phone-bottom: 82.5px;
   }
   /* Chrome and the page's px-set lines follow the same 1.5× (chrome only: never the paginated text). */
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] :is(.nr-header, .nr-first-hint, .nr-end-line, .nr-end-quiet) { zoom: 1.5; }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] {
+    left: var(--nr-tablet-inset);
+    width: calc(100vw - 2 * var(--nr-tablet-inset));
+  }
+  /* The page inset is already scaled. The zoomed bar takes the unscaled inset. */
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-header.is-phone { padding-left: calc(var(--nr-tablet-inset) / 1.5); }
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot .nr-progress { font-size: 19.5px; }
 }
 

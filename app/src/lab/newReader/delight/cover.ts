@@ -69,7 +69,7 @@ export function marble(w: number, h: number, top: string, make: (w: number, h: n
   const wash = mix(ink, cream, .6), tint = mix(ink, cream, .16)
   const stops: Array<[number, number[]]> = combed ? [
     [0, tint], [.15, wash], [.18, tint], [.29, ink], [.34, wash], [.37, wash],
-    [.42, pale], [.55, pale], [.63, mix(ink, [191, 129, 83], .72)],
+    [.42, pale], [.55, pale], [.63, deep],
     [.67, mix(wash, cream, .5)], [.72, pale], [.8, ink], [.86, tint], [.92, wash], [1, tint],
   ] : [[0, deep], [.42, ink], [.6, pale], [.632, cream], [.658, cream], [.69, pale], [.82, ink], [1, deep]]
   const pal = (t: number) => { t = clamp(t); for (let k = 1; k < stops.length; k++) if (t <= stops[k][0]) { const [a, ca] = stops[k - 1], [b, cb] = stops[k], f = (t - a) / (b - a); return ca.map((v, i) => v + (cb[i] - v) * f) } return stops[stops.length - 1][1] }

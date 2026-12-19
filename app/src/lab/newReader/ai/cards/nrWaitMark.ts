@@ -1,7 +1,7 @@
 /**
  * The wait of an AI card on the phone and on a page (owner ruling, Anders, 18 Dec 2026: "not a fan of the load icon at
  * the bottom of cards and then the cards springing up"; he picked "wait, then rise"). No card stands while its answer
- * is on its way: the wait shows on what the reader pressed. A 1px ink line draws back and forth under the pressed
+ * is on its way: the wait shows on what the reader pressed. A single moving ink stroke travels around the pressed
  * control ("Explain" in the selection's bar, "Summary" under a title, the send arrow of type-to-ask), the selected
  * passage breathes, and a polite live region says the answer is being prepared and, later, that it is ready.
  *
@@ -62,16 +62,17 @@ export function nrWaitControl(kind: string, link?: () => Element | null, standin
   return shown(hung) && hung.matches('button, a, [role="button"]') ? hung : null
 }
 
-/** The box the line stands under: the control's words or drawing, not its whole padded box. */
+/** Keep the trace inside a toolbar button. A chapter link has no padding,
+ * so borrow just the space beside its label, never the line above it. */
 function inkBox(control: Element): NrRect | null {
   const box = control.getBoundingClientRect()
   if (box.width <= 0 || box.height <= 0) return null
-  const range = document.createRange()
-  range.selectNodeContents(control)
-  const inner = typeof range.getClientRects === 'function' ? [...range.getClientRects()].filter(rect => rect.width > 0 && rect.height > 0) : []
-  if (!inner.length) return { left: box.left + 6, right: box.right - 6, top: box.top, bottom: box.bottom - 6 }
-  const left = Math.min(...inner.map(r => r.left)), right = Math.max(...inner.map(r => r.right)), bottom = Math.max(...inner.map(r => r.bottom))
-  return { left: Math.max(box.left, left - 2), right: Math.min(box.right, right + 2), top: box.top, bottom: Math.min(box.bottom - 2, bottom + 2) }
+  // The italic links sit low in their line box. Give the descenders more
+  // room and keep the upper turn below the preceding heading.
+  const chapterLink = control.matches('.nr-head-link')
+  const side = chapterLink ? -5 : 1
+  const inset = Math.min(4, Math.max(0, (box.height - 24) / 2))
+  return { left: box.left + side, right: box.right - side, top: box.top + inset + (chapterLink ? 1 : 0), bottom: box.bottom - inset + (chapterLink ? 4 : 0) }
 }
 
 let live: HTMLElement | null = null
@@ -111,10 +112,31 @@ export function nrWaitBegin(input: NrWaitInput): (outcome: 'ready' | 'off') => v
   // A send arrow's wait is a ring around it, not a line under it.
   const ring = !!control?.matches('.nr-ask-button')
   if (ring) line.className = 'nr-wait-u is-ring'
+  const still = root.matches('[data-eink="true"]') || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const trace = control && !ring && !still ? document.createElementNS('http://www.w3.org/2000/svg', 'svg') : null
+  if (trace) {
+    line.classList.add('is-trace')
+    const segment = document.createElementNS(trace.namespaceURI, 'rect')
+    segment.setAttribute('rx', '6')
+    segment.setAttribute('pathLength', '100')
+    trace.append(segment)
+    line.append(trace)
+  }
   const place = () => {
     const box = control ? (control.isConnected ? (ring ? control.getBoundingClientRect() : inkBox(control)) : null) : input.line?.() ?? null
     if (!box || box.right - box.left <= 0) { line.style.display = 'none'; return }
     line.style.display = ''
+    if (trace) {
+      const w = box.right - box.left, h = box.bottom - box.top
+      line.style.left = `${box.left}px`
+      line.style.top = `${box.top}px`
+      line.style.width = `${w}px`
+      line.style.height = `${h}px`
+      const segment = trace.firstElementChild!
+      segment.setAttribute('width', String(Math.max(0, w - 1)))
+      segment.setAttribute('height', String(Math.max(0, h - 1)))
+      return
+    }
     if (ring) {
       line.style.left = `${box.left - 1}px`
       line.style.top = `${box.top - 1}px`
@@ -122,9 +144,10 @@ export function nrWaitBegin(input: NrWaitInput): (outcome: 'ready' | 'off') => v
       line.style.height = `${box.bottom - box.top + 2}px`
       return
     }
-    line.style.left = `${box.left}px`
-    line.style.top = `${Math.round(box.bottom)}px`
-    line.style.width = `${box.right - box.left}px`
+    const under = control?.getBoundingClientRect() ?? box
+    line.style.left = `${under.left}px`
+    line.style.top = `${Math.round(under.bottom)}px`
+    line.style.width = `${under.right - under.left}px`
   }
   place()
   root.appendChild(line)
@@ -134,7 +157,7 @@ export function nrWaitBegin(input: NrWaitInput): (outcome: 'ready' | 'off') => v
   // The selected passage breathes (cards.lazy.css): the words the selection paints.
   document.documentElement.setAttribute('data-nr-wait-passage', '')
   say(input.preparing)
-  // The bar follows its passage as the text scrolls, and a window can change its size: the line stays under its word.
+  // The bar follows its passage as the text scrolls, and a window can change its size: the mark follows its control.
   const timer = window.setInterval(place, 200)
   window.addEventListener('scroll', place, true)
   window.addEventListener('resize', place)

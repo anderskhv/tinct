@@ -4,6 +4,14 @@
    scrollMode.ts, which sets data-nr-scroll on the reader root. */
 .lab[data-nr-scroll="1"] { --nr-sheet-spine: none; }
 
+/* The introduction is a separate sheet above the reading window. Its margin-mode
+   cloth sticks out 6 px to the left and 5 px above the page. A scroll has no cover.
+   Extend the paper itself to the roller’s axis without moving the title or its hit areas. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-scroll="1"] .nr-front-sheet::before { content: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-scroll="1"] .nr-front-sheet:first-child::after {
+  top: calc(17px - var(--nr-sheet-top-gap));
+}
+
 /* The sheet: one sheet of the book's paper per chapter, no leather band along spine and top (the rollers hold it). */
 /* In the band's place the sheet casts a soft shade on the desk along its left edge (owner's pick 18 Dec 2026, "For
    scroll shade I like A … just starting it from the middle of the scroll bar"): it starts where the sheet does, the top
@@ -55,6 +63,11 @@
    is idle, after the opening, because taking it restyles the reader (a long task under the unroll otherwise). The resting finials start at y 56. Hide the layer under the
    controls only while they are present. An invisible clip here used to cut off the moving roller. */
 .lab[data-nr-scroll="1"]:not([data-nr-scroll-open]) > .nr-scroll-layer { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
+/* The introduction is a raised sheet (40). Its paper must pass behind both rollers
+   throughout the handoff and at rest, while the header and its panels stay above it. */
+.lab[data-nr-scroll="1"][data-nr-front="open"] > .nr-scroll-layer {
+  position: fixed; inset: 0; z-index: 41; pointer-events: none;
+}
 @keyframes nr-scroll-away { from { translate: 0 0; } to { translate: 0 -160px; } }
 @supports (animation-timeline: scroll()) and (timeline-scope: --nr-scroll-y) {
   .lab[data-nr-scroll="1"][data-nr-scroll-tl] { timeline-scope: --nr-scroll-y; }
@@ -122,8 +135,8 @@
 :is(.book-scroll-chapter, .continuous-reader-window) > .nr-scroll-next i { color: var(--nr-meta, var(--nr-ink-muted)); }
 :is(.book-scroll-chapter, .continuous-reader-window) > .nr-scroll-next b { font-weight: 400; }
 
-/* The opening: rollers and sheet grow from the book's width, the lower roller unrolls the sheet. */
-.lab[data-nr-scroll-open="1"] .lab-page-wrap[data-nr-surface] { will-change: transform, clip-path; }
+/* Only the rollers grow from the book’s width. Reveal the paper at its final print size. */
+.lab[data-nr-scroll-open="1"] .lab-page-wrap[data-nr-surface] { will-change: clip-path; }
 .lab[data-nr-scroll-arrive="unroll"] .lab-page-wrap[data-nr-surface] { animation: none !important; }
 /* The unroll is Scroll mode's arrival: it replaces the plain settle (fade and 10 px rise) of a book opened at its start. */
 
@@ -159,6 +172,9 @@
   bottom: 30px;
   left: 0;
   width: min(170px, var(--nr-scroll-desk, 0px));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 650ms ease-out;
   padding: 9px 3px;
   background: none;
   border: 0;
@@ -176,3 +192,12 @@
   background: color-mix(in srgb, currentColor 22%, transparent);
 }
 .nr-scroll-progress i { display: block; height: 100%; background: currentColor; }
+.lab[data-new-reader="1"][data-nr-scrolling] .nr-scroll-progress,
+.lab[data-new-reader="1"] .nr-scroll-progress:is(:hover, :focus-visible) {
+  opacity: 1;
+  pointer-events: auto;
+  transition-duration: 120ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab[data-new-reader="1"] .nr-scroll-progress { transition: none; }
+}

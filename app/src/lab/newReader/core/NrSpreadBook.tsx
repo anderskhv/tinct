@@ -27,6 +27,7 @@ import {
   type PlateDockController,
 } from '../realism/plateDock'
 import { NR_DOCK_EASE, NR_DOCK_MS } from './nrBookDock'
+import { NrFrontispiece } from '../opening/NrFrontispiece'
 import type { NrThrough } from '../realism/showThrough'
 
 export interface NrLeaf {
@@ -122,7 +123,8 @@ function readDrawParams(root: HTMLElement, dark: boolean, leatherCoverForBook: P
   return { paper, coverTop: leather.top, coverBottom: leather.bottom, room }
 }
 
-export function NrSpreadBook({ left, right, progress = 0, motion, through }: {
+export function NrSpreadBook({ left, right, progress = 0, motion, through, frontispiece }: {
+  frontispiece?: string
   left: NrLeaf
   right: NrLeaf
   /** The spread's pages as the paginator holds them, for the show-through (realism/showThrough.ts): the two-page spread
@@ -638,6 +640,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion, through }: {
     <div className="nr-block" />
     <div className={`nr-page is-left${left.blank ? ' is-blank' : ''}`} data-testid="nr-page-left">
       <div className="nr-page-shade" />
+      {left.blank && frontispiece && <NrFrontispiece bookId={frontispiece} />}
       {!left.blank && left.runningHead && <div className="nr-running-head" data-testid="nr-running-head-left">{left.runningHead}</div>}
       {!left.blank && left.folio && <div className="nr-folio" data-testid="nr-folio-left">{left.folio}</div>}
     </div>

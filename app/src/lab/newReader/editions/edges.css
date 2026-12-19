@@ -30,7 +30,7 @@
    page − 96, centred in the page; top 70, bottom 60; folio 28 px above the page foot; foot 31 px under. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="tall"][data-nr-layout="spread"] {
   --nr-book-w: min(788px, calc(100vw - 48px));
-  --nr-book-h: calc(100vh - 176px);
+  --nr-book-h: calc(100dvh - 176px);
   --nr-book-y: 97px;
   --nr-pane-left: calc((var(--nr-book-w) - min(532px, calc(var(--nr-book-w) - 96px))) / 2);
   --nr-pane-right: var(--nr-pane-left);
@@ -71,7 +71,7 @@
    Book W − 86 wide, centred; top 92; height H − 184; margins outer 66, inner 42, top 76, bottom 59; foot 38 under. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="flat"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) {
   --nr-book-w: calc(100vw - 86px);
-  --nr-book-h: calc(100vh - 184px);
+  --nr-book-h: calc(100dvh - 184px);
   --nr-book-y: 92px;
   /* Its running heads and folios stand where they stood before the spread's book margins (owner ruling 10 Dec 2026
      applies to the desktop spread only). */
@@ -181,12 +181,8 @@
   text-align: justify;
   overflow-wrap: break-word;
 }
-/* The phone's block holds as many whole lines as fit (measurements.md "Phone upright"). The line height is a product
-   of the text size, which can land a hair over a whole division (62.7 × 10 = 627.0000001 at setting 2.2), so the
-   division is taken with a hundredth of a pixel of room. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {
-  --nr-phone-block: round(down, calc(var(--lab-vvh, 100svh) - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom) + .01px), var(--nr-phone-line));
-}
+/* Use the full phone block from core/styles.css. A heading need not take
+   a whole number of lines. Only the paginator knows how many lines fit. */
 /* 17.4: the two-line initial: three lines less one line of text, at the same text size (measurements.md). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage-header.nr-chapter-head.has-two-line-initial { --nr-dl: 2; }
 
