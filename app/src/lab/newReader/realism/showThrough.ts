@@ -52,18 +52,40 @@ export function reversePages(t: NrThrough): { left: number | 'title' | null; rig
   return { left: has(t.index - 1), right: t.index + 1 < t.pages.length ? has(t.index + 2) : null }
 }
 
-function context(canvas: HTMLCanvasElement, w: number, h: number): CanvasRenderingContext2D | null {
-  if (canvas.width !== w) canvas.width = w
-  if (canvas.height !== h) canvas.height = h
-  const x = canvas.getContext('2d')
+/**
+ * The print is set on a plain scratch canvas and laid on the page's canvas in one softened draw. A canvas filter set
+ * while the words are drawn is applied to every fillText on its own (a page is some 300 of them): 0.5 s of the main
+ * thread per page on a machine without a GPU, a long task after every turn. Blurring the finished print once gives
+ * the same pixels (the words never overlap) in a few milliseconds.
+ */
+let scratch: HTMLCanvasElement | null = null
+function context(w: number, h: number): CanvasRenderingContext2D | null {
+  scratch ??= document.createElement('canvas')
+  if (scratch.width !== w) scratch.width = w
+  if (scratch.height !== h) scratch.height = h
+  const x = scratch.getContext('2d')
   if (!x) return null
   x.setTransform(1, 0, 0, 1, 0, 0)
   x.clearRect(0, 0, w, h)
-  // Mirrored: the print is seen from behind. A little soft where the browser can (Safari has no canvas filter: there
-  // the print is as sharp as one canvas pixel per CSS pixel is).
+  ;(x as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = '0px'
+  // Mirrored: the print is seen from behind.
   x.setTransform(-1, 0, 0, 1, w, 0)
-  try { x.filter = 'blur(0.45px)' } catch { /* no canvas filter */ }
   return x
+}
+
+/** Lays the scratch print on the page's canvas, a little soft where the browser can (Safari has no canvas filter: there
+ * the print is as sharp as one canvas pixel per CSS pixel is). */
+function lay(canvas: HTMLCanvasElement, w: number, h: number): boolean {
+  if (canvas.width !== w) canvas.width = w
+  if (canvas.height !== h) canvas.height = h
+  const x = canvas.getContext('2d')
+  if (!x || !scratch) return false
+  x.setTransform(1, 0, 0, 1, 0, 0)
+  x.clearRect(0, 0, w, h)
+  try { x.filter = 'blur(0.45px)' } catch { /* no canvas filter */ }
+  x.drawImage(scratch, 0, 0)
+  try { x.filter = 'none' } catch { /* no canvas filter */ }
+  return true
 }
 
 /** Clears a page's print. */
@@ -81,7 +103,8 @@ export function clearPrint(canvas: HTMLCanvasElement | null): void {
  */
 export function drawTextPrint(canvas: HTMLCanvasElement, size: { w: number; h: number }, box: { x: number; y: number; w: number; h: number },
   paragraphs: string[][], type: { font: string; lineHeight: number; indent: number; ink: string }, top = 0): boolean {
-  const x = context(canvas, Math.round(size.w), Math.round(size.h))
+  const w = Math.round(size.w), h = Math.round(size.h)
+  const x = context(w, h)
   if (!x || !paragraphs.length) return false
   x.font = type.font
   x.fillStyle = type.ink
@@ -110,6 +133,7 @@ export function drawTextPrint(canvas: HTMLCanvasElement, size: { w: number; h: n
     flush(true)
     if (y > foot) break
   }
+  if (!lay(canvas, w, h)) return false
   canvas.dataset.print = 'text'
   canvas.style.opacity = String(SHOW_THROUGH_ALPHA)
   return true
@@ -144,7 +168,8 @@ export function rememberTitlePage(bookId: string, page: HTMLElement, title: HTML
 export function drawTitlePrint(canvas: HTMLCanvasElement, size: { w: number; h: number }, bookId: string, ink: string): boolean {
   const title = titles.get(bookId)
   if (!title || Math.abs(title.w - size.w) > 2 || Math.abs(title.h - size.h) > 2) return false
-  const x = context(canvas, Math.round(size.w), Math.round(size.h))
+  const w = Math.round(size.w), h = Math.round(size.h)
+  const x = context(w, h)
   if (!x) return false
   x.fillStyle = ink
   x.textBaseline = 'middle'
@@ -153,6 +178,7 @@ export function drawTitlePrint(canvas: HTMLCanvasElement, size: { w: number; h: 
     ;(x as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = line.spacing
     x.fillText(line.text, line.x, line.y)
   }
+  if (!lay(canvas, w, h)) return false
   canvas.dataset.print = 'title'
   canvas.style.opacity = String(SHOW_THROUGH_ALPHA)
   return true
