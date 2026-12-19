@@ -151,8 +151,25 @@ for (const { width, height, fontSize, label } of [
   const { page } = session
   const panel = '[data-testid="nr-panel"][data-panel="ai-settings"]'
   const openFromProfile = async () => {
+    const t = await page.getByTestId('nr-header-t').boundingBox().catch(() => null)
     await page.getByTestId('nr-header-t').tap()
-    await page.waitForSelector('[data-testid="nr-menu-row"]')
+    await page.waitForSelector('[data-testid="nr-menu-row"]').catch(async error => {
+      // On a timeout the picture and the state of the bar, the menu and any sheet go with the CI artifacts
+      // (artifacts/new-reader/phone-round2), so the run shows why the menu did not open.
+      const dump = path.join('artifacts', 'new-reader', 'phone-round2')
+      fs.mkdirSync(dump, { recursive: true })
+      await page.screenshot({ path: path.join(dump, 'menu-timeout.png') }).catch(() => {})
+      const state = await page.evaluate(box => {
+        const header = document.querySelector('[data-testid="nr-header"]')
+        const at = box ? document.elementsFromPoint(box.x + box.width / 2, box.y + box.height / 2).slice(0, 6).map(el => `${el.tagName}.${String(el.className).split(' ')[0]} ${el.getAttribute('data-testid') ?? ''}`) : null
+        return { t: box, under: at, quiet: header?.getAttribute('data-quiet'), menu: !!document.querySelector('[data-testid="nr-menu"]'), menuRows: document.querySelectorAll('[data-testid="nr-menu-row"]').length,
+          panels: [...document.querySelectorAll('[data-testid="nr-panel"]')].map(el => el.getAttribute('data-panel')), scrims: document.querySelectorAll('[data-testid="nr-scrim"]').length,
+          sheets: [...document.querySelectorAll('.is-sheet, [role="dialog"]')].map(el => `${el.tagName}.${String(el.className).split(' ')[0]} ${el.getAttribute('data-testid') ?? ''}`), active: document.activeElement?.getAttribute('data-testid') ?? document.activeElement?.tagName,
+          html: [...document.documentElement.attributes].map(a => `${a.name}=${a.value}`).join(' ') }
+      }, t).catch(e => ({ error: String(e) }))
+      fs.writeFileSync(path.join(dump, 'menu-timeout.json'), JSON.stringify(state, null, 1))
+      throw error
+    })
     await page.locator('[data-row="profile"]').tap()
     await page.getByText('AI settings', { exact: true }).first().tap({ timeout: 15000 })
     await page.waitForSelector(panel, { timeout: 8000 }).catch(() => {})
@@ -176,6 +193,10 @@ for (const { width, height, fontSize, label } of [
   await openFromProfile()
   const grab = await page.locator(`${panel} .nr-sheet-grab`).boundingBox()
   await swipe(session, grab.x + grab.width / 2, grab.y + 6, grab.y + 240)
+  // The sheet slides away after the swipe; the next open waits for it to be gone, as the one after its x does (on CI the
+  // t was tapped while the sheet and its scrim were still closing, and the menu never opened).
+  await closed(page, panel, 'a swipe down').catch(() => {})
+  await until('the scrim to go after the swipe', () => gone(page, '[data-testid="nr-scrim"]')).catch(() => {})
   ok('a swipe down on its grab closes it', await gone(page, panel))
 
   await openFromProfile()

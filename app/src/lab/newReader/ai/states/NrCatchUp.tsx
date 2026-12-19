@@ -60,9 +60,15 @@ export interface NrCatchUpProps {
   onShown?: (text: string) => void
   /** Hears how many chapters come before the place (0: only "you are here"), once, when the card opens. */
   onEntries?: (count: number) => void
+  /** What an earlier drawing of this timeline already held (the card held back while it filled, NrCatchUpCard). */
+  seed?: Record<string, NrCatchUpEntryState>
+  onStates?: (states: Record<string, NrCatchUpEntryState>) => void
+  /** Hears whether an entry it asked for is still on its way. */
+  onFilling?: (filling: boolean) => void
 }
 
-interface EntryState { state: CatchUpLoadState; summary?: string; allowanceUsed?: true; resting?: true; status?: number }
+export interface NrCatchUpEntryState { state: CatchUpLoadState; summary?: string; allowanceUsed?: true; resting?: true; status?: number }
+type EntryState = NrCatchUpEntryState
 
 export function NrCatchUp(props: NrCatchUpProps) {
   const { bookId, editionKey, bookTitle, chapters, sections, chapterNumber, paragraphIndex, completed, paragraphs, form, readToken, placement } = props
@@ -84,7 +90,9 @@ export function NrCatchUp(props: NrCatchUpProps) {
     const initial: Record<string, EntryState> = {}
     for (const entry of entries) {
       const summary = rememberedCatchUp(entry)
+      const held = props.seed?.[entry.key]
       if (summary) initial[entry.key] = { state: 'ok', summary }
+      else if (held && (held.state === 'ok' || held.state === 'error' || held.state === 'empty')) initial[entry.key] = held
     }
     return initial
   })
@@ -125,7 +133,9 @@ export function NrCatchUp(props: NrCatchUpProps) {
         token = await tokenRef.current
       }
       let result = await fetchCatchUpEntry(entry, { token })
-      if (!result.ok && result.status === 502 && mounted.current) {
+      // One more try, unseen, after a timeout or a server failure (it was after a 502 only; owner, 18 Dec 2026): never
+      // after a refusal, a limit, an allowance at zero or an entry with nothing to say.
+      if (!result.ok && !result.empty && !result.beyond && !result.allowanceUsed && !result.resting && (result.status === 0 || result.status >= 500) && mounted.current) {
         await new Promise(resolve => setTimeout(resolve, CATCH_UP_RETRY_MS))
         if (mounted.current) result = await fetchCatchUpEntry(entry, { token })
       }
@@ -175,6 +185,11 @@ export function NrCatchUp(props: NrCatchUpProps) {
     if (state === 'ok' || state === 'error') { shownInOrder.add(entry.key); continue }
     if (state === 'loading' || wanted.has(entry.key)) waiting = entry.key
   }
+  const fillingRef = useRef({ onFilling: props.onFilling, onStates: props.onStates })
+  fillingRef.current = { onFilling: props.onFilling, onStates: props.onStates }
+  const filling = waiting !== null
+  useLayoutEffect(() => { fillingRef.current.onFilling?.(filling) }, [filling])
+  useEffect(() => { fillingRef.current.onStates?.(states) }, [states])
   const folds = placement !== 'margin'
   return <div ref={bodyRef} className={`nr-catch-up is-${placement}`} data-testid="nr-catch-up">
     <ol className="nr-catch-up-line">

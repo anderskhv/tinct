@@ -261,11 +261,6 @@
    }
   },
   {
-   "name": "theme Light",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"light\"] [data-testid=\"nr-option-name\"]",
-   "text": "Light"
-  },
-  {
    "name": "theme White",
    "selector": "[data-testid=\"nr-option\"][data-option=\"white\"] [data-testid=\"nr-option-name\"]",
    "text": "White"

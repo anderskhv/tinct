@@ -466,12 +466,23 @@ const newOpeningWarm=new Set();let newOpeningPage=false;
 // (scripts/stamp-library-bridge-preloads.cjs). The reader's head writes it in only when an opening is handed over, a round
 // trip after its own head script; fetched with the page, it is already in the browser's cache at the tap (10 Dec 2026).
 const NEW_OPENING_SCRIPT=/*__READER_OPENING_SCRIPT__*/'';
+// The opening's cover at full size (COVER_OPEN_PX), decoded, by book: warmed at the first hover or press of a card.
+const openArt=new Map();
+/** The cover the flight draws: the full-size copy, waited for at most 300 ms when the card was never hovered (owner
+ *  feedback 18 Dec 2026: "the cover image is first low res, then transforms into higher res": the flight drew the
+ *  shelf's 480 px texture at the landed book's size and the reader's page then drew the 960 px copy over it). */
+async function openingArt(book){
+ if(book.paper)return null;
+ if(!openArt.has(book.id)){try{const im=new Image();im.decoding='async';im.src=coverSource(book,COVER_OPEN_PX).src;await Promise.race([im.decode().then(()=>{openArt.set(book.id,im);}),new Promise(done=>setTimeout(done,300))]);}catch{}}
+ return openArt.get(book.id)||null;
+}
 function warmNewOpening(id){
  if(!id||newOpeningWarm.has(id)||!newReaderOn())return;newOpeningWarm.add(id);
  // No author-images.json: the new reader's front matter shows no portrait for now (SHOW_AUTHOR_BLOCK, owner ruling 10 Dec 2026).
  for(const url of [`/lab/library_2/intro-data/${encodeURIComponent(id)}.json?v=20261112onesentence`,`/lab/library_2/primer-data/${encodeURIComponent(id)}.en.json`])fetch(url).catch(()=>{});
  // The cover the opening draws (the same 2× file), decoded now so the reader's first frame has it.
- try{const book=bookById(id);if(book&&!book.paper){const im=new Image();im.decoding='async';im.src=coverSource(book,COVER_OPEN_PX).src;im.decode().catch(()=>{});}}catch{}
+ // Kept once decoded: the flight drawn here is drawn from it (leatherFlight), never from the shelf's smaller texture.
+ try{const book=bookById(id);if(book&&!book.paper&&!openArt.has(id)){const im=new Image();im.decoding='async';im.src=coverSource(book,COVER_OPEN_PX).src;im.decode().then(()=>{openArt.set(id,im);}).catch(()=>{});}}catch{}
  // The second opening: the reader's files are fetched at the first hover, not only when the library is idle.
  if(openingTwo())warmReader();
  if(newOpeningPage)return;newOpeningPage=true;
@@ -496,7 +507,10 @@ function warmReader(){
  const take=url=>stop.signal.aborted?null:fetch(url,{priority:'low',...(coverSet.has(url)?{signal:stop.signal}:{})}).then(res=>res.ok?res.arrayBuffer():null).catch(()=>null);
  fetch('/lab/reader-warm.json',{signal:stop.signal}).then(res=>res.ok?res.json():null).then(async list=>{
   // The reader's code and styles first, the covers in view after them: a tap waits for the code, not for the covers.
-  const urls=[...new Set([...(list?.files||[]),...(newReaderOn()?list?.newReader||[]:[]),...covers.slice(0,12)])];
+  // Behind ?opening=2, `opening` too (vite.config.ts reader-warm): the default reading face and the phone opening's
+  // leather, which a first opening otherwise fetches under the motion (Anders, 18 Dec 2026); and on a desktop
+  // `openingDesk`, the pictures of the reader's leather book.
+  const urls=[...new Set([...(list?.files||[]),...(newReaderOn()?list?.newReader||[]:[]),...(openingTwo()?[...(list?.opening||[]),...(leatherShelf()?list?.openingDesk||[]:[])]:[]),...covers.slice(0,12)])];
   for(let i=0;i<urls.length&&!stop.signal.aborted;i+=4)await Promise.all(urls.slice(i,i+4).map(take));
  }).catch(()=>{});
 }
@@ -554,8 +568,8 @@ async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false,scroll=
   }
  }
  if(scroll)throw new Error('no scroll flight');
- const L=await leatherBook(),grain=await L.leatherGrain();L.flightStyles();
- const art=textures.get(book.id)||canvas,colours=L.leatherOf(book.id),A=source,B=L.closedBookRect(L.readerBookGeom(innerWidth,innerHeight));
+ const [L,full]=await Promise.all([leatherBook(),openingArt(book)]),grain=await L.leatherGrain();L.flightStyles();
+ const art=full||textures.get(book.id)||canvas,colours=L.leatherOf(book.id),A=source,B=L.closedBookRect(L.readerBookGeom(innerWidth,innerHeight));
  const room=NEW_OPENING_ROOM[theme]||NEW_OPENING_ROOM.light;
  const shelf=[$('header'),$('library')].filter(Boolean);
  const layer=el('div','nr-opening');layer.setAttribute('aria-hidden','true');layer.style.cssText='position:fixed;inset:0;z-index:2147483000;pointer-events:none;';

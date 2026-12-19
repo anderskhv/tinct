@@ -95,13 +95,13 @@
    }
   },
   {
-   "name": "card [S4 merged, 10 Dec 2026] [owner ruling 10 Dec 2026: notes closer to the text] [owner ruling 14 Dec 2026] [Anders 17 Dec 2026, feedback D4: the follow-up field is 36px high]",
+   "name": "card [S4 merged, 10 Dec 2026] [owner ruling 10 Dec 2026: notes closer to the text] [owner ruling 14 Dec 2026] [Anders 17 Dec 2026, feedback D4: the follow-up field is 36px high] [fb18-margin: the margin card's trimmed type and field]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]",
    "box": {
     "x": 1066,
     "y": 455.6,
     "width": 350,
-    "height": 253.8
+    "height": 243.8
    }
   },
   {
@@ -121,9 +121,9 @@
    "text": "⁂ Quiz me"
   },
   {
-   "name": "close",
+   "name": "close, a – that puts it away [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA (fb18-margin)]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"quiz\"] [data-testid=\"nr-card-close\"]",
-   "text": "×"
+   "text": "–"
   },
   {
    "name": "never multiple choice (rule 8.5)",

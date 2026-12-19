@@ -595,16 +595,12 @@
    once the reader is ready, the band is the book's leather and the sheet the grained paper. Dark and e-ink unchanged. */
 @media (hover: hover) and (pointer: fine) {
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="compare"])[data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-front-sheet::before {
-    background: var(--nr-leather) 0 0 / 280px 280px, linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
+    background: var(--nr-leather, none) 0 0 / 280px 280px, linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
     background-blend-mode: overlay, normal;
   }
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="compare"])[data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-front-sheet::after {
-    background: var(--nr-sheet-spine), var(--nr-paper-grain) 0 0 / 512px 512px, var(--nr-paper-lift);
+    background: var(--nr-sheet-spine), var(--nr-paper-grain, none) 0 0 / 512px 512px, var(--nr-paper-lift);
     background-blend-mode: normal, multiply;
-  }
-  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="compare"])[data-nr-settled="true"][data-theme="white"]:not([data-eink="true"]) .nr-front-sheet::after {
-    background: var(--nr-sheet-spine), linear-gradient(rgba(255,255,255,.8), rgba(255,255,255,.8)), var(--nr-paper-grain) 0 0 / 512px 512px, var(--nr-paper);
-    background-blend-mode: normal, normal, multiply;
   }
 }
 /* The title page fills the sheet the window shows (where the cover lay), its block a little above the middle. */
@@ -641,8 +637,10 @@
    difficulty line and the account band: on the book's page moved down 72 px, the title block keeping its place. The
    account line (and any quiet line that takes its slot) moves to the page's foot, on a band a shade darker than the paper,
    full width, 92 px tall on the book's page (72 px on the phone and in Scroll); same copy, size and link colour as today. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole { margin: 22px auto 0; text-align: center; font: italic 400 16px var(--nr-font-book); letter-spacing: normal; color: #6a6252; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole .nr-ast { font-style: normal; font-size: 28px; line-height: 1; margin: 0 0 12px; position: relative; top: -6px; color: #6a6252; }
+/* Owner feedback 18 Dec 2026 ("the font size of the stars, primers, etc. on first page shud be smaller … Lets go 21 px"):
+   the ⁂ 21 px (was 28) and the links 14.5 px (was 16), on the book's title page and the scroll's. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole { margin: 22px auto 0; text-align: center; font: italic 400 14.5px var(--nr-font-book); letter-spacing: normal; color: #6a6252; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole .nr-ast { font-style: normal; font-size: 21px; line-height: 1; margin: 0 0 12px; position: relative; top: -6px; color: #6a6252; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole b { font-weight: 400; font-style: normal; margin: 0 1.05em; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole .nr-tp-link { appearance: none; background: none; border: 0; padding: 0; margin: 0; min-height: 0; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; text-decoration: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole .nr-tp-link:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; border-radius: 3px; }
@@ -658,11 +656,13 @@
 [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-tp-band { background: rgba(255,255,255,.075); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-band .nr-notice.nr-notice { font: inherit; color: var(--nr-meta); white-space: normal; animation: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-band .nr-notice .nr-notice-action { letter-spacing: 0; color: var(--nr-accent); white-space: normal; }
-/* Book: the band at the foot of the page, edge to edge. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing .nr-tp-band { position: absolute; left: 0; right: 0; bottom: 0; height: 92px; padding: 0 var(--nr-margin-outer); }
+/* Book: the band near the foot of the title page, on that page only and half as tall (owner's pick 18 Dec 2026: "lets
+   have it only hit 'this page' and be thinner"; it ran 92 px tall from the gutter to the cover's edge, over the page
+   block's fore-edge): it keeps clear of the gutter, the fore-edge and the page's foot. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing .nr-tp-band { position: absolute; left: 30px; right: 44px; bottom: 32px; height: 46px; padding: 0 16px; }
 /* Scroll: the band runs across the sheet under the title block, the whole-book line with equal gaps above and below it. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-sheet .nr-tp-whole { margin-top: 39px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-sheet .nr-tp-band { height: 72px; margin: 39px calc(-1 * var(--nr-sheet-side)) 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-sheet .nr-tp-band { height: 40px; margin: 39px calc(-1 * var(--nr-sheet-side)) 0; }
 /* The phone: the whole-book line halfway between the difficulty line and the band, "swipe to turn" just under it; the
    band 72 px tall just above the folio, edge to edge (delight.js `.pho .sheet .pwhole / .pswipe / .pband`). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-welcome-body { justify-content: flex-start; padding-bottom: 0; }

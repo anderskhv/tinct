@@ -103,7 +103,9 @@
 }
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-row { left: 0; right: 0; top: 4px; height: 44px; padding: 0 14px; gap: 10px; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-ribbon:is(.is-margin, .is-sideways) { background: var(--nr-cloth-flat); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-play { color: var(--nr-paper); }
+/* Not while it loads: the ring is drawn in the ribbon's ink on the empty disc. In the paper's colour it was paper on
+   paper, an empty circle (Anders, 18 Dec 2026, iPhone: "you can't see the load icon for audio loading"). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-play:not(.is-loading) { color: var(--nr-paper); }
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-mid { gap: 4px; }
 
 [data-new-reader="1"] .nr-ribbon-skip,
@@ -419,6 +421,13 @@
 [data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel[data-panel="audio-settings"]:not(.is-phone-sheet)) .nr-header.is-desktop .nr-header-t { color: var(--nr-chrome-open); }
 /* The phone ■ stands where the ▶'s triangle stood (F231, F249: its centre 3 px right of the glyph box's centre). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-play[data-state="stop"] svg { transform: translateX(3px); }
+/* The bar's ▶ while it waits (aria-busy: the narration's voices are still being asked for, or the voice is starting with
+   no ribbon up): the ribbon's turning ring round the glyph, so a wait never looks like a control that does nothing. */
+[data-new-reader="1"] .nr-header-play[aria-busy] { position: relative; }
+[data-new-reader="1"] .nr-header-play[aria-busy] svg { opacity: .35; }
+[data-new-reader="1"] .nr-header-play[aria-busy]::before { content: ""; position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; margin: -12px; box-sizing: border-box; border: 1.5px solid; border-right-color: transparent; border-radius: 50%; animation: nr-ribbon-spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .nr-header-play[aria-busy]::before { animation: none; } }
+[data-new-reader="1"][data-eink="true"] .nr-header-play[aria-busy]::before { animation: none; }
 /* The end of the book in the margin reader (F237): the last sheet runs on as blank paper under its end line to y 682,
    then the desk shows, so the reader can scroll the end up into the window (measured on F237; no rule gives it). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:has(.nr-end[data-book-end="true"]) {

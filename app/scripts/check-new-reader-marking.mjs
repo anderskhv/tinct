@@ -213,7 +213,9 @@ for (const layout of LAYOUTS) {
 // A new note from the spread's outer margin (owner request, 10 Dec 2026; NrSpreadMarginNote): a click beside a line opens
 // S3's note card on that line, saved as the pencil saves it; the inner gutter, the folio, the running head and the
 // page-turn buttons do not; a line with a number opens that number's note; nothing writes the reading place; a reload
-// keeps the note. The margin reader is unchanged (no hint).
+// keeps the note. The margin reader is unchanged (no hint). Since 18 Dec 2026 no pencil is drawn beside the hovered line
+// (owner: "when you click in the margin in the 2-page spread, you see this small little pencil. Can we just remove
+// that?" ... "I meant remove only the icon. The click should still work.").
 {
   const context = await readerContext(browser, origin, { init: { handoff: handoffAt('moby-dick', 2, 8) } })
   const page = await context.newPage()
@@ -251,8 +253,10 @@ for (const layout of LAYOUTS) {
   const x = (geo.text.right + geo.pages.right.right) / 2
   const before = await placeOf()
   await page.mouse.move(x, geo.y + 2, { steps: 4 })
-  const shown = await until('spread margin: the pencil to show beside the hovered line', hint, Boolean)
-  ok('spread margin: hovering the outer margin beside a line shows the pencil level with it', !!shown && shown.side === 'right' && Math.abs(shown.mid - geo.y) <= 4 && shown.left > geo.text.right && shown.left < geo.pages.right.right, { shown, y: geo.y })
+  // No pencil is drawn beside the line (owner, Anders, 18 Dec 2026: "I meant remove only the icon. The click should still
+  // work."); the pointer is a hand there, and the click starts the note as before.
+  await page.waitForTimeout(400)
+  ok('spread margin: hovering the outer margin beside a line shows no pencil; the pointer is a hand', !(await hint()) && await page.locator('[data-testid="nr-margin-new-hint"]').count() === 0 && await page.evaluate(() => document.documentElement.getAttribute('data-nr-margin-note') === 'line'))
   // Not a note: the inner gutter, the running head, the folio, the room by the page and the page-turn button.
   const misses = []
   const tryAt = async (name, px, py) => {
@@ -318,12 +322,12 @@ for (const layout of LAYOUTS) {
     const lx = (geo.pages.left.left + other.left) / 2
     await pause(page, 400)
     await page.mouse.move(lx, other.y, { steps: 2 })
-    const leftHint = await until('spread margin: the pencil to show beside the left page\'s line', hint, Boolean)
+    await pause(page, 300)
     await pause(page, 150)
     await page.mouse.click(lx, other.y)
     const opened = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
     await page.keyboard.press('Escape'); await noteCardGone(page)
-    ok('spread margin: the left page\'s outer margin works too, and a note closed empty leaves nothing', leftHint?.side === 'left' && opened && (await stored(page)).length === 1, { leftHint, opened, marks: (await stored(page)).length })
+    ok('spread margin: the left page\'s outer margin works too, and a note closed empty leaves nothing', opened && (await stored(page)).length === 1, { opened, marks: (await stored(page)).length })
   }
   const writes = await page.evaluate(() => window.__qaPlaceWrites)
   ok('spread margin: no reading place is written and the place is unchanged', writes === 0 && await placeOf() === before, { writes, before, after: await placeOf() })

@@ -116,6 +116,59 @@
    "count": 0
   },
   {
+   "name": "no card while the answer is on its way [Anders 18 Dec 2026: wait, then rise]",
+   "selector": "[data-testid=\"nr-card\"]",
+   "count": 0
+  },
+  {
+   "name": "no loading bar: that is the margin reader's [Anders 18 Dec 2026: wait, then rise]",
+   "selector": "[data-testid=\"nr-card-load\"]",
+   "count": 0
+  },
+  {
+   "name": "no wait dots",
+   "selector": "[data-testid=\"nr-wait-dots\"]",
+   "count": 0
+  },
+  {
+   "name": "no status line: nothing is written before the answer is whole",
+   "selector": "[data-testid=\"nr-wait-line\"]",
+   "count": 0
+  },
+  {
+   "name": "the selection's bar stays while the answer is on its way [Anders 18 Dec 2026: wait, then rise]",
+   "selector": "[data-testid=\"nr-selection-bar\"]",
+   "attrs": {
+    "data-bar-state": "menu",
+    "data-compare": "anchored",
+    "data-anchor": "selection"
+   },
+   "anchored": {
+    "dy": -54
+   }
+  },
+  {
+   "name": "the wait shows on what was pressed: Explain is busy [Anders 18 Dec 2026: wait, then rise]",
+   "selector": "[data-testid=\"nr-selection-explain\"]",
+   "attrs": {
+    "aria-busy": "true"
+   }
+  },
+  {
+   "name": "the 1px ink line that draws under the pressed control [Anders 18 Dec 2026: wait, then rise]",
+   "selector": "[data-testid=\"nr-wait-u\"]",
+   "count": 1
+  },
+  {
+   "name": "a polite live region says the answer is being prepared [Anders 18 Dec 2026: wait, then rise]",
+   "selector": "[data-testid=\"nr-wait-live\"]",
+   "attrs": {
+    "role": "status",
+    "aria-live": "polite"
+   },
+   "domText": "Preparing the answer"
+  },
+  {
    "name": "left folio [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
    "selector": "[data-testid=\"nr-folio-left\"]",
    "text": "2",
@@ -170,22 +223,6 @@
    }
   },
   {
-   "name": "explain card [book margins, 10 Dec 2026] [Anders 17 Dec 2026, feedback D4: a waiting card is a slim loading bar, then the whole card]",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"]",
-   "attrs": {
-    "data-compare": "anchored"
-   },
-   "anchored": {
-    "dy": -49
-   },
-   "box": {
-    "x": 278,
-    "y": 616.25,
-    "width": 400,
-    "height": 37
-   }
-  },
-  {
    "name": "dot between book title and chapter",
    "selector": "[data-testid=\"nr-header-sep\"]",
    "text": "·"
@@ -204,69 +241,17 @@
    }
   },
   {
-   "name": "the card's paper",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"]",
-   "style": {
-    "background-color": "token:nr-card",
-    "border-top-left-radius": "token:nr-r-card",
-    "box-shadow": "token:nr-sh-card"
-   }
-  },
-  {
-   "name": "the loading bar, the one thing in a waiting card [Anders 17 Dec 2026, feedback D4: a waiting card is a slim loading bar, then the whole card]",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-load\"]",
-   "count": 1
-  },
-  {
-   "name": "the loading bar says \"Loading\" to a screen reader (readerCopy card.loading)",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-load\"]",
-   "attrs": {
-    "role": "status",
-    "aria-label": "Loading"
-   }
-  },
-  {
-   "name": "no label on a waiting card [Anders 17 Dec 2026, feedback D4: a waiting card is a slim loading bar, then the whole card]",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-label\"]",
-   "count": 0
-  },
-  {
-   "name": "no close (×) on a waiting card [Anders 17 Dec 2026, feedback D4: a waiting card is a slim loading bar, then the whole card]",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-close\"]",
-   "count": 0
-  },
-  {
-   "name": "no wait dots [Anders 17 Dec 2026, feedback D4: a waiting card is a slim loading bar, then the whole card]",
-   "selector": "[data-testid=\"nr-wait-dots\"]",
-   "count": 0
-  },
-  {
-   "name": "no status line: nothing is written before the answer is whole [Anders 17 Dec 2026, feedback D4: a waiting card is a slim loading bar, then the whole card]",
-   "selector": "[data-testid=\"nr-wait-line\"]",
-   "count": 0
-  },
-  {
-   "name": "no words of an answer yet [Anders 17 Dec 2026, feedback D4: a waiting card is a slim loading bar, then the whole card]",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-answer\"]",
-   "count": 0
-  },
-  {
-   "name": "no ask field until the answer is in [Anders 17 Dec 2026, feedback D4: a waiting card is a slim loading bar, then the whole card]",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-input\"]",
-   "count": 0
-  },
-  {
-   "name": "folio left fades to .78 while a card is open (rule 5.6, M-15)",
+   "name": "folio left at full strength: no card is open while the answer is on its way [Anders 18 Dec 2026: wait, then rise]",
    "selector": "[data-testid=\"nr-folio-left\"]",
    "style": {
-    "opacity": "0.78"
+    "opacity": "1"
    }
   },
   {
-   "name": "folio right fades to .78 while a card is open (rule 5.6, M-15)",
+   "name": "folio right at full strength: no card is open while the answer is on its way [Anders 18 Dec 2026: wait, then rise]",
    "selector": "[data-testid=\"nr-folio-right\"]",
    "style": {
-    "opacity": "0.78"
+    "opacity": "1"
    }
   },
   {
@@ -368,42 +353,6 @@
   }
  ],
  "accept": [
-  {
-   "rect": [
-    64,
-    133,
-    656,
-    17
-   ],
-   "reason": "rule 5.6, M-15: page furniture fades to .78 while a card is open; the picture draws it at full strength"
-  },
-  {
-   "rect": [
-    720,
-    133,
-    656,
-    17
-   ],
-   "reason": "rule 5.6, M-15: page furniture fades to .78 while a card is open; the picture draws it at full strength"
-  },
-  {
-   "rect": [
-    64,
-    772,
-    656,
-    17
-   ],
-   "reason": "rule 5.6, M-15: page furniture fades to .78 while a card is open; the picture draws it at full strength"
-  },
-  {
-   "rect": [
-    720,
-    772,
-    656,
-    17
-   ],
-   "reason": "rule 5.6, M-15: page furniture fades to .78 while a card is open; the picture draws it at full strength"
-  },
   {
    "rect": [
     98,

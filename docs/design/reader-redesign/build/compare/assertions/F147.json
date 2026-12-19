@@ -472,7 +472,7 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 1160.2,
+    "x": 1272.3,
     "y": 290.3
    }
   },
@@ -488,35 +488,7 @@
    "selector": "[data-testid=\"nr-option\"][data-option=\"book\"] [data-testid=\"nr-option-name\"]",
    "text": "Paper",
    "box": {
-    "x": 1153.1,
-    "y": 323.8
-   }
-  },
-  {
-   "name": "theme \"Light\": its \"Aa\" face [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"light\"] [data-testid=\"nr-option-face\"]",
-   "text": "Aa",
-   "style": {
-    "font-family~": "EB Garamond"
-   },
-   "box": {
-    "x": 1234.9,
-    "y": 290.3
-   }
-  },
-  {
-   "name": "theme \"Light\"",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"light\"]",
-   "attrs": {
-    "aria-checked": "false"
-   }
-  },
-  {
-   "name": "theme \"Light\": name [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"light\"] [data-testid=\"nr-option-name\"]",
-   "text": "Light",
-   "box": {
-    "x": 1230.3,
+    "x": 1265.2,
     "y": 323.8
    }
   },
@@ -528,7 +500,7 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 1309.7,
+    "x": 1172.6,
     "y": 290.3
    }
   },
@@ -544,7 +516,7 @@
    "selector": "[data-testid=\"nr-option\"][data-option=\"white\"] [data-testid=\"nr-option-name\"]",
    "text": "White",
    "box": {
-    "x": 1302.9,
+    "x": 1165.9,
     "y": 323.8
    }
   },
@@ -556,7 +528,7 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 1384.4,
+    "x": 1372.0,
     "y": 290.3
    }
   },
@@ -572,7 +544,7 @@
    "selector": "[data-testid=\"nr-option\"][data-option=\"dark\"] [data-testid=\"nr-option-name\"]",
    "text": "Dark",
    "box": {
-    "x": 1380.4,
+    "x": 1367.9,
     "y": 323.8
    }
   },

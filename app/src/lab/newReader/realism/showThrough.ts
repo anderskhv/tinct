@@ -1,0 +1,295 @@
+/**
+ * Show-through on the desktop two-page spread (owner feedback 18 Dec 2026: "how cool is it that on a white or mostly
+ * white page you can see the letters slightly behind it"; his pick: "I like whisper", the faintest, 4.5 %; "no show
+ * through on phone or scroll read - only two page").
+ *
+ * Each page of the spread carries a small canvas under its text (`.nr-ghost`, NrSpreadBook) with the print of the page
+ * on the other side of its leaf: for the left-hand page the right-hand page of the spread before, for the right-hand
+ * page the left-hand page of the spread after. The print is drawn once when the spread has settled, mirrored, at one
+ * canvas pixel per CSS pixel and a little soft, in the theme's ink, and shown at 4.5 %. Nothing is live: a turn clears
+ * the canvases (the turning leaf's copies of a page never have a print), and they are drawn again in idle time after it.
+ *
+ * Where the print comes from:
+ *   - a text page: the reverse page's own words (the paginator's page: its paragraphs' word ranges), set again in the
+ *     page's type and measure, justified. The line breaks are this drawing's, not the real page's: no layout of a page
+ *     that is not on screen is made or kept;
+ *   - the blank page facing chapter 1: the title page, which is the other side of that leaf, as it stood when the reader
+ *     saw it (its words where they stood, remembered per book for the session).
+ * Where there is none: White and Paper only (not Dark, not e-ink), the spread only (not Compare, the margin reader,
+ * Scroll or the phone), and a page whose reverse is not known (the other side of a chapter's first or last leaf when
+ * that is another chapter) stays plain.
+ */
+import { chapterPageSegments, segmentWordTexts, tokenizeHearingWords, type ChapterHearingPage } from '../../labHearing'
+
+/** What the paginator shows on this spread: its pages, the page on the left (or, with `right`, alone on the right). */
+export interface NrThrough {
+  pages: ChapterHearingPage[]
+  index: number
+  paragraphs: string[]
+  /** `pages[index]` stands on the right-hand page (a chapter opening on the right). */
+  right: boolean
+  /** The left-hand page is the blank one facing chapter 1: the back of the title page. */
+  first: boolean
+}
+
+/** The whisper: how strong the print shows (the review's option A). */
+export const SHOW_THROUGH_ALPHA = 0.045
+
+type Line = { text: string; x: number; y: number; font: string; spacing: string }
+const titles = new Map<string, { w: number; h: number; lines: Line[] }>()
+
+/** The paragraphs of one page, each its words. */
+export function pageWords(page: ChapterHearingPage | undefined, paragraphs: string[]): string[][] {
+  if (!page) return []
+  return chapterPageSegments(page).map(segment => segmentWordTexts(tokenizeHearingWords(paragraphs[segment.paragraphIndex] ?? ''), segment).map(word => word.text).filter(Boolean))
+    .filter(words => words.length > 0)
+}
+
+/** Which page lies behind each page of the spread (an index into `pages`, 'title', or null: not known, or blank). */
+export function reversePages(t: NrThrough): { left: number | 'title' | null; right: number | null } {
+  const has = (i: number) => (i >= 0 && i < t.pages.length ? i : null)
+  if (t.right) return { left: t.first ? 'title' : null, right: has(t.index + 1) }
+  return { left: has(t.index - 1), right: t.index + 1 < t.pages.length ? has(t.index + 2) : null }
+}
+
+/**
+ * The print is set on a plain scratch canvas and laid on the page's canvas in one softened draw. A canvas filter set
+ * while the words are drawn is applied to every fillText on its own (a page is some 300 of them): 0.5 s of the main
+ * thread per page on a machine without a GPU, a long task after every turn. Blurring the finished print once gives
+ * the same pixels (the words never overlap) in a few milliseconds.
+ */
+let scratch: HTMLCanvasElement | null = null
+function context(w: number, h: number): CanvasRenderingContext2D | null {
+  scratch ??= document.createElement('canvas')
+  if (scratch.width !== w) scratch.width = w
+  if (scratch.height !== h) scratch.height = h
+  const x = scratch.getContext('2d')
+  if (!x) return null
+  x.setTransform(1, 0, 0, 1, 0, 0)
+  x.clearRect(0, 0, w, h)
+  ;(x as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = '0px'
+  // Mirrored: the print is seen from behind.
+  x.setTransform(-1, 0, 0, 1, w, 0)
+  return x
+}
+
+/** Lays the scratch print on the page's canvas, a little soft where the browser can (Safari has no canvas filter: there
+ * the print is as sharp as one canvas pixel per CSS pixel is). */
+function lay(canvas: HTMLCanvasElement, w: number, h: number): boolean {
+  if (canvas.width !== w) canvas.width = w
+  if (canvas.height !== h) canvas.height = h
+  const x = canvas.getContext('2d')
+  if (!x || !scratch) return false
+  x.setTransform(1, 0, 0, 1, 0, 0)
+  x.clearRect(0, 0, w, h)
+  try { x.filter = 'blur(0.45px)' } catch { /* no canvas filter */ }
+  x.drawImage(scratch, 0, 0)
+  try { x.filter = 'none' } catch { /* no canvas filter */ }
+  return true
+}
+
+/** Clears a page's print. */
+export function clearPrint(canvas: HTMLCanvasElement | null): void {
+  if (!canvas || !canvas.width) return
+  canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height)
+  canvas.width = 0
+  canvas.style.opacity = '0'
+  delete canvas.dataset.print
+}
+
+/**
+ * Sets `paragraphs` again in `box` (CSS px in the page, as the reverse page holds it) and draws them mirrored. `type`:
+ * the page's own type. `top`: how far down the block the text begins (a chapter's first page begins under its head).
+ */
+export function drawTextPrint(canvas: HTMLCanvasElement, size: { w: number; h: number }, box: { x: number; y: number; w: number; h: number },
+  paragraphs: string[][], type: { font: string; lineHeight: number; indent: number; ink: string }, top = 0): boolean {
+  const w = Math.round(size.w), h = Math.round(size.h)
+  const x = context(w, h)
+  if (!x || !paragraphs.length) return false
+  x.font = type.font
+  x.fillStyle = type.ink
+  x.textBaseline = 'alphabetic'
+  const space = x.measureText(' ').width
+  let y = box.y + top + type.lineHeight * 0.74
+  const foot = box.y + box.h
+  for (const [p, words] of paragraphs.entries()) {
+    let line: Array<{ word: string; w: number }> = [], used = 0, first = true
+    const flush = (last: boolean) => {
+      if (!line.length || y > foot) return
+      const indent = first && p > 0 ? type.indent : 0
+      const gap = last || line.length < 2 ? space : Math.min(space * 2.2, (box.w - indent - line.reduce((sum, item) => sum + item.w, 0)) / (line.length - 1))
+      let at = box.x + indent
+      for (const item of line) { x.fillText(item.word, at, y); at += item.w + gap }
+      y += type.lineHeight
+      line = []; used = 0; first = false
+    }
+    for (const word of words) {
+      const w = x.measureText(word).width
+      const indent = first && p > 0 ? type.indent : 0
+      if (line.length && used + space + w > box.w - indent) flush(false)
+      line.push({ word, w }); used += (line.length > 1 ? space : 0) + w
+      if (y > foot) break
+    }
+    flush(true)
+    if (y > foot) break
+  }
+  if (!lay(canvas, w, h)) return false
+  canvas.dataset.print = 'text'
+  canvas.style.opacity = String(SHOW_THROUGH_ALPHA)
+  return true
+}
+
+/** Remembers the title page as it stands (`page`: its page's box; `title`: the element that holds its words). */
+export function rememberTitlePage(bookId: string, page: HTMLElement, title: HTMLElement): void {
+  const box = page.getBoundingClientRect()
+  if (box.width <= 0 || box.height <= 0) return
+  const lines: Line[] = []
+  const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT)
+  const range = document.createRange()
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node.textContent ?? ''
+    const parent = node.parentElement
+    if (!text.trim() || !parent) continue
+    const style = getComputedStyle(parent)
+    if (style.visibility === 'hidden' || style.display === 'none' || parseFloat(style.opacity) === 0) continue
+    const font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+    const upper = style.textTransform === 'uppercase'
+    for (const match of text.matchAll(/\S+/g)) {
+      range.setStart(node, match.index); range.setEnd(node, match.index + match[0].length)
+      const r = range.getBoundingClientRect()
+      if (r.width <= 0 || r.height <= 0) continue
+      lines.push({ text: upper ? match[0].toUpperCase() : match[0], x: r.left - box.left, y: r.top - box.top + r.height / 2, font, spacing: style.letterSpacing === 'normal' ? '0px' : style.letterSpacing })
+    }
+  }
+  if (lines.length) titles.set(bookId, { w: box.width, h: box.height, lines })
+}
+
+/** Draws the remembered title page of `bookId`, mirrored, on the blank page that is its other side. */
+export function drawTitlePrint(canvas: HTMLCanvasElement, size: { w: number; h: number }, bookId: string, ink: string): boolean {
+  const title = titles.get(bookId)
+  if (!title || Math.abs(title.w - size.w) > 2 || Math.abs(title.h - size.h) > 2) return false
+  const w = Math.round(size.w), h = Math.round(size.h)
+  const x = context(w, h)
+  if (!x) return false
+  x.fillStyle = ink
+  x.textBaseline = 'middle'
+  for (const line of title.lines) {
+    x.font = line.font
+    ;(x as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = line.spacing
+    x.fillText(line.text, line.x, line.y)
+  }
+  if (!lay(canvas, w, h)) return false
+  canvas.dataset.print = 'title'
+  canvas.style.opacity = String(SHOW_THROUGH_ALPHA)
+  return true
+}
+
+/** How long after a spread comes to stand its prints are drawn: past the page turn (620 ms) or a flyleaf's (720 ms). */
+const SETTLE_MS = 760
+
+/**
+ * Keeps a spread's prints for NrSpreadBook, from the plate's first draw until `off`: makes each page's canvas (`.nr-ghost`,
+ * under the page's furniture; a turning leaf's copy of a page clones it empty), draws both in idle time, and draws them
+ * again after `spread()` (the pages changed: cleared at once, drawn after SETTLE_MS), when the plate takes over from the
+ * CSS book, and when the theme, the layout or the title page's state changes. Never while a leaf turns.
+ * `eligible`: NrSpreadBook's own rule for the desktop plate (the reader root, settled, not e-ink; whether Dark).
+ */
+export function attachShowThrough(book: HTMLElement, through: () => NrThrough | null,
+  eligible: () => { eligible: boolean; root: HTMLElement | null; dark: boolean }): { spread: () => void; off: () => void } {
+  const page = (side: 'left' | 'right') => book.querySelector<HTMLElement>(`:scope > .nr-page.is-${side}`)
+  const canvasOf = (side: 'left' | 'right'): HTMLCanvasElement | null => {
+    const host = page(side)
+    if (!host) return null
+    let canvas = host.querySelector<HTMLCanvasElement>(':scope > .nr-ghost')
+    if (!canvas) {
+      canvas = document.createElement('canvas')
+      canvas.className = 'nr-ghost'
+      // Its whole look is set here (no stylesheet rule): under the furniture, the page's size, unseen until drawn.
+      canvas.style.cssText = `position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity ${window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 240}ms ease-out`
+      canvas.setAttribute('aria-hidden', 'true')
+      host.querySelector(':scope > .nr-page-shade')?.after(canvas)
+      if (!canvas.parentElement) host.prepend(canvas)
+    }
+    return canvas
+  }
+  let idle: number | null = null, timer: number | null = null, off = false
+  const clear = () => { for (const side of ['left', 'right'] as const) clearPrint(page(side)?.querySelector<HTMLCanvasElement>(':scope > .nr-ghost') ?? null) }
+  const draw = () => {
+    idle = null
+    const check = eligible(), root = check.root
+    if (off || !check.eligible || !root || check.dark || book.dataset.nrPlate !== 'ready') return
+    const front = book.closest<HTMLElement>('.nr-front.is-spread')
+    if (!front && root.dataset.nrLayout !== 'spread') return
+    const bookId = root.dataset.bookId || ''
+    const pages = { left: page('left'), right: page('right') }
+    // The title page stands on this spread (the front matter's own book, or the landing over the reader's): nothing
+    // shows through it (its other side is blank); it is remembered for the blank page behind it. Book mode's opening
+    // keeps the landing's mark while the flyleaf lies turned: data-nr-fly "first" is chapter 1.
+    if (front || root.dataset.nrFront === 'open' || (root.dataset.nrLanding && root.dataset.nrFly !== 'first')) {
+      const title = (front ?? root).querySelector<HTMLElement>('[data-testid="nr-title-page"]')
+      if (title && pages.right && title.getBoundingClientRect().width > 0 && (root.dataset.nrLanding === 'title' || front?.classList.contains('is-landing')) && (!root.dataset.nrFly || root.dataset.nrFly === 'flyleaf')) rememberTitlePage(bookId, pages.right, title)
+      return
+    }
+    const t = through()
+    const wrap = book.closest<HTMLElement>('.lab-page-wrap')
+    if (!t || !wrap || !pages.left || !pages.right || wrap.querySelector('.nr-leaf-layer > *')) return
+    const ink = getComputedStyle(root).getPropertyValue('--nr-ink').trim() || '#14110d'
+    const reverse = reversePages(t)
+    // The text block of each page, in its page (the docked chat scales the wrap: offsets are taken unscaled).
+    const scale = pages.left.getBoundingClientRect().width / (pages.left.offsetWidth || 1) || 1
+    const columns = [...wrap.querySelectorAll<HTMLElement>('.lab-passage [data-testid="nr-text"]')].filter(c => c.getBoundingClientRect().width > 0)
+    const blockOf = (side: 'left' | 'right') => {
+      const at = pages[side]!.getBoundingClientRect()
+      const column = columns.find(c => { const b = c.getBoundingClientRect(), mid = b.left + b.width / 2; return mid >= at.left && mid <= at.right })
+      if (!column) return null
+      const b = column.getBoundingClientRect()
+      return { column, box: { x: (b.left - at.left) / scale, y: (b.top - at.top) / scale, w: b.width / scale, h: b.height / scale } }
+    }
+    const blocks = { left: blockOf('left'), right: blockOf('right') }
+    const any = blocks.left ?? blocks.right
+    if (!any) return
+    const style = getComputedStyle(any.column)
+    const fontSize = parseFloat(style.fontSize) || 20
+    const indent = [...any.column.querySelectorAll<HTMLElement>('p, [data-paragraph-index]')].slice(0, 8).map(el => parseFloat(getComputedStyle(el).textIndent) || 0).find(v => v > 0)
+    const type = { font: `${style.fontStyle} ${style.fontWeight} ${fontSize}px ${style.fontFamily}`, lineHeight: parseFloat(style.lineHeight) || fontSize * 1.45, indent: indent ?? fontSize * 1.5, ink }
+    for (const side of ['left', 'right'] as const) {
+      const at = reverse[side], canvas = at == null ? null : canvasOf(side)
+      if (!canvas || at == null) continue
+      const size = { w: pages[side]!.offsetWidth, h: pages[side]!.offsetHeight }
+      if (at === 'title') { drawTitlePrint(canvas, size, bookId, ink); continue }
+      // The reverse page stands on the other hand: its text block is the facing page's, or this page's own mirrored.
+      const other = blocks[side === 'left' ? 'right' : 'left']?.box
+      const own = blocks[side]?.box
+      const box = other ?? (own ? { ...own, x: size.w - own.x - own.w } : null)
+      if (!box) continue
+      drawTextPrint(canvas, size, box, pageWords(t.pages[at], t.paragraphs), type, at === 0 ? box.h * 0.34 : 0)
+    }
+  }
+  const arm = (after: number) => {
+    if (timer !== null) window.clearTimeout(timer)
+    timer = window.setTimeout(() => {
+      timer = null
+      if (off || idle !== null) return
+      idle = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(draw, { timeout: 600 }) : window.setTimeout(draw, 60)
+    }, after)
+  }
+  arm(0)
+  const Observer = typeof MutationObserver !== 'undefined' ? MutationObserver : null
+  // The plate takes over from the CSS book after its first draw: the print waits for it.
+  const plate = Observer ? new Observer(() => { if (book.dataset.nrPlate === 'ready' && !book.querySelector('.nr-ghost[data-print]')) arm(0) }) : null
+  plate?.observe(book, { attributes: true, attributeFilter: ['data-nr-plate'] })
+  const root = eligible().root
+  const state = Observer ? new Observer(() => { clear(); arm(SETTLE_MS) }) : null
+  if (root) state?.observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-eink', 'data-nr-layout', 'data-nr-landing', 'data-nr-front', 'data-nr-fly', 'data-nr-settled'] })
+  return {
+    spread: () => { clear(); arm(SETTLE_MS) },
+    off: () => {
+      off = true
+      if (timer !== null) window.clearTimeout(timer)
+      if (idle !== null) { if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle); else window.clearTimeout(idle) }
+      plate?.disconnect()
+      state?.disconnect()
+      clear()
+    },
+  }
+}

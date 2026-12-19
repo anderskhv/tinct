@@ -6,7 +6,8 @@
  *      margin's bounds; in the spread too, the card's arrow stands on the clicked line.
  *  D3  The note card's bullet control inserts or toggles a bullet in the same note: no second card, the bullet persists
  *      over a reload.
- *  D1  A hairline stands above the Ask field of an explain card (all themes).
+ *  D1  No rule stands above the Ask field of an explain card (all themes). It was a hairline on 16 Dec 2026; owner
+ *      feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards".
  *
  * Built dist on 127.0.0.1; the AI route is a canned stream; every other host stubbed.
  *   node scripts/check-new-reader-cards-notes.mjs [--shots <dir>]
@@ -132,7 +133,7 @@ const noteCards = page => page.evaluate(() => [...document.querySelectorAll('[da
   await context.close()
 }
 
-// ── D1: a hairline above the Ask field of an explain card, in every theme ─────────────────────────────────────────
+// ── D1: no rule above the Ask field of an explain card, in every theme (owner feedback 18 Dec 2026) ─────────────────────────────────────────
 for (const theme of ['book', 'light', 'white', 'dark']) {
   const { context, page, errors } = await open(['moby-dick', 23, 1], { theme })
   const words = await wordsOnScreen(page)
@@ -148,7 +149,7 @@ for (const theme of ['book', 'light', 'white', 'dark']) {
     const after = getComputedStyle(ask, '::before'); const r = ask.getBoundingClientRect()
     return { content: after.content, height: after.height, color: after.backgroundColor, top: after.top, left: r.left }
   })
-  ok(`D1 ${theme}: a 1px hairline stands above the Ask field`, !!line && line.content !== 'none' && line.height === '1px' && !/rgba?\(0, 0, 0, 0\)|transparent/.test(line.color), line)
+  ok(`D1 ${theme}: no rule stands above the Ask field`, !!line && (line.content === 'none' || line.content === 'normal'), line)
   if (theme === 'book') await shot(page, 'd1-explain-after.png')
   await context.close()
 }

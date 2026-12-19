@@ -8,9 +8,8 @@
  * Where: only the outer margin, between the text block and the page's fore-edge, and only level with a line of this
  * chapter's text. The inner gutter, the running head and the folio (above and below the text block), the room and the
  * page-turn buttons (outside the page) are never part of it. A line that already has a number (a note or a saved AI
- * card starting on it) opens that number's card, as the number does. Hovering a free line shows a faint pencil in the
- * meta ink where its number would stand (measurements.md "Margin numbers": left page 10px left of the text, right page
- * 16px right of it), and the pointer becomes a hand.
+ * card starting on it) opens that number's card, as the number does. Beside a free line the pointer becomes a hand; the
+ * faint pencil that stood where its number would is gone (owner, 18 Dec 2026).
  *
  * Nothing is laid over the page: the listeners watch the document, so a drag that starts in the margin still selects,
  * and a click is taken only when it did not move. A mouse or pen only: where a finger turns the page at the page's edge
@@ -167,15 +166,9 @@ export function NrSpreadMarginNote({ chapterNumber, enabled, onNote }: NrSpreadM
     }
   }, [enabled, chapterNumber])
 
-  if (!hover) return null
-  // Where the line's number would stand (NrMarginNumbers): a 30px box, its right edge 10px left of the text on the left
-  // page, its left edge 16px right of the text on the right page.
-  const left = hover.side === 'left' ? hover.x - 10 - 30 : hover.x + 16
-  return (
-    <div className="nr-margin-new" aria-hidden="true">
-      <span className={`nr-margin-new-hint is-${hover.side}`} data-testid="nr-margin-new-hint" data-side={hover.side} style={{ left, top: hover.y }}>
-        <svg viewBox="0 0 18 18" focusable="false"><path d="M11.6 3.4l2.9 2.9-7.6 7.6-3.6.8.8-3.6z" /><path d="M10.1 4.9l2.9 2.9" /></svg>
-      </span>
-    </div>
-  )
+  // No pencil is drawn beside the line (owner, Anders, 18 Dec 2026: "when you click in the margin in the 2-page spread, you
+  // see this small little pencil. Can we just remove that?" ... "I meant remove only the icon. The click should still
+  // work."). The pointer is still a hand beside a line (styles.css, `data-nr-margin-note`), and the click starts the note.
+  void hover
+  return null
 }

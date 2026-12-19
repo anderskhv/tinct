@@ -129,10 +129,10 @@
    "count": 1
   },
   {
-   "name": "the whole bar has the panel colour while the panel is open (rules 9.2a, 9.2c; R-067) [owner round 1, 9 Dec 2026]",
+   "name": "the whole bar has the panel colour while the panel is open (rules 9.2a, 9.2c; R-067) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader bar, panel and joins are one surface in the desk's colour]",
    "selector": "[data-testid=\"nr-header\"]",
    "style": {
-    "background-color": "token:nr-bar"
+    "background-color": "token:nr-room-margin"
    },
    "box": {
     "x": 0,
@@ -142,10 +142,10 @@
    }
   },
   {
-   "name": "the panel is the same colour as the bar; top edge on the bar, no top radius; foot radius 16px (rules 9.2b, 9.2c) [owner round 1, 9 Dec 2026]",
+   "name": "the panel is the same colour as the bar; top edge on the bar, no top radius; foot radius 16px (rules 9.2b, 9.2c) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader bar, panel and joins are one surface in the desk's colour]",
    "selector": "[data-testid=\"nr-panel\"]",
    "style": {
-    "background-color": "token:nr-bar",
+    "background-color": "token:nr-room-margin",
     "border-top-left-radius": "0px",
     "border-top-right-radius": "0px",
     "border-bottom-left-radius": "token:nr-r-panel",
@@ -159,11 +159,11 @@
    "count": 2
   },
   {
-   "name": "join 1 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2) [owner round 1, 9 Dec 2026]",
+   "name": "join 1 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader bar, panel and joins are one surface in the desk's colour]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "index": 0,
    "style": {
-    "background-color": "token:nr-bar"
+    "background-color": "token:nr-room-margin"
    },
    "box": {
     "y": 56,
@@ -172,11 +172,11 @@
    }
   },
   {
-   "name": "join 2 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2) [owner round 1, 9 Dec 2026]",
+   "name": "join 2 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader bar, panel and joins are one surface in the desk's colour]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "index": 1,
    "style": {
-    "background-color": "token:nr-bar"
+    "background-color": "token:nr-room-margin"
    },
    "box": {
     "y": 56,
@@ -278,7 +278,7 @@
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "1",
    "style": {
-    "color": "rgb(156, 152, 144)"
+    "color": "rgb(152, 152, 152)"
    },
    "box": {
     "x": 573.3,
@@ -290,7 +290,7 @@
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Loomings",
    "style": {
-    "color": "rgb(156, 152, 144)",
+    "color": "rgb(152, 152, 152)",
     "font-family~": "EB Garamond"
    },
    "box": {
@@ -331,7 +331,7 @@
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "2",
    "style": {
-    "color": "rgb(156, 152, 144)"
+    "color": "rgb(152, 152, 152)"
    },
    "box": {
     "x": 573.3,
@@ -343,7 +343,7 @@
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Carpet-Bag",
    "style": {
-    "color": "rgb(156, 152, 144)",
+    "color": "rgb(152, 152, 152)",
     "font-family~": "EB Garamond"
    },
    "box": {
@@ -384,7 +384,7 @@
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "3",
    "style": {
-    "color": "rgb(156, 152, 144)"
+    "color": "rgb(152, 152, 152)"
    },
    "box": {
     "x": 573.3,
@@ -396,7 +396,7 @@
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Spouter-Inn",
    "style": {
-    "color": "rgb(156, 152, 144)",
+    "color": "rgb(152, 152, 152)",
     "font-family~": "EB Garamond"
    },
    "box": {
@@ -1130,7 +1130,7 @@
    "name": "no teal in Dark: the current chapter number is the accent grey (ERRATA F114–F117, rule 3.2)",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"4\"] [data-testid=\"nr-contents-row-number\"]",
    "style": {
-    "color": "rgb(179, 174, 164)"
+    "color": "rgb(174, 174, 174)"
    }
   },
   {
@@ -1186,7 +1186,7 @@
     14,
     820
    ],
-   "reason": "rule 3.2 (DESIGN-RULES.md): Dark's cloth is #26282b, never a colour; the picture keeps the book's green cloth along the sheet's spine"
+   "reason": "rule 3.2 (DESIGN-RULES.md): Dark's cloth is #282828, never a colour; the picture keeps the book's green cloth along the sheet's spine"
   }
  ]
 }

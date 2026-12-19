@@ -194,6 +194,9 @@ for (const [name, engine] of engines) {
     const rgb = text => (text.match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(Number)
     const hex = text => /^#[0-9a-f]{6}$/i.test(text) ? [1, 3, 5].map(i => parseInt(text.slice(i, i + 2), 16)) : rgb(text)
     const paper = rgb(colours.paper)
+    // White and Paper carry the paper stock on the phone (owner feedback 18 Dec 2026: the same stock as the book): a
+    // pixel of the page is the theme's paper within the tile's own depth, 12 levels; Dark and e-ink are flat (2 levels).
+    const STOCK = theme === 'dark' || /eink/.test(theme) ? 2 : 12
     // The screen from a line under the last text to the foot of the large viewport, one row in four: inside the
     // shell clear of the page's fold at its edges (realism, rule 7.13) and of the foot's progress line in the middle;
     // under the shell, where Safari's toolbar and the home indicator stand, the whole width.
@@ -205,14 +208,14 @@ for (const [name, engine] of engines) {
     for (let y = Math.ceil(colours.lastInk) + 8; y < LARGE; y += 4) {
       for (const x of y < colours.shellBottom ? [40, 80, 313, 353] : [40, 120, 196, 273, 353]) {
         const pixel = at(x, y)
-        if (pixel.some((value, c) => Math.abs(value - paper[c]) > 2)) off.push({ x, y, pixel })
+        if (pixel.some((value, c) => Math.abs(value - paper[c]) > STOCK)) off.push({ x, y, pixel })
       }
       // At the screen's edges the page's fold shades the paper (rule 7.13): under the shell it runs on as it is just
       // above the shell's foot, with no band.
       if (y >= colours.shellBottom) {
         for (const x of [2, 391]) {
           const pixel = at(x, y), page = at(x, colours.shellBottom - 4)
-          if (pixel.some((value, c) => Math.abs(value - page[c]) > 2)) off.push({ x, y, pixel, page })
+          if (pixel.some((value, c) => Math.abs(value - page[c]) > STOCK)) off.push({ x, y, pixel, page })
         }
       }
     }

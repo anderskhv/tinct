@@ -25,10 +25,10 @@ export function bookPages(source,target,t,flap=target,viewWidth=Infinity){const 
 // held equal by src/libraryNewOpening.test.ts): the library dims to it before handing a first opening over when the
 // browser has no cross-document view transition.
 export const NEW_OPENING_ROOM={
- book:{room:'#e4ddcd',lamp:'radial-gradient(60% 70% at 18% 30%, rgba(255,220,160,.1), rgba(255,220,160,0) 70%)',paper:'#ede8dc',margin:'#e4ddcd'},
- light:{room:'#d6cfbf',lamp:'radial-gradient(60% 70% at 18% 30%, rgba(255,236,200,.18), rgba(0,0,0,0) 70%)',paper:'#f6f3ec',margin:'#d6cfbf'},
- white:{room:'#e9e9e6',lamp:null,paper:'#ffffff',margin:'#e9e9e6'},
- dark:{room:'radial-gradient(90% 80% at 46% 44%, #1a1b1e, #111214 70%, #0d0e10)',lamp:'radial-gradient(60% 70% at 18% 30%, rgba(235,235,235,.02), rgba(0,0,0,0) 70%)',paper:'#1e1f22',margin:'#151618'},
+ book:{room:'#e4ddcd',lamp:'radial-gradient(60% 70% at 18% 30%, rgba(255,220,160,.1), rgba(255,220,160,0) 70%)',paper:'#ece7d8',margin:'#e4ddcd'},
+ light:{room:'#e8e8e6',lamp:null,paper:'#f7f7f5',margin:'#e8e8e6'},
+ white:{room:'#e8e8e6',lamp:null,paper:'#f7f7f5',margin:'#e8e8e6'},
+ dark:{room:'radial-gradient(90% 80% at 46% 44%, #1b1b1b, #121212 70%, #0e0e0e)',lamp:'radial-gradient(60% 70% at 18% 30%, rgba(235,235,235,.02), rgba(0,0,0,0) 70%)',paper:'#1f1f1f',margin:'#161616'},
 };
 // A cover's ground (owner ruling 9 Dec 2026, item 11): the plain colour its design sits on, read once from the shelf's
 // own copy of the cover at its two side edges (the cover shrunk to 24 x 36, so the painting's grain averages out), or

@@ -966,16 +966,12 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
    keep today's sheet. */
 @media (hover: hover) and (pointer: fine) {
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::before {
-    background: var(--nr-leather) 0 0 / 280px 280px, linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
+    background: var(--nr-leather, none) 0 0 / 280px 280px, linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
     background-blend-mode: overlay, normal;
   }
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::after {
-    background: var(--nr-sheet-spine), var(--nr-paper-grain) 0 0 / 512px 512px, var(--nr-paper-lift);
+    background: var(--nr-sheet-spine), var(--nr-paper-grain, none) 0 0 / 512px 512px, var(--nr-paper-lift);
     background-blend-mode: normal, multiply;
-  }
-  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-settled="true"][data-theme="white"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::after {
-    background: var(--nr-sheet-spine), linear-gradient(rgba(255,255,255,.8), rgba(255,255,255,.8)), var(--nr-paper-grain) 0 0 / 512px 512px, var(--nr-paper);
-    background-blend-mode: normal, normal, multiply;
   }
 }
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::before {
@@ -1207,4 +1203,22 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   /* Chrome and the page's px-set lines follow the same 1.5× (chrome only: never the paginated text). */
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] :is(.nr-header, .nr-first-hint, .nr-end-line, .nr-end-quiet) { zoom: 1.5; }
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot .nr-progress { font-size: 19.5px; }
+}
+
+/* The entry hold (NrSpreadBook, owner feedback 18 Dec 2026: "a returning book flickers quite a bit"): a book the reader
+   comes back to is shown once and whole. While the root says data-nr-enter="hold" (from the book's first layout until
+   its plate is drawn: 2.4 s at most after the reader has settled, 6 s in all) the room's own colour lies over the reader, which is laid out and painted under
+   it (so the plate's canvas is on screen when the cover goes); at "in" the cover fades off in 140 ms and is removed. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-enter]::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: inherit;
+  pointer-events: none;
+  opacity: 1;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-enter="in"]::after { opacity: 0; transition: opacity 140ms linear; }
+@media (prefers-reduced-motion: reduce) {
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-enter="in"]::after { transition: none; }
 }

@@ -14,9 +14,7 @@
 }
 [data-new-reader="1"] .nr-card.is-sheet .nr-card-grab::after { content: ""; display: block; width: 38px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--nr-grab); }
 [data-new-reader="1"] .nr-card:not(.is-sheet) .nr-card-grab { width: 38px; height: 5px; margin: 0 auto 12px; border-radius: 3px; background: var(--nr-grab); }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page textarea.nr-ask-input { min-height: 36px; padding-top: 6.5px; padding-bottom: 6.5px; padding-right: 88px; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page textarea.nr-ask-input::placeholder { font-size: 14px; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-ask-buttons { top: 7px; }
 /* The space between ⁂ and the word is in the text (textContent "⁂ Primer") but takes no room: the ⁂'s margin is the gap. */
 [data-new-reader="1"] .nr-card-label-space { font-size: 0; letter-spacing: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] textarea.nr-ask-input {
@@ -73,9 +71,15 @@
 [data-new-reader="1"] .nr-define-word { margin-bottom: 6px; font: 500 19px var(--nr-font-book); line-height: normal; color: var(--nr-ink); }
 [data-new-reader="1"] .nr-card.is-sheet .nr-define-word { font-size: 20px; }
 [data-new-reader="1"] .nr-card.is-column .nr-define-word { color: var(--nr-ink-note); }
-/* The follow-up field is as slim as type-to-ask's (D4, Anders, 17 Dec 2026: "looks too big"): the card's own, not the phone sheet's big field. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-ask:not(.is-big) textarea.nr-ask-input { min-height: 36px; padding: 6.5px 88px 6.5px 13px; font-size: 15.5px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-ask:not(.is-big) .nr-ask-buttons { top: 4px; right: 7px; }
+/* The follow-up field is slim (D4, Anders, 17 Dec 2026: "looks too big"; owner feedback 18 Dec 2026: "trim the ask a
+   follow up and bring the icons on the menu closer together"): 30px tall (it was 36), its three icons 21px apart
+   (they were 30). The card's own field and type-to-ask's, not the phone sheet's big field, whose icons only close up. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-ask:not(.is-big) textarea.nr-ask-input { min-height: 30px; padding: 3.5px 74px 3.5px 12px; font-size: 15.5px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-ask:not(.is-big) .nr-ask-buttons { top: 4px; right: 6px; gap: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-ask:not(.is-big) button.nr-ask-button { width: 21px; height: 22px; padding: 3px 2.5px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-ask:not(.is-big) .nr-ask-button svg { width: 16px; height: 16px; }
+[data-new-reader="1"] .nr-ask.is-big .nr-ask-buttons { gap: 0; }
+[data-new-reader="1"] .nr-ask.is-big.is-recording .nr-ask-buttons, [data-new-reader="1"] .lab[data-new-reader="1"] .nr-ask.is-recording:not(.is-big) .nr-ask-buttons { gap: 6px; }
 
 /* ── AI settings at the menu scale (D7, Anders, 17 Dec 2026: "audio settings and AI settings are bigger (font, space)
    than the other settings, they should be as tight as Appearance") ─────────────────────────────────────────────────
@@ -134,14 +138,138 @@
 [data-new-reader="1"] .nr-card[data-side="above"] > .nr-card-arrow,
 [data-new-reader="1"] .nr-card.is-above > .nr-card-arrow { bottom: -6px; border-width: 0 1px 1px 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 
-/* The loading bar a card is until its answer is complete (NrAiCard `waiting`): a slim card, a thin track with a moving
-   stretch of ink; the whole card then fades in (D4, 17 Dec 2026). */
-[data-new-reader="1"] .nr-card.is-waiting:not(.is-sheet) { padding-top: 15px; padding-bottom: 15px; }
-[data-new-reader="1"] .nr-card .nr-card-load { position: relative; height: 3px; margin: 2px 0; border-radius: 2px; overflow: hidden; background: var(--nr-label-line); }
-[data-new-reader="1"] .nr-card .nr-card-load i { position: absolute; top: 0; bottom: 0; left: 0; width: 38%; border-radius: 2px; background: var(--nr-meta); animation: nr-card-load 1300ms ease-in-out infinite; }
-@keyframes nr-card-load { from { transform: translateX(-100%); } to { transform: translateX(263%); } }
-[data-new-reader="1"] .nr-card:not(.is-waiting) > :is(.nr-card-head, .nr-card-body) { animation: nr-card-fade 160ms ease-out both; }
-@media (prefers-reduced-motion: reduce) {
-  [data-new-reader="1"] .nr-card .nr-card-load i { animation: none; width: 100%; opacity: .5; }
+/* A card's answer fades in with it (D4, 17 Dec 2026). The loading bar the margin reader's card was until then is gone
+   (owner feedback 18 Dec 2026: "don't like the scroll loading horizontal bar in the margin"): it waits as below. */
+[data-new-reader="1"] .nr-card > :is(.nr-card-head, .nr-card-body) { animation: nr-card-fade 160ms ease-out both; }
+
+/* ── Wait, then rise (owner ruling, Anders, 18 Dec 2026: "not a fan of the load icon at the bottom of cards and then the
+   cards springing up"; the approved mock's option B) ─────────────────────────────────────────────────────────────────
+   On the phone and on a page no card stands while its answer is on its way (NrAiCard holds it back, unseen): a 1px ink
+   line draws back and forth under what was pressed, and the selected passage breathes (nrWaitMark.ts). The card then
+   appears once, whole: the phone's sheet rises by moving alone, at the height it keeps. The margin reader (Scroll)
+   waits the same way since the owner's feedback of 18 Dec 2026. */
+[data-new-reader="1"] .nr-card-holder { contain: layout style; }
+[data-new-reader="1"] .nr-wait-u {
+  position: fixed; z-index: 331; height: 1px; margin: 0; pointer-events: none;
+  background: var(--nr-ink); transform: scaleX(0); transform-origin: left center;
+  animation: nr-wait-draw 1.1s ease-in-out infinite alternate;
 }
-[data-new-reader="1"][data-eink="true"] .nr-card .nr-card-load i { animation: none; width: 100%; }
+[data-new-reader="1"] .nr-wait-u.is-own { position: absolute; left: 4px; right: 4px; bottom: 1px; z-index: auto; }
+/* A question sent from a field: a thin ring turning around its send arrow ("maybe a ring around ask?", 18 Dec 2026). */
+[data-new-reader="1"] .nr-wait-u.is-ring {
+  box-sizing: border-box; height: auto; border: 1px solid transparent; border-top-color: var(--nr-ink); border-right-color: var(--nr-ink);
+  border-radius: 50%; background: none; transform: none; transform-origin: center; animation: nr-wait-turn 900ms linear infinite;
+}
+[data-new-reader="1"] .nr-wait-u.is-own.is-ring { inset: -1px; }
+@keyframes nr-wait-turn { to { transform: rotate(360deg); } }
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-ask-button[aria-busy="true"] { position: relative; }
+@keyframes nr-wait-draw { to { transform: scaleX(1); } }
+@keyframes nr-wait-breathe { to { opacity: .45; } }
+/* The selected passage breathes: the selection's own marker pass (marking, `nr-first-pass`), by its opacity alone. */
+[data-nr-wait-passage] .lab[data-new-reader="1"] [data-testid="nr-text"] .lab-highlight-stroke[data-highlight-id="nr-first-pass"] { animation: nr-wait-breathe 1.1s ease-in-out infinite alternate; }
+/* The live region: read, never seen. */
+[data-new-reader="1"] .nr-wait-live { position: fixed; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* The one rise of the phone's sheet (the mock: .32s). It rises whole: its words are at full strength from its first
+   frame (the fade of the loading bar's hand-over, above, is the margin reader's and a page card's). */
+[data-new-reader="1"] .nr-card.is-sheet:not(.nr-note-card, .nr-chooser) { animation-duration: 320ms; }
+[data-new-reader="1"] .nr-card.is-sheet:not(.nr-note-card, .nr-chooser) > :is(.nr-card-head, .nr-card-body) { animation: none; }
+/* A follow-up on its way in a card that stands on the phone or a page: no dots in the card (the send control shows
+   it); an entry of catch me up keeps its slot. */
+[data-new-reader="1"] .nr-card .nr-quiz .nr-wait { display: none; }
+[data-new-reader="1"] .nr-card .nr-catch-up-text.is-filling .nr-wait { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  [data-new-reader="1"] .nr-wait-u { animation: none; transform: none; }
+  [data-new-reader="1"] .nr-wait-u.is-ring { animation: none; border-color: var(--nr-ink); }
+  [data-nr-wait-passage] .lab[data-new-reader="1"] [data-testid="nr-text"] .lab-highlight-stroke[data-highlight-id="nr-first-pass"] { animation: none; }
+  [data-new-reader="1"] .nr-card:is(.is-sheet, .is-page):not(.nr-note-card, .nr-chooser),
+  [data-new-reader="1"] .nr-card:is(.is-sheet, .is-page):not(.nr-note-card, .nr-chooser) > :is(.nr-card-head, .nr-card-body) { animation: none; }
+}
+[data-new-reader="1"][data-eink="true"] .nr-wait-u { animation: none; transform: none; }
+[data-new-reader="1"][data-eink="true"] .nr-wait-u.is-ring { animation: none; border-color: var(--nr-ink); }
+[data-nr-wait-passage][data-eink="true"] .lab[data-new-reader="1"] [data-testid="nr-text"] .lab-highlight-stroke[data-highlight-id="nr-first-pass"] { animation: none; }
+[data-new-reader="1"][data-eink="true"] .nr-card:is(.is-sheet, .is-page):not(.nr-note-card, .nr-chooser) > :is(.nr-card-head, .nr-card-body) { animation: none; }
+/* ── The tipped-in slip: an AI card on the desktop spread (owner pick, Anders, 18 Dec 2026: "A. tipped in sheet, but
+   keep the arrow that today's has to point to where its coming from") ───────────────────────────────────────────────
+   In Book mode on the spread every AI card (Primer, Summary, Explain, Ask, Define, …) is a slip of the page's own
+   paper laid on the page: the page's stock and grain (the realism tokens, so it follows the themes), square corners, a
+   hairline edge and a low shadow, its label and section headings in letter-spaced small capitals, and the follow-up a
+   ruled line to write on, not a box. The pointer stays, cut from the same paper. The phone's sheet and the margin
+   reader's card keep their own look. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"] .nr-card.is-page {
+  --nr-slip: var(--nr-paper-lift, var(--nr-paper));
+  --nr-slip-edge: rgba(32,26,19,.17);
+  --nr-card: var(--nr-slip);
+  padding: 16px 20px 14px;
+  border-radius: 1px;
+  background: var(--nr-paper-grain, none) 0 0 / 512px 512px, var(--nr-slip);
+  background-blend-mode: multiply;
+  box-shadow: 0 0 0 1px var(--nr-slip-edge), 0 1px 2px rgba(40,30,15,.1), 0 9px 22px rgba(40,30,15,.15);
+}
+[data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"][data-nr-layout="spread"] .nr-card.is-page {
+  --nr-slip-edge: rgba(255,255,255,.1);
+  box-shadow: 0 0 0 1px var(--nr-slip-edge), 0 1px 2px rgba(0,0,0,.3), 0 9px 22px rgba(0,0,0,.42);
+}
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"][data-nr-layout="spread"] .nr-card.is-page { --nr-slip-edge: #000; background: var(--nr-paper); box-shadow: 0 0 0 1px #000; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"] .nr-card.is-page > .nr-card-arrow { --nr-arrow-line: var(--nr-slip-edge); background: var(--nr-slip); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"] .nr-card.is-page .nr-card-label { font-variant-caps: all-small-caps; font-size: 16px; letter-spacing: .14em; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"] .nr-card.is-page .nr-card-label-mark { font-variant-caps: normal; letter-spacing: 0; font-size: 13px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"] .nr-card.is-page .nr-card-answer h4 { margin-top: 11px; font-variant-caps: all-small-caps; font-size: 15.5px; letter-spacing: .13em; color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"] .nr-card.is-page .nr-card-answer h4:first-child { margin-top: 3px; }
+/* The follow-up: a ruled line. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"] .nr-card.is-page textarea.nr-ask-input {
+  padding-left: 1px; border: 0; border-bottom: 1px solid var(--nr-field-line); border-radius: 0; background: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"] .nr-card.is-page .nr-ask:not(.is-big) .nr-ask-buttons { right: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"] .nr-card.is-page .nr-card-quote { border-left-color: var(--nr-slip-edge); }
+
+/* ── The notes column's card is the PDF reader's margin card (owner ruling, Anders, 18 Dec 2026: "One thing we should
+   take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the
+   boxes IMO") ────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Ported from the rail that reader draws (sharedReader/sourceMarginRail.css `.source-margin-item`, `-head`, `-label`,
+   `-toggle`, and its embedded follow-up field): no box, no shadow, no corners; a straight 1px rule down its left with
+   a short tick toward its passage; the label in italic; a – and a bin at the right of its head; the answer set
+   straight on the desk at 17px/1.45; the follow-up one ruled line. The spread keeps its tipped-in slip, the phone its
+   sheet. */
+/* On the desk, not on a card's paper: the quiet inks are the notes column's own (WCAG AA against the desk). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column {
+  --nr-desk-quiet: #564e43;
+  padding: 2px 0 8px 16px;
+  border-left: 1px solid var(--nr-field-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+/* The leader (sourceMarginLeaderPath): from the page's edge at the passage's line, along the channel 12px before the
+   rule, to the head's height, 6px short of the rule; the rail's .7px stroke at 40%. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column::before { content: ""; position: absolute; left: -27px; top: 16px; width: 14px; height: 17px; box-sizing: border-box; border: solid var(--nr-meta); border-width: 0 1px 1px 0; opacity: .4; pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column::after { content: ""; position: absolute; left: -13px; top: 16px; width: 7px; height: 1px; background: var(--nr-meta); opacity: .4; pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column .nr-card-head { min-height: 30px; gap: 6px; font-size: 14px; font-style: italic; color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column .nr-card-label { flex: 1; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column .nr-card-label-mark { font-style: normal; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column button.nr-card-close { width: 30px; height: 30px; margin: 0; font: 400 20px/1 var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column button.nr-card-remove {
+  appearance: none; -webkit-appearance: none; display: grid; place-items: center; width: 30px; height: 30px; min-width: 0; min-height: 0; margin: 0; padding: 0;
+  border: 0; background: none; box-shadow: none; color: var(--nr-meta); cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column button:is(.nr-card-close, .nr-card-remove):hover { color: var(--nr-ink); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column .nr-card-remove svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column .nr-card-answer { margin-top: 2px; font-size: 17px; line-height: 1.45; color: var(--nr-ink); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column :is(.nr-card-question, .nr-card-quote) { font-size: 16px; }
+/* A long answer still scrolls inside the card with its field in view (owner ruling 11 Dec 2026): the field stands on the desk's own colour. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column .nr-card-body .nr-ask { background: var(--nr-room-margin); box-shadow: 0 -10px 0 0 var(--nr-room-margin); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column textarea.nr-ask-input {
+  padding-left: 0; border: 0; border-bottom: 1px solid var(--nr-field-line); border-radius: 0; background: none; font-size: 16px;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column textarea.nr-ask-input::placeholder { font-size: 16px; font-style: normal; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column textarea.nr-ask-input:focus-visible { border-bottom-color: var(--nr-accent); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column .nr-ask:not(.is-big) .nr-ask-buttons { right: 0; }
+
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column > * { --nr-meta: var(--nr-desk-quiet); --nr-placeholder: var(--nr-desk-quiet); }
+[data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-card.is-column { --nr-desk-quiet: #a8a8a8; }
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-card.is-column { --nr-desk-quiet: #000; }
+
+/* A kept Primer opened again from its line in the notes column: each part under its heading, as the card it was
+   (its heading is a paragraph of one bold phrase; NrPassageCard draws the kept text). */
+[data-new-reader="1"] .nr-card[data-kind="primer"] .nr-card-answer p:has(> b:only-child) { margin: 10px 0 0; }
+[data-new-reader="1"] .nr-card[data-kind="primer"] .nr-card-answer p > b:only-child { font: 400 12px var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-card[data-kind="primer"] .nr-card-answer p:has(> b:only-child) + p { margin-top: 2px; }

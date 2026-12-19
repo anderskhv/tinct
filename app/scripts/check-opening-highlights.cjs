@@ -71,6 +71,10 @@ for(const engine of [chromium,webkit].filter(e=>(process.env.READER_ENGINES||'ch
   assert.ok(await opening.locator('.lab-highlight-stroke, .lab-highlight-fill').count()>0,'Visible highlight paint in WebKit and Chromium');
   await p.keyboard.press('Escape');await p.screenshot({path:path.join(out,engine.name()+'-saved-opening.png')});
   await p.reload();await ready(p);
+  // The opening leaf is drawn once the next chapter's text has arrived, a request of its own after the reader is
+  // ready: on a slow run it came later than ready()'s 500 ms and the count read 0 ("0 !== 6", 18 Dec 2026). Wait for
+  // the leaf, as before the first assertions above; the restored mark must then be on it at once.
+  await p.locator('.lab-next-chapter-opening').waitFor();
   assert.equal(await p.locator('.lab-next-chapter-opening .is-hl-sage[data-testid="lab-opening-word"]').count(),6,'Restored mark paints on the opening');
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('tinct-lab-highlights'))),saved);
   await p.evaluate(()=>sessionStorage.setItem('tinct:lab-reader-handoff',JSON.stringify({kind:'open-reader',bookId:'bible',primaryEditionKey:'web-en',savedPlace:{bookId:'bible',chapterNumber:918,paragraphIndex:0,wordIndex:0,page:0}})));

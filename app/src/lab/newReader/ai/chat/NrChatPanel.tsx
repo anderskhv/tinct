@@ -93,6 +93,16 @@ export function nrChatRows(turns: ReadonlyArray<Pick<LabAskTurn, 'chapterNumber'
   return rows
 }
 
+/**
+ * A divider's chapter name. The Bible's chapters are numbered through the whole book (Colossians 3 is its 1110th):
+ * there the name alone is the label, as the page's head has it (Anders, 18 Dec 2026, "Chapter 1110 — Colossians 3").
+ */
+export function nrChatChapterTitle(number: number, title: string, bookId?: string): string {
+  if (!title) return `Chapter ${number}`
+  // A title that carries its own number ("1 Peter 2") is the chapter's whole name: it read "Chapter 1153 — 1 Peter 2".
+  return bookId === 'bible' || /^\s*(chapter|kapitel)\s+\d+/i.test(title) || /\s\d+$/.test(title.trim()) ? title : `Chapter ${number} — ${title}`
+}
+
 /** An answer: production's Markdown, with a "> " block drawn as the quoted passage (italic, its own paragraph). */
 export function NrChatAnswerBody({ content }: { content: string }) {
   const blocks = content.trim().split(/\n{2,}/).filter(Boolean)
@@ -163,9 +173,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
   // ── The chapter names of the dividers: "chapter 1 — loomings" is "Chapter 1 — Loomings" in small caps ──
   const chapterTitle = useCallback((number: number) => {
     const found = seam?.chapters.find(chapter => chapter.number === number)
-    const title = found?.title ?? ''
-    if (!title) return `Chapter ${number}`
-    return /^\s*(chapter|kapitel)\s+\d+/i.test(title) ? title : `Chapter ${number} — ${title}`
+    return nrChatChapterTitle(number, found?.title ?? '', seam?.bookId)
   }, [seam])
 
   // ── Notices: dictation's under the field, the answer's where the answer would be ──
@@ -210,12 +218,27 @@ export function NrChatPanel(props: NrChatPanelProps) {
   const threadRef = useRef<HTMLDivElement | null>(null)
   const lastIdRef = useRef<string | null>(null)
   const openedRef = useRef(false)
+  // Chat opens clean on the desktop (owner feedback 18 Dec 2026: "chat should look clean because it's scrolled up, but
+  // you can scroll up to see history"): the turns of earlier visits stand above the panel's window, and under them an
+  // empty stretch as tall as the window, so the panel shows only its field until the reader asks or scrolls up. The
+  // first question asked takes the window's top; the stretch gives way to it and its answer, line for line.
+  const cleanRef = useRef(!phone && !focusTurnId && !typedLoading)
+  const freshFromRef = useRef<number | null>(null)
+  const movedRef = useRef(false)
+  const freshRef = useRef<HTMLDivElement | null>(null)
   useLayoutEffect(() => {
     const node = threadRef.current
     if (!node) return
     const last = turns[turns.length - 1]
     const isNew = !!last && last.id !== lastIdRef.current
-    if (!openedRef.current) {
+    const fresh = freshRef.current
+    if (fresh) {
+      const from = freshFromRef.current
+      const first = from !== null && turns[from] ? node.querySelector<HTMLElement>(`[data-turn-id="${CSS.escape(turns[from].id)}"]`) : null
+      const top = first ? Math.max(0, first.offsetTop - 14) : fresh.offsetTop
+      fresh.style.height = `${Math.max(0, node.clientHeight - (fresh.offsetTop - top))}px`
+    }
+    if (!openedRef.current || (cleanRef.current && freshFromRef.current === null && !movedRef.current)) {
       node.scrollTop = node.scrollHeight
       openedRef.current = true
     } else if (isNew || waiting) {
@@ -237,7 +260,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
       if (want > node.scrollTop) node.scrollTop = want
     }
     lastIdRef.current = last?.id ?? null
-  }, [turns, waiting])
+  }, [turns, waiting, size.height])
 
   // A turn opened from contents (production's focusTurnId): bring it into view.
   useLayoutEffect(() => {
@@ -271,6 +294,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
     const value = draft.trim()
     if (!value) { setLocalError(t('card.followPlaceholder')); return }
     setLocalError(null)
+    if (freshFromRef.current === null) freshFromRef.current = turns.length
     if (nrAccount && !nrAccount.signedIn && nrGuestLimited(false)) {
       nrKeepQuestion(keptKey, value)
       setGuestLimited(true)
@@ -303,7 +327,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
   </div>
 
   const thread = !empty && <div className="nr-chat-thread" ref={threadRef} data-testid="nr-chat-thread" aria-busy={typedLoading || undefined}
-    data-history={historyStatus}>
+    data-history={historyStatus} onWheel={() => { movedRef.current = true }} onTouchMove={() => { movedRef.current = true }}>
     {hidden > 0 && <button type="button" className="nr-chat-older" data-testid="nr-chat-older" onClick={() => setHiddenCount(Math.max(0, hidden - NR_CHAT_WINDOW))}>
       {hidden === 1 ? '1 earlier message' : `${hidden} earlier messages`}
     </button>}
@@ -328,6 +352,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
         <i>{say(answerNotice)}</i>{onRetry && <> · <button type="button" className="nr-chat-quiet-link" onClick={onRetry}>{t('card.tryAgain')}</button></>}
       </p>
     </div>}
+    {cleanRef.current && <div ref={freshRef} className="nr-chat-fresh" data-testid="nr-chat-fresh" aria-hidden="true" />}
   </div>
 
   const footNotice = dictationNotice

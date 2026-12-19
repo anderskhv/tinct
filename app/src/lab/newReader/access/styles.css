@@ -7,7 +7,10 @@
    dropped (Anders, 16 Dec 2026, iPhone Safari: "it opens the iOS blue highlight on top of the existing one"), and the
    system's blue is drawn over our colour. A touch screen gets a faint ink tint instead: it darkens whatever lies
    under it, paper or any of the five highlight colours, by the same small step, so a selection over a highlight reads
-   as the same highlight, selected, and the native handles stay. */
+   as the same highlight, selected, and the native handles stay.
+   18 Dec 2026: the tint did not keep the blue off his iPhone. Since then the reader keeps no selection of the document
+   in the book text on a touch screen, as production (marking/nrSelection.ts readerOwnsSelection), so there is nothing
+   for iOS to draw; this tint remains for a selection the system still makes by itself. */
 @media (pointer: coarse) {
   [data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-passage, .lab-opening-passage, [data-testid="nr-text"]) ::selection,
   [data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-passage, .lab-opening-passage, [data-testid="nr-text"]).has-applied-selection *::selection,

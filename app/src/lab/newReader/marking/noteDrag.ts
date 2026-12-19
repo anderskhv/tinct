@@ -3,9 +3,11 @@
  *
  * A note is picked up by its line in the margin reader's notes column, by its number on the spread, or by its card's
  * label row. A mouse or pen picks it up once it has moved a few pixels; a finger by holding it still for a moment
- * (a long press) and then moving. While it is carried a thin line in the accent stands at the top of the text line it
- * would land on; let go over a line of this chapter's text and the note re-attaches there (`onDrop`). Escape, or
- * letting go anywhere that is not a line of the text, puts it back where it was.
+ * (a long press) and then moving. While it is carried the note itself follows the pointer (`carry`): by its transform
+ * alone, once a frame, with nothing measured on the way (owner feedback 18 Dec 2026: "Dragging notes up/down should not
+ * have a horizontal line that follows in the text, and rn it feels laggy and slow"; the 2px line that marked the landing
+ * line is gone). Let go over a line of this chapter's text and the note re-attaches there (`onDrop`) and settles into
+ * its place; Escape, or letting go anywhere that is not a line of the text, lets it glide back where it was.
  *
  * Nothing is saved here: the caller rewrites the mark's own range (book, chapter, paragraph and words are fields the
  * mark already has), so a moved note syncs as any edit to it does.
@@ -26,14 +28,19 @@ const MOVE_SLOP = 5
 const HOLD_MS = 380
 const HOLD_SLOP = 8
 
-/** The lines of this chapter's text on screen, top to bottom per column, each within one paragraph. */
-function linesOf(chapterNumber: number): Line[] {
+/** The lines of this chapter's text beside the height `y`, top to bottom per column, each within one paragraph: only
+ *  the paragraphs that reach that height are measured (a chapter's every word was, which made letting go slow). */
+function linesOf(chapterNumber: number, y: number): Line[] {
   const lines: Line[] = []
   for (const column of Array.from(document.querySelectorAll<HTMLElement>('[data-testid="nr-text"]'))) {
     const box = column.getBoundingClientRect()
     if (!box.width || !box.height) continue
     let current: Line | null = null
-    for (const word of Array.from(column.querySelectorAll<HTMLElement>('[data-testid="lab-word"]'))) {
+    const near = Array.from(column.querySelectorAll<HTMLElement>('[data-testid="nr-paragraph"]')).filter(paragraph => {
+      const at = paragraph.getBoundingClientRect()
+      return at.height > 0 && at.top - 40 <= y && at.bottom + 40 >= y
+    })
+    for (const word of near.flatMap(paragraph => Array.from(paragraph.querySelectorAll<HTMLElement>('[data-testid="lab-word"]')))) {
       if (Number(word.closest('[data-chapter]')?.getAttribute('data-chapter') ?? chapterNumber) !== chapterNumber) continue
       const p = Number(word.dataset.paragraphIndex), w = Number(word.dataset.wordIndex)
       if (!Number.isFinite(p) || !Number.isFinite(w)) continue
@@ -80,6 +87,39 @@ export interface NoteDragOptions {
   onStart?: () => void
   /** The drag ended, dropped or put back. */
   onEnd?: () => void
+  /** What is carried with the pointer: the note's line, its number or its card. */
+  carry?: HTMLElement | null
+  /** It moves down and up only (the margin reader's notes column). */
+  axis?: 'y'
+}
+
+const SETTLE = 'transform 180ms cubic-bezier(.2, .8, .2, 1)'
+const still = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-eink') === 'true'
+
+/** Let go: from where it was dropped, the carried element glides to where it now stands (its new line, or back). */
+function settle(el: HTMLElement, moved: boolean, rest: { top: number; left: number }) {
+  const done = () => { el.style.transition = ''; el.style.transform = ''; el.style.willChange = ''; el.removeAttribute('data-nr-carried') }
+  if (!el.isConnected || still()) { done(); return }
+  const from = el.getBoundingClientRect()
+  // A dropped note's new place is drawn by the reader (the drop is saved through its store): for a few frames, wait
+  // for it; the transform keeps the note where it was let go meanwhile.
+  let tries = moved ? 8 : 0
+  const glide = () => {
+    if (!el.isConnected) return
+    const held = el.style.transform
+    el.style.transition = 'none'
+    el.style.transform = ''
+    const to = el.getBoundingClientRect()
+    const dx = from.left - to.left, dy = from.top - to.top
+    if (tries-- > 0 && held && to.top === rest.top && to.left === rest.left) { el.style.transform = held; requestAnimationFrame(glide); return }
+    if (Math.abs(dx) < .5 && Math.abs(dy) < .5) { done(); return }
+    el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`
+    void el.offsetHeight
+    el.style.transition = SETTLE
+    el.style.transform = 'translate3d(0, 0, 0)'
+    window.setTimeout(done, 220)
+  }
+  requestAnimationFrame(glide)
 }
 
 let active: (() => void) | null = null
@@ -95,28 +135,23 @@ export function startNoteDrag(event: PointerEvent | { pointerId: number; pointer
   const x0 = event.clientX, y0 = event.clientY
   let dragging = false
   let held = !touch
-  let lines: Line[] = []
-  const host = document.querySelector<HTMLElement>('.lab[data-new-reader="1"]') ?? document.body
-  const drop = document.createElement('div')
-  drop.className = 'nr-note-drop'
-  drop.setAttribute('data-testid', 'nr-note-drop')
-  drop.setAttribute('aria-hidden', 'true')
+  const carry = options.carry ?? null
+  let frame = 0
+  let at = { x: x0, y: y0 }
+  /** Where the carried element stood when it was picked up. */
+  let rest = { top: 0, left: 0 }
   const hold = touch ? window.setTimeout(() => { held = true; begin() }, HOLD_MS) : 0
 
-  const show = (line: Line | null) => {
-    if (!line) { drop.hidden = true; return }
-    drop.hidden = false
-    drop.style.left = `${line.left - 6}px`
-    drop.style.width = `${line.right - line.left + 12}px`
-    drop.style.top = `${line.top - 2}px`
+  // Once a frame, the transform alone: nothing is read from the page while the note is carried.
+  const follow = () => {
+    frame = 0
+    if (carry) carry.style.transform = `translate3d(${options.axis === 'y' ? 0 : at.x - x0}px, ${at.y - y0}px, 0)`
   }
   function begin() {
     if (dragging) return
     dragging = true
-    lines = linesOf(options.chapterNumber)
-    drop.hidden = true
-    host.appendChild(drop)
-    document.documentElement.setAttribute('data-nr-note-dragging', '')
+    // Read first, then write: nothing is laid out again for the pick-up.
+    if (carry) { const box = carry.getBoundingClientRect(); rest = { top: box.top, left: box.left }; carry.style.transition = 'none'; carry.style.willChange = 'transform'; carry.setAttribute('data-nr-carried', '') }
     getSelection()?.removeAllRanges()
     options.onStart?.()
   }
@@ -129,14 +164,19 @@ export function startNoteDrag(event: PointerEvent | { pointerId: number; pointer
       begin()
     }
     next.preventDefault()
-    show(lineAt(lines, next.clientX, next.clientY))
+    at = { x: next.clientX, y: next.clientY }
+    if (!frame) frame = requestAnimationFrame(follow)
   }
   const up = (next: PointerEvent) => {
     if (next.pointerId !== event.pointerId) return
     if (dragging) {
       next.preventDefault()
-      const line = lineAt(lines, next.clientX, next.clientY)
-      finish(true)
+      // The text's lines are read once, when the note is let go.
+      const line = lineAt(linesOf(options.chapterNumber, next.clientY), next.clientX, next.clientY)
+      at = { x: next.clientX, y: next.clientY }
+      cancelAnimationFrame(frame)
+      follow()
+      finish(true, !!line)
       if (line) options.onDrop({ paragraphIndex: line.paragraphIndex, fromWord: line.fromWord, lastWord: line.lastWord, text: line.words.join(' ').replace(/\s+/g, ' ').trim() })
       return
     }
@@ -150,15 +190,17 @@ export function startNoteDrag(event: PointerEvent | { pointerId: number; pointer
   // A drag's own click (mouseup → click) must not open or close anything.
   const swallow = (next: MouseEvent) => { next.preventDefault(); next.stopPropagation(); next.stopImmediatePropagation() }
   const noTouchScroll = (next: TouchEvent) => { if (dragging) next.preventDefault() }
-  function finish(wasDrag: boolean) {
+  const noSelect = (next: Event) => { if (dragging) next.preventDefault() }
+  function finish(wasDrag: boolean, moved = false) {
     window.clearTimeout(hold)
+    cancelAnimationFrame(frame)
+    window.removeEventListener('selectstart', noSelect, true)
+    if (carry && dragging) settle(carry, moved, rest)
     window.removeEventListener('pointermove', move, true)
     window.removeEventListener('pointerup', up, true)
     window.removeEventListener('pointercancel', cancel, true)
     window.removeEventListener('keydown', key, true)
     window.removeEventListener('touchmove', noTouchScroll, true)
-    drop.remove()
-    document.documentElement.removeAttribute('data-nr-note-dragging')
     if (active === stop) active = null
     if (wasDrag) {
       window.addEventListener('click', swallow, { capture: true, once: true })
@@ -174,4 +216,5 @@ export function startNoteDrag(event: PointerEvent | { pointerId: number; pointer
   window.addEventListener('pointercancel', cancel, true)
   window.addEventListener('keydown', key, true)
   window.addEventListener('touchmove', noTouchScroll, { capture: true, passive: false })
+  window.addEventListener('selectstart', noSelect, true)
 }

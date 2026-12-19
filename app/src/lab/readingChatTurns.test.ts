@@ -28,3 +28,46 @@ it('focuses the follow-up instead of the synthetic Explain prompt during handoff
   expect(readingChatFocusTurn([], { ...saved, messages: [...saved.messages, { id: 'follow', role: 'user', content: followup.content }] })).toBe('follow')
   expect(readingChatFocusTurn(turns, null)).toBeUndefined()
 })
+
+// "there's still some json stuff in chat" (Anders, 18 Dec 2026, Colossians 3): a Define card followed up in Chat showed
+// its answer as written (a ```json fence, braces, keys) under "Explain this passage.".
+const FENCED = '```json\n{"kind":"definition","definition":"Noun. Intense anger. Here, God\'s righteous anger."}\n```'
+const turn = (id: string, role: 'user' | 'assistant', content: string, extra: Record<string, unknown> = {}) => ({ id, role, content, source: 'typed' as const, timestamp: Number(id.replace(/\D/g, '')) || 1, ...extra })
+
+it('reads a Define answer as its prose: whole, fenced, cut short at the fence, a person and a place', async () => {
+  const { lookupAnswerText } = await import('./readingChatTurns')
+  expect(lookupAnswerText(FENCED)).toBe("Noun. Intense anger. Here, God's righteous anger.")
+  expect(lookupAnswerText('{"kind":"definition","definition":"Noun. Rage."}')).toBe('Noun. Rage.')
+  for (const tail of ['\n`', '\n``', '', '\n```\n`']) expect(lookupAnswerText(`\`\`\`json\n{"kind":"definition","definition":"Noun. Rage."}${tail}`)).toBe('Noun. Rage.')
+  expect(lookupAnswerText('{"kind":"person","name":"Joanna","importance":"minor","subtitle":"One of the women at the tomb","body":"Named among those who found it empty."}'))
+    .toBe('Joanna: One of the women at the tomb\n\nNamed among those who found it empty.')
+  expect(lookupAnswerText('{"kind":"place","name":"Galilee","description":"The northern region where Jesus taught."}')).toBe('Galilee: The northern region where Jesus taught.')
+  // Not a Define answer: prose, prose that opens with a brace, other JSON.
+  for (const prose of ['God’s wrath is judgement.', '{braces} open this sentence.', '{"gist":"A summary"}', '```js\nconst a = 1\n```']) expect(lookupAnswerText(prose)).toBeNull()
+})
+
+it('a Define handed to Chat reads as "Define “wrath”." over its definition, also for turns stored before the fix', () => {
+  const stored = [
+    turn('t1', 'user', 'Explain this passage.', { highlightedText: 'wrath', shownExplanation: true }),
+    turn('t2', 'assistant', FENCED, { shownExplanation: true }),
+    turn('t3', 'user', 'Isnt this wrath by me the reader?', { highlightedText: 'wrath' }),
+    turn('t4', 'assistant', '"The wrath of God" (v.6) is God’s judgement.'),
+  ]
+  const shown = readingChatTurns(stored, [])
+  expect(shown.map(item => item.content)).toEqual(['Define “wrath”.', "Noun. Intense anger. Here, God's righteous anger.", 'Isnt this wrath by me the reader?', '"The wrath of God" (v.6) is God’s judgement.'])
+  expect(shown.map(item => item.id)).toEqual(['t1', 't2', 't3', 't4'])
+  expect(shown.map(item => item.content).join('\n')).not.toMatch(/`|"kind"|[{}]/)
+  // What is stored is not rewritten, and an Explain handed to Chat keeps its line.
+  expect(stored[1].content).toBe(FENCED)
+  const explained = [turn('e1', 'user', 'Explain this passage.', { highlightedText: 'anger, wrath, malice', shownExplanation: true }), turn('e2', 'assistant', 'Paul lists what to put away.', { shownExplanation: true })]
+  expect(readingChatTurns(explained, [])).toEqual(explained)
+})
+
+it('a discussed Define card joins Chat with its definition as prose, not its JSON', () => {
+  const card = catalogueCardConversation({
+    source: { kind: 'catalogue', bookId: 'bible' }, id: 'define', kind: 'define', chapterNumber: 1110,
+    text: 'wrath', turns: [{ role: 'assistant', content: FENCED }, { role: 'user', content: 'Whose wrath?' }, { role: 'assistant', content: 'The reader’s own.' }], at: 1000, u: 1000,
+  })!
+  const shown = readingChatTurns(turnsFromConversations([card]), [card]).map(item => item.content)
+  expect(shown).toEqual(['Define “wrath”.', "Noun. Intense anger. Here, God's righteous anger.", 'Whose wrath?', 'The reader’s own.'])
+})

@@ -3,8 +3,8 @@
  * Next release, P2 (Anders, 16 Dec 2026, on the note card: "you should also be able to drag and drop them"): a note is
  * dragged to another line and re-attaches there.
  *
- *  - Margin reader: a note dragged by its line in the notes column to a line of the next paragraph shows a drop line
- *    while carried, lands there, opens nothing on the way, and is still there after a reload. Escape while carrying,
+ *  - Margin reader: a note dragged by its line in the notes column to a line of the next paragraph is itself carried
+ *    with the pointer (no line is drawn in the text: owner feedback 18 Dec 2026), lands there, opens nothing on the way, and is still there after a reload. Escape while carrying,
  *    and letting go over the header, put it back.
  *  - Spread: a note dragged by its margin number to the next paragraph lands there and stays after a reload.
  *  - Phone: a long press on the note card's label row, then a drag, moves the note (a real touch, CDP).
@@ -63,7 +63,9 @@ const center = (page, selector) => page.evaluate(selector => {
   const el = [...document.querySelectorAll(selector)].find(e => e.getClientRects().length); if (!el) return null
   const r = el.getBoundingClientRect(); return { x: r.left + Math.min(r.width / 2, 30), y: r.top + Math.min(r.height / 2, 9) }
 }, selector)
-const dropShown = page => page.evaluate(() => { const el = document.querySelector('[data-testid="nr-note-drop"]'); return !!el && !el.hidden && el.getBoundingClientRect().width > 50 })
+// Owner feedback, Anders, 18 Dec 2026: "Dragging notes up/down should not have a horizontal line that follows in the
+// text". The 2px drop line is gone: what is carried (the note's line, its number, its card) follows the pointer itself.
+const dropShown = page => page.evaluate(() => { const carried = document.querySelector('[data-nr-carried]'); return !!carried && carried.style.transform.startsWith('translate3d') && !document.querySelector('[data-testid="nr-note-drop"], .nr-note-drop') })
 const cardsOpen = page => page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-card"]')].filter(el => el.getClientRects().length).length)
 
 /** Press on `from`, carry to `to` in steps (checking the drop line on the way), then `finish` (up, or Escape then up). */
@@ -94,9 +96,9 @@ async function mouseDrag(page, from, to, finish = 'up') {
   const target = await lineOf(page, 2)
   // Escape while carrying puts it back.
   const shownEsc = await mouseDrag(page, handle, { x: target.x, y: target.y }, 'escape')
-  ok('margin: a drop line shows while the note is carried', shownEsc)
+  ok('margin: the note itself is carried with the pointer, and no line is drawn in the text', shownEsc)
   ok('margin: Escape puts the note back', (await notes(page))[0]?.paragraphIndex === 1, (await notes(page))[0])
-  ok('margin: the drop line is gone after Escape', !(await page.locator('[data-testid="nr-note-drop"]').count()))
+  ok('margin: nothing is carried after Escape', !(await page.locator('[data-nr-carried]').count()))
   // Letting go over the header puts it back.
   await mouseDrag(page, handle, { x: 700, y: 25 })
   ok('margin: letting go over the header puts the note back', (await notes(page))[0]?.paragraphIndex === 1, (await notes(page))[0])
@@ -138,7 +140,7 @@ async function mouseDrag(page, from, to, finish = 'up') {
   const handle = await center(page, '[data-testid="nr-margin-number"][data-kind="note"]')
   const target = await lineOf(page, 2)
   const shown = await mouseDrag(page, handle, target)
-  ok('spread: a drop line shows while the number is carried', shown)
+  ok('spread: the number itself is carried with the pointer, and no line is drawn in the text', shown)
   const [after] = await notes(page)
   ok('spread: the note lands on the next paragraph', after?.paragraphIndex === 2 && after.id === before?.id && after.note === NOTE, after)
   ok('spread: dropping opens no card', (await cardsOpen(page)) === 0)
@@ -184,7 +186,7 @@ async function mouseDrag(page, from, to, finish = 'up') {
   const shown = await dropShown(page)
   await shot(page, 'phone-dragging.png')
   await touch('touchEnd'); await page.waitForTimeout(800)
-  ok('phone: a long press and a drag on the card shows a drop line', shown)
+  ok('phone: after a long press the card itself is carried with the finger, and no line is drawn in the text', shown)
   const [after] = await notes(page)
   ok('phone: the note lands on the line let go over (its passage is that line)', after?.paragraphIndex === target.p && after.fromWord === target.w && after.toWord > after.fromWord && (after.paragraphIndex !== before?.paragraphIndex || after.fromWord !== before?.fromWord) && after.id === before?.id && after.note === NOTE, after)
   ok('phone: no page error', errors.length === 0, errors)

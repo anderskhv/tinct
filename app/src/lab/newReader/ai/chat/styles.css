@@ -73,6 +73,26 @@
   scrollbar-width: none;
 }
 [data-new-reader="1"] .nr-chat-thread::-webkit-scrollbar { display: none; }
+/* The desktop's chat is set at the AI cards' size, 15 px on 21 (cards.css .nr-card.is-column .nr-card-answer), and
+   never larger than the book's own text at the reader's size setting (owner feedback 18 Dec 2026: "the font is also
+   too big in chat in this view, should be same as explain cards etc.. not bigger than the text itself"; it was 16.5 px
+   on 24.3). The quoted passage, the question's bubble and the chapter divider come down with it. The phone's card is
+   not changed (its cards are 16.5 px too). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chat.is-desktop {
+  --nr-chat-size: min(15px, calc(var(--nr-text-spread-size) * var(--nr-scale, 1)));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-chat.is-desktop {
+  --nr-chat-size: min(15px, calc(var(--nr-text-margin-size) * var(--nr-scale, 1)));
+}
+[data-new-reader="1"] .nr-chat.is-desktop .nr-chat-thread { font-size: var(--nr-chat-size, 15px); line-height: 1.4; }
+[data-new-reader="1"] .nr-chat.is-desktop .nr-chat-passage { font-size: calc(var(--nr-chat-size, 15px) * .92); }
+[data-new-reader="1"] .nr-chat.is-desktop .nr-chat-question { padding: 6px 10px; }
+[data-new-reader="1"] .nr-chat.is-desktop .nr-chat-divider { font-size: min(var(--nr-type-label-size), calc(var(--nr-chat-size, 15px) * .86)); }
+[data-new-reader="1"] .nr-chat.is-desktop .nr-chat-wait-dots { font-size: calc(var(--nr-chat-size, 15px) * 1.2); }
+/* The empty stretch under the turns of earlier visits: chat opens clean, its history above (NrChatPanel; owner
+   feedback 18 Dec 2026). Its height is set as the thread is laid out. */
+[data-new-reader="1"] .nr-chat-thread { position: relative; }
+[data-new-reader="1"] .nr-chat-fresh { flex: none; height: 0; pointer-events: none; }
 [data-new-reader="1"] .nr-chat-older {
   display: block;
   width: 100%;
@@ -189,6 +209,30 @@
   -webkit-appearance: none;
   appearance: none;
 }
+/* The desktop's field is slim, as the cards' follow-up field (owner feedback 18 Dec 2026: "like in cards chat input
+   field needs trimming"): 30 px high (it was 48), its three controls 21 px apart (they were 30). Its placeholder stays
+   on one line and is cut with an ellipsis (in the 280 px docked column "Ask about Chapter 1 — Loomings…" wrapped to
+   two lines and the field stood 58 px high). The phone's field is not changed. */
+[data-new-reader="1"] .nr-chat.is-desktop .nr-chat-field .nr-chat-field-input {
+  min-height: 30px;
+  height: 30px;
+  padding: 4px 78px 4px 12px;
+  font-size: 15px;
+  line-height: 20px;
+}
+[data-new-reader="1"] .nr-chat.is-desktop .nr-chat-field .nr-chat-field-input::placeholder {
+  font-size: 14.5px;
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-new-reader="1"] .nr-chat.is-desktop .nr-chat-field .nr-dictation-status { top: 5px; left: 13px; right: 78px; font-size: 14.5px; line-height: 20px; }
+[data-new-reader="1"] .nr-chat.is-desktop .nr-chat-field .nr-chat-field-buttons { right: 7px; gap: 0; }
+[data-new-reader="1"] .nr-chat.is-desktop .nr-chat-field .nr-chat-field-button { width: 21px; height: 24px; padding: 4px 2.5px; }
+[data-new-reader="1"] .nr-chat.is-desktop .nr-chat-field .nr-chat-field-button svg { width: 16px; height: 16px; }
+[data-new-reader="1"] .nr-chat.is-desktop .nr-chat-field .nr-chat-field-button.is-stop { width: auto; padding: 5px 10px 5px 0; }
+[data-new-reader="1"] .nr-chat.is-desktop .nr-chat-field:has(.nr-chat-attachment) .nr-chat-field-buttons { bottom: 3px; }
 [data-new-reader="1"] .nr-chat-field.is-big .nr-chat-field-input { min-height: 48px; height: 48px; padding-top: 12px; padding-bottom: 12px; border-radius: 18px; }
 [data-new-reader="1"] .nr-chat-field-input::placeholder { color: var(--nr-placeholder); font: italic 400 15.5px/22px var(--nr-font-book); opacity: 1; }
 [data-new-reader="1"] .nr-chat-field.is-big .nr-chat-field-input::placeholder { font-size: 17px; }
@@ -298,67 +342,26 @@
 /* The phone card used up stands a little taller (F286: 544 of 844 px). */
 [data-new-reader="1"] .nr-chat.is-phone.has-thread[data-allowance="used_up"] { height: 64.45%; }
 
-/* ── The spread beside the docked chat (owner, 11 Dec 2026; DESIGN-RULES.md 10.4a; core/nrBookDock.ts) ─────────────
-   The book is squeezed sideways and slides left; every line of text, the running heads, the folios and the initial are
-   squeezed upright by the same amount about their own middle, so the glyphs keep their shape and every line keeps its
-   height on the page. Only `translate` and `scale` change (composited); nothing is laid out again. */
-[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] {
-  translate: var(--nr-dock-dx, 0px) 0;
-  scale: var(--nr-dock-s, 1) 1;
-  transform-origin: 0 0;
-  transition: translate var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1), scale var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1);
-  will-change: transform, translate, scale;
+/* ── The spread beside the docked chat (DESIGN-RULES.md 10.4a; owner feedback 18 Dec 2026; core/nrBookDock.ts) ────
+   The book's own box is narrower: the room left of the 280 px column less 28 px on either side, centred in that room,
+   full height. The reader sets the chapter again for the narrower page (as on a window resize) at the reader's place,
+   and the board, the stacks, the turn tabs and the foot line follow the box. No transform: the docked book is a book
+   at that width, its turning leaf and its marks included. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-chat-dock][data-nr-layout="spread"],
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-chat-dock][data-nr-layout="spread"] .nr-front.is-spread {
+  --nr-book-w: min(1712px, calc(100vw - 280px - 56px));
+  --nr-book-x: calc((100vw - 280px - var(--nr-book-w)) / 2);
 }
-[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] :is(.nr-dock-line, .nr-running-head, .nr-folio, .nr-initial, .lab-book-col img, .lab-book-col figure, .lab-book-col hr) {
-  scale: 1 var(--nr-dock-s, 1);
-  transition: scale var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1);
-  will-change: transform, scale;
+/* The next tab stands on the docked book's own right edge, never in the column; the foot line is centred under the book. */
+@media (hover: hover) and (pointer: fine) {
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-chat-dock][data-nr-layout="spread"]:not([data-eink="true"]) .lab-page-turn .lab-page-next {
+    right: calc(280px + var(--nr-book-x, 28px) - var(--nr-plate-right-overhang, 17px));
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-chat-dock][data-nr-layout="spread"][data-theme="dark"]:not([data-eink="true"]) .lab-page-turn .lab-page-next {
+    right: calc(280px + var(--nr-book-x, 28px));
+  }
 }
-[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] :is(.nr-running-head, .nr-folio, .nr-initial, .lab-book-col img, .lab-book-col figure, .lab-book-col hr) {
-  transform-origin: 50% 50%;
-}
-/* The real text stays laid out where it is (selection, clicks, highlights and the place read-out use it) with no ink;
-   its stand-in lines draw it. Keep ::selection and highlighted spans transparent too so glyphs never double up over
-   .nr-dock-w, and scale highlight strokes/underlines vertically with the docked lines (owner report, 14 Dec 2026). */
-[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] :is(.lab-book-col, .nr-half-title, .nr-part-title),
-[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] :is(.lab-book-col, .nr-half-title, .nr-part-title) .lab-hearing-word {
-  -webkit-text-fill-color: transparent;
-  text-decoration-color: transparent;
-}
-[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] :is(.lab-book-col, .nr-half-title, .nr-part-title) ::selection {
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] .lab-book-col :is(.lab-highlight-stroke, .lab-highlight-fill, .lab-highlight-seam, .nr-note-underline) {
-  scale: 1 var(--nr-dock-s, 1);
-  transform-origin: 50% 50%;
-  transition: scale var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1);
-}
-[data-new-reader="1"] .lab[data-nr-chat-dock] .nr-dock-lines {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  -webkit-text-fill-color: currentColor;
-}
-[data-new-reader="1"] .lab[data-nr-chat-dock] .nr-dock-line { position: absolute; left: 0; right: 0; transform-origin: 0 50%; will-change: transform, scale; }
-/* The book and its lines stay their own layers for as long as chat is docked, drawn once at full size and shown
-   scaled: the docked page is the closed page, only smaller, letter for letter. (Drawn afresh at the smaller size the
-   browser snaps every letter to a whole pixel and words run together.) */
-[data-new-reader="1"] .lab[data-nr-chat-dock] .nr-dock-w {
-  position: absolute;
-  margin: 0;
-  padding: 0;
-  white-space: pre;
-  -webkit-text-fill-color: currentColor;
-}
-/* The page-turn arrows and the line under the book move with the book. */
-[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-turn :is(.lab-page-prev, .lab-page-next, .nr-foot) {
-  transition: translate var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1);
-}
-[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-turn .lab-page-prev { translate: var(--nr-dock-prev, 0px) 0; }
-[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-turn .lab-page-next { translate: var(--nr-dock-next, 0px) 0; }
-[data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-turn .nr-foot { translate: var(--nr-dock-foot, 0px) 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-chat-dock][data-nr-layout="spread"] .nr-foot.is-desktop { right: 280px; }
 
 /* The bottom chrome spans the window's width over the column's foot: only its own controls take a press. */
 [data-new-reader="1"] .lab[data-nr-chat-dock] :is(.lab-bottom-chrome, .lab-page-turn, .nr-foot) { pointer-events: none; }
@@ -374,6 +377,10 @@
   box-shadow: none;
   animation: nr-chat-dock-in var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1) both;
 }
+/* The bar's menus (edition, audio, Appearance, the t) open over the docked column, never under it (owner feedback
+   18 Dec 2026: "when chat is open you can't see appearance and other menus.. they should come on top of chat"): the
+   column stands under the menus' catcher (39) and the menus (61); it stood at 61 too and, later in the page, over them. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-panel-layer[data-nr-chat-place="dock"] > .nr-panel.is-desktop.is-docked { z-index: 38; }
 [data-new-reader="1"] .nr-panel-layer[data-nr-chat-place="dock"][data-leaving] > .nr-panel[data-panel="chat"] { animation: nr-chat-dock-out var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1) both; pointer-events: none; }
 @keyframes nr-chat-dock-in { from { translate: calc(100% + 48px) 0; } to { translate: 0 0; } }
 @keyframes nr-chat-dock-out { from { translate: 0 0; } to { translate: calc(100% + 48px) 0; } }
@@ -381,7 +388,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"]:is([data-nr-chat-dock], :has(.nr-panel-layer[data-nr-chat-place="dock"])) .nr-header.is-desktop {
   transition: background-color 300ms ease, box-shadow 300ms ease;
 }
-/* Dark: --nr-bar (#222327) is lighter than the page (#1e1f22), so beside the docked column the book no longer stood out
+/* Dark: --nr-bar (#232323) is lighter than the page (#1f1f1f), so beside the docked column the book no longer stood out
    from the chrome. While chat is docked, and while the column leaves, bar and column take --nr-bar-docked. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"])[data-nr-layout="spread"]:has(.nr-panel-layer[data-nr-chat-place="dock"]) {
   --nr-bar: var(--nr-bar-docked);

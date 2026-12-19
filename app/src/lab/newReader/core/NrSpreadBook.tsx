@@ -27,6 +27,7 @@ import {
   type PlateDockController,
 } from '../realism/plateDock'
 import { NR_DOCK_EASE, NR_DOCK_MS } from './nrBookDock'
+import type { NrThrough } from '../realism/showThrough'
 
 export interface NrLeaf {
   /** Nothing on the leaf: chapter 1's left page before the opening. */
@@ -57,6 +58,39 @@ type PlateRuntime = typeof import('../realism/plateRuntime')
 let plateRuntimePromise: Promise<PlateRuntime> | null = null
 const loadPlateRuntime = (): Promise<PlateRuntime> => (plateRuntimePromise ??= import('../realism/plateRuntime'))
 
+/**
+ * The entry hold (owner feedback 18 Dec 2026: "a returning book flickers quite a bit": empty paper, the bar alone, a
+ * blank book with a first guess at its page numbers, the text, the finer shadows, and the drawn plate cross-fading
+ * over the flat book, one after the other). A book the reader comes back to, with no opening motion to cover its
+ * load, is shown once and whole: the reader's root says `data-nr-enter="hold"` from the book's first layout until the
+ * plate is drawn (core/styles.css lays the room's colour over the reader meanwhile), and the plate goes straight to
+ * "ready" under the hold, with no cross-fade. The plate is still asked for only once the reader has settled (TESTS.md
+ * V2, V3: nothing of it before the first page), so the hold ends a draw after that: at once for a reader whose browser
+ * has the plate's files, as a returning reader's has. It never lasts longer than ENTER_CAP_MS from that settle, nor
+ * than ENTER_MAX_MS from the book's first layout, after which the book shows as it stands and the plate cross-fades
+ * in as before. Once per page load, and only
+ * for a reader who came from another page of Tinct (the library's Continue, a book's card): a reload or a link from
+ * elsewhere loads as before. Never under a book opening (its own overlay covers the load), on the title page, in
+ * e-ink or on a touch device.
+ */
+const ENTER_CAP_MS = 2400
+/** The longest the hold lasts in all, from the book's first layout: a chapter that will not load shows its wait. */
+const ENTER_MAX_MS = 6000
+const ENTER_FADE_MS = 140
+let enterTried = false
+let enterHold: { root: HTMLElement; timer: number; settled: number | null } | null = null
+function enterRelease() {
+  const hold = enterHold
+  if (!hold) return
+  enterHold = null
+  window.clearTimeout(hold.timer)
+  if (hold.settled !== null) window.clearTimeout(hold.settled)
+  // The cover fades off the finished book (core/styles.css), then goes.
+  hold.root.dataset.nrEnter = 'in'
+  window.setTimeout(() => { if (hold.root.dataset.nrEnter === 'in') delete hold.root.dataset.nrEnter }, ENTER_FADE_MS + 40)
+  try { performance.mark('nr-enter-shown') } catch { /* no performance API */ }
+}
+
 function isDesktopPlateEligible(book: HTMLElement): { eligible: boolean; root: HTMLElement | null; dark: boolean } {
   const root = book.closest<HTMLElement>('.lab[data-new-reader="1"]')
   if (!root) return { eligible: false, root: null, dark: false }
@@ -77,7 +111,7 @@ const wantsDeepFoot = (root: HTMLElement): boolean => root.dataset.nrRibbon === 
 
 function readDrawParams(root: HTMLElement, dark: boolean, leatherCoverForBook: PlateRuntime['leatherCoverForBook']) {
   const style = getComputedStyle(root)
-  const paper = style.getPropertyValue('--nr-paper').trim() || (dark ? '#1e1f22' : '#ede8dc')
+  const paper = style.getPropertyValue('--nr-paper').trim() || (dark ? '#1f1f1f' : '#ece7d8')
   const clothTop = style.getPropertyValue('--nr-cloth-top').trim() || '#3b3329'
   const clothBottom = style.getPropertyValue('--nr-cloth-bottom').trim() || '#2d271f'
   const leather = leatherCoverForBook(root.dataset.bookId, clothTop, clothBottom)
@@ -88,9 +122,12 @@ function readDrawParams(root: HTMLElement, dark: boolean, leatherCoverForBook: P
   return { paper, coverTop: leather.top, coverBottom: leather.bottom, room }
 }
 
-export function NrSpreadBook({ left, right, progress = 0, motion }: {
+export function NrSpreadBook({ left, right, progress = 0, motion, through }: {
   left: NrLeaf
   right: NrLeaf
+  /** The spread's pages as the paginator holds them, for the show-through (realism/showThrough.ts): the two-page spread
+   *  only, absent in Compare. */
+  through?: NrThrough | null
   /** How far into the book, 0…1 (bookStackProgress): the left stack is the pages read, the right the pages to come. */
   progress?: number
   /** How the pages change (S7b, rule 17.3): "fade" under reduced motion, "none" in e-ink; absent for the turn. */
@@ -116,6 +153,35 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
   const activeStripsRef = useRef<HTMLCanvasElement[]>([])
 
   const progressStep = Math.round(Math.max(0, Math.min(1, progress)) * 50)
+
+  // The entry hold: before the book's first paint (see ENTER_CAP_MS).
+  useLayoutEffect(() => {
+    const book = bookRef.current
+    if (enterTried || !book) return
+    enterTried = true
+    const root = book.closest<HTMLElement>('.lab[data-new-reader="1"]')
+    const html = document.documentElement
+    if (!root || book.closest('.nr-front') || typeof window.matchMedia !== 'function' || !window.matchMedia(DESKTOP_PLATE_QUERY).matches) return
+    if (root.dataset.eink === 'true' || html.dataset.eink === 'true' || root.dataset.nrSettled === 'true') return
+    if (html.hasAttribute('data-nr-book-opening') || html.hasAttribute('data-nr-arrive') || root.hasAttribute('data-nr-arrive') || (window as unknown as { __tinctOpening?: unknown }).__tinctOpening) return
+    // Only a reader who came here from another page of Tinct (the library, another book): a reload or a link from
+    // elsewhere loads as it always did.
+    let from: URL | null = null
+    try { from = document.referrer ? new URL(document.referrer) : null } catch { from = null }
+    if (!from || from.origin !== location.origin || from.pathname === location.pathname) return
+    const layout = root.dataset.nrLayout
+    if (layout !== 'spread' && layout !== 'compare') return
+    root.dataset.nrEnter = 'hold'
+    enterHold = { root, timer: window.setTimeout(enterRelease, ENTER_MAX_MS), settled: null }
+  }, [])
+
+  // Show-through (realism/showThrough.ts, part of the plate's runtime): each page's print of its leaf's other side. The
+  // runtime makes and draws it once the plate stands (below); here it is only told that the spread has changed.
+  const throughRef = useRef<NrThrough | null>(null)
+  throughRef.current = through ?? null
+  const printsRef = useRef<{ spread: () => void; off: () => void } | null>(null)
+  useEffect(() => { printsRef.current?.spread() }, [through?.pages, through?.index, through?.right, through?.first, left.blank])
+  useEffect(() => () => { printsRef.current?.off(); printsRef.current = null }, [])
 
   // Portal the plate canvas out of `.lab-page-wrap` into `.lab[data-new-reader="1"]` (sibling layer, z-index 1)
   // so the photographed book never inherits the chat dock's horizontal scaleX. Title-page spreads (.nr-front.is-spread)
@@ -192,6 +258,13 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
       r.frame = window.requestAnimationFrame(() => {
         r.frame = null
         if (bookRef.current?.dataset.nrPlate !== 'painting') return
+        // Under the entry hold nothing is on screen to cross-fade from: the plate alone, then the book is shown.
+        if (enterHold) {
+          setPlateState('ready')
+          // Two more frames: the plate alone is on screen under the cover before it goes.
+          r.frame = window.requestAnimationFrame(() => { r.frame = window.requestAnimationFrame(() => { r.frame = null; enterRelease() }) })
+          return
+        }
         setPlateState('fading')
         r.timer = window.setTimeout(() => {
           r.timer = null
@@ -213,6 +286,8 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     const box = pageBoxAt(dock.s, dock.dx)
     if (!box) return false
     const { paper, coverTop, coverBottom, room } = readDrawParams(check.root, check.dark, rt.leatherCoverForBook)
+    // The theme's paper stock, once its tile has loaded (realism/bookPlate.ts paperStock).
+    const grain = rt.paperStock(check.root, check.dark)
     const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1
     const step = Math.round(Math.max(0, Math.min(1, progressRef.current)) * 50)
     const sKey = dock.s.toFixed(4)
@@ -221,7 +296,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     const foot = plate.foot && !check.dark && wantsDeepFoot(check.root) ? parseFloat(getComputedStyle(check.root).getPropertyValue('--nr-board-ribbon')) || 0 : 0
     if (foot > 0) check.root.dataset.nrPlateFoot = '1'
     else delete check.root.dataset.nrPlateFoot
-    const key = `${box.x.toFixed(1)},${box.y.toFixed(1)},${box.w.toFixed(1)}x${box.h.toFixed(1)}@${dpr}|${paper}|${coverTop}|${coverBottom}|${room}|${check.dark ? 0 : 1}|${step}|${sKey},${dxKey}${foot > 0 ? `|foot${foot}` : ''}`
+    const key = `${box.x.toFixed(1)},${box.y.toFixed(1)},${box.w.toFixed(1)}x${box.h.toFixed(1)}@${dpr}|${paper}|${coverTop}|${coverBottom}|${room}|${check.dark ? 0 : 1}|${step}|${sKey},${dxKey}${foot > 0 ? `|foot${foot}` : ''}${grain?.key ?? ''}`
     const drawn = plateDrawn(book.dataset.nrPlate)
     if (!force && drawn && lastDrawKeyRef.current === key) return false
     // The canvas is laid out (transparent, under the CSS book) before it is drawn: its size is the window's.
@@ -249,6 +324,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
         shadowReach: rt.computeShadowReach(plate.geo, box.h),
         room,
         foot,
+        grain,
         dpr,
       })
       mark('nr-plate-drawn')
@@ -442,6 +518,10 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
     const paintNow = async () => {
       if (dockAnimatingRef.current) return
       const { eligible, root, dark } = isDesktopPlateEligible(book)
+      // No plate will come here (e-ink, another layout): the hold has nothing to wait for. Not yet settled is a wait.
+      if (!eligible && (!root || root.dataset.nrSettled === 'true')) enterRelease()
+      // Settled: the plate is asked for now, and the hold waits ENTER_CAP_MS for it at most.
+      if (eligible && enterHold && enterHold.settled === null) enterHold.settled = window.setTimeout(enterRelease, ENTER_CAP_MS)
       if (!eligible || !root) { clearPlate(); return }
       const w = book.clientWidth
       const h = book.clientHeight
@@ -450,13 +530,15 @@ export function NrSpreadBook({ left, right, progress = 0, motion }: {
       try {
         const rt = await loadPlateRuntime()
         plateRuntimeRef.current = rt
-        const plate = await rt.loadBookPlate(drawBoard, wantsDeepFoot(root))
+        const [plate] = await Promise.all([rt.loadBookPlate(drawBoard, wantsDeepFoot(root)), rt.loadPaperStock(root, dark)])
         if (cancelled || dockAnimatingRef.current) return
         loadedPlateRef.current = plate
+        printsRef.current ??= rt.attachShowThrough(book, () => throughRef.current, () => isDesktopPlateEligible(book))
         const check = isDesktopPlateEligible(book)
         if (!check.eligible || !check.root) { clearPlate(); return }
         drawAtSync(plate, targetDockRef.current)
       } catch {
+        enterRelease()
         if (!cancelled) clearPlate()
       }
     }

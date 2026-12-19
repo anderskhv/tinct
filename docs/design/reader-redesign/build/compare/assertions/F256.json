@@ -116,45 +116,45 @@
    "count": 0
   },
   {
-   "name": "left folio [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "name": "left folio [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026] [owner feedback 18 Dec 2026: the docked book set again at its width]",
    "selector": "[data-testid=\"nr-folio-left\"]",
    "text": "2",
    "box": {
     "x": 28.0,
     "y": 818.4,
     "width": 552.0,
-    "height": 14.3
+    "height": 17
    }
   },
   {
-   "name": "right folio [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "name": "right folio [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026] [owner feedback 18 Dec 2026: the docked book set again at its width]",
    "selector": "[data-testid=\"nr-folio-right\"]",
    "text": "3",
    "box": {
     "x": 580.0,
     "y": 818.4,
     "width": 552.0,
-    "height": 14.3
+    "height": 17
    }
   },
   {
-   "name": "text region 1 [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "name": "text region 1 [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026] [owner feedback 18 Dec 2026: the docked book set again at its width]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 90.3,
+    "x": 102,
     "y": 125.8,
-    "width": 447.7,
+    "width": 428,
     "height": 676.7
    }
   },
   {
-   "name": "text region 2 [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "name": "text region 2 [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026] [owner feedback 18 Dec 2026: the docked book set again at its width]",
    "selector": "[data-testid=\"nr-text\"]",
    "index": 1,
    "box": {
-    "x": 622.1,
+    "x": 630,
     "y": 125.8,
-    "width": 447.7,
+    "width": 428,
     "height": 676.7
    }
   },
@@ -294,12 +294,12 @@
    }
   },
   {
-   "name": "the line under the book stays while a panel is open (rule 5.8) [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "name": "the line under the book stays while a panel is open (rule 5.8) [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026] [owner feedback 18 Dec 2026: the docked book set again at its width]",
    "selector": "[data-testid=\"nr-progress\"]",
    "box": {
-    "x": -140.0,
+    "x": 0,
     "y": 863,
-    "width": 1440,
+    "width": 1160,
     "height": 18
    },
    "text": "14% of chapter"

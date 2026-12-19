@@ -44,7 +44,7 @@ export type PhoneAnswerKind = 'explain' | 'simplify' | 'factcheck' | 'counterpoi
 
 export type PhoneCard =
   | { kind: PhoneAnswerKind; passage: PhonePassage; openedAt: number }
-  | { kind: 'define'; passage: PhonePassage; word: string; namesakes?: NamesakeNotice; openedAt: number }
+  | { kind: 'define'; passage: PhonePassage; word: string; /** The pressed use of `word`, marked in its sentence (labDefineOccurrence.ts). */ inSentence?: string; namesakes?: NamesakeNotice; openedAt: number }
   | { kind: 'ask'; passage: PhonePassage; openedAt: number }
   | { kind: 'quiz'; passage: PhonePassage | null; chapterNumber: number; chapterLabel: string; openedAt: number }
   | { kind: 'note'; passage: PhonePassage; highlightId: string; created: boolean }

@@ -115,10 +115,10 @@
    }
   },
   {
-   "name": "top bar in the panel's colour while the panel is open (rule 9.2c) [owner round 1, 9 Dec 2026]",
+   "name": "top bar in the panel's colour while the panel is open (rule 9.2c) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader bar, panel and joins are one surface in the desk's colour]",
    "selector": "[data-testid=\"nr-header\"]",
    "style": {
-    "background-color": "token:nr-bar"
+    "background-color": "token:nr-room-margin"
    }
   },
   {

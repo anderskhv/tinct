@@ -150,6 +150,9 @@ async function still(page) {
       for (const pseudo of [null, '::before', '::after']) {
         const style = getComputedStyle(element, pseudo)
         if (pseudo && style.content === 'none') continue
+        // Not drawn, so not asked for: the CSS book's drawings once the plate has taken over (display: none). Their
+        // rules arrive after the first page (realism/paper.lazy.css, 18 Dec 2026), which may be after the plate.
+        if (style.display === 'none' || !element.getClientRects().length) continue
         take(style.backgroundImage); take(style.maskImage || style.webkitMaskImage)
       }
     }
@@ -246,7 +249,8 @@ const STRIP = `.nr-book-plate { display: none !important; visibility: hidden !im
   .nr-cloth, .nr-cloth::after, .nr-block, .nr-block::before, .nr-block::after, .nr-book::before, .nr-book::after,
   .nr-page, .nr-page-shade, .book-scroll-chapter::before, .book-scroll-chapter::after, .nr-front-sheet::before,
   .nr-front-sheet::after, .nr-end-page.is-sheet, .lab-page-turn-btn, .lab-page-turn-btn::before { background: none !important; box-shadow: none !important; -webkit-mask: none !important; mask: none !important; }
-  .lab-page-turn-btn svg { visibility: hidden !important; }`
+  .lab-page-turn-btn svg { visibility: hidden !important; }
+  .nr-ghost { display: none !important; }`
 
 async function shoot(page, file) {
   await page.screenshot({ path: file, animations: 'disabled', caret: 'hide' })
@@ -369,7 +373,8 @@ if (!ONLY || ONLY === 'gates') {
       const expected = theme.name === 'eink'
         ? 0
         : isSpread
-          ? (theme.name === 'dark' ? 1 : 2)
+          // The plate's photographs, and on White and Paper the theme's paper tile laid on the plate (18 Dec 2026).
+          ? (theme.name === 'dark' ? 1 : 3)
           : (GRAINED.has(theme.name) ? 2 : 0)
       const early = timing.textures.filter(entry => timing.settledAt === null || entry.at < timing.settledAt)
       const shiftAfter = timing.shifts.filter(entry => timing.settledAt !== null && entry.at >= timing.settledAt).reduce((s, e) => s + e.value, 0)
@@ -383,8 +388,11 @@ if (!ONLY || ONLY === 'gates') {
   for (const hand of HANDHELD) {
     for (const theme of [THEMES[0], THEMES[1]]) {
       const { context, page } = await open(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true })
-      const textures = await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => /(pages-shade|board-shade|leather-grain|paper-grain)[^/]*\.webp/.test(entry.name)).length)
-      check(`textures ${hand.layout} ${theme.name}: none fetched (the handheld keeps the cloth book)`, textures === 0, `${textures} texture request(s)`)
+      const textures = await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => /(pages-shade|board-shade|leather-grain|paper-grain)[^/]*\.webp/.test(entry.name)).map(entry => entry.name.replace(/^.*\//, '')))
+      // The phone's page is the theme's paper stock (owner feedback 18 Dec 2026): its one tile and nothing else. The
+      // phone held sideways and the tablets keep the cloth book and the plain paper.
+      if (hand.layout === 'phone') check(`textures ${hand.layout} ${theme.name}: the paper tile and nothing else (the handheld keeps the cloth book)`, textures.length === 1 && /^paper-grain/.test(textures[0]), JSON.stringify(textures))
+      else check(`textures ${hand.layout} ${theme.name}: none fetched (the handheld keeps the cloth book)`, textures.length === 0, `${textures.length} texture request(s)`)
       await context.close()
     }
   }
@@ -532,6 +540,53 @@ async function geometryOf(base) {
   await context.close()
   return tokens
 }
+/**
+ * The themes of 18 Dec 2026 (owner feedback, fb18-paper: White, Paper and Dark, every stored theme read as one of them;
+ * Paper's ink; Dark neutral grey; ERRATA.md) are a decision of their own, gated by check-new-reader-paper.mjs and the
+ * frames. This diff compares the book's look, so the base build is shot in this build's theme colours: every colour
+ * token (--nr-*, a colour or gradient, no picture) read off this build's page and reader in the same case is set on the
+ * base build's page and reader. Where both builds agree it changes nothing; geometry, pictures and everything else are still compared.
+ */
+async function themeOf(base, { state, theme, viewport, scale = 1, touch = false, css = '' }) {
+  const { context, page } = await open(base, { state, theme, viewport, scale, touch, css, motion: STILL })
+  const declared = await page.evaluate(() => Object.fromEntries([['html', document.documentElement], ['lab', document.querySelector('.lab[data-new-reader="1"]')]].map(([key, root]) => {
+    if (!root) return [key, '']
+    const style = getComputedStyle(root), out = []
+    for (let i = 0; i < style.length; i++) {
+      const name = style[i]
+      if (!name.startsWith('--nr-')) continue
+      const value = style.getPropertyValue(name).trim()
+      if (!value || /url\(/.test(value) || !/^(#[0-9a-f]{3,8}|rgba?\(|hsla?\(|color-mix\(|(radial|linear)-gradient\()/i.test(value)) continue
+      out.push(`${name}: ${value} !important;`)
+    }
+    // The theme's own ground (Light reads as White since 18 Dec 2026, a ground that is no token).
+    out.push(`background-color: ${style.backgroundColor} !important;`)
+    return [key, out.join(' ')]
+  })))
+  // The room and its lamp: Light reads as White, whose room has no warm lamp (18 Dec 2026).
+  const room = await page.evaluate(() => {
+    const el = document.querySelector('.lab[data-new-reader="1"] .nr-room')
+    if (!el) return ''
+    const lamp = getComputedStyle(el, '::after').backgroundImage
+    return `html[data-new-reader="1"] .lab[data-new-reader="1"] .nr-room { background-color: ${getComputedStyle(el).backgroundColor} !important; }` +
+      (/url\(/.test(lamp) ? '' : `\nhtml[data-new-reader="1"] .lab[data-new-reader="1"] .nr-room::after { background-image: ${lamp} !important; }`)
+  })
+  await context.close()
+  // On the page (its desk is painted from the root's tokens) and on the reader.
+  return `${declared.html ? `html[data-new-reader="1"] { ${declared.html} }` : ''}\n${declared.lab ? `html[data-new-reader="1"] .lab[data-new-reader="1"] { ${declared.lab} }` : ''}\n${room}`
+}
+// The phone's paper stock (owner feedback 18 Dec 2026, fb18-paper; ERRATA.md): its tile is gated by
+// check-new-reader-paper.mjs. Here this build's phone page is shot flat in the theme's paper (the tile's mean), so the
+// rest of the phone is compared with the base build in full.
+const flatPhone = `html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-room { --nr-phone-paper: var(--nr-paper) !important; background: var(--nr-paper) !important; }
+html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-front.is-page::before { background: var(--nr-paper) !important; }`
+/**
+ * Cases whose reference is shot from this build (owner rulings of 18 Dec 2026, fb18-paper: White is neutral, its ground
+ * and its fold's shade; Dark is fully greyscale, its tone and the bar's edition label #989898; ERRATA.md). The before
+ * picture is this build's own with the same CSS as the after picture, so these five compare against this release.
+ */
+const OWN_REFERENCE = new Set(['margin-dark-1440x900', 'margin-dark-1280x800', 'phone-light', 'tablet-flat-light', 'tablet-flat-dark'])
+const ownReference = name => OWN_REFERENCE.has(name)
 if (BEFORE && (!ONLY || ONLY === 'diff')) {
   const shots = path.join(OUT, 'shots')
   fs.mkdirSync(shots, { recursive: true })
@@ -544,6 +599,22 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
   // Leather book step 3 (Anders, 16 Dec 2026: "remove the rule under the chapter title, everywhere"): the base build's
   // rule goes too, so the lines under a chapter head stand where this build sets them.
   const noRule = `html[data-new-reader="1"] .nr-head-rule { display: none !important; }`
+  // Scroll (the margin reader's layout here), owner ruling 18 Dec 2026 on this diff's margin cases ("Ok yes that is a good
+  // call"; ERRATA.md): the top roller scrolls away mid-book, the sheet casts a soft shade on its left, and the words the
+  // roller and its fade covered show. In both builds the rollers, their curls and fade, the window's top fade (a mask) and
+  // the sheet's side drawings and its cast shadow are
+  // taken away, so the words and everything else on the sheet are compared alike.
+  // On the front matter the first sheet now starts at the top roller's axis (same ruling): the band between the top bar
+  // and the base build's sheet top (y 56 to 96, where the roller lay) is covered alike in both builds; nothing in it is text.
+  const rollerBand = `html[data-new-reader="1"] body::after { content: ''; position: fixed; left: 0; right: 0; top: 56px; height: 40px; background: #808080; z-index: 2147483000; pointer-events: none; }`
+  const noRollers = `html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] :is(.nr-roller, .nr-scroll-curl, .nr-scroll-head) { display: none !important; }
+  html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] :is(.book-scroll-chapter, .continuous-reader-window)::before { content: none !important; }
+  html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] :is(.book-scroll-chapter, .continuous-reader-window)::after { box-shadow: none !important; }
+  html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .lab-page-wrap[data-nr-surface] { -webkit-mask-image: none !important; mask-image: none !important; }`
+  // Owner feedback 18 Dec 2026 (fb18-margin; ERRATA.md): a saved AI card's passage is not underlined at rest, in every
+  // layout; the base build's underline goes too, so the glyphs are compared alike (above the base's
+  // .lab-hearing-line rule, which outranks a plain selector). Notes keep theirs in both builds.
+  const noAiLine = `html[data-new-reader="1"] .lab[data-new-reader="1"] :is([data-nr-ai], .nr-ai-first):not([data-nr-ai-open])${':not([data-leather-x])'.repeat(6)} { background-image: none !important; }`
   const beforeCss = `${declared ? `html[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-fullscreen="true"]):not([data-nr-front="tail"]) { ${declared} }` : ''}\n${noHeads}\n${noRule}`
   console.log(`  the base build is shot with this build's book geometry: ${declared || '(none read)'}`)
   for (const size of SIZES) {
@@ -552,8 +623,8 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         const name = `${layout.layout}-${theme.name}-${size.width}x${size.height}`
         const files = {}
         let masks = [], tabs = []
-        for (const [side, base] of [['before', BEFORE], ['after', AFTER]]) {
-          const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: side === 'before' ? beforeCss : '', motion: STILL })
+        for (const [side, base] of [['before', ownReference(name) ? AFTER : BEFORE], ['after', AFTER]]) {
+          const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: `${layout.layout.startsWith('margin') ? noRollers : ''}\n${layout.layout === 'margin-front' ? rollerBand : ''}\n${side === 'before' && !ownReference(name) ? `${beforeCss}\n${noAiLine}\n${await themeOf(AFTER, { state: layout.state, theme, viewport: size })}` : ''}`, motion: STILL })
           // Leather step 3 (ruling 10): an opening lands with the top bar quiet; the pointer at the top lights it, so both
           // builds are shot with the bar lit, as the base build lands.
           await lightBar(page)
@@ -589,9 +660,9 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
     for (const theme of THEMES) {
       const name = `${hand.layout}-${theme.name}`
       const files = {}
-      for (const [side, base] of [['before', BEFORE], ['after', AFTER]]) {
+      for (const [side, base] of [['before', ownReference(name) ? AFTER : BEFORE], ['after', AFTER]]) {
         // The tablet held flat shows the spread: its running heads go as the desktop's do (16 Dec 2026).
-        const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' ? `${noHeads}\n${noRule}` : '', motion: STILL })
+        const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' && !ownReference(name) ? `${noHeads}\n${noRule}\n${noAiLine}\n${await themeOf(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: flatPhone })}` : flatPhone, motion: STILL })
         // The tablet held flat lands with its bar quiet, as the desktop spread (leather step 3): both shot lit.
         if (hand.layout === 'tablet-flat') await lightBar(page)
         files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))

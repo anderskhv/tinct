@@ -18,7 +18,7 @@ import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 import { useReaderSelectionCopy } from '../../../components/reader/useReaderSelectionCopy'
 import { NR_COLORS } from './inks'
 import { ensureHighlightOverride } from './highlightOverride'
-import { holdPaintedSelection, paintedSelectionWords, releaseHeldSelection } from './nrSelection'
+import { holdPaintedSelection, ownPaintedSelection, paintedSelectionWords, readerOwnsSelection, releaseHeldSelection, selectionAnchor } from './nrSelection'
 import { NrMoreList, type NrMoreRowId } from './NrMoreList'
 
 export type NrBarVariant = 'desk' | 'phone'
@@ -122,8 +122,10 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
     // eslint-disable-next-line react-hooks/rules-of-hooks
     useReaderSelectionCopy(props.text)
   }
-  // The passage stays the document's selection while the bar is up (nrSelection.ts).
+  // The passage stays the document's selection while the bar is up (nrSelection.ts); on a touch screen the document
+  // keeps none, as in production, so iOS has no selection to draw in its blue (owner, 18 Dec 2026).
   useLayoutEffect(() => {
+    if (readerOwnsSelection()) return ownPaintedSelection(paintedSelectionWords())
     const held = holdPaintedSelection(paintedSelectionWords())
     return () => releaseHeldSelection(held)
   }, [props.text, fallback.x, fallback.y])
@@ -350,9 +352,10 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
     </button>
   )
   const remove = (
-    <button type="button" className="nr-sel-button is-remove" data-testid="nr-selection-remove" aria-label={t('bar.removeHighlight')} onClick={props.onRemove}
+    <button type="button" className="nr-sel-button is-remove" data-testid="nr-selection-remove" aria-label={t('nr.sel.remove' as ReaderCopyKey)} onClick={props.onRemove}
       onPointerEnter={showTip(t('bar.removeHighlight'))} onPointerLeave={hideTip} onFocus={showTip(t('bar.removeHighlight'))} onBlur={hideTip}>
-      {t('nr.sel.remove' as ReaderCopyKey)}
+      {/* A bin, not the word (owner feedback 18 Dec 2026: "remove should just be a trash icon"); its name stays "Remove". */}
+      <svg className="nr-sel-icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 5h11M7.2 5V3.4h3.6V5M5 5l.8 9.6h6.4L13 5" /></svg>
     </button>
   )
   const highlighter = (
@@ -411,7 +414,7 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
       // Anchored to the selection (COMPARE.md § 5, difference 3), except while the phone's More card stands in its
       // place and the bar is hidden under the scrim.
       data-compare={phone && moreOpen ? undefined : 'anchored'}
-      data-anchor={phone && moreOpen ? undefined : 'selection'}
+      data-anchor={phone && moreOpen ? undefined : selectionAnchor()}
       data-bar-state={saved ? 'existing' : marked ? 'colors' : 'menu'}
       role="toolbar"
       aria-label={askOpen ? t('bar.askLabel') : t('bar.selection')}
