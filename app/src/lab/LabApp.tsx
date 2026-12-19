@@ -2052,6 +2052,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   })
   /** The Margin reader's newest paragraph in view at the foot: its page turns for reading time. */
   const [continuousTailParagraph, setContinuousTailParagraph] = useState<number | undefined>(undefined)
+  // The new reader: no place while its title page and introduction, the first landing (with the book opening over it),
+  // or The End page, are in front (R-048, N-54). The first turn on from the landing is the first place written.
+  const nrHoldsPlace = newReader && (nrFront?.mode === 'open' || (nrFront?.mode === 'land' && nrFront.fresh) || nrEndOpen)
+  // The library can resume from reading memory even without a position pin.
+  // Never count the chapter laid out behind the unopened title as reading.
   useLabReadingYear({
     userId: authUser?.id ?? null,
     bookId: book.bookId || 'bible',
@@ -2060,7 +2065,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // A user book is not counted in the reading year (no pages, no device
     // time); with the reading-time ledger on, its time counts under the one
     // private bucket, never its id.
-    onCover: privateBook || Boolean(chapterCoverTitle),
+    onCover: privateBook || Boolean(chapterCoverTitle) || nrHoldsPlace,
     paused: tocOpen,
     listeningRef: listenPlayingRef,
     privateBook,
@@ -2137,9 +2142,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const watchRestore = (place: { paragraphIndex: number; wordIndex: number }, chapterKey: string) => {
     restoreWatchRef.current = { ...place, chapterKey, interactions: interactionCountRef.current, retries: 0 }
   }
-  // The new reader: no place while its title page and introduction, the first landing (with the book opening over it),
-  // or The End page, are in front (R-048, N-54). The first turn on from the landing is the first place written.
-  const nrHoldsPlace = newReader && (nrFront?.mode === 'open' || (nrFront?.mode === 'land' && nrFront.fresh) || nrEndOpen)
   // The new reader: a place from the account that arrives after this device painted its own and moves the page
   // (R-053, shouldFollowLateCloudResume, unchanged) keeps the painted place in memory only, to offer the way back
   // (R-150, N-52). `nrPaintedRef` holds the place on screen once the page has settled; null while resolving.
@@ -2700,7 +2702,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const rememberLibraryPlace = useCallback(() => {
     // On the desktop an own book read here leads the library's first paint too, so its
     // Continue opens what was read last (continueLatest.ts). This device only; phones unchanged.
-    if ((userBook && isPhone) || positionWritesSuspended || readerLoadError || book.paragraphs.length === 0) return
+    if (nrHoldsPlace || (userBook && isPhone) || positionWritesSuspended || readerLoadError || book.paragraphs.length === 0) return
     const userId = authUser?.id ?? (authToken === undefined ? readCachedSupabaseUser()?.id ?? null : null)
     writeLabLibraryBootSnapshot(snapshotWithReaderPlace(readLabLibraryBootSnapshot(), {
       userId,
@@ -2709,7 +2711,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       chapterLabel: book.chapterLabel,
       now: Date.now(),
     }))
-  }, [authToken, authUser?.id, book.bookId, book.bookTitle, book.chapterLabel, book.paragraphs.length, isPhone, positionWritesSuspended, readerLoadError, userBook])
+  }, [authToken, authUser?.id, book.bookId, book.bookTitle, book.chapterLabel, book.paragraphs.length, isPhone, nrHoldsPlace, positionWritesSuspended, readerLoadError, userBook])
   const rememberLibraryPlaceRef = useRef(rememberLibraryPlace)
   rememberLibraryPlaceRef.current = rememberLibraryPlace
   useEffect(() => {
@@ -4994,14 +4996,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     pages: readingPages,
     pagesSettled: measuredPaging ? nativePagesRevision > 0 : settleIndex === null,
     // A user book is not recorded in the reading memory (it syncs to the account).
-    ready: !privateBook && !frontispieceVisible && !positionWritesSuspended && !readerLoadError && readerParagraphs.length > 0 && !tocOpen,
+    ready: !privateBook && !nrHoldsPlace && !frontispieceVisible && !positionWritesSuspended && !readerLoadError && readerParagraphs.length > 0 && !tocOpen,
     pageTurnDirection: pageTurn?.direction ?? null,
     finishedChapters,
   })
   useRecapPreparation({
     playing: listen.playing,
     userId: authUser?.id ?? null,
-    ready: !privateBook && !frontispieceVisible && !positionWritesSuspended && !readerLoadError && readerParagraphs.length > 0 && initialPositionResolved,
+    ready: !privateBook && !nrHoldsPlace && !frontispieceVisible && !positionWritesSuspended && !readerLoadError && readerParagraphs.length > 0 && initialPositionResolved,
     request: {
       bookId: book.bookId || 'bible', editionKey: readerEditionKey,
       chapterNumber: book.chapterNumber, paragraphIndex: Math.max(0, placeRef.current.paragraphIndex),
