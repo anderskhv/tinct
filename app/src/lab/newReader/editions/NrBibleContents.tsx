@@ -159,15 +159,14 @@ export function NrBibleContents(props: NrBibleContentsProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, lines, phone, finished])
 
-  const testamentLabel = (name: string, short: boolean) => short ? name.replace(/\bTestament\b/, 'Test.') : name
   // The path (DESIGN-RULES.md 10.5): the same on the phone as on the desktop (Anders, 19 Dec 2026, of the desktop's
   // Contents: "this is the toc from the link exactly as I want it"; "Like Bible -> Old Testament -> Genesis etc not those
-  // round pills"). The phone shortens "Testament" to "Test."; a group too long for the line is cut by CSS, never renamed.
+  // round pills"). Keep the full testament name. On narrow phones the separators take less space.
   const crumbs: Array<{ label: string; shown: string; go: View; kind: 'bible' | 'testament' | 'group' | 'book' }> = [{ label: 'Bible', shown: 'Bible', go: { level: 'top' }, kind: 'bible' }]
   if (view.level !== 'top') {
     const testament = tree[view.t]
     const group = testament.groups[view.g]
-    crumbs.push({ label: testament.name, shown: testamentLabel(testament.name, phone), go: { level: 'top' }, kind: 'testament' })
+    crumbs.push({ label: testament.name, shown: testament.name, go: { level: 'top' }, kind: 'testament' })
     crumbs.push({ label: group.name, shown: group.name, go: { level: 'group', t: view.t, g: view.g }, kind: 'group' })
     if (view.level === 'book') {
       const book = group.books[view.b]

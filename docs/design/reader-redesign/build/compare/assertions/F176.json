@@ -108,9 +108,9 @@
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"]",
    "box": {
     "x": 0,
-    "y": 112,
+    "y": 293.9,
     "width": 390,
-    "height": 732
+    "height": 550.1
    }
   },
   {
@@ -178,30 +178,30 @@
   {
    "name": "length grid heads",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-head\"]",
-   "count": 3
+   "count": 0
   },
   {
    "name": "length \"Brief\"",
-   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-head\"]",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-choice\"] > span",
    "index": 0,
    "text": "Brief"
   },
   {
    "name": "length \"Standard\"",
-   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-head\"]",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-choice\"] > span",
    "index": 1,
    "text": "Standard"
   },
   {
    "name": "length \"Detailed\"",
-   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-head\"]",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-choice\"] > span",
    "index": 2,
    "text": "Detailed"
   },
   {
    "name": "length row Explain",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-row\"][data-row=\"explain\"]",
-   "text": "Explain"
+   "text": "Explain Brief Standard Detailed"
   },
   {
    "name": "Explain: Standard chosen",
@@ -213,7 +213,7 @@
   {
    "name": "length row Ask",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-row\"][data-row=\"ask\"]",
-   "text": "Ask"
+   "text": "Ask Brief Standard Detailed"
   },
   {
    "name": "Ask: Standard chosen",
@@ -225,7 +225,7 @@
   {
    "name": "length row Primer",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-row\"][data-row=\"primer\"]",
-   "text": "Primer"
+   "text": "Primer Brief Standard Detailed"
   },
   {
    "name": "Primer: Standard chosen",
@@ -237,7 +237,7 @@
   {
    "name": "length row Summary",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-row\"][data-row=\"summary\"]",
-   "text": "Summary"
+   "text": "Summary Brief Standard Detailed"
   },
   {
    "name": "Summary: Standard chosen",
@@ -285,6 +285,11 @@
    "attrs": {
     "aria-expanded": "false"
    }
+  },
+  {
+   "name": "One segmented control for each action",
+   "selector": "[data-testid=\"nr-length-seg\"]",
+   "count": 4
   }
  ],
  "accept": []

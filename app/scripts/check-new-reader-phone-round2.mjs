@@ -13,7 +13,7 @@
  *    (from the t menu), swiped down by its grab, closed by its scrim, Escape and the system Back.
  * 3. Contents (Bible, phone). The desktop's Contents, sized for the phone (owner, 19 Dec 2026: the desktop's is "exactly
  *    as I want it"; "In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round
- *    pills"; it replaced the row of chips of 12 Dec and the one flat list of 11 Dec): the path Bible › Old Test. › group ›
+ *    pills"; it replaced the row of chips of 12 Dec and the one flat list of 11 Dec): the path Bible › Old Testament › group ›
  *    book on one line, the step where the reader is in ink, earlier steps as links to their level, no pills; the book's
  *    head with "other books"; and chapter rows titled by the chapter ("Proverbs 24"), not its first line,
  *    with the reader's counts in words ("2 highlights · 1 note") to the right of the title on the same row, then the check or
@@ -308,7 +308,7 @@ for (const { width, height, fontSize, label } of [
     const here = list => list.crumbs.filter(c => c.here).map(c => c.label)
     ok(`${label}: the path under the tabs reads Bible › Old Testament › its group › Proverbs, Proverbs where the list stands`,
       start.crumbs.length === 4 && start.crumbs[0].label === 'Bible' && start.crumbs[1].label === 'Old Testament' && start.crumbs[3].label === 'Proverbs' && here(start).join() === 'Proverbs', start.crumbs)
-    ok(`${label}: "Testament" is shortened to "Test." and every step is in sentence case`, start.crumbs[1].shown === 'Old Test.' && start.crumbs.every(c => c.transform === 'none'), start.crumbs)
+    ok(`${label}: "Testament" is written in full and every step is in sentence case`, start.crumbs[1].shown === 'Old Testament' && start.crumbs.every(c => c.transform === 'none'), start.crumbs)
     ok(`${label}: no pills anywhere: no chips, and no step has a border, a rounded box or a fill`, start.pills === 0 && start.crumbs.every(c => c.border === '0px' && c.radius === '0px' && /rgba\(0, 0, 0, 0\)|transparent/.test(c.bg)), { pills: start.pills, crumbs: start.crumbs })
     ok(`${label}: the step where the list stands in ink, the earlier steps in another (meta) colour`, start.crumbs.filter(c => !c.here).every(c => c.color !== start.crumbs[3].color), start.crumbs.map(c => [c.label, c.color]))
     ok(`${label}: the path is one line, fits the row and the list starts under it`, !!start.nav && !start.nav.wide && start.nav.h <= 42 && new Set(start.crumbs.map(c => c.top)).size === 1 && start.nav.top + start.nav.h <= start.nav.listTop + 1, { nav: start.nav, tops: start.crumbs.map(c => c.top) })
@@ -338,11 +338,11 @@ for (const { width, height, fontSize, label } of [
     await pause(page, 500)
     await page.locator('.nr-bc-lst [data-testid="nr-contents-row"][data-label="History"]').last().tap()
     const history = await until(`${label}: History to open with the path Bible › New Testament › History`, read, history => labels(history) === 'Bible › New Testament › History')
-    ok(`${label}: a group row opens it and the path reads Bible › New Test. › History, History in ink`, here(history).join() === 'History' && history.crumbs[1].shown === 'New Test.' && history.rowLabels.includes('Acts'), history.crumbs)
+    ok(`${label}: a group row opens it and the path reads Bible › New Testament › History, History in ink`, here(history).join() === 'History' && history.crumbs[1].shown === 'New Testament' && history.rowLabels.includes('Acts'), history.crumbs)
     await pause(page, 500)
     await page.locator('.nr-bc-lst [data-testid="nr-contents-row"][data-label="Acts"]').tap()
     const acts = await until(`${label}: Acts to open`, read, acts => acts.bookTitle === 'Acts')
-    ok(`${label}: a book row opens its chapters and the path ends at it: Bible › New Test. › History › Acts`, labels(acts) === 'Bible › New Testament › History › Acts' && here(acts).join() === 'Acts' && acts.rows.length === 28 && acts.rows.every(row => /^Acts \d+$/.test(row.label)), { crumbs: acts.crumbs, rows: acts.rows.slice(0, 2).map(r => r.label) })
+    ok(`${label}: a book row opens its chapters and the path ends at it: Bible › New Testament › History › Acts`, labels(acts) === 'Bible › New Testament › History › Acts' && here(acts).join() === 'Acts' && acts.rows.length === 28 && acts.rows.every(row => /^Acts \d+$/.test(row.label)), { crumbs: acts.crumbs, rows: acts.rows.slice(0, 2).map(r => r.label) })
     if (OUT) await page.screenshot({ path: path.join(OUT, `contents-${width}-acts.png`) })
     ok(`${label}: no page error`, session.errors.length === 0, session.errors)
     await session.context.close()
@@ -350,6 +350,28 @@ for (const { width, height, fontSize, label } of [
 }
 
 // ── 4. A card that has had a follow-up is swiped away ───────────────────────────────────────────────────────────────
+async function selectPassage(page) {
+  await page.evaluate(() => {
+    const words = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')].filter(w => { const r = w.getBoundingClientRect(); return r.width && r.top > 120 && r.bottom < innerHeight - 140 })
+    const range = document.createRange(); range.setStart(words[4], 0); range.setEnd(words[8], words[8].childNodes.length)
+    const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range)
+    words[8].dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
+  })
+  await page.waitForSelector('[data-testid="nr-selection-bar"]', { timeout: 8000 })
+  await page.waitForTimeout(600)
+}
+
+// The last pencil must fit even at the owner's narrowest width (rule 7.10).
+{
+  const { page, context } = await phone({ width: 308, height: 667, book: 'moby-dick', chapter: 1 })
+  await selectPassage(page)
+  const bar = await page.getByTestId('nr-selection-bar').boundingBox()
+  const note = await page.getByTestId('nr-selection-note').boundingBox()
+  ok('308px: Add note fits inside the selection bar', !!bar && !!note && note.x + note.width <= bar.x + bar.width && bar.x + bar.width <= 308, { bar, note })
+  if (OUT) await page.screenshot({ path: path.join(OUT, 'selection-308.png') })
+  await context.close()
+}
+
 for (const { name, words } of [{ name: 'a long answer', words: 14 }, { name: 'a short answer', words: 1 }]) {
   const session = await phone({ book: 'moby-dick', chapter: 1, signedIn: true, reply: answer(SENTENCE.repeat(words)) })
   const { page } = session
@@ -361,14 +383,7 @@ for (const { name, words } of [{ name: 'a long answer', words: 14 }, { name: 'a 
     return { top: Math.round(box.top), height: Math.round(box.height), scrollTop: Math.round(card.scrollTop), scrolls: card.scrollHeight > card.clientHeight + 1,
       headAt: Math.round(head.top - box.top), grabAt: Math.round(grab.top - box.top), headShown: head.top >= box.top - 1 && head.bottom <= box.bottom, grabShown: grab.top >= box.top - 1 }
   })
-  await page.evaluate(() => {
-    const words = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')].filter(w => { const r = w.getBoundingClientRect(); return r.width && r.top > 120 && r.bottom < innerHeight - 140 })
-    const range = document.createRange(); range.setStart(words[4], 0); range.setEnd(words[8], words[8].childNodes.length)
-    const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range)
-    words[8].dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
-  })
-  await page.waitForSelector('[data-testid="nr-selection-bar"]', { timeout: 8000 })
-  await page.waitForTimeout(600)
+  await selectPassage(page)
   await page.click('[data-testid="nr-selection-explain"]')
   await page.waitForSelector('[data-testid="nr-card"]', { timeout: 8000 })
   await page.waitForTimeout(1500)

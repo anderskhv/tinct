@@ -334,3 +334,10 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-margin > * { --nr-meta: var(--nr-desk-quiet); --nr-placeholder: var(--nr-desk-quiet); }
 [data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-margin { --nr-desk-quiet: #a8a8a8; }
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-margin { --nr-desk-quiet: #000; }
+
+/* Keep Add note inside the single action row on narrow phones, including 308px at the default UI size. */
+@media (max-width: 350px) {
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar.is-phone .nr-sel-row .nr-sel-button:not(.is-icon) {
+    padding-inline: clamp(2px, calc((100vw - 276px) / 8), 8px);
+  }
+}
