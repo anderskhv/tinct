@@ -250,6 +250,8 @@
   font: italic 400 15.5px/22px var(--nr-font-book);
   color: var(--nr-placeholder);
 }
+/* Keep the transcribing announcement available to screen readers without printing it on top of the live draft. */
+[data-new-reader="1"] .nr-chat-field-input:not(:placeholder-shown) + .nr-dictation-status { clip-path: inset(50%); }
 [data-new-reader="1"] .nr-chat-field.is-big .nr-dictation-status { top: 13px; font-size: 17px; }
 [data-new-reader="1"] .nr-chat-field.is-recording .nr-dictation-status { color: var(--nr-ink); font-style: normal; }
 [data-new-reader="1"] .nr-chat-field-buttons {

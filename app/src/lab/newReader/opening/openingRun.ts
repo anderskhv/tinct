@@ -868,7 +868,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     if (readyInfo.surface !== view && mode === 'cover') { mode = 'settle'; trace.settled = `the reader landed on a ${readyInfo.surface}` }
     if (mode === 'cover' && late()) { mode = 'settle'; trace.settled = `the reader was not ready ${OPENING_LATE_MS / 1000} s after the tap` }
     // The desktop's flights behind ?opening=2 stood on the shelf for the reader: the page quiet, the book flies.
-    if (deskHeld && !deskMoved) { deskReady = true; stopDeskQuiet = whenQuiet(deskMove); return }
+    if (deskHeld && !deskMoved) { deskReady = true; return }
     landReady()
   }
   /** The reader is laid out (and, where the first frame was held for it, the book has started): the hand-over. */
@@ -997,7 +997,10 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
         style.textContent += '::view-transition-old(nr-opening-cover) { opacity: 0; }\n'
       }
       startScene()
-      if (deskHeld) deskTimer = window.setTimeout(deskMove, PHONE_HOLD_CAP_MS)
+      if (deskHeld) {
+        stopDeskQuiet = whenQuiet(deskMove, () => deskReady)
+        deskTimer = window.setTimeout(deskMove, PHONE_HOLD_CAP_MS)
+      }
       else { startFlight(); startScroll() }
       onReady()
     })

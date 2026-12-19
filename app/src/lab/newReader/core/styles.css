@@ -1197,20 +1197,25 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {
     --nr-window-scale: 1.5;
     --nr-phone-side: 39px;
-    /* lab.css caps a tablet passage at 50rem. Centre that same measure on wider iPads. */
-    --nr-tablet-inset: max(var(--nr-phone-side), 50vw - 25rem);
     --nr-phone-top: 78px;
     --nr-phone-bottom: 82.5px;
   }
   /* Chrome and the page's px-set lines follow the same 1.5× (chrome only: never the paginated text). */
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] :is(.nr-header, .nr-first-hint, .nr-end-line, .nr-end-quiet) { zoom: 1.5; }
+  /* The page inset is already scaled. The zoomed bar takes the unscaled inset. */
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-header.is-phone { padding-left: calc(var(--nr-tablet-inset, var(--nr-phone-side)) / 1.5); }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot .nr-progress { font-size: 19.5px; }
+}
+
+/* lab.css caps tablet passages at 50rem through 1024px. Centre that same measure. */
+@media (min-width: 744px) and (max-width: 1024px) and (orientation: portrait) and (pointer: coarse) {
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {
+    --nr-tablet-inset: max(var(--nr-phone-side), 50vw - 25rem);
+  }
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] {
     left: var(--nr-tablet-inset);
     width: calc(100vw - 2 * var(--nr-tablet-inset));
   }
-  /* The page inset is already scaled. The zoomed bar takes the unscaled inset. */
-  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-header.is-phone { padding-left: calc(var(--nr-tablet-inset) / 1.5); }
-  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot .nr-progress { font-size: 19.5px; }
 }
 
 /* The entry hold (NrSpreadBook, owner feedback 18 Dec 2026: "a returning book flickers quite a bit"): a book the reader

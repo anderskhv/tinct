@@ -28,10 +28,12 @@
    Phone and tablet (a coarse pointer). The controls keep their size and place: an invisible box of at least 44 × 44
    px is centred on each, drawn by a pseudo-element, so nothing shifts. A desktop pointer keeps the small targets. */
 @media (pointer: coarse) {
+  [data-new-reader="1"] .nr-panel-head :is(.nr-panel-back, .nr-panel-close),
   [data-new-reader="1"] .lab[data-new-reader="1"] :is(
     .nr-header-play, .nr-header-aa, .nr-header-edition, .nr-header-chapter, .nr-header-pill,
     button.nr-card-close, button.nr-card-minimise, .nr-chat-tool, .nr-panel-close
   ) { position: relative; }
+  [data-new-reader="1"] .nr-panel-head :is(.nr-panel-back, .nr-panel-close)::after,
   [data-new-reader="1"] .lab[data-new-reader="1"] :is(
     .nr-header-back, .nr-header-play, .nr-header-aa, .nr-header-t, .nr-header-edition, .nr-header-chapter, .nr-header-pill,
     button.nr-card-close, button.nr-card-minimise, .nr-chat-tool, .nr-panel-close
@@ -45,6 +47,12 @@
     height: max(100%, 44px);
     transform: translate(-50%, -50%);
   }
+  /* Clip the title only at its sides. Overflow hidden also clipped its tap area to one line of type. */
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title { overflow: visible; clip-path: inset(-11px 0); }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title::before { content: ''; --nr-hit: 1; position: absolute; inset: -11px 0; }
+  /* Settings can open outside .lab, from Library Profile. Extend to the panel edge (14px inset). */
+  [data-new-reader="1"] .nr-panel-head .nr-panel-back::after { left: -14px; transform: translateY(-50%); }
+  [data-new-reader="1"] .nr-panel .nr-panel-head button.nr-panel-close::after { left: auto; right: -14px; transform: translateY(-50%); }
   /* The phone's t already has a larger box (core/styles.css ::before, 44 × 56 px, wider towards the edge). */
   [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t::after { content: none; }
   /* The phone's 30px gap is shared by the hit boxes: 11px beyond Play, 19px before the t (core/styles.css). */

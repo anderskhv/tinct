@@ -15,7 +15,7 @@ export const PHONE_QUIET_MS = 200
 export const PHONE_QUIET_GAP_MS = 40
 
 /**
- * The hold's rule, apart from the clock: given the gaps between the frames seen since the reader said it was laid out
+ * The hold's rule, apart from the clock: given the gaps between consecutive frames during loading and layout
  * (ms, oldest first), whether the page has been quiet long enough for the book to move.
  */
 export function phoneQuiet(gaps: readonly number[], quietMs = PHONE_QUIET_MS, gapMs = PHONE_QUIET_GAP_MS): boolean {
@@ -28,26 +28,24 @@ export function phoneQuiet(gaps: readonly number[], quietMs = PHONE_QUIET_MS, ga
   return false
 }
 
-/**
- * Calls `quiet` once the page's frames have come on time for PHONE_QUIET_MS (a late frame starts the count again).
- * Returns the way to stop watching.
- */
-export function whenQuiet(quiet: () => void): () => void {
-  let gaps: number[] = []
+/** Sample from the first shelf frame so the quiet interval overlaps loading.
+ * Require two clean frames after the final layout too. Any slow frame, including
+ * the layout itself, restarts the full interval. */
+export function whenQuiet(quiet: () => void, ready: () => boolean): () => void {
+  const gaps: number[] = []
   let last = -1
+  let readyFrames = 0
   let raf = 0
-  let stopped = false
   const watch = (now: number) => {
-    if (stopped) return
-    if (last >= 0) {
-      const gap = now - last
-      if (gap > PHONE_QUIET_GAP_MS) gaps = []
-      else gaps.push(gap)
-      if (phoneQuiet(gaps)) { stopped = true; quiet(); return }
-    }
+    if (last < 0 || now - last > PHONE_QUIET_GAP_MS) {
+      gaps.length = 0
+      readyFrames = 0
+    } else gaps.push(now - last)
     last = now
+    readyFrames = ready() ? readyFrames + 1 : 0
+    if (readyFrames >= 3 && phoneQuiet(gaps)) { quiet(); return }
     raf = requestAnimationFrame(watch)
   }
   raf = requestAnimationFrame(watch)
-  return () => { stopped = true; cancelAnimationFrame(raf) }
+  return () => cancelAnimationFrame(raf)
 }

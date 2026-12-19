@@ -5437,24 +5437,34 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       paragraphIndex, speculative: true,
     }, () => {}).catch(() => { /* Speculation must never open an error or account prompt. */ })
   }, [ask.explainSelection, bookEditions, book.compareParagraphs, book.paragraphs, prefs.compareEdition, prefs.primaryEdition])
+  // The new phone menu is the single settle signal. Its live range and its popup used to arm two
+  // separate Explain timers, even before the reader could choose Ask from the menu.
+  const nrPhoneMenu = !!nr && showPhoneChrome
   const selectingTimerRef = useRef<number | null>(null)
   const handleSelectingChange = useCallback((range: LabHighlightRange | null) => {
     if (selectingTimerRef.current) window.clearTimeout(selectingTimerRef.current)
     selectingTimerRef.current = null
-    if (!range || phoneAskOpen) return
+    if (!range || phoneAskOpen || nrPhoneMenu) return
     selectingTimerRef.current = window.setTimeout(() => {
       selectingTimerRef.current = null
       speculateExplanation(range.text, range.paragraphIndex, mobileCompareActive)
     }, 700)
-  }, [mobileCompareActive, phoneAskOpen, speculateExplanation])
+  }, [mobileCompareActive, phoneAskOpen, nrPhoneMenu, speculateExplanation])
   useEffect(() => () => { if (selectingTimerRef.current) window.clearTimeout(selectingTimerRef.current) }, [])
   useEffect(() => {
     // Desktop native selection never reports in progress; the popup opening is its settle.
     if (!selectionPopup || selectionPopup.existingHighlightId) return
+    // A cold phone layout can occupy the main thread longer than the settle delay. During reflow the
+    // menu is not reliably interactive yet. Skip prefetch for that selection. A tap still works immediately.
+    const measuring = () => nrPhoneMenu && !!document.querySelector('.lab-native-page-measure.is-measuring')
+    if (measuring()) return
     const editionKey = selectionPopup.editionKey || readerEditionKey
-    const timer = window.setTimeout(() => speculateExplanation(selectionPopup.text, selectionPopup.paragraphIndex, editionKey === prefs.compareEdition && editionKey !== prefs.primaryEdition, selectionPopup), 500)
+    const timer = window.setTimeout(() => {
+      if (measuring()) return
+      speculateExplanation(selectionPopup.text, selectionPopup.paragraphIndex, editionKey === prefs.compareEdition && editionKey !== prefs.primaryEdition, selectionPopup)
+    }, nrPhoneMenu ? 700 : 500)
     return () => window.clearTimeout(timer)
-  }, [selectionPopup, readerEditionKey, prefs.compareEdition, prefs.primaryEdition, speculateExplanation])
+  }, [selectionPopup, readerEditionKey, prefs.compareEdition, prefs.primaryEdition, nrPhoneMenu, speculateExplanation])
 
   const dismissSelectionPopup = useCallback(() => {
     // An explicit new selection may ask the same question again. Keep the

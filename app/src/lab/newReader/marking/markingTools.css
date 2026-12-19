@@ -1,0 +1,207 @@
+/* ── The selection bar (measurements.md "Selection bar") ──────────────────────────────────────────────────────── */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar {
+  position: fixed;
+  z-index: 220;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 42px;
+  padding: 0 5px 0 4px;
+  border-radius: var(--nr-r-card);
+  background: var(--nr-card);
+  color: var(--nr-ink);
+  box-shadow: var(--nr-sh-bar);
+  font: 500 var(--nr-type-button-size)/var(--nr-type-button-line) var(--nr-font-ui);
+  white-space: nowrap;
+  -webkit-user-select: none;
+  user-select: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar button {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-sel-button {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--nr-r-button);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-sel-button:hover,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-sel-button:focus-visible { background: var(--nr-bubble); outline: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-sel-button.is-more.is-on { background: color-mix(in srgb, var(--nr-accent) 10%, transparent); color: var(--nr-accent); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-sel-button.is-icon { position: relative; padding: 0 8px; color: var(--nr-chrome-open); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-sel-button.is-icon svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-sel-button.is-remove {
+  padding: 0 10px 0 6px;
+  font: 400 13.5px var(--nr-font-ui);
+  color: var(--nr-meta);
+}
+
+/* ── Cards on the spread: your note (measurements.md "Card: your note") and the chooser's shell (F082) ──────────────────────────────────────── */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card:is(.nr-note-card, .nr-chooser) {
+  position: fixed;
+  z-index: 200;
+  box-sizing: border-box;
+  width: 400px;
+  padding: 14px 18px 12px;
+  border-radius: var(--nr-r-card);
+  background: var(--nr-card);
+  color: var(--nr-ink);
+  box-shadow: var(--nr-sh-card);
+  font: 400 16px var(--nr-font-book);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card { box-shadow: inset 3px 0 0 var(--nr-note-mine-rule), var(--nr-sh-card); }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-note-card, .nr-chooser) .nr-card-arrow {
+  position: absolute;
+  left: var(--nr-arrow-x, 40px);
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  background: var(--nr-card);
+  transform: rotate(45deg);
+  box-shadow: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-note-card, .nr-chooser) .nr-card-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 19px;
+  font: 400 var(--nr-type-label-size) var(--nr-font-book);
+  letter-spacing: 0;
+  font-variant-caps: normal;
+  text-transform: none;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-note-card, .nr-chooser) .nr-card-icon {
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nr-placeholder);
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-note-card, .nr-chooser) .nr-card-icon svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input {
+  min-height: 21px;
+  outline: none;
+  font: italic 400 16px var(--nr-font-book);
+  color: var(--nr-ink-note);
+  white-space: pre-wrap;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input:empty::before { content: attr(data-placeholder); color: var(--nr-placeholder); }
+/* The bullet button's lines (notes/noteEditor.ts `data-depth` 0–3) show their bullet, as production's note field draws
+   them (notes/notes.css): without it the button seemed to do nothing while the notes column showed "- …" (one-shot P). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input { --tn-indent: 1.15em; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input .tn-line { position: relative; margin: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input .tn-line[data-depth="0"] { padding-left: var(--tn-indent); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input .tn-line[data-depth="1"] { padding-left: calc(var(--tn-indent) * 2); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input .tn-line[data-depth="2"] { padding-left: calc(var(--tn-indent) * 3); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input .tn-line[data-depth="3"] { padding-left: calc(var(--tn-indent) * 4); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input .tn-line:not([data-depth="-1"])::before { content: "•"; position: absolute; left: calc(var(--tn-indent) - .95em); font-style: normal; color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input .tn-line[data-depth="1"]::before { left: calc(var(--tn-indent) * 2 - .95em); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input .tn-line[data-depth="2"]::before { left: calc(var(--tn-indent) * 3 - .95em); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input .tn-line[data-depth="3"]::before { left: calc(var(--tn-indent) * 4 - .95em); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tool {
+  appearance: none;
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  font: 400 13.5px var(--nr-font-ui);
+  color: var(--nr-meta);
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tool.is-bold { font-weight: 700; }
+/* Delete, in the foot at the right before "ask" (owner ruling 10 Dec 2026, F079: the head keeps × only). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tool.is-remove { margin-left: auto; width: 21px; height: 17px; color: var(--nr-placeholder); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tool.is-remove svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tool.is-remove + .nr-note-tool.is-ask { margin-left: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tool.is-italic { font-style: italic; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tool.is-ask {
+  margin-left: auto;
+  font: 400 13.5px var(--nr-font-book);
+  letter-spacing: 0;
+  /* "⁂ Ask" in sentence case, as the selection bar has it (read-through 10 Dec 2026, bug 18; it was set in lower case after F079) */
+  color: var(--nr-accent);
+}
+
+/* ── Share as image (measurements.md "Share a passage"; rule 11.11: ink ticks, nothing blue) ──────────────────── */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-layer { position: fixed; inset: 0; z-index: 240; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-scrim.is-share { position: absolute; z-index: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 580px;
+  left: calc(50% - 290px);
+  top: 150px;
+  padding: 18px 22px;
+  border-radius: var(--nr-r-panel);
+  background: #f3eee2;
+  color: var(--nr-ink);
+  box-shadow: 0 0 0 1px rgba(32,26,19,.12), 0 24px 60px rgba(0,0,0,.35);
+  font: 400 14px var(--nr-font-ui);
+  outline: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share.is-phone {
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: 0;
+  width: auto;
+  padding: 12px 18px 26px;
+  border-radius: 24px 24px 0 0;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share .nr-close { height: auto; font: 400 17px var(--nr-font-ui); line-height: normal; color: #8d8477; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-card-context,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-card-passage { font: 400 15.5px/1.5 var(--nr-font-book); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-card-context { color: var(--nr-placeholder); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share.is-phone .nr-share-card-context,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share.is-phone .nr-share-card-passage { font-size: 13.5px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-card-passage .is-marked {
+  background: linear-gradient(transparent 14%, rgba(206,156,58,.34) 14%, rgba(206,156,58,.30) 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-action {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--nr-chrome-paper);
+  font: 400 13.5px var(--nr-font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* Desktop (F097): the actions are text with an icon, 26px high; the scrim is the picture's, black at .39 (morning
+   review: measurements name no desktop share scrim). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share:not(.is-phone) .nr-share-action { padding: 5px 11px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-layer:not(.is-phone) .nr-scrim.is-share { background: rgba(0, 0, 0, .39); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share.is-phone .nr-share-action { flex: 1; box-shadow: inset 0 0 0 1px var(--nr-field-line); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-action.is-primary { background: var(--nr-pill-on-fill); color: #f3eee2; box-shadow: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-action svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-more.is-sheet:focus { outline: none; }

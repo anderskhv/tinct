@@ -5,6 +5,7 @@
  * points.
  */
 // The CSS of the surfaces this module alone mounts arrives with it (styles.lazy.css says which rules).
+import './markingTools.css'
 import './styles.lazy.css'
 import { ensureHighlightOverride } from './highlightOverride'
 import { nrInstallDismissGuard } from './nrDismissGuard'
