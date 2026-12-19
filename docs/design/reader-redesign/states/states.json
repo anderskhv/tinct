@@ -6294,6 +6294,11 @@
      "shows": "Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller",
      "build": "The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: \"the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book\"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: \"For scroll shade I like A … just starting it from the middle of the scroll bar\"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it",
      "rule": "rule 6.2, 6.8"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -7096,6 +7101,11 @@
      "shows": "The title starts outside the text column and the paper ends below the running head.",
      "build": "“the text and the title in top menu should be left aligned” and “you have the paper going all the way up. Yes, I agree with that.” Full-frame references from GitHub run 50544032683, shard 2, reviewed at 390 × 844.",
      "rule": "Anders, 19 Dec 2026"
+    },
+    {
+     "shows": "Phone paper stopped below the title and the text area was rounded down.",
+     "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -7666,6 +7676,11 @@
      "shows": "Flat paper under the text on the phone, the faint 16 Dec grain on the margin reader's sheet, the plate's own photographed paper on the spread",
      "build": "Owner feedback 18 Dec 2026: \"On White we go A, on 'Paper' we go B warm\"; \"texture once nailed should also be for scroll mode of course\". The theme's paper tile lies under the type on the spread's plate, the turning leaf, the phone's page, the margin reader's and Scroll's sheets (Scroll's veil under the text column 40 % of the paper, was 72 %); the textured mean is the theme's `--nr-paper`, so rule 2.10's gate still holds in every layout (check-new-reader-leather.mjs, unchanged in its limit). Dark and e-ink: no texture. The six phone frames failed on the fold's strip at the fore-edge (12 blocks) and keep their pixel comparison against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the other pixel frames pass against their pictures as they stand.",
      "rule": "rule 2.10, 7.13"
+    },
+    {
+     "shows": "Phone paper stopped below the title and the text area was rounded down.",
+     "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -7766,6 +7781,11 @@
      "shows": "Flat paper under the text on the phone, the faint 16 Dec grain on the margin reader's sheet, the plate's own photographed paper on the spread",
      "build": "Owner feedback 18 Dec 2026: \"On White we go A, on 'Paper' we go B warm\"; \"texture once nailed should also be for scroll mode of course\". The theme's paper tile lies under the type on the spread's plate, the turning leaf, the phone's page, the margin reader's and Scroll's sheets (Scroll's veil under the text column 40 % of the paper, was 72 %); the textured mean is the theme's `--nr-paper`, so rule 2.10's gate still holds in every layout (check-new-reader-leather.mjs, unchanged in its limit). Dark and e-ink: no texture. The six phone frames failed on the fold's strip at the fore-edge (12 blocks) and keep their pixel comparison against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the other pixel frames pass against their pictures as they stand.",
      "rule": "rule 2.10, 7.13"
+    },
+    {
+     "shows": "Phone paper stopped below the title and the text area was rounded down.",
+     "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -13638,6 +13658,11 @@
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "Phone paper stopped below the title and the text area was rounded down.",
+     "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -14664,6 +14689,11 @@
      "shows": "Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller",
      "build": "The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: \"the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book\"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: \"For scroll shade I like A … just starting it from the middle of the scroll bar\"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it",
      "rule": "rule 6.2, 6.8"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -14770,6 +14800,11 @@
      "shows": "Flat paper under the text on the phone, the faint 16 Dec grain on the margin reader's sheet, the plate's own photographed paper on the spread",
      "build": "Owner feedback 18 Dec 2026: \"On White we go A, on 'Paper' we go B warm\"; \"texture once nailed should also be for scroll mode of course\". The theme's paper tile lies under the type on the spread's plate, the turning leaf, the phone's page, the margin reader's and Scroll's sheets (Scroll's veil under the text column 40 % of the paper, was 72 %); the textured mean is the theme's `--nr-paper`, so rule 2.10's gate still holds in every layout (check-new-reader-leather.mjs, unchanged in its limit). Dark and e-ink: no texture. The six phone frames failed on the fold's strip at the fore-edge (12 blocks) and keep their pixel comparison against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the other pixel frames pass against their pictures as they stand.",
      "rule": "rule 2.10, 7.13"
+    },
+    {
+     "shows": "Phone paper stopped below the title and the text area was rounded down.",
+     "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -14974,6 +15009,11 @@
      "shows": "Label \"your note · loomings\"; minimise and delete in the head; \"⁂ ASK\"",
      "build": "\"Note\" and × in the head; delete in the foot before \"⁂ ask\" (owner ruling 10 Dec 2026)",
      "rule": "rule 11.6"
+    },
+    {
+     "shows": "Phone paper stopped below the title and the text area was rounded down.",
+     "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -15930,6 +15970,11 @@
      "shows": "Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller",
      "build": "The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: \"the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book\"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: \"For scroll shade I like A … just starting it from the middle of the scroll bar\"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it",
      "rule": "rule 6.2, 6.8"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -16132,6 +16177,11 @@
      "shows": "Flat paper under the text on the phone, the faint 16 Dec grain on the margin reader's sheet, the plate's own photographed paper on the spread",
      "build": "Owner feedback 18 Dec 2026: \"On White we go A, on 'Paper' we go B warm\"; \"texture once nailed should also be for scroll mode of course\". The theme's paper tile lies under the type on the spread's plate, the turning leaf, the phone's page, the margin reader's and Scroll's sheets (Scroll's veil under the text column 40 % of the paper, was 72 %); the textured mean is the theme's `--nr-paper`, so rule 2.10's gate still holds in every layout (check-new-reader-leather.mjs, unchanged in its limit). Dark and e-ink: no texture. The six phone frames failed on the fold's strip at the fore-edge (12 blocks) and keep their pixel comparison against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the other pixel frames pass against their pictures as they stand.",
      "rule": "rule 2.10, 7.13"
+    },
+    {
+     "shows": "Phone paper stopped below the title and the text area was rounded down.",
+     "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -16593,6 +16643,11 @@
      "shows": "Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller",
      "build": "The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: \"the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book\"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: \"For scroll shade I like A … just starting it from the middle of the scroll bar\"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it",
      "rule": "rule 6.2, 6.8"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -17165,6 +17220,11 @@
      "shows": "Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller",
      "build": "The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: \"the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book\"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: \"For scroll shade I like A … just starting it from the middle of the scroll bar\"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it",
      "rule": "rule 6.2, 6.8"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -17954,6 +18014,11 @@
      "shows": "Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller",
      "build": "The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: \"the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book\"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: \"For scroll shade I like A … just starting it from the middle of the scroll bar\"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it",
      "rule": "rule 6.2, 6.8"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -18449,6 +18514,11 @@
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "Phone paper stopped below the title and the text area was rounded down.",
+     "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -19224,6 +19294,11 @@
      "shows": "Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller",
      "build": "The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: \"the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book\"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: \"For scroll shade I like A … just starting it from the middle of the scroll bar\"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it",
      "rule": "rule 6.2, 6.8"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -19420,6 +19495,11 @@
      "shows": "Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller",
      "build": "The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: \"the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book\"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: \"For scroll shade I like A … just starting it from the middle of the scroll bar\"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it",
      "rule": "rule 6.2, 6.8"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -20089,6 +20169,11 @@
      "shows": "Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller",
      "build": "The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: \"the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book\"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: \"For scroll shade I like A … just starting it from the middle of the scroll bar\"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it",
      "rule": "rule 6.2, 6.8"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -20223,6 +20308,11 @@
      "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
      "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "Phone paper stopped below the title and the text area was rounded down.",
+     "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -20437,6 +20527,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -22067,6 +22162,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -22400,6 +22500,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -22730,6 +22835,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -23049,6 +23159,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -25039,6 +25154,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -25589,6 +25709,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -25912,6 +26037,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -26388,6 +26518,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -27436,6 +27571,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -27746,6 +27886,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -28935,6 +29080,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -29308,6 +29458,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -30197,6 +30352,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -31213,6 +31373,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -31565,6 +31730,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -35021,6 +35191,11 @@
      "shows": "Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller",
      "build": "The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: \"the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book\"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: \"For scroll shade I like A … just starting it from the middle of the scroll bar\"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it",
      "rule": "rule 6.2, 6.8"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -45731,6 +45906,11 @@
      "shows": "Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller",
      "build": "The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: \"the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book\"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: \"For scroll shade I like A … just starting it from the middle of the scroll bar\"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it",
      "rule": "rule 6.2, 6.8"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -45892,6 +46072,11 @@
      "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
      "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "Phone paper stopped below the title and the text area was rounded down.",
+     "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -48938,6 +49123,11 @@
      "shows": "Flat paper under the text on the phone, the faint 16 Dec grain on the margin reader's sheet, the plate's own photographed paper on the spread",
      "build": "Owner feedback 18 Dec 2026: \"On White we go A, on 'Paper' we go B warm\"; \"texture once nailed should also be for scroll mode of course\". The theme's paper tile lies under the type on the spread's plate, the turning leaf, the phone's page, the margin reader's and Scroll's sheets (Scroll's veil under the text column 40 % of the paper, was 72 %); the textured mean is the theme's `--nr-paper`, so rule 2.10's gate still holds in every layout (check-new-reader-leather.mjs, unchanged in its limit). Dark and e-ink: no texture. The six phone frames failed on the fold's strip at the fore-edge (12 blocks) and keep their pixel comparison against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the other pixel frames pass against their pictures as they stand.",
      "rule": "rule 2.10, 7.13"
+    },
+    {
+     "shows": "Phone paper stopped below the title and the text area was rounded down.",
+     "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -49328,6 +49518,11 @@
      "shows": "Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller",
      "build": "The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: \"the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book\"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: \"For scroll shade I like A … just starting it from the middle of the scroll bar\"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it",
      "rule": "rule 6.2, 6.8"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -50544,6 +50739,11 @@
      "shows": "The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and \"Evaluate\"",
      "build": "Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; \"Fact check\". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share)",
      "rule": "rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10"
+    },
+    {
+     "shows": "Phone paper stopped below the title and the text area was rounded down.",
+     "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -51778,6 +51978,11 @@
      "shows": "Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller",
      "build": "The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: \"the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book\"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: \"For scroll shade I like A … just starting it from the middle of the scroll bar\"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it",
      "rule": "rule 6.2, 6.8"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -52701,6 +52906,11 @@
      "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
      "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
      "rule": "rule 9.2a-phone, MOTION M-09"
+    },
+    {
+     "shows": "Phone paper stopped below the title and the text area was rounded down.",
+     "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -54460,6 +54670,11 @@
      "shows": "Flat paper on the phone at the largest text size",
      "build": "The theme's paper stock under the text on the phone, as in F025, F030, F031, F080, F087 and F274 (owner feedback, Anders, 18 Dec 2026, fb18-paper); its grain showed at the page's right edge, the one band outside the masked text. The reference picture is redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the frame stays `pixel`, no threshold or assertion changed",
      "rule": "rule 2.10"
+    },
+    {
+     "shows": "Phone paper stopped below the title and the text area was rounded down.",
+     "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -55100,6 +55315,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -55420,6 +55640,11 @@
      "shows": "The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel",
      "build": "On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: \"the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes\"; and on the first build of it: \"shouldn't the menu be the same color as the top bar? That's, I think, what we normally have\". And on a build without the joins: \"I want the curve - otherwise looks good\". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above",
      "rule": "rule 9.2c, 9.2b"
+    },
+    {
+     "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
+     "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
@@ -56438,6 +56663,11 @@
      "shows": "A short tapered rule under the chapter title (and its name), 34% of the measure, 2px",
      "build": "No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: \"remove the rule under the chapter title, everywhere\"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later",
      "rule": "rule 8.1, 5.3a"
+    },
+    {
+     "shows": "Phone paper stopped below the title and the text area was rounded down.",
+     "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
+     "rule": "Anders, 19 Dec 2026"
     }
    ]
   },
