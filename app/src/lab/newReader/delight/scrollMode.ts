@@ -31,6 +31,7 @@ const TOP_ZONE_PX = 56
 const ROLLER_AWAY_PX = 160
 import { leatherCoverForBook } from '../realism/covers'
 import { READER_REANCHOR_EVENT } from '../../sharedReader/readerReanchor'
+import { tellGeometry } from '../../sharedReader/readerGeometry'
 import { SCROLL_OPEN, SCROLL_OPEN_READY, startAfterTip, type ScrollOpen, type ScrollOpenStart } from '../opening/scrollHandOver'
 
 /** The rollers' leather: the binding's (realism/covers.ts, the plate's own choice for this book), its top colour. */
@@ -422,6 +423,9 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     for (const r of [top, curl]) { r.style.opacity = ''; r.style.transform = ''; r.style.clipPath = '' }
     for (const w of [wrap(), frontSheet()]) if (w) { w.style.transform = ''; w.style.clipPath = ''; w.style.transformOrigin = '' }
     for (const e of root.querySelectorAll<HTMLElement>(SHEET_PARTS)) e.style.visibility = ''
+    // The sheet's scale is gone: what measured the text while it unrolled (the margin rail's blank room, which
+    // stood over the text from a narrowed sheet's edge and took its clicks) measures again (F056, CI 18 Dec 2026).
+    tellGeometry()
     paintBar(bar.value(performance.now()))
     bar.forget(scroller()?.scrollTop ?? 0, performance.now())
     // A panel opened (or the pointer came to the top) during the unroll: the bar takes the header's state now.

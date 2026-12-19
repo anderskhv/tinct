@@ -145,6 +145,11 @@ export function scrollFlight(o: ScrollFlightOptions): ScrollFlight {
     }
     tryTip = () => {
       if (!open || tipped || stopped) return
+      // The library's picture goes under the reader in a frame of its own, after the one where the flying book takes
+      // the card's place: not before the flight's own clock has moved a frame. Two animation frames from the flight's
+      // start were not always that: on a slow machine both could fall before its first frame was drawn, and the two
+      // changes came in one frame (CI of 18 Dec 2026, scroll opening stepped: the book's first frame was the hand-over).
+      if (!landed && Number(flight.currentTime ?? 0) < STEP / 2) { requestAnimationFrame(tryTip); return }
       const flown = Number(flight.currentTime ?? 0), lead = SCROLL_OPEN.tip - SCROLL_OPEN.lift - flown
       // In time: the tip is set to start at the flight's 1250, on the flight's own clock.
       if (!landed && lead >= 40) {

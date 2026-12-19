@@ -8,6 +8,7 @@ import { NoteView } from '../notes/NoteView'
 import './sourceMarginRail.css'
 import { useReaderText } from '../../i18n/useReaderCopy'
 import { onlyFieldEdits } from '../marginPhone/phoneCardPassage'
+import { READER_GEOMETRY_EVENT } from './readerGeometry'
 
 export interface SourceMarginEntry {
   id: string
@@ -201,7 +202,9 @@ export function SourceMarginRail({ host, entries: given, onBlankNote, ownsSource
     measure(); schedule()
     host.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
-    return () => { cancelAnimationFrame(raf); observer?.disconnect(); mutation?.disconnect(); host.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule) }
+    // A transform around the text set or cleared (Scroll mode's unroll): no observer sees it, its maker says so.
+    window.addEventListener(READER_GEOMETRY_EVENT, schedule)
+    return () => { cancelAnimationFrame(raf); observer?.disconnect(); mutation?.disconnect(); host.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); window.removeEventListener(READER_GEOMETRY_EVENT, schedule) }
   }, [host, entries.map(entry => `${entry.id}:${entry.open}:${entry.placeKey ?? ''}`).join('|')])
   const focusedEditor = useRef<string | null>(null)
   const editorId = entries.find(entry => entry.open && entry.focusEditor)?.id ?? null
