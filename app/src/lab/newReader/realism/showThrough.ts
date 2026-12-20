@@ -279,7 +279,12 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
   if (root) state.observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-eink', 'data-nr-layout', 'data-nr-landing', 'data-nr-front', 'data-nr-fly', 'data-nr-settled'] })
   draw()
   return {
-    spread: refresh,
+    // React updates the spread before mounting the curl in the same commit.
+    // Wait until that commit ends, still before paint. During a turn the layer
+    // observer clears the old print and draws the new one at the handoff.
+    spread: () => queueMicrotask(() => {
+      if (!off && !layer?.firstElementChild) refresh()
+    }),
     off: () => {
       off = true
       turn.disconnect()
