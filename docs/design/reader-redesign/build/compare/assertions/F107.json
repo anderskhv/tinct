@@ -149,7 +149,8 @@
    "name": "the ask field",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-input\"]",
    "style": {
-    "border-top-width": "0px", "border-top-color": "token:nr-ink-note",
+    "border-top-width": "0px",
+    "border-top-color": "token:nr-ink-note",
     "background-color": "rgba(0,0,0,0)",
     "border-top-left-radius": "0px"
    },
@@ -158,9 +159,19 @@
    }
   },
   {
-   "name": "microphone, talk and send in the ask field (rule 11.10)",
+   "name": "dictation and send in the phone follow-up",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-input-button\"]",
-   "count": 3
+   "count": 2
+  },
+  {
+   "name": "phone follow-up mic",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-input-button\"][data-button=\"mic\"]",
+   "count": 1
+  },
+  {
+   "name": "phone follow-up send",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-input-button\"][data-button=\"send\"]",
+   "count": 1
   }
  ],
  "accept": []

@@ -233,8 +233,14 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
   }
   // Front and back have separate hinges. Interpolating across the binding
   // would otherwise sweep the ink through the seam for one frame.
-  const hinge = (p: ReturnType<typeof pose>, i: number, face: number) =>
-    p.xs[i] + (fold && i ? d * cut[0].u1 * (face - (p.panel < 90 ? 1 : -1)) : 0)
+  const hinge = (p: ReturnType<typeof pose>, i: number, face: number) => {
+    // When flat, both faces occupy the same sheet. Move the hidden face to
+    // its own hinge only as the sheet rises, before any strip becomes visible.
+    const side = p.panel < 90 ? 1 : -1
+    if (!fold || !i || side === face) return p.xs[i]
+    const lift = clamp(Math.min(p.panel, 180 - p.panel) / 45, 0, 1)
+    return p.xs[i] + d * cut[0].u1 * (face - side) * lift
+  }
   const frontAt = (p: ReturnType<typeof pose>, i: number) => `translate3d(${(hinge(p, i, 1) - d * cut[i].u0).toFixed(2)}px, 0, ${p.zs[i].toFixed(2)}px) rotateY(${(-d * p.phis[i]).toFixed(3)}deg)`
   const backAt = (p: ReturnType<typeof pose>, i: number) => `translate3d(${(hinge(p, i, -1) + d * cut[i].u0).toFixed(2)}px, 0, ${p.zs[i].toFixed(2)}px) rotateY(${(d * (180 - p.phis[i])).toFixed(3)}deg)`
   const phiAt = (i: number, t: number) => clamp(base(t) + flex(t) * cut[i].c, 0, 180)
