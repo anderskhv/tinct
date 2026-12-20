@@ -82,31 +82,6 @@
   flex-direction: column;
 }
 
-/* A desktop panel from the t (catch me up on the spread, F187): the card is the panel's paper, in S2's frame. */
-[data-new-reader="1"] .nr-card.is-panel {
-  position: relative;
-  width: 100%;
-  padding: 22px 22px 18px;
-  background: var(--nr-panel);
-  border-radius: 0 0 0 var(--nr-r-panel);
-}
-[data-new-reader="1"] .nr-card.is-panel.is-folded { padding-bottom: 14px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-card-minimise {
-  appearance: none;
-  margin: 0 12px 0 auto;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: 400 14px var(--nr-font-ui);
-  line-height: normal;
-  letter-spacing: 0;
-  font-variant: normal;
-  color: var(--nr-placeholder);
-  cursor: pointer;
-}
-[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-card-minimise + button.nr-card-close { margin-left: 0; }
-[data-new-reader="1"] .nr-card-answer.is-catch-up { margin-top: 0; font: inherit; }
-
 /* The phone's bottom card over its scrim (rule 7.5, M-11; measurements.md § 3). */
 [data-new-reader="1"] .nr-card-scrim {
   position: fixed;
@@ -220,56 +195,6 @@
    where it stands after the ⁂ (reference .psheet .lab .ast, empty, margin-right 7px; F090, F106, F277). */
 [data-new-reader="1"] .nr-card.is-sheet .nr-card-label:not(:has(> .nr-card-label-mark)) { padding-left: 7px; }
 
-/* ── The answer ────────────────────────────────────────────────────────────────────────────────────────────── */
-/* The card's text a little smaller and closer than the frames' 16.5/24.26 (owner ruling 11 Dec 2026). */
-[data-new-reader="1"] .nr-card-answer {
-  margin-top: 6px;
-  font: 400 15.5px / 22.5px var(--nr-font-book);
-  letter-spacing: 0;
-  color: var(--nr-ink);
-}
-[data-new-reader="1"] .nr-card-answer p { margin: 0 0 7px; text-indent: 0; text-align: left; hyphens: manual; }
-[data-new-reader="1"] .nr-card-answer h4 {
-  margin: 9px 0 1px;
-  font: 400 var(--nr-type-label-size) var(--nr-font-book);
-  line-height: normal;
-  letter-spacing: 0;
-  font-variant-caps: normal;
-  color: var(--nr-accent);
-}
-[data-new-reader="1"] .nr-card-answer h4:first-child { margin-top: 2px; }
-[data-new-reader="1"] .nr-card.is-column .nr-card-answer { font-size: 15px; line-height: 21px; color: var(--nr-ink-note); }
-[data-new-reader="1"] .nr-card.is-column .nr-card-answer p { margin: 7px 0 4px; }
-[data-new-reader="1"] .nr-card.is-column .nr-card-answer h4 { margin: 10px 0 0; font-size: 12px; color: var(--nr-meta); }
-[data-new-reader="1"] .nr-card.is-column .nr-card-answer h4 + p { margin-top: 2px; }
-[data-new-reader="1"] .nr-card.is-sheet .nr-card-answer { font-size: 16.5px; line-height: 1.4; }
-
-/* ── The ask field (rule 11.10) ────────────────────────────────────────────────────────────────────────────── */
-[data-new-reader="1"] .nr-ask { position: relative; margin-top: 10px; }
-[data-new-reader="1"] .nr-card.is-column .nr-ask { margin-top: 8px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-ask-button {
-  appearance: none;
-  -webkit-appearance: none;
-  display: block;
-  width: 26px;
-  height: 26px;
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-  padding: 4px;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  box-shadow: none;
-  color: inherit;
-  cursor: pointer;
-}
-[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-ask-button:disabled { cursor: default; }
-[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-ask-button[aria-pressed="true"] { color: var(--nr-accent); }
-[data-new-reader="1"] .nr-ask-button svg { display: block; width: 18px; height: 18px; }
-/* Recording (owner ruling 11 Dec 2026): stop, in the accent, then send; the field keeps the room of three buttons. */
-[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-ask-button.is-stop { color: var(--nr-accent); }
-
 /* ── The page under an open card (rule 5.6, M-15): furniture and text fade to .78; the card's passage does not ── */
 /* One selector per element rather than :is(), as S3's copy of these rules (V3: a rule ending in :is() is tried on every
    word). Not in the margin reader, on the phone or on the phone held sideways (F027 draws the page at full strength). */
@@ -319,22 +244,6 @@
    underlined, so opening Primer never looks like Summary opened too (owner ruling 11 Dec 2026). */
 [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="phone"]) .nr-primer-line.is-on .nr-head-link[aria-expanded="true"],
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-line .nr-head-link.is-on { box-shadow: inset 0 -1px 0 0 currentColor; }
-
-/* ── Ask: the quoted passage, the question (measurements.md "Card: ask") ───────────────────────────────────── */
-[data-new-reader="1"] :is(.nr-card-question, .nr-card-quote) { margin: 6px 0 0; font: italic 400 15px/1.4 var(--nr-font-book); }
-[data-new-reader="1"] .nr-card-question { color: var(--nr-meta); }
-[data-new-reader="1"] .nr-card-quote { padding-left: 10px; border-left: 2px solid #d9cfbb; color: #5c5447; }
-[data-new-reader="1"][data-theme="dark"] .nr-card-quote { border-left-color: rgba(255,255,255,.16); color: var(--nr-meta); }
-/* The answer follows its question at once on a page or sheet, 7px under it in the notes column (reference .cb p, .mc7 .cb p; F103, F105). */
-[data-new-reader="1"] .nr-card-question + .nr-card-answer { margin-top: 0; }
-[data-new-reader="1"] .nr-card.is-column .nr-card-question + .nr-card-answer { margin-top: 7px; }
-
-/* Define (measurements.md "Card: define"): the word, then the senses; the one that fits the passage first. */
-[data-new-reader="1"] .nr-card-head.is-bare { justify-content: flex-end; }
-[data-new-reader="1"] .nr-card-answer.is-define { margin-top: 6px; }
-[data-new-reader="1"] .nr-define-sense { margin-top: 6px; color: inherit; }
-[data-new-reader="1"] .nr-define-sense b { margin-right: 8px; font: 600 12px var(--nr-font-ui); letter-spacing: .04em; color: var(--nr-meta); }
-[data-new-reader="1"] .nr-define-sense.is-here b { color: var(--nr-accent); }
 
 /* The wait in a card on a page or sheet (F108: the dots' line is 33px, the field 10px under it; F094: the status line
    under them in the answer's size, 16.5px/1.47). The notes column keeps part c's smaller wait. */
