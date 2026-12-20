@@ -9,6 +9,8 @@ import type { ReaderText } from '../../../i18n/readerCopy'
 export function ownHeadLines(title: string, chapterNumber: number, bookTitle: string, t: ReaderText): { book: string; unit: string; name: string | null } | null {
   const name = title.trim()
   if (!name || /^(chapter|kapitel|part|book|act|letter)\s+[\dIVXLC]+\b/i.test(name)) return null
+  // A page range supplied by the PDF converter is not a chapter title.
+  if (/^Pages \d+–\d+$/.test(name)) return { book: bookTitle, unit: name, name: null }
   void t
   return { book: bookTitle, unit: `Chapter ${chapterNumber}.`, name: /[.!?…:;]$/.test(name) ? name : `${name}.` }
 }

@@ -67,7 +67,7 @@ interface Engine {
   pdfjs: { getDocument: (options: unknown) => { promise: Promise<PdfDocument> }; GlobalWorkerOptions: { workerSrc: string }; Util?: { transform: (a: number[], b: number[]) => number[] } }
   scan: { current: (scan: unknown) => boolean; scan: (pdf: PdfDocument, options: { fileName: string; live?: () => boolean }) => Promise<PdfScan | null> }
   text: {
-    convert: (pdf: PdfDocument, options: { scan: PdfScan; regions?: RegionsOf; pixels?: unknown; onProgress?: (done: number, total: number) => void }) => Promise<UserBookEdition | null>
+    convert: (pdf: PdfDocument, options: { rules?: number; scan: PdfScan; regions?: RegionsOf; pixels?: unknown; onProgress?: (done: number, total: number) => void }) => Promise<UserBookEdition | null>
     /** A scan's drop caps drawn from the page (pdf-text.js drawnPixels), read as letters; null without a document. */
     drawnPixels?: (pdf: PdfDocument) => unknown
   }
@@ -221,7 +221,7 @@ export async function phoneKindOf(pdf: PdfDocument, engine: Pick<Engine, 'order'
  * Convert a PDF's bytes to its Tinct text. `stored`: the scan kept with the
  * book, used when it is of the current version.
  */
-export async function convertPdf(bytes: ArrayBuffer, options: { onProgress?: (progress: PdfConversionProgress) => void; fileName?: string; stored?: unknown; engine?: () => Promise<Engine>; crops?: CropOptions | false; phoneKind?: { primer: (kinds: readonly string[]) => string | null } } = {}): Promise<ConvertedPdf> {
+export async function convertPdf(bytes: ArrayBuffer, options: { rules?: number; onProgress?: (progress: PdfConversionProgress) => void; fileName?: string; stored?: unknown; engine?: () => Promise<Engine>; crops?: CropOptions | false; phoneKind?: { primer: (kinds: readonly string[]) => string | null } } = {}): Promise<ConvertedPdf> {
   options.onProgress?.({ stage: 'loading' })
   const engine = await (options.engine ?? loadPdfEngine)()
   // pdf.js takes over (detaches) the buffer it is given: it reads a copy.
@@ -234,7 +234,7 @@ export async function convertPdf(bytes: ArrayBuffer, options: { onProgress?: (pr
     const scan = kept ?? houseStyledScan(scanned)
     const images = new Map<string, UserBookImage>()
     const regions = options.crops !== false ? cropper(engine, images, options.crops || deviceCrops()) : null
-    const edition = scan.textPages > 0 ? await engine.text.convert(pdf, { scan, ...(regions ? { regions } : {}), pixels: options.crops !== false ? engine.text.drawnPixels?.(pdf) ?? null : null, onProgress: (done, total) => options.onProgress?.({ stage: 'text', done, total }) }) : null
+    const edition = scan.textPages > 0 ? await engine.text.convert(pdf, { rules: options.rules, scan, ...(regions ? { regions } : {}), pixels: options.crops !== false ? engine.text.drawnPixels?.(pdf) ?? null : null, onProgress: (done, total) => options.onProgress?.({ stage: 'text', done, total }) }) : null
     // The phone's rule reads a few pages' text while the last crops are drawn.
     const telling = options.phoneKind && edition ? phoneKindOf(pdf, engine, scan, engine.layout ? options.phoneKind.primer(engine.layout.KINDS) : null).catch(() => undefined) : undefined
     // Its crops, drawn while the converter read on: a text naming one that could not be drawn has its picture missing.
