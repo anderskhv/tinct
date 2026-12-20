@@ -86,16 +86,42 @@ async function diff(browser, a, b, out) {
 /** A contact sheet: rows of pictures, each scaled to `w` px wide, labelled. */
 async function sheet(browser, rows, file, w = 130) {
   const page = await browser.newPage()
-  const data = await page.evaluate(async ([rows, w]) => {
-    const load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = src })
-    const imgs = await Promise.all(rows.map(r => Promise.all(r.pics.map(load))))
-    const h = Math.round(w * imgs[0][0].height / imgs[0][0].width), cols = Math.max(...imgs.map(r => r.length)), lab = 18
-    const c = Object.assign(document.createElement('canvas'), { width: 110 + cols * (w + 4), height: rows.length * (h + lab + 6) + lab }), x = c.getContext('2d')
-    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#222'; x.font = '12px sans-serif'
-    rows[0].times?.forEach((t, i) => x.fillText(`${t} ms`, 110 + i * (w + 4), 13))
-    rows.forEach((r, k) => { const y = lab + k * (h + lab + 6); x.fillText(r.label, 4, y + h / 2); imgs[k].forEach((im, i) => x.drawImage(im, 110 + i * (w + 4), y, w, h)) })
-    return c.toDataURL('image/png')
-  }, [rows.map(r => ({ ...r, pics: r.pics.map(p => `data:image/png;base64,${p.toString('base64')}`) })), w])
+  // Full-resolution return frames can exceed Chromium's 100 MiB DevTools
+  // message limit when encoded together. Draw one small batch at a time.
+  const cols = Math.max(...rows.map(row => row.pics.length))
+  const batch = 4
+  for (const [k, row] of rows.entries()) {
+    for (let start = 0; start < row.pics.length; start += batch) {
+      const pics = row.pics.slice(start, start + batch).map(p => `data:image/png;base64,${p.toString('base64')}`)
+      await page.evaluate(async ({ pics, label, times, k, start, w, cols, count }) => {
+        const imgs = await Promise.all(pics.map(async src => {
+          const image = new Image()
+          image.src = src
+          await image.decode()
+          return image
+        }))
+        const lab = 18
+        let canvas = document.querySelector('canvas')
+        if (!canvas) {
+          canvas = document.body.appendChild(document.createElement('canvas'))
+          canvas.width = 110 + cols * (w + 4)
+          canvas.height = count * (Math.round(w * imgs[0].height / imgs[0].width) + lab + 6) + lab
+          const ctx = canvas.getContext('2d')
+          ctx.fillStyle = '#fff'
+          ctx.fillRect(0, 0, canvas.width, canvas.height)
+          ctx.fillStyle = '#222'
+          ctx.font = '12px sans-serif'
+          times?.forEach((t, i) => ctx.fillText(`${t} ms`, 110 + i * (w + 4), 13))
+        }
+        const ctx = canvas.getContext('2d')
+        const h = (canvas.height - lab) / count - lab - 6
+        const y = lab + k * (h + lab + 6)
+        if (!start) ctx.fillText(label, 4, y + h / 2)
+        imgs.forEach((im, i) => ctx.drawImage(im, 110 + (start + i) * (w + 4), y, w, h))
+      }, { pics, label: row.label, times: row.times, k, start, w, cols, count: rows.length })
+    }
+  }
+  const data = await page.evaluate(() => document.querySelector('canvas').toDataURL('image/png'))
   await page.close()
   fs.writeFileSync(file, Buffer.from(data.split(',')[1], 'base64'))
 }
