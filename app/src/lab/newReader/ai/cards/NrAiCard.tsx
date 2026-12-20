@@ -133,7 +133,7 @@ export interface NrAiCardProps {
 }
 
 /** The phone sheet's one rise (the approved mock, 18 Dec 2026). */
-const RISE = '320ms cubic-bezier(.2, .8, .2, 1)'
+const RISE = '300ms cubic-bezier(.19, .86, .25, 1)'
 const stillMotion = () => typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-eink') === 'true')
 
 type Place = { left: number; top: number; width?: number; side?: 'below' | 'above'; arrow?: number; max?: number; scroll?: boolean; line?: number; fit?: number }
@@ -350,10 +350,13 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   const wasMarking = useRef(marking)
   /** The sheet's height before the commit being drawn (the observer reports after layout). */
   const stood = useRef(0)
+  const followSheet = useRef(false)
   const quietCard = useMemo(() => ({
     hold: () => {
       const card = ref.current
-      if (!card || placement !== 'sheet' || card.style.height) return
+      if (!card || placement !== 'sheet') return
+      followSheet.current = true
+      if (card.style.height) return
       card.style.height = `${stood.current || card.getBoundingClientRect().height}px`
     },
   }), [placement])
@@ -429,12 +432,31 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
 
   // A question the reader just sent, in a card that scrolls: it comes to the top of the card's view, so its answer
   // arrives under it with the field below (owner ruling 11 Dec 2026). Only on the reader's send.
+  // A fixed phone sheet may have barely enough scroll range for the question
+  // until the answer arrives. Keep the request live through that second layout.
+  useLayoutEffect(() => {
+    const card = ref.current
+    if (placement !== 'sheet' || !card || !followSheet.current) return
+    const question = [...card.querySelectorAll<HTMLElement>('.nr-card-question, .lab-pcard-you')].pop()
+    if (!question) return
+    const answer = question.nextElementSibling
+    const head = card.querySelector('.nr-card-head')
+    const field = card.querySelector('.nr-ask')
+    const top = (head ?? card).getBoundingClientRect()
+    const start = head ? top.bottom + 8 : top.top + 8
+    const bottom = (field?.getBoundingClientRect().top ?? card.getBoundingClientRect().bottom) - 10
+    const q = question.getBoundingClientRect()
+    // Leave at least one line of the reply visible even for a long question.
+    const delta = Math.max(q.top - start, q.bottom + 34 - bottom)
+    if (delta > 1) card.scrollTop += delta
+    if (answer || !card.querySelector('[data-button="send"][aria-busy="true"]')) followSheet.current = false
+  })
   const askedBefore = useRef(asked)
   const bringQuestion = useRef(false)
   useEffect(() => {
-    if (asked > askedBefore.current) bringQuestion.current = true
+    if (placement !== 'sheet' && asked > askedBefore.current) bringQuestion.current = true
     askedBefore.current = asked
-  }, [asked])
+  }, [asked, placement])
   // Once the card scrolls (its answer may be needed first: a question on its way hides the field in the column).
   useEffect(() => {
     if (!bringQuestion.current) return
@@ -626,7 +648,13 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   }
   if (placement !== 'sheet') return card
   return <>
-    {!held && <div className="nr-card-scrim" data-testid="nr-card-scrim" aria-hidden="true" onClick={() => close.current()} />}
+    {!held && <div className="nr-card-scrim" data-testid="nr-card-scrim" aria-hidden="true" onClick={() => {
+      const node = ref.current
+      if (!node || !node.animate || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.eink === 'true') { close.current(); return }
+      const slide = node.animate([{ transform: getComputedStyle(node).transform }, { transform: 'translateY(105%)' }],
+        { duration: 175, easing: 'cubic-bezier(.45,0,.8,.42)', fill: 'forwards' })
+      slide.onfinish = () => { if (node === ref.current && node.isConnected) close.current() }
+    }} />}
     {card}
   </>
 }

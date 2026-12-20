@@ -322,7 +322,7 @@
 [data-new-reader="1"] .nr-ai-use-bar > i { display: block; height: 100%; background: #8a8070; }
 [data-new-reader="1"] .nr-ai-use-value { font-variant-numeric: tabular-nums; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-ai-use .nr-tm-chevron { margin-left: 0; }
-[data-new-reader="1"] .nr-tm.is-phone { padding: 4px 4px 8px; }
+[data-new-reader="1"] .nr-tm.is-phone { font-size: 13.5px; padding: 4px 4px 8px; }
 [data-new-reader="1"] .nr-header-t-dot { background-color: var(--nr-end-call); }
 
 /* ── Settings panels (measurements.md "Aa panels", "Book, Main version, Audio and AI settings") ──────────────────── */

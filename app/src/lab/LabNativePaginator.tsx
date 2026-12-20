@@ -598,6 +598,9 @@ export const LabNativePaginator = memo(function LabNativePaginator({
           const blocks = paintRows(stage, stageRows, runs.map(run => ({ key: JSON.stringify(run.map(index => segments[index])), build: () => {
             const p = document.createElement('p')
             p.className = 'lab-hearing-line'
+            // LabPassage draws a continued paragraph flush left in the new reader.
+            // Only the first segment determines the indent of a joined prose run.
+            if (segments[run[0]].from > 0) p.dataset.nrResumed = 'true'
             run.forEach((index, position) => {
               const segment = segments[index]
               const words = segmentWordTexts(sourceWords[segment.paragraphIndex], segment)

@@ -90,8 +90,12 @@ export function localizedUnit(title: string, language: string): string {
     (_, prefix, word: string) => prefix + ({ chapter: 'Kapitel', book: 'Bog', part: 'Del', letter: 'Brev', act: 'Akt', scene: 'Scene' } as Record<string, string>)[word.toLowerCase()])
 }
 
-/** "Chapter 1 — Loomings" → { unit: "Chapter 1", name: "Loomings" }; a title with no " — " is all unit. */
+/** "Chapter 1 — Loomings" → { unit: "Chapter 1", name: "Loomings" }; numbered chapters also use a full stop as separator. */
 export function chapterParts(title: string): { unit: string; name: string | null; number: string | null } {
+  // Some editions put a sentence-length argument after "Chapter 1.".
+  // Split only that prefix, never punctuation in the title itself.
+  const numbered = /^((?:Chapter|Kapitel)\s+(\d+))\.\s+(.+)$/i.exec(title.trim())
+  if (numbered) return { unit: numbered[1], number: numbered[2], name: numbered[3] }
   const at = title.search(/\s+[—–]\s+/)
   const unit = (at >= 0 ? title.slice(0, at) : title).trim()
   const name = at >= 0 ? title.slice(at).replace(/^\s+[—–]\s+/, '').trim() : null

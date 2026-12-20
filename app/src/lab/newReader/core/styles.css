@@ -536,7 +536,7 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   font-size: calc(var(--nr-text-phone-size) * var(--nr-scale));
 }
 /* A paragraph carried over from the page before opens without an indent. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .lab-hearing-line:is([data-nr-resumed="true"], .is-kind-resumed) { text-indent: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .lab-native-page-measure) .lab-hearing-line:is([data-nr-resumed="true"], .is-kind-resumed) { text-indent: 0; }
 /* The chapter's first paragraph: no indent, and its first letter is drawn by the initial (kept in the text). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line:first-child,
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child,

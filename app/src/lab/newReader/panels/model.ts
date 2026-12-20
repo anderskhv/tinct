@@ -38,10 +38,13 @@ export function nrChapterPageLabel(chapter: number, own: ReadonlyMap<number, num
   return page == null ? '' : labPageFolio(page)
 }
 
-/** "Title page" and "Introduction" pages (roman; N-04). Production has no front-matter pages: i and ii by default. */
-export function nrFrontPageLabel(which: 'title' | 'introduction', pin: NrDisplayPin | null): string {
+/** Contents revisits the edition selector: page i on a single page, iii on a spread or sheet.
+ * Books without that front matter retain their own fallback. Explicit display pins still lead (N-04). */
+export function nrFrontPageLabel(which: 'title' | 'introduction', pin: NrDisplayPin | null, surface?: 'page' | 'spread' | 'sheet'): string {
   const pinned = pin?.frontPages?.[which]
-  return nrRoman(typeof pinned === 'number' ? pinned : which === 'title' ? 1 : 2)
+  if (typeof pinned === 'number') return nrRoman(pinned)
+  if (surface) return surface === 'page' ? 'i' : 'iii'
+  return which === 'title' ? 'i' : 'ii'
 }
 
 /** The current row's percentage (the pin's `chapterPercent` on the state page). */

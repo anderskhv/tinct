@@ -7,6 +7,7 @@ import {
   nrChapterFirstPages, nrChapterMarks, nrChapterPageLabel, nrContentsFirstRow, nrContentsRows, nrCurrentPercent, nrDifficultyDots,
   nrEditDistance, nrFrontPageLabel, nrRoman, nrRowParts, nrSearchExcerpt, nrSearchSuggestion, nrWordCounts,
 } from './model'
+import { frontPhonePage, frontSpread } from '../opening/frontMatter'
 import { nrAllowanceMatters } from './NrTMenu'
 import { nrEditionName } from '../core/text'
 import { searchContents } from '../../labContents'
@@ -42,6 +43,13 @@ describe('contents rows (DESIGN-RULES.md 10.1; N-04, N-14)', () => {
     expect(nrFrontPageLabel('introduction', { frontPages: { introduction: 4 } })).toBe('iv')
     expect(nrCurrentPercent(12.4, null)).toBe(12)
     expect(nrCurrentPercent(12, { chapterPercent: 34 })).toBe(34)
+  })
+  it('points Introduction to the folio of the edition selector on every front surface', () => {
+    expect(nrFrontPageLabel('introduction', null, 'page')).toBe(frontPhonePage(0).folio)
+    expect(nrFrontPageLabel('introduction', null, 'spread')).toBe(frontSpread(0, true).left.folio)
+    expect(nrFrontPageLabel('introduction', null, 'sheet')).toBe('iii')
+    expect(nrFrontPageLabel('introduction', null)).toBe('ii')
+    expect(nrFrontPageLabel('introduction', { frontPages: { introduction: 4 } }, 'page')).toBe('iv')
   })
   it('stands the current row sixth from the top (phone: eighth) (R-203)', () => {
     expect(nrContentsFirstRow(3, false)).toBe(0)

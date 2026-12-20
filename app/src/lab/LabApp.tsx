@@ -4791,18 +4791,19 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         if (!live || !chapter?.paragraphs.length) return
         setAhead({ key: aheadKey, title: nextChapterTitle!, paragraphs: chapter.paragraphs })
       }).catch(() => {})
-    }, 1200)
+    }, showPhoneChrome && readingPageIndex >= readingPages.length - 2 ? 300 : 1200)
     return () => { live = false; window.clearTimeout(timer) }
-  }, [aheadKey, readingPageIndex])
+  }, [aheadKey, readingPageIndex, showPhoneChrome, readingPages.length])
   // Measured only while the reader rests on a page: a turn unmounts the measurement at once (it never competes with
   // the turn), and it starts again from the beginning once the reader has been still for a moment.
   const [aheadResting, setAheadResting] = useState(false)
   useEffect(() => {
     setAheadResting(false)
     if (!aheadKey) return
-    const timer = window.setTimeout(() => setAheadResting(true), 1500)
+    const nearPhoneEnd = showPhoneChrome && readingPageIndex >= readingPages.length - 2
+    const timer = window.setTimeout(() => setAheadResting(true), nearPhoneEnd ? 700 : 1500)
     return () => window.clearTimeout(timer)
-  }, [aheadKey, readingPageIndex])
+  }, [aheadKey, readingPageIndex, showPhoneChrome, readingPages.length])
   const aheadText = ahead && ahead.key === aheadKey ? ahead : null
   const aheadCurrent = aheadResting ? aheadText : null
   const ignoreAheadPages = useCallback(() => {}, [])
@@ -6365,7 +6366,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Space turn forward, ArrowLeft / PageUp turn back. Typing surfaces and open
   // overlays keep their keys; the chapter cover handles its own arrows and
   // marks the event handled, so it never double-turns here.
-  const keyboardPageTurnsBlocked = (!!nr && (nrAiSettings != null || (showPhoneChrome && phoneCard != null))) || (Boolean(temporaryHold) && !holdRecovery) || tocOpen || phoneAskOpen || inTheBookOpen || speedPopoverOpen || selectionPopup != null || chapterNoteEditor != null
+  const keyboardPageTurnsBlocked = (!!nr && (nrAiSettings != null || nrNoteOpen != null || nrChoice != null || (showPhoneChrome && phoneCard != null))) || (Boolean(temporaryHold) && !holdRecovery) || tocOpen || phoneAskOpen || inTheBookOpen || speedPopoverOpen || selectionPopup != null || chapterNoteEditor != null
   const dockedAskAllowsKeys = Boolean(nr && desktopSpread && desktopAskOpen)
   useLayoutEffect(() => {
     if (continuousReader || keyboardPageTurnsBlocked || (desktopAskOpen && !dockedAskAllowsKeys) || callOpen || bookSwitcherOpen || superMenuOpen || superSheet !== null || accountPrompt !== null) cancelHeadFirstTurn()
@@ -8995,7 +8996,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           if (retained?.card === card) keep(retained.answer)
         }}
         onCopy={() => { const retained = phoneAnswerRef.current; if (retained?.answer) void navigator.clipboard?.writeText(retained.answer).catch(() => {}) }} />}
-      field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField big={nrLayout === 'phone' && nrGuestLine !== key} value={draft}
+      field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField noTalk={nrLayout === 'phone' || nrLayout === 'sideways'} big={nrLayout === 'phone' && nrGuestLine !== key} value={draft}
         // An Ask card's first question on its way (phone and pages): the card stays as it stood, the question shown in its field.
         placeholder={card.kind === 'define' ? ui('nr.ai.defineAsk') : card.kind === 'ask' && !turns.length ? ui('bar.askLabel')
           : nrCardsWaitWhole && card.kind === 'ask' && ask.typedLoading && turns[0]?.role === 'user' && turns.filter(turn => turn.role === 'user').length === 1 ? turns[0].content : undefined}
@@ -9093,7 +9094,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       pending={ask.typedLoading}
       onClose={() => setNrSavedCard(null)}
       onRemove={continuousReader ? () => nrRemoveAiCard(savedCard.id) : undefined}
-      field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField big={nrLayout === 'phone'} value={draft}
+      field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField noTalk={nrLayout === 'phone' || nrLayout === 'sideways'} big={nrLayout === 'phone'} value={draft}
         onChange={text => { dictation.stop(); setDraft(text) }}
         onSend={text => discussSavedCard(saved.id, text, savedCard.text)}
         onMic={handleMic} micOn={dictation.state !== 'idle'}
@@ -10067,7 +10068,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nrFrontShown])
   const nrHalfForward = () => setNrHalfPage(null)
-  // No top bar and no foot line over the book's title page, as on the phone's title page.
+  // Biblical half-titles keep the phone header and omit the progress line.
   useEffect(() => {
     const root = labRootRef.current
     if (!root) return
@@ -10682,8 +10683,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {nrFrontLand && showPhoneChrome && <button type="button" className="nr-title-back" data-testid="nr-title-back" aria-label={ui('top.backToLibrary')} onClick={nrLeave}>←</button>}
       {nrEndShown && showPhoneChrome && nrEndPage}
       {nrHalfShown && nrLater && nrHalfBook && <nrLater.NrHalfTitlePage book={nrHalfBook} onForward={nrHalfForward} onBack={nrHalfBack}
-        onPrimer={(number, name) => { setNrHalfPage(null); openChapterNotesRef.current('primer', number, 'pill', undefined, undefined, true, name) }}
-        onSummary={(number, name) => { setNrHalfPage(null); openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true, name) }} />}
+        onPrimer={(number, name) => openChapterNotesRef.current('primer', number, 'pill', undefined, undefined, true, name)}
+        onSummary={(number, name) => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true, name)} />}
       {/* The audio ribbon (S5): a child of the reader root, above the page and its sheets (N-41). */}
       {nrRibbon}
       {nr && nrScrollOn && !nrFrontShown && !fullscreen && !nrRibbonUp && !nrTalkUp &&
@@ -11139,7 +11140,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         chapterPercent={nr?.nrDisplayPin()?.chapterPercent ?? chapterProgress.percent}
         readToken={readSupabaseAccessToken}
         onClose={() => setSuperSheet(null)}
-        field={shown => <WithDraft store={draftStore}>{draft => <nrAi.NrAskField big={nrLayout === 'phone'} value={draft}
+        field={shown => <WithDraft store={draftStore}>{draft => <nrAi.NrAskField noTalk={nrLayout === 'phone' || nrLayout === 'sideways'} big={nrLayout === 'phone'} value={draft}
           onChange={text => { dictation.stop(); setDraft(text) }}
           onSend={question => {
             const key = `catchup:${catchUpOpenedAt}`
@@ -11221,7 +11222,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         // on a page, as Catch me up's; in the margin reader beside the first chapter's head or at the column's foot.
         placement={nrWholeSummary && nrLayout !== 'phone' && nrLayout !== 'margin' ? 'panel' : nrAi.nrCardPlacement(nrLayout)}
         anchor={nrWholeSummary ? nrWholeSummaryAnchor(chapterNotes.request.chapterNumber) : nrChapterCardAnchor(nrChapterCard)}
-        onClose={() => setChapterNotes(null)}
+        onClose={() => {
+          if (nrHalfShown && chapterNotes.titlePage) setNrHalfPage(null)
+          setChapterNotes(null)
+        }}
         onReady={continuousReader ? beats => {
           const text = chapterNotesText(chapterNotes.title, beats)
           if (!text.trim()) return
@@ -11243,7 +11247,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           })
         } : undefined}
         readToken={readSupabaseAccessToken}
-        field={beats => <WithDraft store={draftStore}>{draft => <nrAi.NrAskField big={nrLayout === 'phone'} value={draft}
+        field={beats => <WithDraft store={draftStore}>{draft => <nrAi.NrAskField noTalk={nrLayout === 'phone' || nrLayout === 'sideways'} big={nrLayout === 'phone'} value={draft}
           onChange={text => { dictation.stop(); setDraft(text) }}
           onSend={question => {
             // The card draws its own conversation (pillCardThread): the follow-up is asked under it, with the beats kept first.
@@ -11301,7 +11305,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             : <nr.NrSpreadBook motion={nrBookMotion} left={nrSpreadLeaves.left} right={nrSpreadLeaves.right}
               frontispiece={nrChapterOneOnRight && !privateBook && !nrOpensPart && !nrOpensBibleBook && book.bookId !== 'bible' ? book.bookId || undefined : undefined}
               // Show-through (newReader/realism/showThrough.ts): the spread's pages as the paginator holds them. Read only.
-              through={nrLayout === 'spread' ? { pages: readingPages, index: readingPageIndex, paragraphs: book.paragraphs, right: openingOnRight, first: nrChapterOneOnRight } : null}
+              through={nrLayout === 'spread' ? { pages: readingPages, index: readingPageIndex, paragraphs: readerParagraphs, right: openingOnRight, first: nrChapterOneOnRight,
+                bibleTitle: nrOpensBibleBook, next: nextChapterOpening?.paragraphs ?? aheadText?.paragraphs,
+                continuation: nextChapterOpening ? nextOpeningPage?.continuation : undefined } : null}
               // Book mode's opening: no read pages at the book's first page (the endpaper and flyleaf are cut to it).
               progress={nrDelight ? 0 : nr.bookStackProgress(bookPageEstimate.page, bookPageEstimate.totalPages)} />)}
           {/* Compare (S7): the two pages' text blocks, named as the book's text for the checks (STATE-PAGE.md § 6): the
@@ -11801,7 +11807,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               type="button"
               className={`${pageTurnAffordance.buttons ? 'lab-page-turn-btn' : 'lab-visually-hidden'} lab-page-prev`}
               data-testid="lab-page-prev"
-              aria-label={LAB_COPY.previous}
+              aria-label={nr ? ui('nr.turn.previous') : LAB_COPY.previous}
               onClick={goPrev}
             >
               {pageTurnAffordance.buttons ? <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg> : '←'}
@@ -11852,7 +11858,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               type="button"
               className={`${pageTurnAffordance.buttons ? 'lab-page-turn-btn' : 'lab-visually-hidden'} lab-page-next`}
               data-testid="lab-page-next"
-              aria-label={LAB_COPY.next}
+              aria-label={nr ? ui('nr.turn.next') : LAB_COPY.next}
               onClick={() => goNext()}
             >
               {pageTurnAffordance.buttons ? <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg> : '→'}
@@ -12056,6 +12062,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
       {nrp && <nrp.NrContents
         phone={showPhoneChrome}
+        frontSurface={nrLibraryBook ? nrFrontSurface : undefined}
         open={tocOpen}
         bookId={book.bookId || 'bible'}
         title={nrBookTitle}

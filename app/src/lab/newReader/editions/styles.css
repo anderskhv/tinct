@@ -462,4 +462,13 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .n
   height: var(--nr-sheet-gap); pointer-events: none;
   background: linear-gradient(rgba(60,45,20,.22), rgba(60,45,20,.06) 5px, rgba(60,45,20,0) 16px), var(--nr-room-margin);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-half="1"] :is(.nr-header, .nr-foot) { visibility: hidden; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-half="1"] .nr-foot { visibility: hidden; }
+
+/* Occupy the existing space between chapter count and actions. */
+[data-new-reader="1"] .nr-biblical-cut { position: relative; height: 0; pointer-events: none; }
+[data-new-reader="1"] .nr-biblical-cut .nr-frontispiece {
+  top: 47px;
+  left: 50%;
+  width: min(144px, 70%);
+  height: 66px;
+}

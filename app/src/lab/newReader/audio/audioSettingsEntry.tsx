@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import type { NrAudioSettingsProps } from './NrAudioSettings'
 
 export const NR_AUDIO_VOICES: NrAudioSettingsProps['voices'] = [
@@ -17,6 +17,8 @@ export async function prepareAudioSettings() {
 const AudioPanel = lazy(prepareAudioSettings)
 
 export function NrAudioSettings(props: NrAudioSettingsProps) {
-  const Panel = ready ?? AudioPanel
+  // Switching from the lazy wrapper to its resolved component remounts
+  // the sheet and loses pointer capture in the middle of a swipe.
+  const [Panel] = useState(() => ready ?? AudioPanel)
   return <Suspense fallback={null}><Panel {...props} /></Suspense>
 }

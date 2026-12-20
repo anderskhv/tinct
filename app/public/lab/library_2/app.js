@@ -337,7 +337,39 @@ function drawBookGround(ctx){
 }
 
 let searchOpen=false,openedFromSearch=false,menuOpen=false;
-function setSearch(open,preserve=false){if(!open)cancelPendingAdd();searchOpen=open;$('search-panel').hidden=!open;syncLock();syncLibrarianAway();if(open){void warmFreeSearch();if(menuOpen)setMenu(false);if(!preserve)renderResults();setTimeout(()=>$('search-input').focus(),40);}else{$('search-toggle').focus();}}
+// A single hand-off to the new reader and back. Never put search text in a URL,
+// account, or lasting preference. Sign-out also removes this key in clearLocalUserData.
+const searchReturnKey='tinct:library-search-return';
+function clearSearchReturn(){
+ try{sessionStorage.removeItem(searchReturnKey);}catch{}
+}
+function forgetSearch(){
+ clearSearchReturn();
+ $('search-input').value='';
+ $('search-results').replaceChildren();
+ $('search-label').textContent='';
+}
+function rememberSearchReturn(canvas){
+ clearSearchReturn();
+ if(!searchOpen||!canvas?.closest('#search-results'))return;
+ const query=$('search-input').value;
+ if(!query.trim())return;
+ try{sessionStorage.setItem(searchReturnKey,JSON.stringify({query,top:$('search-panel').scrollTop}));}catch{}
+}
+function restoreSearchReturn(fromCache=false){
+ if(!newReaderOn())return;
+ let saved;
+ try{saved=JSON.parse(sessionStorage.getItem(searchReturnKey)||'null');}catch{}finally{clearSearchReturn();}
+ // The browser can revive an old search DOM even after sign-out or dismissal.
+ if(fromCache&&searchOpen&&!saved){setSearch(false);return;}
+ if(!saved||typeof saved.query!=='string'||!saved.query.trim()||linkedBook||location.hash||new URLSearchParams(location.search).has('view'))return;
+ const from=document.referrer&&new URL(document.referrer);
+ if(!fromCache&&!(from&&from.origin===location.origin&&from.pathname==='/reader')&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward')return;
+ $('search-input').value=saved.query;
+ setSearch(true,false,false);
+ $('search-panel').scrollTop=saved.top||0;
+}
+function setSearch(open,preserve=false,focusInput=true){if(!open){cancelPendingAdd();if(newReaderOn())forgetSearch();}searchOpen=open;$('search-panel').hidden=!open;syncLock();syncLibrarianAway();if(open){void warmFreeSearch();if(menuOpen)setMenu(false);if(!preserve)renderResults();if(focusInput)setTimeout(()=>$('search-input').focus(),40);}else{$('search-toggle').focus();}}
 // The library's own books, ranked by the catalogue's search engine (library-search.js): typos, other spellings and titles find them.
 // A typed query also searches the books held from the shelves; the empty list stays the shelves' books.
 const tinctSearch=librarySearch(searchPool);
@@ -633,6 +665,7 @@ async function openNewReaderBook(book,canvas){
  try{const key='tinct:lab-reader-handoff',handoff=JSON.parse(sessionStorage.getItem(key)||'null');const at=handoff&&handoff.savedPlace;if(handoff&&handoff.kind==='open-reader'&&(!at||(at.paragraphIndex===0&&at.wordIndex===0&&!(at.page>0)&&!(at.chapterNumber>1)))){handoff.firstOpening=true;sessionStorage.setItem(key,JSON.stringify(handoff));first=true;}}catch{}
  // A book the account is reading (Continue's list) is a return, never a first opening, though this device has no place.
  if(first&&window.__library2Reading?.reading?.some(b=>b.bookId===book.id)){first=false;try{const key='tinct:lab-reader-handoff',handoff=JSON.parse(sessionStorage.getItem(key)||'null');if(handoff){delete handoff.firstOpening;sessionStorage.setItem(key,JSON.stringify(handoff));}}catch{}}
+ rememberSearchReturn(canvas);
  const row=canvas?.closest('#shelves .book-row');
  rememberVisit({featured:featured.id,returnRow:row?{label:row.getAttribute('aria-label'),top:row.getBoundingClientRect().top,left:row.scrollLeft}:null});
  const eink=document.documentElement.dataset.eink==='true';
@@ -784,6 +817,7 @@ let leaving=false;
 async function startReading(){if(leaving||!activeBook)return;leaving=true;try{const picked=choices(),href=await readerDestination(activeBook,picked.main,{compare:picked.compare,explicit:picked.explicit,compareExplicit:picked.compareExplicit});if(href!=='/reader')throw new Error();rememberVisit({featured:featured.id});document.body.classList.add('leaving');stopReaderWarm();location.assign(readerHref(href));}catch{leaving=false;document.body.classList.remove('leaving');notice('This edition could not open. Please try again.');}}
 $('begin-reading').onclick=startReading;
 addEventListener('pageshow',event=>{if(event.persisted){
+ restoreSearchReturn(true);
  // Browser Back restores the library scene, not the preface we left behind.
  if(leaving&&activeBook){$('book-overlay').hidden=true;screenBack.hidden=true;if(sourceCanvas)sourceCanvas.style.visibility='';activeBook=null;sourceCanvas=null;bookProgress=0;if(openedFromSearch){$('search-panel').inert=false;openedFromSearch=false;}syncLock();updateLibrarianContext();dispatchEvent(new Event('library2:overlayclosed'));}
  leaving=false;openingReader=false;document.body.classList.remove('leaving');
@@ -1195,7 +1229,7 @@ addEventListener('library2:reading',()=>{if(collectionChoice==='saved')renderMyB
 // (Anders, 2026-10-12: the back gesture from a book opened from My shelf restored My shelf).
 addEventListener('pageshow',event=>{if(event.persisted){ownShelf=null;ownShelfLoading=null;if(collectionChoice!=='home'&&location.hash!=='#my-shelf')selectCollection('home');}});
 // Signed in or out on this page (the reading bridge's library2:auth): Add to Tinct appears or goes without a reload.
-addEventListener('library2:auth',()=>{syncAccountButton();resetAddAccess();syncSearchAddFile($('search-add-file'));syncLibraryAdd($('library-add'));ownShelf=null;ownShelfLoading=null;if(searchOpen&&!openedFromSearch)renderResults();if(collectionChoice==='saved')renderMyBooks();});
+addEventListener('library2:auth',event=>{if(newReaderOn()&&event.detail?.signedIn===false)forgetSearch();syncAccountButton();resetAddAccess();syncSearchAddFile($('search-add-file'));syncLibraryAdd($('library-add'));ownShelf=null;ownShelfLoading=null;if(searchOpen&&!openedFromSearch)renderResults();if(collectionChoice==='saved')renderMyBooks();});
 function collectionCard(book){
  const card=el('article','collection-card');
  card.append(coverButton(book),el('h2','',book.title),el('p','',book.author));
@@ -1327,6 +1361,7 @@ function restoreReaderRow(){
  restore();
 }
 restoreReaderRow();
+restoreSearchReturn();
 
 // Reveal a fully drawn, positioned librarian instead of an empty circle at (0, 0).
 if(LIBRARIAN)drawOrb(performance.now());else $('librarian').hidden=true;document.documentElement.classList.add('library-ready');

@@ -616,6 +616,23 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
   // layout; the base build's underline goes too, so the glyphs are compared alike (above the base's
   // .lab-hearing-line rule, which outranks a plain selector). Notes keep theirs in both builds.
   const noAiLine = `html[data-new-reader="1"] .lab[data-new-reader="1"] :is([data-nr-ai], .nr-ai-first):not([data-nr-ai-open])${':not([data-leather-x])'.repeat(6)} { background-image: none !important; }`
+  // F017, F019, F026: the base already ships the approved One Ink CSS,
+  // but only enables it in the opening spread. Apply that exact setting
+  // to the two Moby-Dick headings on the reference side (ERRATA, 20 Dec).
+  // Keep the text, metrics and pixels of both books independently checked.
+  const setReferenceHeads = page => page.evaluate(() => {
+    for (const head of document.querySelectorAll('.nr-chapter-head:not([data-opening-ink])')) {
+      const name = head.querySelector('.nr-head-name')
+      if (!/^(Loomings|The Carpet-Bag)\.?$/i.test(name?.textContent?.trim() ?? '')) continue
+      for (const line of head.querySelectorAll('.nr-head-chapter, .nr-head-name')) {
+        const span = document.createElement('span')
+        span.append(...line.childNodes)
+        line.append(span)
+      }
+      head.dataset.openingInk = 'margin'
+      head.style.setProperty('--nr-name-scale', '2.75')
+    }
+  })
   const beforeCss = `${declared ? `html[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-fullscreen="true"]):not([data-nr-front="tail"]) { ${declared} }` : ''}\n${noHeads}\n${noRule}`
   console.log(`  the base build is shot with this build's book geometry: ${declared || '(none read)'}`)
   for (const size of SIZES) {
@@ -626,6 +643,7 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         let masks = [], tabs = []
         for (const [side, base] of [['before', ownReference(name) ? AFTER : BEFORE], ['after', AFTER]]) {
           const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: `${layout.layout.startsWith('margin') ? noRollers : ''}\n${layout.layout === 'margin-front' ? rollerBand : ''}\n${side === 'before' && !ownReference(name) ? `${beforeCss}\n${noAiLine}\n${await themeOf(AFTER, { state: layout.state, theme, viewport: size })}` : ''}`, motion: STILL })
+          if (side === 'before' && !ownReference(name) && layout.layout.startsWith('margin')) await setReferenceHeads(page)
           // Leather step 3 (ruling 10): an opening lands with the top bar quiet; the pointer at the top lights it, so both
           // builds are shot with the bar lit, as the base build lands.
           await lightBar(page)
@@ -673,6 +691,7 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         }
         // The tablet held flat shows the spread: its running heads go as the desktop's do (16 Dec 2026).
         const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' && !ownReference(name) ? `${noHeads}\n${noRule}\n${noAiLine}\n${await themeOf(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: flatPhone })}` : flatPhone, motion: STILL })
+        if (side === 'before' && hand.layout === 'phone-sideways') await setReferenceHeads(page)
         // The tablet held flat lands with its bar quiet, as the desktop spread (leather step 3): both shot lit.
         if (hand.layout === 'tablet-flat') await lightBar(page)
         files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))

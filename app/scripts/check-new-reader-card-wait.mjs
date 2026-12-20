@@ -276,6 +276,17 @@ for (const layout of LAYOUTS.filter(item => !item.margin)) {
     ok(`${tag} W5: the follow-up's answer is added whole and the send control rests`, answered && after.sendBusy !== 'true', after)
     if (layout.phone) ok(`${tag} W5: the sheet kept its height and its place through the follow-up (its body scrolls)`, during.height === before.height && after.height === before.height && Math.abs(after.top - before.top) < .5, { before, during: { height: during.height, top: during.top }, after })
     else ok(`${tag} W5: the card did not change while the follow-up was on its way`, during.height >= before.height && Math.abs(during.height - before.height) < 60, { before, during: during.height })
+    if (layout.phone) {
+      const shown = await page.evaluate(() => {
+        const card = document.querySelector('[data-testid="nr-card"]')
+        const reply = card?.querySelector('.nr-card-question + .nr-card-answer p')
+        if (!reply) return false
+        const rect = reply.getBoundingClientRect()
+        const y = rect.top + parseFloat(getComputedStyle(reply).lineHeight) / 2
+        return reply.contains(document.elementFromPoint(rect.left + 8, y))
+      })
+      ok(`${tag} W5: the first line of the reply is visible above the follow-up field without scrolling`, shown)
+    }
     ok(`${tag} Explain: no page errors`, errors.length === 0, errors)
     await context.close()
   }

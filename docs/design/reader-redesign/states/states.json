@@ -6120,6 +6120,11 @@
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
      "rule": "rule 9.2a"
+    },
+    {
+     "shows": "Only the first spread used One Ink in the leather comparison.",
+     "build": "“Love the One ink. Lets go with that.” and “yes” to extending it to the other chapter headings. Apply the existing setting to Loomings and The Carpet-Bag in the base comparison, retaining every pixel check.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -6438,6 +6443,11 @@
      "shows": "The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide",
      "build": "In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 (\"yes to both\": the Scroll re-baseline)",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "Only the first spread used One Ink in the leather comparison.",
+     "build": "“Love the One ink. Lets go with that.” and “yes” to extending it to the other chapter headings. Apply the existing setting to Loomings and The Carpet-Bag in the base comparison, retaining every pixel check.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -6887,6 +6897,11 @@
      "shows": "Book shadow `rgba(0,0,0,.5)` and cloth sheen from `rgba(255,240,210,.06)` in the audio frames",
      "build": "Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)`",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "The text passed through the shaded binding during the curl.",
+     "build": "“still see shades change when I turn the page in two page spread”. Hold the binding still and hinge the text at its outer edge throughout. At 0.432 the back starts at x 575.5, with the same width and height.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -7198,6 +7213,11 @@
      "shows": "A thin AI underline under the passage of every saved AI card",
      "build": "In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: \"I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines\", and of the other layouts: \"this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]\". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents",
      "rule": "rule 5.5"
+    },
+    {
+     "shows": "Only the first spread used One Ink in the leather comparison.",
+     "build": "“Love the One ink. Lets go with that.” and “yes” to extending it to the other chapter headings. Apply the existing setting to Loomings and The Carpet-Bag in the base comparison, retaining every pixel check.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -7361,6 +7381,11 @@
      "shows": "A thin AI underline under the passage of every saved AI card",
      "build": "In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: \"I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines\", and of the other layouts: \"this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]\". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents",
      "rule": "rule 5.5"
+    },
+    {
+     "shows": "Three controls in the phone follow-up",
+     "build": "“take out talk button in mobile follow ups”. Keep dictation and Send, including during loading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -10684,6 +10709,11 @@
      "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
      "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "Margin cards anchored to the earlier chapter heading",
+     "build": "Same ruling, “yes” to “extend the new typography across every chapter”. The links sit 4.5 px lower to clear the chapter title. Keep both cards aligned to the links.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -10823,6 +10853,11 @@
      "shows": "The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and \"Evaluate\"",
      "build": "Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; \"Fact check\". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share)",
      "rule": "rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10"
+    },
+    {
+     "shows": "Three controls in the phone follow-up",
+     "build": "“take out talk button in mobile follow ups”. Keep dictation and Send, including during loading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -11519,6 +11554,11 @@
      "shows": "The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and \"Evaluate\"",
      "build": "Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; \"Fact check\". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share)",
      "rule": "rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10"
+    },
+    {
+     "shows": "Three controls in the phone follow-up",
+     "build": "“take out talk button in mobile follow ups”. Keep dictation and Send, including during loading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -12070,6 +12110,11 @@
      "shows": "The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and \"Evaluate\"",
      "build": "Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; \"Fact check\". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share)",
      "rule": "rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10"
+    },
+    {
+     "shows": "50px rows",
+     "build": "“Mobile pop up menu slightly too big”. Use 45px rows.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -13546,6 +13591,11 @@
      "shows": "The selection bar of a saved highlight ending in the word \"Remove\"",
      "build": "A bin, named \"Remove\" for assistive technology; the bar is 33px narrower. Owner feedback, Anders, 18 Dec 2026: \"remove should just be a trash icon\". The AI lines and kept cards of the notes column carry the same bin (\"should we [have] a trash icon for AI cards in margin reader\"): it removes the card with no question, and production's undo line offers it back",
      "rule": "rule 11.5"
+    },
+    {
+     "shows": "50px rows",
+     "build": "“Mobile pop up menu slightly too big”. Use 45px rows.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -16853,6 +16903,11 @@
      "shows": "The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and \"Evaluate\"",
      "build": "Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; \"Fact check\". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share)",
      "rule": "rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10"
+    },
+    {
+     "shows": "Three controls in the phone follow-up",
+     "build": "“take out talk button in mobile follow ups”. Keep dictation and Send, including during loading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -17397,6 +17452,11 @@
      "shows": "The Define card's sense led by a teal \"here\"",
      "build": "The sense starts its line: \"daydreams: being lost in thought, as if asleep with open eyes.\" Owner feedback, Anders, 18 Dec 2026: \"we should drop the colored 'here'\". One sense is shown (D15), so nothing else needs telling apart",
      "rule": "rule 11.8"
+    },
+    {
+     "shows": "Three controls in the phone follow-up",
+     "build": "“take out talk button in mobile follow ups”. Keep dictation and Send, including during loading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -19585,7 +19645,8 @@
     },
     "state": {
      "place": {
-      "page": 3
+      "paragraph": 4,
+      "word": 41
      },
      "steps": [
       {
@@ -19636,6 +19697,11 @@
      "shows": "The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and \"Evaluate\"",
      "build": "Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; \"Fact check\". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share)",
      "rule": "rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10"
+    },
+    {
+     "shows": "Three controls in the phone follow-up",
+     "build": "“take out talk button in mobile follow ups”. Keep dictation and Send, including during loading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -19777,6 +19843,11 @@
      "shows": "The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and \"Evaluate\"",
      "build": "Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; \"Fact check\". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share)",
      "rule": "rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10"
+    },
+    {
+     "shows": "Three controls in the phone follow-up",
+     "build": "“take out talk button in mobile follow ups”. Keep dictation and Send, including during loading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -20253,7 +20324,8 @@
     },
     "state": {
      "place": {
-      "page": 3
+      "paragraph": 4,
+      "word": 41
      },
      "ai": {
       "kind": "ask",
@@ -20323,6 +20395,11 @@
      "shows": "Phone paper stopped below the title and the text area was rounded down.",
      "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
      "rule": "Anders, 19 Dec 2026"
+    },
+    {
+     "shows": "Three controls in the phone follow-up",
+     "build": "“take out talk button in mobile follow ups”. Keep dictation and Send, including during loading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -22783,6 +22860,23 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"
+      },
+      {
+       "do": "key",
+       "key": "Escape"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]",
+       "gone": true
+      },
+      {
+       "do": "key",
+       "key": "Enter"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-contents-row\"][data-chapter=\"501\"]"
       }
      ],
      "pagination": {
@@ -23117,6 +23211,23 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"
+      },
+      {
+       "do": "key",
+       "key": "Escape"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]",
+       "gone": true
+      },
+      {
+       "do": "key",
+       "key": "Enter"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-contents-row\"][data-chapter=\"656\"]"
       }
      ],
      "pagination": {
@@ -30691,6 +30802,11 @@
      "shows": "The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line \"Resets 1 January\"",
      "build": "Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row \"55% ›\", a button to Profile",
      "rule": "rule 7.6, 12.4"
+    },
+    {
+     "shows": "Smaller t menu labels",
+     "build": "“increase slightly font size in t menu”",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -35019,6 +35135,11 @@
      "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
      "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "Margin cards anchored to the earlier chapter heading",
+     "build": "Same ruling, “yes” to “extend the new typography across every chapter”. The links sit 4.5 px lower to clear the chapter title. Keep both cards aligned to the links.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -36118,6 +36239,11 @@
      "shows": "The phone chat card with a × at the right of its head",
      "build": "No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: \"can't be scrolled away\", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present.",
      "rule": "rule 7.5a, 7.5c"
+    },
+    {
+     "shows": "Small Chat send target",
+     "build": "“chat send icon too hard to hit”. Reserve room for a 44px target and let the prompt wrap.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -39911,6 +40037,11 @@
      "shows": "The phone chat card with a × at the right of its head",
      "build": "No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: \"can't be scrolled away\", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present.",
      "rule": "rule 7.5a, 7.5c"
+    },
+    {
+     "shows": "Small Chat send target",
+     "build": "“chat send icon too hard to hit”. Reserve room for a 44px target and let the prompt wrap.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -46087,6 +46218,11 @@
      "shows": "Phone paper stopped below the title and the text area was rounded down.",
      "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
      "rule": "Anders, 19 Dec 2026"
+    },
+    {
+     "shows": "Three controls in the phone follow-up",
+     "build": "“take out talk button in mobile follow ups”. Keep dictation and Send, including during loading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -48518,6 +48654,11 @@
      "shows": "The phone chat card with a × at the right of its head",
      "build": "No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: \"can't be scrolled away\", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present.",
      "rule": "rule 7.5a, 7.5c"
+    },
+    {
+     "shows": "Small Chat send target",
+     "build": "“chat send icon too hard to hit”. Reserve room for a 44px target and let the prompt wrap.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -49625,7 +49766,8 @@
     "state": {
      "account": "guest",
      "place": {
-      "page": 3
+      "paragraph": 4,
+      "word": 41
      },
      "guestAiActions": 10,
      "ai": {
@@ -49694,6 +49836,11 @@
      "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
      "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "Three controls in the phone follow-up",
+     "build": "“take out talk button in mobile follow ups”. Keep dictation and Send, including during loading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -51409,6 +51556,11 @@
      "shows": "Verse numbers in teal (`#1f4a5c`, `--nr-accent`; `../tokens/measurements.md`, \"Verse number\")",
      "build": "Verse numbers are the text's own ink in every theme: ink in Light, Book and White, the Dark text colour in Dark, never the accent. Owner feedback 18 Dec 2026: \"btw lets have black verse numbers not blue in our texts, also fix\". Size, face, weight and place are unchanged. Re-baselined: the assertion \"verse numbers in the accent (N-57)\" of F287, F288, F289, F291 and F292 is now \"verse numbers in the text's own ink, as the words beside them\", `rgb(32, 26, 19)` (the words' ink in these Book-theme frames); the pictures did not change their verdict (a verse number is book text, judged by its region's mean colour). `app/scripts/check-new-reader-drawn-highlighter.mjs` D4 holds the colour against the words in every theme, in the spread, Scroll and on the phone",
      "rule": "rule 16.2"
+    },
+    {
+     "shows": "All-capitals chapter headers",
+     "build": "Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -51705,6 +51857,11 @@
      "shows": "The end of one chapter on the left page and the head of the next on the right",
      "build": "The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural`",
      "rule": "rule 5.3"
+    },
+    {
+     "shows": "All-capitals chapter headers",
+     "build": "Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -52125,6 +52282,11 @@
      "shows": "Verse numbers in teal (`#1f4a5c`, `--nr-accent`; `../tokens/measurements.md`, \"Verse number\")",
      "build": "Verse numbers are the text's own ink in every theme: ink in Light, Book and White, the Dark text colour in Dark, never the accent. Owner feedback 18 Dec 2026: \"btw lets have black verse numbers not blue in our texts, also fix\". Size, face, weight and place are unchanged. Re-baselined: the assertion \"verse numbers in the accent (N-57)\" of F287, F288, F289, F291 and F292 is now \"verse numbers in the text's own ink, as the words beside them\", `rgb(32, 26, 19)` (the words' ink in these Book-theme frames); the pictures did not change their verdict (a verse number is book text, judged by its region's mean colour). `app/scripts/check-new-reader-drawn-highlighter.mjs` D4 holds the colour against the words in every theme, in the spread, Scroll and on the phone",
      "rule": "rule 16.2"
+    },
+    {
+     "shows": "All-capitals chapter headers",
+     "build": "Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -52470,6 +52632,11 @@
      "shows": "Rows \"World English Bible, Catholic\" and \"King James Version\"",
      "build": "Production's edition labels: \"World English Bible, Catholic Edition\", \"King James Version (1611)\"",
      "rule": "`../README.md` § 4 (production stands)"
+    },
+    {
+     "shows": "All-capitals chapter headers",
+     "build": "Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -54862,7 +55029,8 @@
     },
     "state": {
      "place": {
-      "page": 3
+      "paragraph": 4,
+      "word": 41
      },
      "steps": [
       {
@@ -58974,6 +59142,11 @@
      "shows": "Edition part without the middle dot: \"original 1813\", \"butler 1900\", \"original 1674\"",
      "build": "One format, style · year: \"original · 1813\", \"butler · 1900\", \"original · 1674\"",
      "rule": "rule 9.1, 15.6a"
+    },
+    {
+     "shows": "All-capitals chapter headers",
+     "build": "Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -59626,6 +59799,11 @@
      "shows": "The end of one chapter on the left page and the head of the next on the right",
      "build": "The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural`",
      "rule": "rule 5.3"
+    },
+    {
+     "shows": "All-capitals chapter headers",
+     "build": "Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -59855,6 +60033,11 @@
      "shows": "Phone foot \"1 / 8 of letter · 0%\"",
      "build": "\"page 1 of 8 · 0% of letter\"",
      "rule": "rule 7.3"
+    },
+    {
+     "shows": "All-capitals chapter headers",
+     "build": "Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },

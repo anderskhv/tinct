@@ -30,7 +30,7 @@ const DIST = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', '
 const { origin, close } = await serveDist(DIST)
 let failed = 0, count = 0
 const ok = (name, pass, detail) => { count++; if (!pass) failed++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${detail === undefined ? '' : ` ${JSON.stringify(detail)}`}`) }
-const browser = await chromium.launch({ headless: true, ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) })
+const browser = await chromium.launch({ headless: true, args: ['--mute-audio'], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) })
 
 const baseAt = process.argv.indexOf('--base')
 const STATE = (baseAt > 0 ? process.argv[baseAt + 1] : 'http://127.0.0.1:3210').replace(/\/reader.*$/, '').replace(/\/+$/, '')
@@ -52,8 +52,8 @@ const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= 0.03928 ? v 
 const contrast = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05) }
 const rgb = text => (text.match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(Number)
 
-async function open(query, { theme = 'light', at = ['moby-dick', 1, 6], phone = false, eink = false, colorScheme, more, scale = 1 } = {}) {
-  const context = await readerContext(browser, origin, { phone, deviceScaleFactor: phone ? 2 : scale, init: { handoff: handoffAt(...at), local: { 'tinct-lab-prefs': prefs(theme, more), ...(eink ? { 'tinct:display-profile': 'eink' } : {}) } } })
+async function open(query, { theme = 'light', at = ['moby-dick', 1, 6], phone = false, eink = false, colorScheme, more, scale = 1, viewport } = {}) {
+  const context = await readerContext(browser, origin, { phone, viewport, deviceScaleFactor: phone ? 2 : scale, init: { handoff: handoffAt(...at), local: { 'tinct-lab-prefs': prefs(theme, more), ...(eink ? { 'tinct:display-profile': 'eink' } : {}) } } })
   const page = await context.newPage()
   if (colorScheme) await page.emulateMedia({ colorScheme })
   const tiles = []
@@ -172,6 +172,32 @@ for (const theme of ['white', 'book']) {
 }
 
 // ── P3: show-through ───────────────────────────────────────────────────────────────────────────────────────────────────
+// A half-pixel centre used to move the crease one Retina pixel. Measure
+// the whole stationary gutter, including the paper beside the centre line.
+for (const [width, key] of [[1445, 'ArrowLeft'], [1444, 'ArrowRight']]) {
+  const { context, page, errors } = await open(SPREAD, { theme: 'book', at: ['bible', 1115, 0, 0, 'web-en'], scale: 2, viewport: { width, height: 797 } })
+  await plateReady(page)
+  await page.waitForFunction(() => document.querySelector('.nr-book[data-nr-plate="ready"]'))
+  const gutter = () => page.screenshot({ clip: { x: Math.floor(width / 2) - 36, y: 240, width: 72, height: 280 } })
+  const rest = await gutter()
+  await page.evaluate(() => {
+    window.__turn = []
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (...args) {
+      const a = animate.apply(this, args)
+      if (this.closest('.nr-leaf-layer')) { a.pause(); window.__turn.push(a) }
+      return a
+    }
+  })
+  await page.keyboard.press(key)
+  await page.waitForFunction(() => window.__turn.length && document.querySelector('.nr-strip'))
+  for (const ms of [0, 150, 225, 275, 300, 450, 605]) {
+    await page.evaluate(t => window.__turn.forEach(a => { a.currentTime = t }), ms)
+    ok(`P3 ${width} ${key}: stationary fold at ${ms}ms`, rest.equals(await gutter()))
+  }
+  ok(`P3 ${width}: no page errors`, !errors.length, errors)
+  await context.close()
+}
 const prints = page => page.evaluate(() => [...document.querySelectorAll('.nr-book > .nr-page')].map(p => { const c = p.querySelector(':scope > .nr-ghost'); return c && c.dataset.print ? { print: c.dataset.print, opacity: Number(getComputedStyle(c).opacity), w: c.width } : null }))
 for (const theme of ['white', 'book']) {
   const { context, page, errors } = await open(SPREAD, { theme })

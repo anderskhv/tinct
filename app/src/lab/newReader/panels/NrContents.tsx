@@ -42,6 +42,7 @@ export const NR_CONTENTS_WIDTH_BIBLE = 456
 
 export interface NrContentsProps {
   phone: boolean
+  frontSurface?: 'page' | 'spread' | 'sheet'
   open: boolean
   bookId: string
   title: string
@@ -118,12 +119,24 @@ export function NrContents(props: NrContentsProps) {
   const [retry, setRetry] = useState(0)
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  // Going to a result closes the panel. Keep its context until the search changes.
+  const selectedHit = useRef<string | null>(null)
+  useLayoutEffect(() => {
+    selectedHit.current = null
+    setPassageLimit(NR_SEARCH_PASSAGE_ROWS)
+    setAllTitles(false)
+  }, [editionIdentity, query, scope])
+  useLayoutEffect(() => {
+    if (open && searching && selectedHit.current) {
+      listRef.current?.querySelector<HTMLElement>(`[data-hit="${selectedHit.current}"]`)?.scrollIntoView({ block: 'center' })
+    }
+  }, [open, searching, data])
 
   useEffect(() => {
     if (!open) return
     setTab(props.notebook ? 'notes' : 'contents')
     setSearching(!!props.search && !props.notebook)
-    setAllTitles(false); setPassageLimit(NR_SEARCH_PASSAGE_ROWS); setFilter('all'); setNotesLimit(SHOW_STEP); setFeedback('')
+    setFilter('all'); setNotesLimit(SHOW_STEP); setFeedback('')
   }, [open, props.notebook, props.search])
 
   const chats = useMemo(() => props.conversations.filter(chat => chat.bookId === bookId), [props.conversations, bookId])
@@ -252,7 +265,8 @@ export function NrContents(props: NrContentsProps) {
         <div className="nr-c-shd"><span data-testid="nr-search-group-head">{t('nr.search.text')}</span><span className="nr-c-shd-count" data-testid="nr-search-group-count">
           {passages.length === 1 ? t('contents.onePassage') : t('nr.search.passages', { n: passages.length })}</span></div>
         {passages.slice(0, passageLimit).map(place => <button type="button" key={place.chapterNumber + ':' + place.paragraphIndex} className="nr-c-hit" data-testid="nr-search-hit"
-          onClick={() => props.onOpenPassage(place)}>
+          data-hit={place.chapterNumber + ':' + place.paragraphIndex}
+          onClick={() => { selectedHit.current = place.chapterNumber + ':' + place.paragraphIndex; props.onOpenPassage(place) }}>
           <span className="nr-c-hit-place" data-testid="nr-search-hit-place">{placeName(place.title)}</span>
           <span className="nr-c-hit-text" data-testid="nr-search-hit-text"><Marked text={nrSearchExcerpt(paragraphText(place) || place.text, trimmed, results.at)} query={trimmed} find={results.at} /></span>
         </button>)}
@@ -415,7 +429,7 @@ export function NrContents(props: NrContentsProps) {
     {front.map(item => <button type="button" key={item.which} className="nr-c-row is-front" data-testid="nr-contents-row" data-label={item.label}
       onClick={() => { item.onOpen?.(); onClose() }} disabled={!item.onOpen}>
       <span className="nr-c-tt" data-audit="clip-ok"><i data-testid="nr-contents-row-title">{item.label}</i></span>
-      <span className="nr-c-fo"><span data-testid="nr-contents-row-page">{nrFrontPageLabel(item.which, pin)}</span></span>
+      <span className="nr-c-fo"><span data-testid="nr-contents-row-page">{nrFrontPageLabel(item.which, pin, props.frontSurface)}</span></span>
     </button>)}
   </div>
   const panelName = searching ? 'search' : tab === 'notes' ? 'notes' : 'contents'
@@ -430,7 +444,7 @@ export function NrContents(props: NrContentsProps) {
       <label className="nr-c-field"><SearchGlyph />
         <input ref={inputRef} type="search" data-testid="nr-search-input" aria-label={bible ? t('nr.contents.search') : t('contents.searchField', { title: props.title })}
           onKeyDown={event => { if (event.key === 'Enter' && reference) { event.preventDefault(); props.onSelectChapter(reference.chapters[reference.at]) } }}
-          placeholder={t('contents.searchPlaceholder')} value={query} onChange={event => { setQuery(event.target.value); setPassageLimit(NR_SEARCH_PASSAGE_ROWS); setAllTitles(false) }} />
+          placeholder={t('contents.searchPlaceholder')} value={query} onChange={event => setQuery(event.target.value)} />
       </label>
       <button type="button" className="nr-c-icon is-close" data-testid={bible ? 'nr-close' : 'nr-panel-close'} aria-label={t('nr.contents.close')} onClick={onClose}><CloseGlyph /></button>
     </div>
