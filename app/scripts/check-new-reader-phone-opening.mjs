@@ -334,6 +334,21 @@ async function appRun(engine) {
     await page.locator('[data-testid="nr-title-back"]').first().tap()
     await page.waitForURL(/\/library/, { timeout: 20000 })
     check(`${engine}: reduced motion leaves for the library with no return motion`, true)
+    // A book opened in library search returns to its results, without reopening the keyboard.
+    await page.locator('#search-toggle').tap()
+    await page.locator('#search-input').fill('Moby')
+    await page.locator('#search-results').getByRole('button', { name: /Open Moby/i }).first().tap()
+    await page.waitForURL(/\/reader/, { timeout: 20000 })
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 60000 })
+    await page.locator('[data-testid="nr-title-back"]').first().tap()
+    await page.waitForURL(/\/library/, { timeout: 20000 })
+    await page.locator('#search-results').getByRole('button', { name: /Open Moby/i }).first().waitFor({ state: 'visible', timeout: 10000 })
+    check(`${engine}: search returns to Moby without focusing the field or retaining the handoff`, await page.evaluate(() => {
+      const field = document.getElementById('search-input')
+      return field.value === 'Moby' && field !== document.activeElement && !sessionStorage.getItem('tinct:library-search-return')
+    }))
+    await page.keyboard.press('Escape')
+    check(`${engine}: dismissing search clears the query`, await page.locator('#search-panel').isHidden() && await page.locator('#search-input').inputValue() === '')
     await context.close()
   } catch (error) { check(`${engine}: reduced motion return ran`, false, String(error).slice(0, 300)) }
   // A correct reverse animation alone can hide a jump when the live shelf replaces its picture.

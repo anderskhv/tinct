@@ -251,6 +251,8 @@ Removed: `nr.audio.everyVoiceAi` ("Every voice is AI narration." / "Alle stemmer
 
 ## For the owner
 
+- F120 and F121 (20 Dec). The reference shows keyboard focus on the current chapter. Mixing keyboard focus and a pointer click alone can leave focus on the container. Keep the click and panel check, close with Escape, then use Enter on the restored trigger and require visible focus on the current row.
+
 - F106, F110, F277 and F308 (20 Dec). The phone now fits another line. Page index 3 starts at “absent-minded”, after the requested selection. The fixtures now open paragraph 4 at “There is magic in it.” so the original character range 192–213 is visible. The selection, quote and checks are unchanged.
 
 Written on 11 Dec 2026 for Anders. It replaces the version of 9 Dec. Read sections 1, 2, 5 and 6 first (about five minutes). Sections 3, 4 and 7 are full lists, folded away. Section 9 lists the audit marks.

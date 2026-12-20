@@ -153,6 +153,22 @@ const layout = async (page, which) => {
   const afterReload = await scrollStep(page)
   ok('A3: after a scroll step the reader and the stored place are Psalm 23', afterReload.chapter === PSALM_23 && afterReload.atLine === PSALM_23 && afterReload.stored?.chapter === PSALM_23, afterReload)
 
+  // Check both entries. A mouse click can clear :focus-visible even if focus
+  // revealed the hidden bar. Keyboard entry must visibly focus the current row.
+  const trigger = page.getByTestId('nr-header-chapter')
+  await trigger.focus()
+  await trigger.click()
+  const current = page.locator(`[data-testid="nr-contents-row"][data-chapter="${PSALM_23}"][aria-current="true"]`)
+  await current.waitFor({ state: 'visible' })
+  await page.keyboard.press('Escape')
+  await page.getByTestId('nr-panel').waitFor({ state: 'hidden' })
+  ok('A3: Escape returns focus to the chapter', await trigger.evaluate(el => el === document.activeElement))
+  await page.keyboard.press('Enter')
+  await current.waitFor({ state: 'visible' })
+  ok('A3: Enter visibly focuses the current psalm', await current.evaluate(el => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none'))
+  await page.keyboard.press('Escape')
+  await page.getByTestId('nr-panel').waitFor({ state: 'hidden' })
+
   const beside = await page.evaluate(want => {
     const sheet = document.querySelector(`[data-book-scroll-chapter="${want}"]`)
     const initial = sheet?.querySelector('[data-testid="nr-initial"]')?.getBoundingClientRect()

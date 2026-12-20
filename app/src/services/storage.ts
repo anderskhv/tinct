@@ -154,6 +154,8 @@ export const ADD_BOOK_IDB_NAME = 'tinct-addbook'
 export const ADD_BOOK_COVERS_IDB_NAME = 'tinct-addbook-covers'
 
 export function clearLocalUserData(): void {
+  // A library search may be waiting in this tab while the reader is open.
+  try { sessionStorage.removeItem('tinct:library-search-return') } catch { /* storage disabled */ }
   try {
     const toRemove: string[] = []
     for (let i = 0; i < localStorage.length; i++) {

@@ -22860,6 +22860,23 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"
+      },
+      {
+       "do": "key",
+       "key": "Escape"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]",
+       "gone": true
+      },
+      {
+       "do": "key",
+       "key": "Enter"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-contents-row\"][data-chapter=\"501\"]"
       }
      ],
      "pagination": {
@@ -23194,6 +23211,23 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"
+      },
+      {
+       "do": "key",
+       "key": "Escape"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]",
+       "gone": true
+      },
+      {
+       "do": "key",
+       "key": "Enter"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-contents-row\"][data-chapter=\"656\"]"
       }
      ],
      "pagination": {
