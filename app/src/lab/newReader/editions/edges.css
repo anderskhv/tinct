@@ -337,8 +337,11 @@
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-paragraph="0"]::first-letter { font-size: inherit !important; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="1"] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-paragraph="1"]:not([data-nr-resumed="true"]),
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="2"] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-paragraph="2"]:not([data-nr-resumed="true"]) { text-indent: 0; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="1"] .lab-page-wrap[data-nr-surface]:has(.nr-chapter-head.has-initial:not([hidden])) .lab-hearing-line[data-paragraph="1"]:not([data-nr-resumed="true"])::first-letter,
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="2"] .lab-page-wrap[data-nr-surface]:has(.nr-chapter-head.has-initial:not([hidden])) .lab-hearing-line[data-paragraph="2"]:not([data-nr-resumed="true"])::first-letter { font-size: 0; }
+/* Only the text following this chapter's visible initial loses its printed
+   first letter. An ancestor :has() watching [hidden] also invalidated layout
+   on every trial in the offscreen paginator, including unrelated books. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="1"] .lab-page-wrap[data-nr-surface] .nr-chapter-head.has-initial:not([hidden]) ~ :is(.lab-hearing-stage, .lab-book-columns) .lab-hearing-line[data-paragraph="1"]:not([data-nr-resumed="true"])::first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="2"] .lab-page-wrap[data-nr-surface] .nr-chapter-head.has-initial:not([hidden]) ~ :is(.lab-hearing-stage, .lab-book-columns) .lab-hearing-line[data-paragraph="2"]:not([data-nr-resumed="true"])::first-letter { font-size: 0; }
 
 /* Typesetting of set-apart lines (owner round, 16 Dec 2026; books audit R2, R4, R5).
    R2: a play's bracketed stage direction is italic and has no first-line indent, in every play.

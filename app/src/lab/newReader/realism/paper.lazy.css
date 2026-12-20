@@ -180,9 +180,12 @@ html[data-new-reader="1"]:not([data-nr-open]) .lab[data-new-reader="1"][data-nr-
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-turn .lab-page-turn-btn::before { transition: none; }
 }
 
-/* The bound fold stays still while a leaf moves around it. Feather only the unprinted gutter. */
-@media (hover: hover) and (pointer: fine) {
-  [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap:has(.nr-book[data-nr-plate="ready"]) .nr-leaf-layer:has(.nr-strip) {
-    mask-image: linear-gradient(to right, black calc(50% - 24px), transparent calc(50% - 6px), transparent calc(50% + 6px), black calc(50% + 24px));
-  }
+/* Feather the photograph into the unprinted gutter only. */
+[data-new-reader="1"] .nr-still-fold {
+  position: absolute;
+  inset: 0 auto auto calc(50% - 24px);
+  width: 48px;
+  height: 100%;
+  z-index: 4;
+  mask-image: linear-gradient(to right, transparent, black 18px, black 30px, transparent);
 }
