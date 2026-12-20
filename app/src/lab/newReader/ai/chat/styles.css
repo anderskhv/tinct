@@ -250,6 +250,8 @@
   font: italic 400 15.5px/22px var(--nr-font-book);
   color: var(--nr-placeholder);
 }
+/* Keep the transcribing announcement available to screen readers without printing it on top of the live draft. */
+[data-new-reader="1"] .nr-chat-field-input:not(:placeholder-shown) + .nr-dictation-status { clip-path: inset(50%); }
 [data-new-reader="1"] .nr-chat-field.is-big .nr-dictation-status { top: 13px; font-size: 17px; }
 [data-new-reader="1"] .nr-chat-field.is-recording .nr-dictation-status { color: var(--nr-ink); font-style: normal; }
 [data-new-reader="1"] .nr-chat-field-buttons {
@@ -440,10 +442,20 @@
   background: transparent;
 }
 [data-new-reader="1"] .nr-chat.is-margin .nr-chat-head {
-  padding: 2px 0 10px;
+  /* The brass end cap reaches 3px into the column. Leave a gap before the Chat mark. */
+  padding: 2px 0 10px 14px;
 }
 [data-new-reader="1"] .nr-chat.is-margin .nr-chat-thread { padding: 6px 0 0; }
 [data-new-reader="1"] .nr-chat.is-margin .nr-chat-foot { padding-left: 0; padding-right: 0; padding-bottom: 0; }
 /* While Chat has the column the notes and their cards step aside; closing Chat restores them. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-margin-tab="chat"] :is(.nr-margin-notes, .nr-card.is-column) { visibility: hidden; }
 [data-new-reader="1"] .nr-chat:is(.is-margin, .is-docked).is-empty .nr-chat-foot { margin-top: auto; }
+
+[data-new-reader="1"] .nr-chat:not(.is-desktop) .nr-chat-field-buttons { right: 2px; gap: 0; }
+[data-new-reader="1"] .nr-chat:not(.is-desktop) .nr-chat-field-button[data-testid="nr-chat-send"] {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 12px;
+}
+[data-new-reader="1"] .nr-chat:not(.is-desktop) .nr-chat-field-input { padding-right: 106px; }

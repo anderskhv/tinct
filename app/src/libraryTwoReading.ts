@@ -172,6 +172,7 @@ let lastRows = new Map<string, ReadingListRow>()
 /** Every finished book of the last read, removed ones included (introductionProgress). */
 let lastFinished = new Set<string>()
 let lastPositions: LabPositionState | null = null
+let lastCatalogue: Map<string, CatalogueBook> | null = null
 /** Each listed book's latest reading time as the last table read it (Tinct's and own books). */
 let lastActive = new Map<string, number>()
 /**
@@ -407,11 +408,14 @@ export async function readerDestination(
   bookId: string,
   preferredEdition?: string | null,
   /** From the introduction's edition dropdowns: an explicit pick wins over the saved edition. */
-  choice?: { compare?: string | null; explicit?: boolean; compareExplicit?: boolean },
+  choice?: { compare?: string | null; explicit?: boolean; compareExplicit?: boolean; catalogue?: ReadingTableLoadOptions['catalogue'] },
 ): Promise<string> {
   // A reader's own book opens at its own URL; the reader restores the place kept on this device.
   // A PDF read in its pages opens in Add a book's viewer (pdfEditions.ts).
   if (isUserBookId(bookId)) { const hex = userBookHex(bookId)!; return ownBookHref(hex, null, pdfEditionChoice(hex)) }
+  // A tap on the discovery page can beat the reading table. Prime both openingEdition and its concurrent
+  // placeFor lookup with the library's existing download so neither starts another copy of the catalogue.
+  if (choice?.catalogue) await loadCatalogue(choice.catalogue)
   const { book, place, readable, edition } = await openingEdition(bookId, preferredEdition, choice)
   if (!book || !edition) return `/library?book=${encodeURIComponent(bookId)}&view=book-detail`
   const picked = choice?.compare && choice.compare !== edition && readable.some(item => item.key === choice.compare) && !editionHold(bookId, choice.compare) ? choice.compare : null
@@ -530,6 +534,7 @@ export async function loadReadingTable(options: ReadingTableLoadOptions = {}): P
   catalogueBooks = books
   if (needsCatalogue) options.onCached?.(withoutRestrictedBooks(withJustRead(cached ?? { mode: 'returning', reading: [], finished: [] } as ReadingTable, justRead, books.get(justRead!.bookId) ?? null), await restrictedForFirstPaint(restrictedReady)))
   const [positions, membership] = await Promise.all([positionsReady, membershipReady, memoryReady, completionsReady])
+  lastCatalogue = books
   lastPositions = positionsWithProduction(positions, books)
   // One list for the reading table, My shelf and the reader's book switcher
   // (preReader/readingNow.ts): in progress, less what the reader took off it since.
@@ -876,4 +881,15 @@ if (supabase && typeof document !== 'undefined') {
 
 // Loaded as a standalone script by public/lab/library_2/reading-table.js; the
 // production build strips unused entry exports, so the API is published here.
-;(window as Window & { __tinctLibraryTwoReading?: unknown }).__tinctLibraryTwoReading = { loadReadingTable, summaryFor, readerDestination, initialEdition, initialCompareEdition, loadSavedBooks, setSavedBook, removeFromShelf, hideFromReadingNow, introductionProgress, addCatalogueBook }
+/** Read the same loaded table as readerDestination, without starting another fetch or a handoff. */
+function hasReadingPlace(bookId: string): boolean {
+  // A title-page glance creates a session at the first word without a saved place. Match the first-opening
+  // check in openNewReaderBook for both the hero label and its click, even before a book joins the desk.
+  const place = lastRows.get(bookId)?.target ?? (lastPositions && lastCatalogue
+    ? positionPlacesByBook(lastPositions, lastCatalogue, lastCatalogue.get('bible')?.readingStructure?.chapters).get(bookId)
+    : null)
+  if (!place) return false
+  const chapter = 'sequentialChapter' in place ? place.sequentialChapter : place.chapterNumber
+  return chapter > 1 || (place.pageIndex ?? 0) > 0 || place.paragraphIndex > 0 || place.wordIndex > 0
+}
+;(window as Window & { __tinctLibraryTwoReading?: unknown }).__tinctLibraryTwoReading = { hasReadingPlace, loadReadingTable, summaryFor, readerDestination, initialEdition, initialCompareEdition, loadSavedBooks, setSavedBook, removeFromShelf, hideFromReadingNow, introductionProgress, addCatalogueBook }

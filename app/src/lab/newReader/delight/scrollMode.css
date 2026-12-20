@@ -4,6 +4,14 @@
    scrollMode.ts, which sets data-nr-scroll on the reader root. */
 .lab[data-nr-scroll="1"] { --nr-sheet-spine: none; }
 
+/* The introduction is a separate sheet above the reading window. Its margin-mode
+   cloth sticks out 6 px to the left and 5 px above the page. A scroll has no cover.
+   Extend the paper itself to the roller’s axis without moving the title or its hit areas. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-scroll="1"] .nr-front-sheet::before { content: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-scroll="1"] .nr-front-sheet:first-child::after {
+  top: calc(17px - var(--nr-sheet-top-gap));
+}
+
 /* The sheet: one sheet of the book's paper per chapter, no leather band along spine and top (the rollers hold it). */
 /* In the band's place the sheet casts a soft shade on the desk along its left edge (owner's pick 18 Dec 2026, "For
    scroll shade I like A … just starting it from the middle of the scroll bar"): it starts where the sheet does, the top
@@ -12,6 +20,8 @@
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper > .continuous-reader-window:not(:has(.book-scroll-chapter))::before {
   content: ''; position: absolute; z-index: -1; pointer-events: none; border-radius: 0;
   left: -46px; right: auto; width: 46px; top: var(--nr-sheet-room, 0px); bottom: var(--nr-scroll-cut, 0px);
+  /* The contact shadow softens at each corner rather than ending in a straight stripe across the desk. */
+  mask-image: linear-gradient(transparent, black 24px, black calc(100% - 24px), transparent);
   background: linear-gradient(270deg, rgba(60,45,20,.20), rgba(60,45,20,.10) 22%, rgba(60,45,20,.03) 62%, rgba(60,45,20,0)) !important;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader :is(.book-scroll-chapter, .continuous-reader-window)[data-nr-scroll-start]::before { top: var(--nr-scroll-axis, 17px); }
@@ -19,7 +29,7 @@
   background: linear-gradient(270deg, rgba(0,0,0,.42), rgba(0,0,0,.20) 22%, rgba(0,0,0,.06) 62%, rgba(0,0,0,0)) !important;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::after {
-  box-shadow: 0 2px 3px rgba(60,45,20,.16), 0 14px 34px rgba(60,45,20,.20);
+  box-shadow: 0 1px 2px rgba(60,45,20,.12), 0 5px 12px -3px rgba(60,45,20,.13);
   bottom: var(--nr-scroll-cut, 0px);
 }
 /* The scroll's paper is the theme's paper under the grain (delight.js .paperview .content: var(--paper) and the grain,
@@ -50,8 +60,14 @@
 /* The roller and its shade are drawn over the reader and moved by the scroll itself, 1 px for 1 px, until they are off
    the screen (160 px: the shade ends at y 119). Where there is no scroll timeline scrollMode.ts sets the same
    `translate`, as it does until the timeline is taken: scrollMode.ts marks the root (data-nr-scroll-tl) when the page
-   is idle, after the opening, because taking it restyles the reader (a long task under the unroll otherwise). They pass under the top bar's band as the paper does: cut 6 px above it, clear of the finials at rest. */
-.lab[data-nr-scroll="1"]:not([data-nr-scroll-open]) > .nr-scroll-layer { position: fixed; inset: 0; z-index: 4; pointer-events: none; clip-path: inset(calc(var(--nr-header-h, 56px) - 6px) 0 0 0); }
+   is idle, after the opening, because taking it restyles the reader (a long task under the unroll otherwise). The resting finials start at y 56. Hide the layer under the
+   controls only while they are present. An invisible clip here used to cut off the moving roller. */
+.lab[data-nr-scroll="1"]:not([data-nr-scroll-open]) > .nr-scroll-layer { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
+/* The introduction is a raised sheet (40). Its paper must pass behind both rollers
+   throughout the handoff and at rest, while the header and its panels stay above it. */
+.lab[data-nr-scroll="1"][data-nr-front="open"] > .nr-scroll-layer {
+  position: fixed; inset: 0; z-index: 41; pointer-events: none;
+}
 @keyframes nr-scroll-away { from { translate: 0 0; } to { translate: 0 -160px; } }
 @supports (animation-timeline: scroll()) and (timeline-scope: --nr-scroll-y) {
   .lab[data-nr-scroll="1"][data-nr-scroll-tl] { timeline-scope: --nr-scroll-y; }
@@ -77,15 +93,25 @@
    (leather gate 2; lead's ruling 17 Dec 2026). */
 .lab[data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-roller > .grain { background-image: url('../realism/leather-grain.webp'); }
 .nr-roller > .shade { position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(255,240,210,.20) 26%, rgba(255,250,235,.06) 38%, rgba(0,0,0,.12) 66%, rgba(0,0,0,.62)); }
-.nr-roller > .fin { position: absolute; top: -5px; width: 15px; height: calc(100% + 10px); border-radius: 7px;
-  background: linear-gradient(180deg, #5c4724, #cdb27a 24%, #a98a4c 46%, #7a6234 72%, #44341a); box-shadow: inset 0 0 0 .5px rgba(60,44,16,.45), inset 0 1px 0 rgba(236,220,170,.35); }
+/* Turned brass. A thin collar at each end catches the light across the shaft. Its stepped
+   shoulder and pair of scored lines are painted in the same box, without an extra texture. */
+.nr-roller > .fin {
+  position: absolute; isolation: isolate; top: -2px; width: 15px; height: calc(100% + 4px); border-radius: 4px;
+  background: linear-gradient(90deg, rgba(41,25,11,.4), transparent 16%, transparent 55%, rgba(75,41,12,.2) 85%, rgba(41,25,11,.45)),
+    linear-gradient(#584126, #ad8953 5%, #836436 11%, #c7a773 21%, #eddbad 26%, #d1b481 31%, #957443 50%, #755229 64%, #624620 75%, #9f7640 88%, #584022);
+  box-shadow: inset 0 0 0 .6px rgba(58,38,12,.75), inset 0 1.5px 0 rgba(248,225,164,.42), 0 1px 2px #1d100f66;
+}
+.nr-roller > .fin::before { content: ''; position: absolute; inset: 3px -4px; border-inline: 3px solid #20150966; border-radius: 4px; background: inherit; z-index: -1; }
+.nr-roller > .fin::after { content: ''; position: absolute; inset: 0 3px; border-inline: 1px solid rgba(37,25,13,.48); box-shadow: inset 1px 0 #fff4c573, 1px 0 #fff1b93d; }
 .nr-roller > .fin.l { left: -13px; } .nr-roller > .fin.r { right: -13px; }
 /* Dark is dark throughout (owner feedback 18 Dec 2026: "dark mode scroll should also have a dark scroll top / bottom …
    fully greyscale - maybe dark red/brown is OK"): the leather a near-black with a trace of its colour, the finials
    pewter, no gold. */
 .lab[data-theme="dark"] .nr-roller { background: color-mix(in srgb, var(--c) 16%, #1a1918); filter: drop-shadow(0 4px 5px rgba(0,0,0,.5)); }
 .lab[data-theme="dark"] .nr-roller > .shade { background: linear-gradient(180deg, rgba(0,0,0,.5), rgba(255,255,255,.10) 26%, rgba(255,255,255,.03) 38%, rgba(0,0,0,.12) 66%, rgba(0,0,0,.6)); }
-.lab[data-theme="dark"] .nr-roller > .fin { background: linear-gradient(180deg, #232221, #5c5a56 24%, #45433f 46%, #302f2c 72%, #191817); box-shadow: inset 0 0 0 .5px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12); }
+.lab[data-theme="dark"] .nr-roller > .fin { background: linear-gradient(#171615, #42413e 8%, #302f2e 15%, #66645f 25%, #474542 40%, #282724 72%, #3e3d3b 89%, #171716); box-shadow: inset 0 0 0 .5px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12); }
+.lab[data-theme="dark"] .nr-roller > .fin::before { border-color: #1116; }
+.lab[data-theme="dark"] .nr-roller > .fin::after { border-color: #17171699; box-shadow: inset 1px 0 #ccc2, 1px 0 #ccc2; }
 .nr-scroll-layer > .nr-roller { position: fixed; z-index: 3; }
 .nr-scroll-layer > .nr-roller.is-top { z-index: 4; }
 .lab[data-nr-scroll="1"] .continuous-reader-window { position: relative; }
@@ -109,8 +135,8 @@
 :is(.book-scroll-chapter, .continuous-reader-window) > .nr-scroll-next i { color: var(--nr-meta, var(--nr-ink-muted)); }
 :is(.book-scroll-chapter, .continuous-reader-window) > .nr-scroll-next b { font-weight: 400; }
 
-/* The opening: rollers and sheet grow from the book's width, the lower roller unrolls the sheet. */
-.lab[data-nr-scroll-open="1"] .lab-page-wrap[data-nr-surface] { will-change: transform, clip-path; }
+/* Only the rollers grow from the book’s width. Reveal the paper at its final print size. */
+.lab[data-nr-scroll-open="1"] .lab-page-wrap[data-nr-surface] { will-change: clip-path; }
 .lab[data-nr-scroll-arrive="unroll"] .lab-page-wrap[data-nr-surface] { animation: none !important; }
 /* The unroll is Scroll mode's arrival: it replaces the plain settle (fade and 10 px rise) of a book opened at its start. */
 
@@ -127,8 +153,51 @@
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .nr-header.is-desktop :is(.nr-header-edition, .nr-header-icons, .nr-header-chevron) {
   opacity: var(--nr-sb-modes, 1); transition: none;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll-bar="away"] .nr-header.is-desktop { pointer-events: none; }
+/* 19 Dec: take the band itself off screen. Extend the scrollport into that space and add the
+   same inset INSIDE its scrolling content. Each line stays at the same y and scrollTop is untouched.
+   Before the 24 px hide threshold, the quiet header lets the moving roller pass behind it. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll-bar="quiet"] .nr-header.is-desktop.is-quiet { background: transparent; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll-bar="away"] .nr-header.is-desktop { transform: translateY(-100%); pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll-bar="away"] .lab-page-wrap[data-nr-surface] { top: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll-bar="away"] .lab-page-wrap[data-nr-surface] .continuous-reader { --nr-scroll-inset: var(--nr-header-h); padding-top: var(--nr-scroll-inset); }
 /* The bar's other ways back (rule 6.8 in Scroll: the pointer at the top, keyboard focus; scrollMode.ts easeTo): the same
    240 ms, as a CSS transition to the end values. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll-ease="1"] .nr-header.is-desktop { transition: transform 240ms cubic-bezier(.45, 0, .55, 1); }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll-ease="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-dot, .nr-header-chapter, .nr-header-edition, .nr-header-icons, .nr-header-chevron) { transition: opacity 240ms cubic-bezier(.45, 0, .55, 1); }
+
+/* Use only the desk left of the sheet. Compact windows get a two-line label. */
+.lab[data-new-reader="1"] .nr-scroll-progress {
+  position: fixed;
+  z-index: 15;
+  bottom: 30px;
+  left: 0;
+  width: min(170px, var(--nr-scroll-desk, 0px));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 650ms ease-out;
+  padding: 9px 3px;
+  background: none;
+  border: 0;
+  color: var(--nr-chrome);
+  font: italic 16px/1.1 'EB Garamond', Georgia, serif;
+  font-variant-numeric: oldstyle-nums;
+  text-align: center;
+  cursor: pointer;
+}
+.nr-scroll-progress span {
+  display: block;
+  width: min(68px, 72%);
+  margin: 8px auto 0;
+  height: 2px;
+  background: color-mix(in srgb, currentColor 22%, transparent);
+}
+.nr-scroll-progress i { display: block; height: 100%; background: currentColor; }
+.lab[data-new-reader="1"][data-nr-scrolling] .nr-scroll-progress,
+.lab[data-new-reader="1"] .nr-scroll-progress:is(:hover, :focus-visible) {
+  opacity: 1;
+  pointer-events: auto;
+  transition-duration: 120ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab[data-new-reader="1"] .nr-scroll-progress { transition: none; }
+}

@@ -36,7 +36,7 @@
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 22,
+    "x": 26,
     "y": 60,
     "width": 78.75,
     "height": 22
@@ -47,7 +47,7 @@
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "1 · Loomings ∨",
    "box": {
-    "x": 119.75,
+    "x": 123.75,
     "y": 57.5,
     "width": 125.5,
     "height": 27
@@ -71,7 +71,7 @@
     "x": 26,
     "y": 102,
     "width": 338,
-    "height": 684
+    "height": 687
    }
   },
   {
@@ -118,7 +118,7 @@
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-label-mark\"]",
    "text": "⁂",
    "style": {
-    "color": "token:nr-accent"
+    "color": "token:nr-ink"
    }
   },
   {

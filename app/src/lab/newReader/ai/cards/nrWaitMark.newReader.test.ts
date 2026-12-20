@@ -52,6 +52,22 @@ describe('the wait shown on what was pressed', () => {
     expect(reached).toHaveBeenCalledTimes(1)
   })
 
+  it('leaves room for descenders without encroaching on the heading above Summary', () => {
+    explain.className = 'nr-head-link'
+    explain.textContent = 'Summary'
+    box(explain, { left: 92, top: 121, right: 146, bottom: 139, width: 54, height: 18 })
+    const end = nrWaitBegin({ control: explain, preparing: 'Preparing', ready: 'Ready' })
+    try {
+      const trace = root.querySelector<HTMLElement>('.nr-wait-u.is-trace')!
+      expect(trace.style.top).toBe('122px')
+      expect(trace.style.height).toBe('21px')
+      expect(trace.style.left).toBe('87px')
+      expect(trace.style.width).toBe('64px')
+      expect(trace.querySelectorAll('svg *')).toHaveLength(1)
+      expect(trace.querySelector('rect')?.getAttribute('pathLength')).toBe('100')
+    } finally { end('off') }
+  })
+
   it('says nothing more when the answer is called off, and ends once', () => {
     const end = nrWaitBegin({ control: explain, preparing: 'Preparing the answer', ready: 'The answer is ready', onAgain: null })
     end('off')

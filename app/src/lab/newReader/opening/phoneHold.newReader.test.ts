@@ -2,8 +2,8 @@
  * The phone opening's hold behind ?opening=2 (Anders, 18 Dec 2026: the first opening choppy, the second smooth): the
  * first frame stands until the reader is laid out and the page has been quiet, or the cap.
  */
-import { describe, expect, it } from 'vitest'
-import { PHONE_HOLD_CAP_MS, PHONE_QUIET_GAP_MS, PHONE_QUIET_MS, phoneQuiet } from './phoneHold'
+import { describe, expect, it, vi } from 'vitest'
+import { PHONE_HOLD_CAP_MS, PHONE_QUIET_GAP_MS, PHONE_QUIET_MS, phoneQuiet, whenQuiet } from './phoneHold'
 import { OPENING_LATE_MS } from './openingScene'
 
 describe('the phone opening waits for a quiet page', () => {
@@ -29,4 +29,28 @@ describe('the phone opening waits for a quiet page', () => {
   it('the cap leaves the rule that settles a late reader its time (4 s after the tap)', () => {
     expect(PHONE_HOLD_CAP_MS).toBeLessThan(OPENING_LATE_MS)
   })
+})
+
+it('overlaps a quiet download, waits for layout and restarts the full interval after jank', () => {
+  let frame!: FrameRequestCallback
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { frame = cb; return 1 })
+  try {
+    let ready = false
+    const move = vi.fn()
+    whenQuiet(move, () => ready)
+    for (let t = 0; t <= 300; t += 20) frame(t)
+    expect(move).not.toHaveBeenCalled()
+    ready = true
+    frame(320); frame(340)
+    expect(move).not.toHaveBeenCalled()
+    frame(360)
+    expect(move).toHaveBeenCalledTimes(1)
+    move.mockClear()
+    whenQuiet(move, () => true)
+    for (let t = 0; t <= 180; t += 20) frame(t)
+    for (let t = 300; t <= 480; t += 20) frame(t)
+    expect(move).not.toHaveBeenCalled()
+    frame(500)
+    expect(move).toHaveBeenCalledTimes(1)
+  } finally { vi.unstubAllGlobals() }
 })

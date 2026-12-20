@@ -37,6 +37,20 @@ describe('leaving the reader for the library', () => {
     expect(assign).toHaveBeenCalledWith('/library')
   })
 
+  it('keeps the actual page in the outgoing snapshot for the new reader only', () => {
+    vi.useFakeTimers()
+    const { win, assign } = fakeWindow()
+    Object.assign(win, { onpagereveal: null })
+    document.documentElement.dataset.newReader = '1'
+    try {
+      leaveForLibrary('/library', win)
+      expect(assign).toHaveBeenCalledWith('/library')
+      expect(document.querySelector('[data-testid="lab-leave-veil"]')).toBeNull()
+    } finally { delete document.documentElement.dataset.newReader }
+    leaveForLibrary('/library', win)
+    expect(document.querySelector('[data-testid="lab-leave-veil"]')).not.toBeNull()
+  })
+
   it('navigates at once with reduced motion', () => {
     const { win, assign } = fakeWindow(true)
     leaveForLibrary('/library?book=odyssey', win)

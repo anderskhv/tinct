@@ -46,6 +46,7 @@ await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, route => route.abort(
 await page.goto(`${BASE}/library?sharedReader=1&newReader=1&animClock=manual`, { waitUntil: 'domcontentloaded' })
 await page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {})
 await page.waitForTimeout(800)
+ok('the featured cover is already bound before opening', await page.locator('#hero-book canvas').first().getAttribute('data-leather') === '1')
 // A card of the first shelf, brought into the window as a reader scrolls to it.
 await page.evaluate(() => document.querySelector('.book-card canvas[data-book]')?.scrollIntoView({ block: 'center' }))
 await page.waitForTimeout(900)
@@ -54,10 +55,11 @@ const card = await page.evaluate(() => {
   const c = [...document.querySelectorAll('.book-card canvas[data-book]')].find(seen)
   if (!c) return null
   const b = c.getBoundingClientRect()
-  return { x: b.x + b.width / 2, y: b.y + b.height / 2, book: c.dataset.book, shown: Math.round(b.width) }
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2, book: c.dataset.book, shown: Math.round(b.width), bound: c.dataset.leather === '1' }
 })
 ok('a shelf card of the library is on screen', !!card, card)
 if (card) {
+  ok('the card is already bound before hover or takeoff', card.bound)
   // The pointer comes over the card, rests as a hand does, then presses.
   await page.mouse.move(card.x, card.y, { steps: 4 })
   await page.waitForTimeout(700)

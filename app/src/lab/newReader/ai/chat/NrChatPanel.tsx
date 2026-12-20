@@ -38,6 +38,7 @@ import { nrOfflineNotice, nrReadOnline } from '../states/nrAiNotice'
 import { nrGuestLimited, nrGuestLimitHrefs, nrKeepQuestion, nrTakeKeptQuestion } from '../states/nrGuestLimit'
 import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
 import { NR_DOCK_WIDTH, nrBookDockClose, nrBookDockOpen } from '../../core/nrBookDock'
+import { useSheetFocus } from '../../core/useSheetFocus'
 import { useNrKeyboardSheet } from '../../core/nrKeyboardSheet'
 
 export type NrChatPanelProps = ComponentProps<typeof LabAskPane> & {
@@ -53,6 +54,13 @@ export type NrChatPlace = 'phone' | 'dock' | 'margin' | 'panel'
 export function nrChatPlace(layout: string | undefined, phone: boolean): NrChatPlace {
   if (phone) return 'phone'
   return layout === 'spread' ? 'dock' : layout === 'margin' ? 'margin' : 'panel'
+}
+
+/** Normally keep the question 24px from the top. On a short screen a long question can fill the entire
+ *  thread. Keep its tail and the start of the reply together (8px gap, two 24px lines and 8px below). */
+export function nrChatQuestionTop(question: Pick<HTMLElement, 'offsetTop' | 'offsetHeight'>, threadHeight: number): number {
+  const replyRoom = Math.min(64, threadHeight)
+  return Math.max(0, question.offsetTop - 24, question.offsetTop + question.offsetHeight + replyRoom - threadHeight)
 }
 
 /** The margin reader's notes column (owner ruling, Anders, 14 Dec 2026: full width to 24 px from the window's right edge). */
@@ -248,7 +256,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
       const question = [...node.querySelectorAll<HTMLElement>('[data-testid="nr-chat-question"]')].pop()
       if (question) {
         const bottom = question.offsetTop + question.offsetHeight
-        if (bottom > node.scrollTop + node.clientHeight) node.scrollTop = Math.max(0, question.offsetTop - 24)
+        if (bottom > node.scrollTop + node.clientHeight) node.scrollTop = nrChatQuestionTop(question, node.clientHeight)
       }
     }
     // The answer to the newest question comes into view as it arrives, as far as it can with its question still at
@@ -257,7 +265,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
     const answer = last?.role === 'assistant' ? [...node.querySelectorAll<HTMLElement>('[data-testid="nr-chat-answer"]')].pop() : undefined
     if (question && answer && answer.offsetTop > question.offsetTop) {
       const showAnswer = answer.offsetTop + answer.offsetHeight + 16 - node.clientHeight
-      const want = Math.min(showAnswer, Math.max(0, question.offsetTop - 24))
+      const want = Math.min(showAnswer, nrChatQuestionTop(question, node.clientHeight))
       if (want > node.scrollTop) node.scrollTop = want
     }
     lastIdRef.current = last?.id ?? null
@@ -276,6 +284,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
   // The phone's Chat rides on the keyboard while its field has the focus (rule 17.5; core/nrKeyboardSheet.ts): the field
   // stays in view, the card keeps its own height for when the keyboard goes (PR #971), the page behind is not laid out again.
   useNrKeyboardSheet(panelRef, phone)
+  useSheetFocus(panelRef, phone)
   const doneRef = useRef(onDone)
   doneRef.current = onDone
   useEffect(() => {
@@ -387,7 +396,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
   />
 
   const body = <section ref={panelRef} className={`nr-chat${phone ? ' is-phone' : ' is-desktop'}${place === 'margin' ? ' is-margin' : place === 'dock' ? ' is-docked' : ''}${empty ? ' is-empty' : ' has-thread'}`}
-    data-testid="nr-chat" data-allowance={allowance?.state} aria-label={t('menu.chat')}>
+    data-testid="nr-chat" role={phone ? 'dialog' : undefined} aria-modal={phone || undefined} data-allowance={allowance?.state} aria-label={t('menu.chat')}>
     {phone ? <div className="nr-chat-swipe" data-testid="nr-chat-swipe" {...swipe}><div className="nr-chat-grab" aria-hidden="true"><span /></div>{head}</div> : head}
     {thread}
     <div className="nr-chat-foot">

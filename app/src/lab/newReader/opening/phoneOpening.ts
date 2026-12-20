@@ -177,9 +177,6 @@ export function phoneScene(host: PhoneSceneHost): PhoneScene {
     moved = performance.now()
     raf = requestAnimationFrame(tick)
   }
-  /** The reader is laid out: the book moves once the page has gone quiet (phoneHold.ts). */
-  const settle = () => { stopQuiet = whenQuiet(move) }
-
   const startScene = () => {
     if (!view) return
     // No view transition (WebKit): the backdrop put up at once (above) is the library's picture of its shelf
@@ -188,7 +185,12 @@ export function phoneScene(host: PhoneSceneHost): PhoneScene {
     render(PHONE_START)
     if (manual) { play('phone', { dur: PHONE_DUR, frame: render }); return }
     if (host.held) return
-    if (openingTwo()) { holding = true; holdTimer = window.setTimeout(move, PHONE_HOLD_CAP_MS); return }
+    if (openingTwo()) {
+      holding = true
+      stopQuiet = whenQuiet(move, () => copied)
+      holdTimer = window.setTimeout(move, PHONE_HOLD_CAP_MS)
+      return
+    }
     moved = performance.now()
     raf = requestAnimationFrame(tick)
   }
@@ -202,7 +204,6 @@ export function phoneScene(host: PhoneSceneHost): PhoneScene {
       folios = copy.folios
     }
     copied = true
-    if (holding) settle()
   }
 
   return {

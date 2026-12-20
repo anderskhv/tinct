@@ -11,7 +11,7 @@ import cloth from '../cloth.json'
 import { clothFor, DEFAULT_CLOTH } from './cloth'
 import { initialIsWord, initialLetter, initialMotif, initialSvg, loadInitials, printedChapterNumber } from './initials'
 import {
-  ARGUMENT_CHARS, chapterHeadLines, chapterParts, desktopFootText, headerChapterLabel, nrEditionLabel, nrEditionName, phoneFootText,
+  ARGUMENT_CHARS, chapterHeadLines, chapterParts, localizedUnit, desktopFootText, headerChapterLabel, nrEditionLabel, nrEditionName, phoneFootText,
   phonePillLabel, pinnedFoot, runningHeadName, type NrFootNumbers,
 } from './text'
 import { nrDisplayPin } from '../nrDisplayPin'
@@ -148,6 +148,8 @@ describe('the bar, the head and the pill (rules 9.1, 7.1a, 16.3)', () => {
   })
 
   it('splits a chapter title into its head lines and its pill', () => {
+    expect(chapterParts('Chapter 1. In which Phileas Fogg meets Mr. Fix')).toEqual({ unit: 'Chapter 1', name: 'In which Phileas Fogg meets Mr. Fix', number: '1' })
+    expect(chapterParts('Mr. Fix').name).toBeNull()
     expect(chapterParts('Chapter 1 — Loomings')).toEqual({ unit: 'Chapter 1', name: 'Loomings', number: '1' })
     expect(chapterHeadLines('Chapter 1 — Loomings')).toEqual({ unit: 'Chapter 1.', name: 'Loomings.' })
     expect(phonePillLabel('Chapter 1 — Loomings')).toEqual({ number: '1', name: 'Loomings' })
@@ -226,5 +228,14 @@ describe('book progress for the page stacks (owner round 1, item 1)', () => {
   it('takes the state page’s pinned book percentage', () => {
     (globalThis as { __nrDisplayPin?: unknown }).__nrDisplayPin = { bookPercent: 50 }
     expect(bookStackProgress(1, 500)).toBe(.5)
+  })
+})
+
+describe('Danish chapter labels', () => {
+  it('localizes numbered units without rewriting the book text', () => {
+    expect(localizedUnit('Chapter 35 — Kloge Else', 'da')).toBe('Kapitel 35 — Kloge Else')
+    expect(localizedUnit('Grimms eventyr · Chapter 35', 'da')).toBe('Grimms eventyr · Kapitel 35')
+    expect(localizedUnit('A Book of Stories', 'da')).toBe('A Book of Stories')
+    expect(localizedUnit('Chapter 35 — Kloge Else', 'en')).toBe('Chapter 35 — Kloge Else')
   })
 })

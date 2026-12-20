@@ -39,10 +39,10 @@ const sse = text => `data: ${JSON.stringify({ type: 'content_block_delta', delta
 const marks = page => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('tinct-lab-highlights') || '[]') } catch { return [] } })
 const openCards = page => page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-card"]')].filter(el => el.getClientRects().length).map(el => el.dataset.kind))
 
-async function open(at, { theme = 'book', local = {} } = {}) {
+async function open(at, { theme = 'book', local = {}, answer = ANSWER } = {}) {
   const context = await readerContext(browser, origin, { init: { handoff: handoffAt(...at), local: { 'tinct-lab-prefs': JSON.stringify({ theme, darkMode: theme === 'dark', view: 'margin' }), ...local } } })
   await context.route(/\/api\/(?:lab-chat|chat)(?:\?|$)/, route => route.request().method() === 'POST'
-    ? route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: sse(ANSWER) }) : route.fulfill({ status: 404, body: '' }))
+    ? route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: sse(answer) }) : route.fulfill({ status: 404, body: '' }))
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
@@ -90,6 +90,30 @@ const blankMarginAt = (page, y) => page.evaluate(y => {
   const sheet = document.querySelector('.continuous-reader-paper')?.getBoundingClientRect()
   return { x: sheet ? sheet.right + 160 : 1250, y }
 }, y)
+
+// A passage low on the sheet. A few extra lines should fit, a much longer answer should still
+// scroll, and in both cases one uninterrupted leader should span the gutter at the passage.
+for (const copies of [3, 6]) {
+  const { context, page } = await open(['moby-dick', 23, 1], { answer: ANSWER.repeat(copies) })
+  const words = await wordsOnScreen(page)
+  const first = words.findIndex(w => w.y > 515)
+  const selected = await explainAt(page, first, first + 2)
+  const layout = await page.evaluate(() => {
+    const card = document.querySelector('.nr-card.is-column'), body = card.querySelector('.nr-card-body')
+    const box = card.getBoundingClientRect(), path = card.querySelector('.nr-card-leader path')
+    const point = t => path?.getPointAtLength(t).matrixTransform(path.getScreenCTM())
+    const from = point(0), to = point(path?.getTotalLength())
+    return { top: box.top, bottom: box.bottom, overflow: body.scrollHeight - body.clientHeight,
+      start: from?.y, gap: from?.x - document.querySelector('.continuous-reader-paper').getBoundingClientRect().right,
+      end: to?.x - box.left }
+  })
+  ok('Margin: the leader touches the page at the passage and reaches the rule',
+    Math.abs(layout.start - (selected.y + selected.bottom) / 2) <= 1 && Math.abs(layout.gap) <= 1 && Math.abs(layout.end) <= 1, layout)
+  if (copies === 3) ok('Margin: a few extra lines fit above the foot without an inner scroll',
+    layout.top < selected.y - 12 && layout.bottom <= 862.5 && layout.overflow === 0, layout)
+  else ok('Margin: a long answer still scrolls inside the card', layout.bottom <= 862.5 && layout.overflow > 100, layout)
+  await context.close()
+}
 
 // ── 1 and 2: the Explain card's × in the notes column ────────────────────────────────────────────────────────────
 for (const [name, at] of [['Moby-Dick ch 23', ['moby-dick', 23, 1]], ['Psalm 23 (BSB)', ['bible', 501, 1, 0, 'bsb-en']]]) {

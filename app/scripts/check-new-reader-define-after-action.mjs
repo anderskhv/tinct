@@ -114,8 +114,12 @@ for (const layout of LAYOUTS) {
       ok(`${layout.name}, ${action}: a selection opens the bar`, await select(page))
       await page.waitForTimeout(400)
       await act(page, action, layout.phone)
-      await page.waitForTimeout(delay)
+      // Measure from the action, including the cost of locating the word.
+      // Scanning a whole scroll chapter after the delay can put a 450ms
+      // click outside the 600ms guard on slower runners.
+      const started = performance.now()
       const at = await aWord(page)
+      await page.waitForTimeout(Math.max(0, delay - (performance.now() - started)))
       await click(page, layout.phone, at)
       await page.waitForTimeout(900)
       const first = await defineOpen(page)

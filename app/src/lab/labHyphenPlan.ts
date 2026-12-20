@@ -59,6 +59,7 @@ const EMPTY: HyphenPlan = new Map()
  * standby) reuses it rather than planning the chapter again.
  */
 interface PlanSet {
+  initials?: Map<string, string>
   plans: Map<string, HyphenPlan>
   /** Each planned paragraph's words, so a break is drawn only in the whole word it was planned for. */
   words: Map<string, readonly string[]>
@@ -316,6 +317,7 @@ export function* planHyphenationSteps(
   paragraphs: string[],
   lang: HyphenLang | null,
   paint: (p: HTMLElement, words: Array<{ text: string; emphasis?: boolean }>, text: string, plan: Map<number, number>, paragraphIndex: number) => void,
+  opening?: HTMLElement,
 ): Generator<void, string> {
   if (!lang || !hyphenatorReady(lang) || typeof document === 'undefined') return ''
   const p = document.createElement('p')
@@ -327,13 +329,16 @@ export function* planHyphenationSteps(
     const width = p.getBoundingClientRect().width
     if (!(width > 0)) return ''
     const key = [lang, Math.round(width * 10), style.fontFamily, faceState(style.fontFamily), style.fontSize, style.fontWeight, style.wordSpacing, style.letterSpacing, style.paddingLeft, style.paddingRight].join('|')
+    // Current and preloaded chapters share the same column. A new initial
+    // must not evict the plans still used by a turn on the current page.
     const selected = planSetFor(key)
     active = selected
     const { plans, words: planWords } = selected
     // Every paragraph is planned in this one face: measure its space and hyphen once.
     let metrics: { space: number; hyphen: number } | undefined
     for (const [paragraphIndex, text] of paragraphs.entries()) {
-      if (plans.has(text)) continue
+      const initialKind = paragraphIndex === 0 ? opening?.className : undefined
+      if (plans.has(text) && selected.initials?.get(text) === initialKind) continue
       const words = tokenizeHearingWords(text)
       if (!plannable(text, words)) continue
       // Never inside a verse number or a link (a link paints its own label).
@@ -348,9 +353,18 @@ export function* planHyphenationSteps(
       // at a line end and the loose lines it should have mended kept their
       // gaps (Bold Conjectures ch18, Anders, iPhone, 16 Nov 2026).
       p.className = planningClass
-      const plan = planParagraph(p, words, breaksOf, (current, changed) => {
-        if (!changed || !splitWordInPlace(changed.node, changed.at)) paint(p, words, text, current, paragraphIndex)
-      }, PLAN_GAP_EM, PLAN_SECOND_GAP_EM, metrics)
+      const initial = paragraphIndex === 0 && opening?.hidden ? opening : null
+      if (initial) initial.hidden = false
+      let plan: Map<number, number>
+      try {
+        plan = planParagraph(p, words, breaksOf, (current, changed) => {
+          if (!changed || !splitWordInPlace(changed.node, changed.at)) paint(p, words, text, current, paragraphIndex)
+        }, PLAN_GAP_EM, PLAN_SECOND_GAP_EM, metrics)
+      } finally {
+        if (initial) initial.hidden = true
+      }
+      if (initialKind) (selected.initials ??= new Map()).set(text, initialKind)
+      else selected.initials?.delete(text)
       plans.set(text, plan.size ? plan : EMPTY)
       planWords.set(text, words.map(word => word.text))
       yield

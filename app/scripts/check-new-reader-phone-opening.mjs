@@ -86,16 +86,42 @@ async function diff(browser, a, b, out) {
 /** A contact sheet: rows of pictures, each scaled to `w` px wide, labelled. */
 async function sheet(browser, rows, file, w = 130) {
   const page = await browser.newPage()
-  const data = await page.evaluate(async ([rows, w]) => {
-    const load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = src })
-    const imgs = await Promise.all(rows.map(r => Promise.all(r.pics.map(load))))
-    const h = Math.round(w * imgs[0][0].height / imgs[0][0].width), cols = Math.max(...imgs.map(r => r.length)), lab = 18
-    const c = Object.assign(document.createElement('canvas'), { width: 110 + cols * (w + 4), height: rows.length * (h + lab + 6) + lab }), x = c.getContext('2d')
-    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#222'; x.font = '12px sans-serif'
-    rows[0].times?.forEach((t, i) => x.fillText(`${t} ms`, 110 + i * (w + 4), 13))
-    rows.forEach((r, k) => { const y = lab + k * (h + lab + 6); x.fillText(r.label, 4, y + h / 2); imgs[k].forEach((im, i) => x.drawImage(im, 110 + i * (w + 4), y, w, h)) })
-    return c.toDataURL('image/png')
-  }, [rows.map(r => ({ ...r, pics: r.pics.map(p => `data:image/png;base64,${p.toString('base64')}`) })), w])
+  // Full-resolution return frames can exceed Chromium's 100 MiB DevTools
+  // message limit when encoded together. Draw one small batch at a time.
+  const cols = Math.max(...rows.map(row => row.pics.length))
+  const batch = 4
+  for (const [k, row] of rows.entries()) {
+    for (let start = 0; start < row.pics.length; start += batch) {
+      const pics = row.pics.slice(start, start + batch).map(p => `data:image/png;base64,${p.toString('base64')}`)
+      await page.evaluate(async ({ pics, label, times, k, start, w, cols, count }) => {
+        const imgs = await Promise.all(pics.map(async src => {
+          const image = new Image()
+          image.src = src
+          await image.decode()
+          return image
+        }))
+        const lab = 18
+        let canvas = document.querySelector('canvas')
+        if (!canvas) {
+          canvas = document.body.appendChild(document.createElement('canvas'))
+          canvas.width = 110 + cols * (w + 4)
+          canvas.height = count * (Math.round(w * imgs[0].height / imgs[0].width) + lab + 6) + lab
+          const ctx = canvas.getContext('2d')
+          ctx.fillStyle = '#fff'
+          ctx.fillRect(0, 0, canvas.width, canvas.height)
+          ctx.fillStyle = '#222'
+          ctx.font = '12px sans-serif'
+          times?.forEach((t, i) => ctx.fillText(`${t} ms`, 110 + i * (w + 4), 13))
+        }
+        const ctx = canvas.getContext('2d')
+        const h = (canvas.height - lab) / count - lab - 6
+        const y = lab + k * (h + lab + 6)
+        if (!start) ctx.fillText(label, 4, y + h / 2)
+        imgs.forEach((im, i) => ctx.drawImage(im, 110 + (start + i) * (w + 4), y, w, h))
+      }, { pics, label: row.label, times: row.times, k, start, w, cols, count: rows.length })
+    }
+  }
+  const data = await page.evaluate(() => document.querySelector('canvas').toDataURL('image/png'))
   await page.close()
   fs.writeFileSync(file, Buffer.from(data.split(',')[1], 'base64'))
 }
@@ -175,7 +201,7 @@ async function parity() {
 
 // ── 2–4. The app ─────────────────────────────────────────────────────────────────────────────────────────────────────
 const IPHONE = devices['iPhone 15']
-async function open(browser, engine, { reduced = false, failLeather = false } = {}) {
+async function open(browser, engine, { reduced = false, failLeather = false, fromRow = false } = {}) {
   const context = await browser.newContext({
     viewport: IPHONE.viewport, screen: IPHONE.screen, deviceScaleFactor: IPHONE.deviceScaleFactor, isMobile: engine !== 'firefox', hasTouch: true, userAgent: IPHONE.userAgent,
     serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC', reducedMotion: reduced ? 'reduce' : 'no-preference',
@@ -198,7 +224,16 @@ async function open(browser, engine, { reduced = false, failLeather = false } = 
   await page.goto(`${BASE}/library?sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {})
   await page.waitForTimeout(800)
-  const card = await page.evaluate(() => { const b = document.querySelector('#hero-book canvas').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height } })
+  const source = fromRow ? page.locator('#shelves .book-row[aria-label="Featured"] canvas[data-book]').nth(4) : page.locator('#hero-book canvas').first()
+  if (fromRow) {
+    await source.evaluate(c => c.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }))
+    await page.waitForFunction(() => document.querySelector('#shelves .book-row').scrollLeft > 0 && scrollY > 0, null, { timeout: 5000 })
+  }
+  if (!failLeather) {
+    await source.and(page.locator('[data-painted]')).waitFor({ state: 'visible', timeout: 5000 })
+    check(`${engine}: the ${fromRow ? 'shelf card' : 'hero'} is bound before the tap`, await source.getAttribute('data-leather') === '1')
+  }
+  const card = await source.evaluate(c => { const b = c.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height } })
   await page.touchscreen.tap(card.x + card.w / 2, card.y + card.h / 2)
   await page.waitForURL(/\/reader/, { waitUntil: 'commit', timeout: 20000 })
   return { context, page, card, errors }
@@ -325,8 +360,35 @@ async function appRun(engine) {
     await page.locator('[data-testid="nr-title-back"]').first().tap()
     await page.waitForURL(/\/library/, { timeout: 20000 })
     check(`${engine}: reduced motion leaves for the library with no return motion`, true)
+    // A book opened in library search returns to its results, without reopening the keyboard.
+    await page.locator('#search-toggle').tap()
+    await page.locator('#search-input').fill('Moby')
+    await page.locator('#search-results').getByRole('button', { name: /Open Moby/i }).first().tap()
+    await page.waitForURL(/\/reader/, { timeout: 20000 })
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 60000 })
+    await page.locator('[data-testid="nr-title-back"]').first().tap()
+    await page.waitForURL(/\/library/, { timeout: 20000 })
+    await page.locator('#search-results').getByRole('button', { name: /Open Moby/i }).first().waitFor({ state: 'visible', timeout: 10000 })
+    check(`${engine}: search returns to Moby without focusing the field or retaining the handoff`, await page.evaluate(() => {
+      const field = document.getElementById('search-input')
+      return field.value === 'Moby' && field !== document.activeElement && !sessionStorage.getItem('tinct:library-search-return')
+    }))
+    await page.keyboard.press('Escape')
+    check(`${engine}: dismissing search clears the query`, await page.locator('#search-panel').isHidden() && await page.locator('#search-input').inputValue() === '')
     await context.close()
   } catch (error) { check(`${engine}: reduced motion return ran`, false, String(error).slice(0, 300)) }
+  // A correct reverse animation alone can hide a jump when the live shelf replaces its picture.
+  try {
+    const { context, page, card } = await open(browser, engine, { reduced: true, fromRow: true })
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 60000 })
+    await page.locator('[data-testid="nr-title-back"]').first().tap()
+    await page.waitForURL(/\/library/, { timeout: 20000 })
+    await page.waitForFunction(() => document.documentElement.matches('.library-ready:not(.restoring-row)'))
+    await page.waitForTimeout(800)
+    const after = await page.locator('#shelves .book-row[aria-label="Featured"] canvas[data-book]').nth(4).boundingBox()
+    check(`${engine}: the live shelf restores both axes after a row opening`, after && Math.abs(after.x - card.x) < 2 && Math.abs(after.y - card.y) < 2, JSON.stringify({ card, after }))
+    await context.close()
+  } catch (error) { check(`${engine}: shelf return ran`, false, String(error).slice(0, 300)) }
   await browser.close()
   return { shots, returnShots }
 }

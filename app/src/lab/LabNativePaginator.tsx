@@ -598,6 +598,9 @@ export const LabNativePaginator = memo(function LabNativePaginator({
           const blocks = paintRows(stage, stageRows, runs.map(run => ({ key: JSON.stringify(run.map(index => segments[index])), build: () => {
             const p = document.createElement('p')
             p.className = 'lab-hearing-line'
+            // LabPassage draws a continued paragraph flush left in the new reader.
+            // Only the first segment determines the indent of a joined prose run.
+            if (segments[run[0]].from > 0) p.dataset.nrResumed = 'true'
             run.forEach((index, position) => {
               const segment = segments[index]
               const words = segmentWordTexts(sourceWords[segment.paragraphIndex], segment)
@@ -653,7 +656,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
         // included: the speaker's heavier weight moves the line ends.
         const planKey = yield* planHyphenationSteps(stage, paragraphs, breakLang, (p, words, text, plan, paragraphIndex) => {
           labMeasureParagraphInto(p, words, { text, from: 0 }, { plan, turn: transcriptTurns(paragraphs)?.get(paragraphIndex) })
-        })
+        }, header.matches('.nr-chapter-head.has-initial') ? header : undefined)
         traceLayout('hyphen-plan', planAt)
         onStage = ''
         const lengths = sourceWords.map(words => words.length)
@@ -714,9 +717,24 @@ export const LabNativePaginator = memo(function LabNativePaginator({
               const layoutMap = measured
               // The same layout carries on from the page it closed, on the
               // same stage, once that page has painted (two frames, then a task).
+              const pending = { frame: 0, timer: 0 }
+              const afterPaint = () => {
+                pending.frame = requestAnimationFrame(() => {
+                  pending.frame = requestAnimationFrame(() => { pending.timer = window.setTimeout(finish, 0) })
+                })
+                rest = pending
+              }
               const finish = () => {
                 rest = null
                 if (cancelled) return
+                // Only the exact first page is needed for a fresh phone opening.
+                // Keep the remaining trials off the animation frames. A restored
+                // position that still needs its page map must never wait here.
+                if (publishedPartial && document.documentElement.dataset.nrBookOpening === 'page'
+                  && host.closest('.lab[data-new-reader="1"][data-reader-ready="true"]')) {
+                  afterPaint()
+                  return
+                }
                 const drainAt = performance.now()
                 const next = nativePaginationSlice(steps)
                 if (!next.done) { rest = pending; pending.timer = window.setTimeout(finish, 0); return }
@@ -740,11 +758,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
                   traceLayout('finish-publish', publishAt)
                 }
               }
-              const pending = { frame: 0, timer: 0 }
-              pending.frame = requestAnimationFrame(() => {
-                pending.frame = requestAnimationFrame(() => { pending.timer = window.setTimeout(finish, 0) })
-              })
-              rest = pending
+              afterPaint()
               return
             }
             pages = step.value

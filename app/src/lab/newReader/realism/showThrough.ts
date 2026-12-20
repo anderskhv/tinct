@@ -7,7 +7,7 @@
  * on the other side of its leaf: for the left-hand page the right-hand page of the spread before, for the right-hand
  * page the left-hand page of the spread after. The print is drawn once when the spread has settled, mirrored, at one
  * canvas pixel per CSS pixel and a little soft, in the theme's ink, and shown at 4.5 %. Nothing is live: a turn clears
- * the canvases (the turning leaf's copies of a page never have a print), and they are drawn again in idle time after it.
+ * the canvases (the turning leaf's copies of a page never have a print), and they are drawn again as soon as the new spread is in place.
  *
  * Where the print comes from:
  *   - a text page: the reverse page's own words (the paginator's page: its paragraphs' word ranges), set again in the
@@ -16,8 +16,7 @@
  *   - the blank page facing chapter 1: the title page, which is the other side of that leaf, as it stood when the reader
  *     saw it (its words where they stood, remembered per book for the session).
  * Where there is none: White and Paper only (not Dark, not e-ink), the spread only (not Compare, the margin reader,
- * Scroll or the phone), and a page whose reverse is not known (the other side of a chapter's first or last leaf when
- * that is another chapter) stays plain.
+ * Scroll or the phone), with an impression from the book's local text when a page crosses the measured chapter.
  */
 import { chapterPageSegments, segmentWordTexts, tokenizeHearingWords, type ChapterHearingPage } from '../../labHearing'
 
@@ -30,6 +29,9 @@ export interface NrThrough {
   right: boolean
   /** The left-hand page is the blank one facing chapter 1: the back of the title page. */
   first: boolean
+  bibleTitle?: boolean
+  next?: string[]
+  continuation?: { paragraphIndex: number; wordIndex: number } | null
 }
 
 /** The whisper: how strong the print shows (the review's option A). */
@@ -91,7 +93,7 @@ function lay(canvas: HTMLCanvasElement, w: number, h: number): boolean {
 /** Clears a page's print. */
 export function clearPrint(canvas: HTMLCanvasElement | null): void {
   if (!canvas || !canvas.width) return
-  canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height)
+  // Resetting the bitmap also clears it. Avoid a full-page paint before discarding it.
   canvas.width = 0
   canvas.style.opacity = '0'
   delete canvas.dataset.print
@@ -184,16 +186,7 @@ export function drawTitlePrint(canvas: HTMLCanvasElement, size: { w: number; h: 
   return true
 }
 
-/** How long after a spread comes to stand its prints are drawn: past the page turn (620 ms) or a flyleaf's (720 ms). */
-const SETTLE_MS = 760
-
-/**
- * Keeps a spread's prints for NrSpreadBook, from the plate's first draw until `off`: makes each page's canvas (`.nr-ghost`,
- * under the page's furniture; a turning leaf's copy of a page clones it empty), draws both in idle time, and draws them
- * again after `spread()` (the pages changed: cleared at once, drawn after SETTLE_MS), when the plate takes over from the
- * CSS book, and when the theme, the layout or the title page's state changes. Never while a leaf turns.
- * `eligible`: NrSpreadBook's own rule for the desktop plate (the reader root, settled, not e-ink; whether Dark).
- */
+/** Refresh when a new page is exposed. Never put the previous spread's print on a turning copy. */
 export function attachShowThrough(book: HTMLElement, through: () => NrThrough | null,
   eligible: () => { eligible: boolean; root: HTMLElement | null; dark: boolean }): { spread: () => void; off: () => void } {
   const page = (side: 'left' | 'right') => book.querySelector<HTMLElement>(`:scope > .nr-page.is-${side}`)
@@ -205,17 +198,16 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
       canvas = document.createElement('canvas')
       canvas.className = 'nr-ghost'
       // Its whole look is set here (no stylesheet rule): under the furniture, the page's size, unseen until drawn.
-      canvas.style.cssText = `position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity ${window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 240}ms ease-out`
+      canvas.style.cssText = `position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0`
       canvas.setAttribute('aria-hidden', 'true')
       host.querySelector(':scope > .nr-page-shade')?.after(canvas)
       if (!canvas.parentElement) host.prepend(canvas)
     }
     return canvas
   }
-  let idle: number | null = null, timer: number | null = null, off = false
+  let off = false
   const clear = () => { for (const side of ['left', 'right'] as const) clearPrint(page(side)?.querySelector<HTMLCanvasElement>(':scope > .nr-ghost') ?? null) }
   const draw = () => {
-    idle = null
     const check = eligible(), root = check.root
     if (off || !check.eligible || !root || check.dark || book.dataset.nrPlate !== 'ready') return
     const front = book.closest<HTMLElement>('.nr-front.is-spread')
@@ -253,42 +245,51 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
     const indent = [...any.column.querySelectorAll<HTMLElement>('p, [data-paragraph-index]')].slice(0, 8).map(el => parseFloat(getComputedStyle(el).textIndent) || 0).find(v => v > 0)
     const type = { font: `${style.fontStyle} ${style.fontWeight} ${fontSize}px ${style.fontFamily}`, lineHeight: parseFloat(style.lineHeight) || fontSize * 1.45, indent: indent ?? fontSize * 1.5, ink }
     for (const side of ['left', 'right'] as const) {
-      const at = reverse[side], canvas = at == null ? null : canvasOf(side)
-      if (!canvas || at == null) continue
+      const at = reverse[side], canvas = canvasOf(side)
+      if (!canvas) continue
       const size = { w: pages[side]!.offsetWidth, h: pages[side]!.offsetHeight }
-      if (at === 'title') { drawTitlePrint(canvas, size, bookId, ink); continue }
+      if (at === 'title' && !t.bibleTitle && drawTitlePrint(canvas, size, bookId, ink)) continue
       // The reverse page stands on the other hand: its text block is the facing page's, or this page's own mirrored.
       const other = blocks[side === 'left' ? 'right' : 'left']?.box
       const own = blocks[side]?.box
       const box = other ?? (own ? { ...own, x: size.w - own.x - own.w } : null)
       if (!box) continue
-      drawTextPrint(canvas, size, box, pageWords(t.pages[at], t.paragraphs), type, at === 0 ? box.h * 0.34 : 0)
+      // At a chapter boundary the paginator holds only the chapter in hand.
+      // Prefer the actual next leaf. Use local text as a faint impression when
+      // its reverse isn't measured yet, without fetching or paginating anything.
+      if (typeof at === 'number' && drawTextPrint(canvas, size, box, pageWords(t.pages[at], t.paragraphs), type, at === 0 ? box.h * 0.34 : 0)) continue
+      const next = side === 'right' ? t.next : undefined
+      const anchor = next ? t.continuation : null
+      const start = anchor?.paragraphIndex ?? 0
+      const text = (next ?? t.paragraphs).slice(start, start + 32)
+      const words = text.map((p, i) => tokenizeHearingWords(p.slice(0, 4000)).slice(i === 0 ? anchor?.wordIndex ?? 0 : 0).map(w => w.text))
+      drawTextPrint(canvas, size, box, words, type)
     }
   }
-  const arm = (after: number) => {
-    if (timer !== null) window.clearTimeout(timer)
-    timer = window.setTimeout(() => {
-      timer = null
-      if (off || idle !== null) return
-      idle = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(draw, { timeout: 600 }) : window.setTimeout(draw, 60)
-    }, after)
-  }
-  arm(0)
-  const Observer = typeof MutationObserver !== 'undefined' ? MutationObserver : null
-  // The plate takes over from the CSS book after its first draw: the print waits for it.
-  const plate = Observer ? new Observer(() => { if (book.dataset.nrPlate === 'ready' && !book.querySelector('.nr-ghost[data-print]')) arm(0) }) : null
-  plate?.observe(book, { attributes: true, attributeFilter: ['data-nr-plate'] })
+  // Mutation observers run after the commit and before paint. A slow or paused curl can
+  // finish at any time, so refresh at the actual handoff rather than on a fixed timer.
+  const refresh = () => { clear(); draw() }
+  const layer = book.closest('.lab-page-wrap')?.querySelector('.nr-leaf-layer')
+  const turn = new MutationObserver(() => { if (layer?.firstElementChild) clear(); else refresh() })
+  if (layer) turn.observe(layer, { childList: true })
+  const plate = new MutationObserver(() => { if (book.dataset.nrPlate === 'ready') refresh() })
+  plate.observe(book, { attributes: true, attributeFilter: ['data-nr-plate'] })
   const root = eligible().root
-  const state = Observer ? new Observer(() => { clear(); arm(SETTLE_MS) }) : null
-  if (root) state?.observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-eink', 'data-nr-layout', 'data-nr-landing', 'data-nr-front', 'data-nr-fly', 'data-nr-settled'] })
+  const state = new MutationObserver(refresh)
+  if (root) state.observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-eink', 'data-nr-layout', 'data-nr-landing', 'data-nr-front', 'data-nr-fly', 'data-nr-settled'] })
+  draw()
   return {
-    spread: () => { clear(); arm(SETTLE_MS) },
+    // React updates the spread before mounting the curl in the same commit.
+    // Wait until that commit ends, still before paint. During a turn the layer
+    // observer clears the old print and draws the new one at the handoff.
+    spread: () => queueMicrotask(() => {
+      if (!off && !layer?.firstElementChild) refresh()
+    }),
     off: () => {
       off = true
-      if (timer !== null) window.clearTimeout(timer)
-      if (idle !== null) { if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle); else window.clearTimeout(idle) }
-      plate?.disconnect()
-      state?.disconnect()
+      turn.disconnect()
+      plate.disconnect()
+      state.disconnect()
       clear()
     },
   }

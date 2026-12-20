@@ -1,3 +1,4 @@
+import { quietPageCopy as quiet } from '../core/quietPageCopy'
 import { Component } from 'react'
 
 /**
@@ -37,18 +38,6 @@ function motionMode(): 'slide' | 'fade' | 'none' {
   return typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function' ? 'slide' : 'none'
 }
 
-/** A copy made safe to lie over the page for 320 ms: no ids, no test ids, nothing focusable. */
-function quiet(copy: HTMLElement): HTMLElement {
-  for (const element of [copy, ...copy.querySelectorAll<HTMLElement>('*')]) {
-    element.removeAttribute('id')
-    element.removeAttribute('data-testid')
-    element.removeAttribute('tabindex')
-    if (element.tagName === 'BUTTON' || element.tagName === 'A') element.setAttribute('tabindex', '-1')
-  }
-  copy.setAttribute('aria-hidden', 'true')
-  copy.setAttribute('inert', '')
-  return copy
-}
 
 /** Classes of the page wrap that start a motion of its own (production's first reveal) or hide it while the place resolves. */
 const WRAP_STATE_CLASSES = ['is-first-reveal', 'is-resolving']

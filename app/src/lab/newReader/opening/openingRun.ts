@@ -31,7 +31,7 @@ import { manualClock } from '../delight/clock'
 import { phoneScene, type PhoneScene } from './phoneOpening'
 import { PHONE_HOLD_CAP_MS, whenQuiet } from './phoneHold'
 import { openingTwo } from './openingTwo'
-import { scrollFlight, type ScrollFlight } from './scrollFlight'
+import { scrollFlight, type ScrollFlight, type CoverInset } from './scrollFlight'
 import { SCROLL_OPEN, SCROLL_OPEN_READY, startAfterTip, type ScrollOpen } from './scrollHandOver'
 import {
   OPENING_EASE, OPENING_FADE_MS, OPENING_GIVE_UP_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SETTLE_MS, OPENING_LATE_MS,
@@ -45,7 +45,7 @@ interface LeatherBookModule {
   leatherGrain(): Promise<HTMLImageElement>
   flightStyles(): void
   flyingBook(parent: HTMLElement, draw: (x: CanvasRenderingContext2D, w: number, h: number) => void, bottom: string): { place(R: OpeningRect, rot: number, sc: number, shadow: number, brightness: number): void; remove(): void }
-  drawCover(x: CanvasRenderingContext2D, w: number, h: number, o: { art: HTMLImageElement; colours: { top: string; bottom: string }; leather: HTMLImageElement; unit: number }): void
+  drawCover(x: CanvasRenderingContext2D, w: number, h: number, o: { art: HTMLImageElement; colours: { top: string; bottom: string }; leather: HTMLImageElement; unit: number }): CoverInset
   flightFrame(t: number, A: OpeningRect, B: OpeningRect): { R: OpeningRect; rot: number; sc: number; shadow: number; brightness: number }
   closedBookRect(G: unknown): OpeningRect
   readerBookGeom(W: number, H: number): unknown
@@ -114,7 +114,7 @@ type Mode = 'cover' | 'settle' | 'fade'
 
 const STAGE_ID = 'nr-opening'
 /** The library's leather book (library_2/leather-book.js), as scrollFlight.ts names it too. */
-const LEATHER_BOOK_URL = '/lab/library_2/leather-book.js?v=20261216leather'
+const LEATHER_BOOK_URL = '/lab/library_2/leather-book.js?v=20261219scene'
 /** The desktop's stacks are cooler grey than the cloth book's (realism/styles.css). */
 const LEATHER_LEAVES = ['#e9e6dd', '#c2beb2', '#d3cfc4'] as const
 const PAGE_LEAVES = {
@@ -663,8 +663,8 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
 
   // ── Book mode's flight (D12): the library navigated at the tap; the book flies here while the reader loads ──────
   // The library says so by leaving `tinct:desk-shelf` (only with ?opening=2, library_2/app.js `openingTwo`).
-  let kept: { picture?: unknown; card?: unknown; scroll?: unknown } | null = null
-  try { const src = window.sessionStorage.getItem('tinct:desk-shelf'); window.sessionStorage.removeItem('tinct:desk-shelf'); kept = src ? JSON.parse(src) as { picture?: unknown; card?: unknown; scroll?: unknown } : null } catch { kept = null }
+  let kept: { picture?: unknown; card?: unknown; bound?: boolean; scroll?: unknown } | null = null
+  try { const src = window.sessionStorage.getItem('tinct:desk-shelf'); window.sessionStorage.removeItem('tinct:desk-shelf'); kept = src ? JSON.parse(src) as { picture?: unknown; card?: unknown; bound?: boolean; scroll?: unknown } : null } catch { kept = null }
   const flight = delight && mode === 'fade' && !!kept && kept.scroll !== true && !options.reduced
   // Scroll mode (the margin reader on the leather book): the library kept its picture for the scroll's own flight
   // (PROPOSAL.md § 3, the reference's S.fromlib 'scroll'; scrollFlight.ts). Without it the opening is as it was.
@@ -688,6 +688,22 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       roomLayer.append(card)
     }
   } catch { shelf = null; card = null }
+  // The hero's full-bleed artwork and the leather board differ. Carry the actual card on the book
+  // as it lifts, dissolving both it and the original library into the moving scene instead of cutting.
+  const carryCard = (bk: HTMLElement, dark: HTMLElement, B: OpeningRect, inset: CoverInset | null, delay = 0) => {
+    fadeLibrary(160, 'ease-out')
+    if (!card) return
+    const face = card
+    face.removeAttribute('data-nr-opening-card')
+    face.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;backface-visibility:hidden;'
+    bk.insertBefore(face, dark)
+    // Already bound cards stay full size. The hero's painting slides into the exact recess the board drew.
+    const into = inset && !kept?.bound
+      ? `translate(${inset.px}px, ${inset.py}px) scale(${inset.pw / B.w}, ${inset.ph / B.h})` : 'none'
+    face.style.transformOrigin = '0 0'
+    face.animate([{ transform: 'none' }, { transform: into, opacity: 1, offset: .78 }, { transform: into, opacity: 0 }],
+      { delay, duration: 220, easing: 'ease-out', fill: 'forwards' }).finished.then(() => face.remove(), () => face.remove())
+  }
   scrolling = scrollFly && !!shelf && !!card
   // The reader's Scroll mode makes its unroll ahead and holds it for this flight (delight/scrollMode.ts).
   if (scrolling) html.setAttribute('data-nr-scroll-flight', '')
@@ -697,8 +713,12 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     const picture = shelf
     scroll = scrollFlight({
       bookId: record.bookId, cover: record.cover, from: record.rect, W, H, layer: bookLayer,
-      // The flying book and the library's picture are on screen: the view transition's picture is no longer needed.
-      shown: () => { card?.remove(); endTransition(); trace.flight = performance.now(); try { performance.mark('nr-opening-flight') } catch { /* no marks */ } },
+      shown: (book, shade, box, inset) => {
+        // Keep the artwork full size through the shift of the shelf beneath the scroll.
+        carryCard(book, shade, box, inset, 50)
+        trace.flight = performance.now()
+        try { performance.mark('nr-opening-flight') } catch { /* no marks */ }
+      },
       landed: waiting => { trace.landed = performance.now(); if (waiting) trace.waited = true },
       // The library's picture goes under the reader's scroll (the room's own layer, under the sheet and the bar),
       // whole, and dissolves into the room as the scroll opens: from the rollers' first frame, over 1.5 s.
@@ -789,7 +809,8 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       front.className = 'front'
       front.width = Math.round(B.w * dpr); front.height = Math.round(B.h * dpr)
       const x = front.getContext('2d')
-      if (x) { x.setTransform(dpr, 0, 0, dpr, 0, 0); L.drawCover(x, B.w, B.h, { art, colours, leather: grain, unit: B.h }) }
+      x?.setTransform(dpr, 0, 0, dpr, 0, 0)
+      const inset = x && L.drawCover(x, B.w, B.h, { art, colours, leather: grain, unit: B.h })
       bk.append(front)
       const steps = 34, moves: Keyframe[] = [], shadowAt: number[] = [], lights: Keyframe[] = []
       for (let i = 0; i <= steps; i++) {
@@ -813,9 +834,9 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       const shadowMoves = moves.map((m, i) => ({ offset: m.offset, transform: String(m.transform).replace(/ perspective\(1700px\)| rotateY\([^)]*\)/g, ''), opacity: String(shadowAt[i]) }))
       const flown = [bk.animate(moves, timing), shadowCanvas.animate(shadowMoves, timing), dark.animate(lights.map(f => ({ offset: f.offset, opacity: String(1 - Number(/[\d.]+/.exec(String(f.filter))?.[0] ?? 1)) })), timing),
         lift.animate([{ transform: 'none' }, { offset: .6, transform: 'none' }, { transform: lifted }], { ...timing, easing: 'ease-in-out' })]
-        // The flying book and the library's picture are on screen: the view transition's picture is no longer needed.
-        if (shelf) { card?.remove(); endTransition() }
-        else style.textContent += '::view-transition-old(nr-opening-cover) { opacity: 0; }\n'
+      if (shelf) {
+        carryCard(bk, dark, B, inset)
+      } else style.textContent += '::view-transition-old(nr-opening-cover) { opacity: 0; }\n'
       await flown[0].finished.catch(() => undefined)
       // The settle, onto where the reader laid out its book (the estimate's box when it did not say otherwise).
       const C = target()
@@ -847,7 +868,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     if (readyInfo.surface !== view && mode === 'cover') { mode = 'settle'; trace.settled = `the reader landed on a ${readyInfo.surface}` }
     if (mode === 'cover' && late()) { mode = 'settle'; trace.settled = `the reader was not ready ${OPENING_LATE_MS / 1000} s after the tap` }
     // The desktop's flights behind ?opening=2 stood on the shelf for the reader: the page quiet, the book flies.
-    if (deskHeld && !deskMoved) { deskReady = true; stopDeskQuiet = whenQuiet(deskMove); return }
+    if (deskHeld && !deskMoved) { deskReady = true; return }
     landReady()
   }
   /** The reader is laid out (and, where the first frame was held for it, the book has started): the hand-over. */
@@ -976,7 +997,10 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
         style.textContent += '::view-transition-old(nr-opening-cover) { opacity: 0; }\n'
       }
       startScene()
-      if (deskHeld) deskTimer = window.setTimeout(deskMove, PHONE_HOLD_CAP_MS)
+      if (deskHeld) {
+        stopDeskQuiet = whenQuiet(deskMove, () => deskReady)
+        deskTimer = window.setTimeout(deskMove, PHONE_HOLD_CAP_MS)
+      }
       else { startFlight(); startScroll() }
       onReady()
     })

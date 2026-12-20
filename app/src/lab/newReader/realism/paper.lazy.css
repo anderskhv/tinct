@@ -48,6 +48,13 @@
   background: var(--nr-phone-paper);
   background-blend-mode: multiply;
 }
+/* Keep the same four fold layers over the same grain origin as the room.
+   The lift sits over the solid paper, so the bar remains opaque. */
+html[data-new-reader="1"]:not([data-nr-open]) .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-header.is-phone {
+  background: var(--nr-phone-fold), var(--nr-paper-grain) 0 0 / 512px 512px,
+    linear-gradient(var(--nr-paper-lift), var(--nr-paper-lift)), var(--nr-paper);
+  background-blend-mode: normal, normal, normal, normal, multiply, normal;
+}
 /* The title page's stock is laid by a pseudo-element under its content (the page is a stacking context of its own), so
    the page's own computed style is the same before and after settle (check-new-reader-lazy-css.mjs). */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-front.is-page::before {
@@ -171,4 +178,12 @@
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-turn .lab-page-turn-btn::before { transition: none; }
+}
+
+/* Feather the photograph into the unprinted gutter only. */
+[data-new-reader="1"] .nr-still-fold {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  z-index: 4;
 }

@@ -165,11 +165,11 @@
   },
   {
     "frame": "F120",
-    "reason": "Owner ruling 9 Dec 2026 (owner round 1, item 5): the margin reader's top bar now hides on a downward scroll (DESIGN-RULES 6.8, MOTION M-09). The fixture scrolls with the wheel first, so the bar is out of the window when the step reaches for its control; a focus step on that control brings the bar back first, as keyboard focus does for a reader (R-061). Nothing else in the fixture changes."
+    "reason": "Owner ruling 9 Dec 2026 (owner round 1, item 5): the margin reader's top bar now hides on a downward scroll (DESIGN-RULES 6.8, MOTION M-09). The fixture scrolls with the wheel first, so the bar is out of the window when the step reaches for its control; a focus step on that control brings the bar back first, as keyboard focus does for a reader (R-061). Nothing else in the fixture changes. The reference shows keyboard focus on the current chapter. Mixing keyboard focus and a pointer click alone can leave focus on the container. Keep the click and panel check, close with Escape, then use Enter on the restored trigger and require visible focus on the current row."
   },
   {
     "frame": "F121",
-    "reason": "Owner ruling 9 Dec 2026 (owner round 1, item 5): the margin reader's top bar now hides on a downward scroll (DESIGN-RULES 6.8, MOTION M-09). The fixture scrolls with the wheel first, so the bar is out of the window when the step reaches for its control; a focus step on that control brings the bar back first, as keyboard focus does for a reader (R-061). Nothing else in the fixture changes."
+    "reason": "Owner ruling 9 Dec 2026 (owner round 1, item 5): the margin reader's top bar now hides on a downward scroll (DESIGN-RULES 6.8, MOTION M-09). The fixture scrolls with the wheel first, so the bar is out of the window when the step reaches for its control; a focus step on that control brings the bar back first, as keyboard focus does for a reader (R-061). Nothing else in the fixture changes. The reference shows keyboard focus on the current chapter. Mixing keyboard focus and a pointer click alone can leave focus on the container. Keep the click and panel check, close with Escape, then use Enter on the restored trigger and require visible focus on the current row."
   },
   {
     "frame": "F132",
@@ -326,5 +326,21 @@
   {
     "frame": "F335",
     "reason": "Anders, 18 Dec 2026, margin reader (fb18-margin: \"don't like the scroll loading horizontal bar in the margin ... the same type of loading on the explain itself as we decided for mobile\"): in the margin reader too no card stands while its answer is on its way, so there is no waiting quiz card to wait for. The last step now waits for the line that draws under the pressed Quiz me (nr-wait-u), and the fixture no longer says a card is open. The book, the place and the quiz's data are unchanged."
+  },
+  {
+    "frame": "F106",
+    "reason": "The phone now fits another line. Page index 3 starts at “absent-minded”, after the requested selection. Open paragraph 4 at “There is magic in it.” so the original character range 192–213 is visible. The selection, quote and checks are unchanged."
+  },
+  {
+    "frame": "F110",
+    "reason": "The phone now fits another line. Page index 3 starts at “absent-minded”, after the requested selection. Open paragraph 4 at “There is magic in it.” so the original character range 192–213 is visible. The selection, quote and checks are unchanged."
+  },
+  {
+    "frame": "F277",
+    "reason": "The phone now fits another line. Page index 3 starts at “absent-minded”, after the requested selection. Open paragraph 4 at “There is magic in it.” so the original character range 192–213 is visible. The selection, quote and checks are unchanged."
+  },
+  {
+    "frame": "F308",
+    "reason": "The phone now fits another line. Page index 3 starts at “absent-minded”, after the requested selection. Open paragraph 4 at “There is magic in it.” so the original character range 192–213 is visible. The selection, quote and checks are unchanged."
   }
 ]

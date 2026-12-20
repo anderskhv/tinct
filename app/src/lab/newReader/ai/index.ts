@@ -4,6 +4,9 @@
  * loaded with the others (`../newReaderStyles.ts`).
  */
 // The CSS of the cards this module alone mounts arrives with it (cards/cards.lazy.css says which rules).
+// Base answer typography precedes the Catch me up paragraph spacing.
+import './cards/answers.css'
+import './states/responses.css'
 import './cards/cards.lazy.css'
 export * from './cards'
 export * from './chat'

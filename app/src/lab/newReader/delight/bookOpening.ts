@@ -27,6 +27,7 @@ export interface BookOpeningOptions {
   /** The book's painting, its leather (covers.json) and the leather grain (realism/leather-grain.webp). */
   cover: { art: HTMLImageElement; colours: Leather; grain: HTMLImageElement }
   /** The title page as it lies on the right-hand page: a page-sized node (G.mid × G.H), cloned onto the flyleaf. */
+  titleBack?: HTMLElement | null
   titlePage: () => HTMLElement
   /** 'return': back to the reader's page (no endpaper, no flyleaf); `leftPage` is that page's left half (G.mid × G.H). */
   variant: 'after' | 'return'
@@ -92,7 +93,7 @@ export async function mountBookOpening(o: BookOpeningOptions): Promise<BookOpeni
   const ret = o.variant === 'return'
   const cut = edgeCut(G, plate)
   const [left, right] = await Promise.all([pageShape(G, plate, 'l', cut), pageShape(G, plate, 'r', cut)])
-  const [inside, front] = await Promise.all([leftHalfURL(G, plate, lw, lh, ret ? null : { cut, top: o.cover.colours.top, dim: document.documentElement.dataset.theme === 'dark' ? .5 : 0 }), coverURL(lw, lh, o.cover)])
+  const [inside, front] = await Promise.all([leftHalfURL(G, plate, lw, lh, ret ? null : { cut, top: o.cover.colours.top, grain: o.cover.grain, dim: document.documentElement.dataset.theme === 'dark' ? .5 : 0 }), coverURL(lw, lh, o.cover)])
   const fx = el('div', 'nr-delight-fx', `position:fixed;left:${G.L}px;top:${G.T}px;width:${G.W}px;height:${G.H}px;z-index:40;pointer-events:none;--h:${G.H}px`)
   o.parent.append(fx)
   const board = new LeafView({ G, w: lw, h: lh, top: -G.ov.t, n: 24, castShadow: false, front: imageFace(front, lw, lh), back: imageFace(inside, lw, lh), parent: fx })
@@ -108,7 +109,7 @@ export async function mountBookOpening(o: BookOpeningOptions): Promise<BookOpeni
     paste.style.clipPath = `inset(${y + B.y0}px ${lw - (x + B.x1)}px ${lh - (y + B.y1)}px ${x + B.x0}px)`
   }
   // the flyleaf's back is a clean page, so page 1 opens on the right (Anders, 16 Dec)
-  const fly = new LeafView({ G, w: right.w, h: right.h, top: 0, front: shapeFace(G, right, o.titlePage(), 'r'), back: shapeFace(G, left, null, 'l'), parent: fx, flat: true, paper: { l: left, r: right } })
+  const fly = new LeafView({ G, w: right.w, h: right.h, top: 0, front: shapeFace(G, right, o.titlePage(), 'r'), back: shapeFace(G, left, o.titleBack ?? null, 'l'), parent: fx, flat: true, paper: { l: left, r: right } })
   if (ret && o.leftPage) {
     const pg = el('div', 'page l', `left:${lw - G.mid}px;top:${G.ov.t}px;width:${G.mid}px;height:${G.H}px`); pg.append(o.leftPage())
     board.strips.forEach((st) => st.bk.append(pg.cloneNode(true))); paste.append(pg)

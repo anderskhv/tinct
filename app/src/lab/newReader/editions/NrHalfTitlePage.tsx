@@ -36,12 +36,13 @@ export function NrHalfTitlePage({ book, onForward, onBack, onPrimer, onSummary }
   }, [])
   return <div className="nr-front is-page nr-half-page" data-testid="nr-half-page"
     onClick={event => { if ((event.target as HTMLElement).closest('button')) return; if (event.clientX >= window.innerWidth / 2) onForward(); else onBack() }}
-    onTouchStart={event => { const p = event.touches[0]; touch.current = p ? { x: p.clientX, y: p.clientY } : null }}
+    onTouchStart={event => { if ((event.target as Element).closest('button')) { touch.current = null; return }
+      const p = event.touches[0]; touch.current = p ? { x: p.clientX, y: p.clientY } : null }}
     onTouchEnd={event => {
       const start = touch.current, p = event.changedTouches[0]; touch.current = null
       if (!start || !p) return
       const dx = p.clientX - start.x
-      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(p.clientY - start.y)) return
+      if (Math.abs(dx) < 24 || Math.abs(dx) < Math.abs(p.clientY - start.y)) return
       if (dx < 0) onForward(); else onBack()
     }}>
     <NrHalfTitle book={book} side="page" onPrimer={onPrimer} onSummary={onSummary} />

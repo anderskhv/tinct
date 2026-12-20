@@ -4,5 +4,4 @@
    One file per part, so the three parts of S4 never edit the same lines: cards (a), chat (b), settings and states (c). */
 @import './cards/cards.css';
 /* Part c: AI settings, and the states every AI surface shares (quiet line, waiting, allowance, catch me up). */
-@import './settings/settings.css';
 @import './states/states.css';

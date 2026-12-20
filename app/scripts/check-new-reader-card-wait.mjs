@@ -7,7 +7,7 @@
  *
  *   W1  while the answer is on its way no card stands (no card element, no loading bar, no scrim; the holder that
  *       keeps the request is unseen), the selection's bar stays, and the wait shows on what was pressed: aria-busy and
- *       a 1px ink line drawing under it, the selected passage breathing, a polite live region saying so
+ *       a 1px ink trace around it, the selected passage breathing, a polite live region saying so
  *   W2  the card then appears once, whole: sampled every frame for 1 s from its first frame it has one height (and on
  *       the spread one place); the phone's sheet moves by transform alone to its resting place
  *   W3  the marks go, the bar goes, the live region says the answer is ready
@@ -141,6 +141,19 @@ const look = (page, control) => page.evaluate(control => {
   const line = [...document.querySelectorAll('.nr-wait-u')].find(visible) ?? null
   const pressed = control ? document.querySelector(control) : null
   const lineBox = line?.getBoundingClientRect(), pressedBox = pressed?.getBoundingClientRect()
+  const rect = line?.querySelector('svg rect')
+  const ink = rect && getComputedStyle(rect)
+  const chapter = pressed?.matches('.nr-head-link')
+  const heading = pressed?.closest('[data-opening-ink]')?.querySelector('.nr-head-name > span')?.getBoundingClientRect()
+  const trace = ink && lineBox && pressedBox && {
+    single: line.querySelectorAll('svg *').length === 1 && ink.fill === 'none' && ink.stroke === 'rgb(166, 166, 166)' &&
+      ink.strokeWidth === '1px' && ink.strokeDasharray === '34px, 66px' && getComputedStyle(line).backgroundColor === 'rgba(0, 0, 0, 0)',
+    aligned: Math.abs(lineBox.left + lineBox.right - pressedBox.left - pressedBox.right) < 1 &&
+      lineBox.top >= pressedBox.top + (chapter ? 1 : 0) && (!heading || lineBox.top >= heading.bottom + 2) &&
+      (chapter ? Math.abs(lineBox.bottom - pressedBox.bottom - 4) < .1 : lineBox.bottom <= pressedBox.bottom) &&
+      Math.abs(lineBox.width - pressedBox.width - (chapter ? 10 : -2)) < .1 && lineBox.height >= 14,
+    animation: ink.animationName, offset: ink.strokeDashoffset,
+  }
   const stroke = document.querySelector('[data-testid="nr-text"] .lab-highlight-stroke[data-highlight-id="nr-first-pass"]')
   return {
     cards: document.querySelectorAll('[data-testid="nr-card"], .nr-card:not(.nr-note-card):not(.nr-chooser)').length,
@@ -150,6 +163,7 @@ const look = (page, control) => page.evaluate(control => {
     bar: !!document.querySelector('[data-testid="nr-selection-bar"]'),
     busy: pressed?.getAttribute('aria-busy') ?? null,
     line: line ? { animation: getComputedStyle(line).animationName, height: lineBox.height, width: line.offsetWidth, transform: getComputedStyle(line).transform, background: getComputedStyle(line).backgroundColor } : null,
+    trace,
     lineUnderControl: !!(lineBox && pressedBox) && lineBox.left >= pressedBox.left - 1 && lineBox.left + line.offsetWidth <= pressedBox.right + 1 && lineBox.top > pressedBox.top + pressedBox.height / 2 && lineBox.top <= pressedBox.bottom + 1,
     strokeAnimation: stroke ? getComputedStyle(stroke).animationName : null,
     live: document.querySelector('[data-testid="nr-wait-live"]')?.textContent ?? null,
@@ -169,8 +183,8 @@ async function waitShown(page, tag, control, { passage }) {
     reads.push(await look(page, control))
   }
   ok(`${tag} W1: no card, no loading bar and no scrim while the answer is on its way`, reads.every(r => r.cards === 0 && r.loadBars === 0 && r.scrims === 0 && !r.holderSeen), reads.map(r => [r.cards, r.loadBars, r.scrims, r.holderSeen]))
-  ok(`${tag} W1: the pressed control is busy and a 1px ink line draws under it`, reads.every(r => r.busy === 'true' && r.line && r.line.animation === 'nr-wait-draw' && Math.abs(r.line.height - 1) < .01 && r.lineUnderControl), reads.map(r => ({ busy: r.busy, line: r.line, under: r.lineUnderControl })))
-  ok(`${tag} W1: the line moves (its drawn length differs between reads)`, new Set(reads.map(r => r.line?.transform)).size > 1, reads.map(r => r.line?.transform))
+  ok(`${tag} W1: the busy control has one 1px moving ink segment with no track`, reads.every(r => r.busy === 'true' && r.trace?.single && r.trace.aligned && r.trace.animation === 'nr-ink-trace'), reads.map(r => r.trace))
+  ok(`${tag} W1: the segment travels around the control`, new Set(reads.map(r => r.trace?.offset)).size > 1, reads.map(r => r.trace?.offset))
   if (passage) {
     ok(`${tag} W1: the selection's bar stays put`, reads.every(r => r.bar))
     ok(`${tag} W1: the selected passage breathes`, reads.every(r => r.strokeAnimation === 'nr-wait-breathe'), reads.map(r => r.strokeAnimation))
@@ -235,6 +249,11 @@ for (const layout of LAYOUTS.filter(item => !item.margin)) {
 
     // W5: a follow-up in the card that stands.
     const before = await page.evaluate(() => { const card = document.querySelector('[data-testid="nr-card"]'); return { height: card.offsetHeight, top: card.getBoundingClientRect().top } })
+    const field = await page.locator('[data-testid="nr-card-input"]').first().evaluate(el => {
+      const css = getComputedStyle(el)
+      return [css.borderTopWidth, css.borderRightWidth, css.borderBottomWidth, css.borderLeftWidth, css.borderRadius, css.backgroundColor]
+    })
+    ok(`${tag} W5: follow-up has only a single rule on the paper`, field.join('|') === '0px|0px|1px|0px|0px|rgba(0, 0, 0, 0)', field)
     state.follow = true
     await page.locator('[data-testid="nr-card-input"]').first().pressSequentially('What does he mean by that?')
     await page.keyboard.press('Enter')
@@ -257,6 +276,17 @@ for (const layout of LAYOUTS.filter(item => !item.margin)) {
     ok(`${tag} W5: the follow-up's answer is added whole and the send control rests`, answered && after.sendBusy !== 'true', after)
     if (layout.phone) ok(`${tag} W5: the sheet kept its height and its place through the follow-up (its body scrolls)`, during.height === before.height && after.height === before.height && Math.abs(after.top - before.top) < .5, { before, during: { height: during.height, top: during.top }, after })
     else ok(`${tag} W5: the card did not change while the follow-up was on its way`, during.height >= before.height && Math.abs(during.height - before.height) < 60, { before, during: during.height })
+    if (layout.phone) {
+      const shown = await page.evaluate(() => {
+        const card = document.querySelector('[data-testid="nr-card"]')
+        const reply = card?.querySelector('.nr-card-question + .nr-card-answer p')
+        if (!reply) return false
+        const rect = reply.getBoundingClientRect()
+        const y = rect.top + parseFloat(getComputedStyle(reply).lineHeight) / 2
+        return reply.contains(document.elementFromPoint(rect.left + 8, y))
+      })
+      ok(`${tag} W5: the first line of the reply is visible above the follow-up field without scrolling`, shown)
+    }
     ok(`${tag} Explain: no page errors`, errors.length === 0, errors)
     await context.close()
   }

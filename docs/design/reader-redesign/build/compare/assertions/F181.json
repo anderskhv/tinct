@@ -125,7 +125,7 @@
    "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]",
    "box": {
     "x": 1089,
-    "y": 267,
+    "y": 271.5,
     "width": 327,
     "height": 121.2
    }
@@ -186,7 +186,7 @@
    "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-card-label-mark\"]",
    "text": "⁂",
    "style": {
-    "color": "token:nr-accent"
+    "color": "token:nr-ink"
    }
   },
   {

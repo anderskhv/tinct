@@ -17,6 +17,15 @@ describe('sign-out and the new reader switch', () => {
     expect(localStorage.getItem('tinct:lab-position:moby-dick')).toBeNull()
   })
 
+  it('drops the tab’s pending library search on sign-out without clearing unrelated session data', () => {
+    sessionStorage.setItem('tinct:library-search-return', JSON.stringify({ query: 'Moby' }))
+    sessionStorage.setItem('unrelated', 'keep')
+    clearLocalUserData()
+    expect(sessionStorage.getItem('tinct:library-search-return')).toBeNull()
+    expect(sessionStorage.getItem('unrelated')).toBe('keep')
+    sessionStorage.removeItem('unrelated')
+  })
+
   it('keeps an off switch too', () => {
     localStorage.setItem('tinct:new-reader', '0')
     clearLocalUserData()

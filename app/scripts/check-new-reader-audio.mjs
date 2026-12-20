@@ -191,8 +191,14 @@ function initScript({ book, start, edition, trialSeconds, theme = 'light', highl
   window.__media = {}
   const session = navigator.mediaSession
   if (session) {
-    const set = session.setActionHandler.bind(session)
-    session.setActionHandler = (action, handler) => { window.__media[action] = handler; try { set(action, handler) } catch { /* unsupported */ } }
+    // WebKit can recreate the JS wrapper for navigator.mediaSession between
+    // installation and playback. Observe the native method on its prototype.
+    const target = Object.getPrototypeOf(session)
+    const set = target.setActionHandler
+    target.setActionHandler = function (action, handler) {
+      set.call(this, action, handler)
+      window.__media[action] = handler
+    }
   }
   if (localStorage.getItem('listen-keeps-place-seeded')) return
   localStorage.setItem('listen-keeps-place-seeded', '1')

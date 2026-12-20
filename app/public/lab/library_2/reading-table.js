@@ -552,7 +552,7 @@ function wire(view, table, demo, keepBookId, options={}) {
     // Its own entry, held: a removal mid-preparation renumbers the row.
     const entry = table.reading[i];
     const img = book.querySelector('.rt-front img');
-    if(options.prepareCover&&!entry.own){const canvas=document.createElement('canvas');try{await options.prepareCover(entry.bookId,canvas);const blob=await new Promise(resolve=>{try{canvas.toBlob(resolve,'image/jpeg',.88);}catch{resolve(null);}});wearCover(book,img,blob?URL.createObjectURL(blob):canvas.toDataURL('image/jpeg',.88));}catch{}}
+    if(options.prepareCover&&!entry.own){const canvas=document.createElement('canvas');try{await options.prepareCover(entry.bookId,canvas);if(canvas.dataset.leather)img.dataset.leather=canvas.dataset.leather;const blob=await new Promise(resolve=>{try{canvas.toBlob(resolve,'image/jpeg',.88);}catch{resolve(null);}});wearCover(book,img,blob?URL.createObjectURL(blob):canvas.toDataURL('image/jpeg',.88));}catch{}}
     else if(entry.own){try{const src=deskCover(entry);if(!tableCovers.has(src))thumbFor.set(src,entry.bookId);wearCover(book,img,await tableCover(src));}catch{}}
     const [{ name, colour }] = await Promise.all([
       prepareArtwork(entry),

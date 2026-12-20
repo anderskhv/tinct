@@ -13,10 +13,12 @@
  */
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNewReaderSeam } from '../../newReaderSeam'
-import { useReaderText } from '../../../i18n/useReaderCopy'
+import { localizedUnit } from './text'
+import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
 import type { NrChapterHeadProps } from './seam'
 import { chapterHeadLines } from './text'
 import { NrChapterArgument, isArgument } from '../editions/NrChapterArgument'
+import { NrFrontispiece, openingFit } from '../opening/NrFrontispiece'
 import { NrHeadTwin } from '../editions/NrHeadTwin'
 import { initialIsWord, initialLetter, initialMotif, initialSvg, initialsLoaded, loadInitials, printedChapterNumber } from './initials'
 
@@ -48,7 +50,8 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   const chapterNumber = chapter?.number ?? seam?.liveChapter ?? 1
   // S7: a book that sets its head its own way (the Bible), else the head is built from the title.
   const ownLines = seam?.headLines?.(title, chapterNumber) ?? null
-  const lines = ownLines ?? chapterHeadLines(title)
+  const raw = ownLines ?? chapterHeadLines(title)
+  const lines = { ...raw, unit: localizedUnit(raw.unit, useReaderLanguage()) }
   const layout = seam?.layout ?? 'spread'
   const known = seam?.firstParagraph(chapterNumber)
   const [painted, setPainted] = useState<string | undefined>(undefined)
@@ -111,6 +114,50 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   const hint = firstVisitHint && (layout === 'phone' ? t('nr.hintPhone') : t('start.firstHintDesktop'))
   // S4: the card this line opened is open (its line underlined, its link expanded).
   const card = !measuring && seam?.chapterCard?.at === 'head' && !seam.chapterCard.titlePage && seam.chapterCard.chapterNumber === chapterNumber ? seam.chapterCard.kind : null
+  // Every chapter shares the same type. The vignette belongs to the opening
+  // only. Biblical books have their own engraving on the half-title.
+  const opening = !measuring && !loading && seam?.bookId && !seam.headSource && !seam.quizAtEnd
+    && !(lines.name && isArgument(lines.name))
+  const vignette = opening && layout === 'phone' && firstChapter === chapterNumber && seam.bookId !== 'bible'
+  useLayoutEffect(() => {
+    const head = ref.current
+    if (!head || !opening) return
+    const unit = head.querySelector<HTMLElement>('.nr-head-chapter > span')
+    const name = head.querySelector<HTMLElement>('.nr-head-name > span')
+    const primer = head.querySelector<HTMLElement>('.nr-primer-run')
+    if (!unit) return
+    const fit = () => {
+      const room = head.clientWidth
+      if (!room) return
+      // A wrapped line must retain its ordinary setting. In particular, a break can
+      // make the measured width look deceptively small at accessibility text sizes.
+      const wrapped = (line: HTMLElement) => line.getClientRects().length > 1
+        || line.offsetHeight > parseFloat(getComputedStyle(line).fontSize) * 1.65
+      const setting = wrapped(unit) || (name && wrapped(name)) ? null
+        : openingFit(room, name?.offsetWidth ?? 1, unit.offsetWidth, layout === 'phone', primer?.offsetWidth ?? 0)
+      if (!setting) {
+        delete head.dataset.openingInk
+        head.style.removeProperty('--nr-cut-width')
+        return
+      }
+      head.dataset.openingInk = layout
+      head.toggleAttribute('data-unit-only', !name)
+      head.style.setProperty('--nr-name-scale', String(setting.scale))
+      head.style.setProperty('--nr-cut-width', setting.width + 'px')
+    }
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit)
+    // Scroll mounts several chapters together. Use the observer's initial
+    // delivery before paint instead of forcing layout as each one mounts.
+    // A paged turn needs the heading synchronously for its leaf copy.
+    if (!observer || (layout !== 'margin' && layout !== 'sideways')) fit()
+    observer?.observe(head)
+    return () => {
+      observer?.disconnect()
+      delete head.dataset.openingInk
+      head.style.removeProperty('--nr-name-scale')
+      head.style.removeProperty('--nr-cut-width')
+    }
+  }, [opening, layout, lines.name, lines.unit])
   return <header
     ref={ref}
     className={`lab-passage-header nr-chapter-head${letter ? ' has-initial' : ''}${wordInitial ? ' has-word-initial' : ''}${seam?.initialLines === 2 ? ' has-two-line-initial' : ''}`}
@@ -122,10 +169,11 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   >
     {seam?.headBefore?.(chapterNumber, measuring)}
     {hint && (layout === 'margin' || layout === 'sideways') && <p className="nr-first-hint is-sheet" data-testid={measuring ? undefined : 'nr-first-hint'}>{hint}</p>}
-    <h1 className="lab-passage-headline nr-head-chapter" data-testid={measuring ? undefined : 'nr-head-chapter'}>{lines.unit}</h1>
+    <h1 className="lab-passage-headline nr-head-chapter" data-testid={measuring ? undefined : 'nr-head-chapter'}>{opening ? <span>{lines.unit}</span> : lines.unit}</h1>
     {lines.name && (isArgument(lines.name)
       ? <NrChapterArgument text={lines.name} measuring={measuring} />
-      : <div className="nr-head-name" data-testid={measuring ? undefined : 'nr-head-name'}>{lines.name}</div>)}
+      : <div className="nr-head-name" data-testid={measuring ? undefined : 'nr-head-name'}>{opening ? <span>{lines.name}</span> : lines.name}</div>)}
+    {vignette && <NrFrontispiece bookId={seam.bookId} phone />}
     {/* No rule under the title (Anders, 16 Dec 2026, leather book: the one change to the text page): the title, then
         Primer · Summary directly under it. */}
     {seam?.headSource && <div className="nr-pdf-source" data-testid={measuring ? undefined : 'nr-pdf-source'}>{seam.headSource}</div>}

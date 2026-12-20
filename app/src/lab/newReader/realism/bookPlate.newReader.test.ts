@@ -1,12 +1,28 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import clothData from '../cloth.json'
 import plateGeo from './plate.json'
 import coverMapData from './cover-map.json'
-import { computeShadowReach, plateOverhangs, plateStrips, shadowColour, type PlateGeo } from './bookPlate'
+import { computeShadowReach, loadPaperStock, plateOverhangs, plateStrips, shadowColour, type PlateGeo } from './bookPlate'
 import { leatherCoverForBook, nearestLeatherCover } from './covers'
 import { stripMoves } from './plateDock'
 
 const GEO = plateGeo as unknown as PlateGeo
+
+it('loads the same local paper tile for WebKit escaped URLs and quoted CSS URLs', async () => {
+  const sources: string[] = []
+  let grain = 'url(\\/assets\\/paper-grain-white-test\\.webp)'
+  vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: (key: string) => key === '--nr-paper-grain' ? grain : '#fff' }))
+  vi.stubGlobal('Image', class {
+    onload?: () => void
+    set src(value: string) { sources.push(value); this.onload?.() }
+  })
+  try {
+    await loadPaperStock({} as HTMLElement, false)
+    grain = 'url("/assets/paper-grain-white-test.webp")'
+    await loadPaperStock({} as HTMLElement, false)
+    expect(sources).toEqual(['/assets/paper-grain-white-test.webp'])
+  } finally { vi.unstubAllGlobals() }
+})
 
 describe('bookPlate layout and shadow geometry', () => {
   it('keeps page edges stable while cropping stack leaves by reading progress', () => {

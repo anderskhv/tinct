@@ -151,6 +151,14 @@ for (const query of ['book=romeo-and-juliet&chapter=1', 'book=romeo-and-juliet&c
   await page.mouse.wheel(0, 20); await page.waitForTimeout(40); await page.mouse.wheel(0, 20)
   await page.waitForTimeout(700)
   const a = await read()
+  await page.waitForSelector('.lab[data-nr-scroll="1"]:not([data-nr-scroll-open])', { timeout: 5000 })
+  const exposed = await page.evaluate(() => {
+    const layer = document.querySelector('.nr-scroll-layer')
+    const cap = layer.querySelector('.nr-roller.is-top .fin').getBoundingClientRect()
+    const bar = document.querySelector('[data-testid="nr-header"]').getBoundingClientRect()
+    return { clip: getComputedStyle(layer).clipPath, cap: cap.top, bar: bar.bottom }
+  })
+  check(`G2 the moving roller clears the hidden header and has no clip${tag}`, exposed.clip === 'none' && exposed.bar <= 0 && exposed.cap >= 0, JSON.stringify(exposed))
   check(`G2 the top roller and its shade go up with the paper, 1 px for 1 px${tag}`, a.st > 20 && a.st < 160 && Math.abs(a.top.y - (58 - a.st)) < .6 && Math.abs(a.curl.y - (73 - a.st)) < .6 && Math.abs((a.word - g.word) + a.st) < .6, JSON.stringify({ st: a.st, top: a.top.y, curl: a.curl.y, word: [g.word, a.word] }))
   await page.screenshot({ path: path.join(OUT, `g-start-going${tag ? '-chapter' : ''}.png`) })
   for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 60); await page.waitForTimeout(40) }
@@ -288,6 +296,28 @@ for (const query of ['book=romeo-and-juliet&chapter=1', 'book=romeo-and-juliet&c
   await page.waitForTimeout(700); await settle('true', 0)
   let st = await state()
   check('B1 a downward scroll takes the bar away', st.quiet === 'true' && st.title === 0 && st.icons === 0, JSON.stringify(st))
+  const edge = await page.evaluate(() => {
+    const scroller = document.querySelector('[data-testid="continuous-reader"]')
+    const paper = scroller.querySelector('.continuous-reader-paper').getBoundingClientRect()
+    return {
+      bar: document.querySelector('[data-testid="nr-header"]').getBoundingClientRect().bottom,
+      viewport: scroller.getBoundingClientRect().top,
+      sheet: !!document.elementFromPoint(paper.x + paper.width / 2, 1)?.closest('.book-scroll-chapter, .continuous-reader-window'),
+    }
+  })
+  check('B1 the header has left the viewport and paper reaches the top pixel', edge.bar <= 0 && edge.viewport === 0 && edge.sheet, JSON.stringify(edge))
+  const progress = page.getByTestId('nr-scroll-progress')
+  check('B1 progress is visible while reading moves', await progress.evaluate(el => getComputedStyle(el).opacity === '1'))
+  const bounds = await progress.boundingBox()
+  const sheet = await page.locator('.continuous-reader-paper').first().boundingBox()
+  check('B1 book progress stays on the desk', bounds && sheet && bounds.x + bounds.width <= sheet.x + 1 && /% of book/.test(await progress.innerText()), JSON.stringify({ bounds, sheet }))
+  await progress.click()
+  check('B1 clicking the line gives chapter progress', /% of chapter/.test(await progress.innerText()))
+  await progress.click()
+  check('B1 a second click gives book progress', /% of book/.test(await progress.innerText()))
+  await page.mouse.move(600, 450)
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-testid="nr-scroll-progress"]')).opacity === '0', undefined, { timeout: 4000 })
+  check('B1 progress has faded completely at rest', await progress.evaluate(el => getComputedStyle(el).pointerEvents === 'none'))
   const base = await page.evaluate(() => window.__flips)
   for (let i = 0; i < 30; i++) { for (const dy of [22, 20, 18, -3, -4, -4, 20, 22, -3]) { await page.mouse.wheel(0, dy); await page.waitForTimeout(24) } await page.waitForTimeout(80) }
   await page.waitForTimeout(600)

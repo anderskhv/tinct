@@ -38,12 +38,20 @@ const readerHref=href=>newReaderOn()?newReaderHref(href):href;
 // entirely"): with the new reader's switch on, the orb, its panel, Chat and Talk with the librarian and their commands are
 // not offered and its code is never fetched. The old design keeps it unchanged. The server route is untouched.
 const LIBRARIAN=!newReaderOn();
+if(newReaderOn())document.documentElement.dataset.nrLibrary='1';
 // The second desktop book opening (D12, Anders 17 Dec 2026), an opt-in on top of the new reader's switch: ?opening=2 turns
 // it on for this device, ?opening=1 off (src/lab/newReader/opening/openingTwo.ts reads the same key). Without it the
 // opening is unchanged.
 let openingTwoOnce=null;
 const openingTwo=()=>{if(openingTwoOnce===null){try{const key='tinct:opening-version',asked=new URLSearchParams(location.search).get('opening');if(asked==='2')localStorage.setItem(key,'2');else if(asked==='1'||asked==='0')localStorage.removeItem(key);openingTwoOnce=newReaderOn()&&localStorage.getItem(key)==='2';}catch{openingTwoOnce=false;}}return openingTwoOnce;};
 openingTwo(); // asked now, while the address still carries it
+// On Continue, the reader keeps this page in view while it lays out the saved place (boot-wait.js).
+if (newReaderOn() && 'onpagereveal' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+ const style=document.createElement('style');
+ style.textContent='@view-transition{navigation:auto}body.leaving::after{background:#0003}';
+ document.head.append(style);
+}
+
 import {openOwnStart} from './own-start.js?v=20261109add3';
 import {librarySearch} from './library-search.js?v=20261113dasearch';
 import {recordRects,playFlip,fadeOut,markGone} from './shelf-motion.js?v=20261009cover';
@@ -95,7 +103,17 @@ const coverResize=typeof ResizeObserver==='undefined'?null:new ResizeObserver(en
 const coverWatch=new Set(),coverRecheck=new Set();let coverWork=0;
 function scheduleCoverWork(){if(!coverWork)coverWork=requestAnimationFrame(()=>{coverWork=0;for(const c of coverWatch)coverResize.observe(c);coverWatch.clear();for(const c of coverRecheck){const texture=c.isConnected&&c.dataset.painted&&textures.get(c.dataset.book);if(!texture)continue;const [w]=coverSize(c,texture);if(Math.abs(w-c.width)>w*.25)paintCover(c,c.dataset.book);const book=(texture.naturalWidth||texture.width)<c.clientWidth*Math.min(devicePixelRatio||1,2)*.8&&(coverBooks.get(c)||bookById(c.dataset.book));if(book)shelfCover(book);}coverRecheck.clear();});}
 function watchCover(c){if(!coverResize)return;coverWatch.add(c);scheduleCoverWork();}
-function paintCover(c,id){const texture=textures.get(id);if(!texture||c.dataset.released)return;const [w0,h0]=coverSize(c,texture);c.width=w0;c.height=h0;delete c.dataset.leather;const ctx=c.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(texture,0,0,w0,h0);if(!c.dataset.painted&&c.dataset.book)watchCover(c);c.dataset.painted='true';if(c.parentElement?.id==='hero-book')$('hero-cover-preview').hidden=true;const book=bookById(id);if(book?.typeset){const w=c.width,h=c.height;
+// Load the binding alongside the first artwork. Once ready, all repaints are synchronous:
+// no unbound frame between a resize, a new hero or a desk thumbnail and the moving book.
+let binding=null,bindingReady=null;
+if(newReaderOn()&&document.documentElement.dataset.eink!=='true'){
+ const load=leatherBook().then(async L=>{binding={L,grain:await L.leatherGrain()};if(!bindingReady)paintCovers();}).catch(()=>{});
+ // A stalled grain file must never leave the library without covers.
+ bindingReady=Promise.race([load,new Promise(done=>setTimeout(done,500))]).then(()=>{bindingReady=null;});
+}
+function paintCover(c,id){
+ if(bindingReady)return bindingReady.then(()=>{if(!c.dataset.book||c.dataset.book===id)paintCover(c,id);});
+ const texture=textures.get(id);if(!texture||c.dataset.released)return;const [w0,h0]=coverSize(c,texture);c.width=w0;c.height=h0;delete c.dataset.leather;const ctx=c.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(texture,0,0,w0,h0);if(!c.dataset.painted&&c.dataset.book)watchCover(c);c.dataset.painted='true';if(c.parentElement?.id==='hero-book')$('hero-cover-preview').hidden=true;const book=bookById(id);if(book?.typeset){const w=c.width,h=c.height;
 const designs={
  'julius-caesar':{lines:['JULIUS','CAESAR'],y:.16,size:.16,align:'left',x:.10},
  'the-prince':{lines:['THE','PRINCE'],y:.68,size:.15,align:'center',x:.5},
@@ -106,7 +124,7 @@ const designs={
 const d=designs[book.id];ctx.fillStyle='#efe6cc';ctx.textAlign=d.align;ctx.textBaseline='middle';ctx.shadowColor='#090b08';ctx.shadowBlur=w*.013;
 ctx.font=`${d.italic?'italic ':''}${w*d.size}px Georgia`;d.lines.forEach((line,i)=>ctx.fillText(line,w*d.x,h*d.y+i*w*d.size*1.15,w*.83));ctx.font=`${w*.033}px Georgia`;ctx.textAlign='center';ctx.fillText(book.author.toUpperCase(),w/2,h*.945,w*.86);ctx.shadowBlur=0;
 if(book.id==='odyssey'){ctx.strokeStyle='#d1bd7780';ctx.lineWidth=w*.003;ctx.beginPath();ctx.moveTo(w*.15,h*.17);ctx.lineTo(w*.85,h*.17);ctx.stroke();}
-}if(leatherShelf())paintLeather(c,id);}
+}if(binding)paintLeather(c,id);}
 
 
 function paintCovers(){all('canvas[data-book]').forEach(c=>paintCover(c,c.dataset.book));}
@@ -239,8 +257,9 @@ if(linkedBook)featuredTarget=featuredBooks.findIndex(b=>b.id===linkedBook);else 
 featuredBooks.forEach((book,i)=>{const b=el('button');b.setAttribute('aria-label',`Feature ${book.title}`);b.classList.toggle('active',i===featuredTarget);b.addEventListener('click',async()=>{if(linkedState==='pending')linkedState=null;const request=++featureRequest;featuredTarget=i;b.setAttribute('aria-busy','true');try{await Promise.all([ensureCover(book,COVER_HERO_PX),loadScene(book.id)]);if(request!==featureRequest)return;featured=book;rememberVisit({featured:book.id});updateHeroAction();const info=signature[book.id];$('hero-time').textContent=readingTime(book)||`~${info.hours} hours to read`;$('hero-genre').textContent=info.genre;$('hero-title').textContent=book.title;heroKicker(info.kicker??book.author+'’s');document.querySelector('.question').textContent=info.question;$('hero-book').setAttribute('aria-label',`Open ${book.title}`);const c=$('hero-book').querySelector('canvas');c.dataset.book=book.id;paintCover(c,book.id);showScene(book.id);all('.hero-dots button').forEach((e,j)=>{e.classList.toggle('active',i===j);e.setAttribute('aria-pressed',String(i===j));});}catch{if(request===featureRequest){featuredTarget=featuredBooks.indexOf(featured);notice('This scene could not load. Please try again.');}}finally{b.removeAttribute('aria-busy');}});b.setAttribute('aria-pressed',String(i===featuredTarget));document.querySelector('.hero-dots').append(b);});
 // The Bible has no single author: its hero carries no possessive kicker line (Anders, 10 Nov 2026).
 function heroKicker(text){const k=$('hero-author');k.textContent=text;k.hidden=!text;}
-function updateHeroAction(){const continuing=window.__library2Reading?.reading.some(b=>b.bookId===featured.id);$('read-featured').firstChild.textContent=continuing?'Continue':'Read';}
-async function openFeatured(){if(window.__library2Reading?.reading.some(b=>b.bookId===featured.id)){try{const href=await readerDestination(featured,null);if(href!=='/reader')throw new Error();rememberVisit({featured:featured.id});stopReaderWarm();location.assign(readerHref(href));}catch{notice('Your book could not open. Please try again.');}}else openBook(featured,$('hero-book').querySelector('canvas'));}
+function heroContinues(){return window.__library2Reading?.reading.some(b=>b.bookId===featured.id)||(newReaderOn()&&window.__tinctLibraryTwoReading?.hasReadingPlace?.(featured.id));}
+function updateHeroAction(){const continuing=heroContinues();$('read-featured').firstChild.textContent=continuing?'Continue':'Read';}
+async function openFeatured(){if(heroContinues()){try{const href=await readerDestination(featured,null);if(href!=='/reader')throw new Error();rememberVisit({featured:featured.id});stopReaderWarm();location.assign(readerHref(href));}catch{notice('Your book could not open. Please try again.');}}else openBook(featured,$('hero-book').querySelector('canvas'));}
 $('hero-book').onclick=$('read-featured').onclick=openFeatured;
 window.__library2HeroWired=true;if(window.__library2EarlyOpen){window.__library2EarlyOpen=false;$('hero-book').removeAttribute('aria-busy');$('read-featured').removeAttribute('aria-busy');setTimeout(()=>{if(!/\breturning(-pending)?\b/.test(document.documentElement.className))openFeatured();},0);}
 addEventListener('library2:reading',updateHeroAction);
@@ -318,7 +337,39 @@ function drawBookGround(ctx){
 }
 
 let searchOpen=false,openedFromSearch=false,menuOpen=false;
-function setSearch(open,preserve=false){if(!open)cancelPendingAdd();searchOpen=open;$('search-panel').hidden=!open;syncLock();syncLibrarianAway();if(open){void warmFreeSearch();if(menuOpen)setMenu(false);if(!preserve)renderResults();setTimeout(()=>$('search-input').focus(),40);}else{$('search-toggle').focus();}}
+// A single hand-off to the new reader and back. Never put search text in a URL,
+// account, or lasting preference. Sign-out also removes this key in clearLocalUserData.
+const searchReturnKey='tinct:library-search-return';
+function clearSearchReturn(){
+ try{sessionStorage.removeItem(searchReturnKey);}catch{}
+}
+function forgetSearch(){
+ clearSearchReturn();
+ $('search-input').value='';
+ $('search-results').replaceChildren();
+ $('search-label').textContent='';
+}
+function rememberSearchReturn(canvas){
+ clearSearchReturn();
+ if(!searchOpen||!canvas?.closest('#search-results'))return;
+ const query=$('search-input').value;
+ if(!query.trim())return;
+ try{sessionStorage.setItem(searchReturnKey,JSON.stringify({query,top:$('search-panel').scrollTop}));}catch{}
+}
+function restoreSearchReturn(fromCache=false){
+ if(!newReaderOn())return;
+ let saved;
+ try{saved=JSON.parse(sessionStorage.getItem(searchReturnKey)||'null');}catch{}finally{clearSearchReturn();}
+ // The browser can revive an old search DOM even after sign-out or dismissal.
+ if(fromCache&&searchOpen&&!saved){setSearch(false);return;}
+ if(!saved||typeof saved.query!=='string'||!saved.query.trim()||linkedBook||location.hash||new URLSearchParams(location.search).has('view'))return;
+ const from=document.referrer&&new URL(document.referrer);
+ if(!fromCache&&!(from&&from.origin===location.origin&&from.pathname==='/reader')&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward')return;
+ $('search-input').value=saved.query;
+ setSearch(true,false,false);
+ $('search-panel').scrollTop=saved.top||0;
+}
+function setSearch(open,preserve=false,focusInput=true){if(!open){cancelPendingAdd();if(newReaderOn())forgetSearch();}searchOpen=open;$('search-panel').hidden=!open;syncLock();syncLibrarianAway();if(open){void warmFreeSearch();if(menuOpen)setMenu(false);if(!preserve)renderResults();if(focusInput)setTimeout(()=>$('search-input').focus(),40);}else{$('search-toggle').focus();}}
 // The library's own books, ranked by the catalogue's search engine (library-search.js): typos, other spellings and titles find them.
 // A typed query also searches the books held from the shelves; the empty list stays the shelves' books.
 const tinctSearch=librarySearch(searchPool);
@@ -524,22 +575,32 @@ function holdScene(held){sceneHeld=held;if(held){cancelAnimationFrame(ambientFra
 // and a first opening in Book mode lifts the cover off the shelf and flies it, as a book, to where the reader's closed
 // book lies; the shelf dims and gives way to the room; the reader then opens the book (newReader/delight/readerOpening).
 // Function declarations and var (hoisted): paintCover may run before this part of the module has been evaluated.
-var leatherModule=null;
-function leatherBook(){return leatherModule??=import('./leather-book.js?v=20261216leather');}
+var leatherModule;
+function leatherBook(){return leatherModule??=import('./leather-book.js?v=20261219scene');}
 function leatherShelf(){try{return newReaderOn()&&matchMedia('(hover: hover) and (pointer: fine)').matches&&document.documentElement.dataset.eink!=='true';}catch{return false;}}
 // Book mode is the two-page layout (stored per book; the default) on a window that is not a phone's or an upright tablet's.
 function opensBookMode(id,W,H,layout='two-page'){if(W<900||matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches)return false;
  let stored=null;try{stored=JSON.parse(localStorage.getItem('tinct:reader-desktop-layout')||'{}')?.[id]??null;}catch{}
  const linked=new URLSearchParams(location.search).get('view');const known=v=>v==='two-page'||v==='margin'||v==='compare';
  return (known(linked)?linked:known(stored)?stored:'two-page')===layout;}
-/** A shelf card's cover as the leather hardcover (drawCover style 'inset'), over the painting paintCover drew. */
+// Keep the raw texture separate. Reusing an already-bound canvas would put a second frame inside the first.
 function paintLeather(c,id){
- if(!c.closest('.book-card')||c.dataset.leather==='1')return;
- leatherBook().then(async L=>{const grain=await L.leatherGrain();if(!c.isConnected||c.dataset.leather==='1'||!c.width)return;
-  const art=document.createElement('canvas');art.width=c.width;art.height=c.height;art.getContext('2d').drawImage(c,0,0);
-  const w=c.clientWidth||c.width,h=c.clientHeight||c.height,dpr=c.width/w,x=c.getContext('2d');
-  x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);L.drawCover(x,w,h,{art,colours:L.leatherOf(id),leather:grain});x.setTransform(1,0,0,1,0,0);
-  c.dataset.leather='1';}).catch(()=>{});
+ const {L,grain}=binding;
+ const art=document.createElement('canvas');art.width=c.width;art.height=c.height;art.getContext('2d').drawImage(c,0,0);
+ const w=c.clientWidth||c.width,h=c.clientHeight||c.height,x=c.getContext('2d');
+ x.save();
+ try{
+  x.setTransform(c.width/w,0,0,c.height/h,0,0);x.clearRect(0,0,w,h);
+  L.drawCover(x,w,h,{art,colours:L.leatherOf(id),leather:grain});
+  c.dataset.leather='1';
+ }catch{x.drawImage(art,0,0,w,h);}finally{x.restore();}
+}
+// Reading-table faces are images, not canvases. Carry the visible face through the handoff in either case.
+function openingCard(face){
+ if(face instanceof HTMLCanvasElement)return face.toDataURL('image/png');
+ const c=document.createElement('canvas');c.width=face.naturalWidth;c.height=face.naturalHeight;
+ if(!c.width||!c.height)return null;
+ c.getContext('2d').drawImage(face,0,0);return c.toDataURL('image/png');
 }
 /**
  * The flight (S.fromlib 'after', t 500 → 1520: the tap is the reader's own): the card is lifted, turns to show its
@@ -554,11 +615,11 @@ async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false,scroll=
  if(openingTwo()&&new URLSearchParams(location.search).get('animClock')!=='manual'){
   // The shelf as it stands, without the tapped cover: the reader keeps it behind the book until the cover opens.
   let picture=null;try{picture=await shelfPicture({skip:canvas,scale:Math.min(2,devicePixelRatio||1)});}catch{}
-  let card=null;try{card=canvas.toDataURL('image/png');}catch{}
+  let card=null;try{card=openingCard(canvas);}catch{}
   // Its presence tells the reader's page to fly the book (openingRun.ts); without it this function flies it, as before.
   // Scroll mode's flight (openingRun.ts `scrollFly`) needs the picture: without it the opening is the one every reader has.
   if(scroll&&!(picture&&card))throw new Error('no picture of the shelf');
-  let told=false;try{sessionStorage.setItem('tinct:desk-shelf',JSON.stringify(picture&&card?{picture,card,...(scroll?{scroll:true}:{})}:{}));told=true;}catch{try{sessionStorage.setItem('tinct:desk-shelf','{}');told=true;}catch{}}
+  let told=false;try{sessionStorage.setItem('tinct:desk-shelf',JSON.stringify(picture&&card?{picture,card,bound:canvas.dataset.leather==='1',...(scroll?{scroll:true}:{})}:{}));told=true;}catch{try{sessionStorage.setItem('tinct:desk-shelf','{}');told=true;}catch{}}
   if(told){
   const record={v:1,bookId:book.id,cover:coverSource(book,COVER_OPEN_PX).src,ground:null,theme,rect:source,at:Date.now(),vw:innerWidth,vh:innerHeight,motion:'settle',vt,...(scroll?{}:{delight:ret?'return':1})};
   try{sessionStorage.setItem('tinct:opening',JSON.stringify(record));}catch{}
@@ -597,14 +658,16 @@ async function openNewReaderBook(book,canvas){
  // The tap has the connection: the reader's warm-up stops sending (its covers are dropped).
  stopReaderWarm();
  const done=()=>{newOpening=null;leaving=false;};
- let href;try{href=await readerDestination(book,null);if(!opensReader(href))throw new Error('Reader unavailable');}catch{done();notice('This book could not open. Please try again.');return;}
+ let href;try{href=await readerDestination(book,null,{catalogue:window.__library2CatalogueShared});if(!opensReader(href))throw new Error('Reader unavailable');}catch{done();notice('This book could not open. Please try again.');return;}
  href=newReaderHref(href);
  // A book with no place on this device: readerDestination hands over the first chapter's first word.
  let first=false;
  try{const key='tinct:lab-reader-handoff',handoff=JSON.parse(sessionStorage.getItem(key)||'null');const at=handoff&&handoff.savedPlace;if(handoff&&handoff.kind==='open-reader'&&(!at||(at.paragraphIndex===0&&at.wordIndex===0&&!(at.page>0)&&!(at.chapterNumber>1)))){handoff.firstOpening=true;sessionStorage.setItem(key,JSON.stringify(handoff));first=true;}}catch{}
  // A book the account is reading (Continue's list) is a return, never a first opening, though this device has no place.
  if(first&&window.__library2Reading?.reading?.some(b=>b.bookId===book.id)){first=false;try{const key='tinct:lab-reader-handoff',handoff=JSON.parse(sessionStorage.getItem(key)||'null');if(handoff){delete handoff.firstOpening;sessionStorage.setItem(key,JSON.stringify(handoff));}}catch{}}
- rememberVisit({featured:featured.id});
+ rememberSearchReturn(canvas);
+ const row=canvas?.closest('#shelves .book-row');
+ rememberVisit({featured:featured.id,returnRow:row?{label:row.getAttribute('aria-label'),top:row.getBoundingClientRect().top,left:row.scrollLeft}:null});
  const eink=document.documentElement.dataset.eink==='true';
  // The leather book flies for a return too (the design's S.fromlib 'return'): the reader opens it onto the reader's page.
  if(!first&&canvas&&!eink&&leatherShelf()&&!reduced.matches&&opensBookMode(book.id,innerWidth,innerHeight)){holdScene(true);try{await leatherFlight(book,canvas,{source:rectOf(canvas),theme:newOpeningTheme(),vt:typeof window.PageSwapEvent==='function'&&!!window.CSS?.supports?.('view-transition-name: a'),href,ret:true});return;}catch{}}
@@ -612,10 +675,11 @@ async function openNewReaderBook(book,canvas){
  holdScene(true);
  // The phone (step 6): a picture of the shelf as it stands, without the tapped cover, for the reader's page to dim behind
  // the book where no view transition holds the library's own (WebKit), and behind the book on the way back (phoneReturn.ts).
- const shelfInfo={};
- const phoneShelf=newOpeningPhone(innerWidth)&&!reduced.matches?await shelfPicture({skip:canvas,scale:Math.min(2,devicePixelRatio||1),info:shelfInfo}):null;
- if(phoneShelf){let card=null;try{card=canvas.toDataURL('image/png');}catch{}try{sessionStorage.setItem('tinct:phone-shelf',JSON.stringify({v:1,bookId:book.id,rect:rectOf(canvas),cover:coverSource(book,COVER_OPEN_PX).src,picture:phoneShelf,tone:shelfInfo.tone||null,card,vw:innerWidth,vh:innerHeight,at:Date.now()}));}catch{}}
- const W=innerWidth,H=innerHeight,source=rectOf(canvas),theme=newOpeningTheme();
+ const shelfInfo={},W=innerWidth,H=innerHeight,source=rectOf(canvas),theme=newOpeningTheme();
+ // Give the tap its response before capturing the shelf. Keep the unpressed rect for the lift and return.
+ if(newOpeningPhone(W))phoneOpeningTap(canvas);
+ const phoneShelf=newOpeningPhone(W)&&!reduced.matches?await shelfPicture({skip:canvas,scale:Math.min(2,devicePixelRatio||1),info:shelfInfo}):null;
+ if(phoneShelf){let card=null;try{card=openingCard(canvas);}catch{}try{sessionStorage.setItem('tinct:phone-shelf',JSON.stringify({v:1,bookId:book.id,rect:source,cover:coverSource(book,COVER_OPEN_PX).src,picture:phoneShelf,tone:shelfInfo.tone||null,card,vw:innerWidth,vh:innerHeight,at:Date.now()}));}catch{}}
  // The phone's opening (step 6) draws its book in a layer of its own over the library's held picture. WebKit (every iPhone
  // browser) did not draw that layer while the transition held the picture (Playwright WebKit, 16 Dec 2026): there the
  // library dims to the paper itself and the book lifts over the paper.
@@ -629,7 +693,6 @@ async function openNewReaderBook(book,canvas){
  const ground=coverGround(textures.get(book.id));
  const record={v:1,bookId:book.id,cover:coverSource(book,COVER_OPEN_PX).src,ground,theme,rect:source,at:Date.now(),vw:W,vh:H,motion:ground||newOpeningPhone(W)?'cover':'settle',vt};
  try{sessionStorage.setItem('tinct:opening',JSON.stringify(record));}catch{}
- if(newOpeningPhone(W))phoneOpeningTap(canvas);
  const undo=[];
  addEventListener('pageshow',event=>{if(!event.persisted)return;for(const fn of undo)fn();canvas.style.visibility='';canvas.style.viewTransitionName='';try{sessionStorage.removeItem('tinct:opening');}catch{}holdScene(false);document.body.classList.remove('leaving');done();},{once:true});
  if(vt){
@@ -650,7 +713,7 @@ async function openNewReaderBook(book,canvas){
  let twoPage=false;try{twoPage=JSON.parse(localStorage.getItem('tinct:reader-desktop-layout')||'{}')?.[book.id]==='two-page';}catch{}
  const layer=el('div','nr-opening');layer.setAttribute('aria-hidden','true');layer.style.cssText='position:fixed;inset:0;z-index:2147483000;pointer-events:none;';
  const room=el('div');room.style.cssText=`position:absolute;inset:0;background:${spread?(twoPage?[colours.lamp,colours.room].filter(Boolean).join(','):colours.margin):colours.paper};opacity:0;`;layer.append(room);
- const copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;try{copy.getContext('2d').drawImage(canvas,0,0);}catch{}
+ const copy=document.createElement('canvas');copy.width=canvas.naturalWidth||canvas.width;copy.height=canvas.naturalHeight||canvas.height;try{copy.getContext('2d').drawImage(canvas,0,0);}catch{}
  copy.style.cssText=`position:absolute;left:${source.x}px;top:${source.y}px;width:${source.w}px;height:${source.h}px;`;layer.append(copy);
  document.body.append(layer);undo.push(()=>layer.remove());
  // With the shelf's picture the reader's first frame is the shelf itself: no dimming to the paper first.
@@ -754,6 +817,7 @@ let leaving=false;
 async function startReading(){if(leaving||!activeBook)return;leaving=true;try{const picked=choices(),href=await readerDestination(activeBook,picked.main,{compare:picked.compare,explicit:picked.explicit,compareExplicit:picked.compareExplicit});if(href!=='/reader')throw new Error();rememberVisit({featured:featured.id});document.body.classList.add('leaving');stopReaderWarm();location.assign(readerHref(href));}catch{leaving=false;document.body.classList.remove('leaving');notice('This edition could not open. Please try again.');}}
 $('begin-reading').onclick=startReading;
 addEventListener('pageshow',event=>{if(event.persisted){
+ restoreSearchReturn(true);
  // Browser Back restores the library scene, not the preface we left behind.
  if(leaving&&activeBook){$('book-overlay').hidden=true;screenBack.hidden=true;if(sourceCanvas)sourceCanvas.style.visibility='';activeBook=null;sourceCanvas=null;bookProgress=0;if(openedFromSearch){$('search-panel').inert=false;openedFromSearch=false;}syncLock();updateLibrarianContext();dispatchEvent(new Event('library2:overlayclosed'));}
  leaving=false;openingReader=false;document.body.classList.remove('leaving');
@@ -1165,7 +1229,7 @@ addEventListener('library2:reading',()=>{if(collectionChoice==='saved')renderMyB
 // (Anders, 2026-10-12: the back gesture from a book opened from My shelf restored My shelf).
 addEventListener('pageshow',event=>{if(event.persisted){ownShelf=null;ownShelfLoading=null;if(collectionChoice!=='home'&&location.hash!=='#my-shelf')selectCollection('home');}});
 // Signed in or out on this page (the reading bridge's library2:auth): Add to Tinct appears or goes without a reload.
-addEventListener('library2:auth',()=>{syncAccountButton();resetAddAccess();syncSearchAddFile($('search-add-file'));syncLibraryAdd($('library-add'));ownShelf=null;ownShelfLoading=null;if(searchOpen&&!openedFromSearch)renderResults();if(collectionChoice==='saved')renderMyBooks();});
+addEventListener('library2:auth',event=>{if(newReaderOn()&&event.detail?.signedIn===false)forgetSearch();syncAccountButton();resetAddAccess();syncSearchAddFile($('search-add-file'));syncLibraryAdd($('library-add'));ownShelf=null;ownShelfLoading=null;if(searchOpen&&!openedFromSearch)renderResults();if(collectionChoice==='saved')renderMyBooks();});
 function collectionCard(book){
  const card=el('article','collection-card');
  card.append(coverButton(book),el('h2','',book.title),el('p','',book.author));
@@ -1226,7 +1290,7 @@ function warmCharacterArt(){
 if(document.readyState==='complete')warmCharacterArt();else addEventListener('load',warmCharacterArt,{once:true});
 // Returning readers see their own books on a reading table instead of the featured carousel.
 const bookshelf=mountBookshelf({hero:$('hero'),readerHref:href=>{stopReaderWarm();return readerHref(href);},enabled:()=>!activeBook&&!searchOpen&&!menuOpen&&mode==='minimized'&&collectionChoice==='home',onSaved:receiveSaved,notice,
- prepareCover:async(id,canvas)=>{let book=books.find(b=>b.id===id);if(!book){const entry=(await loadCatalogueData()).books.find(b=>b.id===id);if(!entry)return;book=libraryBook(entry);attachCatalogue(book,entry);books.push(book);}await ensureCover(book);paintCover(canvas,id);},
+ prepareCover:async(id,canvas)=>{let book=books.find(b=>b.id===id);if(!book){const entry=(await loadCatalogueData()).books.find(b=>b.id===id);if(!entry)return;book=libraryBook(entry);attachCatalogue(book,entry);books.push(book);}await ensureCover(book);paintCover(canvas,id);if(bindingReady)await bindingReady;},
  openBook:async(id,img)=>{
   let book=books.find(b=>b.id===id);
   if(!book){const entry=(await loadCatalogueData()).books.find(b=>b.id===id);if(!entry)return;book=libraryBook(entry);attachCatalogue(book,entry);books.push(book);}
@@ -1268,6 +1332,36 @@ if(conjecture){
  }).catch(()=>notice('These books could not load. Please refresh to try again.'));
  addEventListener('library2:reading',e=>conjectureHero?.setReading(e.detail?.reading));
 }
+
+// The reader closes onto the shelf it left. Match that picture before revealing the live rows.
+// Only home shelves participate. A link, a later visit or a deliberate scroll takes precedence.
+function restoreReaderRow(){
+ const saved=readVisit()?.returnRow;
+ if(!saved)return;
+ rememberVisit({returnRow:null});
+ if(!newReaderOn()||!document.referrer||new URL(document.referrer).pathname!=='/reader'||linkedBook||location.hash||new URLSearchParams(location.search).has('view'))return;
+ const root=document.documentElement,until=performance.now()+650;
+ const cancel=new AbortController();
+ const finish=()=>{cancel.abort();root.classList.remove('restoring-row');};
+ for(const type of ['pointerdown','touchstart','wheel','keydown'])addEventListener(type,finish,{passive:true,signal:cancel.signal});
+ root.classList.add('restoring-row');
+ const restore=()=>{
+  if(cancel.signal.aborted)return;
+  const row=all('#shelves .book-row').find(r=>r.getAttribute('aria-label')===saved.label);
+  if(row){
+   row.scrollTo({left:saved.left,behavior:'instant'});
+   scrollBy({top:row.getBoundingClientRect().top-saved.top,behavior:'instant'});
+   const painted=[...row.querySelectorAll('canvas[data-book]')].every(c=>{
+    const b=c.getBoundingClientRect();return b.right<=0||b.left>=innerWidth||c.hasAttribute('data-painted');
+   });
+   if(painted&&Math.abs(row.getBoundingClientRect().top-saved.top)<1&&Math.abs(row.scrollLeft-saved.left)<1){finish();return;}
+  }
+  if(performance.now()<until)requestAnimationFrame(restore);else finish();
+ };
+ restore();
+}
+restoreReaderRow();
+restoreSearchReturn();
 
 // Reveal a fully drawn, positioned librarian instead of an empty circle at (0, 0).
 if(LIBRARIAN)drawOrb(performance.now());else $('librarian').hidden=true;document.documentElement.classList.add('library-ready');

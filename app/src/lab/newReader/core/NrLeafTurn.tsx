@@ -1,3 +1,4 @@
+import { quietPageCopy as quiet } from './quietPageCopy'
 import { Component } from 'react'
 import { leafClip, runCurl } from './NrLeafCurl'
 
@@ -44,18 +45,6 @@ function visiblePassage(wrap: HTMLElement): HTMLElement | null {
   return [...wrap.children].find(child => child.classList.contains('lab-passage')) as HTMLElement | undefined ?? null
 }
 
-/** A copy made safe to lie in the page for 600 ms: no ids, no test ids, nothing focusable. */
-function quiet(copy: HTMLElement): HTMLElement {
-  for (const element of [copy, ...copy.querySelectorAll<HTMLElement>('*')]) {
-    element.removeAttribute('id')
-    element.removeAttribute('data-testid')
-    element.removeAttribute('tabindex')
-    if (element.tagName === 'BUTTON' || element.tagName === 'A') element.setAttribute('tabindex', '-1')
-  }
-  copy.setAttribute('aria-hidden', 'true')
-  copy.setAttribute('inert', '')
-  return copy
-}
 
 /**
  * One page of the spread as it stands, cut to its own leaf: the book furniture and the passage copied whole and
