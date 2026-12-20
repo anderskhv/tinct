@@ -133,7 +133,7 @@ export interface NrAiCardProps {
 }
 
 /** The phone sheet's one rise (the approved mock, 18 Dec 2026). */
-const RISE = '320ms cubic-bezier(.2, .8, .2, 1)'
+const RISE = '300ms cubic-bezier(.19, .86, .25, 1)'
 const stillMotion = () => typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-eink') === 'true')
 
 type Place = { left: number; top: number; width?: number; side?: 'below' | 'above'; arrow?: number; max?: number; scroll?: boolean; line?: number; fit?: number }
@@ -626,7 +626,13 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   }
   if (placement !== 'sheet') return card
   return <>
-    {!held && <div className="nr-card-scrim" data-testid="nr-card-scrim" aria-hidden="true" onClick={() => close.current()} />}
+    {!held && <div className="nr-card-scrim" data-testid="nr-card-scrim" aria-hidden="true" onClick={() => {
+      const node = ref.current
+      if (!node || !node.animate || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.eink === 'true') { close.current(); return }
+      const slide = node.animate([{ transform: getComputedStyle(node).transform }, { transform: 'translateY(105%)' }],
+        { duration: 175, easing: 'cubic-bezier(.45,0,.8,.42)', fill: 'forwards' })
+      slide.onfinish = () => { if (node === ref.current && node.isConnected) close.current() }
+    }} />}
     {card}
   </>
 }

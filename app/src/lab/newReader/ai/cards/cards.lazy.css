@@ -169,10 +169,12 @@
 [data-new-reader="1"] .nr-wait-u.is-own { position: absolute; left: 4px; right: 4px; bottom: 1px; z-index: auto; }
 /* A question sent from a field: a thin ring turning around its send arrow ("maybe a ring around ask?", 18 Dec 2026). */
 [data-new-reader="1"] .nr-wait-u.is-ring {
-  box-sizing: border-box; height: auto; border: 1px solid transparent; border-top-color: var(--nr-ink); border-right-color: var(--nr-ink);
-  border-radius: 50%; background: none; transform: none; transform-origin: center; animation: nr-wait-turn 900ms linear infinite;
+  box-sizing: border-box; height: auto; border: 1px solid var(--nr-meta);
+  border-radius: 50%; background: none;
+  mask-image: conic-gradient(from 25deg, transparent, black 68%, black 74%, transparent 75%);
+  transform: none; transform-origin: center; animation: nr-wait-turn 900ms linear infinite;
 }
-[data-new-reader="1"] .nr-wait-u.is-own.is-ring { inset: 1px; margin: auto; aspect-ratio: 1; }
+[data-new-reader="1"] .nr-wait-u.is-own.is-ring { inset: 0; margin: auto; width: min(24px, 94%); height: auto; aspect-ratio: 1; }
 @keyframes nr-wait-turn { to { transform: rotate(360deg); } }
 [data-new-reader="1"] .lab[data-new-reader="1"] button.nr-ask-button[aria-busy="true"] { position: relative; }
 @keyframes nr-wait-draw { to { transform: scaleX(1); } }
@@ -183,7 +185,7 @@
 [data-new-reader="1"] .nr-wait-live { position: fixed; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 /* The one rise of the phone's sheet (the mock: .32s). It rises whole: its words are at full strength from its first
    frame (the fade of the loading bar's hand-over, above, is the margin reader's and a page card's). */
-[data-new-reader="1"] .nr-card.is-sheet:not(.nr-note-card, .nr-chooser) { animation-duration: 320ms; }
+[data-new-reader="1"] .nr-card.is-sheet:not(.nr-note-card, .nr-chooser) { animation-duration: 300ms; animation-timing-function: cubic-bezier(.19,.86,.25,1); }
 [data-new-reader="1"] .nr-card.is-sheet:not(.nr-note-card, .nr-chooser) > :is(.nr-card-head, .nr-card-body) { animation: none; }
 /* A follow-up on its way in a card that stands on the phone or a page: no dots in the card (the send control shows
    it); an entry of catch me up keeps its slot. */
@@ -304,3 +306,15 @@
 @media (pointer: fine) {
   [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card .nr-ask:not(.is-big) textarea.nr-ask-input { font-size: 14px; }
 }
+
+/* The first answer and subsequent turns share the type of this placement. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card :is(.lab-pcard-thread, .nr-card-thread) {
+  font: 400 15.5px/22.5px var(--nr-font-book);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-sheet :is(.lab-pcard-thread, .nr-card-thread) { font-size: 16.5px; line-height: 1.4; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column :is(.lab-pcard-thread, .nr-card-thread) { font-size: 17px; line-height: 1.45; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card :is(.lab-pcard-thread, .nr-card-thread) :is(.lab-pcard-you, .lab-pcard-answer, .lab-markdown, p) { font: inherit; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-sheet .nr-ask:not(.is-recording) .nr-ask-buttons { right: 0; top: 0; gap: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-sheet .nr-ask:not(.is-recording) button.nr-ask-button { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-sheet .nr-ask:not(.is-recording) textarea.nr-ask-input { padding-right: 84px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card :is(.lab-pcard-thread, .nr-card-thread) .lab-pcard-lead { font: inherit; }

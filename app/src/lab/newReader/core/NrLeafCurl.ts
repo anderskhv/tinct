@@ -123,6 +123,13 @@ function strip(leaf: HTMLElement, side: Side, s: Strip, opacity: 0 | '' = ''): B
   const darkIn = overlay(hingeLeft, true, '0, 0, 0')
   const darkOut = overlay(hingeLeft, false, '0, 0, 0')
   const light = s.text ? overlay(hingeLeft, null, '255, 250, 240') : null
+  // Blend the light into the fixed paper at the inner edge. The ink itself
+  // remains fully opaque as it crosses the gutter.
+  if (s.text && light) {
+    const direction = hingeLeft ? 'to right' : 'to left'
+    darkIn.style.background = `linear-gradient(${direction}, transparent, rgba(0,0,0,.84) 16%, transparent)`
+    light.style.background = `linear-gradient(${direction}, transparent, rgb(255,250,240) 16%)`
+  }
   element.append(inner, darkIn, darkOut, ...(light ? [light] : []))
   return { element, darkIn, darkOut, light }
 }
@@ -214,15 +221,22 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
     for (let i = 0; i < n; i++) {
       const s = cut[i], cos = Math.cos(rad(phis[i])), sin = Math.sin(rad(phis[i]))
       xs.push(px); zs.push(pz)
-      px += d * (s.u1 - s.u0) * cos
+      // Keep the printed panel hinged at the paper edge of the binding.
+      // Otherwise the stationary photograph cuts words off as the leaf narrows.
+      // Change sides only when the text panel itself stands edge-on.
+      px += fold && i === 0 ? d * s.u1 * (panel < 90 ? 1 : -1) : d * (s.u1 - s.u0) * cos
       pz += (s.u1 - s.u0) * sin
       far = Math.max(far, d * px)
       near = Math.max(near, -d * px)
     }
     return { panel, phis, xs, zs, pz, far, near }
   }
-  const frontAt = (p: ReturnType<typeof pose>, i: number) => `translate3d(${(p.xs[i] - d * cut[i].u0).toFixed(2)}px, 0, ${p.zs[i].toFixed(2)}px) rotateY(${(-d * p.phis[i]).toFixed(3)}deg)`
-  const backAt = (p: ReturnType<typeof pose>, i: number) => `translate3d(${(p.xs[i] + d * cut[i].u0).toFixed(2)}px, 0, ${p.zs[i].toFixed(2)}px) rotateY(${(d * (180 - p.phis[i])).toFixed(3)}deg)`
+  // Front and back have separate hinges. Interpolating across the binding
+  // would otherwise sweep the ink through the seam for one frame.
+  const hinge = (p: ReturnType<typeof pose>, i: number, face: number) =>
+    p.xs[i] + (fold && i ? d * cut[0].u1 * (face - (p.panel < 90 ? 1 : -1)) : 0)
+  const frontAt = (p: ReturnType<typeof pose>, i: number) => `translate3d(${(hinge(p, i, 1) - d * cut[i].u0).toFixed(2)}px, 0, ${p.zs[i].toFixed(2)}px) rotateY(${(-d * p.phis[i]).toFixed(3)}deg)`
+  const backAt = (p: ReturnType<typeof pose>, i: number) => `translate3d(${(hinge(p, i, -1) + d * cut[i].u0).toFixed(2)}px, 0, ${p.zs[i].toFixed(2)}px) rotateY(${(d * (180 - p.phis[i])).toFixed(3)}deg)`
   const phiAt = (i: number, t: number) => clamp(base(t) + flex(t) * cut[i].c, 0, 180)
 
   for (let k = 0; k <= SAMPLES; k++) {

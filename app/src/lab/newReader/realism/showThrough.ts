@@ -16,8 +16,7 @@
  *   - the blank page facing chapter 1: the title page, which is the other side of that leaf, as it stood when the reader
  *     saw it (its words where they stood, remembered per book for the session).
  * Where there is none: White and Paper only (not Dark, not e-ink), the spread only (not Compare, the margin reader,
- * Scroll or the phone), and a page whose reverse is not known (the other side of a chapter's first or last leaf when
- * that is another chapter) stays plain.
+ * Scroll or the phone), with an impression from the book's local text when a page crosses the measured chapter.
  */
 import { chapterPageSegments, segmentWordTexts, tokenizeHearingWords, type ChapterHearingPage } from '../../labHearing'
 
@@ -30,6 +29,9 @@ export interface NrThrough {
   right: boolean
   /** The left-hand page is the blank one facing chapter 1: the back of the title page. */
   first: boolean
+  bibleTitle?: boolean
+  next?: string[]
+  continuation?: { paragraphIndex: number; wordIndex: number } | null
 }
 
 /** The whisper: how strong the print shows (the review's option A). */
@@ -243,23 +245,32 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
     const indent = [...any.column.querySelectorAll<HTMLElement>('p, [data-paragraph-index]')].slice(0, 8).map(el => parseFloat(getComputedStyle(el).textIndent) || 0).find(v => v > 0)
     const type = { font: `${style.fontStyle} ${style.fontWeight} ${fontSize}px ${style.fontFamily}`, lineHeight: parseFloat(style.lineHeight) || fontSize * 1.45, indent: indent ?? fontSize * 1.5, ink }
     for (const side of ['left', 'right'] as const) {
-      const at = reverse[side], canvas = at == null ? null : canvasOf(side)
-      if (!canvas || at == null) continue
+      const at = reverse[side], canvas = canvasOf(side)
+      if (!canvas) continue
       const size = { w: pages[side]!.offsetWidth, h: pages[side]!.offsetHeight }
-      if (at === 'title') { drawTitlePrint(canvas, size, bookId, ink); continue }
+      if (at === 'title' && !t.bibleTitle && drawTitlePrint(canvas, size, bookId, ink)) continue
       // The reverse page stands on the other hand: its text block is the facing page's, or this page's own mirrored.
       const other = blocks[side === 'left' ? 'right' : 'left']?.box
       const own = blocks[side]?.box
       const box = other ?? (own ? { ...own, x: size.w - own.x - own.w } : null)
       if (!box) continue
-      drawTextPrint(canvas, size, box, pageWords(t.pages[at], t.paragraphs), type, at === 0 ? box.h * 0.34 : 0)
+      // At a chapter boundary the paginator holds only the chapter in hand.
+      // Prefer the actual next leaf. Use local text as a faint impression when
+      // its reverse isn't measured yet, without fetching or paginating anything.
+      if (typeof at === 'number' && drawTextPrint(canvas, size, box, pageWords(t.pages[at], t.paragraphs), type, at === 0 ? box.h * 0.34 : 0)) continue
+      const next = side === 'right' ? t.next : undefined
+      const anchor = next ? t.continuation : null
+      const start = anchor?.paragraphIndex ?? 0
+      const text = (next ?? t.paragraphs).slice(start, start + 32)
+      const words = text.map((p, i) => tokenizeHearingWords(p.slice(0, 4000)).slice(i === 0 ? anchor?.wordIndex ?? 0 : 0).map(w => w.text))
+      drawTextPrint(canvas, size, box, words, type)
     }
   }
   // Mutation observers run after the commit and before paint. A slow or paused curl can
   // finish at any time, so refresh at the actual handoff rather than on a fixed timer.
   const refresh = () => { clear(); draw() }
   const layer = book.closest('.lab-page-wrap')?.querySelector('.nr-leaf-layer')
-  const turn = new MutationObserver(() => { if (!layer?.firstElementChild) refresh() })
+  const turn = new MutationObserver(() => { if (layer?.firstElementChild) clear(); else refresh() })
   if (layer) turn.observe(layer, { childList: true })
   const plate = new MutationObserver(() => { if (book.dataset.nrPlate === 'ready') refresh() })
   plate.observe(book, { attributes: true, attributeFilter: ['data-nr-plate'] })

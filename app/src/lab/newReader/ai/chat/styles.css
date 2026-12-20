@@ -449,3 +449,12 @@
 /* While Chat has the column the notes and their cards step aside; closing Chat restores them. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-margin-tab="chat"] :is(.nr-margin-notes, .nr-card.is-column) { visibility: hidden; }
 [data-new-reader="1"] .nr-chat:is(.is-margin, .is-docked).is-empty .nr-chat-foot { margin-top: auto; }
+
+[data-new-reader="1"] .nr-chat:not(.is-desktop) .nr-chat-field-buttons { right: 2px; gap: 0; }
+[data-new-reader="1"] .nr-chat:not(.is-desktop) .nr-chat-field-button[data-testid="nr-chat-send"] {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 12px;
+}
+[data-new-reader="1"] .nr-chat:not(.is-desktop) .nr-chat-field-input { padding-right: 106px; }

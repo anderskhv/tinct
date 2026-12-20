@@ -45,9 +45,22 @@ function visiblePassage(wrap: HTMLElement): HTMLElement | null {
 }
 
 /** A copy made safe to lie in the page for 600 ms: no ids, no test ids, nothing focusable. */
+let copySequence = 0
 function quiet(copy: HTMLElement): HTMLElement {
+  // The marker is SVG. Its paths reference gradients and a filter in its own
+  // defs. Keep those references private to this copy as the live page changes.
+  for (const stroke of copy.querySelectorAll('.lab-highlight-stroke svg')) {
+    const prefix = 'nr-copy-' + (++copySequence) + '-'
+    for (const def of stroke.querySelectorAll('[id]')) def.id = prefix + def.id
+    for (const path of stroke.querySelectorAll('[fill], [filter], [stroke]')) {
+      for (const attr of ['fill', 'filter', 'stroke']) {
+        const value = path.getAttribute(attr)
+        if (value?.startsWith('url(#')) path.setAttribute(attr, value.replace('url(#', 'url(#' + prefix))
+      }
+    }
+  }
   for (const element of [copy, ...copy.querySelectorAll<HTMLElement>('*')]) {
-    element.removeAttribute('id')
+    if (!element.id.startsWith('nr-copy-')) element.removeAttribute('id')
     element.removeAttribute('data-testid')
     element.removeAttribute('tabindex')
     if (element.tagName === 'BUTTON' || element.tagName === 'A') element.setAttribute('tabindex', '-1')

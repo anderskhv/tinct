@@ -182,7 +182,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion, through, front
   const throughRef = useRef<NrThrough | null>(null)
   throughRef.current = through ?? null
   const printsRef = useRef<{ spread: () => void; off: () => void } | null>(null)
-  useEffect(() => { printsRef.current?.spread() }, [through?.pages, through?.index, through?.right, through?.first, left.blank])
+  useLayoutEffect(() => { printsRef.current?.spread() }, [through?.pages, through?.index, through?.right, through?.first, through?.paragraphs, through?.next, through?.continuation, through?.bibleTitle, left.blank])
   useEffect(() => () => { printsRef.current?.off(); printsRef.current = null }, [])
 
   // Portal the plate canvas out of `.lab-page-wrap` into `.lab[data-new-reader="1"]` (sibling layer, z-index 1)

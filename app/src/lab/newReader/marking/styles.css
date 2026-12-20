@@ -94,8 +94,8 @@
   width: calc(100vw - 24px);
   max-width: 366px;
   height: auto;
-  padding: 5px 5px 7px 4px;
-  gap: 12px;
+  padding: 3px 5px 4px 4px;
+  gap: 7px;
   border-radius: 14px;
   font-size: 15px;
   line-height: 15px;
@@ -478,4 +478,8 @@
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-hearing-line [data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai][data-nr-ai-open] {
   background-image: linear-gradient(transparent 6%, color-mix(in srgb, var(--nr-note-ai-open) 12%, transparent) 6%, color-mix(in srgb, var(--nr-note-ai-open) 12%, transparent) 90%, var(--nr-note-ai-open) 90%, var(--nr-note-ai-open) 96%, transparent 96%) !important;
+}
+
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:is([data-nr-layout="phone"], [data-nr-layout="sideways"]) {
+  --nr-hl-first-pass: .82;
 }
