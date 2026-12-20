@@ -42,6 +42,9 @@ async function bar(page) {
     const box = element => { if (!element) return null; const r = element.getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width } }
     const title = header?.querySelector('[data-testid="nr-header-title"]')
     const label = header?.querySelector('.nr-pill-label')
+    const shown = title?.getAttribute('data-shown') ?? title?.textContent ?? ''
+    const canvas = document.createElement('canvas').getContext('2d')
+    if (canvas && title) canvas.font = getComputedStyle(title).font
     // A subpixel overflow can trigger a CSS ellipsis while textContent and integer scrollWidth still look right.
     const name = label?.querySelector('.nr-pill-name')
     const range = document.createRange()
@@ -55,7 +58,8 @@ async function bar(page) {
       titleText: title?.textContent ?? null,
       titleCut: title ? title.scrollWidth > title.clientWidth + .5 : false,
       // What the reader sees: the cut NrHeader draws (data-shown), or the whole title.
-      titleShown: title ? (title.getAttribute('data-shown') ?? title.textContent) : null,
+      titleShown: title ? shown : null,
+      titleFits: !!title && !!canvas && canvas.measureText(shown).width <= title.getBoundingClientRect().width,
       title: box(title),
       dot: box(header?.querySelector('[data-testid="nr-header-sep"]')),
       words: box(label),
@@ -67,7 +71,7 @@ async function bar(page) {
   })
 }
 
-const browser = await chromium.launch()
+const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] })
 try {
   for (const [width, height] of [[390, 844], [360, 780], [340, 740], [308, 667]]) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' })
@@ -103,6 +107,32 @@ try {
     }
     const still = ['quiet', 'relit'].every(name => Math.abs(states[name].title.left - states.lit.title.left) < .5 && Math.abs(states[name].words.left - states.lit.words.left) < 1.5)
     check(`${width}px: the bar does not jump between lit and quiet`, still, ['lit', 'quiet', 'relit'].map(n => `${n} ${states[n].title.left.toFixed(1)}/${states[n].words.left.toFixed(1)}`).join(', '))
+    await context.close()
+  }
+  // The full first meaningful word must fit in the rendered box, not just
+  // in data-shown. At 390 px the pill used to leave “Enqu” without its ellipsis.
+  for (const [width, height] of [[320, 568], [390, 844]]) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' })
+    await context.route('**/api/**', route => route.fulfill({ status: 404, body: '' }))
+    const page = await context.newPage()
+    await page.goto(link('hume-enquiry', 1, 'original-en'))
+    await page.waitForSelector('[data-testid="nr-header"] .nr-pill-label', { timeout: 90000 })
+    await page.evaluate(() => document.fonts.ready)
+    await page.waitForTimeout(1500)
+    const lit = await bar(page)
+    await page.screenshot({ path: path.join(OUT, `enquiry-${width}-lit.png`) })
+    await page.mouse.click(width - 30, Math.round(height * .6))
+    await page.waitForFunction(() => document.querySelector('[data-testid="nr-header"]')?.getAttribute('data-quiet') === 'true', null, { timeout: 15000 })
+    await page.waitForTimeout(600)
+    const quiet = await bar(page)
+    for (const state of [lit, quiet]) {
+      const at = `${width}px ${state.quiet ? 'quiet' : 'lit'}`
+      check(`${at}: Enquiry and the ellipsis fit in the title`, state.titleFits && /^Enquiry\b.*…$/.test(state.titleShown), JSON.stringify(state))
+      check(`${at}: the chapter keeps its number and fits beside the title`, /^1 · Section\b/.test(state.label) && state.textFits &&
+        state.title.right <= state.dot.left + .5 && state.dot.right <= state.words.left + .5 &&
+        state.words.right <= (state.quiet ? width - 22 : state.icon.left) + .5 && state.scroll <= width, JSON.stringify(state))
+    }
+    check(`${width}px: Enquiry and its chapter stay put on a turn`, Math.abs(quiet.words.left - lit.words.left) < 1.5 && quiet.titleShown === lit.titleShown)
     await context.close()
   }
   for (const [book, chapter, edition, expect, name] of [

@@ -1,3 +1,110 @@
+/* ── The shell ─────────────────────────────────────────────────────────────────────────────────────────────── */
+/* S4's cards only: S3's note card and chooser share the class names and keep their own rules (Q-S4-22; F082, F084).
+   One :not() with a list keeps the specificity of one class, so the placements' own rules (.is-panel, ...) still win. */
+[data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) {
+  position: fixed;
+  box-sizing: border-box;
+  font-family: var(--nr-font-book);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: 0;
+  text-align: left;
+  color: var(--nr-ink);
+  -webkit-user-select: text;
+  user-select: text;
+}
+[data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) *,
+[data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) *::before,
+[data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) *::after { box-sizing: border-box; }
+
+/* On a page: under or over its line (rule 5.6, M-14), with the arrow on the edge that faces it. */
+[data-new-reader="1"] .nr-card.is-page {
+  z-index: var(--nr-z-card);
+  padding: 14px 18px 12px;
+  border-radius: var(--nr-r-card);
+  background: var(--nr-card);
+  box-shadow: var(--nr-sh-card);
+  animation: nr-card-fade 160ms ease-out both;
+  transform-origin: var(--nr-arrow-x, 40px) 0;
+  /* Its answer scrolls inside it once it reaches the page's edge, its field kept in view (owner ruling 11 Dec 2026). */
+  display: flex;
+  flex-direction: column;
+}
+[data-new-reader="1"] .nr-card:is(.is-page, .is-column) > .nr-card-head { flex: none; }
+/* No scrollbar inside Primer / margin / page cards (owner ruling, Anders, 14 Dec 2026); keep max-height with a
+   subtle bottom fade whenever more content lies below the fold. */
+[data-new-reader="1"] .nr-card:is(.is-page, .is-column) > .nr-card-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+[data-new-reader="1"] .nr-card:is(.is-page, .is-column) > .nr-card-body::-webkit-scrollbar { display: none; }
+/* Focused by a click in the answer so the keys scroll it (NrAiCard): no ring, the text is what is shown. */
+[data-new-reader="1"] .nr-card:is(.is-page, .is-column) > .nr-card-body:focus { outline: none; }
+/* No fade at a card's foot (Anders, 17 Dec 2026: "the bottom is half transparent"): it faded the ask field too. */
+/* Scrolled, the answer stops 6px under the label row, so
+   its top line never runs flush under "Ask" (release review, 16 Dec 2026). At rest the answer's own 6px margin is the
+   gap, and nothing is cut. */
+[data-new-reader="1"] .nr-card:is(.is-page, .is-column) > .nr-card-body[data-overflow-top="1"] {
+  -webkit-mask-image: linear-gradient(180deg, transparent 6px, #000 6px);
+  mask-image: linear-gradient(180deg, transparent 6px, #000 6px);
+}
+/* The field stays at the foot of a card that scrolls (on the page, in the notes column, the phone's sheet), under the
+   latest answer. */
+[data-new-reader="1"] .nr-card:is(.is-page, .is-column, .is-sheet) .nr-card-body .nr-ask { position: sticky; bottom: 0; z-index: 1; background: var(--nr-card); box-shadow: 0 -10px 0 0 var(--nr-card); }
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-body .nr-ask { background: var(--nr-sheet); box-shadow: 0 -10px 0 0 var(--nr-sheet), 0 24px 0 0 var(--nr-sheet); }
+/* No rule above the field (owner feedback 18 Dec 2026: "lets not have the horizontal line on the cards"; it was a hairline, D1 of 16 Dec). */
+[data-new-reader="1"] .nr-card.is-page[data-side="above"] { transform-origin: var(--nr-arrow-x, 40px) 100%; }
+
+/* On the phone held sideways (F027; reference .scard, measurements.md "Card, phone sideways"): the page card, smaller.
+   300 wide (NrPassageCard), 12px corners, the answer at the notes column's size, a 36px field with 22px buttons. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page {
+  padding: 12px 15px 11px;
+  box-shadow: 0 12px 32px rgba(40,30,15,.22), 0 0 0 1px rgba(32,26,19,.08);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page[data-side="below"] > .nr-card-arrow { box-shadow: 1px -1px 0 0 rgba(32,26,19,.08); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page button.nr-card-close { font-size: 15px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-card-answer { margin-top: 5px; font-size: 15.5px; line-height: 1.4; color: var(--nr-ink-note); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-card-answer p { margin-bottom: 2px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-ask { margin-top: 6px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page button.nr-ask-button { width: 22px; height: 22px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-ask-button svg { width: 14px; height: 14px; }
+
+/* ── The label row: "⁂ primer", "explain", × ─────────────────────────────────────────────────────────────── */
+[data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) .nr-card-head {
+  display: flex;
+  align-items: baseline;
+  font: 400 var(--nr-type-label-size) var(--nr-font-book);
+  line-height: normal;
+  letter-spacing: 0;
+  font-variant-caps: normal;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) .nr-card-label { text-transform: none; }
+[data-new-reader="1"] .nr-card-label-mark {
+  margin-right: .55em;
+  font-size: 14px;
+  font-variant: normal;
+  letter-spacing: 0;
+  color: var(--nr-ink);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-card-close {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font: 400 14px var(--nr-font-ui);
+  line-height: normal;
+  letter-spacing: 0;
+  font-variant: normal;
+  color: var(--nr-placeholder);
+  cursor: pointer;
+}
+[data-new-reader="1"] .nr-card.is-column .nr-card-label-mark { margin-right: 14.7px; } /* the ⁂'s .55em and the row's 7px gap (.mc7 .lb .ast): 14.7px to the word (F105, F109) */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column button.nr-card-close { font-size: 16px; color: var(--nr-meta); }
+
 /* A desktop panel from the t (catch me up on the spread, F187): the card is the panel's paper, in S2's frame. */
 [data-new-reader="1"] .nr-card.is-panel {
   position: relative;

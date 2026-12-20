@@ -6366,7 +6366,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Space turn forward, ArrowLeft / PageUp turn back. Typing surfaces and open
   // overlays keep their keys; the chapter cover handles its own arrows and
   // marks the event handled, so it never double-turns here.
-  const keyboardPageTurnsBlocked = (!!nr && (nrAiSettings != null || (showPhoneChrome && phoneCard != null))) || (Boolean(temporaryHold) && !holdRecovery) || tocOpen || phoneAskOpen || inTheBookOpen || speedPopoverOpen || selectionPopup != null || chapterNoteEditor != null
+  const keyboardPageTurnsBlocked = (!!nr && (nrAiSettings != null || nrNoteOpen != null || nrChoice != null || (showPhoneChrome && phoneCard != null))) || (Boolean(temporaryHold) && !holdRecovery) || tocOpen || phoneAskOpen || inTheBookOpen || speedPopoverOpen || selectionPopup != null || chapterNoteEditor != null
   const dockedAskAllowsKeys = Boolean(nr && desktopSpread && desktopAskOpen)
   useLayoutEffect(() => {
     if (continuousReader || keyboardPageTurnsBlocked || (desktopAskOpen && !dockedAskAllowsKeys) || callOpen || bookSwitcherOpen || superMenuOpen || superSheet !== null || accountPrompt !== null) cancelHeadFirstTurn()
@@ -11807,7 +11807,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               type="button"
               className={`${pageTurnAffordance.buttons ? 'lab-page-turn-btn' : 'lab-visually-hidden'} lab-page-prev`}
               data-testid="lab-page-prev"
-              aria-label={LAB_COPY.previous}
+              aria-label={nr ? ui('nr.turn.previous') : LAB_COPY.previous}
               onClick={goPrev}
             >
               {pageTurnAffordance.buttons ? <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg> : '←'}
@@ -11858,7 +11858,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               type="button"
               className={`${pageTurnAffordance.buttons ? 'lab-page-turn-btn' : 'lab-visually-hidden'} lab-page-next`}
               data-testid="lab-page-next"
-              aria-label={LAB_COPY.next}
+              aria-label={nr ? ui('nr.turn.next') : LAB_COPY.next}
               onClick={() => goNext()}
             >
               {pageTurnAffordance.buttons ? <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg> : '→'}
@@ -12062,6 +12062,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
       {nrp && <nrp.NrContents
         phone={showPhoneChrome}
+        frontSurface={nrLibraryBook ? nrFrontSurface : undefined}
         open={tocOpen}
         bookId={book.bookId || 'bible'}
         title={nrBookTitle}

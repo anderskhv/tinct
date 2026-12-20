@@ -56,6 +56,13 @@ export function nrChatPlace(layout: string | undefined, phone: boolean): NrChatP
   return layout === 'spread' ? 'dock' : layout === 'margin' ? 'margin' : 'panel'
 }
 
+/** Normally keep the question 24px from the top. On a short screen a long question can fill the entire
+ *  thread. Keep its tail and the start of the reply together (8px gap, two 24px lines and 8px below). */
+export function nrChatQuestionTop(question: Pick<HTMLElement, 'offsetTop' | 'offsetHeight'>, threadHeight: number): number {
+  const replyRoom = Math.min(64, threadHeight)
+  return Math.max(0, question.offsetTop - 24, question.offsetTop + question.offsetHeight + replyRoom - threadHeight)
+}
+
 /** The margin reader's notes column (owner ruling, Anders, 14 Dec 2026: full width to 24 px from the window's right edge). */
 function marginColumn(windowWidth: number): { left: number; width: number } {
   const sheet = document.querySelector<HTMLElement>('.lab[data-new-reader="1"] [data-testid="nr-sheet"]')?.getBoundingClientRect()
@@ -249,7 +256,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
       const question = [...node.querySelectorAll<HTMLElement>('[data-testid="nr-chat-question"]')].pop()
       if (question) {
         const bottom = question.offsetTop + question.offsetHeight
-        if (bottom > node.scrollTop + node.clientHeight) node.scrollTop = Math.max(0, question.offsetTop - 24)
+        if (bottom > node.scrollTop + node.clientHeight) node.scrollTop = nrChatQuestionTop(question, node.clientHeight)
       }
     }
     // The answer to the newest question comes into view as it arrives, as far as it can with its question still at
@@ -258,7 +265,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
     const answer = last?.role === 'assistant' ? [...node.querySelectorAll<HTMLElement>('[data-testid="nr-chat-answer"]')].pop() : undefined
     if (question && answer && answer.offsetTop > question.offsetTop) {
       const showAnswer = answer.offsetTop + answer.offsetHeight + 16 - node.clientHeight
-      const want = Math.min(showAnswer, Math.max(0, question.offsetTop - 24))
+      const want = Math.min(showAnswer, nrChatQuestionTop(question, node.clientHeight))
       if (want > node.scrollTop) node.scrollTop = want
     }
     lastIdRef.current = last?.id ?? null

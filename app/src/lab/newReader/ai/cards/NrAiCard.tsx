@@ -350,10 +350,13 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   const wasMarking = useRef(marking)
   /** The sheet's height before the commit being drawn (the observer reports after layout). */
   const stood = useRef(0)
+  const followSheet = useRef(false)
   const quietCard = useMemo(() => ({
     hold: () => {
       const card = ref.current
-      if (!card || placement !== 'sheet' || card.style.height) return
+      if (!card || placement !== 'sheet') return
+      followSheet.current = true
+      if (card.style.height) return
       card.style.height = `${stood.current || card.getBoundingClientRect().height}px`
     },
   }), [placement])
@@ -429,12 +432,31 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
 
   // A question the reader just sent, in a card that scrolls: it comes to the top of the card's view, so its answer
   // arrives under it with the field below (owner ruling 11 Dec 2026). Only on the reader's send.
+  // A fixed phone sheet may have barely enough scroll range for the question
+  // until the answer arrives. Keep the request live through that second layout.
+  useLayoutEffect(() => {
+    const card = ref.current
+    if (placement !== 'sheet' || !card || !followSheet.current) return
+    const question = [...card.querySelectorAll<HTMLElement>('.nr-card-question, .lab-pcard-you')].pop()
+    if (!question) return
+    const answer = question.nextElementSibling
+    const head = card.querySelector('.nr-card-head')
+    const field = card.querySelector('.nr-ask')
+    const top = (head ?? card).getBoundingClientRect()
+    const start = head ? top.bottom + 8 : top.top + 8
+    const bottom = (field?.getBoundingClientRect().top ?? card.getBoundingClientRect().bottom) - 10
+    const q = question.getBoundingClientRect()
+    // Leave at least one line of the reply visible even for a long question.
+    const delta = Math.max(q.top - start, q.bottom + 34 - bottom)
+    if (delta > 1) card.scrollTop += delta
+    if (answer || !card.querySelector('[data-button="send"][aria-busy="true"]')) followSheet.current = false
+  })
   const askedBefore = useRef(asked)
   const bringQuestion = useRef(false)
   useEffect(() => {
-    if (asked > askedBefore.current) bringQuestion.current = true
+    if (placement !== 'sheet' && asked > askedBefore.current) bringQuestion.current = true
     askedBefore.current = asked
-  }, [asked])
+  }, [asked, placement])
   // Once the card scrolls (its answer may be needed first: a question on its way hides the field in the column).
   useEffect(() => {
     if (!bringQuestion.current) return

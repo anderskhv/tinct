@@ -57,7 +57,7 @@ Conventions used below:
 | R-025 | A click on a margin number opens that note's card (M-14). A click on the same number, on the card's × or outside the card closes it. | F077, F079, F088 | DR 5.6 |
 | R-026 | A click on a highlighted passage opens the saved-highlight bar (R-098). A click on an underlined passage opens its note card, like a click on its number. | F067, F077 | prod (the "existing" state, `app/src/components/reader/SelectionDeskBar.tsx:15-19`) |
 | R-027 | The mouse wheel or a trackpad scroll over the spread or a paged page does not turn the page. In the margin reader it scrolls (section 5). | — | prod |
-| R-028 | Under the book or page, a click on the progress text switches between "% of chapter" and "% of book". The choice is remembered per book. | F028, F029, F030, F031 | DR 5.8, 7.3; prod `app/src/lab/LabApp.tsx:718-720` |
+| R-028 | Under the book or page, a click on the progress text switches between "% of chapter" and "% of book". The choice is remembered per book. The accessible name includes the action available next, “Show book progress” or “Show chapter progress”. In Danish these actions read “Vis fremdrift i bogen” and “Vis fremdrift i kapitlet”. | F028, F029, F030, F031 | DR 5.8, 7.3; prod `app/src/lab/LabApp.tsx:718-720` |
 
 ## 4. Keyboard
 

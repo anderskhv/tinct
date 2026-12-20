@@ -287,13 +287,18 @@ export function NrHeader(props: NrHeaderProps) {
     const header = ref.current
     const title = header?.querySelector<HTMLElement>('.nr-header-title')
     if (!phone || !header || !title) return
-    const first = (props.title || '').trim().split(/\s+/)[0] ?? ''
+    const [first, next] = (props.title || '').trim().split(/\s+/, 2)
+    // cutTitleText skips an article. Measure the same word here, so “An” doesn't
+    // reserve only 38px for “Enquiry…”. A numbered chapter can give up name
+    // words. Keep structural labels such as “Book 1 · Chapter 1” intact.
+    const meaningful = next && ARTICLE.test(first) && pill?.number ? next : null
     const context = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d')
     if (!first || !context) { header.style.removeProperty('--nr-phone-title-least'); return }
     context.font = getComputedStyle(title).font
-    const word = Math.ceil(context.measureText(`${first}…`).width)
-    header.style.setProperty('--nr-phone-title-least', `${Math.min(48, word)}px`)
-  }, [phone, props.title, pillFonts])
+    const word = Math.ceil(context.measureText(`${meaningful ?? first}…`).width)
+    const least = meaningful ? `min(50%, ${word + 1}px)` : `${Math.min(48, word)}px`
+    header.style.setProperty('--nr-phone-title-least', least)
+  }, [phone, props.title, pillFonts, pill?.number])
   useLayoutEffect(() => { setPillCut(null) }, [pill?.name, pillRoom, pillFonts, shownQuiet, props.title])
   // Measured only when the name, its cut, the window or the bar's other contents change (speed pass, 10 Dec 2026): run
   // after every render, its read of the pill's widths forced a layout on each of the reader's renders (about 330 ms of a
@@ -420,7 +425,11 @@ function cutTitle(title: HTMLElement, full: string) {
   const context = document.createElement('canvas').getContext('2d')
   if (!context) { title.removeAttribute('data-shown'); return }
   context.font = getComputedStyle(title).font
-  const shown = cutTitleText(full, candidate => context.measureText(candidate).width <= room - 1)
+  const fits = (candidate: string) => context.measureText(candidate).width <= room - 1
+  const cut = cutTitleText(full, fits)
+  // Even the first meaningful word may exceed the available line. Keep the
+  // ellipsis on screen instead of clipping the last letter against the dot.
+  const shown = fits(cut) ? cut : cutTitleText(full.trim().replace(/^(?:the|a|an)\s+/i, ''), fits)
   if (title.getAttribute('data-shown') !== shown) title.setAttribute('data-shown', shown)
 }
 

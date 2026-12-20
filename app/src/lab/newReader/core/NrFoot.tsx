@@ -29,11 +29,11 @@ export function NrFoot({ phone, numbers, onToggle, hidden = false, off = false, 
   const last = useRef<{ chapter: string; text: string }>({ chapter: '', text: '' })
   if (fresh) last.current = { chapter: numbers?.chapterTitle ?? '', text: fresh }
   const text = off ? '' : fresh || (hidden && last.current.chapter === (numbers?.chapterTitle ?? '') ? last.current.text : '')
-  const other = numbers?.mode === 'book' ? 'chapter' : 'book'
+  const other = numbers?.mode === 'book' ? 'nr.showChapterProgress' : 'nr.showBookProgress'
   // The line is `nr-progress` (STATE-PAGE.md § 6): what stands in the place of the progress text stands inside it.
   return <div className={`nr-foot is-${phone ? 'phone' : 'desktop'}`} data-testid="nr-progress">
     {extra ?? <button type="button" className="nr-progress"
-      aria-label={text ? `${text}. Show ${other} progress` : undefined}
+      aria-label={text ? `${text}. ${t(other)}` : undefined}
       onClick={onToggle}>{text}</button>}
   </div>
 }
@@ -66,7 +66,7 @@ export function NrScrollProgress({ chapters, chapter, percent }: {
   const value = whole ? Math.round((100 * span.before + percent * span.words) / span.total) : percent
   const label = t(whole ? 'foot.bookPercent' : 'foot.chapterPercent', { percent: value })
   return <button type="button" className="nr-scroll-progress" data-testid="nr-scroll-progress"
-    aria-label={`${label}. Show ${whole ? 'chapter' : 'book'} progress`} onClick={() => setWhole(v => !v)}>
+    aria-label={`${label}. ${t(whole ? 'nr.showChapterProgress' : 'nr.showBookProgress')}`} onClick={() => setWhole(v => !v)}>
     {label}<span><i style={{ width: value + '%' }} /></span>
   </button>
 }

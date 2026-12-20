@@ -167,44 +167,18 @@ function stillFold(layer: HTMLElement, margin: number): HTMLCanvasElement | null
   return fold
 }
 
-/** Builds the leaf in the layer and starts it. Returns every animation; the last one ends the turn. */
-export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
-  const { folding, held, unfolding, forward } = parts
-  const d = forward ? 1 : -1
-  const startSide: Side = forward ? 'right' : 'left'
-  const endSide: Side = forward ? 'left' : 'right'
-  const width = parseFloat(folding.style.width)
-  const cut = strips(width)
-  const fold = stillFold(layer, cut[0].u1)
-  // The layer has the wrap's size: nothing put in it lays out anything outside it. No perspective: the leaf keeps the
-  // page's height throughout (16 Dec 2026, see the head of this file).
-  layer.style.contain = 'size layout style'
+// A page's contents never enter the motion. Reuse just the numeric geometry
+// and shading for the latest width in each direction, never DOM or page text.
+const recent = new Map<number, { width: number; frames: ReturnType<typeof makeFrames> }>()
+function curlFrames(width: number, d: number, cut: Strip[]) {
+  const cached = recent.get(d)
+  if (cached?.width === width) return cached.frames
+  const frames = makeFrames(width, d, cut)
+  recent.set(d, { width, frames })
+  return frames
+}
 
-  const fronts = cut.map(s => strip(folding, startSide, s))
-  const backs = cut.map(s => strip(unfolding, endSide, s, 0))
-
-  // The shadow on the page beneath: one on the page the leaf leaves, one on the page it comes down on.
-  const shadow = (side: Side) => {
-    const box = side === startSide ? folding : held
-    const clip = document.createElement('div')
-    clip.className = 'nr-curl-shadow-clip'
-    // Cut to the paper, as the leaf is: the shadow falls on the page, never on the board's rim or the stack.
-    Object.assign(clip.style, { left: box.style.left, top: box.style.top, width: box.style.width, height: box.style.height, clipPath: box.style.clipPath })
-    const band = document.createElement('div')
-    band.className = `nr-curl-shadow is-${side}`
-    clip.append(band)
-    return { clip, band }
-  }
-  const leaving = shadow(startSide)
-  const landing = shadow(endSide)
-
-  held.classList.add('is-held')
-  // The text panel is laid last on each side, so a margin strip, where it meets the panel at an angle, never covers
-  // the first letters of a line.
-  const textLast = (built: Built[]) => [...built.filter((_, i) => !cut[i].text), ...built.filter((_, i) => cut[i].text)].map(b => b.element)
-  layer.append(held, landing.clip, leaving.clip, ...textLast(backs), ...textLast(fronts))
-  if (fold) layer.append(fold)
-
+function makeFrames(width: number, d: number, cut: Strip[]) {
   const n = cut.length
   const keys = () => cut.map(() => [] as Keyframe[])
   const frames = {
@@ -283,7 +257,49 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
     const landOpacity = p.panel > 100 ? 0.17 * Math.sin(Math.PI * clamp((p.panel - 100) / 80, 0, 1)) ** 0.7 : 0
     frames.landing.push({ offset, opacity: landOpacity, transform: `translateX(${(-d * p.near).toFixed(2)}px) scaleX(${(0.25 + 0.75 * rise).toFixed(3)})` })
   }
+  return frames
+}
 
+/** Builds the leaf in the layer and starts it. Returns every animation; the last one ends the turn. */
+export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
+  const { folding, held, unfolding, forward } = parts
+  const d = forward ? 1 : -1
+  const startSide: Side = forward ? 'right' : 'left'
+  const endSide: Side = forward ? 'left' : 'right'
+  const width = parseFloat(folding.style.width)
+  const cut = strips(width)
+  const fold = stillFold(layer, cut[0].u1)
+  // The layer has the wrap's size: nothing put in it lays out anything outside it. No perspective: the leaf keeps the
+  // page's height throughout (16 Dec 2026, see the head of this file).
+  layer.style.contain = 'size layout style'
+
+  const fronts = cut.map(s => strip(folding, startSide, s))
+  const backs = cut.map(s => strip(unfolding, endSide, s, 0))
+
+  // The shadow on the page beneath: one on the page the leaf leaves, one on the page it comes down on.
+  const shadow = (side: Side) => {
+    const box = side === startSide ? folding : held
+    const clip = document.createElement('div')
+    clip.className = 'nr-curl-shadow-clip'
+    // Cut to the paper, as the leaf is: the shadow falls on the page, never on the board's rim or the stack.
+    Object.assign(clip.style, { left: box.style.left, top: box.style.top, width: box.style.width, height: box.style.height, clipPath: box.style.clipPath })
+    const band = document.createElement('div')
+    band.className = `nr-curl-shadow is-${side}`
+    clip.append(band)
+    return { clip, band }
+  }
+  const leaving = shadow(startSide)
+  const landing = shadow(endSide)
+
+  held.classList.add('is-held')
+  // The text panel is laid last on each side, so a margin strip, where it meets the panel at an angle, never covers
+  // the first letters of a line.
+  const textLast = (built: Built[]) => [...built.filter((_, i) => !cut[i].text), ...built.filter((_, i) => cut[i].text)].map(b => b.element)
+  layer.append(held, landing.clip, leaving.clip, ...textLast(backs), ...textLast(fronts))
+  if (fold) layer.append(fold)
+
+  const n = cut.length
+  const frames = curlFrames(width, d, cut)
   const timing: KeyframeAnimationOptions = { duration: CURL_MS, fill: 'both', easing: 'linear' }
   const animations: Animation[] = []
   const add = (element: HTMLElement, keyframes: Keyframe[]) => { animations.push(element.animate(keyframes, timing)) }

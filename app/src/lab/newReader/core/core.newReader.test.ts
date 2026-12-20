@@ -148,6 +148,8 @@ describe('the bar, the head and the pill (rules 9.1, 7.1a, 16.3)', () => {
   })
 
   it('splits a chapter title into its head lines and its pill', () => {
+    expect(chapterParts('Chapter 1. In which Phileas Fogg meets Mr. Fix')).toEqual({ unit: 'Chapter 1', name: 'In which Phileas Fogg meets Mr. Fix', number: '1' })
+    expect(chapterParts('Mr. Fix').name).toBeNull()
     expect(chapterParts('Chapter 1 — Loomings')).toEqual({ unit: 'Chapter 1', name: 'Loomings', number: '1' })
     expect(chapterHeadLines('Chapter 1 — Loomings')).toEqual({ unit: 'Chapter 1.', name: 'Loomings.' })
     expect(phonePillLabel('Chapter 1 — Loomings')).toEqual({ number: '1', name: 'Loomings' })

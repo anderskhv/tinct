@@ -442,7 +442,8 @@
   background: transparent;
 }
 [data-new-reader="1"] .nr-chat.is-margin .nr-chat-head {
-  padding: 2px 0 10px;
+  /* The brass end cap reaches 3px into the column. Leave a gap before the Chat mark. */
+  padding: 2px 0 10px 14px;
 }
 [data-new-reader="1"] .nr-chat.is-margin .nr-chat-thread { padding: 6px 0 0; }
 [data-new-reader="1"] .nr-chat.is-margin .nr-chat-foot { padding-left: 0; padding-right: 0; padding-bottom: 0; }

@@ -318,3 +318,10 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-sheet .nr-ask:not(.is-recording) button.nr-ask-button { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-sheet .nr-ask:not(.is-recording) textarea.nr-ask-input { padding-right: 84px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card :is(.lab-pcard-thread, .nr-card-thread) .lab-pcard-lead { font: inherit; }
+
+/* The sheet takes focus without summoning the keyboard. Keep its edge in ink
+   after a touch selection, leaving every control's keyboard ring intact. */
+[data-new-reader="1"] .nr-card.is-sheet[tabindex="-1"]:focus {
+  outline: 1px solid var(--nr-field-line);
+  outline-offset: -1px;
+}
