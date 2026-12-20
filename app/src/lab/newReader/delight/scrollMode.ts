@@ -103,17 +103,19 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
   let g = scrollGeoFor(innerWidth, innerHeight, null)
   let opening = false
   const geo = () => {
-    // While the opening scales the sheet its box is not the sheet's: the geometry stands as it was measured before.
+    // Keep the roller geometry fixed while its opening track is playing.
     if (opening) return
     const p = paper(), s = scroller()
     const r = p?.getBoundingClientRect()
     g = scrollGeoFor(innerWidth, innerHeight, r ? { left: r.left, width: r.width } : null)
+    root.style.setProperty('--nr-scroll-desk', g.sx + 'px')
     const sheetTop = g.top + g.d / 2
     Object.assign(top.style, { left: g.sx - 16 + 'px', width: g.sw + 32 + 'px', top: g.top + 'px' })
     Object.assign(curl.style, { left: g.sx + 'px', width: g.sw + 'px', top: sheetTop + 'px' })
     // The book's first sheet starts at the top roller's axis, in the window's own coordinates.
     // (laid-out places, not drawn ones: the window may still be settling in, 10 px lower, when this is first read)
-    const wt = s ? (wrap()?.offsetTop ?? 0) + s.offsetTop : 56
+    // Include the inset inside the scrollport if the window resizes with the bar away.
+    const wt = s ? (wrap()?.offsetTop ?? 0) + s.offsetTop + (parseFloat(getComputedStyle(s).paddingTop) || 0) : 56
     root.style.setProperty('--nr-scroll-axis', `${sheetTop - wt}px`)
   }
   // The top roller and its shade go up with the paper. A scroll timeline moves them where there is one (scrollMode.css,
@@ -280,15 +282,30 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
 
   // Only the reader's own scrolling counts (as NrHeader's margin bar): opening at a place, a jump from contents or
   // narration following the voice scroll the page too.
-  let inputAt = -Infinity, pressed = false, replaying = false
-  const input = () => { inputAt = performance.now() }
-  const press = (event: Event) => { pressed = event.type === 'pointerdown' || event.type === 'touchstart'; input() }
+  let inputAt = -Infinity, pressed = false, replaying = false, scrolledDuringOpen = false
+  // An edition/menu tap can be followed immediately by a large programmatic scroll to the same words.
+  // End the previous gesture there too, so its momentum window cannot hide the header during that relayout.
+  const input = (event: Event) => {
+    const control = event.target instanceof Element && event.target.closest('.nr-header, .nr-panel, .nr-card, input, textarea, [contenteditable="true"]')
+    const scrollKey = !(event instanceof KeyboardEvent) || ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)
+    inputAt = control || !scrollKey ? -Infinity : performance.now()
+  }
+  const press = (event: Event) => {
+    if (event.type === 'pointerdown' || event.type === 'touchstart') {
+      input(event)
+      pressed = inputAt !== -Infinity
+    } else {
+      if (pressed) inputAt = performance.now()
+      pressed = false
+    }
+  }
   const INPUTS = ['wheel', 'touchmove', 'keydown'] as const
   const PRESSES = ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'touchcancel'] as const
   for (const name of INPUTS) window.addEventListener(name, input, { capture: true, passive: true })
   for (const name of PRESSES) window.addEventListener(name, press, { capture: true, passive: true })
 
   let raf = 0
+  let progressTimer = 0
   const onScroll = (event: Event) => {
     const s = scroller(), front = frontSheet()
     // The title page's own sheet, lying over the reader at the start of a book, is the scroll while it is there.
@@ -297,8 +314,16 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     const y = s.scrollTop, now = performance.now()
     grains(y); if (!front) away(y)
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; ends() })
-    if (replaying || opening) return
+    if (replaying) return
+    // A wheel gesture can straddle the last frame of the unroll. Remember its travel
+    // without changing the controls under the animation.
+    if (opening) { if (pressed || now - inputAt <= SCROLL_INPUT_MS) scrolledDuringOpen = true; return }
     if (!pressed && now - inputAt > SCROLL_INPUT_MS) { bar.forget(y, now); return }
+    if (!front) {
+      root.dataset.nrScrolling = '1'
+      clearTimeout(progressTimer)
+      progressTimer = window.setTimeout(() => { delete root.dataset.nrScrolling }, 1100)
+    }
     if (bar.sample(y, now)) { byPointer = false; tellHeader(bar.state); animateBar() }
   }
   document.addEventListener('scroll', onScroll, { capture: true, passive: true })
@@ -361,7 +386,6 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
   const openFrame = (t: number) => {
     const A = options.from ?? g.book
     const f = scrollOpenFrame(t, A, g, innerHeight)
-    const w = wrap()
     if (!unroll) {
       unroll = roller('is-unroll', options.colour); layer.append(unroll)
       unrollCurl = document.createElement('div'); unrollCurl.className = 'nr-scroll-curl is-top'; unrollCurl.style.background = 'linear-gradient(0deg, rgba(40,28,10,.30), rgba(40,28,10,.08) 40%, rgba(40,28,10,0))'
@@ -376,12 +400,9 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
       curl.style.transform = `scaleX(${f.sheetScaleX})`; curl.style.opacity = String(f.rollers)
       if (turning) turning.style.transform = `translateY(${f.lowerGrainY.toFixed(3)}px)`
       if (curtain && behind) { curtain.style.transform = down; behind.style.transform = `translateY(${(g.top - f.lowerY).toFixed(3)}px)` }
-      // The sheet, and the title page's own sheet lying over it at the start of a book.
-      for (const e of [w, frontSheet()]) {
-        if (!e) continue
-        if (!e.style.transformOrigin) e.style.transformOrigin = `${g.sx + g.sw / 2 - e.getBoundingClientRect().left}px 0`
-        e.style.transform = `scaleX(${f.sheetScaleX})`
-      }
+      // The curtain already conceals the sheet while the rollers expand. Leave both
+      // layers of print at native size. Starting a held scaleX track on them causes
+      // Chromium to rasterise their type at the closed roller’s width for the whole run.
       for (const e of root.querySelectorAll<HTMLElement>(SHEET_PARTS)) e.style.visibility = 'hidden'
       return
     }
@@ -397,12 +418,12 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     curl.style.clipPath = `inset(0 0 ${Math.max(0, sheetTop + 46 - axis)}px 0)`
     unrollCurl!.style.opacity = String(f.rollers)
     unrollCurl!.style.transform = `scaleX(${f.sheetScaleX})`
-    if (w) {
-      const wr = w.getBoundingClientRect()
-      w.style.transformOrigin = `${g.sx + g.sw / 2 - wr.left}px 0`
-      w.style.transform = `scaleX(${f.sheetScaleX})`
-      // the sheet is cut at the lower roller's axis (placeEnd's clip)
-      w.style.clipPath = `inset(0 -40px ${Math.max(0, innerHeight - (f.lowerY + g.d / 2))}px -40px)`
+    // Without a shelf curtain the lower roller reveals the paper by clipping it.
+    // The title has its own scrollport and its bottom edge differs from the reader’s.
+    for (const sheet of [wrap(), frontSheet()]) {
+      if (!sheet) continue
+      const bottom = sheet.getBoundingClientRect().bottom
+      sheet.style.clipPath = `inset(0 -40px ${Math.max(0, bottom - axis)}px -40px)`
     }
     for (const e of root.querySelectorAll<HTMLElement>(SHEET_PARTS)) e.style.visibility = 'hidden'
     // the top bar arrives quiet, as after a page turn; the controls stay away
@@ -421,13 +442,14 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     const api = window as unknown as { __tinctScrollOpen?: ScrollOpen }
     if (api.__tinctScrollOpen === handOver) delete api.__tinctScrollOpen
     for (const r of [top, curl]) { r.style.opacity = ''; r.style.transform = ''; r.style.clipPath = '' }
-    for (const w of [wrap(), frontSheet()]) if (w) { w.style.transform = ''; w.style.clipPath = ''; w.style.transformOrigin = '' }
+    for (const sheet of [wrap(), frontSheet()]) if (sheet) sheet.style.clipPath = ''
     for (const e of root.querySelectorAll<HTMLElement>(SHEET_PARTS)) e.style.visibility = ''
-    // The sheet's scale is gone: what measured the text while it unrolled (the margin rail's blank room, which
-    // stood over the text from a narrowed sheet's edge and took its clicks) measures again (F056, CI 18 Dec 2026).
+    // The paper is fully exposed. Let the margin rail measure its final click area.
     tellGeometry()
     paintBar(bar.value(performance.now()))
-    bar.forget(scroller()?.scrollTop ?? 0, performance.now())
+    const y = scroller()?.scrollTop ?? 0
+    if (!scrolledDuringOpen) bar.forget(y, performance.now())
+    else if (bar.sample(y, performance.now())) { byPointer = false; tellHeader(bar.state); animateBar() }
     // A panel opened (or the pointer came to the top) during the unroll: the bar takes the header's state now.
     takeHeader()
     takeTimeline(1500)
@@ -467,7 +489,7 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
       turning = document.createElement('i'); turning.style.height = `${g.d + innerHeight + 70 - g.top}px`
       grain.append(turning)
     }
-    const parts = [top, unroll, unrollCurl, curl, w, frontSheet(), curtain, behind, turning].filter((e): e is HTMLElement => !!e)
+    const parts = [top, unroll, unrollCurl, curl, curtain, behind, turning].filter((e): e is HTMLElement => !!e)
     const n = Math.round(DUR / (1000 / 60)), tracks = parts.map(() => [] as Keyframe[])
     for (let i = 0; i <= n; i++) {
       openFrame(FROM + DUR * i / n)
@@ -551,6 +573,8 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
       if (opening) openEnd()
       offRead(); offEnd()
       cancelAnimationFrame(raf); cancelAnimationFrame(barRaf)
+      clearTimeout(progressTimer)
+      delete root.dataset.nrScrolling
       document.removeEventListener('scroll', onScroll, { capture: true })
       document.removeEventListener(READER_REANCHOR_EVENT, onReanchor, { capture: true })
       window.removeEventListener('pointermove', pointerAway)
@@ -562,6 +586,7 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
       for (const e of root.querySelectorAll(SHEET_PARTS)) e.remove()
       const h = header()
       if (h) for (const p of ['--nr-sb-bar', '--nr-sb-modes', '--nr-sb-lift']) h.style.removeProperty(p)
+      root.style.removeProperty('--nr-scroll-desk')
       root.style.removeProperty('--nr-scroll-axis')
       const pp = paper(); if (pp) pp.style.paddingBottom = ''
       for (const e of root.querySelectorAll<HTMLElement>('.book-scroll-chapter, .continuous-reader-window')) { e.style.removeProperty('--nr-scroll-cut'); e.removeAttribute('data-nr-scroll-start') }

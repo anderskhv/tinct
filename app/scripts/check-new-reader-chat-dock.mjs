@@ -36,6 +36,7 @@
 import { chromium } from '@playwright/test'
 import fs from 'node:fs'
 import path from 'node:path'
+import { waitForDockedSpread } from './lib/waitForDockedSpread.mjs'
 import { markInternal } from './lib/internalTraffic.cjs'
 
 const args = process.argv.slice(2)
@@ -275,6 +276,7 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
   ok('H1: the page has marks, painted from end to end of each line, and chat opens on it', before.boxes.length > 1 && before.unpainted === 0 && before.outside === 0 && !!chat, { boxes: before.boxes.length, unpainted: before.unpainted, outside: before.outside })
   if (chat) {
     await settled(page)
+    await waitForDockedSpread(page)
     // The marks are drawn again after the docked re-fit has laid the page out (the highlight ranges follow the new
     // words): wait for the same words to be marked, up to 8 s, then judge what was last read.
     // The same words are marked: every mark docked is one of the closed page's, and every closed mark whose words are still

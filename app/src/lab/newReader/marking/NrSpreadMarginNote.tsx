@@ -5,8 +5,8 @@
  * a line of text, opens S3's "your note" card on that line, saved as the pencil saves a selection (the line's words as
  * production's highlight row; LabApp `nrMarginLineNote`).
  *
- * Where: only the outer margin, between the text block and the page's fore-edge, and only level with a line of this
- * chapter's text. The inner gutter, the running head and the folio (above and below the text block), the room and the
+ * Blank paper above, beside or below the print anchors to the nearest visible line on that leaf.
+ * The inner gutter, the running head, the folio, the room and the
  * page-turn buttons (outside the page) are never part of it. A line that already has a number (a note or a saved AI
  * card starting on it) opens that number's card, as the number does. Beside a free line the pointer becomes a hand; the
  * faint pencil that stood where its number would is gone (owner, 18 Dec 2026).
@@ -20,8 +20,8 @@ import { useEffect, useRef, useState } from 'react'
 
 export interface NrSpreadMarginLine { paragraphIndex: number; fromWord: number; endParagraphIndex: number; endWord: number; clickY?: number }
 
-interface Strip { side: 'left' | 'right'; left: number; right: number; top: number; bottom: number; text: DOMRect; column: HTMLElement }
-interface Line { top: number; bottom: number; mid: number; first: [number, number]; last: [number, number] }
+interface Strip { page: DOMRect; side: 'left' | 'right'; left: number; right: number; top: number; bottom: number; text: DOMRect; column: HTMLElement }
+interface Line { left: number; right: number; top: number; bottom: number; mid: number; first: [number, number]; last: [number, number] }
 interface Hover { side: 'left' | 'right'; x: number; y: number }
 
 /** A margin narrower than this (px) is no sensible place to aim at; the spread's is 66–74px (measurements.md). */
@@ -43,7 +43,7 @@ function strips(): Strip[] {
     const left = leaf.side === 'left' ? leaf.box.left : text.right
     const right = leaf.side === 'left' ? text.left : leaf.box.right
     if (right - left < NR_SPREAD_MARGIN_MIN) continue
-    out.push({ side: leaf.side, left, right, top: text.top, bottom: text.bottom, text, column })
+    out.push({ page: leaf.box, side: leaf.side, left, right, top: text.top, bottom: text.bottom, text, column })
   }
   return out
 }
@@ -62,9 +62,10 @@ function linesOf(strip: Strip, chapterNumber: number): Line[] {
       const centre = (rect.left + rect.right) / 2
       if (!rect.width || !rect.height || mid < strip.top || mid > strip.bottom || centre < strip.text.left - 2 || centre > strip.text.right + 2) continue
       const line = lines.find(item => Math.abs(item.mid - mid) < rect.height / 2)
-      if (!line) { lines.push({ top: rect.top, bottom: rect.bottom, mid, first: at, last: at }); continue }
+      if (!line) { lines.push({ left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, mid, first: at, last: at }); continue }
       if (before(at, line.first)) line.first = at
       if (before(line.last, at)) line.last = at
+      line.left = Math.min(line.left, rect.left); line.right = Math.max(line.right, rect.right)
       line.top = Math.min(line.top, rect.top); line.bottom = Math.max(line.bottom, rect.bottom)
     }
   }
@@ -81,6 +82,24 @@ function lineAt(lines: Line[], y: number): Line | null {
   return best && Math.abs(best.mid - y) <= pitch / 2 ? best : null
 }
 
+/** Resolve blank paper on a click only. Keep the existing cheap hover path
+ * in the outer margin, and leave the spaces within a line to text selection. */
+function blankPaper(x: number, y: number, chapter: number) {
+  const strip = strips().find(({ page, side }) =>
+    x >= page.left + (side === 'right' ? 18 : 0) && x < page.right - (side === 'left' ? 18 : 0) &&
+    y >= page.top && y < page.bottom)
+  if (!strip) return null
+  // Several printed elements ignore pointer events. Test their painted area too.
+  for (const el of document.querySelectorAll('.nr-folio, .nr-running-head, .nr-opening-vignette, .nr-frontispiece, .nr-head-name, .nr-head-chapter, .nr-primer-line, .nr-end-line, .nr-initial')) {
+    const box = el.getBoundingClientRect()
+    if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) return null
+  }
+  const lines = linesOf(strip, chapter)
+  if (!lines.length || lines.some(l => y >= l.top - 2 && y <= l.bottom + 2 && x >= l.left - 2 && x <= l.right + 2)) return null
+  const line = lines.reduce((best, l) => Math.abs(l.mid - y) < Math.abs(best.mid - y) ? l : best)
+  return { strip, line }
+}
+
 /** A number already standing beside this line on this side (a note or a saved AI card that starts on it). */
 function numberBeside(strip: Strip, line: Line): HTMLElement | null {
   return Array.from(document.querySelectorAll<HTMLElement>(`[data-testid="nr-margin-number"].is-${strip.side}`))
@@ -90,7 +109,7 @@ function numberBeside(strip: Strip, line: Line): HTMLElement | null {
 /** The page under the pointer belongs to the reading surface, not to a panel, a card, a button or the header. */
 function onPage(target: EventTarget | null): boolean {
   const el = target instanceof Element ? target : null
-  if (!el || el.closest('button, a, input, textarea, select, [role="button"], [role="dialog"], [contenteditable="true"]')) return false
+  if (!el || el.closest('[data-testid="lab-word"], .nr-folio, .nr-running-head, img, svg, canvas, button, a, input, textarea, select, [role="button"], [role="dialog"], [contenteditable="true"]')) return false
   return !!el.closest('.lab-page-wrap')
 }
 
@@ -137,7 +156,7 @@ export function NrSpreadMarginNote({ chapterNumber, enabled, onNote }: NrSpreadM
       if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > CLICK_SLOP) return
       const selection = window.getSelection?.()
       if (selection && !selection.isCollapsed && selection.toString().trim()) return
-      const at = find(event.clientX, event.clientY, true)
+      const at = blankPaper(event.clientX, event.clientY, chapterNumber)
       if (!at?.line) return
       event.preventDefault(); event.stopPropagation()
       show(null)

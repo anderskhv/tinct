@@ -175,7 +175,7 @@ async function parity() {
 
 // ── 2–4. The app ─────────────────────────────────────────────────────────────────────────────────────────────────────
 const IPHONE = devices['iPhone 15']
-async function open(browser, engine, { reduced = false, failLeather = false } = {}) {
+async function open(browser, engine, { reduced = false, failLeather = false, fromRow = false } = {}) {
   const context = await browser.newContext({
     viewport: IPHONE.viewport, screen: IPHONE.screen, deviceScaleFactor: IPHONE.deviceScaleFactor, isMobile: engine !== 'firefox', hasTouch: true, userAgent: IPHONE.userAgent,
     serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC', reducedMotion: reduced ? 'reduce' : 'no-preference',
@@ -198,7 +198,16 @@ async function open(browser, engine, { reduced = false, failLeather = false } = 
   await page.goto(`${BASE}/library?sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {})
   await page.waitForTimeout(800)
-  const card = await page.evaluate(() => { const b = document.querySelector('#hero-book canvas').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height } })
+  const source = fromRow ? page.locator('#shelves .book-row[aria-label="Featured"] canvas[data-book]').nth(4) : page.locator('#hero-book canvas').first()
+  if (fromRow) {
+    await source.evaluate(c => c.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }))
+    await page.waitForFunction(() => document.querySelector('#shelves .book-row').scrollLeft > 0 && scrollY > 0, null, { timeout: 5000 })
+  }
+  if (!failLeather) {
+    await source.and(page.locator('[data-painted]')).waitFor({ state: 'visible', timeout: 5000 })
+    check(`${engine}: the ${fromRow ? 'shelf card' : 'hero'} is bound before the tap`, await source.getAttribute('data-leather') === '1')
+  }
+  const card = await source.evaluate(c => { const b = c.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height } })
   await page.touchscreen.tap(card.x + card.w / 2, card.y + card.h / 2)
   await page.waitForURL(/\/reader/, { waitUntil: 'commit', timeout: 20000 })
   return { context, page, card, errors }
@@ -327,6 +336,18 @@ async function appRun(engine) {
     check(`${engine}: reduced motion leaves for the library with no return motion`, true)
     await context.close()
   } catch (error) { check(`${engine}: reduced motion return ran`, false, String(error).slice(0, 300)) }
+  // A correct reverse animation alone can hide a jump when the live shelf replaces its picture.
+  try {
+    const { context, page, card } = await open(browser, engine, { reduced: true, fromRow: true })
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 60000 })
+    await page.locator('[data-testid="nr-title-back"]').first().tap()
+    await page.waitForURL(/\/library/, { timeout: 20000 })
+    await page.waitForFunction(() => document.documentElement.matches('.library-ready:not(.restoring-row)'))
+    await page.waitForTimeout(800)
+    const after = await page.locator('#shelves .book-row[aria-label="Featured"] canvas[data-book]').nth(4).boundingBox()
+    check(`${engine}: the live shelf restores both axes after a row opening`, after && Math.abs(after.x - card.x) < 2 && Math.abs(after.y - card.y) < 2, JSON.stringify({ card, after }))
+    await context.close()
+  } catch (error) { check(`${engine}: shelf return ran`, false, String(error).slice(0, 300)) }
   await browser.close()
   return { shots, returnShots }
 }

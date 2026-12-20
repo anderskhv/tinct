@@ -281,7 +281,9 @@
   if (!state.hyphenation) {
     var hyph = document.createElement('style')
     hyph.setAttribute('data-state-page', 'hyphenation')
-    hyph.textContent = '[data-testid="nr-text"], [data-testid="nr-text"] * { -webkit-hyphens: manual !important; hyphens: manual !important; }'
+    // Slide copies are inert and deliberately stripped of test ids. Apply
+    // this fixture's typography to both sides of the page turn as well.
+    hyph.textContent = ':is([data-testid="nr-text"], .nr-slide-page .lab-hearing-stage), :is([data-testid="nr-text"], .nr-slide-page .lab-hearing-stage) * { -webkit-hyphens: manual !important; hyphens: manual !important; }'
     document.head.appendChild(hyph)
   }
   // The old reader's desktop dock is a composited layer (a backdrop blur, moved by a transform); Chromium rasters it

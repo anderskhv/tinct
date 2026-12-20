@@ -26,7 +26,7 @@
    "selector": "[data-testid=\"nr-header\"]",
    "box": {
     "x": 0,
-    "y": -6,
+    "y": -56,
     "width": 1440,
     "height": 56
    }
@@ -170,7 +170,7 @@
    "name": "the hidden bar leaves the thin line: the reading window rises to 14 px under the top, faded as at the foot (owner ruling 10 Dec 2026, item 6; rule 6.8) [owner ruling 14 Dec 2026] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
    "selector": ".lab-page-wrap[data-nr-surface]",
    "box": {
-    "y": 56
+    "y": 0
    }
   },
   {

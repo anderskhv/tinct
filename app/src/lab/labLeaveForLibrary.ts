@@ -26,7 +26,9 @@ export function libraryArrivalColour(url: string, win: Window, now: Date = new D
 export function leaveForLibrary(url: string, win: Window = window): void {
   const doc = win.document
   const reduce = typeof win.matchMedia === 'function' && win.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (reduce || !doc?.body) { win.location.assign(url); return }
+  // Where both pages share their painted frames, a solid veil would replace the book in the outgoing frame.
+  const shareScene = doc?.documentElement?.dataset.newReader === '1' && doc.documentElement.dataset.eink !== 'true' && 'onpagereveal' in win
+  if (reduce || shareScene || !doc?.body) { win.location.assign(url); return }
   const veil = doc.createElement('div')
   veil.setAttribute('aria-hidden', 'true')
   veil.dataset.testid = 'lab-leave-veil'

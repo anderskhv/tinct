@@ -282,6 +282,21 @@ it('hands Continue the exact saved edition and location without writing a readin
   expect(localStorage.getItem('tinct-lab-position')).toBe(before)
 })
 
+it('opens a discovery cover with the in-flight catalogue, without downloading it again for the place or edition', async () => {
+  const fetch = vi.fn().mockRejectedValue(new Error('unexpected download'))
+  vi.stubGlobal('fetch', fetch)
+  calls.auth.mockResolvedValue({ data: { session: null } })
+  calls.localPositions.mockReturnValue(emptyLabPositionState('device-a', null))
+  const api = await import('./libraryTwoReading')
+  const catalogue = Promise.resolve({ books: [{ id: 'frankenstein', title: 'Frankenstein', author: 'Mary Shelley',
+    editions: [{ key: 'original-en', language: 'en', style: 'original' }] }] })
+  expect(await api.readerDestination('frankenstein', null, { catalogue })).toBe('/reader')
+  expect(fetch.mock.calls.filter(([url]) => String(url).includes('catalogue.json'))).toHaveLength(0)
+  expect(JSON.parse(sessionStorage.getItem('tinct:lab-reader-handoff')!)).toMatchObject({
+    bookId: 'frankenstein', primaryEditionKey: 'original-en', savedPlace: { chapterNumber: 1, page: 0, paragraphIndex: 0, wordIndex: 0 },
+  })
+})
+
 it('paints only the resolved viewer’s cached shelf while fresh cloud state is pending',async()=>{
  const auth=gate<{data:{session:{user:{id:string};access_token:string}}}>(),completed=gate<{data:[];error:null}>();
  calls.auth.mockReturnValue(auth.promise);calls.memory.mockResolvedValue(null);

@@ -107,6 +107,9 @@ for (const item of CASES) {
   try {
     for (const turn of ['first', 'later']) {
       const tag = `${item.label}, ${turn} opening`
+      // A slow opening used to credit the chapter hidden behind the title
+      // as read. Stay on the title past the reading-memory dwell time.
+      if (turn === 'later' && !item.desk) await page.waitForTimeout(6000)
       await page.goto(`${origin}/library?sharedReader=1&newReader=1&opening=2`, { waitUntil: 'domcontentloaded' })
       await page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 60000 })
       // The library's warm-up is done: every file of its list for this device has been fetched (idle, on this device).
@@ -130,6 +133,8 @@ for (const item of CASES) {
       await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 60000 })
       // The reader's own part of the desktop's openings, and a moment past the end.
       await page.waitForTimeout((item.name === 'phone' ? 0 : item.name === 'book' ? BOOK_REST_MS : SCROLL_MS) + 800)
+      if (!item.desk) check(`${tag}: the unread book still opens at its title`,
+        await page.locator('.lab[data-nr-front="open"] [data-testid="nr-title-page"]').first().isVisible())
       const seen = await page.evaluate(() => ({
         trace: { ...(window.__tinctOpeningLast || {}), control: undefined, boxes: undefined },
         requests: performance.getEntriesByType('resource').map(entry => ({ url: entry.name.replace(location.origin, ''), start: entry.startTime, end: entry.responseEnd, bytes: entry.transferSize })),

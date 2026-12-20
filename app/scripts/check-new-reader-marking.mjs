@@ -132,7 +132,7 @@ for (const layout of LAYOUTS) {
     await pause(page, 500)
     await page.locator('[data-testid="nr-mark"]').first().click()
     const opened = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
-    await page.click('[data-testid="nr-card-input"]'); await page.keyboard.press('Control+A'); await page.keyboard.press('Backspace')
+    await page.click('[data-testid="nr-card-input"]'); await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.press('Backspace')
     await page.waitForTimeout(300)
     await page.click('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-close"]')
     marks = await until('spread: the emptied note to be saved without its text', () => stored(page), marks => marks.length === before && marks.every(mark => !mark.note?.trim()))
@@ -269,12 +269,20 @@ for (const layout of LAYOUTS) {
   await pause(page, 250)
   await tryAt('the inner gutter (right page)', geo.pages.right.left + 12, geo.y)
   await tryAt('the inner gutter (left page)', geo.pages.left.right - 12, geo.y)
-  // The spread has no running head since 16 Dec 2026 (owner: "cut these top headers, except for compare mode"); the head
-  // margin where it stood still starts no note.
+  const blankNote = async (label, px, py) => {
+    await page.mouse.click(px, py)
+    const field = page.locator('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-input"]')
+    await field.waitFor({ state: 'visible', timeout: 5000 })
+    ok(`spread: ${label} opens a focused note`, await field.evaluate(el => document.activeElement === el))
+    await page.keyboard.press('Escape')
+    await field.waitFor({ state: 'hidden' })
+    await pause(page, 300)
+    ok(`spread: closing the empty ${label} note leaves no mark`, (await stored(page)).length === 0)
+  }
   if (geo.head) await tryAt('the running head', (geo.head.left + geo.head.right) / 2, (geo.head.top + geo.head.bottom) / 2)
-  else await tryAt('the head margin above the text block', (geo.text.left + geo.text.right) / 2, (geo.pages.right.top + geo.text.top) / 2)
+  else await blankNote('the head margin above the text block', (geo.text.left + geo.text.right) / 2, (geo.pages.right.top + geo.text.top) / 2)
   if (geo.folio) await tryAt('the folio', (geo.folio.left + geo.folio.right) / 2, (geo.folio.top + geo.folio.bottom) / 2)
-  await tryAt('the outer margin below the text block (folio band)', x, geo.text.bottom + 14)
+  await blankNote('the outer margin below the text block (folio band)', x, geo.text.bottom + 14)
   await tryAt('the room beside the page', geo.pages.right.right + 6, geo.y)
   ok('spread margin: the gutter, running head, folio and room start no note', misses.length === 0, misses)
 

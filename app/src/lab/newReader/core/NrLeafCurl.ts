@@ -129,6 +129,29 @@ function strip(leaf: HTMLElement, side: Side, s: Strip, opacity: 0 | '' = ''): B
 
 export interface CurlParts { folding: HTMLElement; held: HTMLElement; unfolding: HTMLElement; forward: boolean }
 
+/** Keep the same photographed spine above the moving strips. Masking the whole
+ * animated spread required an extra full-window composite on every frame. */
+function stillFold(layer: HTMLElement): HTMLCanvasElement | null {
+  const wrap = layer.parentElement
+  if (!wrap?.querySelector('.nr-book[data-nr-plate="ready"]')) return null
+  const plate = wrap.closest('.lab')?.querySelector<HTMLCanvasElement>('canvas.nr-book-plate')
+  if (!plate?.width) return null
+  const box = wrap.getBoundingClientRect()
+  const src = plate.getBoundingClientRect()
+  if (!src.width || !src.height || !box.width || !box.height) return null
+  const sx = plate.width / src.width, sy = plate.height / src.height
+  const fold = document.createElement('canvas')
+  const width = 48 * box.width / wrap.offsetWidth
+  fold.width = Math.round(width * sx)
+  fold.height = Math.round(box.height * sy)
+  const ctx = fold.getContext('2d')
+  if (!ctx) return null
+  ctx.drawImage(plate, Math.round((box.left + (box.width - width) / 2 - src.left) * sx),
+    Math.round((box.top - src.top) * sy), fold.width, fold.height, 0, 0, fold.width, fold.height)
+  fold.className = 'nr-still-fold'
+  return fold
+}
+
 /** Builds the leaf in the layer and starts it. Returns every animation; the last one ends the turn. */
 export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
   const { folding, held, unfolding, forward } = parts
@@ -136,6 +159,7 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
   const startSide: Side = forward ? 'right' : 'left'
   const endSide: Side = forward ? 'left' : 'right'
   const width = parseFloat(folding.style.width)
+  const fold = stillFold(layer)
   // The layer has the wrap's size: nothing put in it lays out anything outside it. No perspective: the leaf keeps the
   // page's height throughout (16 Dec 2026, see the head of this file).
   layer.style.contain = 'size layout style'
@@ -164,6 +188,7 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
   // the first letters of a line.
   const textLast = (built: Built[]) => [...built.filter((_, i) => !cut[i].text), ...built.filter((_, i) => cut[i].text)].map(b => b.element)
   layer.append(held, landing.clip, leaving.clip, ...textLast(backs), ...textLast(fronts))
+  if (fold) layer.append(fold)
 
   const n = cut.length
   const keys = () => cut.map(() => [] as Keyframe[])

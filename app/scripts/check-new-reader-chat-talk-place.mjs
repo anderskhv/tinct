@@ -30,6 +30,7 @@
  *   node scripts/check-new-reader-chat-talk-place.mjs [--base http://127.0.0.1:3210/reader]
  */
 import { chromium } from '@playwright/test'
+import { waitForDockedSpread } from './lib/waitForDockedSpread.mjs'
 import { markInternal } from './lib/internalTraffic.cjs'
 
 const args = process.argv.slice(2)
@@ -173,6 +174,7 @@ for (const layout of LAYOUTS) {
   await page.keyboard.press('c')
   await shown(page, 'nr-chat')
   await docked(page, before)
+  await waitForDockedSpread(page)
   const dockedWords = await pageWords(page)
   // The docked spread is the one that holds the reader's place: the words the closed left page opened with are on it.
   const opening = words.split(' ').slice(0, 8).join(' ')

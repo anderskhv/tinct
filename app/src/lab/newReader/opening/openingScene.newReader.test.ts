@@ -54,10 +54,10 @@ describe('the book opening\'s timing (owner ruling 9 Dec 2026, item 11 option A,
 describe('one geometry for the closed book, the still frame and the landing', () => {
   it('is the reader\'s largest book, centred with no bar (core/styles.css)', () => {
     const core = css('core/styles.css')
-    expect(core).toContain('--nr-book-h: calc(100vh - 130px);')
+    expect(core).toContain('--nr-book-h: calc(100dvh - 130px);')
     expect(core).toContain('--nr-book-w: min(1712px, calc(100vw - 128px));')
     expect(core).toContain('--nr-book-x: calc((100vw - var(--nr-book-w)) / 2);')
-    expect(core).toMatch(/\[data-nr-front="tail"\][^{]*,[\s\S]*?\{ --nr-book-y: round\(down, calc\(\(100vh - var\(--nr-book-h\)\) \/ 2\), 1px\); \}/)
+    expect(core).toMatch(/\[data-nr-front="tail"\][^{]*,[\s\S]*?\{ --nr-book-y: round\(down, calc\(\(100dvh - var\(--nr-book-h\)\) \/ 2\), 1px\); \}/)
     for (const [W, H] of [[1440, 900], [1280, 720], [1000, 640], [1920, 1080], [2560, 1440]]) {
       const geo = spreadOpening(W, H, 'light')
       const w = Math.min(1712, W - 128), h = H - 130

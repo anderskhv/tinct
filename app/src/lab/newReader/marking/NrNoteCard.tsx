@@ -1,3 +1,4 @@
+import { scrollOrigin, scrollCardTop } from '../core/nrScrollOrigin'
 /**
  * Your note's card on the spread (DESIGN-RULES.md 5.6, 11.6; INTERACTION.md R-106, R-107, R-111, R-113; NEW-BEHAVIOUR
  * N-28; frames F077, F078, F083, F084). It opens out of its number, under the passage's last line, or above its first
@@ -126,9 +127,9 @@ export function NrNoteCard(props: NrNoteCardProps) {
           let viewTop = props.clickY !== undefined ? props.clickY - HEAD_AT : first.top - 15
           if (props.clickY !== undefined && !opened.current) {
             viewTop = Math.max(box.top + 8, Math.min(viewTop, box.bottom - card.offsetHeight - 8))
-            opened.current = viewTop + scrollHost.scrollTop - box.top
+            opened.current = viewTop + scrollHost.scrollTop - scrollOrigin(scrollHost)
           }
-          const contentTop = props.clickY !== undefined && opened.current ? opened.current : viewTop - box.top + scrollHost.scrollTop
+          const contentTop = props.clickY !== undefined && opened.current ? opened.current : viewTop - scrollOrigin(scrollHost) + scrollHost.scrollTop
           setPlace({
             left: viewLeft - box.left + scrollHost.scrollLeft,
             top: contentTop,
@@ -198,7 +199,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
       role="dialog" aria-label={t('nr.note.label' as ReaderCopyKey)}
       style={{
         left: place?.left ?? 0,
-        top: place?.top ?? -9999,
+        top: place?.scroll ? scrollCardTop(place.top) : place?.top ?? -9999,
         ...(place?.width ? { width: place.width } : {}),
         ...(place?.scroll ? { position: 'absolute' as const } : {}),
         visibility: place ? undefined : 'hidden',

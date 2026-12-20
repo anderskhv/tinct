@@ -7,7 +7,7 @@
  * on the other side of its leaf: for the left-hand page the right-hand page of the spread before, for the right-hand
  * page the left-hand page of the spread after. The print is drawn once when the spread has settled, mirrored, at one
  * canvas pixel per CSS pixel and a little soft, in the theme's ink, and shown at 4.5 %. Nothing is live: a turn clears
- * the canvases (the turning leaf's copies of a page never have a print), and they are drawn again in idle time after it.
+ * the canvases (the turning leaf's copies of a page never have a print), and they are drawn again as soon as the new spread is in place.
  *
  * Where the print comes from:
  *   - a text page: the reverse page's own words (the paginator's page: its paragraphs' word ranges), set again in the
@@ -184,16 +184,7 @@ export function drawTitlePrint(canvas: HTMLCanvasElement, size: { w: number; h: 
   return true
 }
 
-/** How long after a spread comes to stand its prints are drawn: past the page turn (620 ms) or a flyleaf's (720 ms). */
-const SETTLE_MS = 760
-
-/**
- * Keeps a spread's prints for NrSpreadBook, from the plate's first draw until `off`: makes each page's canvas (`.nr-ghost`,
- * under the page's furniture; a turning leaf's copy of a page clones it empty), draws both in idle time, and draws them
- * again after `spread()` (the pages changed: cleared at once, drawn after SETTLE_MS), when the plate takes over from the
- * CSS book, and when the theme, the layout or the title page's state changes. Never while a leaf turns.
- * `eligible`: NrSpreadBook's own rule for the desktop plate (the reader root, settled, not e-ink; whether Dark).
- */
+/** Refresh when a new page is exposed. Never put the previous spread's print on a turning copy. */
 export function attachShowThrough(book: HTMLElement, through: () => NrThrough | null,
   eligible: () => { eligible: boolean; root: HTMLElement | null; dark: boolean }): { spread: () => void; off: () => void } {
   const page = (side: 'left' | 'right') => book.querySelector<HTMLElement>(`:scope > .nr-page.is-${side}`)
@@ -205,17 +196,16 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
       canvas = document.createElement('canvas')
       canvas.className = 'nr-ghost'
       // Its whole look is set here (no stylesheet rule): under the furniture, the page's size, unseen until drawn.
-      canvas.style.cssText = `position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity ${window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 240}ms ease-out`
+      canvas.style.cssText = `position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0`
       canvas.setAttribute('aria-hidden', 'true')
       host.querySelector(':scope > .nr-page-shade')?.after(canvas)
       if (!canvas.parentElement) host.prepend(canvas)
     }
     return canvas
   }
-  let idle: number | null = null, timer: number | null = null, off = false
+  let off = false
   const clear = () => { for (const side of ['left', 'right'] as const) clearPrint(page(side)?.querySelector<HTMLCanvasElement>(':scope > .nr-ghost') ?? null) }
   const draw = () => {
-    idle = null
     const check = eligible(), root = check.root
     if (off || !check.eligible || !root || check.dark || book.dataset.nrPlate !== 'ready') return
     const front = book.closest<HTMLElement>('.nr-front.is-spread')
@@ -265,30 +255,25 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
       drawTextPrint(canvas, size, box, pageWords(t.pages[at], t.paragraphs), type, at === 0 ? box.h * 0.34 : 0)
     }
   }
-  const arm = (after: number) => {
-    if (timer !== null) window.clearTimeout(timer)
-    timer = window.setTimeout(() => {
-      timer = null
-      if (off || idle !== null) return
-      idle = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(draw, { timeout: 600 }) : window.setTimeout(draw, 60)
-    }, after)
-  }
-  arm(0)
-  const Observer = typeof MutationObserver !== 'undefined' ? MutationObserver : null
-  // The plate takes over from the CSS book after its first draw: the print waits for it.
-  const plate = Observer ? new Observer(() => { if (book.dataset.nrPlate === 'ready' && !book.querySelector('.nr-ghost[data-print]')) arm(0) }) : null
-  plate?.observe(book, { attributes: true, attributeFilter: ['data-nr-plate'] })
+  // Mutation observers run after the commit and before paint. A slow or paused curl can
+  // finish at any time, so refresh at the actual handoff rather than on a fixed timer.
+  const refresh = () => { clear(); draw() }
+  const layer = book.closest('.lab-page-wrap')?.querySelector('.nr-leaf-layer')
+  const turn = new MutationObserver(() => { if (!layer?.firstElementChild) refresh() })
+  if (layer) turn.observe(layer, { childList: true })
+  const plate = new MutationObserver(() => { if (book.dataset.nrPlate === 'ready') refresh() })
+  plate.observe(book, { attributes: true, attributeFilter: ['data-nr-plate'] })
   const root = eligible().root
-  const state = Observer ? new Observer(() => { clear(); arm(SETTLE_MS) }) : null
-  if (root) state?.observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-eink', 'data-nr-layout', 'data-nr-landing', 'data-nr-front', 'data-nr-fly', 'data-nr-settled'] })
+  const state = new MutationObserver(refresh)
+  if (root) state.observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-eink', 'data-nr-layout', 'data-nr-landing', 'data-nr-front', 'data-nr-fly', 'data-nr-settled'] })
+  draw()
   return {
-    spread: () => { clear(); arm(SETTLE_MS) },
+    spread: refresh,
     off: () => {
       off = true
-      if (timer !== null) window.clearTimeout(timer)
-      if (idle !== null) { if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle); else window.clearTimeout(idle) }
-      plate?.disconnect()
-      state?.disconnect()
+      turn.disconnect()
+      plate.disconnect()
+      state.disconnect()
       clear()
     },
   }

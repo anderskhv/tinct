@@ -32,6 +32,7 @@
 import { chromium } from '@playwright/test'
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { atRest, frames as drawn, until } from './lib/waits.mjs'
 
@@ -661,6 +662,15 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
       const name = `${hand.layout}-${theme.name}`
       const files = {}
       for (const [side, base] of [['before', ownReference(name) ? AFTER : BEFORE], ['after', AFTER]]) {
+        // F025, 19 Dec: the approved running head and paper cover the full
+        // viewport. Keep a fixed CI capture and compare every pixel, including
+        // the text, instead of regenerating the reference from the candidate.
+        if (side === 'before' && ['phone-book', 'phone-white', 'phone-dark', 'phone-eink'].includes(name)) {
+          const ref = new URL(`../../docs/design/reader-redesign/build/compare/leather/${name}.png`, import.meta.url)
+          files.before = path.join(shots, `${name}-before.png`)
+          fs.copyFileSync(fileURLToPath(ref), files.before)
+          continue
+        }
         // The tablet held flat shows the spread: its running heads go as the desktop's do (16 Dec 2026).
         const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' && !ownReference(name) ? `${noHeads}\n${noRule}\n${noAiLine}\n${await themeOf(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: flatPhone })}` : flatPhone, motion: STILL })
         // The tablet held flat lands with its bar quiet, as the desktop spread (leather step 3): both shot lit.

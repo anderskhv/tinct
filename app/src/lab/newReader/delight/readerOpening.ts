@@ -6,6 +6,7 @@
  * LabApp imports this module dynamically, only when a book opens in Book mode on the desktop's leather book: nothing
  * here is in the reader's first load (S1 V2).
  */
+import { rememberTitlePage, drawTitlePrint } from '../realism/showThrough'
 import { coverArtSrc } from '../../../../public/lab/book-cover.js'
 import { leatherCoverForBook } from '../realism/covers'
 import grainUrl from '../realism/leather-grain.webp'
@@ -54,9 +55,33 @@ async function scene(o: ReaderOpeningOptions): Promise<BookOpening | null> {
   const [art, grain] = await Promise.all([image(coverArtSrc(o.bookId, { twoX: true })), image(grainUrl), document.fonts?.load?.('500 20px "EB Garamond"')])
   const host = root.querySelector<HTMLElement>('.nr-book-plate-host')
   const front = root.querySelector<HTMLElement>('.nr-front.is-landing')
+  // A cloned canvas loses its bitmap. Share one decoded image across the strips of the turning flyleaf.
+  let titleBack: HTMLImageElement | null = null
+  const page = wrap.querySelector<HTMLElement>('.nr-book > .nr-page.is-right')
+  const dark = root.dataset.theme === 'dark' || document.documentElement.dataset.theme === 'dark'
+  if (!ret && title && page && !dark) {
+    // While the board is still flying in, the landing has inherited visibility:hidden. Measure the
+    // laid-out title synchronously, restoring it before paint. Its own hidden children stay hidden.
+    const visibility = title.style.visibility
+    try {
+      title.style.visibility = 'visible'
+      rememberTitlePage(o.bookId, page, title)
+    } finally { title.style.visibility = visibility }
+    const print = document.createElement('canvas')
+    if (drawTitlePrint(print, { w: page.offsetWidth, h: page.offsetHeight }, o.bookId, getComputedStyle(root).getPropertyValue('--nr-ink').trim() || '#14110d')) {
+      const reverse = new Image()
+      reverse.alt = ''
+      reverse.className = 'nr-fly-print'
+      reverse.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
+      reverse.style.opacity = print.style.opacity
+      reverse.src = print.toDataURL()
+      titleBack = await reverse.decode().then(() => reverse, () => null)
+    }
+  }
   return await mountBookOpening({
+    titleBack,
     G,
-    plate: { canvas: plate, ox: G.L - pr.left, oy: G.T - pr.top, dpr: plate.width / pr.width },
+    plate: { canvas: plate, dark, ox: G.L - pr.left, oy: G.T - pr.top, dpr: plate.width / pr.width },
     cover: { art, colours: { top: leather.top, bottom: leather.bottom }, grain },
     // The title page as it lies on the right-hand page, in the landing's own classes so its styles apply.
     titlePage: () => {

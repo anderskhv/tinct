@@ -1,3 +1,4 @@
+import './settings.css'
 /**
  * Audio settings (NEW-BEHAVIOUR.md N-22; DESIGN-RULES.md 9.2–9.5, 13.2; tokens/measurements.md "Book, Main version,
  * Audio and AI settings"; frames F168–F170, F250, F251).
@@ -38,13 +39,6 @@ export interface NrAudioSettingsProps {
   onBack: (() => void) | null
   onClose: () => void
 }
-
-export const NR_AUDIO_VOICES: NrAudioSettingsProps['voices'] = [
-  { key: 'm', label: 'Helios', persona: 'male' },
-  { key: 'f', label: 'Ara', persona: 'female' },
-  { key: 'orion', label: 'Orion', persona: 'male' },
-  { key: 'eve', label: 'Eve', persona: 'female' },
-]
 
 export function NrAudioSettings(props: NrAudioSettingsProps) {
   const t = useReaderText()

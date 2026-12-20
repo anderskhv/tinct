@@ -217,45 +217,52 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
     setHighQualitySmoothing(ctx)
     const grow = img === board ? deep : 0
     const sy = [0, t, GH - b, GH]
-    const dy = [top, top + S(t), bottom - S(b), bottom]
-    // The deeper board: its two edges (the side margins and the corners) run on down, so their middle run is that much
-    // longer; between them the board's own foot moves down whole and the plate's leather is let in under the pages.
-    const edgeDy = [top, top + S(t), bottom - S(b) + grow, bottom + grow]
-    const footSy = [0, t, GH - b, GH - FOOT_ROWS, GH]
-    const footDy = [top, top + S(t), bottom - S(b), footTop, bottom]
+    // Lower the entire photographed board together. Dropping only the central strip left a step
+    // where it met the mitred corners, most visible at the left of the audio controls.
+    const dy = [top, top + S(t), bottom - S(b) + grow, bottom + grow]
     columns.forEach(([sx0, sx1, dx0, dx1], i) => {
       if (sx1 <= sx0 || dx1 <= dx0) return
-      const edge = i === 0 || i === columns.length - 1
-      const ys = grow ? (edge ? sy : footSy) : sy
-      const yd = grow ? (edge ? edgeDy : footDy) : dy
-      for (let j = 0; j < ys.length - 1; j++) {
-        if (yd[j + 1] <= yd[j]) continue
-        const down = grow && !edge && j === ys.length - 2 ? grow : 0
-        ctx.drawImage(img, sx0, ys[j], sx1 - sx0, ys[j + 1] - ys[j], dx0, yd[j] + down, dx1 - dx0, yd[j + 1] - yd[j])
+      for (let j = 0; j < sy.length - 1; j++) {
+        if (dy[j + 1] <= dy[j]) continue
+        // The stack columns omit read/unread leaves. At the foot that same crop would cut
+        // a notch out of the corner, so keep the full width of the leather there.
+        const lower = grow && j === sy.length - 2
+        const start = lower && i === 1 ? columns[0][1] : sx0
+        const end = lower && i === columns.length - 2 ? columns[i + 1][0] : sx1
+        ctx.drawImage(img, start, sy[j], end - start, sy[j + 1] - sy[j], dx0, dy[j], dx1 - dx0, dy[j + 1] - dy[j])
       }
     })
     if (!grow || !footImg) return
-    // The let-in leather, at the photograph's own scale, between the two side margins; then how the light falls on it:
-    // the pages' foot shadow at its head (as on the plate's own foot) and the turn of the board's edge at its tail.
-    // Nothing else is drawn on it (reference F214: the controls lie on the bare board).
-    const x0 = columns[0][3]
-    const x1 = columns[columns.length - 1][2]
-    const tw = Math.max(1, S(footImg.naturalWidth))
-    const th = Math.max(grow, S(footImg.naturalHeight))
+    // Carry the leather grain into the side returns and fade it into the original rounded lip.
+    // The overlap is inside the board: neither its silhouette nor the desk shadow gains a seam.
+    const blend = Math.max(1, S(20)), x0 = columns[0][3] - blend
+    const width = columns[columns.length - 1][2] + blend - x0
+    const h = grow + S(14), y = footTop - S(14)
+    const strip = document.createElement('canvas')
+    strip.width = width; strip.height = h
+    const x = strip.getContext('2d')!
+    setHighQualitySmoothing(x)
+    const tw = Math.max(1, S(footImg.naturalWidth)), th = Math.max(h, S(footImg.naturalHeight))
+    for (let i = 0; i < width; i += tw) x.drawImage(footImg, i, 0, tw, th)
+    const shade = x.createLinearGradient(0, 0, 0, h)
+    shade.addColorStop(.14, 'rgba(0,0,0,.53)')
+    shade.addColorStop(.34, 'rgba(0,0,0,.09)')
+    shade.addColorStop(.7, 'rgba(0,0,0,.06)')
+    shade.addColorStop(1, 'rgba(0,0,0,.45)')
+    x.fillStyle = shade; x.fillRect(0, 0, width, h)
+    x.globalCompositeOperation = 'destination-in'
+    const ends = x.createLinearGradient(0, 0, width, 0)
+    const fade = Math.min(.5, blend / width)
+    ends.addColorStop(0, 'transparent'); ends.addColorStop(fade, '#000')
+    ends.addColorStop(1 - fade, '#000'); ends.addColorStop(1, 'transparent')
+    x.fillStyle = ends; x.fillRect(0, 0, width, h)
+    const lip = x.createLinearGradient(0, 0, 0, h)
+    lip.addColorStop(0, 'transparent'); lip.addColorStop(.14, '#000')
+    lip.addColorStop(.78, '#000'); lip.addColorStop(1, 'transparent')
+    x.fillStyle = lip; x.fillRect(0, 0, width, h)
     ctx.save()
-    ctx.beginPath()
-    ctx.rect(x0, footTop, x1 - x0, grow)
-    ctx.clip()
-    for (let x = x0; x < x1; x += tw) ctx.drawImage(footImg, x, footTop, tw, th)
-    const shade = (y0: number, y1: number, stops: [number, number][]) => {
-      const g = ctx.createLinearGradient(0, y0, 0, y1)
-      for (const [at, a] of stops) g.addColorStop(at, `rgba(0,0,0,${a})`)
-      ctx.fillStyle = g
-      ctx.fillRect(x0, Math.min(y0, y1), x1 - x0, Math.abs(y1 - y0))
-    }
-    const u = Math.max(1, Math.round(dpr))
-    shade(footTop, footTop + 5 * u, [[0, 0.5], [0.4, 0.18], [1, 0]])
-    shade(footTop + grow - 4 * u, footTop + grow, [[0, 0], [1, 0.38]])
+    ctx.globalCompositeOperation = 'source-atop'
+    ctx.drawImage(strip, x0, y)
     ctx.restore()
   }
 
@@ -285,7 +292,8 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
       x.fillStyle = fill(x)
       x.fillRect(0, 0, W, H)
       x.globalCompositeOperation = blend
-      paint(x, img)
+      if (img === board && deep) x.drawImage(shape, 0, 0)
+      else paint(x, img)
       over?.(x)
       x.globalCompositeOperation = 'destination-in'
       setHighQualitySmoothing(x)
@@ -365,7 +373,9 @@ const tiles = new Map<string, HTMLImageElement | Promise<unknown> | null>()
 function stockOf(root: HTMLElement, dark: boolean): { url: string; lift: string } | null {
   if (dark) return null
   const style = getComputedStyle(root)
-  const url = style.getPropertyValue('--nr-paper-grain').match(/url\((['"]?)(.+?)\1\)/)?.[2]
+  // WebKit serialises a custom-property URL as url(\/assets\/paper-grain\.webp). Passed straight
+  // to Image.src, the leading backslash and slash treat “assets” as a host instead of a local path.
+  const url = style.getPropertyValue('--nr-paper-grain').match(/url\((['"]?)(.+?)\1\)/)?.[2]?.replace(/\\([/.])/g, '$1')
   const lift = style.getPropertyValue('--nr-paper-lift').trim()
   return url && lift ? { url, lift } : null
 }

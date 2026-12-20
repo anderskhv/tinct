@@ -83,6 +83,13 @@ export function nrHeaderEditionName(edition: NrEditionLike | null | undefined, t
   return name.charAt(0).toLocaleUpperCase() + name.slice(1)
 }
 
+/** Translate structural labels only. The edition supplies the actual chapter name. */
+export function localizedUnit(title: string, language: string): string {
+  if (language !== 'da') return title
+  return title.replace(/(^| · )(Chapter|Book|Part|Letter|Act|Scene)(?=\s+(?:\d+|[IVXLCDM]+)\b)/gi,
+    (_, prefix, word: string) => prefix + ({ chapter: 'Kapitel', book: 'Bog', part: 'Del', letter: 'Brev', act: 'Akt', scene: 'Scene' } as Record<string, string>)[word.toLowerCase()])
+}
+
 /** "Chapter 1 — Loomings" → { unit: "Chapter 1", name: "Loomings" }; a title with no " — " is all unit. */
 export function chapterParts(title: string): { unit: string; name: string | null; number: string | null } {
   const at = title.search(/\s+[—–]\s+/)

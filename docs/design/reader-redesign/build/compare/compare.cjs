@@ -1041,6 +1041,14 @@ async function runFrame(ctx, frame) {
         const headerProblem = await settleHeader(page, fstate, vp, 6000)
         if (headerProblem) result.reasons.push(headerProblem)
       }
+      // A real wheel movement also wakes the progress readout. A still frame
+      // must reach rest, even when the header settles before the readout.
+      if (act && fstate.scroll && !fstate.motion && !args.boot) {
+        await page.waitForFunction(() => {
+          const progress = document.querySelector('[data-testid="nr-scroll-progress"]')
+          return !progress || (!progress.closest('[data-nr-scrolling]') && getComputedStyle(progress).opacity === '0')
+        }, undefined, { timeout: 4000 })
+      }
       const mustBeOpen = act ? openSelector(fstate.open) : null
       if (mustBeOpen && !(await page.locator(mustBeOpen).first().isVisible().catch(() => false))) result.reasons.push(`the fixture says ${JSON.stringify(fstate.open)} is open; ${mustBeOpen} is not visible`)
       if (args.boot) {

@@ -551,6 +551,10 @@ for (const book of ['bible', BOOK]) {
     await page.waitForURL(/\/library/, { waitUntil: 'commit', timeout: 20000 })
     await page.waitForFunction(() => document.documentElement.classList.contains('library-ready'), null, { timeout: 30000 }).catch(() => {})
     await page.waitForTimeout(1200)
+    if (book === BOOK && seen.flyleaf === 'flyleaf' && placeBefore === null) {
+      const action = await page.locator('#read-featured').innerText()
+      check('a glance at the title page keeps Read on the featured book', action.trim() === 'Read', action)
+    }
     await tapBook(page, book)
     await page.waitForFunction(textOnScreen, null, { timeout: 30000, polling: 25 })
     await page.waitForTimeout(2500)

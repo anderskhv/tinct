@@ -62,6 +62,29 @@ describe('careful-hand strokes', () => {
     expect(drawn.some(({ start, end }) => Math.abs(lean(start) - lean(end)) > 1)).toBe(true)
   })
 
+  it('reserves the pressure curve and translucent fibre track for saved new-reader strokes', () => {
+    const ink = { rgb: '206,156,58', a: 0.4 }
+    const draw = (id: string, mode: boolean | 'saved') => strip(careStroke(270, 24, ink, careSeed(id, 0), true, true, mode))
+    const selection = draw('one', true), saved = draw('one', 'saved')
+    // A felt tip leans distinctly at both ends, kept within the word and capped on short fragments.
+    for (const end of Object.values(ends(saved))) {
+      expect(Math.abs(lean(end))).toBeGreaterThan(3)
+      expect(end.every(x => x >= 0 && x <= 270)).toBe(true)
+    }
+    const short = careStroke(20, 24, ink, careSeed('one', 0), true, true, 'saved')
+    for (const end of Object.values(ends(short))) expect(Math.abs(lean(end))).toBeLessThanOrEqual(3 + 1e-9)
+    expect(saved).toContain('gradientTransform="matrix(')
+    expect(selection).not.toContain('gradientTransform')
+    const outline = (svg: string) => /<path d="([^"]+)"/.exec(svg)![1]
+    expect(outline(saved)).not.toBe(outline(selection))
+    expect(saved).toBe(draw('one', 'saved'))
+    const wash = (svg: string) => [...svg.split('</linearGradient>')[0].matchAll(/stop-opacity="([^"]+)"/g)].map(m => Number(m[1]))
+    expect(wash(draw('one', false))).toEqual(wash(selection))
+    expect(Math.min(...wash(saved))).toBeLessThan(ink.a)
+    expect(Math.max(...wash(saved))).toBe(Math.max(...wash(selection)))
+    expect(wash(draw('two', 'saved'))).not.toEqual(wash(saved))
+  })
+
   it('uses the ink it is given, with unique ids per stroke', () => {
     const one = careStroke(100, 22, CARE_INKS_NIGHT.sage, 7, true, false), two = careStroke(100, 22, CARE_INKS_NIGHT.sage, 7, true, false)
     expect(one).toContain('stop-color="rgb(90,235,70)"')

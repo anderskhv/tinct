@@ -2,6 +2,7 @@
 // The library's Continue (the reading table and My shelf's Currently reading) lists a book only after three page
 // turns in it (Anders, 10 Dec 2026; preReader/continueGate.ts). Real places and the real reading list here.
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
+import { platoDialogueFixture, sessionFor } from './readingMemory/fixtures.test-helpers'
 import { emptyLabPositionState, type LabBookPlace } from './lab/labPosition'
 
 const calls = vi.hoisted(() => ({
@@ -68,6 +69,21 @@ it('a book opened and closed is not on Continue; three turns put it there; a boo
   // The library writes no place: the opened book keeps its place for when it is read.
   expect(calls.writePosition).not.toHaveBeenCalled()
   expect(positions.books['moby-dick'].paragraphIndex).toBe(3)
+})
+
+it('the featured action stays Read after a title-page glance, but resumes real progress before the third turn', async () => {
+  account({ 'moby-dick': pin('moby-dick', SINCE + 60_000) }, { books: {} })
+  const glance = sessionFor({ ...platoDialogueFixture(), bookId: 'frankenstein', editionKey: 'original-en' },
+    { state: 'started', startedAt: SINCE + 50_000, page: 1 })
+  calls.readMemory.mockReturnValue({ version: 1, sessions: { [glance.id]: glance }, updatedAt: glance.lastActiveAt })
+  const { loadReadingTable } = await import('./libraryTwoReading')
+  const books = ['moby-dick', 'frankenstein'].map(entry)
+  const table = await loadReadingTable({ catalogue: Promise.resolve({ books }) })
+  expect(table.reading).toEqual([])
+  const { hasReadingPlace } = (window as unknown as { __tinctLibraryTwoReading: { hasReadingPlace: (id: string) => boolean } }).__tinctLibraryTwoReading
+  expect(hasReadingPlace('frankenstein')).toBe(false)
+  expect(hasReadingPlace('moby-dick')).toBe(true)
+  expect(calls.writePosition).not.toHaveBeenCalled()
 })
 
 it('a book read on another device (the account’s row) is on this device’s Continue, and this device’s books go up', async () => {

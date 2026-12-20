@@ -67,11 +67,8 @@ try {
     const root = document.documentElement
     // The new reader's switch (newReader/newReaderFlag.ts), marked before the first paint. It needs the shared reader.
     const query = new URLSearchParams(location.search)
-    if (newReaderOnFor(query.get(SHARED_READER_PARAM), null, SHARED_READER_DEFAULT) && newReaderOnFor(query.get(NEW_READER_PARAM), local(NEW_READER_KEY))) {
-      root.setAttribute('data-new-reader', '1')
-    }
-    // Read once: nothing in this script changes it after the line above (the opening script only reads it).
-    const newReader = root.getAttribute('data-new-reader') === '1'
+    const newReader = newReaderOnFor(query.get(SHARED_READER_PARAM), null, SHARED_READER_DEFAULT) && newReaderOnFor(query.get(NEW_READER_PARAM), local(NEW_READER_KEY))
+    if (newReader) root.setAttribute('data-new-reader', '1')
     const eink = readerBootEink(location.search, local('tinct:display-profile'), navigator.userAgent)
     const theme = readerBootTheme(
       prefs,
@@ -117,6 +114,8 @@ try {
     if (opening) {
       document.write(`<script src="${__READER_OPENING_SRC__}"></script>`)
     }
+    // Opt in before the first paint. Continue and the return to the library share the painted scene (boot-wait.js).
+    else if (newReader && !eink) document.write('<style>@view-transition{navigation:auto}</style>')
     const entries: Array<[string, string | null]> = []
     try {
       for (let i = 0; i < localStorage.length; i += 1) {
@@ -161,7 +160,7 @@ try {
     if (readerBootUsesDefaultFace(prefs)) preload(READER_BOOT_DEFAULT_FACE_URL, 'font')
     // The signed-in reader's cloud position, started before the bundle runs.
     // A reader's own book (?userBook=) never reads the account's position.
-    if (navigator.onLine !== false && !new URLSearchParams(location.search).has('userBook')) {
+    if (navigator.onLine !== false && !query.has('userBook')) {
       const token = readerBootPositionToken(entries, Date.now() / 1000)
       if (token) {
         const body = fetch('/api/lab-position', { method: 'GET', headers: { Authorization: `Bearer ${token}` } })

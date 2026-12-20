@@ -7,7 +7,7 @@
  * never loads this module and keeps today's dialog. Only the leaves are loaded, never the barrels `newReader/panels` or
  * `newReader/ai`: those reach the reader's shared modules with CSS of their own (LabShareSheet, the selection desk bar),
  * and a second entry reaching them split them into chunks whose CSS the reader page linked first (nrAiSettingsModules.ts,
- * one-shot release 16 Dec 2026). The leaves below carry no CSS; the new reader's styles come with newReaderStyles, a
+ * one-shot release 16 Dec 2026). The settings leaf owns its CSS. Shared styles come with newReaderStyles, a
  * lazy chunk on every page.
  */
 import { nrAiSettingsModulesProvided, provideNrAiSettingsModules, type NrAiSettingsModules } from './nrAiSettingsModules'

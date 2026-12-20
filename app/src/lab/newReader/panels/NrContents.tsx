@@ -17,7 +17,8 @@ import { contentsQuestion, contentsQuote, searchContents, type ContentsPlace } f
 import { notebookAiItem } from '../../labNotebookItem'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 import { sharedNotebookFilename, sharedNotebookMarkdown } from '../../sharedReader/sharedReaderNotebook'
-import { useReaderText } from '../../../i18n/useReaderCopy'
+import { localizedUnit } from '../core/text'
+import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
 import { nrDisplayPin } from '../nrDisplayPin'
 import { newReaderMarking } from '../../newReaderMarkingSeam'
 import { NrPanelFrame } from './NrPanelFrame'
@@ -94,7 +95,9 @@ const isNotebookNote = (h: LabHighlight) => isLabChapterNote(h) || highlightHasN
 
 export function NrContents(props: NrContentsProps) {
   const t = useReaderText()
-  const { open, phone, bookId, editionKey, chapters, currentChapter, onClose } = props
+  const { open, phone, bookId, editionKey, currentChapter, onClose } = props
+  const language = useReaderLanguage()
+  const chapters = useMemo(() => language === 'da' ? props.chapters.map(c => ({ ...c, title: localizedUnit(c.title, language) })) : props.chapters, [props.chapters, language])
   const bible = bookId === 'bible' && !!props.sections?.length
   const later = useNewReaderLater()
   useEffect(() => { if (bible && open) void loadNewReaderLater() }, [bible, open])
@@ -108,6 +111,7 @@ export function NrContents(props: NrContentsProps) {
   const [notesLimit, setNotesLimit] = useState(SHOW_STEP)
   const [feedback, setFeedback] = useState('')
   const editionIdentity = bookId + ':' + editionKey
+  useEffect(() => { setQuery(''); setScope('all') }, [editionIdentity])
   const [loaded, setLoaded] = useState<{ key: string; data: EditionData } | null>(null)
   const data = loaded?.key === editionIdentity ? loaded.data : null
   const [loadError, setLoadError] = useState(false)
@@ -119,7 +123,7 @@ export function NrContents(props: NrContentsProps) {
     if (!open) return
     setTab(props.notebook ? 'notes' : 'contents')
     setSearching(!!props.search && !props.notebook)
-    setQuery(''); setScope('all'); setAllTitles(false); setPassageLimit(NR_SEARCH_PASSAGE_ROWS); setFilter('all'); setNotesLimit(SHOW_STEP); setFeedback('')
+    setAllTitles(false); setPassageLimit(NR_SEARCH_PASSAGE_ROWS); setFilter('all'); setNotesLimit(SHOW_STEP); setFeedback('')
   }, [open, props.notebook, props.search])
 
   const chats = useMemo(() => props.conversations.filter(chat => chat.bookId === bookId), [props.conversations, bookId])
@@ -435,7 +439,7 @@ export function NrContents(props: NrContentsProps) {
         data-testid="nr-contents-tab" data-tab={value} aria-selected={tab === value} onClick={() => setTab(value)}>
         {value === 'contents' ? t('nr.contents.tabContents') : t('nr.contents.tabNotes')}</button>)}
       <button type="button" className="nr-c-icon is-search" data-testid="nr-contents-search" aria-label={t('nr.contents.search')} disabled={!props.chaptersReady}
-        onClick={() => { setSearching(true); setQuery(''); setScope('all') }}><SearchGlyph /></button>
+        onClick={() => { setSearching(true) }}><SearchGlyph /></button>
       <button type="button" className="nr-c-icon is-close" data-testid="nr-panel-close" aria-label={t('nr.contents.close')} onClick={onClose}><CloseGlyph /></button>
     </div>
 

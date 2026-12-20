@@ -265,6 +265,31 @@ try {
   }
 } catch { document.documentElement.style.visibility = ''; }
 const d=document.documentElement;
+// The reader's last painted frame stays in front until the library has its covers. The room used to appear
+// empty first, then a second set of books faded over the placeholders. Only the new reader opts in on exit.
+if ('onpagereveal' in window && document.referrer && new URL(document.referrer).pathname === '/reader'
+    && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const style = document.createElement('style');
+  style.textContent = '@view-transition{navigation:auto}';
+  document.head.append(style);
+  addEventListener('pagereveal', event => {
+    const transition = event.viewTransition;
+    if (!transition) { style.remove(); return; }
+    style.textContent += '::view-transition-new(root){animation:none;mix-blend-mode:normal}::view-transition-old(root){z-index:1;mix-blend-mode:normal;animation:hold-scene 1s linear both}@keyframes hold-scene{from,to{opacity:1}}';
+    transition.finished.then(() => style.remove());
+    const until = performance.now() + 760;
+    const reveal = () => {
+      if (!style.isConnected) return;
+      const ready = d.classList.contains('library-ready') && !d.matches('.returning-pending,.returning-scene-pending,.linked-pending,.restoring-row')
+        && (d.classList.contains('returning') ? document.querySelector('.reading-table.is-ready') : document.querySelector('#hero-book canvas[data-painted]'));
+      if (!ready && performance.now() < until) { requestAnimationFrame(reveal); return; }
+      d.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-in',fill:'forwards',pseudoElement:'::view-transition-old(root)'})
+        .finished.then(() => transition.skipTransition(), () => {});
+    };
+    requestAnimationFrame(reveal);
+  }, { once:true });
+}
+
 // The Conjecture Institute link (/conjecture, or /library?collection=conjecture; conjecture-hero.js isConjectureAddress):
 // the library with the Conjecture hero. No returning desk, no book link and no featured scene on this hero;
 // the book type (EB Garamond) is loaded for it.

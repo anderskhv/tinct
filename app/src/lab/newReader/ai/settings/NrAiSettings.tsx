@@ -1,3 +1,4 @@
+import './settings.css'
 /**
  * AI settings in the new reader (slice S4, part c; F171–F176; DESIGN-RULES.md 8.5; prep-s4.md § 3 `AiSettingsPanel`):
  * the panel's body under its head row ("← AI settings ×", the one head every panel shares: panels/NrPanelHead, S2).
@@ -51,16 +52,31 @@ const ACTION_KEYS: Record<(typeof NR_SETTINGS_ACTIONS)[number], ReaderCopyKey> =
   explain: 'bar.explain', ask: 'bar.ask', primer: 'card.primer', summary: 'card.summary', counterpoint: 'more.counterpoint',
 }
 
+function chooseByKey(event: React.KeyboardEvent<HTMLDivElement>) {
+  const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[role=tab],button[role=radio]')
+  if (!button || event.altKey || event.ctrlKey || event.metaKey) return
+  const group = button.closest('[role=tablist],[role=radiogroup]')
+  if (!group) return
+  const choices = [...group.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
+  const i = choices.indexOf(button)
+  const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0
+  if (!step && event.key !== 'Home' && event.key !== 'End') return
+  event.preventDefault()
+  const next = choices[event.key === 'Home' ? 0 : event.key === 'End' ? choices.length - 1 : (i + step + choices.length) % choices.length]
+  next.focus()
+  next.click()
+}
+
 export function NrAiSettings({ book = null, tab: firstTab = 'general', focusAngle = false, dictation = null, phone = false }: NrAiSettingsProps) {
   const t = useReaderText()
   const tabs = nrSettingsTabs(!!book)
   const [tab, setTab] = useState<NrAiSettingsTab>(tabs.includes(firstTab) ? firstTab : 'general')
   const [settings, setSettings] = useAiSettings()
   const [angle, setAngle] = useReadingAngle(book?.id ?? null)
-  return <div className={`nr-settings${phone ? ' is-phone' : ''}`} data-testid="nr-ai-settings" data-tab={tab}>
+  return <div className={`nr-settings${phone ? ' is-phone' : ''}`} data-testid="nr-ai-settings" onKeyDown={chooseByKey} data-tab={tab}>
     <div className="nr-settings-tabs" role="tablist" aria-label={t('menu.aiSettings')}>
       {tabs.map(id => <button key={id} type="button" role="tab" className="nr-settings-tab" data-testid="nr-settings-tab" data-tab={id}
-        aria-selected={tab === id} onClick={() => setTab(id)}>{t(id === 'general' ? 'ai.settingsGeneral' : 'ai.settingsThisBook')}</button>)}
+        tabIndex={tab === id ? 0 : -1} aria-selected={tab === id} onClick={() => setTab(id)}>{t(id === 'general' ? 'ai.settingsGeneral' : 'ai.settingsThisBook')}</button>)}
     </div>
     {/* On the phone the body is the Appearance card's (nr-s-body; owner, 19 Dec 2026: AI settings "doesn't look like other
         settings"): its labels, its rows with hairlines, its segmented choices and its "Restore defaults" line. */}
@@ -105,7 +121,7 @@ function General({ settings, setSettings, phone }: { settings: AiSettings; setSe
         const choices = AI_LENGTHS.map(length => {
           const on = settings.length[action] === length
           return <button key={length} type="button" role="radio" className={`nr-length-choice${phone && on ? ' is-on' : ''}`} data-testid="nr-length-choice" data-length={length}
-            aria-checked={on} aria-label={`${t(ROW_KEYS[action])}: ${t(LENGTH_KEYS[length])}`} onClick={() => setLength(action, length)}>
+            tabIndex={on ? 0 : -1} aria-checked={on} aria-label={`${t(ROW_KEYS[action])}: ${t(LENGTH_KEYS[length])}`} onClick={() => setLength(action, length)}>
             {phone ? <span aria-hidden="true">{t(LENGTH_KEYS[length])}</span> : null}
           </button>
         })
