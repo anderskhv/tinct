@@ -1023,6 +1023,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // signed-in reader's account is read: then neither the hint nor anything that could flash.
   const selectionActions = useSelectionActions(authUser?.id ?? null, !authUser && likelyAuthenticated)
   const firstVisit = selectionActions === 'new'
+  // Only the phone hint adds a line below the heading. Reserve its measured
+  // height while the account lookup is pending, before publishing page one.
+  const pendingPhoneHint = !!nr && isPhone && selectionActions === 'unknown'
   // Refresh the cached site-admin answer for the next visit.
   useEffect(() => { if (authUser?.id) void refreshSiteAdmin(authUser.id) }, [authUser?.id])
   // English narration is available across the published catalogue. Female
@@ -4532,7 +4535,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // What the chapter heading and end draw (the simple first page, 16 Nov 2026): the first visit's line and pills, and
     // the first chapter's "Read with an angle". A change lays the chapter out again, anchored on the reader's word,
     // as a type change is, so the place never moves.
-    marginPhone || sharedReader || nr ? `${firstVisit ? 'first' : 'used'}/${!bookAngle.trim() && book.chapters[0]?.number === chapterNumber ? 'angle' : ''}` : '',
+    marginPhone || sharedReader || nr ? `${firstVisit ? 'first' : pendingPhoneHint ? 'pending' : 'used'}/${!bookAngle.trim() && book.chapters[0]?.number === chapterNumber ? 'angle' : ''}` : '',
     // The one-time language line under the heading (labLanguageNotice.ts): its arrival lays the chapter out again,
     // anchored on the reader's word, as the first visit's line does.
     languageNotice ? `notice-${languageNotice.lang}` : '',
@@ -9784,6 +9787,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     chapters: book.chapters,
     liveChapter: book.chapterNumber,
     firstVisit,
+    pendingPhoneHint,
     accountLine: savePlaceOn,
     nextFacing: !!nextChapterOpening || !!nrHalfTitleNext,
     freeMode: FREE_MODE,
@@ -9826,7 +9830,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     openAiPassage: nrOpenAiPassage,
     openAiId: nrAi ? nrSavedCard : null,
     aiAnchors: nrAiPassages,
-  } : null, [nrMarkingArrived, nrNoteOpen?.id, nrOpenAiPassageKey, nrSavedCard, nrAiAnchorsKey, nr, nrChapterCard, nrLayout, nrPane, nrInitialLines, book.bookId, nrBookTitle, book.chapters, book.sections, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening, !!nrHalfTitleNext,
+  } : null, [nrMarkingArrived, nrNoteOpen?.id, nrOpenAiPassageKey, nrSavedCard, nrAiAnchorsKey, nr, nrChapterCard, nrLayout, nrPane, nrInitialLines, book.bookId, nrBookTitle, book.chapters, book.sections, book.chapterNumber, firstVisit, pendingPhoneHint, savePlaceOn, !!nextChapterOpening, !!nrHalfTitleNext,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
     readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, aheadText?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook, !!ownWholeBookChapters])
   // The next chapter laid out ahead is measured as it will be drawn once it is the live chapter (its head's first-visit
@@ -11822,7 +11826,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             // While the audio ribbon is up it takes the foot's place (rules 5.8, 7.3): the line is not drawn at all.
             // Free mode on the phone (S7b, rule 7.11): the switch "original · modern" stands at the foot beside the line.
             nrBarHidden || (nrEndShown && showPhoneChrome) || ((nrRibbonUp || nrTalkUp) && nrLayout !== 'spread') ? null : <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
-              hidden={!footProgressLabel} off={fullscreen && !showPhoneChrome}
+              hidden={!footProgressLabel || (ownPdf && showPhoneChrome && measuredPaging && nativeMeasuredContent !== readerParagraphs)} off={fullscreen && !showPhoneChrome}
               extra={modernReadyShown ? <nr.NrModernReady onSwitch={modernSwitchBack} /> : nrUndoLine ?? nrNoticeLine ?? (nrFootHint ? <nr.NrFootHint /> : undefined)} />
               {showPhoneChrome && FREE_MODE && <nr.NrFreeSwitch phone editions={bookEditions} current={prefs.primaryEdition} both={false} onChoose={chooseFreeModeView} />}</>
           ) : showPhoneChrome && FREE_MODE ? (

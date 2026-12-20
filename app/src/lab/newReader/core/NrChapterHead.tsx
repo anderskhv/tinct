@@ -109,7 +109,8 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   // On the spread the hint stands under the primer line only on the book's first chapter; on any other chapter it is
   // the quiet line under the book (rule 5.3b, F054; LabApp puts NrFootHint in the foot).
   const firstChapter = seam?.chapters?.[0]?.number
-  const firstVisitHint = !!seam?.firstVisit && chapterNumber === seam.liveChapter
+  const pending = layout === 'phone' && seam?.pendingPhoneHint
+  const firstVisitHint = (seam?.firstVisit || pending) && chapterNumber === seam?.liveChapter
     && !(layout === 'spread' && firstChapter !== undefined && chapterNumber !== firstChapter)
   const hint = firstVisitHint && (layout === 'phone' ? t('nr.hintPhone') : t('start.firstHintDesktop'))
   // S4: the card this line opened is open (its line underlined, its link expanded).
@@ -193,7 +194,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     {/* The spread: directly under the primer line, in the room the line keeps below it, so the text does not move
         (rule 5.3b; ERRATA F020). */}
     {hint && (layout === 'spread' || layout === 'compare') && <p className="nr-first-hint is-under" data-testid={measuring ? undefined : 'nr-first-hint'}>{hint}</p>}
-    {hint && layout === 'phone' && <p className="nr-first-hint is-phone" data-testid={measuring ? undefined : 'nr-first-hint'}>{hint}</p>}
+    {hint && layout === 'phone' && <p className="nr-first-hint is-phone" style={pending ? { visibility: 'hidden' } : undefined} aria-hidden={pending || undefined} data-testid={measuring || pending ? undefined : 'nr-first-hint'}>{hint}</p>}
     {seam?.headExtra?.(chapterNumber)}
     {layout === 'compare' && !measuring && !loading && <NrHeadTwin
       unit={lines.unit} name={lines.name} primer={!seam?.freeMode && !seam?.headSource} drawing={letter ? initialSvg(letter, motif, uid + 'twin') : null} />}
