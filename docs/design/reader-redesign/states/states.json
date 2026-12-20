@@ -10684,6 +10684,11 @@
      "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
      "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "Margin cards anchored to the earlier chapter heading",
+     "build": "Same ruling, “yes” to “extend the new typography across every chapter”. The links sit 4.5 px lower to clear the chapter title. Keep both cards aligned to the links.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -35019,6 +35024,11 @@
      "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
      "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "Margin cards anchored to the earlier chapter heading",
+     "build": "Same ruling, “yes” to “extend the new typography across every chapter”. The links sit 4.5 px lower to clear the chapter title. Keep both cards aligned to the links.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -51409,6 +51419,11 @@
      "shows": "Verse numbers in teal (`#1f4a5c`, `--nr-accent`; `../tokens/measurements.md`, \"Verse number\")",
      "build": "Verse numbers are the text's own ink in every theme: ink in Light, Book and White, the Dark text colour in Dark, never the accent. Owner feedback 18 Dec 2026: \"btw lets have black verse numbers not blue in our texts, also fix\". Size, face, weight and place are unchanged. Re-baselined: the assertion \"verse numbers in the accent (N-57)\" of F287, F288, F289, F291 and F292 is now \"verse numbers in the text's own ink, as the words beside them\", `rgb(32, 26, 19)` (the words' ink in these Book-theme frames); the pictures did not change their verdict (a verse number is book text, judged by its region's mean colour). `app/scripts/check-new-reader-drawn-highlighter.mjs` D4 holds the colour against the words in every theme, in the spread, Scroll and on the phone",
      "rule": "rule 16.2"
+    },
+    {
+     "shows": "All-capitals chapter headers",
+     "build": "Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -51705,6 +51720,11 @@
      "shows": "The end of one chapter on the left page and the head of the next on the right",
      "build": "The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural`",
      "rule": "rule 5.3"
+    },
+    {
+     "shows": "All-capitals chapter headers",
+     "build": "Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -52125,6 +52145,11 @@
      "shows": "Verse numbers in teal (`#1f4a5c`, `--nr-accent`; `../tokens/measurements.md`, \"Verse number\")",
      "build": "Verse numbers are the text's own ink in every theme: ink in Light, Book and White, the Dark text colour in Dark, never the accent. Owner feedback 18 Dec 2026: \"btw lets have black verse numbers not blue in our texts, also fix\". Size, face, weight and place are unchanged. Re-baselined: the assertion \"verse numbers in the accent (N-57)\" of F287, F288, F289, F291 and F292 is now \"verse numbers in the text's own ink, as the words beside them\", `rgb(32, 26, 19)` (the words' ink in these Book-theme frames); the pictures did not change their verdict (a verse number is book text, judged by its region's mean colour). `app/scripts/check-new-reader-drawn-highlighter.mjs` D4 holds the colour against the words in every theme, in the spread, Scroll and on the phone",
      "rule": "rule 16.2"
+    },
+    {
+     "shows": "All-capitals chapter headers",
+     "build": "Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -52470,6 +52495,11 @@
      "shows": "Rows \"World English Bible, Catholic\" and \"King James Version\"",
      "build": "Production's edition labels: \"World English Bible, Catholic Edition\", \"King James Version (1611)\"",
      "rule": "`../README.md` § 4 (production stands)"
+    },
+    {
+     "shows": "All-capitals chapter headers",
+     "build": "Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -58974,6 +59004,11 @@
      "shows": "Edition part without the middle dot: \"original 1813\", \"butler 1900\", \"original 1674\"",
      "build": "One format, style · year: \"original · 1813\", \"butler · 1900\", \"original · 1674\"",
      "rule": "rule 9.1, 15.6a"
+    },
+    {
+     "shows": "All-capitals chapter headers",
+     "build": "Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -59626,6 +59661,11 @@
      "shows": "The end of one chapter on the left page and the head of the next on the right",
      "build": "The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural`",
      "rule": "rule 5.3"
+    },
+    {
+     "shows": "All-capitals chapter headers",
+     "build": "Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
@@ -59855,6 +59895,11 @@
      "shows": "Phone foot \"1 / 8 of letter · 0%\"",
      "build": "\"page 1 of 8 · 0% of letter\"",
      "rule": "rule 7.3"
+    },
+    {
+     "shows": "All-capitals chapter headers",
+     "build": "Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading.",
+     "rule": "Anders, 20 Dec 2026"
     }
    ]
   },
