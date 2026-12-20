@@ -24,6 +24,7 @@ export interface NrSeam {
   liveChapter: number
   /** First-visit hints (production's `firstVisit`, LabApp `selectionActions === 'new'`). */
   firstVisit: boolean
+  pendingPhoneHint?: boolean
   /** The quiet account line under a chapter end: a signed-out reader of a library book outside free mode (rule 8.3). */
   accountLine: boolean
   /** Spread: the next chapter's head stands on the page facing this chapter's end (rule 8.4). */
