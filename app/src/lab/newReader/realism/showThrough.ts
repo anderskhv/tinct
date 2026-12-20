@@ -93,7 +93,7 @@ function lay(canvas: HTMLCanvasElement, w: number, h: number): boolean {
 /** Clears a page's print. */
 export function clearPrint(canvas: HTMLCanvasElement | null): void {
   if (!canvas || !canvas.width) return
-  canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height)
+  // Resetting the bitmap also clears it. Avoid a full-page paint before discarding it.
   canvas.width = 0
   canvas.style.opacity = '0'
   delete canvas.dataset.print

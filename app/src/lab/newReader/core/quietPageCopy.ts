@@ -13,7 +13,7 @@ export function quietPageCopy(copy: HTMLElement): HTMLElement {
       }
     }
   }
-  for (const element of [copy, ...copy.querySelectorAll<HTMLElement>('*')]) {
+  for (const element of [copy, ...copy.querySelectorAll<HTMLElement>('[id], [data-testid], [tabindex], button, a')]) {
     if (element.hasAttribute('id') && !element.id.startsWith('nr-copy-')) element.removeAttribute('id')
     element.removeAttribute('data-testid')
     element.removeAttribute('tabindex')

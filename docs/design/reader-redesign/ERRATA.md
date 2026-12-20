@@ -247,3 +247,4 @@ The measured disagreements between frames, with both values, are in `tokens/inco
 | F065, F072 | 50px rows | “Mobile pop up menu slightly too big”. Use 45px rows. | Anders, 20 Dec 2026 |
 | F188, F212, F269 | Small Chat send target | “chat send icon too hard to hit”. Reserve room for a 44px target and let the prompt wrap. | Anders, 20 Dec 2026 |
 | F017, F019, F026 | Only the first spread used One Ink in the leather comparison. | “Love the One ink. Lets go with that.” and “yes” to extending it to the other chapter headings. Apply the existing setting to Loomings and The Carpet-Bag in the base comparison, retaining every pixel check. | Anders, 20 Dec 2026 |
+| F023 | The text passed through the shaded binding during the curl. | “still see shades change when I turn the page in two page spread”. Hold the binding still and hinge the text at its outer edge throughout. At 0.432 the back starts at x 575.5, with the same width and height. | Anders, 20 Dec 2026 |

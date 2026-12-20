@@ -223,8 +223,9 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
       xs.push(px); zs.push(pz)
       // Keep the printed panel hinged at the paper edge of the binding.
       // Otherwise the stationary photograph cuts words off as the leaf narrows.
-      // Change sides only when the text panel itself stands edge-on.
-      px += fold && i === 0 ? d * s.u1 * (panel < 90 ? 1 : -1) : d * (s.u1 - s.u0) * cos
+      // Use the same hinge even before the photograph loads, so a first
+      // turn follows the same path as later turns. Switch sides edge-on.
+      px += i === 0 ? d * s.u1 * (panel < 90 ? 1 : -1) : d * (s.u1 - s.u0) * cos
       pz += (s.u1 - s.u0) * sin
       far = Math.max(far, d * px)
       near = Math.max(near, -d * px)
@@ -237,7 +238,7 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
     // When flat, both faces occupy the same sheet. Move the hidden face to
     // its own hinge only as the sheet rises, before any strip becomes visible.
     const side = p.panel < 90 ? 1 : -1
-    if (!fold || !i || side === face) return p.xs[i]
+    if (!i || side === face) return p.xs[i]
     const lift = clamp(Math.min(p.panel, 180 - p.panel) / 45, 0, 1)
     return p.xs[i] + d * cut[0].u1 * (face - side) * lift
   }

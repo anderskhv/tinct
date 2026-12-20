@@ -182,7 +182,9 @@ export function NrSpreadBook({ left, right, progress = 0, motion, through, front
   const throughRef = useRef<NrThrough | null>(null)
   throughRef.current = through ?? null
   const printsRef = useRef<{ spread: () => void; off: () => void } | null>(null)
-  useLayoutEffect(() => { printsRef.current?.spread() }, [through?.pages, through?.index, through?.right, through?.first, through?.paragraphs, through?.next, through?.continuation, through?.bibleTitle, left.blank])
+  // A prefetch finishing in the background must not replace the visible impression.
+  // Read its latest text via throughRef when the reader actually turns.
+  useLayoutEffect(() => { printsRef.current?.spread() }, [through?.pages, through?.index, through?.right, through?.first, through?.paragraphs, through?.bibleTitle, left.blank])
   useEffect(() => () => { printsRef.current?.off(); printsRef.current = null }, [])
 
   // Portal the plate canvas out of `.lab-page-wrap` into `.lab[data-new-reader="1"]` (sibling layer, z-index 1)
