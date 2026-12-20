@@ -186,5 +186,4 @@ html[data-new-reader="1"]:not([data-nr-open]) .lab[data-new-reader="1"][data-nr-
   top: 0;
   height: 100%;
   z-index: 4;
-  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
 }

@@ -113,7 +113,7 @@ function strip(leaf: HTMLElement, side: Side, s: Strip, opacity: 0 | '' = ''): B
   if (clip) element.style.clipPath = clip
   const source = leaf.querySelector<HTMLElement>(':scope > .nr-leaf-inner')!
   let inner: HTMLElement
-  if (s.text) inner = source.cloneNode(true) as HTMLElement
+  if (s.text) inner = source
   else {
     // A margin strip holds no text: the page furniture alone.
     inner = source.cloneNode(false) as HTMLElement
@@ -161,6 +161,16 @@ function stillFold(layer: HTMLElement, margin: number): HTMLCanvasElement | null
   if (!ctx) return null
   ctx.drawImage(plate, Math.round((box.left + left * scale - src.left) * sx),
     Math.round((box.top - src.top) * sy), fold.width, fold.height, 0, 0, fold.width, fold.height)
+  // Feather the stationary photograph once. A CSS mask would composite the
+  // full-height strip against the moving paper on every frame of the turn.
+  const feather = ctx.createLinearGradient(0, 0, fold.width, 0)
+  feather.addColorStop(0, 'transparent')
+  feather.addColorStop(.08, 'black')
+  feather.addColorStop(.92, 'black')
+  feather.addColorStop(1, 'transparent')
+  ctx.globalCompositeOperation = 'destination-in'
+  ctx.fillStyle = feather
+  ctx.fillRect(0, 0, fold.width, fold.height)
   fold.className = 'nr-still-fold'
   fold.style.width = `${2 * margin}px`
   fold.style.left = `${left}px`
@@ -273,8 +283,16 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
   // page's height throughout (16 Dec 2026, see the head of this file).
   layer.style.contain = 'size layout style'
 
-  const fronts = cut.map(s => strip(folding, startSide, s))
-  const backs = cut.map(s => strip(unfolding, endSide, s, 0))
+  // Each face is already an inert snapshot. Copy its furniture for the margins
+  // first, then move the one text column intact instead of cloning every word twice.
+  const buildFace = (leaf: HTMLElement, side: Side, opacity: 0 | '') => {
+    const built: Built[] = []
+    for (const [i, s] of cut.entries()) if (!s.text) built[i] = strip(leaf, side, s, opacity)
+    for (const [i, s] of cut.entries()) if (s.text) built[i] = strip(leaf, side, s, opacity)
+    return built
+  }
+  const fronts = buildFace(folding, startSide, '')
+  const backs = buildFace(unfolding, endSide, 0)
 
   // The shadow on the page beneath: one on the page the leaf leaves, one on the page it comes down on.
   const shadow = (side: Side) => {

@@ -251,6 +251,8 @@ Removed: `nr.audio.everyVoiceAi` ("Every voice is AI narration." / "Alle stemmer
 
 ## For the owner
 
+- F106, F110, F277 and F308 (20 Dec). The phone now fits another line. Page index 3 starts at “absent-minded”, after the requested selection. The fixtures now open paragraph 4 at “There is magic in it.” so the original character range 192–213 is visible. The selection, quote and checks are unchanged.
+
 Written on 11 Dec 2026 for Anders. It replaces the version of 9 Dec. Read sections 1, 2, 5 and 6 first (about five minutes). Sections 3, 4 and 7 are full lists, folded away. Section 9 lists the audit marks.
 
 **Where it stands.** All eight slices and owner rounds 1 to 4 of 9–10 Dec are on `main`. The new reader is switched off for everyone except devices where you turn it on. The full compare of 10 Dec passes: 342 frames pass, 0 fail, 9 compared by eye (`progress/acceptance/`). Two project checks are not met yet:

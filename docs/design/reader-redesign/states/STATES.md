@@ -6876,7 +6876,7 @@ Caption on the board: Typing
 **Fixture.**
 
 ```json
-{"id": "F106", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
+{"id": "F106", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 4, "word": 41}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
 ```
 
 <a id="f107"></a>
@@ -7119,7 +7119,7 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F110", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "ai": {"kind": "ask", "mode": "waiting"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
+{"id": "F110", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 4, "word": 41}, "ai": {"kind": "ask", "mode": "waiting"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
 ```
 
 <a id="panels"></a>
@@ -19096,7 +19096,7 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F277", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"page": 3}, "guestAiActions": 10, "ai": {"kind": "ask", "mode": "error", "error": "guest-limit"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
+{"id": "F277", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"paragraph": 4, "word": 41}, "guestAiActions": 10, "ai": {"kind": "ask", "mode": "error", "error": "guest-limit"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
 ```
 
 <a id="f278"></a>
@@ -21270,7 +21270,7 @@ Caption on the board: Asking
 **Fixture.**
 
 ```json
-{"id": "F308", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he me"}], "open": {"card": "ask"}}}
+{"id": "F308", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 4, "word": 41}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he me"}], "open": {"card": "ask"}}}
 ```
 - The steps open the ask card on "There is magic in it." and type "What magic does he me" without sending.
 - The on-screen keyboard is part of the picture, not of the page: compare only the area above it (set `viewport.clip` to the top 500 px once built).
