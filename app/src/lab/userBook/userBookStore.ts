@@ -502,7 +502,7 @@ const PAGES_ONLY_MESSAGE = ''
 /** The account's recognised (OCR) Tinct text of a scanned PDF (ownAccount.ts fetchOcrEdition); injectable for tests. */
 export type OcrEditionLoader = (hex: string) => Promise<UserBookEdition | null>
 const loadOcrEdition: OcrEditionLoader = async hex => fetchOcrEdition(hex, await ownBookToken())
-export type PdfConverter = (bytes: ArrayBuffer, options: { onProgress?: (progress: PdfConversionProgress) => void; fileName?: string; stored?: unknown; phoneKind?: { primer: (kinds: readonly string[]) => string | null } }) => Promise<ConvertedPdf>
+export type PdfConverter = (bytes: ArrayBuffer, options: { rules?: number; onProgress?: (progress: PdfConversionProgress) => void; fileName?: string; stored?: unknown; phoneKind?: { primer: (kinds: readonly string[]) => string | null } }) => Promise<ConvertedPdf>
 const convertPdfBytes: PdfConverter = async (bytes, options) => (await import('./pdfEdition')).convertPdf(bytes, options)
 
 /**
@@ -667,7 +667,7 @@ async function openPdfBook(hex: string, owner: string, record: UserBookRecord, o
     // On a phone with nothing told yet, the converter tells the document's kind too (the viewer's rule), so the
     // phone's open rule is applied below without a trip to the viewer and back.
     const tell = phone && pdfEditionUntold(hex, layout ?? 'text', undefined, sourceOptions) ? { phoneKind: { primer: (kinds: readonly string[]) => keptPdfPrimerKind(hex, kinds) } } : {}
-    try { made = await (options.convert ?? convertPdfBytes)(record.bytes, { fileName: record.name, stored: record.scan, ...tell, ...(options.onProgress ? { onProgress: options.onProgress } : {}) }) } catch { made = null }
+    try { made = await (options.convert ?? convertPdfBytes)(record.bytes, { rules: conversionRules(record.edition, storedPlaceConverter(hex), 'pdf'), fileName: record.name, stored: record.scan, ...tell, ...(options.onProgress ? { onProgress: options.onProgress } : {}) }) } catch { made = null }
     // Its pages still open in the viewer, which says what it can of a damaged file.
     if (!made) return { ok: false, reason: 'pages_only', message: PAGES_ONLY_MESSAGE }
     layout = made.scan.layout?.default ?? layout

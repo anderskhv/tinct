@@ -85,6 +85,7 @@ describe('prose with quoted verse is not a poetry chapter (owner feedback 18 Dec
 
 describe('a reader\'s own PDF (N-63)', () => {
   it('heads a named section "Chapter n." over its name, and leaves a numbered title as it is', () => {
+    expect(ownHeadLines('Pages 1–20', 1, 'Essay', en)).toEqual({ book: 'Essay', unit: 'Pages 1–20', name: null })
     expect(ownHeadLines('The Gathering', 1, 'Symposium', en)).toEqual({ book: 'Symposium', unit: 'Chapter 1.', name: 'The Gathering.' })
     expect(ownHeadLines('Chapter 3 — The Spouter-Inn', 3, 'X', en)).toBeNull()
   })

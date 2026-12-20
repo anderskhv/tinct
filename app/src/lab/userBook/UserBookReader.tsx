@@ -136,6 +136,9 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
   /** Bring this device's place in line with the account's (bounded; never rejects the open). */
   reconcile?: (hex: string, book: LoadedUserBook, owner?: string | null) => Promise<void>
 }) {
+  // The progress sheet unmounts the PDF shell. A remount while navigation
+  // is pending must not consume the same conversion request a second time.
+  const convertedFor = useRef<{ hex: string; owner: typeof owner } | null>(null)
   const conversionEpoch=useRef(0)
   useEffect(()=>()=>{conversionEpoch.current++},[hex,owner])
   const conversionIdentity = useRef({hex,owner})
@@ -406,9 +409,10 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
     bytes={() => loadOwnedPdfBytes(hex, owner)} initialPlace={state.place} initialZoom={readPdfOriginalZoom(hex, owner)} onZoom={zoom => notePdfOriginalZoom(hex, owner, zoom)}
     onBeforeLeave={place => { notePdfOriginalPlace(hex, owner, place, pdfPages, true) }}
     onDocument={setPdfPages} onVisiblePlace={place => notePdfOriginalPlace(hex, owner, place, pdfPages)}
-    autoConvert={new URLSearchParams(window.location.search).get('convert') === '1'} textAvailable={state.hasText} textOffer={!!state.readAsText} textProgress={textProgress} textBusy={textBusy} textError={textError} textRetry={textRetry}
+    autoConvert={(convertedFor.current?.hex !== hex || convertedFor.current?.owner !== owner) && new URLSearchParams(window.location.search).get('convert') === '1'} textAvailable={state.hasText} textOffer={!!state.readAsText} textProgress={textProgress} textBusy={textBusy} textError={textError} textRetry={textRetry}
     onOpenText={async place => {
       if (textBusy) return
+      convertedFor.current = { hex, owner }
       setTextBusy(true); setTextError(undefined); setTextRetry(true); setTextProgress({ stage: 'loading' })
       const epoch=conversionEpoch.current
       const stillHere=()=>conversionEpoch.current===epoch && conversionIdentity.current.hex===hex && conversionIdentity.current.owner===owner

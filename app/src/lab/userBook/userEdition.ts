@@ -70,7 +70,8 @@ export type UserEditionSource = 'epub' | 'pdf' | 'ocr'
 // page's first 40 lines starts its chapter; a figure inside a paragraph's run follows the paragraph.
 // 7 (30 Oct 2026): scanned books read as printed: OCR lines, running heads, chapters, drop caps (pdf-text.js).
 // 8 (31 Oct 2026): scans: page numbers as OCR misreads them, a chapter's label line opens it, drop caps read from the page.
-export const PDF_TEXT_CONVERTER = 8
+// 9: opening verse, ornaments and scanned initials. Existing v8 books retain their text anchors.
+export const PDF_TEXT_CONVERTER = 9
 /**
  * The format of a recognised (OCR) edition assembled in the account (§3 of the PDF editions plan).
  * 2 (15 Oct 2026): captions and algorithm boxes kept, a paper's numbered sections as chapters.
@@ -80,7 +81,7 @@ export const OCR_EDITION_FORMAT = 2
 /** The rule sets each source's stored editions may have been made with. */
 export const EDITION_CONVERTERS: Readonly<Record<UserEditionSource, readonly number[]>> = {
   epub: USER_EDITION_CONVERTERS,
-  pdf: [PDF_TEXT_CONVERTER],
+  pdf: [8, PDF_TEXT_CONVERTER],
   ocr: [1, OCR_EDITION_FORMAT],
 }
 /** The rules a new conversion from each source uses. */

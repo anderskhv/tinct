@@ -82,7 +82,14 @@ const userBookOwner = userBookHex ? (readCachedSupabaseUser()?.id ?? null) : nul
 // The margin preview (/reader?book=<id>&margin=1, or this device's opt-in): a registered
 // book in the margin reader instead of the book reader; loaded only on that page.
 const MarginPreview = React.lazy(() => import('./lab/marginPreview/MarginPreview').then(module => ({ default: module.MarginPreview })))
-const UserBookReader = React.lazy(() => import('./lab/userBook/UserBookReader').then(module => ({ default: module.UserBookReader })))
+// The PDF status and original-page styles are needed only on a private book route.
+const UserBookReader = React.lazy(async () => {
+  const [module] = await Promise.all([
+    import('./lab/userBook/UserBookReader'),
+    newReader ? import('./lab/newReader/editions/pdf.lazy.css') : null,
+  ])
+  return { default: module.UserBookReader }
+})
 // The offline worker installs once the first page is up and the page is idle (registerReaderOffline.ts).
 if (Root === LabApp) void registerReaderOfflineAfterFirstPage(isCapacitor)
 if (pathname === '/reader') {

@@ -55,7 +55,8 @@
   //   a publisher's numbered lists at either end of the book leave the text.
   // 8 (31 Oct 2026): scans: page numbers as OCR misreads them ("i6i M", "129 i"), a chapter's label line opens its chapter,
   // OCR's "V" and "l" for "?" and "!", and drop caps read from the page where the device draws it (readCap).
-  const PDF_TEXT_CONVERTER = 8;
+  // 9: keep attributed opening verse, distinguish a missing initial from a missing word.
+  const PDF_TEXT_CONVERTER = 9;
   const CHAPTER_PAGES = 20;
   const S = () => global.TinctPdfScan;
 
@@ -105,7 +106,7 @@
   // pages: [{ n, x0, y0, w, h, rows }] (rows from textRows). Returns the document's lines in
   // reading order, each { n, col, kind: 'body' | 'heading' | 'foot', … the row }.
   // keep(p, r): a row that stays text whatever else (a chapter's title inside a figure's crop).
-  function documentLines(pages, title = '', keep = () => false) {
+  function documentLines(pages, title = '', keep = () => false, rules = PDF_TEXT_CONVERTER) {
     const api = S();
     const isFurniture = api.furniture(pages, title);
     // Where running heads and feet are set (the line, its size), from those found repeating:
@@ -119,19 +120,53 @@
     if (!body) return { lines: [], body: null, scanned: false };
     const scanned = isScan(kept.flatMap(p => p.rows), body);
     const out = [];
-    for (const p of kept) {
+    let endnotes = false;
+    for (const [pageIndex, p] of kept.entries()) {
+      // A printed Notes section is part of the text. A run of numbered
+      // citations is neither a diagram nor a set of footnotes to move.
+      const noteHead = rules >= 9 && p.rows.find(r => /^(?:endnotes|notes|references)\s*$/i.test(r.text));
+      const numbered = r => /^\d{1,3}[.,)]\s+\p{Lu}/u.test(r.text);
+      const citations = (endnotes || noteHead) && p.rows.filter(r => (!noteHead || r.y < noteHead.y) && numbered(r)).length >= 3;
+      endnotes = !!(citations && (endnotes || noteHead));
+      const inNotes = r => endnotes && (!noteHead || r.y <= noteHead.y);
       // Formulas, figures and tables kept as crops of the page (converter 3): their own text leaves the
       // running text, and each stands where it sits, as a line of its own.
-      const { rows, pictures } = picturesOf(p, body, keep);
+      const { rows, pictures } = picturesOf(p, body, keep, rules >= 9 && scanned, r => inNotes(r) && numbered(r), pages[pageIndex].rows);
       // A scan's page set small throughout (an index, a bibliographical note; Problems of Philosophy, 30 Oct 2026 corpus) is
       // text, not the lettering inside a figure: its own body size tells small from smaller.
       const local = scanned ? api.bodyOf(rows) : null, small = (local && local.chars >= 300 && local.size < body.size ? local.size : body.size) * 0.8;
       const ordered = sameBaseline(readingOrder([...rows.map(r => ({ ...r, text: r.text.replace(BRACKET_PIECES, ' ').replace(/\s+/g, ' ').trim() })).filter(r => r.text), ...pictures].sort((a, b) => b.y - a.y || a.x - b.x), p.x0 || 0, p.w || 612), body);
+      // Separately set verse above a signed attribution. Require a consistent
+      // left edge, a gap above the verse and multiple mid-sentence capitals.
+      const verse = new Set();
+      if (rules >= 9 && p.n === 1) ordered.forEach((credit, end) => {
+        if (!/^[—–]\s*\p{Lu}/u.test(credit.text) || credit.words > 16 || credit.size < body.size * .6) return;
+        const last = ordered[end - 1];
+        if (!last || credit.x < last.x + body.size * 2 || last.y - credit.y > body.size * 2) return;
+        let start = end;
+        while (start && Math.abs(ordered[start - 1].x - last.x) < body.size &&
+          ordered[start - 1].y - ordered[start].y < body.size * 2 && !ordered[start - 1].figure) start--;
+        const block = ordered.slice(start, end);
+        if (block.length < 4 || (start && ordered[start - 1].y - block[0].y < body.size * 2.5)) return;
+        if (block.filter((line, j) => j && /[,;:]$/.test(block[j - 1].text) && /^\p{Lu}/u.test(line.text)).length < 2) return;
+        for (let j = start; j <= end; j++) verse.add(j);
+      });
       const left = columnLeft(ordered, body);
       const labels = stackedLabels(ordered, body, left);
       let inFoot = false, caption = null, bodySeen = false;
       const start = out.length;
       for (let [i, r] of ordered.entries()) {
+        if (inNotes(r) && !r.figure) {
+          out.push({ ...r, n: p.n, kind: noteHead && r.y === noteHead.y ? 'heading' : 'body', citation: numbered(r) });
+          continue;
+        }
+        if (verse.has(i)) { out.push({ ...r, n: p.n, kind: 'line' }); continue }
+        // OCR often reads a centred printer's ornament as stray letters or a note.
+        if (rules >= 9 && scanned && /^\*(?:[kKoOxXF* ]{0,8})$/.test(r.text) &&
+          Math.abs((r.x + r.x2) / 2 - p.x0 - p.w / 2) < p.w * .09 &&
+          ordered[i - 1]?.y - r.y > body.size * 1.65 && (!ordered[i + 1] || r.y - ordered[i + 1].y > body.size * 1.65)) {
+          out.push({ ...r, n: p.n, text: '* * *', kind: 'line' }); continue;
+        }
         if (labels.has(i)) continue;
         if (r.figure) { out.push({ ...r, n: p.n, kind: 'figure' }); caption = null; inFoot = false; continue }
         const low = r.y - p.y0 < p.h * 0.25;
@@ -161,6 +196,10 @@
           const runsOn = /^\p{Ll}/u.test(below?.text || '') || /\p{L}-$/u.test(r.text) || /\s(?:and|or|the|a|an|of|to|in|was|were|had|has|is|who|which|that|but|for|with|at|on|by|he|she|it|they|we|i|his|her|their|my|our|as|so|if|when|while)$/i.test(r.text);
           if (below && r.y - below.y < Math.max(r.size, below.size) * 1.8 && Math.abs(below.size - body.size) <= body.size * 0.25 && runsOn && !/[.!?:]$/.test(r.text)) heading = false;
         }
+        if (rules >= 9 && scanned && r.words >= 2 && r.words <= 12 &&
+          (r.text.match(/\p{Lu}/gu) || []).length >= 8 && (r.text.match(/\p{Ll}/gu) || []).length <= 4 &&
+          Math.abs((r.x + r.x2) / 2 - p.x0 - p.w / 2) < p.w * .09 &&
+          (!i || ordered[i - 1].y - r.y > body.size * 1.65) && ordered[i + 1] && r.y - ordered[i + 1].y > body.size * 1.65) heading = true;
         out.push({ ...r, n: p.n, kind: heading ? 'heading' : 'body' });
       }
     }
@@ -254,7 +293,7 @@
   // rows each one holds become its `alt` (what the companion and a search read where it stands), those
   // in its caption's box its caption, and both leave the running text.
   // -> { rows: the page's rows left, pictures: one line for each region, where its top sits }
-  function picturesOf(p, body, keep = () => false) {
+  function picturesOf(p, body, keep = () => false, scanText = false, citation = () => false, originalRows = []) {
     const regions = (p.regions || []).filter(g => g && g.id && g.w > 0 && g.h > 0);
     if (!regions.length) return { rows: p.rows, pictures: [] };
     const boxes = p.rows.map(r => rowBox(p, r));
@@ -267,6 +306,12 @@
         if (g.captionBox && within(boxes[i], g.captionBox)) inCaption.push(i);
         else if (within(boxes[i], g)) inside.push(i);
       });
+      // A running head removed above must not reappear as an empty equation crop.
+      if (scanText && g.kind === 'equation' && !inside.length &&
+        originalRows.some(r => !p.rows.includes(r) && edge(p, r) && within(rowBox(p, r), g))) continue;
+      if (inside.filter(i => citation(p.rows[i])).length >= 2) continue;
+      if (scanText && g.kind === 'equation' && inside.length === 1 &&
+        /^(?:\*[kKoOxXF* ]{0,8}|\p{Ll}{3,}[.!?][>®*]?)$/u.test(p.rows[inside[0]].text)) continue;
       const running = inside.filter(i => prose(p.rows[i], body)).length;
       if (running >= (g.kind === 'equation' ? 2 : 3)) continue;
       for (const i of [...inside, ...inCaption]) taken.add(i);
@@ -421,6 +466,7 @@
       // A figure set inside a paragraph's run (at the top of the next column, "have also" | Figure 1 |
       // "greatly benefited") waits until the paragraph ends (29 Oct 2026).
       if (l.kind === 'figure') { const fig = { text: l.text, kind: null, page: l.n, breaks: [], figure: l.figure }; if (cur && cur.kind !== 'heading' && l.figure?.kind !== 'equation') waiting.push(fig); else { flush(); paras.push(fig) } continue }
+      if (l.kind === 'line' || l.kind === 'byline') { flush(); paras.push({ text: l.text, kind: l.kind, page: l.n, breaks: [] }); continue }
       if (l.kind === 'foot') {
         if (!note || FOOTNOTE_MARK.test(l.text) || l.n !== note.last.n) { if (note) notes.push(note); note = { text: l.text, page: l.n, breaks: [], last: l } }
         else { note.text = joinLine(note.text, l.text, hyphenated); note.last = l }
@@ -472,6 +518,7 @@
       }
       // A line opening with a bullet is a list item of its own ("• Pentium® processors" | "• P6 family processors").
       if (!fresh && cur && cur.kind !== 'heading' && /^[•▪◦‣●■□–]\s/u.test(l.text) && /^[•▪◦‣●■□–]\s/u.test(cur.text)) fresh = true;
+      if (l.citation) fresh = true;
       if (fresh) {
         flush();
         cur = { text: l.text, kind: null, page: l.n, breaks: [], inset: scanned && l.x - g.left > l.size * 1.5 };
@@ -721,10 +768,10 @@
   // A capital read clearly picks the letter among those the book's words allow; and where the drop cap took the whole first
   // word ("is a truth universally acknowledged" under an "I"; "no objection was made" under an "A"), the word the book most
   // often reads before the first word left, beginning with that letter, goes back.
-  function restoreDropCaps(paras, vocab, pairs = new Map(), letters = null, asks = null) {
+  function restoreDropCaps(paras, vocab, pairs = new Map(), letters = null, asks = null, rules = PDF_TEXT_CONVERTER) {
     for (let k = 0, seen = 0; k < paras.length; k++) {
       const p = paras[k];
-      if (p.kind === 'heading' || p.figure) continue;
+      if (p.kind === 'heading' || p.kind === 'line' || p.figure) continue;
       const prev = paras[k - 1], headed = prev && (prev.kind === 'heading' || (wordCount(prev.text) <= 3 && !/\p{Ll}/u.test(prev.text)));
       if (seen++ >= 4 && !headed && !p.dropCap) continue;
       // The initial read as a letter of its own ("S O, on the following evening"): one word with the capitals after it.
@@ -739,6 +786,15 @@
       if (opening && tells && p.cap && asks) asks.push({ key: capKey(p.cap), ...p.cap });
       if (clear && lower) {
         const first = (/^\p{L}+/u.exec(p.text) || [''])[0].toLowerCase();
+        // A visible initial and the OCR suffix may already make the word.
+        // Prefer that reading when both the word and its continuation recur.
+        const joined = clear.toLowerCase() + first;
+        const next = p.text.toLowerCase().match(/^\p{L}+\s+(\p{L}+)/u)?.[1];
+        if (rules >= 9 && (vocab.get(joined) || 0) >= 3 &&
+          ((pairs.get(joined + ' ' + next) || 0) >= 2 || (vocab.get(joined) || 0) > 3 * (vocab.get(first) || 0))) {
+          p.text = clear + p.text;
+          continue;
+        }
         let word = null, most = 2, uses = 0;
         for (const [pair, n] of pairs) {
           const [a, b] = pair.split(' ');
@@ -803,20 +859,20 @@
     }
     return out;
   }
-  function fromPages(pages, scan, letters = null, asks = null) {
+  function fromPages(pages, scan, letters = null, asks = null, rules = PDF_TEXT_CONVERTER) {
     if (!scan || !(scan.textPages > 0)) return null;
     // Each chapter's title on its page stays a line of text, inside a figure's crop or not.
     const titled = new Map();
     for (const e of chapterEntries(scan)) (titled.get(e.page) || titled.set(e.page, []).get(e.page)).push({ label: e.label, title: titleOf(e.label) });
     const allRows = pages.flatMap(p => p.rows), rawBody = S().bodyOf(allRows), anyScan = !!rawBody && isScan(allRows, rawBody);
     const keep = (p, r) => r.words <= 12 && !edge(p, r) && (titled.get(p.n) || []).some(t => matchesTitle(r.text, t.label, t.title, anyScan));
-    const documented = documentLines(pages, scan.title, keep), body = documented.body, scanned = documented.scanned;
+    const documented = documentLines(pages, scan.title, keep, rules), body = documented.body, scanned = documented.scanned;
     const lists = listPages(documented.lines, pages.length, scanned), junk = frontMatter(documented.lines, pages.length, scan.title, scanned);
     // On a scan, a short line of OCR noise ("S33 t) VS>fyl"): each of its words has a figure or mark inside it and
     // is used nowhere else in the book.
     const used = new Map();
     for (const l of documented.lines) for (const w of l.text.split(/\s+/)) used.set(w, (used.get(w) || 0) + 1);
-    const noise = l => scanned && l.kind !== 'figure' && l.words <= 4 && l.text.split(/\s+/).filter(Boolean).every(w => /\p{L}/u.test(w) ? /[\d^>|<{}\\]|\p{L}[)(\]]/u.test(w) && used.get(w) === 1 : !/^\d{1,4}$/.test(w));
+    const noise = l => scanned && l.kind !== 'line' && l.kind !== 'figure' && l.words <= 4 && l.text.split(/\s+/).filter(Boolean).every(w => /\p{L}/u.test(w) ? /[\d^>|<{}\\]|\p{L}[)(\]]/u.test(w) && used.get(w) === 1 : !/^\d{1,4}$/.test(w));
     const lines = documented.lines.filter(l => !lists.has(l.n) && !junk.has(l) && !noise(l)).map(l => scanned && /\^| [1lV] /.test(l.text) ? { ...l, text: bang(l.text, true) } : l).filter(l => l.text);
     if (!lines.some(l => l.kind === 'body')) return null;
     const hyphenated = hyphenatedWords(lines);
@@ -844,8 +900,12 @@
         const titleBlock = (l, i) => (part.lead || !chapterEntries(scan).length) && i < first && l.n === lines[0]?.n && l.size > body.size * 1.1;
         chapterLines = chapterLines.filter((l, i) => !titleBlock(l, i) && (i >= first || ![titleKey, authorKey].includes(norm(l.text)) || !norm(l.text)));
       }
+      // Keep a small affiliation with the byline instead of presenting it as the opening sentence.
+      if (rules >= 9 && !chapters.length && authorKey && chapterLines[1]?.kind === 'line' &&
+        chapterLines[0].kind === 'body' && chapterLines[0].size < body.size && chapterLines[0].words <= 10 &&
+        chapterLines[0].y - chapterLines[1].y > body.size * 3) chapterLines[0] = { ...chapterLines[0], kind: 'byline' };
       const { paras, notes } = paragraphsOf(chapterLines, geo, hyphenated, indents, scanned);
-      if (vocab.size) restoreDropCaps(paras, vocab, pairs, letters, asks);
+      if (vocab.size) restoreDropCaps(paras, vocab, pairs, letters, asks, rules);
       if (!paras.length && !notes.length) continue;
       const all = notes.length ? [...paras, { text: 'Notes', kind: 'heading', page: notes[0].page, breaks: [] }, ...notes] : paras;
       const chapter = { number: chapters.length + 1, title: part.title || scan.title || `Pages ${all[0].page}`, paragraphs: all.map(p => p.text), pages: all.map(p => p.page) };
@@ -859,7 +919,7 @@
       chapters.push(chapter);
     }
     if (!chapters.length) return null;
-    return { format: 'tinct-user-edition-v1', converter: PDF_TEXT_CONVERTER, source: 'pdf', title: scan.title || '', author: scan.author || '', language: scan.language || '', chapters, droppedImages: 0 };
+    return { format: 'tinct-user-edition-v1', converter: rules, source: 'pdf', title: scan.title || '', author: scan.author || '', language: scan.language || '', chapters, droppedImages: 0 };
   }
 
   // pdf: a pdf.js document; options.scan: its scan (TinctPdfScan.scan); options.items(n) may
@@ -874,7 +934,7 @@
   // stages are performance measures: 'tinct:pdf-text:pages' (text and regions), 'tinct:pdf-text:model'.
   const now = () => global.performance?.now?.() ?? Date.now();
   const measure = (name, start) => { try { global.performance?.measure?.(name, { start }) } catch {} };
-  async function convert(pdf, { scan, items, regions, pixels = null, live = () => true, concurrency = 4, pace = null, onProgress } = {}) {
+  async function convert(pdf, { rules = PDF_TEXT_CONVERTER, scan, items, regions, pixels = null, live = () => true, concurrency = 4, pace = null, onProgress } = {}) {
     if (!scan || !(scan.textPages > 0)) return null;
     const api = S();
     const count = pdf.numPages, pages = new Array(count), started = now();
@@ -899,7 +959,7 @@
     if (stop) return null;
     measure('tinct:pdf-text:pages', started);
     const built = now(), asks = pixels ? [] : null;
-    let edition = fromPages(pages, scan, null, asks);
+    let edition = fromPages(pages, scan, null, asks, rules);
     // Drop caps read from the page where the device can draw it: the edition is made again with their letters.
     if (asks?.length && live()) {
       const letters = new Map();
@@ -913,7 +973,7 @@
         } catch { /* a page that cannot be drawn keeps its words */ }
       }
       if (!live()) return null;
-      if ([...letters.values()].some(clearCap)) edition = fromPages(pages, scan, letters);
+      if ([...letters.values()].some(clearCap)) edition = fromPages(pages, scan, letters, null, rules);
     }
     measure('tinct:pdf-text:model', built);
     return edition;
@@ -986,7 +1046,7 @@
     return null;
   }
   // A stored Tinct text this code can read as it is (its rules, not another version's).
-  const usable = e => !!e && e.format === 'tinct-user-edition-v1' && (e.source === 'pdf' ? e.converter === PDF_TEXT_CONVERTER : e.source === 'ocr') && Array.isArray(e.chapters) && e.chapters.length > 0;
+  const usable = e => !!e && e.format === 'tinct-user-edition-v1' && (e.source === 'pdf' ? [8, PDF_TEXT_CONVERTER].includes(e.converter) : e.source === 'ocr') && Array.isArray(e.chapters) && e.chapters.length > 0;
 
   // convert's options.pixels as a browser draws them: the page by pdf.js at 200 dpi (the scale the letters were measured at),
   // on white, in grey. Null without a document; a turned page, or one that cannot be drawn, gives none.

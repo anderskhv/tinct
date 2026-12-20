@@ -262,42 +262,6 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .n
    both pages, like spread folios"; it was one folio under the gutter, and a ¶ number either side of the fold, removed
    by the same ruling). The folio is the spread's own (.nr-folio, core/styles.css). */
 
-/* ── A PDF converting, or a scan that cannot become a Tinct book (F330, F331; the reference's .prep8) ─────────── */
-[data-new-reader="1"] .lab.nr-pdf-status-root { min-height: 100vh; }
-[data-new-reader="1"] .nr-pdf-sheet {
-  position: relative;
-  box-sizing: border-box;
-  width: var(--nr-sheet-width, 984px);
-  margin: calc(var(--nr-header-h) + 36px) 0 40px var(--nr-sheet-left, 104px);
-  padding: 84px 40px 56px;
-}
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-pdf-sheet { --nr-sheet-left: clamp(64px, calc(100vw * 104 / 1440), 112px); --nr-sheet-width: min(984px, calc(100vw - var(--nr-sheet-left) - 30px - 300px - 22px)); }
-[data-new-reader="1"] .nr-pdf-sheet::before,
-[data-new-reader="1"] .nr-pdf-sheet::after { content: ''; position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: -1; pointer-events: none; }
-[data-new-reader="1"] .nr-pdf-sheet::before { top: -5px; left: -6px; border-radius: 3px 0 0 0; background: linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom)); }
-[data-new-reader="1"] .nr-pdf-sheet::after { background: var(--nr-sheet-spine), var(--nr-paper); box-shadow: 0 0 0 1px rgba(32,26,19,.08); }
-[data-new-reader="1"] .nr-pdf-sheet { isolation: isolate; }
-[data-new-reader="1"] .nr-pdf-status { max-width: 440px; margin: 40px auto; font-family: var(--nr-font-book); color: var(--nr-ink); }
-[data-new-reader="1"] .nr-pdf-title { margin: 0; font: 400 32px var(--nr-font-book); line-height: normal; text-align: center; letter-spacing: 0; }
-[data-new-reader="1"] .nr-pdf-status-head { margin: 4px 0 30px; text-align: center; font: italic 400 16px var(--nr-font-book); color: var(--nr-meta); }
-[data-new-reader="1"] .nr-pdf-stages { list-style: none; margin: 0; padding: 0; }
-[data-new-reader="1"] .nr-pdf-stage { position: relative; padding-left: 24px; font: 400 16px / 1.9 var(--nr-font-book); color: var(--nr-meta); }
-[data-new-reader="1"] .nr-pdf-stage::before { content: ''; position: absolute; left: 4px; top: 12px; width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--nr-meta); }
-[data-new-reader="1"] .nr-pdf-stage.is-done { color: var(--nr-ink); }
-[data-new-reader="1"] .nr-pdf-stage.is-done::before { background: var(--nr-accent); box-shadow: none; }
-[data-new-reader="1"] .nr-pdf-stage.is-now { color: var(--nr-ink); font-style: italic; }
-[data-new-reader="1"] .nr-pdf-stage.is-now::before { box-shadow: inset 0 0 0 2px var(--nr-accent); }
-[data-new-reader="1"] .nr-pdf-bar-track { height: 3px; margin: 22px 0 14px; border-radius: 2px; background: rgba(106,98,86,.18); overflow: hidden; }
-[data-new-reader="1"] .nr-pdf-bar-track > i { display: block; height: 100%; border-radius: 2px; background: var(--nr-accent); }
-[data-new-reader="1"] .nr-pdf-status-note { margin: 0; font: italic 400 15px / 1.45 var(--nr-font-book); color: var(--nr-meta); text-align: center; }
-[data-new-reader="1"] .nr-pdf-status-line { margin: 0; font: italic 400 17px / 25.5px var(--nr-font-book); color: var(--nr-ink); text-align: justify; }
-[data-new-reader="1"] .nr-pdf-actions { margin: 18px 0 0; text-align: center; font: 400 14px var(--nr-font-book); letter-spacing: 0; font-variant-caps: normal; color: var(--nr-meta); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-pdf-action { appearance: none; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; font: inherit; letter-spacing: 0; font-variant-caps: normal; text-transform: none; color: var(--nr-accent); text-decoration: none; }
-[data-new-reader="1"] .nr-pdf-action:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; }
-/* The bar over the sheet: the title and the state, quiet (the reference's dim chrome: #6f6a5c, the title at 500). */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-pdf-bar { color: #6f6a5c; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-pdf-bar .nr-header-title { font-weight: 500; }
-
 /* ── A poem's line numbers (STATES.md F343): every tenth line, small grey figures beside the fold, out of the flow ── */
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-verse-line[data-line] { position: relative; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-line-number {
@@ -329,34 +293,6 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .n
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > .lab-hearing-line > .lab-verse-line:nth-child(-n+3) {
   text-indent: 0;
 }
-
-/* ── A reader's own PDF as its original pages (STATES.md F333, F334; rules 4.4, 4.8) ── */
-/* Production's pages under the new bar: the room's colour, the bar's height kept clear. */
-[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] { background: var(--nr-room-margin); }
-[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"][data-nr-layout="phone"] { background: var(--nr-paper); }
-[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] > .lab-body { padding-top: var(--nr-header-h); }
-/* Each page a sheet with the cloth at its left and top edge (F333 change 1), as the PDF sheet of F330/F331. The edge is a
-   shadow, so the page box (and the text layer and marks laid on it) keeps production's size. */
-[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .pdf-original__page {
-  background: var(--nr-sheet);
-  box-shadow: -6px -5px 0 0 var(--nr-cloth-top), 0 1px 3px rgba(40, 32, 20, .12);
-}
-/* Production's page overview strip stands where the room's link stands; the new reader leaves it out (Q-S7-24). */
-[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .pdf-original__minimap { display: none; }
-/* The sheets stand in the room as F333 lays them (a 766 px sheet from x 210 at 1440 wide, the notes column at the right),
-   moving left as the window narrows; production sizes the page to this column. */
-[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .pdf-original--desktop .pdf-original__pages {
-  width: min(798px, calc(100% - 444px));
-  margin-left: clamp(0px, calc(100% - 1226px), 142px);
-}
-/* A phone held upright: no pages, a phone on its side (96 × 54) and one italic grey line (F334). */
-[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-pdf-rotate-room {
-  position: fixed; left: 26px; right: 26px; top: 112px; height: 627px;
-  display: flex; align-items: center; justify-content: center;
-}
-[data-new-reader="1"] .nr-pdf-rotate { display: flex; flex-direction: column; align-items: center; gap: 44px; transform: translateY(10px); }
-[data-new-reader="1"] .nr-pdf-rotate-phone { display: block; width: 96px; height: 54px; box-sizing: border-box; border: 2px solid var(--nr-meta); border-radius: 10px; }
-[data-new-reader="1"] .nr-pdf-rotate-line { margin: 0; max-width: 272px; text-align: center; font: italic 400 15px / 22.5px var(--nr-font-book); color: var(--nr-meta); }
 
 /* ── A biblical book's half-title (NEW-BEHAVIOUR.md N-58; STATES.md F290; the reference's `.half`) ── */
 [data-new-reader="1"] .nr-half-title {
