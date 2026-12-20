@@ -1,3 +1,4 @@
+import { bibleEngravings } from './bibleEngravings'
 import { engravingCatalogue } from './engravingCatalogue'
 import { blocks } from './engravingBlocks'
 
@@ -7,7 +8,10 @@ const kindsWithHatching = new Set('helmet skull tiger owl crown tree watch bell 
  * Fixed seeds make the hatch marks identical on the standing page and every strip of its turn.
  * The only inputs to the SVG are our own blocks, numeric paths and the two approved studies. */
 export function engraving(book: string): string | null {
- if (!Object.prototype.hasOwnProperty.call(engravingCatalogue, book)) return null
+ const scene = book.startsWith('bible:')
+   ? bibleEngravings[book.slice(6)]
+   : engravingCatalogue[book as keyof typeof engravingCatalogue]
+ if (typeof scene !== 'string') return null
  let seq=707
  const r=()=>((seq=(seq*16807)%2147483647)/2147483647), f=(n: number)=>Math.round(n*10)/10
  let s=''
@@ -74,7 +78,7 @@ export function engraving(book: string): string | null {
    sea(105,.35)
    cut('M125 117L179 117L168 121L133 121Z');line('M149 116L149 102L137 115ZM151 104L159 115L151 115Z',1.35)
  } else {
-   const [setting, subject, detail] = engravingCatalogue[book as keyof typeof engravingCatalogue].split(' ')
+   const [setting, subject, detail] = scene.split(' ')
    for (const ch of book) seq = (seq * 31 + ch.charCodeAt(0)) % 2147483647
    const group = (x: number, y: number, k: number, draw: () => void, turn = 0) => {
      s += '<g transform="translate('+f(x)+' '+f(y)+') scale('+k+') translate(-50 -95) rotate('+turn+' 50 50)">'

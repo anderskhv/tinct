@@ -56,3 +56,12 @@
   position: relative;
   top: .32em;
 }
+
+/* A chapter with no subtitle has one line to carry the title. */
+[data-new-reader="1"] .nr-chapter-head[data-opening-ink][data-unit-only] .nr-head-chapter > span {
+  text-transform: none;
+  font-variant: normal;
+  letter-spacing: -.025em;
+  transform: scale(1.28);
+  font-weight: 400;
+}

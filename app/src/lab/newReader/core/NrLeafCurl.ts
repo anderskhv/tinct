@@ -131,7 +131,7 @@ export interface CurlParts { folding: HTMLElement; held: HTMLElement; unfolding:
 
 /** Keep the same photographed spine above the moving strips. Masking the whole
  * animated spread required an extra full-window composite on every frame. */
-function stillFold(layer: HTMLElement): HTMLCanvasElement | null {
+function stillFold(layer: HTMLElement, margin: number): HTMLCanvasElement | null {
   const wrap = layer.parentElement
   if (!wrap?.querySelector('.nr-book[data-nr-plate="ready"]')) return null
   const plate = wrap.closest('.lab')?.querySelector<HTMLCanvasElement>('canvas.nr-book-plate')
@@ -141,14 +141,22 @@ function stillFold(layer: HTMLElement): HTMLCanvasElement | null {
   if (!src.width || !src.height || !box.width || !box.height) return null
   const sx = plate.width / src.width, sy = plate.height / src.height
   const fold = document.createElement('canvas')
-  const width = 48 * box.width / wrap.offsetWidth
+  // Only cover the unprinted inner strip. The moving shadow must not
+  // darken the binding, even on a wide spread or at Retina scale.
+  // Chromium snaps the canvas origin to CSS pixels before compositing.
+  // Choose that same origin for the crop, including half-pixel centres.
+  const scale = box.width / wrap.offsetWidth
+  const left = Math.round((box.width / scale) / 2 - margin)
+  const width = 2 * margin * scale
   fold.width = Math.round(width * sx)
   fold.height = Math.round(box.height * sy)
   const ctx = fold.getContext('2d')
   if (!ctx) return null
-  ctx.drawImage(plate, Math.round((box.left + (box.width - width) / 2 - src.left) * sx),
+  ctx.drawImage(plate, Math.round((box.left + left * scale - src.left) * sx),
     Math.round((box.top - src.top) * sy), fold.width, fold.height, 0, 0, fold.width, fold.height)
   fold.className = 'nr-still-fold'
+  fold.style.width = `${2 * margin}px`
+  fold.style.left = `${left}px`
   return fold
 }
 
@@ -159,12 +167,12 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
   const startSide: Side = forward ? 'right' : 'left'
   const endSide: Side = forward ? 'left' : 'right'
   const width = parseFloat(folding.style.width)
-  const fold = stillFold(layer)
+  const cut = strips(width)
+  const fold = stillFold(layer, cut[0].u1)
   // The layer has the wrap's size: nothing put in it lays out anything outside it. No perspective: the leaf keeps the
   // page's height throughout (16 Dec 2026, see the head of this file).
   layer.style.contain = 'size layout style'
 
-  const cut = strips(width)
   const fronts = cut.map(s => strip(folding, startSide, s))
   const backs = cut.map(s => strip(unfolding, endSide, s, 0))
 

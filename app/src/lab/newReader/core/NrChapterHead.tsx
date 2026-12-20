@@ -114,11 +114,11 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   const hint = firstVisitHint && (layout === 'phone' ? t('nr.hintPhone') : t('start.firstHintDesktop'))
   // S4: the card this line opened is open (its line underlined, its link expanded).
   const card = !measuring && seam?.chapterCard?.at === 'head' && !seam.chapterCard.titlePage && seam.chapterCard.chapterNumber === chapterNumber ? seam.chapterCard.kind : null
-  // The cut belongs to the opening only. Measuring copies, part leaves, Bible heads,
-  // uploads, Compare and the flowing reader keep their usual furniture.
-  const opening = !measuring && !loading && firstChapter === chapterNumber && seam?.bookId
-    && seam.bookId !== 'bible' && !seam.headSource && !seam.quizAtEnd
-    && (layout === 'spread' || layout === 'phone') && !(lines.name && isArgument(lines.name))
+  // Every chapter shares the same type. The vignette belongs to the opening
+  // only. Biblical books have their own engraving on the half-title.
+  const opening = !measuring && !loading && seam?.bookId && !seam.headSource && !seam.quizAtEnd
+    && !(lines.name && isArgument(lines.name))
+  const vignette = opening && layout === 'phone' && firstChapter === chapterNumber && seam.bookId !== 'bible'
   useLayoutEffect(() => {
     const head = ref.current
     if (!head || !opening) return
@@ -141,6 +141,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
         return
       }
       head.dataset.openingInk = layout
+      head.toggleAttribute('data-unit-only', !name)
       head.style.setProperty('--nr-name-scale', String(setting.scale))
       head.style.setProperty('--nr-cut-width', setting.width + 'px')
     }
@@ -169,7 +170,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     {lines.name && (isArgument(lines.name)
       ? <NrChapterArgument text={lines.name} measuring={measuring} />
       : <div className="nr-head-name" data-testid={measuring ? undefined : 'nr-head-name'}>{opening ? <span>{lines.name}</span> : lines.name}</div>)}
-    {opening && layout === 'phone' && <NrFrontispiece bookId={seam.bookId} phone />}
+    {vignette && <NrFrontispiece bookId={seam.bookId} phone />}
     {/* No rule under the title (Anders, 16 Dec 2026, leather book: the one change to the text page): the title, then
         Primer · Summary directly under it. */}
     {seam?.headSource && <div className="nr-pdf-source" data-testid={measuring ? undefined : 'nr-pdf-source'}>{seam.headSource}</div>}

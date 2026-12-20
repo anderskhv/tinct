@@ -9,6 +9,7 @@
  * 1's head (N-58), drawn in measuring copies too so the pages are laid out with it.
  */
 import { useReaderText } from '../../../i18n/useReaderCopy'
+import { NrFrontispiece } from '../opening/NrFrontispiece'
 import { bibleFullTitle, type NrBibleBook } from './halfTitle'
 
 export function NrHalfTitle({ book, side, measuring = false, onPrimer, onSummary }: {
@@ -30,6 +31,7 @@ export function NrHalfTitle({ book, side, measuring = false, onPrimer, onSummary
     <div className="nr-half-title-rule" aria-hidden="true" />
     {full && <div className="nr-half-title-full" data-testid={id('nr-half-title-full')}>{full}</div>}
     <div className="nr-half-title-count" data-testid={id('nr-half-title-count')}>{t('nr.halfTitle.chapters', { n: book.chapters })}</div>
+    {!measuring && <div className="nr-biblical-cut" aria-hidden="true"><NrFrontispiece bookId={'bible:' + book.name} /></div>}
     <div className="nr-primer-line nr-half-title-primer" data-testid={id('nr-primer-line')}>
       <span className="nr-ast" aria-hidden="true">⁂</span>{' '}
       <button type="button" className="nr-head-link" data-testid={id('nr-primer-line-primer')}
