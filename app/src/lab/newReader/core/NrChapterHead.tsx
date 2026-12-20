@@ -145,8 +145,11 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
       head.style.setProperty('--nr-name-scale', String(setting.scale))
       head.style.setProperty('--nr-cut-width', setting.width + 'px')
     }
-    fit()
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit)
+    // Scroll mounts several chapters together. Use the observer's initial
+    // delivery before paint instead of forcing layout as each one mounts.
+    // A paged turn needs the heading synchronously for its leaf copy.
+    if (!observer || (layout !== 'margin' && layout !== 'sideways')) fit()
     observer?.observe(head)
     return () => {
       observer?.disconnect()
