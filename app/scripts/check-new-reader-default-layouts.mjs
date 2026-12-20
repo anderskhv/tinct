@@ -13,7 +13,9 @@
  *       book with no edition and no layout chosen); its Tinct text opens in the margin reader too (F332's book).
  *   D5  A stored choice wins for an own PDF's Tinct text: Two-page stored opens the spread.
  *
- * D1–D3 run on the built dist with real storage (every /api/ and every other host stubbed); D4–D5 on the state page
+ *   D6  On a small phone the PDF status sheet fits and rotating from the upright hint leaves room for the original page.
+ *
+ * D1–D3 run on the built dist with real storage (every /api/ and every other host stubbed); D4–D6 on the state page
  * server (scripts/reader-states/serve.mjs, address overrides `layoutChoice` and `ownEdition`, STATE-PAGE.md § 3).
  *
  *   node scripts/check-new-reader-default-layouts.mjs [--base http://127.0.0.1:3210]
@@ -208,6 +210,38 @@ async function statePage(id, query) {
 {
   const { got } = await statePage('F333', 'layoutChoice=two-page&ownEdition=untold')
   ok('D5 its original pages stay in the margin reader whatever layout is stored (production\'s PDF viewer)', !got.error && got.original && got.layout === 'margin', got)
+}
+
+// D6: a desktop notes column used to squeeze a 568px phone to a 20px canvas and the progress text to 0px.
+{
+  const context = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto(`${STATE_BASE}/reader?state=F330`, { waitUntil: 'domcontentloaded' })
+  await page.getByTestId('nr-pdf-status-note').waitFor()
+  const status = await page.evaluate(() => {
+    const box = document.querySelector('.nr-pdf-status')
+    const title = document.querySelector('.nr-header-title')
+    return { width: box.clientWidth, overflow: box.scrollWidth - box.clientWidth, title: title.clientWidth }
+  })
+  ok('D6 progress and title fit an upright phone', status.width >= 220 && !status.overflow && status.title > 0, status)
+  await page.goto(`${STATE_BASE}/reader?state=F334`, { waitUntil: 'domcontentloaded' })
+  await page.getByTestId('nr-pdf-rotate').waitFor()
+  const hint = await page.locator('.nr-pdf-rotate').boundingBox()
+  ok('D6 the rotate hint stays near the middle of a short screen', hint && Math.abs(hint.y + hint.height / 2 - 284) < 40, hint)
+  await page.setViewportSize({ width: 568, height: 320 })
+  await page.locator('.pdf-original__page[data-ready="true"] canvas').first().waitFor()
+  const sheet = await page.evaluate(() => {
+    const first = document.querySelector('.pdf-original__page[data-ready="true"]')
+    const canvas = first.querySelector('canvas').getBoundingClientRect()
+    const text = first.querySelector('.pdf-original__text').getBoundingClientRect()
+    return { width: canvas.width, textWidth: text.width, left: canvas.left, textLeft: text.left, right: canvas.right }
+  })
+  ok('D6 sideways the page has most of the width, with space for notes', sheet.width > 284 && sheet.right < 438, sheet)
+  ok('D6 the text layer follows the sheet', Math.abs(sheet.width - sheet.textWidth) < 1 && Math.abs(sheet.left - sheet.textLeft) < 1, sheet)
+  ok('D6 no page error', !errors.length, errors)
+  await context.close()
 }
 
 await browser.close()
