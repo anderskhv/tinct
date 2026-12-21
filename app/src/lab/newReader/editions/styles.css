@@ -386,3 +386,8 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"]:no
   width: min(144px, 70%);
   height: 66px;
 }
+
+/* The scroll title is a flex column. Give the engraving real space
+   between the chapter count and the book actions. */
+[data-new-reader="1"] .lab[data-nr-scroll-sheet="1"] .nr-half-title.is-top .nr-biblical-cut { flex: 0 0 94px; width: 100%; }
+[data-new-reader="1"] .lab[data-nr-scroll-sheet="1"] .nr-half-title.is-top .nr-half-title-primer { margin-top: 8px; }

@@ -201,3 +201,19 @@
 @media (prefers-reduced-motion: reduce) {
   .lab[data-new-reader="1"] .nr-scroll-progress { transition: none; }
 }
+
+/* The following biblical book waits below the last roller. Keep the
+   original chapter action as the single navigation handler. */
+[data-nr-scroll="1"] .nr-scroll-next.is-book {
+  box-sizing: border-box; padding: 48px 18px 38px; border: 0;
+  background: var(--nr-paper-grain, none) 0 0 / 512px 512px, var(--nr-paper); background-blend-mode: multiply; font-size: 30px; line-height: 1.15;
+  box-shadow: 0 2px 6px #0001; transition: transform 180ms ease-out;
+}
+[data-nr-scroll="1"] .nr-scroll-next.is-book > .nr-roller { top: 0; left: -16px; right: -16px; }
+[data-nr-scroll="1"] .nr-scroll-next.is-book b { font-size: 18px; vertical-align: middle; }
+[data-nr-scroll="1"] :is(.book-scroll-chapter,.continuous-reader-window):has(> .nr-scroll-next.is-book) .nr-end-line :is(.is-next,.nr-sep:has(+ .is-next)) { display: none; }
+@media (prefers-reduced-motion:no-preference) {
+  [data-nr-scroll="1"] .nr-scroll-next.is-book:is(:hover,:focus-visible) { transform: translateY(-4px); }
+  [data-nr-scroll="1"] .nr-half-title.is-top { animation: nr-open-scroll 360ms ease-out; }
+  @keyframes nr-open-scroll { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0 0 0); } }
+}

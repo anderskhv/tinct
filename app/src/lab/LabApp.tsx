@@ -10059,7 +10059,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrHalfBook = nr && showPhoneChrome && !privateBook && (book.bookId || 'bible') === 'bible' ? nr.bibleBookOf(book.sections, book.chapterNumber) : null
   const nrHalfOpens = !!nrHalfBook && nr!.opensBibleBook(nrHalfBook, book.chapterNumber)
   // Its own page replaces the old reader's opening cover (LabChapterCover) on the phone, as the half-title leaf does on the spread.
-  if (nrHalfBook) nrHalfTitleRef.current.spread = true
+  if (nrHalfBook || nrScrollSheet) nrHalfTitleRef.current.spread = true
   const [nrHalfPage, setNrHalfPage] = useState<number | null>(null)
   // NrHalfTitlePage comes with editions/later (after the first page, S1 V2): until then the page is not drawn or turned to.
   const nrHalfShown = nrHalfOpens && !!nrLater && nrHalfPage === book.chapterNumber && !nrFrontShown && !nrLoadingChapter && !initialResolving

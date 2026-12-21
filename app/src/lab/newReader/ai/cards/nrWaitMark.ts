@@ -113,7 +113,7 @@ export function nrWaitBegin(input: NrWaitInput): (outcome: 'ready' | 'off') => v
   const ring = !!control?.matches('.nr-ask-button')
   if (ring) line.className = 'nr-wait-u is-ring'
   const still = root.matches('[data-eink="true"]') || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  const trace = control && !ring && !still ? document.createElementNS('http://www.w3.org/2000/svg', 'svg') : null
+  const trace = (control || input.line) && !ring && !still ? document.createElementNS('http://www.w3.org/2000/svg', 'svg') : null
   if (trace) {
     line.classList.add('is-trace')
     const segment = document.createElementNS(trace.namespaceURI, 'rect')
@@ -127,8 +127,11 @@ export function nrWaitBegin(input: NrWaitInput): (outcome: 'ready' | 'off') => v
     if (!box || box.right - box.left <= 0) { line.style.display = 'none'; return }
     line.style.display = ''
     if (trace) {
-      const w = box.right - box.left, h = box.bottom - box.top
-      line.style.left = `${box.left}px`
+      // A word has no button padding. Clear the first and last glyph
+      // without changing text metrics or drawing across adjacent lines.
+      const pad = control ? 0 : 2
+      const w = box.right - box.left + pad * 2, h = box.bottom - box.top
+      line.style.left = `${box.left - pad}px`
       line.style.top = `${box.top}px`
       line.style.width = `${w}px`
       line.style.height = `${h}px`

@@ -49,3 +49,39 @@ it('unrolls the curtain and rollers without ever shrinking the title or passage 
     vi.unstubAllGlobals()
   }
 })
+
+it('offers the next biblical book once at the last roller and delegates to chapter navigation', () => {
+  const root = document.createElement('div')
+  root.innerHTML = `<div class="lab-page-wrap" data-nr-surface="margin">
+    <div data-testid="continuous-reader"><div class="continuous-reader-paper">
+      <div class="book-scroll-chapter" data-book-scroll-chapter="1119">
+        <section class="nr-end"><button data-testid="nr-chapter-end-next">Next chapter</button></section>
+      </div>
+    </div></div></div>`
+  document.body.append(root)
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+  const next = vi.fn()
+  root.querySelector('button')!.addEventListener('click', next)
+  let mode: ReturnType<typeof mountScrollMode> | undefined
+  try {
+    mode = mountScrollMode(root, {
+      arrive: 'none', colour: '#21362a', bookStart: () => false, bookEnd: () => false,
+      nextTitle: () => null, nextBook: n => n === 1119 ? '1 Timothy' : null,
+    })
+    mode.relayout()
+    mode.relayout()
+    const preview = root.querySelectorAll<HTMLButtonElement>('button.nr-scroll-next')
+    expect(preview).toHaveLength(1)
+    expect(preview[0].textContent).toContain('1 Timothy')
+    expect(next).not.toHaveBeenCalled()
+    preview[0].click()
+    expect(next).toHaveBeenCalledOnce()
+    root.querySelector<HTMLElement>('.book-scroll-chapter')!.dataset.bookScrollChapter = '1118'
+    mode.relayout()
+    expect(root.querySelector('.nr-scroll-next')).toBeNull()
+  } finally {
+    mode?.destroy()
+    vi.unstubAllGlobals()
+    root.remove()
+  }
+})
