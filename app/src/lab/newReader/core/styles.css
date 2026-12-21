@@ -175,7 +175,6 @@
 
 /* Header labels must never acquire the yellow reading selection on repeated clicks. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header button { -webkit-user-select: none; user-select: none; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet .nr-header-back { pointer-events: none; }
 /* Quiet (M-09): only "Book · Chapter", in dim grey; every control stays where it is and still answers. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-edition, .nr-header-icons, .nr-header-chevron) {
   transition: opacity 140ms ease;

@@ -62,15 +62,15 @@
    "name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-sheet\"]",
    "box": {
-    "x": 104,
-    "width": 936
+    "x": 117,
+    "width": 946
    }
   },
   {
    "name": "text region [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 200,
+    "x": 218,
     "width": 744
    },
    "attrs": {
@@ -81,7 +81,7 @@
    "name": "chapter head [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026: notes closer to the text] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
-    "x": 200,
+    "x": 218,
     "y": 176,
     "width": 744,
     "height": 116
@@ -91,7 +91,7 @@
    "name": "drawn initial [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026: notes closer to the text] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
-    "x": 200,
+    "x": 218,
     "y": 339.5,
     "width": 79,
     "height": 79
@@ -107,9 +107,9 @@
     "dy": -2
    },
    "box": {
-    "x": 1070,
+    "x": 1093,
     "y": 486.5,
-    "width": 346,
+    "width": 323,
     "height": 38.75
    }
   },
@@ -123,9 +123,9 @@
     "dy": -2
    },
    "box": {
-    "x": 1070,
+    "x": 1093,
     "y": 647.75,
-    "width": 346,
+    "width": 323,
     "height": 40
    }
   },

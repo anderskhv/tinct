@@ -576,7 +576,7 @@ function holdScene(held){sceneHeld=held;if(held){cancelAnimationFrame(ambientFra
 // book lies; the shelf dims and gives way to the room; the reader then opens the book (newReader/delight/readerOpening).
 // Function declarations and var (hoisted): paintCover may run before this part of the module has been evaluated.
 var leatherModule;
-function leatherBook(){return leatherModule??=import('./leather-book.js?v=20261219scene');}
+function leatherBook(){return leatherModule??=import('./leather-book.js?v=20261221print');}
 function leatherShelf(){try{return newReaderOn()&&matchMedia('(hover: hover) and (pointer: fine)').matches&&document.documentElement.dataset.eink!=='true';}catch{return false;}}
 // Book mode is the two-page layout (stored per book; the default) on a window that is not a phone's or an upright tablet's.
 function opensBookMode(id,W,H,layout='two-page'){if(W<900||matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches)return false;

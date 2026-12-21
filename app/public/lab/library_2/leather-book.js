@@ -26,8 +26,17 @@ export function flightFrame(t,A,B,phone=false){
   bar:QUIET*E.inOut(seg(t,1250,1600)),fly:t>=500&&t<1660,R,rot,sc:1+.03*lift*(1-p)+.04*arc,shadow:.25+.5*lift+.4*arc,wrapOpacity:1-seg(t,1520,1660),
   brightness:Number((1-.45*Math.sin(Math.abs(rot)*Math.PI/180)).toFixed(3)),openT:t>=1520?t-1520+450:0};}
 export function flightBox(R,shadow){return{T:R.w*.075,filter:`drop-shadow(0 ${3+18*shadow}px ${4+22*shadow}px rgba(10,8,4,${.25+.25*shadow}))`,perspectiveOrigin:`${R.x+R.w/2}px ${R.y+R.h/2}px`};}
+export function coverInset(w,h,art){
+ const gx=Math.max(4,w*.045);
+ const m=Math.max(6,Math.min(w,h)*.085),aw=art.width/art.height;
+ let ph=h-m*2.25,pw=ph*aw;
+ if(pw>w-gx-2*m){pw=w-gx-2*m;ph=pw/aw;}
+ const px=gx+(w-gx-pw)/2,py=(h-ph)/2-m*.14;
+ return {px,py,pw,ph};
+}
+
 /** The front board in the book's leather with the painting set in (cover.ts drawCover, the reference's style 'inset'). */
-export function drawCover(x,w,h,{art,colours,leather,unit=h,stamp}){
+export function drawCover(x,w,h,{art,colours,leather,unit=h,stamp,printContext}){
  x.save();
  const r=Math.min(w,h)*.014,{top,bottom}=colours,u=unit/808;
  x.beginPath();x.roundRect(0,0,w,h,[2*u,r,r,2*u]);x.clip();
@@ -43,10 +52,9 @@ export function drawCover(x,w,h,{art,colours,leather,unit=h,stamp}){
  const cx=gx+(w-gx)/2;
  const text=(t,size,y,{italic=false,spacing=0,weight=500}={})=>{x.font=`${italic?'italic ':''}${weight} ${size}px "EB Garamond"`;x.letterSpacing=spacing+'px';x.textAlign='center';x.textBaseline='alphabetic';
   x.fillStyle='rgba(0,0,0,.45)';x.fillText(t,cx,y+1.2*u);x.fillStyle=gold(y-size*.8,y);x.fillText(t,cx,y);};
- const m=Math.max(6,Math.min(w,h)*.085),aw=art.width/art.height;
- let ph=h-m*2.25,pw=ph*aw;
- if(pw>w-gx-2*m){pw=w-gx-2*m;ph=pw/aw;}
- const px=gx+(w-gx-pw)/2,py=(h-ph)/2-m*.14,k=Math.max(.35,u);
+ const {px,py,pw,ph}=coverInset(w,h,art),k=Math.max(.35,u),m=Math.max(6,Math.min(w,h)*.085);
+ // During the desktop flight the rigid print rides on a separate transparent plane.
+ if(printContext){x.restore();x=printContext;x.save();}
  x.lineWidth=1.3*k;x.strokeStyle=gold(py-6*k,py+ph+6*k);x.strokeRect(px-5.5*k,py-5.5*k,pw+11*k,ph+11*k);
  x.fillStyle='rgba(0,0,0,.5)';x.fillRect(px-1.5*k,py-1.5*k,pw+3*k,ph+3*k);
  x.drawImage(art,px,py,pw,ph);

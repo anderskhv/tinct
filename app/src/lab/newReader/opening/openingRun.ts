@@ -41,11 +41,12 @@ import {
 
 /** The parts of library_2/leather-book.js the flight uses (D12). */
 interface LeatherBookModule {
+  coverInset(w: number, h: number, art: HTMLImageElement): CoverInset
   leatherOf(id: string): { top: string; bottom: string }
   leatherGrain(): Promise<HTMLImageElement>
   flightStyles(): void
   flyingBook(parent: HTMLElement, draw: (x: CanvasRenderingContext2D, w: number, h: number) => void, bottom: string): { place(R: OpeningRect, rot: number, sc: number, shadow: number, brightness: number): void; remove(): void }
-  drawCover(x: CanvasRenderingContext2D, w: number, h: number, o: { art: HTMLImageElement; colours: { top: string; bottom: string }; leather: HTMLImageElement; unit: number }): CoverInset
+  drawCover(x: CanvasRenderingContext2D, w: number, h: number, o: { art: HTMLImageElement; colours: { top: string; bottom: string }; leather: HTMLImageElement; unit: number; printContext?: CanvasRenderingContext2D | null }): CoverInset
   flightFrame(t: number, A: OpeningRect, B: OpeningRect): { R: OpeningRect; rot: number; sc: number; shadow: number; brightness: number }
   closedBookRect(G: unknown): OpeningRect
   readerBookGeom(W: number, H: number): unknown
@@ -114,7 +115,7 @@ type Mode = 'cover' | 'settle' | 'fade'
 
 const STAGE_ID = 'nr-opening'
 /** The library's leather book (library_2/leather-book.js), as scrollFlight.ts names it too. */
-const LEATHER_BOOK_URL = '/lab/library_2/leather-book.js?v=20261219scene'
+const LEATHER_BOOK_URL = '/lab/library_2/leather-book.js?v=20261221print'
 /** The desktop's stacks are cooler grey than the cloth book's (realism/styles.css). */
 const LEATHER_LEAVES = ['#e9e6dd', '#c2beb2', '#d3cfc4'] as const
 const PAGE_LEAVES = {
@@ -810,12 +811,30 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       front.width = Math.round(B.w * dpr); front.height = Math.round(B.h * dpr)
       const x = front.getContext('2d')
       x?.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const inset = x && L.drawCover(x, B.w, B.h, { art, colours, leather: grain, unit: B.h })
+      const print = front.cloneNode(false) as HTMLCanvasElement
+      print.dataset.nrFlightPrint = ''
+      const printContext = print.getContext('2d')
+      printContext?.setTransform(dpr, 0, 0, dpr, 0, 0)
+      const inset = x && L.drawCover(x, B.w, B.h, { art, colours, leather: grain, unit: B.h, printContext })
       bk.append(front)
+      // Undo the board's independent width/height scaling before perspective.
+      // Use the shelf painter's own fit at each size, including its spine allowance.
+      const prints: Keyframe[] = []
+      const fitPrint = (w: number, h: number) => {
+        if (!inset) return 'none'
+        const r = L.coverInset(w, h, art)
+        const ax = B.w / w, ay = B.h / h
+        return `translate(${r.px * ax - inset.px}px, ${r.py * ay - inset.py}px) scale(${r.pw * ax / inset.pw}, ${r.ph * ay / inset.ph})`
+      }
+      if (inset && printContext) {
+        print.style.transformOrigin = `${inset.px}px ${inset.py}px`
+        bk.append(print)
+      }
       const steps = 34, moves: Keyframe[] = [], shadowAt: number[] = [], lights: Keyframe[] = []
       for (let i = 0; i <= steps; i++) {
         const f = L.flightFrame(500 + 1020 * i / steps, record.rect, B), R = f.R, sx = f.sc * R.w / B.w, sy = f.sc * R.h / B.h
         const offset = i / steps
+        prints.push({ offset, transform: fitPrint(R.w, R.h) })
         moves.push({ offset, transform: `translate(${R.x + R.w / 2 - B.x - B.w / 2}px, ${R.y + R.h / 2 - B.y - B.h / 2}px) perspective(1700px) scale3d(${sx}, ${sy}, ${sx}) rotateY(${f.rot}deg)` })
         shadowAt.push(Math.min(1, .3 + .7 * f.shadow))
         lights.push({ offset, filter: `brightness(${f.brightness.toFixed(3)})` })
@@ -832,7 +851,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       lift.insertBefore(shadowCanvas, bk)
       const dark = el('position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;backface-visibility:hidden;will-change:opacity;', bk)
       const shadowMoves = moves.map((m, i) => ({ offset: m.offset, transform: String(m.transform).replace(/ perspective\(1700px\)| rotateY\([^)]*\)/g, ''), opacity: String(shadowAt[i]) }))
-      const flown = [bk.animate(moves, timing), shadowCanvas.animate(shadowMoves, timing), dark.animate(lights.map(f => ({ offset: f.offset, opacity: String(1 - Number(/[\d.]+/.exec(String(f.filter))?.[0] ?? 1)) })), timing),
+      const flown = [bk.animate(moves, timing), print.animate(prints, timing), shadowCanvas.animate(shadowMoves, timing), dark.animate(lights.map(f => ({ offset: f.offset, opacity: String(1 - Number(/[\d.]+/.exec(String(f.filter))?.[0] ?? 1)) })), timing),
         lift.animate([{ transform: 'none' }, { offset: .6, transform: 'none' }, { transform: lifted }], { ...timing, easing: 'ease-in-out' })]
       if (shelf) {
         carryCard(bk, dark, B, inset)
@@ -842,6 +861,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       const C = target()
       trace.boxes = { from: B, to: C }
       const onto = `translate(${C.x + C.w / 2 - B.x - B.w / 2}px, ${C.y + C.h - B.y - B.h}px) scale(${C.w / B.w}, ${C.h / B.h})`
+      print.animate([{ transform: 'none' }, { transform: fitPrint(C.w, C.h) }], { duration: 280, easing: OPENING_EASE.grow, fill: 'forwards' })
       await lift.animate([{ transform: lifted }, { transform: onto }], { duration: 280, easing: OPENING_EASE.grow, fill: 'forwards' }).finished.catch(() => undefined)
       trace.landed = performance.now()
       if (!readyHandled && !done) {
