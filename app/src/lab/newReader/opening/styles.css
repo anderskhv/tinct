@@ -710,3 +710,11 @@
   min-height: 46px;
   padding: 0 16px;
 }
+
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-pills select.nr-tp-pill {
+  appearance: auto;
+  max-width: 100%;
+  min-height: 36px;
+  color: var(--nr-ink);
+  background: var(--nr-paper);
+}

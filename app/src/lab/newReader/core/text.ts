@@ -69,8 +69,10 @@ export function nrEditionName(edition: NrEditionLike | null | undefined, t?: Rea
  */
 export function nrEditionLabel(edition: NrEditionLike | null | undefined, t?: ReaderText): string {
   if (edition?.key === 'modern-da') return 'Moderne dansk'
+  if (edition?.key === 'original-en' && /^Original \(English\)$/i.test(edition.label)) return 'Original · English'
   const name = nrEditionName(edition, t)
-  return name.charAt(0).toLocaleUpperCase() + name.slice(1)
+  const label = name.charAt(0).toLocaleUpperCase() + name.slice(1)
+  return edition?.key === 'original-da' ? label + ' · Dansk' : label
 }
 
 /**
@@ -79,10 +81,8 @@ export function nrEditionLabel(edition: NrEditionLike | null | undefined, t?: Re
  */
 export function nrHeaderEditionName(edition: NrEditionLike | null | undefined, t?: ReaderText): string {
   if (!edition) return ''
-  if (edition.key === 'modern-da') return 'Moderne dansk'
   if (edition.key === 'modern-en') return t ? t('nr.header.editionModern') : 'Modern English'
-  const name = nrEditionName(edition, t)
-  return name.charAt(0).toLocaleUpperCase() + name.slice(1)
+  return nrEditionLabel(edition, t)
 }
 
 /** Translate structural labels only. The edition supplies the actual chapter name. */

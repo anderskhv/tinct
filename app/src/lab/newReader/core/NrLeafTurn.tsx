@@ -1,7 +1,7 @@
 import { quietPageCopy as quiet } from './quietPageCopy'
-import { copyPrint } from '../realism/copyPrint'
 import { Component } from 'react'
-import { leafClip, runCurl } from './NrLeafCurl'
+import { prepareLeafPrint } from '../realism/copyPrint'
+import { leafClip, mountCurl } from './NrLeafCurl'
 
 /**
  * The page turn on the spread (spec/MOTION.md M-06; DESIGN-RULES.md 5.7). One turn for every source: key, click,
@@ -73,7 +73,7 @@ function copyPage(wrap: HTMLElement, side: Side, arriving = false): HTMLElement 
   })
   const pageCopy = quiet(page.cloneNode(true) as HTMLElement)
   if (arriving) pageCopy.classList.add('nr-arriving')
-  else copyPrint(page, pageCopy)
+  else if (pageCopy.querySelector('.nr-ghost[data-print]')) pageCopy.classList.add('nr-departing')
   // Only this page's column is copied in full (a turn copies three pages and must stay well inside a frame, V4); the
   // passage, its columns box and the other column are copied empty, so the grid lays the column where it stands.
   const passageCopy = quiet(passage.cloneNode(false) as HTMLElement)
@@ -189,8 +189,13 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     const held = snapshot.old[heldSide]
     const unfolding = copyPage(wrap, heldSide, true)
     if (!folding || !held || !unfolding) return
-    const marked = unfolding.querySelectorAll<HTMLElement>('.lab-hearing-line:has(> .lab-highlight-stroke)')
-    this.run(runCurl(layer, { folding, held, unfolding, forward }))
+    const marked = unfolding.querySelector('.lab-highlight-stroke')
+      ? unfolding.querySelectorAll<HTMLElement>('.lab-hearing-line:has(> .lab-highlight-stroke)') : []
+    prepareLeafPrint.get(layer)?.(folding, held, unfolding)
+    const start = mountCurl(layer, { folding, held, unfolding, forward })
+    // The snapshots are already in place. Start every track on the same
+    // paint tick, unless a newer turn or unmount has taken their place.
+    requestAnimationFrame(() => { if (layer.contains(held)) this.run(start()) })
     // The first synchronous paint precedes final justification. The reader
     // measures the strokes again in its next frame. Carry those exact SVGs
     // onto the still-hidden back of the sheet, without recopying its text.

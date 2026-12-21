@@ -165,7 +165,7 @@ describe('Compare partners and edition names (the owner\'s rulings of 9 Dec 2026
   })
   it('names editions in sentence case', () => {
     expect(nrEditionTitle(kierkegaard[0], en)).toBe('Modern English')
-    expect(nrEditionTitle(kierkegaard[1], en)).toBe('Original · 1843')
+    expect(nrEditionTitle(kierkegaard[1], en)).toBe('Original · 1843 · Dansk')
     expect(nrEditionTitle({ key: 'butler-en', label: 'Butler (Prose, 1900)' }, en)).toBe('Butler · 1900')
   })
 })

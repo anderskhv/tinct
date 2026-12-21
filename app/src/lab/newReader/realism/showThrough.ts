@@ -18,7 +18,7 @@
  * Where there is none: White and Paper only (not Dark, not e-ink), the spread only (not Compare, the margin reader,
  * Scroll or the phone), with an impression from the book's local text when a page crosses the measured chapter.
  */
-import { copyPrint } from './copyPrint'
+import { copyPrint, prepareLeafPrint } from './copyPrint'
 import { chapterPageSegments, segmentWordTexts, tokenizeHearingWords, type ChapterHearingPage } from '../../labHearing'
 
 /** What the paginator shows on this spread: its pages, the page on the left (or, with `right`, alone on the right). */
@@ -105,17 +105,19 @@ export function clearPrint(canvas: HTMLCanvasElement | null): void {
  * the page's own type. `top`: how far down the block the text begins (a chapter's first page begins under its head).
  */
 export function drawTextPrint(canvas: HTMLCanvasElement, size: { w: number; h: number }, box: { x: number; y: number; w: number; h: number },
-  paragraphs: string[][], type: { font: string; lineHeight: number; indent: number; ink: string }, top = 0): boolean {
+  paragraphs: string[][] | (() => Generator<string[]>), type: { font: string; lineHeight: number; indent: number; ink: string }, top = 0): boolean {
   const w = Math.round(size.w), h = Math.round(size.h)
   const x = context(w, h)
-  if (!x || !paragraphs.length) return false
+  if (!x || (Array.isArray(paragraphs) && !paragraphs.length)) return false
   x.font = type.font
   x.fillStyle = type.ink
   x.textBaseline = 'alphabetic'
   const space = x.measureText(' ').width
   let y = box.y + top + type.lineHeight * 0.74
   const foot = box.y + box.h
-  for (const [p, words] of paragraphs.entries()) {
+  let p = -1
+  for (const words of typeof paragraphs === 'function' ? paragraphs() : paragraphs) {
+    p++
     let line: Array<{ word: string; w: number }> = [], used = 0, first = true
     const flush = (last: boolean) => {
       if (!line.length || y > foot) return
@@ -136,7 +138,7 @@ export function drawTextPrint(canvas: HTMLCanvasElement, size: { w: number; h: n
     flush(true)
     if (y > foot) break
   }
-  if (!lay(canvas, w, h)) return false
+  if (p < 0 || !lay(canvas, w, h)) return false
   canvas.dataset.print = 'text'
   canvas.style.opacity = String(SHOW_THROUGH_ALPHA)
   return true
@@ -207,6 +209,25 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
     return canvas
   }
   let off = false
+  const layer = book.closest('.lab-page-wrap')?.querySelector('.nr-leaf-layer')
+  // One spread either way, two on smaller pages for fast consecutive
+  // turns. Retain at most six million pixels. Make one impression per idle
+  // callback, never during a turn, and never fetch or paginate to do it.
+  // The key includes the actual words and metrics: a resize, edition
+  // switch or reflow cannot put another page's ink behind this one.
+  const ready = new Map<string, HTMLCanvasElement>()
+  const jobs: (() => void)[] = []
+  let idle: number | undefined
+  const prepare = () => {
+    if (off || !jobs.length || idle !== undefined || layer?.firstElementChild ||
+        document.hidden || typeof window.requestIdleCallback !== 'function') return
+    idle = window.requestIdleCallback(deadline => {
+      idle = undefined
+      if (off || layer?.firstElementChild || document.hidden) return
+      if (deadline.timeRemaining() >= 10) jobs.shift()?.()
+      prepare()
+    })
+  }
   const clear = () => { for (const side of ['left', 'right'] as const) clearPrint(page(side)?.querySelector<HTMLCanvasElement>(':scope > .nr-ghost') ?? null) }
   const draw = () => {
     const check = eligible(), root = check.root
@@ -258,43 +279,93 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
       // At a chapter boundary the paginator holds only the chapter in hand.
       // Prefer the actual next leaf. Use local text as a faint impression when
       // its reverse isn't measured yet, without fetching or paginating anything.
-      if (typeof at === 'number' && drawTextPrint(canvas, size, box, pageWords(t.pages[at], t.paragraphs), type, at === 0 ? box.h * 0.34 : 0)) continue
+      if (typeof at === 'number') {
+        const key = (i: number, words: string[][]) => JSON.stringify([bookId, size, box, type, i, words])
+        if (!t.right && size.w * size.h <= 1_500_000) {
+          const reach = size.w * size.h <= 750_000 ? 4 : 2
+          for (let delta = 2; delta <= reach; delta += 2) {
+            for (const i of [at + delta, at - delta]) {
+              if (!t.pages[i]) continue
+              jobs.push(() => {
+                const words = pageWords(t.pages[i], t.paragraphs)
+                const upcoming = canvas.cloneNode(false) as HTMLCanvasElement
+                if (drawTextPrint(upcoming, size, box, words, type, i === 0 ? box.h * .34 : 0)) ready.set(key(i, words), upcoming)
+              })
+            }
+          }
+        }
+        const words = pageWords(t.pages[at], t.paragraphs)
+        const prepared = ready.get(key(at, words))
+        if (prepared) {
+          canvas.replaceWith(prepared)
+          continue
+        }
+        if (drawTextPrint(canvas, size, box, words, type, at === 0 ? box.h * 0.34 : 0)) continue
+      }
       const next = side === 'right' ? t.next : undefined
       const anchor = next ? t.continuation : null
       const start = anchor?.paragraphIndex ?? 0
       const text = (next ?? t.paragraphs).slice(start, start + 32)
-      const words = text.map((p, i) => tokenizeHearingWords(p.slice(0, 4000)).slice(i === 0 ? anchor?.wordIndex ?? 0 : 0).map(w => w.text))
-      drawTextPrint(canvas, size, box, words, type)
+      // A boundary may offer 32 paragraphs. Stop tokenizing as soon as
+      // the page is full, just as we stop measuring words at its foot.
+      drawTextPrint(canvas, size, box, function* () {
+        for (const [i, p] of text.entries()) {
+          yield tokenizeHearingWords(p.slice(0, 4000)).slice(i === 0 ? anchor?.wordIndex ?? 0 : 0).map(w => w.text)
+        }
+      }, type)
     }
   }
-  // Mutation observers run after the commit and before paint. A slow or paused curl can
-  // finish at any time, so refresh at the actual handoff rather than on a fixed timer.
-  const layer = book.closest('.lab-page-wrap')?.querySelector('.nr-leaf-layer')
-  const refresh = () => {
+  const refresh = (parts: Element[] = layer ? [layer] : []) => {
+    jobs.length = 0
+    // Move the runtime's old canvases directly into their snapshots.
+    // A chapter hold hands these same nodes to the curl, so each
+    // snapshot is filled only once.
+    for (const part of parts) for (const leaving of part.querySelectorAll<HTMLElement>('.nr-departing')) {
+      leaving.classList.remove('nr-departing')
+      const host = page(leaving.classList.contains('is-left') ? 'left' : 'right')
+      const source = host?.querySelector(':scope > .nr-ghost[data-print]')
+      if (source) leaving.querySelector(':scope > .nr-ghost')?.replaceWith(source)
+    }
     clear()
     draw()
-    const arriving = layer?.querySelector<HTMLElement>('.nr-arriving')
+    ready.clear()
+    prepare()
+    const arriving = parts.at(-1)?.querySelector<HTMLElement>('.nr-arriving')
     if (!arriving) return
     const source = page(arriving.classList.contains('is-left') ? 'left' : 'right')
     if (source) copyPrint(source, arriving)
   }
-  const turn = new MutationObserver(() => { if (layer?.firstElementChild) refresh() })
-  if (layer) turn.observe(layer, { childList: true })
+  // A geometry read after attaching all eight strips forces layout of
+  // the entire curl. Prepare before attaching it, when copyPage has
+  // already measured the live text. Holds and fades still use the observer.
+  const turn = new MutationObserver(() => {
+    if (!layer?.firstElementChild) prepare()
+    else if (!layer.querySelector('.nr-arriving')) refresh([...layer.children])
+  })
+  if (layer) {
+    prepareLeafPrint.set(layer, (folding, held, unfolding) => refresh([folding, held, unfolding]))
+    turn.observe(layer, { childList: true })
+  }
   const plate = new MutationObserver(() => { if (book.dataset.nrPlate === 'ready') refresh() })
   plate.observe(book, { attributes: true, attributeFilter: ['data-nr-plate'] })
   const root = eligible().root
-  const state = new MutationObserver(refresh)
+  const state = new MutationObserver(() => refresh())
   if (root) state.observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-eink', 'data-nr-layout', 'data-nr-landing', 'data-nr-front', 'data-nr-fly', 'data-nr-settled'] })
   draw()
+  prepare()
   return {
     // React updates the spread before mounting the curl in the same commit.
-    // During a curl the observer refreshes the new pages when the layer
-    // is attached. Leave those same pixels in place when the sheet lands.
+    // A curl prepares the new pages before attachment. Leave those same
+    // pixels in place when the sheet lands.
     spread: () => queueMicrotask(() => {
       if (!off && !layer?.firstElementChild) refresh()
     }),
     off: () => {
       off = true
+      if (idle !== undefined) window.cancelIdleCallback(idle)
+      jobs.length = 0
+      ready.clear()
+      if (layer) prepareLeafPrint.delete(layer)
       turn.disconnect()
       plate.disconnect()
       state.disconnect()

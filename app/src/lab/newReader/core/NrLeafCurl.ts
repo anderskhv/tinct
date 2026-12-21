@@ -119,7 +119,7 @@ function strip(leaf: HTMLElement, side: Side, s: Strip, opacity: 0 | '' = ''): B
     inner = source.cloneNode(false) as HTMLElement
     if (source.firstElementChild) {
       const furniture = source.firstElementChild.cloneNode(true) as HTMLElement
-      furniture.classList.remove('nr-arriving')
+      furniture.classList.remove('nr-arriving', 'nr-departing')
       furniture.querySelector('.nr-ghost')?.remove()
       inner.append(furniture)
     }
@@ -284,8 +284,9 @@ function makeFrames(width: number, d: number, cut: Strip[], inset: number) {
   return frames
 }
 
-/** Builds the leaf in the layer and starts it. Returns every animation; the last one ends the turn. */
-export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
+/** Mount the exact, stationary first frame. Return the motion separately so
+ * its keyframes need not be parsed in the same task as the reader update. */
+export function mountCurl(layer: HTMLElement, parts: CurlParts): () => Animation[] {
   const { folding, held, unfolding, forward } = parts
   const d = forward ? 1 : -1
   const startSide: Side = forward ? 'right' : 'left'
@@ -319,12 +320,18 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
     band.className = `nr-curl-shadow is-${side}`
     const shade = document.createElement('div')
     const right = side === 'right'
+    // A second animated child in the polygon clip would composite the
+    // whole page, even while the cast shadow is invisible. Cut this small
+    // stationary gradient to its own span of the photographed paper.
+    const span = width * .28
     Object.assign(shade.style, {
-      position: 'absolute', top: '0', bottom: '0', [right ? 'left' : 'right']: '0',
-      width: '28%', opacity: '0',
+      position: 'absolute', top: box.style.top, height: box.style.height,
+      left: `${parseFloat(box.style.left) + (right ? 0 : width - span)}px`,
+      width: `${span}px`, opacity: '0',
+      clipPath: leafClip(side, width, parseFloat(box.style.height), 0, span),
       background: `linear-gradient(to ${right ? 'right' : 'left'}, transparent 18%, #000 34%, rgba(0,0,0,.42) 57%, transparent)`,
     })
-    clip.append(band, shade)
+    clip.append(band)
     return { clip, band, shade }
   }
   const leaving = shadow(startSide)
@@ -334,31 +341,33 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
   // The text panel is laid last on each side, so a margin strip, where it meets the panel at an angle, never covers
   // the first letters of a line.
   const textLast = (built: Built[]) => [...built.filter((_, i) => !cut[i].text), ...built.filter((_, i) => cut[i].text)].map(b => b.element)
-  layer.append(held, landing.clip, leaving.clip, ...textLast(backs), ...textLast(fronts))
+  layer.append(held, landing.clip, leaving.clip, landing.shade, leaving.shade, ...textLast(backs), ...textLast(fronts))
   if (fold) layer.append(fold)
 
   const n = cut.length
   const inset = fold ? (window as { nrPaperInset?: (height: number) => number }).nrPaperInset?.(parseFloat(folding.style.height)) ?? 0 : 0
-  const frames = curlFrames(width, d, cut, inset)
-  const timing: KeyframeAnimationOptions = { duration: CURL_MS, fill: 'both', easing: 'linear' }
-  const animations: Animation[] = []
-  const add = (element: HTMLElement, keyframes: Keyframe[]) => { animations.push(element.animate(keyframes, timing)) }
-  // A shade that never shows is removed, not animated: fewer layers and less work at the key press.
-  const fade = (element: HTMLElement | null, keyframes: Keyframe[]) => {
-    if (!element) return
-    if (keyframes.every(frame => Number(frame.opacity) < 0.004)) element.remove()
-    else add(element, keyframes)
+  return () => {
+    const frames = curlFrames(width, d, cut, inset)
+    const timing: KeyframeAnimationOptions = { duration: CURL_MS, fill: 'both', easing: 'linear' }
+    const animations: Animation[] = []
+    const add = (element: HTMLElement, keyframes: Keyframe[]) => { animations.push(element.animate(keyframes, timing)) }
+    // A shade that never shows is removed, not animated: fewer layers and less work at the key press.
+    const fade = (element: HTMLElement | null, keyframes: Keyframe[]) => {
+      if (!element) return
+      if (keyframes.every(frame => Number(frame.opacity) < 0.004)) element.remove()
+      else add(element, keyframes)
+    }
+    for (let i = 0; i < n; i++) {
+      add(fronts[i].element, frames.front[i]); add(backs[i].element, frames.back[i])
+      fade(fronts[i].darkIn, frames.frontIn[i]); fade(fronts[i].darkOut, frames.frontOut[i]); fade(fronts[i].light, frames.frontLight[i])
+      fade(backs[i].darkIn, frames.backIn[i]); fade(backs[i].darkOut, frames.backOut[i]); fade(backs[i].light, frames.backLight[i])
+    }
+    add(leaving.band, frames.leaving)
+    add(landing.band, frames.landing)
+    add(leaving.shade, frames.liftShade)
+    add(landing.shade, frames.fallShade)
+    // All tracks end together. The final shade supplies the completion
+    // promise without promoting a motionless full-page copy to a layer.
+    return animations
   }
-  for (let i = 0; i < n; i++) {
-    add(fronts[i].element, frames.front[i]); add(backs[i].element, frames.back[i])
-    fade(fronts[i].darkIn, frames.frontIn[i]); fade(fronts[i].darkOut, frames.frontOut[i]); fade(fronts[i].light, frames.frontLight[i])
-    fade(backs[i].darkIn, frames.backIn[i]); fade(backs[i].darkOut, frames.backOut[i]); fade(backs[i].light, frames.backLight[i])
-  }
-  add(leaving.band, frames.leaving)
-  add(landing.band, frames.landing)
-  add(leaving.shade, frames.liftShade)
-  add(landing.shade, frames.fallShade)
-  // The held page stays for the whole turn: an animation of the same length, last, ends it.
-  animations.push(held.animate([{ opacity: 1 }, { opacity: 1 }], timing))
-  return animations
 }
