@@ -215,8 +215,17 @@ for (const { width, height, fontSize, label } of [
   await swipe(session, grab.x + grab.width / 2, grab.y + 6, grab.y + 240)
   // The sheet slides away after the swipe; the next open waits for it to be gone, as the one after its x does (on CI the
   // t was tapped while the sheet and its scrim were still closing, and the menu never opened).
-  await closed(page, panel, 'a swipe down').catch(() => {})
-  await until('the scrim to go after the swipe', () => gone(page, '[data-testid="nr-scrim"]')).catch(() => {})
+  await closed(page, panel, 'a swipe down')
+  await until('the scrim to go after the swipe', () => gone(page, '[data-testid="nr-scrim"]'))
+  // Removing the sheet schedules history.go on the next tick. Wait for the
+  // reader's entry and a painted, tappable header before the next single tap.
+  await page.waitForFunction(() => {
+    const t = document.querySelector('[data-testid="nr-header-t"]')
+    if (!t || history.state?.tinctReaderLayer || !t.closest('[data-quiet="false"]')) return false
+    const box = t.getBoundingClientRect()
+    return t.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
+  }, null, { timeout: 5000 })
+  await frames(page, 2)
   ok('a swipe down on its grab closes it', await gone(page, panel))
 
   await openFromProfile()
