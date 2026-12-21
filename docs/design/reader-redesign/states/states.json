@@ -52869,6 +52869,11 @@
      "shows": "The interface language hid Danish even when selected in Profile.",
      "build": "“danish should only be for people that select it in their profile” Use reading languages across opening, settings and Compare. Keep resumed editions and use browser language only without a saved choice.",
      "rule": "Anders, 21 Dec 2026"
+    },
+    {
+     "shows": "Multiple translations filled the title page with controls.",
+     "build": "“we need to think about how to present many, many editions”. Use a single choice for four or more on the title page and keep the header list scrollable.",
+     "rule": "Anders, 21 Dec 2026"
     }
    ]
   },
