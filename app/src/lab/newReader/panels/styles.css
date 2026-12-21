@@ -605,7 +605,7 @@
    e-ink follow from the tokens); nothing about what the cards show or do changes. */
 [data-new-reader="1"] .tcards.tcards {
   --tc-ground: var(--nr-bar);
-  --tc-cell: var(--nr-paper);
+  --tc-cell: var(--tc-ground);
   --tc-ink: var(--nr-ink);
   --tc-sec: var(--nr-meta);
   --tc-ter: var(--nr-hint);
@@ -616,7 +616,7 @@
   --tc-seg: var(--nr-panel-line);
   --tc-thumb: var(--nr-paper);
   --tc-disc: var(--nr-panel-line);
-  --tc-sans: var(--nr-font-ui);
+  --tc-sans: var(--nr-font-book);
   --tc-play: var(--nr-font-book);
 }
 [data-new-reader="1"] .tcards.tcards .tc-card { --tc-radius: var(--nr-r-sheet-tool); box-shadow: var(--nr-sh-sheet); }

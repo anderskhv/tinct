@@ -281,11 +281,8 @@ export function NrSettings(props: NrSettingsProps) {
   </>
 
   // ── An edition picker (Main version, Compare version, Audiobook version) ──────────────────────────────────────
-  // Rule 1.3: a Danish edition is not offered to a reader whose interface is English (it stays for a reader who
-  // reads in Danish, or who is reading it now: the owner's Danish ruling, QUESTIONS.md Q-S2-04).
-  const offered = (edition: Edition) => edition.language !== 'da' || lang === 'da' || edition.key === prefs.primaryEdition
   const choices = (layer === 'audioEdition' ? (props.audioEditions ?? editions)
-    : layer === 'compareEdition' ? editions.filter(edition => edition.key !== prefs.primaryEdition) : editions).filter(offered)
+    : layer === 'compareEdition' ? editions.filter(edition => edition.key !== prefs.primaryEdition) : editions)
   const selected = layer === 'mainEdition' ? prefs.primaryEdition
     : layer === 'audioEdition' ? (prefs.audioFollowsPrimary === false ? prefs.audioEdition : '')
     : prefs.compareOpen ? prefs.compareEdition : ''
@@ -302,7 +299,7 @@ export function NrSettings(props: NrSettingsProps) {
   const bibleCheck = bookId === 'bible' && chapterNumber != null
     ? { has: (key: string) => bibleEditionHasChapter(key, chapterNumber), corresponds: (key: string) => bibleVerseNumbersCorrespond(prefs.primaryEdition, key, chapterNumber) }
     : null
-  const comparing = layer === 'compareEdition' && props.onCompareOpen ? nrComparePartners(editions, prefs.primaryEdition, bibleCheck, lang === 'da') : null
+  const comparing = layer === 'compareEdition' && props.onCompareOpen ? nrComparePartners(editions, prefs.primaryEdition, bibleCheck) : null
   const compareBody = comparing && later ? <later.NrComparePicker
     left={nrEditionTitle(editions.find(edition => edition.key === prefs.primaryEdition), t, bookId === 'bible')}
     partners={comparing.partners.map(edition => ({ key: edition.key, name: nrEditionTitle(edition, t, bookId === 'bible') }))}

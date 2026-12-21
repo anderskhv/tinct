@@ -135,6 +135,28 @@ describe('Now Playing is the chapter, not the sentence group (F1)', () => {
     expect(position?.position).toBeCloseTo(14)
   })
 
+  it('reasserts the chapter on lock, return and a deferred native source reset', async () => {
+    const audio = new FakeAudio()
+    await playing(audio, await prepared(10))
+    act(() => { audio.finish() })
+    await waitFor(() => expect(clipUrlOfSource(audio.src)).toContain('ezra-1'))
+    audio.currentTime = 4
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+    try {
+      position = { duration: 10, position: 4 }
+      act(() => { document.dispatchEvent(new Event('visibilitychange')) })
+      expect(position?.duration).toBeCloseTo(30)
+      expect(position?.position).toBeCloseTo(14)
+    } finally { visibility.mockRestore() }
+    for (const [target, event] of [[document, 'visibilitychange'], [window, 'pageshow'], [audio, 'durationchange']] as const) {
+      position = { duration: 10, position: 4 }
+      act(() => { target.dispatchEvent(new Event(event)) })
+      if (event === 'durationchange') position = { duration: 10, position: 4 }
+      await waitFor(() => expect(position?.duration).toBeCloseTo(30))
+      expect(position?.position).toBeCloseTo(14)
+    }
+  })
+
   it('previous and next track step a paragraph; previous first returns to the start of the one playing', async () => {
     const audio = new FakeAudio()
     await playing(audio, await prepared(10))

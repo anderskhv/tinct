@@ -14,7 +14,7 @@
   background: var(--nr-scrim-menu);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-scrim.is-edition { background: rgba(10,10,8,.2); }
-[data-new-reader="1"] .nr-edition-panel { padding: 6px 24px 8px; font: 400 15px / 1.4 var(--nr-font-ui); }
+[data-new-reader="1"] .nr-edition-panel { max-height: calc(100dvh - 100px); overflow-y: auto; overscroll-behavior: contain; padding: 6px 24px 8px; font: 400 15px / 1.4 var(--nr-font-ui); }
 [data-new-reader="1"] .lab[data-new-reader="1"] button.nr-edition-row {
   appearance: none;
   display: flex;
