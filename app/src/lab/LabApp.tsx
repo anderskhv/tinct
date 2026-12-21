@@ -8876,7 +8876,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const passage = card.passage ?? phoneChapterPassage()
     const onScreen = (selector: string) => [...document.querySelectorAll(selector)].find(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight }) ?? null
     const link = '[data-testid="nr-chapter-end-quiz"]'
-    return <WithDraft key={`quiz:${card.openedAt}`} store={draftStore}>{draft => <nr.NrQuizCard parts={{ Shell: nrAi.NrAiCard as never, Field: nrAi.NrAskField as never, Wait: nrAi.NrWait as never }}
+    return <WithDraft key={`quiz:${card.openedAt}`} store={draftStore}>{draft => <nrAi.NrQuizCard parts={{ Shell: nrAi.NrAiCard as never, Field: nrAi.NrAskField as never, Wait: nrAi.NrWait as never }}
       placement={nrAi.nrCardPlacement(nrLayout)} account={nrAiAccount}
       anchor={{ element: () => onScreen(link), pointAt: () => { const el = onScreen(link); if (!el) return null; const r = el.getBoundingClientRect(); return (r.left + r.right) / 2 }, prefer: 'above', columnLead: 13.4 }}
       onClose={closePhoneCard}
