@@ -56,10 +56,14 @@ export function outlineClip({ f, p }: Outline, side: Side, width: number, height
     const a = p[i - 1], b = p[i]
     return a[k] + Math.min(1, Math.max(0, (u / width - a[0]) / (b[0] - a[0] || 1))) * (b[k] - a[k])
   }
+  // The photograph blends paper into leather over the last few pixels.
+  // Leave that rim visible when both the held sheet and curl cover it:
+  // their stacked, antialiased edges would otherwise flash white on landing.
+  const rim = 1 + 2.6 * height / (PLATE.foot - PLATE.top)
   const end = Math.max(u0, Math.min(u1, f * width))
   const us = [u0, ...p.map(q => q[0] * width).filter(u => u > u0 && u < end), end]
   const x = (u: number) => (side === 'right' ? u - u0 : u1 - u).toFixed(2)
-  return `polygon(${[...us.map(u => `${x(u)}px ${at(u, 1).toFixed(2)}px`), ...us.reverse().map(u => `${x(u)}px ${(height - at(u, 2)).toFixed(2)}px`)].join(', ')})`
+  return `polygon(${[...us.map(u => `${x(u)}px ${(at(u, 1) + rim).toFixed(2)}px`), ...us.reverse().map(u => `${x(u)}px ${(height - rim - at(u, 2)).toFixed(2)}px`)].join(', ')})`
 }
 
 /** The head dip, u (share of the width from the spine) → px down. */
@@ -95,4 +99,9 @@ export const leafClip: Clip = (side, width, height, u0, u1) => {
   return outlineClip(outline, side, width, height, u0, u1)
 }
 
-if (typeof window !== 'undefined') (window as { nrLeafClip?: Clip }).nrLeafClip = leafClip
+// The projected shadow begins at the paper's cut, inside the stationary
+// page stack. Both fore-edges are inset by 30 photograph pixels.
+export const paperInset = (height: number) => (PAPER[0][0] - PLATE.left) * height / (PLATE.foot - PLATE.top)
+if (typeof window !== 'undefined') {
+  Object.assign(window, { nrLeafClip: leafClip, nrPaperInset: paperInset })
+}
