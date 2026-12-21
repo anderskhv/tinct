@@ -4,9 +4,7 @@
  *
  * One filter for the Aa › Layout offer and for the Compare picker, so Compare is offered only when the picker has a
  * partner to choose. A partner is any other edition of the book whose paragraphs line up with the edition read (the
- * registry's `aligned`), and for the Bible one that has this chapter with the same verse numbers. An original in
- * another language (Kierkegaard's Danish) is a partner in the English interface too: the owner's exception to rule
- * 1.3 for Compare. Pure; the switch off never calls it.
+ * registry's `aligned`), and for the Bible one that has this chapter with the same verse numbers. The caller supplies the editions visible in the reading profile. Pure; the switch off never calls it.
  */
 import type { ReaderText } from '../../../i18n/readerCopy'
 import { BIBLE_SHORT_NAMES } from './bible'
@@ -20,11 +18,9 @@ export interface NrBibleChapterCheck {
   corresponds: (editionKey: string) => boolean
 }
 
-export function nrComparePartners<E extends NrCompareEdition>(editions: readonly E[], mainKey: string, bible: NrBibleChapterCheck | null, danishInterface = false): { partners: E[]; unaligned: E[] } {
+export function nrComparePartners<E extends NrCompareEdition>(editions: readonly E[], mainKey: string, bible: NrBibleChapterCheck | null): { partners: E[]; unaligned: E[] } {
   const main = editions.find(edition => edition.key === mainKey)
-  // Rule 1.3 keeps every other Danish edition from a reader whose interface is English; the original is the exception.
-  const offered = (edition: E) => danishInterface || edition.language !== 'da' || edition.style === 'original'
-  const others = editions.filter(edition => edition.key !== mainKey && offered(edition))
+  const others = editions.filter(edition => edition.key !== mainKey)
   if (main?.aligned === false) return { partners: [], unaligned: others }
   const partners: E[] = [], unaligned: E[] = []
   for (const edition of others) {
@@ -38,8 +34,8 @@ export function nrComparePartners<E extends NrCompareEdition>(editions: readonly
  * Aa › Layout offers Compare whenever the book has two editions whose paragraphs line up, whichever edition is read
  * (the owner's ruling of 10 Dec 2026, item 4). Outside the Bible; the Bible's offer stays per chapter and per edition.
  */
-export function nrBookHasComparePair<E extends NrCompareEdition>(editions: readonly E[], danishInterface = false): boolean {
-  return editions.some(edition => nrComparePartners(editions, edition.key, null, danishInterface).partners.length > 0)
+export function nrBookHasComparePair<E extends NrCompareEdition>(editions: readonly E[]): boolean {
+  return editions.some(edition => nrComparePartners(editions, edition.key, null).partners.length > 0)
 }
 
 /**
@@ -49,6 +45,7 @@ export function nrBookHasComparePair<E extends NrCompareEdition>(editions: reado
 export function nrEditionTitle(edition: NrCompareEdition | null | undefined, t: ReaderText, bible = false): string {
   if (!edition) return ''
   if (bible && BIBLE_SHORT_NAMES[edition.key]) return BIBLE_SHORT_NAMES[edition.key]
+  if (edition.key === 'modern-da') return 'Moderne dansk'
   if (edition.key === 'modern-en') return t('nr.edition.modernTitle')
   const label = edition.label.trim()
   const style = (label.split(/[\s(,]+/)[0] || edition.style || '').toLowerCase()

@@ -5,7 +5,7 @@
  *   (number, italic title, count, ▸) under a count line "300 entries · 10 chapters". A row unfolds (▾) to its first two
  *   entries, then "19 more in this chapter" (a click shows them all).
  * - Removing an entry (R-111, N-29; F137): the bin takes it away at once and leaves "removed · undo" in its place for
- *   6000 ms; undo restores exactly what was removed.
+ *   4000 ms; undo restores exactly what was removed.
  * - Marks made in another edition (R-115; DATA.md § 6; F139, F140): "3 highlights and 2 notes were made in the original ·
  *   1851 · show them", one line per other edition, most marks first; "show them" lists them.
  */

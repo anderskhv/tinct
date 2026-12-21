@@ -250,6 +250,7 @@ export async function openAccountCards(options: OpenCardsOptions): Promise<boole
     reloadFind: () => loadFind(env, patch => { Object.assign(env.data, patch); env.changed() }),
     navigate: url => { location.assign(url) },
     signOut: async (landing = '/library') => {
+      if (landing === '/library' && newReaderSwitchedOn() && new URLSearchParams(location.search).get('sharedReader') === '1') landing = '/library?sharedReader=1'
       await endSession(supabase?.auth)
       clearSignedInCookie()
       // The next person on this device must not inherit this reader's data.

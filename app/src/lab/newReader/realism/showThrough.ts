@@ -6,8 +6,8 @@
  * Each page of the spread carries a small canvas under its text (`.nr-ghost`, NrSpreadBook) with the print of the page
  * on the other side of its leaf: for the left-hand page the right-hand page of the spread before, for the right-hand
  * page the left-hand page of the spread after. The print is drawn once when the spread has settled, mirrored, at one
- * canvas pixel per CSS pixel and a little soft, in the theme's ink, and shown at 4.5 %. Nothing is live: a turn clears
- * the canvases (the turning leaf's copies of a page never have a print), and they are drawn again as soon as the new spread is in place.
+ * canvas pixel per CSS pixel and a little soft, in the theme's ink, and shown at 4.5 %. Before a turn the old faces retain
+ * their print. The new spread and the moving back get their own print before they become visible.
  *
  * Where the print comes from:
  *   - a text page: the reverse page's own words (the paginator's page: its paragraphs' word ranges), set again in the
@@ -18,6 +18,7 @@
  * Where there is none: White and Paper only (not Dark, not e-ink), the spread only (not Compare, the margin reader,
  * Scroll or the phone), with an impression from the book's local text when a page crosses the measured chapter.
  */
+import { copyPrint } from './copyPrint'
 import { chapterPageSegments, segmentWordTexts, tokenizeHearingWords, type ChapterHearingPage } from '../../labHearing'
 
 /** What the paginator shows on this spread: its pages, the page on the left (or, with `right`, alone on the right). */
@@ -224,12 +225,12 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
     }
     const t = through()
     const wrap = book.closest<HTMLElement>('.lab-page-wrap')
-    if (!t || !wrap || !pages.left || !pages.right || wrap.querySelector('.nr-leaf-layer > *')) return
+    if (!t || !wrap || !pages.left || !pages.right) return
     const ink = getComputedStyle(root).getPropertyValue('--nr-ink').trim() || '#14110d'
     const reverse = reversePages(t)
     // The text block of each page, in its page (the docked chat scales the wrap: offsets are taken unscaled).
     const scale = pages.left.getBoundingClientRect().width / (pages.left.offsetWidth || 1) || 1
-    const columns = [...wrap.querySelectorAll<HTMLElement>('.lab-passage [data-testid="nr-text"]')].filter(c => c.getBoundingClientRect().width > 0)
+    const columns = [...wrap.querySelectorAll<HTMLElement>(':scope > .lab-passage [data-testid="nr-text"]')].filter(c => c.getBoundingClientRect().width > 0)
     const blockOf = (side: 'left' | 'right') => {
       const at = pages[side]!.getBoundingClientRect()
       const column = columns.find(c => { const b = c.getBoundingClientRect(), mid = b.left + b.width / 2; return mid >= at.left && mid <= at.right })
@@ -268,9 +269,16 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
   }
   // Mutation observers run after the commit and before paint. A slow or paused curl can
   // finish at any time, so refresh at the actual handoff rather than on a fixed timer.
-  const refresh = () => { clear(); draw() }
   const layer = book.closest('.lab-page-wrap')?.querySelector('.nr-leaf-layer')
-  const turn = new MutationObserver(() => { if (layer?.firstElementChild) clear(); else refresh() })
+  const refresh = () => {
+    clear()
+    draw()
+    const arriving = layer?.querySelector<HTMLElement>('.nr-arriving')
+    if (!arriving) return
+    const source = page(arriving.classList.contains('is-left') ? 'left' : 'right')
+    if (source) copyPrint(source, arriving)
+  }
+  const turn = new MutationObserver(() => { if (layer?.firstElementChild) refresh() })
   if (layer) turn.observe(layer, { childList: true })
   const plate = new MutationObserver(() => { if (book.dataset.nrPlate === 'ready') refresh() })
   plate.observe(book, { attributes: true, attributeFilter: ['data-nr-plate'] })
@@ -280,8 +288,8 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
   draw()
   return {
     // React updates the spread before mounting the curl in the same commit.
-    // Wait until that commit ends, still before paint. During a turn the layer
-    // observer clears the old print and draws the new one at the handoff.
+    // During a curl the observer refreshes the new pages when the layer
+    // is attached. Leave those same pixels in place when the sheet lands.
     spread: () => queueMicrotask(() => {
       if (!off && !layer?.firstElementChild) refresh()
     }),

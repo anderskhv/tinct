@@ -68,6 +68,7 @@ export function nrEditionName(edition: NrEditionLike | null | undefined, t?: Rea
  * were the lower-case name drawn in small capitals.
  */
 export function nrEditionLabel(edition: NrEditionLike | null | undefined, t?: ReaderText): string {
+  if (edition?.key === 'modern-da') return 'Moderne dansk'
   const name = nrEditionName(edition, t)
   return name.charAt(0).toLocaleUpperCase() + name.slice(1)
 }
@@ -78,6 +79,7 @@ export function nrEditionLabel(edition: NrEditionLike | null | undefined, t?: Re
  */
 export function nrHeaderEditionName(edition: NrEditionLike | null | undefined, t?: ReaderText): string {
   if (!edition) return ''
+  if (edition.key === 'modern-da') return 'Moderne dansk'
   if (edition.key === 'modern-en') return t ? t('nr.header.editionModern') : 'Modern English'
   const name = nrEditionName(edition, t)
   return name.charAt(0).toLocaleUpperCase() + name.slice(1)

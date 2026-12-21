@@ -95,4 +95,9 @@ export const leafClip: Clip = (side, width, height, u0, u1) => {
   return outlineClip(outline, side, width, height, u0, u1)
 }
 
-if (typeof window !== 'undefined') (window as { nrLeafClip?: Clip }).nrLeafClip = leafClip
+// The projected shadow begins at the paper's cut, inside the stationary
+// page stack. Both fore-edges are inset by 30 photograph pixels.
+export const paperInset = (height: number) => (PAPER[0][0] - PLATE.left) * height / (PLATE.foot - PLATE.top)
+if (typeof window !== 'undefined') {
+  Object.assign(window, { nrLeafClip: leafClip, nrPaperInset: paperInset })
+}

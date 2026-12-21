@@ -64,6 +64,7 @@ import { ENGLISH, REPLY_LANGUAGE_MENU, editionLanguage, languagePackage } from '
 import { readerTextFor, type ReaderCopyKey } from '../i18n/readerCopy'
 import { ReaderLanguageContext } from '../i18n/useReaderCopy'
 import { parseReplyLanguageChoice, resolveReplyLanguage } from '../companion/replyLanguage'
+import { readerEditionChoices } from '../social/readingLanguages'
 import { LanguageNoticeContext, readReadingLanguages, replyLanguageMenuLanguages, useLanguageNotice } from './labLanguageNotice'
 import { useSwipeDownClose } from './useSwipeDownClose'
 import { flushSync } from 'react-dom'
@@ -2566,19 +2567,26 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Danish step 2 (Anders, 3 Dec 2026): the interface speaks the language Tinct answers in (i18n/readerCopy.ts), so a
   // Danish edition under Følg bogen has Danish menus, bar, cards and foot; English everywhere else, as before.
   const uiLang = replyCode
+  // Profile reading languages are independent of the language chosen for AI replies.
+  const readingLanguages = readReadingLanguages()
+  const languageKey = readingLanguages.join(',')
+  const offeredEditions = useMemo(() => nr ? readerEditionChoices(bookEditions, readingLanguages,
+    typeof navigator === 'undefined' ? [] : navigator.languages ?? [], prefs.primaryEdition,
+    prefs.compareOpen ? prefs.compareEdition : undefined) : bookEditions,
+  [nr, languageKey, bookEditions, prefs.primaryEdition, prefs.compareOpen, prefs.compareEdition])
   const ui = readerTextFor(uiLang)
   // The new reader (S7; the owner's ruling of 9 Dec 2026, item 11): Compare is offered only when its picker has a
   // partner to choose, by the one filter the picker uses (editions/comparePartners.ts). The switch off keeps
   // production's check below.
   const nrComparePartnerKeys = nr && !showPhoneChrome && !privateBook
-    ? nr.nrComparePartners(bookEditions, prefs.primaryEdition, (book.bookId || 'bible') === 'bible'
+    ? nr.nrComparePartners(offeredEditions, prefs.primaryEdition, (book.bookId || 'bible') === 'bible'
       ? { has: key => bibleEditionHasChapter(key, book.chapterNumber), corresponds: key => bibleVerseNumbersCorrespond(prefs.primaryEdition, key, book.chapterNumber) }
-      : null, uiLang === 'da').partners.map(edition => edition.key)
+      : null).partners.map(edition => edition.key)
     : []
   // Aa › Layout offers Compare whenever the book has two editions that line up, whichever is read (the owner's ruling
   // of 10 Dec 2026, item 4); its chooser then names the partners of the edition read, or says none lines up with it.
   const desktopCompareChoiceAvailable = nr
-    ? nrComparePartnerKeys.length > 0 || (!showPhoneChrome && !privateBook && (book.bookId || 'bible') !== 'bible' && nr.nrBookHasComparePair(bookEditions, uiLang === 'da'))
+    ? nrComparePartnerKeys.length > 0 || (!showPhoneChrome && !privateBook && (book.bookId || 'bible') !== 'bible' && nr.nrBookHasComparePair(offeredEditions))
     : desktopCompareChoiceAvailableOff
   // The new reader (S7; Q-S7-43, from the owner's ruling of 9 Dec 2026, item 11): Compare never pairs editions whose
   // paragraphs do not line up, so a stored choice of such a pair (made before the ruling) silently becomes None, as
@@ -2600,7 +2608,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const languageNoticeText = languageNoticeState.notice?.text ?? null
   const languageNotice = useMemo(() => languageNoticeLang && languageNoticeText ? { lang: languageNoticeLang, text: languageNoticeText } : null, [languageNoticeLang, languageNoticeText])
   // Sprog in the t menu: only for a reader who reads a language besides English (labLanguageNotice.ts).
-  const menuLanguages = replyLanguageMenuLanguages({ readingLanguages: readReadingLanguages(), opened: languageNoticeState.opened, current: readerLanguage, chosen: replyChoice })
+  const menuLanguages = replyLanguageMenuLanguages({ readingLanguages, opened: languageNoticeState.opened, current: readerLanguage, chosen: replyChoice })
   const languageMenu = menuLanguages.length ? {
     detail: replyChoice === 'book' ? REPLY_LANGUAGE_MENU.followBook : languagePackage(replyChoice).name,
     choices: [
@@ -10152,11 +10160,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useEffect(() => {
     if (nrOpening && !nrOpeningLands) nrOpening.openingAbort()
   }, [nrOpening, nrOpeningLands])
-  const nrFrontEditions = useMemo(() => !nrOpening || !nr ? [] : bookEditions
-    // The Danish edition never appears on the title page (N-48).
-    .filter(edition => edition.language !== 'da')
+  const nrFrontEditions = useMemo(() => !nrOpening || !nr ? [] : offeredEditions
     .map(edition => ({ key: edition.key, name: nr.nrEditionLabel(edition, ui), dots: nrOpening.difficultyFilled(editionDifficulty(book.bookId || 'bible', edition)) })),
-  [nrOpening, nr, bookEditions, ui, book.bookId])
+  [nrOpening, nr, offeredEditions, ui, book.bookId])
   const nrOpeningLine = useMemo(() => nrOpening && nrAtBookStart && !book.chaptersProvisional ? nrOpening.openingLine(book.paragraphs) : null,
     [nrOpening, nrAtBookStart, book.chaptersProvisional, book.paragraphs])
   const nrSignInHref = () => labSignInHref('create', labCurrentPath(), 'save_place')
@@ -10780,7 +10786,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       />}
       {nr && nrLater && nrEditionOpen && !showPhoneChrome && !frontispieceVisible && <nrLater.NrEditionPanel
         bookId={book.bookId || 'bible'}
-        editions={bookEditions}
+        editions={offeredEditions}
         current={prefs.primaryEdition}
         onChoose={key => desktopCompareActive && !FREE_MODE ? nrReadOneEdition(key)
           : sheetPrefs(labPrefsForMainEdition(prefs, key, book.bookId || 'bible', bookEditions, getBook(book.bookId || 'bible')?.year))}
@@ -11065,8 +11071,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onPrefs={sheetPrefs}
           ownPdf={ownEditions}
           editionRows={!privateBook || ownEditions}
-          editions={bookEditions}
-          audioEditions={matchingAudioEditions(prefs.primaryEdition, bookEditions).filter(edition => !isAudioHeld(book.bookId || 'bible', edition.key))}
+          editions={offeredEditions}
+          audioEditions={matchingAudioEditions(prefs.primaryEdition, offeredEditions).filter(edition => !isAudioHeld(book.bookId || 'bible', edition.key))}
           compare={!handheldMargin && (showPhoneChrome ? mobileCompareEnabled : desktopCompareEnabled)
             ? { active: showPhoneChrome ? mobileCompareActive : desktopCompareActive, onToggle: () => { setSuperSheet(null); (showPhoneChrome ? toggleMobileCompareByReader : toggleDesktopCompareByReader)() } }
             : null}
@@ -11282,7 +11288,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         <strong>Preserved edition · recovery view</strong>
         <p>{TEMPORARY_HOLD_NOTICE} Your reading place and history will not advance in this view. Use Contents to access your highlights and notes.</p>
         <button type="button" onClick={() => setRecoveredHold(null)}>Review availability notice</button>{' '}
-        <a href="/library">Return to the library</a>
+        <a href={privateLibraryDestination('/library', sharedReader)}>Return to the library</a>
       </div>}
       {readerLoadError && !nr && (
         <div className="lab-reader-load-error" role="alert" data-testid="lab-reader-load-error">
@@ -11293,7 +11299,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               {readerLoadAction.label}
             </button>
           )}
-          {privateBook ? <a href={USER_BOOKS_SHELF_URL}>Return to your books</a> : <a href="/library">Return to the library</a>}
+          {privateBook ? <a href={privateLibraryDestination(USER_BOOKS_SHELF_URL, sharedReader)}>Return to your books</a> : <a href={privateLibraryDestination('/library', sharedReader)}>Return to the library</a>}
         </div>
       )}
 
@@ -11718,7 +11724,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           {nrSpreadLeaves && nr && nrPartHere && nrOpensPart && nrChapterOneOnRight && !nrSingle && <nr.NrPartTitle part={nrPartHere} bookId={book.bookId || 'bible'} editionKey={readerEditionKey} />}
           {nrSpreadLeaves && nr && <nr.NrLeafTurn turn={pageTurn} hold={nrTurnHold} />}
           {nr && nrFailKind && <nr.NrLoadError kind={nrFailKind} backChapter={book.chapterNumber} ownBook={privateBook}
-            libraryHref={privateBook ? USER_BOOKS_SHELF_URL : '/library'}
+            libraryHref={privateLibraryDestination(privateBook ? USER_BOOKS_SHELF_URL : '/library', sharedReader)}
             onChooseEdition={privateBook ? undefined : () => { setSuperMenuOpen(false); setSuperSheet('mainEdition') }}
             onRetry={() => { const failed = nrFailedChapterRef.current; setReaderLoadError(''); if (failed) void goToChapter(failed.number, failed.landing) }}
             onBack={() => { nrFailedChapterRef.current = null; setReaderLoadError('') }} />}

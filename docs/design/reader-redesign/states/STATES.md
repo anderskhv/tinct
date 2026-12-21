@@ -20245,6 +20245,7 @@ Caption on the board: Tobit: only some translations
 | The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title) | The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294), Tobit's half-title on the spread's left-hand page (N-58). F293 and F294 are compared `structural`, as F177 is: the page differs over most of the picture | `../states/STATES.md` (the fixture) |
 | Rows "World English Bible, Catholic" and "King James Version" | Production's edition labels: "World English Bible, Catholic Edition", "King James Version (1611)" | `../README.md` § 4 (production stands) |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| The interface language hid Danish even when selected in Profile. | “danish should only be for people that select it in their profile” Use reading languages across opening, settings and Compare. Keep resumed editions and use browser language only without a saved choice. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:265-275 picker (mainEdition / compareEdition / audioEdition), :540-562 edition options, difficulty, "AI-generated", modern offer (lab-v2-modern-offer)
@@ -20313,6 +20314,7 @@ Caption on the board: Phone
 | The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title) | The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294), Tobit's half-title on the spread's left-hand page (N-58). F293 and F294 are compared `structural`, as F177 is: the page differs over most of the picture | `../states/STATES.md` (the fixture) |
 | Rows "World English Bible, Catholic" and "King James Version" | Production's edition labels: "World English Bible, Catholic Edition", "King James Version (1611)" | `../README.md` § 4 (production stands) |
 | All-capitals chapter headers | Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading. | Anders, 20 Dec 2026 |
+| The interface language hid Danish even when selected in Profile. | “danish should only be for people that select it in their profile” Use reading languages across opening, settings and Compare. Keep resumed editions and use browser language only without a saved choice. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:265-275 picker (mainEdition / compareEdition / audioEdition), :540-562 edition options, difficulty, "AI-generated", modern offer (lab-v2-modern-offer)
@@ -20383,6 +20385,7 @@ Caption on the board: The edition control
 | Header "Loomings· ORIGINAL · 1851 ∧" with no space before the dot | The header of F020 with ∧ in place of ∨ while the edition panel is open: "Moby-Dick · Chapter 1 — Loomings · original · 1851 ∧" | rule 9.1 |
 | The edition panel's rows in spaced small caps ("original · 1851", "modern english · ai"), each with "difficulty" and dots, in registry order, and the promise "You stay on this paragraph." at the foot | The owner's ruling of 9 Dec 2026 (owner round 1, item 10, mock C3): rows in sentence case, the edition read first with its check ("Original · 1851 ✓", "Modern English"), no title, no small caps, no difficulty dots, no promise line; on desktop, when the book has a Compare partner, a last line "Read both side by side" ("Read two side by side" when three or more editions are offered; Anders, 16 Dec 2026: books with three or more editions read "Read two side by side"; with exactly two, "Read both side by side") in the book's ink and the rows' own type, with no icon, which opens Compare's picker (owner ruling 10 Dec 2026, items 1 and 2); in Compare the last line is "Read one edition" (item 3) | rule 15.6, 15.6a |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| The interface language hid Danish even when selected in Profile. | “danish should only be for people that select it in their profile” Use reading languages across opening, settings and Compare. Keep resumed editions and use browser language only without a saved choice. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:265-275 picker (mainEdition / compareEdition / audioEdition), :540-562 edition options, difficulty, "AI-generated", modern offer (lab-v2-modern-offer)
@@ -22171,6 +22174,7 @@ Caption on the board: Aligned paragraphs
 |---|---|---|
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
 | "¶n" at the gutter edge of each page at each paragraph's first line; one folio, centred under the gutter | Owner ruling 11 Dec 2026: no paragraph numbers; the same folio at the foot of each page, centred on it, as the spread's folios | rule 16.1 |
+| The interface language hid Danish even when selected in Profile. | “danish should only be for people that select it in their profile” Use reading languages across opening, settings and Compare. Keep resumed editions and use browser language only without a saved choice. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:759 desktopCompareActive, :1158-1160 desktopCompareEnabled (`prefs.compareOpen && prefs.primaryEdition !== prefs.compareEdition`), :2048 layout choice, :7074 command x "Compare editions"

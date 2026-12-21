@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dipClip, outlineClip, PLATE, plateOutline } from './leafClip'
+import { dipClip, outlineClip, paperInset, PLATE, plateOutline } from './leafClip'
 import plate from '../realism/plate.json'
 
 // The turning leaf on the desktop plate is cut to the paper as drawn (Anders, 17 Dec 2026, sg1 and sg3): measured on a
@@ -16,6 +16,13 @@ describe('leafClip', () => {
       const { f } = plateOutline(side, 671, 746)
       expect(671 * (1 - f)).toBeGreaterThan(30 * s - 1.5)
       expect(671 * (1 - f)).toBeLessThan(30 * s + 1.5)
+    }
+  })
+  it('casts its shadow from the paper edge instead of the outside of the stack', () => {
+    for (const side of ['left', 'right'] as const) {
+      for (const [width, height] of [[671, 746], [580, 690], [855, 900]]) {
+        expect(paperInset(height)).toBeCloseTo(width * (1 - plateOutline(side, width, height).f), 5)
+      }
     }
   })
   it('follows the photographed head and tail', () => {

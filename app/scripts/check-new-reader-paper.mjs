@@ -10,7 +10,7 @@
  *       the darkest 1 % of the paper at least 14:1; White is a neutral near-white in a light grey room, apart from Paper;
  *       Dark has no texture and is greyscale; no tile is asked for before the reader is ready
  *   P3  show-through: on the spread in White and Paper both pages carry a print at 4.5 %; the blank page facing chapter 1
- *       carries the title page's; none in Dark, e-ink, Compare, Scroll or on the phone; none while a leaf turns
+ *       carries the title page's; none in Dark, e-ink, Compare, Scroll or on the phone; each face keeps its own print during a turn
  *   P4  the endpaper: at rest on the title page the pastedown is cut to a plain rectangle inside the board's rim, with
  *       leather turned in at the head, the fore-edge and the tail, the printed sheet inside it, and a joint at the spine
  *   P5  the turn's first frame: about the gutter the spread at the first frame of a turn is the spread at rest (no
@@ -52,8 +52,8 @@ const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= 0.03928 ? v 
 const contrast = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05) }
 const rgb = text => (text.match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(Number)
 
-async function open(query, { theme = 'light', at = ['moby-dick', 1, 6], phone = false, eink = false, colorScheme, more, scale = 1, viewport } = {}) {
-  const context = await readerContext(browser, origin, { phone, viewport, deviceScaleFactor: phone ? 2 : scale, init: { handoff: handoffAt(...at), local: { 'tinct-lab-prefs': prefs(theme, more), ...(eink ? { 'tinct:display-profile': 'eink' } : {}) } } })
+async function open(query, { theme = 'light', at = ['moby-dick', 1, 6], phone = false, eink = false, colorScheme, more, scale = 1, viewport, highlights } = {}) {
+  const context = await readerContext(browser, origin, { phone, viewport, deviceScaleFactor: phone ? 2 : scale, init: { handoff: handoffAt(...at), local: { 'tinct-lab-prefs': prefs(theme, more), ...(highlights ? { 'tinct-lab-highlights': JSON.stringify(highlights) } : {}), ...(eink ? { 'tinct:display-profile': 'eink' } : {}) } } })
   const page = await context.newPage()
   if (colorScheme) await page.emulateMedia({ colorScheme })
   const tiles = []
@@ -200,27 +200,87 @@ for (const [width, key] of [[1445, 'ArrowLeft'], [1444, 'ArrowRight']]) {
 }
 const prints = page => page.evaluate(() => [...document.querySelectorAll('.nr-book > .nr-page')].map(p => { const c = p.querySelector(':scope > .nr-ghost'); return c && c.dataset.print ? { print: c.dataset.print, opacity: Number(getComputedStyle(c).opacity), w: c.width } : null }))
 for (const theme of ['white', 'book']) {
-  const { context, page, errors } = await open(SPREAD, { theme })
+  const highlights = Array.from({ length: 14 }, (_, i) => ({
+    id: 'm' + i, bookId: 'moby-dick', editionKey: 'original-en', chapterNumber: 1,
+    paragraphIndex: 6 + i, fromWord: 2, endParagraphIndex: 6 + i, toWord: 8, color: 'gold', updatedAt: 1,
+  }))
+  const { context, page, errors } = await open(SPREAD, { theme, highlights })
   await plateReady(page)
   await page.waitForFunction(() => document.querySelectorAll('.nr-book > .nr-page > .nr-ghost[data-print]').length === 2, null, { timeout: 15000 }).catch(() => {})
   await page.waitForTimeout(400)
   const got = await prints(page)
   ok(`P3 spread, ${theme}: both pages carry the print of their leaf's other side, at 4.5 %`, got.length === 2 && got.every(p => p && p.print === 'text' && Math.abs(p.opacity - 0.045) < 0.004 && p.w > 300), got)
-  // A turn, held at its first frame: nothing shows through while the leaf is up.
+  // Every face keeps the right ink. Compare the actual alpha and colour of
+  // every pixel, including a reverse turn, rather than only the canvas nodes.
   await page.evaluate(() => {
-    window.__turn = []
+    window.__ink = node => {
+      const c = node?.querySelector(':scope > canvas.nr-ghost[data-print]')
+      if (!c?.width || !c.height || Math.abs(Number(getComputedStyle(c).opacity) - .045) >= .004) return null
+      const pixels = new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer)
+      return pixels.some(Boolean) ? pixels : null
+    }
+    window.__same = (a, b) => !!a && !!b && a.length === b.length && a.every((v, i) => v === b[i])
+    window.__spread = () => [...document.querySelectorAll('.nr-book > .nr-page')].map(window.__ink)
     const animate = Element.prototype.animate
     Element.prototype.animate = function (...args) { const a = animate.apply(this, args); if (this.closest?.('.nr-leaf-layer')) { a.pause(); window.__turn.push(a) } return a }
   })
-  await page.keyboard.press('ArrowRight')
-  await page.waitForFunction(() => window.__turn.length > 0 && document.querySelector('.nr-leaf-layer .nr-strip'), null, { timeout: 10000 }).catch(() => {})
-  // (A leaf's copy of a page copies the canvas element, not its picture: the copies are blank.)
-  const during = await page.evaluate(() => ({ leaf: !!document.querySelector('.nr-leaf-layer > *'), prints: document.querySelectorAll('.nr-book > .nr-page > .nr-ghost[data-print]').length,
-    copies: [...document.querySelectorAll('.nr-leaf-layer canvas.nr-ghost')].filter(c => { try { return c.width > 0 && [...c.getContext('2d').getImageData(0, 0, c.width, c.height).data].some(v => v) } catch { return false } }).length }))
-  ok(`P3 spread, ${theme}: no print while a leaf turns`, during.leaf && during.prints === 0 && during.copies === 0, during)
-  await page.evaluate(() => { for (const a of window.__turn) a.finish() })
-  await page.waitForFunction(() => document.querySelectorAll('.nr-book > .nr-page > .nr-ghost[data-print]').length === 2, null, { timeout: 15000 }).catch(() => {})
-  ok(`P3 spread, ${theme}: the prints are drawn again once the new spread has stood`, (await prints(page)).filter(Boolean).length === 2)
+  for (const key of ['ArrowRight', 'ArrowLeft']) {
+    await page.evaluate(() => { window.__turn = []; window.__old = window.__spread() })
+    await page.keyboard.press(key)
+    await page.waitForFunction(() => window.__turn.length > 0 && document.querySelector('.nr-leaf-layer .nr-strip'), null, { timeout: 10000 })
+    for (const ms of [0, 200, 300, 619]) {
+      const faces = await page.evaluate(async ({ key, ms }) => {
+        for (const a of window.__turn) a.currentTime = ms
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        const held = key === 'ArrowRight' ? 0 : 1
+        const current = window.__spread()
+        const side = i => i ? 'right' : 'left'
+        const copy = i => window.__ink(document.querySelector(`.nr-strip:has(.lab-passage) .nr-page.is-${side(i)}`))
+        if (!ms) window.__destination = current
+        return {
+          held: window.__same(window.__old[held], window.__ink(document.querySelector('.nr-leaf.is-held .nr-page'))),
+          front: window.__same(window.__old[1 - held], copy(1 - held)),
+          back: window.__same(window.__destination[held], copy(held)),
+          underneath: current.length === 2 && current.every((ink, i) => window.__same(ink, window.__destination[i])),
+          changed: !window.__same(window.__old[1 - held], current[1 - held]),
+        }
+      }, { key, ms })
+      ok(`P3 spread, ${theme} ${key}: every face has its own print at ${ms}ms`, Object.values(faces).every(Boolean), faces)
+      if (ms === 200) {
+        // The photographed sheet ends inside its box. A shadow cast from
+        // the box leaves a bright vertical slit behind the moving edge.
+        const gap = await page.evaluate(left => {
+          const outer = left ? Math.min : Math.max
+          const edge = outer(...[...document.querySelectorAll('.nr-strip')].filter(s => Number(getComputedStyle(s).opacity) > 0).map(s => {
+            const box = s.getBoundingClientRect()
+            const xs = [...getComputedStyle(s).clipPath.matchAll(/([\d.]+)px [\d.]+px/g)].map(m => Number(m[1]))
+            return box.left + outer(...xs) * box.width / parseFloat(s.style.width)
+          }))
+          const cast = document.querySelector('.nr-curl-shadow.is-' + (left ? 'left' : 'right')).getBoundingClientRect()
+          return Math.abs((left ? cast.right : cast.left) - edge)
+        }, key === 'ArrowLeft')
+        ok(`P3 spread, ${theme} ${key}: shadow touches the photographed fore-edge`, gap < 1, { gap })
+      }
+    }
+    const marks = await page.evaluate(() => {
+      for (const a of window.__turn) a.currentTime = 619.99
+      const copy = document.querySelector('.nr-strip:has(.nr-arriving)')
+      const live = document.querySelector('.lab-page-wrap > .lab-book')
+      return [...copy.querySelectorAll('.lab-highlight-stroke')].map(mark => {
+        const a = mark.getBoundingClientRect()
+        return [...live.querySelectorAll('.lab-highlight-stroke')].some(other => {
+          const b = other.getBoundingClientRect()
+          return other.dataset.highlightId === mark.dataset.highlightId && a.width > 0 && a.height > 0
+            && ['x', 'y', 'width', 'height'].every(k => Math.abs(a[k] - b[k]) < .1)
+        })
+      })
+    })
+    ok(`P3 spread, ${theme} ${key}: saved strokes match the justified text at handoff`, marks.length > 0 && marks.every(Boolean), marks)
+    await page.evaluate(() => { for (const a of window.__turn) a.finish() })
+    await page.waitForFunction(() => !document.querySelector('.nr-leaf-layer > *') && document.querySelectorAll('.nr-book > .nr-page > .nr-ghost[data-print]').length === 2, null, { timeout: 15000 })
+    ok(`P3 spread, ${theme} ${key}: both prints survive the handoff unchanged`,
+      await page.evaluate(() => window.__spread().every((ink, i) => window.__same(ink, window.__destination[i]))))
+  }
   ok(`P3 spread, ${theme}: no page error`, errors.length === 0, errors)
   await context.close()
 }

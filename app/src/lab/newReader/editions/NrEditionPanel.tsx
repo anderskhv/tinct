@@ -10,7 +10,7 @@
  * reader's place (the owner's ruling of 10 Dec 2026, item 3). The phone has no edition part (t › Book settings).
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
+import { useReaderText } from '../../../i18n/useReaderCopy'
 import { NrPanelShell } from '../core/NrPanelShell'
 import type { NrEditionLike } from '../core/text'
 import { nrEditionTitle } from './comparePartners'
@@ -38,11 +38,7 @@ export function NrEditionPanel({ bookId, editions, current, onChoose, onSideBySi
   onClose: () => void
 }) {
   const t = useReaderText()
-  const lang = useReaderLanguage()
-  // A Danish edition is offered to a reader whose interface is Danish; with Sprog = English nothing Danish appears
-  // (owner ruling, QUESTIONS.md Q-001; Q-S7-06).
-  // The edition read stands first (the owner's ruling of 9 Dec: the saved reading is the main edition).
-  const offered = editions.filter(edition => lang === 'da' || !(edition.language === 'da' || /-da$/.test(edition.key)))
+  const offered = editions
   const shown = [...offered.filter(edition => edition.key === current), ...offered.filter(edition => edition.key !== current)]
   const [x, setX] = useState<number | null>(null)
   const [width, setWidth] = useState(() => (typeof window === 'undefined' ? 1440 : window.innerWidth))
