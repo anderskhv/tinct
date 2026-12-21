@@ -140,17 +140,17 @@
 .lab[data-nr-scroll-arrive="unroll"] .lab-page-wrap[data-nr-surface] { animation: none !important; }
 /* The unroll is Scroll mode's arrival: it replaces the plain settle (fade and 10 px rise) of a book opened at its start. */
 
-/* The top bar while reading (delight.js S.scrollread): "← Title · Chapter" at --nr-sb-bar, the rest at --nr-sb-modes,
+/* The top bar while reading (delight.js S.scrollread): "Title · Chapter" at --nr-sb-bar, the rest at --nr-sb-modes,
    risen by --nr-sb-lift; scrollMode.ts sets them frame by frame (240 ms fades). This replaces the margin reader's
    quiet bar (slid up and out) in Scroll mode only. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .nr-header.is-desktop,
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .nr-header.is-desktop.is-quiet {
   transform: translateY(var(--nr-sb-lift, 0px)); opacity: 1; transition: none; pointer-events: auto; box-shadow: none;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-dot, .nr-header-chapter) {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .nr-header.is-desktop :is(.nr-header-title, .nr-header-dot, .nr-header-chapter) {
   opacity: var(--nr-sb-bar, 1); transition: none;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .nr-header.is-desktop :is(.nr-header-edition, .nr-header-icons, .nr-header-chevron) {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-edition, .nr-header-icons, .nr-header-chevron) {
   opacity: var(--nr-sb-modes, 1); transition: none;
 }
 /* 19 Dec: take the band itself off screen. Extend the scrollport into that space and add the

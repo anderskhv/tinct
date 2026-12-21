@@ -28,12 +28,15 @@ export function NrFrontispiece({ bookId, phone = false }: { bookId: string; phon
 
 /** Fit into the existing chapter head, without changing its line boxes or the first paragraph.
  * Long headings keep their usual setting. The phone drops the cut before squeezing the name. */
-export function openingFit(measure: number, name: number, unit: number, phone: boolean, links = 0) {
-  if (measure <= 0 || name <= 0 || unit <= 0 || unit > measure || name > measure) return null
+export function openingFit(measure: number, name: number | null, unit: number, phone: boolean, links = 0) {
+  // A standalone title is enlarged, unlike the small unit above a subtitle.
+  const unitOnly = name === null
+  name ??= 1
+  if ((unitOnly && unit * 1.28 > measure) || measure <= 0 || name <= 0 || unit <= 0 || unit > measure || name > measure) return null
   const gap = 16
   const width = Math.min(112, Math.floor(measure / 3))
   const scale = Math.min(2.75, (measure - 4) / name)
   if (scale < 1.15) return null
-  const free = measure - Math.max(name * scale, unit * .7, links) - gap
+  const free = measure - Math.max(name * scale, unit * (unitOnly ? 1.28 : .7), links) - gap
   return { scale, width: phone && free >= 80 ? Math.min(width, Math.floor(free)) : 0 }
 }

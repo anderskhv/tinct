@@ -195,3 +195,12 @@ it('keeps the handhelds\' rules with the new reader on', () => {
   // iPad upright = the phone reader (Anders, 16 Dec 2026).
   expect(readsMarginOnHandheld(devices.ipadPortrait, initialDesktopReaderLayout({ bookId: 'x', device: devices.ipadPortrait, newReader: true }))).toBe(false)
 })
+
+it('opens imported articles in Scroll until the reader chooses a layout', () => {
+  const article = { bookId: 'own-article', kind: 'epub', pasted: true, newReader: true, hex: 'abc' }
+  for (const device of [desktopMouse, devices.ipadLandscape]) {
+    expect(initialDesktopReaderLayout({ ...article, device })).toBe('margin')
+    expect(initialDesktopReaderLayout({ ...article, device, search: '?view=two-page' })).toBe('two-page')
+  }
+  expect(defaultDesktopReaderLayout(devices.ipadLandscape, { pasted: true })).toBe('two-page')
+})

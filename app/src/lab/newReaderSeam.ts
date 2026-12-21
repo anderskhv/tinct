@@ -73,6 +73,12 @@ export function loadNewReaderCore(): Promise<NrCoreModule | null> {
       return module
     })
     const waitOpening = firstOpeningWaiting()
+    // Start the optional art and the desktop board alongside the core. Neither should add
+    // a network round trip after React mounts, or gate the first page if offline.
+    if (waitOpening) void import('./newReader/opening/titleEngravings').catch(() => null)
+    if (document.documentElement.hasAttribute('data-nr-delight-opening')) {
+      void import('./newReader/delight/flyController').catch(() => null)
+    }
     loading = import('./newReader/core')
       .then(async module => { await initials; if (waitOpening) await opening; await module.prepareNewReaderCore(); loadedCore = module; return module })
       .catch(() => null)
@@ -150,12 +156,17 @@ export function useNewReaderLater(): NrLaterModule | null {
 let loadedAi: NrAiModule | null = null
 let aiLoading: Promise<NrAiModule | null> | null = null
 const aiListeners = new Set<() => void>()
+let aiFailed = false
+
+/** A cold chapter card waits for the module. Only a failed import needs the legacy sheet. */
+export function newReaderAiFailed(): boolean { return aiFailed }
 
 export function loadNewReaderAi(): Promise<NrAiModule | null> {
   if (!aiLoading) {
     aiLoading = import('./newReader/ai')
-      .then(module => { loadedAi = module; aiListeners.forEach(listener => listener()); return module })
-      .catch(() => null)
+      .then(module => { loadedAi = module; return module })
+      .catch(() => { aiFailed = true; return null })
+      .then(module => { aiListeners.forEach(listener => listener()); return module })
   }
   return aiLoading
 }

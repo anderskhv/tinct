@@ -46,17 +46,25 @@ async function check(browser, theme) {
         const backs = [...document.querySelectorAll('.nr-delight-fx .leaf:not(.board) .strip > .face:last-child')]
           .filter(f => f.getBoundingClientRect().width > 0 && getComputedStyle(f).visibility === 'visible')
         const prints = backs.map(f => f.querySelector('.nr-fly-print')).filter(Boolean)
+        const original = document.querySelector('.nr-book > .nr-page.is-left > .nr-frontispiece')
+        const engraved = backs.every(face => {
+          const ink = face.querySelector('.page.l > .nr-frontispiece')
+          return original?.dataset.ink && ink?.dataset.ink === original.dataset.ink &&
+            getComputedStyle(ink).visibility === 'visible' && getComputedStyle(ink).maskImage !== 'none' &&
+            getComputedStyle(ink).maskImage === getComputedStyle(original).maskImage
+        })
         const paper = new Image()
         paper.src = backs[0]?.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1] || ''
         await paper.decode()
         const c = document.createElement('canvas'), x = c.getContext('2d')
         x.drawImage(paper, 0, 0, 1, 1)
-        return { faces: backs.length, alpha: x.getImageData(0, 0, 1, 1).data[3], images: prints.length,
+        return { faces: backs.length, engraved, alpha: x.getImageData(0, 0, 1, 1).data[3], images: prints.length,
           ready: prints.every(i => i.complete && i.naturalWidth && getComputedStyle(i).opacity === '0.045') }
       })
       assert(result.faces && result.alpha > 230, label + ': the turning paper must be opaque')
       assert.equal(result.images, theme === 'dark' ? 0 : result.faces, label + ': reverse print on each strip except in Dark')
       assert(result.ready, label + ': title already decoded at 4.5%')
+      assert(result.engraved, label + ': visible frontispiece on every reverse strip, matching the page at rest')
       console.log('ok', browser.browserType().name(), theme, label, result)
     }
     await page.keyboard.press('ArrowRight')

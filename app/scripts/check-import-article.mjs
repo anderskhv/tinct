@@ -205,8 +205,8 @@ async function showsArticle(page, { title, site, first, chrome }) {
   const last = site.split(' ').pop()
   return page.locator('[data-testid="lab-root"] a.lab-link', { hasText: last }).first().getAttribute('href', { timeout: 5000 }).catch(() => null)
 }
-async function openAddPopUp(page) {
-  await page.goto('/library?sharedReader=1')
+async function openAddPopUp(page, flags = '') {
+  await page.goto('/library?sharedReader=1' + flags)
   await libraryReady(page)
   await page.locator('#library-add:visible').click()
   await page.locator('.own-file-dialog[data-step="choose"]').waitFor()
@@ -218,8 +218,8 @@ async function openPastePopUp(page) {
   await page.getByRole('button', { name: 'Paste text', exact: true }).click()
   await page.locator('.own-file-dialog.paste-dialog[data-step="paste"]').waitFor()
 }
-async function openLinkPopUp(page) {
-  await openAddPopUp(page)
+async function openLinkPopUp(page, flags = '') {
+  await openAddPopUp(page, flags)
   await page.getByRole('button', { name: 'Insert link', exact: true }).click()
   await page.locator('.own-file-dialog[data-step="link"]').waitFor()
   assert.equal(await page.locator('.own-file-dialog h2').innerText(), 'Insert link')
@@ -239,6 +239,25 @@ async function main() {
   const reset = () => { account.books = []; account.uploads = 0; account.imports = []; account.siteFetches = []; account.fileImports = []; account.importHold = 0 }
   try {
     for (const [name, viewport] of [['desktop', DESKTOP], ['phone', PHONE]]) {
+      await run(`fresh reader, ${name}: an imported article opens with its own heading and intact source`, async () => {
+        reset()
+        const c = await context(browser, origin, supabase, { signedIn: true, viewport })
+        try {
+          const page = await c.newPage()
+          await openLinkPopUp(page, '&newReader=1&opening=2')
+          await page.locator(LINK_FIELD).fill(NEWS)
+          await page.getByRole('button', { name: 'Add', exact: true }).click()
+          assert.equal(await showsArticle(page, { title: 'The quiet return of the river otter', site: 'The Northern Ledger', first: 'For most of the last century', chrome: NEWS_CHROME }), NEWS)
+          const root = page.getByTestId('lab-root')
+          assert.equal(await root.getAttribute('data-nr-layout'), name === 'desktop' ? 'margin' : 'phone')
+          if (name === 'desktop') await page.waitForSelector('[data-nr-scroll="1"]')
+          const head = root.locator('.nr-chapter-head:visible').first()
+          assert.equal(await head.locator('h1').textContent(), 'The quiet return of the river otter')
+          assert.equal(await head.locator('.nr-initial').count(), 0)
+          assert(await noSideScroll(page))
+          await shot(page, `article-opening-${name}`)
+        } finally { await c.close() }
+      })
       for (const via of ['Insert link', 'a link pasted into Paste text']) await run(`library pop-up, ${name}, ${via}: the link -> importing -> the reader shows the article`, async () => {
         reset(); account.importHold = 1500
         const c = await context(browser, origin, supabase, { signedIn: true, viewport }), page = await c.newPage()

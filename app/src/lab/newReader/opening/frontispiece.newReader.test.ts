@@ -19,3 +19,10 @@ it('removes the cut before shrinking a name and leaves wrapped headings to the r
 it('reserves the spread’s illustration for the facing leaf', () => {
   expect(openingFit(532, 62, 132, false)).toEqual({ scale: 2.75, width: 0 })
 })
+
+it('reserves the enlarged standalone title before fitting the phone engraving', () => {
+  expect(openingFit(338, null, 183, true)?.width).toBeLessThanOrEqual(88)
+  expect(openingFit(338, null, 220, true)?.width).toBe(0)
+  expect(openingFit(338, null, 290, true)).toBeNull()
+  expect(openingFit(338, null, 80, true)?.width).toBe(112)
+})
