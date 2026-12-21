@@ -6,6 +6,7 @@ import { ownHeadLines, ownPdfSource } from './own'
 import { difficultyDots } from './NrEditionPanel'
 import { bibleBookOf, bibleFullTitle, opensBibleBook } from './halfTitle'
 import { ownPhoneTitle } from './NrPdfPages'
+import { readerEditionChoices } from '../../../social/readingLanguages'
 import { nrComparePartners, nrEditionTitle } from './comparePartners'
 import { clauseStarts, narrowByClause } from './crossClause'
 import { isPoetryChapter, poetryLineKind, proseJoins, registerLoadedChapter, setPoetryAsLines } from '../../labPoetry'
@@ -147,18 +148,24 @@ describe('Compare partners and edition names (the owner\'s rulings of 9 Dec 2026
     { key: 'modern-da', label: 'Moderne dansk', style: 'modern', language: 'da', aligned: true },
     { key: 'original-en', label: 'Original (English)', style: 'original', language: 'en', aligned: false },
   ]
-  it('offers the Danish original to an English reader, keeps other Danish editions out, and leaves out what does not line up', () => {
-    const { partners, unaligned } = nrComparePartners(kierkegaard, 'modern-en', null)
-    expect(partners.map(edition => edition.key)).toEqual(['original-da'])
-    expect(unaligned.map(edition => edition.key)).toEqual(['original-en'])
-    expect(nrComparePartners(kierkegaard, 'modern-en', null, true).partners.map(edition => edition.key)).toEqual(['original-da', 'modern-da'])
+  it('uses the profile before browser language, retains saved leaves and still checks alignment', () => {
+    const choices = (languages: string[], browser: string[], partner?: string) =>
+      readerEditionChoices(kierkegaard, languages, browser, 'modern-en', partner)
+    expect(choices(['en'], ['da-DK']).map(e => e.key)).toEqual(['modern-en', 'original-en'])
+    expect(choices([], ['da-DK'])).toEqual(kierkegaard)
+    expect(choices([], ['en'], 'original-da').map(e => e.key)).toEqual(['modern-en', 'original-da', 'original-en'])
+    expect(readerEditionChoices(kierkegaard, ['en'], [], 'modern-da')).toContain(kierkegaard[2])
+    const { partners, unaligned } = nrComparePartners(choices(['en', 'da'], ['en']), 'modern-en', null)
+    expect(partners.map(e => e.key)).toEqual(['original-da', 'modern-da'])
+    expect(unaligned.map(e => e.key)).toEqual(['original-en'])
+    expect(nrEditionTitle(kierkegaard[2], en)).toBe('Moderne dansk')
   })
   it('offers nothing when the edition read does not line up', () => {
     expect(nrComparePartners(kierkegaard, 'original-en', null).partners).toEqual([])
   })
   it('names editions in sentence case', () => {
     expect(nrEditionTitle(kierkegaard[0], en)).toBe('Modern English')
-    expect(nrEditionTitle(kierkegaard[1], en)).toBe('Original · 1843')
+    expect(nrEditionTitle(kierkegaard[1], en)).toBe('Original · 1843 · Dansk')
     expect(nrEditionTitle({ key: 'butler-en', label: 'Butler (Prose, 1900)' }, en)).toBe('Butler · 1900')
   })
 })

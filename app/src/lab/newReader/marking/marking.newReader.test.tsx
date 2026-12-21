@@ -65,8 +65,8 @@ describe('More (R-092) and undo (R-111)', () => {
     expect(isOneWord(' Ishmael. ')).toBe(true)
     expect(isOneWord('Call me Ishmael')).toBe(false)
   })
-  it('keeps the undo line for production’s 6 seconds', () => {
-    expect(NR_UNDO_MS).toBe(6000)
+  it('keeps the undo line for four seconds', () => {
+    expect(NR_UNDO_MS).toBe(4000)
   })
 })
 

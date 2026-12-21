@@ -159,6 +159,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
   // The new reader draws a conversion, and a PDF that cannot become a Tinct book, as a sheet (S7; F330, F331) until
   // the reader opens the pages. Null with the switch off: today's viewer draws them.
   const [pdfSheetClosed, setPdfSheetClosed] = useState(false)
+  const shelfHref = sharedReader ? USER_BOOKS_SHELF_URL.replace('#', '?sharedReader=1#') : USER_BOOKS_SHELF_URL
   const NrPdfStatus = newReader ? newReaderCore()?.NrPdfStatus : undefined
   const identity: ReaderIdentity = { hex, owner: owner ?? null, sharedReader }
   const matches = state.status !== 'opening' && state.hex === hex && state.owner === identity.owner && state.sharedReader === sharedReader
@@ -404,7 +405,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
     title={state.title} pages={state.scanOutline?.pages ?? pdfPages ?? null}
     stage={textBusy ? textProgress?.stage ?? 'loading' : null} error={textBusy ? null : textError ?? null}
     theme={document.documentElement.dataset.theme || 'book'}
-    onOpenPages={() => setPdfSheetClosed(true)} booksHref={USER_BOOKS_SHELF_URL} />
+    onOpenPages={() => setPdfSheetClosed(true)} booksHref={shelfHref} />
   if (matches && state.status === 'original' && owner && sharedReader) return <PdfOriginalReaderShell key={`${owner}:${hex}`} bookId={`userbook-${hex}`} owner={owner} title={state.title} services={pdfServices ?? undefined} serviceStatus={pdfServiceStatus} onRetryServices={() => setPdfServiceRetry(n => n + 1)} scanOutline={state.scanOutline} newReader={newReader}
     bytes={() => loadOwnedPdfBytes(hex, owner)} initialPlace={state.place} initialZoom={readPdfOriginalZoom(hex, owner)} onZoom={zoom => notePdfOriginalZoom(hex, owner, zoom)}
     onBeforeLeave={place => { notePdfOriginalPlace(hex, owner, place, pdfPages, true) }}
@@ -442,7 +443,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
       {matches && state.status === 'failed' ? (
         <div className="lab-reader-load-error" role="alert">
           <p>{state.message}</p>
-          <a href={USER_BOOKS_SHELF_URL}>Return to your books</a>
+          <a href={shelfHref}>Return to your books</a>
         </div>
       ) : (
         // The paper alone until the page is there: no ring (Anders, 10 Nov 2026; on 10 Oct no "Opening…" card).

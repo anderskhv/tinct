@@ -245,7 +245,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return
       const target = event.target as HTMLElement | null
-      if (target?.closest('input, textarea, [contenteditable="true"]')) return
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return
       // The sheets scroll as the margin reader does; at their foot the next step down is chapter 1 (no control for it,
       // rule 15.2), and Escape goes back to the library.
       if (sheet) {
@@ -276,10 +276,10 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   // A click on a page turns it (the right half forward, the left back); a swipe on the phone.
   const touch = useRef<{ x: number; y: number } | null>(null)
   const onClick = (event: React.MouseEvent) => {
-    if ((event.target as HTMLElement).closest('button, a')) return
+    if ((event.target as HTMLElement).closest('button, a, select')) return
     if (event.clientX >= window.innerWidth / 2) next(); else prev()
   }
-  const onTouchStart = (event: React.TouchEvent) => { const point = event.touches[0]; touch.current = point ? { x: point.clientX, y: point.clientY } : null }
+  const onTouchStart = (event: React.TouchEvent) => { const point = event.touches[0]; touch.current = point && !(event.target as HTMLElement).closest('select') ? { x: point.clientX, y: point.clientY } : null }
   const onTouchEnd = (event: React.TouchEvent) => {
     const start = touch.current
     const point = event.changedTouches[0]
@@ -311,7 +311,10 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
         <div className="nr-tp-title" data-testid={id('nr-title-title')}>{title}</div>
         {subtitle && <div className="nr-tp-subtitle" data-testid={id('nr-title-subtitle')}>{subtitle}</div>}
         {editions.length > 0 && <div className="nr-tp-pills" role="group">
-          {editions.map(edition => <button key={edition.key} type="button" className={`nr-tp-pill${edition.key === chosen ? ' is-on' : ''}${hover === edition.key && edition.key !== chosen ? ' is-hover' : ''}`}
+          {editions.length >= 4 ? <select className="nr-tp-pill" aria-label={t('top.edition')} value={chosen}
+            data-testid={id('nr-edition-select')} tabIndex={ids ? 0 : -1} onChange={event => onChoose(event.currentTarget.value)}>
+            {editions.map(edition => <option key={edition.key} value={edition.key}>{edition.name}</option>)}
+          </select> : editions.map(edition => <button key={edition.key} type="button" className={`nr-tp-pill${edition.key === chosen ? ' is-on' : ''}${hover === edition.key && edition.key !== chosen ? ' is-hover' : ''}`}
             data-testid={id('nr-edition-pill')} aria-pressed={edition.key === chosen} tabIndex={ids ? 0 : -1}
             onPointerEnter={() => setHover(edition.key)} onPointerLeave={() => setHover(current => current === edition.key ? null : current)}
             onFocus={() => setHover(edition.key)} onBlur={() => setHover(null)}
@@ -393,6 +396,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   if (sheet) {
     const more = authorBlock || hasIntro || (SHOW_INTRO_PAGES && offline)
     const onWheel = (event: React.WheelEvent) => {
+      if ((event.target as HTMLElement).closest('select')) return
       const box = sheetRef.current
       if (box && event.deltaY > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2) onFinish()
     }

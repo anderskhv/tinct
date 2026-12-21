@@ -306,12 +306,15 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
 
   let raf = 0
   let progressTimer = 0
+  let progressY = scroller()?.scrollTop ?? 0
   const onScroll = (event: Event) => {
     const s = scroller(), front = frontSheet()
     // The title page's own sheet, lying over the reader at the start of a book, is the scroll while it is there.
     if (front && event.target === front) { away(front.scrollTop); return }
     if (!s || event.target !== s) return
     const y = s.scrollTop, now = performance.now()
+    const previousY = progressY
+    progressY = Math.max(0, y)
     grains(y); if (!front) away(y)
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; ends() })
     if (replaying) return
@@ -319,10 +322,12 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
     // without changing the controls under the animation.
     if (opening) { if (pressed || now - inputAt <= SCROLL_INPUT_MS) scrolledDuringOpen = true; return }
     if (!pressed && now - inputAt > SCROLL_INPUT_MS) { bar.forget(y, now); return }
-    if (!front) {
-      root.dataset.nrScrolling = '1'
+    if (!front && progressY !== previousY) {
       clearTimeout(progressTimer)
-      progressTimer = window.setTimeout(() => { delete root.dataset.nrScrolling }, 1100)
+      if (progressY < previousY) {
+        root.dataset.nrScrolling = '1'
+        progressTimer = window.setTimeout(() => { delete root.dataset.nrScrolling }, 1100)
+      } else delete root.dataset.nrScrolling
     }
     if (bar.sample(y, now)) { byPointer = false; tellHeader(bar.state); animateBar() }
   }

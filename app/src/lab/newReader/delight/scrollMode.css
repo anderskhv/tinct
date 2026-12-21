@@ -193,7 +193,7 @@
 }
 .nr-scroll-progress i { display: block; height: 100%; background: currentColor; }
 .lab[data-new-reader="1"][data-nr-scrolling] .nr-scroll-progress,
-.lab[data-new-reader="1"] .nr-scroll-progress:is(:hover, :focus-visible) {
+.lab[data-new-reader="1"] .nr-scroll-progress:focus-visible {
   opacity: 1;
   pointer-events: auto;
   transition-duration: 120ms;

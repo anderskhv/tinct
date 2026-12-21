@@ -13,3 +13,6 @@ export * from './chat'
 export * from './states'
 export * from './settings'
 export { nrCardPlacement, type NrCardKind, type NrCardPlacement, type NrAskFieldProps } from './seam'
+
+// The PDF quiz only renders inside a loaded AI card.
+export { NrQuizCard, type NrQuizCardParts } from '../editions/NrQuizCard'

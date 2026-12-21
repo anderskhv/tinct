@@ -22,4 +22,3 @@ export { bibleBookOf, bibleFullTitle, opensBibleBook, type NrBibleBook } from '.
 export { NrPdfRotate, ownPhoneTitle } from './NrPdfPages'
 export { NrCompareRegions } from './NrCompareRegions'
 export { nrBookHasComparePair, nrComparePartners, nrEditionTitle, type NrCompareEdition, type NrBibleChapterCheck } from './comparePartners'
-export { NrQuizCard, type NrQuizCardParts } from './NrQuizCard'

@@ -1429,7 +1429,18 @@ export function useLabListen(options: UseLabListenOptions) {
       setBuffering(true)
     }
     const clearBuffering = () => setBuffering(false)
-    const publishPosition = () => publishPositionRef.current()
+    // A native player may replace our clock with the short file's duration
+    // after dispatching its metadata events. Reassert once on the next task,
+    // always reading the live clip, never a captured position from another file.
+    let restate: ReturnType<typeof setTimeout> | undefined
+    const publishPosition = (event: Event) => {
+      publishPositionRef.current()
+      if (!event || event.type !== 'durationchange' && event.type !== 'loadedmetadata' && event.type !== 'playing') return
+      clearTimeout(restate)
+      restate = setTimeout(() => {
+        if (audioRef.current === audio && !primingRef.current && !isUnlockSource(audio)) publishPositionRef.current()
+      }, 0)
+    }
     // WebKit restates Now Playing from the element itself when its source, duration or state changes: each sentence
     // group is its own short source, so the chapter's clock is published again after every such event, or the lock
     // screen falls back to the group's length (F1, 16 Dec 2026).
@@ -1460,6 +1471,7 @@ export function useLabListen(options: UseLabListenOptions) {
     for (const type of STALL_EVENTS) audio.addEventListener(type, handleStallEvent)
     for (const type of nowPlayingEvents) audio.addEventListener(type, publishPosition)
     return () => {
+      clearTimeout(restate)
       audio.removeEventListener('progress', handleProgress)
       for (const type of STALL_EVENTS) audio.removeEventListener(type, handleStallEvent)
       audio.removeEventListener('waiting', handleWaiting)
@@ -2685,6 +2697,7 @@ export function useLabListen(options: UseLabListenOptions) {
     const reconcile = () => {
       const audio = audioRef.current
       if (!audio || primingRef.current || isUnlockSource(audio) || typeof audio.paused !== 'boolean') return
+      publishPositionRef.current()
       if (interruptionRef.current) { attemptResumeRef.current(); return }
       if (playingRef.current && audio.paused && !audio.ended && audio.src
         && !pendingRef.current && !switchingRef.current && !bridgeRef.current) {
@@ -2703,6 +2716,7 @@ export function useLabListen(options: UseLabListenOptions) {
       const audio = audioRef.current
       if (!audio || !playingRef.current || userPausedRef.current || primingRef.current) return
       const current = clipsRef.current[clipIndexRef.current]
+      publishPositionRef.current()
       // Locked while a recording is still being prepared: hold the element
       // now, while iOS still lets it play, rather than leave it idle.
       if (current?.kind === 'paragraph' && current.narration && waitingForNarration(current, audio) && !isHoldSource(audio) && !bridgeRef.current) {

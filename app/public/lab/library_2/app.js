@@ -33,6 +33,14 @@ const newReaderOn=()=>{if(newReaderOnce===null){try{newReaderOnce=sharedReaderOn
 const newReaderHref=href=>{if(SHARED_READER_DEFAULT)return href;try{const url=new URL(href,location.origin);if(url.origin!==location.origin||url.pathname!=='/reader')return href;url.searchParams.set('sharedReader','1');return url.pathname+url.search+url.hash;}catch{return href;}};
 // Every way into the reader: with the switch on it carries sharedReader=1 as the book opening does (newReaderHref);
 // with it off the address is the one it always was.
+// Keep the preview on same-site returns, including sign-in and Add. Never change a shared book URL.
+function libraryReturn(href='/library'){
+ if(!newReaderOn()||SHARED_READER_DEFAULT)return href;
+ const url=new URL(href,location.origin);
+ url.searchParams.set('sharedReader','1');
+ return url.pathname+url.search+url.hash;
+}
+const premiumReturn=()=>newReaderOn()?`/sign-in?mode=account&returnTo=${encodeURIComponent(libraryReturn())}`:PREMIUM_PAGE;
 const readerHref=href=>newReaderOn()?newReaderHref(href):href;
 // The new design has no librarian (owner ruling, Anders, 11 Dec 2026: "remove the librarian from the new design
 // entirely"): with the new reader's switch on, the orb, its panel, Chat and Talk with the librarian and their commands are
@@ -264,7 +272,7 @@ $('hero-book').onclick=$('read-featured').onclick=openFeatured;
 window.__library2HeroWired=true;if(window.__library2EarlyOpen){window.__library2EarlyOpen=false;$('hero-book').removeAttribute('aria-busy');$('read-featured').removeAttribute('aria-busy');setTimeout(()=>{if(!/\breturning(-pending)?\b/.test(document.documentElement.className))openFeatured();},0);}
 addEventListener('library2:reading',updateHeroAction);
 // Signed in: Account; signed out: Sign in or join. Both go to the production account page and come back here.
-function syncAccountButton(){const signedIn=document.documentElement.classList.contains('signed-in');if(!$('sign-in').classList.contains('cards-you'))$('sign-in').textContent=signedIn?'Account':'Sign in or join';$('sign-in').onclick=()=>location.assign(`/sign-in?${signedIn?'mode=account&':''}returnTo=${encodeURIComponent(conjecture?'/library?collection=conjecture':'/library')}`);}
+function syncAccountButton(){const signedIn=document.documentElement.classList.contains('signed-in');if(!$('sign-in').classList.contains('cards-you'))$('sign-in').textContent=signedIn?'Account':'Sign in or join';$('sign-in').onclick=()=>location.assign(`/sign-in?${signedIn?'mode=account&':''}returnTo=${encodeURIComponent(libraryReturn(conjecture?'/library?collection=conjecture':'/library'))}`);}
 syncAccountButton();
 $('header').querySelector('.logo').onclick=e=>{e.preventDefault();if(activeBook)closeBook();else selectCollection('home');};
 addEventListener('scroll',()=>$('header').classList.toggle('scrolled',scrollY>20),{passive:true});
@@ -394,7 +402,7 @@ function cancelPendingAdd(){if(addingWork)addCancelled=true;}
 const addButton=id=>[...document.querySelectorAll('#search-results .free-add')].find(b=>b.dataset.work===id)||null;
 /** Add: import the work for everyone, then open it (Currently reading). Signed out: sign in first, then it continues here. A free account past its trial: the Premium offer, never an import (the Worker answers 402 first). */
 async function addWork(work,button){
- const signIn=()=>location.assign(`/sign-in?returnTo=${encodeURIComponent(`/library?${ADD_PARAM}=${encodeURIComponent(work.id)}`)}`);
+ const signIn=()=>location.assign(`/sign-in?returnTo=${encodeURIComponent(libraryReturn(`/library?${ADD_PARAM}=${encodeURIComponent(work.id)}`))}`);
  if(!document.documentElement.classList.contains('signed-in')){signIn();return;}
  // One import at a time: while it runs its button is a spinner (setAddBusy) and every Add waits.
  if(addingWork)return;addingWork=work.id;addingStage='start';addCancelled=false;setAddBusy(button,'start');
@@ -402,11 +410,11 @@ async function addWork(work,button){
  try{
   // The reading engine (the shelf, the reader's hand-off) loads while the book is added.
   readingApi().catch(()=>{});
-  if((await canAdd())===false){if(!addCancelled)location.assign(PREMIUM_PAGE);return;}
+  if((await canAdd())===false){if(!addCancelled)location.assign(premiumReturn());return;}
   const result=await (await addEngine()).importWork(work.id,{onStage:step});
   // Search was closed while it ran: no notice, no question, no reader. A book that was added stays in the library.
   if(addCancelled){if(result.ok){placePublicBook(result.entry);let book=books.find(b=>b.id===result.entry.id);if(!book){book=libraryBook(result.entry);books.push(book);}attachCatalogue(book,result.entry);}return;}
-  if(!result.ok){if(result.reason==='signed_out'){signIn();return;}if(result.reason==='premium_required'){location.assign(PREMIUM_PAGE);return;}notice(addFailureCopy(result));return;}
+  if(!result.ok){if(result.reason==='signed_out'){signIn();return;}if(result.reason==='premium_required'){location.assign(premiumReturn());return;}notice(addFailureCopy(result));return;}
   const entry=result.entry;placePublicBook(entry);let book=books.find(b=>b.id===entry.id);if(!book){book=libraryBook(entry);books.push(book);}attachCatalogue(book,entry);
   // Modern English (add-to-tinct.js finishAdd): its price is known now the book is published, so it is
   // asked at once, while the add finishes alongside (the shelf, the reader's hand-off); the reader opens once it is answered.
@@ -1405,7 +1413,7 @@ registerCommands({
   {id:'library-books',label:'My shelf',key:'b',run:()=>{const b=document.querySelector('[data-collection="saved"]');b?.click();}},
   {id:'library-menu',label:'Library categories and time periods',key:'i',run:()=>setMenu(true)},
   {id:'library-read',label:'Read the selected book',key:'r',enabled:()=>mode==='minimized',run:()=>{if(activeBook){$('begin-reading').click();}else{const resume=$('rt-continue');if(resume&&!resume.hidden&&resume.getClientRects().length)resume.click();else $('read-featured').click();}}},
-  {id:'library-home',label:'Library home',key:'l',run:()=>location.assign('/library')},
+  {id:'library-home',label:'Library home',key:'l',run:()=>location.assign(libraryReturn())},
   {id:'library-account',label:'Account and sign in',key:'a',run:()=>$('sign-in').click()},
   {id:'library-fullscreen',label:'Toggle full screen',key:'f',run:()=>{if(document.fullscreenElement)void document.exitFullscreen();else void document.documentElement.requestFullscreen?.().catch(()=>{});}},
  ]
