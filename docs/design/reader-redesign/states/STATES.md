@@ -1464,6 +1464,7 @@ Caption on the board: First visit: chapter 1 on the right page
 | The first-visit hint at the top of the right page, above the book title, in `#6a6256` | The hint sits directly under the "⁂ primer · summary" line, centred on the page, in the pale AI grey of the hint, `--nr-hint` (`#8a8273`, as F017) | rule 5.3b |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 | A thin AI underline under the passage of every saved AI card | In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: "I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines", and of the other layouts: "this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents | rule 5.5 |
+| The desktop selection tip crowded the chapter opening. | “too crowded.. lets kill this part ss3” Remove the desktop tip, keeping Primer and Summary. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1214-1215 desktopPaging / desktopSpread, :8540 <LabDesktopPaginator>
@@ -3368,6 +3369,7 @@ Caption on the board: Mid-book, the shared passage explained
 |---|---|---|
 | The first-visit hint under the book while the link's Explain card shows its answer | No hint: after the first successful Ask, Explain or Simplify the hint never returns (owner ruling 16 Nov 2026, `../DECISIONS.md`); the foot shows the chapter's progress. Before an answer, on a chapter other than the book's first, the hint is the quiet line under the book (rule 5.3b) | rule 5.3b |
 | A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
+| The desktop selection tip crowded the chapter opening. | “too crowded.. lets kill this part ss3” Remove the desktop tip, keeping Primer and Summary. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/labSceneHandoff.ts:1-12 (/read/{book}/{scene} -> /reader?book=…&chapter=…#scene=explain&sel=…)
@@ -22780,6 +22782,7 @@ Caption on the board: As a Tinct book
 | The frame shows | Build | Rule |
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Imported articles opened as chapters with an illuminated source credit. | “at least like the layout should be like the new, the new scroll reader” Use the document title for the opening and default new articles to Scroll on desktop. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/userBook/UserBookReader.tsx (own-book reader shell; :415-420 conversion errors)
@@ -23677,6 +23680,7 @@ Caption on the board: A letter: address and date first
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
 | Phone foot "1 / 8 of letter · 0%" | "page 1 of 8 · 0% of letter" | rule 7.3 |
 | All-capitals chapter headers | Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading. | Anders, 20 Dec 2026 |
+| Compare placed both letter initials beside the address and concealed the first letter of the translation. | “chose frankenstein, chose compare mode, this is what it looked like” Keep the address and date intact above each initial and match the two titles. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabChapterHeading.tsx:55-152 (heading, book opening, dividers)
