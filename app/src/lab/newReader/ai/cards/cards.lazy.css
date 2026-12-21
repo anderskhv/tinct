@@ -366,3 +366,21 @@
   cursor: pointer;
 }
 [data-new-reader="1"] .nr-quiz-actions .nr-sep { color: var(--nr-meta); }
+
+/* Keep the card anchored through entrance. Reveal it from the passage
+   side without changing its measured size or stretching the type. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-new-reader="1"]:not([data-eink="true"]) .nr-card:is(.is-page,.is-column):not(.nr-note-card,.nr-chooser) {
+    animation: nr-slip-open 190ms cubic-bezier(.2,.8,.25,1) backwards;
+    --nr-slip-start: 0 -24px 24% -24px;
+  }
+  [data-new-reader="1"] .nr-card.is-page[data-side="above"]:not(.nr-note-card,.nr-chooser) { --nr-slip-start: 24% -24px 0 -24px; }
+  [data-new-reader="1"] .nr-card.is-column[data-kind]:not(.nr-note-card,.nr-chooser) { --nr-slip-start: -24px 28% -24px -24px; }
+  @keyframes nr-slip-open {
+    from { opacity: 0; clip-path: inset(var(--nr-slip-start)); }
+    to { opacity: 1; clip-path: inset(-32px); }
+  }
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-sel-ask textarea:disabled {
+  opacity: 1; color: var(--nr-ink); -webkit-text-fill-color: currentColor;
+}

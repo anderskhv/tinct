@@ -164,7 +164,10 @@ export function ContinuousReader({ passage, epoch, anchor, onVisible, onLanded, 
     const target = wordNode(anchor)
     if (!target) return
     suppressScrollRef.current = true
-    host.scrollTop += target.getBoundingClientRect().top - host.getBoundingClientRect().top - Math.min(host.clientHeight * .24, 140)
+    // The title sheet precedes word zero. Keep it visible on entry, while
+    // restores deeper in the chapter still land on the requested word.
+    if (!anchor.paragraphIndex && !anchor.wordIndex && !passage.playing && host.querySelector('.nr-half-title.is-top')) host.scrollTop = 0
+    else host.scrollTop += target.getBoundingClientRect().top - host.getBoundingClientRect().top - Math.min(host.clientHeight * .24, 140)
     lastScrollTop.current = host.scrollTop
     restoring.current = false
     holdLanding.current = true
@@ -181,6 +184,10 @@ export function ContinuousReader({ passage, epoch, anchor, onVisible, onLanded, 
     if (!host) return
     const keepVisible = () => {
       geometryRef.current = null
+      // A resize observer also fires on first observation. Re-centering
+      // the first word here would immediately skip the title sheet.
+      if (host.scrollTop === 0 && !visibleRef.current.paragraphIndex && !visibleRef.current.wordIndex
+          && host.querySelector('.nr-half-title.is-top')) return
       const word = wordNode(visibleRef.current)
       if (!word) return
       suppressScrollRef.current = true

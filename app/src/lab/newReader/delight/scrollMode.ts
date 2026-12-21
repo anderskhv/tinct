@@ -43,6 +43,7 @@ export interface ScrollModeOptions {
   /** The binding's leather (its top colour), as the rollers are wrapped in it. */
   colour: string
   /** The next chapter's (or part's) name after `chapterNumber`, or null at the end of the book. */
+  nextBook?: (chapterNumber: number) => string | null
   nextTitle: (chapterNumber: number) => string | null
   /** Is `chapterNumber` the book's first? Only its sheet hangs from the top roller. */
   bookStart: (chapterNumber: number) => boolean
@@ -154,7 +155,8 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
       let n = section.querySelector<HTMLElement>(':scope > .nr-scroll-next')
       const number = Number(section.dataset.bookScrollChapter ?? section.querySelector<HTMLElement>('[data-chapter-number]')?.dataset.chapterNumber ?? NaN)
       // The lower roller belongs to the very end of the book, not to each chapter (Anders, 17 Dec 2026).
-      if (!end || !options.bookEnd(number)) {
+      const nextBook = i === lastIndex && end && options.nextBook?.(number)
+      if (!end || (!nextBook && !options.bookEnd(number))) {
         r?.remove(); c?.remove(); n?.remove()
         if (section.style.getPropertyValue('--nr-scroll-cut')) section.style.removeProperty('--nr-scroll-cut')
         return
@@ -180,15 +182,24 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
         }
       }
       // The next chapter waits under the roller only where the scroll stops: the last sheet (the next one follows otherwise).
-      const title = i === lastIndex && end.querySelector('[data-testid="nr-chapter-end-next"]') ? options.nextTitle(number) : null
+      const title = i === lastIndex && end.querySelector('[data-testid="nr-chapter-end-next"]') ? nextBook || options.nextTitle(number) : null
       if (!title) { n?.remove(); return }
       if (!n) {
-        n = document.createElement('div'); n.className = 'nr-scroll-next'
+        n = document.createElement('button'); n.setAttribute('type', 'button'); n.className = 'nr-scroll-next'
         n.addEventListener('click', () => section.querySelector<HTMLElement>('[data-testid="nr-chapter-end-next"]')?.click())
         section.append(n)
       }
       if (opening) n.style.visibility = 'hidden'
-      if (n.dataset.title !== title) { n.dataset.title = title; n.innerHTML = nextHTML(title) }
+      if (n.dataset.title !== title) {
+        n.dataset.title = title
+        n.classList.toggle('is-book', !!nextBook)
+        n.innerHTML = nextHTML(title)
+        if (nextBook) {
+          const top = roller('is-preview', options.colour)
+          top.setAttribute('aria-hidden', 'true')
+          n.prepend(top)
+        }
+      }
       n.style.top = (y + g.d + 30) + 'px'
     })
   }

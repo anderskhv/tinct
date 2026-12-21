@@ -304,19 +304,27 @@ for (const layout of LAYOUTS.filter(item => !item.margin)) {
     await shot(page, `${layout.name}-define-card`)
     await closeCard(page)
 
-    // On a page a plain click on a word defines it. There is no control then: the line draws under the word itself.
+    // On a page a plain click on a word defines it. There is no control then: a single stroke travels around the word itself.
     if (!layout.phone) {
       // (A click straight after Escape only dismisses: check-new-reader-define-after-action.mjs. This one comes later.)
       await page.waitForTimeout(1200)
       const word = await page.evaluate(() => {
         const words = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 30 && r.top > 160 && r.bottom < innerHeight - 260 && r.left > 0 && r.right < innerWidth / 2 })
         const el = words[20], r = el.getBoundingClientRect()
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2, left: r.left, right: r.right, bottom: r.bottom, text: el.textContent }
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2, left: r.left, right: r.right, top: r.top, bottom: r.bottom, text: el.textContent }
       })
       await page.mouse.click(word.x, word.y)
       await page.waitForTimeout(900)
-      const pressed = await page.evaluate(() => { const line = document.querySelector('.nr-wait-u'), box = line?.getBoundingClientRect(); return { cards: document.querySelectorAll('[data-testid="nr-card"]').length, bar: !!document.querySelector('[data-testid="nr-selection-bar"]'), line: line ? { left: box.left, right: box.left + line.offsetWidth, top: box.top, animation: getComputedStyle(line).animationName } : null, live: document.querySelector('[data-testid="nr-wait-live"]')?.textContent } })
-      ok(`${tag} Define W1: a word pressed in the text waits with no card and no bar, the line drawing under the word itself`, pressed.cards === 0 && !pressed.bar && !!pressed.line && pressed.line.animation === 'nr-wait-draw' && pressed.line.left >= word.left - 1 && pressed.line.right <= word.right + 1 && Math.abs(pressed.line.top - word.bottom) <= 2 && pressed.live === 'Preparing the answer', { word, ...pressed })
+      const pressed = await page.evaluate(() => {
+        const line = document.querySelector('.nr-wait-u'), box = line?.getBoundingClientRect()
+        const trace = line?.querySelector('svg rect')
+        return { cards: document.querySelectorAll('[data-testid="nr-card"]').length, bar: !!document.querySelector('[data-testid="nr-selection-bar"]'),
+          box: box?.toJSON(), animation: trace && getComputedStyle(trace).animationName, single: line?.querySelectorAll('svg *').length === 1,
+          live: document.querySelector('[data-testid="nr-wait-live"]')?.textContent }
+      })
+      ok(`${tag} Define W1: a single moving stroke encloses the word, with no card or bar`, pressed.cards === 0 && !pressed.bar && pressed.single &&
+        pressed.animation === 'nr-ink-trace' && Math.abs(pressed.box.left - word.left + 2) <= 1 && Math.abs(pressed.box.right - word.right - 2) <= 1 &&
+        Math.abs(pressed.box.top - word.top) <= 2 && Math.abs(pressed.box.bottom - word.bottom) <= 2 && pressed.live === 'Preparing the answer', { word, ...pressed })
       await cardRises(page, `${tag} Define (a pressed word)`, layout, 'wish the sailors ill', null)
       await closeCard(page)
     }

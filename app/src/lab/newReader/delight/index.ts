@@ -4,6 +4,7 @@
  */
 // Step 6: the phone's way back to the library, the opening in reverse.
 export { playPhoneReturn } from '../opening/phoneReturn'
+import { parseBibleChapterTitle } from '../../labSource'
 import { mountScrollMode, rollerLeather } from './scrollMode'
 
 /** What LabApp hands over, read when Scroll mode mounts. */
@@ -29,6 +30,15 @@ export function scrollMode(root: HTMLElement, readerOrGet: DelightReader | (() =
   const cloth = reader.cloth ?? { top: '#3f4b3a', bottom: '#2f3a2b' }
   const mounted = mountScrollMode(root, {
     colour: rollerLeather(reader.book.bookId || null, cloth.top, cloth.bottom),
+    nextBook: number => {
+      const book = live().book
+      if (book.bookId !== 'bible') return null
+      const at = book.chapters.findIndex(c => c.number === (Number.isFinite(number) ? number : book.chapterNumber))
+      const next = at >= 0 && book.chapters[at + 1]
+      if (!next) return null
+      const title = parseBibleChapterTitle(next.title)
+      return title.chapter === '1' ? title.book : null
+    },
     nextTitle: number => {
       const book = live().book
       const at = book.chapters.findIndex(chapter => chapter.number === (Number.isFinite(number) ? number : book.chapterNumber))

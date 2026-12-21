@@ -217,7 +217,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
         control, ...waitText.current,
         // Pressed again before the card stands, the answer is called off; a standing card is closed as ever.
         onAgain: standing ? null : () => close.current(),
-        // A word pressed in the text (Define): the line stands under the word itself.
+        // A word pressed in the text (Define): the stroke follows the word itself.
         line: kind === 'define' && !standing ? () => { const lines = anchorRef.current?.lines?.(); return lines && Math.abs(lines.first.top - lines.last.top) < 4 ? { left: lines.first.left, right: lines.last.right, top: lines.first.top, bottom: lines.last.bottom } : null } : undefined,
       })
     }, 90)
