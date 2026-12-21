@@ -99,8 +99,12 @@ function overlay(hingeLeft: boolean, fromHinge: boolean | null, rgb: string): HT
 function strip(leaf: HTMLElement, side: Side, s: Strip, opacity: 0 | '' = ''): Built {
   const width = parseFloat(leaf.style.width)
   const hingeLeft = side === 'right'
-  // Each strip reaches 1.5 px under the next one (away from its hinge), so no seam opens between them as they turn.
-  const ext = s.u1 < width - 0.5 ? 1.5 : 0
+  // Overlap adjacent strips to keep the seam closed. On the left this
+  // shifts the origin too. Snap that origin to the resting page grid:
+  // Chromium rounds the layer and its opposite inner offset separately.
+  const ext = s.u1 < width - 0.5
+    ? hingeLeft ? 1.5 : width - s.u1 - Math.floor(width - s.u1 - 1.5)
+    : 0
   const x0 = hingeLeft ? s.u0 : width - s.u1 - ext
   const element = document.createElement('div')
   element.className = 'nr-leaf nr-strip'
@@ -117,7 +121,12 @@ function strip(leaf: HTMLElement, side: Side, s: Strip, opacity: 0 | '' = ''): B
   else {
     // A margin strip holds no text: the page furniture alone.
     inner = source.cloneNode(false) as HTMLElement
-    if (source.firstElementChild) inner.append(source.firstElementChild.cloneNode(true))
+    if (source.firstElementChild) {
+      const furniture = source.firstElementChild.cloneNode(true) as HTMLElement
+      furniture.classList.remove('nr-arriving', 'nr-departing')
+      furniture.querySelector('.nr-ghost')?.remove()
+      inner.append(furniture)
+    }
   }
   inner.style.left = `${parseFloat(source.style.left) - x0}px`
   const darkIn = overlay(hingeLeft, true, '0, 0, 0')
@@ -128,7 +137,7 @@ function strip(leaf: HTMLElement, side: Side, s: Strip, opacity: 0 | '' = ''): B
   if (s.text && light) {
     const direction = hingeLeft ? 'to right' : 'to left'
     darkIn.style.background = `linear-gradient(${direction}, transparent, rgba(0,0,0,.84) 16%, transparent)`
-    light.style.background = `linear-gradient(${direction}, transparent, rgb(255,250,240) 16%)`
+    light.style.background = `linear-gradient(${direction}, transparent, rgb(255,250,240) 16% 84%, transparent)`
   }
   element.append(inner, darkIn, darkOut, ...(light ? [light] : []))
   return { element, darkIn, darkOut, light }
@@ -179,21 +188,22 @@ function stillFold(layer: HTMLElement, margin: number): HTMLCanvasElement | null
 
 // A page's contents never enter the motion. Reuse just the numeric geometry
 // and shading for the latest width in each direction, never DOM or page text.
-const recent = new Map<number, { width: number; frames: ReturnType<typeof makeFrames> }>()
-function curlFrames(width: number, d: number, cut: Strip[]) {
+const recent = new Map<number, { width: number; inset: number; frames: ReturnType<typeof makeFrames> }>()
+function curlFrames(width: number, d: number, cut: Strip[], inset: number) {
   const cached = recent.get(d)
-  if (cached?.width === width) return cached.frames
-  const frames = makeFrames(width, d, cut)
-  recent.set(d, { width, frames })
+  if (cached?.width === width && cached.inset === inset) return cached.frames
+  const frames = makeFrames(width, d, cut, inset)
+  recent.set(d, { width, inset, frames })
   return frames
 }
 
-function makeFrames(width: number, d: number, cut: Strip[]) {
+function makeFrames(width: number, d: number, cut: Strip[], inset: number) {
   const n = cut.length
   const keys = () => cut.map(() => [] as Keyframe[])
   const frames = {
     front: keys(), back: keys(), frontIn: keys(), frontOut: keys(), backIn: keys(), backOut: keys(), frontLight: keys(), backLight: keys(),
     leaving: [] as Keyframe[], landing: [] as Keyframe[],
+    liftShade: [] as Keyframe[], fallShade: [] as Keyframe[],
   }
   /** The leaf at one moment of the turn: each strip's angle and where its hinge stands, and the leaf's reach. */
   const pose = (offset: number) => {
@@ -211,8 +221,11 @@ function makeFrames(width: number, d: number, cut: Strip[]) {
       // turn follows the same path as later turns. Switch sides edge-on.
       px += i === 0 ? d * s.u1 * (panel < 90 ? 1 : -1) : d * (s.u1 - s.u0) * cos
       pz += (s.u1 - s.u0) * sin
-      far = Math.max(far, d * px)
-      near = Math.max(near, -d * px)
+      // The DOM box also includes the page stack, which stays put. Attach
+      // the cast shadow to the clipped fore-edge, or a white slit is exposed.
+      const edge = px - d * Math.max(0, s.u1 - (width - inset)) * cos
+      far = Math.max(far, d * edge)
+      near = Math.max(near, -d * edge)
     }
     return { panel, phis, xs, zs, pz, far, near }
   }
@@ -260,6 +273,11 @@ function makeFrames(width: number, d: number, cut: Strip[]) {
       frames.frontLight[i].push({ offset, opacity: shade(-d * sin, cos).light }); frames.backLight[i].push({ offset, opacity: shade(d * sin, -cos).light })
     }
     const rise = clamp(p.pz / width, 0, 1)
+    // A soft ridge beside the fixed binding follows the sheet. It falls on
+    // the held page as the sheet rises and crosses to the exposed page as it lands.
+    const lean = Math.cos(rad(p.panel))
+    frames.liftShade.push({ offset, opacity: rise * (0.055 - 0.035 * lean) })
+    frames.fallShade.push({ offset, opacity: rise * (0.055 + 0.035 * lean) })
     // On the page it leaves: beside the leaf's far edge, spreading as it rises, gone by the time it stands up.
     const leaveOpacity = p.panel < 95 ? 0.2 * Math.sin(Math.PI * clamp(p.panel / 95, 0, 1)) ** 0.8 : 0
     frames.leaving.push({ offset, opacity: leaveOpacity, transform: `translateX(${(d * p.far).toFixed(2)}px) scaleX(${(0.3 + 0.9 * rise).toFixed(3)})` })
@@ -270,8 +288,9 @@ function makeFrames(width: number, d: number, cut: Strip[]) {
   return frames
 }
 
-/** Builds the leaf in the layer and starts it. Returns every animation; the last one ends the turn. */
-export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
+/** Mount the exact, stationary first frame. Return the motion separately so
+ * its keyframes need not be parsed in the same task as the reader update. */
+export function mountCurl(layer: HTMLElement, parts: CurlParts): () => Animation[] {
   const { folding, held, unfolding, forward } = parts
   const d = forward ? 1 : -1
   const startSide: Side = forward ? 'right' : 'left'
@@ -303,8 +322,21 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
     Object.assign(clip.style, { left: box.style.left, top: box.style.top, width: box.style.width, height: box.style.height, clipPath: box.style.clipPath })
     const band = document.createElement('div')
     band.className = `nr-curl-shadow is-${side}`
+    const shade = document.createElement('div')
+    const right = side === 'right'
+    // A second animated child in the polygon clip would composite the
+    // whole page, even while the cast shadow is invisible. Cut this small
+    // stationary gradient to its own span of the photographed paper.
+    const span = width * .28
+    Object.assign(shade.style, {
+      position: 'absolute', top: box.style.top, height: box.style.height,
+      left: `${parseFloat(box.style.left) + (right ? 0 : width - span)}px`,
+      width: `${span}px`, opacity: '0',
+      clipPath: leafClip(side, width, parseFloat(box.style.height), 0, span),
+      background: `linear-gradient(to ${right ? 'right' : 'left'}, transparent 18%, #000 34%, rgba(0,0,0,.42) 57%, transparent)`,
+    })
     clip.append(band)
-    return { clip, band }
+    return { clip, band, shade }
   }
   const leaving = shadow(startSide)
   const landing = shadow(endSide)
@@ -313,28 +345,33 @@ export function runCurl(layer: HTMLElement, parts: CurlParts): Animation[] {
   // The text panel is laid last on each side, so a margin strip, where it meets the panel at an angle, never covers
   // the first letters of a line.
   const textLast = (built: Built[]) => [...built.filter((_, i) => !cut[i].text), ...built.filter((_, i) => cut[i].text)].map(b => b.element)
-  layer.append(held, landing.clip, leaving.clip, ...textLast(backs), ...textLast(fronts))
+  layer.append(held, landing.clip, leaving.clip, landing.shade, leaving.shade, ...textLast(backs), ...textLast(fronts))
   if (fold) layer.append(fold)
 
   const n = cut.length
-  const frames = curlFrames(width, d, cut)
-  const timing: KeyframeAnimationOptions = { duration: CURL_MS, fill: 'both', easing: 'linear' }
-  const animations: Animation[] = []
-  const add = (element: HTMLElement, keyframes: Keyframe[]) => { animations.push(element.animate(keyframes, timing)) }
-  // A shade that never shows is removed, not animated: fewer layers and less work at the key press.
-  const fade = (element: HTMLElement | null, keyframes: Keyframe[]) => {
-    if (!element) return
-    if (keyframes.every(frame => Number(frame.opacity) < 0.004)) element.remove()
-    else add(element, keyframes)
+  const inset = fold ? (window as { nrPaperInset?: (height: number) => number }).nrPaperInset?.(parseFloat(folding.style.height)) ?? 0 : 0
+  return () => {
+    const frames = curlFrames(width, d, cut, inset)
+    const timing: KeyframeAnimationOptions = { duration: CURL_MS, fill: 'both', easing: 'linear' }
+    const animations: Animation[] = []
+    const add = (element: HTMLElement, keyframes: Keyframe[]) => { animations.push(element.animate(keyframes, timing)) }
+    // A shade that never shows is removed, not animated: fewer layers and less work at the key press.
+    const fade = (element: HTMLElement | null, keyframes: Keyframe[]) => {
+      if (!element) return
+      if (keyframes.every(frame => Number(frame.opacity) < 0.004)) element.remove()
+      else add(element, keyframes)
+    }
+    for (let i = 0; i < n; i++) {
+      add(fronts[i].element, frames.front[i]); add(backs[i].element, frames.back[i])
+      fade(fronts[i].darkIn, frames.frontIn[i]); fade(fronts[i].darkOut, frames.frontOut[i]); fade(fronts[i].light, frames.frontLight[i])
+      fade(backs[i].darkIn, frames.backIn[i]); fade(backs[i].darkOut, frames.backOut[i]); fade(backs[i].light, frames.backLight[i])
+    }
+    add(leaving.band, frames.leaving)
+    add(landing.band, frames.landing)
+    add(leaving.shade, frames.liftShade)
+    add(landing.shade, frames.fallShade)
+    // All tracks end together. The final shade supplies the completion
+    // promise without promoting a motionless full-page copy to a layer.
+    return animations
   }
-  for (let i = 0; i < n; i++) {
-    add(fronts[i].element, frames.front[i]); add(backs[i].element, frames.back[i])
-    fade(fronts[i].darkIn, frames.frontIn[i]); fade(fronts[i].darkOut, frames.frontOut[i]); fade(fronts[i].light, frames.frontLight[i])
-    fade(backs[i].darkIn, frames.backIn[i]); fade(backs[i].darkOut, frames.backOut[i]); fade(backs[i].light, frames.backLight[i])
-  }
-  add(leaving.band, frames.leaving)
-  add(landing.band, frames.landing)
-  // The held page stays for the whole turn: an animation of the same length, last, ends it.
-  animations.push(held.animate([{ opacity: 1 }, { opacity: 1 }], timing))
-  return animations
 }

@@ -46,20 +46,21 @@ function inRange(item: NrNumbered, paragraph: number, word: number): boolean {
 }
 
 /** The first word of each numbered item in each text column of the spread, and the number's place beside it. */
-function placeNumbers(host: ParentNode, items: Array<NrNumbered & { number: number }>, chapterNumber: number): Placed[] {
-  const columns = Array.from(host.querySelectorAll<HTMLElement>('[data-testid="nr-text"]'))
-    .filter(column => { const r = column.getBoundingClientRect(); return r.width > 0 && r.height > 0 })
-  if (!columns.length) return []
-  const middle = window.innerWidth / 2
+export function placeNumbers(host: ParentNode, items: Array<NrNumbered & { number: number }>, chapterNumber: number): Placed[] {
   const placed: Placed[] = []
-  for (const column of columns) {
-    const box = column.getBoundingClientRect()
-    const side: 'left' | 'right' = box.left + box.width / 2 < middle && columns.length > 1 ? 'left' : columns.length > 1 ? 'right' : (box.left + box.width / 2 < middle ? 'left' : 'right')
+  for (const column of host.querySelectorAll<HTMLElement>('[data-testid="nr-text"]')) {
+    // The snapshots carry their own ink. Measuring one would force layout
+    // of the entire curl even when every numbered passage is off the page.
+    if (column.closest('.nr-leaf-layer')) continue
     const words = Array.from(column.querySelectorAll<HTMLElement>('[data-testid="lab-word"]'))
-      .filter(word => Number(word.closest('[data-chapter]')?.getAttribute('data-chapter') ?? chapterNumber) === chapterNumber)
+    let box: DOMRect | undefined
     for (const item of items) {
-      const first = words.find(word => inRange(item, Number(word.dataset.paragraphIndex), Number(word.dataset.wordIndex)))
+      const first = words.find(word => inRange(item, Number(word.dataset.paragraphIndex), Number(word.dataset.wordIndex))
+        && Number(word.closest('[data-chapter]')?.getAttribute('data-chapter') ?? chapterNumber) === chapterNumber)
       if (!first) continue
+      box ??= column.getBoundingClientRect()
+      if (!box.width || !box.height) break
+      const side = box.left + box.width / 2 < window.innerWidth / 2 ? 'left' : 'right'
       const rect = first.getClientRects()[0]
       if (!rect || rect.bottom < box.top || rect.top > box.bottom) continue
       placed.push({ id: item.id, kind: item.kind, number: item.number, side, part: placed.filter(p => p.id === item.id).length,

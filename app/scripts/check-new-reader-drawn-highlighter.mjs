@@ -164,6 +164,9 @@ for (const [name, engine] of engines) {
     for (const theme of ['light', 'dark']) {
       const label = `${name} ${layout} ${theme}`
       const { context, page, errors } = await open(browser, layout, { theme, highlights })
+      // D1 subtracts two screenshots. The photographed paper must already
+      // be present in both, or its entire edge is counted as highlighter.
+      if (layout === 'spread' && theme === 'light') await page.waitForSelector('.nr-book[data-nr-plate="ready"]')
       const drawn = await page.evaluate(strokes)
       if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}-${layout}-${theme}.png`) })
       const flat = await page.evaluate(() => document.querySelectorAll('[data-testid="nr-text"] .lab-highlight-fill, [data-testid="nr-text"] .lab-highlight-seam').length)

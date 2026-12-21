@@ -1,6 +1,7 @@
 import { quietPageCopy as quiet } from './quietPageCopy'
 import { Component } from 'react'
-import { leafClip, runCurl } from './NrLeafCurl'
+import { prepareLeafPrint } from '../realism/copyPrint'
+import { leafClip, mountCurl } from './NrLeafCurl'
 
 /**
  * The page turn on the spread (spec/MOTION.md M-06; DESIGN-RULES.md 5.7). One turn for every source: key, click,
@@ -50,7 +51,7 @@ function visiblePassage(wrap: HTMLElement): HTMLElement | null {
  * One page of the spread as it stands, cut to its own leaf: the book furniture and the passage copied whole and
  * clipped to the page's box, so the copy is laid out by the same rules as the page it copies.
  */
-function copyPage(wrap: HTMLElement, side: Side): HTMLElement | null {
+function copyPage(wrap: HTMLElement, side: Side, arriving = false): HTMLElement | null {
   const book = wrap.querySelector<HTMLElement>(':scope > .nr-book')
   const page = book?.querySelector<HTMLElement>(`.nr-page.is-${side}`)
   const passage = visiblePassage(wrap)
@@ -71,6 +72,8 @@ function copyPage(wrap: HTMLElement, side: Side): HTMLElement | null {
     width: `${wrapBox.width}px`, height: `${wrapBox.height}px`,
   })
   const pageCopy = quiet(page.cloneNode(true) as HTMLElement)
+  if (arriving) pageCopy.classList.add('nr-arriving')
+  else if (pageCopy.querySelector('.nr-ghost[data-print]')) pageCopy.classList.add('nr-departing')
   // Only this page's column is copied in full (a turn copies three pages and must stay well inside a frame, V4); the
   // passage, its columns box and the other column are copied empty, so the grid lays the column where it stands.
   const passageCopy = quiet(passage.cloneNode(false) as HTMLElement)
@@ -184,9 +187,33 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     const heldSide: Side = forward ? 'left' : 'right'
     const folding = snapshot.old[foldSide]
     const held = snapshot.old[heldSide]
-    const unfolding = copyPage(wrap, heldSide)
+    const unfolding = copyPage(wrap, heldSide, true)
     if (!folding || !held || !unfolding) return
-    this.run(runCurl(layer, { folding, held, unfolding, forward }))
+    const marked = unfolding.querySelector('.lab-highlight-stroke')
+      ? unfolding.querySelectorAll<HTMLElement>('.lab-hearing-line:has(> .lab-highlight-stroke)') : []
+    prepareLeafPrint.get(layer)?.(folding, held, unfolding)
+    const start = mountCurl(layer, { folding, held, unfolding, forward })
+    // The snapshots are already in place. Start every track on the same
+    // paint tick, unless a newer turn or unmount has taken their place.
+    requestAnimationFrame(() => { if (layer.contains(held)) this.run(start()) })
+    // The first synchronous paint precedes final justification. The reader
+    // measures the strokes again in its next frame. Carry those exact SVGs
+    // onto the still-hidden back of the sheet, without recopying its text.
+    if (marked.length) requestAnimationFrame(() => {
+      const live = visiblePassage(wrap)
+      if (!live || !layer.contains(marked[0])) return
+      for (const line of marked) {
+        const paragraph = line.dataset.paragraph
+        if (paragraph == null) continue
+        const original = [...live.querySelectorAll<HTMLElement>(`.lab-hearing-line[data-paragraph="${paragraph}"]`)]
+          .find(el => el.textContent === line.textContent)
+        if (!original) continue
+        const strokes = original.querySelectorAll<HTMLElement>(':scope > .lab-highlight-stroke')
+        if (!strokes.length) continue
+        line.querySelectorAll(':scope > .lab-highlight-stroke').forEach(el => el.remove())
+        for (const stroke of strokes) line.append(quiet(stroke.cloneNode(true) as HTMLElement))
+      }
+    })
   }
 
   componentWillUnmount() { this.clear() }
