@@ -644,6 +644,13 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         for (const [side, base] of [['before', ownReference(name) ? AFTER : BEFORE], ['after', AFTER]]) {
           const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: `${layout.layout.startsWith('margin') ? noRollers : ''}\n${layout.layout === 'margin-front' ? rollerBand : ''}\n${side === 'before' && !ownReference(name) ? `${beforeCss}\n${noAiLine}\n${await themeOf(AFTER, { state: layout.state, theme, viewport: size })}` : ''}`, motion: STILL })
           if (side === 'before' && !ownReference(name) && layout.layout.startsWith('margin')) await setReferenceHeads(page)
+          // F017 (Anders, 21 Dec): omit only the retired tip in the historical
+          // reference. Keep every other pixel in the comparison, including its space.
+          if (layout.layout === 'margin-front') {
+            const tip = page.locator('[data-testid="nr-first-hint"]')
+            if (side === 'before') await tip.evaluateAll(nodes => nodes.forEach(node => { node.style.visibility = 'hidden' }))
+            else check(`${name}: no first-visit tip on the desktop sheet`, await tip.count() === 0)
+          }
           // Leather step 3 (ruling 10): an opening lands with the top bar quiet; the pointer at the top lights it, so both
           // builds are shot with the bar lit, as the base build lands.
           await lightBar(page)

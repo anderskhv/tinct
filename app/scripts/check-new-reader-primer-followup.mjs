@@ -18,6 +18,7 @@
  */
 import { chromium } from '@playwright/test'
 import path from 'node:path'
+import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerContext, readerReady, REMOTE_ORIGIN, serveDist } from './lib/newReaderDist.mjs'
@@ -93,6 +94,51 @@ const CASES = [
 ]
 const within = (page, selector, text) => page.evaluate(({ selector, text }) => [...document.querySelectorAll(selector)].some(el => el.textContent.includes(text)), { selector, text })
 const waitWithin = (page, selector, text) => page.waitForFunction(({ selector, text }) => [...document.querySelectorAll(selector)].some(el => el.textContent.includes(text)), { selector, text }, { timeout: 10000 }).then(() => true, () => false)
+
+// A chapter link and the facing title page's whole-book link share their visible name.
+// Hold the lazy card module until after the tap, then check both the request scope and the surface.
+const assets = path.join(dist, 'assets')
+const cardChunk = readdirSync(assets).find(name => name.endsWith('.js') && readFileSync(path.join(assets, name), 'utf8').includes('nr-card-quote'))
+for (const cold of [true, false]) {
+  const tag = `Frankenstein Letter 1, Modern English, ${cold ? 'cold card module' : 'from Compare'}`
+  const context = await readerContext(browser, origin, { init: { handoff: handoffAt('frankenstein', 1, 0, 0, cold ? 'modern-en' : 'original-en') } })
+  let release
+  const blocked = new Promise(resolve => { release = resolve })
+  let held = false
+  if (cold && cardChunk) await context.route(`${origin}/assets/${cardChunk}`, async route => {
+    held = true
+    await blocked
+    await route.continue()
+  })
+  const requests = []
+  await context.route('**/api/lab-chapter-notes*', route => {
+    requests.push(route.request().postDataJSON())
+    return route.fulfill({ json: { beats: BEATS.primer } })
+  })
+  const page = await context.newPage()
+  try {
+    await page.goto(`${origin}/reader?layout=desktop&view=${cold ? 'two-page' : 'compare'}&sharedReader=1&newReader=1&opening=2`, { waitUntil: 'domcontentloaded' })
+    await readerReady(page)
+    if (!cold) {
+      await page.mouse.move(1100, 18)
+      await page.getByTestId('nr-header-edition').click()
+      await page.locator('[data-testid="nr-edition-row"][data-edition="modern-en"]').first().click()
+      await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrLayout === 'spread')
+    }
+    await page.locator('[data-testid="nr-chapter-head"][data-chapter="1"] [data-testid="nr-primer-line-primer"]:visible').first().click()
+    const legacy = page.locator('[data-testid="lab-book-primer-body"], [data-testid="lab-chapter-notes"]')
+    if (cold) {
+      await page.waitForTimeout(300)
+      ok(`${tag}: no legacy sheet or premature request`, held && !await legacy.count() && !requests.length, { held, requests })
+    }
+    release()
+    const shown = await waitWithin(page, '[data-testid="nr-card"][data-kind="primer"]', BEATS.primer[0].text)
+    const request = requests[0]
+    ok(`${tag}: only the chapter card opens, once`, shown && !await legacy.count() && requests.length === 1 &&
+      request.bookId === 'frankenstein' && request.editionKey === 'modern-en' && request.chapterNumber === 1 &&
+      request.kind === 'primer' && !request.scope, requests)
+  } finally { release(); await context.close() }
+}
 
 for (const item of CASES) {
   const { layout } = item

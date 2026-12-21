@@ -28,6 +28,7 @@ export interface BookOpeningOptions {
   cover: { art: HTMLImageElement; colours: Leather; grain: HTMLImageElement }
   /** The title page as it lies on the right-hand page: a page-sized node (G.mid × G.H), cloned onto the flyleaf. */
   titleBack?: HTMLElement | null
+  frontispiece?: () => HTMLElement | null
   titlePage: () => HTMLElement
   /** 'return': back to the reader's page (no endpaper, no flyleaf); `leftPage` is that page's left half (G.mid × G.H). */
   variant: 'after' | 'return'
@@ -92,8 +93,13 @@ export async function mountBookOpening(o: BookOpeningOptions): Promise<BookOpeni
   const lw = G.W / 2 + G.ov.r, lh = G.H + G.ov.t + G.ov.b
   const ret = o.variant === 'return'
   const cut = edgeCut(G, plate)
-  const [left, right] = await Promise.all([pageShape(G, plate, 'l', cut), pageShape(G, plate, 'r', cut)])
-  const [inside, front] = await Promise.all([leftHalfURL(G, plate, lw, lh, ret ? null : { cut, top: o.cover.colours.top, grain: o.cover.grain, dim: document.documentElement.dataset.theme === 'dark' ? .5 : 0 }), coverURL(lw, lh, o.cover)])
+  // The cut is the only shared input. Encode and decode the two boards alongside
+  // the pages, so the opening does not wait a second round for their bitmaps.
+  const [left, right, inside, front] = await Promise.all([
+    pageShape(G, plate, 'l', cut), pageShape(G, plate, 'r', cut),
+    leftHalfURL(G, plate, lw, lh, ret ? null : { cut, top: o.cover.colours.top, grain: o.cover.grain, dim: document.documentElement.dataset.theme === 'dark' ? .5 : 0 }),
+    coverURL(lw, lh, o.cover),
+  ])
   const fx = el('div', 'nr-delight-fx', `position:fixed;left:${G.L}px;top:${G.T}px;width:${G.W}px;height:${G.H}px;z-index:40;pointer-events:none;--h:${G.H}px`)
   o.parent.append(fx)
   const board = new LeafView({ G, w: lw, h: lh, top: -G.ov.t, n: 24, castShadow: false, front: imageFace(front, lw, lh), back: imageFace(inside, lw, lh), parent: fx })
@@ -108,8 +114,9 @@ export async function mountBookOpening(o: BookOpeningOptions): Promise<BookOpeni
     const B = pastedownBox(G, cut), x = lw - G.mid, y = G.ov.t
     paste.style.clipPath = `inset(${y + B.y0}px ${lw - (x + B.x1)}px ${lh - (y + B.y1)}px ${x + B.x0}px)`
   }
-  // the flyleaf's back is a clean page, so page 1 opens on the right (Anders, 16 Dec)
+  // The left page carries the frontispiece on the reverse of the title leaf.
   const fly = new LeafView({ G, w: right.w, h: right.h, top: 0, front: shapeFace(G, right, o.titlePage(), 'r'), back: shapeFace(G, left, o.titleBack ?? null, 'l'), parent: fx, flat: true, paper: { l: left, r: right } })
+  let stopInk: (() => void) | undefined
   if (ret && o.leftPage) {
     const pg = el('div', 'page l', `left:${lw - G.mid}px;top:${G.ov.t}px;width:${G.mid}px;height:${G.H}px`); pg.append(o.leftPage())
     board.strips.forEach((st) => st.bk.append(pg.cloneNode(true))); paste.append(pg)
@@ -137,13 +144,40 @@ export async function mountBookOpening(o: BookOpeningOptions): Promise<BookOpeni
   }
   return {
     open: { dur: OPEN_REST, frame: (t) => frame(Math.min(t, ret ? OPEN_DUR : OPEN_REST)) },
-    turn: (dir) => ({ dur: TURN_DUR, frame: (t) => frame(TURN_FROM + (dir === 1 ? t : TURN_DUR - t)) }),
+    turn: (dir) => {
+      // Read the real page at the turn, after the reader has had the whole landing to load its ink.
+      if (o.frontispiece) {
+        stopInk?.()
+        stopInk = inkFlyleaf(fly.strips, o.frontispiece())
+      }
+      return { dur: TURN_DUR, frame: (t) => frame(TURN_FROM + (dir === 1 ? t : TURN_DUR - t)) }
+    },
     rest: () => frame(OPEN_REST),
     dispose: () => {
+      stopInk?.()
       fx.remove()
       for (const u of [left.url, right.url, inside]) if (u.startsWith('blob:')) URL.revokeObjectURL(u)
       for (const e of o.moving) { e.style.translate = ''; e.style.clipPath = '' }
       for (const e of o.foot) e.style.visibility = ''
     },
   }
+}
+
+/** Share the page's actual mask (including the special whaler), never the faint reverse print.
+ * An unusually late download can finish during the turn without holding up either gesture. */
+export function inkFlyleaf(strips: Array<{ bk: HTMLElement }>, ink: HTMLElement | null) {
+  const pages = strips.map(({ bk }) => bk.querySelector<HTMLElement>('.page.l')!)
+  for (const page of pages) page.querySelector('.nr-frontispiece')?.remove()
+  if (!ink) return
+  const stamp = () => {
+    for (const page of pages) page.append(ink.cloneNode(true))
+  }
+  if (ink.dataset.ink) { stamp(); return }
+  const observer = new MutationObserver(() => {
+    if (!ink.dataset.ink) return
+    observer.disconnect()
+    stamp()
+  })
+  observer.observe(ink, { attributes: true, attributeFilter: ['data-ink'] })
+  return () => observer.disconnect()
 }

@@ -251,7 +251,7 @@
 /* ── Edge cases (rule 16.3, 7.1; N-60, N-61; F338–F345; the reference's `.op` variants) ──────────────────────────── */
 
 /* A chapter with a number and no name: no name line, and the primer line a little lower (the reference's `.ai.nn`). */
-[data-new-reader="1"] .nr-chapter-head:not(:has(.nr-head-name, .nr-chapter-argument)) .nr-primer-line {
+[data-new-reader="1"] .nr-chapter-head:not(:has(.nr-head-name, .nr-chapter-argument)) > .nr-primer-line {
   margin-top: calc(16px * var(--u) * var(--nr-scale));
 }
 /* A part's title page on the left-hand page facing its first chapter (F342; the reference's `.part`). */
@@ -324,24 +324,24 @@
   height: calc(38px * var(--u) * var(--nr-scale) + var(--nr-address-room) + 2px);
   margin: 0;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines] .nr-chapter-head > .nr-initial {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines]:not([data-nr-layout="compare"]) .nr-chapter-head > .nr-initial {
   margin-top: calc(var(--dt) * var(--nr-scale) - 2px);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-paragraph="0"]:not([data-nr-resumed="true"]),
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="2"] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-paragraph="1"]:not([data-nr-resumed="true"]) {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines] .lab-page-wrap[data-nr-surface] .lab-hearing-line:is([data-paragraph="0"], [data-compare-paragraph="0"][data-compare-from="0"]):not([data-nr-resumed="true"]),
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="2"] .lab-page-wrap[data-nr-surface] .lab-hearing-line:is([data-paragraph="1"], [data-compare-paragraph="1"][data-compare-from="0"]):not([data-nr-resumed="true"]) {
   font-style: italic;
   text-align: left;
   text-indent: 0;
 }
 /* The drawn letter is the body's first letter, not the address's. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-paragraph="0"]::first-letter { font-size: inherit !important; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="1"] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-paragraph="1"]:not([data-nr-resumed="true"]),
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="2"] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-paragraph="2"]:not([data-nr-resumed="true"]) { text-indent: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines] .lab-page-wrap[data-nr-surface] .lab-hearing-line:is([data-paragraph="0"], [data-compare-paragraph="0"][data-compare-from="0"])::first-letter { font-size: inherit !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="1"] .lab-page-wrap[data-nr-surface] .lab-hearing-line:is([data-paragraph="1"], [data-compare-paragraph="1"][data-compare-from="0"]):not([data-nr-resumed="true"]),
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="2"] .lab-page-wrap[data-nr-surface] .lab-hearing-line:is([data-paragraph="2"], [data-compare-paragraph="2"][data-compare-from="0"]):not([data-nr-resumed="true"]) { text-indent: 0; }
 /* Only the text following this chapter's visible initial loses its printed
    first letter. An ancestor :has() watching [hidden] also invalidated layout
    on every trial in the offscreen paginator, including unrelated books. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="1"] .lab-page-wrap[data-nr-surface] .nr-chapter-head.has-initial:not([hidden]) ~ :is(.lab-hearing-stage, .lab-book-columns) .lab-hearing-line[data-paragraph="1"]:not([data-nr-resumed="true"])::first-letter,
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="2"] .lab-page-wrap[data-nr-surface] .nr-chapter-head.has-initial:not([hidden]) ~ :is(.lab-hearing-stage, .lab-book-columns) .lab-hearing-line[data-paragraph="2"]:not([data-nr-resumed="true"])::first-letter { font-size: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="1"] .lab-page-wrap[data-nr-surface] .nr-chapter-head.has-initial:not([hidden]) ~ :is(.lab-hearing-stage, .lab-book-columns) .lab-hearing-line:is([data-paragraph="1"], [data-compare-paragraph="1"][data-compare-from="0"]):not([data-nr-resumed="true"])::first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="2"] .lab-page-wrap[data-nr-surface] .nr-chapter-head.has-initial:not([hidden]) ~ :is(.lab-hearing-stage, .lab-book-columns) .lab-hearing-line:is([data-paragraph="2"], [data-compare-paragraph="2"][data-compare-from="0"]):not([data-nr-resumed="true"])::first-letter { font-size: 0; }
 
 /* Typesetting of set-apart lines (owner round, 16 Dec 2026; books audit R2, R4, R5).
    R2: a play's bracketed stage direction is italic and has no first-line indent, in every play.

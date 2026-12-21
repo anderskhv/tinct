@@ -173,18 +173,20 @@
   background: var(--nr-end-call);
 }
 
+/* Header labels must never acquire the yellow reading selection on repeated clicks. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header button { -webkit-user-select: none; user-select: none; }
 /* Quiet (M-09): only "Book · Chapter", in dim grey; every control stays where it is and still answers. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-edition, .nr-header-icons, .nr-header-chevron) {
   transition: opacity 140ms ease;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-title, .nr-header-dot, .nr-header-chapter) { transition: color 140ms ease; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet :is(.nr-header-edition, .nr-header-icons, .nr-header-chevron) {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet :is(.nr-header-back, .nr-header-edition, .nr-header-icons, .nr-header-chevron) {
   opacity: 0;
   transition: opacity 240ms ease;
 }
-/* Quiet (Anders, 16 Dec 2026, leather-book ruling 10): only "← Title · Chapter" shows, at half strength (delight.js
+/* Quiet (Anders, 16 Dec 2026, leather-book ruling 10): only "Title · Chapter" shows, at half strength (delight.js
    QUIET = .5); the edition menu, play, Aa and t come with the pointer at the top or over the bar, and on keyboard focus. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet :is(.nr-header-back, .nr-header-title, .nr-header-dot, .nr-header-chapter) {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet :is(.nr-header-title, .nr-header-dot, .nr-header-chapter) {
   opacity: .5;
   transition: opacity 240ms ease;
 }
@@ -725,21 +727,6 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   letter-spacing: 0;
   text-align: center;
   text-indent: 0;
-}
-[data-new-reader="1"] .nr-first-hint.is-under {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(100% + 4px);
-  font-size: 14px;
-}
-[data-new-reader="1"] .nr-foot:has(> .nr-first-hint.is-foot) { font-style: italic; color: var(--nr-hint); }
-[data-new-reader="1"] .nr-first-hint.is-foot { font-size: 14px; }
-[data-new-reader="1"] .nr-first-hint.is-sheet {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(30px - var(--nr-sheet-pad-top));
 }
 [data-new-reader="1"] .nr-first-hint.is-phone {
   margin-top: 9px;

@@ -80,6 +80,7 @@ async function scene(o: ReaderOpeningOptions): Promise<BookOpening | null> {
   }
   return await mountBookOpening({
     titleBack,
+    frontispiece: ret ? undefined : () => wrap.querySelector<HTMLElement>('.nr-book > .nr-page.is-left > .nr-frontispiece'),
     G,
     plate: { canvas: plate, dark, ox: G.L - pr.left, oy: G.T - pr.top, dpr: plate.width / pr.width },
     cover: { art, colours: { top: leather.top, bottom: leather.bottom }, grain },

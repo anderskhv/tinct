@@ -6125,6 +6125,11 @@
      "shows": "Only the first spread used One Ink in the leather comparison.",
      "build": "“Love the One ink. Lets go with that.” and “yes” to extending it to the other chapter headings. Apply the existing setting to Loomings and The Carpet-Bag in the base comparison, retaining every pixel check.",
      "rule": "Anders, 20 Dec 2026"
+    },
+    {
+     "shows": "A first-visit hint crowded the desktop heading.",
+     "build": "“too crowded.. lets kill this part ss3”. Check absence on both desktop layouts.",
+     "rule": "Anders, 21 Dec 2026"
     }
    ]
   },
@@ -6578,6 +6583,16 @@
      "shows": "A thin AI underline under the passage of every saved AI card",
      "build": "In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: \"I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines\", and of the other layouts: \"this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]\". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents",
      "rule": "rule 5.5"
+    },
+    {
+     "shows": "The desktop selection tip crowded the chapter opening.",
+     "build": "“too crowded.. lets kill this part ss3” Remove the desktop tip, keeping Primer and Summary.",
+     "rule": "Anders, 21 Dec 2026"
+    },
+    {
+     "shows": "A first-visit hint crowded the desktop heading.",
+     "build": "“too crowded.. lets kill this part ss3”. Check absence on both desktop layouts.",
+     "rule": "Anders, 21 Dec 2026"
     }
    ]
   },
@@ -7504,6 +7519,11 @@
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "Back remained visible above a quiet spread.",
+     "build": "“we should also hide that like we do for the t menu”. Keep its touch target and check that it is hidden.",
+     "rule": "Anders, 21 Dec 2026"
     }
    ]
   },
@@ -10359,6 +10379,11 @@
      "shows": "A card whose answer has arrived, with no margin number on its passage",
      "build": "Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105)",
      "rule": "rule 5.5a, `spec/INTERACTION.md` R-110"
+    },
+    {
+     "shows": "The desktop selection tip crowded the chapter opening.",
+     "build": "“too crowded.. lets kill this part ss3” Remove the desktop tip, keeping Primer and Summary.",
+     "rule": "Anders, 21 Dec 2026"
     }
    ]
   },
@@ -12574,6 +12599,11 @@
      "shows": "The selection bar of a saved highlight ending in the word \"Remove\"",
      "build": "A bin, named \"Remove\" for assistive technology; the bar is 33px narrower. Owner feedback, Anders, 18 Dec 2026: \"remove should just be a trash icon\". The AI lines and kept cards of the notes column carry the same bin (\"should we [have] a trash icon for AI cards in margin reader\"): it removes the card with no question, and production's undo line offers it back",
      "rule": "rule 11.5"
+    },
+    {
+     "shows": "Back remained visible above a quiet spread.",
+     "build": "“we should also hide that like we do for the t menu”. Keep its touch target and check that it is hidden.",
+     "rule": "Anders, 21 Dec 2026"
     }
    ]
   },
@@ -13224,6 +13254,11 @@
      "shows": "The selection bar of a saved highlight ending in the word \"Remove\"",
      "build": "A bin, named \"Remove\" for assistive technology; the bar is 33px narrower. Owner feedback, Anders, 18 Dec 2026: \"remove should just be a trash icon\". The AI lines and kept cards of the notes column carry the same bin (\"should we [have] a trash icon for AI cards in margin reader\"): it removes the card with no question, and production's undo line offers it back",
      "rule": "rule 11.5"
+    },
+    {
+     "shows": "Back remained visible above a quiet spread.",
+     "build": "“we should also hide that like we do for the t menu”. Keep its touch target and check that it is hidden.",
+     "rule": "Anders, 21 Dec 2026"
     }
    ]
   },
@@ -13411,6 +13446,11 @@
      "shows": "The selection bar of a saved highlight ending in the word \"Remove\"",
      "build": "A bin, named \"Remove\" for assistive technology; the bar is 33px narrower. Owner feedback, Anders, 18 Dec 2026: \"remove should just be a trash icon\". The AI lines and kept cards of the notes column carry the same bin (\"should we [have] a trash icon for AI cards in margin reader\"): it removes the card with no question, and production's undo line offers it back",
      "rule": "rule 11.5"
+    },
+    {
+     "shows": "Back remained visible above a quiet spread.",
+     "build": "“we should also hide that like we do for the t menu”. Keep its touch target and check that it is hidden.",
+     "rule": "Anders, 21 Dec 2026"
     }
    ]
   },
@@ -57609,6 +57649,11 @@
      "shows": "The first-visit hint in the notes column, on two lines",
      "build": "One line near the top of the sheet, as F017",
      "rule": "rule 6.10"
+    },
+    {
+     "shows": "A first-visit hint crowded the desktop heading.",
+     "build": "“too crowded.. lets kill this part ss3”. Check absence on both desktop layouts.",
+     "rule": "Anders, 21 Dec 2026"
     }
    ]
   },
@@ -58260,6 +58305,16 @@
      "shows": "A short tapered rule under the chapter title (and its name), 34% of the measure, 2px",
      "build": "No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: \"remove the rule under the chapter title, everywhere\"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later",
      "rule": "rule 8.1, 5.3a"
+    },
+    {
+     "shows": "Imported articles opened as chapters with an illuminated source credit.",
+     "build": "“at least like the layout should be like the new, the new scroll reader” Use the document title for the opening and default new articles to Scroll on desktop.",
+     "rule": "Anders, 21 Dec 2026"
+    },
+    {
+     "shows": "The converted document and its quiz used the earlier flat sheet.",
+     "build": "“the layout should be like the new, the new scroll reader”. Keep the text, notes and quiz aligned to the new roller.",
+     "rule": "Anders, 21 Dec 2026"
     }
    ]
   },
@@ -58673,6 +58728,11 @@
      "shows": "The margin reader's quiz card standing while its questions are written: \"⁂ Quiz me ×\" with \"Writing questions…\" and three waiting dots",
      "build": "No card stands while the questions are on their way: Quiz me at the chapter end is busy (aria-busy) with the wait's line drawn under it, and the card appears once, whole, when the questions are in. Owner feedback, Anders, 18 Dec 2026 (fb18-margin): the margin reader takes the same wait as the phone and the spread. The frame's last step waits for that line; it stays `structural`",
      "rule": "rule 8.5"
+    },
+    {
+     "shows": "The converted document and its quiz used the earlier flat sheet.",
+     "build": "“the layout should be like the new, the new scroll reader”. Keep the text, notes and quiz aligned to the new roller.",
+     "rule": "Anders, 21 Dec 2026"
     }
    ]
   },
@@ -58859,6 +58919,11 @@
      "shows": "An AI card whose \"Ask a follow-up\" field is 42 px high or more (42 to 44 px with its text at 16.5 px)",
      "build": "The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: \"the bottom is half transparent or faded, and 'Ask a follow-up' looks too big\". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "The converted document and its quiz used the earlier flat sheet.",
+     "build": "“the layout should be like the new, the new scroll reader”. Keep the text, notes and quiz aligned to the new roller.",
+     "rule": "Anders, 21 Dec 2026"
     }
    ]
   },
@@ -59023,6 +59088,11 @@
      "shows": "Header \"Moby-Dick · Chapter 1 — Loomings · your PDF ∨\" and Moby-Dick text standing in for the uploaded book",
      "build": "The fixture's own book: header \"Symposium · The Gathering ∨\" with no edition part, and the text of the text set `own-symposium` (`../states/states.json`, `canned_text`). The words \"your PDF\" never stand in the header. The frame is compared `structural`",
      "rule": "rule 4.8"
+    },
+    {
+     "shows": "The converted document and its quiz used the earlier flat sheet.",
+     "build": "“the layout should be like the new, the new scroll reader”. Keep the text, notes and quiz aligned to the new roller.",
+     "rule": "Anders, 21 Dec 2026"
     }
    ]
   },
@@ -60038,6 +60108,11 @@
      "shows": "All-capitals chapter headers",
      "build": "Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading.",
      "rule": "Anders, 20 Dec 2026"
+    },
+    {
+     "shows": "Compare placed both letter initials beside the address and concealed the first letter of the translation.",
+     "build": "“chose frankenstein, chose compare mode, this is what it looked like” Keep the address and date intact above each initial and match the two titles.",
+     "rule": "Anders, 21 Dec 2026"
     }
    ]
   },

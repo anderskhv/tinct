@@ -105,14 +105,9 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   const wordInitial = !!letter && initialIsWord(known ?? painted)
   const motif = initialMotif(seam?.bookId ?? '', printedChapterNumber(title, chapterNumber))
   const drawing = letter ? initialSvg(letter, motif, uid) : null
-  // Free mode keeps the first-visit hint, without the primer line (production's free mode; STATES.md F327 change 5).
-  // On the spread the hint stands under the primer line only on the book's first chapter; on any other chapter it is
-  // the quiet line under the book (rule 5.3b, F054; LabApp puts NrFootHint in the foot).
   const firstChapter = seam?.chapters?.[0]?.number
   const pending = layout === 'phone' && seam?.pendingPhoneHint
-  const firstVisitHint = (seam?.firstVisit || pending) && chapterNumber === seam?.liveChapter
-    && !(layout === 'spread' && firstChapter !== undefined && chapterNumber !== firstChapter)
-  const hint = firstVisitHint && (layout === 'phone' ? t('nr.hintPhone') : t('start.firstHintDesktop'))
+  const hint = layout === 'phone' && (seam?.firstVisit || pending) && chapterNumber === seam?.liveChapter && t('nr.hintPhone')
   // S4: the card this line opened is open (its line underlined, its link expanded).
   const card = !measuring && seam?.chapterCard?.at === 'head' && !seam.chapterCard.titlePage && seam.chapterCard.chapterNumber === chapterNumber ? seam.chapterCard.kind : null
   // Every chapter shares the same type. The vignette belongs to the opening
@@ -135,7 +130,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
       const wrapped = (line: HTMLElement) => line.getClientRects().length > 1
         || line.offsetHeight > parseFloat(getComputedStyle(line).fontSize) * 1.65
       const setting = wrapped(unit) || (name && wrapped(name)) ? null
-        : openingFit(room, name?.offsetWidth ?? 1, unit.offsetWidth, layout === 'phone', primer?.offsetWidth ?? 0)
+        : openingFit(room, name?.offsetWidth ?? null, unit.offsetWidth, layout === 'phone', primer?.offsetWidth ?? 0)
       if (!setting) {
         delete head.dataset.openingInk
         head.style.removeProperty('--nr-cut-width')
@@ -169,7 +164,6 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     data-chapter={chapterNumber}
   >
     {seam?.headBefore?.(chapterNumber, measuring)}
-    {hint && (layout === 'margin' || layout === 'sideways') && <p className="nr-first-hint is-sheet" data-testid={measuring ? undefined : 'nr-first-hint'}>{hint}</p>}
     <h1 className="lab-passage-headline nr-head-chapter" data-testid={measuring ? undefined : 'nr-head-chapter'}>{opening ? <span>{lines.unit}</span> : lines.unit}</h1>
     {lines.name && (isArgument(lines.name)
       ? <NrChapterArgument text={lines.name} measuring={measuring} />
@@ -191,9 +185,6 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
         onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
         onClick={event => { event.stopPropagation(); if (!measuring) seam?.onSummary(chapterNumber) }}>{t('card.summary')}</button></span>
     </div>}
-    {/* The spread: directly under the primer line, in the room the line keeps below it, so the text does not move
-        (rule 5.3b; ERRATA F020). */}
-    {hint && (layout === 'spread' || layout === 'compare') && <p className="nr-first-hint is-under" data-testid={measuring ? undefined : 'nr-first-hint'}>{hint}</p>}
     {hint && layout === 'phone' && <p className="nr-first-hint is-phone" style={pending ? { visibility: 'hidden' } : undefined} aria-hidden={pending || undefined} data-testid={measuring || pending ? undefined : 'nr-first-hint'}>{hint}</p>}
     {seam?.headExtra?.(chapterNumber)}
     {layout === 'compare' && !measuring && !loading && <NrHeadTwin

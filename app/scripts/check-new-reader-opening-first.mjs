@@ -82,11 +82,26 @@ const CASES = [
   { name: 'scroll', label: 'desktop Scroll mode', desk: true, layout: 'margin' },
 ].filter(item => ONLY.includes(item.name))
 
-/** In the reader's page, from its first script: the long tasks, and nothing else. */
+/** In the reader's page, from its first script: long tasks and the actual desktop cover keyframes. */
 function readerProbe() {
   try { localStorage.setItem('tinct:new-reader', '1'); localStorage.setItem('tinct:opening-version', '2'); localStorage.setItem('tinct:wipe-v1-done', '1') } catch { /* storage is optional */ }
   if (location.pathname !== '/reader') return
   window.__longTasks = []
+  const observer = new MutationObserver(() => {
+    const print = document.querySelector('[data-nr-flight-print]')
+    if (!print) return
+    const frames = el => el.getAnimations()[0]?.effect.getKeyframes()
+    const board = frames(print.parentElement), ink = frames(print)
+    if (!ink || !board) return
+    observer.disconnect()
+    // Check intrinsic proportions before the intentional perspective of the turn.
+    window.__printErrors = board.map((f, i) => {
+      const b = new DOMMatrix(f.transform.replace(/perspective\([^)]+\)|rotateY\([^)]+\)/g, ''))
+      const a = new DOMMatrix(ink[i].transform)
+      return Math.abs(b.a * a.a / (b.d * a.d) - 1)
+    })
+  })
+  observer.observe(document, { childList: true, subtree: true })
   try { new PerformanceObserver(list => { for (const entry of list.getEntries()) window.__longTasks.push({ start: entry.startTime, duration: entry.duration }) }).observe({ type: 'longtask', buffered: true }) } catch { /* no long tasks API */ }
 }
 
@@ -141,6 +156,10 @@ for (const item of CASES) {
         longTasks: window.__longTasks || [],
         place: document.querySelector('[data-testid="lab-root"]')?.dataset.place ?? null,
       }))
+      if (item.name === 'book') {
+        const errors = await page.evaluate(() => window.__printErrors || [])
+        check(`${tag}: print keeps its proportions from lift to landing`, errors.length >= 35 && Math.max(...errors) < .001, JSON.stringify(errors))
+      }
       const { trace } = seen
       const from = trace.moved ?? null
       const to = from == null ? null : item.name === 'phone' ? trace.end : item.name === 'book' ? (trace.handover ?? trace.end) + BOOK_REST_MS : from + SCROLL_MS

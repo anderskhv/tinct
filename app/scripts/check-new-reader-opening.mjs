@@ -60,7 +60,7 @@ const results = []
 // in Book mode and in Scroll mode (whose reader is laid out sooner). (The 700 and 900 ms these cases used made a reader
 // late for a flight that started at the first frame; such a reader is now simply waited for on the shelf, which
 // scripts/check-new-reader-opening-first.mjs holds.)
-const LATE_READER_MS = { book: 1300, scroll: 1800 }
+const LATE_READER_MS = { scroll: 1800 }
 const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`) }
 
 const browser = await chromium.launch({ headless: true, args: ['--mute-audio'], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) })
@@ -606,7 +606,17 @@ for (const book of ['bible', BOOK]) {
     await opened.page.context().addInitScript(watch)
     await opened.page.route('**/api/**', route => route.fulfill({ status: 404, body: '' }))
     // A slow reader: its own bundles arrive late (the opening's head script is not among them).
-    if (slow) await opened.page.route(/\/assets\/(?!reader-(?:opening|boot)-)[^/]+\.js(\?|$)/, async route => { if (/\/reader/.test(route.request().frame().url())) await new Promise(r => setTimeout(r, slow)); await route.continue().catch(() => {}) })
+    // A preload can collapse a whole network round trip. Hold only the app entry
+    // until the independent head script lands, so this case always exercises the wait.
+    if (slow === 'after-landing') {
+      await opened.page.route(/\/assets\/index-[^/]+\.js(\?|$)/, async route => {
+        if (new URL(route.request().frame().url()).pathname === '/reader') {
+          await opened.page.waitForFunction(() => window.__tinctOpeningLast?.landed != null, null, { timeout: 5500 })
+          await opened.page.waitForTimeout(660)
+        }
+        await route.continue().catch(() => {})
+      })
+    } else if (slow) await opened.page.route(/\/assets\/(?!reader-(?:opening|boot)-)[^/]+\.js(\?|$)/, async route => { if (/\/reader/.test(route.request().frame().url())) await new Promise(r => setTimeout(r, slow)); await route.continue().catch(() => {}) })
     if (two) { await opened.page.goto(`${BASE}/library?sharedReader=1&newReader=1&opening=2`, { waitUntil: 'domcontentloaded' }); await opened.page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {}); await opened.page.waitForTimeout(800) }
     return opened
   }
@@ -669,7 +679,7 @@ for (const book of ['bible', BOOK]) {
     await close()
   }
   // A late reader: the book keeps moving on the table, then opens. Too late: the overlay goes and the reader is shown.
-  for (const [name, slow] of [['late', LATE_READER_MS.book], ['too late', 9000]]) {
+  for (const [name, slow] of [['late', 'after-landing'], ['too late', 9000]]) {
     const { page, desk, close } = await openTwo({}, { slow })
     try {
       await tapHero(page, desk)

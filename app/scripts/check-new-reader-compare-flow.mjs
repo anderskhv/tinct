@@ -15,6 +15,7 @@
  *        rises to 14 px under the top and fades in over 30 px, as at the foot) and comes back on an upward scroll
  *   CF6  the text stays still on screen as the bar hides and returns: every visible line's screen y moves by the
  *        reader's own scroll and by 0 px more
+ *   CF7  a letter in Compare keeps both addresses and dates intact and opens each body with its engraved initial
  * Every /api/ and every other host stubbed; headless, muted. Exit 1 on any failure.
  */
 import { chromium } from '@playwright/test'
@@ -53,7 +54,7 @@ const browser = await markInternal(await chromium.launch({ headless: true, args:
 const results = []
 const ok = (label, pass, detail) => { results.push(pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 400) : ''}`) }
 
-async function openReader({ book = 'moby-dick', edition = 'modern-en', paragraph = 12, prefs = null } = {}) {
+async function openReader({ book = 'moby-dick', edition = 'modern-en', paragraph = 12, prefs = null, fresh = false } = {}) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', deviceScaleFactor: SHOTS ? 2 : 1 })
   await context.route('**/*', route => {
     const url = new URL(route.request().url())
@@ -61,8 +62,8 @@ async function openReader({ book = 'moby-dick', edition = 'modern-en', paragraph
     if (url.hostname.endsWith('.supabase.co')) return route.fulfill(url.pathname === '/auth/v1/user' ? { status: 401, json: {} } : { json: url.pathname.startsWith('/rest/v1/') ? [] : {} })
     return route.fulfill({ status: 404, body: '' })
   })
-  await context.addInitScript(({ book, edition, paragraph, prefs }) => {
-    localStorage.setItem('tinct:selection-actions-used', '1')
+  await context.addInitScript(({ book, edition, paragraph, prefs, fresh }) => {
+    if (!fresh) localStorage.setItem('tinct:selection-actions-used', '1')
     localStorage.setItem('tinct:new-reader', '1')
     if (!sessionStorage.getItem('qa:handoff-set')) {
       if (prefs) localStorage.setItem('tinct-lab-prefs', JSON.stringify({ version: 2, shared: prefs }))
@@ -74,7 +75,7 @@ async function openReader({ book = 'moby-dick', edition = 'modern-en', paragraph
     }
     Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => { throw new Error('No microphone') } } })
     HTMLMediaElement.prototype.play = async function () { this.muted = true }
-  }, { book, edition, paragraph, prefs })
+  }, { book, edition, paragraph, prefs, fresh })
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
@@ -293,6 +294,47 @@ async function wheel(page, dy, times = 6) {
   ok('CF2: more than two editions, "Read both side by side" opens the chooser, not Compare', got.layout === start.layout && got.layout !== 'compare', { start, got })
   ok('CF2: the chooser offers every partner, the stored one chosen', options.length >= 3 && options.filter(option => option.on === 'true').map(option => option.key).join() === got.compareEdition, { options, stored: got.compareEdition })
   ok('CF2: no page error', errors.length === 0, errors)
+  await context.close()
+}
+
+// ---- CF7: a letter's address is not the first line of its prose ---------------------------------------------------
+{
+  const { context, page, errors } = await openReader({ book: 'frankenstein', fresh: true, paragraph: 0, edition: 'original-en',
+    prefs: { primaryEdition: 'original-en', compareEdition: 'modern-en', compareChosen: true } })
+  await page.setViewportSize({ width: 1422, height: 750 })
+  await page.mouse.move(1300, 20)
+  await page.click('[data-testid="nr-header-aa"]')
+  ok('CF7: the Appearance label cannot pick up the reading selection', await page.locator('.nr-header-aa').evaluate(el => getComputedStyle(el).userSelect === 'none'))
+  await page.click('[data-testid="nr-option"][data-option="compare"]')
+  await page.waitForSelector('.lab-book-col-compare [data-compare-paragraph="2"]')
+  await page.keyboard.press('Escape')
+  await settle(page)
+  const { heads, openings } = await page.evaluate(() => {
+    const head = document.querySelector('[data-testid="nr-chapter-head"]')
+    const heads = [...head.querySelectorAll('.nr-head-chapter')].map(el => {
+      const text = el.firstElementChild ?? el
+      const { width, height, top } = text.getBoundingClientRect()
+      return [text.textContent, getComputedStyle(text).textTransform, width, height, top]
+    })
+    const openings = ['data-paragraph', 'data-compare-paragraph'].map((attr, i) => {
+      const box = head.querySelector(i ? '.nr-head-twin .nr-initial' : ':scope > .nr-initial').getBoundingClientRect()
+      const [address, date, body] = [0, 1, 2].map(n => head.parentElement.querySelector(`.lab-hearing-line[${attr}="${n}"]`))
+      const first = line => line.querySelector('.lab-hearing-word').getBoundingClientRect()
+      const intact = [address, date].every(line => Math.abs(first(line).left - box.left) < 3 &&
+        parseFloat(getComputedStyle(line, '::first-letter').fontSize) > 0 && getComputedStyle(line).fontStyle === 'italic')
+      return { intact, cap: box.top, dateEnd: first(date).bottom, prose: first(body).top,
+        gap: first(body).left - box.right, letter: getComputedStyle(body, '::first-letter').fontSize }
+    })
+    return { heads, openings }
+  })
+  ok('CF7: both headings have identical text, case, size and baseline', heads.length === 2 && heads[0].every((v, i) =>
+    typeof v === 'string' ? v === heads[1][i] : Math.abs(v - heads[1][i]) < 1), heads)
+  ok('CF7: both addresses start with a visible T and the datelines precede the initials', openings.every(o => o.intact && o.dateEnd <= o.cap + 1), openings)
+  ok('CF7: each engraved Y replaces the first letter beside its own prose', openings.every(o =>
+    o.letter === '0px' && o.gap > 0 && o.gap < 25 && Math.abs(o.cap - o.prose) < 16), openings)
+  ok('CF7: a new account has no tip crowding the address', await page.locator('.nr-first-hint').count() === 0)
+  ok('CF7: no page error', errors.length === 0, errors)
+  await shot(page, 'frankenstein-letter-compare')
   await context.close()
 }
 

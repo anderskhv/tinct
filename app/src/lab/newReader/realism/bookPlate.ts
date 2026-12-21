@@ -292,8 +292,9 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
       x.fillStyle = fill(x)
       x.fillRect(0, 0, W, H)
       x.globalCompositeOperation = blend
-      if (img === board && deep) x.drawImage(shape, 0, 0)
-      else paint(x, img)
+      // shapeFrom already sliced this photograph at the final device resolution.
+      // Blend it once instead of resampling every strip under a blend operation.
+      x.drawImage(shape, 0, 0)
       over?.(x)
       x.globalCompositeOperation = 'destination-in'
       setHighQualitySmoothing(x)

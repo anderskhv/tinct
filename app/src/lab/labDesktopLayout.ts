@@ -75,7 +75,7 @@ export function readerDeviceClass(device: DesktopLayoutDevice): ReaderDeviceClas
 }
 
 /** What the default layout knows of the book and the reader: an own PDF, and whether the new reader is on. */
-export type DefaultLayoutBook = { kind?: string; newReader?: boolean }
+export type DefaultLayoutBook = { pasted?: boolean; kind?: string; newReader?: boolean }
 
 /**
  * The layout of a reader who has made no choice (Anders, 4 Nov 2026): the
@@ -93,6 +93,7 @@ export type DefaultLayoutBook = { kind?: string; newReader?: boolean }
  */
 export function defaultDesktopReaderLayout(device: DesktopLayoutDevice = desktopLayoutDevice(), book: DefaultLayoutBook = {}): 'margin' | 'two-page' {
   const deviceClass = readerDeviceClass(device)
+  if (book.newReader && book.pasted) return 'margin'
   if (deviceClass === 'ipad-landscape') return 'two-page'
   if (deviceClass === 'desktop' && book.newReader && book.kind !== 'pdf') return 'two-page'
   return 'margin'
@@ -126,7 +127,7 @@ export function marginReaderRoom(device: DesktopLayoutDevice, handheldMargin: bo
   return handheldMargin && readerDeviceClass(device) === 'ipad-portrait' ? 'tablet-portrait' : undefined
 }
 
-type DesktopLayoutInput = { bookId: string; search?: string; kind?: string; hex?: string; savedMode?: 'read' | 'compare' | null; newReader?: boolean }
+type DesktopLayoutInput = DefaultLayoutBook & { bookId: string; search?: string; hex?: string; savedMode?: 'read' | 'compare' | null }
 
 /** The reader's own choice for this book, if any: a `view=` link, the stored layout, or an older explicit choice. */
 export function chosenDesktopReaderLayout({ bookId, search = '', kind, hex, savedMode }: DesktopLayoutInput): DesktopReaderLayout | null {
@@ -148,7 +149,7 @@ export function chosenDesktopReaderLayout({ bookId, search = '', kind, hex, save
 }
 
 export function initialDesktopReaderLayout(input: DesktopLayoutInput & { device?: DesktopLayoutDevice }): DesktopReaderLayout {
-  return chosenDesktopReaderLayout(input) ?? defaultDesktopReaderLayout(input.device, { kind: input.kind, newReader: input.newReader })
+  return chosenDesktopReaderLayout(input) ?? defaultDesktopReaderLayout(input.device, input)
 }
 
 /** A word of the text: its paragraph and its word in that paragraph. */

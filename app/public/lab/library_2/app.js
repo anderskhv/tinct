@@ -576,7 +576,7 @@ function holdScene(held){sceneHeld=held;if(held){cancelAnimationFrame(ambientFra
 // book lies; the shelf dims and gives way to the room; the reader then opens the book (newReader/delight/readerOpening).
 // Function declarations and var (hoisted): paintCover may run before this part of the module has been evaluated.
 var leatherModule;
-function leatherBook(){return leatherModule??=import('./leather-book.js?v=20261219scene');}
+function leatherBook(){return leatherModule??=import('./leather-book.js?v=20261221print');}
 function leatherShelf(){try{return newReaderOn()&&matchMedia('(hover: hover) and (pointer: fine)').matches&&document.documentElement.dataset.eink!=='true';}catch{return false;}}
 // Book mode is the two-page layout (stored per book; the default) on a window that is not a phone's or an upright tablet's.
 function opensBookMode(id,W,H,layout='two-page'){if(W<900||matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches)return false;
@@ -652,11 +652,16 @@ async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false,scroll=
 // newReader/opening/phoneOpening.ts): the book always lifts from its card, whatever its cover's ground, so the card is
 // handed over on its own; the card gives under the finger (scale .97, 380-560 ms of the reference, ease out).
 const newOpeningPhone=W=>!(W>=900&&!matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches);
-function phoneOpeningTap(canvas){if(reduced.matches)return;try{canvas.animate([{transform:'scale(1)',easing:'cubic-bezier(.22,.8,.24,1)'},{transform:'scale(.97)',offset:.5,easing:'cubic-bezier(.22,.8,.24,1)'},{transform:'scale(1)'}],{duration:180,easing:'linear',composite:'add'});}catch{}}
+function openingTap(canvas){if(reduced.matches)return;try{canvas.animate([{transform:'scale(1)',easing:'cubic-bezier(.22,.8,.24,1)'},{transform:'scale(.97)',offset:.5,easing:'cubic-bezier(.22,.8,.24,1)'},{transform:'scale(1)'}],{duration:180,easing:'linear',composite:'add'});}catch{}}
 async function openNewReaderBook(book,canvas){
  if(newOpening||leaving)return;newOpening={};leaving=true;
  // The tap has the connection: the reader's warm-up stops sending (its covers are dropped).
  stopReaderWarm();
+ // Give the card under the pointer its small press now, even while the destination is resolving.
+ // The flight and the trip back use its unpressed bounds. Never wait for this animation to finish.
+ const press=canvas&&!reduced.matches&&document.documentElement.dataset.eink!=='true'&&openingTwo()&&new URLSearchParams(location.search).get('animClock')!=='manual';
+ const tapRect=press?rectOf(canvas):null;
+ if(press)openingTap(canvas);
  const done=()=>{newOpening=null;leaving=false;};
  let href;try{href=await readerDestination(book,null,{catalogue:window.__library2CatalogueShared});if(!opensReader(href))throw new Error('Reader unavailable');}catch{done();notice('This book could not open. Please try again.');return;}
  href=newReaderHref(href);
@@ -670,14 +675,14 @@ async function openNewReaderBook(book,canvas){
  rememberVisit({featured:featured.id,returnRow:row?{label:row.getAttribute('aria-label'),top:row.getBoundingClientRect().top,left:row.scrollLeft}:null});
  const eink=document.documentElement.dataset.eink==='true';
  // The leather book flies for a return too (the design's S.fromlib 'return'): the reader opens it onto the reader's page.
- if(!first&&canvas&&!eink&&leatherShelf()&&!reduced.matches&&opensBookMode(book.id,innerWidth,innerHeight)){holdScene(true);try{await leatherFlight(book,canvas,{source:rectOf(canvas),theme:newOpeningTheme(),vt:typeof window.PageSwapEvent==='function'&&!!window.CSS?.supports?.('view-transition-name: a'),href,ret:true});return;}catch{}}
+ if(!first&&canvas&&!eink&&leatherShelf()&&!reduced.matches&&opensBookMode(book.id,innerWidth,innerHeight)){holdScene(true);try{await leatherFlight(book,canvas,{source:tapRect||rectOf(canvas),theme:newOpeningTheme(),vt:typeof window.PageSwapEvent==='function'&&!!window.CSS?.supports?.('view-transition-name: a'),href,ret:true});return;}catch{}}
  if(!first||!canvas||eink){document.body.classList.add('leaving');location.assign(href);return;}
  holdScene(true);
  // The phone (step 6): a picture of the shelf as it stands, without the tapped cover, for the reader's page to dim behind
  // the book where no view transition holds the library's own (WebKit), and behind the book on the way back (phoneReturn.ts).
- const shelfInfo={},W=innerWidth,H=innerHeight,source=rectOf(canvas),theme=newOpeningTheme();
+ const shelfInfo={},W=innerWidth,H=innerHeight,source=tapRect||rectOf(canvas),theme=newOpeningTheme();
  // Give the tap its response before capturing the shelf. Keep the unpressed rect for the lift and return.
- if(newOpeningPhone(W))phoneOpeningTap(canvas);
+ if(!press&&newOpeningPhone(W))openingTap(canvas);
  const phoneShelf=newOpeningPhone(W)&&!reduced.matches?await shelfPicture({skip:canvas,scale:Math.min(2,devicePixelRatio||1),info:shelfInfo}):null;
  if(phoneShelf){let card=null;try{card=openingCard(canvas);}catch{}try{sessionStorage.setItem('tinct:phone-shelf',JSON.stringify({v:1,bookId:book.id,rect:source,cover:coverSource(book,COVER_OPEN_PX).src,picture:phoneShelf,tone:shelfInfo.tone||null,card,vw:innerWidth,vh:innerHeight,at:Date.now()}));}catch{}}
  // The phone's opening (step 6) draws its book in a layer of its own over the library's held picture. WebKit (every iPhone

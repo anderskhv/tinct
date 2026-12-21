@@ -165,17 +165,7 @@
     "height": 21
    }
   },
-  {
-   "name": "the first-visit hint [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title] [Anders's round-2 picks, 17 Dec 2026]",
-   "selector": "[data-testid=\"nr-first-hint\"]",
-   "text": "Highlight any passage to have it explained, simplified, or to ask about it.",
-   "box": {
-    "y": 231.4
-   },
-   "style": {
-    "color": "token:nr-hint"
-   }
-  },
+  {"name": "Desktop chapter opens without the first-visit hint (Anders, 21 Dec)", "selector": "[data-testid=\"nr-first-hint\"]", "count": 0},
   {
    "name": "no book title on the chapter head (rule 5.3a; owner ruling 9 Dec 2026 (owner round 1))",
    "selector": "[data-testid=\"nr-head-book\"]",

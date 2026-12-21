@@ -33,6 +33,7 @@
   },
   {
    "name": "back arrow",
+   "visible": false,
    "selector": "[data-testid=\"nr-header-back\"]",
    "text": "←",
    "box": {

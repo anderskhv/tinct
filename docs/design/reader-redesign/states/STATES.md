@@ -1253,6 +1253,7 @@ Caption on the board: First visit: one hint above the text
 | The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 | Only the first spread used One Ink in the leather comparison. | “Love the One ink. Lets go with that.” and “yes” to extending it to the other chapter headings. Apply the existing setting to Loomings and The Carpet-Bag in the base comparison, retaining every pixel check. | Anders, 20 Dec 2026 |
+| A first-visit hint crowded the desktop heading. | “too crowded.. lets kill this part ss3”. Check absence on both desktop layouts. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1187 continuousReader, :1200 bookScroll, :8290 <BookScrollReader>
@@ -1464,6 +1465,8 @@ Caption on the board: First visit: chapter 1 on the right page
 | The first-visit hint at the top of the right page, above the book title, in `#6a6256` | The hint sits directly under the "⁂ primer · summary" line, centred on the page, in the pale AI grey of the hint, `--nr-hint` (`#8a8273`, as F017) | rule 5.3b |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 | A thin AI underline under the passage of every saved AI card | In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: "I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines", and of the other layouts: "this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents | rule 5.5 |
+| The desktop selection tip crowded the chapter opening. | “too crowded.. lets kill this part ss3” Remove the desktop tip, keeping Primer and Summary. | Anders, 21 Dec 2026 |
+| A first-visit hint crowded the desktop heading. | “too crowded.. lets kill this part ss3”. Check absence on both desktop layouts. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1214-1215 desktopPaging / desktopSpread, :8540 <LabDesktopPaginator>
@@ -1934,6 +1937,7 @@ Caption on the board: Spread foot: % of chapter
 |---|---|---|
 | The spread's top bar lit, with its edition menu, while the reader marks a passage or rests on the foot line | Every opening on the spread and in Compare lands with the top bar quiet (Anders, 16 Dec 2026, leather-book ruling 10: "start with the top menu faded out as it is when you flip a page"): "← Title · Chapter" at half strength, the edition menu, ▶, Aa and t hidden until the pointer comes to the top or a control has keyboard focus. Marking a passage does not light it. F067's fixture says so (`../states/fixture-changes.json`) | rule 6.8a |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| Back remained visible above a quiet spread. | “we should also hide that like we do for the t menu”. Keep its touch target and check that it is hidden. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:719-721 readerProgressMode / toggleReaderProgressMode
@@ -3368,6 +3372,7 @@ Caption on the board: Mid-book, the shared passage explained
 |---|---|---|
 | The first-visit hint under the book while the link's Explain card shows its answer | No hint: after the first successful Ask, Explain or Simplify the hint never returns (owner ruling 16 Nov 2026, `../DECISIONS.md`); the foot shows the chapter's progress. Before an answer, on a chapter other than the book's first, the hint is the quiet line under the book (rule 5.3b) | rule 5.3b |
 | A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
+| The desktop selection tip crowded the chapter opening. | “too crowded.. lets kill this part ss3” Remove the desktop tip, keeping Primer and Summary. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/labSceneHandoff.ts:1-12 (/read/{book}/{scene} -> /reader?book=…&chapter=…#scene=explain&sel=…)
@@ -4281,6 +4286,7 @@ Caption on the board: A saved highlight: Simplify and Remove
 | "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 | The selection bar of a saved highlight ending in the word "Remove" | A bin, named "Remove" for assistive technology; the bar is 33px narrower. Owner feedback, Anders, 18 Dec 2026: "remove should just be a trash icon". The AI lines and kept cards of the notes column carry the same bin ("should we [have] a trash icon for AI cards in margin reader"): it removes the card with no question, and production's undo line offers it back | rule 11.5 |
+| Back remained visible above a quiet spread. | “we should also hide that like we do for the t menu”. Keep its touch target and check that it is hidden. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/components/reader/SelectionPopup.tsx:460-481 (desktop bar state and More rows), :464-468 moreRows
@@ -4511,6 +4517,7 @@ Caption on the board: Five colours
 | The spread's top bar lit, with its edition menu, while the reader marks a passage or rests on the foot line | Every opening on the spread and in Compare lands with the top bar quiet (Anders, 16 Dec 2026, leather-book ruling 10: "start with the top menu faded out as it is when you flip a page"): "← Title · Chapter" at half strength, the edition menu, ▶, Aa and t hidden until the pointer comes to the top or a control has keyboard focus. Marking a passage does not light it. F067's fixture says so (`../states/fixture-changes.json`) | rule 6.8a |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 | The selection bar of a saved highlight ending in the word "Remove" | A bin, named "Remove" for assistive technology; the bar is 33px narrower. Owner feedback, Anders, 18 Dec 2026: "remove should just be a trash icon". The AI lines and kept cards of the notes column carry the same bin ("should we [have] a trash icon for AI cards in margin reader"): it removes the card with no question, and production's undo line offers it back | rule 11.5 |
+| Back remained visible above a quiet spread. | “we should also hide that like we do for the t menu”. Keep its touch target and check that it is hidden. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/careHighlight.ts:17 CARE_INKS, :29 CARE_INKS_NIGHT, :66 careStroke(), :104 careStrokeBox() (the hand-applied marker stroke)
@@ -4590,6 +4597,7 @@ Caption on the board: Margin reader
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 | The selection bar of a saved highlight ending in the word "Remove" | A bin, named "Remove" for assistive technology; the bar is 33px narrower. Owner feedback, Anders, 18 Dec 2026: "remove should just be a trash icon". The AI lines and kept cards of the notes column carry the same bin ("should we [have] a trash icon for AI cards in margin reader"): it removes the card with no question, and production's undo line offers it back | rule 11.5 |
+| Back remained visible above a quiet spread. | “we should also hide that like we do for the t menu”. Keep its touch target and check that it is hidden. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/careHighlight.ts:17 CARE_INKS, :29 CARE_INKS_NIGHT, :66 careStroke(), :104 careStrokeBox() (the hand-applied marker stroke)
@@ -22453,6 +22461,7 @@ Caption on the board: Original · Modern
 | The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Free mode header still shows "· original · 1851 ∨" | No edition part in free mode; the switch "original · modern · both" names the edition. The header string that remains is centred as a whole, like every header string | `../states/NEW-BEHAVIOUR.md` N-66 (designer default) |
 | The first-visit hint in the notes column, on two lines | One line near the top of the sheet, as F017 | rule 6.10 |
+| A first-visit hint crowded the desktop heading. | “too crowded.. lets kill this part ss3”. Check absence on both desktop layouts. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/freeMode/freeMode.ts:1-30 (what free mode is: `/reader?book={id}&mode=free`), :114 FREE_MODE, :208-217 source line ("Modern English made with AI from {author}’s original")
@@ -22780,6 +22789,8 @@ Caption on the board: As a Tinct book
 | The frame shows | Build | Rule |
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Imported articles opened as chapters with an illuminated source credit. | “at least like the layout should be like the new, the new scroll reader” Use the document title for the opening and default new articles to Scroll on desktop. | Anders, 21 Dec 2026 |
+| The converted document and its quiz used the earlier flat sheet. | “the layout should be like the new, the new scroll reader”. Keep the text, notes and quiz aligned to the new roller. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/userBook/UserBookReader.tsx (own-book reader shell; :415-420 conversion errors)
@@ -22980,6 +22991,7 @@ Caption on the board: Writing questions…
 | Three buttons in the quiz answer field | Two: microphone and send | rule 11.10 |
 | Header "Moby-Dick · Chapter 1 — Loomings · your PDF ∨" and Moby-Dick text standing in for the uploaded book | The fixture's own book: header "Symposium · The Gathering ∨" with no edition part, and the text of the text set `own-symposium` (`../states/states.json`, `canned_text`). The words "your PDF" never stand in the header. The frame is compared `structural` | rule 4.8 |
 | The margin reader's quiz card standing while its questions are written: "⁂ Quiz me ×" with "Writing questions…" and three waiting dots | No card stands while the questions are on their way: Quiz me at the chapter end is busy (aria-busy) with the wait's line drawn under it, and the card appears once, whole, when the questions are in. Owner feedback, Anders, 18 Dec 2026 (fb18-margin): the margin reader takes the same wait as the phone and the spread. The frame's last step waits for that line; it stays `structural` | rule 8.5 |
+| The converted document and its quiz used the earlier flat sheet. | “the layout should be like the new, the new scroll reader”. Keep the text, notes and quiz aligned to the new roller. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneCards.tsx:257-340 quiz card (VERDICT_WORD, one open question at a time, typed answer, verdict, "Show answer", "Next question →", score, "Try another quiz")
@@ -23045,6 +23057,7 @@ Caption on the board: Nearly. Show answer · next question
 | Three buttons in the quiz answer field | Two: microphone and send | rule 11.10 |
 | Header "Moby-Dick · Chapter 1 — Loomings · your PDF ∨" and Moby-Dick text standing in for the uploaded book | The fixture's own book: header "Symposium · The Gathering ∨" with no edition part, and the text of the text set `own-symposium` (`../states/states.json`, `canned_text`). The words "your PDF" never stand in the header. The frame is compared `structural` | rule 4.8 |
 | An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| The converted document and its quiz used the earlier flat sheet. | “the layout should be like the new, the new scroll reader”. Keep the text, notes and quiz aligned to the new roller. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneCards.tsx:257-340 quiz card (VERDICT_WORD, one open question at a time, typed answer, verdict, "Show answer", "Next question →", score, "Try another quiz")
@@ -23114,6 +23127,7 @@ Caption on the board: Score · try another quiz
 | The frame shows | Build | Rule |
 |---|---|---|
 | Header "Moby-Dick · Chapter 1 — Loomings · your PDF ∨" and Moby-Dick text standing in for the uploaded book | The fixture's own book: header "Symposium · The Gathering ∨" with no edition part, and the text of the text set `own-symposium` (`../states/states.json`, `canned_text`). The words "your PDF" never stand in the header. The frame is compared `structural` | rule 4.8 |
+| The converted document and its quiz used the earlier flat sheet. | “the layout should be like the new, the new scroll reader”. Keep the text, notes and quiz aligned to the new roller. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneCards.tsx:257-340 quiz card (VERDICT_WORD, one open question at a time, typed answer, verdict, "Show answer", "Next question →", score, "Try another quiz")
@@ -23677,6 +23691,7 @@ Caption on the board: A letter: address and date first
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
 | Phone foot "1 / 8 of letter · 0%" | "page 1 of 8 · 0% of letter" | rule 7.3 |
 | All-capitals chapter headers | Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading. | Anders, 20 Dec 2026 |
+| Compare placed both letter initials beside the address and concealed the first letter of the translation. | “chose frankenstein, chose compare mode, this is what it looked like” Keep the address and date intact above each initial and match the two titles. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabChapterHeading.tsx:55-152 (heading, book opening, dividers)
