@@ -99,8 +99,12 @@ function overlay(hingeLeft: boolean, fromHinge: boolean | null, rgb: string): HT
 function strip(leaf: HTMLElement, side: Side, s: Strip, opacity: 0 | '' = ''): Built {
   const width = parseFloat(leaf.style.width)
   const hingeLeft = side === 'right'
-  // Each strip reaches 1.5 px under the next one (away from its hinge), so no seam opens between them as they turn.
-  const ext = s.u1 < width - 0.5 ? 1.5 : 0
+  // Overlap adjacent strips to keep the seam closed. On the left this
+  // shifts the origin too. Snap that origin to the resting page grid:
+  // Chromium rounds the layer and its opposite inner offset separately.
+  const ext = s.u1 < width - 0.5
+    ? hingeLeft ? 1.5 : width - s.u1 - Math.floor(width - s.u1 - 1.5)
+    : 0
   const x0 = hingeLeft ? s.u0 : width - s.u1 - ext
   const element = document.createElement('div')
   element.className = 'nr-leaf nr-strip'

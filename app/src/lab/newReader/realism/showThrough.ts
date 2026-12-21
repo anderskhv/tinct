@@ -18,7 +18,7 @@
  * Where there is none: White and Paper only (not Dark, not e-ink), the spread only (not Compare, the margin reader,
  * Scroll or the phone), with an impression from the book's local text when a page crosses the measured chapter.
  */
-import { copyPrint, prepareLeafPrint } from './copyPrint'
+import { copyPrint, prepareLeafPrint, type Impression } from './copyPrint'
 import { chapterPageSegments, segmentWordTexts, tokenizeHearingWords, type ChapterHearingPage } from '../../labHearing'
 
 /** What the paginator shows on this spread: its pages, the page on the left (or, with `right`, alone on the right). */
@@ -215,7 +215,38 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
   // callback, never during a turn, and never fetch or paginate to do it.
   // The key includes the actual words and metrics: a resize, edition
   // switch or reflow cannot put another page's ink behind this one.
-  const ready = new Map<string, HTMLCanvasElement>()
+  const ready = new Map<string, Impression>()
+  // A full-size canvas inside a curled sheet promotes the canvas, clip
+  // and overlapping text to separate compositor layers. Keep the actual
+  // pixels on screen until their lossless still is decoded, then paint it
+  // as ordinary page furniture. No URL leaves this document.
+  const urls = new Set<string>()
+  const release = () => {
+    const live = new Set([...book.querySelectorAll<HTMLImageElement>('img.nr-ghost')].map(img => img.src))
+    for (const url of urls) if (off || !live.has(url)) {
+      URL.revokeObjectURL(url)
+      urls.delete(url)
+    }
+  }
+  const flatten = (canvas: HTMLCanvasElement, key?: string) => {
+    const current = () => !off && (canvas.isConnected || (key !== undefined && ready.get(key) === canvas))
+    canvas.toBlob(async blob => {
+      if (!blob || !current()) return
+      const img = new Image(canvas.width, canvas.height)
+      img.className = 'nr-ghost'
+      img.alt = ''
+      img.draggable = false
+      img.style.cssText = canvas.style.cssText
+      img.dataset.print = canvas.dataset.print
+      const url = URL.createObjectURL(blob)
+      img.src = url
+      try { await img.decode() } catch { URL.revokeObjectURL(url); return }
+      if (!current()) { URL.revokeObjectURL(url); return }
+      urls.add(url)
+      if (canvas.isConnected) canvas.replaceWith(img)
+      else if (key !== undefined) ready.set(key, img)
+    })
+  }
   const jobs: (() => void)[] = []
   let idle: number | undefined
   const prepare = () => {
@@ -228,7 +259,9 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
       prepare()
     })
   }
-  const clear = () => { for (const side of ['left', 'right'] as const) clearPrint(page(side)?.querySelector<HTMLCanvasElement>(':scope > .nr-ghost') ?? null) }
+  const clear = () => {
+    for (const side of ['left', 'right'] as const) page(side)?.querySelector(':scope > .nr-ghost')?.remove()
+  }
   const draw = () => {
     const check = eligible(), root = check.root
     if (off || !check.eligible || !root || check.dark || book.dataset.nrPlate !== 'ready') return
@@ -289,7 +322,11 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
               jobs.push(() => {
                 const words = pageWords(t.pages[i], t.paragraphs)
                 const upcoming = canvas.cloneNode(false) as HTMLCanvasElement
-                if (drawTextPrint(upcoming, size, box, words, type, i === 0 ? box.h * .34 : 0)) ready.set(key(i, words), upcoming)
+                if (drawTextPrint(upcoming, size, box, words, type, i === 0 ? box.h * .34 : 0)) {
+                  const id = key(i, words)
+                  ready.set(id, upcoming)
+                  flatten(upcoming, id)
+                }
               })
             }
           }
@@ -331,6 +368,8 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
     ready.clear()
     prepare()
     const arriving = parts.at(-1)?.querySelector<HTMLElement>('.nr-arriving')
+    if (!arriving && !layer?.firstElementChild) release()
+    for (const canvas of book.querySelectorAll<HTMLCanvasElement>('canvas.nr-ghost[data-print]')) flatten(canvas)
     if (!arriving) return
     const source = page(arriving.classList.contains('is-left') ? 'left' : 'right')
     if (source) copyPrint(source, arriving)
@@ -339,7 +378,7 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
   // the entire curl. Prepare before attaching it, when copyPage has
   // already measured the live text. Holds and fades still use the observer.
   const turn = new MutationObserver(() => {
-    if (!layer?.firstElementChild) prepare()
+    if (!layer?.firstElementChild) { release(); prepare() }
     else if (!layer.querySelector('.nr-arriving')) refresh([...layer.children])
   })
   if (layer) {
@@ -351,8 +390,7 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
   const root = eligible().root
   const state = new MutationObserver(() => refresh())
   if (root) state.observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-eink', 'data-nr-layout', 'data-nr-landing', 'data-nr-front', 'data-nr-fly', 'data-nr-settled'] })
-  draw()
-  prepare()
+  refresh()
   return {
     // React updates the spread before mounting the curl in the same commit.
     // A curl prepares the new pages before attachment. Leave those same
@@ -365,6 +403,7 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
       if (idle !== undefined) window.cancelIdleCallback(idle)
       jobs.length = 0
       ready.clear()
+      release()
       if (layer) prepareLeafPrint.delete(layer)
       turn.disconnect()
       plate.disconnect()

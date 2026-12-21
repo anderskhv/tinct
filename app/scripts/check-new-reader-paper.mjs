@@ -214,8 +214,17 @@ for (const theme of ['white', 'book']) {
   // every pixel, including a reverse turn, rather than only the canvas nodes.
   await page.evaluate(() => {
     window.__ink = node => {
-      const c = node?.querySelector(':scope > canvas.nr-ghost[data-print]')
-      if (!c?.width || !c.height || Math.abs(Number(getComputedStyle(c).opacity) - .045) >= .004) return null
+      const print = node?.querySelector(':scope > :is(canvas,img).nr-ghost[data-print]')
+      if (!print) return null
+      const style = getComputedStyle(print)
+      if (style.display === 'none' || style.visibility !== 'visible' || Math.abs(Number(style.opacity) - .045) >= .004) return null
+      let c = print
+      if (print instanceof HTMLImageElement) {
+        if (!print.complete || !print.naturalWidth || !print.naturalHeight) return null
+        c = Object.assign(document.createElement('canvas'), { width: print.naturalWidth, height: print.naturalHeight })
+        c.getContext('2d').drawImage(print, 0, 0)
+      }
+      if (!c.width || !c.height) return null
       const pixels = new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer)
       return pixels.some(Boolean) ? pixels : null
     }
@@ -276,8 +285,33 @@ for (const theme of ['white', 'book']) {
       })
     })
     ok(`P3 spread, ${theme} ${key}: saved strokes match the justified text at handoff`, marks.length > 0 && marks.every(Boolean), marks)
+    // The composited strip can round a half-pixel origin differently from
+    // regular page paint, even if getBoundingClientRect agrees exactly.
+    const box = await page.locator('.nr-book > .nr-page').nth(key === 'ArrowRight' ? 0 : 1).boundingBox()
+    const capture = async () => (await page.screenshot({ clip: box })).toString('base64')
+    const lastFrame = await capture()
     await page.evaluate(() => { for (const a of window.__turn) a.finish() })
     await page.waitForFunction(() => !document.querySelector('.nr-leaf-layer > *') && document.querySelectorAll('.nr-book > .nr-page > .nr-ghost[data-print]').length === 2, null, { timeout: 15000 })
+    const jump = await page.evaluate(async pair => {
+      const [a, b] = await Promise.all(pair.map(async data => {
+        const image = new Image()
+        image.src = 'data:image/png;base64,' + data
+        await image.decode()
+        const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height })
+        const ctx = canvas.getContext('2d')
+        ctx.drawImage(image, 0, 0)
+        return ctx.getImageData(0, 0, image.width, image.height)
+      }))
+      let text = 0, corners = 0
+      for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) {
+        const i = 4 * (y * a.width + x) + 1
+        if (Math.abs(a.data[i] - b.data[i]) < 48) continue
+        if (Math.min(x, a.width - x) < 70 && Math.min(y, a.height - y) < 60) corners++
+        else if (Math.min(x, a.width - x, y, a.height - y) > 70) text++
+      }
+      return { text, corners }
+    }, [lastFrame, await capture()])
+    ok(`P3 spread, ${theme} ${key}: ink and corners stay put at landing`, jump.text < 100 && jump.corners < 20, jump)
     ok(`P3 spread, ${theme} ${key}: both prints survive the handoff unchanged`,
       await page.evaluate(() => window.__spread().every((ink, i) => window.__same(ink, window.__destination[i]))))
   }

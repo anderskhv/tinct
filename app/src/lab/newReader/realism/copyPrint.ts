@@ -3,27 +3,18 @@
  * eagerly loading that runtime into the reader. */
 export const prepareLeafPrint = new WeakMap<Element, (folding: HTMLElement, held: HTMLElement, unfolding: HTMLElement) => void>()
 
-/** cloneNode copies a canvas's attributes but leaves its bitmap blank.
- * Freeze only the already rendered, page-sized impression. Never put the
- * departing spread's print on the other face of the turning sheet. */
+export type Impression = HTMLCanvasElement | HTMLImageElement
+
+/** A decoded sheet can be shared. A new impression still on a canvas
+ * needs its pixels copied, since cloneNode only copies attributes. */
 export function copyPrint(page: HTMLElement, copy: HTMLElement): void {
-  const target = copy.querySelector<HTMLCanvasElement>(':scope > .nr-ghost')
-  if (!target) return
-  const source = page.querySelector<HTMLCanvasElement>(':scope > .nr-ghost[data-print]')
-  if (!source?.width || !source.height) {
-    target.width = 0
-    target.style.opacity = '0'
-    delete target.dataset.print
-    return
+  const target = copy.querySelector<Impression>(':scope > .nr-ghost')
+  const source = page.querySelector<Impression>(':scope > .nr-ghost[data-print]')
+  if (!source) { target?.remove(); return }
+  const twin = source.cloneNode(false) as Impression
+  if (source instanceof HTMLCanvasElement && twin instanceof HTMLCanvasElement) {
+    twin.getContext('2d')?.drawImage(source, 0, 0)
   }
-  // cloneNode already copied the dimensions. Assigning them a second
-  // time would reset a full-page backing store, even for equal sizes.
-  if (target.width !== source.width) target.width = source.width
-  if (target.height !== source.height) target.height = source.height
-  const context = target.getContext('2d')
-  if (!context) return
-  context.globalCompositeOperation = 'copy'
-  context.drawImage(source, 0, 0)
-  target.dataset.print = source.dataset.print
-  target.style.opacity = source.style.opacity
+  if (target) target.replaceWith(twin)
+  else copy.prepend(twin)
 }
