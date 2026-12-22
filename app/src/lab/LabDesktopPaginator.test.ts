@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { comparisonSegment, measuredDesktopPages, measuredDesktopPageSteps } from './LabDesktopPaginator'
+import { registerShakespeareSpeakers, resetVerseLines } from './labVerseLines'
 import { chapterPageSegments } from './labHearing'
 
 describe('measured desktop leaves', () => {
@@ -64,5 +65,32 @@ describe('measuring a chapter a page at a time', () => {
     const start = { paragraphIndex: 1, wordIndex: 40 }
     expect(drain(measuredDesktopPageSteps(lengths, fits, undefined, Infinity, undefined, start)))
       .toEqual(measuredDesktopPages(lengths, fits, undefined, Infinity, undefined, start))
+  })
+})
+
+describe('speaker labels on measured leaves', () => {
+  afterEach(resetVerseLines)
+  const paginate = (text: string[], capacity: number, keep = true) => {
+    registerShakespeareSpeakers(text)
+    const lengths = text.map(p => p.split(' ').length)
+    const pages = measuredDesktopPages(lengths,
+      segments => segments.reduce((n, s) => n + s.to - s.from, 0) <= capacity,
+      undefined, Infinity, text, undefined, undefined, undefined, keep)
+    const rows = pages.map(p => chapterPageSegments(p).flatMap(s => text[s.paragraphIndex].split(' ').slice(s.from, s.to)))
+    expect(rows.flat().join(' ')).toBe(text.join(' '))
+    return rows.map(row => row.join(' '))
+  }
+  it('moves a speaker to the next leaf and leaves the default map alone', () => {
+    const text = ['A line before the speech.', 'BRUTUS. Go now and stand by the cross.']
+    expect(paginate(text, 6)[0]).toBe(text[0])
+    expect(paginate(text, 6, false)[0]).toBe(text[0] + ' BRUTUS.')
+  })
+  it('moves an internal two-word name whole even when the natural break bisects it', () => {
+    const text = ['A line before the speech. FIRST CITIZEN. Go now and stand by the cross.']
+    expect(paginate(text, 6)[0]).toBe('A line before the speech.')
+    expect(paginate(text, 7)[0]).toBe('A line before the speech.')
+  })
+  it('advances even if the leaf has only enough room for the label itself', () => {
+    expect(paginate(['BRUTUS. Go now.'], 1)).toEqual(['BRUTUS.', 'Go', 'now.'])
   })
 })

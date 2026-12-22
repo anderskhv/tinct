@@ -42,20 +42,26 @@ async function scene(start) {
     const spread = await page.evaluate(() => {
       const shown = []
       const clipped = []
+      const orphaned = []
       for (const col of document.querySelectorAll('.lab-page-wrap .lab-book-col')) {
         if (!col.offsetWidth || col.closest('[aria-hidden=true]')) continue
         const box = col.getBoundingClientRect()
+        let last
         for (const word of col.querySelectorAll('.lab-hearing-line[data-chapter="2"] :is([data-testid=lab-word],[data-testid=lab-opening-word])')) {
           const r = word.getBoundingClientRect()
           if (!r.width) continue
           const id = [word.dataset.paragraphIndex, word.dataset.wordIndex, word.textContent].join(':')
+          last = word
           shown.push(id)
           if (r.bottom > box.bottom + 1 || r.top < box.top - 1) clipped.push(id)
         }
+        const label = last?.closest('.lab-verse-speaker')
+        if (label) orphaned.push(label.textContent.trim())
       }
-      return { shown, clipped, chapter: document.querySelector('.lab').dataset.chapter }
+      return { shown, clipped, orphaned, chapter: document.querySelector('.lab').dataset.chapter }
     })
     assert.equal(spread.clipped.length, 0, 'Scene 1.2 clipped ' + spread.clipped.slice(0, 4))
+    assert.deepEqual(spread.orphaned, [], 'Scene 1.2 ends a leaf on a speaker without dialogue')
     words.push(...spread.shown)
     return spread.chapter === '3'
   })

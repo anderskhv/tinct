@@ -263,6 +263,12 @@ function speakerRanges(text: string | undefined): Array<[number, number]> {
   return count ? [[0, count]] : []
 }
 
+/** A page break inside or immediately after a speaker's label strands the
+ * name without its speech. Labels may have several words or occur mid-paragraph. */
+export function speakerAtBreak(text: string | undefined, at: number): number | undefined {
+  return speakerRanges(text).find(([start, end]) => start < at && at <= end)?.[0]
+}
+
 export function verseSpeakerWords(text: string | undefined): number {
   return speakerRanges(text).find(([from]) => from === 0)?.[1] ?? 0
 }
