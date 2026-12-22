@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: refs/pull/1157/merge
+          ref: refs/pull/1170/merge
           fetch-depth: 2
       - uses: ./.github/actions/prepare
         with:
@@ -22,24 +22,85 @@ jobs:
           sudo apt-get install -y --no-install-recommends fonts-inter
           sudo cp scripts/reader-states/fontconfig/*.conf /etc/fonts/conf.d/
           fc-cache -f
-          CHROME=$(node -e "console.log(require('playwright').chromium.executablePath())")
-          echo "PW_CHROMIUM=$CHROME" >> "$GITHUB_ENV"
-          node scripts/reader-states/serve.mjs --port 3210 > /tmp/serve.log 2>&1 &
-      - name: Compare switch-off reader with main
-        run: |
-          test "$(git rev-parse HEAD^2)" = "3539842165261fcc26a3f714413a9a6cf05a9cfe"
-          test "$(git rev-parse HEAD^1)" = "63997b083f03ff0d593a369f1870ac8d09bc6425"
-          C=docs/design/reader-redesign/build/compare
-          old() { node $C/compare.cjs --frames $C/old-reader.json --states $C/old-reader.json --no-require-assertions "$@"; }
-          git worktree add --detach ../tinct-before HEAD^1
-          (cd ../tinct-before/app && npm ci && CI=true npm run build)
-          node app/scripts/reader-states/serve.mjs --dist ../tinct-before/app/dist --port 3211 > /tmp/serve-3211.log 2>&1 &
-          for i in $(seq 1 50); do curl -sf -o /dev/null http://127.0.0.1:3211/reader && break; sleep 0.2; done
-          old --base http://127.0.0.1:3211/reader --snapshot /tmp/old-before
-          old --base http://127.0.0.1:3211/reader --design /tmp/old-before --strict --out app/artifacts/new-reader/old-twice
-          old --base http://127.0.0.1:3210/reader --design /tmp/old-before --strict --out app/artifacts/new-reader/old-reader
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: frozen-reader
-          path: app/artifacts/new-reader
+          cat >scripts/trace-refresh.mjs <<'PROBE'
+          #!/usr/bin/env node
+          /** Fresh guests, actual library handoff and a real refresh at each of the first three stops.
+           * NEW_READER_DIST=<built dist> node scripts/check-new-reader-first-refresh.mjs */
+          import assert from 'node:assert/strict'
+          import path from 'node:path'
+          import { chromium } from '@playwright/test'
+          import { markInternal } from './lib/internalTraffic.cjs'
+          import { readerContext, readerReady, serveDist } from './lib/newReaderDist.mjs'
+          
+          const dist = path.resolve(process.env.NEW_READER_DIST || new URL('../dist', import.meta.url).pathname)
+          assert(!process.env.TINCT_ORIGIN, 'First refresh runs on a local build only')
+          const { origin, close } = await serveDist(dist)
+          const browser = await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio'] }))
+          
+          async function visiblePage(page) {
+            await readerReady(page)
+            await page.waitForFunction(() => !document.querySelector('#nr-opening, [data-nr-opening-shelf]'))
+            await page.evaluate(() => document.fonts.ready)
+            await page.waitForTimeout(1200) // Allow the flyleaf or phone slide to finish before reading the ink.
+            console.log('geometry',await page.evaluate(()=>[...document.querySelectorAll('[data-testid="nr-text"]')].map(e=>[e.getBoundingClientRect().toJSON(),e.scrollHeight,getComputedStyle(e).font,[...e.querySelectorAll('[data-testid="lab-word"]')].slice(-1).map(w=>[w.getBoundingClientRect().toJSON(),getComputedStyle(w).font])])))
+            console.log('TRACE',await page.evaluate(()=>sessionStorage.getItem('tinct-layout-trace')))
+            return page.evaluate(() => {
+              const root = document.querySelector('[data-testid="lab-root"]')
+              const visible = el => {
+                const r = el.getBoundingClientRect()
+                return r.width && r.height && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight
+                  && el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+              }
+              const title = [...root.querySelectorAll('[data-testid="nr-title-page"]')].find(visible)
+              const words = [...root.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')].filter(visible)
+              const first = words[0]
+              return {
+                book: root.dataset.bookId, chapter: root.dataset.chapter,
+                title: title?.innerText.replace(/\s+/g, ' ').trim(),
+                text: title ? null : words.map(word => word.textContent.trim()).join(' '),
+                anchor: title ? null : [first?.dataset.paragraphIndex, first?.dataset.wordIndex],
+              }
+            })
+          }
+          
+          async function check(phone, turns) {
+            const name = (phone ? 'phone' : 'desktop') + ', ' + turns + ' turns'
+            const context = await readerContext(browser, origin, { phone })
+            try {
+              // serveDist normally serves just the reader. Give /library the same static entry as the Worker.
+              await context.route(origin + '/library?*', route => route.fulfill({ path: path.join(dist, 'lab/library_2/index.html') }))
+              await context.addInitScript(()=>sessionStorage.setItem('tinct-layout-trace-on','1'))
+              const page = await context.newPage()
+              await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2')
+              await page.waitForFunction(() => document.documentElement.classList.contains('library-ready'))
+              const cover = page.locator('canvas[data-book="frankenstein"]').first()
+              if (phone) await cover.tap()
+              else await cover.click()
+              await page.waitForURL(/\/reader\b/)
+              if (!phone) await page.mouse.move(8, 450) // The cover click can otherwise hover an edition and preview its difficulty.
+              let before = await visiblePage(page)
+              assert.match(before.title ?? '', /Frankenstein/, name + ': opened the title')
+              const pinned = () => page.evaluate(() => !!JSON.parse(localStorage.getItem('tinct-lab-position') || '{}').books?.frankenstein)
+              assert.equal(await pinned(), false, name + ': no place on the title')
+              for (let turn = 1; turn <= turns; turn++) {
+                const previous = before
+                if (phone) await page.touchscreen.tap(363, 421)
+                else await page.keyboard.press('ArrowRight')
+                before = await visiblePage(page)
+                assert.ok(!before.title && before.text?.includes(' '), name + ': reached the text')
+                assert.notDeepEqual(before.anchor, previous.anchor, name + ': actually turned the page')
+              }
+              assert.equal(before.book, 'frankenstein')
+              await page.reload()
+              const after = await visiblePage(page)
+              if (!turns) assert.equal(await pinned(), false, name + ': refreshing a title writes no place')
+              assert.deepEqual(after, before, name + ': same book, chapter, first word and rendered page on refresh')
+              console.log('✓', name, before.title ? 'title' : before.text.slice(0, 60))
+            } finally { await context.close() }
+          }
+          
+          try {
+            await check(true,1)
+          } finally { await browser.close(); close() }
+          PROBE
+          node scripts/trace-refresh.mjs
