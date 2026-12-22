@@ -215,3 +215,7 @@
 }
 @keyframes nr-ink-pulse { from { opacity: .35; } to { opacity: 1; } }
 [data-new-reader="1"] .nr-card:has(.nr-ask-stars) .nr-wait-u.is-ring { display: none; }
+[data-new-reader="1"] .nr-ask-probe { visibility: hidden; overflow: hidden; height: 0; pointer-events: none; }
+[data-new-reader="1"] .nr-card.is-column.is-submitted:not(.is-folded) { height: 256px; }
+[data-new-reader="1"] .nr-card.is-column.is-submitted > .nr-card-body { flex-grow: 1; }
+[data-new-reader="1"] .nr-card.is-column.is-submitted > .nr-ask { flex-shrink: 0; }

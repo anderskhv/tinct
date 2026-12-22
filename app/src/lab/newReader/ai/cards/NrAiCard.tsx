@@ -270,7 +270,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       if (current?.scroll && opened.current) {
         // The holder was empty while waiting. Now measure the complete answer at its final column
         // width. Lift the card only if the whole answer will fit, keeping its foot and passage fixed.
-        if (current.max != null && current.fit && current.line != null && card.classList.contains('nr-card')) {
+        if (!card.classList.contains('is-submitted') && current.max != null && current.fit && current.line != null && card.classList.contains('nr-card')) {
           const extra = Math.ceil(naturalHeight(card) - current.max)
           if (extra > 0 && extra <= current.fit) {
             setPlace({ ...current, top: current.top - extra, max: current.max + extra, line: current.line + extra, fit: current.fit - extra })
@@ -607,10 +607,11 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   }
   const scrolls = placement === 'page' || placement === 'column'
   const anchored = scrolls && anchor?.id
+  const separateField = placement === 'page' || (placement === 'column' && kind === 'ask' && asked > 0)
   const cardBox = <div
     ref={ref}
     {...(held ? { className: 'nr-card-holder', 'data-testid': 'nr-card-holder', 'aria-hidden': true } : {
-      className: `nr-card is-${placement}${kind === 'ask' && asked && placement === 'page' ? ' is-submitted' : ''}${folded ? ' is-folded' : ''}`,
+      className: `nr-card is-${placement}${kind === 'ask' && asked && (placement === 'page' || placement === 'column') ? ' is-submitted' : ''}${folded ? ' is-folded' : ''}`,
       'data-testid': 'nr-card', 'data-kind': kind, 'data-side': place?.side, role: 'dialog', 'aria-label': label,
       ...(anchored ? { 'data-compare': 'anchored', 'data-anchor': anchor!.id, ...(place?.side === 'below' ? { 'data-anchor-line': 'last' } : {}) } : {}),
     })}
@@ -645,10 +646,10 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       {children}
       {!askFirst && <NrAllowanceBlock allowance={allowance} getToken={account?.getToken} />}
       {/* Used up: no field; the line and the top-ups stand in its place (F285). */}
-      {placement === 'page' || (allowance?.state === 'used_up' && !askFirst) ? null : field}
+      {separateField || (allowance?.state === 'used_up' && !askFirst) ? null : field}
       {after}
     </div>}
-    {!folded && placement === 'page' && (allowance?.state !== 'used_up' || askFirst) && field}
+    {!folded && separateField && (allowance?.state !== 'used_up' || askFirst) && field}
     </>}
   </div>
   const card = <NrCardQuiet.Provider value={held ? null : quietCard}>{cardBox}</NrCardQuiet.Provider>
