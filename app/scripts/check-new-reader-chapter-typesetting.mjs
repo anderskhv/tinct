@@ -10,10 +10,10 @@ import { handoffAt, readerContext, readerReady, serveDist } from './lib/newReade
 
 const { origin, close } = await serveDist(process.env.NEW_READER_DIST || new URL('../dist', import.meta.url).pathname)
 const browser = await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio'] }))
-async function read(book, chapter, inspect) {
+async function read(book, chapter, inspect, height = 785, paragraph = 0) {
   const context = await readerContext(browser, origin, {
-    viewport: { width: 1470, height: 785 },
-    init: { handoff: handoffAt(book, chapter, 0, 0, 'original-en'),
+    viewport: { width: 1470, height },
+    init: { handoff: handoffAt(book, chapter, paragraph, 0, 'original-en'),
       local: { 'tinct-lab-prefs': JSON.stringify({ view: 'two-page', theme: 'white', shakespeareLayout: 'flowing' }) } },
   })
   try {
@@ -70,22 +70,46 @@ async function scene(start) {
   return words
 }
 
-try {
+// The last page of Letter 4 can fall on either side, depending on platform font
+// metrics. Check the real transition at the reported window, then require both
+// parities, including the facing preview that originally lost the engraved I.
+async function letter(height) {
+  let facing
+  let endedOnRight = false
   await read('frankenstein', 4, async page => {
     const opening = await page.evaluate(() => {
-      const head = document.querySelector('.lab-page-wrap .lab-book-col-next .nr-chapter-head[data-chapter="5"]')
-      if (!head) return null
+      const columns = [...document.querySelectorAll('.lab-page-wrap .lab-book-col')].filter(col => col.offsetWidth && !col.closest('[aria-hidden=true]'))
+      const head = columns.map(col => col.querySelector('.nr-chapter-head[data-chapter="5"]')).find(Boolean)
+      if (!head) return { chapter: document.querySelector('.lab').dataset.chapter,
+        endedOnRight: !!columns[1]?.querySelector('.lab-hearing-line[data-chapter="4"]') }
       const paragraph = head.parentElement.querySelector('.lab-hearing-line[data-chapter="5"][data-paragraph="0"]')
       const initial = head.querySelector('.nr-initial:not(.is-placeholder)')?.getBoundingClientRect()
       const line = paragraph.querySelector('[data-word-index="1"]').getBoundingClientRect()
-      return { upright: getComputedStyle(paragraph).fontStyle === 'normal', beside: !!initial && initial.width > 0 &&
+      return { facing: !!head.closest('.lab-book-col-next'), upright: getComputedStyle(paragraph).fontStyle === 'normal', beside: !!initial && initial.width > 0 &&
         initial.right <= line.left + 1 && initial.top <= line.bottom && initial.bottom >= line.top }
     })
-    if (!opening) return false
-    assert.deepEqual(opening, { upright: true, beside: true }, 'Letter 4 affected the opening of Chapter 1')
+    if ('chapter' in opening) {
+      assert.equal(opening.chapter, '4', 'Chapter 1 was passed without displaying its opening')
+      endedOnRight = opening.endedOnRight
+      return false
+    }
+    const { facing: onRight, ...type } = opening
+    assert.deepEqual(type, { upright: true, beside: true }, 'Letter 4 affected the opening of Chapter 1')
+    if (!onRight) assert.ok(endedOnRight, 'Missing the facing preview after a left-hand ending')
+    facing = onRight
     return true
-  })
-  console.log('ok Frankenstein Chapter 1 opens upright beside its engraved I')
+  }, height, height === 785 ? 0 : 35)
+  console.log(`ok Frankenstein 1470×${height}: Chapter 1 opens upright beside its engraved I (${facing ? 'facing Letter 4' : 'fresh spread'})`)
+  return facing
+}
+
+try {
+  const openings = new Set()
+  for (const height of [785, 710, 900, 750, 840, 680, 960]) {
+    openings.add(await letter(height))
+    if (openings.size === 2) break
+  }
+  assert.ok(openings.has(true) && openings.has(false), 'Require both a facing preview and a fresh Chapter 1 spread')
   const crossed = await scene(1)
   const direct = await scene(2)
   assert.deepEqual(crossed, direct, 'Scene 1.2 lost or repeated text on crossing')

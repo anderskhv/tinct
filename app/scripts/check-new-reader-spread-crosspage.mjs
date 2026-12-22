@@ -55,6 +55,23 @@ async function open(browser, handoff) {
   await page.waitForTimeout(2200)
   return { context, page, errors }
 }
+// A hyphenated word (e.g. “pedestrian” in Linux Chromium) can span two lines.
+// Its union box is a column wide and its centre falls on blank paper, which
+// belongs to Longhand. Keep the chosen source word and press its printed ink.
+async function pressWord(page, start, label) {
+  const point = await page.evaluate(({ p, w }) => {
+    const word = document.querySelector(`.lab-page-wrap[data-nr-surface] > .lab-passage [data-testid="lab-word"][data-paragraph-index="${p}"][data-word-index="${w}"]`)
+    const rect = Array.from(word?.getClientRects() || []).find(r => r.width > 0 && r.height > 0)
+    if (!rect) return null
+    const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2
+    return { x, y, hit: word.contains(document.elementFromPoint(x, y)) }
+  }, start)
+  ok(`${label}: the press hits the chosen word “${start.text}”`, point?.hit, { start, point })
+  if (!point?.hit) throw new Error(`${label}: no ink at the drag origin`)
+  await page.mouse.move(point.x, point.y)
+  await page.mouse.down()
+  return point
+}
 /** Hold the mouse at (x, y), nudging it as a hand does, long enough for the edge hold to turn. */
 const hold = async (page, x, y) => { for (let i = 0; i < 8; i++) { await page.mouse.move(x + (i % 2), y); await page.waitForTimeout(140) } await page.waitForTimeout(500) }
 const turn = async (page, key) => { await page.keyboard.press(key); await page.waitForTimeout(1600) }
@@ -80,9 +97,8 @@ for (const [name, engine] of engines) {
     const right = first.filter(word => word.side === 'right')
     const last = right.at(-1)
     const start = right.filter(word => plain(word) && word.y < last.y - 40 && word.y > last.y - 110).at(-1)
-    await page.mouse.move(start.x, start.y)
-    await page.mouse.down()
-    await page.mouse.move(start.x + 20, start.y + 4, { steps: 3 })
+    const press = await pressWord(page, start, `${name} D1`)
+    await page.mouse.move(press.x + 20, press.y + 4, { steps: 3 })
     await page.mouse.move(last.x, last.y, { steps: 5 })
     await page.mouse.move(last.x - 30, last.bottom + 22, { steps: 4 })
     await hold(page, last.x - 30, last.bottom + 22)
@@ -128,9 +144,8 @@ for (const [name, engine] of engines) {
     const first = await words(page)
     const left = first.filter(word => word.side === 'left')
     const start = left.filter(word => plain(word) && word.y > left[0].y + 40 && word.y < left[0].y + 110)[0]
-    await page.mouse.move(start.x, start.y)
-    await page.mouse.down()
-    await page.mouse.move(start.x - 20, start.y - 4, { steps: 3 })
+    const press = await pressWord(page, start, `${name} D2`)
+    await page.mouse.move(press.x - 20, press.y - 4, { steps: 3 })
     await page.mouse.move(left[0].x, left[0].y, { steps: 5 })
     await page.mouse.move(left[0].x + 30, left[0].top - 22, { steps: 4 })
     await hold(page, left[0].x + 30, left[0].top - 22)
@@ -158,9 +173,8 @@ for (const [name, engine] of engines) {
     const last = right.at(-1)
     const start = right.filter(word => plain(word) && word.y < last.y - 40).at(-1)
     const edge = await page.evaluate(() => document.querySelector('.lab-page-wrap[data-nr-surface] > .lab-passage').getBoundingClientRect().right)
-    await page.mouse.move(start.x, start.y)
-    await page.mouse.down()
-    await page.mouse.move(start.x + 20, start.y + 4, { steps: 3 })
+    const press = await pressWord(page, start, `${name} D3`)
+    await page.mouse.move(press.x + 20, press.y + 4, { steps: 3 })
     await page.mouse.move(last.x, last.y, { steps: 5 })
     await page.mouse.move(edge - 8, last.y, { steps: 4 })
     await hold(page, edge - 8, last.y)
@@ -186,8 +200,7 @@ for (const [name, engine] of engines) {
     const last = right.at(-1)
     const line = right.filter(word => Math.abs(word.y - last.y) < 2)
     const start = line[Math.max(0, line.length - 3)]
-    await page.mouse.move(start.x, start.y)
-    await page.mouse.down()
+    await pressWord(page, start, `${name} D4`)
     await page.mouse.move(last.x, last.y, { steps: 6 })
     await page.mouse.up()
     await page.waitForTimeout(700)
