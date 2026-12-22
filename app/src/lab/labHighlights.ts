@@ -9,7 +9,11 @@ export interface LabWordPlace {
   wordIndex: number
 }
 
+/** Placement on a leaf, relative to the owning line. No screen coordinates. */
+export interface SpreadPoint { x: number; dy: number }
+
 export interface LabHighlightRange {
+  spreadPoint?: SpreadPoint
   /** Temporary dictionary paint only; never changes persisted word coordinates. */
   lookupWord?: string
   paragraphIndex: number
@@ -53,6 +57,7 @@ export interface LabHighlight {
    * with it.
    */
   cardPlace?: LabNoteCardPlace
+  spreadPoint?: SpreadPoint
   /**
    * The reader folded this note to one line in the new reader's notes column (owner, Anders, 18 Dec 2026: notes are
    * drawn whole, "but allow users to collapse them"; "we should definitely remember those per account"). A display
@@ -157,6 +162,7 @@ export function createLabHighlight(
     id: `hl-${now}-${Math.random().toString(36).slice(2, 8)}`,
     chapterNumber,
     text: range.text,
+    ...(range.spreadPoint ? { spreadPoint: range.spreadPoint } : {}),
     paragraphIndex: range.paragraphIndex,
     fromWord: range.fromWord,
     endParagraphIndex: range.endParagraphIndex,

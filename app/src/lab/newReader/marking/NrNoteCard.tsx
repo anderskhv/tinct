@@ -31,6 +31,7 @@ export interface NrNoteCardProps {
   /** A note started by a click in the blank margin: the window's y of the click. The box opens there (margin reader:
    * its head level with the click; spread: just under the clicked line), kept inside the visible window. */
   clickY?: number
+  spreadPoint?: import('../../labHighlights').SpreadPoint
   paragraphIndex: number
   fromWord: number
   endParagraphIndex: number
@@ -78,7 +79,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
   closeRef.current = props.onClose
   const opened = useRef<number | false>(false)
   const [, setState] = useState<NoteEditorState>({ bold: false, italic: false, bullet: false })
-  const [place, setPlace] = useState<{ left: number; top: number; width?: number; scroll?: boolean; above: boolean; arrow: number } | null>(null)
+  const [place, setPlace] = useState<{ left: number; top: number; width?: number; scroll?: boolean; above: boolean; arrow: number; tip?: number; rise?: number } | null>(null)
   const [scrollHost] = useState<HTMLElement | null>(() => props.layout === 'margin' && typeof document !== 'undefined'
     ? document.querySelector<HTMLElement>('.lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader') : null)
 
@@ -149,6 +150,19 @@ export function NrNoteCard(props: NrNoteCardProps) {
         .map(leaf => leaf.getBoundingClientRect()).find(leaf => leaf.width && middle >= leaf.left && middle <= leaf.right)
       const foot = page ? page.bottom : column.bottom
       const height = card.offsetHeight
+      const point = props.spreadPoint
+      if (page && point && Number.isFinite(point.x) && Number.isFinite(point.dy)) {
+        const x = page.left + point.x * page.width
+        const y = Math.max(page.top, Math.min(foot, (first.top + first.bottom) / 2 + point.dy * page.height))
+        const width = Math.min(CARD_W, page.width - 16)
+        const left = Math.max(page.left + 8, Math.min(page.right - width - 8, x - width / 2))
+        const gap = Math.min(24, Math.max(POINT_GAP, first.height / 2 + 5))
+        const above = y + gap + height > foot && y - page.top > foot - y
+        const top = Math.max(page.top, Math.min(foot - height, above ? y - gap - height : y + gap))
+        const rise = above ? y - top - height : top - y
+        setPlace({ left, width, top, above, arrow: Math.max(22, Math.min(width - 22, x - left)), tip: x - left, rise })
+        return
+      }
       const below = last.bottom + (props.clickY !== undefined ? POINT_GAP : GAP)
       const above = below + height > foot
       const top = above ? first.top - GAP - height : below
@@ -163,7 +177,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
     const observer = typeof ResizeObserver === 'function' && ref.current ? new ResizeObserver(schedule) : null
     if (ref.current) observer?.observe(ref.current)
     return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', schedule); observer?.disconnect() }
-  }, [props.markId, props.part, props.paragraphIndex, props.fromWord, props.endParagraphIndex, props.toWord, props.chapterNumber, props.layout, props.clickY, scrollHost])
+  }, [props.markId, props.part, props.paragraphIndex, props.fromWord, props.endParagraphIndex, props.toWord, props.chapterNumber, props.layout, props.clickY, props.spreadPoint, scrollHost])
 
   useEffect(() => {
     const root = document.documentElement
@@ -208,7 +222,14 @@ export function NrNoteCard(props: NrNoteCardProps) {
       onPointerDown={event => event.stopPropagation()}
       onPointerUp={event => event.stopPropagation()}
       onClick={event => event.stopPropagation()}>
-      <i className="nr-card-arrow" aria-hidden="true" />
+      {place?.tip !== undefined && place.rise !== undefined ? place.rise > 0 && (
+        <svg aria-hidden="true" data-testid="nr-note-pointer" width={place.width} height={place.rise + 1}
+          style={{ position: 'absolute', pointerEvents: 'none', left: 0, overflow: 'visible',
+            ...(place.above ? { bottom: -place.rise, transform: 'scaleY(-1)' } : { top: -place.rise }) }}>
+          <path d={`M${place.arrow - 9} ${place.rise + 1} L${place.tip} 0 L${place.arrow + 9} ${place.rise + 1}`}
+            fill="var(--nr-card)" stroke="var(--nr-field-line)" strokeWidth="1" strokeLinejoin="round" />
+        </svg>
+      ) : <i className="nr-card-arrow" aria-hidden="true" />}
       {props.layout === 'phone' && <div className="nr-mark-grab" aria-hidden="true" />}
       <div className="nr-card-head" data-testid="nr-card-head" data-draggable={props.onMove ? '' : undefined}
         onPointerDown={props.onMove ? event => {

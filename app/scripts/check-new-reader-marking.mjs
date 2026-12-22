@@ -315,6 +315,16 @@ for (const layout of LAYOUTS) {
   await page.mouse.click(x, geo.y + 2)
   const card = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
   ok('spread margin: a click opens S3\'s "your note" card with the cursor in it', card && await page.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'nr-card-input'))
+  const checkTip = async label => {
+    await pause(page, 400)
+    const tip = await page.locator('[data-testid="nr-note-pointer"] path').evaluate(el => {
+      const [, px, py] = el.getAttribute('d').match(/L([-0-9.]+) ([-0-9.]+)/)
+      const { x, y } = new DOMPoint(Number(px), Number(py)).matrixTransform(el.getScreenCTM())
+      return { x, y }
+    })
+    ok(label, Math.abs(tip.x - x) <= 1 && Math.abs(tip.y - geo.y - 2) <= 1, { tip, x, y: geo.y + 2 })
+  }
+  await checkTip('spread: pointer lands on the click')
   await page.keyboard.type('From the margin')
   await page.waitForTimeout(300)
   // The note card closes with its × (owner ruling 10 Dec 2026, #1032: one note card, no minimise).
@@ -341,6 +351,7 @@ for (const layout of LAYOUTS) {
   await pause(page, 400)
   await page.locator('[data-testid="nr-margin-number"][data-kind="note"]').first().click()
   const byNumber = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
+  await checkTip('spread: reopening by number preserves the original click')
   await page.keyboard.press('Escape'); await noteCardGone(page)
   ok('spread margin: the number still opens its note', byNumber && (await stored(page)).length === 1)
   // A note started in the margin and closed empty leaves nothing (the pencil's `created` rule).

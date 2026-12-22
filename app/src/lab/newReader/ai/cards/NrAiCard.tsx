@@ -310,7 +310,8 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     const blockEl = (target ?? document.elementFromPoint(lines.first.left + 1, lines.first.top + 1))?.closest('[data-testid="nr-text"]') ?? null
     const block = blockEl ? blockEl.getBoundingClientRect() : lines.first
     const linked = anchor?.pointAt?.()
-    const pointAt = linked ?? lines.first.left
+    const word = kind === 'define'
+    const pointAt = linked ?? (word ? (lines.first.left + lines.first.right) / 2 : lines.first.left)
     // The page's foot is the book's paper less the card's gap: a card may stand over the folio (F268 reaches y 777.75
     // under a text block ending at 750; F103 fits below, F108 and F255 do not and open above).
     // (The book is the pages' painted paper, a sibling of the text: NrSpreadBook.)
@@ -322,7 +323,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     const natural = naturalHeight(card)
     // The side is chosen once, for an answer's room (a card still waiting is measured as tall as a short answer), and
     // kept (owner ruling 11 Dec 2026: a follow-up sent the card over the top bar).
-    const first = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot, width, height: opened.current ? natural : Math.max(natural, PAGE_ROOM), prefer: anchor?.prefer, ahead: linked == null ? NR_ARROW_AHEAD : 0 })
+    const first = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot, width, height: opened.current ? natural : Math.max(natural, PAGE_ROOM), prefer: anchor?.prefer, ahead: !word && linked == null ? NR_ARROW_AHEAD : 0 })
     const side = opened.current?.side ?? first.side
     opened.current = { side }
     const max = Math.max(80, side === 'below' ? foot - (lines.last.bottom + NR_CARD_GAP) : lines.first.top - NR_CARD_GAP - head)

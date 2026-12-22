@@ -1109,7 +1109,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const [desktopOpenId, setDesktopOpenId] = useState<string | null>(null)
   // The new reader (newReader/marking, slice S3): the note card open on the spread (its mark and the page part it
   // opened from), and the quiet undo line after a removal (R-111).
-  const [nrNoteOpen, setNrNoteOpen] = useState<{ id: string; part: number; created?: boolean; ask?: boolean; askAt?: number; clickY?: number } | null>(null)
+  const [nrNoteOpen, setNrNoteOpen] = useState<{ id: string; part: number; created?: boolean; ask?: boolean; askAt?: number; spreadPoint?: LabHighlightRange['spreadPoint']; clickY?: number } | null>(null)
   // The chooser over a stack of margin numbers (newReader/marking NrChooser; F082): the ids it lists, or null.
   const [nrChoice, setNrChoice] = useState<string[] | null>(null)
   // What opens a margin number's card (set where the numbers are drawn; the chooser's rows open through it).
@@ -8163,13 +8163,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // words are highlighted or underlined while the note card and margin number still anchor right beside that line.
   // `clickY`: where the click landed (the window's y): the note box opens there, not on the line the click snapped to
   // (owner, 16 Dec 2026: "it comes lower than where I clicked it, the box should be exactly where I clicked").
-  const nrMarginLineNote = (line: { paragraphIndex: number; fromWord: number; endParagraphIndex: number; endWord: number; clickY?: number }) => {
-    const range: LabHighlightRange = { paragraphIndex: line.paragraphIndex, fromWord: line.fromWord, endParagraphIndex: line.paragraphIndex, toWord: line.fromWord, text: '' }
+  const nrMarginLineNote = (line: { paragraphIndex: number; fromWord: number; endParagraphIndex: number; endWord: number; spreadPoint?: LabHighlightRange['spreadPoint']; clickY?: number }) => {
+    const range: LabHighlightRange = { paragraphIndex: line.paragraphIndex, fromWord: line.fromWord, endParagraphIndex: line.paragraphIndex, toWord: line.fromWord, text: '', spreadPoint: userBook ? undefined : line.spreadPoint }
     const before = new Set(highlightsApi.allHighlights.map(mark => mark.id))
     const mark = highlightsApi.addOrReuse(range, lastHighlightColor(), readerEditionKey, book.chapterNumber)
     setSelectionPopup(null)
     setNrChoice(null)
-    setNrNoteOpen({ id: mark.id, part: 0, created: !before.has(mark.id), clickY: line.clickY })
+    setNrNoteOpen({ id: mark.id, part: 0, created: !before.has(mark.id), clickY: line.clickY, spreadPoint: mark.spreadPoint ?? line.spreadPoint })
   }
   // A note dragged to another line of its chapter (Anders, 16 Dec 2026: "you should also be able to drag and drop
   // them"; noteDrag): the same mark re-attached there, in the edition it was written in. A note on no words stays a
@@ -8181,7 +8181,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const moved = highlightsApi.moveTo(id, point
       ? { paragraphIndex: line.paragraphIndex, fromWord: line.fromWord, endParagraphIndex: line.paragraphIndex, toWord: line.fromWord, text: '' }
       : { paragraphIndex: line.paragraphIndex, fromWord: line.fromWord, endParagraphIndex: line.paragraphIndex, toWord: line.lastWord + 1, text: line.text })
-    if (moved) setNrNoteOpen(current => current && current.id === id ? { ...current, part: 0, clickY: undefined } : current)
+    if (moved) setNrNoteOpen(current => current && current.id === id ? { ...current, part: 0, clickY: undefined, spreadPoint: undefined } : current)
   }
   // Called after a neighbouring chapter is adopted (margin reader's book scroll): the newest render's paragraphs.
   const nrMarginLineNoteRef = useRef(nrMarginLineNote)
@@ -12293,7 +12293,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         return <NrNoteCard key={mark.id} markId={mark.id} part={nrNoteOpen.part}
           layout={showPhoneChrome ? 'phone' : continuousReader ? 'margin' : 'spread'}
           number={numbered.find(item => item.id === mark.id)?.number ?? null}
-          clickY={nrNoteOpen.clickY}
+          clickY={nrNoteOpen.clickY} spreadPoint={nrNoteOpen.spreadPoint ?? mark.spreadPoint}
           value={mark.note || ''} paragraphIndex={mark.paragraphIndex} fromWord={mark.fromWord} endParagraphIndex={mark.endParagraphIndex} toWord={mark.toWord}
           chapterNumber={mark.chapterNumber}
           // S7 (rule 15.9; F296): a note shown in another edition says where it was made.

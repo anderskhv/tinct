@@ -161,6 +161,7 @@ const look = (page, control) => page.evaluate(control => {
     scrims: document.querySelectorAll('[data-testid="nr-card-scrim"]').length,
     holderSeen: visible(holder),
     bar: !!document.querySelector('[data-testid="nr-selection-bar"]'),
+    buttonFill: pressed && getComputedStyle(pressed).backgroundColor,
     busy: pressed?.getAttribute('aria-busy') ?? null,
     line: line ? { animation: getComputedStyle(line).animationName, height: lineBox.height, width: line.offsetWidth, transform: getComputedStyle(line).transform, background: getComputedStyle(line).backgroundColor } : null,
     trace,
@@ -181,6 +182,9 @@ async function waitShown(page, tag, control, { passage }) {
   for (const at of [350, 1100, 1900]) {
     await page.waitForTimeout(at - (reads.length ? [350, 1100][reads.length - 1] : 0))
     reads.push(await look(page, control))
+  }
+  if (tag.startsWith('phone') && control.includes('nr-selection-explain')) {
+    ok(`${tag} W1: the pressed button stays clear throughout the wait`, reads.every(r => r.buttonFill === 'rgba(0, 0, 0, 0)'), reads.map(r => r.buttonFill))
   }
   ok(`${tag} W1: no card, no loading bar and no scrim while the answer is on its way`, reads.every(r => r.cards === 0 && r.loadBars === 0 && r.scrims === 0 && !r.holderSeen), reads.map(r => [r.cards, r.loadBars, r.scrims, r.holderSeen]))
   ok(`${tag} W1: the busy control has one 1px moving ink segment with no track`, reads.every(r => r.busy === 'true' && r.trace?.single && r.trace.aligned && r.trace.animation === 'nr-ink-trace'), reads.map(r => r.trace))

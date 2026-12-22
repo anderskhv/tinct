@@ -311,7 +311,7 @@ export function useLabHighlights(chapterNumber: number, scope?: {
     if (before.paragraphIndex === range.paragraphIndex && before.fromWord === range.fromWord
       && before.endParagraphIndex === range.endParagraphIndex && before.toWord === range.toWord) return false
     // withNoteCardPlace stamps a newer updatedAt, so the move wins over the row it replaces.
-    setHighlights(current => current.map(h => h.id === id ? { ...withNoteCardPlace(h, null),
+    setHighlights(current => current.map(h => h.id === id ? { ...withNoteCardPlace(h, null), spreadPoint: undefined,
       paragraphIndex: range.paragraphIndex, fromWord: range.fromWord, endParagraphIndex: range.endParagraphIndex, toWord: range.toWord,
       text: range.text } : h))
     return true

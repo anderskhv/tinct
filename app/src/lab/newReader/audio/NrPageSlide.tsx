@@ -101,9 +101,12 @@ export class NrPageSlide extends Component<{ turn: NrSlideTurn | null }> {
     const grain = roomStyle?.getPropertyValue('--nr-phone-paper').trim() ? roomStyle.getPropertyValue('--nr-paper-grain').trim() : ''
     if (grain && roomStyle) {
       const top = this.layer?.getBoundingClientRect().top ?? 0
-      const stock = `${grain} 0px ${-top}px / 512px 512px, ${roomStyle.getPropertyValue('--nr-paper-lift').trim() || paper}`
+      const fibre = roomStyle.getPropertyValue('--nr-fibre').trim()
+      const stock = fibre
+        ? `${grain} 0px ${-top}px / 716px 716px, linear-gradient(#ffffff80, #ffffff80), ${grain} 0px ${-top}px / 716px 716px, ${paper}`
+        : `${grain} 0px ${-top}px / 512px 512px, ${roomStyle.getPropertyValue('--nr-paper-lift').trim() || paper}`
       const layers = folds ? topLevelParts(folds) : 0
-      return { background: folds ? `${folds}, ${stock}` : stock, blend: [...Array(layers).fill('normal'), 'multiply', 'normal'].join(', ') }
+      return { background: folds ? `${folds}, ${stock}` : stock, blend: [...Array(layers).fill('normal'), roomStyle.getPropertyValue('--nr-stock-blend').trim() || 'multiply', 'normal'].join(', ') }
     }
     return { background: folds ? `${folds}, ${paper}` : paper }
   }

@@ -18,7 +18,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 
-export interface NrSpreadMarginLine { paragraphIndex: number; fromWord: number; endParagraphIndex: number; endWord: number; clickY?: number }
+export interface NrSpreadMarginLine { paragraphIndex: number; fromWord: number; endParagraphIndex: number; endWord: number; clickY?: number; spreadPoint?: import('../../labHighlights').SpreadPoint }
 
 interface Strip { page: DOMRect; side: 'left' | 'right'; left: number; right: number; top: number; bottom: number; text: DOMRect; column: HTMLElement }
 interface Line { left: number; right: number; top: number; bottom: number; mid: number; first: [number, number]; last: [number, number] }
@@ -91,6 +91,13 @@ function blankPaper(x: number, y: number, chapter: number) {
   if (!strip) return null
   // Several printed elements ignore pointer events. Test their painted area too.
   for (const el of document.querySelectorAll('.nr-folio, .nr-running-head, .nr-opening-vignette, .nr-frontispiece, .nr-head-name, .nr-head-chapter, .nr-primer-line, .nr-end-line, .nr-initial')) {
+    if (el.matches('.nr-head-name, .nr-head-chapter')) {
+      // The heading box spans the whole column. Only its printed text is occupied.
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      if (Array.from(range.getClientRects()).some(r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom)) return null
+      continue
+    }
     const box = el.getBoundingClientRect()
     if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) return null
   }
@@ -162,7 +169,8 @@ export function NrSpreadMarginNote({ chapterNumber, enabled, onNote }: NrSpreadM
       show(null)
       const beside = numberBeside(at.strip, at.line)
       if (beside) { beside.click(); return }
-      note.current({ paragraphIndex: at.line.first[0], fromWord: at.line.first[1], endParagraphIndex: at.line.last[0], endWord: at.line.last[1], clickY: event.clientY })
+      note.current({ paragraphIndex: at.line.first[0], fromWord: at.line.first[1], endParagraphIndex: at.line.last[0], endWord: at.line.last[1], clickY: event.clientY,
+        spreadPoint: { x: (event.clientX - at.strip.page.left) / at.strip.page.width, dy: (event.clientY - at.line.mid) / at.strip.page.height } })
     }
     // The pages move under a still pointer (a turn, a key, text arriving): the hint goes until the pointer moves again.
     const drop = () => { cache = null; show(null) }
