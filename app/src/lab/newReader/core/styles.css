@@ -1219,6 +1219,9 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   /* Truncate the lettering only. Clipping the button would cut off its touch area. */
   [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop:has(.nr-header-fullscreen) .nr-header-chapter-text {
     display: block;
+    /* Let italic strokes overhang without moving the label or its hit area. */
+    padding-inline: 3px;
+    margin-inline: -3px;
     overflow: hidden;
     text-overflow: ellipsis;
   }

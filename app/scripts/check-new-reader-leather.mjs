@@ -272,6 +272,7 @@ async function furniture(page) {
     const bar = document.querySelector('.nr-header.is-desktop .nr-header-icons')
     const icon = key => bar?.querySelector('.nr-header-' + key)
     const full = icon('fullscreen')
+    const aa = icon('aa')
     const shape = el => el && getComputedStyle(el).visibility === 'visible' &&
       getComputedStyle(el).opacity === '1' ? [...el.querySelectorAll('path')].map(p => p.getAttribute('d')) : []
     const notes = [...document.querySelectorAll('.nr-margin-number[data-kind="note"]:not(.is-stacked)')].map(el => {
@@ -282,7 +283,7 @@ async function furniture(page) {
         ink: rect(pen ?? range), paths: shape(pen) }
     })
     return { edition: rect(icon('edition')), label: icon('edition')?.textContent,
-      play: rect(icon('play')), aa: rect(icon('aa')), menu: rect(icon('t')), full: rect(full),
+      play: rect(icon('play')), aa: rect(aa), aaText: aa?.textContent, aaFont: aa && getComputedStyle(aa).font, menu: rect(icon('t')), full: rect(full),
       glyph: rect(full?.querySelector('svg')), paths: shape(full), notes }
   })
 }
@@ -298,6 +299,7 @@ function changedInk(name, old, now) {
     const [x, y, w, h] = now.full
     const touch = name.startsWith('tablet-flat-')
     const exact = shifted(old.play, now.play, touch ? 46 : 11.5) && shifted(old.aa, now.aa, touch ? 48 : 23)
+      && old.aaText === 'Aa' && now.aaText === 'Aa' && old.aaFont === now.aaFont
       && old.label === now.label && shifted(old.edition, now.edition, touch ? 44 : 0)
       && same(old.menu, now.menu) && w === 44 && h === 44
       && x >= now.aa[0] + now.aa[2] && x + w <= now.menu[0]
@@ -306,7 +308,10 @@ function changedInk(name, old, now) {
     check(name + ': Play and Aa move by their specified amounts, fullscreen sits between Aa and t', exact,
       exact ? '' : JSON.stringify({ old, now }))
     if (exact) {
-      cuts.push(old.play, old.aa, now.play, now.aa, now.glyph)
+      cuts.push(old.play, now.play, now.glyph)
+      // Compare the entire translated Aa, including one pixel of serif
+      // overhang on either side, in movedControls below.
+      for (const [x, y, w, h] of [old.aa, now.aa]) cuts.push([x - 1, y, w + 2, h])
       if (touch) cuts.push(old.edition, now.edition)
     }
   }
@@ -325,16 +330,17 @@ function changedInk(name, old, now) {
 
 // All three touch controls move by whole pixels. Compare every pixel of
 // each at its new position as well as the surrounding unshifted screenshot.
-async function movedControls(name, files, details) {
-  const crop = (file, [x, y, w, h]) => {
-    const left = Math.floor(x), top = Math.floor(y)
-    return sharp(file).extract({ left, top, width: Math.ceil(x + w) - left, height: Math.ceil(y + h) - top })
+async function movedControls(name, files, details, keys = ['edition', 'play', 'aa']) {
+  const crop = (file, [x, y, w, h], overhang) => {
+    const left = Math.floor(x) - overhang, top = Math.floor(y)
+    return sharp(file).extract({ left, top, width: Math.ceil(x + w) + overhang - left, height: Math.ceil(y + h) - top })
       .ensureAlpha().raw().toBuffer()
   }
-  for (const key of ['edition', 'play', 'aa']) {
-    const a = await crop(files.before, details.before[key])
-    const b = await crop(files.after, details.after[key])
-    check(name + ': ' + key + ' is pixel-identical in its new touch position', a.equals(b))
+  for (const key of keys) {
+    const overhang = key === 'aa' ? 1 : 0
+    const a = await crop(files.before, details.before[key], overhang)
+    const b = await crop(files.after, details.after[key], overhang)
+    check(name + ': ' + key + ' is pixel-identical in its new position', a.equals(b))
   }
 }
 
@@ -744,6 +750,9 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
           await context.close()
         }
         const ink = changedInk(name, details.before, details.after)
+        if (name.startsWith('spread-') && !details.before.full && details.after.full) {
+          await movedControls(name, { before: files.beforeStrip, after: files.afterStrip }, details, ['aa'])
+        }
         const outside = await diff(files.before, files.after, masks)
         const stripped = await diff(files.beforeStrip, files.afterStrip, ink)
         // E-ink everywhere and Dark on the margin reader keep today's look in full; desktop spread/Compare in Dark draw
