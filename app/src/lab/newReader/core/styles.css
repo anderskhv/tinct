@@ -536,6 +536,7 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] :is(.lab-page-wrap[data-nr-surface], .lab-native-page-measure) .lab-hearing-line {
   font-size: calc(var(--nr-text-phone-size) * var(--nr-scale));
+  letter-spacing: var(--nr-phone-tracking, 0px);
 }
 /* A paragraph carried over from the page before opens without an indent. */
 [data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .lab-native-page-measure) .lab-hearing-line:is([data-nr-resumed="true"], .is-kind-resumed) { text-indent: 0; }

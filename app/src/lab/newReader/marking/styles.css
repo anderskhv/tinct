@@ -87,7 +87,7 @@
   pointer-events: none;
 }
 
-/* The phone's two rows (rule 7.10; F065, F072): 12px from each edge, actions above, dots and pencil below. */
+/* The phone shows either actions or colours in one row (F065, F072). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar.is-phone {
   flex-direction: column;
   align-items: stretch;

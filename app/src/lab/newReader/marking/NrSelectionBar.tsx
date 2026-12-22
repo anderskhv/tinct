@@ -3,7 +3,7 @@
  * F063–F072). A paper card: ⁂ Ask · Explain · Simplify · ··· · the highlighter · the note pencil. A saved highlight's
  * bar shows the five colour dots (the current one ringed) and the word "Remove". On the phone a new selection's bar is
  * that one row too (owner ruling 11 Dec 2026: "the normal pop-up only", not a second row of colours and the pencil);
- * the dots come in a second row only once the passage is highlighted, to recolour or remove it.
+ * on phones, the palette replaces the actions in place.
  *
  * Where the bar stands is production's rule, unchanged (R-088): deskBarPlace on desktop, the phone bar's rule
  * (LabPhoneBar) on the phone, measured on the painted words. Every action calls the handler production's bar calls.
@@ -114,6 +114,7 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
     else if (target) target.current = node
   }, [])
   const [place, setPlace] = useState<{ left: number; top: number; below: boolean } | null>(null)
+  const [actionsFor, setActionsFor] = useState<string | null>(null)
   const [moreOpen, setMoreOpen] = useState(false)
   const [askOpen, setAskOpen] = useState(false)
   const [tip, setTip] = useState<{ text: string; x: number } | null>(null)
@@ -363,14 +364,23 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
       <Icon name="highlight" /><span className={`nr-sel-hl-dot is-${color}`} aria-hidden="true" />
     </button>
   )
-  // Rule 11.4: a new selection shows the highlighter alone; once highlighted, or a saved highlight, the dots. The phone
-  // is one row like the desktop bar until then (owner ruling 11 Dec 2026), the dots and "Remove" a row of their own.
   const showDots = saved || marked
+  const palette = showDots && actionsFor !== openKey
   const body = phone
-    ? <>
-      <div className="nr-sel-row">{actions}{sep}{showDots ? null : highlighter}{note}</div>
-      {showDots && <div className="nr-sel-row">{dots}{saved && <>{sep}{remove}</>}</div>}
-    </>
+    ? <div className="nr-sel-row">
+      {palette ? <>
+        <button type="button" className="nr-sel-button" data-testid="nr-selection-actions"
+          aria-label={t('bar.more')} onClick={() => setActionsFor(openKey)}>⁂</button>
+        {dots}{note}{saved && remove}
+      </> : <>
+        {actions}{sep}
+        {showDots ? <button type="button" className="nr-sel-button is-icon is-highlighter"
+          data-testid="nr-selection-palette" aria-label={highlightLabel} onClick={() => setActionsFor(null)}>
+          <Icon name="highlight" /><span className={`nr-sel-hl-dot is-${color}`} aria-hidden="true" />
+        </button> : highlighter}
+        {note}
+      </>}
+    </div>
     : <>
       {actions}
       {sep}

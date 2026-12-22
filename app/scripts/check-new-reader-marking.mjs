@@ -66,6 +66,23 @@ async function select(page, phone, first = 4, last = 9) {
   return page.waitForSelector('[data-testid="nr-selection-bar"]', { timeout: 5000 }).then(() => true, () => false)
 }
 
+async function phonePalette(page, phase) {
+  const bar = page.locator('[data-testid="nr-selection-bar"]')
+  await bar.locator('[data-testid="nr-selection-actions"]').waitFor({ timeout: 5000 })
+  ok(`phone: ${phase} palette fits a single row`, await bar.evaluate(el => {
+    const box = el.getBoundingClientRect()
+    return el.querySelectorAll('.nr-sel-row').length === 1 && el.querySelectorAll('.nr-sel-swatch').length === 5
+      && box.height < 55 && [...el.querySelectorAll('button')].every(button => {
+        const r = button.getBoundingClientRect()
+        return r.width > 0 && r.left >= box.left && r.right <= box.right && Math.abs(r.top + r.height / 2 - box.top - box.height / 2) < 2
+      })
+  }))
+  await bar.locator('[data-testid="nr-selection-actions"]').tap()
+  ok(`phone: ${phase} actions replace colours`, await bar.locator('[data-testid="nr-selection-explain"]').isVisible()
+    && await bar.locator('.nr-sel-swatch').count() === 0)
+  await bar.locator('[data-testid="nr-selection-palette"]').tap()
+}
+
 for (const layout of LAYOUTS) {
   const context = await readerContext(browser, origin, { phone: layout.phone, init: { handoff: handoffAt('moby-dick', 1, 2) } })
   const page = await context.newPage()
@@ -86,6 +103,7 @@ for (const layout of LAYOUTS) {
   ok(`${layout.name}: the highlight is stored in production's format`, marks.length === 1 && typeof marks[0].color === 'string' && Number.isInteger(marks[0].fromWord) && !('noteOnly' in marks[0]), marks)
   ok(`${layout.name}: the mark is drawn and named`, await page.locator('[data-testid="nr-mark"]').count() === 1)
   await pause(page, 400)
+  if (layout.phone) await phonePalette(page, 'fresh')
   await page.keyboard.press('Escape')
   await page.mouse.click(5, 300)
 
@@ -99,6 +117,7 @@ for (const layout of LAYOUTS) {
   const bar = await page.waitForSelector('[data-testid="nr-selection-remove"]', { timeout: 5000 }).then(() => true, () => false)
   ok(`${layout.name}: a click on the highlight opens its bar with Remove`, bar)
   if (bar) {
+    if (layout.phone) await phonePalette(page, 'saved')
     await page.click('[data-testid="nr-selection-remove"]')
     // "At once": well inside the undo line's own time (3 s here, where the fixed wait gave it 300 ms).
     await until(`${layout.name}: Remove to take the highlight out of the store and off the page`, () => storedAndDrawn(page), got => got.marks.length === 0 && got.drawn === 0, { timeout: 3000 })
