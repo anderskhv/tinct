@@ -12218,7 +12218,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         namesakes: selectionPopup.namesakes, openedAt: selectionPopup.openedAt ?? 0,
       }, true)}
       {selectionPopup && marginPhone && popupMode !== 'character' && popupMode !== 'define' && nrMarking && (() => {
-        // The new reader's phone bar (newReader/marking): two rows, the same handlers as LabPhoneBar below.
+        // The new reader's phone bar (newReader/marking): one row, the same handlers as LabPhoneBar below.
         const NrSelectionBar = nrMarking.NrSelectionBar
         const saved = selectionPopup.existingHighlightId ? highlightsApi.allHighlights.find(highlight => highlight.id === selectionPopup.existingHighlightId) : undefined
         return <NrSelectionBar

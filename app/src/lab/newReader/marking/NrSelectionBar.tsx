@@ -114,7 +114,7 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
     else if (target) target.current = node
   }, [])
   const [place, setPlace] = useState<{ left: number; top: number; below: boolean } | null>(null)
-  const [actionsFor, setActionsFor] = useState<string | null>(null)
+  const [phoneRow, setPhoneRow] = useState<{ key: string; palette: boolean } | null>(null)
   const [moreOpen, setMoreOpen] = useState(false)
   const [askOpen, setAskOpen] = useState(false)
   const [tip, setTip] = useState<{ text: string; x: number } | null>(null)
@@ -365,17 +365,19 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
     </button>
   )
   const showDots = saved || marked
-  const palette = showDots && actionsFor !== openKey
+  // A saved note can match a fresh text selection. Keep the actions at
+  // hand in that case, with colour and removal available on the other face.
+  const palette = showDots && (phoneRow?.key === openKey ? phoneRow.palette : !props.noted)
   const body = phone
     ? <div className="nr-sel-row">
       {palette ? <>
         <button type="button" className="nr-sel-button" data-testid="nr-selection-actions"
-          aria-label={t('bar.more')} onClick={() => setActionsFor(openKey)}>⁂</button>
+          aria-label={t('bar.more')} onClick={() => setPhoneRow({ key: openKey, palette: false })}>⁂</button>
         {dots}{note}{saved && remove}
       </> : <>
         {actions}{sep}
         {showDots ? <button type="button" className="nr-sel-button is-icon is-highlighter"
-          data-testid="nr-selection-palette" aria-label={highlightLabel} onClick={() => setActionsFor(null)}>
+          data-testid="nr-selection-palette" aria-label={highlightLabel} onClick={() => setPhoneRow({ key: openKey, palette: true })}>
           <Icon name="highlight" /><span className={`nr-sel-hl-dot is-${color}`} aria-hidden="true" />
         </button> : highlighter}
         {note}
