@@ -170,19 +170,19 @@
    }
   },
   {
-   "name": "define card (above its line: no room under it, rule 5.6) [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026] [owner ruling 14 Dec 2026] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title; the defined word stands one line higher, so the card above it has 5.5px more room] [Anders's round-2 picks, 17 Dec 2026: the page is one line shorter and the book's foot 18px higher, so the card no longer fits under the word and stands above it, measured from the word's line] [Anders 17 Dec 2026, feedback D15: Define shows only the sense for this context; feedback D4: the follow-up field is 36px high] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
+   "name": "define card (above its line: no room under it, rule 5.6) [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026] [owner ruling 14 Dec 2026] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title; the defined word stands one line higher, so the card above it has 5.5px more room] [Anders's round-2 picks, 17 Dec 2026: the page is one line shorter and the book's foot 18px higher, so the card no longer fits under the word and stands above it, measured from the word's line] [Anders 17 Dec 2026, feedback D15: Define shows only the sense for this context; feedback D4: the follow-up field is 36px high] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA] [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"define\"]",
    "attrs": {
     "data-compare": "anchored"
    },
    "anchored": {
-    "dy": -164
+    "dy": -211.0
    },
    "box": {
     "x": 890,
     "y": 557,
     "width": 420,
-    "height": 151.5
+    "height": 199.4
    }
   },
   {
@@ -204,12 +204,12 @@
    }
   },
   {
-   "name": "the card's paper [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
+   "name": "the card's paper [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA] [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"define\"]",
    "style": {
     "background-color": "rgb(245, 240, 227)",
     "border-top-left-radius": "1px",
-    "box-shadow": "rgba(32, 26, 19, 0.17) 0px 0px 0px 1px, rgba(40, 30, 15, 0.1) 0px 1px 2px 0px, rgba(40, 30, 15, 0.15) 0px 9px 22px 0px"
+    "box-shadow": "rgba(43, 33, 21, 0.208) 0px 2px 8px 0px"
    }
   },
   {
@@ -221,12 +221,12 @@
    }
   },
   {
-   "name": "the answer [owner ruling 11 Dec 2026] [Anders 17 Dec 2026, feedback D15: Define shows only the sense for this context; feedback D4: the follow-up field is 36px high]",
+   "name": "the answer [owner ruling 11 Dec 2026] [Anders 17 Dec 2026, feedback D15: Define shows only the sense for this context; feedback D4: the follow-up field is 36px high] [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"define\"] [data-testid=\"nr-card-answer\"]",
    "text": "reveries daydreams: being lost in thought, as if asleep with open eyes.",
    "style": {
-    "font-size": "15.5px",
-    "line-height": "22.5px",
+    "font-size": "18px",
+    "line-height": "24.3px",
     "color": "token:nr-ink",
     "font-family~": "EB Garamond"
    }

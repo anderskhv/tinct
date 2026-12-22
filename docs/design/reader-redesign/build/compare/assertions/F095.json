@@ -230,19 +230,19 @@
    }
   },
   {
-   "name": "evaluate card [book margins, 10 Dec 2026] [round 2: merged rulings] [owner ruling 11 Dec 2026] [owner ruling 14 Dec 2026] [Anders 17 Dec 2026, feedback D4: the follow-up field is 36px high] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
+   "name": "evaluate card [book margins, 10 Dec 2026] [round 2: merged rulings] [owner ruling 11 Dec 2026] [owner ruling 14 Dec 2026] [Anders 17 Dec 2026, feedback D4: the follow-up field is 36px high] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA] [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"]",
    "attrs": {
     "data-compare": "anchored"
    },
    "anchored": {
-    "dy": -257
+    "dy": -331.0
    },
    "box": {
     "x": 793.3,
     "y": 376.25,
     "width": 460,
-    "height": 247.4
+    "height": 318.9
    }
   },
   {
@@ -264,23 +264,23 @@
    }
   },
   {
-   "name": "the card's paper [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
+   "name": "the card's paper [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA] [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"]",
    "style": {
     "background-color": "rgb(245, 240, 227)",
     "border-top-left-radius": "1px",
-    "box-shadow": "rgba(32, 26, 19, 0.17) 0px 0px 0px 1px, rgba(40, 30, 15, 0.1) 0px 1px 2px 0px, rgba(40, 30, 15, 0.15) 0px 9px 22px 0px"
+    "box-shadow": "rgba(43, 33, 21, 0.208) 0px 2px 8px 0px"
    }
   },
   {
-   "name": "card label [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
+   "name": "card label [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA] [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"] [data-testid=\"nr-card-label\"]",
    "text": "⁂ Fact check",
    "style": {
-    "font-size": "16px",
-    "color": "token:nr-meta",
+    "font-size": "19px",
+    "color": "rgb(20, 17, 13)",
     "font-family~": "EB Garamond",
-    "font-variant-caps": "all-small-caps"
+    "font-variant-caps": "normal"
    },
    "domText": "⁂ Fact check"
   },
@@ -319,12 +319,12 @@
    }
   },
   {
-   "name": "the answer [owner ruling 11 Dec 2026]",
+   "name": "the answer [owner ruling 11 Dec 2026] [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"] [data-testid=\"nr-card-answer\"]",
    "text": "Partly. Studies of “blue space” find people near water report better mood and lower stress, and a large English survey tied two hours a week in nature to better health. A lifelong pull to the sea, for everyone, is Ishmael’s flourish, not a finding.",
    "style": {
-    "font-size": "15.5px",
-    "line-height": "22.5px",
+    "font-size": "18px",
+    "line-height": "24.3px",
     "color": "token:nr-ink",
     "font-family~": "EB Garamond"
    }

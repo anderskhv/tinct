@@ -172,17 +172,17 @@
    }
   },
   {
-   "name": "summary card at the end line's \"summary\" (R-103: over it, under it when there is no room above, as with the larger book; its arrow at the link: Q-S4-15) [book margins, 10 Dec 2026] [round 2: merged rulings] [owner ruling 11 Dec 2026] [Anders 17 Dec 2026, feedback D4: the follow-up field is 36px high] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
+   "name": "summary card at the end line's \"summary\" (R-103: over it, under it when there is no room above, as with the larger book; its arrow at the link: Q-S4-15) [book margins, 10 Dec 2026] [round 2: merged rulings] [owner ruling 11 Dec 2026] [Anders 17 Dec 2026, feedback D4: the follow-up field is 36px high] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA] [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"summary\"]",
    "box": {
     "x": 226.5,
     "y": 450.75,
     "width": 440,
-    "height": 240
+    "height": 296.9
    },
    "anchored": {
     "dx": -140,
-    "dy": -252
+    "dy": -309.0
    }
   },
   {
@@ -213,23 +213,23 @@
    }
   },
   {
-   "name": "the card's paper [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
+   "name": "the card's paper [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA] [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"summary\"]",
    "style": {
     "background-color": "rgb(245, 240, 227)",
     "border-top-left-radius": "1px",
-    "box-shadow": "rgba(32, 26, 19, 0.17) 0px 0px 0px 1px, rgba(40, 30, 15, 0.1) 0px 1px 2px 0px, rgba(40, 30, 15, 0.15) 0px 9px 22px 0px"
+    "box-shadow": "rgba(43, 33, 21, 0.208) 0px 2px 8px 0px"
    }
   },
   {
-   "name": "card label [owner ruling 10 Dec 2026] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
+   "name": "card label [owner ruling 10 Dec 2026] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA] [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"summary\"] [data-testid=\"nr-card-label\"]",
    "text": "⁂ Summary",
    "style": {
-    "font-size": "16px",
-    "color": "token:nr-meta",
+    "font-size": "19px",
+    "color": "rgb(20, 17, 13)",
     "font-family~": "EB Garamond",
-    "font-variant-caps": "all-small-caps"
+    "font-variant-caps": "normal"
    },
    "domText": "⁂ Summary"
   },
@@ -250,12 +250,12 @@
    }
   },
   {
-   "name": "the answer [owner ruling 11 Dec 2026]",
+   "name": "the answer [owner ruling 11 Dec 2026] [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"summary\"] [data-testid=\"nr-card-answer\"]",
    "text": "Ishmael goes to sea whenever he feels grim: it is his “substitute for pistol and ball”. Everyone, he says, is drawn to water, where we see “the ungraspable phantom of life”. He sails only as a paid common sailor, never as a passenger. This time he picks a whaling voyage, pulled by the idea of the great whale.",
    "style": {
-    "font-size": "15.5px",
-    "line-height": "22.5px",
+    "font-size": "18px",
+    "line-height": "24.3px",
     "color": "token:nr-ink",
     "font-family~": "EB Garamond"
    }

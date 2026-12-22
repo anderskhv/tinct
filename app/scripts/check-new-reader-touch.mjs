@@ -307,13 +307,15 @@ for (const [width, height] of [[844, 390], [659, 393]]) {
   }
   const select = async (context, page) => {
     const at = await page.evaluate(() => {
-      const word = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')].find(el => { const b = el.getBoundingClientRect(); return b.top > 200 && b.bottom < 650 })
-      const b = word?.getBoundingClientRect()
-      return b ? { x: b.left + b.width / 2, y: b.top + b.height / 2 } : null
+      // Holding a single word defines it. Sweep over a passage for the actions.
+      const words = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')]
+        .map(el => el.getBoundingClientRect()).filter(b => b.width > 0 && b.top > 200 && b.bottom < 650)
+      return [words[0], words[3]].filter(Boolean).map(b => ({ x: b.left + b.width / 2, y: b.top + b.height / 2 }))
     })
-    if (!at) return false
+    if (at.length !== 2) return false
     const cdp = await context.newCDPSession(page)
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }); await page.waitForTimeout(900)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at[0]] }); await page.waitForTimeout(900)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [at[1]] }); await page.waitForTimeout(100)
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(800)
     return true
   }

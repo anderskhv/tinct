@@ -170,19 +170,19 @@
    }
   },
   {
-   "name": "explain card [book margins, 10 Dec 2026] [round 2: merged rulings] [Anders 17 Dec 2026, feedback D4: the follow-up field is 36px high] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
+   "name": "explain card [book margins, 10 Dec 2026] [round 2: merged rulings] [Anders 17 Dec 2026, feedback D4: the follow-up field is 36px high] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA] [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"]",
    "attrs": {
     "data-compare": "anchored"
    },
    "anchored": {
-    "dy": -93
+    "dy": -137.0
    },
    "box": {
     "x": 278,
     "y": 504.25,
     "width": 400,
-    "height": 81.5
+    "height": 124.7
    }
   },
   {
@@ -204,23 +204,23 @@
    }
   },
   {
-   "name": "the card's paper [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
+   "name": "the card's paper [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA] [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"]",
    "style": {
     "background-color": "rgb(245, 240, 227)",
     "border-top-left-radius": "1px",
-    "box-shadow": "rgba(32, 26, 19, 0.17) 0px 0px 0px 1px, rgba(40, 30, 15, 0.1) 0px 1px 2px 0px, rgba(40, 30, 15, 0.15) 0px 9px 22px 0px"
+    "box-shadow": "rgba(43, 33, 21, 0.208) 0px 2px 8px 0px"
    }
   },
   {
-   "name": "card label [owner ruling 10 Dec 2026] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
+   "name": "card label [owner ruling 10 Dec 2026] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA] [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-label\"]",
    "text": "Explain",
    "style": {
-    "font-size": "16px",
-    "color": "token:nr-meta",
+    "font-size": "19px",
+    "color": "rgb(20, 17, 13)",
     "font-family~": "EB Garamond",
-    "font-variant-caps": "all-small-caps"
+    "font-variant-caps": "normal"
    },
    "domText": "Explain"
   },

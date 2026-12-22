@@ -309,20 +309,20 @@
    }
   },
   {
-   "name": "the card's paper",
+   "name": "the card's paper [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"]",
    "style": {
-    "background-color": "token:nr-card",
-    "border-top-left-radius": "token:nr-r-card"
+    "background-color": "rgb(245, 240, 227)",
+    "border-top-left-radius": "1px"
    }
   },
   {
-   "name": "card label [owner ruling 10 Dec 2026]",
+   "name": "card label [owner ruling 10 Dec 2026] [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-label\"]",
    "text": "Note",
    "style": {
-    "font-size": "token:nr-type-label-size",
-    "color": "token:nr-meta",
+    "font-size": "19px",
+    "color": "rgb(20, 17, 13)",
     "font-family~": "EB Garamond",
     "font-variant-caps": "normal"
    }
@@ -348,12 +348,12 @@
    "count": 1
   },
   {
-   "name": "the text of your note",
+   "name": "the text of your note [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-input\"]",
    "text": "He makes running away to sea sound like a cure. Narcissus is the key he hands us: we go to the water to look at ourselves. Compare the opening of chapter 1 with the end: the “damp, drizzly November” is weather inside him, and the sea is the one place large enough to hold it. Worth rereading after the Pequod sails: Ahab will make the same move in the other direction, turning the whale into the image of everything he cannot bear. Melville gives both men the same mirror. For the seminar: is this the book’s first argument, or its first joke? I think both; the tone keeps changing under us, sentence by sentence, and he wants the reader to feel unsteady before the voyage even begins.",
    "style": {
-    "font-style": "italic",
-    "color": "token:nr-ink-note"
+    "font-style": "normal",
+    "color": "rgb(20, 17, 13)"
    }
   },
   {
