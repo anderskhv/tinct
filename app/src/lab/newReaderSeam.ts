@@ -7,7 +7,7 @@
  * and they draw exactly what they drew before. Only types are imported from `newReader/` here: this file adds
  * nothing of the new reader to the first page (readerInitialGraph.test.ts).
  */
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, createElement, useContext, useEffect, useRef, useState } from 'react'
 import type { NrCoreModule, NrSeam } from './newReader/core/seam'
 import type { NrAiModule } from './newReader/ai/seam'
 import type { NrPanelsModule } from './newReader/panels'
@@ -32,6 +32,39 @@ export function useNewReaderSeam(): NrSeam | null {
 let loadedCore: NrCoreModule | null = null
 let loadedPanels: NrPanelsModule | null = null
 let panelsSettled = false
+// Vite dispatches preloadError before the import settles. Let that attempt's
+// scheduled reload yield to the explicit retry, without disabling later recovery.
+let handledFailures = 0
+export function readerRecoveryCount(): number { return handledFailures }
+
+/** Independent of the failed modules. Reader stays mounted behind a menu
+ * failure. A failed core never mounts the reader until the user chooses. */
+export function ReaderLoadRecovery({ core, onContinue, beforeReload }: {
+  core?: boolean
+  onContinue: () => void
+  beforeReload?: () => void
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const node = ref.current
+    node?.showModal()
+    return () => node?.close()
+  }, [])
+  // A browser can remember a failed module URL for the life of the document.
+  // Only an explicit reload gets a fresh module map and the current asset names.
+  return createElement('dialog', {
+    ref, className: 'lab-reader-load-error', 'data-testid': 'nr-load-recovery',
+    'aria-labelledby': 'nr-load-reason', style: { position: 'fixed', margin: 0 },
+    onCancel: (event: React.SyntheticEvent) => { event.preventDefault(); if (!core) onContinue() },
+  },
+  createElement('p', { id: 'nr-load-reason' }, core ? 'The new reader couldn’t load.' : 'The reader’s menus couldn’t load.'),
+  createElement('button', { type: 'button', className: 'lab-reader-load-action', onClick: () => {
+    beforeReload?.()
+    window.location.reload()
+  } }, 'Reload and try again'),
+  createElement('button', { type: 'button', className: 'lab-reader-load-action', onClick: onContinue },
+    core ? 'Use the standard reader this time' : 'Keep reading'))
+}
 const panelsListeners = new Set<() => void>()
 let loading: Promise<NrCoreModule | null> | null = null
 let loadedOpening: NrOpeningModule | null = null
@@ -50,7 +83,7 @@ function firstOpeningWaiting(): boolean {
 
 /**
  * Loads the new reader's core (its components, styles and data) once. `main.tsx` awaits it before the first render
- * when the switch is on, so the reader never paints today's face first. A failed load leaves today's face.
+ * when the switch is on, so the reader never paints today's face first. A failed load asks before falling back.
  */
 export function loadNewReaderCore(): Promise<NrCoreModule | null> {
   if (!loading) {
@@ -74,7 +107,7 @@ export function loadNewReaderCore(): Promise<NrCoreModule | null> {
     }
     loading = import('./newReader/core')
       .then(async module => { await initials; if (waitOpening) await opening; await module.prepareNewReaderCore(); loadedCore = module; return module })
-      .catch(() => null)
+      .catch(() => { handledFailures++; return null })
   }
   return loading
 }
@@ -86,7 +119,8 @@ export function requestNewReaderPanels(): void {
   if (panelsRequested) return
   panelsRequested = true
   void import('./newReader/panels').catch(() => null).then(module => {
-    loadedPanels = module
+    if (!module) handledFailures++
+    loadedPanels = module ?? null
     panelsSettled = true
     for (const listener of [...panelsListeners]) listener()
   })

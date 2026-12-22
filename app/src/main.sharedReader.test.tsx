@@ -125,3 +125,27 @@ it('starts the startup waits together: the added books and the migrations are as
   decide(null)
   await vi.waitFor(() => expect(mocks.render).toHaveBeenCalledTimes(1))
 })
+
+it('a failed reader download keeps the handoff until an explicit, one-visit choice', async () => {
+  const key = 'tinct:lab-reader-handoff'
+  const handoff = JSON.stringify({ kind: 'open-reader', bookId: 'frankenstein', firstOpening: true })
+  sessionStorage.setItem(key, handoff)
+  vi.doMock('./lab/newReader/core', () => { throw new Error('module unavailable') })
+  vi.doMock('./lab/newReader/opening', () => ({}))
+  try {
+    const recovery = await enter('?sharedReader=1&newReader=1')
+    expect(recovery.props.core).toBe(true)
+    expect(sessionStorage.getItem(key)).toBe(handoff)
+    expect(mocks.preview).not.toHaveBeenCalled()
+    recovery.props.onContinue()
+    const reader = mocks.render.mock.lastCall?.[0].props.children
+    expect(reader.props.sharedReader).toBe(true)
+    expect(reader.props.newReader).toBe(false)
+    expect(localStorage.getItem('tinct:new-reader')).toBe('1')
+    expect(sessionStorage.getItem(key)).toBe(handoff)
+  } finally {
+    vi.doUnmock('./lab/newReader/core')
+    vi.doUnmock('./lab/newReader/opening')
+    delete (window as Window & { __tinctOpeningAbortWanted?: boolean }).__tinctOpeningAbortWanted
+  }
+})

@@ -19,12 +19,17 @@ export function staleReloadAllowed(storage: Pick<Storage, 'getItem' | 'setItem'>
   return true
 }
 
-export function installStaleChunkRecovery(win: Window = window): void {
+export function installStaleChunkRecovery(win: Window = window, recoveryCount?: () => number): void {
   win.addEventListener('vite:preloadError', event => {
     let storage: Storage | null = null
     try { storage = win.sessionStorage } catch { storage = null }
     if (!staleReloadAllowed(storage, Date.now())) return
     event.preventDefault()
-    win.setTimeout(() => win.location.reload(), STALE_RELOAD_DELAY_MS)
+    // A reader that supplied an explicit retry for this failure owns it.
+    // Later unrelated errors still start a fresh recovery attempt.
+    const before = recoveryCount?.()
+    win.setTimeout(() => {
+      if (before === recoveryCount?.()) win.location.reload()
+    }, STALE_RELOAD_DELAY_MS)
   })
 }

@@ -323,7 +323,7 @@ import { liveCardFollowupTurns, PHONE_CARD_NAMES, phoneCardName, PhoneCharacterB
 import { contextualLookupPreview } from '../components/reader/contextualLookup'
 import { DefinitionWithHeadword, SavedDefineAnswer, headwordRepeatsSelection } from '../components/reader/DefinitionFallback'
 import './lab.css'
-import { NewReaderSeamContext, loadNewReaderLater, newReaderAiFailed, newReaderCore, newReaderOpening, newReaderPanels, newReaderPanelsSettled, requestNewReaderPanels, onNewReaderOpening, onNewReaderPanels, useNewReaderAi, useNewReaderLater } from './newReaderSeam'
+import { NewReaderSeamContext, ReaderLoadRecovery, loadNewReaderLater, newReaderAiFailed, newReaderCore, newReaderOpening, newReaderPanels, newReaderPanelsSettled, requestNewReaderPanels, onNewReaderOpening, onNewReaderPanels, useNewReaderAi, useNewReaderLater } from './newReaderSeam'
 import { loadNewReaderMarking, newReaderMarking, newReaderMarkingSettled, onNewReaderMarking } from './newReaderMarkingSeam'
 import type { NrLayout, NrSeam } from './newReader/core/seam'
 import type { NrPassageKind } from './newReader/ai/cards/NrPassageCard'
@@ -11006,6 +11006,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           )}
         </p>
       </header>}
+      {nr && !nrp && !nrPanelsPending && !frontispieceVisible &&
+        (tocOpen || bookSwitcherOpen || superMenuOpen || superSheet || nrEditionOpen || nrAiSettings) &&
+        <ReaderLoadRecovery beforeReload={() => notePlace('hide')} onContinue={() => {
+          setTocOpen(false); setBookSwitcherOpen(false); setSuperMenuOpen(false)
+          setSuperSheet(null); setNrEditionOpen(false); setNrAiSettings(null); setCompareFromLayout(false)
+        }} />}
       {bookSwitcherOpen && !frontispieceVisible && nrp && <nrp.NrReadingNow
         phone={showPhoneChrome}
         current={{ bookId: book.bookId || 'bible', title: book.bookTitle, chapterLabel: paintedChapterLabel, ...currentSwitcherCover(book.bookId || 'bible', userBook) }}
@@ -11017,7 +11023,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onSelect={switchQuickBook}
         onLibrary={() => { setBookSwitcherOpen(false); handleSuperMenuSelect('library', 'elsewhere') }}
       />}
-      {bookSwitcherOpen && !frontispieceVisible && !nrp && !nrPanelsPending && <LabBookSwitcher
+      {bookSwitcherOpen && !frontispieceVisible && !nr && <LabBookSwitcher
         current={{ bookId: book.bookId || 'bible', title: book.bookTitle, chapterLabel: paintedChapterLabel, ...currentSwitcherCover(book.bookId || 'bible', userBook), coverTone: userBook ? null : getBook(book.bookId || 'bible')?.coverColor ?? null }}
         rows={bookSwitcherRows}
         loading={bookSwitcherLoading}
@@ -11048,7 +11054,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         <nrAi.NrAiSettings book={privateBook ? null : { id: book.bookId || 'bible', title: nrBookTitle }} tab={nrAiSettings.tab} focusAngle={nrAiSettings.focusAngle}
           dictation={{ signedIn, getAuthToken: async () => authToken ?? await readSupabaseAccessToken() }} phone={showPhoneChrome} />
       </nrp.NrPanelFrame>}
-      {!frontispieceVisible && !nrp && !nrPanelsPending && (
+      {!frontispieceVisible && !nr && (
         <LabSuperMenu
           open={superMenuOpen}
           rows={FREE_MODE ? freeModeMenuRows(undefined, languageMenu?.detail, uiLang) : undefined}
@@ -11105,7 +11111,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onClose={() => setSuperSheet(null)}
         />
       })()}
-      {!frontispieceVisible && !nrPanelsPending && !(nr && superSheet === 'audio') && (
+      {!frontispieceVisible && (!nr || nrp) && !(nr && superSheet === 'audio') && (
         // The new reader draws the same sheet, with the same props, as its settings panels (newReader/panels, S2).
         <V2Sheet
           {...nrSheetExtras}
@@ -12169,7 +12175,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         editionName={nrMarking && nr ? key => nr.nrEditionName(allBookEditions.find(edition => edition.key === key) ?? null, ui) || null : undefined}
         onRemoveHighlight={nrMarking ? mark => { const removed = highlightsApi.allHighlights.filter(item => item.id === mark.id || (mark.groupId && item.groupId === mark.groupId)); highlightsApi.remove(mark.id); return () => { highlightsApi.restore(removed) } } : undefined}
       />}
-      {!nrp && !nrPanelsPending && <LabContentsV2
+      {!nr && <LabContentsV2
         onSwitchBook={openBookSwitcher}
         open={tocOpen}
         bookId={book.bookId || 'bible'}
