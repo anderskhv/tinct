@@ -483,3 +483,11 @@
 [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:is([data-nr-layout="phone"], [data-nr-layout="sideways"]) {
   --nr-hl-first-pass: .82;
 }
+
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number:has(.nr-longhand) {
+  color: var(--nr-ink);
+  overflow: visible;
+  & .nr-longhand { position: absolute; width: 21px; height: 21px; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+  &.is-open .nr-longhand { opacity: .45; }
+  &:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+}

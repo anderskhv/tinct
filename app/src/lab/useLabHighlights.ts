@@ -239,7 +239,7 @@ export function useLabHighlights(chapterNumber: number, scope?: {
     // Several blank-paper notes can share a source word. Reuse only the same spot.
     const point = range.spreadPoint
     const existing = list.find(h => sameHighlightRange(h, range, targetChapter) && (!point ||
-      (h.spreadPoint && Math.abs(h.spreadPoint.x - point.x) < .005 && Math.abs(h.spreadPoint.dy - point.dy) < .005)))
+      (h.spreadPoint && point.facing === h.spreadPoint.facing && Math.abs(h.spreadPoint.x - point.x) < .005 && Math.abs(h.spreadPoint.dy - point.dy) < .005)))
     if (existing) return existing
     if (
       range.paragraphIndex === range.endParagraphIndex

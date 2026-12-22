@@ -8164,7 +8164,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // `clickY`: where the click landed (the window's y): the note box opens there, not on the line the click snapped to
   // (owner, 16 Dec 2026: "it comes lower than where I clicked it, the box should be exactly where I clicked").
   const nrMarginLineNote = (line: { paragraphIndex: number; fromWord: number; endParagraphIndex: number; endWord: number; spreadPoint?: LabHighlightRange['spreadPoint']; clickY?: number }) => {
-    const range: LabHighlightRange = { paragraphIndex: line.paragraphIndex, fromWord: line.fromWord, endParagraphIndex: line.paragraphIndex, toWord: line.fromWord, text: '', spreadPoint: userBook ? undefined : line.spreadPoint }
+    const range: LabHighlightRange = { paragraphIndex: line.paragraphIndex, fromWord: line.fromWord, endParagraphIndex: line.paragraphIndex, toWord: line.fromWord, text: '', spreadPoint: line.spreadPoint }
     const before = new Set(highlightsApi.allHighlights.map(mark => mark.id))
     const mark = highlightsApi.addOrReuse(range, lastHighlightColor(), readerEditionKey, book.chapterNumber)
     setSelectionPopup(null)

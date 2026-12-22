@@ -65,11 +65,12 @@ export function placeNumbers(host: ParentNode, items: Array<NrNumbered & { numbe
       const rect = first.getClientRects()[0]
       if (!rect || rect.bottom < box.top || rect.top > box.bottom) continue
       const point = item.spreadPoint
-      const leaf = point && host.querySelector(`[data-testid="nr-page-${side}"]`)?.getBoundingClientRect()
+      const pointSide = point?.facing ? (side === 'left' ? 'right' : 'left') : side
+      const leaf = point && host.querySelector(`[data-testid="nr-page-${pointSide}"]`)?.getBoundingClientRect()
       if (point && leaf?.width && Number.isFinite(point.x) && Number.isFinite(point.dy)) {
         const x = leaf.left + point.x * leaf.width
         const y = Math.max(leaf.top + 7, Math.min(leaf.bottom - 7, (rect.top + rect.bottom) / 2 + point.dy * leaf.height))
-        placed.push({ id: item.id, kind: item.kind, number: item.number, side, part: 0, left: x, top: y, point: true })
+        placed.push({ id: item.id, kind: item.kind, number: item.number, side: pointSide, part: 0, left: x, top: y, point: true })
         continue
       }
       placed.push({ id: item.id, kind: item.kind, number: item.number, side, part: placed.filter(p => p.id === item.id).length,
@@ -136,7 +137,7 @@ export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, onCho
       {[...groups.values()].flatMap(group => group.map((item, index) => (
         <button key={`${item.id}:${item.part}`} type="button"
           className={`nr-margin-number is-${item.kind === 'note' ? 'mine' : 'ai'} is-${item.side}${group.length > 1 ? ' is-stacked' : ''}${openId === item.id ? ' is-open' : ''}`}
-          data-testid="nr-margin-number" data-kind={item.kind} data-number={item.number}
+          data-testid="nr-margin-number" data-paper-point={item.point || undefined} data-kind={item.kind} data-number={item.number}
           data-compare="anchored" data-anchor={item.id}
           // A stack lies on its first number by design (F082): only the first is the text box (COMPARE.md § 9, data-audit).
           data-audit={index > 0 ? 'over-ok' : undefined}
@@ -146,7 +147,10 @@ export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, onCho
           // An AI passage is underlined only while its number is pointed at or has the focus, or its card is open (owner, 18 Dec 2026).
           {...(item.kind === 'ai' ? (() => { const of = items.find(entry => entry.id === item.id); const lit = (on: boolean) => () => nrLightPassage(of ? { ...of, chapterNumber: of.chapterNumber ?? chapterNumber } : undefined, on); return { onPointerEnter: lit(true), onPointerLeave: lit(false), onFocus: lit(true), onBlur: lit(false) } })() : null)}
           onClick={() => { if (group.length > 1 && onChoose) onChoose([...group].sort((x, y) => x.number - y.number).map(entry => entry.id)); else onOpen(item.id, item.part) }}>
-          {item.number}
+          {item.kind === 'note' && group.length === 1 ? <svg className="nr-longhand" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M1 22Q14 19 22 8C27 1 16 5 11 16C6 27 17 21 20 17C17 22 21 22 30 18" strokeWidth="1.45" />
+            <path d="M17 9Q8 17 12 22M20 17Q18 21 22 21" strokeWidth="2.55" />
+          </svg> : item.number}
         </button>
       )))}
     </div>
