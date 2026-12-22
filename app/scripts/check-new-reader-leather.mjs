@@ -330,13 +330,13 @@ function changedInk(name, old, now) {
 
 // All three touch controls move by whole pixels. Compare every pixel of
 // each at its new position as well as the surrounding unshifted screenshot.
-async function movedControls(name, files, details, keys = ['edition', 'play', 'aa']) {
+async function movedControls(name, files, details) {
   const crop = (file, [x, y, w, h], overhang) => {
     const left = Math.floor(x) - overhang, top = Math.floor(y)
     return sharp(file).extract({ left, top, width: Math.ceil(x + w) + overhang - left, height: Math.ceil(y + h) - top })
       .ensureAlpha().raw().toBuffer()
   }
-  for (const key of keys) {
+  for (const key of ['edition', 'play', 'aa']) {
     const overhang = key === 'aa' ? 1 : 0
     const a = await crop(files.before, details.before[key], overhang)
     const b = await crop(files.after, details.after[key], overhang)
@@ -747,11 +747,23 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
           await page.addStyleTag({ content: STRIP })
           await atRest(page)
           files[`${side}Strip`] = await shoot(page, path.join(shots, `${name}-${side}-stripped.png`))
+          // Dark has a dithered background. The same letter moved 23px lands
+          // on opposite stripes. Compare its ink separately on identical paper
+          // after capturing both unchanged full-frame screenshots above.
+          if (layout.layout === 'spread' && !details.before.full) {
+            const [x, y, w, h] = details[side].aa
+            const left = Math.floor(x) - 1, top = Math.floor(y)
+            details[side].aaInk = await page.screenshot({
+              clip: { x: left, y: top, width: Math.ceil(x + w) + 1 - left, height: Math.ceil(y + h) - top },
+              style: '.nr-header.is-desktop { background: #808080 !important; }',
+              animations: 'disabled', caret: 'hide',
+            })
+          }
           await context.close()
         }
         const ink = changedInk(name, details.before, details.after)
         if (name.startsWith('spread-') && !details.before.full && details.after.full) {
-          await movedControls(name, { before: files.beforeStrip, after: files.afterStrip }, details, ['aa'])
+          check(name + ': Aa including both serifs is pixel-identical on the same background', details.before.aaInk.equals(details.after.aaInk))
         }
         const outside = await diff(files.before, files.after, masks)
         const stripped = await diff(files.beforeStrip, files.afterStrip, ink)
