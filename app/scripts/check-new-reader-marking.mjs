@@ -80,6 +80,11 @@ async function phonePalette(page, phase) {
   await bar.locator('[data-testid="nr-selection-actions"]').tap()
   ok(`phone: ${phase} actions replace colours`, await bar.locator('[data-testid="nr-selection-explain"]').isVisible()
     && await bar.locator('.nr-sel-swatch').count() === 0)
+  for (const [action, label] of Object.entries({ ask: 'Ask', explain: 'Explain', simplify: 'Simplify', more: '···' })) {
+    const button = bar.locator(`[data-testid="nr-selection-${action}"]`)
+    ok(`phone: ${phase} actions include ${action}`, await button.isVisible() && await button.innerText() === label
+      && (action !== 'more' || await button.getAttribute('aria-label') === 'More'))
+  }
   await bar.locator('[data-testid="nr-selection-palette"]').tap()
 }
 

@@ -18593,6 +18593,10 @@
       },
       {
        "do": "click",
+       "target": "[data-testid=\"nr-selection-actions\"]"
+      },
+      {
+       "do": "click",
        "target": "[data-testid=\"nr-selection-more\"]"
       },
       {
