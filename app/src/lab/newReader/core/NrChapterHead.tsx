@@ -77,7 +77,10 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     const head = ref.current
     const scope = head?.parentElement
     if (!head || !scope) return
-    const addressLines = () => count > 0 ? Array.from(scope.querySelectorAll<HTMLElement>('.lab-hearing-line')).slice(0, count) : []
+    // The hyphen planner can yield with a full trial paragraph in the stage.
+    // Counting it as an address line moves the initial into the body and
+    // changes the first page break depending on when the observer runs.
+    const addressLines = () => count > 0 ? Array.from(scope.querySelectorAll<HTMLElement>('.lab-hearing-line:not(.is-hyphen-planning)')).slice(0, count) : []
     const measure = () => {
       let room = 0
       // The lines' laid-out heights, fractions kept (a line is 28.9px, not 29: the initial's place is to the pixel), and

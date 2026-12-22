@@ -29,6 +29,8 @@ function topLevelParts(value: string): number {
 /** A sliding copy's paper: its background and, with the paper stock, how its layers blend. */
 interface Paper { background: string; blend?: string }
 
+interface SlideProps { turn: NrSlideTurn | null; holdChapter?: boolean }
+interface HeldPage { hold: true; old: HTMLElement | null }
 interface Snapshot { nonce: number; direction: NrSlideTurn['direction']; old: HTMLElement | null; fade: boolean }
 
 function motionMode(): 'slide' | 'fade' | 'none' {
@@ -78,7 +80,7 @@ function copyPage(wrap: HTMLElement, paper: Paper): HTMLElement | null {
   return page
 }
 
-export class NrPageSlide extends Component<{ turn: NrSlideTurn | null }> {
+export class NrPageSlide extends Component<SlideProps> {
   private layer: HTMLDivElement | null = null
   private running: Animation[] = []
   /** The turn whose new page is still to be copied (componentDidUpdate's microtask). */
@@ -111,7 +113,15 @@ export class NrPageSlide extends Component<{ turn: NrSlideTurn | null }> {
     return { background: folds ? `${folds}, ${paper}` : paper }
   }
 
-  getSnapshotBeforeUpdate(previous: { turn: NrSlideTurn | null }): Snapshot | null {
+  getSnapshotBeforeUpdate(previous: SlideProps): Snapshot | HeldPage | null {
+    if (this.props.holdChapter) {
+      // Snapshot only the painted passage before React hides the incoming
+      // unmeasured one. No chapter data or page map is copied into state.
+      const wrap = this.layer?.parentElement
+      if (previous.holdChapter || !wrap) return null
+      this.clear()
+      return { hold: true, old: copyPage(wrap, this.paper()) }
+    }
     const turn = this.props.turn
     if (!turn || turn.nonce === previous.turn?.nonce) return null
     const wrap = this.layer?.parentElement
@@ -123,13 +133,18 @@ export class NrPageSlide extends Component<{ turn: NrSlideTurn | null }> {
     return { nonce: turn.nonce, direction: turn.direction, old: copyPage(wrap, this.paper()), fade: mode === 'fade' }
   }
 
-  componentDidUpdate(_previous: unknown, _state: unknown, snapshot: Snapshot | null) {
+  componentDidUpdate(previous: SlideProps, _state: unknown, snapshot: Snapshot | HeldPage | null) {
+    if (previous.holdChapter && !this.props.holdChapter) this.clear()
     const layer = this.layer
     const wrap = layer?.parentElement
     if (!snapshot || !snapshot.old || !layer || !wrap) return
     // The layer spans the screen's width over the page area: fixed, so the page wrap's own clip does not cut it.
     const box = wrap.getBoundingClientRect()
     Object.assign(layer.style, { top: `${box.top}px`, height: `${box.height}px` })
+    if ('hold' in snapshot) {
+      layer.append(snapshot.old)
+      return
+    }
     if (snapshot.fade) {
       layer.append(snapshot.old)
       this.run([snapshot.old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: 'linear', fill: 'both' })])

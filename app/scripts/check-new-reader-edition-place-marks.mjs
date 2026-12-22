@@ -9,13 +9,14 @@
  *   E2  An invalid place already synced (psalms 23:9:3 with the King James chosen) opens at verse 4, not at verse 1.
  *   E3  Moby-Dick chapter 1, a note made in the original on a few words of a paragraph, then Modern English: in the
  *       spread, the margin reader and the phone the mark is drawn, inside one paragraph, on whole words, on no more
- *       words than its clause (bug 9: the margin reader underlined the whole paragraph), its card says "made in the
- *       original · 1851", and in the margin reader it stands in the new notes column, not production's rail card.
+ *       words than its clause (bug 9: the margin reader underlined the whole paragraph). The desktop card and the
+ *       phone notebook say "made in the original · 1851". The margin reader uses its own notes column.
  *   E4  Moby-Dick chapter 30, a note on "Khan of the plank, and a king of the" in the original; the text size changes,
  *       then Modern English: the mark is painted over exactly those words each time (bug 2: after the relayout it lay
  *       over other words, ending inside one; then it was widened to its whole clause).
- *   E5  An Explain made in the original, read in Modern English: drawn on its clause, numbered, and its card says
- *       "made in the original · 1851" (bug 9: on the spread it was not drawn at all).
+ *   E5  An Explain made in the original, read in Modern English: drawn on its clause. Desktop keeps the number and
+ *       "made in the original · 1851" label. Phone taps on notes and AI turn a page. The notebook keeps the original
+ *       quote and opens the stored answer.
  *   E6  Jane Eyre, phone: switching editions in both themes shows no provisional page count or stale loading bars.
  * SHOTS=<dir> saves a picture of each layout; ONLY=E1,E4 runs some.
  * Exit 1 on any failure.
@@ -165,6 +166,43 @@ if (wanted('E2')) for (const layout of LAYOUTS) {
   await context.close()
 }
 
+// Anders, 22 Dec: a phone tap on a note or an AI passage still turns the page.
+// The saved entry is reached explicitly through Notes & highlights.
+async function phoneMark(page, label, selector, kind, quote, content) {
+  const pageNumber = () => page.evaluate(() => Number(/page (\d+)/i.exec(document.querySelector('[data-testid="nr-progress"]')?.textContent ?? '')?.[1]))
+  const before = await pageNumber()
+  const point = await page.locator(`[data-testid="nr-text"] [data-testid="lab-word"]${selector}`).evaluateAll(words => {
+    for (const word of words) {
+      const r = word.getBoundingClientRect()
+      const x = r.x + r.width / 2, y = r.y + r.height / 2
+      if (x > innerWidth * .72 && word.contains(document.elementFromPoint(x, y))) return { x, y }
+    }
+  })
+  if (!point) throw new Error(`${label}: no marked word in the next-page zone`)
+  await page.touchscreen.tap(point.x, point.y)
+  await page.waitForTimeout(1000)
+  const after = await pageNumber()
+  const cards = await page.locator('[data-testid="nr-card"]:visible, [data-testid="nr-selection-bar"]:visible').count()
+  ok(`${label}: tapping the marked words turns exactly one page without opening a card or selection`,
+    after === before + 1 && cards === 0, { before, after, cards })
+  // Turning a page quiets the phone header. Its first tap only reveals the controls.
+  const header = page.getByTestId('nr-header')
+  if (await header.getAttribute('data-quiet') === 'true') await header.tap()
+  await page.locator('[data-testid="nr-header"][data-quiet="false"]').waitFor()
+  await page.getByTestId('nr-header-chapter').tap()
+  await page.locator('[data-testid="nr-contents-tab"][data-tab="notes"]').tap()
+  if (kind === 'note') {
+    const source = await page.getByTestId('nr-notes-other-edition').innerText({ timeout: 5000 })
+    ok(`${label}: the notebook names the original edition of the note`, source.includes('made in the original · 1851'), source)
+    await page.getByTestId('nr-notes-show-other').tap()
+  }
+  const entry = page.locator(`[data-testid="nr-entry"][data-kind="${kind}"]`)
+  await entry.waitFor({ timeout: 10000 })
+  const text = await entry.innerText()
+  ok(`${label}: Notes & highlights keeps the original passage and saved content`, text.includes(quote) && text.includes(content), text)
+  return entry
+}
+
 // ---- E3: a note made in the original, read in Modern English ------------------------------------------------------
 const MOBY_NOTE = 'qa-cross-note'
 if (wanted('E3')) for (const layout of LAYOUTS) {
@@ -219,15 +257,19 @@ if (wanted('E3')) for (const layout of LAYOUTS) {
     const rail = await page.locator('.source-margin-item.is-folded').evaluateAll(items => items.filter(item => getComputedStyle(item).display !== 'none').length)
     ok('margin E3: the note is in the notes column, and no production rail card stands for it', column === 1 && rail === 0, { column, rail })
   }
-  // The card names where the note was made.
-  const shown = await page.evaluate(() => document.body.innerText.includes('made in the original · 1851'))
-  let provenance = shown
-  if (!provenance) {
-    const number = page.locator('[data-testid="nr-margin-number"], [data-testid="nr-mark"]').first()
-    if (await number.count()) { await number.click().catch(() => {}); await page.waitForTimeout(800) }
-    provenance = await page.evaluate(() => document.body.innerText.includes('made in the original · 1851'))
+  if (layout.phone) {
+    await phoneMark(page, 'phone E3', `[data-highlight-id="${MOBY_NOTE}"]`, 'note', mark.text, mark.note)
+  } else {
+    // The card names where the note was made.
+    const shown = await page.evaluate(() => document.body.innerText.includes('made in the original · 1851'))
+    let provenance = shown
+    if (!provenance) {
+      const number = page.locator('[data-testid="nr-margin-number"], [data-testid="nr-mark"]').first()
+      if (await number.count()) { await number.click().catch(() => {}); await page.waitForTimeout(800) }
+      provenance = await page.evaluate(() => document.body.innerText.includes('made in the original · 1851'))
+    }
+    ok(`${layout.name} E3: the note's card says "made in the original · 1851"`, provenance)
   }
-  ok(`${layout.name} E3: the note's card says "made in the original · 1851"`, provenance)
   if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `e3-${layout.name}.png`) })
   ok(`${layout.name} E3: no page error`, errors.length === 0, errors)
   await context.close()
@@ -328,12 +370,23 @@ if (wanted('E5')) for (const layout of LAYOUTS) {
   ok(`${layout.name} E5: on its clause in its paragraph, not the whole paragraph`, paragraphs.length === 1 && paragraphs[0] === 1 && drawn.length < modernWords, { paragraphs, drawn: drawn.length, paragraph: modernWords })
   const number = await page.locator('[data-testid="nr-margin-number"][data-kind="ai"]').count()
   if (!layout.phone) ok(`${layout.name} E5: it has its number in the margin`, number > 0, number)
-  // Opened from its passage, the card says where it was made.
-  const word = page.locator('[data-testid="nr-text"] [data-testid="lab-word"][data-nr-ai]').first()
-  await word.click().catch(() => {})
-  await page.waitForTimeout(1500)
-  const madeIn = await page.locator('[data-testid="nr-card-made-in"]').allTextContents()
-  ok(`${layout.name} E5: its card says "made in the original · 1851"`, madeIn.some(text => text.includes('made in the original · 1851')), madeIn)
+  if (layout.phone) {
+    const answer = conversation.messages[1].content
+    const entry = await phoneMark(page, 'phone E5', '[data-nr-ai]', 'ai', conversation.card.text, answer)
+    await entry.tap()
+    const source = await page.locator('.lab-pcard-source').innerText({ timeout: 5000 })
+    const saved = await page.locator('.lab-pcard-answer').innerText()
+    const edition = await page.evaluate(() => JSON.parse(localStorage.getItem('tinct:chat-history:moby-dick'))[0]?.card?.anchor?.editionKey)
+    ok('phone E5: the notebook opens the saved original passage and answer with its source edition intact',
+      edition === 'original-en' && source === conversation.card.text && saved === answer, { edition, source, saved })
+  } else {
+    // Opened from its passage, the card says where it was made.
+    const word = page.locator('[data-testid="nr-text"] [data-testid="lab-word"][data-nr-ai]').first()
+    await word.click().catch(() => {})
+    await page.waitForTimeout(1500)
+    const madeIn = await page.locator('[data-testid="nr-card-made-in"]').allTextContents()
+    ok(`${layout.name} E5: its card says "made in the original · 1851"`, madeIn.some(text => text.includes('made in the original · 1851')), madeIn)
+  }
   if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `e5-${layout.name}.png`) })
   ok(`${layout.name} E5: no page error`, errors.length === 0, errors)
   await context.close()

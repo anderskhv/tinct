@@ -103,13 +103,14 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
         if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send() }
       }}
     />
+    {/* WebKit synthesizes mousedown after touchend. Keep focus until Send receives its click. */}
     {recording ? <span className="nr-ask-buttons">
       <button type="button" className="nr-ask-button is-stop" data-testid="nr-card-input-button" data-button="stop"
         aria-label={t('nr.ai.stopDictation' as ReaderCopyKey)} aria-pressed="true"
         onPointerDown={event => event.preventDefault()} onClick={mic}><NrStopIcon /></button>
       <button type="button" className="nr-ask-button" data-testid="nr-card-input-button" data-button="send"
         aria-label={t('card.send')}
-        onPointerDown={event => event.preventDefault()} onClick={() => { sendAfterMic.current = true; mic?.() }}><NrSendIcon /></button>
+        onPointerDown={event => event.preventDefault()} onMouseDown={event => event.preventDefault()} onClick={() => { sendAfterMic.current = true; mic?.() }}><NrSendIcon /></button>
     </span> : <span className="nr-ask-buttons">
       {(mic || !FREE_MODE) && <button type="button" className="nr-ask-button" data-testid="nr-card-input-button" data-button="mic"
         aria-label={t('bar.dictate')} aria-pressed={micOn} disabled={!mic}
@@ -119,7 +120,7 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
         onPointerDown={event => event.preventDefault()} onClick={talk}><NrTalkIcon /></button>}
       <button type="button" className="nr-ask-button" data-testid="nr-card-input-button" data-button="send"
         aria-label={t('card.send')} aria-disabled={!value.trim() || disabled} aria-busy={onWay || undefined}
-        onPointerDown={event => event.preventDefault()} onClick={send}><NrSendIcon />{onWay && <i className="nr-wait-u is-own is-ring" data-testid="nr-wait-u" aria-hidden="true" />}</button>
+        onPointerDown={event => event.preventDefault()} onMouseDown={event => event.preventDefault()} onClick={send}><NrSendIcon />{onWay && <i className="nr-wait-u is-own is-ring" data-testid="nr-wait-u" aria-hidden="true" />}</button>
     </span>}
   </div>
 }

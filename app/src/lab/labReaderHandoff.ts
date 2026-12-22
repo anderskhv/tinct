@@ -1,3 +1,5 @@
+import { forgetOpeningEntry, hasOpeningEntry } from './firstVisitHistory'
+import { sharedReaderEnabled } from './sharedReader/sharedReaderFlag'
 import { editionHold, isBookTemporarilyHeld } from '../data/editionAvailability'
 import { getBook } from '../data/bookRegistry'
 import { defaultCompareEditionKey, defaultPrimaryEditionKey, modernPrimaryEditionKey } from '../data/editionDefaults'
@@ -308,10 +310,39 @@ export function savedPlaceForMissingChapter(handoff: ReaderHandoffIntent | null,
   return saved ? { chapterNumber: saved.sequentialChapter, paragraphIndex: saved.paragraphIndex, wordIndex: saved.wordIndex } : null
 }
 
+// A fresh title has no position by design. Keep only the catalogue identity on
+// this history entry so Refresh and Back can reopen it. Never replay a page,
+// chapter, account or the one-shot handoff. A real place always wins.
+function openingEntry(intent: ReaderHandoffIntent | null, params: URLSearchParams | null): ReaderHandoffIntent | null {
+  try {
+    if (!params || !sharedReaderEnabled(window.location.search) || !newReaderEnabled(window.localStorage)) return intent
+    if (['book', 'chapter', 'heldBook', 'modern', 'userBook', 'share', FREE_MODE_PARAM].some(key => params.has(key))) {
+      forgetOpeningEntry()
+      return intent
+    }
+    const history = window.history
+    if (intent) {
+      if (pageFirstOpening) {
+        const { bookId, primaryEditionKey } = intent
+        history.replaceState({ ...history.state, tinctOpening: { bookId, primaryEditionKey } }, '')
+      } else forgetOpeningEntry()
+      return intent
+    }
+    const opening = history.state?.tinctOpening
+    if (!hasOpeningEntry()) return null
+    const resume = modernReturnHandoff(opening.bookId, opening.primaryEditionKey)
+    pageFirstOpening = Boolean(resume && opening.entered !== true && !localPlace(opening.bookId))
+    return resume
+  } catch {
+    return intent
+  }
+}
+
 /** React StrictMode may evaluate component initializers twice; consume storage once per document. */
 export function consumeLabReaderHandoffForPage(): ReaderHandoffIntent | null {
   if (!pageHandoffRead) {
     pageHandoffRead = true
+    pageFirstOpening = false
     const params = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search)
     const heldBook = params?.get('heldBook')
     const heldEdition = params?.get('heldEdition') || 'original-en'
@@ -325,7 +356,10 @@ export function consumeLabReaderHandoffForPage(): ReaderHandoffIntent | null {
           savedPlace: { bookId: heldBook, chapterNumber: positive('chapter', 1), paragraphIndex: positive('paragraph', 0), wordIndex: positive('word', 0), page: 0 } })
       : pageModernReturn
         ? handoffForModernReturn(pageModernReturn, consumeLabReaderHandoff())
-        : consumeLabReaderHandoff() ?? readerHandoffFromUrlParams(params)
+        : openingEntry(consumeLabReaderHandoff() ?? readerHandoffFromUrlParams(params), params)
+    if ((pageModernReturn || heldBook) && hasOpeningEntry()) {
+      try { forgetOpeningEntry() } catch { /* Best effort only. */ }
+    }
     if (pageModernReturn && params) forgetParams(params, ['book', 'modern', 'session_id'])
     const shareId = params?.get('share')
     if (pageHandoff && shareId && /^[a-hj-km-np-z2-9]{7}$/.test(shareId)) pageSharedLink = { id: shareId, ref: (params?.get('ref') || '').slice(0, 80) }

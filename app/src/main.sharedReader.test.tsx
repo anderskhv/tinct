@@ -149,3 +149,11 @@ it('a failed reader download keeps the handoff until an explicit, one-visit choi
     delete (window as Window & { __tinctOpeningAbortWanted?: boolean }).__tinctOpeningAbortWanted
   }
 })
+
+it('does not redirect a refreshed opening to the latest private document', async () => {
+  localStorage.setItem('tinct:new-reader', '1')
+  window.history.replaceState({ tinctOpening: { bookId: 'frankenstein', primaryEditionKey: 'original-en' } }, '', '/reader?sharedReader=1')
+  await import('./main')
+  await vi.waitFor(() => expect(mocks.render).toHaveBeenCalledOnce())
+  expect(mocks.latest).not.toHaveBeenCalled()
+})

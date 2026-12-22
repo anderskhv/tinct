@@ -504,7 +504,9 @@ jobs:
   phone-webkit:
     needs: changes
     if: ${{ needs.changes.outputs.newreader == 'true' }}
-    runs-on: macos-15
+    # Keep Apple's WebKit on macOS 15. The ARM pool repeatedly cancelled
+    # this job without assigning a runner during the December capacity shortage.
+    runs-on: macos-15-intel
     timeout-minutes: 20
     defaults:
       run:
@@ -703,6 +705,7 @@ jobs:
         run: |
           node scripts/check-new-reader-chapter-turn.mjs
           node scripts/check-new-reader-chapter-typesetting.mjs
+          node scripts/check-new-reader-phone-verse.mjs --chromium-only
           node scripts/check-new-reader-fullscreen.mjs
       - name: A failed or late first chapter fetch never leaves the reader empty (D16)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
@@ -1022,6 +1025,9 @@ jobs:
       - name: A first book opening does a later one's work under the motion (phone, Book mode, Scroll mode; ?opening=2)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node scripts/check-new-reader-opening-first.mjs --out artifacts/new-reader/opening-first
+      - name: Refresh keeps the title and first two turns on phone and desktop
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
+        run: node scripts/check-new-reader-first-refresh.mjs
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') && matrix.shard == 2 }}
         working-directory: .

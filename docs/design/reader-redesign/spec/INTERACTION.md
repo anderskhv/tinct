@@ -36,7 +36,7 @@ Conventions used below:
 | Rule | Statement | Frames | Source |
 |---|---|---|---|
 | R-011 | A short tap in the left `34%` of the page width goes to the previous page; in the right `34%`, to the next page; in the middle `32%` it shows or quiets the top bar. | F024, F025 | prod `app/src/lab/labChrome.ts:1326-1338`, `app/src/lab/LabApp.tsx:8287`, `:8515` |
-| R-012 | A tap on marked text (a highlight, or a passage with a note or AI-note underline) opens that mark's card or bar. It never turns the page, whichever zone it is in. | F072, F080, F081 | DR 7.4, 7.12 |
+| R-012 | On a phone, a note or saved AI answer leaves the normal page-turn zones active. Tapping the passage does not reopen the saved card. A highlight still opens its bar, including where it overlaps a note or answer. Explicit Notebook entries still open the saved item. On desktop, clicking the marked passage still opens its card or bar. | F072, F080, F081 | Owner, 22 Dec 2026, mobile tap behavior. DR 7.4, 7.12 |
 | R-013 | A tap on a link, a footnote mark, the "⁂ primer · summary" line or a chapter-end link acts on that control and never turns the page. | F024, F061 | DR 7.12; the controls are prod |
 | R-014 | A horizontal swipe of at least `44px`, with horizontal travel more than `1.2 ×` the vertical travel, turns the page: finger moving left = next, moving right = previous. | — | prod `app/src/lab/labChrome.ts:1177-1185` |
 | R-015 | On the phone upright, a vertical swipe of more than `40px`, more than `1.5 ×` the horizontal travel, finished within `700 ms`, turns the page: finger moving up = next, moving down = previous. | — | prod `app/src/lab/labChrome.ts:1195-1209`, `app/src/lab/LabApp.tsx:8288` |

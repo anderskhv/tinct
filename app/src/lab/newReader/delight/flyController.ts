@@ -168,7 +168,12 @@ export function flyController(hooks: FlyHooks) {
     /** The page turn forward: from the title page it turns the flyleaf. */
     forward(): boolean {
       if (stage !== 'flyleaf' || busy) return false
-      void turn(1)
+      const bookId = s?.bookId
+      void turn(1).then(() => {
+        // React must leave the fresh-title hold before the next page turn.
+        // Do not release it for a cancelled turn or a different book.
+        if (stage === 'first' && s?.fresh && s.landing && s.bookId === bookId) h.land()
+      })
       return true
     },
     /** Back from chapter 1's first page: the flyleaf turns back over the endpaper (nothing before the endpaper). */
