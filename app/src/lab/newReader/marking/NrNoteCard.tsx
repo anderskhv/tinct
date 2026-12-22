@@ -227,7 +227,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
           style={{ position: 'absolute', pointerEvents: 'none', left: 0, overflow: 'visible',
             ...(place.above ? { bottom: -place.rise, transform: 'scaleY(-1)' } : { top: -place.rise }) }}>
           <path d={`M${place.arrow - 9} ${place.rise + 1} L${place.tip} 0 L${place.arrow + 9} ${place.rise + 1}`}
-            fill="var(--nr-card)" stroke="var(--nr-field-line)" strokeWidth="1" strokeLinejoin="round" />
+            fill="var(--nr-card)" stroke="none" />
         </svg>
       ) : <i className="nr-card-arrow" aria-hidden="true" />}
       {props.layout === 'phone' && <div className="nr-mark-grab" aria-hidden="true" />}

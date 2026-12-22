@@ -1,3 +1,4 @@
+import { NR_ASK_WIDTH } from './placement'
 /**
  * The cards on a passage (DESIGN-RULES.md 11.7–11.10; INTERACTION.md R-101, R-102, R-110, R-118–R-121; MOTION.md
  * M-28, M-29; NEW-BEHAVIOUR.md N-31): Explain, Simplify, Evaluate, Counterpoint, Define and Ask, drawn in the one card
@@ -163,7 +164,7 @@ export function nrPassageCardWidth(kind: NrPassageKind, answered: boolean, pane?
   if (kind === 'explain' || kind === 'simplify') return pane === 'tall' ? 430 : 400
   if (kind === 'define') return 420
   // Ask widens once its question is asked (F103 answered, F275 refused at the guest limit: both 440).
-  if (kind === 'ask') return answered ? 440 : 420
+  if (kind === 'ask') return answered ? NR_ASK_WIDTH : 420
   if (kind === 'primer') return 430
   if (kind === 'summary') return 440
   return answered ? 460 : 440
@@ -178,12 +179,12 @@ export function NrPassageCard({ kind, placement, anchor, passage, request, onRea
   // margin reader too (owner feedback 18 Dec 2026, over that ruling's exception for it).
   const allTurns = turns.filter(turn => turn.content.trim())
   const arriving = pending && allTurns[allTurns.length - 1]?.role === 'assistant'
-  const shownTurns = arriving ? allTurns.slice(0, -1) : allTurns
+  const direct = kind === 'ask' && (placement === 'page' || placement === 'column') && allTurns.filter(turn => turn.role === 'user').length === 1
+  const shownTurns = arriving && !direct ? allTurns.slice(0, -1) : allTurns
   const lastIsQuestion = shownTurns[shownTurns.length - 1]?.role === 'user'
   const asked = kind === 'ask' && shownTurns.length > 0
-  // An Ask card's first question on its way: the card stays exactly as it stood (the quoted passage and the field,
-  // which shows the question sent); the question and its answer are drawn together once the answer is whole.
-  const firstOnWay = kind === 'ask' && pending && !shownTurns.some(turn => turn.role === 'assistant')
+  // A submitted desktop question owns its final card immediately. Keep phone sheet behaviour separate.
+  const firstOnWay = !direct && kind === 'ask' && pending && !shownTurns.some(turn => turn.role === 'assistant')
   const answered = asked && !firstOnWay
   // Explain has no ⁂ (rule 11.7); Ask gains it with its question (F102 against F103); define, like Explain, has none (owner, 16 Dec 2026).
   const mark = kind !== 'explain' && kind !== 'define' && (kind !== 'ask' || answered)
@@ -200,6 +201,7 @@ export function NrPassageCard({ kind, placement, anchor, passage, request, onRea
         {shownTurns.map((turn, i) => turn.role === 'user'
           ? <p key={turn.id} className="nr-card-question" data-testid="nr-card-question">{turn.content}</p>
           : <NrAnswer key={turn.id} text={turn.content} streaming={pending && i === shownTurns.length - 1} />)}
+        {direct && pending && lastIsQuestion && <div className="nr-ask-stars" role="status" aria-label={t('nr.ai.preparing')}><span aria-hidden="true">⁂</span></div>}
         {!pending && lastIsQuestion && turnFailure}
       </>
     }

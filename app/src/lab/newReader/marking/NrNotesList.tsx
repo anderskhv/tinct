@@ -47,6 +47,7 @@ export function nrEntryPage(markId: string | null | undefined, fallback: string)
 }
 
 export interface NrNotesListProps<E extends NrNotesEntry> {
+  currentChapter?: number
   entries: readonly E[]
   /** The chapter's number and name as the contents rows show them. */
   chapterParts: (chapter: number) => { number: string; name: string }
@@ -65,7 +66,7 @@ export interface NrNotesListProps<E extends NrNotesEntry> {
  */
 export function NrNotesList<E extends NrNotesEntry>(props: NrNotesListProps<E>) {
   const t = useReaderText()
-  const [open, setOpen] = useState<ReadonlySet<number>>(new Set())
+  const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set(props.currentChapter == null ? [] : [props.currentChapter]))
   const [all, setAll] = useState<ReadonlySet<number>>(new Set())
   const [removed, setRemoved] = useState<{ id: string; chapter: number; index: number; at: number; undo: () => void } | null>(null)
   const { entries } = props

@@ -320,6 +320,20 @@ export function NrContents(props: NrContentsProps) {
   // Slice S3's parts of this tab (newReader/marking/NrNotesList.tsx): folded chapters, the bin and its undo line,
   // the marks made in other editions. Null until the marking module is in.
   const nrMarking = newReaderMarking()
+  // Position this list once per opening/filter, without changing its book order or chasing later updates.
+  const located = useRef('')
+  useLayoutEffect(() => {
+    if (!open || tab !== 'notes' || searching) { located.current = ''; return }
+    const list = listRef.current
+    const key = `${editionIdentity}:${currentChapter}:${filter}`
+    if (!list || located.current === key || !entries.length || props.historyStatus === 'loading') return
+    const headings = [...list.querySelectorAll<HTMLElement>('[data-testid="nr-notes-chapter"]')]
+    const row = headings.find(el => Number(el.dataset.chapter) === currentChapter)
+      ?? headings.find(el => Number(el.dataset.chapter) > currentChapter) ?? headings.at(-1)
+    if (!row) return
+    located.current = key
+    list.scrollTop += row.getBoundingClientRect().top - list.getBoundingClientRect().top - 48
+  }, [open, tab, searching, editionIdentity, currentChapter, filter, entries, props.historyStatus, nrMarking])
   const groupsOf = (list: typeof entries) => {
     const out: Array<{ chapter: number; items: typeof entries }> = []
     for (const entry of list) {
@@ -400,7 +414,7 @@ export function NrContents(props: NrContentsProps) {
       {nrMarking && props.editionName && !entries.length && <nrMarking.NrOtherEditionLines
         counts={nrMarking.otherEditionCounts(props.allHighlights ?? [], bookId, editionKey, props.editionName)}
         onShow={key => { setShowOther(key); props.onShowEdition?.(key) }} />}
-      {nrMarking ? <nrMarking.NrNotesList entries={entries.map(entry => ({ ...entry, markId: entry.highlight?.id ?? null,
+      {nrMarking ? <nrMarking.NrNotesList currentChapter={currentChapter} entries={entries.map(entry => ({ ...entry, markId: entry.highlight?.id ?? null,
           color: entry.highlight && entry.kind === 'highlight' && !entry.highlight.note?.trim() && !isPointNote(entry.highlight) && !isLabChapterNote(entry.highlight) ? entry.highlight.color : null }))}
         countLine={kindsLine}
         chapterParts={n => { const parts = nrRowParts(chapterTitle(n), n); return { number: String(parts.number ?? ''), name: String(parts.name ?? '') } }}

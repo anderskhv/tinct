@@ -35,14 +35,14 @@ const OPEN_CARDS = new Set<object>()
 import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { NrCardKind, NrCardPlacement } from '../seam'
-import { NR_ARROW_AHEAD, NR_CARD_GAP, nrNumberPlace, nrPagePlace, type NrRect } from './placement'
+import { NR_ANSWER_ROOM, NR_CARD_GAP, nrNumberPlace, nrPagePlace, type NrRect } from './placement'
 import { nrCaretToEnd } from './NrAskField'
 import { NrCardQuiet, nrWaitBegin, nrWaitControl } from './nrWaitMark'
 import { useSheetFocus } from '../../core/useSheetFocus'
 import { useNrKeyboardSheet } from '../../core/nrKeyboardSheet'
 
 /** The room a card on a page is given when it opens, before its answer is in: the side it opens on must hold an answer. */
-const PAGE_ROOM = 220
+const PAGE_ROOM = NR_ANSWER_ROOM
 
 /** The room a card in the notes column keeps for its answer when it opens low in the window. */
 const COLUMN_ROOM = 300
@@ -213,16 +213,30 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     const control = nrWaitControl(kind, () => anchorRef.current?.element() ?? null, standing)
     let end: ((outcome: 'ready' | 'off') => void) | null = null
     const timer = window.setTimeout(() => {
+      // A phone word's inline box includes the font's full ascent. Literata leaves
+      // about 9px above its ink at 21px. Measure once, keeping room for accents.
+      const word = placement === 'sheet' && kind === 'define' ? anchorRef.current?.element() : null
+      let trim = 0
+      if (word) {
+        const font = getComputedStyle(word)
+        const ctx = document.createElement('canvas').getContext('2d')
+        if (ctx) {
+          ctx.font = `${font.fontStyle} ${font.fontWeight} ${font.fontSize} ${font.fontFamily}`
+          const ink = ctx.measureText(word.textContent ?? '')
+          const spare = ink.fontBoundingBoxAscent - ink.actualBoundingBoxAscent
+          if (Number.isFinite(spare)) trim = Math.max(0, Math.min(spare - 3, parseFloat(font.fontSize) * .32))
+        }
+      }
       end = nrWaitBegin({
         control, ...waitText.current,
         // Pressed again before the card stands, the answer is called off; a standing card is closed as ever.
         onAgain: standing ? null : () => close.current(),
         // A word pressed in the text (Define): the stroke follows the word itself.
-        line: kind === 'define' && !standing ? () => { const lines = anchorRef.current?.lines?.(); return lines && Math.abs(lines.first.top - lines.last.top) < 4 ? { left: lines.first.left, right: lines.last.right, top: lines.first.top, bottom: lines.last.bottom } : null } : undefined,
+        line: kind === 'define' && !standing ? () => { const lines = anchorRef.current?.lines?.(); return lines && Math.abs(lines.first.top - lines.last.top) < 4 ? { left: lines.first.left, right: lines.last.right, top: lines.first.top + trim, bottom: lines.last.bottom } : null } : undefined,
       })
     }, 90)
     return () => { window.clearTimeout(timer); end?.(markingRef.current ? 'off' : 'ready') }
-  }, [marking, kind])
+  }, [marking, kind, placement])
   // A card on a page keeps the side it first opened on; a card in the notes column keeps its place in the text.
   const opened = useRef<{ side?: 'below' | 'above'; anchorTop?: number; anchorBottom?: number } | null>(null)
   const placeRef = useRef<Place | null>(null)
@@ -320,16 +334,20 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     const foot = Math.min(window.innerHeight - NR_CARD_GAP / 2, bookBox ? bookBox.bottom - NR_CARD_GAP : block.bottom)
     const head = Math.max(pageTop(), bookBox ? bookBox.top : 0)
     // Its height as it would stand: the room it is given is set below.
-    const natural = naturalHeight(card)
+    const natural = card.classList.contains('is-submitted') && card.closest('[data-nr-layout="spread"]') ? PAGE_ROOM : naturalHeight(card)
     // The side is chosen once, for an answer's room (a card still waiting is measured as tall as a short answer), and
     // kept (owner ruling 11 Dec 2026: a follow-up sent the card over the top bar).
-    const first = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot, width, height: opened.current ? natural : Math.max(natural, PAGE_ROOM), prefer: anchor?.prefer, ahead: !word && linked == null ? NR_ARROW_AHEAD : 0 })
+    const first = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot, width, height: opened.current ? natural : Math.max(natural, PAGE_ROOM), prefer: anchor?.prefer })
     const side = opened.current?.side ?? first.side
     opened.current = { side }
     const max = Math.max(80, side === 'below' ? foot - (lines.last.bottom + NR_CARD_GAP) : lines.first.top - NR_CARD_GAP - head)
     const height = Math.min(natural, max)
     const top = side === 'below' ? lines.last.bottom + NR_CARD_GAP : lines.first.top - NR_CARD_GAP - height
-    const next: Place = { left: first.left, top, side, arrow: first.arrow, max: natural > max ? max : undefined }
+    // Aim at the ink adjacent to this edge, even when the selection wraps or the card is clamped.
+    const edge = side === 'above' ? lines.first : lines.last
+    const tip = linked ?? (edge.left + edge.right) / 2
+    const arrow = Math.min(width - 18, Math.max(6, tip - first.left - 6))
+    const next: Place = { left: first.left, top, side, arrow, max: natural > max ? max : undefined }
     anchor?.onPlaced?.(side)
     setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.side === next.side && Math.abs((current.arrow ?? 0) - (next.arrow ?? 0)) < .25 && current.max === next.max ? current : next)
   }, [anchor, placement, width, columnHost, scrollHost])
@@ -592,7 +610,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   const cardBox = <div
     ref={ref}
     {...(held ? { className: 'nr-card-holder', 'data-testid': 'nr-card-holder', 'aria-hidden': true } : {
-      className: `nr-card is-${placement}${folded ? ' is-folded' : ''}`,
+      className: `nr-card is-${placement}${kind === 'ask' && asked && placement === 'page' ? ' is-submitted' : ''}${folded ? ' is-folded' : ''}`,
       'data-testid': 'nr-card', 'data-kind': kind, 'data-side': place?.side, role: 'dialog', 'aria-label': label,
       ...(anchored ? { 'data-compare': 'anchored', 'data-anchor': anchor!.id, ...(place?.side === 'below' ? { 'data-anchor-line': 'last' } : {}) } : {}),
     })}
@@ -627,9 +645,10 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       {children}
       {!askFirst && <NrAllowanceBlock allowance={allowance} getToken={account?.getToken} />}
       {/* Used up: no field; the line and the top-ups stand in its place (F285). */}
-      {allowance?.state === 'used_up' && !askFirst ? null : field}
+      {placement === 'page' || (allowance?.state === 'used_up' && !askFirst) ? null : field}
       {after}
     </div>}
+    {!folded && placement === 'page' && (allowance?.state !== 'used_up' || askFirst) && field}
     </>}
   </div>
   const card = <NrCardQuiet.Provider value={held ? null : quietCard}>{cardBox}</NrCardQuiet.Provider>

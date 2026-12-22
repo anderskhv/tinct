@@ -7784,7 +7784,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
    *  feedback 18 Dec 2026: "don't like the scroll loading horizontal bar in the margin ... the same type of loading on
    *  the explain itself as we decided for mobile"). */
   const nrCardsWaitWhole = !!nrAi
-  const openPhoneCard = (card: PhoneCard, options: { asking?: boolean } = {}) => {
+  const openPhoneCard = (card: PhoneCard) => {
     setDesktopAskOpen(false)
     setDraft('')
     setNotebookCard(null)
@@ -7802,7 +7802,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (phoneAskOpen) { dictation.stop(); closePhoneAsk() }
     if (callOpen) endCall()
     const nrWaits = nrCardsWaitWhole && !!selectionPopup && 'openedAt' in card
-      && (card.kind === 'ask' ? !!options.asking : !!nrPassageKindOf(card))
+      && card.kind !== 'ask' && !!nrPassageKindOf(card)
     nrWaitSelectionRef.current = nrWaits && 'openedAt' in card ? card.openedAt : null
     if (!nrWaits) setSelectionPopup(null)
     phoneAnswerRef.current = null
@@ -8049,7 +8049,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrAiPassages = nrAiAnchors.filter(item => item.kind !== 'primer' && item.kind !== 'recap')
   const nrAiAnchorsKey = nrAiAnchors.map(item => `${item.id}:${item.chapterNumber}:${item.paragraphIndex}:${item.fromWord}:${item.endParagraphIndex}:${item.toWord}`).join(',')
   const nrNumbered = nrMarking ? [
-    ...nrNoteMarks.map(mark => ({ id: mark.id, kind: 'note' as const, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord, endParagraphIndex: mark.endParagraphIndex, toWord: mark.toWord, chapterNumber: mark.chapterNumber })),
+    ...nrNoteMarks.map(mark => ({ id: mark.id, kind: 'note' as const, spreadPoint: mark.spreadPoint, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord, endParagraphIndex: mark.endParagraphIndex, toWord: mark.toWord, chapterNumber: mark.chapterNumber })),
     ...nrAiPassages.filter(item => item.chapterNumber === book.chapterNumber).map(item => ({ ...item, kind: 'ai' as const })),
   ] : []
   // The notes column of the margin reader and the phone held sideways (newReader/marking NrMarginNotes; F018, F026):
@@ -8925,20 +8925,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // stood, with no label and no quoted passage; the passage stays painted in the text. Sent, it opens the Ask card with
   // the question asked about the selection (owner ruling, Anders, 16 Dec 2026: "it shouldn't sort of quote the full
   // paragraph. It should just open a slim text field where the pop-up was"). The bar's Ask button still opens the card.
-  const nrSlimSentRef = useRef('')
   const nrSlimAsk = sharedReader && nrAi ? {
     start: (seed: string) => { dictation.stop(); setDraft(seed) },
-    // While its answer is on its way on a page the slim field stays and shows the question sent (nrCardsWaitWhole).
-    field: () => <WithDraft store={draftStore}>{draft => <nrAi.NrAskField autoFocus value={draft} placeholder={nrCardsWaitWhole && ask.typedLoading && nrSlimSentRef.current ? nrSlimSentRef.current : ui('bar.askLabel')}
+    field: () => <WithDraft store={draftStore}>{draft => <nrAi.NrAskField autoFocus value={draft} placeholder={ui('bar.askLabel')}
       onChange={text => { dictation.stop(); setDraft(text) }}
       onSend={question => {
         const selection = selectionPopup
         if (!selection) return
         const passage = phonePassageOf(selection)
         const openedAt = Date.now()
-        // On a page the slim field stays, its send arrow showing the wait, until the answered card is shown.
-        nrSlimSentRef.current = question
-        openPhoneCard({ kind: 'ask', passage, openedAt }, { asking: signedIn || !nrAi.nrGuestLimited(false) })
+        openPhoneCard({ kind: 'ask', passage, openedAt })
         // A guest past the free questions: the card keeps the question and says so (as the card's own field).
         if (!nrGuestGate(`ask:${openedAt}`, question)) return
         dictation.stop()
@@ -9012,7 +9008,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField noTalk={nrLayout === 'phone' || nrLayout === 'sideways'} big={nrLayout === 'phone' && nrGuestLine !== key} value={draft}
         // An Ask card's first question on its way (phone and pages): the card stays as it stood, the question shown in its field.
         placeholder={card.kind === 'define' ? ui('nr.ai.defineAsk') : card.kind === 'ask' && !turns.length ? ui('bar.askLabel')
-          : nrCardsWaitWhole && card.kind === 'ask' && ask.typedLoading && turns[0]?.role === 'user' && turns.filter(turn => turn.role === 'user').length === 1 ? turns[0].content : undefined}
+          : nrLayout === 'phone' && card.kind === 'ask' && ask.typedLoading && turns[0]?.role === 'user' && turns.filter(turn => turn.role === 'user').length === 1 ? turns[0].content : undefined}
         autoFocus={card.kind === 'ask' && !turns.length}
         onChange={text => { dictation.stop(); setDraft(text) }}
         onSend={text => { if (nrGuestGate(key, text)) sendPhoneFollow(word ? { ...passage, text: word } : passage, text) }}

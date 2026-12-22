@@ -91,7 +91,7 @@ function blankPaper(x: number, y: number, chapter: number) {
   if (!strip) return null
   // Several printed elements ignore pointer events. Test their painted area too.
   for (const el of document.querySelectorAll('.nr-folio, .nr-running-head, .nr-opening-vignette, .nr-frontispiece, .nr-head-name, .nr-head-chapter, .nr-primer-line, .nr-end-line, .nr-initial')) {
-    if (el.matches('.nr-head-name, .nr-head-chapter')) {
+    if (el.matches('.nr-head-name, .nr-head-chapter, .nr-primer-line, .nr-end-line, .nr-running-head')) {
       // The heading box spans the whole column. Only its printed text is occupied.
       const range = document.createRange()
       range.selectNodeContents(el)
@@ -155,7 +155,14 @@ export function NrSpreadMarginNote({ chapterNumber, enabled, onNote }: NrSpreadM
       show({ side: at.strip.side, x: at.strip.side === 'left' ? at.strip.text.left : at.strip.text.right, y: at.line.mid })
     }
     const leave = () => show(null)
-    const press = (event: PointerEvent) => { down = event.button === 0 ? { x: event.clientX, y: event.clientY, pointer: event.pointerType } : null }
+    const press = (event: PointerEvent) => {
+      down = event.button === 0 ? { x: event.clientX, y: event.clientY, pointer: event.pointerType } : null
+      // Resolve before LabPassage can capture the pointer and snap blank paper to the nearest word.
+      if (down && event.pointerType === 'mouse' && onPage(event.target) && blankPaper(event.clientX, event.clientY, chapterNumber)) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+    }
     const click = (event: MouseEvent) => {
       const start = down
       down = null
@@ -168,7 +175,8 @@ export function NrSpreadMarginNote({ chapterNumber, enabled, onNote }: NrSpreadM
       event.preventDefault(); event.stopPropagation()
       show(null)
       const beside = numberBeside(at.strip, at.line)
-      if (beside) { beside.click(); return }
+      const box = beside?.getBoundingClientRect()
+      if (box && event.clientX >= box.left && event.clientX <= box.right && Math.abs(event.clientY - box.top) < box.height) { beside?.click(); return }
       note.current({ paragraphIndex: at.line.first[0], fromWord: at.line.first[1], endParagraphIndex: at.line.last[0], endWord: at.line.last[1], clickY: event.clientY,
         spreadPoint: { x: (event.clientX - at.strip.page.left) / at.strip.page.width, dy: (event.clientY - at.line.mid) / at.strip.page.height } })
     }

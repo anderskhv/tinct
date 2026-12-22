@@ -23,6 +23,7 @@ export interface NrNumbered {
   endParagraphIndex: number
   toWord: number
   chapterNumber: number
+  spreadPoint?: import('../../labHighlights').SpreadPoint
 }
 
 /** Numbers in reading order, from 1 (R-108). Ties keep the given order. */
@@ -33,7 +34,7 @@ export function numberMarks<T extends Pick<NrNumbered, 'paragraphIndex' | 'fromW
     .map(({ item }, index) => ({ ...item, number: index + 1 }))
 }
 
-interface Placed { id: string; kind: 'note' | 'ai'; number: number; left: number; top: number; side: 'left' | 'right'; part: number }
+interface Placed { point?: boolean; id: string; kind: 'note' | 'ai'; number: number; left: number; top: number; side: 'left' | 'right'; part: number }
 
 function inRange(item: NrNumbered, paragraph: number, word: number): boolean {
   if (item.paragraphIndex === item.endParagraphIndex && item.fromWord === item.toWord) {
@@ -63,6 +64,14 @@ export function placeNumbers(host: ParentNode, items: Array<NrNumbered & { numbe
       const side = box.left + box.width / 2 < window.innerWidth / 2 ? 'left' : 'right'
       const rect = first.getClientRects()[0]
       if (!rect || rect.bottom < box.top || rect.top > box.bottom) continue
+      const point = item.spreadPoint
+      const leaf = point && host.querySelector(`[data-testid="nr-page-${side}"]`)?.getBoundingClientRect()
+      if (point && leaf?.width && Number.isFinite(point.x) && Number.isFinite(point.dy)) {
+        const x = leaf.left + point.x * leaf.width
+        const y = Math.max(leaf.top + 7, Math.min(leaf.bottom - 7, (rect.top + rect.bottom) / 2 + point.dy * leaf.height))
+        placed.push({ id: item.id, kind: item.kind, number: item.number, side, part: 0, left: x, top: y, point: true })
+        continue
+      }
       placed.push({ id: item.id, kind: item.kind, number: item.number, side, part: placed.filter(p => p.id === item.id).length,
         left: side === 'left' ? box.left - 10 - 30 : box.right + 16, top: rect.top + 5 })
     }
@@ -119,7 +128,7 @@ export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, onCho
   // Notes that start on one line share one place: the stack (F082, R-113). Grouped by side and line.
   const groups = new Map<string, Placed[]>()
   for (const item of placed) {
-    const at = `${item.side}:${Math.round(item.top)}`
+    const at = `${item.side}:${Math.round(item.left)}:${Math.round(item.top)}`
     groups.set(at, [...(groups.get(at) ?? []), item])
   }
   return (
@@ -132,7 +141,7 @@ export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, onCho
           // A stack lies on its first number by design (F082): only the first is the text box (COMPARE.md § 9, data-audit).
           data-audit={index > 0 ? 'over-ok' : undefined}
           aria-label={`${t(item.kind === 'note' ? 'nr.note.label' as ReaderCopyKey : 'card.note')} ${item.number}`}
-          style={{ left: item.left, top: item.top, zIndex: index + 1, pointerEvents: index > 0 ? 'none' : undefined }}
+          style={{ left: item.left, top: item.top, ...(item.point ? { transform: 'translate(-50%, -50%)', textAlign: 'center' as const } : {}), zIndex: index + 1, pointerEvents: index > 0 ? 'none' : undefined }}
           onPointerDown={onMove && item.kind === 'note' && group.length === 1 ? event => startNoteDrag(event.nativeEvent, { chapterNumber, onDrop: line => onMove(item.id, line), carry: event.currentTarget }) : undefined}
           // An AI passage is underlined only while its number is pointed at or has the focus, or its card is open (owner, 18 Dec 2026).
           {...(item.kind === 'ai' ? (() => { const of = items.find(entry => entry.id === item.id); const lit = (on: boolean) => () => nrLightPassage(of ? { ...of, chapterNumber: of.chapterNumber ?? chapterNumber } : undefined, on); return { onPointerEnter: lit(true), onPointerLeave: lit(false), onFocus: lit(true), onBlur: lit(false) } })() : null)}
