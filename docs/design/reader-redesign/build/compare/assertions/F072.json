@@ -83,7 +83,7 @@
     "x": 12,
     "y": 281,
     "width": 366,
-    "height": 90
+    "height": 45
    }
   },
   {
@@ -96,30 +96,30 @@
    }
   },
   {
-   "name": "Ask",
-   "selector": "[data-testid=\"nr-selection-ask\"]",
-   "text": "Ask",
+   "name": "Switch from colours to actions",
+   "selector": "[data-testid=\"nr-selection-actions\"]",
+   "text": "⁂",
    "style": {
     "font-size": "15px"
-   }
-  },
-  {
-   "name": "Explain",
-   "selector": "[data-testid=\"nr-selection-explain\"]",
-   "text": "Explain"
-  },
-  {
-   "name": "Simplify",
-   "selector": "[data-testid=\"nr-selection-simplify\"]",
-   "text": "Simplify"
-  },
-  {
-   "name": "More, drawn ··· (rule 11.1, R-089)",
-   "selector": "[data-testid=\"nr-selection-more\"]",
-   "text": "···",
+   },
    "attrs": {
     "aria-label": "More"
    }
+  },
+  {
+   "name": "One row for a saved mark",
+   "selector": ".nr-selection-bar .nr-sel-row",
+   "count": 1
+  },
+  {
+   "name": "No second row of actions",
+   "selector": ".nr-selection-bar .nr-sel-button.is-ask",
+   "count": 0
+  },
+  {
+   "name": "All five swatches together",
+   "selector": ".nr-selection-bar .nr-sel-row .nr-sel-swatch",
+   "count": 5
   },
   {
    "name": "the note pencil",
@@ -202,8 +202,8 @@
    }
   },
   {
-   "name": "soft ochre is the first dot of the second row, 28 x 28 (rule 11.4, 7.10; its place moves with the bar, which is anchored: QUESTIONS.md Q-S3-03)",
-   "selector": "[data-testid=\"nr-selection-color-gold\"]:first-child",
+   "name": "Soft ochre immediately follows the actions switch",
+   "selector": "[data-testid=\"nr-selection-actions\"] + [data-testid=\"nr-selection-color-gold\"]",
    "box": {
     "width": 28,
     "height": 28

@@ -9660,6 +9660,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrDefaultFontSize = labReadingFontSize({ fontSize: readingFontSize, fontSizeExplicit: false }, layoutProfile, desktopDefaultFontSize)
   const nrCloth = nr ? nr.clothFor(privateBook ? null : book.bookId || 'bible') : null
   const nrRootStyle: Record<string, string> = nrCloth ? {
+    // At phone measures the wider Literata face otherwise strands one or two
+    // words on justified lines. Use the same tracking for measurement and ink.
+    '--nr-phone-tracking': readingFont === 'literata' && readingAlignment === 'justify' ? 'clamp(-.012em, (100vw - 52px - 18em) / 100, 0px)' : '0px',
     '--nr-setting-scale': String(readingFontSize / Math.max(.1, nrDefaultFontSize)),
     '--nr-book-cloth-top': nrCloth.top,
     '--nr-book-cloth-bottom': nrCloth.bottom,
@@ -9736,7 +9739,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       : nrPane === 'tall' ? Math.min(532, Math.min(788, width - 48) - 96)
       : nrPane === 'flat' ? (width - 86) / 2 - 108
       : Math.min(1312, width - 128) / 2 - 124
-    return side * readingFontSize / Math.max(.1, nrDefaultFontSize) > block / 3 ? 2 : 3
+    const scale = readingFontSize / Math.max(.1, nrDefaultFontSize)
+    // Count the float's gutter too. Leave at least 12.5 em for justified
+    // lines beside the initial before falling back to the two-line cut.
+    if (nrLayout === 'phone' && readingAlignment === 'justify' && block < (side * 1.15 + 12.5 * text) * scale) return 2
+    return side * scale > block / 3 ? 2 : 3
   })()
   // S4: the chapter's primer or summary as a card (R-103): from the head (primer, the head's summary) or the end.
   const nrChapterCardKind = chapterNotes ? (chapterNotes.request.kind === 'primer' ? 'primer' as const : 'summary' as const) : null
@@ -12211,7 +12218,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         namesakes: selectionPopup.namesakes, openedAt: selectionPopup.openedAt ?? 0,
       }, true)}
       {selectionPopup && marginPhone && popupMode !== 'character' && popupMode !== 'define' && nrMarking && (() => {
-        // The new reader's phone bar (newReader/marking): two rows, the same handlers as LabPhoneBar below.
+        // The new reader's phone bar (newReader/marking): one row, the same handlers as LabPhoneBar below.
         const NrSelectionBar = nrMarking.NrSelectionBar
         const saved = selectionPopup.existingHighlightId ? highlightsApi.allHighlights.find(highlight => highlight.id === selectionPopup.existingHighlightId) : undefined
         return <NrSelectionBar
