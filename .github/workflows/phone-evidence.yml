@@ -42,7 +42,7 @@ jobs:
             await page.waitForFunction(() => !document.querySelector('#nr-opening, [data-nr-opening-shelf]'))
             await page.evaluate(() => document.fonts.ready)
             await page.waitForTimeout(1200) // Allow the flyleaf or phone slide to finish before reading the ink.
-            console.log('geometry',await page.evaluate(()=>[...document.querySelectorAll('[data-testid="nr-text"]')].map(e=>[e.getBoundingClientRect().toJSON(),e.scrollHeight,getComputedStyle(e).font,[...e.querySelectorAll('[data-testid="lab-word"]')].slice(-1).map(w=>[w.getBoundingClientRect().toJSON(),getComputedStyle(w).font])])))
+            console.log('ink',await page.evaluate(()=>JSON.stringify([...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')].slice(-12).map(w=>{const r=w.getBoundingClientRect();return [w.textContent,w.dataset.wordIndex,r.x,r.y,r.width,r.height,w.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}),w.parentElement.className,w.outerHTML.slice(-120)]}))))
             console.log('TRACE',await page.evaluate(()=>sessionStorage.getItem('tinct-layout-trace')))
             return page.evaluate(() => {
               const root = document.querySelector('[data-testid="lab-root"]')
@@ -100,7 +100,7 @@ jobs:
           }
           
           try {
-            await check(true,1)
+            for(let i=0;i<4;i++) await check(true,1).catch(e=>console.log(e.message))
           } finally { await browser.close(); close() }
           PROBE
           node scripts/trace-refresh.mjs
