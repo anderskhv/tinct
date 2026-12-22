@@ -822,6 +822,21 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   width: 100%;
 }
 [data-new-reader="1"] .nr-loading-bar.is-last { width: 70%; }
+/* The phone waits on the new edition's page map. No flash on a quick switch (N-11). */
+[data-new-reader="1"] .nr-phone-edition-wait {
+  position: absolute;
+  inset: 0;
+  height: var(--nr-phone-block);
+  overflow: hidden;
+  pointer-events: none;
+  animation: nr-phone-edition-delay 400ms step-end;
+}
+@keyframes nr-phone-edition-delay { from { visibility: hidden; } to { visibility: visible; } }
+[data-new-reader="1"] .nr-phone-edition-wait .nr-loading-bar {
+  margin-block: calc((var(--nr-phone-line) - 9px) / 2);
+  background: var(--nr-ink);
+  opacity: .1;
+}
 /* Beside the initial the bars stop short, at 62 % of the measure (F272: 853–1183 in a column of 770–1302). */
 [data-new-reader="1"] .nr-loading-bar.is-beside { margin-left: calc(71px * var(--nr-scale) * 1.15); width: 62%; }
 [data-new-reader="1"] .nr-loading-bar.is-beside.is-last { width: calc(70% - 71px * var(--nr-scale) * 1.15); }

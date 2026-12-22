@@ -385,20 +385,24 @@
    reader scale and put space on the signed line, never on a sibling selector. */
 .lab[data-nr-article="pdf"] .nr-scroll-layer > :is(.nr-roller, .nr-scroll-curl) { visibility: hidden; }
 html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-article="pdf"] {
-  .nr-chapter-head[data-chapter="1"]:has(.nr-pdf-source) .nr-head-chapter {
-    font-size: calc(1.6 * var(--nr-dc-t) * var(--nr-scale));
-    font-weight: 500;
-    text-transform: none;
-    letter-spacing: -.015em;
-    line-height: 1.12;
-    text-wrap: balance;
+  /* A named section already has a chapter head and source credit. Only
+     the article's own title takes the larger type and author treatment. */
+  .nr-chapter-head[data-chapter="1"]:has(.nr-pdf-source):not(:has(.nr-head-name)) {
+    &.lab-passage-header { margin-bottom: calc(12px * var(--nr-scale)); }
+    .nr-head-chapter {
+      font-size: calc(1.6 * var(--nr-dc-t) * var(--nr-scale));
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: -.015em;
+      line-height: 1.12;
+      text-wrap: balance;
+    }
+    .nr-pdf-source {
+      font: 400 calc(.9 * var(--nr-dc-t) * var(--nr-scale)) / 1.25 var(--nr-font-book);
+      margin-top: .6em;
+      color: var(--nr-ink);
+    }
   }
-  .nr-pdf-source {
-    font: 400 calc(.9 * var(--nr-dc-t) * var(--nr-scale)) / 1.25 var(--nr-font-book);
-    margin-top: .6em;
-    color: var(--nr-ink);
-  }
-  .lab-passage-header.nr-chapter-head:has(.nr-pdf-source) { margin-bottom: calc(12px * var(--nr-scale)); }
   :is(.lab-page-wrap[data-nr-surface], .lab-desktop-measure, .lab-native-page-measure) .lab-hearing-line.is-kind-byline.lab-hearing-line {
     text-align: center;
     text-align-last: center;

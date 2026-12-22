@@ -65,7 +65,6 @@ export function readerWarmList(bundle: Record<string, WarmChunk | { type: 'asset
 const NEW_READER_FIRST_PAGE = [
   /[\\/]src[\\/]lab[\\/]newReader[\\/]core[\\/]index\.tsx?$/,
   /[\\/]src[\\/]lab[\\/]newReader[\\/]initials[\\/]initials\.json$/,
-  /[\\/]src[\\/]lab[\\/]newReader[\\/]panels[\\/]index\.tsx?$/,
   /[\\/]src[\\/]lab[\\/]newReader[\\/]opening[\\/]index\.tsx?$/,
 ]
 

@@ -323,7 +323,7 @@ import { liveCardFollowupTurns, PHONE_CARD_NAMES, phoneCardName, PhoneCharacterB
 import { contextualLookupPreview } from '../components/reader/contextualLookup'
 import { DefinitionWithHeadword, SavedDefineAnswer, headwordRepeatsSelection } from '../components/reader/DefinitionFallback'
 import './lab.css'
-import { NewReaderSeamContext, loadNewReaderLater, newReaderAiFailed, newReaderCore, newReaderOpening, newReaderPanels, newReaderPanelsSettled, onNewReaderOpening, onNewReaderPanels, useNewReaderAi, useNewReaderLater } from './newReaderSeam'
+import { NewReaderSeamContext, loadNewReaderLater, newReaderAiFailed, newReaderCore, newReaderOpening, newReaderPanels, newReaderPanelsSettled, requestNewReaderPanels, onNewReaderOpening, onNewReaderPanels, useNewReaderAi, useNewReaderLater } from './newReaderSeam'
 import { loadNewReaderMarking, newReaderMarking, newReaderMarkingSettled, onNewReaderMarking } from './newReaderMarkingSeam'
 import type { NrLayout, NrSeam } from './newReader/core/seam'
 import type { NrPassageKind } from './newReader/ai/cards/NrPassageCard'
@@ -7186,11 +7186,34 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrPageLaidOut = !!newReader && book.paragraphs.length > 0
     && (continuousReader || !measuredPaging || nativeMeasuredContent === readerParagraphs || nativeHeadContent === readerParagraphs)
     && (!desktopPaging || desktopMeasuredKey === desktopLayoutKey)
+  // The edition preference changes before its text. Compare the actual sources so the
+  // outgoing page stays readable until LabPassage hides the incoming, unmeasured one.
+  const nrPhoneText = nr && showPhoneChrome && measuredPaging ? chapterEditionKey(readerParagraphs) : undefined
+  const nrPaintedPhone = useRef<{ bookId: typeof book.bookId; chapter: number; edition: string } | null>(null)
+  useLayoutEffect(() => {
+    if (!nrPhoneText) nrPaintedPhone.current = null
+    else if (nrPageLaidOut) nrPaintedPhone.current = { bookId: book.bookId, chapter: book.chapterNumber, edition: nrPhoneText }
+  }, [nrPhoneText, nrPageLaidOut, book.bookId, book.chapterNumber])
+  const nrPhoneEditionWait = !!nrPhoneText && !nrPageLaidOut && !initialResolving && !modern.wait && !readerLoadError
+    && !!nrPaintedPhone.current && nrPaintedPhone.current.bookId === book.bookId
+    && nrPaintedPhone.current.chapter === book.chapterNumber && nrPaintedPhone.current.edition !== nrPhoneText
   const nrFindingReady = nrPageLaidOut && nrWaited && initialResolving
   // The first landing under the book opening is drawn while the account is still asked (nothing is written meanwhile):
   // its finest drawings settle then too, so the board swings onto the finished book.
   const nrLandingLaidOut = nrPageLaidOut && nrFront?.mode === 'land' && nrFront.fresh
   const [nrSettledNow, setNrSettledNow] = useState(false)
+  // A menu request during a slow load takes priority. Otherwise leave the
+  // initial connection free for the chapter, its type and opening artwork.
+  useEffect(() => {
+    if (!nrPanelsPending) return
+    if (tocOpen || bookSwitcherOpen || superMenuOpen || superSheet || nrEditionOpen) {
+      requestNewReaderPanels()
+      return
+    }
+    if (!readerReady && !nrFindingReady && !nrLandingLaidOut) return
+    const frame = requestAnimationFrame(requestNewReaderPanels)
+    return () => cancelAnimationFrame(frame)
+  }, [nrPanelsPending, tocOpen, bookSwitcherOpen, superMenuOpen, superSheet, nrEditionOpen, readerReady, nrFindingReady, nrLandingLaidOut])
   // S7's panel-only parts (editions/later.ts) are asked for once the first page is up and has settled (a second on,
   // when the browser is idle); a panel that needs them sooner asks for them itself.
   useEffect(() => {
@@ -11360,6 +11383,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               aligned rows themselves lie in one grid across both pages (production's is-aligned-compare). */}
           {nrSpreadLeaves && nr && nrLayout === 'compare' && <nr.NrCompareRegions />}
           {nrEndShown && !showPhoneChrome && nrEndPage}
+          {nr && nrPhoneEditionWait && <div className="nr-phone-edition-wait">
+            <nr.NrLoadingLeaf title={book.chapterTitle} withHead={false} lines={48} />
+          </div>}
           {nrSpreadLeaves && nr && nrLoadingChapter && <div className="nr-loading-layer">
             <nr.NrLoadingLeaf title={nrLoadingChapter.title} withHead lines={24} />
             <nr.NrLoadingLeaf title={nrLoadingChapter.title} withHead={false} lines={24} />
@@ -11868,7 +11894,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             // While the audio ribbon is up it takes the foot's place (rules 5.8, 7.3): the line is not drawn at all.
             // Free mode on the phone (S7b, rule 7.11): the switch "original · modern" stands at the foot beside the line.
             nrBarHidden || (nrEndShown && showPhoneChrome) || ((nrRibbonUp || nrTalkUp) && nrLayout !== 'spread') ? null : <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
-              hidden={!footProgressLabel || (ownPdf && showPhoneChrome && measuredPaging && nativeMeasuredContent !== readerParagraphs)} off={fullscreen && !showPhoneChrome}
+              hidden={!footProgressLabel || (ownPdf && showPhoneChrome && measuredPaging && nativeMeasuredContent !== readerParagraphs)} off={nrPhoneEditionWait || (fullscreen && !showPhoneChrome)}
               extra={modernReadyShown ? <nr.NrModernReady onSwitch={modernSwitchBack} /> : nrUndoLine ?? nrNoticeLine ?? undefined} />
               {showPhoneChrome && FREE_MODE && <nr.NrFreeSwitch phone editions={bookEditions} current={prefs.primaryEdition} both={false} onChoose={chooseFreeModeView} />}</>
           ) : showPhoneChrome && FREE_MODE ? (

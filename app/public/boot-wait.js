@@ -45,8 +45,8 @@
   }
   var observer = null
   // Ready, or the reader is already drawing its own loading page (bars): either way this line has nothing to add.
-  function ready() { return document.querySelector('[data-testid="lab-root"][data-reader-ready="true"], [data-testid="nr-loading"]') != null }
-  function stop() { window.clearTimeout(timer); if (observer) observer.disconnect(); note.className = ''; note.textContent = '' }
+  function ready() { return document.querySelector('[data-testid="lab-root"][data-reader-ready="true"], [data-testid="nr-loading"], [data-testid="nr-pdf-stage"][data-state="now"]') != null }
+  function stop() { window.clearTimeout(timer); if (observer) observer.disconnect(); note.className = ''; note.textContent = ''; note.removeAttribute('aria-label') }
   timer = window.setTimeout(function () {
     if (ready()) return stop()
     note.textContent = own ? '⁂' : 'Opening your book'

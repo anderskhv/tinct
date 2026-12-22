@@ -127,6 +127,22 @@ describe('lab sign-in runtime', () => {
 
   it.each([
     ['/library?sharedReader=1', '1', '/library?sharedReader=1'],
+    ['/reader?sharedReader=1&card=account', '1', '/library?sharedReader=1'],
+    ['/library?sharedReader=1', '0', '/library'],
+    ['/library?sharedReader=0', '1', '/library'],
+    ['//elsewhere.invalid/library?sharedReader=1', '1', '/library'],
+  ])('preserves the preview before the sign-in runtime arrives for %s flag %s', async (host, flag, expected) => {
+    localStorage.setItem('tinct:new-reader', flag)
+    history.replaceState(null, '', '/sign-in?returnTo=' + encodeURIComponent(host))
+    document.body.replaceChildren()
+    runFirstPaint()
+    mountSignInShell()
+    await flush()
+    expect(document.querySelector('[data-auth-back]')?.getAttribute('href')).toBe(expected)
+  })
+
+  it.each([
+    ['/library?sharedReader=1', '1', '/library?sharedReader=1'],
     ['/reader?view=two-page&sharedReader=1', '1', '/reader?view=two-page&sharedReader=1'],
     ['/library', '1', '/library?card=account'],
     ['/library?sharedReader=1', '0', '/library?sharedReader=1&card=account'],

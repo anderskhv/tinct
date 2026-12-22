@@ -54,15 +54,8 @@ function firstOpeningWaiting(): boolean {
  */
 export function loadNewReaderCore(): Promise<NrCoreModule | null> {
   if (!loading) {
-    // The initials table is asked for beside the core, not after it: one round trip, not two (V3). The panels (slice
-    // S2) are asked for beside them too but never wait the first page: they arrive while the reader settles, and a
-    // failed panel load leaves today's panels.
+    // The initial is part of the text. Panels can wait until there is a page to read.
     const initials = import('./newReader/initials/initials.json').catch(() => null)
-    void import('./newReader/panels').catch(() => null).then(module => {
-      loadedPanels = module
-      panelsSettled = true
-      for (const listener of [...panelsListeners]) listener()
-    })
     // The marking (slice S3, newReaderMarkingSeam.ts) is asked for by LabApp once the first page is ready (V3).
     // Slice S6's module (title page, quiet lines, The End) is asked for beside them and waits the first page only for a
     // first opening from the library, whose first paint is the title page (V3: the switch-on start stays within 10 %).
@@ -86,7 +79,19 @@ export function loadNewReaderCore(): Promise<NrCoreModule | null> {
   return loading
 }
 
-/** The new reader's panels (slice S2), loaded beside the core; `null` until then, if they failed, or with the switch off. */
+let panelsRequested = false
+/** Keep settings and the contents list out of the first text paint. The original PDF
+ * viewer requests them on mount because it has no paginated reader-ready event. */
+export function requestNewReaderPanels(): void {
+  if (panelsRequested) return
+  panelsRequested = true
+  void import('./newReader/panels').catch(() => null).then(module => {
+    loadedPanels = module
+    panelsSettled = true
+    for (const listener of [...panelsListeners]) listener()
+  })
+}
+
 export function newReaderPanels(): NrPanelsModule | null {
   return loadedPanels
 }
