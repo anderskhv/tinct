@@ -12,8 +12,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: refs/pull/1170/merge
+          ref: d90d6d15b75cb42632b48510cfb4887f5c3a17ca
           fetch-depth: 2
+      - run: |
+          sed -i "s/scope.querySelectorAll<HTMLElement>('.lab-hearing-line')/scope.querySelectorAll<HTMLElement>('.lab-hearing-line:not(.is-hyphen-planning)')/" app/src/lab/newReader/core/NrChapterHead.tsx
       - uses: ./.github/actions/prepare
         with:
           browsers: chromium webkit
@@ -104,3 +106,8 @@ jobs:
           } finally { await browser.close(); close() }
           PROBE
           node scripts/trace-refresh.mjs
+
+  mac:
+    runs-on: macos-15-intel
+    steps:
+      - run: uname -m
