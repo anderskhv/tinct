@@ -154,7 +154,7 @@
    }
   },
   {
-   "name": "card [S4 merged, 10 Dec 2026] [owner ruling 11 Dec 2026] [owner ruling 11 Dec 2026: the initial spans its lines, rule 2.8, so the line's words stand further right] [Anders 17 Dec 2026, feedback D4: the follow-up field is 36px high]",
+   "name": "card [S4 merged, 10 Dec 2026] [owner ruling 11 Dec 2026] [owner ruling 11 Dec 2026: the initial spans its lines, rule 2.8, so the line's words stand further right] [Anders 17 Dec 2026, feedback D4: the follow-up field is 36px high] [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"]",
    "attrs": {
     "data-compare": "anchored",
@@ -167,7 +167,7 @@
     "x": 337.8,
     "y": 418.5,
     "width": 430,
-    "height": 141
+    "height": 168.4
    }
   },
   {
@@ -204,12 +204,12 @@
    }
   },
   {
-   "name": "label explain, no icon, no heading (rule 11.7; S4's label, its word set lower case by CSS, Q-S7-40) [owner ruling 10 Dec 2026]",
+   "name": "label explain, no icon, no heading (rule 11.7; S4's label, its word set lower case by CSS, Q-S7-40) [owner ruling 10 Dec 2026] [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-label\"]",
    "text": "Explain",
    "domText": "Explain",
    "style": {
-    "color": "token:nr-meta"
+    "color": "rgb(20, 17, 13)"
    }
   },
   {
@@ -221,11 +221,11 @@
    }
   },
   {
-   "name": "the answer (S4's id, Q-S7-40) [owner ruling 11 Dec 2026]",
+   "name": "the answer (S4's id, Q-S7-40) [owner ruling 11 Dec 2026] [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-answer\"]",
    "text": "Ishmael is broke: no money and nothing ashore to hold him, so the sea costs him nothing to try.",
    "style": {
-    "font-size": "15.5px"
+    "font-size": "18px"
    }
   },
   {

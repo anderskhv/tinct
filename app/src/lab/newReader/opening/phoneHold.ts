@@ -31,7 +31,7 @@ export function phoneQuiet(gaps: readonly number[], quietMs = PHONE_QUIET_MS, ga
 /** Sample from the first shelf frame so the quiet interval overlaps loading.
  * Require two clean frames after the final layout too. Any slow frame, including
  * the layout itself, restarts the full interval. */
-export function whenQuiet(quiet: () => void, ready: () => boolean): () => void {
+export function whenQuiet(quiet: () => void, ready: () => boolean, interval = PHONE_QUIET_MS): () => void {
   const gaps: number[] = []
   let last = -1
   let readyFrames = 0
@@ -43,7 +43,7 @@ export function whenQuiet(quiet: () => void, ready: () => boolean): () => void {
     } else gaps.push(now - last)
     last = now
     readyFrames = ready() ? readyFrames + 1 : 0
-    if (readyFrames >= 3 && phoneQuiet(gaps)) { quiet(); return }
+    if (readyFrames >= 3 && phoneQuiet(gaps, interval)) { quiet(); return }
     raf = requestAnimationFrame(watch)
   }
   raf = requestAnimationFrame(watch)

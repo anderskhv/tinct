@@ -1092,7 +1092,11 @@ export function LabPassage({
     const range = buildHighlightRange(drag.comparison ? compareParagraphs : paragraphs, drag.start, drag.end)
     if (!range?.text.trim()) return
     selectionAnchorRef.current = drag.comparison ? null : drag.start
-    onSelectRange(range, event.clientX, event.clientY, drag.comparison ? 'compare' : undefined)
+    // A stationary finger press is a lookup. Sweeping back to one word still selects.
+    const lookup = newReader && drag.touch && !selectingRange && Math.abs(event.clientX - drag.startX) <= 10
+      && Math.abs(event.clientY - drag.startY) <= 10 && drag.start.paragraphIndex === drag.end.paragraphIndex && drag.start.wordIndex === drag.end.wordIndex
+    if (lookup) onSelectRange(range, event.clientX, event.clientY, drag.comparison ? 'compare' : undefined, 'lookup')
+    else onSelectRange(range, event.clientX, event.clientY, drag.comparison ? 'compare' : undefined)
   }
 
   const onPointerDown = (event: React.PointerEvent) => {
@@ -1333,8 +1337,9 @@ export function LabPassage({
       && duration <= 500
       ? labTapPageDirection(event.clientX, surfaceRect.left, surfaceRect.width)
       : null
-    if (tap == null && (drag.pointerType === 'mouse' || savedHighlight || savedAiPassage) && !drag.selecting && drag.start && onSelectRange
-      && Math.abs(deltaX) < 3 && Math.abs(deltaY) < 3) {
+    const wordTap = newReader && drag.touch && !selectingRange && !nativeSelecting && duration <= 500
+    if (tap == null && (wordTap || drag.pointerType === 'mouse' || savedHighlight || savedAiPassage) && !drag.selecting && drag.start && onSelectRange
+      && Math.abs(deltaX) < (wordTap ? 10 : 3) && Math.abs(deltaY) < (wordTap ? 10 : 3)) {
       const range = buildHighlightRange(drag.comparison ? compareParagraphs : paragraphs, drag.start, drag.start)
       dragRef.current = null
       setLocalSelecting(null)

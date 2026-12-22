@@ -219,3 +219,12 @@ describe('cloud sync', () => {
     expect(cloud.read).not.toHaveBeenCalled()
   })
 })
+
+it('retains the relative position of a spread note and drops invalid points without losing the note', () => {
+  const spreadPoint = { x: .73, dy: -.12 }
+  const highlights = [spreadPoint, { x: 2, dy: 0 }, { x: .5, dy: NaN }, null].map((point, i) =>
+    ({ ...mark(String(i)), note: 'In the margin', spreadPoint: point }))
+  const parsed = parseLabHighlightRow({ v: 1, highlights }, 'emma').highlights
+  expect(parsed.map(h => h.spreadPoint)).toEqual([spreadPoint, undefined, undefined, undefined])
+  expect(parsed.every(h => h.note === 'In the margin')).toBe(true)
+})

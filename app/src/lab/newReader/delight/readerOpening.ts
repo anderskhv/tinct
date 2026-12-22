@@ -161,7 +161,9 @@ function baked(root: HTMLElement, a: { dur: number; frame: (t: number) => void }
     els.forEach((e, k) => {
       const kf: Keyframe = { offset: i / n }
       for (const p of BAKED) kf[p === 'clip-path' ? 'clipPath' : p] = e.style.getPropertyValue(p) || (p === 'opacity' ? '1' : p === 'visibility' ? 'inherit' : p === 'clip-path' || p === 'translate' || p === 'transform' || p === 'filter' ? 'none' : '')
-      if (e.style.display === 'none') kf.visibility = 'hidden'
+      // A face sets visibility:visible itself, overriding a hidden parent. Hide the
+      // entire closed leaf atomically, including those descendants.
+      if (e.style.display === 'none') { kf.visibility = 'hidden'; kf.opacity = '0' }
       tracks[k].push(kf)
     })
   }
@@ -183,7 +185,11 @@ function baked(root: HTMLElement, a: { dur: number; frame: (t: number) => void }
     }
     const changing = BAKED.map(p => p === 'clip-path' ? 'clipPath' : p).filter(p => t.some(f => f[p] !== t[0][p]))
     if (!changing.length) return
-    const kfs = t.map(f => { const o: Keyframe = { offset: f.offset }; for (const p of changing) if (f[p] !== '') o[p] = f[p]; return o })
+    // Visibility interpolates as visible between keyframes. Switch faces together
+    // at edge-on so the cover print never shows through its reverse.
+    const kfs = t.map((f, i) => { const o: Keyframe = { offset: f.offset }
+      if (i + 1 < t.length && f.visibility !== t[i + 1].visibility) o.easing = 'steps(1, end)'
+      for (const p of changing) if (f[p] !== '') o[p] = f[p]; return o })
     e.style.display = ''
     runs.push(e.animate(kfs, { duration: a.dur, easing: 'linear', fill: 'both' }))
   })

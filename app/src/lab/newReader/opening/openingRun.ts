@@ -687,6 +687,12 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       const r = record.rect
       card.style.cssText = `position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;pointer-events:none;`
       roomLayer.append(card)
+      // Give the press immediate motion while the reader measures. The flight
+      // picks up this exact rectangle, even on a very fast warm start.
+      if (flight && !manual && !hold && openingTwo()) {
+        card.animate([{ transform: 'none' }, { transform: 'translateY(-5px) scale(1.045)' }],
+          { duration: 460, easing: 'ease-out', fill: 'forwards' })
+      }
     }
   } catch { shelf = null; card = null }
   // The hero's full-bleed artwork and the leather board differ. Carry the actual card on the book
@@ -798,7 +804,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       const B = target()
       const dpr = window.devicePixelRatio || 1
       const wrap = el('position:fixed;inset:0;pointer-events:none;', bookLayer)
-      // The flight ends a little above the table; the book then settles onto the reader's own closed book (280 ms: with the
+      // The flight ends a little above the table; the book then settles onto the reader's own closed book (210 ms: with the
       // reader ready the board opens at once, D12 "rests too long on the front cover"); a reader not ready is waited for
       // by a book that keeps moving (`calm`).
       const lift = el(`position:absolute;inset:0;transform-origin:${B.x + B.w / 2}px ${B.y + B.h}px;transform-style:preserve-3d;`, wrap)
@@ -830,16 +836,19 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
         print.style.transformOrigin = `${inset.px}px ${inset.py}px`
         bk.append(print)
       }
+      const picked = card?.getBoundingClientRect()
+      const origin = picked?.width ? { x: picked.x, y: picked.y, w: picked.width, h: picked.height } : record.rect
+      card?.getAnimations().forEach(animation => animation.cancel())
       const steps = 34, moves: Keyframe[] = [], shadowAt: number[] = [], lights: Keyframe[] = []
       for (let i = 0; i <= steps; i++) {
-        const f = L.flightFrame(500 + 1020 * i / steps, record.rect, B), R = f.R, sx = f.sc * R.w / B.w, sy = f.sc * R.h / B.h
+        const f = L.flightFrame(500 + 1020 * i / steps, origin, B), R = f.R, sx = f.sc * R.w / B.w, sy = f.sc * R.h / B.h
         const offset = i / steps
         prints.push({ offset, transform: fitPrint(R.w, R.h) })
         moves.push({ offset, transform: `translate(${R.x + R.w / 2 - B.x - B.w / 2}px, ${R.y + R.h / 2 - B.y - B.h / 2}px) perspective(1700px) scale3d(${sx}, ${sy}, ${sx}) rotateY(${f.rot}deg)` })
         shadowAt.push(Math.min(1, .3 + .7 * f.shadow))
         lights.push({ offset, filter: `brightness(${f.brightness.toFixed(3)})` })
       }
-      const timing: KeyframeAnimationOptions = { duration: 1020, easing: 'linear', fill: 'forwards' }
+      const timing: KeyframeAnimationOptions = { duration: 900, easing: 'linear', fill: 'forwards' }
       const lifted = 'translateY(-14px) scale(1.012)'
       // The shadow is drawn once, blurred, and moves with the book (an animated drop-shadow is blurred again each frame);
       // the board's shade is a black overlay's opacity (not a filter).
@@ -861,8 +870,8 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       const C = target()
       trace.boxes = { from: B, to: C }
       const onto = `translate(${C.x + C.w / 2 - B.x - B.w / 2}px, ${C.y + C.h - B.y - B.h}px) scale(${C.w / B.w}, ${C.h / B.h})`
-      print.animate([{ transform: 'none' }, { transform: fitPrint(C.w, C.h) }], { duration: 280, easing: OPENING_EASE.grow, fill: 'forwards' })
-      await lift.animate([{ transform: lifted }, { transform: onto }], { duration: 280, easing: OPENING_EASE.grow, fill: 'forwards' }).finished.catch(() => undefined)
+      print.animate([{ transform: 'none' }, { transform: fitPrint(C.w, C.h) }], { duration: 210, easing: OPENING_EASE.grow, fill: 'forwards' })
+      await lift.animate([{ transform: lifted }, { transform: onto }], { duration: 210, easing: OPENING_EASE.grow, fill: 'forwards' }).finished.catch(() => undefined)
       trace.landed = performance.now()
       if (!readyHandled && !done) {
         trace.waited = true
@@ -1018,7 +1027,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       }
       startScene()
       if (deskHeld) {
-        stopDeskQuiet = whenQuiet(deskMove, () => deskReady)
+        stopDeskQuiet = whenQuiet(deskMove, () => deskReady, flight ? 65 : undefined)
         deskTimer = window.setTimeout(deskMove, PHONE_HOLD_CAP_MS)
       }
       else { startFlight(); startScroll() }

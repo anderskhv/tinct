@@ -119,6 +119,20 @@ const same = (name, a, b) => Object.keys(a ?? {}).filter(key => a[key] !== b?.[k
 for (const phone of [false, true]) for (const view of phone ? ['margin'] : ['margin', 'spread']) for (const theme of ['book', 'dark']) {
   const name = `${phone ? 'phone' : `desktop ${view}`}, ${theme}`
   const { context, page, errors } = await open({ phone, view, theme })
+  if (phone || view === 'spread') {
+    const target = (await words(page, phone)).find(w => !phone || Math.abs(w.x - page.viewportSize().width / 2) < 60)
+    if (phone) await page.touchscreen.tap(target.x, target.y)
+    else await page.mouse.click(target.x, target.y)
+    await page.locator('[data-testid="nr-card"][data-kind="define"]').waitFor({ state: 'visible', timeout: 8000 })
+    await pause(page, 500)
+    ok(name + ': first word press defines directly', !await page.locator('[data-testid="nr-selection-bar"]:visible').count())
+    if (!phone) {
+      const arrow = await page.locator('.nr-card-arrow:visible').first().boundingBox()
+      ok(name + ': Define points at the word centre', Math.abs(arrow.x + arrow.width / 2 - target.x) < 1.5, { arrow, target })
+    }
+    await page.keyboard.press('Escape')
+    await pause(page, 800)
+  }
   await openExplain(page, phone)
   const explain = await read(page, 'explain')
   if (OUT) await page.screenshot({ path: path.join(OUT, `${phone ? 'phone' : 'desktop-' + view}-${theme}-explain.png`) })
