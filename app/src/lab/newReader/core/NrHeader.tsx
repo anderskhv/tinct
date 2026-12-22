@@ -389,7 +389,7 @@ export function NrHeader(props: NrHeaderProps) {
       ) : (
         <button type="button" className="nr-header-chapter" data-testid="nr-header-chapter"
           aria-label={props.chapter ? t('top.contentsAt', { chapter: props.chapter }) : t('top.contents')} aria-haspopup="dialog" aria-expanded={props.open?.chapter ?? false} onClick={props.onChapter}>
-          {props.chapter}{!editionPart && props.chapterChevron !== false && <span className="nr-header-chevron" aria-hidden="true"> ∨</span>}
+          <span className="nr-header-chapter-text">{props.chapter}</span>{!editionPart && props.chapterChevron !== false && <span className="nr-header-chevron" aria-hidden="true"> ∨</span>}
         </button>
       )}
     </div>

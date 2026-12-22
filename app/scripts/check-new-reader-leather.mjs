@@ -281,7 +281,8 @@ async function furniture(page) {
       return { id: el.dataset.anchor, number: el.dataset.number, box: rect(el), text: el.textContent.trim(),
         ink: rect(pen ?? range), paths: shape(pen) }
     })
-    return { play: rect(icon('play')), aa: rect(icon('aa')), menu: rect(icon('t')), full: rect(full),
+    return { edition: rect(icon('edition')), label: icon('edition')?.textContent,
+      play: rect(icon('play')), aa: rect(icon('aa')), menu: rect(icon('t')), full: rect(full),
       glyph: rect(full?.querySelector('svg')), paths: shape(full), notes }
   })
 }
@@ -295,14 +296,19 @@ function changedInk(name, old, now) {
   if (!old.full && now.full) {
     const shifted = (a, b, by) => a && same([a[0] - by, ...a.slice(1)], b)
     const [x, y, w, h] = now.full
-    const exact = shifted(old.play, now.play, 11.5) && shifted(old.aa, now.aa, 23)
+    const touch = name.startsWith('tablet-flat-')
+    const exact = shifted(old.play, now.play, touch ? 46 : 11.5) && shifted(old.aa, now.aa, touch ? 48 : 23)
+      && old.label === now.label && shifted(old.edition, now.edition, touch ? 44 : 0)
       && same(old.menu, now.menu) && w === 44 && h === 44
       && x >= now.aa[0] + now.aa[2] && x + w <= now.menu[0]
       && same(now.glyph, [x + 14, y + 14, 16, 16])
       && same(now.paths, ['M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'])
     check(name + ': Play and Aa move by their specified amounts, fullscreen sits between Aa and t', exact,
       exact ? '' : JSON.stringify({ old, now }))
-    if (exact) cuts.push(old.play, old.aa, now.play, now.aa, now.glyph)
+    if (exact) {
+      cuts.push(old.play, old.aa, now.play, now.aa, now.glyph)
+      if (touch) cuts.push(old.edition, now.edition)
+    }
   }
   for (const mark of old.notes) {
     const pen = now.notes.find(item => item.id === mark.id && item.number === mark.number)
@@ -315,6 +321,21 @@ function changedInk(name, old, now) {
     if (exact) cuts.push(mark.ink, pen.ink)
   }
   return cuts
+}
+
+// All three touch controls move by whole pixels. Compare every pixel of
+// each at its new position as well as the surrounding unshifted screenshot.
+async function movedControls(name, files, details) {
+  const crop = (file, [x, y, w, h]) => {
+    const left = Math.floor(x), top = Math.floor(y)
+    return sharp(file).extract({ left, top, width: Math.ceil(x + w) - left, height: Math.ceil(y + h) - top })
+      .ensureAlpha().raw().toBuffer()
+  }
+  for (const key of ['edition', 'play', 'aa']) {
+    const a = await crop(files.before, details.before[key])
+    const b = await crop(files.after, details.after[key])
+    check(name + ': ' + key + ' is pixel-identical in its new touch position', a.equals(b))
+  }
 }
 
 async function raw(file) {
@@ -767,6 +788,7 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         await context.close()
       }
       const ink = changedInk(name, details.before, details.after)
+      if (hand.layout === 'tablet-flat' && !details.before.full && details.after.full) await movedControls(name, files, details)
       const full = await diff(files.before, files.after, ink)
       rows.push({ name, full })
       if (process.env.CI && full.differ === 0) for (const key of ['before', 'after']) fs.rmSync(files[key])

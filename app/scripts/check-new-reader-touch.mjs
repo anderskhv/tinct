@@ -67,7 +67,7 @@ const webkitBrowser = await webkit.launch()
 }
 
 // ── E2 ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-const CONTROLS = ['nr-header-back', 'nr-header-play', 'nr-header-aa', 'nr-header-t', 'nr-header-edition', 'nr-header-chapter']
+const CONTROLS = ['nr-header-back', 'nr-header-title', 'nr-header-play', 'nr-header-aa', 'nr-header-fullscreen', 'nr-header-t', 'nr-header-edition', 'nr-header-chapter']
 async function hitAreas(page, names) {
   return page.evaluate(names => {
     const rows = []
@@ -94,7 +94,23 @@ async function hitAreas(page, names) {
   const before = await hitAreas(ipad.page, CONTROLS)
   const small = before.filter(row => !row.missing && row.hit < 42)
   // The probe is square and counts whole pixels from a fractional centre: 42 is a 44 px box measured to a pixel each side.
-  check('E2 tablet: back, play, Aa, t, edition and chapter have a 44 px hit area', small.length === 0 && before.filter(row => !row.missing).length >= 5, JSON.stringify(before.map(row => `${row.name}:${row.hit}`)))
+  check('E2 tablet: all eight header controls have a 44 px hit area', small.length === 0 && before.every(row => !row.missing), JSON.stringify(before.map(row => `${row.name}:${row.hit}`)))
+  // At iPad mini width a compressed chapter button used to let “Letter 1” run into “Original”.
+  await ipad.page.setViewportSize({ width: 768, height: 1024 })
+  await ipad.page.evaluate(() => document.fonts.ready)
+  const narrow = await hitAreas(ipad.page, CONTROLS)
+  const labels = await ipad.page.evaluate(() => {
+    const chapter = document.querySelector('.nr-header-chapter')
+    const edition = document.querySelector('.nr-header-edition')
+    const title = document.querySelector('.nr-header-title')
+    const text = chapter.querySelector('.nr-header-chapter-text') ?? chapter
+    return {
+      gap: edition.getBoundingClientRect().left - chapter.getBoundingClientRect().right,
+      clipped: [title, text, edition].some(el => el.scrollWidth > el.clientWidth + 1),
+    }
+  })
+  check('E2 narrow tablet: full title, chapter and edition stay separate with all eight touch targets',
+    labels.gap >= 12 && !labels.clipped && narrow.every(row => !row.missing && row.hit >= 42), JSON.stringify({ ...labels, narrow }))
   await ipad.context.close()
   const phone = await open(webkitBrowser, { ...devices['iPhone 15'] }, '&layout=phone')
   const rows = await hitAreas(phone.page, ['nr-header-play', 'nr-header-t', 'nr-header-chapter'])

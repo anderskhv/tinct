@@ -82,6 +82,9 @@ export interface LabPaginationStart {
 
 /** How long one task may lay out pages before the browser gets the thread back. */
 const MEASURE_SLICE_MS = 50
+// While the Book leaf is moving, leave room for paint in the same frame.
+// Each generator step finishes one whole page, so it can exceed this budget.
+const TURN_MEASURE_SLICE_MS = 6
 
 /** Fewer words than this left of a paragraph would open the next page as a stray line. */
 const WIDOW_WORDS = 4
@@ -588,7 +591,8 @@ export function LabDesktopPaginator({ paragraphs, comparison, chapterTitle, layo
             slice = 0
             if (cancelled) { busy = false; return }
             if (revision !== generation && yielded < 2) { yielded += 1; busy = false; return }
-            const until = performance.now() + MEASURE_SLICE_MS
+            const turning = host.closest('.lab[data-new-reader="1"]')?.querySelector('.nr-leaf-layer > *')
+            const until = performance.now() + (turning ? TURN_MEASURE_SLICE_MS : MEASURE_SLICE_MS)
             let step = steps.next()
             while (!step.done && performance.now() < until) step = steps.next()
             if (!step.done) { slice = window.setTimeout(run, 0); return }

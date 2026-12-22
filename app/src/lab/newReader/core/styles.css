@@ -1204,6 +1204,34 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   height: 44px;
   margin: 0 -14px;
 }
+/* On touch screens the four tools need their own 44 px squares. The compact
+   pointer layout let Aa cover Play and t cover the full-screen button. */
+@media (pointer: coarse) {
+  /* Keep the line centred until it needs the space at the left of the tools.
+     Leave the back arrow 82 px and the edition and tools 338 px. */
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop:has(.nr-header-fullscreen) .nr-header-line {
+    max-width: calc(100% - 420px);
+    transform: translateX(min(0px, 50vw - 338px - 50%));
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop:has(.nr-header-fullscreen) :is(.nr-header-title, .nr-header-chapter) {
+    min-width: 44px;
+  }
+  /* Truncate the lettering only. Clipping the button would cut off its touch area. */
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop:has(.nr-header-fullscreen) .nr-header-chapter-text {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-icons:has(.nr-header-fullscreen) {
+    gap: 28px;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-icons .nr-header-fullscreen {
+    margin-right: -8px;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-title {
+    min-height: 44px;
+  }
+}
 /* Full screen (F036, R-010): the picture draws no exit control; production's corner hotspot stays where a pointer or a
    tab finds it and shows on hover or keyboard focus. Leaving is `f` or Escape, as the key hint says (morning review). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-fullscreen-exit-hotspot { opacity: 0; transition: opacity 150ms ease-out; }
