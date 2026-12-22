@@ -19658,6 +19658,11 @@
      "rule": "rule 11.10"
     },
     {
+     "shows": "The first typed Ask waits in a short card. The answered card is taller.",
+     "build": "Anders, “also in margin reader, as soon as you hit enter you should see the card in the margin with the answer loading”. On Enter the slim field gives way to the margin card with the question and a single ⁂ loading indicator (F109). Anders clarified, “yes, these are good except they should load until (a) full response is visible or (b) the whole visible field can be filled with text - in other words to create stability and calm - makes sense?” Replace the stars when the answer finishes or complete lines fill the visible reply area, whichever comes first. The card stays in place, 256 px tall in both the waiting and answered (F105) fixtures.",
+     "rule": "M-28, typed Ask"
+    },
+    {
      "shows": "Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller",
      "build": "The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: \"the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book\"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: \"For scroll shade I like A … just starting it from the middle of the scroll bar\"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it",
      "rule": "rule 6.2, 6.8"
@@ -20338,9 +20343,9 @@
      "rule": "rule 6.6"
     },
     {
-     "shows": "The margin reader's card standing as a slim loading bar while its answer is on its way (17 Dec 2026), then streaming into the card",
-     "build": "No loading bar and no card in the notes column while the answer is on its way: the wait shows on what was pressed (the line under the control, the passage breathing, the bar kept, the live region), and the card arrives once, complete. A question sent from a field waits as a thin ring turning around its send arrow. Owner feedback, Anders, 18 Dec 2026: \"don't like the scroll loading horizontal bar in the margin, but I guess we could do the same type of loading on the explain itself as we decided for mobile?\" and \"we also need a loading sequence for ask where you just start typing, whilst thinking, maybe a ring around ask?\". This overrules the exception of the row above for F094, F108, F110 (\"but not margin reader/scroll\"). F109 shows the Ask card as it stood before its question was sent",
-     "rule": "M-28"
+     "shows": "The first typed Ask waits in a short card. The answered card is taller.",
+     "build": "Anders, “also in margin reader, as soon as you hit enter you should see the card in the margin with the answer loading”. On Enter the slim field gives way to the margin card with the question and a single ⁂ loading indicator (F109). Anders clarified, “yes, these are good except they should load until (a) full response is visible or (b) the whole visible field can be filled with text - in other words to create stability and calm - makes sense?” Replace the stars when the answer finishes or complete lines fill the visible reply area, whichever comes first. The card stays in place, 256 px tall in both the waiting and answered (F105) fixtures.",
+     "rule": "M-28, typed Ask"
     },
     {
      "shows": "Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller",

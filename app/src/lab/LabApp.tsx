@@ -244,6 +244,7 @@ import { bootLabReading, remoteResumeAudioEditionKey, remoteResumeSelection, use
 import { readCachedSupabaseUser, readLabLibraryBootSnapshot, snapshotWithReaderPlace, writeLabLibraryBootSnapshot } from './labLibraryBoot'
 import { LAB_THEME_PAPER, READER_BOOT_POSITION_PREFETCH } from './readerBoot'
 import { hyphenLangForEdition, loadHyphenator } from './labHyphenate'
+import { markOpeningEntered } from './firstVisitHistory'
 import { firstOpeningForPage } from './labReaderHandoff'
 import { LAB_READER_HANDOFF_KEY, consumeLabReaderHandoffForPage, deepLinkViewForPage, linkedEditionForPage, modernReturnForPage, sharedLinkForPage, pendingLabSourceForHandoff, prefsFromLabReaderHandoff, prefsFromLabResumePlace, releaseLabReaderHandoffForPage, savedPlaceForMissingChapter, sceneHandoffForPage, type PageSceneHandoff } from './labReaderHandoff'
 import { chosenDesktopReaderLayout, defaultDesktopReaderLayout, desktopLayoutDevice, initialDesktopReaderLayout, marginReaderFirstLine, marginTextStayed, marginReaderRoom, readerDeviceClass, readsMarginOnHandheld, storeDesktopReaderLayout, type DesktopLayoutDevice, type DesktopReaderLayout } from './labDesktopLayout'
@@ -627,6 +628,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // opening lands on them instead (`first`). Null with the switch off.
   const [nrFront, setNrFront] = useState<{ mode: 'open'; startAtEnd: boolean; first?: boolean; revisit?: boolean } | { mode: 'land'; fresh: boolean } | null>(
     () => newReader && !source && !userBook && !FREE_MODE && firstOpeningForPage() ? { mode: 'land', fresh: true } : null)
+  useEffect(() => {
+    if (newReader && readerHandoff && firstOpeningForPage() && (!nrFront || (nrFront.mode === 'land' && !nrFront.fresh))) {
+      markOpeningEntered(readerHandoff.bookId)
+    }
+  }, [newReader, readerHandoff, nrFront])
   const nrFrontOpenRef = useRef(false)
   nrFrontOpenRef.current = nrFront?.mode === 'open'
   // The account's place as the page's head script asked for it (readerBootEntry.ts): when its answer came, measured
@@ -7197,6 +7203,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrPhoneEditionWait = !!nrPhoneText && !nrPageLaidOut && !initialResolving && !modern.wait && !readerLoadError
     && !!nrPaintedPhone.current && nrPaintedPhone.current.bookId === book.bookId
     && nrPaintedPhone.current.chapter === book.chapterNumber && nrPaintedPhone.current.edition !== nrPhoneText
+  const nrPhonePaged = !!nr && showPhoneChrome && measuredPaging && !desktopPaging && !mobileCompareActive
+    && !chapterCoverTitle && !readerLoadError && !initialResolving && !modern.wait
+  const nrPhoneChapterWait = nrPhonePaged && !nrPageLaidOut && nrPaintedPhone.current?.bookId === book.bookId
+    && nrPaintedPhone.current?.chapter !== book.chapterNumber
   const nrFindingReady = nrPageLaidOut && nrWaited && initialResolving
   // The first landing under the book opening is drawn while the account is still asked (nothing is written meanwhile):
   // its finest drawings settle then too, so the board swings onto the finished book.
@@ -7278,6 +7288,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // (newReader/opening/openingRun.ts, marked on <html> before this mounts): the board opens onto the page, already there.
   const [firstRevealDone, setFirstRevealDone] = useState(false)
   const [nrOpenedByMotion] = useState(() => newReader && typeof document !== 'undefined' && document.documentElement.hasAttribute('data-nr-book-opening'))
+  // An immediate chapter turn can interrupt the first reveal before its timer.
+  // Never run the opening fade a second time over the incoming text.
+  useLayoutEffect(() => { if (nrPhoneChapterWait) setFirstRevealDone(true) }, [nrPhoneChapterWait])
   const firstReveal = readerReady && !firstRevealDone && !nrOpenedByMotion
   useEffect(() => {
     if (!readerReady) return
@@ -10147,8 +10160,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrLiveHeaderChapter = !nr ? '' : nrFrontShown ? ui('nr.title.introduction')
     : pastedSections && nrAtBookStart && book.chapterTitle === nrBookTitle ? ui('top.contents')
     : nr.localizedUnit(nr.headerChapterLabel(nrBibleLabel(nrEdgeLabel(nrHeaderChapterTitle || (initialResolving && !nrFinding ? '' : book.chapterTitle)))), uiLang).replace(/(\p{L})'(\p{L})/gu, '$1\u2019$2')
-  const nrHeaderChapter = nrHeldChrome ? nrHeldChrome.chapter : nrLiveHeaderChapter
-  const nrFootNumbers = nrHeldChrome ? nrHeldChrome.foot as typeof nrLiveFootNumbers : nrLiveFootNumbers
+  const heldChrome = nrHeldChrome ?? (nrPhoneChapterWait ? nrShownChromeRef.current : null)
+  const nrHeaderChapter = heldChrome ? heldChrome.chapter : nrLiveHeaderChapter
+  const nrFootNumbers = heldChrome ? heldChrome.foot as typeof nrLiveFootNumbers : nrLiveFootNumbers
   nrShownChromeRef.current = nr ? { chapter: nrHeaderChapter, foot: nrFootNumbers } : null
   const nrFrontLand = nrLibraryBook && nrFront?.mode === 'land'
   // The front matter's surface: one page at a time on the phone and one pane; the two-page spread; and in the margin
@@ -11703,7 +11717,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               // The reader's first page of this visit: shown before the rest
               // of its chapter is laid out (applyNativePages takes it only
               // when that page is where the reader lands).
-              headFirst={!firstPageShown && !mobileCompareActive}
+              headFirst={(!firstPageShown || (nrPhonePaged && enteredForwardRef.current === book.chapterNumber)) && !mobileCompareActive}
               progressRef={nativeMapProgressRef}
               onPages={applyNativePages}
             />
@@ -11787,7 +11801,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             onChooseEdition={privateBook ? undefined : () => { setSuperMenuOpen(false); setSuperSheet('mainEdition') }}
             onRetry={() => { const failed = nrFailedChapterRef.current; setReaderLoadError(''); if (failed) void goToChapter(failed.number, failed.landing) }}
             onBack={() => { nrFailedChapterRef.current = null; setReaderLoadError('') }} />}
-          {nr && nrLayout === 'phone' && <nr.NrPageSlide turn={pageTurn} />}
+          {nr && nrLayout === 'phone' && <nr.NrPageSlide key={book.bookId} turn={pageTurn} holdChapter={nrPhoneChapterWait} />}
         </div>
         )}
         {desktopVoiceOpen && !callMinimized && !nrChat && (
@@ -11900,7 +11914,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             // While the audio ribbon is up it takes the foot's place (rules 5.8, 7.3): the line is not drawn at all.
             // Free mode on the phone (S7b, rule 7.11): the switch "original · modern" stands at the foot beside the line.
             nrBarHidden || (nrEndShown && showPhoneChrome) || ((nrRibbonUp || nrTalkUp) && nrLayout !== 'spread') ? null : <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
-              hidden={!footProgressLabel || (ownPdf && showPhoneChrome && measuredPaging && nativeMeasuredContent !== readerParagraphs)} off={nrPhoneEditionWait || (fullscreen && !showPhoneChrome)}
+              hidden={!footProgressLabel || (nrPhonePaged && !nrPageLaidOut && !nrPhoneChapterWait) || (ownPdf && showPhoneChrome && measuredPaging && nativeMeasuredContent !== readerParagraphs)} off={nrPhoneEditionWait || (fullscreen && !showPhoneChrome)}
               extra={modernReadyShown ? <nr.NrModernReady onSwitch={modernSwitchBack} /> : nrUndoLine ?? nrNoticeLine ?? undefined} />
               {showPhoneChrome && FREE_MODE && <nr.NrFreeSwitch phone editions={bookEditions} current={prefs.primaryEdition} both={false} onChoose={chooseFreeModeView} />}</>
           ) : showPhoneChrome && FREE_MODE ? (
