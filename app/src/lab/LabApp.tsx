@@ -452,13 +452,24 @@ function measureVisiblePageOverflow(
   // compare tail repeatedly peel valid primary text after a resize.
   const paintRoot = labPaginationPaintRoot(passage)
   let painted = measurePaintedOverflow(paintRoot, chromeEl)
+  // The direct-entry reveal translates the paper down by up to 10px.
+  // Compare resting ink to the stationary footer, even on the first frame.
+  // Keep the actual scrollport overflow flag and other transforms intact.
+  let revealY = 0
+  if (wrap.hasAttribute('data-nr-surface') && wrap.closest('[data-nr-arrive="settle"]')) {
+    const style = getComputedStyle(wrap)
+    if (style.animationName === 'nr-settle' && style.transform !== 'none') {
+      revealY = new DOMMatrixReadOnly(style.transform).m42
+      if (painted) painted.lastBottom -= revealY
+    }
+  }
   const onScreenTop = measureLabOnScreenBarTop(wrap.ownerDocument, chromeEl)
   if (onScreenTop <= 0) return painted
   const inkBottom = [...paintRoot.querySelectorAll('.lab-hearing-line > span, .lab-hearing-word')]
     .reduce((max, node) => {
       const rect = node.getBoundingClientRect()
       return rect.height > 8 ? Math.max(max, rect.bottom) : max
-    }, 0)
+    }, 0) - revealY
   if (inkBottom >= onScreenTop - LAB_OVERFLOW_CLEAR_PX) {
     painted = {
       lastBottom: inkBottom,
@@ -5584,14 +5595,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // A new passage or view invalidates an open note, as it does a selection card.
   useLayoutEffect(() => { setOpenFootnote(null) }, [book.bookId, book.chapterNumber, readerParagraphs, readerEditionKey, desktopCompareActive, initialResolving, phoneAskOpen, frontispieceVisible])
 
-  const handleSelectRange = useCallback((range: LabHighlightRange, clientX: number, clientY: number, side?: 'compare', intent?: 'lookup', highlightId?: string, context?: { chapterNumber: number; chapterLabel: string; paragraphs: string[] }) => {
+  const handleSelectRange = useCallback((range: LabHighlightRange, clientX: number, clientY: number, side?: 'compare', intent?: 'lookup' | 'word', highlightId?: string, context?: { chapterNumber: number; chapterLabel: string; paragraphs: string[] }) => {
     if (initialResolving || frontispieceVisible || phoneAskOpen) return
-    // New reader: a click on a passage that has a note opens its card, like a click on its number (R-026).
+    // On a phone, a plain word tap must not rediscover a note or saved answer here.
+    // LabPassage still passes the highlight's own ID and 'lookup' when the reader taps ink.
+    const lookup = intent === 'lookup' || intent === 'word'
     if (nr && intent === 'lookup' && highlightId && nrOpenNoteRef.current(highlightId)) return
     if (nr && intent === 'lookup' && !highlightId && nrOpenAiAtRef.current(context?.chapterNumber ?? book.chapterNumber, range.paragraphIndex, range.fromWord)) return
     // New reader: a word click right after an action (a bar's button, a card's ×, Escape) only dismisses; the reader's
     // next click defines (nrDismissGuard.ts; owner ruling, Anders, 16 Dec 2026).
-    if (nr && intent === 'lookup' && !highlightId && newReaderMarking()?.nrTakeDismissClick()) return
+    if (nr && lookup && !highlightId && newReaderMarking()?.nrTakeDismissClick()) return
     const selectedChapter = context?.chapterNumber ?? book.chapterNumber
     const comparison = side === 'compare' || mobileCompareActive
     const editionKey = comparison ? prefs.compareEdition : prefs.primaryEdition
@@ -5604,7 +5617,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const painted = intent === 'lookup' && highlightId
       ? (comparison ? highlightsApi.compareHighlights : highlightsApi.highlights).find(mark => mark.id === highlightId && mark.chapterNumber === selectedChapter)
       : undefined
-    const existing = painted ?? highlightsApi.findRange(range, editionKey, selectedChapter)
+    const existing = intent === 'word' ? undefined : painted ?? highlightsApi.findRange(range, editionKey, selectedChapter)
       ?? (intent === 'lookup' ? highlightsApi.findContainingRange(range, editionKey, selectedChapter) : undefined)
     const character = offsets ? resolveCharacter(comparison ? compareCharacters : primaryCharacters, selectedChapter, range.paragraphIndex, ...offsets, paragraph, !!existing || highlightsApi.allHighlights.some(h => h.bookId === book.bookId && h.editionKey === editionKey && h.chapterNumber === selectedChapter && (h.paragraphIndex < range.paragraphIndex || h.paragraphIndex === range.paragraphIndex && h.fromWord < range.toWord) && (h.endParagraphIndex > range.paragraphIndex || h.endParagraphIndex === range.paragraphIndex && h.toWord > range.fromWord))) : null
     const highlight = existing
@@ -5638,13 +5651,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // before, continues that highlight: the two pages' parts save as one continuous range (owner, 11 Dec 2026, on a
     // real iPhone: "you can't highlight across a page boundary"). The highlight it continues is replaced by the joined
     // one when the reader marks it (markSelection); nothing is written before.
-    const joined = !existing && intent !== 'lookup' && !comparison && !context ? labHighlightContinued(
+    const joined = !existing && !lookup && !comparison && !context ? labHighlightContinued(
       highlightsApi.highlights.filter(mark => mark.chapterNumber === selectedChapter && !isLabChapterNote(mark) && !mark.note?.trim() && !mark.groupId && (!mark.editionKey || mark.editionKey === editionKey)),
       range, pageAnchorOf(readingPagesRef.current[readingPageIndexRef.current]), index => tokenizeHearingWords(paragraphs[index] || '').length) : null
     const joinedRange = joined ? buildHighlightRange(paragraphs, { paragraphIndex: joined.paragraphIndex, wordIndex: joined.fromWord },
       { paragraphIndex: range.endParagraphIndex, wordIndex: Math.max(range.fromWord, range.toWord - 1) }) : null
     const chosen = joinedRange ?? subject
-    const mode = existing ? 'main' as const : character ? 'character' as const : nr && intent !== 'lookup' ? 'main' as const : defaultPopupMode(subject.text)
+    const mode = existing ? 'main' as const : character ? 'character' as const : nr && !lookup ? 'main' as const : defaultPopupMode(subject.text)
     setPopupMode(mode)
     setNoteInput(highlight?.note || '')
     if (mode === 'define') define.begin(clickedWordText)
@@ -9614,6 +9627,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     actOnChapter(Number.isFinite(owner) ? owner : book.chapterNumber, () => blankMarginNoteAt.current(paragraphIndex, fromWord))
   }
   const marginPointerDownRef = useRef({ x: 0, y: 0, cardId: '' })
+  const nrLayout: NrLayout = showPhoneChrome ? 'phone'
+    : continuousReader ? (handheldMargin && readerDeviceClass(desktopLayoutDevice()) === 'phone-landscape' ? 'sideways' : 'margin')
+    : desktopCompareActive ? 'compare' : 'spread'
   useLayoutEffect(() => {
     if (!continuousReader || !marginHost) return
     const active = marginConversations.find(item => item.id === desktopOpenId)
@@ -9646,6 +9662,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       const word = (event.target as Element)?.closest<HTMLElement>('[data-source-card-id]')
       const id = word?.dataset.sourceCardId || marginPointerDownRef.current.cardId
       if (!id || Math.hypot(event.clientX - marginPointerDownRef.current.x, event.clientY - marginPointerDownRef.current.y) > 5) return
+      // Mobile passage taps have already been handled on pointerup. The
+      // margin rail must not dismiss a highlight overlapping a saved answer.
+      if (newReader && (nrLayout === 'phone' || nrLayout === 'sideways')) return
       event.preventDefault(); event.stopPropagation(); setSelectionPopup(null)
       const live = desktopLiveCards.find(card => desktopCardId(card) === id)
       // The new reader opens a saved card from its passage itself, in its notes column (nrOpenAiAtRef): never the rail's too.
@@ -9655,7 +9674,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return () => { undoMark?.(); observer.disconnect(); cancelAnimationFrame(frame); marginHost.removeEventListener('pointerdown', start, true); marginHost.removeEventListener('click', click, true) }
   // Only source identity/open state changes require replacing the hit targets.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [continuousReader, marginHost, desktopOpenId, marginConversations.map(item => `${item.id}:${item.endTimestamp}`).join('|')])
+  }, [continuousReader, marginHost, desktopOpenId, newReader, nrLayout, marginConversations.map(item => `${item.id}:${item.endTimestamp}`).join('|')])
 
   const notesOpenedAt = useMemo(() => Date.now(), [chapterNotes])
   const catchUpShown = superSheet === 'catchup'
@@ -9685,9 +9704,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   // ── The new reader (newReader/core, slice S1): what its components read from this reader ──────────────────────
   // Everything below is derived from the engines above; nothing here writes a place or a preference.
-  const nrLayout: NrLayout = showPhoneChrome ? 'phone'
-    : continuousReader ? (handheldMargin && readerDeviceClass(desktopLayoutDevice()) === 'phone-landscape' ? 'sideways' : 'margin')
-    : desktopCompareActive ? 'compare' : 'spread'
   // The optional desktop command runtime handles F in capture. Plain Book
   // also needs it, and Escape must work when native fullscreen was refused.
   useEffect(() => {
@@ -11914,7 +11930,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             // While the audio ribbon is up it takes the foot's place (rules 5.8, 7.3): the line is not drawn at all.
             // Free mode on the phone (S7b, rule 7.11): the switch "original · modern" stands at the foot beside the line.
             nrBarHidden || (nrEndShown && showPhoneChrome) || ((nrRibbonUp || nrTalkUp) && nrLayout !== 'spread') ? null : <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
-              hidden={!footProgressLabel || (nrPhonePaged && !nrPageLaidOut && !nrPhoneChapterWait) || (ownPdf && showPhoneChrome && measuredPaging && nativeMeasuredContent !== readerParagraphs)} off={nrPhoneEditionWait || (fullscreen && !showPhoneChrome)}
+              hidden={!footProgressLabel || (nrPhonePaged && enteredForwardRef.current === book.chapterNumber && !nrPageLaidOut && !nrPhoneChapterWait) || (ownPdf && showPhoneChrome && measuredPaging && nativeMeasuredContent !== readerParagraphs)} off={nrPhoneEditionWait || (fullscreen && !showPhoneChrome)}
               extra={modernReadyShown ? <nr.NrModernReady onSwitch={modernSwitchBack} /> : nrUndoLine ?? nrNoticeLine ?? undefined} />
               {showPhoneChrome && FREE_MODE && <nr.NrFreeSwitch phone editions={bookEditions} current={prefs.primaryEdition} both={false} onChoose={chooseFreeModeView} />}</>
           ) : showPhoneChrome && FREE_MODE ? (

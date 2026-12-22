@@ -18,6 +18,7 @@
  *       the chapter's page count are those before the focus (so no single highlighted word, and the place is kept);
  * and once the field lets go and the keyboard goes:
  *   K4  the sheet stands on the window's foot again, not on the keyboard's line, and the place is still the same.
+ *   K5  one touch sends exactly one question, even when blur immediately dismisses the keyboard.
  *
  * A real software keyboard cannot be raised here: the stand-ins prove that the sheet follows the figures iOS and Android
  * report (visualViewport, the window's height) and that the shell holds. iPhone 15 emulation, WebKit and Chromium, touch.
@@ -50,9 +51,13 @@ async function phone(engine, handoff = handoffAt('moby-dick', 3, 20, 0)) {
   const browser = await (engine === 'webkit' ? webkit : chromium).launch({ headless: true, args: engine === 'chromium' ? ['--mute-audio'] : [] })
   const { defaultBrowserType: _ignored, ...device } = devices['iPhone 15']
   const context = await browser.newContext({ ...device, deviceScaleFactor: 3, serviceWorkers: 'block', ...(engine === 'chromium' ? { userAgent: undefined } : {}) })
+  const questions = []
   await context.route('**/*', route => {
     const url = new URL(route.request().url())
-    if (url.origin === origin && /^\/api\/(?:lab-chat|chat)$/.test(url.pathname)) return route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: `${sse(ANSWER)}data: {"type":"message_stop"}\n\n` })
+    if (url.origin === origin && /^\/api\/(?:lab-chat|chat)$/.test(url.pathname)) {
+      if (route.request().method() === 'POST') questions.push(route.request().postData())
+      return route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: `${sse(ANSWER)}data: {"type":"message_stop"}\n\n` })
+    }
     if (url.origin === origin && url.pathname.startsWith('/api/')) return route.fulfill(url.pathname === '/api/edition-patches' ? { json: [] } : { status: 404, json: {} })
     if (url.origin === origin) return route.continue()
     if (url.hostname.endsWith('.supabase.co')) return route.fulfill(url.pathname === '/auth/v1/user' ? { status: 401, json: {} } : { json: url.pathname.startsWith('/rest/v1/') ? [] : {} })
@@ -82,7 +87,7 @@ async function phone(engine, handoff = handoffAt('moby-dick', 3, 20, 0)) {
   await page.goto(`${origin}/reader?layout=phone&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
   await readerReady(page)
   await page.waitForTimeout(2500)
-  return { browser, context, page, errors, view: device.viewport }
+  return { browser, context, page, errors, questions, view: device.viewport }
 }
 
 /** What the page behind shows: the shell's height, its first word on the page and the chapter's page count. */
@@ -127,6 +132,7 @@ async function select(page, count) {
 const CARD = '[data-testid="nr-card"]'
 const FIELDS = [
   { name: 'the card\'s follow-up (Explain)', sheet: CARD, field: `${CARD} [data-testid="nr-card-input"]`,
+    send: `${CARD} [data-button="send"]`,
     open: async page => { await select(page, 3); await page.click('[data-testid="nr-selection-explain"]'); await page.waitForSelector(CARD, { timeout: 10000 }); await page.waitForTimeout(2500) } },
   { name: 'Ask', sheet: CARD, field: `${CARD} [data-testid="nr-card-input"]`,
     open: async page => { await select(page, 3); await page.click('[data-testid="nr-selection-ask"]'); await page.waitForSelector(CARD, { timeout: 10000 }); await page.waitForTimeout(1200) } },
@@ -139,6 +145,7 @@ const FIELDS = [
   { name: 'the note editor', sheet: CARD, field: `${CARD} [data-testid="nr-card-input"]`,
     open: async page => { await select(page, 3); await page.click('[data-testid="nr-selection-note"]'); await page.waitForSelector(CARD, { timeout: 10000 }); await page.waitForTimeout(1000) } },
   { name: 'Chat', sheet: '[data-testid="nr-chat"]', field: '[data-testid="nr-chat-input"]',
+    send: '[data-testid="nr-chat-send"]',
     open: async page => { await page.getByTestId('nr-header-t').tap(); await page.waitForSelector('[data-testid="nr-menu-row"]'); await page.locator('[data-row="chat"]').tap(); await page.waitForSelector('[data-testid="nr-chat-input"]', { timeout: 10000 }); await page.waitForTimeout(1000) } },
   { name: 'AI settings\' instructions', sheet: '[data-testid="nr-panel"]', field: '[data-testid="nr-panel"][data-panel="ai-settings"] textarea.is-instructions',
     open: async page => { await page.getByTestId('nr-header-t').tap(); await page.waitForSelector('[data-testid="nr-menu-row"]'); await page.locator('[data-row="ai-settings"]').tap(); await page.waitForSelector('[data-testid="nr-panel"][data-panel="ai-settings"]', { timeout: 10000 }); await page.waitForTimeout(800) } },
@@ -168,7 +175,8 @@ for (const engine of ENGINES) {
         ok(`${label}: K2 the sheet's top is in view above the field`, up.sheetInside, up)
         ok(`${label}: K3 the page behind is not laid out again (shell height, first word, page count kept)`, during.shell === before.shell && during.first === before.first && during.of === before.of, { before, during })
         if (OUT && engine === 'webkit') await page.screenshot({ path: path.join(OUT, `${spec.name.replace(/[^a-z]+/gi, '-').toLowerCase()}-keyboard.png`) })
-        await page.keyboard.type('What does he mean by this, and why does he say it here?')
+        const question = 'What does he mean by this, and why does he say it here?'
+        await page.keyboard.type(question)
         await page.waitForTimeout(500)
         const typed = await fieldState(page, spec.sheet)
         ok(`${label}: K1 after typing a line the field is still above the keyboard`, typed.inside && typed.uncovered, typed)
@@ -181,6 +189,24 @@ for (const engine of ENGINES) {
         ok(`${label}: K4 the keyboard gone, the sheet stands on the window's foot again`, !!down && Math.abs(down.bottom - down.inner) <= 2 && !down.attr, down)
         ok(`${label}: K4 and the place is the same`, after.first === before.first && after.of === before.of, { before, after })
         if (OUT && engine === 'webkit' && spec === FIELDS[0]) await page.screenshot({ path: path.join(OUT, `${spec.name.replace(/[^a-z]+/gi, '-').toLowerCase()}-after.png`) })
+        if (spec.send && mode === 'overlay') {
+          // Reopen the keyboard with the draft intact. WebKit synthesizes a mousedown
+          // after touchend. If it blurs the field, Send moves away before the click.
+          const field = page.locator(spec.field).first()
+          await field.tap()
+          await field.evaluate((input, height) => {
+            window.__keyboard(height)
+            input.addEventListener('blur', () => window.__keyboard(0), { once: true })
+          }, KEYBOARD)
+          await page.waitForTimeout(500)
+          const count = session.questions.length
+          await page.locator(spec.send).tap({ timeout: 5000 })
+          await page.waitForTimeout(700)
+          const sent = session.questions.slice(count)
+          ok(`${label}: K5 one tap sends the typed question once`,
+            sent.length === 1 && sent[0]?.includes(question) && await field.inputValue() === '', { count: sent.length })
+          await page.evaluate(() => window.__keyboard(0))
+        }
       } catch (error) {
         ok(`${label}: reached`, false, error.message.split('\n')[0])
       }

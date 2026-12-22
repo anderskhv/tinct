@@ -9,7 +9,7 @@ import { LabFigureView } from './LabFigure'
 import { LabChapterHeading } from './LabChapterHeading'
 import { useNewReaderSeam } from './newReaderSeam'
 import { newReaderMarking } from './newReaderMarkingSeam'
-import { markSignature, wordAttributes } from './newReaderInks'
+import { isNoteMark, markSignature, wordAttributes } from './newReaderInks'
 import { paintsTextRanges, useTextRangeHighlights } from './useTextRangeHighlights'
 import { comparisonSegment } from './LabDesktopPaginator'
 import { buildVerseAlignment, needsVerseAlignment, verseGroups } from './labVerseAlignment'
@@ -111,7 +111,7 @@ interface LabPassageProps {
   highlights?: LabHighlight[]
   chapterNumber?: number
   selectingRange?: LabHighlightRange | null
-  onSelectRange?: (range: LabHighlightRange, clientX: number, clientY: number, side?: 'compare', intent?: 'lookup', highlightId?: string) => void
+  onSelectRange?: (range: LabHighlightRange, clientX: number, clientY: number, side?: 'compare', intent?: 'lookup' | 'word', highlightId?: string) => void
   browseWhileListening?: boolean
   inlineHearingPaint?: boolean
   onSeekToWord?: (paragraphIndex: number, wordIndex: number) => void
@@ -1315,11 +1315,15 @@ export function LabPassage({
     const nativeSelecting = drag.pointerType !== 'mouse'
       && labNativeSelectionBlocksTurn(typeof window.getSelection === 'function' ? window.getSelection() : null, articleRef.current)
     const visibleHighlights = drag.comparison ? compareHighlights : highlights
-    const savedHighlight = visibleHighlights.find(mark => mark.id === drag.highlightId && mark.chapterNumber === chapterNumber)
+    // On the phone a saved passage takes the same tap as unmarked text. Only marker ink
+    // intercepts the tap, even if a newer note or explanation covers the same words.
+    const phone = newReader?.layout === 'phone' || newReader?.layout === 'sideways'
+    const painted = visibleHighlights.find(mark => mark.id === drag.highlightId && mark.chapterNumber === chapterNumber)
       ?? (drag.start ? highlightAt(visibleHighlights, chapterNumber, drag.start.paragraphIndex, drag.start.wordIndex) : undefined)
-    // New reader: a saved AI card's passage opens its card on a tap, as a saved mark does (R-110; F090), so a tap on it
-    // near the page's edge does not turn the page. Never with the switch off (no new reader, no AI passages).
-    const savedAiPassage = !!nrMarking && !drag.comparison && !!drag.start
+    const savedHighlight = phone && isNoteMark(painted)
+      ? drag.start && highlightAt(visibleHighlights.filter(mark => !isNoteMark(mark)), chapterNumber, drag.start.paragraphIndex, drag.start.wordIndex)
+      : painted
+    const savedAiPassage = !phone && !!nrMarking && !drag.comparison && !!drag.start
       && (nrAiAt.has(`${drag.start.paragraphIndex}:${drag.start.wordIndex}`) || nrInAi(drag.start.paragraphIndex, drag.start.wordIndex))
     // Precedence, decided once and used by everything below: a click or tap
     // that lands in a live page-turn zone turns the page and does nothing
@@ -1347,7 +1351,7 @@ export function LabPassage({
       setLocalSelecting(null)
       if (range?.text.trim()) {
         if (savedHighlight) onSelectRange(range, event.clientX, event.clientY, drag.comparison ? 'compare' : undefined, 'lookup', savedHighlight.id)
-        else onSelectRange(range, event.clientX, event.clientY, drag.comparison ? 'compare' : undefined, 'lookup')
+        else onSelectRange(range, event.clientX, event.clientY, drag.comparison ? 'compare' : undefined, phone ? 'word' : 'lookup')
       }
       return
     }

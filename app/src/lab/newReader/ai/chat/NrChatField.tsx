@@ -110,8 +110,9 @@ export function NrChatField(props: NrChatFieldProps) {
             disabled={writing || props.offline || (props.voice !== undefined && props.voice !== 'idle')} onClick={onMic}><NrMicIcon /></button>}
           {onTalk && <button type="button" className="nr-chat-field-button" data-testid="nr-chat-talk" aria-label={t('ai.chatTalkAbout')} disabled={writing || props.offline} onClick={onTalk}><NrTalkIcon /></button>}
         </>}
+      {/* A WebKit compatibility mousedown can blur the field and move Send before click. */}
       <button type="button" className="nr-chat-field-button" data-testid="nr-chat-send" aria-label={t('nr.chat.send')}
-        disabled={disabled || writing || !value.trim()} onPointerDown={event => event.preventDefault()} onClick={onSend}><NrSendIcon /></button>
+        disabled={disabled || writing || !value.trim()} onPointerDown={event => event.preventDefault()} onMouseDown={event => event.preventDefault()} onClick={onSend}><NrSendIcon /></button>
     </span>
   </div>
 }
