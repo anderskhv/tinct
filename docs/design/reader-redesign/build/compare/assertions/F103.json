@@ -206,8 +206,8 @@
    "text": "2"
   },
   {
-   "name": "margin number 3 [book margins, 10 Dec 2026; round 2]",
-   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]",
+   "name": "Longhand note 3 [book margins, 10 Dec 2026; round 2]",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]:has(svg.nr-longhand)",
    "attrs": {
     "data-compare": "anchored",
     "data-kind": "note"
@@ -221,7 +221,7 @@
     "width": 30,
     "height": 13.5
    },
-   "text": "3"
+   "text": ""
   },
   {
    "name": "margin number 4 [book margins, 10 Dec 2026; round 2]",
@@ -288,7 +288,7 @@
     "x": 762,
     "y": 527.75,
     "width": 440,
-    "height": 238.0
+    "height": 220.0
    }
   },
   {
@@ -315,7 +315,7 @@
    "style": {
     "background-color": "rgb(245, 240, 227)",
     "border-top-left-radius": "1px",
-    "box-shadow": "rgba(43, 33, 21, 0.208) 0px 2px 8px 0px"
+    "box-shadow": "none"
    }
   },
   {
@@ -323,7 +323,7 @@
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-label\"]",
    "text": "⁂ Ask",
    "style": {
-    "font-size": "19px",
+    "font-size": "16px",
     "color": "rgb(20, 17, 13)",
     "font-family~": "EB Garamond",
     "font-variant-caps": "normal"
@@ -360,8 +360,8 @@
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-answer\"]",
    "text": "The pull water has on anyone left to wander. Set a daydreamer walking, he says, and “he will infallibly lead you to water”. It is the chapter’s claim that “meditation and water are wedded for ever”.",
    "style": {
-    "font-size": "18px",
-    "line-height": "24.3px",
+    "font-size": "16px",
+    "line-height": "22.4px",
     "color": "token:nr-ink",
     "font-family~": "EB Garamond"
    }

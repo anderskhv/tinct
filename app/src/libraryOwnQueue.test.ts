@@ -176,6 +176,17 @@ describe('the "Your own book" pop-up with several files', () => {
     expect(showShelf).not.toHaveBeenCalled()
   })
 
+  it('new-reader imports keep the same reader through both current and legacy private-book links', async () => {
+    document.documentElement.classList.add('signed-in')
+    document.documentElement.dataset.nrLibrary = '1'
+    try {
+      const go = vi.fn(), fake = fakeEngine()
+      await addToTinct.openFileEntry(null, { access: async () => true, go, engine: fake.engine, assessPdf: async () => null })
+      choose(file('one.pdf'))
+      await vi.waitFor(() => expect(go).toHaveBeenCalledWith('/reader?userBook=' + fake.keyOf('one.pdf').slice(4) + '&sharedReader=1&newReader=1'))
+    } finally { delete document.documentElement.dataset.nrLibrary }
+  })
+
   it('three files: rights asked once, a queue with each status, books announced as ready, then My shelf; a failure keeps its reason', async () => {
     document.documentElement.classList.add('signed-in')
     const go = vi.fn(), showShelf = vi.fn(), added: string[] = []

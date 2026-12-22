@@ -34,6 +34,17 @@ export const ADD_FILE_HANDOFF_PAGE=`/lab/addbook/?mode=file&${HANDOFF_PARAM}=1`;
 /** Signed out (an internal device): sign in, then back to My shelf. */
 export const SIGN_IN_FOR_FILE=`/sign-in?returnTo=${encodeURIComponent(MY_SHELF_URL)}`;
 const pasteEnabled=()=>sharedReaderEnabled(location.search);
+// Import and private shelf links bypass the catalogue opening animation. Carry
+// the active reader with them, including when a cover opens in a new tab.
+function importedReaderHref(href){
+ if(document.documentElement.dataset.nrLibrary!=='1'||!(href?.startsWith('/reader?')||href?.startsWith('/lab/addbook/?')))return href;
+ const url=new URL(href,location.origin);
+ if(!url.searchParams.has('userBook'))return href;
+ url.pathname='/reader';
+ url.searchParams.set('sharedReader','1');
+ url.searchParams.set('newReader','1');
+ return url.pathname+url.search+url.hash;
+}
 const pasteShelf=()=>'/library?sharedReader=1#my-shelf';
 const signInForEntry=()=>pasteEnabled()?`/sign-in?returnTo=${encodeURIComponent(pasteShelf())}`:SIGN_IN_FOR_FILE;
 /** The add a signed-out reader asked for resumes here after sign-in. */
@@ -247,7 +258,7 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
    const engineApi=await api();
    const added=await savePastedText(engineApi,file,{title:details.title,author:details.author,account:pastePending.account,progress,onAccount:account=>{pastePending.account=account;}});
    if(fromHandoff)await clearPasteHandoff();
-   noteAdded(added.key);go(added.href);
+   noteAdded(added.key);go(importedReaderHref(added.href));
   }catch(error){retry(error?.message||'This text could not be added. Try again.');}
  }
  // Insert link (approved mockup, 9 Nov 2026): a back chevron, one field "Link to an article" and Add. The
@@ -359,7 +370,7 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
    if(read.kind==='pdf'){
     delete box.dataset.busy;
     const original=button('tui-btn tui-btn--secondary','Open original PDF');
-    let left=false;original.onclick=()=>{left=true;go(opened.href);};
+    let left=false;original.onclick=()=>{left=true;go(importedReaderHref(opened.href));};
     const message=make('p','tui-dialog__body','Checking a few pages for reading comfort…');
     const choices=actions(original);step('pdf-ready',message,choices);
     let assessment;try{assessment=await assessPdf(read.bytes);}catch{assessment=null;}
@@ -367,11 +378,11 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
     if(assessment?.recommend){
      message.textContent=assessment.reason==='scan'?'This PDF uses scanned pages. A Tinct text version may be easier to read. Your original PDF will stay available.':'This PDF has small or dense text. A Tinct text version lets the words fit your screen. Your original PDF will stay available.';
      const convert=button('tui-btn tui-btn--primary','Convert to Tinct');
-     convert.onclick=()=>{if(left)return;left=true;go('/reader?userBook='+encodeURIComponent(read.key.slice(4))+'&sharedReader=1&convert=1');};
+     convert.onclick=()=>{if(left)return;left=true;go(importedReaderHref('/reader?userBook='+encodeURIComponent(read.key.slice(4))+'&sharedReader=1&convert=1'));};
      choices.prepend(convert);return;
     }
    }
-   go(opened.href);
+   go(importedReaderHref(opened.href));
   }catch(error){chooseStep(error?.message||OWN_BOOK_COPY.failed);}
  }
  // A queue already running takes more at its end; else one file is the one-file path, several the queue.
@@ -1021,7 +1032,7 @@ export const ownPercentLabel=p=>typeof p!=='number'||!Number.isFinite(p)?'':p>0&
  */
 export function ownBookCard(book,el,{onRemove=null,onDelete=null,onEdit=null,actions=[],cover=null,progress=false}={}){
  const card=el('article','collection-card own-book');card.dataset.shelfGroup='own';card.dataset.ownKey=book.key;
- const open=el('a','book-card cover-button own-cover');open.href=book.href;open.setAttribute('aria-label',`Open ${book.title}${book.author?', by '+book.author:''}`);
+ const open=el('a','book-card cover-button own-cover');open.href=importedReaderHref(book.href);open.setAttribute('aria-label',`Open ${book.title}${book.author?', by '+book.author:''}`);
  open.append(ownCoverElement(cover?{...book,cover}:book));
  let face=open;
  if(onDelete){

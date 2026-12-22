@@ -206,8 +206,8 @@
    "text": "2"
   },
   {
-   "name": "margin number 3 [book margins, 10 Dec 2026]",
-   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]",
+   "name": "Longhand note 3 [book margins, 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]:has(svg.nr-longhand)",
    "attrs": {
     "data-compare": "anchored",
     "data-kind": "note"
@@ -221,7 +221,7 @@
     "width": 30,
     "height": 13.5
    },
-   "text": "3"
+   "text": ""
   },
   {
    "name": "margin number 4 [book margins, 10 Dec 2026]",
@@ -280,13 +280,13 @@
     "data-compare": "anchored"
    },
    "anchored": {
-    "dy": -209.0
+    "dy": -187.0
    },
    "box": {
     "x": 278,
     "y": 474.25,
     "width": 400,
-    "height": 197.0
+    "height": 174.5
    }
   },
   {
@@ -313,7 +313,7 @@
    "style": {
     "background-color": "rgb(245, 240, 227)",
     "border-top-left-radius": "1px",
-    "box-shadow": "rgba(43, 33, 21, 0.208) 0px 2px 8px 0px"
+    "box-shadow": "none"
    }
   },
   {
@@ -321,7 +321,7 @@
    "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-label\"]",
    "text": "Explain",
    "style": {
-    "font-size": "19px",
+    "font-size": "16px",
     "color": "rgb(20, 17, 13)",
     "font-family~": "EB Garamond",
     "font-variant-caps": "normal"
@@ -346,8 +346,8 @@
    "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-answer\"]",
    "text": "Indoor walls: people shut in at work all week.",
    "style": {
-    "font-size": "18px",
-    "line-height": "24.3px",
+    "font-size": "16px",
+    "line-height": "22.4px",
     "color": "token:nr-ink",
     "font-family~": "EB Garamond"
    }

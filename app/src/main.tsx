@@ -149,7 +149,7 @@ async function begin() {
     // (its ?book= link) rather than the reader silently opening another one.
     if (missing) {
       try { sessionStorage.removeItem(READER_HANDOFF_KEY) } catch { /* the library still opens */ }
-      window.location.replace(`/library?book=${encodeURIComponent(missing)}`)
+      window.location.replace(`/library?book=${encodeURIComponent(missing)}${newReader ? '&sharedReader=1' : ''}`)
       return
     }
   }

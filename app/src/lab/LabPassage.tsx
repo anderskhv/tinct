@@ -893,8 +893,10 @@ export function LabPassage({
     && (paragraph < nrOpenAi.endParagraphIndex || (paragraph === nrOpenAi.endParagraphIndex && word < nrOpenAi.toWord))
   // The paragraphs of the mark whose card is open: they stay at full strength while the rest of the spread dims (rule 5.6).
   const nrOnMark = newReader?.openMarkId ? highlights.find(mark => mark.id === newReader.openMarkId && mark.chapterNumber === chapterNumber) : undefined
+  const nrAddressCount = newReader?.addressLines?.(chapterNumber) ?? 0
   const nrParagraph = (paragraphIndex: number, resumed: boolean) => newReader
     ? { 'data-testid': 'nr-paragraph', 'data-paragraph': paragraphIndex, 'data-chapter': chapterNumber, 'data-anchor-id': `${chapterNumber}:${paragraphIndex}`,
+      'data-nr-address-lines': nrAddressCount && paragraphIndex <= nrAddressCount ? nrAddressCount : undefined,
       'data-nr-resumed': resumed ? 'true' : undefined, 'data-nr-poetry': poetryLineKind(paragraphs, paragraphIndex) ?? undefined,
       'data-nr-on': (nrOnMark && paragraphIndex >= nrOnMark.paragraphIndex && paragraphIndex <= nrOnMark.endParagraphIndex)
         || (newReader.openAiPassage ?? []).some(part => part.chapterNumber === chapterNumber && paragraphIndex >= part.paragraphIndex && paragraphIndex <= part.endParagraphIndex) ? '' : undefined }
@@ -1737,6 +1739,7 @@ export function LabPassage({
               }))
               }
               const pieceData = (paragraphIndex: number, segment: { from: number; to: number }) => ({
+                'data-nr-address-lines': nrAddressCount && paragraphIndex <= nrAddressCount ? nrAddressCount : undefined,
                 'data-compare-paragraph': paragraphIndex, 'data-compare-from': segment.from, 'data-compare-to': segment.to,
               })
               const renderPiece = (paragraphIndex: number, segment: { from: number; to: number }, key: number | string, style?: CSSProperties) => (

@@ -236,13 +236,13 @@
     "data-compare": "anchored"
    },
    "anchored": {
-    "dy": -331.0
+    "dy": -278.0
    },
    "box": {
     "x": 793.3,
     "y": 376.25,
     "width": 460,
-    "height": 318.9
+    "height": 266.4
    }
   },
   {
@@ -269,7 +269,7 @@
    "style": {
     "background-color": "rgb(245, 240, 227)",
     "border-top-left-radius": "1px",
-    "box-shadow": "rgba(43, 33, 21, 0.208) 0px 2px 8px 0px"
+    "box-shadow": "none"
    }
   },
   {
@@ -277,7 +277,7 @@
    "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"] [data-testid=\"nr-card-label\"]",
    "text": "⁂ Fact check",
    "style": {
-    "font-size": "19px",
+    "font-size": "16px",
     "color": "rgb(20, 17, 13)",
     "font-family~": "EB Garamond",
     "font-variant-caps": "normal"
@@ -323,8 +323,8 @@
    "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"] [data-testid=\"nr-card-answer\"]",
    "text": "Partly. Studies of “blue space” find people near water report better mood and lower stress, and a large English survey tied two hours a week in nature to better health. A lifelong pull to the sea, for everyone, is Ishmael’s flourish, not a finding.",
    "style": {
-    "font-size": "18px",
-    "line-height": "24.3px",
+    "font-size": "16px",
+    "line-height": "22.4px",
     "color": "token:nr-ink",
     "font-family~": "EB Garamond"
    }

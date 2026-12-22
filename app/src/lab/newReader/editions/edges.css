@@ -305,43 +305,43 @@
 /* A letter: its address and date lines first, italic, flush left; the initial opens the body after them (F345). The
    initial is the head's float, moved down past the address lines; its wrap starts there too (shape-outside), so the
    address lines keep the whole measure. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines] { --nr-address-size: var(--nr-text-spread-size); }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines][data-nr-layout="phone"] { --nr-address-size: var(--nr-text-phone-size); }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) { --nr-address-size: var(--nr-text-margin-size); }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="1"] { --nr-address-room: calc(var(--nr-address-size) * var(--nr-scale) * var(--nr-line)); }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="2"] { --nr-address-room: calc(2 * var(--nr-address-size) * var(--nr-scale) * var(--nr-line)); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head[data-nr-address-lines] { --nr-address-size: var(--nr-text-spread-size); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-chapter-head[data-nr-address-lines] { --nr-address-size: var(--nr-text-phone-size); }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-chapter-head[data-nr-address-lines] { --nr-address-size: var(--nr-text-margin-size); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head[data-nr-address-lines="1"] { --nr-address-room: calc(var(--nr-address-size) * var(--nr-scale) * var(--nr-line)); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head[data-nr-address-lines="2"] { --nr-address-room: calc(2 * var(--nr-address-size) * var(--nr-scale) * var(--nr-line)); }
 /* The initial stands below the address, whatever its lines: a zero-width float (the gap) as tall as the head's room and
    the address, and the initial clears it. No shape-outside: the engines lay a shaped float's offset out differently
    (WebKit put the address beside it, Firefox shifted the dateline right). NrChapterHead sets --nr-address-room to the
    address's measured height, so an address that wraps keeps its lines above the initial. The gap runs 2px past the address
    and the initial's margin takes the 2px back: the lines' boxes end at fractional offsets, and a float whose top edge
    lies a hair above a line's bottom shortens that line (the dateline pushed right by the initial's width). */
-[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-address-lines]) .nr-chapter-head > .nr-initial-gap { display: none; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines] .nr-chapter-head > .nr-initial-gap {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([data-nr-address-lines]) > .nr-initial-gap { display: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head[data-nr-address-lines] > .nr-initial-gap {
   float: left;
   clear: left;
   width: 0;
   height: calc(38px * var(--u) * var(--nr-scale) + var(--nr-address-room) + 2px);
   margin: 0;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines]:not([data-nr-layout="compare"]) .nr-chapter-head > .nr-initial {
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="compare"]) .nr-chapter-head[data-nr-address-lines] > .nr-initial {
   margin-top: calc(var(--dt) * var(--nr-scale) - 2px);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines] .lab-page-wrap[data-nr-surface] .lab-hearing-line:is([data-paragraph="0"], [data-compare-paragraph="0"][data-compare-from="0"]):not([data-nr-resumed="true"]),
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="2"] .lab-page-wrap[data-nr-surface] .lab-hearing-line:is([data-paragraph="1"], [data-compare-paragraph="1"][data-compare-from="0"]):not([data-nr-resumed="true"]) {
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-nr-address-lines]:is([data-paragraph="0"], [data-compare-paragraph="0"][data-compare-from="0"]):not([data-nr-resumed="true"]),
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-nr-address-lines="2"]:is([data-paragraph="1"], [data-compare-paragraph="1"][data-compare-from="0"]):not([data-nr-resumed="true"]) {
   font-style: italic;
   text-align: left;
   text-indent: 0;
 }
 /* The drawn letter is the body's first letter, not the address's. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines] .lab-page-wrap[data-nr-surface] .lab-hearing-line:is([data-paragraph="0"], [data-compare-paragraph="0"][data-compare-from="0"])::first-letter { font-size: inherit !important; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="1"] .lab-page-wrap[data-nr-surface] .lab-hearing-line:is([data-paragraph="1"], [data-compare-paragraph="1"][data-compare-from="0"]):not([data-nr-resumed="true"]),
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="2"] .lab-page-wrap[data-nr-surface] .lab-hearing-line:is([data-paragraph="2"], [data-compare-paragraph="2"][data-compare-from="0"]):not([data-nr-resumed="true"]) { text-indent: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-nr-address-lines]:is([data-paragraph="0"], [data-compare-paragraph="0"][data-compare-from="0"])::first-letter { font-size: inherit !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-nr-address-lines="1"]:is([data-paragraph="1"], [data-compare-paragraph="1"][data-compare-from="0"]):not([data-nr-resumed="true"]),
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-nr-address-lines="2"]:is([data-paragraph="2"], [data-compare-paragraph="2"][data-compare-from="0"]):not([data-nr-resumed="true"]) { text-indent: 0; }
 /* Only the text following this chapter's visible initial loses its printed
    first letter. An ancestor :has() watching [hidden] also invalidated layout
    on every trial in the offscreen paginator, including unrelated books. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="1"] .lab-page-wrap[data-nr-surface] .nr-chapter-head.has-initial:not([hidden]) ~ :is(.lab-hearing-stage, .lab-book-columns) .lab-hearing-line:is([data-paragraph="1"], [data-compare-paragraph="1"][data-compare-from="0"]):not([data-nr-resumed="true"])::first-letter,
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="2"] .lab-page-wrap[data-nr-surface] .nr-chapter-head.has-initial:not([hidden]) ~ :is(.lab-hearing-stage, .lab-book-columns) .lab-hearing-line:is([data-paragraph="2"], [data-compare-paragraph="2"][data-compare-from="0"]):not([data-nr-resumed="true"])::first-letter { font-size: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .nr-chapter-head[data-nr-address-lines="1"].has-initial:not([hidden]) ~ :is(.lab-hearing-stage, .lab-book-columns) .lab-hearing-line:is([data-paragraph="1"], [data-compare-paragraph="1"][data-compare-from="0"]):not([data-nr-resumed="true"])::first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .nr-chapter-head[data-nr-address-lines="2"].has-initial:not([hidden]) ~ :is(.lab-hearing-stage, .lab-book-columns) .lab-hearing-line:is([data-paragraph="2"], [data-compare-paragraph="2"][data-compare-from="0"]):not([data-nr-resumed="true"])::first-letter { font-size: 0; }
 
 /* Typesetting of set-apart lines (owner round, 16 Dec 2026; books audit R2, R4, R5).
    R2: a play's bracketed stage direction is italic and has no first-line indent, in every play.
@@ -379,3 +379,48 @@
   -webkit-hyphens: manual;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .lab-hearing-line.is-kind-line.is-kind-line:is([data-nr-resumed="true"], .is-kind-resumed) { text-indent: 0; }
+
+/* A PDF article uses the paper alone. The visible page and its measuring copy
+   have different parent fonts and row wrappers. Resolve the heading from the
+   reader scale and put space on the signed line, never on a sibling selector. */
+.lab[data-nr-article="pdf"] .nr-scroll-layer > :is(.nr-roller, .nr-scroll-curl) { visibility: hidden; }
+html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-article="pdf"] {
+  .nr-chapter-head[data-chapter="1"]:has(.nr-pdf-source) .nr-head-chapter {
+    font-size: calc(1.6 * var(--nr-dc-t) * var(--nr-scale));
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: -.015em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  .nr-pdf-source {
+    font: 400 calc(.9 * var(--nr-dc-t) * var(--nr-scale)) / 1.25 var(--nr-font-book);
+    margin-top: .6em;
+    color: var(--nr-ink);
+  }
+  .lab-passage-header.nr-chapter-head:has(.nr-pdf-source) { margin-bottom: calc(12px * var(--nr-scale)); }
+  :is(.lab-page-wrap[data-nr-surface], .lab-desktop-measure, .lab-native-page-measure) .lab-hearing-line.is-kind-byline.lab-hearing-line {
+    text-align: center;
+    text-align-last: center;
+    text-indent: 0;
+    padding-bottom: 1.15em;
+    line-height: 1.3;
+  }
+  .lab-hearing-line.is-kind-byline.lab-hearing-line > span {
+    font-size: .79em; font-style: italic; font-variant-caps: normal; letter-spacing: 0;
+  }
+  :is(.lab-page-wrap[data-nr-surface], .lab-desktop-measure, .lab-native-page-measure) .lab-hearing-line.is-kind-line.lab-hearing-line {
+    font-size: calc(.91 * var(--nr-dc-t) * var(--nr-scale));
+    font-style: italic;
+    line-height: 1.38;
+    margin-inline: 5%;
+    text-align: left;
+    text-align-last: left;
+    hyphens: manual;
+  }
+  &[data-nr-layout="phone"] :is(.lab-page-wrap[data-nr-surface], .lab-desktop-measure, .lab-native-page-measure) .lab-hearing-line.is-kind-line.lab-hearing-line {
+    font-size: calc(.87 * var(--nr-dc-t) * var(--nr-scale));
+    line-height: 1.33;
+    margin-inline: 0;
+  }
+}

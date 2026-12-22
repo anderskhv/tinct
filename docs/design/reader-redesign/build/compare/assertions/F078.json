@@ -206,8 +206,8 @@
    "text": "2"
   },
   {
-   "name": "margin number 3 [book margins, 10 Dec 2026]",
-   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]",
+   "name": "Longhand note 3 [book margins, 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]:has(svg.nr-longhand)",
    "attrs": {
     "data-compare": "anchored",
     "data-kind": "note"
@@ -221,7 +221,7 @@
     "width": 30,
     "height": 13.5
    },
-   "text": "3"
+   "text": ""
   },
   {
    "name": "margin number 4 [book margins, 10 Dec 2026]",
@@ -242,8 +242,8 @@
    "text": "4"
   },
   {
-   "name": "margin number 5 [book margins, 10 Dec 2026]",
-   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"5\"]",
+   "name": "Longhand note 5 [book margins, 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"5\"]:has(svg.nr-longhand)",
    "attrs": {
     "data-compare": "anchored",
     "data-kind": "note"
@@ -257,9 +257,9 @@
     "width": 30,
     "height": 13.5
    },
-   "text": "5",
+   "text": "",
    "style": {
-    "color": "token:nr-note-mine"
+    "color": "token:nr-ink"
    }
   },
   {
@@ -291,7 +291,7 @@
     "x": 910,
     "y": 410.75,
     "width": 400,
-    "height": 171.8
+    "height": 157.2
    }
   },
   {
@@ -325,7 +325,7 @@
    "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-label\"]",
    "text": "Note",
    "style": {
-    "font-size": "19px",
+    "font-size": "16px",
     "color": "rgb(20, 17, 13)",
     "font-family~": "EB Garamond",
     "font-variant-caps": "normal"

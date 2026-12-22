@@ -41,6 +41,8 @@ export const NR_CONTENTS_WIDTH = 440
 export const NR_CONTENTS_WIDTH_BIBLE = 456
 
 export interface NrContentsProps {
+  /** Original PDF pages have physical page numbers and a local text source. */
+  pdfOriginal?: { pageJump: ReactNode; searchText: (cancelled: () => boolean) => Promise<EditionData> }
   phone: boolean
   frontSurface?: 'page' | 'spread' | 'sheet'
   open: boolean
@@ -158,6 +160,7 @@ export function NrContents(props: NrContentsProps) {
     let cancelled = false
     setLoadError(false)
     const loadText = async (): Promise<EditionData> => {
+      if (props.pdfOriginal) return props.pdfOriginal.searchText(() => cancelled)
       if (isUserBookId(bookId)) {
         const own = registeredUserBook(bookId)
         if (!own || editionKey !== userBookEditionKey(own)) throw new Error('This edition is not open on this device')
@@ -492,13 +495,15 @@ export function NrContents(props: NrContentsProps) {
           </> : tab === 'notes' ? notesBody() : !props.chaptersReady
             ? <p className="nr-c-quiet"><i>{t('contents.loading')}</i></p>
             : <>
-              {frontRows}
+              {props.pdfOriginal ? props.pdfOriginal.pageJump : frontRows}
               <div className="nr-c-chs">
                 {rows.map(row => <button type="button" key={row.chapter} className={`nr-c-row${row.read ? ' is-read' : ''}${row.current ? ' is-current' : ''}`}
                   data-testid="nr-contents-row" data-chapter={row.chapter} data-label={row.name} aria-current={row.current ? 'true' : undefined}
                   onPointerEnter={() => props.onWarmChapter(row.chapter)} onClick={() => props.onSelectChapter(row.chapter)}>
-                  <span className="nr-c-no"><span data-testid="nr-contents-row-number">{row.number}</span></span>
-                  <span className="nr-c-tt" data-audit="clip-ok"><span data-testid="nr-contents-row-title">{row.name}</span></span>
+                  {/* An original PDF has page ranges or printed headings. Parsing a chapter number
+                      from “Pages 1–10” repeats the range end as a fictitious chapter 10. */}
+                  {!props.pdfOriginal && <span className="nr-c-no"><span data-testid="nr-contents-row-number">{row.number}</span></span>}
+                  <span className="nr-c-tt" data-audit="clip-ok"><span data-testid="nr-contents-row-title">{props.pdfOriginal ? chapters[row.chapter - 1]?.title : row.name}</span></span>
                   {row.read && <span className="nr-c-ck" data-testid="nr-contents-row-tick">✓</span>}
                   <NrMarkCounts marks={row.marks} />
                   {/* No leader and no progress bar (owner ruling 10 Dec 2026): the current row has its rule and its %. */}

@@ -21,7 +21,7 @@ import { supabase } from './services/supabase'
 import { signInErrorMessage } from './services/browserAuthStorage'
 import { funnel, setFunnelToken, trackFunnel } from './utils/funnel'
 import { setSignedInCookie } from './utils/authCookie'
-import { cardUrl } from './cards/cardRoutes'
+import { CARD_PARAM, cardUrl, isCardName } from './cards/cardRoutes'
 import { enhanceSignInPage } from './social/signUpSteps'
 import { SIGN_IN_FREE_LINE, currentSignInEntry, signInBookTitle, signInSheetCopy } from './lab/signInEntry'
 import { fetchOwnProfile } from './social/socialClient'
@@ -506,10 +506,23 @@ root?.addEventListener('click', async event => {
 
 form?.addEventListener('submit', submitAuth)
 
+// A guest cancelling sign-in must not return to a protected card. The library would
+// immediately send them back here. Keep the requested card for successful auth.
+function previewCardHost(): string | null {
+  const url = new URL(returnTo, location.origin)
+  if (url.searchParams.get('sharedReader') !== '1' || !isCardName(url.searchParams.get(CARD_PARAM))) return null
+  // Explicit device opt-in only. Importing the reader's flag into sign-in would
+  // split it out of the reader bundle, adding a request even with the switch off.
+  try { if (localStorage.getItem('tinct:new-reader') !== '1') return null } catch { return null }
+  url.searchParams.delete(CARD_PARAM)
+  return url.pathname + url.search + url.hash
+}
+
 async function initialize() {
+  const cardHost = previewCardHost()
   const back = root?.querySelector<HTMLAnchorElement>('[data-auth-back]')
   if (back) {
-    back.href = preparingReturn ? '/byob' : returnTo
+    back.href = preparingReturn ? '/byob' : cardHost ?? returnTo
     back.textContent = preparingReturn ? '← Back' : /\/(?:reader|read\/|phone|desktop)/.test(returnTo) ? '← Back to reading' : '← Library'
   }
   root?.querySelectorAll<HTMLElement>('[data-return]').forEach(button => {
@@ -544,7 +557,7 @@ async function initialize() {
       else if (authReturn) { setBusy(true); await completeSignIn(data.session, callback === 'signup') }
       else if (mode === 'welcome') setMode('welcome')
       // Signed in already: the account is the cards, over the page the reader came from.
-      else { navigateAfterAuth(accountLink || preparingReturn ? returnTo : cardUrl('you', returnTo), true); return }
+      else { navigateAfterAuth(accountLink || preparingReturn || cardHost ? returnTo : cardUrl('you', returnTo), true); return }
       rememberPendingProvider(null)
     } else {
       setMode(mode === 'welcome' || mode === 'reset' ? 'signin' : mode)

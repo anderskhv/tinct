@@ -30,6 +30,7 @@ export interface NrThrough {
   right: boolean
   /** The left-hand page is the blank one facing chapter 1: the back of the title page. */
   first: boolean
+  blankReverse?: boolean
   bibleTitle?: boolean
   next?: string[]
   continuation?: { paragraphIndex: number; wordIndex: number } | null
@@ -305,6 +306,10 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
     const indent = [...any.column.querySelectorAll<HTMLElement>('p, [data-paragraph-index]')].slice(0, 8).map(el => parseFloat(getComputedStyle(el).textIndent) || 0).find(v => v > 0)
     const type = { font: `${style.fontStyle} ${style.fontWeight} ${fontSize}px ${style.fontFamily}`, lineHeight: parseFloat(style.lineHeight) || fontSize * 1.45, indent: indent ?? fontSize * 1.5, ink }
     for (const side of ['left', 'right'] as const) {
+      if (side === 'left' && direction === 0 && t.blankReverse) {
+        pages.left.querySelector(':scope > .nr-ghost')?.remove()
+        continue
+      }
       const at = reverse[side], canvas = canvasOf(side)
       if (!canvas) continue
       const size = { w: pages[side]!.offsetWidth, h: pages[side]!.offsetHeight }

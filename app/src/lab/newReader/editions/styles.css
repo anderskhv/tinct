@@ -223,30 +223,30 @@ html[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-s
 /* An aligned opening has a separate row for each address or date. Reserve
    the initial's width on the first prose row in both editions and in the
    paginator. No float or hidden first letter belongs on the address. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"][data-nr-address-lines="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns .lab-hearing-line:is([data-paragraph="1"], [data-compare-paragraph="1"][data-compare-from="0"])::before,
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"][data-nr-address-lines="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(2) > .lab-hearing-line::before,
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"][data-nr-address-lines="2"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns .lab-hearing-line:is([data-paragraph="2"], [data-compare-paragraph="2"][data-compare-from="0"])::before,
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"][data-nr-address-lines="2"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(3) > .lab-hearing-line::before,
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"]:not([data-nr-address-lines]) .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child .lab-hearing-line:first-child::before,
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"]:not([data-nr-address-lines]) .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child::before,
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"]:not([data-nr-address-lines]) .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-compare-cell:first-child > .lab-hearing-line:first-child::before {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head[data-nr-address-lines="1"].has-initial:not([hidden]) ~ .lab-book-columns .lab-hearing-line:is([data-paragraph="1"], [data-compare-paragraph="1"][data-compare-from="0"])::before,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head[data-nr-address-lines="1"].has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(2) > .lab-hearing-line::before,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head[data-nr-address-lines="2"].has-initial:not([hidden]) ~ .lab-book-columns .lab-hearing-line:is([data-paragraph="2"], [data-compare-paragraph="2"][data-compare-from="0"])::before,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head[data-nr-address-lines="2"].has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(3) > .lab-hearing-line::before,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head:not([data-nr-address-lines]).has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child .lab-hearing-line:first-child::before,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head:not([data-nr-address-lines]).has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child::before,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head:not([data-nr-address-lines]).has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-compare-cell:first-child > .lab-hearing-line:first-child::before {
   content: '';
   float: left;
   width: calc(var(--dc) * 1.15 * var(--nr-scale));
   height: calc((var(--dc) + var(--dt)) * var(--nr-scale));
 }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"]:not([data-nr-address-lines]) .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child,
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"]:not([data-nr-address-lines]) .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-compare-cell:first-child > .lab-hearing-line:first-child { text-indent: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head:not([data-nr-address-lines]).has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head:not([data-nr-address-lines]).has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-compare-cell:first-child > .lab-hearing-line:first-child { text-indent: 0; }
 /* A psalm's first line beside the initial's room keeps no verse indent in Compare either (bug 11). */
-html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"]:not([data-nr-address-lines]) .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child .lab-hearing-line[data-nr-poetry]:first-child { padding-left: 0; text-indent: 0; }
+html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head:not([data-nr-address-lines]).has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child .lab-hearing-line[data-nr-poetry]:first-child { padding-left: 0; text-indent: 0; }
 /* The Bible's first word after verse 1 (LabPassage nr-first-letter): its first letter is the initial's (bugs 5, 10). */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"]:not([data-nr-address-lines]) .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child .nr-first-letter,
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"]:not([data-nr-address-lines]) .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-compare-cell:first-child > .lab-hearing-line:first-child .nr-first-letter,
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"]:not([data-nr-address-lines]) .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child .lab-hearing-line:first-child .nr-first-letter { font-size: 0; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"]:not([data-nr-address-lines]) .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child::first-letter { font-size: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head:not([data-nr-address-lines]).has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child .nr-first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head:not([data-nr-address-lines]).has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-compare-cell:first-child > .lab-hearing-line:first-child .nr-first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head:not([data-nr-address-lines]).has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child .lab-hearing-line:first-child .nr-first-letter { font-size: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head:not([data-nr-address-lines]).has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child::first-letter { font-size: 0; }
 /* The measuring copy keeps the same room beside the initial, so the pages it measures are the pages painted. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"]:not([data-nr-address-lines]) .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > * > .lab-hearing-line:first-child::before,
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"]:not([data-nr-address-lines]) .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > .lab-hearing-line::before {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head:not([data-nr-address-lines]).has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > * > .lab-hearing-line:first-child::before,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head:not([data-nr-address-lines]).has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > .lab-hearing-line::before {
   content: '';
   float: left;
   width: calc(var(--dc) * 1.15 * var(--nr-scale));
@@ -255,14 +255,14 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"]:no
 
 /* The hidden grid has no paragraph IDs. Match the address and body rows
    by their position, only on the chapter's opening page. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"][data-nr-address-lines="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(-n+1) > .lab-hearing-line { font-style: italic; text-indent: 0; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"][data-nr-address-lines="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(-n+1) > .lab-hearing-line::first-letter { font-size: inherit; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"][data-nr-address-lines="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(2) > .lab-hearing-line { text-indent: 0; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"][data-nr-address-lines="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(2) > .lab-hearing-line::first-letter { font-size: 0; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"][data-nr-address-lines="2"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(-n+2) > .lab-hearing-line { font-style: italic; text-indent: 0; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"][data-nr-address-lines="2"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(-n+2) > .lab-hearing-line::first-letter { font-size: inherit; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"][data-nr-address-lines="2"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(3) > .lab-hearing-line { text-indent: 0; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"][data-nr-address-lines="2"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(3) > .lab-hearing-line::first-letter { font-size: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head[data-nr-address-lines="1"].has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(-n+1) > .lab-hearing-line { font-style: italic; text-indent: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head[data-nr-address-lines="1"].has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(-n+1) > .lab-hearing-line::first-letter { font-size: inherit; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head[data-nr-address-lines="1"].has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(2) > .lab-hearing-line { text-indent: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head[data-nr-address-lines="1"].has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(2) > .lab-hearing-line::first-letter { font-size: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head[data-nr-address-lines="2"].has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(-n+2) > .lab-hearing-line { font-style: italic; text-indent: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head[data-nr-address-lines="2"].has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(-n+2) > .lab-hearing-line::first-letter { font-size: inherit; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head[data-nr-address-lines="2"].has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(3) > .lab-hearing-line { text-indent: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head[data-nr-address-lines="2"].has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(3) > .lab-hearing-line::first-letter { font-size: 0; }
 /* The two text blocks (NrCompareRegions): exactly the spread's. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-compare-region {
   position: absolute;

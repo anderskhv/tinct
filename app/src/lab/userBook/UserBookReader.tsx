@@ -20,6 +20,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { LabApp } from '../LabApp'
 import { ownBookFrameUrl, USER_BOOKS_SHELF_URL } from './userBookId'
 import { MARGIN_PREVIEW_KEY, MARGIN_PREVIEW_PARAM } from '../marginPreview/marginPreviewFlag'
+import { pdfReadingEdition } from './pdfReadingEdition'
 import { registerUserBook } from './userBookSource'
 import { hasOwnedPdfText, loadOwnedPdfBytes, openUserBook, readOwnedBookMetadata, readOwnedBookFileId, readOwnedPdfScanEntries, type LoadedUserBook, type UserBookOpenResult } from './userBookStore'
 import { reconcileOpenPlace, reconcilePdfPlace } from './ownSync'
@@ -156,10 +157,9 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
   const [unclaimedEpubMarks, setUnclaimedEpubMarks] = useState(0)
   const [legacyEpubItems, setLegacyEpubItems] = useState<LegacyOwnEpubItem[]>([])
   const [pdfPages, setPdfPages] = useState<number | undefined>()
-  // The new reader draws a conversion, and a PDF that cannot become a Tinct book, as a sheet (S7; F330, F331) until
-  // the reader opens the pages. Null with the switch off: today's viewer draws them.
+  // Keep the original open through conversion. Only a failed conversion needs the recovery sheet.
   const [pdfSheetClosed, setPdfSheetClosed] = useState(false)
-  const shelfHref = sharedReader ? USER_BOOKS_SHELF_URL.replace('#', '?sharedReader=1#') : USER_BOOKS_SHELF_URL
+  const shelfHref = sharedReader ? USER_BOOKS_SHELF_URL.replace('#', newReader ? '?sharedReader=1&newReader=1#' : '?sharedReader=1#') : USER_BOOKS_SHELF_URL
   const NrPdfStatus = newReader ? newReaderCore()?.NrPdfStatus : undefined
   const identity: ReaderIdentity = { hex, owner: owner ?? null, sharedReader }
   const matches = state.status !== 'opening' && state.hex === hex && state.owner === identity.owner && state.sharedReader === sharedReader
@@ -232,7 +232,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
         const account = await metadata
         if (account?.type === 'pdf') { await toOriginal(); return }
       }
-      if (!result.ok && (result.reason === 'missing' || result.reason === 'margin')) { toMargin(); return }
+      if (!result.ok && !newReader && (result.reason === 'missing' || result.reason === 'margin')) { toMargin(); return }
       if (!result.ok) { setState({ status: 'failed', message: result.message, ...identity }); return }
       // A PDF's Tinct text on a desktop reads beside the margin, in the margin reader (reader.js openPdfText; Anders,
       // 20 Oct 2026, mockup 2b: never the Tinct reader there), which takes the same place from its pages or text.
@@ -290,12 +290,15 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
       if (!live) return
       // The link's page (Original pages' "Tinct text") has been used: a reload opens at the kept place, not there again.
       dropOpenParams()
-      registerUserBook(book.bookId, book.edition)
+      // Register exactly the presentation the text reader will open. Registering
+      // both the stored and displayed kinds makes an attribution ambiguous.
+      const readingEdition = newReader && book.kind === 'pdf' ? pdfReadingEdition(book.edition) : book.edition
+      registerUserBook(book.bookId, readingEdition)
       // The pictures are handed over before the reader draws its first page.
       const images = book.images
       registerFigureAssets(key => images.get(key) ?? null)
       const { storedCoverPending, ...readyBook } = book
-      setState({ status: 'ready', book: readyBook, marks, cards, fileId, ...identity })
+      setState({ status: 'ready', book: { ...readyBook, edition: readingEdition }, marks, cards, fileId, ...identity })
       // This other IndexedDB cache is only for the cover. A stalled lookup
       // cannot keep the already-converted chapters behind Opening… .
       if (storedCoverPending) void storedCoverPending.then(storedCover => {
@@ -347,7 +350,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
     window.addEventListener('online', refresh)
     document.addEventListener('visibilitychange', visible)
     return () => { live = false; if (legacyImport !== null) clearTimeout(legacyImport); window.removeEventListener('online', refresh); document.removeEventListener('visibilitychange', visible); marks?.dispose(); cards?.dispose(); if (sharedReader) releaseOwnTextMarksGuard(hex) }
-  }, [hex, open, owner, phone, sharedReader, forward, reconcile])
+  }, [hex, open, owner, phone, sharedReader, newReader, forward, reconcile])
 
   useEffect(() => {
     if (!sharedReader || !owner || !matches || state.status !== 'ready' || state.book.kind === 'pdf') return
@@ -401,9 +404,9 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
       <button type="button" onClick={() => { if (adoptUnassignedOwnTextMarks(hex, owner)) window.location.reload() }}>Attach older highlights</button>
     </div>}
   </details> : null} />
-  if (matches && state.status === 'original' && owner && sharedReader && NrPdfStatus && !pdfSheetClosed && (textBusy || textError)) return <NrPdfStatus
+  if (matches && state.status === 'original' && owner && sharedReader && NrPdfStatus && !pdfSheetClosed && !textBusy && textError) return <NrPdfStatus
     title={state.title} pages={state.scanOutline?.pages ?? pdfPages ?? null}
-    stage={textBusy ? textProgress?.stage ?? 'loading' : null} error={textBusy ? null : textError ?? null}
+    stage={null} error={textError}
     theme={document.documentElement.dataset.theme || 'book'}
     onOpenPages={() => setPdfSheetClosed(true)} booksHref={shelfHref} />
   if (matches && state.status === 'original' && owner && sharedReader) return <PdfOriginalReaderShell key={`${owner}:${hex}`} bookId={`userbook-${hex}`} owner={owner} title={state.title} services={pdfServices ?? undefined} serviceStatus={pdfServiceStatus} onRetryServices={() => setPdfServiceRetry(n => n + 1)} scanOutline={state.scanOutline} newReader={newReader}
@@ -432,7 +435,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
           setTextError(converted.reason==='pages_only' ? 'This PDF needs recognised text before it can become a Tinct book. You can keep reading its original pages.' : 'The Tinct book could not be prepared. Your original pages and reading place are safe; please try again.')
           return
         }
-        forward(pdfReaderViewUrl(hex,'text',place,window.location.search))
+        forward(pdfReaderViewUrl(hex,'text',place,window.location.search,!!newReader))
       } catch {
         if (stillHere()) { try { localStorage.setItem(PDF_EDITION_PREFIX+hex,JSON.stringify('pages')) } catch { /* keep the source open */ }; setTextError('The Tinct book could not be prepared. Your original pages are still open; please try again.') }
       } finally { if (stillHere()) setTextBusy(false) }

@@ -177,13 +177,13 @@
     "data-anchor-line": null
    },
    "anchored": {
-    "dy": -114.0
+    "dy": -94.0
    },
    "box": {
     "x": 278,
     "y": 703.25,
     "width": 400,
-    "height": 102.3
+    "height": 81.7
    }
   },
   {
@@ -210,7 +210,7 @@
    "style": {
     "background-color": "rgb(245, 240, 227)",
     "border-top-left-radius": "1px",
-    "box-shadow": "rgba(43, 33, 21, 0.208) 0px 2px 8px 0px"
+    "box-shadow": "none"
    }
   },
   {
@@ -218,7 +218,7 @@
    "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-label\"]",
    "text": "Explain",
    "style": {
-    "font-size": "19px",
+    "font-size": "16px",
     "color": "rgb(20, 17, 13)",
     "font-family~": "EB Garamond",
     "font-variant-caps": "normal"
@@ -289,8 +289,8 @@
    "text": "2"
   },
   {
-   "name": "margin number 3 [book margins, 10 Dec 2026]",
-   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]",
+   "name": "Longhand note 3 [book margins, 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]:has(svg.nr-longhand)",
    "attrs": {
     "data-compare": "anchored",
     "data-kind": "note"
@@ -304,7 +304,7 @@
     "width": 30,
     "height": 13.5
    },
-   "text": "3"
+   "text": ""
   },
   {
    "name": "margin number 4 [book margins, 10 Dec 2026]",

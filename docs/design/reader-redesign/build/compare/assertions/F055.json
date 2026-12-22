@@ -173,7 +173,7 @@
     "x": 880,
     "y": 244.3,
     "width": 430,
-    "height": 353.6
+    "height": 306.1
    }
   },
   {
@@ -212,7 +212,7 @@
    "style": {
     "background-color": "rgb(245, 240, 227)",
     "border-top-left-radius": "1px",
-    "box-shadow": "rgba(43, 33, 21, 0.208) 0px 2px 8px 0px"
+    "box-shadow": "none"
    }
   },
   {
@@ -220,7 +220,7 @@
    "selector": "[data-testid=\"nr-card\"][data-kind=\"primer\"] [data-testid=\"nr-card-label\"]",
    "text": "⁂ Primer",
    "style": {
-    "font-size": "19px",
+    "font-size": "16px",
     "color": "rgb(20, 17, 13)",
     "font-family~": "EB Garamond",
     "font-variant-caps": "normal"
@@ -248,8 +248,8 @@
    "selector": "[data-testid=\"nr-card\"][data-kind=\"primer\"] [data-testid=\"nr-card-answer\"]",
    "text": "Where you are The first chapter. No ship yet: Ishmael, the narrator, explains why he goes to sea whenever he feels low. Watch for Water as a mirror: the crowds staring out to sea, the painter’s stream, Narcissus at the pool. Words hypos low spirits · spleen gloom · Manhattoes Manhattan",
    "style": {
-    "font-size": "18px",
-    "line-height": "24.3px",
+    "font-size": "16px",
+    "line-height": "22.4px",
     "color": "token:nr-ink",
     "font-family~": "EB Garamond"
    }

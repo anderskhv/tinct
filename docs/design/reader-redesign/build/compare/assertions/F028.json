@@ -201,8 +201,8 @@
    "text": "2"
   },
   {
-   "name": "margin number 3 [book margins, 10 Dec 2026]",
-   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]",
+   "name": "Longhand note 3 [book margins, 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]:has(svg.nr-longhand)",
    "attrs": {
     "data-compare": "anchored",
     "data-kind": "note"
@@ -216,7 +216,7 @@
     "width": 30,
     "height": 13.5
    },
-   "text": "3"
+   "text": ""
   },
   {
    "name": "margin number 4 [book margins, 10 Dec 2026]",

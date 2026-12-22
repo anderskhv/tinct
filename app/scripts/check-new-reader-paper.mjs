@@ -172,8 +172,9 @@ for (const theme of ['white', 'book']) {
 }
 
 // ── P3: show-through ───────────────────────────────────────────────────────────────────────────────────────────────────
-// A half-pixel centre used to move the crease one Retina pixel. Measure
-// the whole stationary gutter, including the paper beside the centre line.
+// The binding stays registered to the photograph at both ends (including
+// half-pixel centres). In flight the leaf crosses that same binding, with
+// a moving shadow instead of the former frozen strip (Anders, 22 Dec).
 for (const [width, key] of [[1445, 'ArrowLeft'], [1444, 'ArrowRight']]) {
   const { context, page, errors } = await open(SPREAD, { theme: 'book', at: ['bible', 1115, 0, 0, 'web-en'], scale: 2, viewport: { width, height: 797 } })
   await plateReady(page)
@@ -191,10 +192,32 @@ for (const [width, key] of [[1445, 'ArrowLeft'], [1444, 'ArrowRight']]) {
   })
   await page.keyboard.press(key)
   await page.waitForFunction(() => window.__turn.length && document.querySelector('.nr-strip'))
-  for (const ms of [0, 150, 225, 275, 300, 450, 605]) {
+  for (const ms of [0, 150, 225, 275, 300, 310, 450, 605, 619.99]) {
     await page.evaluate(t => window.__turn.forEach(a => { a.currentTime = t }), ms)
-    ok(`P3 ${width} ${key}: stationary fold at ${ms}ms`, rest.equals(await gutter()))
+    const same = rest.equals(await gutter())
+    const restFrame = ms === 0 || ms === 619.99
+    ok(`P3 ${width} ${key}: ${restFrame ? 'exact resting crease' : 'binding light follows the sheet'} at ${ms}ms`, restFrame ? same : !same)
   }
+  const motion = await page.evaluate(() => {
+    const spine = document.querySelector('.nr-book > .nr-page.is-right').getBoundingClientRect().left
+    const points = []
+    for (let ms = 200; ms <= 420; ms += 4) {
+      for (const a of window.__turn) a.currentTime = ms
+      const shown = [...document.querySelectorAll('.nr-strip:has(.lab-passage)')].filter(s => Number(getComputedStyle(s).opacity) > .5)
+      if (shown.length !== 1) return { error: 'wrong number of visible faces', ms, count: shown.length }
+      const strip = shown[0], b = strip.getBoundingClientRect()
+      const left = strip.querySelector('.nr-page').classList.contains('is-left')
+      points.push({ inner: (left ? b.right : b.left) - spine, outer: (left ? b.left : b.right) - spine })
+    }
+    const step = k => Math.max(...points.slice(1).map((p, i) => Math.abs(p[k] - points[i][k])))
+    return {
+      innerStep: step('inner'), outerStep: step('outer'),
+      crosses: points[0].outer * points.at(-1).outer < 0,
+      nearest: Math.min(...points.map(p => Math.abs(p.inner))),
+    }
+  })
+  ok(`P3 ${width} ${key}: print crosses the centre continuously, with no hinge jump`,
+    motion.crosses && motion.innerStep < 4 && motion.outerStep < 24 && motion.nearest < 2, motion)
   ok(`P3 ${width}: no page errors`, !errors.length, errors)
   await context.close()
 }

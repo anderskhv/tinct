@@ -53,6 +53,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   const raw = ownLines ?? chapterHeadLines(title)
   const lines = { ...raw, unit: localizedUnit(raw.unit, useReaderLanguage()) }
   const layout = seam?.layout ?? 'spread'
+  const count = seam?.addressLines?.(chapterNumber) ?? 0
   const known = seam?.firstParagraph(chapterNumber)
   const [painted, setPainted] = useState<string | undefined>(undefined)
   useLayoutEffect(() => {
@@ -75,9 +76,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   useLayoutEffect(() => {
     const head = ref.current
     const scope = head?.parentElement
-    const root = head?.closest('.lab')
-    if (!head || !scope || !root) return
-    const count = Number(root.getAttribute('data-nr-address-lines')) || 0
+    if (!head || !scope) return
     const addressLines = () => count > 0 ? Array.from(scope.querySelectorAll<HTMLElement>('.lab-hearing-line')).slice(0, count) : []
     const measure = () => {
       let room = 0
@@ -162,6 +161,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     // frames draw it at 40px (ERRATA rule 2.3), so the compare reads it as flow (prep-s4.md Q-S4-6; Q-S4-29).
     data-compare={!measuring && (layout === 'margin' || layout === 'sideways') ? 'flow' : undefined}
     data-chapter={chapterNumber}
+    data-nr-address-lines={count || undefined}
   >
     {seam?.headBefore?.(chapterNumber, measuring)}
     <h1 className="lab-passage-headline nr-head-chapter" data-testid={measuring ? undefined : 'nr-head-chapter'}>{opening ? <span>{lines.unit}</span> : lines.unit}</h1>

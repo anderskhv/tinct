@@ -209,7 +209,7 @@
   },
   {
    "name": "two entries shown in the open chapter",
-   "selector": "[data-testid=\"nr-entry\"]",
+   "selector": "[data-testid=\"nr-notes-chapter\"][data-chapter=\"3\"] [data-testid=\"nr-entry\"]",
    "count": 2
   },
   {
@@ -316,6 +316,11 @@
     "width": 16,
     "height": 16
    }
+  },
+  {
+   "name": "current and chosen chapter open together",
+   "selector": "[data-testid=\"nr-entry\"]",
+   "count": 4
   }
  ],
  "accept": []
