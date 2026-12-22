@@ -63,6 +63,9 @@
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page button.nr-card-close { font-size: 15px; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-card-answer { margin-top: 5px; font-size: 15.5px; line-height: 1.4; color: var(--nr-ink-note); }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-card-answer p { margin-bottom: 2px; }
+/* The follow-up now sits outside the scrolling answer. Its 6px gap no longer
+   collapses with the last paragraph's margin, so leave that gap to the field. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page > .nr-card-body:has(+ .nr-ask) > .nr-card-answer:last-child > p:last-child { margin-bottom: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-ask { margin-top: 6px; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page button.nr-ask-button { width: 22px; height: 22px; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-ask-button svg { width: 14px; height: 14px; }
@@ -208,3 +211,14 @@
 [data-new-reader="1"] .nr-define-sense { margin-top: 6px; color: inherit; }
 [data-new-reader="1"] .nr-define-sense b { margin-right: 8px; font: 600 12px var(--nr-font-ui); letter-spacing: .04em; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-define-sense.is-here b { color: var(--nr-accent); }
+
+[data-new-reader="1"] .nr-ask-stars { margin: 8px 0; color: var(--nr-ink); font: 20px/1.2 var(--nr-font-book); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-new-reader="1"]:not([data-eink="true"]) .nr-ask-stars span { animation: nr-ink-pulse 900ms ease-in-out infinite alternate; }
+}
+@keyframes nr-ink-pulse { from { opacity: .35; } to { opacity: 1; } }
+[data-new-reader="1"] .nr-card:has(.nr-ask-stars) .nr-wait-u.is-ring { display: none; }
+[data-new-reader="1"] .nr-ask-probe { visibility: hidden; overflow: hidden; height: 0; pointer-events: none; }
+[data-new-reader="1"] .nr-card.is-column.is-submitted:not(.is-folded) { height: 256px; }
+[data-new-reader="1"] .nr-card.is-column.is-submitted > .nr-card-body { flex-grow: 1; }
+[data-new-reader="1"] .nr-card.is-column.is-submitted > .nr-ask { flex-shrink: 0; }

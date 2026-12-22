@@ -26,11 +26,15 @@
     #boot-wait { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; z-index: 1;
       font: italic 400 17px/1.4 'EB Garamond', Georgia, serif; color: var(--ink, #0b0b0b); opacity: 0; }
     #boot-wait.is-shown { display: flex; animation: boot-wait-in 400ms ease-out forwards; }
+    #boot-wait[data-own] { inset: 0 0 auto; height: 56px; padding: 0 26px; justify-content: flex-end; font: 22px Georgia, serif; }
+    #boot-wait[data-own]::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 1px; background: linear-gradient(90deg, transparent, currentColor, transparent) 0 0/50% 100% no-repeat; animation: own-opening 1.65s ease-in-out infinite alternate; }
+    @keyframes own-opening { to { background-position: 100% 0; } }
+    @media (prefers-reduced-motion: reduce) { #boot-wait[data-own]::after { animation: none; background-position: center; } }
     @keyframes boot-wait-in { to { opacity: .55; } }
     @media (prefers-reduced-motion: reduce) { #boot-wait.is-shown { animation: none; opacity: .55; } }
   </style>
   <div id="boot-wait" role="status" aria-live="polite" data-testid="boot-wait"></div>
-  <script src="/boot-wait.js?v=20261219scene"></script>
+  <script src="/boot-wait.js?v=20261222paper"></script>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

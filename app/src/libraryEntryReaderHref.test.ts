@@ -21,6 +21,19 @@ it('adds sharedReader=1 to a reader address only with the new reader on', () => 
   for (const href of ['/reader', '/reader?userBook=ab12', '/lab/addbook/?userBook=ab12']) expect(readerHrefWith(false)(href)).toBe(href)
 })
 
+it('carries the preview through a completed catalogue add and its book-detail fallback', () => {
+  const add = app.slice(app.indexOf('async function addWork('), app.indexOf('// Add your own book from the search field'))
+  const destination = add.match(/location\.assign\((href\.startsWith[^\n]+)\);/)![1]
+  const libraryReturn = app.slice(app.indexOf('function libraryReturn('), app.indexOf('const premiumReturn='))
+  const detail = '/library?book=pd-pg-1673&view=book-detail'
+  for (const enabled of [false, true]) {
+    const route = new Function('href', 'readerHref', 'newReaderOn', 'SHARED_READER_DEFAULT', 'location', libraryReturn + '\nreturn ' + destination)
+    const open = (href: string) => route(href, readerHrefWith(enabled), () => enabled, false, { origin: 'https://tinct.app' })
+    expect(open('/reader')).toBe(enabled ? '/reader?sharedReader=1' : '/reader')
+    expect(open(detail)).toBe(enabled ? detail + '&sharedReader=1' : detail)
+  }
+})
+
 it('the four library entry points go through it: Continue, the featured book, Start reading and the reading shelf', () => {
   expect(app).toMatch(/async function openInReader\(book\)\{[^\n]*location\.assign\(readerHref\(href\)\)/)
   expect(app).toMatch(/async function openFeatured\(\)\{[^\n]*location\.assign\(readerHref\(href\)\)/)

@@ -221,7 +221,7 @@ describe('cloud sync', () => {
 })
 
 it('retains the relative position of a spread note and drops invalid points without losing the note', () => {
-  const spreadPoint = { x: .73, dy: -.12 }
+  const spreadPoint = { x: .73, dy: -.12, facing: true }
   const highlights = [spreadPoint, { x: 2, dy: 0 }, { x: .5, dy: NaN }, null].map((point, i) =>
     ({ ...mark(String(i)), note: 'In the margin', spreadPoint: point }))
   const parsed = parseLabHighlightRow({ v: 1, highlights }, 'emma').highlights

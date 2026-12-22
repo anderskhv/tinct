@@ -38,13 +38,24 @@
   },
   {
    "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
-   "selector": "[data-testid=\"nr-header-title\"]",
+   "selector": "[data-testid=\"nr-header-title\"] > span",
    "text": "Moby-Dick",
    "box": {
     "x": 563.0,
     "y": 17,
     "width": 78.75,
     "height": 22
+   }
+  },
+  {
+   "name": "Title button with a full tablet touch target",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 563.0,
+    "y": 6,
+    "width": 78.75,
+    "height": 44
    }
   },
   {
@@ -59,14 +70,28 @@
    }
   },
   {
-   "name": "edition in the top bar [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: 30 px from ▶]",
+   "name": "Edition in the tablet toolbar with 28 px gaps for touch",
    "selector": "[data-testid=\"nr-header-edition\"]",
    "text": "Original · 1851 ∨",
    "box": {
-    "x": 1099.0,
+    "x": 1055.0,
     "y": 18.5,
     "width": 104.5,
     "height": 19
+   }
+  },
+  {
+   "name": "Full screen beside Aa in Book mode (22 Dec 2026)",
+   "selector": "[data-testid=\"nr-header-fullscreen\"]",
+   "count": 1,
+   "attrs": {
+    "aria-label": "Full screen"
+   },
+   "box": {
+    "x": 1265,
+    "y": 6,
+    "width": 44,
+    "height": 44
    }
   },
   {

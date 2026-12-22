@@ -66,6 +66,12 @@ function inRange(props: NrNoteCardProps, paragraph: number, word: number): boole
   return true
 }
 
+const noteFrames = [
+  { transform: 'scale(.025,.035)', opacity: 0 },
+  { transform: 'scale(.49,.19)', opacity: .95, offset: .29 },
+  { transform: 'scale(1)', opacity: 1 },
+]
+
 export function NrNoteCard(props: NrNoteCardProps) {
   const t = useReaderText()
   const ref = useRef<HTMLDivElement | null>(null)
@@ -78,8 +84,30 @@ export function NrNoteCard(props: NrNoteCardProps) {
   const closeRef = useRef(props.onClose)
   closeRef.current = props.onClose
   const opened = useRef<number | false>(false)
+  const closing = useRef(false)
+  const dismiss = () => {
+    if (closing.current) return
+    const card = ref.current
+    if (!card || !card.classList.contains('is-spread') || !card.animate ||
+        document.documentElement.matches('[data-eink="true"]') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      closeRef.current()
+      return
+    }
+    closing.current = true
+    card.inert = true
+    const exit = card.animate(noteFrames, { duration: 185, direction: 'reverse', easing: 'cubic-bezier(.38,.08,.23,1)', fill: 'both' })
+    exit.onfinish = exit.oncancel = () => { if (ref.current === card) closeRef.current() }
+  }
   const [, setState] = useState<NoteEditorState>({ bold: false, italic: false, bullet: false })
   const [place, setPlace] = useState<{ left: number; top: number; width?: number; scroll?: boolean; above: boolean; arrow: number; tip?: number; rise?: number } | null>(null)
+  const placed = !!place
+  useLayoutEffect(() => {
+    const card = ref.current
+    if (!placed || !card?.classList.contains('is-spread') || !card.animate ||
+        document.documentElement.matches('[data-eink="true"]') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const entering = card.animate(noteFrames, { duration: 225, easing: 'cubic-bezier(.38,.08,.23,1)' })
+    return () => entering.cancel()
+  }, [placed])
   const [scrollHost] = useState<HTMLElement | null>(() => props.layout === 'margin' && typeof document !== 'undefined'
     ? document.querySelector<HTMLElement>('.lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader') : null)
 
@@ -146,8 +174,10 @@ export function NrNoteCard(props: NrNoteCardProps) {
       }
       const column = part.column.getBoundingClientRect()
       const middle = column.left + column.width / 2
-      const page = Array.from(document.querySelectorAll('[data-testid="nr-page-left"], [data-testid="nr-page-right"]'))
-        .map(leaf => leaf.getBoundingClientRect()).find(leaf => leaf.width && middle >= leaf.left && middle <= leaf.right)
+      const pages = Array.from(document.querySelectorAll('[data-testid="nr-page-left"], [data-testid="nr-page-right"]'))
+        .map(leaf => leaf.getBoundingClientRect()).filter(leaf => leaf.width)
+      const source = pages.find(leaf => middle >= leaf.left && middle <= leaf.right)
+      const page = props.spreadPoint?.facing ? pages.find(leaf => leaf !== source) ?? source : source
       const foot = page ? page.bottom : column.bottom
       const height = card.offsetHeight
       const point = props.spreadPoint
@@ -187,7 +217,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
 
   // Escape and first click outside close the note card and consume the click so it never opens Define (owner ruling 14 Dec 2026).
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); closeRef.current() } }
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); dismiss() } }
     const outside = (event: PointerEvent) => {
       if (props.layout === 'phone' || event.button > 0) return
       const target = event.target instanceof Element ? event.target : null
@@ -195,7 +225,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
       if (target.closest('[data-testid="nr-margin-number"], [data-testid="nr-margin-note"], .nr-margin-notes, [data-testid="nr-header"]')) return
       if (target === scrollHost && event.clientX > scrollHost.getBoundingClientRect().left + scrollHost.clientWidth) return
       consumeDismissGesture(event)
-      closeRef.current()
+      dismiss()
     }
     window.addEventListener('keydown', onKey)
     window.addEventListener('pointerdown', outside, { capture: true, passive: false })
@@ -217,6 +247,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
         ...(place?.width ? { width: place.width } : {}),
         ...(place?.scroll ? { position: 'absolute' as const } : {}),
         visibility: place ? undefined : 'hidden',
+        transformOrigin: place && props.layout === 'spread' ? `${place.tip ?? place.arrow}px ${place.above ? `calc(100% + ${place.rise ?? GAP}px)` : `-${place.rise ?? GAP}px`}` : undefined,
         ['--nr-arrow-x' as string]: `${place?.arrow ?? 40}px`,
       }}
       onPointerDown={event => event.stopPropagation()}
@@ -227,7 +258,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
           style={{ position: 'absolute', pointerEvents: 'none', left: 0, overflow: 'visible',
             ...(place.above ? { bottom: -place.rise, transform: 'scaleY(-1)' } : { top: -place.rise }) }}>
           <path d={`M${place.arrow - 9} ${place.rise + 1} L${place.tip} 0 L${place.arrow + 9} ${place.rise + 1}`}
-            fill="var(--nr-card)" stroke="var(--nr-field-line)" strokeWidth="1" strokeLinejoin="round" />
+            fill="var(--nr-card)" stroke="none" />
         </svg>
       ) : <i className="nr-card-arrow" aria-hidden="true" />}
       {props.layout === 'phone' && <div className="nr-mark-grab" aria-hidden="true" />}
@@ -239,7 +270,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
         } : undefined}>
         <span className="nr-card-label" data-testid="nr-card-label">{t('nr.note.label' as ReaderCopyKey)}</span>
         <span className="nr-card-tools">
-          <button type="button" className="nr-card-icon nr-card-x" data-testid="nr-card-close" aria-label={t('card.close')} title={t('card.close')} onClick={props.onClose}>×</button>
+          <button type="button" className="nr-card-icon nr-card-x" data-testid="nr-card-close" aria-label={t('card.close')} title={t('card.close')} onClick={dismiss}>×</button>
         </span>
       </div>
       <div className="nr-note-body">

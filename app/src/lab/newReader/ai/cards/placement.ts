@@ -11,6 +11,8 @@
  */
 export interface NrRect { left: number; top: number; right: number; bottom: number }
 
+export const NR_ASK_WIDTH = 440
+export const NR_ANSWER_ROOM = 220
 export const NR_CARD_GAP = 12
 export const NR_CARD_REACH = 8
 export const NR_CARD_LEAD = 39.25

@@ -10,7 +10,7 @@ export interface LabWordPlace {
 }
 
 /** Placement on a leaf, relative to the owning line. No screen coordinates. */
-export interface SpreadPoint { x: number; dy: number }
+export interface SpreadPoint { x: number; dy: number; facing?: true }
 
 export interface LabHighlightRange {
   spreadPoint?: SpreadPoint

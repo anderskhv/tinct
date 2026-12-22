@@ -215,23 +215,30 @@
   --nr-card: var(--nr-paper-lift, var(--nr-paper));
   --nr-slip: var(--nr-card);
   --nr-slip-edge: color-mix(in srgb, var(--nr-ink) 28%, transparent);
-  padding: 20px 27px 19px;
+  padding: 12px 25px 16px;
   border: 0;
   border-radius: 1px;
-  outline: 1px solid var(--nr-slip-edge);
-  outline-offset: -6px;
+  outline: none;
   background: var(--nr-paper-grain, none) 0 0/512px 512px, var(--nr-card);
   background-blend-mode: multiply;
-  box-shadow: 0 2px 8px #2b211535;
-  & .nr-card-head { position: relative; justify-content: center; min-height: 0; height: auto; margin: 0 0 10px; }
+  box-shadow: none;
+  filter: drop-shadow(0 1px 2px #1c140f36) drop-shadow(0 7px 12px #1c140f38);
+  &.is-submitted { height: 220px; }
+  &.is-submitted > .nr-card-body { flex-grow: 1; }
+  & > .nr-ask { flex-shrink: 0; }
+  & > .nr-card-arrow { border: none; transform: rotate(45deg) scale(1.28); }
+  &.is-below > .nr-card-arrow, &[data-side="below"] > .nr-card-arrow { top: -7px; }
+  &.is-above > .nr-card-arrow, &[data-side="above"] > .nr-card-arrow { bottom: -7px; }
+  & .nr-card-head { position: relative; justify-content: center; min-height: 0; height: auto; margin: 0 0 4px; }
   & .nr-card-label {
     flex: 0 1 auto; text-align: center; margin: auto;
-    font: italic 19px/1.2 'EB Garamond', Georgia, serif;
+    font: italic 16px/1.2 'EB Garamond', Georgia, serif;
     letter-spacing: 0; text-transform: none; color: var(--nr-ink);
     &::before, &::after { content: ''; display: inline-block; width: 2em; height: 1px; vertical-align: middle; background: var(--nr-slip-edge); margin: 0 .65em; }
   }
   & .nr-card-tools, & .nr-card-head > .nr-card-close { position: absolute; right: -8px; top: -3px; }
   & :is(.nr-card-answer,.nr-note-input,.nr-card-body) { font: 18px/1.35 'EB Garamond', Georgia, serif; letter-spacing: 0; color: var(--nr-ink); }
+  & .nr-card-answer { font-size: 16px; line-height: 1.4; }
   & .nr-note-input { min-height: 55px; }
   & :is(.nr-note-tools,.nr-ask) { margin-top: 11px; }
   & .nr-ask { background: transparent; border-radius: 0; box-shadow: none; }

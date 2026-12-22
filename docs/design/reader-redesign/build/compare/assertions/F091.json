@@ -176,13 +176,13 @@
     "data-compare": "anchored"
    },
    "anchored": {
-    "dy": -211.0
+    "dy": -165.0
    },
    "box": {
     "x": 890,
     "y": 557,
     "width": 420,
-    "height": 199.4
+    "height": 152.6
    }
   },
   {
@@ -209,7 +209,7 @@
    "style": {
     "background-color": "rgb(245, 240, 227)",
     "border-top-left-radius": "1px",
-    "box-shadow": "rgba(43, 33, 21, 0.208) 0px 2px 8px 0px"
+    "box-shadow": "none"
    }
   },
   {
@@ -225,8 +225,8 @@
    "selector": "[data-testid=\"nr-card\"][data-kind=\"define\"] [data-testid=\"nr-card-answer\"]",
    "text": "reveries daydreams: being lost in thought, as if asleep with open eyes.",
    "style": {
-    "font-size": "18px",
-    "line-height": "24.3px",
+    "font-size": "16px",
+    "line-height": "22.4px",
     "color": "token:nr-ink",
     "font-family~": "EB Garamond"
    }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { registerShakespeareSpeakers, resetVerseLines } from './labVerseLines'
 import { cleanPageStarts, fitChapterEnd } from './labChapterEndPaging'
 import { chapterPageSegments } from './labHearing'
 const page = (from: number, to: number) => ({ paragraphIndex: 0, from, to })
@@ -82,4 +83,15 @@ describe('chapter actions share a leaf with actual prose', () => {
     const long = [page(0, 300)]
     expect(fitChapterEnd(long, fitsTail, cleanPageStarts([Array.from({ length: 300 }, () => ({ text: 'word' }))])).map(p => [p.from,p.to])).toEqual([[0,270],[270,300]])
   })
+})
+
+it('keeps the speaker with the dialogue that moved to make room for chapter actions', () => {
+  const text = ['One last line before the men go out. CAESAR. Stay.']
+  registerShakespeareSpeakers(text)
+  try {
+    const pages = [page(0, 10)]
+    const result = fitChapterEnd(pages, (_, first) => !first, undefined, undefined, text)
+    expect(result.map(p => [p.from, p.to])).toEqual([[0, 8], [8, 10]])
+    expect(words(result)).toEqual(words(pages))
+  } finally { resetVerseLines() }
 })

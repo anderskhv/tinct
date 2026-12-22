@@ -41,6 +41,8 @@ export const NR_CONTENTS_WIDTH = 440
 export const NR_CONTENTS_WIDTH_BIBLE = 456
 
 export interface NrContentsProps {
+  /** Original PDF pages have physical page numbers and a local text source. */
+  pdfOriginal?: { pageJump: ReactNode; searchText: (cancelled: () => boolean) => Promise<EditionData> }
   phone: boolean
   frontSurface?: 'page' | 'spread' | 'sheet'
   open: boolean
@@ -158,6 +160,7 @@ export function NrContents(props: NrContentsProps) {
     let cancelled = false
     setLoadError(false)
     const loadText = async (): Promise<EditionData> => {
+      if (props.pdfOriginal) return props.pdfOriginal.searchText(() => cancelled)
       if (isUserBookId(bookId)) {
         const own = registeredUserBook(bookId)
         if (!own || editionKey !== userBookEditionKey(own)) throw new Error('This edition is not open on this device')
@@ -320,6 +323,20 @@ export function NrContents(props: NrContentsProps) {
   // Slice S3's parts of this tab (newReader/marking/NrNotesList.tsx): folded chapters, the bin and its undo line,
   // the marks made in other editions. Null until the marking module is in.
   const nrMarking = newReaderMarking()
+  // Position this list once per opening/filter, without changing its book order or chasing later updates.
+  const located = useRef('')
+  useLayoutEffect(() => {
+    if (!open || tab !== 'notes' || searching) { located.current = ''; return }
+    const list = listRef.current
+    const key = `${editionIdentity}:${currentChapter}:${filter}`
+    if (!list || located.current === key || !entries.length || props.historyStatus === 'loading') return
+    const headings = [...list.querySelectorAll<HTMLElement>('[data-testid="nr-notes-chapter"]')]
+    const row = headings.find(el => Number(el.dataset.chapter) === currentChapter)
+      ?? headings.find(el => Number(el.dataset.chapter) > currentChapter) ?? headings.at(-1)
+    if (!row) return
+    located.current = key
+    list.scrollTop += row.getBoundingClientRect().top - list.getBoundingClientRect().top - 48
+  }, [open, tab, searching, editionIdentity, currentChapter, filter, entries, props.historyStatus, nrMarking])
   const groupsOf = (list: typeof entries) => {
     const out: Array<{ chapter: number; items: typeof entries }> = []
     for (const entry of list) {
@@ -400,7 +417,7 @@ export function NrContents(props: NrContentsProps) {
       {nrMarking && props.editionName && !entries.length && <nrMarking.NrOtherEditionLines
         counts={nrMarking.otherEditionCounts(props.allHighlights ?? [], bookId, editionKey, props.editionName)}
         onShow={key => { setShowOther(key); props.onShowEdition?.(key) }} />}
-      {nrMarking ? <nrMarking.NrNotesList entries={entries.map(entry => ({ ...entry, markId: entry.highlight?.id ?? null,
+      {nrMarking ? <nrMarking.NrNotesList currentChapter={currentChapter} entries={entries.map(entry => ({ ...entry, markId: entry.highlight?.id ?? null,
           color: entry.highlight && entry.kind === 'highlight' && !entry.highlight.note?.trim() && !isPointNote(entry.highlight) && !isLabChapterNote(entry.highlight) ? entry.highlight.color : null }))}
         countLine={kindsLine}
         chapterParts={n => { const parts = nrRowParts(chapterTitle(n), n); return { number: String(parts.number ?? ''), name: String(parts.name ?? '') } }}
@@ -478,13 +495,15 @@ export function NrContents(props: NrContentsProps) {
           </> : tab === 'notes' ? notesBody() : !props.chaptersReady
             ? <p className="nr-c-quiet"><i>{t('contents.loading')}</i></p>
             : <>
-              {frontRows}
+              {props.pdfOriginal ? props.pdfOriginal.pageJump : frontRows}
               <div className="nr-c-chs">
                 {rows.map(row => <button type="button" key={row.chapter} className={`nr-c-row${row.read ? ' is-read' : ''}${row.current ? ' is-current' : ''}`}
                   data-testid="nr-contents-row" data-chapter={row.chapter} data-label={row.name} aria-current={row.current ? 'true' : undefined}
                   onPointerEnter={() => props.onWarmChapter(row.chapter)} onClick={() => props.onSelectChapter(row.chapter)}>
-                  <span className="nr-c-no"><span data-testid="nr-contents-row-number">{row.number}</span></span>
-                  <span className="nr-c-tt" data-audit="clip-ok"><span data-testid="nr-contents-row-title">{row.name}</span></span>
+                  {/* An original PDF has page ranges or printed headings. Parsing a chapter number
+                      from “Pages 1–10” repeats the range end as a fictitious chapter 10. */}
+                  {!props.pdfOriginal && <span className="nr-c-no"><span data-testid="nr-contents-row-number">{row.number}</span></span>}
+                  <span className="nr-c-tt" data-audit="clip-ok"><span data-testid="nr-contents-row-title">{props.pdfOriginal ? chapters[row.chapter - 1]?.title : row.name}</span></span>
                   {row.read && <span className="nr-c-ck" data-testid="nr-contents-row-tick">✓</span>}
                   <NrMarkCounts marks={row.marks} />
                   {/* No leader and no progress bar (owner ruling 10 Dec 2026): the current row has its rule and its %. */}

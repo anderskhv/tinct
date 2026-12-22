@@ -15,3 +15,23 @@ it('reloads at most twice in two minutes, then lets the error show', () => {
 it('never reloads without storage to remember it by', () => {
   expect(staleReloadAllowed(null, 1)).toBe(false)
 })
+
+it('an explicit reader recovery supersedes the queued reload only for the affected attempt', async () => {
+  const { installStaleChunkRecovery } = await import('./staleChunkRecovery')
+  const target = new EventTarget()
+  const timers: Array<() => void> = []
+  let retries = 0, reloads = 0
+  const win = Object.assign(target, {
+    sessionStorage: memory(),
+    setTimeout: (callback: () => void) => timers.push(callback),
+    location: { reload: () => { reloads++ } },
+  }) as unknown as Window
+  installStaleChunkRecovery(win, () => retries)
+  target.dispatchEvent(new Event('vite:preloadError', { cancelable: true }))
+  retries++
+  timers.shift()!()
+  expect(reloads).toBe(0)
+  target.dispatchEvent(new Event('vite:preloadError', { cancelable: true }))
+  timers.shift()!()
+  expect(reloads).toBe(1)
+})

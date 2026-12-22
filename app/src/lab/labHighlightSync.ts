@@ -123,9 +123,9 @@ function parseHighlight(raw: unknown, bucket: string): LabHighlight | null {
   let checked = src
   if ('spreadPoint' in checked) {
     const { spreadPoint, ...rest } = checked
-    const { x, dy } = (spreadPoint ?? {}) as Record<string, unknown>
+    const { x, dy, facing } = (spreadPoint ?? {}) as Record<string, unknown>
     checked = typeof x === 'number' && x >= 0 && x <= 1 && typeof dy === 'number' && Math.abs(dy) <= 1
-      ? { ...rest, spreadPoint: { x, dy } } : rest
+      ? { ...rest, spreadPoint: { x, dy, ...(facing === true ? { facing: true } : {}) } } : rest
   }
   if ('folded' in checked && checked.folded !== true) { const { folded: _drop, ...rest } = checked; checked = rest }
   // A moved note's card place (labHighlights.cardPlace) is kept only when it is one; anything else is dropped.

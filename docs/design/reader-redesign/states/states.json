@@ -6565,6 +6565,11 @@
    },
    "errata": [
     {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    },
+    {
      "shows": "A short tapered rule under the chapter title (and its name), 34% of the measure, 2px",
      "build": "No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: \"remove the rule under the chapter title, everywhere\"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later",
      "rule": "rule 8.1, 5.3a"
@@ -6701,6 +6706,11 @@
     "Top bar lit (two-page spread: it shows while the pointer is near the top; move the pointer to y = 10 px, or away)."
    ],
    "errata": [
+    {
+     "shows": "The Book toolbar has no fullscreen control and single margin notes have numbers.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” and “lets go longhand”. Check the exact Play and Aa offsets, the fullscreen glyph between Aa and t, and the Longhand paths at the original note anchors. On the touch tablet, compare the edition, Play and Aa pixel for pixel at their new positions to allow separate 44 px tap areas. Exclude only the verified glyph bounds from the previous release comparison. All surrounding pixels retain the same thresholds.",
+     "rule": "Book toolbar and margin notes"
+    },
     {
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
      "build": "Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched",
@@ -6898,6 +6908,11 @@
     }
    },
    "errata": [
+    {
+     "shows": "The old turn was already showing the back of the page at 43.2%.",
+     "build": "Anders, 22 Dec 2026, “you especially see it if you're looking at the middle of the book”. With one continuous hinge, both faces project to x 742.9 at width 142.65 at the same instant. The front is still facing the reader until the halfway crossing.",
+     "rule": "M-06"
+    },
     {
      "shows": "The turning leaf drawn in perspective, reaching above the book's head and below its foot while it stands up",
      "build": "Owner, Anders, 16 Dec 2026 (recording of a Bible page turn: \"page turns has an issue where the left page becomes too big (height) when it turns\"): no perspective; every strip of the leaf keeps the page's exact height at every moment, the turn shows in its width alone",
@@ -7941,6 +7956,11 @@
    },
    "errata": [
     {
+     "shows": "The tablet Book toolbar has no fullscreen control and the title button is only as tall as its lettering.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” We chose 28 px gaps on touch tablets to fit eight independent 44 px tap areas. The edition moves 44 px left. The title keeps its ink position and gains a taller button. Narrow tablets shift the centre labels left only as far as the tools require.",
+     "rule": "rule 9.1"
+    },
+    {
      "shows": "A short tapered rule under the chapter title (and its name), 34% of the measure, 2px",
      "build": "No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: \"remove the rule under the chapter title, everywhere\"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later",
      "rule": "rule 8.1, 5.3a"
@@ -8088,6 +8108,11 @@
    ],
    "errata": [
     {
+     "shows": "The tablet Book toolbar has no fullscreen control and the title button is only as tall as its lettering.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” We chose 28 px gaps on touch tablets to fit eight independent 44 px tap areas. The edition moves 44 px left. The title keeps its ink position and gains a taller button. Narrow tablets shift the centre labels left only as far as the tools require.",
+     "rule": "rule 9.1"
+    },
+    {
      "shows": "A short tapered rule under the chapter title (and its name), 34% of the measure, 2px",
      "build": "No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: \"remove the rule under the chapter title, everywhere\"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later",
      "rule": "rule 8.1, 5.3a"
@@ -8207,7 +8232,19 @@
    },
    "component_state": {
     "note": "the ordinary reading state"
-   }
+   },
+   "errata": [
+    {
+     "shows": "The tablet Book toolbar has no fullscreen control and the title button is only as tall as its lettering.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” We chose 28 px gaps on touch tablets to fit eight independent 44 px tap areas. The edition moves 44 px left. The title keeps its ink position and gains a taller button. Narrow tablets shift the centre labels left only as far as the tools require.",
+     "rule": "rule 9.1"
+    },
+    {
+     "shows": "The Book toolbar has no fullscreen control and single margin notes have numbers.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” and “lets go longhand”. Check the exact Play and Aa offsets, the fullscreen glyph between Aa and t, and the Longhand paths at the original note anchors. On the touch tablet, compare the edition, Play and Aa pixel for pixel at their new positions to allow separate 44 px tap areas. Exclude only the verified glyph bounds from the previous release comparison. All surrounding pixels retain the same thresholds.",
+     "rule": "Book toolbar and margin notes"
+    }
+   ]
   },
   {
    "id": "F035",
@@ -11006,6 +11043,11 @@
     "The fixture opens the chapter at its last paragraph. Which side its last page stands on depends on the built pagination; the picture draws it on the left with the next head facing it. See the erratum. The frame is compared `structural`."
    ],
    "errata": [
+    {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    },
     {
      "shows": "The end of one chapter on the left page and the head of the next on the right",
      "build": "The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural`",
@@ -20862,6 +20904,13 @@
    },
    "fixture_notes": [
     "The ochre dash on chapters 1 to 3 comes from the mark set `moby-7-entries`, which has entries in those chapters and none in chapter 4, so the page behind the panel shows no mark. The page numbers of the rows are pinned (`pagination.chapterPages`, `pagination.frontPages`)."
+   ],
+   "errata": [
+    {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    }
    ]
   },
   {
@@ -21432,6 +21481,11 @@
     "The ochre dash on chapters 1 to 3 comes from the mark set `moby-7-entries`, which has entries in those chapters and none in chapter 4, so the page behind the panel shows no mark. The page numbers of the rows are pinned (`pagination.chapterPages`, `pagination.frontPages`)."
    ],
    "errata": [
+    {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    },
     {
      "shows": "Dark theme in slightly different greys (`#202124`, `#8e8b85`, `#a19d95`)",
      "build": "The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`)",
@@ -25533,6 +25587,11 @@
    ],
    "errata": [
     {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    },
+    {
      "shows": "Search for \"whale\": the fourth title row \"61 Stubb Kills a Whale 479\"; \"776 passages\"; a second row from the same paragraph (\"…he rolled his island bulk; …\"); \"show more · 773 remaining\"",
      "build": "The rows production's `searchContents()` finds in the edition's text (`../states/NEW-BEHAVIOUR.md` N-16). Title rows: 42, 55, 56, then 57 \"Of Whales in Paint; in Teeth; in Wood; in Sheet-Iron; in\" (cut with \"…\" where it meets the leader; page 461, pinned), then \"10 more chapters\". \"779 passages\", one row for each paragraph that holds the word: row 1 as drawn; row 2 is the picture's third row (\"…two there floated into my inmost soul, …\"); row 3 is \"Chapter 2 · The Carpet-Bag\" with \"…Tyre of this Carthage;—the place where the first dead American whale was stranded. Where else but from Nantucket did those…\". Then \"show more · 776 remaining\". F128 and F129 stay `pixel`: declare as accepted regions the fourth title row, the two counts and passage rows 2 and 3 (about 8% of the frame). F130 is compared `structural`",
      "rule": "`../states/NEW-BEHAVIOUR.md` N-16 (designer default)"
@@ -28189,6 +28248,11 @@
    },
    "errata": [
     {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    },
+    {
      "shows": "Reading now in 77px rows (phone 94px) under a \"READING NOW\" label, as tall as its books",
      "build": "Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, \"Reading now\"",
      "rule": "rule 9.2d"
@@ -29041,6 +29105,11 @@
    },
    "errata": [
     {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    },
+    {
      "shows": "Aa → Layout rows \"Two-page\" (\"Turn through two facing pages.\") and \"Margin\" (\"Flowing text with room for passage cards.\"); the theme \"Book\"",
      "build": "In the new reader the layouts are **Book** (\"Turn the pages of the book.\") and **Scroll** (\"One long page, with room for passage cards beside it.\"), and the theme is **Paper** (Anders, 16 Dec 2026, leather book: Two-page → Book, Margin → Scroll, theme Book → Paper). The Scroll hint takes two lines in the desktop sheet, so the rows under it stand 12.8px lower and the sheet is 12.8px taller. The old reader keeps its names",
      "rule": "rule 4.1"
@@ -29434,6 +29503,11 @@
    "fixture_notes": [],
    "errata": [
     {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    },
+    {
      "shows": "No line under the book while a panel, the chat, Talk or catch me up is open",
      "build": "The line under the book stays (\"14% of chapter\" at the fixture's place). Only the audio ribbon takes its place",
      "rule": "rule 5.8"
@@ -29808,6 +29882,11 @@
    },
    "fixture_notes": [],
    "errata": [
+    {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    },
     {
      "shows": "No line under the book while a panel, the chat, Talk or catch me up is open",
      "build": "The line under the book stays (\"14% of chapter\" at the fixture's place). Only the audio ribbon takes its place",
@@ -30683,6 +30762,11 @@
    },
    "errata": [
     {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    },
+    {
      "shows": "The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line \"Resets 1 January\"",
      "build": "Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row \"55% ›\", a button to Profile",
      "rule": "rule 7.6, 12.4"
@@ -31043,6 +31127,11 @@
    },
    "errata": [
     {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    },
+    {
      "shows": "The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line \"Resets 1 January\"",
      "build": "Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row \"55% ›\", a button to Profile",
      "rule": "rule 7.6, 12.4"
@@ -31160,6 +31249,11 @@
    },
    "fixture_notes": [],
    "errata": [
+    {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    },
     {
      "shows": "The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line \"Resets 1 January\"",
      "build": "Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row \"55% ›\", a button to Profile",
@@ -31341,6 +31435,11 @@
    },
    "fixture_notes": [],
    "errata": [
+    {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    },
     {
      "shows": "The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line \"Resets 1 January\"",
      "build": "Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row \"55% ›\", a button to Profile",
@@ -31729,6 +31828,11 @@
    ],
    "errata": [
     {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    },
+    {
      "shows": "Book settings row \"Main version\"",
      "build": "Owner ruling 9 Dec 2026 (owner round 1): \"Edition\"",
      "rule": "R-158"
@@ -32061,6 +32165,11 @@
    },
    "fixture_notes": [],
    "errata": [
+    {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    },
     {
      "shows": "No line under the book while a panel, the chat, Talk or catch me up is open",
      "build": "The line under the book stays (\"14% of chapter\" at the fixture's place). Only the audio ribbon takes its place",
@@ -32541,6 +32650,11 @@
     "The frame is `structural`: the picture draws the library book, with its own cloth; an added copy has the default cloth. Judge the parts of the frame's subject (`../ERRATA.md`). Here: the panel, its two rows, the price \"$2.99\" on the \"modern english · ai\" row. An added book's original has no difficulty rating, so the row \"original · 1851\" has no difficulty line (`../build/DATA.md` § 3)."
    ],
    "errata": [
+    {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    },
     {
      "shows": "No line under the book while a panel, the chat, Talk or catch me up is open",
      "build": "The line under the book stays (\"14% of chapter\" at the fixture's place). Only the audio ribbon takes its place",
@@ -49090,6 +49204,11 @@
    ],
    "errata": [
     {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    },
+    {
      "shows": "The left page blank while chapter 2 loads on the right page",
      "build": "The fixture goes to chapter 2 from contents, and its text never arrives. Arriving directly, the loading chapter opens on the left-hand page: its head, the square for the initial and the bars. The right-hand page carries bars over its whole text block (`../states/NEW-BEHAVIOUR.md` N-11). No page is blank. The frame is compared `structural`",
      "rule": "rule 5.3"
@@ -58072,8 +58191,13 @@
    ],
    "errata": [
     {
+     "shows": "A full-page preparation sheet replaces the PDF during conversion.",
+     "build": "Anders, 22 Dec 2026: “when it's loading, it just gave me sort of a white screen saying opening your book or something. That sort of seemed a little bit out of character. Maybe it should just be sort of something that's happening in the bar, in the menu itself.” Show the current conversion stage beside the title and animate the menu mark. Keep the original PDF open. The header replaces the startup indicator. F330 remains a pixel comparison.",
+     "rule": "rule 4.8"
+    },
+    {
      "shows": "Header \"Field notes, 2026 · Preparing ∨\"",
-     "build": "\"Field notes, 2026 · Preparing\", no ∨",
+     "build": "\"Field notes, 2026 · Preparing\", no ∨ (superseded by the 22 Dec 2026 conversion header ruling above)",
      "rule": "rule 4.8"
     },
     {
@@ -60345,6 +60469,11 @@
    ],
    "errata": [
     {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    },
+    {
      "shows": "A short tapered rule under the chapter title (and its name), 34% of the measure, 2px",
      "build": "No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: \"remove the rule under the chapter title, everywhere\"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later",
      "rule": "rule 8.1, 5.3a"
@@ -60472,6 +60601,11 @@
     "The fixture opens the chapter directly, so it opens on the left-hand page (rule 5.3); `pagination.folio` is the folio of that page. The picture draws the head on the right, facing the end of the chapter before; see the erratum. The frame is compared `structural`."
    ],
    "errata": [
+    {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    },
     {
      "shows": "A short tapered rule under the chapter title (and its name), 34% of the measure, 2px",
      "build": "No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: \"remove the rule under the chapter title, everywhere\"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later",
@@ -60604,6 +60738,11 @@
     "The fixture opens the chapter directly, so it opens on the left-hand page (rule 5.3); `pagination.folio` is the folio of that page. The picture draws the head on the right, facing the end of the chapter before; see the erratum. The frame is compared `structural`."
    ],
    "errata": [
+    {
+     "shows": "The desktop Book toolbar ends with Aa and t.",
+     "build": "Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing.",
+     "rule": "rule 9.1"
+    },
     {
      "shows": "A short tapered rule under the chapter title (and its name), 34% of the measure, 2px",
      "build": "No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: \"remove the rule under the chapter title, everywhere\"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later",

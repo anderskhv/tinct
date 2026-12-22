@@ -1,6 +1,6 @@
 /**
- * The turning leaf of the page turn on the spread (spec/MOTION.md M-06; owner ruling 10 Dec 2026: "slightly more
- * realistic" page turns, variant C of the review). NrLeafTurn makes the page copies; this file turns them.
+ * Desktop page turn (spec/MOTION.md M-06, revised 22 Dec 2026 for a continuous crossing).
+ * NrLeafTurn makes the page copies. This file turns them.
  *
  * One leaf turns through 180° about the spine: its front is the old page, its back the new one, each shown only while
  * it faces the reader (the keyframes swap them where a strip stands edge-on; backface-visibility alone left the old page
@@ -8,11 +8,10 @@
  * It is drawn without perspective (owner, Anders, 16 Dec 2026, on the recording of a turn: "the left page becomes too
  * big (height) when it turns"): a lifted leaf seen in perspective grew up to 26 px past the book's head and foot, so
  * the leaf now keeps the page's exact height at every moment and only its width shows the turn.
- * The text lies on one rigid panel, so the type never bends; the paper margins bend instead, at
- * the spine root and at the fore-edge, so the leaf rises out of the gutter on a curve and its fore-edge leads as it
- * lifts and trails as it falls. The leaf lifts slowly, lands at 90 % of the turn, and the fore-edge settles last (it
- * rises a hair once). Each strip is lit by the lamp at the upper left (rule 5.1) from its own angle, the shade
- * blending across the joints, and a soft shadow falls on the page beneath while the leaf is up, gone as it lands.
+ * The text lies on one rigid panel. Both margins bend, so the fore-edge leads the print and
+ * the inner margin follows it across the binding. The projected speed eases into and out of the turn.
+ * The lamp at the upper left (rule 5.1) lights each strip from its own angle, blending across the joints.
+ * A soft shadow falls on the page beneath while the leaf is up, gone as it lands.
  * Every part is a Web Animation of transform or opacity (the compositor runs it; STATE-PAGE.md § 3 freezes it), all
  * sampled from one geometry so the strips stay joined.
  */
@@ -21,26 +20,16 @@ type Side = 'left' | 'right'
 interface Strip { u0: number; u1: number; c: number; text: boolean }
 
 export const CURL_MS = 620
-const SAMPLES = 20
+const SAMPLES = 32
 
-function bezier(x1: number, y1: number, x2: number, y2: number) {
-  const at = (a: number, b: number, t: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3
-  return (x: number) => {
-    if (x <= 0) return 0
-    if (x >= 1) return 1
-    let lo = 0, hi = 1, t = x
-    for (let i = 0; i < 24; i++) { t = (lo + hi) / 2; if (at(x1, x2, t) < x) lo = t; else hi = t }
-    return at(y1, y2, t)
-  }
-}
-const LIFT = bezier(0.52, 0, 0.36, 1)
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 const rad = (deg: number) => (deg * Math.PI) / 180
 
-/** The rigid panel's angle, 0…180: a slow lift, landing at 90 % of the turn. */
-const base = (t: number) => 180 * LIFT(Math.min(1, t / 0.9))
-/** The bend in degrees at c = 1: the fore-edge leads, then trails; after the landing it rises a hair and settles. */
-const flex = (t: number) => t < 0.9 ? 26 * Math.sin(2 * Math.PI * (t / 0.9) ** 0.82) : -4 * Math.sin(Math.PI * ((t - 0.9) / 0.1))
+// Keep the maximum projected speed near the crossing bounded. The
+// rotation supplies the ease at each endpoint (cos 0° and cos 180°).
+const base = (t: number) => 180 * (t - 0.28 * Math.sin(2 * Math.PI * t) / (2 * Math.PI))
+// Let the outer edge approach the spine ahead of the inner margin.
+const flex = (t: number) => 33 * Math.sin(Math.PI * t) * (1 + .3 * Math.cos(Math.PI * t))
 
 /**
  * The strips, as distance from the spine: the inner margin (50/676 of the page at 1440, measurements.md), the text
@@ -137,7 +126,7 @@ function strip(leaf: HTMLElement, side: Side, s: Strip, opacity: 0 | '' = ''): B
   if (s.text && light) {
     const direction = hingeLeft ? 'to right' : 'to left'
     darkIn.style.background = `linear-gradient(${direction}, transparent, rgba(0,0,0,.84) 16%, transparent)`
-    light.style.background = `linear-gradient(${direction}, transparent, rgb(255,250,240) 16% 84%, transparent)`
+    light.style.background = `linear-gradient(${direction}, transparent, var(--nr-paper) 5% 95%, transparent)`
   }
   element.append(inner, darkIn, darkOut, ...(light ? [light] : []))
   return { element, darkIn, darkOut, light }
@@ -145,9 +134,9 @@ function strip(leaf: HTMLElement, side: Side, s: Strip, opacity: 0 | '' = ''): B
 
 export interface CurlParts { folding: HTMLElement; held: HTMLElement; unfolding: HTMLElement; forward: boolean }
 
-/** Keep the same photographed spine above the moving strips. Masking the whole
- * animated spread required an extra full-window composite on every frame. */
-function stillFold(layer: HTMLElement, margin: number): HTMLCanvasElement | null {
+/** Start and finish on the actual photograph. The insert lifts away with
+ * the paper so the moving sheet can cross the centre of the binding. */
+function bindingAtRest(layer: HTMLElement, margin: number): HTMLCanvasElement | null {
   const wrap = layer.parentElement
   if (!wrap?.querySelector('.nr-book[data-nr-plate="ready"]')) return null
   const plate = wrap.closest('.lab')?.querySelector<HTMLCanvasElement>('canvas.nr-book-plate')
@@ -157,8 +146,7 @@ function stillFold(layer: HTMLElement, margin: number): HTMLCanvasElement | null
   if (!src.width || !src.height || !box.width || !box.height) return null
   const sx = plate.width / src.width, sy = plate.height / src.height
   const fold = document.createElement('canvas')
-  // Only cover the unprinted inner strip. The moving shadow must not
-  // darken the binding, even on a wide spread or at Retina scale.
+  // Keep the crop within the unprinted margins at lift and landing.
   // Chromium snaps the canvas origin to CSS pixels before compositing.
   // Choose that same origin for the crop, including half-pixel centres.
   const scale = box.width / wrap.offsetWidth
@@ -215,11 +203,9 @@ function makeFrames(width: number, d: number, cut: Strip[], inset: number) {
     for (let i = 0; i < n; i++) {
       const s = cut[i], cos = Math.cos(rad(phis[i])), sin = Math.sin(rad(phis[i]))
       xs.push(px); zs.push(pz)
-      // Keep the printed panel hinged at the paper edge of the binding.
-      // Otherwise the stationary photograph cuts words off as the leaf narrows.
-      // Use the same hinge even before the photograph loads, so a first
-      // turn follows the same path as later turns. Switch sides edge-on.
-      px += i === 0 ? d * s.u1 * (panel < 90 ? 1 : -1) : d * (s.u1 - s.u0) * cos
+      // Integrate the projected widths from a single fixed origin. Every
+      // joint is the end of the preceding strip, even at 90 degrees.
+      px += d * (s.u1 - s.u0) * cos
       pz += (s.u1 - s.u0) * sin
       // The DOM box also includes the page stack, which stays put. Attach
       // the cast shadow to the clipped fore-edge, or a white slit is exposed.
@@ -229,18 +215,8 @@ function makeFrames(width: number, d: number, cut: Strip[], inset: number) {
     }
     return { panel, phis, xs, zs, pz, far, near }
   }
-  // Front and back have separate hinges. Interpolating across the binding
-  // would otherwise sweep the ink through the seam for one frame.
-  const hinge = (p: ReturnType<typeof pose>, i: number, face: number) => {
-    // When flat, both faces occupy the same sheet. Move the hidden face to
-    // its own hinge only as the sheet rises, before any strip becomes visible.
-    const side = p.panel < 90 ? 1 : -1
-    if (!i || side === face) return p.xs[i]
-    const lift = clamp(Math.min(p.panel, 180 - p.panel) / 45, 0, 1)
-    return p.xs[i] + d * cut[0].u1 * (face - side) * lift
-  }
-  const frontAt = (p: ReturnType<typeof pose>, i: number) => `translate3d(${(hinge(p, i, 1) - d * cut[i].u0).toFixed(2)}px, 0, ${p.zs[i].toFixed(2)}px) rotateY(${(-d * p.phis[i]).toFixed(3)}deg)`
-  const backAt = (p: ReturnType<typeof pose>, i: number) => `translate3d(${(hinge(p, i, -1) + d * cut[i].u0).toFixed(2)}px, 0, ${p.zs[i].toFixed(2)}px) rotateY(${(d * (180 - p.phis[i])).toFixed(3)}deg)`
+  const frontAt = (p: ReturnType<typeof pose>, i: number) => `translate3d(${(p.xs[i] - d * cut[i].u0).toFixed(2)}px, 0, ${p.zs[i].toFixed(2)}px) rotateY(${(-d * p.phis[i]).toFixed(3)}deg)`
+  const backAt = (p: ReturnType<typeof pose>, i: number) => `translate3d(${(p.xs[i] + d * cut[i].u0).toFixed(2)}px, 0, ${p.zs[i].toFixed(2)}px) rotateY(${(d * (180 - p.phis[i])).toFixed(3)}deg)`
   const phiAt = (i: number, t: number) => clamp(base(t) + flex(t) * cut[i].c, 0, 180)
 
   for (let k = 0; k <= SAMPLES; k++) {
@@ -270,14 +246,19 @@ function makeFrames(width: number, d: number, cut: Strip[], inset: number) {
       frames.frontIn[i].push({ offset, opacity: lit[i].front.dark }); frames.frontOut[i].push({ offset, opacity: lit[i + 1].front.dark })
       frames.backIn[i].push({ offset, opacity: lit[i].back.dark }); frames.backOut[i].push({ offset, opacity: lit[i + 1].back.dark })
       const sin = Math.sin(rad(p.phis[i])), cos = Math.cos(rad(p.phis[i]))
-      frames.frontLight[i].push({ offset, opacity: shade(-d * sin, cos).light }); frames.backLight[i].push({ offset, opacity: shade(d * sin, -cos).light })
+      // A dense letter seen almost edge-on aliases to a dark vertical
+      // stroke. Let the paper catch the light at grazing angles, retaining
+      // an opaque sheet and its print all the way to the face exchange.
+      const grazing = .82 * Math.exp(-((cos / .155) ** 2))
+      frames.frontLight[i].push({ offset, opacity: Math.max(grazing, shade(-d * sin, cos).light) })
+      frames.backLight[i].push({ offset, opacity: Math.max(grazing, shade(d * sin, -cos).light) })
     }
     const rise = clamp(p.pz / width, 0, 1)
     // A soft ridge beside the fixed binding follows the sheet. It falls on
     // the held page as the sheet rises and crosses to the exposed page as it lands.
     const lean = Math.cos(rad(p.panel))
-    frames.liftShade.push({ offset, opacity: rise * (0.055 - 0.035 * lean) })
-    frames.fallShade.push({ offset, opacity: rise * (0.055 + 0.035 * lean) })
+    frames.liftShade.push({ offset, opacity: rise * (0.12 - 0.065 * lean) })
+    frames.fallShade.push({ offset, opacity: rise * (0.12 + 0.065 * lean) })
     // On the page it leaves: beside the leaf's far edge, spreading as it rises, gone by the time it stands up.
     const leaveOpacity = p.panel < 95 ? 0.2 * Math.sin(Math.PI * clamp(p.panel / 95, 0, 1)) ** 0.8 : 0
     frames.leaving.push({ offset, opacity: leaveOpacity, transform: `translateX(${(d * p.far).toFixed(2)}px) scaleX(${(0.3 + 0.9 * rise).toFixed(3)})` })
@@ -297,7 +278,7 @@ export function mountCurl(layer: HTMLElement, parts: CurlParts): () => Animation
   const endSide: Side = forward ? 'left' : 'right'
   const width = parseFloat(folding.style.width)
   const cut = strips(width)
-  const fold = stillFold(layer, cut[0].u1)
+  const fold = bindingAtRest(layer, cut[0].u1)
   // The layer has the wrap's size: nothing put in it lays out anything outside it. No perspective: the leaf keeps the
   // page's height throughout (16 Dec 2026, see the head of this file).
   layer.style.contain = 'size layout style'
@@ -333,7 +314,7 @@ export function mountCurl(layer: HTMLElement, parts: CurlParts): () => Animation
       left: `${parseFloat(box.style.left) + (right ? 0 : width - span)}px`,
       width: `${span}px`, opacity: '0',
       clipPath: leafClip(side, width, parseFloat(box.style.height), 0, span),
-      background: `linear-gradient(to ${right ? 'right' : 'left'}, transparent 18%, #000 34%, rgba(0,0,0,.42) 57%, transparent)`,
+      background: `linear-gradient(to ${right ? 'right' : 'left'}, #000 0%, rgba(0,0,0,.84) 12%, rgba(0,0,0,.34) 42%, transparent)`,
     })
     clip.append(band)
     return { clip, band, shade }
@@ -366,6 +347,10 @@ export function mountCurl(layer: HTMLElement, parts: CurlParts): () => Animation
       fade(fronts[i].darkIn, frames.frontIn[i]); fade(fronts[i].darkOut, frames.frontOut[i]); fade(fronts[i].light, frames.frontLight[i])
       fade(backs[i].darkIn, frames.backIn[i]); fade(backs[i].darkOut, frames.backOut[i]); fade(backs[i].light, frames.backLight[i])
     }
+    if (fold) add(fold, [
+      { opacity: 1, offset: 0 }, { opacity: 0, offset: .19 },
+      { opacity: 0, offset: .81 }, { opacity: 1, offset: .995 }, { opacity: 1, offset: 1 },
+    ])
     add(leaving.band, frames.leaving)
     add(landing.band, frames.landing)
     add(leaving.shade, frames.liftShade)

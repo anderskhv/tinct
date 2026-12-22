@@ -20,9 +20,8 @@
  *       that morning: "don't like the scroll loading horizontal bar in the margin, but I guess we could do the same
  *       type of loading on the explain itself as we decided for mobile?"): no card and no loading bar in the notes
  *       column while the answer is on its way, the wait on what was pressed, then the card once, whole, in the column
- *   W9  a question sent from a field waits as a thin ring turning around its send arrow (owner feedback 18 Dec 2026:
- *       "a loading sequence for ask where you just start typing, whilst thinking, maybe a ring around ask?"): the slim
- *       type-to-ask field and a card's follow-up field alike; whole and still with reduced motion
+ *   W9  a submitted desktop Ask immediately shows its question and ⁂ in the destination card.
+ *       Follow-ups keep the send ring. Reduced motion keeps the waiting mark still.
  *
  * Built dist served on 127.0.0.1; every AI route is answered here after the delay (no AI call leaves the machine);
  * every other host is stubbed; service workers blocked; headless and muted.
@@ -513,26 +512,22 @@ for (const layout of LAYOUTS.filter(item => item.margin)) {
   await waitShown(page, `${tag} Summary W8`, SUMMARY_LINK, { passage: false })
   await cardRises(page, `${tag} Summary W8`, layout, 'pull toward water', SUMMARY_LINK)
   await closeCard(page)
-  // W9: type-to-ask's slim field: sent, the ring turns around its send arrow until the answered card stands.
+  // The slim field gives way to the column immediately on Enter.
   ok(`${tag}: a second selection opens the bar`, await select(page, false, 30, 34))
   await page.keyboard.type('why so')
   await page.waitForSelector('[data-testid="nr-slim-ask"]', { timeout: 5000 }).catch(() => {})
   await page.keyboard.press('Enter')
-  await page.waitForTimeout(900)
-  const slim = await page.evaluate(() => {
-    const send = document.querySelector('[data-testid="nr-slim-ask"] [data-button="send"]'), ring = document.querySelector('.nr-wait-u.is-ring')
-    const a = send?.getBoundingClientRect(), b = ring?.getBoundingClientRect()
-    return { slim: !!send, busy: send?.getAttribute('aria-busy') ?? null, ring: !!ring, animation: ring ? getComputedStyle(ring).animationName : null, round: ring ? getComputedStyle(ring).borderTopLeftRadius : null,
-      around: !!a && !!b && Math.abs((a.left + a.right) / 2 - (b.left + b.right) / 2) < 1.5 && Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) < 1.5 && ring.offsetWidth >= a.width && ring.offsetWidth <= a.width + 6,
-      cards: document.querySelectorAll('[data-testid="nr-card"]').length, live: document.querySelector('[data-testid="nr-wait-live"]')?.textContent }
-  })
-  ok(`${tag} W9: type-to-ask waits as a thin ring turning around its send arrow, the slim field staying, no card yet`, slim.slim && slim.busy === 'true' && slim.ring && slim.animation === 'nr-wait-turn' && slim.round === '50%' && slim.around && slim.cards === 0 && slim.live === 'Preparing the answer', slim)
-  await shot(page, 'margin-slim-ask-ring')
+  const waiting = page.locator('.nr-card.is-column .nr-ask-stars')
+  ok(`${tag} W9: Enter opens the margin card before the response, replacing the slim field`,
+    await waiting.waitFor({ timeout: 1500 }).then(() => true, () => false)
+      && !await page.locator('[data-testid="nr-slim-ask"]').count()
+      && await page.locator('.nr-card.is-column .nr-card-question').innerText() === 'why so')
+  await shot(page, 'margin-ask-stars')
   ok(`${tag} W9: the answered Ask card then stands in the column and the ring is gone`, await page.waitForFunction(() => (document.querySelector('[data-testid="nr-card"][data-kind="ask"]')?.textContent ?? '').includes('nothing left for him') && !document.querySelector('.nr-wait-u'), null, { timeout: 15000 }).then(() => true, () => false))
   ok(`${tag}: no page errors`, errors.length === 0, errors)
   await context.close()
 }
-// W9 with reduced motion: the ring is whole and still.
+// W9 with reduced motion: the stars are still.
 for (const layout of LAYOUTS.filter(item => item.margin)) {
   const { context, page, errors } = await open(layout, { paragraph: 2, reducedMotion: 'reduce' })
   ok('reduced motion (margin reader): a selection opens the bar', await select(page, false))
@@ -540,8 +535,8 @@ for (const layout of LAYOUTS.filter(item => item.margin)) {
   await page.waitForSelector('[data-testid="nr-slim-ask"]', { timeout: 5000 }).catch(() => {})
   await page.keyboard.press('Enter')
   await page.waitForTimeout(900)
-  const still = await page.evaluate(() => { const ring = document.querySelector('.nr-wait-u.is-ring'), style = ring ? getComputedStyle(ring) : null; return style ? { animation: style.animationName, top: style.borderTopColor, left: style.borderLeftColor, bottom: style.borderBottomColor } : null })
-  ok('W9 reduced motion: the ring is drawn whole and does not turn', !!still && still.animation === 'none' && still.top === still.left && still.top === still.bottom && !/, 0\)$/.test(still.top), still)
+  const still = await page.locator('.nr-ask-stars span').evaluate(el => [el.textContent, getComputedStyle(el).animationName])
+  ok('W9 reduced motion: the stars stay still', still[0] === '⁂' && still[1] === 'none', still)
   ok('reduced motion (margin reader): no page errors', errors.length === 0, errors)
   await context.close()
 }

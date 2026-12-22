@@ -660,20 +660,21 @@ export const LabNativePaginator = memo(function LabNativePaginator({
         traceLayout('hyphen-plan', planAt)
         onStage = ''
         const lengths = sourceWords.map(words => words.length)
+        const keepSpeakers = !!host.closest('.lab[data-new-reader="1"][data-shakespeare]')
         const fitEnd = chapterActions
-          ? (list: ChapterHearingPage[]) => fitChapterEnd(list, (segments, first) => fits(segments, first, true), cleanPageStarts(sourceWords), lineStarts)
+          ? (list: ChapterHearingPage[]) => fitChapterEnd(list, (segments, first) => fits(segments, first, true), cleanPageStarts(sourceWords), lineStarts, keepSpeakers ? paragraphs : undefined)
           : undefined
         if (keepPages?.length && keepWidth == null) keepWidth = pageWidth
         const keptAt = performance.now()
         const kept = keepPages?.length && keepWidth === pageWidth && keepFits
-          ? labPagesKeepingPrefix(keepPages, lengths, start => measuredDesktopPages(lengths, fits, wordBreaks, Infinity, paragraphs, start, lineStarts, tailGap), fitEnd)
+          ? labPagesKeepingPrefix(keepPages, lengths, start => measuredDesktopPages(lengths, fits, wordBreaks, Infinity, paragraphs, start, lineStarts, tailGap, keepSpeakers), fitEnd)
           : null
         if (kept) traceLayout('kept-prefix', keptAt)
         if (kept && chapterPagesCover(paragraphs, kept)) { pages = kept; traceHow = 'kept-prefix' }
         else {
           // Everything the map depends on: the column, the page, the face and
           // every loaded font file, the breaks and the hyphen plans.
-          const layout = JSON.stringify([layoutKey, chapterTitle, chapterActions, hasNextChapter, breakLang, pageWidth, columnWidth, pageHeight, faceKey, planKey, loadedFontFaces(), measuredChrome(header, end)])
+          const layout = JSON.stringify([layoutKey, keepSpeakers, chapterTitle, chapterActions, hasNextChapter, breakLang, pageWidth, columnWidth, pageHeight, faceKey, planKey, loadedFontFaces(), measuredChrome(header, end)])
           let measured = measuredRef.current.get(paragraphs)
           if (!measured) measuredRef.current.set(paragraphs, measured = new Map())
           const known = measured.get(layout) ?? sharedChapterMap(layout, paragraphs)
@@ -687,7 +688,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
             const steps = measuredDesktopPageSteps(lengths, fits, wordBreaks, Infinity, paragraphs, undefined, lineStarts, tailGap, closed => {
               if (!opening.page && closed.length) opening.page = closed[0]
               opening.closed = closed
-            })
+            }, keepSpeakers)
             const headOnly = headFirstRef.current && !publishedPages && preflight.length >= HEAD_FIRST_MIN_PAGES
             const layoutAt = performance.now()
             let step = headOnly ? steps.next() : nativePaginationSlice(steps)

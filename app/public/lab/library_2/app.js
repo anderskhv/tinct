@@ -425,7 +425,7 @@ async function addWork(work,button){
    try{const url=await (await addEngine()).buyModern(entry.id,entry.readingStructure?.chapters?.[0]?.number??1);document.body.classList.add('leaving');location.assign(url);return;}catch{}
   }
   if(addCancelled)return;
-  document.body.classList.add('leaving');location.assign(href);
+  document.body.classList.add('leaving');location.assign(href.startsWith('/library?')?libraryReturn(href):readerHref(href));
  }catch{document.body.classList.remove('leaving');if(!addCancelled)notice(ADD_FAILURES.failed);}
  finally{if(!document.body.classList.contains('leaving'))setAddBusy(addButton(work.id),null);addingWork=null;addingStage=null;}
 }

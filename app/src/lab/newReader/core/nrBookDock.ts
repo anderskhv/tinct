@@ -18,6 +18,8 @@
  * Reduced motion: both at once.
  */
 
+import { getPlateDockController } from '../realism/plateDock'
+
 export const NR_DOCK_WIDTH = 280
 export const NR_DOCK_GAP = 28
 export const NR_DOCK_MS = 500
@@ -68,6 +70,9 @@ export function nrBookDockOpen(): boolean {
   if (dock) { stop(dock); dock.phase = 'open'; dock.wrap = wrap } // opened again while the column was leaving
   else dock = { root, wrap, phase: 'open', timer: null }
   root.setAttribute('data-nr-chat-dock', 'open')
+  // CSS sets the live passage at its new measure synchronously. Match
+  // the plate in this same paint, even if a recent turn deferred progress.
+  getPlateDockController(root)?.redrawImmediate({ s: 1, dx: 0 })
   return true
 }
 
@@ -88,6 +93,7 @@ export function nrBookDockRelease() {
   dock = null
   stop(current)
   current.root.removeAttribute('data-nr-chat-dock')
+  if (current.root.isConnected) getPlateDockController(current.root)?.redrawImmediate({ s: 1, dx: 0 })
 }
 
 /** Whether the book is docked (or the column is leaving). */

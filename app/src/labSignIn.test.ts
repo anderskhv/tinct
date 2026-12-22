@@ -125,6 +125,48 @@ describe('lab sign-in runtime', () => {
     expect(document.querySelector('[data-mode-copy="account"]')).toBeNull()
   })
 
+  it.each([
+    ['/library?sharedReader=1', '1', '/library?sharedReader=1'],
+    ['/reader?sharedReader=1&card=account', '1', '/library?sharedReader=1'],
+    ['/library?sharedReader=1', '0', '/library'],
+    ['/library?sharedReader=0', '1', '/library'],
+    ['//elsewhere.invalid/library?sharedReader=1', '1', '/library'],
+  ])('preserves the preview before the sign-in runtime arrives for %s flag %s', async (host, flag, expected) => {
+    localStorage.setItem('tinct:new-reader', flag)
+    history.replaceState(null, '', '/sign-in?returnTo=' + encodeURIComponent(host))
+    document.body.replaceChildren()
+    runFirstPaint()
+    mountSignInShell()
+    await flush()
+    expect(document.querySelector('[data-auth-back]')?.getAttribute('href')).toBe(expected)
+  })
+
+  it.each([
+    ['/library?sharedReader=1', '1', '/library?sharedReader=1'],
+    ['/reader?view=two-page&sharedReader=1', '1', '/reader?view=two-page&sharedReader=1'],
+    ['/library', '1', '/library?card=account'],
+    ['/library?sharedReader=1', '0', '/library?sharedReader=1&card=account'],
+  ])('only drops the protected card on preview cancellation from %s with newReader=%s', async (host, flag, back) => {
+    localStorage.setItem('tinct:new-reader', flag)
+    auth.getSession.mockResolvedValueOnce({ data: { session: null } } as never)
+    history.replaceState(null, '', '/sign-in?mode=account&returnTo=' + encodeURIComponent(host))
+    mountSignInShell()
+    await import('./labSignIn')
+    await flush()
+    expect(document.querySelector('[data-auth-back]')?.getAttribute('href')).toBe(back)
+    expect(new URLSearchParams(location.search).get('returnTo')).toBe(host + (host.includes('?') ? '&' : '?') + 'card=account')
+  })
+
+  it('reopens the requested preview card when a sign-in tab is refreshed with a session', async () => {
+    localStorage.setItem('tinct:new-reader', '1')
+    const host = '/library?sharedReader=1&card=account'
+    history.replaceState(null, '', '/sign-in?returnTo=' + encodeURIComponent(host))
+    mountSignInShell()
+    await import('./labSignIn')
+    await flush()
+    expect(navigation).toHaveBeenCalledWith(host, true)
+  })
+
   it('falls back to the library for a foreign returnTo', async () => {
     history.replaceState(null, '', '/sign-in?returnTo=https%3A%2F%2Fevil.example%2Freader')
     mountSignInShell()

@@ -1,3 +1,4 @@
+import { speakerAtBreak } from './labVerseLines'
 import { transcriptTurns } from './labTranscript'
 import { poetryLineKind, proseRuns, sliceJoinsPrevious } from './labPoetry'
 import { measureRowsState, paintRows, type MeasureRow } from './labMeasureRows'
@@ -81,6 +82,9 @@ export interface LabPaginationStart {
 
 /** How long one task may lay out pages before the browser gets the thread back. */
 const MEASURE_SLICE_MS = 50
+// While the Book leaf is moving, leave room for paint in the same frame.
+// Each generator step finishes one whole page, so it can exceed this budget.
+const TURN_MEASURE_SLICE_MS = 6
 
 /** Fewer words than this left of a paragraph would open the next page as a stray line. */
 const WIDOW_WORDS = 4
@@ -96,8 +100,9 @@ export function measuredDesktopPages(
   start?: LabPaginationStart,
   lineStarts?: LineStartLookup,
   tailGap?: TailGapLookup,
+  keepSpeakers = false,
 ): ChapterHearingPage[] {
-  const steps = measuredDesktopPageSteps(lengths, fits, breaks, pageLimit, paragraphs, start, lineStarts, tailGap)
+  const steps = measuredDesktopPageSteps(lengths, fits, breaks, pageLimit, paragraphs, start, lineStarts, tailGap, undefined, keepSpeakers)
   let step = steps.next()
   while (!step.done) step = steps.next()
   return step.value
@@ -121,6 +126,7 @@ export function* measuredDesktopPageSteps(
   tailGap?: TailGapLookup,
   /** Sees the pages closed so far each time one closes (before the pause); never change them. */
   onClosed?: (pages: readonly ChapterHearingPage[]) => void,
+  keepSpeakers = false,
 ): Generator<number, ChapterHearingPage[], void> {
   const pages: ChapterHearingPage[] = []
   let segments: ChapterPageSegment[] = []
@@ -246,6 +252,15 @@ export function* measuredDesktopPageSteps(
           if (line > from) { to = line; tailFragment = undefined }
           // A one-line opening of a new paragraph goes overleaf whole.
           else if (lines && segments.length && from === 0 && headBreak == null) { to = from; tailFragment = undefined }
+        }
+      }
+      // A name can fit on its own, or become the last line after a widow
+      // adjustment. Carry the whole label, unless that would empty the leaf.
+      if (keepSpeakers && to > from && to < length) {
+        const name = speakerAtBreak(paragraphs?.[paragraphIndex], to)
+        if (name != null && (name > from || (name === from && segments.length > 0))) {
+          to = name
+          tailFragment = undefined
         }
       }
       if (to > from) segments.push(segment(to, tailFragment))
@@ -538,7 +553,8 @@ export function LabDesktopPaginator({ paragraphs, comparison, chapterTitle, layo
             rows.replaceChildren()
             return key
           })()
-          const mapLayout = JSON.stringify(['desktop', layoutKey, chapterTitle, chapterActions, hasNextChapter, pageLimit ?? null, breakLang, size,
+          const keepSpeakers = !!host.closest('.lab[data-new-reader="1"][data-shakespeare]')
+          const mapLayout = JSON.stringify(['desktop', keepSpeakers, layoutKey, chapterTitle, chapterActions, hasNextChapter, pageLimit ?? null, breakLang, size,
             page.getBoundingClientRect().height, probeFace, loadedFontFaces(), measuredChrome(header, page.querySelector('.lab-chapter-end'))])
           const known = sharedChapterEntry(mapLayout, paragraphs)
           const knownComparison = (known?.extra as { comparison?: string[] } | undefined)?.comparison
@@ -563,6 +579,7 @@ export function LabDesktopPaginator({ paragraphs, comparison, chapterTitle, layo
               const block = rows.lastElementChild?.querySelector('.lab-hearing-line')
               return block ? measuredTailGapEm(block) : null
             },
+            undefined, keepSpeakers,
           )
           // The chapter is laid out a few pages per task, so the browser keeps
           // painting (the reader's chrome follows the window) and a measurement
@@ -574,7 +591,8 @@ export function LabDesktopPaginator({ paragraphs, comparison, chapterTitle, layo
             slice = 0
             if (cancelled) { busy = false; return }
             if (revision !== generation && yielded < 2) { yielded += 1; busy = false; return }
-            const until = performance.now() + MEASURE_SLICE_MS
+            const turning = host.closest('.lab[data-new-reader="1"]')?.querySelector('.nr-leaf-layer > *')
+            const until = performance.now() + (turning ? TURN_MEASURE_SLICE_MS : MEASURE_SLICE_MS)
             let step = steps.next()
             while (!step.done && performance.now() < until) step = steps.next()
             if (!step.done) { slice = window.setTimeout(run, 0); return }
@@ -601,7 +619,7 @@ export function LabDesktopPaginator({ paragraphs, comparison, chapterTitle, layo
                 end.classList.remove('is-docked')
               }
               endInFooter = !comparison && !lastFits && !!end && dockedHeight <= footerSpace
-              if (!lastFits && !endInFooter) pages = fitChapterEnd(pages, (segments, first) => fits(segments, first, true), cleanPageStarts(source), lineStarts)
+              if (!lastFits && !endInFooter) pages = fitChapterEnd(pages, (segments, first) => fits(segments, first, true), cleanPageStarts(source), lineStarts, keepSpeakers ? paragraphs : undefined)
             }
             if (end) end.hidden = true
             header.hidden = true

@@ -236,7 +236,10 @@ export function useLabHighlights(chapterNumber: number, scope?: {
 
   const addOrReuse = useCallback((range: LabHighlightRange, color: LabHighlightColor = 'gold', editionKey = scope?.editionKey, targetChapter = chapterNumber) => {
     const list = highlightsRef.current.filter(h => inScope(h, editionKey) && !highlightOffCurrentText(h) && !isLabChapterNote(h))
-    const existing = list.find(h => sameHighlightRange(h, range, targetChapter))
+    // Several blank-paper notes can share a source word. Reuse only the same spot.
+    const point = range.spreadPoint
+    const existing = list.find(h => sameHighlightRange(h, range, targetChapter) && (!point ||
+      (h.spreadPoint && point.facing === h.spreadPoint.facing && Math.abs(h.spreadPoint.x - point.x) < .005 && Math.abs(h.spreadPoint.dy - point.dy) < .005)))
     if (existing) return existing
     if (
       range.paragraphIndex === range.endParagraphIndex

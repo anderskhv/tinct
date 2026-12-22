@@ -13,7 +13,7 @@
  *       book with no edition and no layout chosen); its Tinct text opens in the margin reader too (F332's book).
  *   D5  A stored choice wins for an own PDF's Tinct text: Two-page stored opens the spread.
  *
- *   D6  On a small phone the PDF status sheet fits and rotating from the upright hint leaves room for the original page.
+ *   D6  On a small phone the PDF conversion status fits the header and rotating from the upright hint leaves room for the original page.
  *
  * D1–D3 run on the built dist with real storage (every /api/ and every other host stubbed); D4–D6 on the state page
  * server (scripts/reader-states/serve.mjs, address overrides `layoutChoice` and `ownEdition`, STATE-PAGE.md § 3).
@@ -219,13 +219,31 @@ async function statePage(id, query) {
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto(`${STATE_BASE}/reader?state=F330`, { waitUntil: 'domcontentloaded' })
-  await page.getByTestId('nr-pdf-status-note').waitFor()
+  await page.locator('[data-testid="nr-pdf-stage"][data-stage="scanning"][data-state="now"]').waitFor({ state: 'attached' })
+  await page.getByTestId('nr-header-chapter').getByText('Checking text…', { exact: true }).waitFor()
+  await page.evaluate(() => document.fonts.ready)
   const status = await page.evaluate(() => {
-    const box = document.querySelector('.nr-pdf-status')
+    const box = document.querySelector('.nr-header-line')
     const title = document.querySelector('.nr-header-title')
-    return { width: box.clientWidth, overflow: box.scrollWidth - box.clientWidth, title: title.clientWidth }
+    const label = document.querySelector('.nr-pill-name')
+    const stage = document.querySelector('[data-testid="nr-pdf-stage"][role="status"]')
+    const menu = document.querySelector('.nr-header-t.is-spinning')
+    const boot = document.getElementById('boot-wait')
+    return {
+      width: box.clientWidth, overflow: box.scrollWidth - box.clientWidth, title: title.clientWidth,
+      titleOverflow: title.scrollWidth - title.clientWidth, stages: document.querySelectorAll('[data-testid="nr-pdf-stage"]').length,
+      label: label.clientWidth, labelOverflow: label.scrollWidth - label.clientWidth,
+      stage: stage?.textContent, menu: menu?.getBoundingClientRect().right,
+      separated: title.getBoundingClientRect().right < label.getBoundingClientRect().left &&
+        label.getBoundingClientRect().right < menu?.getBoundingClientRect().left,
+      sheet: !!document.querySelector('.nr-pdf-sheet, .nr-pdf-status, [data-testid="nr-pdf-status-note"], [data-testid="pdf-text-offer"]'),
+      boot: !!(boot?.textContent || boot?.classList.contains('is-shown') || boot?.getAttribute('aria-label')),
+    }
   })
-  ok('D6 progress and title fit an upright phone', status.width >= 220 && !status.overflow && status.title > 0, status)
+  ok('D6 progress and title fit an upright phone', status.width >= 220 && !status.overflow && status.title > 0 && !status.titleOverflow &&
+    status.label > 0 && !status.labelOverflow && status.separated && status.menu <= 320, status)
+  ok('D6 the header shows the current conversion stage, with one live status and no second loader or sheet',
+    status.stages === 1 && status.stage === 'Checking the text and chapters…' && !status.sheet && !status.boot, status)
   await page.goto(`${STATE_BASE}/reader?state=F334`, { waitUntil: 'domcontentloaded' })
   await page.getByTestId('nr-pdf-rotate').waitFor()
   const hint = await page.locator('.nr-pdf-rotate').boundingBox()

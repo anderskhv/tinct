@@ -74,9 +74,12 @@ const painted = page => page.evaluate(() => [...document.querySelectorAll('[data
 for (const layout of LAYOUTS) {
   const context = await readerContext(browser, origin, { init: { handoff: handoffAt('moby-dick', 1, 2) }, viewport: { width: 1440, height: 900 }, scale: shots ? 2 : 1 })
   const requests = []
-  await context.route(/\/api\/(?:lab-chat|chat)(?:\?|$)/, route => {
+  let release
+  const pending = new Promise(resolve => { release = resolve })
+  await context.route(/\/api\/(?:lab-chat|chat)(?:\?|$)/, async route => {
     if (route.request().method() !== 'POST') return route.fulfill({ status: 404, body: '' })
     requests.push(route.request().postData() || '')
+    await pending
     return route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: sse(ANSWER) })
   })
   const page = await context.newPage()
@@ -154,7 +157,16 @@ for (const layout of LAYOUTS) {
   const question = await page.evaluate(() => document.activeElement?.value)
   if (shots) await page.screenshot({ path: path.join(shots, `${tag}-3-typed.png`) })
   await page.keyboard.press('Enter')
+  const cardAt = () => page.locator('.nr-card[data-kind="ask"]').first().boundingBox({ timeout: 2000 })
+  const waiting = await page.locator('.nr-ask-stars').waitFor({ timeout: 2000 }).then(() => true, () => false)
+  const initial = waiting && await cardAt()
+  ok(`${layout.name}: the card is visible while the server is held, with only one loading indicator`,
+    initial && !await page.locator('[data-testid="nr-slim-ask"], .nr-wait-u.is-ring:visible').count())
+  release()
   const answered = await page.waitForFunction(text => [...document.querySelectorAll('[data-testid="nr-card"][data-kind="ask"]')].some(el => el.textContent.includes(text)), ANSWER, { timeout: 20000 }).then(() => true, () => false)
+  const final = answered && await cardAt()
+  ok(`${layout.name}: the answer stays at its loading position`, initial && final &&
+    Math.abs(initial.x - final.x) < 1 && Math.abs(initial.y - final.y) < 1 && !await page.locator('.nr-ask-stars').count(), { initial, final })
   const body = requests[0] ?? ''
   // The question goes with the passage it is about (useLabAsk: "[The reader highlighted this passage: …]").
   const strings = []

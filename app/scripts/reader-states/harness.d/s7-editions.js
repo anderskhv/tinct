@@ -163,37 +163,12 @@
     } else {
       record.scan = { v: 1, pages: pages, nav: 'pages', entries: [] }
     }
-    // A PDF caught while it converts (F330, `"stage": "scanning"`): the book's file is a one-page PDF made here, and
-    // the converter's page scan (Add a book's js/pdf-scan.js, TinctPdfScan) is stood in for by one that never ends, so
-    // production's conversion reports "Checking the text and chapters…" and stays there, as a still of a motion does.
+    // F330 keeps the original pages in view during conversion. Freeze only
+    // the scan, so pdf.js can still render the same 84-page file in the viewer.
     if (own.stage === 'scanning') {
-      var pdf = '%PDF-1.4\n1 0 obj <</Type/Catalog/Pages 2 0 R>> endobj\n2 0 obj <</Type/Pages/Kids[3 0 R]/Count 1>> endobj\n' +
-        '3 0 obj <</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]>> endobj\ntrailer <</Root 1 0 R>>\n%%EOF\n'
-      var bytes = new Uint8Array(pdf.length)
-      for (var b = 0; b < pdf.length; b++) bytes[b] = pdf.charCodeAt(b)
-      record.bytes = bytes.buffer
+      record.bytes = makePdf(pages, [], own.title)
       record.layout = { default: 'text' }
       window.TinctPdfScan = { current: function () { return false }, scan: function () { return new Promise(function () {}) } }
-      // pdf.js reads the file as it would (one page), but the viewer that opens first and closes as the conversion starts
-      // takes pdf.js's shared worker down with it, which leaves the conversion's read waiting for ever. On this state
-      // only, a read answers at once with the file's page count, and a page is never drawn.
-      var realPdfjs
-      try {
-        Object.defineProperty(window, 'pdfjsLib', {
-          configurable: true,
-          get: function () { return realPdfjs },
-          set: function (lib) {
-            realPdfjs = lib
-            if (!lib || typeof lib.getDocument !== 'function') return
-            var getDocument = function () {
-              var doc = { numPages: pages, getPage: function () { return new Promise(function () {}) }, getOutline: function () { return Promise.resolve(null) },
-                getMetadata: function () { return Promise.resolve({ info: {} }) }, destroy: function () { return Promise.resolve() } }
-              return { promise: Promise.resolve(doc), destroy: function () { return Promise.resolve() }, onProgress: null, onPassword: null }
-            }
-            realPdfjs = new Proxy(lib, { get: function (target, key) { return key === 'getDocument' ? getDocument : target[key] } })
-          },
-        })
-      } catch (e) { /* pdf.js reads the file */ }
     }
     // A scan the reader asked to make a Tinct book (F331), or a PDF being made one (F330): production's own address for
     // the conversion, `convert=1` (UserBookReader autoConvert), opens the pages and starts it at once.

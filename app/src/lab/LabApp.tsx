@@ -323,7 +323,7 @@ import { liveCardFollowupTurns, PHONE_CARD_NAMES, phoneCardName, PhoneCharacterB
 import { contextualLookupPreview } from '../components/reader/contextualLookup'
 import { DefinitionWithHeadword, SavedDefineAnswer, headwordRepeatsSelection } from '../components/reader/DefinitionFallback'
 import './lab.css'
-import { NewReaderSeamContext, loadNewReaderLater, newReaderAiFailed, newReaderCore, newReaderOpening, newReaderPanels, newReaderPanelsSettled, onNewReaderOpening, onNewReaderPanels, useNewReaderAi, useNewReaderLater } from './newReaderSeam'
+import { NewReaderSeamContext, ReaderLoadRecovery, loadNewReaderLater, newReaderAiFailed, newReaderCore, newReaderOpening, newReaderPanels, newReaderPanelsSettled, requestNewReaderPanels, onNewReaderOpening, onNewReaderPanels, useNewReaderAi, useNewReaderLater } from './newReaderSeam'
 import { loadNewReaderMarking, newReaderMarking, newReaderMarkingSettled, onNewReaderMarking } from './newReaderMarkingSeam'
 import type { NrLayout, NrSeam } from './newReader/core/seam'
 import type { NrPassageKind } from './newReader/ai/cards/NrPassageCard'
@@ -4754,17 +4754,29 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     desktopSpread, bookId: book.bookId || 'bible', readerEditionKey, shownEditionKey,
     nextChapterNumber, nextChapterTitle, nextOpensBibleBook, chaptersProvisional: book.chaptersProvisional,
   })
+  // A facing leaf and the idle page map must use the destination's typesetting. Raw text
+  // has no speaker blocks, verse lineation or paragraph structure and can overfill every
+  // page after a chapter crossing. As in Scroll, request only the reading source.
+  const nextLayoutText = async (chapterNumber: number) => {
+    const bookId = book.bookId || 'bible'
+    if (nr && !privateBook && bookId !== 'bible') {
+      const source = await loadLabBookSource({ bookId, primaryEditionKey: readerEditionKey, chapterNumber, readingFirst: true })
+      return source.chapterNumber === chapterNumber ? source : null
+    }
+    const chapter = await loadChapterText({
+      bookId, editionKey: readerEditionKey, chapterNumber,
+      version: typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : undefined,
+    })
+    if (chapter?.paragraphs.length) registerLoadedChapter(readerEditionKey, chapter.paragraphs)
+    return chapter
+  }
   const [nextOpening, setNextOpening] = useState<{ key: string; title: string; paragraphs: string[] } | null>(null)
   const [nextOpeningPage, setNextOpeningPage] = useState<{ key: string; paragraphs: string[]; page: ChapterHearingPage; continuation: { paragraphIndex: number; wordIndex: number } | null } | null>(null)
   useEffect(() => {
     if (!nextOpeningKey || nextChapterNumber == null || !nextChapterTitle || nextOpening?.key === nextOpeningKey) return
     let live = true
-    void loadChapterText({
-      bookId: book.bookId || 'bible', editionKey: readerEditionKey, chapterNumber: nextChapterNumber,
-      version: typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : undefined,
-    }).then(chapter => {
+    void nextLayoutText(nextChapterNumber).then(chapter => {
       if (!live || !chapter?.paragraphs.length) return
-      registerLoadedChapter(readerEditionKey, chapter.paragraphs)
       // Use the same complete source as the destination paginator. A truncated
       // sample can mistake its last paragraph for the real chapter ending.
       setNextOpening({ key: nextOpeningKey, title: nextChapterTitle, paragraphs: chapter.paragraphs })
@@ -4795,10 +4807,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     let live = true
     // After the reader has been still for a moment: the measurement's slices never meet a page turn in progress.
     const timer = window.setTimeout(() => {
-      void loadChapterText({
-        bookId: book.bookId || 'bible', editionKey: readerEditionKey, chapterNumber: aheadChapterNumber!,
-        version: typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : undefined,
-      }).then(chapter => {
+      void nextLayoutText(aheadChapterNumber!).then(chapter => {
         if (!live || !chapter?.paragraphs.length) return
         setAhead({ key: aheadKey, title: nextChapterTitle!, paragraphs: chapter.paragraphs })
       }).catch(() => {})
@@ -7177,11 +7186,34 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrPageLaidOut = !!newReader && book.paragraphs.length > 0
     && (continuousReader || !measuredPaging || nativeMeasuredContent === readerParagraphs || nativeHeadContent === readerParagraphs)
     && (!desktopPaging || desktopMeasuredKey === desktopLayoutKey)
+  // The edition preference changes before its text. Compare the actual sources so the
+  // outgoing page stays readable until LabPassage hides the incoming, unmeasured one.
+  const nrPhoneText = nr && showPhoneChrome && measuredPaging ? chapterEditionKey(readerParagraphs) : undefined
+  const nrPaintedPhone = useRef<{ bookId: typeof book.bookId; chapter: number; edition: string } | null>(null)
+  useLayoutEffect(() => {
+    if (!nrPhoneText) nrPaintedPhone.current = null
+    else if (nrPageLaidOut) nrPaintedPhone.current = { bookId: book.bookId, chapter: book.chapterNumber, edition: nrPhoneText }
+  }, [nrPhoneText, nrPageLaidOut, book.bookId, book.chapterNumber])
+  const nrPhoneEditionWait = !!nrPhoneText && !nrPageLaidOut && !initialResolving && !modern.wait && !readerLoadError
+    && !!nrPaintedPhone.current && nrPaintedPhone.current.bookId === book.bookId
+    && nrPaintedPhone.current.chapter === book.chapterNumber && nrPaintedPhone.current.edition !== nrPhoneText
   const nrFindingReady = nrPageLaidOut && nrWaited && initialResolving
   // The first landing under the book opening is drawn while the account is still asked (nothing is written meanwhile):
   // its finest drawings settle then too, so the board swings onto the finished book.
   const nrLandingLaidOut = nrPageLaidOut && nrFront?.mode === 'land' && nrFront.fresh
   const [nrSettledNow, setNrSettledNow] = useState(false)
+  // A menu request during a slow load takes priority. Otherwise leave the
+  // initial connection free for the chapter, its type and opening artwork.
+  useEffect(() => {
+    if (!nrPanelsPending) return
+    if (tocOpen || bookSwitcherOpen || superMenuOpen || superSheet || nrEditionOpen) {
+      requestNewReaderPanels()
+      return
+    }
+    if (!readerReady && !nrFindingReady && !nrLandingLaidOut) return
+    const frame = requestAnimationFrame(requestNewReaderPanels)
+    return () => cancelAnimationFrame(frame)
+  }, [nrPanelsPending, tocOpen, bookSwitcherOpen, superMenuOpen, superSheet, nrEditionOpen, readerReady, nrFindingReady, nrLandingLaidOut])
   // S7's panel-only parts (editions/later.ts) are asked for once the first page is up and has settled (a second on,
   // when the browser is idle); a panel that needs them sooner asks for them itself.
   useEffect(() => {
@@ -7567,7 +7599,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       : choosePdfPageAt(userBook.hex, userBook.edition.chapters, place, userBook.pdfPages)
     if (!at) { notePdfPlace(userBook.hex, { now: true }); flushOwnPlaces() }
     setSuperSheet(null)
-    window.location.assign(sharedReader ? pdfReaderViewUrl(userBook.hex,'pages',{page,frac},window.location.search) : `${ownBookOpenUrl(userBook.hex)}&page=${page}${at ? `&frac=${frac}&pages` : ''}`)
+    window.location.assign(sharedReader ? pdfReaderViewUrl(userBook.hex,'pages',{page,frac},window.location.search,!!newReader) : `${ownBookOpenUrl(userBook.hex)}&page=${page}${at ? `&frac=${frac}&pages` : ''}`)
   }, [userBook,sharedReader])
   // An EPUB's Margin view, picked in Book editions: this device reads it in Add a book's margin reader from now
   // on, at the same words (epubView.ts chooseEpubMargin; the place is also sent as the reader's own first).
@@ -7784,7 +7816,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
    *  feedback 18 Dec 2026: "don't like the scroll loading horizontal bar in the margin ... the same type of loading on
    *  the explain itself as we decided for mobile"). */
   const nrCardsWaitWhole = !!nrAi
-  const openPhoneCard = (card: PhoneCard, options: { asking?: boolean } = {}) => {
+  const openPhoneCard = (card: PhoneCard) => {
     setDesktopAskOpen(false)
     setDraft('')
     setNotebookCard(null)
@@ -7802,7 +7834,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (phoneAskOpen) { dictation.stop(); closePhoneAsk() }
     if (callOpen) endCall()
     const nrWaits = nrCardsWaitWhole && !!selectionPopup && 'openedAt' in card
-      && (card.kind === 'ask' ? !!options.asking : !!nrPassageKindOf(card))
+      && card.kind !== 'ask' && !!nrPassageKindOf(card)
     nrWaitSelectionRef.current = nrWaits && 'openedAt' in card ? card.openedAt : null
     if (!nrWaits) setSelectionPopup(null)
     phoneAnswerRef.current = null
@@ -8049,7 +8081,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrAiPassages = nrAiAnchors.filter(item => item.kind !== 'primer' && item.kind !== 'recap')
   const nrAiAnchorsKey = nrAiAnchors.map(item => `${item.id}:${item.chapterNumber}:${item.paragraphIndex}:${item.fromWord}:${item.endParagraphIndex}:${item.toWord}`).join(',')
   const nrNumbered = nrMarking ? [
-    ...nrNoteMarks.map(mark => ({ id: mark.id, kind: 'note' as const, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord, endParagraphIndex: mark.endParagraphIndex, toWord: mark.toWord, chapterNumber: mark.chapterNumber })),
+    ...nrNoteMarks.map(mark => ({ id: mark.id, kind: 'note' as const, spreadPoint: mark.spreadPoint, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord, endParagraphIndex: mark.endParagraphIndex, toWord: mark.toWord, chapterNumber: mark.chapterNumber })),
     ...nrAiPassages.filter(item => item.chapterNumber === book.chapterNumber).map(item => ({ ...item, kind: 'ai' as const })),
   ] : []
   // The notes column of the margin reader and the phone held sideways (newReader/marking NrMarginNotes; F018, F026):
@@ -8164,7 +8196,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // `clickY`: where the click landed (the window's y): the note box opens there, not on the line the click snapped to
   // (owner, 16 Dec 2026: "it comes lower than where I clicked it, the box should be exactly where I clicked").
   const nrMarginLineNote = (line: { paragraphIndex: number; fromWord: number; endParagraphIndex: number; endWord: number; spreadPoint?: LabHighlightRange['spreadPoint']; clickY?: number }) => {
-    const range: LabHighlightRange = { paragraphIndex: line.paragraphIndex, fromWord: line.fromWord, endParagraphIndex: line.paragraphIndex, toWord: line.fromWord, text: '', spreadPoint: userBook ? undefined : line.spreadPoint }
+    const range: LabHighlightRange = { paragraphIndex: line.paragraphIndex, fromWord: line.fromWord, endParagraphIndex: line.paragraphIndex, toWord: line.fromWord, text: '', spreadPoint: line.spreadPoint }
     const before = new Set(highlightsApi.allHighlights.map(mark => mark.id))
     const mark = highlightsApi.addOrReuse(range, lastHighlightColor(), readerEditionKey, book.chapterNumber)
     setSelectionPopup(null)
@@ -8925,20 +8957,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // stood, with no label and no quoted passage; the passage stays painted in the text. Sent, it opens the Ask card with
   // the question asked about the selection (owner ruling, Anders, 16 Dec 2026: "it shouldn't sort of quote the full
   // paragraph. It should just open a slim text field where the pop-up was"). The bar's Ask button still opens the card.
-  const nrSlimSentRef = useRef('')
   const nrSlimAsk = sharedReader && nrAi ? {
     start: (seed: string) => { dictation.stop(); setDraft(seed) },
-    // While its answer is on its way on a page the slim field stays and shows the question sent (nrCardsWaitWhole).
-    field: () => <WithDraft store={draftStore}>{draft => <nrAi.NrAskField autoFocus value={draft} placeholder={nrCardsWaitWhole && ask.typedLoading && nrSlimSentRef.current ? nrSlimSentRef.current : ui('bar.askLabel')}
+    field: () => <WithDraft store={draftStore}>{draft => <nrAi.NrAskField autoFocus value={draft} placeholder={ui('bar.askLabel')}
       onChange={text => { dictation.stop(); setDraft(text) }}
       onSend={question => {
         const selection = selectionPopup
         if (!selection) return
         const passage = phonePassageOf(selection)
         const openedAt = Date.now()
-        // On a page the slim field stays, its send arrow showing the wait, until the answered card is shown.
-        nrSlimSentRef.current = question
-        openPhoneCard({ kind: 'ask', passage, openedAt }, { asking: signedIn || !nrAi.nrGuestLimited(false) })
+        openPhoneCard({ kind: 'ask', passage, openedAt })
         // A guest past the free questions: the card keeps the question and says so (as the card's own field).
         if (!nrGuestGate(`ask:${openedAt}`, question)) return
         dictation.stop()
@@ -9012,7 +9040,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField noTalk={nrLayout === 'phone' || nrLayout === 'sideways'} big={nrLayout === 'phone' && nrGuestLine !== key} value={draft}
         // An Ask card's first question on its way (phone and pages): the card stays as it stood, the question shown in its field.
         placeholder={card.kind === 'define' ? ui('nr.ai.defineAsk') : card.kind === 'ask' && !turns.length ? ui('bar.askLabel')
-          : nrCardsWaitWhole && card.kind === 'ask' && ask.typedLoading && turns[0]?.role === 'user' && turns.filter(turn => turn.role === 'user').length === 1 ? turns[0].content : undefined}
+          : nrLayout === 'phone' && card.kind === 'ask' && ask.typedLoading && turns[0]?.role === 'user' && turns.filter(turn => turn.role === 'user').length === 1 ? turns[0].content : undefined}
         autoFocus={card.kind === 'ask' && !turns.length}
         onChange={text => { dictation.stop(); setDraft(text) }}
         onSend={text => { if (nrGuestGate(key, text)) sendPhoneFollow(word ? { ...passage, text: word } : passage, text) }}
@@ -9647,6 +9675,22 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrLayout: NrLayout = showPhoneChrome ? 'phone'
     : continuousReader ? (handheldMargin && readerDeviceClass(desktopLayoutDevice()) === 'phone-landscape' ? 'sideways' : 'margin')
     : desktopCompareActive ? 'compare' : 'spread'
+  // The optional desktop command runtime handles F in capture. Plain Book
+  // also needs it, and Escape must work when native fullscreen was refused.
+  useEffect(() => {
+    if (!nr || (!fullscreen && (nrLayout !== 'spread' || frontispieceVisible))) return
+    const key = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.repeat || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+      if (event.key !== 'f' && !(fullscreen && event.key === 'Escape')) return
+      if (commandOverlay || initialResolving || temporaryHold || phoneAskOpen || desktopAskOpen || document.querySelector('dialog[open], [aria-modal="true"]')) return
+      if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest('input, textarea, select, [role="textbox"]'))) return
+      if (window.getSelection()?.toString()) return
+      event.preventDefault()
+      void toggleFullscreen()
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [nr, fullscreen, nrLayout, frontispieceVisible, commandOverlay, initialResolving, temporaryHold, phoneAskOpen, desktopAskOpen, toggleFullscreen])
   // The turn tabs show only while a pointer is over the book, never after a key turned the page (Anders, 16 Dec 2026).
   // installTurnTabs comes with editions/later, after the first page (S1 V2); the tabs stay hidden until then.
   const nrTurnTabs = !!nr && !!nrLater && (nrLayout === 'spread' || nrLayout === 'compare')
@@ -9679,29 +9723,20 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // S7b (F345): a letter's address and date lines come first; the initial opens the paragraph after them.
   const nrChapterParagraphs = (chapterNumber: number): readonly string[] | null => chapterNumber === book.chapterNumber
     ? (book.paragraphs.length ? readerParagraphs : null)
-    : nextChapterOpening?.chapterNumber === chapterNumber ? nextChapterOpening.paragraphs
+    : nextOpeningCurrent && nextChapterNumber === chapterNumber ? nextOpeningCurrent.paragraphs
+    : aheadText && aheadChapterNumber === chapterNumber ? aheadText.paragraphs
     : carriedEndingCurrent?.chapterNumber === chapterNumber ? carriedEndingCurrent.paragraphs
     : bookScrollTexts.texts.get(chapterNumber)?.paragraphs ?? null
   const nrAddressLines = (chapterNumber: number): number => nr && !privateBook
     ? nr.letterAddressLines(book.chapters.find(chapter => chapter.number === chapterNumber)?.title, nrChapterParagraphs(chapterNumber)) : 0
-  const nrFirstParagraph = (chapterNumber: number): string | undefined => chapterNumber === book.chapterNumber
-    ? (book.paragraphs.length ? readerParagraphs[nrAddressLines(chapterNumber)] : undefined)
-    : nextChapterOpening?.chapterNumber === chapterNumber ? nextChapterOpening.paragraphs[nrAddressLines(chapterNumber)]
-    : carriedEndingCurrent?.chapterNumber === chapterNumber ? carriedEndingCurrent.paragraphs[nrAddressLines(chapterNumber)]
-    // The next chapter laid out ahead (speed pass): its measuring copy draws the initial its page will have.
-    : aheadText && aheadChapterNumber === chapterNumber ? aheadText.paragraphs[nrAddressLines(chapterNumber)]
-    : bookScrollTexts.texts.get(chapterNumber)?.paragraphs[nrAddressLines(chapterNumber)]
+  const nrFirstParagraph = (chapterNumber: number) => nrChapterParagraphs(chapterNumber)?.[nrAddressLines(chapterNumber)]
   // DATA.md § 1 "When there is no initial": a play, or a chapter that opens with a line set apart (verse set as lines,
   // a letter's address, a heading, a label, a list).
   const nrPlainOpenings = useRef(new WeakMap<readonly string[], boolean>())
   const nrPlainOpening = (chapterNumber: number): boolean => {
     // A linked article begins with a source credit, not a paragraph of prose.
     if (pastedSections && book.chapters[0]?.number === chapterNumber) return true
-    const paragraphs = chapterNumber === book.chapterNumber ? (book.paragraphs.length ? readerParagraphs : null)
-      : nextChapterOpening?.chapterNumber === chapterNumber ? nextChapterOpening.paragraphs
-      : carriedEndingCurrent?.chapterNumber === chapterNumber ? carriedEndingCurrent.paragraphs
-      : aheadText && aheadChapterNumber === chapterNumber ? aheadText.paragraphs
-      : bookScrollTexts.texts.get(chapterNumber)?.paragraphs ?? null
+    const paragraphs = nrChapterParagraphs(chapterNumber)
     // A tall engraving can cross the page boundary after a letter's address. In a short
     // measure at large type keep the ordinary first letter in the same word in both layouts.
     if (nrLayout === 'phone' && readingFontSize >= nrDefaultFontSize * 1.6 &&
@@ -9718,6 +9753,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrPlayChapter = useMemo(() => !!nr && !isShakespeare && (isPlayBook(book.bookId || 'bible') || (readerParagraphs.length > 0 && isPlayText(readerParagraphs))), [nr, isShakespeare, readerParagraphs, book.bookId])
   const nrPlainOpeningRef = useRef(nrPlainOpening)
   nrPlainOpeningRef.current = nrPlainOpening
+  const nrAddressLinesRef = useRef(nrAddressLines)
+  nrAddressLinesRef.current = nrAddressLines
   const nrFirstParagraphRef = useRef(nrFirstParagraph)
   nrFirstParagraphRef.current = nrFirstParagraph
   const openChapterNotesRef = useRef(openChapterNotes)
@@ -9813,6 +9850,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     accountLine: savePlaceOn,
     nextFacing: !!nextChapterOpening || !!nrHalfTitleNext,
     freeMode: FREE_MODE,
+    addressLines: chapterNumber => nrAddressLinesRef.current(chapterNumber),
     firstParagraph: chapterNumber => nrFirstParagraphRef.current(chapterNumber),
     plainOpening: chapterNumber => nrPlainOpeningRef.current(chapterNumber),
     onPrimer: chapterNumber => openChapterNotesRef.current('primer', chapterNumber, 'pill'),
@@ -9820,7 +9858,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // S7: the Bible's head, "JOHN" over the rule and "CHAPTER 3." (NEW-BEHAVIOUR.md N-57).
     headLines: !privateBook && (book.bookId || 'bible') === 'bible' ? title => nr.bibleHeadLines(title, ui)
       // S7: a reader's own book whose sections have names only: "CHAPTER 1." over the name (F332; N-63).
-      : (pastedSections || ownPdf) ? (title, chapterNumber) => chapterNumber === book.chapters[0]?.number && (pastedSections || /^Pages \d+–\d+$/.test(title))
+      : (pastedSections || ownPdf) ? (title, chapterNumber) => chapterNumber === book.chapters[0]?.number && (pastedSections || /^Pages \d+[-–]\d+$/i.test(title) || title === nrBookTitle)
         ? { book: nrBookTitle, unit: nrBookTitle, name: null }
         : nr.ownHeadLines(title, chapterNumber, nrBookTitle, ui)
       : privateBook ? (title, chapterNumber) => nr.ownHeadLines(title, chapterNumber, nrBookTitle, ui)
@@ -9847,7 +9885,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             onPrimer={() => openOwnBookPrimerRef.current()} onSummary={() => nrOpenBookCardRef.current('summary')} />
           : null
         : undefined,
-    headSource: ownPdf && userBook ? nr.ownPdfSource(userBook.edition, ui) : null,
+    headSource: ownPdf && userBook ? (book.chapterNumber === 1 && userBook.edition.author && (/^Pages \d+[-–]\d+$/i.test(userBook.edition.chapters[0]?.title ?? '') || userBook.edition.chapters[0]?.title === nrBookTitle)
+      ? userBook.edition.author : nr.ownPdfSource(userBook.edition, ui)) : null,
     quizAtEnd: ownPdf,
     endExtra: chapterNumber => nrEndExtraRef.current(chapterNumber),
     chapterCard: nrChapterCard,
@@ -9857,7 +9896,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     aiAnchors: nrAiPassages,
   } : null, [nrMarkingArrived, nrNoteOpen?.id, nrOpenAiPassageKey, nrSavedCard, nrAiAnchorsKey, nr, nrChapterCard, nrLayout, nrPane, nrInitialLines, book.bookId, nrBookTitle, book.chapters, book.sections, book.chapterNumber, firstVisit, pendingPhoneHint, savePlaceOn, !!nextChapterOpening, !!nrHalfTitleNext,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
-    readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, aheadText?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook, !!ownWholeBookChapters])
+    readerParagraphs, nextOpeningCurrent?.paragraphs, carriedEndingCurrent?.paragraphs, aheadText?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook, !!ownWholeBookChapters])
   // The next chapter laid out ahead is measured as it will be drawn once it is the live chapter (its head's first-visit
   // line, its initial): the same seam with that chapter live. Anything else that differs only misses the shared map.
   const nrAheadSeam = useMemo(() => nrSeam && aheadChapterNumber != null ? { ...nrSeam, liveChapter: aheadChapterNumber } : null, [nrSeam, aheadChapterNumber])
@@ -10542,6 +10581,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   if (temporaryHold && !holdRecovery) return (
     <EditionHoldPanel
+      libraryHref={privateLibraryDestination('/library', !!nr)}
       title={book.bookTitle}
       edition={getBook(book.bookId || 'bible')?.editions.find(edition => edition.key === heldEditionKey)?.label || heldEditionKey}
       reason={temporaryHold.reason}
@@ -10565,12 +10605,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-shared-reader={sharedReader ? 'true' : undefined}
       data-new-reader={newReader ? '1' : undefined}
       data-nr-layout={nr ? nrLayout : undefined}
+      data-nr-article={nr && ownPdf ? "pdf" : undefined}
       data-nr-scroll-sheet={nrScrollSheet ? '1' : undefined}
       // Large text (1.2 times the layout's default and up): the phone sets the lines beside the initial ragged (bug F).
       data-nr-text={nr && readingFontSize / Math.max(.1, nrDefaultFontSize) >= 1.2 ? 'large' : undefined}
       data-nr-pane={nrPane ?? undefined}
       data-nr-failed={nrFailKind ?? undefined}
-      data-nr-address-lines={nr && nrAddressLines(book.chapterNumber) ? nrAddressLines(book.chapterNumber) : undefined}
       data-nr-front={nrFrontShown ? 'open' : nrFrontLand ? 'tail' : undefined}
       data-nr-landing={nrLandingLeaf ? 'title' : undefined}
       data-nr-fly-boot={nrDelight ? (nrFront?.mode === 'land' && nrFront.fresh ? 'pending' : 'rest') : undefined}
@@ -10647,7 +10687,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         ...(nr ? nrRootStyle : {}),
       }}
     >
-      {fullscreen && !showPhoneChrome && (
+      {fullscreen && (!showPhoneChrome || nr) && (
         <button
           type="button"
           className="lab-fullscreen-exit-hotspot"
@@ -10767,6 +10807,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           icon: listen.playing && !listen.pending ? 'pause' : 'play',
           onPress: handleBarListen,
         }}
+        fullscreenControl={nrLayout === 'spread' && <button type="button" className="nr-header-fullscreen"
+          data-testid="nr-header-fullscreen" aria-label={LAB_COPY.fullScreen} title={LAB_COPY.fullScreen}
+          onClick={() => { void toggleFullscreen() }}><FullscreenIcon /></button>}
         onAa={FREE_MODE ? null : () => {
           setSuperMenuOpen(false); setCompareFromLayout(false); setNrSheetOrigin('aa'); setNrEditionOpen(false)
           // The trigger closes its own panel (R-069).
@@ -10963,6 +11006,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           )}
         </p>
       </header>}
+      {nr && !nrp && !nrPanelsPending && !frontispieceVisible &&
+        (tocOpen || bookSwitcherOpen || superMenuOpen || superSheet || nrEditionOpen || nrAiSettings) &&
+        <ReaderLoadRecovery beforeReload={() => notePlace('hide')} onContinue={() => {
+          setTocOpen(false); setBookSwitcherOpen(false); setSuperMenuOpen(false)
+          setSuperSheet(null); setNrEditionOpen(false); setNrAiSettings(null); setCompareFromLayout(false)
+        }} />}
       {bookSwitcherOpen && !frontispieceVisible && nrp && <nrp.NrReadingNow
         phone={showPhoneChrome}
         current={{ bookId: book.bookId || 'bible', title: book.bookTitle, chapterLabel: paintedChapterLabel, ...currentSwitcherCover(book.bookId || 'bible', userBook) }}
@@ -10974,7 +11023,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onSelect={switchQuickBook}
         onLibrary={() => { setBookSwitcherOpen(false); handleSuperMenuSelect('library', 'elsewhere') }}
       />}
-      {bookSwitcherOpen && !frontispieceVisible && !nrp && !nrPanelsPending && <LabBookSwitcher
+      {bookSwitcherOpen && !frontispieceVisible && !nr && <LabBookSwitcher
         current={{ bookId: book.bookId || 'bible', title: book.bookTitle, chapterLabel: paintedChapterLabel, ...currentSwitcherCover(book.bookId || 'bible', userBook), coverTone: userBook ? null : getBook(book.bookId || 'bible')?.coverColor ?? null }}
         rows={bookSwitcherRows}
         loading={bookSwitcherLoading}
@@ -11005,7 +11054,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         <nrAi.NrAiSettings book={privateBook ? null : { id: book.bookId || 'bible', title: nrBookTitle }} tab={nrAiSettings.tab} focusAngle={nrAiSettings.focusAngle}
           dictation={{ signedIn, getAuthToken: async () => authToken ?? await readSupabaseAccessToken() }} phone={showPhoneChrome} />
       </nrp.NrPanelFrame>}
-      {!frontispieceVisible && !nrp && !nrPanelsPending && (
+      {!frontispieceVisible && !nr && (
         <LabSuperMenu
           open={superMenuOpen}
           rows={FREE_MODE ? freeModeMenuRows(undefined, languageMenu?.detail, uiLang) : undefined}
@@ -11062,7 +11111,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onClose={() => setSuperSheet(null)}
         />
       })()}
-      {!frontispieceVisible && !nrPanelsPending && !(nr && superSheet === 'audio') && (
+      {!frontispieceVisible && (!nr || nrp) && !(nr && superSheet === 'audio') && (
         // The new reader draws the same sheet, with the same props, as its settings panels (newReader/panels, S2).
         <V2Sheet
           {...nrSheetExtras}
@@ -11331,7 +11380,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             : <nr.NrSpreadBook motion={nrBookMotion} left={nrSpreadLeaves.left} right={nrSpreadLeaves.right}
               frontispiece={nrChapterOneOnRight && !privateBook && !nrOpensPart && !nrOpensBibleBook && book.bookId !== 'bible' ? book.bookId || undefined : undefined}
               // Show-through (newReader/realism/showThrough.ts): the spread's pages as the paginator holds them. Read only.
-              through={nrLayout === 'spread' ? { pages: readingPages, index: readingPageIndex, paragraphs: readerParagraphs, right: openingOnRight, first: nrChapterOneOnRight,
+              through={nrLayout === 'spread' ? { pages: readingPages, index: readingPageIndex, paragraphs: readerParagraphs, right: openingOnRight, first: nrChapterOneOnRight, blankReverse: nrChapterOneOnRight && privateBook,
                 bibleTitle: nrOpensBibleBook, next: nextChapterOpening?.paragraphs ?? aheadText?.paragraphs,
                 continuation: nextChapterOpening ? nextOpeningPage?.continuation : undefined } : null}
               // Book mode's opening: no read pages at the book's first page (the endpaper and flyleaf are cut to it).
@@ -11340,6 +11389,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               aligned rows themselves lie in one grid across both pages (production's is-aligned-compare). */}
           {nrSpreadLeaves && nr && nrLayout === 'compare' && <nr.NrCompareRegions />}
           {nrEndShown && !showPhoneChrome && nrEndPage}
+          {nr && nrPhoneEditionWait && <div className="nr-phone-edition-wait">
+            <nr.NrLoadingLeaf title={book.chapterTitle} withHead={false} lines={48} />
+          </div>}
           {nrSpreadLeaves && nr && nrLoadingChapter && <div className="nr-loading-layer">
             <nr.NrLoadingLeaf title={nrLoadingChapter.title} withHead lines={24} />
             <nr.NrLoadingLeaf title={nrLoadingChapter.title} withHead={false} lines={24} />
@@ -11848,7 +11900,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             // While the audio ribbon is up it takes the foot's place (rules 5.8, 7.3): the line is not drawn at all.
             // Free mode on the phone (S7b, rule 7.11): the switch "original · modern" stands at the foot beside the line.
             nrBarHidden || (nrEndShown && showPhoneChrome) || ((nrRibbonUp || nrTalkUp) && nrLayout !== 'spread') ? null : <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
-              hidden={!footProgressLabel || (ownPdf && showPhoneChrome && measuredPaging && nativeMeasuredContent !== readerParagraphs)} off={fullscreen && !showPhoneChrome}
+              hidden={!footProgressLabel || (ownPdf && showPhoneChrome && measuredPaging && nativeMeasuredContent !== readerParagraphs)} off={nrPhoneEditionWait || (fullscreen && !showPhoneChrome)}
               extra={modernReadyShown ? <nr.NrModernReady onSwitch={modernSwitchBack} /> : nrUndoLine ?? nrNoticeLine ?? undefined} />
               {showPhoneChrome && FREE_MODE && <nr.NrFreeSwitch phone editions={bookEditions} current={prefs.primaryEdition} both={false} onChoose={chooseFreeModeView} />}</>
           ) : showPhoneChrome && FREE_MODE ? (
@@ -12123,7 +12175,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         editionName={nrMarking && nr ? key => nr.nrEditionName(allBookEditions.find(edition => edition.key === key) ?? null, ui) || null : undefined}
         onRemoveHighlight={nrMarking ? mark => { const removed = highlightsApi.allHighlights.filter(item => item.id === mark.id || (mark.groupId && item.groupId === mark.groupId)); highlightsApi.remove(mark.id); return () => { highlightsApi.restore(removed) } } : undefined}
       />}
-      {!nrp && !nrPanelsPending && <LabContentsV2
+      {!nr && <LabContentsV2
         onSwitchBook={openBookSwitcher}
         open={tocOpen}
         bookId={book.bookId || 'bible'}

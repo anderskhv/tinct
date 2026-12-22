@@ -32,8 +32,8 @@ import { startMarginPreviewFrame } from './lab/marginPreview/marginPreviewFrame'
 import { sharedReaderContinueSearch, sharedReaderDestination, sharedReaderEnabled } from './lab/sharedReader/sharedReaderFlag'
 import { FREE_MODE } from './lab/freeMode/freeMode'
 import { applyNewReaderFromUrl, newReaderEnabled } from './lab/newReader/newReaderFlag'
-import { loadNewReaderCore } from './lab/newReaderSeam'
-installStaleChunkRecovery()
+import { loadNewReaderCore, readerRecoveryCount, ReaderLoadRecovery } from './lab/newReaderSeam'
+installStaleChunkRecovery(window, readerRecoveryCount)
 loadDesktopExperience()
 
 // Detect Capacitor (Android/iOS native app) and E-ink devices.
@@ -86,7 +86,7 @@ const MarginPreview = React.lazy(() => import('./lab/marginPreview/MarginPreview
 const UserBookReader = React.lazy(async () => {
   const [module] = await Promise.all([
     import('./lab/userBook/UserBookReader'),
-    newReader ? import('./lab/newReader/editions/pdf.lazy.css') : null,
+    newReader && document.documentElement.dataset.newReader === '1' ? import('./lab/newReader/editions/pdf.lazy.css') : null,
   ])
   return { default: module.UserBookReader }
 })
@@ -109,11 +109,27 @@ function framedByMarginHost(): boolean {
   try { return window.parent !== window && Boolean((window.parent as Window).TinctMarginPreview) } catch { return false }
 }
 
-const render = (marginPhone = false) => ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    {userBookHex ? <React.Suspense fallback={null}><UserBookReader hex={userBookHex} owner={userBookOwner} phone={phoneSurface()} sharedReader={sharedReader} newReader={newReader} /></React.Suspense> : isAdmin ? <React.Suspense fallback={null}><AdminApp /></React.Suspense> : FREE_MODE && newReader ? <LabApp sharedReader newReader marginPhone={phoneSurface()} authToken={null} /> : FREE_MODE ? <LabApp sharedReader marginPhone={phoneSurface()} authToken={null} /> : sharedReader ? <LabApp sharedReader newReader={newReader} marginPhone={phoneSurface()} /> :<LabApp marginPhone={marginPhone || undefined} />}
-  </React.StrictMode>,
-)
+async function render(marginPhone = false) {
+  const failed = newReaderCoreReady && !await newReaderCoreReady
+  const root = ReactDOM.createRoot(document.getElementById('root')!)
+  const enter = (newReader: boolean) => root.render(
+    <React.StrictMode>
+      {userBookHex ? <React.Suspense fallback={null}><UserBookReader hex={userBookHex} owner={userBookOwner} phone={phoneSurface()} sharedReader={sharedReader} newReader={newReader} /></React.Suspense> : isAdmin ? <React.Suspense fallback={null}><AdminApp /></React.Suspense> : FREE_MODE && newReader ? <LabApp sharedReader newReader marginPhone={phoneSurface()} authToken={null} /> : FREE_MODE ? <LabApp sharedReader marginPhone={phoneSurface()} authToken={null} /> : sharedReader ? <LabApp sharedReader newReader={newReader} marginPhone={phoneSurface()} /> :<LabApp marginPhone={marginPhone || undefined} />}
+    </React.StrictMode>,
+  )
+  if (!failed) return enter(newReader)
+  // No reader has mounted or consumed the library handoff. Retry the same
+  // address, or use the standard reader for this document only.
+  const opening = window as Window & { __tinctOpening?: { abort(): void }; __tinctOpeningAbortWanted?: boolean }
+  opening.__tinctOpeningAbortWanted = true
+  opening.__tinctOpening?.abort()
+  root.render(<div className="lab" data-testid="nr-loading">
+    <ReaderLoadRecovery core onContinue={() => {
+      document.documentElement.removeAttribute('data-new-reader')
+      enter(false)
+    }} />
+  </div>)
+}
 
 // Saved places and highlights written against text a structural edition
 // release has since replaced move before the reader first reads them. Only a
@@ -149,7 +165,7 @@ async function begin() {
     // (its ?book= link) rather than the reader silently opening another one.
     if (missing) {
       try { sessionStorage.removeItem(READER_HANDOFF_KEY) } catch { /* the library still opens */ }
-      window.location.replace(`/library?book=${encodeURIComponent(missing)}`)
+      window.location.replace(`/library?book=${encodeURIComponent(missing)}${newReader ? '&sharedReader=1' : ''}`)
       return
     }
   }
@@ -162,8 +178,7 @@ async function begin() {
   // LabApp still owns the same layout and position writer in this first slice.
   if (sharedEntry) {
     if (migrationsWait) await migrationsWait
-    if (newReaderCoreReady) await newReaderCoreReady
-    render()
+    await render()
     return
   }
   const phone = phoneSurface()
@@ -179,8 +194,7 @@ async function begin() {
     ReactDOM.createRoot(document.getElementById('root')!).render(<React.Suspense fallback={null}><MarginPreview bookId={previewBookId} frame={frame} /></React.Suspense>)
     return
   }
-  if (newReaderCoreReady) await newReaderCoreReady
-  render(preview?.mount === 'phone')
+  await render(preview?.mount === 'phone')
 }
 void begin().catch(() => {
   // Render the ordinary reader error/retry flow; never clear its saved data.

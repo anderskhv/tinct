@@ -275,6 +275,27 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 1440, height: 900
     return `${c.width}x${c.height}:${h >>> 0}`
   })
   const rest = await picture()
+  // Check the first paint after undocking, before delayed plate work
+  // could conceal a frame of ink on the desk (owner recording, 8.65 s).
+  await page.evaluate(() => {
+    const root = document.querySelector('.lab[data-new-reader="1"]')
+    window.__returnPaper = []
+    const watch = new MutationObserver(() => {
+      if (root.hasAttribute('data-nr-chat-dock')) return
+      watch.disconnect()
+      const sample = () => {
+        const c = document.querySelector('.nr-book-plate'), rect = c.getBoundingClientRect()
+        const book = document.querySelector('.nr-book').getBoundingClientRect()
+        const x = Math.round((book.right - 74 - rect.left) * c.width / rect.width)
+        window.__plateChecking = true
+        try { window.__returnPaper.push(c.getContext('2d').getImageData(x, c.height / 2, 1, 1).data[3]) }
+        finally { window.__plateChecking = false }
+        if (window.__returnPaper.length < 4) requestAnimationFrame(sample)
+      }
+      requestAnimationFrame(sample)
+    })
+    watch.observe(root, { attributes: true, attributeFilter: ['data-nr-chat-dock'] })
+  })
   await page.keyboard.press('c')
   await page.waitForSelector('[data-testid="nr-chat"]', { timeout: 30000 })
   await page.waitForTimeout(1500)
@@ -284,6 +305,8 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 1440, height: 900
   await page.click('[data-testid="nr-chat-close"]')
   await page.waitForSelector('[data-testid="nr-chat"]', { state: 'detached', timeout: 30000 })
   await page.waitForTimeout(1500)
+  const paper = await page.evaluate(() => window.__returnPaper)
+  ok('S1: paper is opaque behind the outermost text from the first undocked frame', paper.length === 4 && paper.every(a => a === 255), paper)
   const back = await picture()
   const after = (await marks()).slice(atLoad.length).map(m => m.name)
   ok('S1: chat docked is drawn once; closed again, the earlier picture comes back by a copy, not a draw', after.filter(n => n === 'nr-plate-draw').length === 1 && after.includes('nr-plate-copy'), after)

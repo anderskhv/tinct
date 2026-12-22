@@ -42,6 +42,15 @@ it.each([{ user: null }, { owner: null }, { owner: 'reader-b' }, { missingPlace:
   expect(result.replace).not.toHaveBeenCalled()
   expect(result.document.documentElement.style.visibility).toBe('')
 })
+it.each([
+  ['/?newReader=1&sharedReader=1&opening=2&chapter=7', '/reader?newReader=1&sharedReader=1'],
+  ['/?sharedReader=0&newReader=0&voiceTrial=mini', '/reader?voiceTrial=mini&newReader=0&sharedReader=0'],
+  ['/?sharedReader=1&newReader=yes', '/reader?sharedReader=1'],
+  ['/?newReader=0&sharedReader=true', '/reader?newReader=0'],
+  ['/?newReader=&sharedReader=2&voiceTrial=full&returnTo=/you', '/reader'],
+])('forwards only explicit preview switches and the existing voice trial on home resume: %s', (path, to) => {
+  expect(boot(path).replace).toHaveBeenCalledExactlyOnceWith(to)
+})
 it('keeps the established three-day boundary and explicit voice trial', () => {
   expect(boot('/?voiceTrial=mini', { age: windowMs }).replace).toHaveBeenCalledWith('/reader?voiceTrial=mini')
 })

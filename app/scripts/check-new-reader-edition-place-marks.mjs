@@ -16,6 +16,7 @@
  *       over other words, ending inside one; then it was widened to its whole clause).
  *   E5  An Explain made in the original, read in Modern English: drawn on its clause, numbered, and its card says
  *       "made in the original · 1851" (bug 9: on the spread it was not drawn at all).
+ *   E6  Jane Eyre, phone: switching editions in both themes shows no provisional page count or stale loading bars.
  * SHOTS=<dir> saves a picture of each layout; ONLY=E1,E4 runs some.
  * Exit 1 on any failure.
  */
@@ -24,7 +25,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
-import { readerContext, readerReady, serveDist } from './lib/newReaderDist.mjs'
+import { handoffAt, readerContext, readerReady, serveDist } from './lib/newReaderDist.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const dist = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist'))
@@ -335,6 +336,57 @@ if (wanted('E5')) for (const layout of LAYOUTS) {
   ok(`${layout.name} E5: its card says "made in the original · 1851"`, madeIn.some(text => text.includes('made in the original · 1851')), madeIn)
   if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `e5-${layout.name}.png`) })
   ok(`${layout.name} E5: no page error`, errors.length === 0, errors)
+  await context.close()
+}
+
+// The phone must not print its temporary page estimate over blank paper while a new
+// edition is being laid out. Observe frames, since a cached switch can finish at once.
+if (wanted('E6')) for (const theme of ['light', 'dark']) {
+  const context = await readerContext(browser, origin, { phone: true, init: {
+    handoff: handoffAt('jane-eyre', 4, 3, 8),
+    local: { 'tinct-lab-prefs': JSON.stringify({ version: 2, shared: {}, phone: { theme }, desktop: {} }) },
+  } })
+  const page = await context.newPage()
+  await page.goto(address({ query: 'layout=phone' }), { waitUntil: 'domcontentloaded' })
+  await readerReady(page)
+  await page.waitForTimeout(1000)
+  for (const key of ['modern-en', 'original-en']) {
+    await page.evaluate(() => {
+      const probe = window.editionProbe = { pending: 0, missing: 0, wrongFoot: 0, covered: 0, flashed: 0, shown: 0, blank: 0 }
+      let since = 0
+      const frame = now => {
+        if (window.editionProbe !== probe) return
+        const passage = document.querySelector('.lab-page-wrap > .lab-passage')
+        const bar = document.querySelector('.nr-phone-edition-wait .nr-loading-bar')
+        if (passage?.style.visibility === 'hidden') {
+          if (!since) since = now
+          probe.pending++
+          if (!bar) probe.missing++
+          if (document.querySelector('[data-testid="nr-progress"]')?.innerText.trim()) probe.wrongFoot++
+          if (bar && getComputedStyle(bar).visibility === 'visible') {
+            probe.shown++
+            const delay = bar.closest('.nr-phone-edition-wait').getAnimations()[0]
+            if (now - since < 250 && (!delay || delay.currentTime < 250)) probe.flashed++
+          } else if (now - since > 600) probe.blank++
+        } else {
+          since = 0
+          if (bar) probe.covered++
+        }
+        requestAnimationFrame(frame)
+      }
+      requestAnimationFrame(frame)
+    })
+    await chooseEdition(page, { phone: true }, key)
+    const result = await page.evaluate(() => {
+      const root = document.querySelector('[data-testid="lab-root"]')
+      const probe = window.editionProbe
+      window.editionProbe = null
+      return { ...probe, place: root.dataset.place, theme: root.dataset.theme, waiting: !!document.querySelector('.nr-phone-edition-wait'),
+        ready: !!document.querySelector('.lab-page-wrap > .lab-passage')?.innerText.trim() }
+    })
+    ok(`phone E6: ${theme} ${key} keeps the place, waits only over an unmeasured page and shows no provisional count`,
+      result.place === '3:8' && result.theme === theme && result.ready && !result.waiting && !result.covered && !result.missing && !result.wrongFoot && !result.flashed && !result.blank, result)
+  }
   await context.close()
 }
 

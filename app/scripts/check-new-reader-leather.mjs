@@ -258,6 +258,92 @@ async function shoot(page, file) {
   return file
 }
 
+// Anders, 22 Dec: Book gains fullscreen and single notes use Longhand.
+// Derive cuts from the actual glyphs, never the toolbar, a whole margin or
+// the buttons' hit areas. Only a verified change from the previous design
+// earns a cut. Once the base includes it, the full pixel comparison resumes.
+async function furniture(page) {
+  return page.evaluate(() => {
+    const rect = el => {
+      if (!el) return null
+      const { x, y, width, height } = el.getBoundingClientRect()
+      return [x, y, width, height]
+    }
+    const bar = document.querySelector('.nr-header.is-desktop .nr-header-icons')
+    const icon = key => bar?.querySelector('.nr-header-' + key)
+    const full = icon('fullscreen')
+    const aa = icon('aa')
+    const shape = el => el && getComputedStyle(el).visibility === 'visible' &&
+      getComputedStyle(el).opacity === '1' ? [...el.querySelectorAll('path')].map(p => p.getAttribute('d')) : []
+    const notes = [...document.querySelectorAll('.nr-margin-number[data-kind="note"]:not(.is-stacked)')].map(el => {
+      const pen = el.querySelector('svg.nr-longhand')
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      return { id: el.dataset.anchor, number: el.dataset.number, box: rect(el), text: el.textContent.trim(),
+        ink: rect(pen ?? range), paths: shape(pen) }
+    })
+    return { edition: rect(icon('edition')), label: icon('edition')?.textContent,
+      play: rect(icon('play')), aa: rect(aa), aaText: aa?.textContent, aaFont: aa && getComputedStyle(aa).font, menu: rect(icon('t')), full: rect(full),
+      glyph: rect(full?.querySelector('svg')), paths: shape(full), notes }
+  })
+}
+
+function changedInk(name, old, now) {
+  if (!name.startsWith('spread-') && !name.startsWith('tablet-flat-')) return []
+  check(name + ': Book offers fullscreen and retains its single notes',
+    !!now.full && now.notes.length > 0 && now.notes.length === old.notes.length)
+  const cuts = []
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+  if (!old.full && now.full) {
+    const shifted = (a, b, by) => a && same([a[0] - by, ...a.slice(1)], b)
+    const [x, y, w, h] = now.full
+    const touch = name.startsWith('tablet-flat-')
+    const exact = shifted(old.play, now.play, touch ? 46 : 11.5) && shifted(old.aa, now.aa, touch ? 48 : 23)
+      && old.aaText === 'Aa' && now.aaText === 'Aa' && old.aaFont === now.aaFont
+      && old.label === now.label && shifted(old.edition, now.edition, touch ? 44 : 0)
+      && same(old.menu, now.menu) && w === 44 && h === 44
+      && x >= now.aa[0] + now.aa[2] && x + w <= now.menu[0]
+      && same(now.glyph, [x + 14, y + 14, 16, 16])
+      && same(now.paths, ['M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'])
+    check(name + ': Play and Aa move by their specified amounts, fullscreen sits between Aa and t', exact,
+      exact ? '' : JSON.stringify({ old, now }))
+    if (exact) {
+      cuts.push(old.play, now.play, now.glyph)
+      // Compare the entire translated Aa, including one pixel of serif
+      // overhang on either side, in movedControls below.
+      for (const [x, y, w, h] of [old.aa, now.aa]) cuts.push([x - 1, y, w + 2, h])
+      if (touch) cuts.push(old.edition, now.edition)
+    }
+  }
+  for (const mark of old.notes) {
+    const pen = now.notes.find(item => item.id === mark.id && item.number === mark.number)
+    if (mark.paths.length) continue
+    const [x, y, w, h] = mark.box
+    const exact = mark.text === mark.number && !!pen && !pen.text && same(mark.box, pen.box)
+      && same(pen.ink, [x + (w - 21) / 2, y + (h - 21) / 2, 21, 21])
+      && same(pen.paths, ['M1 22Q14 19 22 8C27 1 16 5 11 16C6 27 17 21 20 17C17 22 21 22 30 18', 'M17 9Q8 17 12 22M20 17Q18 21 22 21'])
+    check(name + ': Longhand on note ' + mark.number + ' at its unchanged anchor', exact, exact ? '' : JSON.stringify({ mark, pen }))
+    if (exact) cuts.push(mark.ink, pen.ink)
+  }
+  return cuts
+}
+
+// All three touch controls move by whole pixels. Compare every pixel of
+// each at its new position as well as the surrounding unshifted screenshot.
+async function movedControls(name, files, details) {
+  const crop = (file, [x, y, w, h], overhang) => {
+    const left = Math.floor(x) - overhang, top = Math.floor(y)
+    return sharp(file).extract({ left, top, width: Math.ceil(x + w) + overhang - left, height: Math.ceil(y + h) - top })
+      .ensureAlpha().raw().toBuffer()
+  }
+  for (const key of ['edition', 'play', 'aa']) {
+    const overhang = key === 'aa' ? 1 : 0
+    const a = await crop(files.before, details.before[key], overhang)
+    const b = await crop(files.after, details.after[key], overhang)
+    check(name + ': ' + key + ' is pixel-identical in its new position', a.equals(b))
+  }
+}
+
 async function raw(file) {
   const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   return { data, width: info.width, height: info.height }
@@ -639,7 +725,7 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
     for (const layout of DESKTOP) {
       for (const theme of THEMES) {
         const name = `${layout.layout}-${theme.name}-${size.width}x${size.height}`
-        const files = {}
+        const files = {}, details = {}
         let masks = [], tabs = []
         for (const [side, base] of [['before', ownReference(name) ? AFTER : BEFORE], ['after', AFTER]]) {
           const { context, page } = await open(base, { state: layout.state, theme, viewport: size, css: `${layout.layout.startsWith('margin') ? noRollers : ''}\n${layout.layout === 'margin-front' ? rollerBand : ''}\n${side === 'before' && !ownReference(name) ? `${beforeCss}\n${noAiLine}\n${await themeOf(AFTER, { state: layout.state, theme, viewport: size })}` : ''}`, motion: STILL })
@@ -654,24 +740,41 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
           // Leather step 3 (ruling 10): an opening lands with the top bar quiet; the pointer at the top lights it, so both
           // builds are shot with the bar lit, as the base build lands.
           await lightBar(page)
+          details[side] = await furniture(page)
           files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))
           masks = masks.concat(await bookRects(page))
           tabs = tabs.concat(await buttonRects(page))
           await page.addStyleTag({ content: STRIP })
           await atRest(page)
           files[`${side}Strip`] = await shoot(page, path.join(shots, `${name}-${side}-stripped.png`))
+          // Dark has a dithered background. The same letter moved 23px lands
+          // on opposite stripes. Compare its ink separately on identical paper
+          // after capturing both unchanged full-frame screenshots above.
+          if (layout.layout === 'spread' && !details.before.full) {
+            const [x, y, w, h] = details[side].aa
+            const left = Math.floor(x) - 1, top = Math.floor(y)
+            details[side].aaInk = await page.screenshot({
+              clip: { x: left, y: top, width: Math.ceil(x + w) + 1 - left, height: Math.ceil(y + h) - top },
+              style: '.nr-header.is-desktop { background: #808080 !important; }',
+              animations: 'disabled', caret: 'hide',
+            })
+          }
           await context.close()
         }
+        const ink = changedInk(name, details.before, details.after)
+        if (name.startsWith('spread-') && !details.before.full && details.after.full) {
+          check(name + ': Aa including both serifs is pixel-identical on the same background', details.before.aaInk.equals(details.after.aaInk))
+        }
         const outside = await diff(files.before, files.after, masks)
-        const stripped = await diff(files.beforeStrip, files.afterStrip)
+        const stripped = await diff(files.beforeStrip, files.afterStrip, ink)
         // E-ink everywhere and Dark on the margin reader keep today's look in full; desktop spread/Compare in Dark draw
         // the boardless photographic plate (owner ruling 14 Dec 2026) and edge tabs, verified by outside + stripped diffs.
         const isSpread = layout.layout === 'spread' || layout.layout === 'compare'
-        const full = (theme.name === 'eink' || (theme.name === 'dark' && !isSpread)) ? await diff(files.before, files.after, []) : null
-        if (full) check(`${name}: identical in full (${theme.name} keeps today's look)`, full.differ === 0, `${full.differ} px differ${full.box ? ` in ${full.box}` : ''}`)
+        const full = (theme.name === 'eink' || (theme.name === 'dark' && !isSpread)) ? await diff(files.before, files.after, ink) : null
+        if (full) check(`${name}: identical in full${ink.length ? ' outside the verified glyph changes' : ''} (${theme.name} keeps today's look)`, full.differ === 0, `${full.differ} px differ${full.box ? ` in ${full.box}` : ''}`)
         rows.push({ name, outside, stripped, full })
         check(`${name}: identical outside the book's surfaces`, outside.differ === 0, `${outside.differ} px differ of ${outside.compared} (masked ${outside.maskedPct} %)${outside.box ? ` in ${outside.box}` : ''}`)
-        check(`${name}: identical with the surfaces stripped (every glyph on the same pixel)`, stripped.differ === 0, `${stripped.differ} px differ${stripped.box ? ` in ${stripped.box}` : ''}`)
+        check(`${name}: identical with the surfaces stripped (${ink.length ? 'every unchanged glyph' : 'every glyph'} on the same pixel)`, stripped.differ === 0, `${stripped.differ} px differ${stripped.box ? ` in ${stripped.box}` : ''}`)
         for (const key of ['beforeStrip', 'afterStrip']) fs.rmSync(files[key])
         // On CI only the pictures of a case that failed are kept (the report stays small).
         if (process.env.CI && outside.differ === 0 && stripped.differ === 0 && (!full || full.differ === 0)) for (const key of ['before', 'after']) fs.rmSync(files[key])
@@ -685,7 +788,7 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
     if (hand.layout === 'tablet-upright') { console.log('  tablet-upright: not diffed (the phone reader since 16 Dec 2026; the base build reads the margin reader)'); continue }
     for (const theme of THEMES) {
       const name = `${hand.layout}-${theme.name}`
-      const files = {}
+      const files = {}, details = {}
       for (const [side, base] of [['before', ownReference(name) ? AFTER : BEFORE], ['after', AFTER]]) {
         // F025, 19 Dec: the approved running head and paper cover the full
         // viewport. Keep a fixed CI capture and compare every pixel, including
@@ -701,13 +804,16 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         if (side === 'before' && hand.layout === 'phone-sideways') await setReferenceHeads(page)
         // The tablet held flat lands with its bar quiet, as the desktop spread (leather step 3): both shot lit.
         if (hand.layout === 'tablet-flat') await lightBar(page)
+        details[side] = await furniture(page)
         files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))
         await context.close()
       }
-      const full = await diff(files.before, files.after)
+      const ink = changedInk(name, details.before, details.after)
+      if (hand.layout === 'tablet-flat' && !details.before.full && details.after.full) await movedControls(name, files, details)
+      const full = await diff(files.before, files.after, ink)
       rows.push({ name, full })
       if (process.env.CI && full.differ === 0) for (const key of ['before', 'after']) fs.rmSync(files[key])
-      check(`${name}: identical in full`, full.differ === 0, `${full.differ} px differ${full.box ? ` in ${full.box}` : ''}`)
+      check(`${name}: identical in full${ink.length ? ' outside the verified glyph changes' : ''}`, full.differ === 0, `${full.differ} px differ${full.box ? ` in ${full.box}` : ''}`)
     }
   }
   fs.writeFileSync(path.join(OUT, 'diff.json'), JSON.stringify(rows, null, 1))

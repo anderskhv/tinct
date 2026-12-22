@@ -38,16 +38,21 @@
     }, { once:true })
   }
 
+  var own = new URLSearchParams(location.search).has('userBook')
+  if (own) {
+    note.setAttribute('aria-label', 'Opening your book')
+    note.setAttribute('data-own', '')
+  }
   var observer = null
   // Ready, or the reader is already drawing its own loading page (bars): either way this line has nothing to add.
-  function ready() { return document.querySelector('[data-testid="lab-root"][data-reader-ready="true"], [data-testid="nr-loading"]') != null }
-  function stop() { window.clearTimeout(timer); if (observer) observer.disconnect(); note.className = ''; note.textContent = '' }
+  function ready() { return document.querySelector('[data-testid="lab-root"][data-reader-ready="true"], [data-testid="nr-loading"], [data-testid="nr-pdf-stage"][data-state="now"]') != null }
+  function stop() { window.clearTimeout(timer); if (observer) observer.disconnect(); note.className = ''; note.textContent = ''; note.removeAttribute('aria-label') }
   timer = window.setTimeout(function () {
     if (ready()) return stop()
-    note.textContent = 'Opening your book'
+    note.textContent = own ? '⁂' : 'Opening your book'
     note.className = 'is-shown'
     timer = window.setTimeout(stop, 60000)
-  }, 800)
+  }, own ? 120 : 800)
   if (typeof MutationObserver === 'function') {
     observer = new MutationObserver(function () { if (ready()) stop() })
     observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-reader-ready'] })

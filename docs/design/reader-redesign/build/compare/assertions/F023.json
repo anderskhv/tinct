@@ -125,13 +125,24 @@
    }
   },
   {
-   "name": "text region 4: the leaf's back, the new left page, a fifth open (M-06 at 0.432; owner ruling 10 Dec 2026) [book margins, 10 Dec 2026; round 2] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "name": "text region 4: the turning leaf's back, projected on the same hinge as its front (M-06 at 0.432, 22 Dec 2026)",
    "selector": "[data-testid=\"nr-text\"]",
    "index": 3,
    "box": {
-    "x": 575.5,
+    "x": 742.9,
     "y": 125.8,
-    "width": 94.8,
+    "width": 142.65,
+    "height": 676.7
+   }
+  },
+  {
+   "name": "text region 5: front of the lifting right leaf before the halfway crossing (M-06 at 0.432, 22 Dec 2026)",
+   "selector": "[data-testid=\"nr-text\"]",
+   "index": 4,
+   "box": {
+    "x": 742.9,
+    "y": 125.8,
+    "width": 142.65,
     "height": 676.7
    }
   },

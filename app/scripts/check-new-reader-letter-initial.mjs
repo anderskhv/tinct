@@ -26,9 +26,8 @@ let failed = 0, passed = 0
 
 /** In the page: the visible chapter's address lines and body against the initial (the initial stands at the column's left). */
 function measure() {
-  const root = document.querySelector('.lab[data-nr-address-lines]')
-  const count = Number(root?.getAttribute('data-nr-address-lines') || 0)
   const initial = [...document.querySelectorAll('.nr-initial:not(.is-placeholder)')].find(el => !el.parentElement.closest('[aria-hidden="true"]'))
+  const count = Number(initial?.closest('.nr-chapter-head')?.dataset.nrAddressLines || 0)
   if (!count || !initial) return { problem: `no letter page (address lines ${count}, initial ${!!initial})` }
   const box = initial.getBoundingClientRect()
   const inColumn = el => !el.closest('[aria-hidden="true"]') && Math.abs(el.getBoundingClientRect().left - box.left) < 4

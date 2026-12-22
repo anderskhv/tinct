@@ -259,7 +259,16 @@ try {
     if (userId && position?.owner === userId && typeof place?.bookId === 'string' && place.bookId && recent) {
       try { sessionStorage.setItem('tinct:lab-reader-origin', JSON.stringify({v:1,bookId:place.bookId,at:now})); } catch {}
       document.documentElement.style.visibility = 'hidden';
-      location.replace('/reader' + (params.get('voiceTrial') === 'mini' ? '?voiceTrial=mini' : ''));
+      // Home resumes before the library applies the device switch. Forward explicit
+      // switches for the reader to handle, including opt-out, without copying unrelated keys.
+      const resume = new URLSearchParams();
+      if (params.get('voiceTrial') === 'mini') resume.set('voiceTrial', 'mini');
+      for (const key of ['newReader', 'sharedReader']) {
+        const value = params.get(key);
+        if (value === '1' || value === '0') resume.set(key, value);
+      }
+      const query = resume.toString();
+      location.replace('/reader' + (query ? '?' + query : ''));
       return;
     }
   }

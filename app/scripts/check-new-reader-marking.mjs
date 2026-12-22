@@ -291,8 +291,7 @@ for (const layout of LAYOUTS) {
     await page.keyboard.press('Escape'); await page.waitForTimeout(150)
   }
   await pause(page, 250)
-  await tryAt('the inner gutter (right page)', geo.pages.right.left + 12, geo.y)
-  await tryAt('the inner gutter (left page)', geo.pages.left.right - 12, geo.y)
+  await tryAt('the binding', geo.pages.right.left + 1, geo.y)
   const blankNote = async (label, px, py) => {
     await page.mouse.click(px, py)
     const field = page.locator('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-input"]')
@@ -303,8 +302,11 @@ for (const layout of LAYOUTS) {
     await pause(page, 300)
     ok(`spread: closing the empty ${label} note leaves no mark`, (await stored(page)).length === 0)
   }
+  await blankNote('blank paper near the spine (right)', geo.pages.right.left + 12, geo.y)
+  await blankNote('blank paper near the spine (left)', geo.pages.left.right - 12, geo.y)
   if (geo.head) await tryAt('the running head', (geo.head.left + geo.head.right) / 2, (geo.head.top + geo.head.bottom) / 2)
   else await blankNote('the head margin above the text block', (geo.text.left + geo.text.right) / 2, (geo.pages.right.top + geo.text.top) / 2)
+  if (geo.folio) await blankNote('beside the printed folio', geo.text.right - 24, (geo.folio.top + geo.folio.bottom) / 2)
   if (geo.folio) await tryAt('the folio', (geo.folio.left + geo.folio.right) / 2, (geo.folio.top + geo.folio.bottom) / 2)
   await blankNote('the outer margin below the text block (folio band)', x, geo.text.bottom + 14)
   await tryAt('the room beside the page', geo.pages.right.right + 6, geo.y)
@@ -335,9 +337,10 @@ for (const layout of LAYOUTS) {
   ok('spread margin: the note anchors on the clicked line as a highlight-free point note [owner ruling 14 Dec 2026]', !!note && marks.length === 1 && note.chapterNumber === 2
     && note.paragraphIndex === geo.from.p && note.fromWord === geo.from.w && note.endParagraphIndex === geo.from.p && note.toWord === geo.from.w
     && paintedStrokes === 0 && note.editionKey === 'original-en', { note, paintedStrokes, line: { from: geo.from, to: geo.to } })
-  const numberAt = () => page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-margin-number"][data-kind="note"]')].map(el => { const r = el.getBoundingClientRect(); return { top: r.top, left: r.left } }))
+  const numberAt = () => page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-margin-number"][data-kind="note"]')].map(el => { const r = el.getBoundingClientRect(); return { top: r.top, left: r.left, x: r.left + r.width / 2, y: r.top + r.height / 2 } }))
   let numbers = await numberAt()
   ok('spread margin: its gold number stands beside the line', numbers.length === 1 && Math.abs(numbers[0].top - geo.y) < 20 && numbers[0].left > geo.text.right, numbers)
+  ok('spread margin: the saved number is centred on the click', numbers.length === 1 && Math.abs(numbers[0].x - x) <= 1 && Math.abs(numbers[0].y - geo.y - 2) <= 1, numbers)
   // The line now has a number: no hint there, and a click beside it opens that note (no second note).
   await pause(page, 700)
   await page.mouse.move(x + 6, geo.y + 2, { steps: 2 }); await page.waitForTimeout(200)

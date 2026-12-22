@@ -170,8 +170,8 @@
    }
   },
   {
-   "name": "margin number 1 [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title, so the marked sentence now starts on the left page's last line and ends on the right page] [Anders's round-2 picks, 17 Dec 2026: the page is one line shorter, so the marked sentence stands whole on the right page again, one number beside it]",
-   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"1\"]",
+   "name": "Longhand note 1 [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title, so the marked sentence now starts on the left page's last line and ends on the right page] [Anders's round-2 picks, 17 Dec 2026: the page is one line shorter, so the marked sentence stands whole on the right page again, one number beside it]",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"1\"]:has(svg.nr-longhand)",
    "attrs": {
     "data-compare": "anchored",
     "data-kind": "note"
@@ -186,12 +186,12 @@
     "height": 13.5
    },
    "style": {
-    "color": "token:nr-note-mine"
+    "color": "token:nr-ink"
    }
   },
   {
-   "name": "margin number 1 on the right-hand page, beside the line where the marked sentence ends [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title, so the marked sentence now starts on the left page's last line and ends on the right page] [Anders's round-2 picks, 17 Dec 2026: the page is one line shorter, so the marked sentence stands whole on the right page again, one number beside it]",
-   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"1\"].is-right",
+   "name": "Longhand note 1 on the right-hand page, beside the line where the marked sentence ends [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title, so the marked sentence now starts on the left page's last line and ends on the right page] [Anders's round-2 picks, 17 Dec 2026: the page is one line shorter, so the marked sentence stands whole on the right page again, one number beside it]",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"1\"].is-right:has(svg.nr-longhand)",
    "attrs": {
     "data-compare": "anchored",
     "data-kind": "note"
@@ -206,7 +206,7 @@
     "height": 13.5
    },
    "style": {
-    "color": "token:nr-note-mine"
+    "color": "token:nr-ink"
    }
   },
   {
@@ -223,7 +223,7 @@
     "x": 910,
     "y": 323,
     "width": 400,
-    "height": 195.8
+    "height": 181.2
    }
   },
   {

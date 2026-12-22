@@ -147,7 +147,10 @@ const ribbonSpacing = page => page.evaluate(() => [...document.querySelectorAll(
   .map(el => ({ text: el.textContent.trim().slice(0, 40), spacing: getComputedStyle(el).letterSpacing }))
   .filter(item => item.spacing !== 'normal' && parseFloat(item.spacing) !== 0))
 
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-gpu-rasterization', '--ignore-gpu-blocklist'] })
+// Match the reader's other headless Chromium checks. Forcing GPU raster through
+// SwiftShader made a single 2× plate draw block the renderer for over 50 s.
+// Keep the full Retina canvas, rest deadline, luminance and play checks.
+const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] })
 try {
   for (const { book, leather, query } of BOOKS) for (const viewport of VIEWPORTS) for (const mode_ of ['failing', 'available']) {
     mode = mode_

@@ -10,6 +10,7 @@
  */
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { HighlightColor } from '../../../types'
+import { NR_ANSWER_ROOM, NR_ASK_WIDTH, NR_CARD_GAP, nrPagePlace } from '../ai/cards/placement'
 import { deskBarPlace, deskMorePlace, firstAndLastLine, leafAt, type DeskBox } from '../../../components/reader/deskBarPlace'
 import { deskBarShortcut, deskBarShortcutLabel, type DeskBarShortcut } from '../../../components/reader/deskBarShortcuts'
 import { consumeDismissGesture } from '../../../utils/consumeDismissGesture'
@@ -184,6 +185,19 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
       }
       const side = cursorSide.current
       const cursor = side && boxes.length ? { x: (side.end ? lines.last : lines.first).left + side.dx, y: mid(side.end ? lines.last : lines.first) } : null
+      // On a single leaf, keep the same passage-facing edge from selection through Enter.
+      const block = nodes[0]?.closest('[data-nr-layout="spread"] [data-testid="nr-text"]')?.getBoundingClientRect()
+      const paper = block && document.querySelector('[data-testid="nr-book"]')?.getBoundingClientRect()
+      if (block && paper && leaves.length === 1 && el.offsetWidth <= block.width + 16) {
+        const card = nrPagePlace({ ...lines, block, pointAt: lines.first.left, foot: paper.bottom - NR_CARD_GAP,
+          width: NR_ASK_WIDTH, height: NR_ANSWER_ROOM })
+        const below = card.side === 'below'
+        const top = below ? lines.last.bottom + NR_CARD_GAP : lines.first.top - NR_CARD_GAP - el.offsetHeight
+        if (top >= bounds.top && top + el.offsetHeight <= bounds.bottom) {
+          setPlace({ left: Math.min(card.left, block.right + 8 - el.offsetWidth), top, below })
+          return
+        }
+      }
       const placed = deskBarPlace(lines.first, lines.last, bounds, el.offsetWidth, el.offsetHeight, cursor)
       setPlace({ left: placed.left, top: placed.top, below: placed.below })
     }

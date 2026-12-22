@@ -20,6 +20,7 @@ export interface NrTMenuProps {
   /** A reader's own book: no Book settings unless it is a PDF (production's USER_BOOK_HIDDEN_ROWS). */
   privateBook?: boolean
   ownPdf?: boolean
+  pdfActions?: { text: boolean; talk: boolean; audio: boolean; figure: boolean; catchup: boolean }
   /** "Your books" in place of Library for a reader's own book (production). */
   libraryLabel?: string
   /** Due follow requests (production's followRequests.due count): the red detail on Profile (F160). */
@@ -73,7 +74,7 @@ function sameAllowance(a: AiAllowance | null, b: AiAllowance | null): boolean {
   return nrAllowanceMatters(a) === nrAllowanceMatters(b) && nrAllowancePercent(a) === nrAllowancePercent(b)
 }
 
-export function NrTMenu({ phone, privateBook, ownPdf, libraryLabel, followRequests, getToken, onSelect, onAiUse, onClose }: NrTMenuProps) {
+export function NrTMenu({ phone, privateBook, ownPdf, pdfActions, libraryLabel, followRequests, getToken, onSelect, onAiUse, onClose }: NrTMenuProps) {
   const t = useReaderText()
   const [allowance, setAllowance] = useState<AiAllowance | null>(() => (getToken ? lastAllowance : null))
   useEffect(() => {
@@ -99,6 +100,14 @@ export function NrTMenu({ phone, privateBook, ownPdf, libraryLabel, followReques
     { id: 'audio-settings', menu: 'audio', label: t('menu.audioSettings'), icon: ICONS.audio, chevron: true },
     { id: 'ai-settings', menu: 'ai', label: t('menu.aiSettings'), icon: ICONS.ai, chevron: true },
   ]
+  if (pdfActions) {
+    if (!pdfActions.text) pair.length = 0
+    else if (!pdfActions.talk) pair.pop()
+    if (!pdfActions.catchup) actions.length = 0
+    if (pdfActions.text) actions.unshift({ id: 'summarize', menu: 'summarize', label: 'Summarize', icon: ICONS.ast, chevron: false, ai: true })
+    if (pdfActions.figure) actions.push({ id: 'snip', menu: 'snip', label: 'Explain a figure', icon: ICONS.ast, chevron: false, ai: true })
+    if (!pdfActions.audio) settings.splice(settings.findIndex(item => item.menu === 'audio'), 1)
+  }
   const account: Row[] = [
     ...(phone ? [{ id: 'library', menu: 'library' as const, label: libraryLabel ?? t('menu.library'), icon: ICONS.library, chevron: false }] : []),
     { id: 'profile', menu: 'account', label: t('menu.profile'), icon: ICONS.profile, chevron: true },
@@ -120,7 +129,7 @@ export function NrTMenu({ phone, privateBook, ownPdf, libraryLabel, followReques
   return <NrPanelFrame panel="t" place={place} scrim="menu" from="icons" label={t('nr.menuName')} onClose={onClose}>
     <nav className={`nr-tm${phone ? ' is-phone' : ''}`} aria-label={t('nr.menuName')}>
       <div className="nr-tm-group">
-        <div className="nr-tm-split" role="group" aria-label={t('menu.chatOrTalk')}>{pair.map(row)}</div>
+        {pair.length === 2 ? <div className="nr-tm-split" role="group" aria-label={t('menu.chatOrTalk')}>{pair.map(row)}</div> : pair.map(row)}
         {actions.map(row)}
       </div>
       <div className="nr-tm-group">{settings.map(row)}</div>
