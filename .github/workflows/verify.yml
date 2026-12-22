@@ -504,7 +504,9 @@ jobs:
   phone-webkit:
     needs: changes
     if: ${{ needs.changes.outputs.newreader == 'true' }}
-    runs-on: macos-15
+    # Keep Apple's WebKit on macOS 15. The ARM pool repeatedly cancelled
+    # this job without assigning a runner during the December capacity shortage.
+    runs-on: macos-15-intel
     timeout-minutes: 20
     defaults:
       run:

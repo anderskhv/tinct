@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { render } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { NewReaderSeamContext } from '../../newReaderSeam'
 import { NrChapterHead } from './NrChapterHead'
 import type { NrSeam } from './seam'
@@ -30,4 +30,40 @@ it.each([false, true])('reserves the phone hint while account data loads (measur
   rerender(head(false, false))
   expect(hint()).toBeNull()
   unmount()
+})
+
+it('ignores a yielded hyphenation trial when measuring the initial below a letter’s address', async () => {
+  const title = 'Letter 1'
+  const value = {
+    layout: 'phone', liveChapter: 1, chapters: [{ number: 1, title }],
+    bookId: 'frankenstein', firstParagraph: () => 'You will rejoice', addressLines: () => 2,
+  } as unknown as NrSeam
+  const line = (height: number, trial = false) => {
+    const p = document.createElement('p')
+    p.className = trial ? 'lab-hearing-line has-hyphen-plan is-hyphen-planning' : 'lab-hearing-line'
+    Object.defineProperty(p, 'offsetHeight', { value: height })
+    return p
+  }
+  // Exercise the real child-list observer between the planner's yield and the next page trial.
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+  const { container, unmount } = render(<NewReaderSeamContext.Provider value={value}>
+    <article aria-hidden="true"><NrChapterHead title={title} measuring /><div className="lab-hearing-stage" /></article>
+  </NewReaderSeamContext.Provider>)
+  try {
+    const stage = container.querySelector('.lab-hearing-stage')!
+    const head = container.querySelector<HTMLElement>('.nr-chapter-head')!
+    const room = () => head.style.getPropertyValue('--nr-address-room')
+    stage.replaceChildren(line(342, true))
+    await Promise.resolve()
+    expect(room()).toBe('')
+    stage.replaceChildren(line(28), line(29), line(342))
+    await Promise.resolve()
+    expect(room()).toBe('57px')
+    stage.replaceChildren(line(684, true))
+    await Promise.resolve()
+    expect(room()).toBe('')
+  } finally {
+    unmount()
+    vi.unstubAllGlobals()
+  }
 })
