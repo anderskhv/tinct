@@ -60,6 +60,10 @@
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) { background: var(--nr-room-spread); }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) { background: var(--nr-room-margin); }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] { background: var(--nr-paper); }
+/* Match the phone grain's average white before its tile arrives. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"]:is([data-theme="light"], [data-theme="white"]):not([data-eink="true"]) {
+  --nr-paper: #f8f8f8;
+}
 [data-new-reader="1"] .nr-room {
   position: fixed;
   inset: 0;
