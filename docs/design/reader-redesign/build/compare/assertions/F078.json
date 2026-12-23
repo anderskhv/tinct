@@ -278,8 +278,8 @@
    }
   },
   {
-   "name": "note card [book margins, 10 Dec 2026] [Anders 22 Dec 2026: bookplate D]",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"]",
+   "name": "note card [book margins, 10 Dec 2026] [Anders 22 Dec 2026: bookplate D] [23 Dec 2026: pinned to selected text]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"]:has(> [data-testid=\"nr-note-pointer\"])",
    "attrs": {
     "data-compare": "anchored",
     "data-anchor-line": "last"
@@ -288,7 +288,7 @@
     "dy": 40
    },
    "box": {
-    "x": 910,
+    "x": 872.5,
     "y": 410.75,
     "width": 400,
     "height": 157.2

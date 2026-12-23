@@ -275,17 +275,17 @@
    }
   },
   {
-   "name": "note card [Anders 22 Dec 2026: bookplate D]",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"]",
+   "name": "note card [Anders 22 Dec 2026: bookplate D] [23 Dec 2026: pinned to handwritten mark]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"]:has(> [data-testid=\"nr-note-pointer\"])",
    "attrs": {
     "data-compare": "anchored",
     "data-anchor-line": "last"
    },
    "anchored": {
-    "dy": 38
+    "dy": 27.8
    },
    "box": {
-    "x": 278,
+    "x": 72,
     "y": 615.5,
     "width": 400,
     "height": 175.1
