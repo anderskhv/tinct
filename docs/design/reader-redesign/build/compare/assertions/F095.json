@@ -267,9 +267,17 @@
    "name": "the card's paper [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA] [Anders 22 Dec 2026: bookplate D]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"]",
    "style": {
-    "background-color": "rgb(245, 240, 227)",
+    "background-color": "rgba(0, 0, 0, 0)",
     "border-top-left-radius": "1px",
     "box-shadow": "none"
+   }
+  },
+  {
+   "name": "the card and its point are one sheet of the card's paper [Anders 23 Dec 2026: the arrow is part of the box]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"] > .nr-card-arrow",
+   "style": {
+    "background-color": "rgb(245, 240, 227)",
+    "clip-path~": "polygon"
    }
   },
   {

@@ -40,6 +40,8 @@
   var steps = Array.isArray(state.steps) ? state.steps : []
   if (steps.some(function (step) { return step && step.do === 'key' && /^([a-z]|\?)$/.test(String(step.key)) })) {
     try { window.localStorage.setItem('tinct:desktop-commands:v1', 'on') } catch (e) { /* no storage */ }
+    // Full screen is put away for readers (Anders, 23 Dec 2026); its frame keeps the hidden code checked.
+    if (steps.some(function (step) { return step && step.do === 'key' && step.key === 'f' })) { try { window.localStorage.setItem('tinct:nr-fullscreen', '1') } catch (e) { /* no storage */ } }
   }
   // A route that names one chapter file (QUESTIONS.md Q-005). The build serves chapter-sharded editions in packs, so
   // the reader never asks for `chNNNN.json` and the route would match nothing. The edition's manifest is answered with

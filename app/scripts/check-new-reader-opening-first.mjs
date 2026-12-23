@@ -220,7 +220,15 @@ if (ONLY.includes('book')) {
     const seen = window.__board = []
     const tick = () => {
       const board = document.querySelector('.flybook'), print = board?.querySelector('[data-nr-flight-print]')
-      if (print) { const b = board.getBoundingClientRect(), p = print.getBoundingClientRect(); seen.push([(p.left - b.left) / b.width, (p.right - b.right) / b.width]) }
+      const measure = () => { const b = board.getBoundingClientRect(), p = print.getBoundingClientRect(); seen.push([(p.left - b.left) / b.width, (p.right - b.right) / b.width]) }
+      const flights = print ? [board, print].flatMap(el => el.getAnimations()) : []
+      if (flights.length && !window.__stepped) {
+        // The whole flight in 25 steps, read in one frame: a slow machine draws only a few of its own.
+        window.__stepped = flights.length
+        const at = flights.map(a => a.currentTime), end = Math.max(...flights.map(a => a.effect.getComputedTiming().endTime))
+        for (let i = 0; i <= 24; i++) { flights.forEach(a => { a.currentTime = end * Math.min(i / 24, .999) }); measure() }
+        flights.forEach((a, i) => { a.currentTime = at[i] })
+      } else if (print) measure()
       requestAnimationFrame(tick)
     }
     requestAnimationFrame(tick)
@@ -236,10 +244,10 @@ if (ONLY.includes('book')) {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.waitForTimeout(300)
   await page.mouse.down(); await page.mouse.up()
   await page.waitForURL(/\/reader/, { waitUntil: 'commit' }); await page.waitForTimeout(4500)
-  const seen = await page.evaluate(() => window.__board)
+  const { seen, stepped } = await page.evaluate(() => ({ seen: window.__board, stepped: window.__stepped }))
   // How far the painting's middle strays from the board's, as a share of the board's width.
   const worst = Math.max(0, ...seen.map(([l, r]) => Math.abs(l + r) / 2))
-  check('WebKit, Book mode: the painting stays on its board through the whole flight', seen.length > 10 && worst < .05, JSON.stringify({ frames: seen.length, worst, first: seen[0], last: seen.at(-1) }))
+  check('WebKit, Book mode: the painting stays on its board through the whole flight', stepped >= 1 && seen.length >= 25 && worst < .05, JSON.stringify({ stepped, frames: seen.length, worst, first: seen[0], last: seen.at(-1) }))
   await browser.close()
 }
 

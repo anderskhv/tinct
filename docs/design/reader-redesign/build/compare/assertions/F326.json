@@ -243,31 +243,14 @@
    "count": 0
   },
   {
-   "name": "Full screen lives inside Aa, never beside it (23 Dec)",
+   "name": "Full screen stands nowhere beside Aa (23 Dec)",
    "selector": "[data-testid=\"nr-header-fullscreen\"]",
    "count": 0
   },
   {
-   "name": "Full screen follows Layout and precedes Theme in the spread (23 Dec 2026)",
-   "selector": "[role=\"radiogroup\"] + button[data-testid=\"nr-aa-fullscreen\"]:has(+ [data-label=\"theme\"])",
-   "attrs": {
-    "aria-keyshortcuts": "f"
-   },
-   "box": {
-    "x": 1135,
-    "width": 291,
-    "height": 44
-   }
-  },
-  {
-   "name": "Full screen label",
-   "selector": "[data-testid=\"nr-aa-fullscreen\"] > span",
-   "text": "Full screen"
-  },
-  {
-   "name": "Full screen shortcut",
-   "selector": "[data-testid=\"nr-aa-fullscreen\"] > kbd",
-   "text": "F"
+   "name": "Full screen is put away: no row in Aa (Anders, 23 Dec 2026, evening)",
+   "selector": "[data-testid=\"nr-aa-fullscreen\"]",
+   "count": 0
   },
   {
    "name": "section Theme [owner round 1, 9 Dec 2026]",
@@ -375,7 +358,7 @@
     "x": 1120,
     "y": 56,
     "width": 320,
-    "height": 464.8
+    "height": 420.8
    },
    "style": {
     "background-color": "rgb(233, 227, 213)"

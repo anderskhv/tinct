@@ -178,11 +178,16 @@ try {
       const dialog = page.locator('dialog.nr-finished[open]')
       await end.waitFor()
       await page.mouse.move(710, 405)
-      await page.mouse.wheel(0, -1620)
-      await page.waitForFunction(() => {
-        const node = document.querySelector('.continuous-reader')
-        return node && node.scrollHeight - node.clientHeight - node.scrollTop > 1450
-      })
+      // Setup only: a busy machine's WebKit can drop a wheel event sent before its scrolling layer is up.
+      const away = () => host.evaluate(node => node.scrollHeight - node.clientHeight - node.scrollTop)
+      for (let i = 0; i < 6 && await away() <= 1450; i++) {
+        await page.mouse.wheel(0, i ? -540 : -1620)
+        await page.waitForFunction(() => {
+          const node = document.querySelector('.continuous-reader')
+          return node.scrollHeight - node.clientHeight - node.scrollTop > 1450
+        }, null, { timeout: 3000 }).catch(() => {})
+      }
+      assert(await away() > 1450, 'the wheel scrolls up from the end')
       for (let i = 0; i < 6; i++) {
         await page.mouse.wheel(0, 420)
         await page.waitForTimeout(300)

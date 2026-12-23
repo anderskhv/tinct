@@ -29,6 +29,12 @@ const ok = (label, pass, detail) => { if (!pass) failed++; console.log(`${pass ?
 const shot = (page, name) => OUT ? page.screenshot({ path: path.join(OUT, `${name}${safari ? '-webkit' : ''}.png`) }) : null
 const sse = text => `data: ${JSON.stringify({ type: 'content_block_delta', delta: { type: 'text_delta', text } })}\n\ndata: {"type":"message_stop"}\n\n`
 
+// The note and card tools arrive after the page; on a busy machine that takes longer than the pause.
+const settled = async page => {
+  await readerReady(page)
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-nr-marking') !== 'loading', null, { timeout: 60000 })
+  await page.waitForTimeout(1500)
+}
 async function open({ handoff, view = 'two-page', local = {} }) {
   const context = await readerContext(browser, origin, { viewport: { width: 1470, height: 816 }, init: { handoff, local: { 'tinct:new-reader': '1', ...local } } })
   await context.route(/\/api\/(?:lab-chat|chat)(?:\?|$)/, route => route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: sse('The sea is an enemy with intent.\n\nNot by chance.') }))
@@ -37,8 +43,7 @@ async function open({ handoff, view = 'two-page', local = {} }) {
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto(`${origin}/reader?layout=desktop&view=${view}&sharedReader=1&newReader=1`)
-  await readerReady(page)
-  await page.waitForTimeout(1500)
+  await settled(page)
   return { context, page, errors }
 }
 const section = async (name, run) => { try { await run() } catch (error) { ok(name, false, String(error).slice(0, 400)) } }
@@ -99,7 +104,7 @@ await Promise.all([
     ok('N: no page error', !errors.length, errors)
     // A note stored on the fold before today's rule.
     const stored = await page.evaluate(() => { const all = JSON.parse(localStorage.getItem('tinct-lab-highlights') || '[]'); for (const m of all) if (m.spreadPoint) m.spreadPoint.x = m.spreadPoint.side === 'left' || m.note === 'At the fold.' ? 1 : 0; localStorage.setItem('tinct-lab-highlights', JSON.stringify(all)); return all.map(m => m.spreadPoint) })
-    await page.reload(); await readerReady(page); await page.waitForTimeout(1500)
+    await page.reload(); await settled(page)
     const old = await marks(page)
     ok('N2: older notes stored on the fold are drawn beside it', stored.some(Boolean) && old.length === 2 && old.every(m => m.r < at.left.r - 5 || m.l > at.right.l + 5), { stored, old, at })
     await context.close()
