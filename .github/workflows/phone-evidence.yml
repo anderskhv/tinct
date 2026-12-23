@@ -29,7 +29,7 @@ jobs:
             await page.waitForTimeout(t)
             console.log('snapshot',phone,errors,await page.evaluate(()=>[sessionStorage.getItem('tinct-layout-trace')?.slice(-2500),window.times,location.pathname,document.body.innerText.slice(-150),document.querySelector('[data-testid=lab-root]')?.outerHTML.slice(0,800),document.fonts.status,performance.getEntriesByType('resource').slice(-6).map(r=>[r.name.split('?')[0],r.duration])]))
             await page.screenshot({path:'artifacts/proof/'+phone+t+'.png'})
-          } await new Promise(()=>{})})()])""",1).replace("page.on('pageerror', err => errors.push(err.message))","await page.addInitScript(()=>{window.times={};new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(e.name.includes('paginator'))window.times[e.name]=(window.times[e.name]||0)+1})).observe({entryTypes:['measure']})});page.on('pageerror', err => errors.push(err.message));page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,220))})",1)
+          } await new Promise(()=>{})})()])""",1).replace("page.on('pageerror', err => errors.push(err.message))","await page.addInitScript(()=>{window.times={events:[]};document.fonts.addEventListener('loadingdone',ev=>{window.times.events.push([Math.round(performance.now()),ev.fontfaces.map(f=>[f.family,f.status,f.weight,f.style].join(' ')).join(',')].join(':'))});new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(e.name.includes('paginator'))window.times[e.name]=(window.times[e.name]||0)+1})).observe({entryTypes:['measure']})});page.on('pageerror', err => errors.push(err.message));page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,220))})",1)
           p.write_text(s)
           PY2
           node scripts/check-new-reader-finish.mjs --webkit
