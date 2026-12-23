@@ -698,6 +698,9 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
   }
   let shelf: HTMLImageElement | null = null
   let card: HTMLImageElement | null = null
+  // The card at rest, under the lifted one, which covers it. The card's lift gives it a layer of its own, and a slow
+  // WebKit shows the shelf without the card until that layer is drawn (0.4-1.5 s in CI, 23 Dec 2026).
+  let resting: HTMLImageElement | null = null
   try {
     if ((flight || scrollFly) && kept && typeof kept.picture === 'string' && typeof kept.card === 'string') {
       shelf = doc.createElement('img'); shelf.alt = ''; shelf.src = kept.picture
@@ -709,6 +712,11 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       card.setAttribute('data-nr-opening-card', '')
       const r = record.rect
       card.style.cssText = `position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;pointer-events:none;`
+      if (flight) {
+        resting = card.cloneNode() as HTMLImageElement
+        resting.removeAttribute('data-nr-opening-card')
+        roomLayer.append(resting)
+      }
       roomLayer.append(card)
       if (flight) {
         // The shelf was photographed at tap time. Keep that one picture covering
@@ -716,21 +724,23 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
         shelf.style.width = '100vw'
         shelf.style.height = '100dvh'
         shelf.style.objectFit = 'cover'
-        const face = card
+        const faces = [card, resting]
         const fitCard = () => {
-          if (face.parentElement !== roomLayer) return
           // Match the centred object-fit: cover transform of the cutout.
           const k = Math.max(window.innerWidth / W, window.innerHeight / H)
-          face.style.left = `${window.innerWidth / 2 + (r.x - W / 2) * k}px`
-          face.style.top = `${window.innerHeight / 2 + (r.y - H / 2) * k}px`
-          face.style.width = `${r.w * k}px`
-          face.style.height = `${r.h * k}px`
+          for (const face of faces) {
+            if (face?.parentElement !== roomLayer) continue
+            face.style.left = `${window.innerWidth / 2 + (r.x - W / 2) * k}px`
+            face.style.top = `${window.innerHeight / 2 + (r.y - H / 2) * k}px`
+            face.style.width = `${r.w * k}px`
+            face.style.height = `${r.h * k}px`
+          }
         }
         window.addEventListener('resize', fitCard)
         listeners.push(() => window.removeEventListener('resize', fitCard))
       }
     }
-  } catch { shelf = null; card = null }
+  } catch { shelf = null; card = null; resting = null }
   // The hero's full-bleed artwork and the leather board differ. Carry the actual card on the book
   // as it lifts, dissolving both it and the original library into the moving scene instead of cutting.
   const carryCard = (bk: HTMLElement, dark: HTMLElement, B: OpeningRect, inset: CoverInset | null, delay = 0) => {
@@ -976,7 +986,8 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       let last = 0, elapsed = 0
       const advance = (now: number) => {
         if (done) return
-        if (last) elapsed += Math.min(flatPickup ? 24 : 42, now - last)
+        // The board has been painted once where the card stood: nothing needs to stand under it now.
+        if (last) { resting?.remove(); elapsed += Math.min(flatPickup ? 24 : 42, now - last) }
         last = now
         if (flown[0].playState === 'running') {
           for (const track of pickup) track.currentTime = elapsed
@@ -1197,14 +1208,15 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       if (!valid || !shelf?.naturalWidth || !card?.naturalWidth) {
         shelf?.remove()
         card?.remove()
-        shelf = card = null
+        resting?.remove()
+        shelf = card = resting = null
         scrolling = false
         html.removeAttribute('data-nr-scroll-flight')
       }
       decoded = true
       begin()
     }
-    void Promise.all([shelf.decode(), card.decode()]).then(() => ready(true), () => ready(false))
+    void Promise.all([shelf.decode(), card.decode(), resting?.decode()]).then(() => ready(true), () => ready(false))
   }
   else if (!decoded) {
     ;(phone ? phone.prepared : cover.decode()).then(() => { decoded = true; begin() }, () => { mode = 'settle'; trace.settled = 'the cover could not be drawn'; decoded = true; begin() })
