@@ -678,6 +678,26 @@ for (const book of ['bible', BOOK]) {
     }
     await close()
   }
+  // A machine that draws two frames a second, with a reader that is late too: the give-up comes while the book is in the
+  // air. It must land before the overlay goes (Linux WebKit in CI, 23 Dec 2026: cut in mid-flight to a white page).
+  {
+    const { page, desk, close } = await openTwo({}, { slow: 9000 })
+    try {
+      await page.context().addInitScript(() => {
+        if (location.pathname !== '/reader') return
+        const frame = window.requestAnimationFrame.bind(window)
+        window.requestAnimationFrame = done => document.querySelector('#nr-opening .flybook') ? window.setTimeout(() => done(performance.now()), 500) : frame(done)
+      })
+      await tapHero(page, desk)
+      await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 40000 })
+      const t = await traceOf(page)
+      check('opening 2, two frames a second: the book lands before the give-up ends the opening', t.landed != null && t.landed - t.t0 > 6000 && t.end >= t.landed && t.end - t.t0 < 19000,
+        JSON.stringify({ landed: t.landed == null ? null : Math.round(t.landed - t.t0), end: Math.round(t.end - t.t0) }))
+    } catch (error) {
+      check('opening 2, two frames a second: ran', false, String(error).slice(0, 300))
+    }
+    await close()
+  }
   // A late reader: the book keeps moving on the table, then opens. Too late: the overlay goes and the reader is shown.
   for (const [name, slow] of [['late', 'after-landing'], ['too late', 9000]]) {
     const { page, desk, close } = await openTwo({}, { slow })
