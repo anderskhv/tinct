@@ -878,6 +878,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
       if (firstFrame) cancelAnimationFrame(firstFrame)
       if (secondFrame) cancelAnimationFrame(secondFrame)
       observer?.disconnect()
+      stageMeasuring(false)
       document.fonts?.removeEventListener?.('loadingdone', onFonts)
     }
   }, [chapterTitle, paragraphs, layoutKey, fillPages, chapterActions, hasNextChapter, onPages, hyphenLang, hyphensReady, keepPages, keepShellHeight, progressRef])
