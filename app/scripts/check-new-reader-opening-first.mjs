@@ -94,6 +94,14 @@ function readerProbe() {
     const board = frames(print.parentElement), ink = frames(print)
     if (!ink || !board) return
     observer.disconnect()
+    // A busy compositor can present the underlying canvas before taking over
+    // its track. Both the board and its print must already be in frame zero.
+    const delta = (node, track) => {
+      const initial = new DOMMatrix(node.style.transform || 'none').toFloat64Array()
+      const first = new DOMMatrix(track[0].transform).toFloat64Array()
+      return Math.max(...first.map((v, i) => Math.abs(v - initial[i])))
+    }
+    window.__unanimated = [delta(print.parentElement, board), delta(print, ink)]
     // Check intrinsic proportions before the intentional perspective of the turn.
     window.__printErrors = board.map((f, i) => {
       const b = new DOMMatrix(f.transform.replace(/perspective\([^)]+\)|rotateY\([^)]+\)/g, ''))
@@ -158,6 +166,9 @@ for (const item of CASES) {
       }))
       if (item.name === 'book') {
         const errors = await page.evaluate(() => window.__printErrors || [])
+        const pose = await page.evaluate(() => window.__unanimated || [])
+        check(`${tag}: before the compositor starts, the board and print match frame zero`,
+          pose.length === 2 && Math.max(...pose) < .001, JSON.stringify(pose))
         check(`${tag}: print keeps its proportions from lift to landing`, errors.length >= 35 && Math.max(...errors) < .001, JSON.stringify(errors))
       }
       const { trace } = seen
@@ -180,6 +191,7 @@ for (const item of CASES) {
     const [first, later] = runs
     if (first && later) check(`${item.label}: the first opening's work under the motion is the later one's (none)`, first.network.length === later.network.length && first.long.length === later.long.length && first.network.length === 0 && first.long.length === 0,
       JSON.stringify({ first: { network: first.network.length, long: first.long.length }, later: { network: later.network.length, long: later.long.length } }))
+    if (item.name === 'book') await withoutPhoto(browser)
     check(`${item.label}: no page error`, errors.length === 0, JSON.stringify(errors).slice(0, 600))
   } catch (error) {
     check(`${item.label}: both openings ran`, false, String(error).slice(0, 400))
@@ -191,3 +203,37 @@ server.close()
 const failed = results.filter(ok => !ok).length
 console.log(`\n${results.length - failed}/${results.length} passed`)
 process.exit(failed || !results.length ? 1 : 0)
+
+// A missing desk photograph must not leave the old document on top of
+// the moving board until the handover. Quota errors are one real path.
+async function withoutPhoto(browser) {
+  const view = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' })
+  try {
+    await view.addInitScript(() => {
+      if (location.pathname !== '/library') return
+      const put = Storage.prototype.setItem
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'tinct:desk-shelf' && value !== '{}') {
+          put.call(this, 'qa-denied-desk', '1')
+          throw new DOMException('No space for the picture', 'QuotaExceededError')
+        }
+        return put.call(this, key, value)
+      }
+    })
+    const page = await view.newPage()
+    await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2&book=frankenstein')
+    await page.waitForSelector('#hero-book canvas[data-painted]')
+    await page.evaluate(() => localStorage.setItem('tinct:reader-desktop-layout', '{"frankenstein":"two-page"}'))
+    await page.locator('#hero-book canvas').first().click()
+    await page.waitForURL(/\/reader/, { waitUntil: 'commit' })
+    const state = await page.waitForFunction(() => {
+      const track = document.querySelector('.flybook')?.getAnimations()[0]
+      if (!track || track.currentTime < 360) return false
+      return { t: track.currentTime, blocked: !!document.activeViewTransition, transition: window.__tinctOpeningLast?.viewTransition,
+        denied: sessionStorage.getItem('qa-denied-desk') === '1', picture: !!document.querySelector('[data-nr-opening-shelf]') }
+    }).then(h => h.jsonValue())
+    check('Desktop without a shelf picture: the flight is in front before landing',
+      state.denied && !state.picture && state.transition && !state.blocked && state.t < 900, JSON.stringify(state))
+    await page.screenshot({path: path.join(OUT, 'flight-without-photo.png')})
+  } finally { await view.close() }
+}
