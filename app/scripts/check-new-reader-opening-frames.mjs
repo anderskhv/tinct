@@ -48,10 +48,20 @@ async function measure(file) {
 }
 const distance = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); return d / a.length }
 
-async function run(engineName, view, theme, slowPicture = false) {
+// The moving jacket reaches the centre while uncovering the shelf. Reject
+// a duplicated jacket, a second oversized board, a room replacing the book,
+// and a cut between a few widely separated poses. The fixture is 25 fps.
+function continuousFlight(path, transit) {
+  return path.every(p => p.outside < 20) && transit.length >= 5 &&
+    new Set(transit.map(p => p.centre)).size >= 4 &&
+    transit.every((p, i) => p.shelf < (p.centre >= 23 ? 12 : 22) &&
+      Math.abs(p.centre - (i ? transit[i - 1].centre : 0)) <= 20)
+}
+
+async function run(engineName, view, theme, slowPicture = false, stalled = false) {
   const desk = view === 'desk' || view === 'flight'
-  const name = `${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}`
-  const slug = `${engineName}-${view}-${theme}${slowPicture ? '-slow-picture' : ''}`
+  const name = `${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}${stalled ? ' stalled launch' : ''}`
+  const slug = `${engineName}-${view}-${theme}${slowPicture ? '-slow-picture' : ''}${stalled ? '-stalled-launch' : ''}`
   const dir = path.join(OUT, slug)
   fs.rmSync(dir, { recursive: true, force: true })
   fs.mkdirSync(dir, { recursive: true })
@@ -94,6 +104,22 @@ async function run(engineName, view, theme, slowPicture = false) {
       const images = [...root.querySelectorAll(':scope > [aria-hidden=true] > img')].map(img => img.src)
       window.__handoff = { tone, complete: images.includes(picture) && images.includes(card), root: getComputedStyle(root).backgroundColor, body: document.body && getComputedStyle(document.body).backgroundColor }
     }, { once: true })
+  })
+  // Stall the first visible frame, after texture upload becomes possible.
+  // An invisible, paused board mounted earlier is not the launch.
+  if (stalled) await context.addInitScript(() => {
+    if (location.pathname !== '/reader') return
+    const watch = new MutationObserver(() => {
+      const book = document.querySelector('.flybook')
+      if (!book || getComputedStyle(book).visibility !== 'visible') return
+      watch.disconnect()
+      requestAnimationFrame(() => {
+        const start = performance.now()
+        while (performance.now() - start < 1200) { /* deliberately block one render */ }
+        window.__flightStall = performance.now() - start
+      })
+    })
+    watch.observe(document, { childList: true, subtree: true, attributes: true })
   })
   const page = await context.newPage()
   await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, route => route.abort())
@@ -148,6 +174,7 @@ async function run(engineName, view, theme, slowPicture = false) {
       !!handoff?.tone && handoff.complete && [handoff.root, handoff.body || handoff.root].every(colour => colour?.replaceAll(' ', '') === handoff.tone), JSON.stringify(handoff))
   }
   if (cdp) await cdp.send('Page.stopScreencast').catch(() => {})
+  if (stalled) check(`${name} F5: the first visible frame was held`, await page.evaluate(() => window.__flightStall >= 1200))
   const video = engineName === 'webkit' ? page.video() : null
   await context.close()
   await browser.close()
@@ -180,7 +207,12 @@ async function run(engineName, view, theme, slowPicture = false) {
         if (x < 20) centre++
         if (x >= 24 && x < 27) shelf++
       }
-      return { jacket, centre, shelf }
+      // Outside the trajectory, the library in this fixture is dark.
+      let outside = 0
+      for (let y = 2; y < 19; y++) for (let x = 0; x < 32; x++) {
+        if ((x < 8 || x >= 28) && thumb[32 * y + x] > 120) outside++
+      }
+      return { jacket, centre, shelf, outside }
     })
     const rest = deskInk.findIndex((_, i) => i + 6 <= deskInk.length &&
       deskInk.slice(i, i + 6).every(p => p.jacket >= 30 && p.centre < 8))
@@ -199,6 +231,16 @@ async function run(engineName, view, theme, slowPicture = false) {
     check(`${name} F5: the jacket travels into the centre and leaves the shelf`,
       lift > rest && arrival > lift && crossing && transit.every(p => p.jacket >= 25) && deskInk[arrival].shelf < 10,
       `moving ${lift}, arrival ${arrival}, centre/shelf ${transit.map(p => p.centre + '/' + p.shelf).join(' ')}`)
+    const pathFrames = deskInk.slice(rest, arrival + 1)
+    const continuous = continuousFlight(pathFrames, transit)
+    check(`${name} F5: one jacket crosses the desk in continuous steps`, continuous,
+      `outside ${Math.max(...pathFrames.map(p => p.outside))}, ${transit.length} transit frames`)
+    // A contact sheet samples only 48 poses. Keep the actual evidence for
+    // short gaps, which can disappear completely between those samples.
+    if (video && (missing >= 0 || !continuous || !crossing || rest < 0 || lift <= rest || deskInk[arrival]?.shelf >= 10)) {
+      fs.copyFileSync(await video.path(), path.join(OUT, `${slug}.webm`))
+      fs.writeFileSync(path.join(OUT, `${slug}.json`), JSON.stringify(deskInk))
+    }
   }
   // Drop the library's frames before the tap. Chromium's screencast starts on the library at rest: everything until the
   // first frame that differs from the first one. WebKit's video starts with the page, while the library is still being
@@ -246,7 +288,7 @@ async function run(engineName, view, theme, slowPicture = false) {
   const back = landed.slice(firstLanded).indexOf(false)
   check(`${name} F2: the reader shows once, at the end, never before the opening`, firstLanded >= 0 && back < 0, back < 0 ? `landed from frame ${firstLanded}` : `the landed page at frame ${firstLanded}, then the opening again at ${firstLanded + back}`, gated)
   const smooth = raf.frames > 10 && raf.worst <= 50
-  if (process.env.OPENING_FRAMES_STRICT) check(`${name} F3: no animation frame waits more than 50 ms until it has landed`, smooth, JSON.stringify(raf))
+  if (process.env.OPENING_FRAMES_STRICT && !stalled) check(`${name} F3: no animation frame waits more than 50 ms until it has landed`, smooth, JSON.stringify(raf))
   else console.log(`${smooth ? '·' : '!'} ${name} F3 (reported): longest wait between animation frames ${raf.worst} ms at ${raf.when} ms (${raf.frames} frames)`)
   // A contact sheet: up to 48 frames evenly through the run.
   const pick = Array.from({ length: Math.min(48, seqFiles.length) }, (_, i) => seqFiles[Math.round((i * (seqFiles.length - 1)) / Math.max(1, Math.min(48, seqFiles.length) - 1))])
@@ -261,15 +303,14 @@ async function run(engineName, view, theme, slowPicture = false) {
 
 const runs = []
 for (const engineName of ENGINES) for (const view of ['desk', 'phone']) for (const theme of ['light', 'dark']) runs.push([engineName, view, theme, false])
-if (ENGINES.includes('webkit')) runs.push(['webkit', 'phone', 'light', true], ['webkit', 'flight', 'light', false])
-for (const [engineName, view, theme, slowPicture] of runs) {
-  if (process.env.OPENING_FRAMES_ONLY && process.env.OPENING_FRAMES_ONLY !== `${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}`) continue
+if (ENGINES.includes('webkit')) runs.push(['webkit', 'phone', 'light', true], ['webkit', 'flight', 'light', false], ['webkit', 'flight', 'light', false, true])
+for (const [engineName, view, theme, slowPicture, stalled] of runs) {
   // A run the browser itself broke off (WebKit's "internal error" on a loaded machine) or an opening that gave its motion up, is taken again, twice at most; a finding is not.
   for (let attempt = 1; ; attempt++) {
-    try { await run(engineName, view, theme, slowPicture); break } catch (error) {
+    try { await run(engineName, view, theme, slowPicture, stalled); break } catch (error) {
       const message = error.message.split('\n')[0]
-      if (attempt < 3) { console.log(`(${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''} did not run: ${message}; again)`); continue }
-      check(`${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}: ran`, false, message); break
+      if (attempt < 3) { console.log(`(${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}${stalled ? ' stalled launch' : ''} did not run: ${message}; again)`); continue }
+      check(`${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}${stalled ? ' stalled launch' : ''}: ran`, false, message); break
     }
   }
 }

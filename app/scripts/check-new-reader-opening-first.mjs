@@ -194,8 +194,10 @@ for (const item of CASES) {
     if (item.name === 'book') {
       await resizeFlight(browser)
       await withoutPhoto(browser)
+      await withoutPhoto(browser, true)
       await photoDecode(browser, 'slow')
       await photoDecode(browser, 'broken')
+      await photoDecode(browser, 'stale')
       await cancelledFlight(browser)
     }
     check(`${item.label}: no page error`, errors.length === 0, JSON.stringify(errors).slice(0, 600))
@@ -265,14 +267,17 @@ async function resizeFlight(browser) {
 
 // A missing desk photograph must not leave the old document on top of
 // the moving board until the handover. Quota errors are one real path.
-async function withoutPhoto(browser) {
+async function withoutPhoto(browser, noTransition = false) {
   const view = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' })
   try {
+    if (noTransition) await view.addInitScript(() => {
+      Object.defineProperty(window, 'PageSwapEvent', { value: undefined, configurable: true })
+    })
     await view.addInitScript(() => {
       if (location.pathname !== '/library') return
       const put = Storage.prototype.setItem
       Storage.prototype.setItem = function (key, value) {
-        if (key === 'tinct:desk-shelf' && value !== '{}') {
+        if (key === 'tinct:desk-shelf' && JSON.parse(value).picture) {
           put.call(this, 'qa-denied-desk', '1')
           throw new DOMException('No space for the picture', 'QuotaExceededError')
         }
@@ -285,14 +290,27 @@ async function withoutPhoto(browser) {
     await page.evaluate(() => localStorage.setItem('tinct:reader-desktop-layout', '{"frankenstein":"two-page"}'))
     await page.locator('#hero-book canvas').first().click()
     await page.waitForURL(/\/reader/, { waitUntil: 'commit' })
+    if (noTransition) {
+      await page.waitForFunction(() => window.__tinctOpeningLast?.t0 != null)
+      const held = await page.evaluate(() => ({
+        vt: window.__tinctOpeningLast.viewTransition, moved: window.__tinctOpeningLast.moved,
+        jacket: !!document.querySelector('[data-nr-opening-card], .flybook'),
+      }))
+      check('Without photos or a view transition the wait does not show a bare room',
+        !held.vt && (held.jacket || held.moved != null), JSON.stringify(held))
+      return
+    }
     const state = await page.waitForFunction(() => {
       const track = document.querySelector('.flybook')?.getAnimations()[0]
-      if (!track || track.currentTime < 360) return false
+      if (!track || track.currentTime < 40) return false
       return { t: track.currentTime, blocked: !!document.activeViewTransition, transition: window.__tinctOpeningLast?.viewTransition,
         denied: sessionStorage.getItem('qa-denied-desk') === '1', picture: !!document.querySelector('[data-nr-opening-shelf]') }
     }).then(h => h.jsonValue())
     check('Desktop without a shelf picture: the flight is in front before landing',
       state.denied && !state.picture && state.transition && !state.blocked && state.t < 900, JSON.stringify(state))
+    await page.setViewportSize({ width: 1660, height: 980 })
+    const width = await page.locator('#nr-opening').evaluate(e => e.getBoundingClientRect().width)
+    check('Without photos the stage still fills a resized window', width === 1660, String(width))
     await page.screenshot({path: path.join(OUT, 'flight-without-photo.png')})
   } finally { await view.close() }
 }
@@ -304,6 +322,13 @@ async function photoDecode(browser, fault) {
   try {
     await view.addInitScript(fault => {
       if (location.pathname !== '/reader') return
+      if (fault === 'stale') {
+        const key = 'tinct:desk-shelf'
+        const desk = JSON.parse(sessionStorage.getItem(key) || '{}')
+        window.__hadPair = !!(desk.picture && desk.card)
+        sessionStorage.setItem(key, JSON.stringify({ ...desk, bookId: 'moby-dick' }))
+        return
+      }
       const decode = HTMLImageElement.prototype.decode
       HTMLImageElement.prototype.decode = async function () {
         if (this.hasAttribute('data-nr-opening-card')) {
@@ -324,6 +349,21 @@ async function photoDecode(browser, fault) {
     await page.evaluate(() => localStorage.setItem('tinct:reader-desktop-layout', '{"frankenstein":"two-page"}'))
     await page.locator('#hero-book canvas').first().click()
     await page.waitForURL(/\/reader/, { waitUntil: 'commit' })
+    if (fault === 'stale') {
+      await page.waitForFunction(() => window.__tinctOpeningLast?.t0 != null)
+      const ignored = await page.evaluate(() => window.__hadPair &&
+        !sessionStorage.getItem('tinct:desk-shelf') &&
+        !document.querySelector('[data-nr-opening-shelf], [data-nr-opening-card]'))
+      check('A photo pair from a different book is discarded before display', ignored)
+      return
+    }
+    if (fault === 'slow') {
+      const photo = page.locator('[data-nr-opening-card]')
+      const before = await photo.evaluate(e => e.getBoundingClientRect().width)
+      await page.setViewportSize({ width: 1440, height: 600 })
+      const after = await photo.evaluate(e => e.getBoundingClientRect().width)
+      check('The cover tracks its shelf cutout during resize', Math.abs(after - before) < 2, JSON.stringify({before, after}))
+    }
     await page.waitForFunction(() => window.__tinctOpeningLast?.moved != null)
     const state = await page.evaluate(() => ({
       bad: window.__badCard, early: window.__earlyLift,
