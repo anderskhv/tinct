@@ -226,7 +226,10 @@ async function resizeFlight(browser) {
     await page.waitForURL(/\/reader/, { waitUntil: 'commit' })
     await page.waitForFunction(() => {
       const book = document.querySelector('.flybook')
-      if (!book?.getAnimations().length) return false
+      // The board is prepared hidden and paused for a paint before takeoff.
+      // Freeze the visible flight only after its own startup has released it.
+      if (!book || getComputedStyle(book).visibility !== 'visible' ||
+          !book.getAnimations().some(a => a.playState === 'running' && a.currentTime > 0)) return false
       window.__flown = document.getElementById('nr-opening').getAnimations({ subtree: true })
       for (const a of window.__flown) { a.pause(); a.currentTime = 480 }
       return true
