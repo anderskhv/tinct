@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tinct landing, redesigned</title>
+<meta name="description" content="A redesign of tinct.app/about: the book on the table opens as you scroll, and the page is the reader.">
+<meta name="claude:search" content="A proposed landing page for the Tinct reading app. A leather-bound Meditations stands on a table in a lamplit Roman tent; scrolling lifts it, opens it, and shows explaining, arguing and modern English on its pages. Then five rooms where the first line of a classic is read aloud, a PDF being bound, the shelf, prices and questions. Dark and candlelit.">
+<meta name="theme-color" content="#0b0e0b">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/garamond.woff2" crossorigin>
+<link rel="stylesheet" href="landing.css">
+</head>
+<body>
+<header class="top" id="top">
+  <a class="logo" href="#hero" aria-label="Tinct, back to the top">tinct</a>
+  <nav aria-label="Main">
+    <a href="#shelf">Library</a><a href="#own">Your own books</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a>
+  </nav>
+  <div class="acts"><a class="signin" href="https://tinct.app/sign-in">Sign in</a><a class="btn sm" href="https://tinct.app/library">Start reading</a></div>
+</header>
+
+<main>
+<section class="stage-track" id="hero" aria-label="The reader">
+  <div class="stage">
+    <div class="scene" id="heroScene">
+      <picture><source media="(max-width:899px)" srcset="assets/rooms/scene-meditations-phone.webp"><img src="assets/rooms/scene-meditations-wide.webp" alt="A Roman campaign tent at night, a lamp burning, snow on the river outside" fetchpriority="high"></picture>
+      <video data-src="assets/rooms/scene-meditations-wide.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
+      <i class="lamp"></i><i class="shade"></i>
+    </div>
+    <div class="dim" id="dim"></div>
+
+    <div class="hero-copy" id="heroCopy">
+      <h1>No text is<br>beyond you.</h1>
+      <p>The great books, the Bible and your own PDFs, with help on every page.</p>
+      <div class="row"><a class="btn" href="https://tinct.app/library">Start reading free</a><a class="btn ghost" href="#own">Bring your own text</a></div>
+    </div>
+
+    <div class="caps">
+      <h2 data-cap="0">Stuck on a line? Ask the page.</h2>
+      <h2 data-cap="1">Think he’s wrong? Say so.</h2>
+      <h2 data-cap="2">Old phrasing? <span class="wide">Read it beside plain English.</span><span class="narrow">Turn to plain English.</span></h2>
+    </div>
+
+    <div class="cast" id="cast"></div>
+    <div class="book" id="book">
+      <div class="half right" id="right"></div>
+      <div class="flat leaf-front" id="leafFront"></div>
+      <div class="leaf" id="leaf" aria-hidden="true"></div>
+      <div class="hinge" id="hinge"><div class="face front"><canvas id="coverArt"></canvas></div><div class="face back" id="left"></div></div>
+      <div class="flat leaf-back" id="leafBack"></div>
+      <div class="fore" id="fore"></div>
+    </div>
+
+    <div class="pill" id="pill" aria-hidden="true"><b>∴</b><span>Ask</span><span class="ex">Explain</span><span>Simplify</span><em>···</em>
+      <svg viewBox="0 0 24 24"><path d="m14 4 6 6-9 9H5v-6z"/><path d="M4 22h10"/></svg><svg viewBox="0 0 24 24"><path d="m16 4 4 4L8 20H4v-4z"/></svg></div>
+
+    <aside class="dock" id="dock" aria-label="The answer beside the page">
+      <i class="grab"></i>
+      <p class="k">Explain</p>
+      <div class="talk"><p class="ans" id="a1"></p><p class="q" id="q"></p><p class="ans" id="a2"></p></div>
+      <p class="ask">Ask a follow-up<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg></p>
+    </aside>
+    <div class="blackout" id="blackout"></div>
+  </div>
+</section>
+
+<section class="rooms-track" id="rooms" aria-label="How five books begin">
+  <div class="stage" id="roomStage">
+    <h2 class="rooms-h" id="roomsH">Hear how it begins.</h2>
+  </div>
+</section>
+
+<section class="own-track" id="own">
+  <div class="stage">
+    <div class="scene still"><picture><source media="(max-width:899px)" srcset="assets/rooms/table-night-phone.webp"><img loading="lazy" src="assets/rooms/table-night-wide.webp" alt=""></picture><i class="shade"></i></div>
+    <div class="own-copy"><h2>Bring your own.</h2><p>Drop in a PDF, an EPUB or an article. It gets the same pages and the same help, and stays private to your account.</p><a class="btn" href="https://tinct.app/byob">Add a PDF</a></div>
+    <div class="bind" id="bind">
+      <div class="board" id="bindBack"></div>
+      <div class="sheet" id="sheet"><p class="mast">Mind</p><h3>Computing Machinery and Intelligence</h3><p class="by">A. M. Turing · 1950</p><h4>1. The Imitation Game</h4><p>I propose to consider the question, ‘Can machines think?’ This should begin with definitions of the meaning of the terms ‘machine’ and ‘think’.</p></div>
+      <div class="bhinge" id="bhinge"><div class="board bf"><span class="fil"></span><b>Computing Machinery and Intelligence</b><i>A. M. Turing</i></div><div class="board bb"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="shelf-sec" id="shelf">
+  <div class="shelf-head"><h2>120+ classics, free to read.</h2><a class="btn ghost" href="https://tinct.app/library">Browse the library</a></div>
+  <div class="shelf-row" data-dir="-1"></div><div class="shelf-row" data-dir="1"></div>
+</section>
+
+<section class="pricing" id="pricing">
+  <h2>Reading is free.</h2>
+  <div class="ledger" id="ledger">
+    <canvas id="ledgerPlate" aria-hidden="true"></canvas>
+    <article><h3>Free</h3><p class="price">$0 <small>forever</small></p>
+      <ul><li>Every library book, free to read</li><li>Original and modern English, one tap apart</li><li>Highlights and margin notes</li><li>Synced across desktop, phone and e-ink</li></ul>
+      <a class="btn ink ghost" href="https://tinct.app/sign-in?mode=create">Create a free account</a></article>
+    <article><h3>Premium</h3><p class="price">$5 <small>a month, or $50 a year</small></p>
+      <ul><li>Everything in Free</li><li>Explain, simplify, argue and ask</li><li>Your own EPUBs, PDFs and pasted articles</li><li>Synced audiobooks and hands-free Talk</li><li>Chapter primers and spoiler-safe recaps</li></ul>
+      <a class="btn ink" href="https://tinct.app/sign-in?mode=create">Start your free month</a><p class="fine">No credit card needed. Cancel any time.</p></article>
+  </div>
+</section>
+
+<section class="faq" id="questions">
+  <h2>Questions</h2>
+  <div>
+  <details><summary>Why not just read on Kindle and ask ChatGPT?</summary><p>Copying passages, re-explaining which chapter you’re in, dodging spoilers, and scattering notes across two apps breaks reading. Tinct keeps the text, your highlights, your margin debates, and your audio position in one place.</p></details>
+  <details><summary>Is the modern English a real translation?</summary><p>It is a reading aid, not a scholarly translation. Each modern edition is drafted with AI from the original English text, or from a named public-domain English translation, and checked by a separate AI review against it. The original is always one tap away, and switching keeps your place.</p></details>
+  <details><summary>Which AI do you use?</summary><p>The margin companion runs on Claude by Anthropic; spoken Talk and the narration voices run on xAI’s Grok. Books and PDFs you upload stay private to your account. Our <a href="https://tinct.app/privacy">privacy statement</a> explains exactly what is sent and what is kept.</p></details>
+  <details><summary>What happens to my notes and highlights if I cancel?</summary><p>Reading stays free, so your highlights, notes, and reading place stay synced to your account with or without Premium. The free month needs no credit card: if you do nothing, nothing is charged.</p></details>
+  <details><summary>Does it work offline and on e-ink?</summary><p>Yes, for reading: every book you open is saved on your device, in the browser and in the Android app, with a high-contrast e-ink mode. Margin questions, Talk, and new narration need a connection.</p></details>
+  </div>
+</section>
+
+<section class="last">
+  <div class="scene"><picture><source media="(max-width:899px)" srcset="assets/rooms/room-phone.webp"><img loading="lazy" src="assets/rooms/room-wide-v2.webp" alt="A library at night, rain on the tall window"></picture><video data-src="assets/rooms/room-wide-v2.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><i class="shade"></i></div>
+  <div class="last-copy"><h2>Which one have you been putting off?</h2>
+    <ul><li><a href="https://tinct.app/read/bible">The Bible</a></li><li><a href="https://tinct.app/read/the-republic">The Republic</a></li><li><a href="https://tinct.app/read/brothers-karamazov">The Brothers Karamazov</a></li><li><a href="https://tinct.app/read/moby-dick">Moby Dick</a></li></ul>
+    <a class="btn" href="https://tinct.app/library">Start reading free</a></div>
+</section>
+</main>
+<footer><span class="logo">tinct</span><nav aria-label="Footer"><a href="https://tinct.app/library">Library</a><a href="https://tinct.app/byob">Your own books</a><a href="https://tinct.app/about">About</a><a href="#pricing">Pricing</a><a href="https://tinct.app/credits">Credits</a><a href="https://tinct.app/privacy">Privacy</a><a href="https://tinct.app/terms">Terms</a><a href="mailto:contact@tinct.app">Contact</a><a href="https://tinct.app/copyright">Copyright</a></nav></footer>
+<script type="module" src="landing.js"></script>
+</body>
+</html>

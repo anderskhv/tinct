@@ -1,0 +1,227 @@
+// Tinct landing, 23 Dec 2026. One smoothed scroll value drives every scene; nothing plays on its own except the rooms' videos.
+// The book is the product's own: photographed plate (book-plate.js) and drawn leather covers (leather-book.js).
+import { loadPlate, drawBook } from './assets/book-plate.js'
+import { drawCover, leatherGrain, leatherOf } from './assets/leather-book.js'
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t
+const seg = (t, a, b) => clamp((t - a) / (b - a)), io = (t) => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2, out = (t) => 1 - (1 - t) ** 3, sine = (t) => .5 - Math.cos(Math.PI * t) / 2
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+const img = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src })
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e }
+const words = (t) => t.split(' ').map((w) => `<span>${w} </span>`).join('')
+const DPR = Math.min(2, devicePixelRatio || 1), PAPER = '#efeadf'
+
+/* ---------- Text: Meditations, Book 2, both editions as Tinct ships them ---------- */
+const HL = { o: 'All these things happen to them by reason of their ignorance of what is good and evil.', m: 'They are like this because they do not know what is good and what is bad.' }
+const ORIG = ['1. Begin the morning by saying to thyself, I shall meet with the busybody, the ungrateful, arrogant, deceitful, envious, unsocial. ' + HL.o + ' But I who have seen the nature of the good that it is beautiful, and of the bad that it is ugly, and the nature of him who does wrong, that it is akin to me; not [only] of the same blood or seed, but that it participates in [the same] intelligence and [the same] portion of the divinity, I can neither be injured by any of them, for no one can fix on me what is ugly, nor can I be angry with my kinsman, nor hate him. For we are made for co-operation, like feet, like hands, like eyelids, like the rows of the upper and lower teeth. To act against one another, then, is contrary to nature; and it is acting against one another to be vexed and to turn away.',
+ '2. Whatever this is that I am, it is a little flesh and breath, and the ruling part. Throw away thy books; no longer distract thyself: it is not allowed; but as if thou wast now dying, despise the flesh; it is blood and bones and network, a contexture of nerves, veins, and arteries. See the breath also, what kind of a thing it is; air, and not always the same, but every moment sent out and again sucked in.']
+const MOD = ['1. Begin each morning by telling yourself: today I shall meet people who are meddling, ungrateful, arrogant, deceitful, envious, and careless of others. ' + HL.m + ' But I have seen what the good is, and that it is noble; and what the bad is, and that it is shameful. And I have seen what the wrongdoer himself is: he is my kin—not only because we share the same blood or seed, but because we share the same intelligence and the same portion of the divine. So none of them can harm me, since none of them can drag me into anything shameful. Nor can I be angry with my kinsman or hate him. For we were made to work together, like feet, like hands, like eyelids, like the upper and lower rows of teeth. To work against one another, then, is against nature; and to resent someone and turn away from him is to work against him.',
+ '2. Whatever this is that I am, it is a little flesh, a little breath, and the ruling faculty—the reasoning mind that governs the rest of me. Throw away your books; stop letting yourself be distracted; that is no longer allowed. Instead, as though you were already dying, think nothing of the flesh: it is blood and bones and a network, a woven tangle of nerves, veins and arteries.']
+const ANS1 = 'Marcus rehearses the day before it starts. He names the people who will irritate him, then reminds himself they act out of ignorance, not malice.'
+const Q = 'Is he saying people only do bad things out of ignorance? Doesn’t that let them off the hook?'
+const ANS2 = 'It’s Socrates’ old claim, and probably the weakest link in Stoicism. Marcus doesn’t excuse the act, but he refuses to believe anyone knowingly chooses evil. Augustine and Dostoevsky later push back hard on this.'
+const mark = (t, s, on) => t.replace(s, s.split(' ').map((w) => `<span class="hl${on ? ' on' : ''}">${w} </span>`).join(''))
+const page = (cls, ps, hl, { head, ed, no, on }) => `<div class="pg ${cls}">${ed ? `<div class="ed">${ed}</div>` : ''}<div class="in">${head ? `<h3>${head}</h3>` : ''}${ps.map((p, i) => `<p>${i ? p : mark(p, hl, on)}</p>`).join('')}</div><div class="no">${no}</div></div>`
+const R1 = (on) => page('r', ORIG, HL.o, { head: 'Book 2.', no: 14, on })
+const L2 = page('l', ORIG, HL.o, { ed: 'Original', no: 14, on: true })
+const R2 = page('r', MOD, HL.m, { ed: 'Modern English · AI', no: 15, on: true })
+const L1 = `<div class="pg l"><div class="title-pg"><small>Marcus Aurelius</small><b>Meditations</b><i>translated by George Long, 1862</i></div></div>`
+
+$('#a1').innerHTML = words(ANS1); $('#q').textContent = Q; $('#a2').innerHTML = words(ANS2)
+const a1 = $$('#a1 span'), a2 = $$('#a2 span')
+
+/* ---------- The book on the stage ---------- */
+const book = $('#book'), hinge = $('#hinge'), leaf = $('#leaf'), front = $('#leafFront'), back = $('#leafBack'), fore = $('#fore'), cast = $('#cast')
+const pill = $('#pill'), dock = $('#dock'), caps = $$('[data-cap]'), root = document.documentElement
+let G = {}, plate, grain, tile, strips = [], hls = [], pillAt = { x: 0, y: 0 }, ready = false
+const art = {}
+function geometry() {
+  const st = $('.stage'), vw = st.clientWidth, vh = st.clientHeight, phone = vw < 900
+  let W, H, top, DW, DH, capY
+  if (phone) { W = 2 * (vw - 16); top = 142; H = vh - top - 26; DW = vw; DH = Math.min(330, vh * .43); capY = 72 }
+  else { DW = clamp(vw * .2, 250, 330); H = clamp(vh - 232, 380, 860); W = Math.min(H * 1.56, vw - DW - 24 - 110); H = Math.min(H, W / 1.32); DH = H; const free = vh - 72 - H; capY = 72 + free * .17; top = 72 + free * .66 }
+  const ov = { l: .0224 * H, r: .0247 * H, t: .0067 * H, b: .0135 * H }
+  const hb = phone ? vh * .35 : vh * .52, foot = phone ? vh * .93 : vh * .82
+  G = { vw, vh, phone, W, H, top, DW, DH, capY, ov, s0: hb / (H + ov.t + ov.b),
+    A: { x: phone ? vw * .5 : vw * .735, y: foot - hb / 2 }, B: { x: phone ? 8 + W / 4 : vw / 2 + W / 4, y: top + H / 2 }, shift: phone ? 0 : (DW + 24) / 2 }
+  const fs = phone ? 17.5 : clamp(W * .0162, 13, 21), pw = W / 2
+  for (const [k, v] of Object.entries({ W, H, DW, DH, capY, fs })) root.style.setProperty('--' + k, v)
+  // whole lines only: the foot margin takes up what is left of the last line
+  const pt = phone ? 40 : H * .1, foot0 = phone ? 40 : H * .095, lh = Math.round(fs * 1.5), rows = Math.floor((H - pt - foot0) / lh)
+  root.style.setProperty('--lh', lh + 'px'); root.style.setProperty('--pt', pt + 'px'); root.style.setProperty('--pb', H - pt - rows * lh - 1 + 'px')
+  root.style.setProperty('--pw', pw + 'px')
+}
+function sliceCanvas(src, x, w, h) { const c = document.createElement('canvas'); c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); c.getContext('2d').drawImage(src, -Math.round(x * DPR), 0); return c }
+function platePair(W, H, leather, progress) {
+  const PAD = 34, c = document.createElement('canvas'); Object.assign(c.style, { position: 'absolute', visibility: 'hidden', width: W + 2 * PAD + 'px', height: H + 2 * PAD + 'px' }); document.body.append(c)
+  drawBook(c, plate, { pageBox: { x: PAD, y: PAD, w: W, h: H }, paper: PAPER, coverTop: leather.top, coverBottom: leather.bottom, progress, shadow: 0, dpr: DPR })
+  const x = c.getContext('2d'), p = x.createPattern(tile, 'repeat'); p.setTransform(new DOMMatrix().scale(512 / tile.width * DPR))
+  x.globalCompositeOperation = 'source-atop'; x.save(); x.beginPath(); x.rect((PAD + 4) * DPR, (PAD + H * .012) * DPR, (W - 8) * DPR, H * .976 * DPR); x.clip(); x.globalCompositeOperation = 'multiply'; x.globalAlpha = .75; x.fillStyle = p; x.fillRect(0, 0, c.width, c.height); x.restore()
+  c.remove(); return { c, PAD }
+}
+const blobUrl = (c) => new Promise((ok) => c.toBlob((b) => ok(URL.createObjectURL(b)), 'image/webp', .92))
+let urls = []
+async function build() {
+  geometry(); const { W, H, ov, phone } = G, pw = W / 2, lea = leatherOf('meditations')
+  const { c, PAD } = platePair(W, H, lea, .12), full = W + 2 * PAD, hh = H + 2 * PAD
+  const Lc = sliceCanvas(c, 0, PAD + pw, hh), Rc = sliceCanvas(c, PAD + pw, pw + PAD, hh)
+  for (const k of [Lc, Rc]) Object.assign(k.style, { width: pw + PAD + 'px', height: hh + 'px', position: 'absolute', top: -PAD + 'px', left: 0 })
+  const padL = phone ? 20 : pw * .105, padIn = phone ? 24 : pw * .115
+  root.style.setProperty('--pl', padL + 'px'); root.style.setProperty('--pr', padIn + 'px')
+  const right = $('#right'), left = $('#left')
+  right.innerHTML = R2; right.prepend(Rc); left.innerHTML = L1; left.prepend(Lc)
+  Object.assign(right.style, { width: pw + PAD + 'px', height: H + 'px' }); Object.assign(left.style, { width: pw + PAD + 'px', height: H + 'px', left: 0, top: 0 })
+  // leaf: the page area alone, cut from the plate so it lies invisibly on the page beneath
+  const N = phone ? 14 : 20, sw = Math.floor((pw - Math.max(10, H * .02)) / N), LW = N * sw, cutR = sliceCanvas(c, PAD + pw, LW, hh), cutL = sliceCanvas(c, PAD + pw - LW, LW, hh)
+  const [uR, uL] = await Promise.all([blobUrl(cutR), blobUrl(cutL)]); urls.forEach(URL.revokeObjectURL); urls = [uR, uL]
+  const e = H * .009, bg = (u, x) => `background:url(${u}) ${x}px ${-PAD}px/${LW}px ${hh}px no-repeat`
+  const clipT = `clip-path:inset(${e}px 0 ${e}px 0)`
+  front.innerHTML = R1(false); front.style.cssText = `left:50%;top:0;width:${LW}px;height:${H}px;${bg(uR, 0)};${clipT}`
+  back.innerHTML = L2; back.style.cssText = `left:${pw - LW}px;top:0;width:${LW}px;height:${H}px;${bg(uL, 0)};${clipT}`
+  leaf.innerHTML = ''; strips = []; let host = leaf
+  Object.assign(leaf.style, { width: LW + 'px', height: H + 'px' })
+  for (let k = 0; k < N; k++) {
+    const OV = .8, s = el('div', 'strip'); Object.assign(s.style, { width: sw + 'px', left: k ? sw + 'px' : 0 })
+    const f = el('div', 'f', `<div style="position:absolute;top:0;left:${-k * sw}px;width:${LW}px;height:${H}px">${R1(true)}</div><i class="sh"></i>`), b = el('div', 'b', `<div style="position:absolute;top:0;left:${OV - (LW - (k + 1) * sw)}px;width:${LW}px;height:${H}px">${L2}</div><i class="sh"></i>`)
+    f.style.cssText = bg(uR, -k * sw) + ';' + clipT; b.style.cssText = bg(uL, OV - (LW - (k + 1) * sw)) + ';' + clipT
+    s.append(f, b); host.append(s); host = s; strips.push({ s, f: f.lastChild, b: b.lastChild })
+  }
+  // page boxes: a right page starts at the spine, a left page ends at it
+  $$('.pg.r', book).forEach((p) => { p.style.cssText = `left:0;width:${pw}px;height:${H}px;--pl:${padIn}px;--pr:${phone ? 24 : padL + 12}px` })
+  $$('.pg.l', book).forEach((p) => { const inLeaf = p.closest('.leaf,.leaf-back'); p.style.cssText = `left:${inLeaf ? LW - pw : PAD}px;width:${pw}px;height:${H}px;--pl:${phone ? 24 : padL + 12}px;--pr:${padIn}px` })
+  // cover
+  const cw = pw + ov.r, ch = H + ov.t + ov.b, cc = $('#coverArt'); cc.width = cw * DPR; cc.height = ch * DPR; Object.assign(cc.style, { width: cw + 'px', height: ch + 'px', position: 'absolute', top: -ov.t + 'px', left: 0 })
+  const x = cc.getContext('2d'); x.scale(DPR, DPR); drawCover(x, cw, ch, { art: art.meditations, colours: lea, leather: grain }); $('.face.front').style.cssText = `width:${cw}px;height:${H}px;left:0;top:0`
+  const T = pw * .1; Object.assign(fore.style, { width: T + 'px', height: ch + 'px', left: pw + cw + 'px', top: -ov.t + 'px', transform: 'rotateY(90deg)' })
+  Object.assign(cast.style, { width: cw * 1.25 + 'px', height: ch * .2 + 'px' })
+  hls = $$('.hl', front)
+  // where the pill sits: under the passage, measured in the book's own coordinates
+  const a = hls[0], z = hls[hls.length - 1]; let y = 0, n = z; while (n && n !== front) { y += n.offsetTop; n = n.offsetParent }
+  pillAt = { x: pw + pw / 2, y: y + z.offsetHeight + 10 }
+  ready = true; last = {}
+}
+
+/* ---------- Timeline (units; the track is 11 units long) ---------- */
+const HOLDS = [0, 2.6, 5.3, 7.5, 10]
+let last = {}
+const count = (key, list, n) => { if (last[key] === n) return; last[key] = n; list.forEach((s, i) => s.classList.toggle('on', i < n)) }
+function stage(p) {
+  let t = p * 11; if (reduce) t = HOLDS.reduce((a, b) => Math.abs(b - t) < Math.abs(a - t) ? b : a)
+  const { vw, vh, phone, H, W, s0, A, B, shift, DW, DH, top } = G
+  const copy = seg(t, .15, .75), hc = $('#heroCopy'); hc.style.opacity = 1 - copy; hc.style.transform = `translateY(${-40 * copy}px)`; hc.style.visibility = copy >= 1 ? 'hidden' : ''
+  $('#heroScene').style.transform = `scale(${1 + .22 * sine(seg(t, 0, 2.6))})`; $('#dim').style.opacity = sine(seg(t, .5, 2))
+  if (!ready) return
+  const f = sine(seg(t, .2, 1.7)), op = sine(seg(t, 1.05, 2.45)), arc = Math.sin(Math.PI * f)
+  const dockP = io(seg(t, 3.55, 4.05)) * (1 - io(seg(t, 7.55, 8.05)))
+  // while closed and flying in, the book is centred on its cover; as it opens it slides so the spread is centred
+  const cx = lerp(vw / 2, B.x, op), x = lerp(A.x, cx, f) - shift * dockP, y = lerp(A.y, B.y, f) - 26 * arc, s = lerp(s0, 1, f), ry = lerp(phone ? -16 : -19, 0, sine(seg(t, .3, 1.9)))
+  book.style.transform = `translate3d(${x - W * .75}px,${y - H / 2}px,0) rotateY(${ry}deg) scale(${s})`
+  hinge.style.transform = `translateZ(${lerp(3, 0, seg(op, .4, 1))}px) rotateY(${-180 * op}deg)`
+  hinge.style.filter = ''; $('#coverArt').style.filter = `brightness(${1 - .55 * Math.sin(Math.PI * Math.min(op, .5))})`
+  fore.style.opacity = 1 - seg(t, 1.0, 1.4)
+  cast.style.opacity = 1 - seg(t, .2, .9); cast.style.transform = `translate(${A.x - cast.offsetWidth * .5}px,${A.y + H * s0 / 2 - cast.offsetHeight * .5}px) scale(${s0},${s0})`
+  // captions
+  const c = [seg(t, 2.35, 2.7) * (1 - seg(t, 5.3, 5.5)), seg(t, 5.5, 5.75) * (1 - seg(t, 7.5, 7.7)), seg(t, 7.75, 8.05) * (1 - seg(t, 10.4, 10.7))]
+  caps.forEach((h, i) => { h.style.opacity = c[i]; h.style.transform = `translateY(${(1 - out(c[i])) * 14}px)`; h.style.visibility = c[i] ? '' : 'hidden' })
+  // passage, pill, answer
+  count('hl', hls, Math.round(seg(t, 2.65, 3.15) * hls.length))
+  const pl = seg(t, 3.12, 3.3) * (1 - seg(t, 3.6, 3.75)); pill.style.opacity = pl; pill.style.visibility = pl ? '' : 'hidden'; pill.classList.toggle('press', t > 3.42)
+  const half = pill.offsetWidth / 2, px = clamp(x - W * .75 + pillAt.x, half + 8, vw - half - 8)
+  pill.style.transform = `translate(${px - half}px,${y - H / 2 + pillAt.y + 8 * (1 - out(pl))}px)`
+  dock.style.opacity = phone ? (dockP > 0 ? 1 : 0) : seg(dockP, 0, .35); dock.style.visibility = dockP ? '' : 'hidden'
+  dock.style.transform = phone ? `translateY(${vh - DH * dockP}px)` : `translate(${x + W * .25 + 24 - (DW * .6) * (1 - dockP)}px,${top}px)`
+  count('a1', a1, Math.ceil(seg(t, 4, 5) * a1.length)); $('#q').classList.toggle('on', t > 5.75); count('a2', a2, Math.ceil(seg(t, 6.05, 7.2) * a2.length))
+  if (phone) { const lift = io(seg(t, 5.45, 5.8)); $('#a1').style.marginTop = `${-lift * ($('#a1').offsetHeight + 2)}px` } else $('#a1').style.marginTop = ''
+  // the page turns
+  const u = seg(t, 8, 9.35), turning = u > 0 && u < 1
+  front.style.visibility = u === 0 ? '' : 'hidden'; back.style.visibility = u === 1 ? '' : 'hidden'; leaf.style.visibility = turning ? '' : 'hidden'
+  if (turning) {
+    // the free edge leads and the spine follows; no strip ever leaves 0…180°, so the leaf never dips through a page
+    const N = strips.length, LAG = .34; let ang = 0, was = 0
+    strips.forEach(({ s, f, b }, k) => { const at = -180 * sine(clamp(u * (1 + LAG) - LAG * (1 - k / (N - 1)))), d = at - ang; ang = at; s.style.transform = `translateZ(${k ? 0 : 1.2}px) rotateY(${d}deg)`; const sh = Math.sin(clamp(-ang, 0, 180) * Math.PI / 180), g = (dir, m) => `linear-gradient(${dir}deg,rgba(18,13,6,${(m * was).toFixed(3)}),rgba(18,13,6,${(m * sh).toFixed(3)}))`
+      f.style.background = g(90, .34); b.style.background = g(270, .26); was = sh })
+  }
+  hinge.style.visibility = ''
+  $('#blackout').style.opacity = seg(t, 10.5, 11)
+}
+
+/* ---------- Rooms ---------- */
+const ROOMS = [
+  { id: 'odyssey', room: 'scene-odyssey', by: 'The Odyssey, Homer', say: [['Tell me, O Muse,', .4, 1.49], ['of that ingenious hero', 1.78, 3.01], ['who travelled far and wide after he had sacked the famous town of Troy.', 3.24, 6.55]] },
+  { id: 'pride-and-prejudice', room: 'scene-pride-and-prejudice', a: 'pride', by: 'Pride and Prejudice, Jane Austen', say: [['It is a truth universally acknowledged,', .43, 2.58], ['that a single man in possession of a good fortune', 3.02, 5.58], ['must be in want of a wife.', 5.91, 7.31]] },
+  { id: 'crime-and-punishment', room: 'scene-crime-and-punishment', a: 'crime', by: 'Crime and Punishment, Fyodor Dostoevsky', say: [['On an exceptionally hot evening early in July', .43, 2.85], ['a young man came out of the garret in which he lodged in S. Place', 3.24, 7.45], ['and walked slowly, as though in hesitation,', 8.07, 9.33], ['towards K. bridge.', 9.68, 10.75]] },
+  { id: 'the-prince', room: 'scene-the-prince', a: 'prince', by: 'The Prince, Niccolò Machiavelli', say: [['All states,', .42, 1.16], ['all powers,', 1.36, 2.11], ['that have held and hold rule over men', 2.46, 4.7], ['have been and are either republics or principalities.', 5.1, 7.32]] },
+  { id: 'frankenstein', room: 'room', wide: 'room-wide-v2', a: 'frank', by: 'Frankenstein, Mary Shelley', say: [['It was on a dreary night of November that I beheld the accomplishment of my toils.', .41, 4.63]] },
+]
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'
+const roomEls = ROOMS.map((r) => {
+  const w = r.wide || r.room + '-wide', e = el('div', 'room', `<div class="scene"><picture><source media="(max-width:899px)" srcset="assets/rooms/${r.room}-phone.webp"><img loading="lazy" src="assets/rooms/${w}.webp" alt=""></picture><video data-src="assets/rooms/${w}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><i class="shade"></i></div><div class="stand"><canvas></canvas></div>
+   <div class="room-copy"><blockquote></blockquote><cite>${r.by}</cite><div class="row"><button class="btn listen" type="button">${PLAY}<span>Listen</span></button><a class="btn ghost" href="https://tinct.app/read/${r.id}">Open the book</a></div></div>`)
+  const spans = []; r.say.forEach(([t, a, b]) => { const ws = t.split(' '), tot = ws.reduce((n, x) => n + x.length + 1, 0); let c = 0; ws.forEach((x) => { spans.push([x, a + (b - a) * c / tot]); c += x.length + 1 }) })
+  $('blockquote', e).innerHTML = spans.map(([x]) => `<span>${x} </span>`).join(''); r.times = spans.map((s) => s[1]); r.spans = $$('blockquote span', e)
+  $('.listen', e).onclick = () => toggle(r, e); $('#roomStage').append(e); return e
+})
+const audio = new Audio(); let now = null
+function stop() { if (!now) return; audio.pause(); now.e.classList.remove('playing'); $('.listen', now.e).innerHTML = PLAY + '<span>Listen</span>'; now = null }
+function toggle(r, e) {
+  if (now?.r === r) return stop(); stop(); now = { r, e }; audio.src = `assets/audio/${r.a || r.id}.mp3`; r.spans.forEach((s) => s.classList.remove('said')); e.classList.add('playing'); $('.listen', e).innerHTML = PAUSE + '<span>Pause</span>'
+  audio.play().catch(stop); const tick = () => { if (now?.r !== r) return; r.spans.forEach((s, i) => s.classList.toggle('said', audio.currentTime >= r.times[i] - .06)); requestAnimationFrame(tick) }; tick()
+}
+audio.onended = stop
+const room = { n: -1 }
+function rooms(p) {
+  const head = .09, h = $('#roomsH'), hp = seg(p, 0, .025) * (1 - seg(p, .065, .1)); h.style.opacity = p <= 0 ? 0 : hp; h.style.transform = `scale(${1 + .06 * seg(p, 0, .1)})`; h.style.visibility = hp ? '' : 'hidden'
+  const q = clamp((p - head) / (1 - head)) * ROOMS.length, n = Math.min(ROOMS.length - 1, Math.floor(q)), k = q - n
+  roomEls.forEach((e, i) => {
+    let o = 0; if (i === n && p > head * .8) o = Math.min(i || p >= head ? sine(seg(k, 0, .16)) : 0, i < ROOMS.length - 1 ? 1 - sine(seg(k, .86, 1)) : 1)
+    e.style.visibility = o ? 'visible' : 'hidden'; e.style.opacity = o; e.style.zIndex = i === n ? 1 : 0; if (!o) return
+    $('.scene', e).style.transform = `scale(${reduce ? 1.02 : 1.02 + .13 * k})`; $('.stand', e).style.translate = reduce ? '' : `0 ${(.5 - k) * 10}px`
+  })
+  if (now && roomEls.indexOf(now.e) !== n) stop()
+  if (n !== room.n) { room.n = n; [n, n + 1].forEach((i) => roomEls[i] && video($('video', roomEls[i]), i === n)); roomEls.forEach((e, i) => { if (i !== n) $('video', e).pause() }) }
+}
+/* ---------- Binding your own ---------- */
+function own(p) {
+  if (reduce) p = p > .4 ? 1 : 0
+  const a = sine(seg(p, .05, .4)), b = sine(seg(p, .32, .5)), c = sine(seg(p, .45, .86))
+  $('#bind').style.transform = `translateY(${lerp(-16, 0, a)}px) rotateX(${lerp(24, 0, a)}deg) rotateZ(${lerp(-9, 0, a)}deg) scale(${lerp(.94, 1, a)}) rotateY(${lerp(0, -10, sine(seg(p, .7, 1)))}deg)`
+  $('#bindBack').style.opacity = b; $('#bhinge').style.opacity = seg(p, .4, .48); $('#bhinge').style.visibility = p > .4 ? '' : 'hidden'; $('#bhinge').style.transform = `translateZ(2px) rotateY(${-118 * (1 - c)}deg)`
+}
+/* ---------- Shelf ---------- */
+const SHELF = [['bible', 'hamlet', 'jane-eyre', 'moby-dick', 'the-republic', 'divine-comedy', 'don-quixote', 'paradise-lost', 'anna-karenina', 'brothers-karamazov', 'macbeth', 'walden', 'leviathan'], ['the-aeneid', 'confessions', 'beowulf', 'candide', 'middlemarch', 'wuthering-heights', 'symposium', 'the-histories', 'great-expectations', 'iliad', 'king-lear', 'on-liberty', 'heart-of-darkness']]
+const title = (id) => id.replace(/-/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase())
+function paint(cv, id, a) { const w = cv.clientWidth, h = cv.clientHeight; if (!w) return; cv.width = w * DPR; cv.height = h * DPR; const x = cv.getContext('2d'); x.scale(DPR, DPR); drawCover(x, w, h, { art: a, colours: leatherOf(id), leather: grain }) }
+const rows = $$('.shelf-row'); rows.forEach((r, i) => SHELF[i].forEach((id) => { const a = el('a', '', '<canvas></canvas>'); a.href = `https://tinct.app/read/${id}`; a.setAttribute('aria-label', title(id)); a.dataset.id = id; r.append(a) }))
+function shelf() { const r = $('#shelf').getBoundingClientRect(), p = clamp((innerHeight - r.top) / (innerHeight + r.height)); rows.forEach((row, i) => { const over = row.scrollWidth - innerWidth; row.style.transform = `translateX(${-over * (i ? .72 - .5 * (reduce ? .5 : p) : .12 + .5 * (reduce ? .5 : p))}px)` }) }
+function ledger() {
+  const box = $('#ledger'), cv = $('#ledgerPlate'); if (innerWidth < 900) return
+  const W = box.clientWidth, H = box.clientHeight, { c, PAD } = platePair(W, H, leatherOf('hamlet'), .5); cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0); Object.assign(cv.style, { left: -PAD + 'px', top: -PAD + 'px', width: W + 2 * PAD + 'px', height: H + 2 * PAD + 'px', filter: 'drop-shadow(0 26px 30px rgba(0,0,0,.55))' })
+}
+/* ---------- Video, scroll loop ---------- */
+function video(v, play) { if (reduce || innerWidth < 900 || navigator.connection?.saveData) return; if (!v.src) { v.src = v.dataset.src; v.onplaying = () => v.classList.add('on'); v.preload = 'auto' } if (play) v.play().catch(() => {}) }
+new IntersectionObserver((es) => es.forEach((e) => { const v = $('video', e.target); e.isIntersecting ? video(v, true) : v.pause() })).observe($('.last'))
+const tracks = [['#hero', stage], ['#rooms', rooms], ['#own', own]].map(([s, fn]) => ({ e: $(s), fn, v: null }))
+let alive = false, before = 0
+const kick = () => { if (!alive) { alive = true; before = performance.now(); requestAnimationFrame(frame) } }
+function frame(clock) {
+  let moving = false; const ease = 1 - Math.exp(-clamp(clock - before, 1, 80) / 115); before = clock
+  for (const t of tracks) {
+    const r = t.e.getBoundingClientRect(), goal = clamp(-r.top / (r.height - innerHeight)), near = r.top < innerHeight && r.bottom > 0
+    if (t.v == null || reduce || !near) t.v = goal; else t.v += (goal - t.v) * ease
+    if (Math.abs(goal - t.v) < .00012) t.v = goal; else moving = true
+    if (near || !t.done) { t.fn(t.v); t.done = !near }
+    if (t.fn === stage && !document.hidden) { const v = $('#heroScene video'); near && t.v < .3 ? v.paused && video(v, true) : v.pause() }
+    if (t.fn === rooms && !near) { stop(); if (room.n >= 0) { $('video', roomEls[room.n]).pause(); room.n = -1 } }
+  }
+  shelf(); alive = moving; if (moving) requestAnimationFrame(frame)
+}
+addEventListener('scroll', kick, { passive: true })
+let rt, rw = innerWidth, rh = innerHeight
+addEventListener('resize', () => { if (innerWidth === rw && Math.abs(innerHeight - rh) < 120) return; clearTimeout(rt); rt = setTimeout(async () => { rw = innerWidth; rh = innerHeight; await build(); drawAll(); kick() }, 160) })
+function drawAll() { ROOMS.forEach((r, i) => art[r.id] && paint($('.stand canvas', roomEls[i]), r.id, art[r.id])); $$('.shelf-row a').forEach((a) => art[a.dataset.id] && paint($('canvas', a), a.dataset.id, art[a.dataset.id])); ledger() }
+geometry(); kick();
+[plate, grain, tile, art.meditations] = await Promise.all([loadPlate(new URL('./assets/', import.meta.url)), leatherGrain(), img('assets/paper-grain.webp'), img('assets/covers/meditations.webp'), document.fonts.load('17px "EB Garamond"'), document.fonts.load('italic 17px "EB Garamond"')])
+await build(); kick(); ledger()
+const load = async (id, cv) => { art[id] = await img(`assets/covers/${id}.webp`); paint(cv, id, art[id]) }
+const lazy = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; lazy.unobserve(e.target); e.target.id === 'rooms' ? ROOMS.forEach((r, i) => load(r.id, $('.stand canvas', roomEls[i]))) : $$('.shelf-row a').forEach((a) => load(a.dataset.id, $('canvas', a))) }), { rootMargin: '150% 0px' })
+lazy.observe($('#rooms')); lazy.observe($('#shelf'))

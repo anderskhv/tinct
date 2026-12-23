@@ -1,0 +1,29 @@
+# Landing page (`/about`, also `/try`), 23 Dec 2026
+
+Anders: the current page is "not quite to the level of the design itself", wants "something that spellbinds".
+Design proposal only. No app code is changed.
+
+Open `index.html` through any static server (it uses ES modules).
+
+## The idea
+The page is one continuous shot of the product. A leather Meditations stands in Marcus Aurelius's tent. Scrolling lifts
+it, opens it and reads it with you.
+
+| Section | What happens |
+|---|---|
+| Hero to reader | The cover swings open on the photographed plate. A sentence is highlighted, Explain is pressed, the answer writes itself beside the page. You argue back. The page turns to Original beside Modern English. |
+| Hear how it begins | Five of the library's rooms, each with its book and its first line. Listen plays Tinct's own narration and lights each word. |
+| Bring your own | A loose PDF is bound in leather and stamped in gold. |
+| Shelf, prices, questions | The library's leather covers; prices printed on an open book; the live page's five answers, unchanged. |
+
+## What is real
+- Book plate, leather covers, paper, rooms and room videos: the app's own files (`book-plate.js`, `leather-book.js`, `library_2/assets`).
+- Meditations text: both shipped editions, word for word. Explain and argue answers: the live page's approved copy.
+- Narration: the shipped clips, cut to the first sentence (`assets/audio`). Word times are set from the pauses in each clip.
+- Prices, FAQ and link targets: from the live `/about`.
+
+## For whoever builds it
+- One smoothed scroll value per section drives everything (`stage`, `rooms`, `own` in `landing.js`). Reduced motion snaps to finished poses, with no video.
+- Videos load only on windows 900 px and wider, and only for the room in view and the next. Phones get still rooms.
+- Keep the signed-in redirect, titles, meta and JSON-LD of the live page. They are not in this mock.
+- The live page's demo shows a modern Meditations passage that is not the shipped edition's text. This design uses the shipped text.
