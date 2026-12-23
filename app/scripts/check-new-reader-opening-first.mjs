@@ -94,6 +94,14 @@ function readerProbe() {
     const board = frames(print.parentElement), ink = frames(print)
     if (!ink || !board) return
     observer.disconnect()
+    // A busy compositor can present the underlying canvas before taking over
+    // its track. Both the board and its print must already be in frame zero.
+    const delta = (node, track) => {
+      const initial = new DOMMatrix(node.style.transform || 'none').toFloat64Array()
+      const first = new DOMMatrix(track[0].transform).toFloat64Array()
+      return Math.max(...first.map((v, i) => Math.abs(v - initial[i])))
+    }
+    window.__unanimated = [delta(print.parentElement, board), delta(print, ink)]
     // Check intrinsic proportions before the intentional perspective of the turn.
     window.__printErrors = board.map((f, i) => {
       const b = new DOMMatrix(f.transform.replace(/perspective\([^)]+\)|rotateY\([^)]+\)/g, ''))
@@ -158,6 +166,9 @@ for (const item of CASES) {
       }))
       if (item.name === 'book') {
         const errors = await page.evaluate(() => window.__printErrors || [])
+        const pose = await page.evaluate(() => window.__unanimated || [])
+        check(`${tag}: before the compositor starts, the board and print match frame zero`,
+          pose.length === 2 && Math.max(...pose) < .001, JSON.stringify(pose))
         check(`${tag}: print keeps its proportions from lift to landing`, errors.length >= 35 && Math.max(...errors) < .001, JSON.stringify(errors))
       }
       const { trace } = seen
