@@ -53414,6 +53414,11 @@
      "shows": "Phone paper stopped below the title and the text area was rounded down.",
      "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
      "rule": "Anders, 19 Dec 2026"
+    },
+    {
+     "shows": "The phone prints the full chapter progress line at rest.",
+     "build": "Anders, 23 Dec 2026. Show just the page number until tapped. Keep the full chapter progress as the accessible name of the collapsed button.",
+     "rule": "rule 7.3"
     }
    ]
   },
@@ -55208,6 +55213,11 @@
      "shows": "Phone paper stopped below the title and the text area was rounded down.",
      "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
      "rule": "Anders, 19 Dec 2026"
+    },
+    {
+     "shows": "The phone prints the full chapter progress line at rest.",
+     "build": "Anders, 23 Dec 2026. Show just the page number until tapped. Keep the full chapter progress as the accessible name of the collapsed button.",
+     "rule": "rule 7.3"
     }
    ]
   },
@@ -57836,6 +57846,11 @@
      "shows": "Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712",
      "build": "Owner feedback 18 Dec 2026: \"We reduce themes to 'White', 'Paper', and 'Dark'\". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before).",
      "rule": "rule 9.3"
+    },
+    {
+     "shows": "Appearance omitted fullscreen.",
+     "build": "Anders, 23 Dec 2026, “the full screen icon we should actually put into the AA menu” and “we should have that keyboard shortcut so you can trigger it fast”.",
+     "rule": "The Full screen row shows F and takes 44 px. Theme and the following controls move down by that amount."
     }
    ]
   },
