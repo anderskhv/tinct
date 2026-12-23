@@ -677,6 +677,10 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
   let card: HTMLImageElement | null = null
   try {
     if ((flight || scrollFly) && kept && typeof kept.picture === 'string' && typeof kept.card === 'string') {
+      // The desktop desk and its bound cover now travel as one picture.
+      // Keep the new board in that same viewport, too. WebKit can capture
+      // an initially empty, named 3D layer at (0,0) on a busy first paint.
+      if (flight) bookLayer.style.viewTransitionName = 'none'
       shelf = doc.createElement('img'); shelf.alt = ''; shelf.src = kept.picture
       shelf.setAttribute('data-nr-opening-shelf', 'over')
       shelf.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;pointer-events:none;will-change:opacity;`
@@ -803,7 +807,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       L.flightStyles()
       const B = target()
       const dpr = window.devicePixelRatio || 1
-      const wrap = el('position:fixed;inset:0;pointer-events:none;', bookLayer)
+      const wrap = el('position:absolute;inset:0;pointer-events:none;', null)
       // The flight ends a little above the table; the book then settles onto the reader's own closed book (210 ms: with the
       // reader ready the board opens at once, D12 "rests too long on the front cover"); a reader not ready is waited for
       // by a book that keeps moving (`calm`).
@@ -863,6 +867,13 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       lift.insertBefore(shadowCanvas, bk)
       const dark = el('position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;backface-visibility:hidden;will-change:opacity;', bk)
       const shadowMoves = moves.map((m, i) => ({ offset: m.offset, transform: String(m.transform).replace(/ perspective\(1700px\)| rotateY\([^)]*\)/g, ''), opacity: String(shadowAt[i]) }))
+      // Build offstage. The only board the browser can paint before
+      // WAAPI takes over is the one at the measured size of the card.
+      bk.style.transform = String(moves[0].transform)
+      print.style.transform = String(prints[0].transform)
+      shadowCanvas.style.transform = String(shadowMoves[0].transform)
+      shadowCanvas.style.opacity = shadowMoves[0].opacity
+      bookLayer.append(wrap)
       const flown = [bk.animate(moves, timing), print.animate(prints, timing), shadowCanvas.animate(shadowMoves, timing), dark.animate(lights.map(f => ({ offset: f.offset, opacity: String(1 - Number(/[\d.]+/.exec(String(f.filter))?.[0] ?? 1)) })), timing),
         lift.animate([{ transform: 'none' }, { offset: .6, transform: 'none' }, { transform: lifted }], { ...timing, easing: 'ease-in-out' })]
       if (shelf) {
