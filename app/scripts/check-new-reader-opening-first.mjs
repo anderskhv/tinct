@@ -191,7 +191,12 @@ for (const item of CASES) {
     const [first, later] = runs
     if (first && later) check(`${item.label}: the first opening's work under the motion is the later one's (none)`, first.network.length === later.network.length && first.long.length === later.long.length && first.network.length === 0 && first.long.length === 0,
       JSON.stringify({ first: { network: first.network.length, long: first.long.length }, later: { network: later.network.length, long: later.long.length } }))
-    if (item.name === 'book') await withoutPhoto(browser)
+    if (item.name === 'book') {
+      await withoutPhoto(browser)
+      await photoDecode(browser, 'slow')
+      await photoDecode(browser, 'broken')
+      await cancelledFlight(browser)
+    }
     check(`${item.label}: no page error`, errors.length === 0, JSON.stringify(errors).slice(0, 600))
   } catch (error) {
     check(`${item.label}: both openings ran`, false, String(error).slice(0, 400))
@@ -235,5 +240,77 @@ async function withoutPhoto(browser) {
     check('Desktop without a shelf picture: the flight is in front before landing',
       state.denied && !state.picture && state.transition && !state.blocked && state.t < 900, JSON.stringify(state))
     await page.screenshot({path: path.join(OUT, 'flight-without-photo.png')})
+  } finally { await view.close() }
+}
+
+// A photo can fit in storage and still be corrupt, or take longer than the
+// lift animation to decode. The paired shelf and card must be ready together.
+async function photoDecode(browser, fault) {
+  const view = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' })
+  try {
+    await view.addInitScript(fault => {
+      if (location.pathname !== '/reader') return
+      const decode = HTMLImageElement.prototype.decode
+      HTMLImageElement.prototype.decode = async function () {
+        if (this.hasAttribute('data-nr-opening-card')) {
+          if (fault === 'slow') {
+            await new Promise(resolve => setTimeout(resolve, 550))
+            window.__earlyLift = this.getAnimations().length
+          } else {
+            this.src = 'data:image/png;base64,AAAA'
+            window.__badCard = true
+          }
+        }
+        return decode.call(this)
+      }
+    }, fault)
+    const page = await view.newPage()
+    await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2&book=frankenstein')
+    await page.waitForSelector('#hero-book canvas[data-painted]')
+    await page.evaluate(() => localStorage.setItem('tinct:reader-desktop-layout', '{"frankenstein":"two-page"}'))
+    await page.locator('#hero-book canvas').first().click()
+    await page.waitForURL(/\/reader/, { waitUntil: 'commit' })
+    await page.waitForFunction(() => window.__tinctOpeningLast?.moved != null)
+    const state = await page.evaluate(() => ({
+      bad: window.__badCard, early: window.__earlyLift,
+      shelf: !!document.querySelector('[data-nr-opening-shelf]'),
+    }))
+    check('Book photo ' + fault + ': complete pair before lift or neither photo',
+      fault === 'slow' ? state.early === 0 && state.shelf : state.bad && !state.shelf, JSON.stringify(state))
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null)
+  } finally { await view.close() }
+}
+
+// Cancel after both pictures have been written. The same shelf must accept another tap immediately.
+async function cancelledFlight(browser) {
+  const view = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' })
+  try {
+    await view.addInitScript(readerProbe)
+    const page = await view.newPage()
+    await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2&book=frankenstein')
+    const card = page.locator('#hero-book canvas[data-painted]').first()
+    await card.waitFor()
+    await page.evaluate(() => {
+      localStorage.setItem('tinct:reader-desktop-layout', '{"frankenstein":"two-page"}')
+      const styles = () => [...document.head.querySelectorAll('style')].filter(s => s.textContent.includes('@view-transition')).length
+      const before = styles()
+      window.navigation.addEventListener('navigate', function cancel(event) {
+        if (new URL(event.destination.url).pathname !== '/reader') return
+        window.navigation.removeEventListener('navigate', cancel)
+        const photo = JSON.parse(sessionStorage.getItem('tinct:desk-shelf') || '{}')
+        event.preventDefault()
+        setTimeout(() => {
+          window.__cancelled = { photographed: !!(photo.picture && photo.card), leaked: styles() - before,
+            opening: !!sessionStorage.getItem('tinct:opening'), shelf: !!sessionStorage.getItem('tinct:desk-shelf') }
+        }, 0)
+      })
+    })
+    await card.click({ noWaitAfter: true })
+    const state = await page.waitForFunction(() => window.__cancelled).then(h => h.jsonValue())
+    check('Cancelled flight releases its pictures and transition style',
+      state.photographed && !state.leaked && !state.opening && !state.shelf, JSON.stringify(state))
+    await card.click()
+    await page.waitForURL(/\/reader/, { waitUntil: 'commit', timeout: 5000 })
+    check('The same book opens on the next tap', true)
   } finally { await view.close() }
 }
