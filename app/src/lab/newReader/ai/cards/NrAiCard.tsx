@@ -374,9 +374,10 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
   const quietCard = useMemo(() => ({
     hold: () => {
       const card = ref.current
-      if (!card || placement !== 'sheet' || card.hasAttribute('data-answer-sheet')) return
+      if (!card || placement !== 'sheet') return
+      // Fixed answer sheets also need to bring the submitted question into view.
       followSheet.current = true
-      if (card.style.height) return
+      if (card.hasAttribute('data-answer-sheet') || card.style.height) return
       card.style.height = `${stood.current || card.getBoundingClientRect().height}px`
     },
   }), [placement])
@@ -469,7 +470,7 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     // Leave at least one line of the reply visible even for a long question.
     const delta = Math.max(q.top - start, q.bottom + 34 - bottom)
     if (delta > 1) card.scrollTop += delta
-    if (answer || !card.querySelector('[data-button="send"][aria-busy="true"]')) followSheet.current = false
+    if ((answer && !answer.matches('.nr-ask-stars')) || !card.querySelector('[data-button="send"][aria-busy="true"]')) followSheet.current = false
   })
   const askedBefore = useRef(asked)
   const bringQuestion = useRef(false)

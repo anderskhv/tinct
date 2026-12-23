@@ -383,6 +383,13 @@
   border-top: 1px solid var(--nr-label-line);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-note-ask-inline .nr-card-question { margin-top: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card:has(.nr-note-turns) .nr-note-body { max-height: 16dvh; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-note-turns {
+  max-height: min(32dvh, 320px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-note-ask-inline .nr-ask { margin-top: 8px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin .nr-card-arrow,
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone .nr-card-arrow { display: none; }

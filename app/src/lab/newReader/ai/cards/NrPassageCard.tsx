@@ -218,7 +218,7 @@ export function NrPassageCard({ kind, immediate = false, placement, anchor, pass
   // A submitted desktop question owns its final card immediately. Keep phone sheet behaviour separate.
   const firstOnWay = !immediate && !direct && kind === 'ask' && pending && !shownTurns.some(turn => turn.role === 'assistant')
   const stars = <div className="nr-wait nr-ask-stars" role="status" aria-label={t('nr.ai.preparing')}><span aria-hidden="true">⁂</span></div>
-  const phoneQuestion = immediate && kind === 'ask' && pending && lastIsQuestion && shownTurns.length === 1
+  const phoneQuestion = placement === 'sheet' && pending && lastIsQuestion && (immediate || kind !== 'ask' || shownTurns.length > 1)
   const answered = asked && !firstOnWay
   // Explain has no ⁂ (rule 11.7); Ask gains it with its question (F102 against F103); define, like Explain, has none (owner, 16 Dec 2026).
   const mark = kind !== 'explain' && kind !== 'define' && (kind !== 'ask' || answered)
@@ -250,6 +250,7 @@ export function NrPassageCard({ kind, immediate = false, placement, anchor, pass
     {shownTurns.map((turn, i) => turn.role === 'user'
       ? <p key={turn.id} className="nr-card-question" data-testid="nr-card-question">{turn.content}</p>
       : <NrAnswer key={turn.id} text={turn.content} streaming={pending && i === shownTurns.length - 1} />)}
+    {phoneQuestion && stars}
     {!pending && lastIsQuestion && turnFailure}
   </div> : null
   // A card that failed is its notice and Try again alone: there is nothing to follow up on (owner, Anders, 18 Dec

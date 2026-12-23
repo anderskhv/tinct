@@ -56,8 +56,13 @@ function readFolded(): Set<string> {
 /** The paragraphs of the text now in the page, by chapter and number: one pass, however many notes there are. */
 function paragraphsNow(): Map<string, HTMLElement[]> {
   const out = new Map<string, HTMLElement[]>()
-  for (const el of document.querySelectorAll<HTMLElement>('[data-testid="nr-paragraph"]')) {
-    const key = `${el.dataset.chapter}:${el.dataset.paragraph}`
+  // Joined verses share one painted paragraph, but their saved anchors and
+  // word indices still belong to separate source paragraphs. Index each run.
+  for (const el of document.querySelectorAll<HTMLElement>('[data-testid="nr-paragraph"], [data-testid="nr-paragraph"] > .lab-prose-join')) {
+    const chapter = el.dataset.chapter ?? el.parentElement?.dataset.chapter
+    const paragraph = el.dataset.paragraph ?? el.querySelector<HTMLElement>('[data-paragraph-index]')?.dataset.paragraphIndex
+    if (chapter == null || paragraph == null) continue
+    const key = `${chapter}:${paragraph}`
     const list = out.get(key)
     if (list) list.push(el); else out.set(key, [el])
   }
@@ -65,7 +70,7 @@ function paragraphsNow(): Map<string, HTMLElement[]> {
 }
 const wordIn = (paragraphs: Map<string, HTMLElement[]>, chapter: number, paragraph: number, word: number): HTMLElement | null => {
   for (const el of paragraphs.get(`${chapter}:${paragraph}`) ?? []) {
-    const found = Array.from(el.querySelectorAll<HTMLElement>(`[data-testid="lab-word"][data-word-index="${word}"]`)).find(item => item.getClientRects().length)
+    const found = Array.from(el.querySelectorAll<HTMLElement>(`[data-testid="lab-word"][data-paragraph-index="${paragraph}"][data-word-index="${word}"]`)).find(item => item.getClientRects().length)
     if (found) return found
   }
   return null
@@ -78,7 +83,7 @@ function light(item: NrMarginNoteItem, on: boolean) {
   if (item.kind !== 'ai' || item.endParagraphIndex == null || item.toWord == null) return
   const paragraphs = paragraphsNow()
   const first = wordIn(paragraphs, item.chapterNumber, item.paragraphIndex, item.fromWord)
-  const last = wordIn(paragraphs, item.chapterNumber, item.endParagraphIndex, Math.max(item.fromWord, item.toWord - 1))
+  const last = wordIn(paragraphs, item.chapterNumber, item.endParagraphIndex, Math.max(item.endParagraphIndex === item.paragraphIndex ? item.fromWord : 0, item.toWord - 1))
   if (!first || !last) return
   for (let p = item.paragraphIndex; p <= item.endParagraphIndex; p++) {
     for (const paragraph of paragraphs.get(`${item.chapterNumber}:${p}`) ?? []) {

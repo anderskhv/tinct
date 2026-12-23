@@ -129,17 +129,31 @@ for (const layout of LAYOUTS) {
   const sized = await open(layout, 1, 999)
   await walkToEnd(sized.page, layout)
   await sized.page.waitForTimeout(5000)
+  // The phone keeps the old end block and page numbers while it repaginates.
+  // This Moby-Dick chapter gains pages at the larger setting. Wait for that
+  // new map before asking whether another tap is needed to reach its end.
+  const phoneTotal = () => Number(document.querySelector('[data-testid="nr-progress"]')?.textContent?.match(/of (\d+)/)?.[1])
+  const oldTotal = layout.phone ? await sized.page.evaluate(phoneTotal) : 0
   if (layout.phone) { await sized.page.evaluate(() => document.querySelector('[data-testid="nr-header-t"]').click()); await sized.page.click('[data-testid="nr-menu-row"][data-row="appearance"]') }
   else await sized.page.click('[data-testid="nr-header-aa"]')
   const range = sized.page.locator('[data-testid="nr-slider"][data-setting="text-size"] input')
   await range.waitFor()
   await range.evaluate(input => { const value = Math.min(Number(input.max), Number(input.value) + 0.2).toFixed(1); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value); input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })) })
   await sized.page.keyboard.press('Escape')
-  await sized.page.waitForTimeout(800)
+  if (layout.phone) {
+    await sized.page.waitForFunction(old => {
+      const total = Number(document.querySelector('[data-testid="nr-progress"]')?.textContent?.match(/of (\d+)/)?.[1])
+      return old > 0 && total > old && document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-chapter') === '1'
+    }, oldTotal, { timeout: 30000 })
+  } else await sized.page.waitForTimeout(800)
   await walkToEnd(sized.page, layout)
   await sized.page.waitForTimeout(5000)
   const prefs = await sized.page.evaluate(() => localStorage.getItem('tinct-lab-prefs'))
   const sizedFacing = await leaves(sized.page)
+  if (layout.phone && (sizedFacing.length || !(await atEnd(sized.page)) ||
+    await sized.page.getAttribute('[data-testid="lab-root"]', 'data-chapter') !== '1')) {
+    throw new Error('phone: expected the resized final page of chapter 1 before the crossing tap')
+  }
   if (sizedFacing.length) await waitForOpening(sized.page)
   await turn(sized.page, layout)
   await sized.page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-chapter') === '2', null, { timeout: 30000 })

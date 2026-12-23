@@ -330,10 +330,12 @@ for (const layout of LAYOUTS.filter(item => !item.margin)) {
       const ownBox = own?.getBoundingClientRect(), sendBox = send?.getBoundingClientRect()
       return { height: card?.offsetHeight, top: card?.getBoundingClientRect().top, sendBusy: send?.getAttribute('aria-busy'), line: own ? getComputedStyle(own).animationName : null,
         ring: !!own && getComputedStyle(own).borderTopLeftRadius === '50%' && getComputedStyle(own).borderTopWidth === '1px' && !!ownBox && !!sendBox && Math.abs(ownBox.width - ownBox.height) < 4 && Math.abs((ownBox.left + ownBox.right) / 2 - (sendBox.left + sendBox.right) / 2) < 1.5 && Math.abs((ownBox.top + ownBox.bottom) / 2 - (sendBox.top + sendBox.bottom) / 2) < 1.5,
+        blurred: !document.activeElement?.matches('textarea'), stars: !!card?.querySelector('.nr-card-question + .nr-ask-stars'),
         dots: [...(card?.querySelectorAll('.nr-wait') ?? [])].filter(visible).length, text: card?.textContent ?? '', field: !!card?.querySelector('[data-testid="nr-card-input"]') }
     })
-    ok(`${tag} W5, W9: a follow-up on its way shows on the send control (busy, a thin ring turning around the arrow); the field stays`, during.sendBusy === 'true' && during.line === 'nr-wait-turn' && during.ring && during.field, { sendBusy: during.sendBusy, line: during.line, ring: during.ring, field: during.field })
-    ok(`${tag} W5: no dots and no part of the answer in the card meanwhile; the question is shown`, during.dots === 0 && !during.text.includes(FOLLOW.slice(0, 20)) && during.text.includes('What does he mean by that?'), { dots: during.dots })
+    if (layout.phone) ok(`${tag} W5: keyboard dismissed, stars under the question, send locked`, during.blurred && during.stars && during.sendBusy === 'true' && !during.ring, during)
+    else ok(`${tag} W5, W9: a follow-up on its way shows on the send control (busy, a thin ring turning around the arrow); the field stays`, during.sendBusy === 'true' && during.line === 'nr-wait-turn' && during.ring && during.field, { sendBusy: during.sendBusy, line: during.line, ring: during.ring, field: during.field })
+    ok(`${tag} W5: no part of the answer in the card meanwhile; the question is shown`, during.dots === (layout.phone ? 1 : 0) && !during.text.includes(FOLLOW.slice(0, 20)) && during.text.includes('What does he mean by that?'), { dots: during.dots })
     const answered = await page.waitForFunction(text => (document.querySelector('[data-testid="nr-card"]')?.textContent ?? '').includes(text), FOLLOW.slice(-30), { timeout: 15000 }).then(() => true, () => false)
     await page.waitForTimeout(700)
     const after = await page.evaluate(() => { const card = document.querySelector('[data-testid="nr-card"]'); const send = card?.querySelector('[data-testid="nr-card-input-button"][data-button="send"]'); return { height: card?.offsetHeight, top: card?.getBoundingClientRect().top, sendBusy: send?.getAttribute('aria-busy') ?? null } })
@@ -612,7 +614,7 @@ for (const layout of LAYOUTS.filter(item => item.margin)) {
     const visible = el => { const style = getComputedStyle(el), box = el.getBoundingClientRect(); return style.visibility !== 'hidden' && style.display !== 'none' && box.width > 0 && box.height > 0 }
     return { sendBusy: send?.getAttribute('aria-busy'), line: own ? getComputedStyle(own).animationName : null, field: !!card?.querySelector('[data-testid="nr-card-input"]'), dots: [...(card?.querySelectorAll('.nr-wait') ?? [])].filter(visible).length, text: card?.textContent ?? '' }
   })
-  ok(`${tag} W8, W9: a follow-up in the column keeps the field, the ring turning around its send arrow, no dots and no partial answer`, during.sendBusy === 'true' && during.line === 'nr-wait-turn' && during.field && during.dots === 0 && !during.text.includes(FOLLOW.slice(0, 20)) && during.text.includes('What does he mean by that?'), { ...during, text: undefined })
+  ok(`${tag} W8, W9: a follow-up in the column keeps the field, the ring turning around its send arrow, no dots and no partial answer`, during.sendBusy === 'true' && during.line === 'nr-wait-turn' && during.field && during.dots === (layout.phone ? 1 : 0) && !during.text.includes(FOLLOW.slice(0, 20)) && during.text.includes('What does he mean by that?'), { ...during, text: undefined })
   await shot(page, 'margin-follow-ring')
   ok(`${tag} W8: the follow-up's answer is added whole`, await page.waitForFunction(text => (document.querySelector('[data-testid="nr-card"]')?.textContent ?? '').includes(text), FOLLOW.slice(-30), { timeout: 15000 }).then(() => true, () => false))
   state.follow = false

@@ -102,6 +102,20 @@ export async function mountBookOpening(o: BookOpeningOptions): Promise<BookOpeni
   ])
   const fx = el('div', 'nr-delight-fx', `position:fixed;left:${G.L}px;top:${G.T}px;width:${G.W}px;height:${G.H}px;z-index:40;pointer-events:none;--h:${G.H}px`)
   o.parent.append(fx)
+  // The board bitmap is baked asynchronously. Keep it registered to its
+  // live page block even during a drag or a resize mid-decode, until the
+  // full-resolution replacement is ready. Read layout only on size changes.
+  const block = o.moving[0]
+  const fit = !ret && block && new ResizeObserver(() => {
+    const css = getComputedStyle(block)
+    const w = parseFloat(css.width), h = parseFloat(css.height)
+    if (!w || !h) return
+    fx.style.left = css.left
+    fx.style.top = css.top
+    fx.style.transformOrigin = '0 0'
+    fx.style.scale = w === G.W && h === G.H ? '' : `${w / G.W} ${h / G.H}`
+  })
+  if (fit) fit.observe(block)
   const board = new LeafView({ G, w: lw, h: lh, top: -G.ov.t, n: 24, castShadow: false, front: imageFace(front, lw, lh), back: imageFace(inside, lw, lh), parent: fx })
   board.root.classList.add('board')
   const paste = imageFace(inside, lw, lh); paste.classList.add('pastedown'); paste.style.cssText += `;left:${G.mid - lw}px;top:${-G.ov.t}px`
@@ -155,6 +169,7 @@ export async function mountBookOpening(o: BookOpeningOptions): Promise<BookOpeni
     rest: () => frame(OPEN_REST),
     dispose: () => {
       stopInk?.()
+      if (fit) fit.disconnect()
       fx.remove()
       for (const u of [left.url, right.url, inside]) if (u.startsWith('blob:')) URL.revokeObjectURL(u)
       for (const e of o.moving) { e.style.translate = ''; e.style.clipPath = '' }

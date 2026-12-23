@@ -116,6 +116,12 @@ html[data-new-reader="1"]:not([data-nr-open]) .lab[data-new-reader="1"][data-nr-
     background: linear-gradient(to right, rgba(0,0,0,.42) 0, rgba(0,0,0,.17) 1%, rgba(0,0,0,.084) 2.2%, rgba(0,0,0,.057) 3.3%, rgba(0,0,0,.043) 4.4%, rgba(0,0,0,.034) 6.7%, rgba(0,0,0,.025) 8.9%, rgba(0,0,0,.018) 11.1%, rgba(0,0,0,.015) 16.7%, rgba(0,0,0,.011) 33.3%, rgba(0,0,0,.003) 55.6%, rgba(0,0,0,0) 66.7%);
   }
 
+  /* Make the first page turn discoverable on a compact desktop. */
+  @media (min-width: 940px) and (max-width: 1069.98px) {
+    [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"][data-nr-fly="flyleaf"]:not([data-eink="true"]) .lab-page-turn .lab-page-next {
+      opacity: var(--nr-tab-opacity, 1);
+    }
+  }
   /* Page-turn buttons (owner ruling, Anders, 15 Dec 2026): translucent dark grey tabs sitting flush with the
      outer leather edge (extending inward across the leather rim onto the page stack), both at rest and when chat
      is docked — never inside the chat panel. Dark (boardless) sits flush with the outer page edge. */

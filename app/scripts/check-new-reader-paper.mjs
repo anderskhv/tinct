@@ -172,6 +172,26 @@ for (const theme of ['white', 'book']) {
 }
 
 // ── P3: show-through ───────────────────────────────────────────────────────────────────────────────────────────────────
+// Read paper, not the occasional line of compressed ink. A high percentile
+// down each column still catches a full-height rectangular edge or flash.
+async function bindingProfile(page, png) {
+  return page.evaluate(async b64 => {
+    const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode()
+    const c = Object.assign(document.createElement('canvas'), { width: img.naturalWidth, height: img.naturalHeight })
+    const ctx = c.getContext('2d')
+    ctx.drawImage(img, 0, 0)
+    const rgba = ctx.getImageData(0, 0, c.width, c.height).data
+    const column = new Uint8Array(c.height)
+    return Array.from({ length: c.width }, (_, x) => {
+      for (let y = 0; y < c.height; y++) {
+        const i = 4 * (y * c.width + x)
+        column[y] = Math.round(.299 * rgba[i] + .587 * rgba[i + 1] + .114 * rgba[i + 2])
+      }
+      return column.sort()[Math.floor(c.height * .85)]
+    })
+  }, png.toString('base64'))
+}
+
 // The binding stays registered to the photograph at both ends (including
 // half-pixel centres). In flight the leaf crosses that same binding, with
 // a moving shadow instead of the former frozen strip (Anders, 22 Dec).
@@ -192,12 +212,33 @@ for (const [width, key] of [[1445, 'ArrowLeft'], [1444, 'ArrowRight']]) {
   })
   await page.keyboard.press(key)
   await page.waitForFunction(() => window.__turn.length && document.querySelector('.nr-strip'))
-  for (const ms of [0, 150, 225, 275, 300, 310, 450, 605, 619.99]) {
+  const profiles = [await bindingProfile(page, rest)]
+  for (const ms of [0, 150, 225, 275, 300, 305, 310, 320, 330, 335, 340, 350, 420, 450, 605, 619.99]) {
     await page.evaluate(t => window.__turn.forEach(a => { a.currentTime = t }), ms)
-    const same = rest.equals(await gutter())
+    const shot = await gutter()
+    profiles.push(await bindingProfile(page, shot))
+    const same = rest.equals(shot)
     const restFrame = ms === 0 || ms === 619.99
     ok(`P3 ${width} ${key}: ${restFrame ? 'exact resting crease' : 'binding light follows the sheet'} at ${ms}ms`, restFrame ? same : !same)
   }
+  // At 2x, keep the 4 CSS px on either side of the photographed seam
+  // separate. Light should roll off on the margins, never form a step.
+  const [base, ...flight] = profiles
+  const seam = base.indexOf(Math.min(...base))
+  const margins = base.map((_, x) => x).filter(x => Math.abs(x - seam) >= 8)
+  const worst = measure => Math.max(...flight.map(measure))
+  const shade = worst(row => margins.reduce((sum, x) => sum + Math.max(0, base[x] - row[x]), 0) / margins.length)
+  const edge = worst(row => Math.max(...margins.filter(x => x && Math.abs(x - 1 - seam) >= 8).map(x => Math.abs(row[x] - row[x - 1]))))
+  ok(`P3 ${width} ${key}: no broad darkening or hard gutter step`, shade <= 9 && edge <= 13, { shade, edge })
+  // Even when the sheet is edge-on, the seam cannot disappear, double or
+  // jump in brightness. Find its actual location in the half-pixel case.
+  const drift = worst(row => Math.abs(row[seam] - base[seam]))
+  const jump = worst((row, i) => Math.abs(row[seam] - profiles[i][seam]))
+  const narrow = flight.every(row => {
+    const dark = row.flatMap((v, x) => v < base[seam] + 24 ? [x] : [])
+    return dark.includes(seam) && dark.every(x => Math.abs(x - seam) <= 2) && dark.at(-1) - dark[0] + 1 === dark.length
+  })
+  ok(`P3 ${width} ${key}: one narrow crease without flashes`, narrow && drift <= 22 && jump <= 24, { narrow, drift, jump })
   const motion = await page.evaluate(() => {
     const spine = document.querySelector('.nr-book > .nr-page.is-right').getBoundingClientRect().left
     const points = []
@@ -417,6 +458,46 @@ for (const [name, query, options, want] of [['Dark', SPREAD, { theme: 'dark' }, 
       ok('P4: the sheet lies flat: the turn-in runs unbroken and straight along its fore-edge, head and tail', bands.every(band => band.sd < 6 && l(band) < l(sheet) - 12), bands.map(band => ({ tone: Math.round(l(band)), sd: band.sd })))
     }
   }
+  await context.close()
+}
+
+// The desktop title spread remains usable at a half-screen width. Check
+// the live board while its new artwork is still decoding and after it lands.
+{
+  const context = await readerContext(browser, origin, { viewport: { width: 1440, height: 795 }, init: {
+    handoff: { ...handoffAt('frankenstein', 1), firstOpening: true, resumeLatest: true },
+  } })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  await page.goto(`${origin}/reader?newReader=1&sharedReader=1&view=two-page&opening=2`, { waitUntil: 'domcontentloaded' })
+  await readerReady(page)
+  const ready = () => page.waitForFunction(() => {
+    const fx = document.querySelector('.nr-delight-fx')
+    return fx && !fx.style.scale && fx.querySelector('.leaf.board')?.style.display === 'none'
+      && fx.querySelector('.pastedown')?.getBoundingClientRect().width > 0
+  })
+  await ready()
+  for (const [width, height] of [[942, 729], [1440, 795], [942, 729]]) {
+    await page.setViewportSize({ width, height })
+    const check = () => page.evaluate(() => {
+      const book = document.querySelector('.nr-book')?.getBoundingClientRect()
+      const fx = document.querySelector('.nr-delight-fx')?.getBoundingClientRect()
+      const paste = document.querySelector('.nr-delight-fx .pastedown')?.getBoundingClientRect()
+      if (!book || !fx || !paste?.width) return null
+      return Math.max(Math.abs(paste.right - book.x - book.width / 2),
+        ...['x', 'y', 'width', 'height'].map(k => Math.abs(book[k] - fx[k])))
+    })
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    const during = await check()
+    await ready()
+    const after = await check()
+    ok(`P4: ${width}px title board follows the book during and after resizing`, during !== null && during < 1 && after !== null && after < 1, { during, after })
+  }
+  await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.lab-page-next')).opacity) > .5)
+  await page.locator('.lab-page-next').click()
+  await page.waitForSelector('[data-nr-fly="first"]')
+  ok('P4: visible forward tab at 942px turns the title to the first spread', await page.locator('.nr-book > .nr-page').count() === 2 && !errors.length, errors)
   await context.close()
 }
 

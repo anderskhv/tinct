@@ -353,6 +353,18 @@ html[data-new-reader="1"]:has(.lab[data-new-reader="1"][data-nr-layout="phone"]:
   /* Book text 10 % larger on a window at least 860 px high (the line keeps about its old length). */
   --nr-window-scale: 1;
 }
+/* A half-screen desktop still fits two readable columns. Recover half the
+   deficit from the desk, the rest from the page margins. Each line stays
+   347px wide at the default setting, right through the 1070px handoff. */
+@media (min-width: 940px) and (max-width: 1069.98px) and (hover: hover) and (pointer: fine) {
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-nr-pane]),
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread {
+    --nr-recover: calc((1070px - 100vw) / 2);
+    --nr-book-w: calc(100vw - 128px + var(--nr-recover));
+    --nr-margin-outer: calc(74px - .3125 * var(--nr-recover));
+    --nr-margin-inner: calc(50px - .1875 * var(--nr-recover));
+  }
+}
 /* The book is 6 px shorter than H − 108 since 16 Dec 2026, but its pages hold the same text as before: the head and
    foot margins give 3 px each, so the text block keeps its height (690.6 px at 1440 × 900) and every page breaks where it
    did. Not in the free-mode panes (editions/edges.css), which lay their own book out. */

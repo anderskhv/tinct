@@ -73,7 +73,10 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
   const send = () => {
     const text = value.trim()
     if (!text || disabled) return
+    // Keep focus through WebKit’s synthetic click, then dismiss only a submitted sheet keyboard.
+    const input = field.current
     onSend(text)
+    if (input?.closest('.nr-card.is-sheet')) input.blur()
   }
   const mic = FREE_MODE ? undefined : onMic
   const talk = FREE_MODE ? undefined : onTalk
@@ -85,7 +88,10 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
     if (micOn || !sendAfterMic.current) return
     sendAfterMic.current = false
     const { value: text, disabled: off, onSend: sendNow } = latest.current
-    if (text.trim() && !off) sendNow(text.trim())
+    if (text.trim() && !off) {
+      sendNow(text.trim())
+      if (field.current?.closest('.nr-card.is-sheet')) field.current.blur()
+    }
   }, [micOn, value])
   const recording = recordingNow
   return <div className={`nr-ask${big ? ' is-big' : ''}${recording ? ' is-recording' : ''}`} onClick={event => { if (!(event.target as Element).closest?.('button')) field.current?.focus({ preventScroll: true }) }}>

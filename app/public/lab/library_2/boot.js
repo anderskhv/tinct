@@ -274,6 +274,17 @@ try {
   }
 } catch { document.documentElement.style.visibility = ''; }
 const d=document.documentElement;
+// A linked book may have a server-rendered, unbound painting. Reserve its footprint
+// until the bound canvas is ready. This hint never changes reader activation.
+try {
+  const args=new URLSearchParams(location.search);
+  const flag=args.get('newReader') ?? localStorage.getItem('tinct:new-reader');
+  if(flag==='1' && args.get('sharedReader')!=='0' && d.dataset.eink!=='true'){
+    d.dataset.awaitBinding='1';
+    setTimeout(()=>{delete d.dataset.awaitBinding;},4000);
+  }
+} catch {}
+
 // The reader's last painted frame stays in front until the library has its covers. The room used to appear
 // empty first, then a second set of books faded over the placeholders. Only the new reader opts in on exit.
 if ('onpagereveal' in window && document.referrer && new URL(document.referrer).pathname === '/reader'

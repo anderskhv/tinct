@@ -121,6 +121,16 @@ export function NrNoteCard(props: NrNoteCardProps) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => { if (editor.current && editor.current.getValue() !== props.value) editor.current.setValue(props.value) }, [props.value])
+  // Follow the latest question once, then leave the reader free to scroll back.
+  // scrollIntoView would also move the page containing this note.
+  const lastQuestion = useRef<Element | null>(null)
+  useLayoutEffect(() => {
+    const thread = ref.current?.querySelector<HTMLElement>('.nr-note-turns')
+    const question = thread?.querySelector('.nr-card-question:last-of-type')
+    if (!thread || !question || lastQuestion.current === question) return
+    lastQuestion.current = question
+    thread.scrollTop += question.getBoundingClientRect().top - thread.getBoundingClientRect().top
+  }, [props.askInline])
   // A new note opens with the cursor in it (R-094); a saved one opens to be read.
   const focused = useRef(false)
   useEffect(() => {
@@ -141,7 +151,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
         return
       }
       const columns = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="nr-text"]')).filter(column => column.getBoundingClientRect().width > 0)
-      const parts = columns.map(column => Array.from(column.querySelectorAll<HTMLElement>('[data-testid="lab-word"]'))
+      const parts = columns.map(column => Array.from(column.querySelectorAll<HTMLElement>('[data-testid="lab-word"], [data-testid="lab-opening-word"]'))
         .filter(word => Number(word.closest('[data-chapter]')?.getAttribute('data-chapter') ?? props.chapterNumber) === props.chapterNumber
           && inRange(props, Number(word.dataset.paragraphIndex), Number(word.dataset.wordIndex))))
         .map((words, index) => ({ words, column: columns[index] }))

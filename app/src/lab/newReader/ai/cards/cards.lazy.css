@@ -401,3 +401,16 @@
   min-height: calc(100% - var(--nr-sheet-grab-h) - 36px);
 }
 [data-new-reader="1"] .nr-card.is-sheet[data-answer-sheet] > .nr-card-body > .nr-ask { margin-top: auto; }
+
+/* The title page's authored Primer and Character gallery share the reader's card typography. */
+[data-new-reader="1"] .nr-card .lab-book-primer { font-family: var(--nr-font-book); }
+[data-new-reader="1"] .nr-card .lab-book-primer-parts h3 { font: 600 16px/1.35 var(--nr-font-book); }
+[data-new-reader="1"] .nr-card.is-panel:has(.lab-book-primer) {
+  display: flex; flex-direction: column; max-height: calc(100dvh - var(--nr-header-h) - 24px);
+}
+[data-new-reader="1"] .nr-card.is-panel:has(.lab-book-primer) .nr-card-body { overflow-y: auto; overscroll-behavior: contain; }
+
+/* Keep the book's name visible above a title-page aid. A raised keyboard sets its own bounds. */
+[data-new-reader="1"] .lab:has(.nr-front .nr-welcome) .nr-card.is-sheet:not([data-nr-keyboard]):is([data-kind="primer"], [data-kind="character"], [data-kind="summary"]) {
+  max-height: min(51dvh, calc(100% - var(--nr-phone-top-h)));
+}

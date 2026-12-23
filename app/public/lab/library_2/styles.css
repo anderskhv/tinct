@@ -268,6 +268,7 @@ html.returning .hero-shade{background:linear-gradient(0deg,var(--bg),#10180fbb 1
 #scene{background-image:var(--initial-scene);background-size:cover;background-position:70% center}
 #hero-book>canvas{position:absolute;inset:0}
 #hero-book>canvas:not([data-painted]){opacity:0}
+html[data-await-binding] #hero-book:not(:has(canvas[data-leather])){visibility:hidden}
 #hero-cover-preview{display:block;width:100%;height:100%;object-fit:fill}
 .hero-dots button[aria-busy=true]{cursor:progress}
 .hero{touch-action:pan-y pinch-zoom}

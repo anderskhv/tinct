@@ -372,7 +372,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;${view === 'spread' ? roomBackground(theme, W, H) : `background:${view === 'sheet' ? room.margin : room.paper};`}`, roomLayer)
     startScene = () => { if (mode === 'settle' && !scrolling) fadeLibrary(OPENING_SETTLE_MS, 'ease-out') }
   } else if (view === 'spread') {
-    const geo = spreadOpening(W, H, theme)
+    const geo = spreadOpening(W, H, theme, window.matchMedia(LEATHER_QUERY).matches)
     ;({ startScene, swing } = spreadScene(geo))
   } else {
     if (view === 'sheet') ({ startScene, swing } = stackScene(sheetOpening(W, H)))

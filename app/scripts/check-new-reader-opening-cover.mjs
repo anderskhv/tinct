@@ -26,6 +26,35 @@ const browser = await markInternal(await chromium.launch({ headless: true, args:
 const results = []
 const ok = (label, pass, detail) => { results.push(pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 600) : ''}`) }
 
+// The Worker can supply a plain painting before the binding module arrives.
+// Sample every paint through a delayed cold load, including the 500ms shelf fallback.
+const cold = await browser.newContext({ viewport: { width: 1470, height: 805 }, serviceWorkers: 'block' })
+const firstPage = await cold.newPage()
+await firstPage.addInitScript(() => {
+  window.__covers = []
+  function sample() {
+    const hero = document.querySelector('#hero-book')
+    const visible = el => el && el.getBoundingClientRect().width && getComputedStyle(el).visibility === 'visible' && Number(getComputedStyle(el).opacity) > 0
+    if (visible(hero)) {
+      const painting = hero.querySelector('#hero-cover-preview')
+      const canvas = hero.querySelector('canvas')
+      if (visible(canvas) && canvas.dataset.leather) window.__covers.push('bound')
+      else if ((visible(painting) && painting.naturalWidth) || (visible(canvas) && canvas.dataset.painted)) window.__covers.push('plain')
+    }
+    requestAnimationFrame(sample)
+  }
+  requestAnimationFrame(sample)
+})
+await firstPage.route('**/leather-book.js*',async route => {
+  await new Promise(resolve => setTimeout(resolve,850))
+  await route.continue()
+})
+await firstPage.goto(BASE+'/library?book=frankenstein&newReader=1&sharedReader=1&opening=2', { waitUntil: 'domcontentloaded' })
+await firstPage.waitForFunction(() => window.__covers.filter(v => v==='bound').length>=8)
+const painted = await firstPage.evaluate(() => [window.__covers.length,window.__covers.filter(v => v==='plain').length,document.querySelector('#hero-book canvas')?.dataset.book])
+ok('Cold Frankenstein link shows the bound cover from the first visible frame',painted[0]>=8 && painted[1]===0 && painted[2]==='frankenstein',painted)
+await cold.close()
+
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, serviceWorkers: 'block' })
 await context.addInitScript(() => {
   try { localStorage.setItem('tinct:opening-version', '1') } catch { /* storage is optional */ }

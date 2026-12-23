@@ -59,9 +59,8 @@ function strips(width: number): Strip[] {
 const LIGHT = (() => { const x = -0.45, y = 0.35, z = 0.82; const n = Math.hypot(x, y, z); return { x: x / n, z: z / n } })()
 function shade(nx: number, nz: number) {
   const lit = (Math.max(0, LIGHT.x * nx + LIGHT.z * nz) + 0.12) / (LIGHT.z + 0.12)
-  // The side turned from the lamp darkens by 13 % at most (it was 24 %: a leaf standing on edge read as a flat grey
-  // slab over the page, owner feedback 18 Dec 2026).
-  return { dark: clamp((1 - lit) * 0.17, 0, 0.13), light: clamp((lit - 1) * 0.55, 0, 0.1) }
+  // Keep the turning paper close to its resting colour, even edge-on.
+  return { dark: clamp((1 - lit) * .07, 0, .045), light: clamp((lit - 1) * 0.55, 0, 0.1) }
 }
 
 /**
@@ -133,11 +132,10 @@ function strip(leaf: HTMLElement, side: Side, s: Strip, opacity: 0 | '' = ''): B
   const darkIn = overlay(hingeLeft, true, '0, 0, 0')
   const darkOut = overlay(hingeLeft, false, '0, 0, 0')
   const light = s.text ? overlay(hingeLeft, null, '255, 250, 240') : null
-  // Blend the light into the fixed paper at the inner edge. The ink itself
-  // remains fully opaque as it crosses the gutter.
+  // The dark gradient must meet its neighbour at full strength on both
+  // sides of the joint. Fade only the reflected light over the print.
   if (s.text && light) {
     const direction = hingeLeft ? 'to right' : 'to left'
-    darkIn.style.background = `linear-gradient(${direction}, transparent, rgba(0,0,0,.84) 16%, transparent)`
     light.style.background = `linear-gradient(${direction}, transparent, var(--nr-paper) 5% 95%, transparent)`
   }
   element.append(inner, darkIn, darkOut, ...(light ? [light] : []))
@@ -185,6 +183,29 @@ function bindingAtRest(layer: HTMLElement, margin: number): HTMLCanvasElement | 
   fold.style.left = `${left}px`
   return fold
 }
+
+function bindingRidge(fold: HTMLCanvasElement, margin: number) {
+  const ridge = document.createElement('canvas')
+  ridge.width = Math.max(4, Math.round(4 * fold.width / margin))
+  ridge.height = fold.height
+  const ctx = ridge.getContext('2d')
+  if (!ctx) return null
+  ctx.drawImage(fold, -Math.round((fold.width - ridge.width) / 2), 0)
+  const feather = ctx.createLinearGradient(0, 0, ridge.width, 0)
+  feather.addColorStop(0, 'transparent')
+  feather.addColorStop(.36, 'black')
+  feather.addColorStop(.64, 'black')
+  feather.addColorStop(1, 'transparent')
+  ctx.globalCompositeOperation = 'destination-in'
+  ctx.fillStyle = feather
+  ctx.fillRect(0, 0, ridge.width, ridge.height)
+  ridge.className = 'nr-still-fold'
+  ridge.style.width = '8px'
+  ridge.style.left = `${parseFloat(fold.style.left) + margin - 4}px`
+  ridge.style.opacity = '0'
+  return ridge
+}
+
 
 // A page's contents never enter the motion. Reuse just the numeric geometry
 // and shading for the latest width in each direction, never DOM or page text.
@@ -270,16 +291,13 @@ function makeFrames(width: number, d: number, cut: Strip[], inset: number) {
     // A soft ridge beside the fixed binding follows the sheet. It falls on
     // the held page as the sheet rises and crosses to the exposed page as it lands.
     const lean = Math.cos(rad(p.panel))
-    // The plate puts its deep seam just right of centre. Blend a little
-    // bounced light there while the leaf is up so the line is not exposed
-    // in a single frame. Quarter-strength black preserves the wider shade.
-    frames.liftShade.push({ offset, opacity: rise * (0.12 - 0.065 * lean) * (d > 0 && inset ? 4 : 1) })
-    frames.fallShade.push({ offset, opacity: rise * (0.12 + 0.065 * lean) * (d < 0 && inset ? 4 : 1) })
+    frames.liftShade.push({ offset, opacity: rise * (.023 - .011 * lean) })
+    frames.fallShade.push({ offset, opacity: rise * (.023 + .011 * lean) })
     // On the page it leaves: beside the leaf's far edge, spreading as it rises, gone by the time it stands up.
-    const leaveOpacity = p.panel < 95 ? 0.2 * Math.sin(Math.PI * clamp(p.panel / 95, 0, 1)) ** 0.8 : 0
+    const leaveOpacity = p.panel < 95 ? .13 * Math.sin(Math.PI * clamp(p.panel / 95, 0, 1)) ** 0.8 : 0
     frames.leaving.push({ offset, opacity: leaveOpacity, transform: `translateX(${(d * p.far).toFixed(2)}px) scaleX(${(0.3 + 0.9 * rise).toFixed(3)})` })
     // On the page it comes down on: growing as the leaf nears it, gone as it lands.
-    const landOpacity = p.panel > 100 ? 0.17 * Math.sin(Math.PI * clamp((p.panel - 100) / 80, 0, 1)) ** 0.7 : 0
+    const landOpacity = p.panel > 100 ? .105 * Math.sin(Math.PI * clamp((p.panel - 100) / 80, 0, 1)) ** 0.7 : 0
     frames.landing.push({ offset, opacity: landOpacity, transform: `translateX(${(-d * p.near).toFixed(2)}px) scaleX(${(0.25 + 0.75 * rise).toFixed(3)})` })
   }
   return frames
@@ -295,6 +313,10 @@ export function mountCurl(layer: HTMLElement, parts: CurlParts): () => Animation
   const width = parseFloat(folding.style.width)
   const cut = strips(width)
   const fold = bindingAtRest(layer, cut[0].u1)
+  // As the inner margin crosses edge-on the photograph's one-pixel seam
+  // is revealed in a single frame. Keep just its feathered centre in the
+  // moving light, leaving the rest of the sheet free to pass over it.
+  const ridge = fold && bindingRidge(fold, cut[0].u1)
   // The layer has the wrap's size: nothing put in it lays out anything outside it. No perspective: the leaf keeps the
   // page's height throughout (16 Dec 2026, see the head of this file).
   layer.style.contain = 'size layout style'
@@ -325,15 +347,13 @@ export function mountCurl(layer: HTMLElement, parts: CurlParts): () => Animation
     // A second animated child in the polygon clip would composite the
     // whole page, even while the cast shadow is invisible. Cut this small
     // stationary gradient to its own span of the photographed paper.
-    const span = width * .28
+    const span = width * .08
     Object.assign(shade.style, {
       position: 'absolute', top: box.style.top, height: box.style.height,
       left: `${parseFloat(box.style.left) + (right ? 0 : width - span)}px`,
       width: `${span}px`, opacity: '0',
       clipPath: leafClip(side, width, parseFloat(box.style.height), 0, span),
-      background: right && inset
-        ? 'linear-gradient(to right, var(--nr-paper), rgba(0,0,0,.25) 4px, rgba(0,0,0,.21) 12%, rgba(0,0,0,.085) 42%, transparent)'
-        : `linear-gradient(to ${right ? 'right' : 'left'}, #000 0%, rgba(0,0,0,.84) 12%, rgba(0,0,0,.34) 42%, transparent)`,
+      background: `linear-gradient(to ${right ? 'right' : 'left'}, #000, rgba(0,0,0,.35) 30%, transparent)`,
     })
     clip.append(band)
     return { clip, band, shade }
@@ -347,6 +367,7 @@ export function mountCurl(layer: HTMLElement, parts: CurlParts): () => Animation
   const textLast = (built: Built[]) => [...built.filter((_, i) => !cut[i].text), ...built.filter((_, i) => cut[i].text)].map(b => b.element)
   layer.append(held, landing.clip, leaving.clip, landing.shade, leaving.shade, ...textLast(backs), ...textLast(fronts))
   if (fold) layer.append(fold)
+  if (ridge) layer.append(ridge)
 
   const n = cut.length
   return () => {
@@ -368,6 +389,11 @@ export function mountCurl(layer: HTMLElement, parts: CurlParts): () => Animation
     if (fold) add(fold, [
       { opacity: 1, offset: 0 }, { opacity: 0, offset: .19 },
       { opacity: 0, offset: .81 }, { opacity: 1, offset: .995 }, { opacity: 1, offset: 1 },
+    ])
+    if (ridge) add(ridge, [
+      { opacity: 0, offset: 0 }, { opacity: 0, offset: .19 },
+      { opacity: .76, offset: .49 }, { opacity: .76, offset: .55 },
+      { opacity: 0, offset: .81 }, { opacity: 0, offset: 1 },
     ])
     add(leaving.band, frames.leaving)
     add(landing.band, frames.landing)

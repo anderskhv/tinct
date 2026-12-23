@@ -101,14 +101,31 @@ export function flyController(hooks: FlyHooks) {
     } finally { busy = false }
   }
 
-  // A resized window drops the pictures (cut to the book's size): made again at rest, or at the next turn.
+  // The old board follows the live block during a resize. Recut its bitmap once the drag stops.
   let timer = 0
-  const onResize = () => { window.clearTimeout(timer); timer = window.setTimeout(() => { if (op && !busy) { drop(); if (stage === 'flyleaf') void rest() } }, 250) }
+  const onResize = () => {
+    window.clearTimeout(timer)
+    timer = window.setTimeout(() => {
+      if (busy) { onResize(); return }
+      if (stage === 'flyleaf') void rest()
+      else if (op) drop()
+    }, 250)
+  }
   window.addEventListener('resize', onResize)
 
   const rest = async () => {
-    busy = true
-    try { const o = await mount(); if (op || stage !== 'flyleaf') { o?.dispose(); return } op = o; o?.rest() } finally { busy = false }
+    const previous = op
+    // A replacement in flight must not swallow a click on the visible title.
+    if (!previous) busy = true
+    try {
+      const o = await mount()
+      if (!o || op !== previous || (previous && busy) || stage !== 'flyleaf') { o?.dispose(); return }
+      // Swap only after the new board is ready: otherwise the white page
+      // beneath it flashes through as the replacement artwork is decoded.
+      previous?.dispose()
+      op = o
+      o.rest()
+    } finally { if (!previous) busy = false }
   }
 
   const step = () => {

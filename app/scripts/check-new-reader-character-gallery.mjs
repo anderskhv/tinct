@@ -110,6 +110,14 @@ try {
         const text = await body.textContent().catch(() => '')
         check(`${tag}: the Primer opens as before`, !!primer.opening && (text ?? '').includes(primer.opening.slice(0, 60)))
       }
+      check(`${tag}: the new reader shows the aid above its title page`, await title.isVisible() && await page.getByTestId('nr-card').isVisible())
+      await page.keyboard.press('Escape')
+      await page.getByTestId('nr-card').waitFor({ state: 'detached', timeout: 5000 })
+      check(`${tag}: the title is still here and its controls take a click`, await title.evaluate(node => {
+        const link = node.querySelector('[data-testid="nr-primer-line-primer"]')
+        const r = link.getBoundingClientRect()
+        return link.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+      }))
       check(`${tag}: no page error`, errors.length === 0, JSON.stringify(errors))
     } catch (error) {
       check(`${tag}: the title page was reached`, false, String(error).slice(0, 300))

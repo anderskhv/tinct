@@ -146,11 +146,13 @@ for (const layout of LAYOUTS) {
   ok(`${tag}: labelled "Frankenstein · Summary"`, seen.label.replace(/⁂\s*/, '').trim().toLowerCase() === 'frankenstein · summary', seen.label)
   ok(`${tag}: three paragraphs as written`, seen.paragraphs.length === 3 && seen.paragraphs.every((p, i) => p === WHOLE[i].text), seen.paragraphs)
   ok(`${tag}: no headings, no chapter ranges, no timeline`, seen.headings.length === 0 && !/Chapter \d+\s*[–-]\s*Chapter \d+/.test(seen.text) && !seen.timeline, { headings: seen.headings, timeline: seen.timeline })
+  ok(`${tag}: the title page stays in place under its Summary`, await link.isVisible())
   await shot(reader.page, `${tag}-card`)
 
   // 5. The same reader's second press: from the device, nothing sent. The End's link is the same card; here the
   // t menu has no whole-book Summary, so the title page is reopened by reloading the book's first opening.
   await closeCard(reader.page)
+  ok(`${tag}: closing the Summary returns directly to the title`, await link.isVisible() && !await reader.page.locator(CARD).count())
   await reader.page.evaluate(() => sessionStorage.removeItem('check-book-summary'))
   await reader.page.reload({ waitUntil: 'domcontentloaded' })
   const again = titleSummary(reader.page)
@@ -162,6 +164,12 @@ for (const layout of LAYOUTS) {
   } else ok(`${tag}: the title page shows its Summary link again`, false)
 
   // 6. The chapter's own Summary keeps the chapter's scope.
+  // The title now remains open when its aid closes. Turn from it as a reader does.
+  for (let turn = 0; turn < 12 && await again.isVisible(); turn++) {
+    await reader.page.keyboard.press('ArrowRight')
+    await reader.page.waitForTimeout(600)
+  }
+  await reader.page.waitForTimeout(750)
   const head = reader.page.locator(`[data-testid="nr-chapter-head"][data-chapter="${FIRST}"]:visible [data-testid="nr-primer-line-summary"]`).first()
   if (await head.waitFor({ state: 'visible', timeout: 10000 }).then(() => true, () => false)) {
     const before = reader.state.notes.length

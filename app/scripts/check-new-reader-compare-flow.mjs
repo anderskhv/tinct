@@ -54,7 +54,7 @@ const browser = await markInternal(await chromium.launch({ headless: true, args:
 const results = []
 const ok = (label, pass, detail) => { results.push(pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 400) : ''}`) }
 
-async function openReader({ book = 'moby-dick', edition = 'modern-en', paragraph = 12, prefs = null, fresh = false } = {}) {
+async function openReader({ book = 'moby-dick', edition = 'modern-en', paragraph = 12, prefs = null, fresh = false, title = false } = {}) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', deviceScaleFactor: SHOTS ? 2 : 1 })
   await context.route('**/*', route => {
     const url = new URL(route.request().url())
@@ -62,20 +62,20 @@ async function openReader({ book = 'moby-dick', edition = 'modern-en', paragraph
     if (url.hostname.endsWith('.supabase.co')) return route.fulfill(url.pathname === '/auth/v1/user' ? { status: 401, json: {} } : { json: url.pathname.startsWith('/rest/v1/') ? [] : {} })
     return route.fulfill({ status: 404, body: '' })
   })
-  await context.addInitScript(({ book, edition, paragraph, prefs, fresh }) => {
+  await context.addInitScript(({ book, edition, paragraph, prefs, fresh, title }) => {
     if (!fresh) localStorage.setItem('tinct:selection-actions-used', '1')
     localStorage.setItem('tinct:new-reader', '1')
     if (!sessionStorage.getItem('qa:handoff-set')) {
       if (prefs) localStorage.setItem('tinct-lab-prefs', JSON.stringify({ version: 2, shared: prefs }))
       // The desktop default is the two-page spread since the owner ruling of 10 Dec 2026 (#1020): this check reads the
       // Margin reader's flow, so the reader has chosen the Margin reader for the book, as a reader who reads there has.
-      localStorage.setItem('tinct:reader-desktop-layout', JSON.stringify({ [book]: 'margin' }))
-      sessionStorage.setItem('tinct:lab-reader-handoff', JSON.stringify({ kind: 'open-reader', bookId: book, primaryEditionKey: edition, savedPlace: { bookId: book, chapterNumber: 1, paragraphIndex: paragraph, wordIndex: 0, page: 0 } }))
+      localStorage.setItem('tinct:reader-desktop-layout', JSON.stringify({ [book]: title ? 'two-page' : 'margin' }))
+      sessionStorage.setItem('tinct:lab-reader-handoff', JSON.stringify({ kind: 'open-reader', bookId: book, primaryEditionKey: edition, ...(title ? { firstOpening: true, resumeLatest: true } : {}), savedPlace: { bookId: book, chapterNumber: 1, paragraphIndex: paragraph, wordIndex: 0, page: 0 } }))
       sessionStorage.setItem('qa:handoff-set', '1')
     }
     Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => { throw new Error('No microphone') } } })
     HTMLMediaElement.prototype.play = async function () { this.muted = true }
-  }, { book, edition, paragraph, prefs, fresh })
+  }, { book, edition, paragraph, prefs, fresh, title })
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
@@ -125,6 +125,38 @@ async function wheel(page, dy, times = 6) {
   await page.mouse.move(720, 520)
   for (let i = 0; i < times; i++) { await page.mouse.wheel(0, dy); await page.waitForTimeout(90) }
   await page.waitForTimeout(700)
+}
+
+// The title's edition pills are choices, not a persistent change until the reader turns into the text.
+for (const [book, edition] of [['frankenstein', 'original-en'], ['odyssey', 'original-en']]) {
+  const { context, page, errors } = await openReader({ title: true, book, edition, paragraph: 0 })
+  const title = page.getByTestId('nr-title-page').first()
+  const both = title.getByTestId('nr-title-compare')
+  await both.waitFor({ timeout: 15000 })
+  await both.click()
+  if (book === 'frankenstein') {
+    const picked = () => title.locator('.nr-tp-pill[aria-pressed="true"]').evaluateAll(buttons => buttons.map(button => button.dataset.testid))
+    ok('Title: Read both is the only selected pill, with no picker', JSON.stringify(await picked()) === '["nr-title-compare"]' && !await page.getByTestId('nr-compare-picker').count() && (await read(page, book)).layout === 'spread')
+    await shot(page, 'title-both')
+    await title.getByTestId('nr-edition-pill').first().click()
+    ok('Title: choosing a single edition cancels Read both', JSON.stringify(await picked()) === '["nr-edition-pill"]')
+    await both.click()
+    await page.keyboard.press('ArrowRight')
+    await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrLayout === 'compare', null, { timeout: 30000 })
+    await settle(page)
+    const result = await read(page, book)
+    ok('Title: the turn opens the two editions at the first page', result.edition === edition && result.compareEdition === 'modern-en' && result.chapter === '1' && paragraphOf(result) === 0 && !await title.isVisible(), result)
+    await shot(page, 'title-pair-turned')
+  } else {
+    await page.getByTestId('nr-compare-picker').waitFor({ timeout: 15000 })
+    ok('Title: three editions open the chooser and exclude the unaligned verse version', await title.isVisible() && await title.getByTestId('nr-edition-pill').count() === 3 && JSON.stringify(await page.getByTestId('nr-compare-option').evaluateAll(rows => rows.map(row => row.dataset.option))) === '["modern-en"]')
+    await shot(page, 'title-many')
+    await page.keyboard.press('Escape')
+    await page.getByTestId('nr-compare-picker').waitFor({state:'detached'})
+    ok('Title: dismissing the chooser keeps the title', await title.isVisible())
+  }
+  ok(`Title: ${book}, no page errors`, errors.length === 0, errors)
+  await context.close()
 }
 
 // ---- CF1, CF3, CF5: Moby-Dick in the margin reader, two editions ----------------------------------------------------

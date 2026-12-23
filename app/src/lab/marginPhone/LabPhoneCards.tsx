@@ -73,7 +73,7 @@ export function phoneCardName(kind: PhoneCard['kind'], lang: LanguageCode = 'en'
  * reader has moved to someone else from the gallery, and above the gallery's own heading; and one link under the
  * card's text, "People so far →", which opens the gallery (it lists only people met up to this passage).
  */
-export function PhoneCharacterBody({ character, renderFollow }: { character: CharacterSelection; renderFollow: (card: ReleasedCard) => ReactNode }) {
+export function PhoneCharacterBody({ character, renderFollow, single = false }: { character: CharacterSelection; single?: boolean; renderFollow: (card: ReleasedCard) => ReactNode }) {
   const [gallery, setGallery] = useState(false)
   const [galleryId, setGalleryId] = useState<string | null>(null)
   const card = galleryId ? character.gallery.find(entry => entry.card.id === galleryId)?.card : character.card
@@ -81,6 +81,11 @@ export function PhoneCharacterBody({ character, renderFollow }: { character: Cha
   const roles: Record<string, string> = { central: t('card.roleCentralFigure'), major: t('card.roleMajorFigure'), supporting: t('card.roleSupportingFigure'), reference: t('card.roleMinorFigure') }
   const nonFigureRoles: Record<string, string> = { central: t('card.roleCentral'), major: t('card.roleMajor'), supporting: t('card.roleSupporting'), reference: t('card.roleMinor') }
   const roleLabel = card?.role ? (['person', 'spirit', 'deity'].includes(card.kind) ? roles : nonFigureRoles)[card.role] : null
+  if (single && card) return <div className="nr-card-answer" data-testid="nr-person">
+    <div className="nr-define-word">{card.name}{roleLabel && <span className="nr-card-made-in"> · {roleLabel}</span>}</div>
+    {card.subtitle && !subtitleRepeatsBody(card.subtitle, card.body) && <p><i>{card.subtitle}</i></p>}
+    <p>{card.body}</p>
+  </div>
   const backToTapped = (from: 'gallery' | 'person') => (
     <button type="button" className="lab-pcard-link lab-pcard-character-back" aria-label={t('card.backTo', { name: character.card.name })}
       onClick={() => { layoutTrace('char-nav', { to: 'back', from }); setGalleryId(null); setGallery(false) }}>
