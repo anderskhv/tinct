@@ -1,4 +1,4 @@
-name: Reader visual evidence
+name: Phone evidence
 on:
   push:
     branches: [codex/fb19-evidence]
@@ -11,49 +11,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 733da8d37dfabbd4c2dbd5efefe89e8fa21cb063
+          ref: ed8a7be5986cf58b8c8a9e712015bd9f78c2095d
       - uses: ./.github/actions/prepare
         with:
           build: 'true'
-          browsers: chromium
+          browsers: chromium webkit
       - working-directory: app
         run: |
           sudo apt-get install -y --no-install-recommends fonts-inter
           sudo cp scripts/reader-states/fontconfig/*.conf /etc/fonts/conf.d/
           fc-cache -f
-          export PW_CHROMIUM=$(node -e "console.log(require('playwright').chromium.executablePath())")
-          node scripts/reader-states/serve.mjs --port 3210 > /tmp/serve.log 2>&1 &
-          sleep 2
-          node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F119,F132 --png --out artifacts/proof/run0 || true
-          node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F119,F132 --png --out artifacts/proof/run1 || true
-          node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F119,F132 --png --out artifacts/proof/run2 || true
+          mkdir -p artifacts/proof
+          python3 - <<'PY2'
+          from pathlib import Path
+          p=Path('scripts/check-new-reader-finish.mjs')
+          s=p.read_text().replace('await readerReady(page)',"""await Promise.race([readerReady(page), (async()=>{for(const t of [2000,6000,18000,12000]){
+            await page.waitForTimeout(t)
+            console.log('snapshot',phone,errors,await page.evaluate(()=>[location.pathname,document.body.innerText.slice(0,200),document.body.innerText.slice(-150),document.querySelector('[data-testid=lab-root]')?.outerHTML.slice(0,800),document.fonts.status,performance.getEntriesByType('resource').slice(-6).map(r=>[r.name.split('?')[0],r.duration])]))
+            await page.screenshot({path:'artifacts/proof/'+phone+t+'.png'})
+          } await new Promise(()=>{})})()])""",1).replace("page.on('pageerror', err => errors.push(err.message))","page.on('pageerror', err => errors.push(err.message));page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,220))})",1)
+          p.write_text(s)
+          PY2
+          node scripts/check-new-reader-finish.mjs --webkit
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: reader-proof
-          path: app/artifacts/proof/
-  candidate:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: b39018193ca84d4274ad77b671a013fc59ade9a9
-      - uses: ./.github/actions/prepare
-        with:
-          build: 'true'
-          browsers: chromium
-      - working-directory: app
-        run: |
-          sudo apt-get install -y --no-install-recommends fonts-inter
-          sudo cp scripts/reader-states/fontconfig/*.conf /etc/fonts/conf.d/
-          fc-cache -f
-          export PW_CHROMIUM=$(node -e "console.log(require('playwright').chromium.executablePath())")
-          node scripts/reader-states/serve.mjs --port 3210 > /tmp/serve.log 2>&1 &
-          sleep 2
-          node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F090,F106,F107,F108,F109,F110,F111,F112,F113,F114,F115,F116,F119,F132,F240,F241,F242,F243,F244,F245,F246,F247,F248,F249,F250,F251,F252,F253,F254,F255,F277,F283,F332,F333 --png --out artifacts/proof
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: candidate-proof
           path: app/artifacts/proof/
