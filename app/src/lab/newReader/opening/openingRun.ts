@@ -47,7 +47,7 @@ interface LeatherBookModule {
   flightStyles(): void
   flyingBook(parent: HTMLElement, draw: (x: CanvasRenderingContext2D, w: number, h: number) => void, bottom: string): { place(R: OpeningRect, rot: number, sc: number, shadow: number, brightness: number): void; remove(): void }
   drawCover(x: CanvasRenderingContext2D, w: number, h: number, o: { art: HTMLImageElement; colours: { top: string; bottom: string }; leather: HTMLImageElement; unit: number; printContext?: CanvasRenderingContext2D | null }): CoverInset
-  flightFrame(t: number, A: OpeningRect, B: OpeningRect): { R: OpeningRect; rot: number; sc: number; shadow: number; brightness: number; arc: number }
+  flightFrame(t: number, A: OpeningRect, B: OpeningRect): { e: number; R: OpeningRect; rot: number; sc: number; shadow: number; brightness: number; arc: number }
   closedBookRect(G: unknown): OpeningRect
   readerBookGeom(W: number, H: number): unknown
 }
@@ -861,6 +861,16 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       const bk = el(`position:absolute;left:${B.x}px;top:${B.y}px;width:${B.w}px;height:${B.h}px;transform-style:preserve-3d;transform-origin:50% 50%;will-change:transform;`, lift)
       const fore = el(`position:absolute;top:0;left:${B.w}px;width:${B.w * .075}px;height:100%;transform-origin:0 50%;transform:rotateY(90deg);backface-visibility:hidden;`, bk)
       fore.className = 'fore'; fore.style.setProperty('--leather', colours.bottom)
+      // WebKit can paint a preserve-3d descendant at its intrinsic size at
+      // the viewport origin, bypassing even the board's static left/top.
+      // Keep that pickup in layout coordinates and project the yaw into
+      // its width. The paper turn and the reader's opening stay in 3D.
+      const flatPickup = navigator.vendor === 'Apple Computer, Inc.'
+      if (flatPickup) {
+        lift.style.transformStyle = bk.style.transformStyle = 'flat'
+        bk.style.willChange = 'auto'
+        fore.remove()
+      }
       bk.className = 'flybook'
       const front = doc.createElement('canvas')
       front.className = 'front'
@@ -886,39 +896,66 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
         print.style.transformOrigin = `${inset.px}px ${inset.py}px`
         bk.append(print)
       }
+      if (flatPickup) {
+        front.style.backfaceVisibility = print.style.backfaceVisibility = 'visible'
+      }
       const picked = card?.getBoundingClientRect()
       const origin = picked?.width ? { x: picked.x, y: picked.y, w: picked.width, h: picked.height } : record.rect
       card?.getAnimations().forEach(animation => animation.pause())
-      const steps = 34, moves: Keyframe[] = [], shadowAt: number[] = [], lights: Keyframe[] = []
+      const steps = 34, moves: Keyframe[] = [], shadowMoves: Keyframe[] = [], lights: Keyframe[] = []
+      const pad = 60
       for (let i = 0; i <= steps; i++) {
         const f = L.flightFrame(500 + 1020 * i / steps, origin, B), R = f.R, sx = f.sc * R.w / B.w, sy = f.sc * R.h / B.h
-        const offset = i / steps
+        // Layout-driven frames cannot advance independently of paint.
+        // Give the steep middle of the arc more of the same 900 ms.
+        const offset = flatPickup ? .45 * i / steps + .55 * f.e : i / steps
         // At half width the tilted cover's near corner can rise above the
         // viewport. Flatten the arc on compact desks, preserving both ends.
         const lower = Math.max(0, Math.min(1, (1100 - W) / 30)) * 30 * f.arc
         prints.push({ offset, transform: fitPrint(R.w, R.h) })
-        moves.push({ offset, transform: `translate(${R.x + R.w / 2 - B.x - B.w / 2}px, ${R.y + lower + R.h / 2 - B.y - B.h / 2}px) perspective(1700px) scale3d(${sx}, ${sy}, ${sx}) rotateY(${f.rot}deg)` })
-        shadowAt.push(Math.min(1, .3 + .7 * f.shadow))
+        const opacity = String(Math.min(1, .3 + .7 * f.shadow))
+        if (flatPickup) {
+          const w = B.w * sx * Math.cos(f.rot * Math.PI / 180), h = B.h * sy
+          const x = R.x + (R.w - w) / 2, y = R.y + lower + (R.h - h) / 2
+          const box = (margin: number) => ({
+            offset, left: (x - margin) + 'px', top: (y - margin) + 'px',
+            width: (w + 2 * margin) + 'px', height: (h + 2 * margin) + 'px',
+          })
+          moves.push(box(0))
+          shadowMoves.push({ ...box(pad), opacity })
+        } else {
+          const translate = `translate(${R.x + R.w / 2 - B.x - B.w / 2}px, ${R.y + lower + R.h / 2 - B.y - B.h / 2}px)`
+          const scale = `scale3d(${sx}, ${sy}, ${sx})`
+          moves.push({ offset, transform: `${translate} perspective(1700px) ${scale} rotateY(${f.rot}deg)` })
+          shadowMoves.push({ offset, transform: `${translate} ${scale}`, opacity })
+        }
         lights.push({ offset, filter: `brightness(${f.brightness.toFixed(3)})` })
       }
       const timing: KeyframeAnimationOptions = { duration: 900, easing: 'linear', fill: 'forwards' }
       const lifted = 'translateY(-14px) scale(1.012)'
       // The shadow is drawn once, blurred, and moves with the book (an animated drop-shadow is blurred again each frame);
       // the board's shade is a black overlay's opacity (not a filter).
-      const pad = 60, shadowCanvas = doc.createElement('canvas')
+      const shadowCanvas = doc.createElement('canvas')
       shadowCanvas.width = Math.round(B.w + 2 * pad); shadowCanvas.height = Math.round(B.h + 2 * pad)
       const sx = shadowCanvas.getContext('2d')
       if (sx) { sx.shadowColor = 'rgba(10,8,4,.5)'; sx.shadowBlur = 26; sx.shadowOffsetY = 21; sx.fillStyle = 'rgba(10,8,4,1)'; sx.fillRect(pad, pad, B.w, B.h); sx.globalCompositeOperation = 'destination-out'; sx.fillRect(pad, pad, B.w, B.h) }
       shadowCanvas.style.cssText = `position:absolute;left:${B.x - pad}px;top:${B.y - pad}px;width:${B.w + 2 * pad}px;height:${B.h + 2 * pad}px;transform-origin:50% 50%;will-change:transform,opacity;`
       lift.insertBefore(shadowCanvas, bk)
       const dark = el('position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;backface-visibility:hidden;will-change:opacity;', bk)
-      const shadowMoves = moves.map((m, i) => ({ offset: m.offset, transform: String(m.transform).replace(/ perspective\(1700px\)| rotateY\([^)]*\)/g, ''), opacity: String(shadowAt[i]) }))
       // Build offstage. The only board the browser can paint before
       // WAAPI takes over is the one at the measured size of the card.
-      bk.style.transform = String(moves[0].transform)
+      if (flatPickup) {
+        for (const prop of ['left', 'top', 'width', 'height'] as const) {
+          bk.style[prop] = String(moves[0][prop])
+          shadowCanvas.style[prop] = String(shadowMoves[0][prop])
+        }
+        shadowCanvas.style.willChange = 'auto'
+      } else {
+        bk.style.transform = String(moves[0].transform)
+        shadowCanvas.style.transform = String(shadowMoves[0].transform)
+      }
       print.style.transform = String(prints[0].transform)
-      shadowCanvas.style.transform = String(shadowMoves[0].transform)
-      shadowCanvas.style.opacity = shadowMoves[0].opacity
+      shadowCanvas.style.opacity = String(shadowMoves[0].opacity)
       if (done) return flightDone()
       bookLayer.append(wrap)
       const flown = [bk.animate(moves, timing), print.animate(prints, timing), shadowCanvas.animate(shadowMoves, timing), dark.animate(lights.map(f => ({ offset: f.offset, opacity: String(1 - Number(/[\d.]+/.exec(String(f.filter))?.[0] ?? 1)) })), timing),
@@ -939,11 +976,11 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       let last = 0, elapsed = 0
       const advance = (now: number) => {
         if (done) return
-        if (last) elapsed += Math.min(42, now - last)
+        if (last) elapsed += Math.min(flatPickup ? 24 : 42, now - last)
         last = now
         if (flown[0].playState === 'running') {
           for (const track of pickup) track.currentTime = elapsed
-          if (elapsed < 460) { requestAnimationFrame(advance); return }
+          if (elapsed < (flatPickup ? 780 : 460)) { requestAnimationFrame(advance); return }
         }
         for (const track of pickup) track.playbackRate = 1
       }

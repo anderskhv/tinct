@@ -121,6 +121,30 @@ async function run(engineName, view, theme, slowPicture = false, stalled = false
     })
     watch.observe(document, { childList: true, subtree: true, attributes: true })
   })
+  // Compare WebKit's video with the layout it reports. A single measured
+  // position is ambiguous when the recorder loses a composited layer.
+  if (view === 'flight') await context.addInitScript(() => {
+    if (location.pathname !== '/reader') return
+    const frames = window.__flightGeometry = []
+    const box = el => {
+      if (!el) return null
+      const { x, y, width, height } = el.getBoundingClientRect()
+      return [x, y, width, height].map(Math.round)
+    }
+    const tick = t => {
+      const book = document.querySelector('.flybook')
+      const card = document.querySelector('[data-nr-opening-card]')
+      const track = book?.getAnimations()[0]
+      if (book || card || frames.length) frames.push({
+        t: Math.round(t), book: box(book), card: box(card),
+        time: track?.currentTime, rate: track?.playbackRate,
+        visibility: book ? getComputedStyle(book).visibility : null,
+        transition: !!document.activeViewTransition,
+      })
+      if (frames.length < 500 && !window.__tinctOpeningLast?.end) requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  })
   const page = await context.newPage()
   await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, route => route.abort())
   const opening = view === 'flight' ? `&opening=2&book=${BOOK}` : ''
@@ -175,6 +199,10 @@ async function run(engineName, view, theme, slowPicture = false, stalled = false
   }
   if (cdp) await cdp.send('Page.stopScreencast').catch(() => {})
   if (stalled) check(`${name} F5: the first visible frame was held`, await page.evaluate(() => window.__flightStall >= 1200))
+  if (view === 'flight') {
+    const poses = await page.evaluate(() => window.__flightGeometry || [])
+    fs.writeFileSync(path.join(OUT, `${slug}-geometry.json`), JSON.stringify(poses))
+  }
   const video = engineName === 'webkit' ? page.video() : null
   await context.close()
   await browser.close()
