@@ -18,6 +18,12 @@
       var transition = event.viewTransition
       if (!transition) return
       style.textContent = '::view-transition-new(root){animation:none;mix-blend-mode:normal}::view-transition-old(root){z-index:1;mix-blend-mode:normal;animation:hold-scene 3.5s linear both}@keyframes hold-scene{from,to{opacity:1}}'
+      var from = document.referrer && new URL(document.referrer)
+      var shelf = from && from.origin === location.origin && from.pathname === '/library'
+      // The library snapshot already covers the book until its plate is ready.
+      // Let that snapshot do the one fade instead of waiting for a second,
+      // invisible fade underneath it. No snapshot means the normal veil stays.
+      if (shelf) style.textContent += 'html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-enter="in"]::after{transition:none}'
       document.head.append(style)
       transition.finished.then(function () { style.remove() })
       var start = performance.now()
@@ -27,11 +33,19 @@
         // Once the shell exists its header can precede the text by several frames, especially on a phone.
         // Show the slow-load notice on schedule if the shell itself has not arrived.
         var limit = page ? 3000 : document.querySelector('[data-testid="lab-root"]') ? 1500 : 750
-        if ((!page || page.hasAttribute('data-nr-enter')) && performance.now() - start < limit) {
+        var covered = page && (shelf ? page.getAttribute('data-nr-enter') === 'hold' : page.hasAttribute('data-nr-enter'))
+        if ((!page || covered) && performance.now() - start < limit) {
           requestAnimationFrame(reveal)
           return
         }
-        root.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-out',fill:'forwards',pseudoElement:'::view-transition-old(root)'})
+        // The shelf already supplies the arrival motion. Show stationary text
+        // through it, never a second animation moving the first lines.
+        if (shelf && page && page.getAnimations) {
+          page.getAnimations({subtree:true}).forEach(function (anim) {
+            if ((anim.animationName === 'nr-settle' || anim.animationName === 'lab-first-reveal') && anim.playState === 'running') anim.finish()
+          })
+        }
+        root.animate([{opacity:1},{opacity:0}],{duration:shelf ? 115 : 180,easing:'ease-out',fill:'forwards',pseudoElement:'::view-transition-old(root)'})
           .finished.then(function () { transition.skipTransition() }, function () {})
       }
       requestAnimationFrame(reveal)

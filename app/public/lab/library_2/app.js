@@ -268,7 +268,17 @@ featuredBooks.forEach((book,i)=>{const b=el('button');b.setAttribute('aria-label
 function heroKicker(text){const k=$('hero-author');k.textContent=text;k.hidden=!text;}
 function heroContinues(){return window.__library2Reading?.reading.some(b=>b.bookId===featured.id)||(newReaderOn()&&window.__tinctLibraryTwoReading?.hasReadingPlace?.(featured.id));}
 function updateHeroAction(){const continuing=heroContinues();$('read-featured').firstChild.textContent=continuing?'Continue':'Read';}
-async function openFeatured(){if(heroContinues()){try{const href=await readerDestination(featured,null);if(href!=='/reader')throw new Error();rememberVisit({featured:featured.id});stopReaderWarm();location.assign(readerHref(href));}catch{notice('Your book could not open. Please try again.');}}else openBook(featured,$('hero-book').querySelector('canvas'));}
+async function openFeatured(){
+ if(!heroContinues()){openBook(featured,$('hero-book').querySelector('canvas'));return;}
+ const button=newReaderOn()?$('read-featured'):null;
+ if(button?.getAttribute('aria-busy')==='true')return;
+ button?.setAttribute('aria-busy','true');
+ try{
+  const href=await readerDestination(featured,null);
+  if(href!=='/reader')throw new Error();
+  rememberVisit({featured:featured.id});stopReaderWarm();location.assign(readerHref(href));
+ }catch{button?.removeAttribute('aria-busy');notice('Your book could not open. Please try again.');}
+}
 $('hero-book').onclick=$('read-featured').onclick=openFeatured;
 window.__library2HeroWired=true;if(window.__library2EarlyOpen){window.__library2EarlyOpen=false;$('hero-book').removeAttribute('aria-busy');$('read-featured').removeAttribute('aria-busy');setTimeout(()=>{if(!/\breturning(-pending)?\b/.test(document.documentElement.className))openFeatured();},0);}
 addEventListener('library2:reading',updateHeroAction);
@@ -836,6 +846,7 @@ let leaving=false;
 async function startReading(){if(leaving||!activeBook)return;leaving=true;try{const picked=choices(),href=await readerDestination(activeBook,picked.main,{compare:picked.compare,explicit:picked.explicit,compareExplicit:picked.compareExplicit});if(href!=='/reader')throw new Error();rememberVisit({featured:featured.id});document.body.classList.add('leaving');stopReaderWarm();location.assign(readerHref(href));}catch{leaving=false;document.body.classList.remove('leaving');notice('This edition could not open. Please try again.');}}
 $('begin-reading').onclick=startReading;
 addEventListener('pageshow',event=>{if(event.persisted){
+ if(newReaderOn())$('read-featured').removeAttribute('aria-busy');
  restoreSearchReturn(true);
  // Browser Back restores the library scene, not the preface we left behind.
  if(leaving&&activeBook){$('book-overlay').hidden=true;screenBack.hidden=true;if(sourceCanvas)sourceCanvas.style.visibility='';activeBook=null;sourceCanvas=null;bookProgress=0;if(openedFromSearch){$('search-panel').inert=false;openedFromSearch=false;}syncLock();updateLibrarianContext();dispatchEvent(new Event('library2:overlayclosed'));}
