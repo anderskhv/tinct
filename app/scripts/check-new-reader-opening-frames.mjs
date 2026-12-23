@@ -12,6 +12,7 @@
  *   F3  smooth: from the tap until the opening has landed, the longest wait between animation frames (rAF times).
  *       Reported, not yet a gate: on a headless runner the opening's own build (the marble, the page shapes) stalls the
  *       main thread for 250–350 ms (17 Dec 2026); the gate (≤ 50 ms) is turned on with OPENING_FRAMES_STRICT=1.
+ *   F5  desktop WebKit: the jacket stays present and travels through intermediate positions before the board opens.
  * WebKit's phone opening is also run with the shelf's picture held back 1.5 s (`slow picture`), as a slow machine
  * decodes it late (F4: its place then shows the picture's own mean colour): the reader's light paper showed in its place, one white frame between the dark shelf and the opening
  * (CI, 17 Dec 2026); the picture's own mean colour stands there now (phoneOpening.ts).
@@ -172,13 +173,14 @@ async function run(engineName, view, theme, slowPicture = false) {
     // thumbnails, from the first six steady frames to the jacket entering the centre of the desk.
     // The empty room alone lights 8 of these pixels, a resting jacket 42, a lifted one 53.
     const deskInk = measures.map(({ thumb }) => {
-      let jacket = 0, centre = 0
+      let jacket = 0, centre = 0, shelf = 0
       for (let y = 9; y < 26; y++) for (let x = 15; x < 28; x++) {
         if (thumb[32 * y + x] <= 120) continue
         jacket++
         if (x < 20) centre++
+        if (x >= 24 && x < 27) shelf++
       }
-      return { jacket, centre }
+      return { jacket, centre, shelf }
     })
     const rest = deskInk.findIndex((_, i) => i + 6 <= deskInk.length &&
       deskInk.slice(i, i + 6).every(p => p.jacket >= 30 && p.centre < 8))
@@ -186,6 +188,17 @@ async function run(engineName, view, theme, slowPicture = false) {
     const missing = deskInk.findIndex((p, i) => i >= rest && i < lift && p.jacket < 25)
     check(`${name} F5: the book stays on the desk until it moves`, rest >= 0 && lift > rest && missing < 0,
       `rest ${rest}, moving ${lift}, missing ${missing}`)
+    // A held jacket followed by a cut to the full board also passes the
+    // presence check. In the 25 fps recording the centre strip rises from
+    // 0 through e.g. 12, 27, 44 to 55–59. Its old shelf strip falls from
+    // 23–25 to 4–5. Stop at the first full board so later white pages
+    // cannot supply missing motion. Repeated frames are not progress.
+    const arrival = deskInk.findIndex((p, i) => i >= lift && p.centre >= 50)
+    const transit = deskInk.slice(lift, arrival + 1)
+    const crossing = transit.slice(0, -1).some(p => p.centre >= transit[0].centre + 6)
+    check(`${name} F5: the jacket travels into the centre and leaves the shelf`,
+      lift > rest && arrival > lift && crossing && transit.every(p => p.jacket >= 25) && deskInk[arrival].shelf < 10,
+      `moving ${lift}, arrival ${arrival}, centre/shelf ${transit.map(p => p.centre + '/' + p.shelf).join(' ')}`)
   }
   // Drop the library's frames before the tap. Chromium's screencast starts on the library at rest: everything until the
   // first frame that differs from the first one. WebKit's video starts with the page, while the library is still being
