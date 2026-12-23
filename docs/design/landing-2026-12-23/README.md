@@ -24,6 +24,8 @@ it, opens it and reads it with you.
 - Prices, FAQ and link targets: from the live `/about`.
 
 ## For whoever builds it
+- Room to room is one timed dissolve (1.15 s), not a scrubbed fade through black: scrolling only picks the room. The books stand in the same place, so one cover becomes the next. Words leave first and arrive last.
+- Explain: 28.5% of the spread's width (280-400px) on desktop; on phones a sheet exactly as tall as its text. Under 900px the book shows one page; from 600px up (upright iPad) the answer is the pinned card, not the sheet.
 - Bring your own text / Add a PDF go straight to the account page, not `/byob`: an account is required. `returnTo=/library?own=file` opens the library's Add window after sign-in.
 - The first screen says "Scroll to open the book" (a button: it scrolls to the open book), and the waiting cover lifts a little every five seconds. Both stop once the reader scrolls.
 - One smoothed scroll value per section drives everything (`stage`, `rooms`, `own` in `landing.js`). Reduced motion snaps to finished poses, with no video.

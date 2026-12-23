@@ -43,18 +43,18 @@ const pill = $('#pill'), dock = $('#dock'), caps = $$('[data-cap]'), root = docu
 let G = {}, plate, grain, tile, strips = [], hls = [], pillAt = { x: 0, y: 0 }, ready = false
 const art = {}
 function geometry() {
-  const st = $('.stage'), vw = st.clientWidth, vh = st.clientHeight, phone = vw < 900
+  const st = $('.stage'), vw = st.clientWidth, vh = st.clientHeight, phone = vw < 900, tab = phone && vw >= 600, sheet = phone && !tab
   let W, H, top, DW, DH, capY
-  if (phone) { W = 2 * (vw - 16); top = 142; H = vh - top - 26; DW = vw; DH = Math.min(330, vh * .43); capY = 72 }
-  else { H = clamp(vh - 212, 360, 900); W = Math.min(H * 1.6, vw - 96); H = Math.min(H, W / 1.32); DW = clamp(W * .345, 330, 470); DH = 0; const free = vh - 72 - H; capY = 72 + free * .13; top = 72 + free * .68 }
+  if (phone) { top = tab ? 168 : 142; H = vh - top - (tab ? 44 : 26); W = 2 * Math.min(vw - 16, tab ? H * .74 : 1e4); DW = tab ? 340 : vw; DH = vh * .44; capY = tab ? 92 : 72 }
+  else { H = clamp(vh - 212, 360, 900); W = Math.min(H * 1.6, vw - 96); H = Math.min(H, W / 1.32); DW = clamp(W * .285, 280, 400); DH = 0; const free = vh - 72 - H; capY = 72 + free * .13; top = 72 + free * .68 }
   const ov = { l: .0224 * H, r: .0247 * H, t: .0067 * H, b: .0135 * H }
   const hb = phone ? Math.min(vh * .35, vh - 78 - 335) : vh * .52, foot = phone ? vh - 78 : vh * .82
-  G = { vw, vh, phone, W, H, top, DW, DH, capY, ov, s0: hb / (H + ov.t + ov.b),
-    A: { x: phone ? vw * .5 : vw * .735, y: foot - hb / 2 }, B: { x: phone ? 8 + W / 4 : vw / 2 + W / 4, y: top + H / 2 } }
-  const fs = phone ? 17.5 : clamp(W * .0172, 13, 24), pw = W / 2
+  G = { vw, vh, phone, tab, sheet, W, H, top, DW, DH, capY, ov, s0: hb / (H + ov.t + ov.b),
+    A: { x: phone ? vw * .5 : vw * .735, y: foot - hb / 2 }, B: { x: phone ? vw / 2 : vw / 2 + W / 4, y: top + H / 2 } }
+  const fs = tab ? clamp(W * .0168, 18, 27) : phone ? 17.5 : clamp(W * .0172, 13, 24), pw = W / 2
   for (const [k, v] of Object.entries({ W, H, DW, DH, capY, fs })) root.style.setProperty('--' + k, v)
   // whole lines only: the foot margin takes up what is left of the last line
-  const pt = phone ? 40 : H * .1, foot0 = phone ? 40 : H * .095, lh = Math.round(fs * 1.5), rows = Math.floor((H - pt - foot0) / lh); G.rows = rows; G.lh = lh
+  const pt = sheet ? 40 : H * .1, foot0 = sheet ? 40 : H * .095, lh = Math.round(fs * 1.5), rows = Math.floor((H - pt - foot0) / lh); G.rows = rows; G.lh = lh
   root.style.setProperty('--lh', lh + 'px'); root.style.setProperty('--pt', pt + 'px'); root.style.setProperty('--pb', H - pt - rows * lh - 1 + 'px')
   root.style.setProperty('--pw', pw + 'px')
 }
@@ -77,7 +77,7 @@ async function build() {
   const { c, PAD } = platePair(W, H, lea, .12), full = W + 2 * PAD, hh = H + 2 * PAD
   const Lc = sliceCanvas(c, 0, PAD + pw, hh), Rc = sliceCanvas(c, PAD + pw, pw + PAD, hh)
   for (const k of [Lc, Rc]) Object.assign(k.style, { width: pw + PAD + 'px', height: hh + 'px', position: 'absolute', top: -PAD + 'px', left: 0 })
-  const padL = phone ? 20 : pw * .105, padIn = phone ? 24 : pw * .115
+  const edge = G.tab ? pw * .1 : 24, padL = phone ? edge - 4 : pw * .105, padIn = phone ? edge : pw * .115
   root.style.setProperty('--pl', padL + 'px'); root.style.setProperty('--pr', padIn + 'px')
   const right = $('#right'), left = $('#left')
   right.innerHTML = R2; right.prepend(Rc); left.innerHTML = phone ? L1 : OPEN; left.prepend(Lc)
@@ -98,8 +98,8 @@ async function build() {
     s.append(f, b); host.append(s); host = s; strips.push({ s, f: f.lastChild, b: b.lastChild })
   }
   // page boxes: a right page starts at the spine, a left page ends at it
-  $$('.pg.r', book).forEach((p) => { p.style.cssText = `left:0;width:${pw}px;height:${H}px;--pl:${padIn}px;--pr:${phone ? 24 : padL + 12}px` })
-  $$('.pg.l', book).forEach((p) => { const inLeaf = p.closest('.leaf,.leaf-back'); p.style.cssText = `left:${inLeaf ? LW - pw : PAD}px;width:${pw}px;height:${H}px;--pl:${phone ? 24 : padL + 12}px;--pr:${padIn}px` })
+  $$('.pg.r', book).forEach((p) => { p.style.cssText = `left:0;width:${pw}px;height:${H}px;--pl:${padIn}px;--pr:${phone ? edge : padL + 12}px` })
+  $$('.pg.l', book).forEach((p) => { const inLeaf = p.closest('.leaf,.leaf-back'); p.style.cssText = `left:${inLeaf ? LW - pw : PAD}px;width:${pw}px;height:${H}px;--pl:${phone ? edge : padL + 12}px;--pr:${padIn}px` })
   // cover
   const cw = pw + ov.r, ch = H + ov.t + ov.b, cc = $('#coverArt'); cc.width = cw * DPR; cc.height = ch * DPR; Object.assign(cc.style, { width: cw + 'px', height: ch + 'px', position: 'absolute', top: -ov.t + 'px', left: 0 })
   const x = cc.getContext('2d'); x.scale(DPR, DPR); drawCover(x, cw, ch, { art: art.meditations, colours: lea, leather: grain }); $('.face.front').style.cssText = `width:${cw}px;height:${H}px;left:0;top:0`
@@ -110,11 +110,11 @@ async function build() {
   const src = phone ? front : left; hls = $$('.hl', src)
   // where the pill sits: under the passage, measured in the book's own coordinates
   const a = hls[0], z = hls[hls.length - 1]; let y = 0, n = z; let zx = z.offsetWidth * .5; while (n && n !== src) { y += n.offsetTop; zx += n.offsetLeft; n = n.offsetParent }
-  pillAt = { x: phone ? pw + pw / 2 : pw / 2 + 6, y: y + z.offsetHeight + 10, tip: zx - PAD }
+  pillAt = { x: phone ? pw + pw / 2 : pw / 2 + 6, y: y + z.offsetHeight + 10, tip: phone ? pw + zx : zx - PAD }
   const mk = $('.mk', left); if (mk) mk.style.top = y - G.lh + 'px'
   // the card's two heights: the explanation, then the argument under it
-  dock.style.height = ''; const talk = $('.talk'), rest = dock.offsetHeight - talk.offsetHeight; G.c1 = rest + $('#a1').offsetHeight + 4; const all = rest + talk.scrollHeight + 2; G.c2 = Math.min(all, G.vh - (G.B.y - H / 2) - pillAt.y - 18); G.over = all - G.c2
-  pillAt.card = clamp(pw - padIn + 12 - G.DW, 20, pw); dock.style.setProperty('--tip', clamp(pillAt.tip - pillAt.card, 24, G.DW - 30) + 'px')
+  dock.style.height = ''; $('#a1').style.marginTop = ''; const talk = $('.talk'), rest = dock.offsetHeight - talk.offsetHeight; G.c1 = rest + $('#a1').offsetHeight + 4; const all = rest + talk.scrollHeight + 2; G.c2 = G.sheet ? Math.min(all - $('#a1').offsetHeight, G.DH) : Math.min(all, G.vh - (G.B.y - H / 2) - pillAt.y - 18); G.over = all - G.c2
+  pillAt.card = phone ? G.W - padIn + 12 - G.DW : clamp(pw - padIn + 12 - G.DW, 20, pw); dock.style.setProperty('--tip', clamp(pillAt.tip - pillAt.card, 24, G.DW - 30) + 'px')
   ready = true; last = {}; book.classList.add('here')
 }
 
@@ -125,7 +125,7 @@ let last = {}
 const count = (key, list, n) => { if (last[key] === n) return; last[key] = n; list.forEach((s, i) => s.classList.toggle('on', i < n)) }
 function stage(p) {
   let t = p * 11; if (reduce) t = HOLDS.reduce((a, b) => Math.abs(b - t) < Math.abs(a - t) ? b : a)
-  const { vw, vh, phone, H, W, s0, A, B, DW, DH } = G
+  const { vw, vh, phone, sheet, H, W, s0, A, B } = G, tall = lerp(G.c1, G.c2, io(seg(t, 5.5, 5.95)))
   const copy = seg(t, .15, .75), hc = $('#heroCopy'); hc.style.opacity = 1 - copy; hc.style.transform = `translateY(${-40 * copy}px)`; hc.style.visibility = copy >= 1 ? 'hidden' : ''
   // the camera goes to the book: room and book grow together, so the book stays on its table and opens where it stands
   const f = sine(seg(t, .15, 1.95)), x = lerp(A.x, B.x, f), y = lerp(A.y, B.y, f), s = lerp(s0, 1, f), k = s / s0
@@ -147,10 +147,10 @@ function stage(p) {
   const pl = seg(t, 3.12, 3.3) * (1 - seg(t, 3.6, 3.75)); pill.style.opacity = pl; pill.style.visibility = pl ? '' : 'hidden'; pill.classList.toggle('press', t > 3.42)
   const half = pill.offsetWidth / 2, px = clamp(x - W * .75 + pillAt.x, half + 8, vw - half - 8)
   pill.style.transform = `translate(${px - half}px,${y - H / 2 + pillAt.y + 8 * (1 - out(pl))}px)`
-  dock.style.opacity = phone ? (dockP > 0 ? 1 : 0) : dockP; dock.style.visibility = dockP ? '' : 'hidden'
-  dock.style.transform = phone ? `translateY(${vh - DH * dockP}px)` : `translate(${x - W * .75 + pillAt.card}px,${y - H / 2 + pillAt.y + 4 + 10 * (1 - dockP)}px)`; if (!phone) dock.style.height = lerp(G.c1, G.c2, io(seg(t, 5.5, 5.95))) + 'px'; $('.mk', book)?.style.setProperty('opacity', seg(t, 3.7, 4))
+  dock.style.height = tall + 'px'; dock.style.opacity = sheet ? (dockP > 0 ? 1 : 0) : dockP; dock.style.visibility = dockP ? '' : 'hidden'
+  dock.style.transform = sheet ? `translateY(${vh - tall * dockP}px)` : `translate(${x - W * .75 + pillAt.card}px,${y - H / 2 + pillAt.y + 4 + 10 * (1 - dockP)}px)`; $('.mk', book)?.style.setProperty('opacity', seg(t, 3.7, 4))
   count('a1', a1, Math.ceil(seg(t, 4, 5) * a1.length)); $('#q').classList.toggle('on', t > 5.75); count('a2', a2, Math.ceil(seg(t, 6.05, 7.2) * a2.length))
-  if (phone) { const lift = io(seg(t, 5.45, 5.8)); $('#a1').style.marginTop = `${-lift * ($('#a1').offsetHeight + 2)}px` } else $('#a1').style.marginTop = `${-G.over * io(seg(t, 6.3, 7))}px`
+  if (sheet) { const lift = io(seg(t, 5.45, 5.8)); $('#a1').style.marginTop = `${-lift * ($('#a1').offsetHeight + 2)}px` } else $('#a1').style.marginTop = `${-G.over * io(seg(t, 6.3, 7))}px`
   // the page turns
   const u = seg(t, 8, 9.35), turning = u > 0 && u < 1
   front.style.visibility = u === 0 ? '' : 'hidden'; back.style.visibility = u === 1 ? '' : 'hidden'; leaf.style.visibility = turning ? '' : 'hidden'
@@ -161,7 +161,7 @@ function stage(p) {
       f.style.background = g(90, .34); b.style.background = g(270, .26); was = sh })
   }
   hinge.style.visibility = ''
-  $('#blackout').style.opacity = seg(t, 10.5, 11)
+  $('#blackout').style.opacity = seg(t, 10.6, 11)
 }
 
 /* ---------- Rooms ---------- */
@@ -187,20 +187,34 @@ function toggle(r, e) {
   audio.play().catch(stop); const tick = () => { if (now?.r !== r) return; r.spans.forEach((s, i) => s.classList.toggle('said', audio.currentTime >= r.times[i] - .06)); requestAnimationFrame(tick) }; tick()
 }
 audio.onended = stop
-const room = { n: -1 }
-function rooms(p) {
-  const head = .09, h = $('#roomsH'), hp = seg(p, 0, .025) * (1 - seg(p, .065, .1)); h.style.opacity = p <= 0 ? 0 : hp; h.style.transform = `scale(${1 + .06 * seg(p, 0, .1)})`; h.style.visibility = hp ? '' : 'hidden'
-  const q = clamp((p - head) / (1 - head)) * ROOMS.length, n = Math.min(ROOMS.length - 1, Math.floor(q)), k = q - n
+// Scrolling picks the room; the change itself is one timed dissolve, so it never flashes past and never rests half way.
+// The rooms are a stack: the next one fades in over the last, which stays lit beneath it. The books stand in the same place, so one cover becomes the next.
+const room = { n: -1, v: 0 }, DISSOLVE = 1150
+// how far a section has risen into view, 0…1; its top edge melts into the dark until it is all the way up
+const risen = (s) => { const e = $(s), k = clamp(1 - e.getBoundingClientRect().top / innerHeight); $('.stage', e).style.setProperty('--edge', 1 - seg(k, .7, 1)); return k }
+function rooms(p, dt) {
+  const head = .09, up = risen('#rooms'), h = $('#roomsH'), hp = seg(up, .3, .75) * (1 - seg(p, .065, .1)); h.style.opacity = hp; h.style.transform = `scale(${1 + .06 * seg(p, 0, .1)})`; h.style.visibility = hp ? '' : 'hidden'
+  const q = clamp((p - head) / (1 - head)) * ROOMS.length, n = Math.min(ROOMS.length - 1, Math.floor(q))
+  if (room.n < 0 || reduce) room.v = n
+  else { const far = n - room.v, step = dt / DISSOLVE * Math.max(1, Math.abs(far)); room.v = Math.abs(far) <= step ? n : room.v + Math.sign(far) * step }
+  // the first room is already there, dim, behind the heading
+  const wake = seg(p, .06, .105), first = (.34 * sine(seg(up, .25, 1)) + .66 * sine(wake))
   roomEls.forEach((e, i) => {
-    let o = 0; if (i === n && p > head * .8) o = Math.min(i || p >= head ? sine(seg(k, 0, .16)) : 0, i < ROOMS.length - 1 ? 1 - sine(seg(k, .86, 1)) : 1)
-    e.style.visibility = o ? 'visible' : 'hidden'; e.style.opacity = o; e.style.zIndex = i === n ? 1 : 0; if (!o) return
-    $('.scene', e).style.transform = `scale(${reduce ? 1.02 : 1.02 + .13 * k})`; $('.stand', e).style.translate = reduce ? '' : `0 ${(.5 - k) * 10}px`
+    const d = room.v - i, o = d <= -1 || d >= 1 ? 0 : (d < 0 ? sine(1 + d) : 1) * (i ? 1 : first)
+    e.style.visibility = o ? 'visible' : 'hidden'; e.style.opacity = o; e.style.zIndex = i + 1; e.style.pointerEvents = i === n ? '' : 'none'; if (!o) return
+    const words = (d < 0 ? seg(d, -.4, 0) : 1 - seg(d, 0, .35)) * (i ? 1 : seg(wake, .4, 1)), c = $('.room-copy', e); c.style.opacity = words; c.style.visibility = words ? '' : 'hidden'
+    const st = $('.stand', e); st.style.opacity = i ? '' : wake
+    const k = clamp((q - i + .5) / 2); $('.scene', e).style.transform = `scale(${reduce ? 1.03 : 1.03 + .08 * k})`
   })
   if (now && roomEls.indexOf(now.e) !== n) stop()
-  if (n !== room.n) { room.n = n; [n, n + 1].forEach((i) => roomEls[i] && video($('video', roomEls[i]), i === n)); roomEls.forEach((e, i) => { if (i !== n) $('video', e).pause() }) }
+  const seen = Math.floor(room.v) + '-' + Math.ceil(room.v) + '-' + n
+  if (seen !== room.seen || room.n < 0) { room.seen = seen; roomEls.forEach((e, i) => { const v = $('video', e); if (i === n || Math.abs(room.v - i) < 1) video(v, true); else { v.pause(); if (i === n + 1) video(v, false) } }) }
+  room.n = n
+  return room.v !== n
 }
 /* ---------- Binding your own ---------- */
 function own(p) {
+  $('#own .scene').style.opacity = .12 + .88 * sine(risen('#own')) // comes up out of the dark the last room ends in
   if (reduce) p = p > .4 ? 1 : 0
   const a = sine(seg(p, .05, .4)), b = sine(seg(p, .32, .5)), c = sine(seg(p, .45, .86))
   $('#bind').style.transform = `translateY(${lerp(-16, 0, a)}px) rotateX(${lerp(24, 0, a)}deg) rotateZ(${lerp(-9, 0, a)}deg) scale(${lerp(.94, 1, a)}) rotateY(${lerp(0, -10, sine(seg(p, .7, 1)))}deg)`
@@ -223,14 +237,14 @@ const tracks = [['#hero', stage], ['#rooms', rooms], ['#own', own]].map(([s, fn]
 let alive = false, before = 0
 const kick = () => { if (!alive) { alive = true; before = performance.now(); requestAnimationFrame(frame) } }
 function frame(clock) {
-  let moving = false; const ease = 1 - Math.exp(-clamp(clock - before, 1, 80) / 115); before = clock
+  let moving = false; const dt = clamp(clock - before, 1, 80), ease = 1 - Math.exp(-dt / 115); before = clock
   for (const t of tracks) {
     const r = t.e.getBoundingClientRect(), goal = clamp(-r.top / (r.height - innerHeight)), near = r.top < innerHeight && r.bottom > 0
     if (t.v == null || reduce || !near) t.v = goal; else t.v += (goal - t.v) * ease
     if (Math.abs(goal - t.v) < .00012) t.v = goal; else moving = true
-    if (near || !t.done) { t.fn(t.v); t.done = !near }
+    if (near || !t.done) { if (t.fn(t.v, dt) === true) moving = true; t.done = !near }
     if (t.fn === stage && !document.hidden) { const v = $('#heroScene video'); near && t.v < .3 ? v.paused && video(v, true) : v.pause() }
-    if (t.fn === rooms && !near) { stop(); if (room.n >= 0) { $('video', roomEls[room.n]).pause(); room.n = -1 } }
+    if (t.fn === rooms && !near) { stop(); if (room.n >= 0) { roomEls.forEach((e) => $('video', e).pause()); room.n = -1 } }
   }
   shelf(); alive = moving; if (moving) requestAnimationFrame(frame)
 }
