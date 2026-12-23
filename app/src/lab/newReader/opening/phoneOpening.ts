@@ -32,7 +32,30 @@ export { PHONE_LEATHER_SRC, PHONE_SHELF_KEY, readPhoneShelf, type PhoneShelf } f
 export const PHONE_START = 520
 /** The page shows from here (the board starts to swing): the reader must be laid out by then. */
 export const PHONE_PAGE = 1450
+// Capture the same two image nodes before WebKit reveals the document,
+// then move them onto the stage. A second decode can leave an empty desk.
+export function primePhoneShelf(record: OpeningRecord) {
+  const kept = readPhoneShelf(record.bookId, record.vw, record.vh)
+  if (!kept?.picture || !kept.card?.startsWith('data:image/')) return null
+  const root = document.createElement('div')
+  root.setAttribute('aria-hidden', 'true')
+  root.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483000;'
+  const image = new Image(), card = new Image()
+  const tone = phoneShelfTone(kept)
+  image.alt = card.alt = ''
+  image.decoding = card.decoding = 'sync'
+  image.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;'
+  const { x, y, w, h } = record.rect
+  card.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px`
+  image.src = kept.picture
+  card.src = kept.card
+  root.append(image, card)
+  document.documentElement.append(root)
+  return { root, image, card, tone }
+}
+
 export interface PhoneSceneHost {
+  preview: ReturnType<typeof primePhoneShelf>
   record: OpeningRecord
   W: number
   H: number
@@ -120,9 +143,15 @@ export function phoneScene(host: PhoneSceneHost): PhoneScene {
   // laid from the top at the window's width: the toolbar takes or gives back only the foot.
   // Until the picture is decoded (a frame or two, more on a slow machine) its place shows the picture's own mean colour,
   // never the paper: on the light paper that was one white frame between the dark shelf and the opening (CI, WebKit).
-  const kept = host.vt() ? null : readPhoneShelf(record.bookId, W, H, PHONE_SHELF_SLACK)
+  const preview = !host.vt() && Math.abs(record.vw - W) < 1 && Math.abs(record.vh - H) < PHONE_SHELF_SLACK ? host.preview : null
+  const kept = host.vt() || preview ? null : readPhoneShelf(record.bookId, W, H, PHONE_SHELF_SLACK)
   const picture = kept?.picture ?? null
-  if (!host.vt()) {
+  if (preview) {
+    backdrop = preview.image
+    backdrop.dataset.nrShelf = 'picture'
+    backdrop.style.backgroundColor = preview.tone || host.paper
+    host.roomLayer.append(backdrop, preview.card)
+  } else if (!host.vt()) {
     backdrop = document.createElement(picture ? 'img' : 'div')
     if (picture) { (backdrop as HTMLImageElement).decoding = 'sync'; (backdrop as HTMLImageElement).src = picture }
     backdrop.dataset.nrShelf = picture ? 'picture' : 'paper'
@@ -184,6 +213,7 @@ export function phoneScene(host: PhoneSceneHost): PhoneScene {
     // (shelf-picture.js), dimmed and blurred as the design dims the shelf; without one, the paper the library dimmed to.
     host.bookLayer.append(view.root)
     render(PHONE_START)
+    preview?.card.remove()
     if (manual) { play('phone', { dur: PHONE_DUR, frame: render }); return }
     if (host.held) return
     if (openingTwo()) {

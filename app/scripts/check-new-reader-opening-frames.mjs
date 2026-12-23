@@ -82,6 +82,18 @@ async function run(engineName, view, theme, slowPicture = false) {
       }
     } catch { /* storage is optional */ }
   }, [BOOK, theme, slowPicture])
+  // Read the first background before the reader's own pagereveal handler
+  // installs the shelf. WebKit can paint this state between documents.
+  const darkHandoff = engineName === 'webkit' && !desk && theme === 'dark'
+  if (darkHandoff) await context.addInitScript(() => {
+    if (location.pathname !== '/reader') return
+    window.addEventListener('pagereveal', () => {
+      const { tone, picture, card } = JSON.parse(sessionStorage.getItem('tinct:phone-shelf') || '{}')
+      const root = document.documentElement
+      const images = [...root.querySelectorAll(':scope > [aria-hidden=true] > img')].map(img => img.src)
+      window.__handoff = { tone, complete: images.includes(picture) && images.includes(card), root: getComputedStyle(root).backgroundColor, body: document.body && getComputedStyle(document.body).backgroundColor }
+    }, { once: true })
+  })
   const page = await context.newPage()
   await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, route => route.abort())
   const opening = view === 'flight' ? `&opening=2&book=${BOOK}` : ''
@@ -129,6 +141,11 @@ async function run(engineName, view, theme, slowPicture = false) {
     for (let i = 1; i < times.length; i++) if (times[i] - times[i - 1] > worst) { worst = times[i] - times[i - 1]; when = times[i - 1] }
     return { frames: times.length, worst: Math.round(worst), when: Math.round(when), span: Math.round((times.at(-1) ?? 0) - (times[0] ?? 0)), held: window.__heldPictures || 0, mode: trace.mode ?? null }
   })
+  if (darkHandoff) {
+    const handoff = await page.evaluate(() => window.__handoff)
+    check(`${name} F4: the document beneath the incoming shelf already matches its tone`,
+      !!handoff?.tone && handoff.complete && [handoff.root, handoff.body || handoff.root].every(colour => colour?.replaceAll(' ', '') === handoff.tone), JSON.stringify(handoff))
+  }
   if (cdp) await cdp.send('Page.stopScreencast').catch(() => {})
   const video = engineName === 'webkit' ? page.video() : null
   await context.close()
