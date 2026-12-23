@@ -132,7 +132,12 @@ export function mountScrollMode(root: HTMLElement, options: ScrollModeOptions): 
   const takeTimeline = (after: number) => {
     window.clearTimeout(timelineTimer)
     timelineTimer = window.setTimeout(() => {
-      const take = () => { if (!gone && !opening) root.setAttribute('data-nr-scroll-tl', '1') }
+      const take = () => {
+        // Closing can begin while this idle callback is queued. A frozen
+        // scroll must stay on the JS roller until the dialog is dismissed.
+        if (gone || opening || root.querySelector('.nr-end-close[aria-busy="true"], dialog.nr-finished')) return
+        root.setAttribute('data-nr-scroll-tl', '1')
+      }
       const idle = (window as unknown as { requestIdleCallback?: (run: () => void, options?: { timeout: number }) => void }).requestIdleCallback
       if (idle) idle(take, { timeout: 3000 }); else take()
     }, after)
