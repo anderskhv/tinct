@@ -4776,7 +4776,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // page after a chapter crossing. As in Scroll, request only the reading source.
   const nextLayoutText = async (chapterNumber: number) => {
     const bookId = book.bookId || 'bible'
-    if (nr && !privateBook && bookId !== 'bible') {
+    if (!privateBook && bookId !== 'bible') {
       const source = await loadLabBookSource({ bookId, primaryEditionKey: readerEditionKey, chapterNumber, readingFirst: true })
       return source.chapterNumber === chapterNumber ? source : null
     }

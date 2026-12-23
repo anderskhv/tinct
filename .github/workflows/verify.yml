@@ -705,6 +705,9 @@ jobs:
         run: |
           node scripts/check-new-reader-chapter-turn.mjs
           node scripts/check-new-reader-chapter-typesetting.mjs
+          node scripts/check-reader-chapter-crossings.mjs
+          node scripts/check-reader-chapter-crossings.mjs --default
+          node scripts/check-reader-chapter-crossings.mjs --default --webkit
           node scripts/check-new-reader-phone-verse.mjs --chromium-only
           node scripts/check-new-reader-fullscreen.mjs
       - name: A failed or late first chapter fetch never leaves the reader empty (D16)
