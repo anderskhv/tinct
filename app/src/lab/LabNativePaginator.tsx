@@ -523,7 +523,13 @@ export const LabNativePaginator = memo(function LabNativePaginator({
     let measureTimer = 0
     // The stage is laid out only while it is measured (lab.css, the new reader only): between measurements its
     // thousands of words are skipped by every restyle (a theme, the text size), and the page map is the same.
+    let suspendedFlow: HTMLElement | null = null
     const stageMeasuring = (on: boolean) => {
+      // Restore even on a restart while is-measuring is already set.
+      if (suspendedFlow) {
+        suspendedFlow.style.removeProperty('display')
+        suspendedFlow = null
+      }
       if (on === host.classList.contains('is-measuring')) return
       host.classList.toggle('is-measuring', on)
       // Lay the stage out now, so a font only its words use starts loading before `document.fonts.ready` is read.
@@ -577,6 +583,13 @@ export const LabNativePaginator = memo(function LabNativePaginator({
       let pages = nativePagesFromPlacements(placements)
       let traceHow = fillPages ? 'full' : 'columns'
       if (fillPages) {
+        // All column rectangles have been read. The separate fragment surface
+        // does the rest. Leaving thousands of offscreen words in layout makes
+        // WebKit reflow the chapter on every single paragraph trial.
+        if (host.closest('[data-new-reader="1"]')) {
+          suspendedFlow = flow
+          flow.style.display = 'none'
+        }
         // The column flow keeps whole words together. The visible leaf allows
         // hyphenation, so that conservative map can leave several lines empty.
         // Fit actual leaf fragments offscreen, once per layout, before exposing
