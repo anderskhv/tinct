@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ed8a7be5986cf58b8c8a9e712015bd9f78c2095d
+          ref: 1cd8d0020ab84df608ecc83f5277a6a721e16f5e
       - uses: ./.github/actions/prepare
         with:
           build: 'true'
