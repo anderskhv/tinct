@@ -28,7 +28,7 @@
  */
 import { clothFor } from '../core/cloth'
 import { manualClock } from '../delight/clock'
-import { phoneScene, type PhoneScene } from './phoneOpening'
+import { phoneScene, primePhoneShelf, type PhoneScene } from './phoneOpening'
 import { PHONE_HOLD_CAP_MS, whenQuiet } from './phoneHold'
 import { openingTwo } from './openingTwo'
 import { scrollFlight, type ScrollFlight, type CoverInset } from './scrollFlight'
@@ -194,8 +194,14 @@ export function startOpening(record: OpeningRecord, options: { reduced: boolean;
     + `#${STAGE_ID} .nr-op-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }\n`
     // The reader's left half copied onto the board's inside is one flat picture: none of its parts is a layer of its own.
     + `#${STAGE_ID} .nr-op-face .lab, #${STAGE_ID} .nr-op-face .lab *, #${STAGE_ID} .nr-op-face .lab *::before, #${STAGE_ID} .nr-op-face .lab *::after { will-change: auto !important; }\n`
+  // WebKit can paint the new document before pagereveal builds the stage.
+  // Until then use the same shelf tone as the waiting phone picture. The
+  // selector expires as soon as the stage is built or the opening aborts.
+  const preview = !record.vt && !record.delight && !options.reduced && record.motion === 'cover' ? primePhoneShelf(record) : null
+  if (preview?.tone) style.textContent += `html[data-nr-book-opening=""],html[data-nr-book-opening=""] body { background-color:${preview.tone} !important; }\n`
   ;(doc.head || html).append(style)
   const go = (vt: ViewTransition | null) => {
+    preview?.root.remove()
     if (!openingFitsWindow(record, window.innerWidth, window.innerHeight)) {
       try { vt?.skipTransition() } catch { /* already over */ }
       style.remove()
@@ -203,13 +209,13 @@ export function startOpening(record: OpeningRecord, options: { reduced: boolean;
       html.removeAttribute('data-nr-delight-opening')
       return
     }
-    runOpening(record, options, { vt, style })
+    runOpening(record, options, { vt, style, preview })
   }
   if ('onpagereveal' in window) window.addEventListener('pagereveal', event => go((event as Event & { viewTransition?: ViewTransition | null }).viewTransition ?? null), { once: true })
   else requestAnimationFrame(() => go(null))
 }
 
-function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: () => boolean }, reveal: { vt: ViewTransition | null; style: HTMLStyleElement }): void {
+function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: () => boolean }, reveal: { vt: ViewTransition | null; style: HTMLStyleElement; preview: ReturnType<typeof primePhoneShelf> }): void {
   const doc = document
   const html = doc.documentElement
   const style = reveal.style
@@ -378,7 +384,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
     if (view === 'sheet') ({ startScene, swing } = stackScene(sheetOpening(W, H)))
     else {
       // The phone and an upright iPad: S.phonemorph (phoneOpening.ts).
-      phone = phoneScene({ record, W, H, bookLayer, roomLayer, style, paper: spreadPaper, vt: () => vt, held: !!hold, finish: () => finish() })
+      phone = phoneScene({ preview: reveal.preview, record, W, H, bookLayer, roomLayer, style, paper: spreadPaper, vt: () => vt, held: !!hold, finish: () => finish() })
       const scene = phone
       startScene = scene.startScene
       swing = () => {
@@ -673,14 +679,13 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
   // The library's picture (library_2/app.js, shelf-picture.js), kept behind the book until the cover opens; the
   // view transition's own picture ends once this one is on screen (Anders, 17 Dec 2026: the background changes only
   // as the book opens, gradually).
+  // The desk and its bound cover now travel as one picture. On WebKit
+  // a separate, initially empty named layer can lose the moving board.
+  if (flight) bookLayer.style.viewTransitionName = 'none'
   let shelf: HTMLImageElement | null = null
   let card: HTMLImageElement | null = null
   try {
     if ((flight || scrollFly) && kept && typeof kept.picture === 'string' && typeof kept.card === 'string') {
-      // The desktop desk and its bound cover now travel as one picture.
-      // Keep the new board in that same viewport, too. WebKit can capture
-      // an initially empty, named 3D layer at (0,0) on a busy first paint.
-      if (flight) bookLayer.style.viewTransitionName = 'none'
       shelf = doc.createElement('img'); shelf.alt = ''; shelf.src = kept.picture
       shelf.setAttribute('data-nr-opening-shelf', 'over')
       shelf.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;pointer-events:none;will-change:opacity;`
@@ -878,7 +883,12 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
         lift.animate([{ transform: 'none' }, { offset: .6, transform: 'none' }, { transform: lifted }], { ...timing, easing: 'ease-in-out' })]
       if (shelf) {
         carryCard(bk, dark, B, inset)
-      } else style.textContent += '::view-transition-old(nr-opening-cover) { opacity: 0; }\n'
+      } else {
+        // If a photograph did not fit in session storage there is no
+        // carryCard to release the frozen shelf. Wait for the live board,
+        // then let it fly over the room instead of behind the old document.
+        fadeLibrary(160, 'ease-out')
+      }
       await flown[0].finished.catch(() => undefined)
       // The settle, onto where the reader laid out its book (the estimate's box when it did not say otherwise).
       const C = target()
