@@ -718,3 +718,28 @@
   color: var(--nr-ink);
   background: var(--nr-paper);
 }
+
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-page :is(.nr-end-action, .nr-end-mark) {
+  color: var(--nr-ink);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-close {
+  appearance: none; flex: none; border: 0; background: none;
+  color: var(--nr-ink); padding: 0 12px; min-height: 44px;
+  font: italic 19px/1.35 var(--nr-font-book); cursor: pointer;
+}
+/* The final phone passage stays mounted at its place. Do not let its first
+   lines peek through above a closing sheet with a shorter content area. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-end-page.is-page) .lab-page-wrap[data-nr-surface] {
+  visibility: hidden;
+}
+
+/* The final words occupied the right page. Leave both columns mounted and
+   measured underneath the closing spread, so Back restores the same pair. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-end="spread"] .lab-page-wrap[data-nr-surface] > .lab-passage {
+  visibility: hidden;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-previous {
+  appearance: none; position: absolute; z-index: 3; left: var(--nr-margin-outer);
+  top: var(--nr-page-pad-top, var(--nr-text-top)); padding: 0; width: 44px; height: 44px;
+  color: var(--nr-ink); background: none; border: 0; cursor: pointer; font: 23px var(--nr-font-book);
+}

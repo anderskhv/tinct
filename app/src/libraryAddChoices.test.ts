@@ -310,6 +310,18 @@ describe('the signed-out add sheet', () => {
     expect(db.rows.get('paste')).toMatchObject({ url: 'https://fieldnotes.example.net/commonplace', title: '' })
   })
 
+  it('keeps the active preview on a guest import through sign-in', async () => {
+    const go = vi.fn()
+    document.documentElement.dataset.nrLibrary = '1'
+    try {
+      openOwnStart({ go })
+      tap(sheet(), 'link')
+      typeLink(sheet(), 'fieldnotes.example.net/commonplace')
+      submit(sheet())
+      await vi.waitFor(() => expect(go).toHaveBeenCalledWith('/sign-in?returnTo=' + encodeURIComponent('/preparing?own=paste&sharedReader=1')))
+    } finally { delete document.documentElement.dataset.nrLibrary }
+  })
+
   it('Paste text hands a pasted link to Insert link; Upload opens the picker', () => {
     openOwnStart({ go: vi.fn() })
     const picker = vi.spyOn(sheet().querySelector('input[type=file]') as HTMLInputElement, 'click').mockImplementation(() => {})

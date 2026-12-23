@@ -16,7 +16,7 @@
  * the reader's first load (S1 V2).
  */
 import { drawCover, type Leather } from './cover'
-import { canvasURL, edgeCut, leftHalfURL, pageShape, pastedownBox, type PageShape, type PlateSource } from './edges'
+import { canvasURL, edgeCut, leftHalfURL, pageShape, type PageShape, type PlateSource } from './edges'
 import { LeafView, imageFace } from './leafView'
 import { OPEN_DUR, openFrame, rigidPhi, type BookGeom } from './motion'
 import type { Animation } from './clock'
@@ -97,7 +97,7 @@ export async function mountBookOpening(o: BookOpeningOptions): Promise<BookOpeni
   // the pages, so the opening does not wait a second round for their bitmaps.
   const [left, right, inside, front] = await Promise.all([
     pageShape(G, plate, 'l', cut), pageShape(G, plate, 'r', cut),
-    leftHalfURL(G, plate, lw, lh, ret ? null : { cut, top: o.cover.colours.top, grain: o.cover.grain, dim: document.documentElement.dataset.theme === 'dark' ? .5 : 0 }),
+    leftHalfURL(G, plate, lw, lh, ret ? null : { cut, top: o.cover.colours.top, bottom: o.cover.colours.bottom }),
     coverURL(lw, lh, o.cover),
   ])
   const fx = el('div', 'nr-delight-fx', `position:fixed;left:${G.L}px;top:${G.T}px;width:${G.W}px;height:${G.H}px;z-index:40;pointer-events:none;--h:${G.H}px`)
@@ -120,14 +120,9 @@ export async function mountBookOpening(o: BookOpeningOptions): Promise<BookOpeni
   board.root.classList.add('board')
   const paste = imageFace(inside, lw, lh); paste.classList.add('pastedown'); paste.style.cssText += `;left:${G.mid - lw}px;top:${-G.ov.t}px`
   fx.prepend(paste)
-  // At rest the pastedown lies over the plate's own left half: only the inside of the board is shown (the turn-in and
-  // the sheet pasted on it, a plain rectangle), so the board's rim, its rounded corners and the shadow on the desk are
-  // the plate's, drawn once (Anders, 17 Dec 2026: the leather's corner by the marble looked off; 18 Dec 2026: the
-  // endpaper is the board's flat inside, not a page).
-  if (!ret) {
-    const B = pastedownBox(G, cut), x = lw - G.mid, y = G.ov.t
-    paste.style.clipPath = `inset(${y + B.y0}px ${lw - (x + B.x1)}px ${lh - (y + B.y1)}px ${x + B.x0}px)`
-  }
+  // The original plate already casts the shadow and draws the leather rim.
+  // Show only the printed area, ending just inside the leather on each side.
+  if (!ret) paste.style.clipPath = `inset(${G.ov.t}px 0 ${G.ov.b}px ${Math.max(0, lw - G.mid + cut - 2)}px)`
   // The left page carries the frontispiece on the reverse of the title leaf.
   const fly = new LeafView({ G, w: right.w, h: right.h, top: 0, front: shapeFace(G, right, o.titlePage(), 'r'), back: shapeFace(G, left, o.titleBack ?? null, 'l'), parent: fx, flat: true, paper: { l: left, r: right } })
   let stopInk: (() => void) | undefined

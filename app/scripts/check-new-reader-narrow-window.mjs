@@ -37,7 +37,7 @@ const ENGINES = (enginesAt >= 0 ? args[enginesAt + 1] : 'chromium').split(',').f
 /** The window's widths, narrowing and then widening again, and the layout each asks for. */
 const SPREAD_FROM = 940
 const WIDTHS = [1440, 1280, 1100, 1070, 1069, 1000, 942, 940, 939, 900, 899, 760, 500, 760, 899, 939, 940, 942, 1000, 1069, 1070, 1100, 1440]
-// Landscape at every width: an upright window up to 1024 px wide is the phone layout (LAB_PHONE_QUERY), a tablet's.
+// Include a tall split desktop at the same widths that would be single-page on an upright tablet.
 const HEIGHT = 800
 const expected = width => width >= SPREAD_FROM ? { layout: 'spread', pane: 'none' } : { layout: 'phone', pane: 'none' }
 
@@ -125,8 +125,9 @@ for (const engine of ENGINES) {
   const start = await look(page)
   const paragraph = Number(String(start.place).split(':')[0])
   ok(`${engine} set-up: the spread at ${WIDTHS[0]} px, a few pages into chapter 10`, start.layout === 'spread' && start.chapter === '10' && paragraph > 0 && !!start.shown, start)
-  for (const width of WIDTHS.slice(1)) {
-    await page.setViewportSize({ width, height: HEIGHT })
+  for (const { width, height } of [...WIDTHS.slice(1).map(width => ({ width, height: HEIGHT })),
+    ...[1024, 942, 940, 939, 800, 942].map(width => ({ width, height: 1050 }))]) {
+    await page.setViewportSize({ width, height })
     const want = expected(width)
     // A view change lays the chapter out again: wait until the layout and the paragraph on screen have settled.
     const until = Date.now() + 8000
@@ -135,7 +136,7 @@ for (const engine of ENGINES) {
     while (!settled(now) && Date.now() < until) { await page.waitForTimeout(400); now = await look(page) }
     await page.waitForTimeout(600)
     now = await look(page)
-    ok(`${engine} W1 ${width} px: ${want.layout === 'spread' ? 'the two-page spread (both pages shown)' : 'the phone layout'}, no pane`,
+    ok(`${engine} W1 ${width}×${height} px: ${want.layout === 'spread' ? 'the two-page spread (both pages shown)' : 'the phone layout'}, no pane`,
       now.layout === want.layout && now.pane === 'none' && (want.layout !== 'spread' || now.pages === 2), { layout: now.layout, pane: now.pane, pages: now.pages })
     ok(`${engine} W2 ${width} px: the desktop's light theme and Libre Baskerville`, now.theme === 'light' && !now.night && /Libre Baskerville/.test(now.face || ''), { theme: now.theme, night: now.night, face: now.face })
     ok(`${engine} W3 ${width} px: paragraph ${paragraph} of chapter 10 on screen, stored in chapter 10`,

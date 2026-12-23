@@ -380,13 +380,14 @@
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .lab-hearing-line.is-kind-line.is-kind-line:is([data-nr-resumed="true"], .is-kind-resumed) { text-indent: 0; }
 
-/* A PDF article uses the paper alone. The visible page and its measuring copy
+/* A PDF or linked article uses the paper alone. The visible page and its measuring copy
    have different parent fonts and row wrappers. Resolve the heading from the
    reader scale and put space on the signed line, never on a sibling selector. */
-.lab[data-nr-article="pdf"] .nr-scroll-layer > :is(.nr-roller, .nr-scroll-curl) { visibility: hidden; }
-html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-article="pdf"] {
+.lab[data-nr-article] :is(.nr-roller, .nr-scroll-curl) { visibility: hidden; }
+html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-article] {
   /* A named section already has a chapter head and source credit. Only
      the article's own title takes the larger type and author treatment. */
+  &[data-nr-article="link"] .nr-chapter-head[data-chapter="1"],
   .nr-chapter-head[data-chapter="1"]:has(.nr-pdf-source):not(:has(.nr-head-name)) {
     &.lab-passage-header { margin-bottom: calc(12px * var(--nr-scale)); }
     .nr-head-chapter {
@@ -397,12 +398,15 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-article="pdf"] {
       line-height: 1.12;
       text-wrap: balance;
     }
-    .nr-pdf-source {
+    :is(.nr-pdf-source, .nr-article-author) {
       font: 400 calc(.9 * var(--nr-dc-t) * var(--nr-scale)) / 1.25 var(--nr-font-book);
       margin-top: .6em;
       color: var(--nr-ink);
+      overflow-wrap: anywhere;
     }
   }
+}
+html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-article="pdf"] {
   :is(.lab-page-wrap[data-nr-surface], .lab-desktop-measure, .lab-native-page-measure) .lab-hearing-line.is-kind-byline.lab-hearing-line {
     text-align: center;
     text-align-last: center;

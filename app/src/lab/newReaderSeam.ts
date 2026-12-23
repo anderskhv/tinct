@@ -37,6 +37,14 @@ let panelsSettled = false
 let handledFailures = 0
 export function readerRecoveryCount(): number { return handledFailures }
 
+/** A missing optional cover must leave the last page and its controls in place.
+ * Vite may resolve a prevented preload failure with an empty module. */
+export async function loadFinishedView() {
+  const view = await import('./newReader/opening/NrFinished').catch(() => null)
+  if (!view?.default) { handledFailures++; return null }
+  return view.default
+}
+
 /** Independent of the failed modules. Reader stays mounted behind a menu
  * failure. A failed core never mounts the reader until the user chooses. */
 export function ReaderLoadRecovery({ core, onContinue, beforeReload }: {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { measuredDesktopPages, measuredDesktopPageSteps } from './LabDesktopPaginator'
 import { chapterPagesCover, chapterPageSegments, type ChapterHearingPage } from './labHearing'
-import { nativePaginationSlice, labResumeAfterPage, nativePagesFromPlacements, provisionalPagesAfter } from './LabNativePaginator'
+import { loadedPageFaces, nativePaginationSlice, labResumeAfterPage, nativePagesFromPlacements, provisionalPagesAfter } from './LabNativePaginator'
 
 // Page 1 first (15 Oct 2026): the phone reader shows a chapter's opening page
 // as soon as it is laid out, and lays out the rest right after that page has
@@ -68,4 +68,17 @@ describe('long native layout scheduling', () => {
     expect(tasks).toBeGreaterThan(2)
     expect(result.value).toEqual(measuredDesktopPages(lengths, fits))
   })
+})
+
+it('distinguishes real font arrivals from repeated WebKit notifications during pagination', () => {
+  const regular = { family: 'Book', status: 'loaded', style: 'normal', weight: '400', unicodeRange: 'U+00-FF' }
+  const italic = { ...regular, style: 'italic' }
+  const key = (...faces: typeof regular[]) => loadedPageFaces(new Set(faces) as unknown as FontFaceSet)
+  const start = key(regular, italic)
+  expect(key(italic, { ...regular })).toEqual(start)
+  expect(key(regular, italic, { ...regular, status: 'loading' })).toEqual(start)
+  expect(key(regular, italic, { ...regular, unicodeRange: 'U+100-200' })).not.toEqual(start)
+  expect(key(regular, italic, { ...regular, weight: '700' })).not.toEqual(start)
+  expect(key(regular, italic, { ...regular })).not.toEqual(start)
+  expect(loadedPageFaces(undefined)).toBeNull()
 })

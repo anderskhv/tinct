@@ -6,7 +6,7 @@
  */
 import { OPENING_RECORD_KEY, parseOpeningRecord } from './newReader/opening/openingScene'
 import { startOpening } from './newReader/opening/openingRun'
-import { LAB_PHONE_QUERY } from './labChrome'
+import { isLabPhoneSurface, labPhoneSurfaceInput } from './labChrome'
 
 try {
   let raw: string | null = null
@@ -22,7 +22,7 @@ try {
   // mode's leather book flown back for a return (the design's S.fromlib 'return'; library_2/leather-book.js).
   if (record && location.pathname === '/reader' && document.documentElement.getAttribute('data-new-reader') === '1'
     && handoff?.kind === 'open-reader' && (handoff.firstOpening === true || record.delight === 'return') && handoff.bookId === record.bookId) {
-    startOpening(record, { reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches, phoneQuery: LAB_PHONE_QUERY })
+    startOpening(record, { reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches, phone: () => isLabPhoneSurface(labPhoneSurfaceInput()) })
   }
 } catch {
   // The opening is decoration: the reader opens without it.

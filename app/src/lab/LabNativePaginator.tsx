@@ -353,6 +353,20 @@ function nativeVerseLines(text: string, rendered: Array<{ at: number; node: Reac
   })
 }
 
+/** WebKit can report the same ready faces again while a long map is being
+ * measured. A new face, including another subset of the same family, still
+ * invalidates that map. Keep duplicates so a second matching face counts. */
+export function loadedPageFaces(fonts: Pick<FontFaceSet, 'forEach'> | undefined): string | null {
+  if (!fonts?.forEach) return null
+  const loaded: string[] = []
+  fonts.forEach(face => {
+    if (face.status === 'loaded') loaded.push(JSON.stringify([
+      face.family, face.style, face.weight, face.stretch, face.unicodeRange, face.featureSettings,
+    ]))
+  })
+  return JSON.stringify(loaded.sort())
+}
+
 /** Advance a layout without changing its generator or source boundaries. */
 export function nativePaginationSlice<T>(steps: Generator<unknown, T>, now = () => performance.now()): IteratorResult<unknown, T> {
   const until = now() + 50
@@ -509,7 +523,13 @@ export const LabNativePaginator = memo(function LabNativePaginator({
     let measureTimer = 0
     // The stage is laid out only while it is measured (lab.css, the new reader only): between measurements its
     // thousands of words are skipped by every restyle (a theme, the text size), and the page map is the same.
+    let suspendedFlow: HTMLElement | null = null
     const stageMeasuring = (on: boolean) => {
+      // Restore even on a restart while is-measuring is already set.
+      if (suspendedFlow) {
+        suspendedFlow.style.removeProperty('display')
+        suspendedFlow = null
+      }
       if (on === host.classList.contains('is-measuring')) return
       host.classList.toggle('is-measuring', on)
       // Lay the stage out now, so a font only its words use starts loading before `document.fonts.ready` is read.
@@ -563,6 +583,13 @@ export const LabNativePaginator = memo(function LabNativePaginator({
       let pages = nativePagesFromPlacements(placements)
       let traceHow = fillPages ? 'full' : 'columns'
       if (fillPages) {
+        // All column rectangles have been read. The separate fragment surface
+        // does the rest. Leaving thousands of offscreen words in layout makes
+        // WebKit reflow the chapter on every single paragraph trial.
+        if (host.closest('[data-new-reader="1"]')) {
+          suspendedFlow = flow
+          flow.style.display = 'none'
+        }
         // The column flow keeps whole words together. The visible leaf allows
         // hyphenation, so that conservative map can leave several lines empty.
         // Fit actual leaf fragments offscreen, once per layout, before exposing
@@ -786,6 +813,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
       } else traceMap?.(`${traceHow}-unpublished`, pages)
     }
 
+    let measuringFaces: string | null = null
     const schedule = () => {
       // A newer measurement replaces the rest still to come.
       cancelRest()
@@ -802,6 +830,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
           if (flow && pageWidth > 1) flow.style.columnWidth = `${pageWidth}px`
           secondFrame = requestAnimationFrame(() => {
             if (cancelled || generation !== generationRef.current) return
+            measuringFaces = loadedPageFaces(document.fonts)
             const steps = measure()
             measurement = steps
             const run = () => {
@@ -830,7 +859,13 @@ export const LabNativePaginator = memo(function LabNativePaginator({
         }
       : schedule
     const onResize = scheduleFor('resize')
-    const onFonts = scheduleFor('fonts')
+    const scheduleFonts = scheduleFor('fonts')
+    const onFonts = () => {
+      // Cancelling the suspended generator here can strand a saved place
+      // behind a provisional first page. Resize and effect changes still restart.
+      if ((measurement || rest) && measuringFaces !== null && loadedPageFaces(document.fonts) === measuringFaces) return
+      scheduleFonts()
+    }
     scheduleFor('effect')()
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null
     observer?.observe(host)
@@ -843,6 +878,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
       if (firstFrame) cancelAnimationFrame(firstFrame)
       if (secondFrame) cancelAnimationFrame(secondFrame)
       observer?.disconnect()
+      stageMeasuring(false)
       document.fonts?.removeEventListener?.('loadingdone', onFonts)
     }
   }, [chapterTitle, paragraphs, layoutKey, fillPages, chapterActions, hasNextChapter, onPages, hyphenLang, hyphensReady, keepPages, keepShellHeight, progressRef])

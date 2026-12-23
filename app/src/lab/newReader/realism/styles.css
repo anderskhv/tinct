@@ -529,3 +529,40 @@
 @keyframes nr-plate-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes nr-plate-css-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes nr-plate-paper-out { to { background-color: transparent; } }
+
+/* Direct entries can be read before the plate arrives. Use the same board,
+   stack cuts and bowed page edges as the 1338-unit photograph during that
+   interval. All dimensions are painted inside the existing book box. */
+@media (hover: hover) and (pointer: fine) {
+  .lab[data-new-reader="1"]:not([data-eink="true"]):not([data-theme="dark"]):not([data-nr-ribbon]) .lab-page-wrap[data-nr-surface="spread"] .nr-book:not([data-nr-plate="ready"]) {
+    --nr-cold-unit: calc(var(--nr-book-h) / 1338);
+    --nr-cold-left: var(--nr-plate-left-overhang, 0px);
+    --nr-cold-right: var(--nr-plate-right-overhang, 0px);
+    & > .nr-cloth, &::after {
+      inset: calc(-7 * var(--nr-cold-unit)) calc(2 * var(--nr-cold-unit) - var(--nr-cold-right))
+             calc(-15 * var(--nr-cold-unit)) calc(2 * var(--nr-cold-unit) - var(--nr-cold-left));
+      border-radius: calc(26 * var(--nr-cold-unit));
+    }
+    &::after { box-shadow: 0 2px 6px #0002, 1px 6px 16px #0001; }
+    & > .nr-cloth {
+      clip-path: polygon(0 .3%, 48% 0, 49% .75%, 50% .95%, 51% .75%, 52% 0, 100% .3%, 100% 99.7%, 52% 100%, 50% 99.35%, 48% 100%, 0 99.7%);
+    }
+    & > .nr-cloth::after, & > .nr-block::before, & > .nr-block::after, &::before { content: none; }
+    & > .nr-page.is-left > .nr-page-shade {
+      background: linear-gradient(to left, #0002, #0001 2px, #0001 18px, transparent 82px);
+    }
+    & > .nr-page.is-right > .nr-page-shade {
+      background: linear-gradient(to right, #0005, #0001 2px, transparent 18px);
+    }
+    & > .nr-page.is-left {
+      --nr-cold-edge: calc(30 * var(--nr-cold-unit) - var(--nr-cold-left));
+      clip-path: polygon(var(--nr-cold-edge) 3%, calc(var(--nr-cold-edge) + 4px) 1.5%, 36% .55%, 67% .1%, 84% .2%, 94% .9%, 100% 1.9%,
+        100% 98.9%, 94% 99.5%, 75% 100%, 46% 99.8%, calc(var(--nr-cold-edge) + 4px) 99%, var(--nr-cold-edge) 98%);
+    }
+    & > .nr-page.is-right {
+      --nr-cold-edge: calc(100% - 34 * var(--nr-cold-unit) + var(--nr-cold-right));
+      clip-path: polygon(0 1.9%, 6% .9%, 16% .25%, 28% .15%, 50% .4%, 75% 1.1%, calc(var(--nr-cold-edge) - 4px) 1.5%, var(--nr-cold-edge) 3%,
+        var(--nr-cold-edge) 98%, calc(var(--nr-cold-edge) - 4px) 99%, 54% 99.8%, 25% 100%, 6% 99.5%, 0 98.9%);
+    }
+  }
+}

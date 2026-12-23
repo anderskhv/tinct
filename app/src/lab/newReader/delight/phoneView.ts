@@ -51,6 +51,8 @@ export interface PhoneViewOptions {
   card?: HTMLElement | null
   /** The folio patch: shown (the folio covered) until 3550 ms. */
   patch?: (shown: boolean) => void
+  /** In a short desktop window, fit the moving title to the paper’s height. */
+  fillTitle?: boolean
   /** The device pixel ratio the cover is drawn at. */
   dpr?: number
   /** Swap the board's faces by visibility at the edge-on point (WebKit; default true). */
@@ -135,7 +137,13 @@ export class PhoneView {
     const S = f.sheet
     Object.assign(this.sheet.style, { left: S.x + 'px', top: S.y + 'px', width: S.w + 'px', height: S.h + 'px', borderRadius: f.radius + 'px',
       boxShadow: `${f.sheetShadowX.toFixed(0)}px 16px 44px rgba(0,0,0,${f.sheetShadowAlpha.toFixed(3)})` })
-    this.inner.style.transform = `scale(${f.inner.toFixed(4)})`
+    // A window wider than the board's aspect leaves a strip of bare paper
+    // below a width-fitted title. Crop only the side margins, never stretch
+    // the type. Both transforms arrive at the full viewport at the last frame.
+    if (this.o.fillTitle && S.h / this.o.H > S.w / W) {
+      const scale = S.h / this.o.H
+      this.inner.style.transform = `translateX(${(S.w - W * scale) / 2}px) scale(${scale})`
+    } else this.inner.style.transform = `scale(${f.inner.toFixed(4)})`
     this.cast.style.opacity = f.cast.toFixed(3)
     this.o.patch?.(f.patch)
   }

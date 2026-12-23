@@ -36,7 +36,8 @@ it('carries the preview through a completed catalogue add and its book-detail fa
 
 it('the four library entry points go through it: Continue, the featured book, Start reading and the reading shelf', () => {
   expect(app).toMatch(/async function openInReader\(book\)\{[^\n]*location\.assign\(readerHref\(href\)\)/)
-  expect(app).toMatch(/async function openFeatured\(\)\{[^\n]*location\.assign\(readerHref\(href\)\)/)
+  const featured = app.match(/async function openFeatured\(\)\{[\s\S]*?\n\}/)?.[0]
+  expect(featured).toContain('location.assign(readerHref(href))')
   expect(app).toMatch(/async function startReading\(\)\{[^\n]*location\.assign\(readerHref\(href\)\)/)
   expect(app).toMatch(/mountBookshelf\(\{hero:\$\('hero'\),readerHref:href=>\{stopReaderWarm\(\);return readerHref\(href\);\}/)
   expect(shelf).toMatch(/rememberVisit\(\{mode:'shelf'\}\);location\.assign\(readerHref\(href\)\)/)

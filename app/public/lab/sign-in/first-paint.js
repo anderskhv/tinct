@@ -5,12 +5,12 @@
   try {
     if (localStorage.getItem('tinct:new-reader') !== '1') return;
     var target = new URLSearchParams(location.search).get('returnTo');
-    if (!target || !/^\/(library|reader)\?/.test(target) ||
+    if (!target || !/^\/(library|reader|preparing)\?/.test(target) ||
         new URL(target, location.origin).searchParams.get('sharedReader') !== '1') return;
     function setBack() {
       var back = document.querySelector('[data-auth-back]');
       if (!back) return false;
-      if (back.getAttribute('href') === '/library') back.setAttribute('href', '/library?sharedReader=1');
+      if (back.getAttribute('href') === '/library') back.setAttribute('href', target.startsWith('/preparing?') ? '/byob?sharedReader=1' : '/library?sharedReader=1');
       return true;
     }
     if (setBack()) return;

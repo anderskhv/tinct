@@ -138,6 +138,7 @@ html #librarian-panel{top:var(--visual-top,0px);bottom:auto;height:var(--visual-
 html.vv-keyboard #librarian-panel{top:var(--visual-top,0px);bottom:auto;height:var(--visual-height,100dvh);max-height:var(--visual-height,100dvh)}
 html #librarian-panel .orb-space{height:clamp(90px,15svh,140px);min-height:72px;margin-bottom:14px}}
 /* Approved Read button: a pill, matching the genre and reading-time pills. */
+html[data-nr-library="1"] #read-featured[aria-busy="true"]{filter:brightness(.8);cursor:progress;transition:none}
 #read-featured{border-radius:999px;padding-left:max(22px,1.6em);padding-right:max(20px,1.45em)}
 /* Returning readers: the hero becomes a reading table (reading-table.js). The html
    class is set before first paint from the last known shelf, so the featured hero never flashes. */

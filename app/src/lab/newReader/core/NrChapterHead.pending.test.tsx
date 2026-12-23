@@ -32,6 +32,21 @@ it.each([false, true])('reserves the phone hint while account data loads (measur
   unmount()
 })
 
+it.each([false, true])('prints an article author on the opening only and keeps both actions (measuring=%s)', measuring => {
+  const chapters = [{ number: 1, title: 'The winter ferry' }, { number: 2, title: 'Across the inlet' }]
+  const value = { layout: 'phone', bookId: 'userbook-example', articleAuthor: 'Iris Lake',
+    chapters, liveChapter: 1, firstParagraph: () => '', plainOpening: () => true } as unknown as NrSeam
+  const head = (title: string) => <NewReaderSeamContext.Provider value={value}>
+    <article aria-hidden={measuring}><NrChapterHead title={title} measuring={measuring} /></article>
+  </NewReaderSeamContext.Provider>
+  const { container, rerender, unmount } = render(head(chapters[0].title))
+  expect(container.querySelector('.nr-article-author')?.textContent).toBe('Iris Lake')
+  expect(container.querySelectorAll('.nr-primer-line button')).toHaveLength(2)
+  rerender(head(chapters[1].title))
+  expect(container.querySelector('.nr-article-author')).toBeNull()
+  unmount()
+})
+
 it('ignores a yielded hyphenation trial when measuring the initial below a letter’s address', async () => {
   const title = 'Letter 1'
   const value = {

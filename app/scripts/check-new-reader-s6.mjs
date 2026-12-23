@@ -111,6 +111,20 @@ const visible = (page, selector) => page.evaluate(sel => { const el = document.q
   const before = await writes(page)
   await hide(page); await page.waitForTimeout(500)
   check('The End: no place written (N-54)', (await writes(page)) === before)
+  // F303 finishes Moby-Dick. It has no eligible editorial pairing.
+  for (let pass = 1; pass <= 2; pass++) {
+    await page.locator('.nr-end-close').click()
+    await page.waitForSelector('dialog.nr-finished[open]')
+    check('Finis: a single view, even on repeat ' + pass, await page.locator('dialog.nr-finished').count() === 1)
+    check('Finis: no invented next title', !(await visible(page, '.nr-finish-suggest')) && await visible(page, '.nr-finish-library'))
+    await hide(page)
+    await page.waitForTimeout(500)
+    check('Finis: the last place stays untouched', (await writes(page)) === before)
+    if (pass === 1) await page.goBack()
+    else await page.keyboard.press('Escape')
+    await page.waitForSelector('dialog.nr-finished', { state: 'detached' })
+    check('Finis: back returns to the last leaf', await visible(page, '[data-testid="nr-end-page"]'))
+  }
   await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(500)
   check('back from The End is the last page', !(await visible(page, '[data-testid="nr-end-page"]')))
   await close()

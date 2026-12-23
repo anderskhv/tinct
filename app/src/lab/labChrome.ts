@@ -165,7 +165,12 @@ export function labPhoneSurfaceInput(override?: LabLayoutHint): Parameters<typeo
   if (typeof window === 'undefined') return { override }
   let matchMediaPhone = false
   try { matchMediaPhone = typeof window.matchMedia === 'function' ? window.matchMedia(LAB_PHONE_QUERY).matches : false } catch { matchMediaPhone = false }
-  if (!matchMediaPhone && labNarrowDesktopWindow()) matchMediaPhone = true
+  // A portrait mouse window can still fit two pages. The tablet media query
+  // decides only the tablet's surface, not a split desktop's.
+  if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-new-reader') === '1'
+    && !window.navigator.maxTouchPoints && labAppearanceDevice(labAppearanceDeviceInput()) === 'desktop') {
+    matchMediaPhone = window.innerWidth < NR_SPREAD_MIN_WIDTH
+  } else if (!matchMediaPhone && labNarrowDesktopWindow()) matchMediaPhone = true
   return {
     override,
     matchMediaPhone,

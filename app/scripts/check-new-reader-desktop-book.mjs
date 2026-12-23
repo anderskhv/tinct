@@ -370,6 +370,59 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 1440, height: 900
   await context.close()
 }
 
+// H3. A direct load is readable before the plate arrives. Hold just its local
+// runtime to make that first state observable even on an already-warm runner.
+for (const [width, height] of [[942, 750], [1440, 900]]) {
+  const context = await readerContext(browser, origin, { viewport: { width, height }, init: {
+    handoff: handoffAt('bible', 1, 0, 0, 'bsb-en'),
+  } })
+  let release
+  const runtime = new Promise(resolve => { release = resolve })
+  const page = await context.newPage()
+  await page.route('**/plateRuntime-*.js', async route => { await runtime; await route.continue() })
+  const firstWord = () => page.locator('[data-testid="nr-text"] [data-testid="lab-word"]:visible').first().boundingBox()
+  try {
+    await page.goto(`${origin}/reader?layout=desktop&view=two-page&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+    await readerReady(page)
+    await page.waitForFunction(() => {
+      const root = document.querySelector('[data-testid="lab-root"]')
+      return root?.dataset.nrSettled === 'true' && !document.querySelector('.lab-page-wrap.is-first-reveal')
+    })
+    await page.evaluate(() => document.fonts.ready.then(() => true))
+    const book = page.locator('.lab-page-wrap > .nr-book')
+    const bounds = await book.boundingBox()
+    const before = await firstWord()
+    const css = await page.screenshot()
+    ok(`H3 ${width}: readable before the plate, no entry hold`, !!before && !!bounds && await book.getAttribute('data-nr-plate') === null)
+    release()
+    await settled(page)
+    const plate = await page.screenshot()
+    const change = await page.evaluate(async ({ images, box }) => {
+      const [a, b] = await Promise.all(images.map(async data => {
+        const image = new Image()
+        image.src = 'data:image/png;base64,' + data
+        await image.decode()
+        const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height })
+        const ctx = canvas.getContext('2d')
+        ctx.drawImage(image, 0, 0)
+        return ctx.getImageData(0, 0, image.width, image.height).data
+      }))
+      // Sample all four rims in a 48px strip centred on the book boundary.
+      let count = 0, sum = 0
+      for (let y = 0; y < innerHeight; y++) for (let x = 0; x < innerWidth; x++) {
+        const edge = Math.min(x - box.x, y - box.y, box.x + box.width - x, box.y + box.height - y)
+        if (Math.abs(edge) >= 24) continue
+        const i = (y * innerWidth + x) * 4
+        sum += Math.abs(a[i + 1] - b[i + 1])
+        count++
+      }
+      return sum / count
+    }, { images: [css, plate].map(png => png.toString('base64')), box: bounds })
+    ok(`H3 ${width}: the outline stays in place as texture arrives`, change < 28, { change })
+    ok(`H3 ${width}: first word stays in place`, JSON.stringify(await firstWord()) === JSON.stringify(before))
+  } finally { release(); await context.close() }
+}
+
 // ---- R1: running heads only in Compare ----
 for (const theme of ['theme=book', 'theme=light', 'theme=white', 'theme=dark', 'theme=light&eink=1']) {
   for (const [state, layout] of [['F021', 'spread'], ['F017', 'margin front matter'], ['F019', 'margin'], ['F323', 'compare']]) {
