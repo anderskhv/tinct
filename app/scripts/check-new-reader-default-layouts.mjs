@@ -167,8 +167,8 @@ for (const [stored, expected] of [['margin', 'margin'], ['compare', 'compare']])
 }
 
 // ---- D4, D5: an own PDF on the state page ---------------------------------------------------------------------------
-async function statePage(id, query) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC' })
+async function statePage(id, query, device = {}) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...device, serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC' })
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
@@ -201,6 +201,14 @@ async function statePage(id, query) {
   const { got, errors } = await statePage('F332', 'layoutChoice=none')
   ok('D4 a fresh desktop reader reads an own PDF\'s Tinct text in the margin reader, not the spread', !got.error && !got.original && got.layout === 'margin', got)
   ok('D4 own PDF text: no page error', errors.length === 0, errors)
+}
+{
+  const ipad = { viewport: { width: 1180, height: 820 }, hasTouch: true, userAgent: 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15' }
+  for (const [choice, layout] of [['none', 'margin'], ['two-page', 'spread']]) {
+    const { got, errors } = await statePage('F332', 'layoutChoice=' + choice, ipad)
+    ok('Landscape iPad PDF text with ' + choice + ' layout choice opens in ' + layout,
+      !got.error && !got.original && got.layout === layout && !errors.length, { got, errors })
+  }
 }
 {
   const { got, errors } = await statePage('F332', 'layoutChoice=two-page')
