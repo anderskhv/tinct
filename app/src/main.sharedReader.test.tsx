@@ -154,6 +154,10 @@ it('does not redirect a refreshed opening to the latest private document', async
   localStorage.setItem('tinct:new-reader', '1')
   window.history.replaceState({ tinctOpening: { bookId: 'frankenstein', primaryEditionKey: 'original-en' } }, '', '/reader?sharedReader=1')
   await import('./main')
+  // main waits for the real reader chunk on refresh. Its cold transform can
+  // outlast waitFor's one-second default when other suites are running.
+  const { loadNewReaderCore } = await import('./lab/newReaderSeam')
+  await loadNewReaderCore()
   await vi.waitFor(() => expect(mocks.render).toHaveBeenCalledOnce())
   expect(mocks.latest).not.toHaveBeenCalled()
 })

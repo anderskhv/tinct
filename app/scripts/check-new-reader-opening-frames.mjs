@@ -48,7 +48,7 @@ async function measure(file) {
 const distance = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); return d / a.length }
 
 async function run(engineName, view, theme, slowPicture = false) {
-  const desk = view === 'desk'
+  const desk = view === 'desk' || view === 'flight'
   const name = `${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}`
   const slug = `${engineName}-${view}-${theme}${slowPicture ? '-slow-picture' : ''}`
   const dir = path.join(OUT, slug)
@@ -84,7 +84,8 @@ async function run(engineName, view, theme, slowPicture = false) {
   }, [BOOK, theme, slowPicture])
   const page = await context.newPage()
   await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, route => route.abort())
-  await page.goto(`${BASE}/library?sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+  const opening = view === 'flight' ? `&opening=2&book=${BOOK}` : ''
+  await page.goto(`${BASE}/library?sharedReader=1&newReader=1${opening}`, { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {})
   await page.waitForTimeout(800)
   const shots = []
@@ -148,6 +149,27 @@ async function run(engineName, view, theme, slowPicture = false) {
   }
   const measures = []
   for (const file of files) measures.push(await measure(file))
+  if (view === 'flight') {
+    // F5. The window and table barely change when WebKit drops the book between documents.
+    // On the 1440 × 900 Frankenstein fixture, count its light jacket in the existing 32 × 32
+    // thumbnails, from the first six steady frames to the jacket entering the centre of the desk.
+    // The empty room alone lights 8 of these pixels, a resting jacket 42, a lifted one 53.
+    const deskInk = measures.map(({ thumb }) => {
+      let jacket = 0, centre = 0
+      for (let y = 9; y < 26; y++) for (let x = 15; x < 28; x++) {
+        if (thumb[32 * y + x] <= 120) continue
+        jacket++
+        if (x < 20) centre++
+      }
+      return { jacket, centre }
+    })
+    const rest = deskInk.findIndex((_, i) => i + 6 <= deskInk.length &&
+      deskInk.slice(i, i + 6).every(p => p.jacket >= 30 && p.centre < 8))
+    const lift = deskInk.findIndex((p, i) => i > rest && p.centre >= 8)
+    const missing = deskInk.findIndex((p, i) => i >= rest && i < lift && p.jacket < 25)
+    check(`${name} F5: the book stays on the desk until it moves`, rest >= 0 && lift > rest && missing < 0,
+      `rest ${rest}, moving ${lift}, missing ${missing}`)
+  }
   // Drop the library's frames before the tap. Chromium's screencast starts on the library at rest: everything until the
   // first frame that differs from the first one. WebKit's video starts with the page, while the library is still being
   // drawn (dark, then its picture: on a loaded machine that read as a flash, 17 Dec 2026), so there the library at rest
@@ -209,7 +231,7 @@ async function run(engineName, view, theme, slowPicture = false) {
 
 const runs = []
 for (const engineName of ENGINES) for (const view of ['desk', 'phone']) for (const theme of ['light', 'dark']) runs.push([engineName, view, theme, false])
-if (ENGINES.includes('webkit')) runs.push(['webkit', 'phone', 'light', true])
+if (ENGINES.includes('webkit')) runs.push(['webkit', 'phone', 'light', true], ['webkit', 'flight', 'light', false])
 for (const [engineName, view, theme, slowPicture] of runs) {
   if (process.env.OPENING_FRAMES_ONLY && process.env.OPENING_FRAMES_ONLY !== `${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}`) continue
   // A run the browser itself broke off (WebKit's "internal error" on a loaded machine) or an opening that gave its motion up, is taken again, twice at most; a finding is not.

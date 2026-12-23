@@ -1031,6 +1031,9 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
         bookLayer.style.visibility = ''
         style.textContent += '::view-transition-old(nr-opening-cover) { opacity: 0; }\n'
       }
+      // A complete shelf and card can take over now. Leaving the frozen
+      // library on top hides the card's lift until the reader is ready.
+      if (flight && shelf?.naturalWidth && card?.naturalWidth) fadeLibrary(85, 'ease-out')
       startScene()
       if (deskHeld) {
         stopDeskQuiet = whenQuiet(deskMove, () => deskReady, flight ? 65 : undefined)

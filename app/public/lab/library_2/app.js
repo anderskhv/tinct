@@ -643,7 +643,9 @@ async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false,scroll=
   if(told){
   const record={v:1,bookId:book.id,cover:coverSource(book,COVER_OPEN_PX).src,ground:null,theme,rect:source,at:Date.now(),vw:innerWidth,vh:innerHeight,motion:'settle',vt,...(scroll?{}:{delight:ret?'return':1})};
   try{sessionStorage.setItem('tinct:opening',JSON.stringify(record));}catch{}
-  if(vt)addEventListener('pageswap',event=>{if(event.viewTransition)canvas.style.viewTransitionName='nr-opening-cover';},{once:true});
+  // Keep the bound book in the outgoing shelf until its replacement is decoded.
+  // WebKit can drop an old-only named canvas from the transition for the whole wait.
+  if(vt&&scroll)addEventListener('pageswap',event=>{if(event.viewTransition)canvas.style.viewTransitionName='nr-opening-cover';},{once:true});
   addEventListener('pageshow',event=>{if(!event.persisted)return;canvas.style.viewTransitionName='';try{sessionStorage.removeItem('tinct:opening');}catch{}holdScene(false);newOpening=null;leaving=false;},{once:true});
   if(vt){const style=el('style');style.textContent='@view-transition{navigation:auto;}';document.head.append(style);}requestAnimationFrame(()=>location.assign(href));return;
   }

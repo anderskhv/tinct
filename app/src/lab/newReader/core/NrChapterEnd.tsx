@@ -16,7 +16,10 @@ import { useMarginPhone } from '../../marginPhone/marginPhoneContext'
 export function NrChapterEnd({ chapterNumber, hasNext, busy = false, measuring = false, recap = true, onContinue, onDiscuss }: NrChapterEndProps) {
   const seam = useNewReaderSeam()
   const t = useReaderText()
-  const facing = !!seam?.nextFacing && (seam.layout === 'spread' || seam.layout === 'compare')
+  // Reserve the action row before deciding which chapter faces this page.
+  // Otherwise a font event can remove the row, pull the last line back a
+  // page, then restore the row when that removes the facing preview.
+  const facing = !measuring && !!seam?.nextFacing && (seam.layout === 'spread' || seam.layout === 'compare')
   // Quiz me stands first at the end of a reader's own PDF (S7, rule 8.5), opening production's quiz card.
   const pills = useMarginPhone()
   const quiz = !!seam?.quizAtEnd && !!pills?.onQuiz && !seam?.freeMode

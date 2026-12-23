@@ -55,6 +55,19 @@ export function NrAudioSettings(props: NrAudioSettingsProps) {
     return () => document.removeEventListener('keydown', key, true)
   // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opening, or when the window crosses to the phone
   }, [props.phone])
+  // Locked voices open an account dialog. Only immediately selectable voices belong in the radio group.
+  const needsAccount = (voice: NrAudioSettingsProps['voices'][number]) => props.locked && (voice.key === 'orion' || voice.key === 'eve')
+  const voiceRow = (voice: NrAudioSettingsProps['voices'][number]) => {
+    const locked = needsAccount(voice)
+    const on = voice.key === props.voice
+    return <button key={voice.key} type="button" role={locked ? undefined : 'radio'} className={`nr-audio-row nr-voice-row${locked ? ' is-locked' : ''}`}
+      data-testid="nr-voice-row" data-voice={voice.key} aria-checked={locked ? undefined : on} aria-haspopup={locked ? 'dialog' : undefined}
+      onClick={() => props.onVoice(voice.key)}>
+      <span className="nr-voice-name" data-testid="nr-voice-name">{voice.label}</span>
+      <span className="nr-voice-persona" data-testid="nr-voice-persona">{locked ? t('nr.audio.withAccount') : t(voice.persona === 'male' ? 'sheet.male' : 'sheet.female')}</span>
+      <span className="nr-voice-tick" data-testid="nr-voice-tick" aria-hidden="true">{on ? '✓' : ''}</span>
+    </button>
+  }
   const body: ReactNode = <div ref={ref} className="nr-audio-settings">
     <div className="nr-audio-head">
       {props.onBack && <button type="button" className="nr-audio-back" data-testid="nr-panel-back" aria-label={t('top.backTo', { place: t('menu.name') })} onClick={props.onBack}>←</button>}
@@ -72,18 +85,9 @@ export function NrAudioSettings(props: NrAudioSettingsProps) {
       {props.voice != null && <>
         <div className="nr-audio-section" data-testid="nr-panel-section" data-section="voice">{t('sheet.voice')}</div>
         <div role="radiogroup" aria-label={t('sheet.voice')}>
-          {props.voices.map(voice => {
-            const locked = props.locked && (voice.key === 'orion' || voice.key === 'eve')
-            const on = voice.key === props.voice
-            return <button key={voice.key} type="button" role="radio" className={`nr-audio-row nr-voice-row${locked ? ' is-locked' : ''}`}
-              data-testid="nr-voice-row" data-voice={voice.key} aria-checked={on} aria-disabled={locked || undefined}
-              onClick={() => props.onVoice(voice.key)}>
-              <span className="nr-voice-name" data-testid="nr-voice-name">{voice.label}</span>
-              <span className="nr-voice-persona" data-testid="nr-voice-persona">{locked ? t('nr.audio.withAccount') : t(voice.persona === 'male' ? 'sheet.male' : 'sheet.female')}</span>
-              <span className="nr-voice-tick" data-testid="nr-voice-tick" aria-hidden="true">{on ? '✓' : ''}</span>
-            </button>
-          })}
+          {props.voices.filter(voice => !needsAccount(voice)).map(voiceRow)}
         </div>
+        {props.voices.filter(needsAccount).map(voiceRow)}
       </>}
       <NrSpeedControl speed={props.speed} onSpeed={props.onSpeed} />
     </div>
