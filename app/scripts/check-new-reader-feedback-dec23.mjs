@@ -71,6 +71,8 @@ await Promise.all([
     const turn = async (key, name) => {
       await page.evaluate(() => {
         window.__f = []
+        window.__fDone = false
+        let moved = false, still = 0
         const start = performance.now()
         const tick = () => {
           const layer = document.querySelector('.nr-leaf-layer'), live = document.querySelector('.nr-margin-numbers')
@@ -80,13 +82,19 @@ await Promise.all([
           const under = layer?.querySelector('.nr-leaf-under'), strip = layer?.querySelector('.nr-strip')
           const below = !under || !strip || (Number(getComputedStyle(under).zIndex) || 0) <= (Number(getComputedStyle(strip).zIndex) || 0) && getComputedStyle(under).isolation === 'isolate' && !!(under.compareDocumentPosition(strip) & 4)
           window.__f.push({ below, moving: !!layer?.querySelector('.nr-strip'), live: live ? getComputedStyle(live).visibility : null, copies: copies.length, arrived })
-          if (performance.now() - start < 1700) requestAnimationFrame(tick)
+          // Until the leaf has moved and landed (a slow machine takes longer than the turn's own time), 10 s at most.
+          const moving = window.__f.at(-1).moving
+          moved ||= moving
+          still = moved && !moving ? still + 1 : 0
+          if (performance.now() - start < 10000 && still < 6) requestAnimationFrame(tick)
+          else window.__fDone = true
         }
         requestAnimationFrame(tick)
       })
       await page.keyboard.press(key)
       if (OUT) { await page.waitForTimeout(260); await shot(page, name) }
-      await page.waitForTimeout(OUT ? 1600 : 1850)
+      await page.waitForFunction(() => window.__fDone, null, { timeout: 15000 })
+      await page.waitForTimeout(300)
       return page.evaluate(() => window.__f)
     }
     for (const [key, name] of [['ArrowRight', 'turn-forward'], ['ArrowLeft', 'turn-back']]) {
