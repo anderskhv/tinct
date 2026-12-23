@@ -158,6 +158,12 @@ export function openingTooLate(sinceTap: number, started: boolean): boolean {
 }
 /** A reader that never says it is ready: the still frame leaves anyway. */
 export const OPENING_GIVE_UP_MS = 6000
+/**
+ * On a machine that draws a few frames a second the desktop's book can still be in the air at the give-up. It lands
+ * first, and the reader has this long after that. The second figure ends a flight that never lands.
+ */
+export const OPENING_LANDED_GRACE_MS = 2000
+export const OPENING_FLIGHT_CAP_MS = 12000
 
 export const OPENING_EASE = {
   grow: 'cubic-bezier(.2,.8,.25,1)',

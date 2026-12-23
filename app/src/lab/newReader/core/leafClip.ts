@@ -66,6 +66,17 @@ export function outlineClip({ f, p }: Outline, side: Side, width: number, height
   return `polygon(${[...us.map(u => `${x(u)}px ${(at(u, 1) + rim).toFixed(2)}px`), ...us.reverse().map(u => `${x(u)}px ${(height - rim - at(u, 2)).toFixed(2)}px`)].join(', ')})`
 }
 
+// The stationary leather is still visible above and below the fold on a full-screen book.
+// As the leaf turns edge-on its own curved cut compresses. Trim the complete turn against
+// the two resting paper outlines as well, so it cannot wash across the exposed binding.
+export function spreadClip(width: number, height: number): string {
+  const edge = (side: Side) => plateOutline(side, width, height).p.map(([u, head, foot]) =>
+    [(1 + (side === 'left' ? -u : u)) * width, head + 1, height - foot - 1])
+  const line = [...edge('left').reverse(), ...edge('right')]
+  const point = ([x, y]: number[]) => `${x.toFixed(2)}px ${y.toFixed(2)}px`
+  return `polygon(${[...line.map(point), ...line.reverse().map(([x, , foot]) => point([x, foot]))].join(', ')})`
+}
+
 /** The head dip, u (share of the width from the spine) → px down. */
 const DIP: [number, number][] = [[0, 3], [0.007, 2.5], [0.02, 1.7], [0.04, 0.9], [0.07, 0.3], [0.12, 0]]
 

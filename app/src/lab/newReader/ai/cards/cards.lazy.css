@@ -319,12 +319,17 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-sheet .nr-ask:not(.is-recording) textarea.nr-ask-input { padding-right: 84px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card :is(.lab-pcard-thread, .nr-card-thread) .lab-pcard-lead { font: inherit; }
 
-/* The sheet takes focus without summoning the keyboard. Keep its edge in ink
-   after a touch selection, leaving every control's keyboard ring intact. */
-[data-new-reader="1"] .nr-card.is-sheet[tabindex="-1"]:focus {
-  outline: 1px solid var(--nr-field-line);
-  outline-offset: -1px;
+/* Programmatic sheet focus must not draw a square around the rounded sheet.
+   Keyboard focus on the controls retains its own ring. */
+[data-new-reader="1"] .nr-card.is-sheet[tabindex="-1"]:focus { outline: none; }
+
+/* The follow-up scrolls inside its own panel, never in the book beneath it. */
+[data-new-reader="1"] .nr-card.is-panel[data-follow-up] {
+  display: flex; flex-direction: column; max-height: calc(100dvh - var(--nr-header-h) - 24px);
 }
+[data-new-reader="1"] .nr-card.is-panel[data-follow-up].is-folded { height: auto !important; }
+[data-new-reader="1"] .nr-card.is-panel[data-follow-up] > .nr-card-body { overflow-y: auto; overscroll-behavior: contain; }
+[data-new-reader="1"] .nr-card.is-panel[data-follow-up] .nr-ask { position: sticky; bottom: 0; background: var(--nr-panel); }
 
 /* ── Quiz me for an own PDF (rule 8.5; F335–F337): in S4's card, the count in small caps, the question bold, the
    reader's answer in italic beside a grey rule, the verdict in the accent, the links in small caps. ─────────── */

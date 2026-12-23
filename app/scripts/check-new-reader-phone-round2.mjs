@@ -127,7 +127,7 @@ for (const { width, height, fontSize, label } of [
       const bar = document.querySelector('[data-testid="lab-bottom-chrome"]')?.getBoundingClientRect().top ?? 0
       const foot = document.querySelector('.nr-foot')?.getBoundingClientRect().top ?? 0
       const line = parseFloat(getComputedStyle(passage?.querySelector('.lab-hearing-line') ?? document.body).lineHeight) || 0
-      const place = /page (\d+) of (\d+)/.exec(document.querySelector('.nr-foot')?.textContent ?? '')
+      const place = /page (\d+) of (\d+)/.exec(document.querySelector('.nr-foot .nr-progress')?.getAttribute('aria-label') ?? '')
       return { lines: rows.size, last: rows.size ? Math.max(...rows) : 0, span: bottoms.length ? bottoms[bottoms.length - 1] - bottoms[0] : 0, bar, foot, line, at: place ? Number(place[1]) : 0, of: place ? Number(place[2]) : 0 }
     }))
     await page.keyboard.press('ArrowRight')

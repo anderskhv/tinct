@@ -138,7 +138,7 @@ export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, onCho
         <button key={`${item.id}:${item.part}`} type="button"
           className={`nr-margin-number is-${item.kind === 'note' ? 'mine' : 'ai'} is-${item.side}${group.length > 1 ? ' is-stacked' : ''}${openId === item.id ? ' is-open' : ''}`}
           data-testid="nr-margin-number" data-paper-point={item.point || undefined} data-kind={item.kind} data-number={item.number}
-          data-compare="anchored" data-anchor={item.id}
+          data-compare="anchored" data-anchor={item.id} data-part={item.part}
           // A stack lies on its first number by design (F082): only the first is the text box (COMPARE.md § 9, data-audit).
           data-audit={index > 0 ? 'over-ok' : undefined}
           aria-label={`${t(item.kind === 'note' ? 'nr.note.label' as ReaderCopyKey : 'card.note')} ${item.number}`}

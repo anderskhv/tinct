@@ -204,3 +204,16 @@ it('opens imported articles in Scroll until the reader chooses a layout', () => 
   }
   expect(defaultDesktopReaderLayout(devices.ipadLandscape, { pasted: true })).toBe('two-page')
 })
+
+it('starts uploaded PDFs in Scroll even on a landscape iPad and preserves an explicit Book choice', () => {
+  const pdf = { bookId: 'userbook-abc', hex: 'abc', kind: 'pdf', newReader: true }
+  for (const device of [desktopMouse, devices.ipadLandscape, devices.ipadPortrait]) {
+    expect(initialDesktopReaderLayout({ ...pdf, device })).toBe('margin')
+    expect(initialDesktopReaderLayout({ ...pdf, device, search: '?view=book' })).toBe('two-page')
+  }
+  storeDesktopReaderLayout(pdf.bookId, 'two-page')
+  expect(initialDesktopReaderLayout({ ...pdf, device: devices.ipadLandscape })).toBe('two-page')
+  expect(initialDesktopReaderLayout({ ...pdf, device: desktopMouse })).toBe('two-page')
+  expect(initialDesktopReaderLayout({ ...pdf, bookId: 'userbook-def', hex: 'def', device: devices.ipadLandscape })).toBe('margin')
+  expect(defaultDesktopReaderLayout(devices.ipadLandscape, { kind: 'pdf' })).toBe('two-page')
+})

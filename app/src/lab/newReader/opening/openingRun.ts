@@ -28,13 +28,13 @@
  */
 import { clothFor } from '../core/cloth'
 import { manualClock } from '../delight/clock'
-import { phoneScene, type PhoneScene } from './phoneOpening'
+import { phoneScene, primePhoneShelf, type PhoneScene } from './phoneOpening'
 import { PHONE_HOLD_CAP_MS, whenQuiet } from './phoneHold'
 import { openingTwo } from './openingTwo'
 import { scrollFlight, type ScrollFlight, type CoverInset } from './scrollFlight'
 import { SCROLL_OPEN, SCROLL_OPEN_READY, startAfterTip, type ScrollOpen } from './scrollHandOver'
 import {
-  OPENING_EASE, OPENING_FADE_MS, OPENING_GIVE_UP_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SETTLE_MS, OPENING_LATE_MS,
+  OPENING_EASE, OPENING_FADE_MS, OPENING_FLIGHT_CAP_MS, OPENING_GIVE_UP_MS, OPENING_LANDED_GRACE_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SETTLE_MS, OPENING_LATE_MS,
   OPENING_SPREAD, OPENING_STACK, OPENING_BOOK, openingDesktopLayout, openingTooLate, openingFitsWindow, pageGroundStart, pageStart, roomBackground, sheetOpening,
   spreadOpening, spreadStart, spreadSwing, stackAngles, stackSwing, type OpeningRecord, type OpeningRect, type OpeningTheme, type OpeningView, type PageOpening, type SpreadOpening,
 } from './openingScene'
@@ -47,7 +47,7 @@ interface LeatherBookModule {
   flightStyles(): void
   flyingBook(parent: HTMLElement, draw: (x: CanvasRenderingContext2D, w: number, h: number) => void, bottom: string): { place(R: OpeningRect, rot: number, sc: number, shadow: number, brightness: number): void; remove(): void }
   drawCover(x: CanvasRenderingContext2D, w: number, h: number, o: { art: HTMLImageElement; colours: { top: string; bottom: string }; leather: HTMLImageElement; unit: number; printContext?: CanvasRenderingContext2D | null }): CoverInset
-  flightFrame(t: number, A: OpeningRect, B: OpeningRect): { R: OpeningRect; rot: number; sc: number; shadow: number; brightness: number; arc: number }
+  flightFrame(t: number, A: OpeningRect, B: OpeningRect): { e: number; R: OpeningRect; rot: number; sc: number; shadow: number; brightness: number; arc: number }
   closedBookRect(G: unknown): OpeningRect
   readerBookGeom(W: number, H: number): unknown
 }
@@ -194,22 +194,29 @@ export function startOpening(record: OpeningRecord, options: { reduced: boolean;
     + `#${STAGE_ID} .nr-op-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }\n`
     // The reader's left half copied onto the board's inside is one flat picture: none of its parts is a layer of its own.
     + `#${STAGE_ID} .nr-op-face .lab, #${STAGE_ID} .nr-op-face .lab *, #${STAGE_ID} .nr-op-face .lab *::before, #${STAGE_ID} .nr-op-face .lab *::after { will-change: auto !important; }\n`
+  // WebKit can paint the new document before pagereveal builds the stage.
+  // Until then use the same shelf tone as the waiting phone picture. The
+  // selector expires as soon as the stage is built or the opening aborts.
+  const preview = !record.vt && !record.delight && !options.reduced && record.motion === 'cover' ? primePhoneShelf(record) : null
+  if (preview?.tone) style.textContent += `html[data-nr-book-opening=""],html[data-nr-book-opening=""] body { background-color:${preview.tone} !important; }\n`
   ;(doc.head || html).append(style)
   const go = (vt: ViewTransition | null) => {
+    preview?.root.remove()
     if (!openingFitsWindow(record, window.innerWidth, window.innerHeight)) {
+      try { window.sessionStorage.removeItem('tinct:desk-shelf') } catch { /* unavailable */ }
       try { vt?.skipTransition() } catch { /* already over */ }
       style.remove()
       html.removeAttribute('data-nr-book-opening')
       html.removeAttribute('data-nr-delight-opening')
       return
     }
-    runOpening(record, options, { vt, style })
+    runOpening(record, options, { vt, style, preview })
   }
   if ('onpagereveal' in window) window.addEventListener('pagereveal', event => go((event as Event & { viewTransition?: ViewTransition | null }).viewTransition ?? null), { once: true })
   else requestAnimationFrame(() => go(null))
 }
 
-function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: () => boolean }, reveal: { vt: ViewTransition | null; style: HTMLStyleElement }): void {
+function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: () => boolean }, reveal: { vt: ViewTransition | null; style: HTMLStyleElement; preview: ReturnType<typeof primePhoneShelf> }): void {
   const doc = document
   const html = doc.documentElement
   const style = reveal.style
@@ -378,7 +385,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
     if (view === 'sheet') ({ startScene, swing } = stackScene(sheetOpening(W, H)))
     else {
       // The phone and an upright iPad: S.phonemorph (phoneOpening.ts).
-      phone = phoneScene({ record, W, H, bookLayer, roomLayer, style, paper: spreadPaper, vt: () => vt, held: !!hold, finish: () => finish() })
+      phone = phoneScene({ preview: reveal.preview, record, W, H, bookLayer, roomLayer, style, paper: spreadPaper, vt: () => vt, held: !!hold, finish: () => finish() })
       const scene = phone
       startScene = scene.startScene
       swing = () => {
@@ -664,8 +671,16 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
 
   // ── Book mode's flight (D12): the library navigated at the tap; the book flies here while the reader loads ──────
   // The library says so by leaving `tinct:desk-shelf` (only with ?opening=2, library_2/app.js `openingTwo`).
-  let kept: { picture?: unknown; card?: unknown; bound?: boolean; scroll?: unknown } | null = null
-  try { const src = window.sessionStorage.getItem('tinct:desk-shelf'); window.sessionStorage.removeItem('tinct:desk-shelf'); kept = src ? JSON.parse(src) as { picture?: unknown; card?: unknown; bound?: boolean; scroll?: unknown } : null } catch { kept = null }
+  // Consume the pair once, including stale data. The opening record has already passed the freshness
+  // check. A previous tap, even on the same book, cannot supply its picture or its no-photo signal.
+  type DeskShelf = Pick<OpeningRecord, 'bookId' | 'at' | 'vw' | 'vh'> & { picture?: unknown; card?: unknown; bound?: boolean; scroll?: unknown }
+  let kept: DeskShelf | null = null
+  try {
+    const src = window.sessionStorage.getItem('tinct:desk-shelf')
+    window.sessionStorage.removeItem('tinct:desk-shelf')
+    const desk = src ? JSON.parse(src) as DeskShelf | null : null
+    if (desk && desk.bookId === record.bookId && desk.at === record.at && desk.vw === record.vw && desk.vh === record.vh) kept = desk
+  } catch { /* no matching shelf */ }
   const flight = delight && mode === 'fade' && !!kept && kept.scroll !== true && !options.reduced
   // Scroll mode (the margin reader on the leather book): the library kept its picture for the scroll's own flight
   // (PROPOSAL.md § 3, the reference's S.fromlib 'scroll'; scrollFlight.ts). Without it the opening is as it was.
@@ -673,8 +688,19 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
   // The library's picture (library_2/app.js, shelf-picture.js), kept behind the book until the cover opens; the
   // view transition's own picture ends once this one is on screen (Anders, 17 Dec 2026: the background changes only
   // as the book opens, gradually).
+  // The desk and its bound cover now travel as one picture. On WebKit
+  // a separate, initially empty named layer can lose the moving board.
+  if (flight) {
+    bookLayer.style.viewTransitionName = 'none'
+    // The clipping stage must follow fullscreen even when the photo could not be stored.
+    stage.style.width = roomLayer.style.width = '100vw'
+    stage.style.height = roomLayer.style.height = '100dvh'
+  }
   let shelf: HTMLImageElement | null = null
   let card: HTMLImageElement | null = null
+  // The card at rest, under the lifted one, which covers it. The card's lift gives it a layer of its own, and a slow
+  // WebKit shows the shelf without the card until that layer is drawn (0.4-1.5 s in CI, 23 Dec 2026).
+  let resting: HTMLImageElement | null = null
   try {
     if ((flight || scrollFly) && kept && typeof kept.picture === 'string' && typeof kept.card === 'string') {
       shelf = doc.createElement('img'); shelf.alt = ''; shelf.src = kept.picture
@@ -686,15 +712,35 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       card.setAttribute('data-nr-opening-card', '')
       const r = record.rect
       card.style.cssText = `position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;pointer-events:none;`
+      if (flight) {
+        resting = card.cloneNode() as HTMLImageElement
+        resting.removeAttribute('data-nr-opening-card')
+        roomLayer.append(resting)
+      }
       roomLayer.append(card)
-      // Give the press immediate motion while the reader measures. The flight
-      // picks up this exact rectangle, even on a very fast warm start.
-      if (flight && !manual && !hold && openingTwo()) {
-        card.animate([{ transform: 'none' }, { transform: 'translateY(-5px) scale(1.045)' }],
-          { duration: 460, easing: 'ease-out', fill: 'forwards' })
+      if (flight) {
+        // The shelf was photographed at tap time. Keep that one picture covering
+        // the live viewport, even if the window changes size before handover.
+        shelf.style.width = '100vw'
+        shelf.style.height = '100dvh'
+        shelf.style.objectFit = 'cover'
+        const faces = [card, resting]
+        const fitCard = () => {
+          // Match the centred object-fit: cover transform of the cutout.
+          const k = Math.max(window.innerWidth / W, window.innerHeight / H)
+          for (const face of faces) {
+            if (face?.parentElement !== roomLayer) continue
+            face.style.left = `${window.innerWidth / 2 + (r.x - W / 2) * k}px`
+            face.style.top = `${window.innerHeight / 2 + (r.y - H / 2) * k}px`
+            face.style.width = `${r.w * k}px`
+            face.style.height = `${r.h * k}px`
+          }
+        }
+        window.addEventListener('resize', fitCard)
+        listeners.push(() => window.removeEventListener('resize', fitCard))
       }
     }
-  } catch { shelf = null; card = null }
+  } catch { shelf = null; card = null; resting = null }
   // The hero's full-bleed artwork and the leather board differ. Carry the actual card on the book
   // as it lifts, dissolving both it and the original library into the moving scene instead of cutting.
   const carryCard = (bk: HTMLElement, dark: HTMLElement, B: OpeningRect, inset: CoverInset | null, delay = 0) => {
@@ -784,6 +830,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
     const image = (src: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src })
     ;(import(/* @vite-ignore */ url) as Promise<LeatherBookModule>).then(async L => {
       const [art, grain] = await Promise.all([image(record.cover), L.leatherGrain()])
+      if (done) return
       const colours = L.leatherOf(record.bookId)
       L.flightStyles()
       // Where the reader's closed book lies: its page block once laid out, else the library's estimate.
@@ -803,7 +850,20 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       L.flightStyles()
       const B = target()
       const dpr = window.devicePixelRatio || 1
-      const wrap = el('position:fixed;inset:0;pointer-events:none;', bookLayer)
+      const wrap = el('position:absolute;inset:0;pointer-events:none;', null)
+      // Keep the running animation in its original coordinates and fit that
+      // whole shot, without stretching the print or restarting its clock.
+      const vw = window.innerWidth, vh = window.innerHeight
+      let scale = 1, dx = 0, dy = 0
+      const fitFlight = () => {
+        scale = Math.min(window.innerWidth / vw, window.innerHeight / vh)
+        dx = (window.innerWidth - vw * scale) / 2
+        dy = (window.innerHeight - vh * scale) / 2
+        wrap.style.transformOrigin = '0 0'
+        wrap.style.transform = `translate(${dx}px,${dy}px) scale(${scale})`
+      }
+      window.addEventListener('resize', fitFlight)
+      listeners.push(() => window.removeEventListener('resize', fitFlight))
       // The flight ends a little above the table; the book then settles onto the reader's own closed book (210 ms: with the
       // reader ready the board opens at once, D12 "rests too long on the front cover"); a reader not ready is waited for
       // by a book that keeps moving (`calm`).
@@ -811,6 +871,16 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       const bk = el(`position:absolute;left:${B.x}px;top:${B.y}px;width:${B.w}px;height:${B.h}px;transform-style:preserve-3d;transform-origin:50% 50%;will-change:transform;`, lift)
       const fore = el(`position:absolute;top:0;left:${B.w}px;width:${B.w * .075}px;height:100%;transform-origin:0 50%;transform:rotateY(90deg);backface-visibility:hidden;`, bk)
       fore.className = 'fore'; fore.style.setProperty('--leather', colours.bottom)
+      // WebKit can paint a preserve-3d descendant at its intrinsic size at
+      // the viewport origin, bypassing even the board's static left/top.
+      // Keep that pickup in layout coordinates and project the yaw into
+      // its width. The paper turn and the reader's opening stay in 3D.
+      const flatPickup = navigator.vendor === 'Apple Computer, Inc.'
+      if (flatPickup) {
+        lift.style.transformStyle = bk.style.transformStyle = 'flat'
+        bk.style.willChange = 'auto'
+        fore.remove()
+      }
       bk.className = 'flybook'
       const front = doc.createElement('canvas')
       front.className = 'front'
@@ -836,42 +906,102 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
         print.style.transformOrigin = `${inset.px}px ${inset.py}px`
         bk.append(print)
       }
+      if (flatPickup) {
+        front.style.backfaceVisibility = print.style.backfaceVisibility = 'visible'
+      }
       const picked = card?.getBoundingClientRect()
       const origin = picked?.width ? { x: picked.x, y: picked.y, w: picked.width, h: picked.height } : record.rect
-      card?.getAnimations().forEach(animation => animation.cancel())
-      const steps = 34, moves: Keyframe[] = [], shadowAt: number[] = [], lights: Keyframe[] = []
+      card?.getAnimations().forEach(animation => animation.pause())
+      const steps = 34, moves: Keyframe[] = [], shadowMoves: Keyframe[] = [], lights: Keyframe[] = []
+      const pad = 60
       for (let i = 0; i <= steps; i++) {
         const f = L.flightFrame(500 + 1020 * i / steps, origin, B), R = f.R, sx = f.sc * R.w / B.w, sy = f.sc * R.h / B.h
-        const offset = i / steps
+        // Layout-driven frames cannot advance independently of paint.
+        // Give the steep middle of the arc more of the same 900 ms.
+        const offset = flatPickup ? .45 * i / steps + .55 * f.e : i / steps
         // At half width the tilted cover's near corner can rise above the
         // viewport. Flatten the arc on compact desks, preserving both ends.
         const lower = Math.max(0, Math.min(1, (1100 - W) / 30)) * 30 * f.arc
         prints.push({ offset, transform: fitPrint(R.w, R.h) })
-        moves.push({ offset, transform: `translate(${R.x + R.w / 2 - B.x - B.w / 2}px, ${R.y + lower + R.h / 2 - B.y - B.h / 2}px) perspective(1700px) scale3d(${sx}, ${sy}, ${sx}) rotateY(${f.rot}deg)` })
-        shadowAt.push(Math.min(1, .3 + .7 * f.shadow))
+        const opacity = String(Math.min(1, .3 + .7 * f.shadow))
+        if (flatPickup) {
+          const w = B.w * sx * Math.cos(f.rot * Math.PI / 180), h = B.h * sy
+          const x = R.x + (R.w - w) / 2, y = R.y + lower + (R.h - h) / 2
+          const box = (margin: number) => ({
+            offset, left: (x - margin) + 'px', top: (y - margin) + 'px',
+            width: (w + 2 * margin) + 'px', height: (h + 2 * margin) + 'px',
+          })
+          moves.push(box(0))
+          shadowMoves.push({ ...box(pad), opacity })
+        } else {
+          const translate = `translate(${R.x + R.w / 2 - B.x - B.w / 2}px, ${R.y + lower + R.h / 2 - B.y - B.h / 2}px)`
+          const scale = `scale3d(${sx}, ${sy}, ${sx})`
+          moves.push({ offset, transform: `${translate} perspective(1700px) ${scale} rotateY(${f.rot}deg)` })
+          shadowMoves.push({ offset, transform: `${translate} ${scale}`, opacity })
+        }
         lights.push({ offset, filter: `brightness(${f.brightness.toFixed(3)})` })
       }
       const timing: KeyframeAnimationOptions = { duration: 900, easing: 'linear', fill: 'forwards' }
       const lifted = 'translateY(-14px) scale(1.012)'
       // The shadow is drawn once, blurred, and moves with the book (an animated drop-shadow is blurred again each frame);
       // the board's shade is a black overlay's opacity (not a filter).
-      const pad = 60, shadowCanvas = doc.createElement('canvas')
+      const shadowCanvas = doc.createElement('canvas')
       shadowCanvas.width = Math.round(B.w + 2 * pad); shadowCanvas.height = Math.round(B.h + 2 * pad)
       const sx = shadowCanvas.getContext('2d')
       if (sx) { sx.shadowColor = 'rgba(10,8,4,.5)'; sx.shadowBlur = 26; sx.shadowOffsetY = 21; sx.fillStyle = 'rgba(10,8,4,1)'; sx.fillRect(pad, pad, B.w, B.h); sx.globalCompositeOperation = 'destination-out'; sx.fillRect(pad, pad, B.w, B.h) }
       shadowCanvas.style.cssText = `position:absolute;left:${B.x - pad}px;top:${B.y - pad}px;width:${B.w + 2 * pad}px;height:${B.h + 2 * pad}px;transform-origin:50% 50%;will-change:transform,opacity;`
       lift.insertBefore(shadowCanvas, bk)
       const dark = el('position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;backface-visibility:hidden;will-change:opacity;', bk)
-      const shadowMoves = moves.map((m, i) => ({ offset: m.offset, transform: String(m.transform).replace(/ perspective\(1700px\)| rotateY\([^)]*\)/g, ''), opacity: String(shadowAt[i]) }))
+      // Build offstage. The only board the browser can paint before
+      // WAAPI takes over is the one at the measured size of the card.
+      if (flatPickup) {
+        for (const prop of ['left', 'top', 'width', 'height'] as const) {
+          bk.style[prop] = String(moves[0][prop])
+          shadowCanvas.style[prop] = String(shadowMoves[0][prop])
+        }
+        shadowCanvas.style.willChange = 'auto'
+      } else {
+        bk.style.transform = String(moves[0].transform)
+        shadowCanvas.style.transform = String(shadowMoves[0].transform)
+      }
+      print.style.transform = String(prints[0].transform)
+      shadowCanvas.style.opacity = String(shadowMoves[0].opacity)
+      if (done) return flightDone()
+      bookLayer.append(wrap)
       const flown = [bk.animate(moves, timing), print.animate(prints, timing), shadowCanvas.animate(shadowMoves, timing), dark.animate(lights.map(f => ({ offset: f.offset, opacity: String(1 - Number(/[\d.]+/.exec(String(f.filter))?.[0] ?? 1)) })), timing),
         lift.animate([{ transform: 'none' }, { offset: .6, transform: 'none' }, { transform: lifted }], { ...timing, easing: 'ease-in-out' })]
-      if (shelf) {
-        carryCard(bk, dark, B, inset)
-      } else style.textContent += '::view-transition-old(nr-opening-cover) { opacity: 0; }\n'
+      card?.getAnimations().forEach(animation => animation.cancel())
+      if (shelf) carryCard(bk, dark, B, inset)
+      else endTransition()
+      // The first visible paint, including the texture upload, can take
+      // longer than the whole flight. Keep the actual jacket on the board
+      // and advance the pickup only on frames the browser can present.
+      // No canvas redraws. Once in transit let the compositor finish.
+      const pickup = [...flown, ...(card?.getAnimations() ?? [])]
+      for (const track of pickup) {
+        track.playbackRate = 0
+        track.currentTime = 0
+        track.play()
+      }
+      let last = 0, elapsed = 0
+      const advance = (now: number) => {
+        if (done) return
+        // The board has been painted once where the card stood: nothing needs to stand under it now.
+        if (last) { resting?.remove(); elapsed += Math.min(flatPickup ? 24 : 42, now - last) }
+        last = now
+        if (flown[0].playState === 'running') {
+          for (const track of pickup) track.currentTime = elapsed
+          if (elapsed < (flatPickup ? 780 : 460)) { requestAnimationFrame(advance); return }
+        }
+        for (const track of pickup) track.playbackRate = 1
+      }
+      requestAnimationFrame(advance)
       await flown[0].finished.catch(() => undefined)
       // The settle, onto where the reader laid out its book (the estimate's box when it did not say otherwise).
-      const C = target()
-      trace.boxes = { from: B, to: C }
+      const landing = target()
+      trace.boxes = { from: B, to: landing }
+      // Map the live landing box back to the compositor's coordinates.
+      const C = { x: (landing.x - dx) / scale, y: (landing.y - dy) / scale, w: landing.w / scale, h: landing.h / scale }
       const onto = `translate(${C.x + C.w / 2 - B.x - B.w / 2}px, ${C.y + C.h - B.y - B.h}px) scale(${C.w / B.w}, ${C.h / B.h})`
       print.animate([{ transform: 'none' }, { transform: fitPrint(C.w, C.h) }], { duration: 210, easing: OPENING_EASE.grow, fill: 'forwards' })
       await lift.animate([{ transform: lifted }, { transform: onto }], { duration: 210, easing: OPENING_EASE.grow, fill: 'forwards' }).finished.catch(() => undefined)
@@ -949,7 +1079,18 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
   }
   ;(window as unknown as { __tinctOpening?: OpeningBridge }).__tinctOpening = bridge
   let gaveUp = false
-  const giveUp = hold || manual ? 0 : window.setTimeout(() => { gaveUp = true; bridge.abort() }, OPENING_GIVE_UP_MS)
+  /** The give-up came while the book was in the air: what ends the wait (a key or a click ends it at once). */
+  let overdue: (() => void) | null = null
+  const giveUp = hold || manual ? 0 : window.setTimeout(() => {
+    const quit = () => { if (gaveUp || done) return; gaveUp = true; bridge.abort() }
+    if (!flight || hurry || trace.landed != null) { quit(); return }
+    // Fading now would cut a book in mid-air to a reader that is not laid out (Linux WebKit in CI, 23 Dec 2026).
+    overdue = quit
+    const cap = window.setTimeout(quit, OPENING_FLIGHT_CAP_MS)
+    let grace = 0
+    void flightLanded.then(() => { if (!done) grace = window.setTimeout(quit, OPENING_LANDED_GRACE_MS) })
+    listeners.push(() => { window.clearTimeout(cap); window.clearTimeout(grace) })
+  }, OPENING_GIVE_UP_MS)
   // The reader asked to abort before this bridge was up (openingBridge.ts openingAbort).
   if ((window as unknown as { __tinctOpeningAbortWanted?: boolean }).__tinctOpeningAbortWanted) bridge.abort()
   if (hold) {
@@ -979,6 +1120,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
     endTransition()
     // Ready: the reader is under the overlay, laid out; it is simply there. Not yet: the closed book waits for it.
     if (readyHandled) finish()
+    else overdue?.()
   }
   for (const type of ['keydown', 'pointerdown', 'wheel', 'touchstart'] as const) {
     const target: EventTarget = type === 'keydown' ? window : stage
@@ -1031,16 +1173,51 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
         bookLayer.style.visibility = ''
         style.textContent += '::view-transition-old(nr-opening-cover) { opacity: 0; }\n'
       }
+      // A complete shelf and card can take over now. Leaving the frozen
+      // library on top hides the card's lift until the reader is ready.
+      if (flight && shelf && card) {
+        fadeLibrary(85, 'ease-out')
+        // The old shelf contains the unlifted jacket. Moving the new one
+        // before the handoff shows two outlines on a slow decode.
+        const lift = () => {
+          if (!deskHeld || deskMoved || done || card?.parentElement !== roomLayer) return
+          card.animate([{ transform: 'none' }, { transform: 'translateY(-5px) scale(1.045)' }],
+            { duration: 460, easing: 'ease-out', fill: 'forwards' })
+        }
+        if (vtFade) void vtFade.finished.then(lift, lift)
+        else lift()
+      }
       startScene()
-      if (deskHeld) {
+      // Only wait on a visible first frame. With neither a usable picture
+      // nor a browser snapshot, start the board immediately.
+      if (deskHeld && (shelf || vt)) {
         stopDeskQuiet = whenQuiet(deskMove, () => deskReady, flight ? 65 : undefined)
         deskTimer = window.setTimeout(deskMove, PHONE_HOLD_CAP_MS)
       }
+      else if (deskHeld) deskMove()
       else { startFlight(); startScroll() }
       onReady()
     })
   }
-  if (shelf) { decoded = false; Promise.all([shelf.decode(), card?.decode()]).catch(() => undefined).then(() => { decoded = true; begin() }) }
+  if (shelf && card) {
+    decoded = false
+    const ready = (valid: boolean) => {
+      if (done) return
+      // The photograph has a hole where the jacket belongs. Never use
+      // either half alone. Book can fly without photos, Scroll unrolls in place.
+      if (!valid || !shelf?.naturalWidth || !card?.naturalWidth) {
+        shelf?.remove()
+        card?.remove()
+        resting?.remove()
+        shelf = card = resting = null
+        scrolling = false
+        html.removeAttribute('data-nr-scroll-flight')
+      }
+      decoded = true
+      begin()
+    }
+    void Promise.all([shelf.decode(), card.decode(), resting?.decode()]).then(() => ready(true), () => ready(false))
+  }
   else if (!decoded) {
     ;(phone ? phone.prepared : cover.decode()).then(() => { decoded = true; begin() }, () => { mode = 'settle'; trace.settled = 'the cover could not be drawn'; decoded = true; begin() })
   } else begin()

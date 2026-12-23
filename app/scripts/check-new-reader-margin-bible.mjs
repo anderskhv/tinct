@@ -11,6 +11,7 @@
  *   A2  the margin reader at Psalm 40, contents → search "Psalm 23" → Enter: the same; and again from further down
  *       Psalm 23 (the read-through searched from the psalm it was in: the place became 0:0, the page stayed)
  *   A3  the margin reader opened at Psalm 23 · 0:0, and reloaded there: the same
+ *   A4  a sideways phone crosses from Psalm 150 to Proverbs without a legacy cover and can reveal the menu
  *   B1  the prose of Psalm 23 retains every source line and clears the initial (bug B: "he LORD")
  *   F1  the phone at text size 1.4 sets the paragraph beside the initial ragged (bug F: "he     next     morning"); at
  *       the default size it stays justified
@@ -174,6 +175,38 @@ const layout = async (page, which) => {
   ok('B1: every source line of Psalm 23 is present and joined as prose', prose.joined && prose.mismatch === -1, prose)
   ok('B1: every line beside the initial clears it', prose.clear, prose)
   ok('A3, B1: no page errors', errors.length === 0, errors)
+  await context.close()
+}
+
+// A4: the sideways phone already has the next biblical book's own title in its scroll.
+// The old cover instead removed the header, the reading surface and the book's two aids.
+{
+  const context = await readerContext(browser, origin, { phone: true, viewport: { width: 852, height: 393 },
+    init: { handoff: handoffAt('bible', 628, 0, 0, 'bsb-en') } })
+  await context.route('**/api/**', route => route.fulfill({ status: 404, json: {} }))
+  const page = await context.newPage()
+  await page.goto(origin + '/reader?view=margin&sharedReader=1&newReader=1')
+  await readerReady(page)
+  const root = page.getByTestId('lab-root')
+  const host = page.getByTestId('continuous-reader')
+  const next = host.locator('[data-book-scroll-chapter="628"] [data-testid="nr-chapter-end-next"]')
+  await next.waitFor({ state: 'visible', timeout: 8000 })
+  ok('A4: the phone is reading Psalm 150 in landscape Scroll', await root.getAttribute('data-nr-layout') === 'sideways')
+  await next.tap()
+  await page.waitForSelector('[data-testid="lab-root"][data-chapter="629"]', { timeout: 8000 })
+  await readerReady(page)
+  const title = host.getByTestId('nr-half-title')
+  await title.waitFor({ state: 'visible', timeout: 5000 })
+  ok('A4: Proverbs opens in Scroll at its first word with its own heading and aids',
+    await root.getAttribute('data-place') === '0:0' && await title.getByTestId('nr-half-title-name').innerText() === 'Proverbs'
+    && await title.getByRole('button', { name: /Primer/i }).isVisible() && await title.getByRole('button', { name: /Summary/i }).isVisible()
+    && !await root.evaluate(el => el.classList.contains('is-frontispiece')))
+  if (await page.getByTestId('nr-header').getAttribute('data-quiet') === 'true') await page.touchscreen.tap(420, 10)
+  await page.locator('[data-testid="nr-header"][data-quiet="false"]').waitFor({ timeout: 5000 })
+  await page.getByTestId('nr-header-t').tap()
+  await page.getByTestId('nr-menu-row').first().waitFor({ state: 'visible', timeout: 5000 })
+  ok('A4: the title page keeps a working menu without moving the reader', await root.getAttribute('data-chapter') === '629'
+    && await root.getAttribute('data-place') === '0:0')
   await context.close()
 }
 

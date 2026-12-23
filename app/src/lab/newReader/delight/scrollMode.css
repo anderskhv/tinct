@@ -69,7 +69,10 @@
   position: fixed; inset: 0; z-index: 41; pointer-events: none;
 }
 @keyframes nr-scroll-away { from { translate: 0 0; } to { translate: 0 -160px; } }
-@supports (animation-timeline: scroll()) and (timeline-scope: --nr-scroll-y) {
+/* WebKit can crash on pointer movement over a long scroll when the filtered roller
+   uses a scroll timeline. Keep its shadow and let scrollMode.ts move the roller
+   and curl together using the same 0–160px range. */
+@supports (animation-timeline: scroll()) and (timeline-scope: --nr-scroll-y) and (not (-webkit-hyphens: auto)) {
   .lab[data-nr-scroll="1"][data-nr-scroll-tl] { timeline-scope: --nr-scroll-y; }
   /* The title page's own sheet lies over the reader at the start of a book and scrolls itself: it is the scroll then
      (LabApp's data-nr-front; not :has(), which restyles the reader whenever a part is added to the root: long tasks

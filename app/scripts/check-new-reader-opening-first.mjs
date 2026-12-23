@@ -94,6 +94,14 @@ function readerProbe() {
     const board = frames(print.parentElement), ink = frames(print)
     if (!ink || !board) return
     observer.disconnect()
+    // A busy compositor can present the underlying canvas before taking over
+    // its track. Both the board and its print must already be in frame zero.
+    const delta = (node, track) => {
+      const initial = new DOMMatrix(node.style.transform || 'none').toFloat64Array()
+      const first = new DOMMatrix(track[0].transform).toFloat64Array()
+      return Math.max(...first.map((v, i) => Math.abs(v - initial[i])))
+    }
+    window.__unanimated = [delta(print.parentElement, board), delta(print, ink)]
     // Check intrinsic proportions before the intentional perspective of the turn.
     window.__printErrors = board.map((f, i) => {
       const b = new DOMMatrix(f.transform.replace(/perspective\([^)]+\)|rotateY\([^)]+\)/g, ''))
@@ -158,6 +166,9 @@ for (const item of CASES) {
       }))
       if (item.name === 'book') {
         const errors = await page.evaluate(() => window.__printErrors || [])
+        const pose = await page.evaluate(() => window.__unanimated || [])
+        check(`${tag}: before the compositor starts, the board and print match frame zero`,
+          pose.length === 2 && Math.max(...pose) < .001, JSON.stringify(pose))
         check(`${tag}: print keeps its proportions from lift to landing`, errors.length >= 35 && Math.max(...errors) < .001, JSON.stringify(errors))
       }
       const { trace } = seen
@@ -180,6 +191,15 @@ for (const item of CASES) {
     const [first, later] = runs
     if (first && later) check(`${item.label}: the first opening's work under the motion is the later one's (none)`, first.network.length === later.network.length && first.long.length === later.long.length && first.network.length === 0 && first.long.length === 0,
       JSON.stringify({ first: { network: first.network.length, long: first.long.length }, later: { network: later.network.length, long: later.long.length } }))
+    if (item.name === 'book') {
+      await resizeFlight(browser)
+      await withoutPhoto(browser)
+      await withoutPhoto(browser, true)
+      await photoDecode(browser, 'slow')
+      await photoDecode(browser, 'broken')
+      await photoDecode(browser, 'stale')
+      await cancelledFlight(browser)
+    }
     check(`${item.label}: no page error`, errors.length === 0, JSON.stringify(errors).slice(0, 600))
   } catch (error) {
     check(`${item.label}: both openings ran`, false, String(error).slice(0, 400))
@@ -191,3 +211,200 @@ server.close()
 const failed = results.filter(ok => !ok).length
 console.log(`\n${results.length - failed}/${results.length} passed`)
 process.exit(failed || !results.length ? 1 : 0)
+
+/** Change the window while the flight is on the compositor. The photographed shelf
+ * must remain full bleed and its one flying book must stay entirely inside it. */
+async function resizeFlight(browser) {
+  const view = await browser.newContext({ viewport: { width: 942, height: 729 }, serviceWorkers: 'block' })
+  try {
+    await view.addInitScript(readerProbe)
+    const page = await view.newPage()
+    await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2&book=frankenstein')
+    await page.waitForSelector('#hero-book canvas[data-painted]')
+    await page.evaluate(() => {
+      localStorage.setItem('tinct:reader-desktop-layout', '{"frankenstein":"two-page"}')
+    })
+    await page.locator('#hero-book canvas').first().click()
+    await page.waitForURL(/\/reader/, { waitUntil: 'commit' })
+    await page.waitForFunction(() => {
+      const book = document.querySelector('.flybook')
+      // The board is prepared hidden and paused for a paint before takeoff.
+      // Freeze the visible flight only after its own startup has released it.
+      if (!book || getComputedStyle(book).visibility !== 'visible' ||
+          !book.getAnimations().some(a => a.playState === 'running' && a.currentTime > 0)) return false
+      window.__flown = document.getElementById('nr-opening').getAnimations({ subtree: true })
+      for (const a of window.__flown) { a.pause(); a.currentTime = 480 }
+      return true
+    })
+    for (const [width, height] of [[1440, 850], [942, 729], [1440, 850]]) {
+      await page.setViewportSize({ width, height })
+      const boxes = await page.evaluate(async () => {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        const box = selector => {
+          const r = document.querySelector(selector).getBoundingClientRect()
+          return [r.left, r.top, r.right, r.bottom].map(Math.round)
+        }
+        return [box('#nr-opening'), box('[data-nr-opening-shelf="over"]'), box('.flybook')]
+      })
+      const full = boxes.slice(0, 2).every(([x,y,r,b]) => x === 0 && y === 0 && r === width && b === height)
+      const [x,y,r,b] = boxes[2]
+      check(`Book resize to ${width}: one cover on a full shelf`, full && x >= 0 && y >= 0 && r <= width && b <= height && r > x && b > y, JSON.stringify(boxes))
+      await page.screenshot({path: path.join(OUT, `resize-${width}.png`)})
+    }
+    await page.waitForTimeout(600)
+    await page.evaluate(() => window.__flown.forEach(a => a.play()))
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null)
+    await page.waitForTimeout(1400)
+    const rest = await page.evaluate(() => {
+      const title = document.querySelector('.nr-front-title')?.getBoundingClientRect()
+      const marble = document.querySelector('.pastedown')?.getBoundingClientRect()
+      return [title?.left, marble?.right, document.querySelectorAll('.nr-delight-fx').length]
+    })
+    check('Book resize: one open book, title and endpaper meet at the spine',
+      rest[2] === 1 && rest.slice(0,2).every(x => x != null && Math.abs(x - 720) < 1), JSON.stringify(rest))
+  } finally { await view.close() }
+}
+
+// A missing desk photograph must not leave the old document on top of
+// the moving board until the handover. Quota errors are one real path.
+async function withoutPhoto(browser, noTransition = false) {
+  const view = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' })
+  try {
+    if (noTransition) await view.addInitScript(() => {
+      Object.defineProperty(window, 'PageSwapEvent', { value: undefined, configurable: true })
+    })
+    await view.addInitScript(() => {
+      if (location.pathname !== '/library') return
+      const put = Storage.prototype.setItem
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'tinct:desk-shelf' && JSON.parse(value).picture) {
+          put.call(this, 'qa-denied-desk', '1')
+          throw new DOMException('No space for the picture', 'QuotaExceededError')
+        }
+        return put.call(this, key, value)
+      }
+    })
+    const page = await view.newPage()
+    await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2&book=frankenstein')
+    await page.waitForSelector('#hero-book canvas[data-painted]')
+    await page.evaluate(() => localStorage.setItem('tinct:reader-desktop-layout', '{"frankenstein":"two-page"}'))
+    await page.locator('#hero-book canvas').first().click()
+    await page.waitForURL(/\/reader/, { waitUntil: 'commit' })
+    if (noTransition) {
+      await page.waitForFunction(() => window.__tinctOpeningLast?.t0 != null)
+      const held = await page.evaluate(() => ({
+        vt: window.__tinctOpeningLast.viewTransition, moved: window.__tinctOpeningLast.moved,
+        jacket: !!document.querySelector('[data-nr-opening-card], .flybook'),
+      }))
+      check('Without photos or a view transition the wait does not show a bare room',
+        !held.vt && (held.jacket || held.moved != null), JSON.stringify(held))
+      return
+    }
+    const state = await page.waitForFunction(() => {
+      const track = document.querySelector('.flybook')?.getAnimations()[0]
+      if (!track || track.currentTime < 40) return false
+      return { t: track.currentTime, blocked: !!document.activeViewTransition, transition: window.__tinctOpeningLast?.viewTransition,
+        denied: sessionStorage.getItem('qa-denied-desk') === '1', picture: !!document.querySelector('[data-nr-opening-shelf]') }
+    }).then(h => h.jsonValue())
+    check('Desktop without a shelf picture: the flight is in front before landing',
+      state.denied && !state.picture && state.transition && !state.blocked && state.t < 900, JSON.stringify(state))
+    await page.setViewportSize({ width: 1660, height: 980 })
+    const width = await page.locator('#nr-opening').evaluate(e => e.getBoundingClientRect().width)
+    check('Without photos the stage still fills a resized window', width === 1660, String(width))
+    await page.screenshot({path: path.join(OUT, 'flight-without-photo.png')})
+  } finally { await view.close() }
+}
+
+// A photo can fit in storage and still be corrupt, or take longer than the
+// lift animation to decode. The paired shelf and card must be ready together.
+async function photoDecode(browser, fault) {
+  const view = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' })
+  try {
+    await view.addInitScript(fault => {
+      if (location.pathname !== '/reader') return
+      if (fault === 'stale') {
+        const key = 'tinct:desk-shelf'
+        const desk = JSON.parse(sessionStorage.getItem(key) || '{}')
+        window.__hadPair = !!(desk.picture && desk.card)
+        sessionStorage.setItem(key, JSON.stringify({ ...desk, bookId: 'moby-dick' }))
+        return
+      }
+      const decode = HTMLImageElement.prototype.decode
+      HTMLImageElement.prototype.decode = async function () {
+        if (this.hasAttribute('data-nr-opening-card')) {
+          if (fault === 'slow') {
+            await new Promise(resolve => setTimeout(resolve, 550))
+            window.__earlyLift = this.getAnimations().length
+          } else {
+            this.src = 'data:image/png;base64,AAAA'
+            window.__badCard = true
+          }
+        }
+        return decode.call(this)
+      }
+    }, fault)
+    const page = await view.newPage()
+    await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2&book=frankenstein')
+    await page.waitForSelector('#hero-book canvas[data-painted]')
+    await page.evaluate(() => localStorage.setItem('tinct:reader-desktop-layout', '{"frankenstein":"two-page"}'))
+    await page.locator('#hero-book canvas').first().click()
+    await page.waitForURL(/\/reader/, { waitUntil: 'commit' })
+    if (fault === 'stale') {
+      await page.waitForFunction(() => window.__tinctOpeningLast?.t0 != null)
+      const ignored = await page.evaluate(() => window.__hadPair &&
+        !sessionStorage.getItem('tinct:desk-shelf') &&
+        !document.querySelector('[data-nr-opening-shelf], [data-nr-opening-card]'))
+      check('A photo pair from a different book is discarded before display', ignored)
+      return
+    }
+    if (fault === 'slow') {
+      const photo = page.locator('[data-nr-opening-card]')
+      const before = await photo.evaluate(e => e.getBoundingClientRect().width)
+      await page.setViewportSize({ width: 1440, height: 600 })
+      const after = await photo.evaluate(e => e.getBoundingClientRect().width)
+      check('The cover tracks its shelf cutout during resize', Math.abs(after - before) < 2, JSON.stringify({before, after}))
+    }
+    await page.waitForFunction(() => window.__tinctOpeningLast?.moved != null)
+    const state = await page.evaluate(() => ({
+      bad: window.__badCard, early: window.__earlyLift,
+      shelf: !!document.querySelector('[data-nr-opening-shelf]'),
+    }))
+    check('Book photo ' + fault + ': complete pair before lift or neither photo',
+      fault === 'slow' ? state.early === 0 && state.shelf : state.bad && !state.shelf, JSON.stringify(state))
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null)
+  } finally { await view.close() }
+}
+
+// Cancel after both pictures have been written. The same shelf must accept another tap immediately.
+async function cancelledFlight(browser) {
+  const view = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' })
+  try {
+    await view.addInitScript(readerProbe)
+    const page = await view.newPage()
+    await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2&book=frankenstein')
+    const card = page.locator('#hero-book canvas[data-painted]').first()
+    await card.waitFor()
+    await page.evaluate(() => {
+      localStorage.setItem('tinct:reader-desktop-layout', '{"frankenstein":"two-page"}')
+      const styles = () => [...document.head.querySelectorAll('style')].filter(s => s.textContent.includes('@view-transition')).length
+      const before = styles()
+      window.navigation.addEventListener('navigate', function cancel(event) {
+        if (new URL(event.destination.url).pathname !== '/reader') return
+        window.navigation.removeEventListener('navigate', cancel)
+        const photo = JSON.parse(sessionStorage.getItem('tinct:desk-shelf') || '{}')
+        event.preventDefault()
+        setTimeout(() => {
+          window.__cancelled = { photographed: !!(photo.picture && photo.card), leaked: styles() - before,
+            opening: !!sessionStorage.getItem('tinct:opening'), shelf: !!sessionStorage.getItem('tinct:desk-shelf') }
+        }, 0)
+      })
+    })
+    await card.click({ noWaitAfter: true })
+    const state = await page.waitForFunction(() => window.__cancelled).then(h => h.jsonValue())
+    check('Cancelled flight releases its pictures and transition style',
+      state.photographed && !state.leaked && !state.opening && !state.shelf, JSON.stringify(state))
+    await card.click()
+    await page.waitForURL(/\/reader/, { waitUntil: 'commit', timeout: 5000 })
+    check('The same book opens on the next tap', true)
+  } finally { await view.close() }
+}

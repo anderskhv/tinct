@@ -12,6 +12,7 @@
  *   F3  smooth: from the tap until the opening has landed, the longest wait between animation frames (rAF times).
  *       Reported, not yet a gate: on a headless runner the opening's own build (the marble, the page shapes) stalls the
  *       main thread for 250–350 ms (17 Dec 2026); the gate (≤ 50 ms) is turned on with OPENING_FRAMES_STRICT=1.
+ *   F5  desktop WebKit: the jacket stays present and travels through intermediate positions before the board opens.
  * WebKit's phone opening is also run with the shelf's picture held back 1.5 s (`slow picture`), as a slow machine
  * decodes it late (F4: its place then shows the picture's own mean colour): the reader's light paper showed in its place, one white frame between the dark shelf and the opening
  * (CI, 17 Dec 2026); the picture's own mean colour stands there now (phoneOpening.ts).
@@ -47,10 +48,20 @@ async function measure(file) {
 }
 const distance = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); return d / a.length }
 
-async function run(engineName, view, theme, slowPicture = false) {
-  const desk = view === 'desk'
-  const name = `${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}`
-  const slug = `${engineName}-${view}-${theme}${slowPicture ? '-slow-picture' : ''}`
+// The moving jacket reaches the centre while uncovering the shelf. Reject
+// a duplicated jacket, a second oversized board, a room replacing the book,
+// and a cut between a few widely separated poses. The fixture is 25 fps.
+function continuousFlight(path, transit) {
+  return path.every(p => p.outside < 20) && transit.length >= 5 &&
+    new Set(transit.map(p => p.centre)).size >= 4 &&
+    transit.every((p, i) => p.shelf < (p.centre >= 23 ? 12 : 22) &&
+      Math.abs(p.centre - (i ? transit[i - 1].centre : 0)) <= 20)
+}
+
+async function run(engineName, view, theme, slowPicture = false, stalled = false) {
+  const desk = view === 'desk' || view === 'flight'
+  const name = `${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}${stalled ? ' stalled launch' : ''}`
+  const slug = `${engineName}-${view}-${theme}${slowPicture ? '-slow-picture' : ''}${stalled ? '-stalled-launch' : ''}`
   const dir = path.join(OUT, slug)
   fs.rmSync(dir, { recursive: true, force: true })
   fs.mkdirSync(dir, { recursive: true })
@@ -82,9 +93,62 @@ async function run(engineName, view, theme, slowPicture = false) {
       }
     } catch { /* storage is optional */ }
   }, [BOOK, theme, slowPicture])
+  // Read the first background before the reader's own pagereveal handler
+  // installs the shelf. WebKit can paint this state between documents.
+  const darkHandoff = engineName === 'webkit' && !desk && theme === 'dark'
+  if (darkHandoff) await context.addInitScript(() => {
+    if (location.pathname !== '/reader') return
+    window.addEventListener('pagereveal', () => {
+      const { tone, picture, card } = JSON.parse(sessionStorage.getItem('tinct:phone-shelf') || '{}')
+      const root = document.documentElement
+      const images = [...root.querySelectorAll(':scope > [aria-hidden=true] > img')].map(img => img.src)
+      window.__handoff = { tone, complete: images.includes(picture) && images.includes(card), root: getComputedStyle(root).backgroundColor, body: document.body && getComputedStyle(document.body).backgroundColor }
+    }, { once: true })
+  })
+  // Stall the first visible frame, after texture upload becomes possible.
+  // An invisible, paused board mounted earlier is not the launch.
+  if (stalled) await context.addInitScript(() => {
+    if (location.pathname !== '/reader') return
+    const watch = new MutationObserver(() => {
+      const book = document.querySelector('.flybook')
+      if (!book || getComputedStyle(book).visibility !== 'visible') return
+      watch.disconnect()
+      requestAnimationFrame(() => {
+        const start = performance.now()
+        while (performance.now() - start < 1200) { /* deliberately block one render */ }
+        window.__flightStall = performance.now() - start
+      })
+    })
+    watch.observe(document, { childList: true, subtree: true, attributes: true })
+  })
+  // Compare WebKit's video with the layout it reports. A single measured
+  // position is ambiguous when the recorder loses a composited layer.
+  if (view === 'flight') await context.addInitScript(() => {
+    if (location.pathname !== '/reader') return
+    const frames = window.__flightGeometry = []
+    const box = el => {
+      if (!el) return null
+      const { x, y, width, height } = el.getBoundingClientRect()
+      return [x, y, width, height].map(Math.round)
+    }
+    const tick = t => {
+      const book = document.querySelector('.flybook')
+      const card = document.querySelector('[data-nr-opening-card]')
+      const track = book?.getAnimations()[0]
+      if (book || card || frames.length) frames.push({
+        t: Math.round(t), book: box(book), card: box(card),
+        time: track?.currentTime, rate: track?.playbackRate,
+        visibility: book ? getComputedStyle(book).visibility : null,
+        transition: !!document.activeViewTransition,
+      })
+      if (frames.length < 500 && !window.__tinctOpeningLast?.end) requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  })
   const page = await context.newPage()
   await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, route => route.abort())
-  await page.goto(`${BASE}/library?sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+  const opening = view === 'flight' ? `&opening=2&book=${BOOK}` : ''
+  await page.goto(`${BASE}/library?sharedReader=1&newReader=1${opening}`, { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {})
   await page.waitForTimeout(800)
   const shots = []
@@ -128,7 +192,17 @@ async function run(engineName, view, theme, slowPicture = false) {
     for (let i = 1; i < times.length; i++) if (times[i] - times[i - 1] > worst) { worst = times[i] - times[i - 1]; when = times[i - 1] }
     return { frames: times.length, worst: Math.round(worst), when: Math.round(when), span: Math.round((times.at(-1) ?? 0) - (times[0] ?? 0)), held: window.__heldPictures || 0, mode: trace.mode ?? null }
   })
+  if (darkHandoff) {
+    const handoff = await page.evaluate(() => window.__handoff)
+    check(`${name} F4: the document beneath the incoming shelf already matches its tone`,
+      !!handoff?.tone && handoff.complete && [handoff.root, handoff.body || handoff.root].every(colour => colour?.replaceAll(' ', '') === handoff.tone), JSON.stringify(handoff))
+  }
   if (cdp) await cdp.send('Page.stopScreencast').catch(() => {})
+  if (stalled) check(`${name} F5: the first visible frame was held`, await page.evaluate(() => window.__flightStall >= 1200))
+  if (view === 'flight') {
+    const poses = await page.evaluate(() => window.__flightGeometry || [])
+    fs.writeFileSync(path.join(OUT, `${slug}-geometry.json`), JSON.stringify(poses))
+  }
   const video = engineName === 'webkit' ? page.video() : null
   await context.close()
   await browser.close()
@@ -148,6 +222,54 @@ async function run(engineName, view, theme, slowPicture = false) {
   }
   const measures = []
   for (const file of files) measures.push(await measure(file))
+  if (view === 'flight') {
+    // F5. The window and table barely change when WebKit drops the book between documents.
+    // On the 1440 × 900 Frankenstein fixture, count its light jacket in the existing 32 × 32
+    // thumbnails, from the first six steady frames to the jacket entering the centre of the desk.
+    // The empty room alone lights 8 of these pixels, a resting jacket 42, a lifted one 53.
+    const deskInk = measures.map(({ thumb }) => {
+      let jacket = 0, centre = 0, shelf = 0
+      for (let y = 9; y < 26; y++) for (let x = 15; x < 28; x++) {
+        if (thumb[32 * y + x] <= 120) continue
+        jacket++
+        if (x < 20) centre++
+        if (x >= 24 && x < 27) shelf++
+      }
+      // Outside the trajectory, the library in this fixture is dark.
+      let outside = 0
+      for (let y = 2; y < 19; y++) for (let x = 0; x < 32; x++) {
+        if ((x < 8 || x >= 28) && thumb[32 * y + x] > 120) outside++
+      }
+      return { jacket, centre, shelf, outside }
+    })
+    const rest = deskInk.findIndex((_, i) => i + 6 <= deskInk.length &&
+      deskInk.slice(i, i + 6).every(p => p.jacket >= 30 && p.centre < 8))
+    const lift = deskInk.findIndex((p, i) => i > rest && p.centre >= 8)
+    const missing = deskInk.findIndex((p, i) => i >= rest && i < lift && p.jacket < 25)
+    check(`${name} F5: the book stays on the desk until it moves`, rest >= 0 && lift > rest && missing < 0,
+      `rest ${rest}, moving ${lift}, missing ${missing}`)
+    // A held jacket followed by a cut to the full board also passes the
+    // presence check. In the 25 fps recording the centre strip rises from
+    // 0 through e.g. 12, 27, 44 to 55–59. Its old shelf strip falls from
+    // 23–25 to 4–5. Stop at the first full board so later white pages
+    // cannot supply missing motion. Repeated frames are not progress.
+    const arrival = deskInk.findIndex((p, i) => i >= lift && p.centre >= 50)
+    const transit = deskInk.slice(lift, arrival + 1)
+    const crossing = transit.slice(0, -1).some(p => p.centre >= transit[0].centre + 6)
+    check(`${name} F5: the jacket travels into the centre and leaves the shelf`,
+      lift > rest && arrival > lift && crossing && transit.every(p => p.jacket >= 25) && deskInk[arrival].shelf < 10,
+      `moving ${lift}, arrival ${arrival}, centre/shelf ${transit.map(p => p.centre + '/' + p.shelf).join(' ')}`)
+    const pathFrames = deskInk.slice(rest, arrival + 1)
+    const continuous = continuousFlight(pathFrames, transit)
+    check(`${name} F5: one jacket crosses the desk in continuous steps`, continuous,
+      `outside ${Math.max(...pathFrames.map(p => p.outside))}, ${transit.length} transit frames`)
+    // A contact sheet samples only 48 poses. Keep the actual evidence for
+    // short gaps, which can disappear completely between those samples.
+    if (video && (missing >= 0 || !continuous || !crossing || rest < 0 || lift <= rest || deskInk[arrival]?.shelf >= 10)) {
+      fs.copyFileSync(await video.path(), path.join(OUT, `${slug}.webm`))
+      fs.writeFileSync(path.join(OUT, `${slug}.json`), JSON.stringify(deskInk))
+    }
+  }
   // Drop the library's frames before the tap. Chromium's screencast starts on the library at rest: everything until the
   // first frame that differs from the first one. WebKit's video starts with the page, while the library is still being
   // drawn (dark, then its picture: on a loaded machine that read as a flash, 17 Dec 2026), so there the library at rest
@@ -194,7 +316,7 @@ async function run(engineName, view, theme, slowPicture = false) {
   const back = landed.slice(firstLanded).indexOf(false)
   check(`${name} F2: the reader shows once, at the end, never before the opening`, firstLanded >= 0 && back < 0, back < 0 ? `landed from frame ${firstLanded}` : `the landed page at frame ${firstLanded}, then the opening again at ${firstLanded + back}`, gated)
   const smooth = raf.frames > 10 && raf.worst <= 50
-  if (process.env.OPENING_FRAMES_STRICT) check(`${name} F3: no animation frame waits more than 50 ms until it has landed`, smooth, JSON.stringify(raf))
+  if (process.env.OPENING_FRAMES_STRICT && !stalled) check(`${name} F3: no animation frame waits more than 50 ms until it has landed`, smooth, JSON.stringify(raf))
   else console.log(`${smooth ? '·' : '!'} ${name} F3 (reported): longest wait between animation frames ${raf.worst} ms at ${raf.when} ms (${raf.frames} frames)`)
   // A contact sheet: up to 48 frames evenly through the run.
   const pick = Array.from({ length: Math.min(48, seqFiles.length) }, (_, i) => seqFiles[Math.round((i * (seqFiles.length - 1)) / Math.max(1, Math.min(48, seqFiles.length) - 1))])
@@ -209,15 +331,14 @@ async function run(engineName, view, theme, slowPicture = false) {
 
 const runs = []
 for (const engineName of ENGINES) for (const view of ['desk', 'phone']) for (const theme of ['light', 'dark']) runs.push([engineName, view, theme, false])
-if (ENGINES.includes('webkit')) runs.push(['webkit', 'phone', 'light', true])
-for (const [engineName, view, theme, slowPicture] of runs) {
-  if (process.env.OPENING_FRAMES_ONLY && process.env.OPENING_FRAMES_ONLY !== `${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}`) continue
+if (ENGINES.includes('webkit')) runs.push(['webkit', 'phone', 'light', true], ['webkit', 'flight', 'light', false], ['webkit', 'flight', 'light', false, true])
+for (const [engineName, view, theme, slowPicture, stalled] of runs) {
   // A run the browser itself broke off (WebKit's "internal error" on a loaded machine) or an opening that gave its motion up, is taken again, twice at most; a finding is not.
   for (let attempt = 1; ; attempt++) {
-    try { await run(engineName, view, theme, slowPicture); break } catch (error) {
+    try { await run(engineName, view, theme, slowPicture, stalled); break } catch (error) {
       const message = error.message.split('\n')[0]
-      if (attempt < 3) { console.log(`(${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''} did not run: ${message}; again)`); continue }
-      check(`${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}: ran`, false, message); break
+      if (attempt < 3) { console.log(`(${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}${stalled ? ' stalled launch' : ''} did not run: ${message}; again)`); continue }
+      check(`${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}${stalled ? ' stalled launch' : ''}: ran`, false, message); break
     }
   }
 }

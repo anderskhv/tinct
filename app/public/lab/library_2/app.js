@@ -54,6 +54,12 @@ if(!newReaderOn() || document.documentElement.dataset.eink==='true')delete docum
 let openingTwoOnce=null;
 const openingTwo=()=>{if(openingTwoOnce===null){try{const key='tinct:opening-version',asked=new URLSearchParams(location.search).get('opening');if(asked==='2')localStorage.setItem(key,'2');else if(asked==='1'||asked==='0')localStorage.removeItem(key);openingTwoOnce=newReaderOn()&&localStorage.getItem(key)==='2';}catch{openingTwoOnce=false;}}return openingTwoOnce;};
 openingTwo(); // asked now, while the address still carries it
+// A fresh library document (including Back without BFCache) cannot resume the previous outbound flight.
+// The reader's place and the phone's return picture have separate lifetimes.
+function clearDeskOpening(){
+ try{sessionStorage.removeItem('tinct:desk-shelf');sessionStorage.removeItem('tinct:opening');}catch{}
+}
+clearDeskOpening();
 // On Continue, the reader keeps this page in view while it lays out the saved place (boot-wait.js).
 if (newReaderOn() && 'onpagereveal' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
  const style=document.createElement('style');
@@ -227,6 +233,8 @@ function titledCover(book){const wrap=coverButton(book);wrap.classList.add('is-t
  * /byob kept for the library is added at once, as if chosen in the pop-up; several go to its queue.
  */
 // The hero's "Bring your own text" (signed out): the add sheet here, not /byob (Anders, 5 Nov 2026). href="/byob" is the no-script fallback.
+// Modified clicks and Open in New Tab use the anchor instead of the sheet.
+if(newReaderOn()&&$('hero-own'))$('hero-own').href='/byob?sharedReader=1';
 $('hero-own')?.addEventListener('click',event=>{
  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
  if(document.documentElement.classList.contains('signed-in'))return;
@@ -622,6 +630,42 @@ function openingCard(face){
  if(!c.width||!c.height)return null;
  c.getContext('2d').drawImage(face,0,0);return c.toDataURL('image/png');
 }
+// A cancelled navigation leaves this document live. A successful one needs the pictures until the
+// reader takes them, so clean up on a persisted return, never on pagehide or the initial pageshow.
+function leaveLeatherFlight(href,record,undo){
+ const controller=new AbortController(),{signal}=controller;
+ const style=record.vt?el('style'):null;
+ if(style){style.textContent='@view-transition{navigation:auto;}';document.head.append(style);}
+ const raw=JSON.stringify(record);
+ try{sessionStorage.setItem('tinct:opening',raw);}catch{
+  // The picture can fit and leave no space for its opening. Never strand an unpaired photograph.
+  clearDeskOpening();
+ }
+ let timer;
+ const restore=()=>{
+  if(signal.aborted)return;
+  controller.abort();clearTimeout(timer);style?.remove();undo?.();
+  try{
+   const current=sessionStorage.getItem('tinct:opening');
+   if(!current||current===raw){sessionStorage.removeItem('tinct:opening');sessionStorage.removeItem('tinct:desk-shelf');}
+  }catch{}
+  newOpening=null;leaving=false;holdScene(false);
+ };
+ addEventListener('pageshow',event=>{if(event.persisted)restore();},{signal});
+ addEventListener('pagehide',()=>clearTimeout(timer),{signal});
+ const go=()=>{
+  if(signal.aborted)return;
+  // A stopped request can be silent (e.g. HTTP 204). After OPENING_RECORD_FRESH_MS the reader
+  // would ignore this opening anyway. Leave its separate reading position handoff intact.
+  timer=setTimeout(restore,10000);
+  // A prior navigation can report its cancellation during this assign. Listen to this attempt only.
+  window.navigation?.addEventListener('navigate',event=>{
+   event.signal.addEventListener('abort',restore,{signal,once:true});
+  },{signal,once:true});
+  try{location.assign(href);}catch{restore();}
+ };
+ if(record.vt||!undo)requestAnimationFrame(go);else go();
+}
 /**
  * The flight (S.fromlib 'after', t 500 → 1520: the tap is the reader's own): the card is lifted, turns to show its
  * fore-edge and flies to the reader's closed book; the shelf dims and softens, then gives way to the room. The last
@@ -639,13 +683,18 @@ async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false,scroll=
   // Its presence tells the reader's page to fly the book (openingRun.ts); without it this function flies it, as before.
   // Scroll mode's flight (openingRun.ts `scrollFly`) needs the picture: without it the opening is the one every reader has.
   if(scroll&&!(picture&&card))throw new Error('no picture of the shelf');
-  let told=false;try{sessionStorage.setItem('tinct:desk-shelf',JSON.stringify(picture&&card?{picture,card,bound:canvas.dataset.leather==='1',...(scroll?{scroll:true}:{})}:{}));told=true;}catch{try{sessionStorage.setItem('tinct:desk-shelf','{}');told=true;}catch{}}
+  // The picture and the no-photo fallback both belong to exactly this opening.
+  const stamp={bookId:book.id,at:Date.now(),vw:innerWidth,vh:innerHeight};
+  let told=false;
+  try{
+   const desk=picture&&card?{...stamp,picture,card,bound:canvas.dataset.leather==='1',...(scroll?{scroll:true}:{})}:stamp;
+   sessionStorage.setItem('tinct:desk-shelf',JSON.stringify(desk));told=true;
+  }catch{try{sessionStorage.setItem('tinct:desk-shelf',JSON.stringify(stamp));told=true;}catch{}}
   if(told){
-  const record={v:1,bookId:book.id,cover:coverSource(book,COVER_OPEN_PX).src,ground:null,theme,rect:source,at:Date.now(),vw:innerWidth,vh:innerHeight,motion:'settle',vt,...(scroll?{}:{delight:ret?'return':1})};
-  try{sessionStorage.setItem('tinct:opening',JSON.stringify(record));}catch{}
-  if(vt)addEventListener('pageswap',event=>{if(event.viewTransition)canvas.style.viewTransitionName='nr-opening-cover';},{once:true});
-  addEventListener('pageshow',event=>{if(!event.persisted)return;canvas.style.viewTransitionName='';try{sessionStorage.removeItem('tinct:opening');}catch{}holdScene(false);newOpening=null;leaving=false;},{once:true});
-  if(vt){const style=el('style');style.textContent='@view-transition{navigation:auto;}';document.head.append(style);}requestAnimationFrame(()=>location.assign(href));return;
+  const record={v:1,...stamp,cover:coverSource(book,COVER_OPEN_PX).src,ground:null,theme,rect:source,motion:'settle',vt,...(scroll?{}:{delight:ret?'return':1})};
+  // Keep the bound book in the outgoing shelf until its replacement is decoded in Book and Scroll.
+  // WebKit can drop an old-only named canvas from the transition for the whole wait.
+  leaveLeatherFlight(href,record);return;
   }
  }
  if(scroll)throw new Error('no scroll flight');
@@ -663,10 +712,7 @@ async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false,scroll=
  const record={v:1,bookId:book.id,cover:coverSource(book,COVER_OPEN_PX).src,ground:null,theme,rect:source,at:Date.now(),vw:innerWidth,vh:innerHeight,motion:'settle',vt,delight:ret?'return':1};
  if(new URLSearchParams(location.search).get('animClock')==='manual'){frame(0);window.__tinctAnim={names:()=>['flight'],dur:()=>1520,frame:(n,t)=>{if(n!=='flight')return false;frame(t);return true;}};return;}
  await new Promise(done=>{const t0=performance.now();const tick=now=>{const t=Math.min(1520,500+now-t0);frame(t);if(t>=1520)done();else requestAnimationFrame(tick);};requestAnimationFrame(tick);});
- try{sessionStorage.setItem('tinct:opening',JSON.stringify(record));}catch{}
- addEventListener('pageshow',event=>{if(!event.persisted)return;layer.remove();fly.remove();for(const s of shelf)s.style.filter='';canvas.style.visibility='';try{sessionStorage.removeItem('tinct:opening');}catch{}holdScene(false);newOpening=null;leaving=false;},{once:true});
- if(vt){const style=el('style');style.textContent='@view-transition{navigation:auto;}';document.head.append(style);requestAnimationFrame(()=>location.assign(href));return;}
- location.assign(href);
+ leaveLeatherFlight(href,record,()=>{layer.remove();fly.remove();for(const s of shelf)s.style.filter='';canvas.style.visibility='';});
 }
 // The phone and an upright iPad (leather book step 6, PROPOSAL.md § 4; the reader's opening draws it:
 // newReader/opening/phoneOpening.ts): the book always lifts from its card, whatever its cover's ground, so the card is

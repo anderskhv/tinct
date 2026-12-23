@@ -55,6 +55,19 @@ export function nrPagePlace(input: {
   return { left, top, side, arrow }
 }
 
+/** Keep the first word's card placement unless that would point outside the
+ * selected line beside the arrow (a passage ending with one wrapped word). */
+export function nrPassageTip(left: number, width: number, block: NrRect, edge: NrRect, linked?: number | null) {
+  const tip = linked ?? (edge.left + edge.right) / 2
+  const inset = 2 * NR_ARROW_HALF
+  if (linked == null && (edge.right < left + inset || edge.left > left + width - inset)) {
+    const aligned = Math.max(tip + inset - width, Math.min(left, tip - inset))
+    left = Math.max(block.left - NR_CARD_REACH, Math.min(block.right + NR_CARD_REACH - width, aligned))
+  }
+  const arrow = Math.min(width - inset - NR_ARROW_HALF, Math.max(NR_ARROW_HALF, tip - left - NR_ARROW_HALF))
+  return { left, arrow }
+}
+
 /** The phone held sideways (F027; measurements.md "Card, phone sideways": 384, 171, 300 wide): a saved card opened from
  * its margin number comes out of the number. Its right edge stands 14px right of the ringed number's centre (the
  * ring's edge), its top 8px under the passage's last line box (F027: the words' box ends at 163, the card starts at

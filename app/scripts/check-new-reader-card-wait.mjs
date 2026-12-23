@@ -16,7 +16,7 @@
  *       the spread one place); the phone's sheet moves by transform alone to its resting place
  *   W3  the marks go, the bar goes, the live region says the answer is ready
  *   W4  calling it off: the waiting control pressed again, Escape, a press elsewhere, a page turn; no card comes after
- *   W5  a follow-up in a card that stands: the card keeps its height (phone), the wait is on the send control, no dots
+ *   W5  a follow-up in a card that stands: the card keeps its height (phone), the question goes to the top with stars
  *       and no partial answer in the card, the answer is added whole
  *   W6  a failure rises once with its notice; a card that is already there opens at once with no wait shown
  *   W7  reduced motion and e-ink: the line is drawn whole and still, the passage steady, the card appears with no rise
@@ -25,7 +25,7 @@
  *       type of loading on the explain itself as we decided for mobile?"): no card and no loading bar in the notes
  *       column while the answer is on its way, the wait on what was pressed, then the card once, whole, in the column
  *   W9  a submitted desktop Ask immediately shows its question and ⁂ in the destination card.
- *       Follow-ups keep the send ring. Reduced motion keeps the waiting mark still.
+ *       Follow-ups wait below their question, never on Send. Reduced motion keeps the waiting mark still.
  *
  * Built dist served on 127.0.0.1; every AI route is answered here after the delay (no AI call leaves the machine);
  * every other host is stubbed; service workers blocked; headless and muted.
@@ -63,6 +63,23 @@ const LAYOUTS = [
   { name: 'spread', query: 'layout=desktop&view=two-page', phone: false },
   { name: 'margin reader', query: 'layout=desktop&view=margin', phone: false, margin: true },
 ].filter(layout => !process.env.CARD_WAIT_ONLY || layout.name.startsWith(process.env.CARD_WAIT_ONLY))
+
+async function followWait(page) {
+  return page.evaluate(() => {
+    const card = document.querySelector('[data-testid="nr-card"]')
+    const send = card.querySelector('[data-testid="nr-card-input-button"][data-button="send"]')
+    const question = [...card.querySelectorAll('.nr-card-question')].at(-1)?.getBoundingClientRect()
+    const top = card.matches('.is-sheet') ? card.querySelector('.nr-card-head').getBoundingClientRect().bottom : card.querySelector('.nr-card-body').getBoundingClientRect().top
+    const stars = card.querySelector('.nr-card-question + .nr-ask-stars[role="status"] span')?.getBoundingClientRect()
+    const field = card.querySelector('[data-testid="nr-card-input"]')?.getBoundingClientRect()
+    return { height: card.offsetHeight, top: card.getBoundingClientRect().top, sendBusy: send?.getAttribute('aria-busy'),
+      ring: !!send?.querySelector('.nr-wait-u'), blurred: !document.activeElement?.matches('textarea'), field: !!field,
+      atTop: !!question && Math.abs(question.top - top - 8) < 2,
+      stars: !!stars && stars.width > 0 && stars.top >= question.bottom - 3 && stars.bottom < field?.top,
+      dots: [...card.querySelectorAll('.nr-wait')].filter(el => el.getBoundingClientRect().height > 0 && getComputedStyle(el).visibility !== 'hidden').length,
+      text: card.textContent, questionTop: question?.top, expected: top + 8, starTop: stars?.top, edge: field?.top }
+  })
+}
 
 async function open(layout, { paragraph = 2, reducedMotion, fail = false, eink = false } = {}) {
   const context = await readerContext(browser, origin, { phone: layout.phone, reducedMotion, init: { handoff: handoffAt('moby-dick', 1, paragraph) } })
@@ -331,24 +348,18 @@ for (const layout of LAYOUTS.filter(item => !item.margin)) {
       return [css.borderTopWidth, css.borderRightWidth, css.borderBottomWidth, css.borderLeftWidth, css.borderRadius, css.backgroundColor]
     })
     ok(`${tag} W5: follow-up has only a single rule on the paper`, field.join('|') === '0px|0px|1px|0px|0px|rgba(0, 0, 0, 0)', field)
+    if (layout.phone) ok(`${tag} W5: the focused sheet has no square outline`, await page.locator('.nr-card.is-sheet').evaluate(card => {
+      card.focus({ preventScroll: true })
+      return card === document.activeElement && getComputedStyle(card).outlineStyle === 'none'
+    }))
     state.follow = true
     await page.locator('[data-testid="nr-card-input"]').first().pressSequentially('What does he mean by that?')
     await page.keyboard.press('Enter')
     await page.waitForTimeout(1200)
-    const during = await page.evaluate(() => {
-      const card = document.querySelector('[data-testid="nr-card"]')
-      const send = card?.querySelector('[data-testid="nr-card-input-button"][data-button="send"]')
-      const own = send?.querySelector('.nr-wait-u')
-      const visible = el => { const style = getComputedStyle(el), box = el.getBoundingClientRect(); return style.visibility !== 'hidden' && style.display !== 'none' && box.width > 0 && box.height > 0 }
-      const ownBox = own?.getBoundingClientRect(), sendBox = send?.getBoundingClientRect()
-      return { height: card?.offsetHeight, top: card?.getBoundingClientRect().top, sendBusy: send?.getAttribute('aria-busy'), line: own ? getComputedStyle(own).animationName : null,
-        ring: !!own && getComputedStyle(own).borderTopLeftRadius === '50%' && getComputedStyle(own).borderTopWidth === '1px' && !!ownBox && !!sendBox && Math.abs(ownBox.width - ownBox.height) < 4 && Math.abs((ownBox.left + ownBox.right) / 2 - (sendBox.left + sendBox.right) / 2) < 1.5 && Math.abs((ownBox.top + ownBox.bottom) / 2 - (sendBox.top + sendBox.bottom) / 2) < 1.5,
-        blurred: !document.activeElement?.matches('textarea'), stars: !!card?.querySelector('.nr-card-question + .nr-ask-stars'),
-        dots: [...(card?.querySelectorAll('.nr-wait') ?? [])].filter(visible).length, text: card?.textContent ?? '', field: !!card?.querySelector('[data-testid="nr-card-input"]') }
-    })
-    if (layout.phone) ok(`${tag} W5: keyboard dismissed, stars under the question, send locked`, during.blurred && during.stars && during.sendBusy === 'true' && !during.ring, during)
-    else ok(`${tag} W5, W9: a follow-up on its way shows on the send control (busy, a thin ring turning around the arrow); the field stays`, during.sendBusy === 'true' && during.line === 'nr-wait-turn' && during.ring && during.field, { sendBusy: during.sendBusy, line: during.line, ring: during.ring, field: during.field })
-    ok(`${tag} W5: no part of the answer in the card meanwhile; the question is shown`, during.dots === (layout.phone ? 1 : 0) && !during.text.includes(FOLLOW.slice(0, 20)) && during.text.includes('What does he mean by that?'), { dots: during.dots })
+    const during = await followWait(page)
+    if (layout.phone) ok(`${tag} W5: keyboard dismissed`, during.blurred, during)
+    ok(`${tag} W5, W9: the question sits at the top with stars beneath it and Send locked without a ring`, during.atTop && during.stars && during.sendBusy === 'true' && !during.ring && during.field, during)
+    ok(`${tag} W5: no part of the answer in the card meanwhile; the question is shown`, during.dots === 1 && !during.text.includes(FOLLOW.slice(0, 20)) && during.text.includes('What does he mean by that?'), { dots: during.dots })
     const answered = await page.waitForFunction(text => (document.querySelector('[data-testid="nr-card"]')?.textContent ?? '').includes(text), FOLLOW.slice(-30), { timeout: 15000 }).then(() => true, () => false)
     await page.waitForTimeout(700)
     const after = await page.evaluate(() => { const card = document.querySelector('[data-testid="nr-card"]'); const send = card?.querySelector('[data-testid="nr-card-input-button"][data-button="send"]'); return { height: card?.offsetHeight, top: card?.getBoundingClientRect().top, sendBusy: send?.getAttribute('aria-busy') ?? null } })
@@ -617,18 +628,14 @@ for (const layout of LAYOUTS.filter(item => item.margin)) {
   const stands = await inColumn()
   ok(`${tag} W8: the card stands in the notes column, whole, inside the window`, stands.column && stands.seen && stands.left > stands.sheetRight && stands.height > 100 && stands.top > 56 && stands.bottom < stands.viewport, stands)
   await shot(page, 'margin-explain-card')
-  // W5 in the column: a follow-up keeps the card and its field; the ring turns around the send arrow.
+  // W5 in the column: the card keeps its field, the wait belongs with the question.
   state.follow = true
   await page.locator('[data-testid="nr-card-input"]').first().pressSequentially('What does he mean by that?')
   await page.keyboard.press('Enter')
   await page.waitForTimeout(1200)
-  const during = await page.evaluate(() => {
-    const card = document.querySelector('[data-testid="nr-card"]'), send = card?.querySelector('[data-testid="nr-card-input-button"][data-button="send"]'), own = send?.querySelector('.nr-wait-u')
-    const visible = el => { const style = getComputedStyle(el), box = el.getBoundingClientRect(); return style.visibility !== 'hidden' && style.display !== 'none' && box.width > 0 && box.height > 0 }
-    return { sendBusy: send?.getAttribute('aria-busy'), line: own ? getComputedStyle(own).animationName : null, field: !!card?.querySelector('[data-testid="nr-card-input"]'), dots: [...(card?.querySelectorAll('.nr-wait') ?? [])].filter(visible).length, text: card?.textContent ?? '' }
-  })
-  ok(`${tag} W8, W9: a follow-up in the column keeps the field, the ring turning around its send arrow, no dots and no partial answer`, during.sendBusy === 'true' && during.line === 'nr-wait-turn' && during.field && during.dots === (layout.phone ? 1 : 0) && !during.text.includes(FOLLOW.slice(0, 20)) && during.text.includes('What does he mean by that?'), { ...during, text: undefined })
-  await shot(page, 'margin-follow-ring')
+  const during = await followWait(page)
+  ok(`${tag} W8, W9: the question and stars lead the column with no send ring or partial answer`, during.atTop && during.stars && during.sendBusy === 'true' && !during.ring && during.field && during.dots === 1 && !during.text.includes(FOLLOW.slice(0, 20)) && during.text.includes('What does he mean by that?'), { ...during, text: undefined })
+  await shot(page, 'margin-follow-stars')
   ok(`${tag} W8: the follow-up's answer is added whole`, await page.waitForFunction(text => (document.querySelector('[data-testid="nr-card"]')?.textContent ?? '').includes(text), FOLLOW.slice(-30), { timeout: 15000 }).then(() => true, () => false))
   state.follow = false
   await closeCard(page)

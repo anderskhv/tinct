@@ -251,6 +251,8 @@ Removed: `nr.audio.everyVoiceAi` ("Every voice is AI narration." / "Alle stemmer
 
 ## For the owner
 
+- F297 and F306 (23 Dec). Only the old progress caption at x 124, y 804, 142 × 14 px differs from the reference. The checks require the centred numeral, its size and colour, the collapsed button and the complete chapter progress in its accessible name.
+
 - F120 and F121 (20 Dec). The reference shows keyboard focus on the current chapter. Mixing keyboard focus and a pointer click alone can leave focus on the container. Keep the click and panel check, close with Escape, then use Enter on the restored trigger and require visible focus on the current row.
 
 - F106, F110, F277 and F308 (20 Dec). The phone now fits another line. Page index 3 starts at “absent-minded”, after the requested selection. The fixtures now open paragraph 4 at “There is magic in it.” so the original character range 192–213 is visible. The selection, quote and checks are unchanged.

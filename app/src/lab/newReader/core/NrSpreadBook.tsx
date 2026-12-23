@@ -612,7 +612,16 @@ export function NrSpreadBook({ left, right, progress = 0, motion, through, front
       if (root) mo.observe(root, { attributes: true, attributeFilter: ['data-nr-settled', 'data-theme', 'data-eink', 'data-nr-layout', 'data-nr-ribbon', 'data-book-id', 'style'] })
       mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-eink', 'data-nr-book-opening', 'style'] })
     }
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null
+    // A fullscreen change can resize the spread without a window resize.
+    // Recut the margin once per size, never in the turn's animation loop.
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(([entry]) => {
+      schedule()
+      if (!entry || root?.dataset.fullscreen !== 'true' || root.dataset.nrLayout !== 'spread') return
+      const { width, height } = entry.contentRect
+      if (width && height) void import('./leafClip').then(({ spreadClip }) => {
+        if (!cancelled) book.parentElement?.style.setProperty('--nr-screen-paper', spreadClip(width / 2, height))
+      }).catch(() => { /* The individual leaf cuts still apply. */ })
+    }) : null
     if (ro) ro.observe(book)
 
     return () => {

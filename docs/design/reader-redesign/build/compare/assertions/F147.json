@@ -177,26 +177,13 @@
    "selector": "[data-testid=\"nr-header-aa\"]",
    "text": "Aa",
    "box": {
-    "x": 1330.625,
+    "x": 1353.75,
     "y": 17,
     "width": 19.25,
     "height": 22
    }
   },
-  {
-   "name": "Full screen beside Aa in Book mode (22 Dec 2026)",
-   "selector": "[data-testid=\"nr-header-fullscreen\"]",
-   "count": 1,
-   "attrs": {
-    "aria-label": "Full screen"
-   },
-   "box": {
-    "x": 1354.45,
-    "y": 6,
-    "width": 44,
-    "height": 44
-   }
-  },
+  {"name": "Full screen lives inside Aa, never beside it (23 Dec)", "selector": "[data-testid=\"nr-header-fullscreen\"]", "count": 0},
   {
    "name": "t in the top bar, with its name (rule 17.2, R-174)",
    "selector": "[data-testid=\"nr-header-t\"]",
@@ -465,6 +452,28 @@
    "count": 0
   },
   {
+   "name": "Full screen follows Layout and precedes Theme in the spread (23 Dec 2026)",
+   "selector": "[role=\"radiogroup\"] + button[data-testid=\"nr-aa-fullscreen\"]:has(+ [data-label=\"theme\"])",
+   "attrs": {
+    "aria-keyshortcuts": "f"
+   },
+   "box": {
+    "x": 1135,
+    "width": 291,
+    "height": 44
+   }
+  },
+  {
+   "name": "Full screen label",
+   "selector": "[data-testid=\"nr-aa-fullscreen\"] > span",
+   "text": "Full screen"
+  },
+  {
+   "name": "Full screen shortcut",
+   "selector": "[data-testid=\"nr-aa-fullscreen\"] > kbd",
+   "text": "F"
+  },
+  {
    "name": "label \"THEME\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"theme\"]",
    "text": "Theme",
@@ -475,7 +484,7 @@
    },
    "box": {
     "x": 1135,
-    "y": 263.8
+    "y": 307.8
    }
   },
   {
@@ -487,7 +496,7 @@
    },
    "box": {
     "x": 1272.3,
-    "y": 298.3
+    "y": 342.3
    }
   },
   {
@@ -503,7 +512,7 @@
    "text": "Paper",
    "box": {
     "x": 1265.2,
-    "y": 331.8
+    "y": 375.8
    }
   },
   {
@@ -515,7 +524,7 @@
    },
    "box": {
     "x": 1172.6,
-    "y": 298.3
+    "y": 342.3
    }
   },
   {
@@ -531,7 +540,7 @@
    "text": "White",
    "box": {
     "x": 1165.9,
-    "y": 331.8
+    "y": 375.8
    }
   },
   {
@@ -543,7 +552,7 @@
    },
    "box": {
     "x": 1372.0,
-    "y": 298.3
+    "y": 342.3
    }
   },
   {
@@ -559,7 +568,7 @@
    "text": "Dark",
    "box": {
     "x": 1367.9,
-    "y": 331.8
+    "y": 375.8
    }
   },
   {
@@ -578,7 +587,7 @@
    },
    "box": {
     "x": 1135,
-    "y": 355.8
+    "y": 399.8
    }
   },
   {
@@ -591,7 +600,7 @@
    "text": "Advanced settings",
    "box": {
     "x": 1135,
-    "y": 412.4
+    "y": 456.4
    }
   },
   {
@@ -605,7 +614,7 @@
    },
    "box": {
     "x": 1238.2,
-    "y": 448.8
+    "y": 492.8
    }
   },
   {
@@ -620,7 +629,7 @@
     "x": 1120,
     "y": 56,
     "width": 320,
-    "height": 420.8
+    "height": 464.8
    },
    "attrs": {
     "data-panel": "aa",

@@ -102,12 +102,26 @@ export function flyController(hooks: FlyHooks) {
   }
 
   // The old board follows the live block during a resize. Recut its bitmap once the drag stops.
+  let fullscreen = h.root()?.dataset.fullscreen
   let timer = 0
   const onResize = () => {
     window.clearTimeout(timer)
     timer = window.setTimeout(() => {
       if (busy) { onResize(); return }
-      if (stage === 'flyleaf') void rest()
+      if (stage === 'flyleaf' && op && two && flown()) {
+        // The flight still covers the reader. Bake the swing at the new
+        // live size, keeping the original handover and the original clock.
+        const after = landed()
+        drop()
+        busy = true
+        void mount().then(next => {
+          busy = false
+          if (!next || stage !== 'flyleaf' || op) { next?.dispose(); return }
+          op = next
+          if (flown()) void next.open(SWING_FROM, { after, span: SWING_MS })
+          else next.rest()
+        })
+      } else if (stage === 'flyleaf') void rest()
       else if (op) drop()
     }, 250)
   }
@@ -181,7 +195,17 @@ export function flyController(hooks: FlyHooks) {
   }
 
   return {
-    update() { s = readState(h.root()); step() },
+    update() {
+      const root = h.root()
+      // The in-app F toggle changes the page box even when the browser
+      // does not resize its window. Recut the endpaper and flyleaf too.
+      if (root?.dataset.fullscreen !== fullscreen) {
+        fullscreen = root?.dataset.fullscreen
+        onResize()
+      }
+      s = readState(root)
+      step()
+    },
     /** The page turn forward: from the title page it turns the flyleaf. */
     forward(): boolean {
       if (stage !== 'flyleaf' || busy) return false

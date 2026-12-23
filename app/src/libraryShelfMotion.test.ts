@@ -185,7 +185,7 @@ describe('every removal path uses the motion', () => {
     expect(lib('index.html')).toContain(`taxonomy.js?v=${young}`)
     expect(lib('index.html')).toContain(`browse-groups.js?v=${young}`)
     // Shelf covers as links (20261210seo) changed app.js alone.
-    expect(lib('index.html')).toContain('app.js?v=20261223binding')
+    expect(lib('index.html')).toContain('app.js?v=20261223shelf')
     expect(lib('app.js')).toContain(`taxonomy.js?v=${young}`)
     expect(lib('app.js')).toContain(`browse-groups.js?v=${young}`)
     expect(lib('book-metadata.js')).toContain(`taxonomy.js?v=${young}`)

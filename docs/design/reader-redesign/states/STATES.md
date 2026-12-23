@@ -10368,6 +10368,7 @@ Caption on the board: Spread
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 | Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712 | Owner feedback 18 Dec 2026: "We reduce themes to 'White', 'Paper', and 'Dark'". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before). | rule 9.3 |
+| Appearance omitted fullscreen. | Anders, 23 Dec 2026, “the full screen icon we should actually put into the AA menu” and “we should have that keyboard shortcut so you can trigger it fast”. | The Full screen row shows F and takes 44 px. Theme and the following controls move down by that amount. |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:364-450 layer "reading" (layout choices lab-v2-layout-{layout}, whole-book scroll lab-v2-book-scroll, themes lab-v2-theme-{theme}, size lab-v2-size, lab-v2-advanced)
@@ -20512,6 +20513,7 @@ Caption on the board: Same paragraph; the note says where it was made
 | The frame shows | Build | Rule |
 |---|---|---|
 | Chapter 1's spread and phone pages broken where the rule under the chapter title still stood | With no rule under the title (rule 8.1, 16 Dec 2026) chapter 1's first page holds one more line, so later pages break one line later: F078's paragraph 3 starts on the left page's last line (its select step names the right page's fragment, `../states/fixture-changes.json`), F091's defined word stands a line higher (its card above it 5.5px taller), F296's marked sentence starts on the left page and ends on the right (a number beside each end; the note card opens beside the number on the left page), and F061's last phone page holds more lines (structural, `../build/COMPARE.md`) | rule 8.1 |
+| The saved note sat below the sentence, away from its Longhand mark. | Anders, 23 Dec 2026, “pressed the note and it popped up not close and with "broken arrows".. same issue in full screen browser - it doesn't point at the note field... and the arrow should feel like its part of the shape”. | Open the note from the centre of the ink. Its paper starts 16 px below the mark and the tip is part of the paper outline. At this width the card starts at x 968 and the tip lies 35 px inside its right edge. |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:265-275 picker (mainEdition / compareEdition / audioEdition), :540-562 edition options, difficulty, "AI-generated", modern offer (lab-v2-modern-offer)
@@ -20585,6 +20587,7 @@ Caption on the board: Phone
 |---|---|---|
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Phone paper stopped below the title and the text area was rounded down. | “paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields. | Anders, 19 Dec 2026 |
+| The phone prints the full chapter progress line at rest. | Anders, 23 Dec 2026. Show just the page number until tapped. Keep the full chapter progress as the accessible name of the collapsed button. | rule 7.3 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:265-275 picker (mainEdition / compareEdition / audioEdition), :540-562 edition options, difficulty, "AI-generated", modern offer (lab-v2-modern-offer)
@@ -21194,6 +21197,7 @@ Caption on the board: Largest text: long words break
 | A stretched line ("coral reefs—commerce") at the largest text size | The frame's line breaks are not matched. Long words hyphenate and no line is stretched | rule 17.4 |
 | Flat paper on the phone at the largest text size | The theme's paper stock under the text on the phone, as in F025, F030, F031, F080, F087 and F274 (owner feedback, Anders, 18 Dec 2026, fb18-paper); its grain showed at the page's right edge, the one band outside the masked text. The reference picture is redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the frame stays `pixel`, no threshold or assertion changed | rule 2.10 |
 | Phone paper stopped below the title and the text area was rounded down. | “paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields. | Anders, 19 Dec 2026 |
+| The phone prints the full chapter progress line at rest. | Anders, 23 Dec 2026. Show just the page number until tapped. Keep the full chapter progress as the accessible name of the collapsed button. | rule 7.3 |
 
 **Code.**
 - app/src/lab/labPrefs.ts:40-42 LAB_MIN_FONT_SIZE 0.8, LAB_MAX_FONT_SIZE 2.2, LAB_FONT_SIZES [0.8, 1.0, 1.2, 1.5, 1.8, 2.2]
@@ -22437,6 +22441,7 @@ Caption on the board: Not available for two versions
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 | "¶n" at the gutter edge of each page at each paragraph's first line; one folio, centred under the gutter | Owner ruling 11 Dec 2026: no paragraph numbers; the same folio at the foot of each page, centred on it, as the spread's folios | rule 16.1 |
 | Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712 | Owner feedback 18 Dec 2026: "We reduce themes to 'White', 'Paper', and 'Dark'". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before). | rule 9.3 |
+| Appearance omitted fullscreen. | Anders, 23 Dec 2026, “the full screen icon we should actually put into the AA menu” and “we should have that keyboard shortcut so you can trigger it fast”. | The Full screen row shows F and takes 44 px. Theme and the following controls move down by that amount. |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:364-450 layer "reading" (layout choices lab-v2-layout-{layout}, whole-book scroll lab-v2-book-scroll, themes lab-v2-theme-{theme}, size lab-v2-size, lab-v2-advanced)

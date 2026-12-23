@@ -361,6 +361,33 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 1440, height: 900
   ok('H2: no page error', errors.length === 0, errors)
   await context.close()
 }
+// H2, a returning spread without requestIdleCallback (WebKit). Count actual
+// frames after the words are ready, independent of CPU and network speed.
+{
+  const context = await readerContext(browser, origin, { init: { handoff: handoffAt('frankenstein', 1, 3) } })
+  await context.addInitScript(() => {
+    Object.defineProperty(window, 'requestIdleCallback', { value: undefined, configurable: true })
+    const seen = window.__entryFrames = {}
+    let frame = 0
+    const tick = () => { frame++; requestAnimationFrame(tick) }
+    requestAnimationFrame(tick)
+    new MutationObserver(() => {
+      const root = document.querySelector('.lab[data-new-reader="1"]')
+      if (!root || root.dataset.nrEnter !== 'hold') return
+      if (root.dataset.readerReady === 'true') seen.ready ??= frame
+      if (root.dataset.nrSettled === 'true') seen.settled ??= frame
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-reader-ready', 'data-nr-settled', 'data-nr-enter'] })
+  })
+  const page = await context.newPage()
+  await page.goto(`${origin}/reader?layout=desktop&view=two-page&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded', referer: `${origin}/library?sharedReader=1` })
+  await readerReady(page)
+  await settled(page)
+  const wait = await page.evaluate(() => window.__entryFrames)
+  ok('H2: without an idle API the returning book requests paper within three frames of reader readiness',
+    wait.settled >= wait.ready && wait.settled - wait.ready <= 3, wait)
+  await context.close()
+}
+
 {
   // A reload, or a link from elsewhere (no referrer of Tinct's): no hold, the load of H1.
   const { context, page, errors } = await open(handoffAt('bible', 11, 0, 0, 'web-en'))

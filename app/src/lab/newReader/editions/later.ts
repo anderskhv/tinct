@@ -16,6 +16,5 @@ export { NrBibleSearch, parseBibleReference } from './NrBibleSearch'
 export { NrBibleVersions } from './NrBibleVersions'
 export { NrComparePicker } from './NrComparePicker'
 // Release 2 (16 Dec 2026), drawn only after the first page: the phone's own title page for a biblical book (shown on
-// arriving at its chapter 1 or turning back from it) and the spread's turn tabs on hover (hidden until then).
+// arriving at its chapter 1 or turning back from it).
 export { NrHalfTitlePage } from './NrHalfTitlePage'
-export { installTurnTabs } from '../core/turnTabs'

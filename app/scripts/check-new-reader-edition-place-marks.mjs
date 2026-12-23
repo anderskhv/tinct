@@ -169,7 +169,7 @@ if (wanted('E2')) for (const layout of LAYOUTS) {
 // Anders, 22 Dec: a phone tap on a note or an AI passage still turns the page.
 // The saved entry is reached explicitly through Notes & highlights.
 async function phoneMark(page, label, selector, kind, quote, content) {
-  const pageNumber = () => page.evaluate(() => Number(/page (\d+)/i.exec(document.querySelector('[data-testid="nr-progress"]')?.textContent ?? '')?.[1]))
+  const pageNumber = () => page.evaluate(() => Number(/page (\d+)/i.exec(document.querySelector('.nr-foot .nr-progress')?.getAttribute('aria-label') ?? '')?.[1]))
   const before = await pageNumber()
   const point = await page.locator(`[data-testid="nr-text"] [data-testid="lab-word"]${selector}`).evaluateAll(words => {
     for (const word of words) {

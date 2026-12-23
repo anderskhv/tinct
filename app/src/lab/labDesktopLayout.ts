@@ -86,16 +86,17 @@ export type DefaultLayoutBook = { pasted?: boolean; kind?: string; newReader?: b
  *
  * The new reader (owner ruling, Anders, 10 Dec 2026: "make the standard desktop
  * mode two page spread if not already and standard for pdf is margin reader"):
- * on the desktop, Two-page for a library book and an own EPUB or pasted text,
- * the Margin reader for an own PDF (which opens as its original pages, with the
- * notes column beside them). E-ink on the desktop follows the same rule. The
+ * on the desktop, Two-page for a library book and an own EPUB,
+ * Scroll for pasted articles and uploaded PDFs, including landscape iPad.
+ * PDFs open as their original pages with the
+ * notes column beside them. E-ink on the desktop follows the same rule. The
  * handhelds keep their rules. A stored choice always wins (`chosenDesktopReaderLayout`).
  */
 export function defaultDesktopReaderLayout(device: DesktopLayoutDevice = desktopLayoutDevice(), book: DefaultLayoutBook = {}): 'margin' | 'two-page' {
   const deviceClass = readerDeviceClass(device)
-  if (book.newReader && book.pasted) return 'margin'
+  if (book.newReader && (book.pasted || book.kind === 'pdf')) return 'margin'
   if (deviceClass === 'ipad-landscape') return 'two-page'
-  if (deviceClass === 'desktop' && book.newReader && book.kind !== 'pdf') return 'two-page'
+  if (deviceClass === 'desktop' && book.newReader) return 'two-page'
   return 'margin'
 }
 

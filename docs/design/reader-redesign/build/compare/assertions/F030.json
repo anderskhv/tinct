@@ -56,7 +56,7 @@
   {
    "name": "progress line",
    "selector": "[data-testid=\"nr-progress\"]",
-   "text": "page 3 of 20 · 11% of chapter",
+   "text": "3",
    "box": {
     "x": 0,
     "y": 801,
@@ -89,6 +89,7 @@
   }
  ],
  "accept": [
+  {"rect": [96, 800, 198, 20], "reason": "Phone footer, 23 Dec. The old progress sentence is now a single checked numeral until tapped."},
   {
    "rect": [
     100,

@@ -243,3 +243,17 @@
   & :is(.nr-note-tools,.nr-ask) { margin-top: 11px; }
   & .nr-ask { background: transparent; border-radius: 0; box-shadow: none; }
 }
+
+/* Clip one sheet including the point. The outer card casts one shadow from
+   that silhouette, so no seam or second shadow crosses the pointer base.
+   A dedicated class keeps :has() invalidation off every word’s data-testid. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-spread:has(> .nr-note-pointer) {
+  isolation: isolate;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  & > .nr-note-pointer {
+    background: var(--nr-paper-grain, none) 0 0/512px 512px, var(--nr-card);
+    background-blend-mode: multiply;
+  }
+}

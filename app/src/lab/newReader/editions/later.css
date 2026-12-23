@@ -41,7 +41,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] button.nr-edition-row:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: -2px; }
 /* While a desktop panel is open the bar is the panel's paper: its controls read #4a443a at .55, the open one in ink
    (measurements.md "Desktop header", F112/F111). Written here for the edition panel; S2's panels share it. */
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-dot, .nr-header-chapter, .nr-header-edition, .nr-header-play, .nr-header-aa, .nr-header-fullscreen, .nr-header-t) {
+[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-dot, .nr-header-chapter, .nr-header-edition, .nr-header-play, .nr-header-aa, .nr-header-t) {
   color: var(--nr-chrome-open);
   opacity: .55;
 }

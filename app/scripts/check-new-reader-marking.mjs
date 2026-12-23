@@ -19,6 +19,13 @@ const HERE = path.dirname(fileURLToPath(import.meta.url))
 const dist = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist'))
 const { origin, close } = await serveDist(dist)
 const browser = await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio'], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) }))
+// The whole paper is one polygon. Its third vertex is the point, reflected
+// vertically when the card sits above the mark.
+const noteTip = page => page.locator('[data-testid="nr-note-pointer"]').evaluate(el => {
+  const box = el.getBoundingClientRect()
+  const x = parseFloat(getComputedStyle(el).clipPath.split(',')[2])
+  return { x: box.left + x, y: el.closest('.is-above') ? box.bottom : box.top }
+})
 const results = []
 // Ready, and the marking module in (it loads after the first page, V3; the root says data-nr-marking="loading" until
 // then, as the state page waits for it).
@@ -148,7 +155,16 @@ for (const layout of LAYOUTS) {
     await page.click('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-close"]')
     marks = (await until('spread: the note to be saved and numbered', async () => ({ marks: await stored(page), numbers: await page.locator('[data-testid="nr-margin-number"][data-kind="note"]').count() }), got => got.marks.some(mark => mark.note === 'Needles point north') && got.numbers >= 1)).marks
     ok('spread: the note is saved as production saves it', marks.some(mark => mark.note === 'Needles point north'), marks.map(mark => mark.note))
-    ok('spread: the note has its gold number', await page.locator('[data-testid="nr-margin-number"][data-kind="note"]').count() >= 1)
+    await page.locator('.nr-note-card').waitFor({ state: 'detached', timeout: 3000 })
+    const marker = page.locator('[data-testid="nr-margin-number"][data-kind="note"]').first()
+    await marker.click()
+    await pause(page, 400)
+    const ink = await marker.locator('.nr-longhand').boundingBox()
+    const tip = await noteTip(page)
+    ok('spread: a saved selection note reopens from the handwritten mark', ink &&
+      Math.abs(tip.x - ink.x - ink.width / 2) <= 1 && Math.abs(tip.y - ink.y - ink.height / 2) <= 1, { tip, ink })
+    await page.click('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-close"]')
+    await pause(page, 400)
 
     // A highlight the reader had is never lost to a note card closed empty (production removes only the marks a note
     // made: closePhoneCard `created && !note`). 1: the note's text cleared, the card minimised.
@@ -319,11 +335,7 @@ for (const layout of LAYOUTS) {
   ok('spread margin: a click opens S3\'s "your note" card with the cursor in it', card && await page.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'nr-card-input'))
   const checkTip = async label => {
     await pause(page, 400)
-    const tip = await page.locator('[data-testid="nr-note-pointer"] path').evaluate(el => {
-      const [, px, py] = el.getAttribute('d').match(/L([-0-9.]+) ([-0-9.]+)/)
-      const { x, y } = new DOMPoint(Number(px), Number(py)).matrixTransform(el.getScreenCTM())
-      return { x, y }
-    })
+    const tip = await noteTip(page)
     ok(label, Math.abs(tip.x - x) <= 1 && Math.abs(tip.y - geo.y - 2) <= 1, { tip, x, y: geo.y + 2 })
   }
   await checkTip('spread: pointer lands on the click')

@@ -33,6 +33,7 @@ import { nrComparePartners, nrEditionTitle } from '../editions/comparePartners'
 import { loadNewReaderLater, useNewReaderLater } from '../../newReaderSeam'
 
 export interface NrSettingsProps extends LabV2SheetProps {
+  fullscreenControl?: ReactNode
   phone: boolean
   /** The panel was chosen in the t menu: ← goes back to it (R-076, R-084). */
   fromMenu: boolean
@@ -161,6 +162,7 @@ export function NrSettings(props: NrSettingsProps) {
         })}
       </div>
     </>}
+    {props.fullscreenControl}
     <Label id="theme">{t('nr.sheet.theme')}</Label>
     <div className="nr-s-themes" role="radiogroup" aria-label={t('nr.sheet.theme')}>
       {NR_THEMES.map(({ theme, name }) => {
