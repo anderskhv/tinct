@@ -522,7 +522,8 @@ async function initialize() {
   const cardHost = previewCardHost()
   const back = root?.querySelector<HTMLAnchorElement>('[data-auth-back]')
   if (back) {
-    back.href = preparingReturn ? '/byob' : cardHost ?? returnTo
+    const previewAdd = preparingReturn && new URL(returnTo, location.origin).searchParams.get('sharedReader') === '1'
+    back.href = preparingReturn ? (previewAdd ? '/byob?sharedReader=1' : '/byob') : cardHost ?? returnTo
     back.textContent = preparingReturn ? '← Back' : /\/(?:reader|read\/|phone|desktop)/.test(returnTo) ? '← Back to reading' : '← Library'
   }
   root?.querySelectorAll<HTMLElement>('[data-return]').forEach(button => {

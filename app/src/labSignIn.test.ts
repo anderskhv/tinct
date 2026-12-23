@@ -128,6 +128,8 @@ describe('lab sign-in runtime', () => {
   it.each([
     ['/library?sharedReader=1', '1', '/library?sharedReader=1'],
     ['/reader?sharedReader=1&card=account', '1', '/library?sharedReader=1'],
+    ['/preparing?own=file&sharedReader=1', '1', '/byob?sharedReader=1'],
+    ['/preparing?own=file', '1', '/library'],
     ['/library?sharedReader=1', '0', '/library'],
     ['/library?sharedReader=0', '1', '/library'],
     ['//elsewhere.invalid/library?sharedReader=1', '1', '/library'],

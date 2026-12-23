@@ -13,7 +13,7 @@ import {paperCover,ownCoverImage} from '../book-cover.js?v=20261009owncover';
 import {shortTitle} from '../book-title.js?v=20261009owncover';
 import {addToTinctEnabled,isPublicBookId,modernEditionsEnabled,groupSearchResults,freeRow,importSource,personName,inTinct,mergePublicBooks,PUBLIC_BOOKS_INDEX_URL,PUBLIC_BOOKS_INDEX_FETCH,IMPORT_LANGUAGES,REGISTRY_GUTENBERG_IDS} from '../public-books.js?v=20261009rel10';
 import {sharedReaderEnabled} from '../shared-reader-activation.js?v=20261023activate';
-import {addEngine,loadFileEngine,pasteTooLong,pasteBook,savePastedText,keepOwnFile,noteAdded,draftFromLink,isFileLink,importFile} from './own-add.js?v=20261111link';
+import {importedReaderHref,addEngine,loadFileEngine,pasteTooLong,pasteBook,savePastedText,keepOwnFile,noteAdded,draftFromLink,isFileLink,importFile} from './own-add.js?v=20261111link';
 import {pasteBox} from './paste-box.js?v=20261109add3';
 import {htmlText} from './paste-text.js?v=20261109add3';
 import {createQueue,prepareQueuedFile,isTextFile,QUEUE_COPY} from './own-queue.js?v=20261109add3';
@@ -34,17 +34,6 @@ export const ADD_FILE_HANDOFF_PAGE=`/lab/addbook/?mode=file&${HANDOFF_PARAM}=1`;
 /** Signed out (an internal device): sign in, then back to My shelf. */
 export const SIGN_IN_FOR_FILE=`/sign-in?returnTo=${encodeURIComponent(MY_SHELF_URL)}`;
 const pasteEnabled=()=>sharedReaderEnabled(location.search);
-// Import and private shelf links bypass the catalogue opening animation. Carry
-// the active reader with them, including when a cover opens in a new tab.
-function importedReaderHref(href){
- if(document.documentElement.dataset.nrLibrary!=='1'||!(href?.startsWith('/reader?')||href?.startsWith('/lab/addbook/?')))return href;
- const url=new URL(href,location.origin);
- if(!url.searchParams.has('userBook'))return href;
- url.pathname='/reader';
- url.searchParams.set('sharedReader','1');
- url.searchParams.set('newReader','1');
- return url.pathname+url.search+url.hash;
-}
 const pasteShelf=()=>'/library?sharedReader=1#my-shelf';
 const signInForEntry=()=>pasteEnabled()?`/sign-in?returnTo=${encodeURIComponent(pasteShelf())}`:SIGN_IN_FOR_FILE;
 /** The add a signed-out reader asked for resumes here after sign-in. */

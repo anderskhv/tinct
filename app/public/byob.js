@@ -9,16 +9,21 @@
 // (own-add.js) and opens the reader. Signed in, Continue and Add go straight there.
 import {putHandoff,putHandoffFiles,putPasteHandoff,peekPasteHandoff} from '/lab/addbook/js/file-handoff.js?v=20261109bulk';
 import {pasteBox} from '/lab/library_2/paste-box.js?v=20261109add3';
-import {pasteTooLong} from '/lab/library_2/own-add.js?v=20261111link';
+import {pasteTooLong,previewImport} from '/lab/library_2/own-add.js?v=20261111link';
 import {linkHtml} from '/lab/library_2/paste-text.js?v=20261109add3';
 import {filesRoute,linkForm} from '/lab/library_2/add-choices.js?v=20261109add3';
 const signedIn=/(?:^|;\s*)tinct_auth=1(?:;|$)/.test(document.cookie);
 const $=id=>document.getElementById(id);
 const OK=/\.(pdf|epub|txt)$/i;
-const preparing=own=>`/preparing?own=${own}`;
+const preview=previewImport();
+const preparing=own=>`/preparing?own=${own}${preview?'&sharedReader=1':''}`;
+if(preview){
+  for(const a of document.querySelectorAll('a.logo,.nav a[href="/read/"]'))a.href='/library?sharedReader=1';
+  for(const id of ['account','account-phone'])$(id).href='/sign-in?returnTo='+encodeURIComponent('/library?sharedReader=1');
+}
 const go=own=>location.assign(signedIn?preparing(own):`/sign-in?returnTo=${encodeURIComponent(preparing(own))}`);
 if(signedIn){
-  for(const id of ['account','account-phone']){const a=$(id);if(a){a.textContent='My shelf';a.href='/library#my-shelf';}}
+  for(const id of ['account','account-phone']){const a=$(id);if(a){a.textContent='My shelf';a.href=preview?'/library?sharedReader=1#my-shelf':'/library#my-shelf';}}
   // Signed out, sign-in says it ("Adding it confirms you may read this file."); signed in, it is said here.
   $('rights').hidden=false;
   $('paste-note').hidden=true;
