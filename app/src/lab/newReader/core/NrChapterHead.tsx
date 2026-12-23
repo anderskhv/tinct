@@ -108,13 +108,14 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   const motif = initialMotif(seam?.bookId ?? '', printedChapterNumber(title, chapterNumber))
   const drawing = letter ? initialSvg(letter, motif, uid) : null
   const firstChapter = seam?.chapters?.[0]?.number
+  const articleAuthor = firstChapter === chapterNumber ? seam?.articleAuthor : undefined
   const pending = layout === 'phone' && seam?.pendingPhoneHint
   const hint = layout === 'phone' && (seam?.firstVisit || pending) && chapterNumber === seam?.liveChapter && t('nr.hintPhone')
   // S4: the card this line opened is open (its line underlined, its link expanded).
   const card = !measuring && seam?.chapterCard?.at === 'head' && !seam.chapterCard.titlePage && seam.chapterCard.chapterNumber === chapterNumber ? seam.chapterCard.kind : null
   // Every chapter shares the same type. The vignette belongs to the opening
   // only. Biblical books have their own engraving on the half-title.
-  const opening = !measuring && !loading && seam?.bookId && !seam.headSource && !seam.quizAtEnd
+  const opening = !measuring && !loading && seam?.bookId && !seam.headSource && !articleAuthor && !seam.quizAtEnd
     && !(lines.name && isArgument(lines.name))
   const vignette = opening && layout === 'phone' && firstChapter === chapterNumber && seam.bookId !== 'bible'
   useLayoutEffect(() => {
@@ -174,6 +175,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     {vignette && <NrFrontispiece bookId={seam.bookId} phone />}
     {/* No rule under the title (Anders, 16 Dec 2026, leather book: the one change to the text page): the title, then
         Primer · Summary directly under it. */}
+    {articleAuthor && <div className="nr-article-author">{articleAuthor}</div>}
     {seam?.headSource && <div className="nr-pdf-source" data-testid={measuring ? undefined : 'nr-pdf-source'}>{seam.headSource}</div>}
     {!seam?.freeMode && !seam?.headSource && <div className={`nr-primer-line${card ? ' is-on' : ''}`} data-testid={measuring ? undefined : 'nr-primer-line'}>
       {/* One inline run, so an open card's underline runs under the whole line (S4, F055). */}

@@ -1443,6 +1443,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     (() => { try { return window.sessionStorage } catch { return null } })(), (() => { try { return window.localStorage } catch { return null } })()))
   const bookScroll = bookScrollOn && continuousReader && !book.chaptersProvisional
   const pastedSections = userBook?.pasted === true
+  // Insert link gives the article a linked “From …” line (paste-text.js).
+  // Identify it without changing the saved edition or treating ordinary EPUBs as articles.
+  const sourceChapter = pastedSections ? userBook?.edition.chapters[0] : undefined
+  const linkedArticle = sourceChapter?.links?.[0]?.[0] === 0 && sourceChapter.paragraphs[0]?.startsWith('From ')
   const bookScrollUnitNow = useMemo(() => bookScroll ? bookScrollUnit(book.bookId || 'bible', book.chapters, book.chapterNumber, { sections: pastedSections }) : null,
     [bookScroll, book.bookId, book.chapters, book.chapterNumber, pastedSections])
   const bookScrollTexts = useBookScrollChapters(bookScroll, book.bookId || 'bible', prefs.primaryEdition)
@@ -9925,6 +9929,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             onPrimer={() => openOwnBookPrimerRef.current()} onSummary={() => nrOpenBookCardRef.current('summary')} />
           : null
         : undefined,
+    articleAuthor: linkedArticle ? userBook?.edition.author?.trim() : undefined,
     headSource: ownPdf && userBook ? (book.chapterNumber === 1 && userBook.edition.author && (/^Pages \d+[-–]\d+$/i.test(userBook.edition.chapters[0]?.title ?? '') || userBook.edition.chapters[0]?.title === nrBookTitle)
       ? userBook.edition.author : nr.ownPdfSource(userBook.edition, ui)) : null,
     quizAtEnd: ownPdf,
@@ -10187,7 +10192,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // While the title page shows, nrHalfBackRef is null, so this back turn goes on to the chapter before.
   const nrHalfBack = () => { setNrHalfPage(null); goPrev() }
   const nrLiveHeaderChapter = !nr ? '' : nrFrontShown ? ui('nr.title.introduction')
-    : pastedSections && nrAtBookStart && book.chapterTitle === nrBookTitle ? ui('top.contents')
+    : (pastedSections || ownPdf) && nrAtBookStart && book.chapterTitle === nrBookTitle ? ui('top.contents')
     : nr.localizedUnit(nr.headerChapterLabel(nrBibleLabel(nrEdgeLabel(nrHeaderChapterTitle || (initialResolving && !nrFinding ? '' : book.chapterTitle)))), uiLang).replace(/(\p{L})'(\p{L})/gu, '$1\u2019$2')
   const heldChrome = nrHeldChrome ?? (nrPhoneChapterWait ? nrShownChromeRef.current : null)
   const nrHeaderChapter = heldChrome ? heldChrome.chapter : nrLiveHeaderChapter
@@ -10723,7 +10728,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-shared-reader={sharedReader ? 'true' : undefined}
       data-new-reader={newReader ? '1' : undefined}
       data-nr-layout={nr ? nrLayout : undefined}
-      data-nr-article={nr && ownPdf ? "pdf" : undefined}
+      data-nr-article={nr && ownPdf ? "pdf" : nr && linkedArticle ? "link" : undefined}
       data-nr-scroll-sheet={nrScrollSheet ? '1' : undefined}
       // Large text (1.2 times the layout's default and up): the phone sets the lines beside the initial ragged (bug F).
       data-nr-text={nr && readingFontSize / Math.max(.1, nrDefaultFontSize) >= 1.2 ? 'large' : undefined}
