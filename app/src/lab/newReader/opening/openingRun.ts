@@ -34,7 +34,7 @@ import { openingTwo } from './openingTwo'
 import { scrollFlight, type ScrollFlight, type CoverInset } from './scrollFlight'
 import { SCROLL_OPEN, SCROLL_OPEN_READY, startAfterTip, type ScrollOpen } from './scrollHandOver'
 import {
-  OPENING_EASE, OPENING_FADE_MS, OPENING_FLIGHT_CAP_MS, OPENING_GIVE_UP_MS, OPENING_LANDED_GRACE_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SETTLE_MS, OPENING_LATE_MS,
+  BOARD_SWING_MS, OPENING_EASE, OPENING_FADE_MS, OPENING_ROOM_MS, OPENING_FLIGHT_CAP_MS, OPENING_GIVE_UP_MS, OPENING_LANDED_GRACE_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SETTLE_MS, OPENING_LATE_MS,
   OPENING_SPREAD, OPENING_STACK, OPENING_BOOK, openingDesktopLayout, openingTooLate, openingFitsWindow, pageGroundStart, pageStart, roomBackground, sheetOpening,
   spreadOpening, spreadStart, spreadSwing, stackAngles, stackSwing, type OpeningRecord, type OpeningRect, type OpeningTheme, type OpeningView, type PageOpening, type SpreadOpening,
 } from './openingScene'
@@ -115,7 +115,7 @@ type Mode = 'cover' | 'settle' | 'fade'
 
 const STAGE_ID = 'nr-opening'
 /** The library's leather book (library_2/leather-book.js), as scrollFlight.ts names it too. */
-const LEATHER_BOOK_URL = '/lab/library_2/leather-book.js?v=20261221print'
+const LEATHER_BOOK_URL = '/lab/library_2/leather-book.js?v=20261223size'
 /** The desktop's stacks are cooler grey than the cloth book's (realism/styles.css). */
 const LEATHER_LEAVES = ['#e9e6dd', '#c2beb2', '#d3cfc4'] as const
 const PAGE_LEAVES = {
@@ -820,6 +820,22 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
   // A reader not ready when the book lands: the book breathes on the table until it is (never a held still), then
   // lies down (`calm`). The give-up (OPENING_GIVE_UP_MS) still ends a wait that is too long: this overlay fades out.
   let calm = (): Promise<unknown> => Promise.resolve()
+  /** The flown book's front board and its print (the painting, on a canvas of its own), w × h CSS px. */
+  const drawBoard = (L: LeatherBookModule, art: HTMLImageElement, grain: HTMLImageElement, colours: ReturnType<LeatherBookModule['leatherOf']>, w: number, h: number) => {
+    const dpr = window.devicePixelRatio || 1
+    const front = doc.createElement('canvas')
+    front.className = 'front'
+    front.width = Math.round(w * dpr); front.height = Math.round(h * dpr)
+    const x = front.getContext('2d')
+    x?.setTransform(dpr, 0, 0, dpr, 0, 0)
+    const print = front.cloneNode(false) as HTMLCanvasElement
+    print.dataset.nrFlightPrint = ''
+    const printContext = print.getContext('2d')
+    printContext?.setTransform(dpr, 0, 0, dpr, 0, 0)
+    const inset = x && printContext && L.drawCover(x, w, h, { art, colours, leather: grain, unit: h, printContext })
+    return { front, print, inset, w, h }
+  }
+  let boardAhead: Promise<ReturnType<typeof drawBoard> | null> = Promise.resolve(null)
   const startFlight = () => {
     if (!flight) return
     trace.flight = performance.now()
@@ -882,16 +898,10 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
         fore.remove()
       }
       bk.className = 'flybook'
-      const front = doc.createElement('canvas')
-      front.className = 'front'
-      front.width = Math.round(B.w * dpr); front.height = Math.round(B.h * dpr)
-      const x = front.getContext('2d')
-      x?.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const print = front.cloneNode(false) as HTMLCanvasElement
-      print.dataset.nrFlightPrint = ''
-      const printContext = print.getContext('2d')
-      printContext?.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const inset = x && L.drawCover(x, B.w, B.h, { art, colours, leather: grain, unit: B.h, printContext })
+      // Drawn while the card stood on the shelf (`boardAhead`), unless the reader's book turned out to lie elsewhere.
+      const ahead = await boardAhead
+      if (done) return
+      const { front, print, inset } = ahead && Math.abs(ahead.w - B.w) < .01 && Math.abs(ahead.h - B.h) < .01 ? ahead : drawBoard(L, art, grain, colours, B.w, B.h)
       bk.append(front)
       // Undo the board's independent width/height scaling before perspective.
       // Use the shelf painter's own fit at each size, including its spine allowance.
@@ -902,7 +912,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
         const ax = B.w / w, ay = B.h / h
         return `translate(${r.px * ax - inset.px}px, ${r.py * ay - inset.py}px) scale(${r.pw * ax / inset.pw}, ${r.ph * ay / inset.ph})`
       }
-      if (inset && printContext) {
+      if (inset) {
         print.style.transformOrigin = `${inset.px}px ${inset.py}px`
         bk.append(print)
       }
@@ -1038,8 +1048,9 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
     if (done) return
     if (mode === 'fade' && flight) {
       void flightLanded.then(() => calm()).then(() => requestAnimationFrame(() => {
-        // The library's picture goes under the reader's book, and dissolves into the reader's room as the cover
-        // swings (from the hand-over, when the board starts; 1500 ms, room easing).
+        // The library's picture goes under the reader's book and stays whole while the cover swings; it dissolves into
+        // the reader's room once the book lies open (Anders, 23 Dec 2026: "library fade should start once book has
+        // opened not before").
         try { performance.mark('nr-opening-handover') } catch { /* no marks */ }
         const root = doc.querySelector<HTMLElement>('.lab[data-new-reader="1"]')
         if (shelf && root && !done) {
@@ -1048,13 +1059,17 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
           if (room) { shelf.style.position = 'absolute'; room.prepend(shelf) } else { shelf.style.zIndex = '0'; root.prepend(shelf) }
           const under = shelf
           // The reader's bar comes with its room.
-          root.querySelector<HTMLElement>(':scope > .nr-header')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1500, easing: OPENING_EASE.room })
+          const comes = { delay: BOARD_SWING_MS, duration: OPENING_ROOM_MS, easing: OPENING_EASE.room }
+          // The bar and the foot line come with their room: nothing of the reader but the book over the library.
+          for (const chrome of root.querySelectorAll<HTMLElement>(':scope > .nr-header, .nr-foot, .nr-margin-numbers')) {
+            chrome.animate([{ opacity: 0 }, { opacity: 1 }], { ...comes, fill: 'backwards' })
+          }
           // The compact desk's persistent turn tab belongs to the resting
           // book, not the shelf behind the swinging board.
-          root.querySelector<HTMLElement>('.lab-page-turn')?.animate([{ opacity: 0 }, { offset: .7, opacity: 0 }, { opacity: 1 }], { duration: 1500 })
+          root.querySelector<HTMLElement>('.lab-page-turn')?.animate([{ opacity: 0 }, { offset: .5, opacity: 0 }, { opacity: 1 }], { ...comes, fill: 'backwards' })
           under.setAttribute('data-nr-opening-shelf', 'under')
           trace.handover = performance.now()
-          under.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1500, easing: OPENING_EASE.room, fill: 'forwards' })
+          under.animate([{ opacity: 1 }, { opacity: 0 }], { ...comes, fill: 'both' })
             .finished.then(() => under.remove(), () => under.remove())
         }
         finish()
@@ -1154,8 +1169,15 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
   // What the flight draws with (startFlight, scrollFlight.ts) is fetched and decoded while the card stands: the leather
   // book's module (the reader's address of it is not the one the library's page cached), its grain and the cover.
   if (deskHeld) {
-    void (import(/* @vite-ignore */ LEATHER_BOOK_URL) as Promise<LeatherBookModule>).then(L => L.leatherGrain()).catch(() => undefined)
-    try { const art = new Image(); art.src = record.cover; void art.decode().catch(() => undefined) } catch { /* drawn when the flight asks */ }
+    // The board is drawn here too, at the size the reader's closed book will have: 60 ms that stood at the take-off.
+    boardAhead = (async () => {
+      const L = await (import(/* @vite-ignore */ LEATHER_BOOK_URL) as Promise<LeatherBookModule>)
+      const art = new Image(); art.src = record.cover
+      const [grain] = await Promise.all([L.leatherGrain(), art.decode()])
+      if (done || !flight) return null
+      const box = L.closedBookRect(L.readerBookGeom(W, H))
+      return drawBoard(L, art, grain, L.leatherOf(record.bookId), box.w, box.h)
+    })().catch(() => null)
   }
 
   // ── The first frame: the library's view transition (if any) has started, the cover is decoded ───────────────────

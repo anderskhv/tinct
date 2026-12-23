@@ -15,8 +15,8 @@ function bezier(x1,y1,x2,y2){const cx=3*x1,bx=3*(x2-x1)-cx,ax=1-cx-bx,cy=3*y1,by
  return(x)=>{x=clamp(x);let t=x;for(let i=0;i<10;i++){const d=X(t)-x;if(Math.abs(d)<1e-6)break;t=clamp(t-d/(dX(t)||1e-6));}return Y(t);};}
 const E={inOut:bezier(.45,0,.2,1),out:bezier(.22,.8,.24,1)};
 export const QUIET=.5;
-/** The reader's page block at this window (newReader/core/styles.css: W − 128 wide up to 1712, H − 108 high, 66 down). */
-export function readerBookGeom(W,H){const w=Math.min(1712,W-128),h=H-108;return{W:w,H:h,mid:w/2,L:(W-w)/2,T:66,phone:false,ov:{l:.0224*h,r:.0247*h,t:.0067*h,b:.0135*h}};}
+/** The reader's page block at this window (newReader/core/styles.css: W − 128 wide up to 1712, wider by the same rule at 940–1070; H − 130 high, 76 down). */
+export function readerBookGeom(W,H){const w=Math.min(1712,W-128+(W>=940&&W<1070?1070-W:0)),h=H-130;return{W:w,H:h,mid:w/2,L:(W-w)/2,T:76,phone:false,ov:{l:.0224*h,r:.0247*h,t:.0067*h,b:.0135*h}};}
 export function closedBookRect(G){const shift0=G.phone?0:-G.W/4;return{x:G.L+G.mid+shift0,y:G.T-G.ov.t,w:G.W/2+G.ov.r,h:G.H+G.ov.t+G.ov.b};}
 export function flightFrame(t,A,B,phone=false){
  const lift=E.out(seg(t,500,640)),p=seg(t,620,1520),e=E.inOut(p),arc=Math.sin(Math.PI*p),q=seg(t,620,1300);

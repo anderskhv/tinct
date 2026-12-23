@@ -17,12 +17,12 @@ const close = (a: unknown, b: unknown, path = ''): void => {
 }
 
 describe('library leather book = reader engine', () => {
-  const G = bookGeom({ x: 64, y: 66, w: 1312, h: 792 })
+  const G = bookGeom({ x: 64, y: 76, w: 1312, h: 770 })
   const A = { x: 382.1, y: 602.7, w: 155.25, h: 232.9 }, B = closedBookRect(G)
   it('reads the reader\'s page block and closed book', () => {
     close(L.readerBookGeom(1440, 900), G)
     close(L.closedBookRect(L.readerBookGeom(1440, 900)), B)
-    close(L.closedBookRect(L.readerBookGeom(2200, 1300)), closedBookRect(bookGeom({ x: 244, y: 66, w: 1712, h: 1192 })))
+    close(L.closedBookRect(L.readerBookGeom(2200, 1300)), closedBookRect(bookGeom({ x: 244, y: 76, w: 1712, h: 1170 })))
   })
   it('flies exactly as flightFrame / flightBox at 60 timestamps', () => {
     for (let i = 0; i < 60; i++) {

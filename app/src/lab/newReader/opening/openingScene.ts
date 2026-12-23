@@ -140,6 +140,10 @@ export const OPENING_FADE_MS = 200
 /** A cover motion that cannot start this long after the tap (the reader's page was that slow to draw its first frame)
  * opens with (c), not with the cover. */
 export const OPENING_SLOW_MS = 1500
+/** The board's swing on the reader's page, from the moment the flown book lies still (delight/flyController.ts). */
+export const BOARD_SWING_MS = 700
+/** Then the library's picture dissolves into the reader's room, and the bar comes with it. */
+export const OPENING_ROOM_MS = 800
 /**
  * Once the cover motion has started, the closed book waits for the reader, and the board still swings, until this long
  * after the tap; a reader later than that settles in with (c) when it is ready. Change to DESIGN-RULES 15.1a

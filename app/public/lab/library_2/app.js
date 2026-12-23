@@ -48,11 +48,11 @@ const readerHref=href=>newReaderOn()?newReaderHref(href):href;
 const LIBRARIAN=!newReaderOn();
 if(newReaderOn())document.documentElement.dataset.nrLibrary='1';
 if(!newReaderOn() || document.documentElement.dataset.eink==='true')delete document.documentElement.dataset.awaitBinding;
-// The second desktop book opening (D12, Anders 17 Dec 2026), an opt-in on top of the new reader's switch: ?opening=2 turns
-// it on for this device, ?opening=1 off (src/lab/newReader/opening/openingTwo.ts reads the same key). Without it the
-// opening is unchanged.
+// The new reader's book opening (D12, Anders 17 Dec 2026; the standard one since 23 Dec 2026): ?opening=1 puts the first
+// opening back for this device, ?opening=2 returns to this one (src/lab/newReader/opening/openingTwo.ts reads the same
+// key). The old reader's opening is unchanged.
 let openingTwoOnce=null;
-const openingTwo=()=>{if(openingTwoOnce===null){try{const key='tinct:opening-version',asked=new URLSearchParams(location.search).get('opening');if(asked==='2')localStorage.setItem(key,'2');else if(asked==='1'||asked==='0')localStorage.removeItem(key);openingTwoOnce=newReaderOn()&&localStorage.getItem(key)==='2';}catch{openingTwoOnce=false;}}return openingTwoOnce;};
+const openingTwo=()=>{if(openingTwoOnce===null){try{const key='tinct:opening-version',asked=new URLSearchParams(location.search).get('opening');if(asked==='1'||asked==='0')localStorage.setItem(key,'1');else if(asked==='2')localStorage.removeItem(key);openingTwoOnce=newReaderOn()&&localStorage.getItem(key)!=='1';}catch{openingTwoOnce=newReaderOn();}}return openingTwoOnce;};
 openingTwo(); // asked now, while the address still carries it
 // A fresh library document (including Back without BFCache) cannot resume the previous outbound flight.
 // The reader's place and the phone's return picture have separate lifetimes.
@@ -603,7 +603,7 @@ function holdScene(held){sceneHeld=held;if(held){cancelAnimationFrame(ambientFra
 // book lies; the shelf dims and gives way to the room; the reader then opens the book (newReader/delight/readerOpening).
 // Function declarations and var (hoisted): paintCover may run before this part of the module has been evaluated.
 var leatherModule;
-function leatherBook(){return leatherModule??=import('./leather-book.js?v=20261221print');}
+function leatherBook(){return leatherModule??=import('./leather-book.js?v=20261223size');}
 function leatherShelf(){try{return newReaderOn()&&matchMedia('(hover: hover) and (pointer: fine)').matches&&document.documentElement.dataset.eink!=='true';}catch{return false;}}
 // Book mode is the two-page layout (stored per book; the default) on a window that is not a phone's or an upright tablet's.
 function opensBookMode(id,W,H,layout='two-page'){if(newOpeningPhone(W))return false;

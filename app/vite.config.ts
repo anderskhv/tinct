@@ -225,13 +225,13 @@ export default defineConfig(({ mode, command }) => {
         const face = /READER_BOOT_DEFAULT_FACE_URL = '(\/fonts\/[^']+\.woff2)'/.exec(fs.readFileSync(path.resolve(process.cwd(), 'src/lab/readerBoot.ts'), 'utf8'))?.[1]
         if (!face) throw new Error('reader-warm: READER_BOOT_DEFAULT_FACE_URL not found in src/lab/readerBoot.ts')
         // `openingDesk`, warmed behind ?opening=2 on a desktop: the pictures the new reader's own bundles and styles name
-        // (the leather book's plate: its leather, shades and leaf edges), which a first opening otherwise fetches and
+        // (the leather book's plate: its leather, shades and leaf edges) and the endpaper's worker, which a first opening otherwise fetches and
         // decodes while the book flies and opens.
         const pictures: string[] = []
         for (const file of list.newReader) {
           const item = (bundle as Record<string, { type: string; code?: string; source?: string | Uint8Array }>)[file.slice(1)]
           const text = item?.type === 'chunk' ? item.code ?? '' : typeof item?.source === 'string' ? item.source : item?.source ? Buffer.from(item.source).toString('utf8') : ''
-          for (const match of text.matchAll(/assets\/[\w.-]+\.(?:webp|svg|png|jpe?g)/g)) if (bundle[match[0]] && !pictures.includes(`/${match[0]}`)) pictures.push(`/${match[0]}`)
+          for (const match of text.matchAll(/assets\/[\w.-]+\.(?:webp|svg|png|jpe?g)|assets\/marble\.worker-[\w-]+\.js/g)) if (bundle[match[0]] && !pictures.includes(`/${match[0]}`)) pictures.push(`/${match[0]}`)
         }
         this.emitFile({ type: 'asset', fileName: 'lab/reader-warm.json', source: JSON.stringify({ ...list, opening: [face, PHONE_LEATHER_SRC], openingDesk: pictures }) })
       },
