@@ -29,6 +29,7 @@ export interface NrNoteCardProps {
   value: string
   /** Which page's part of the passage it opens from (the number clicked: 0 the first page's, 1 the next). */
   part: number
+  fromMarker?: boolean
   /** A note started by a click in the blank margin: the window's y of the click. The box opens there (margin reader:
    * its head level with the click; spread: just under the clicked line), kept inside the visible window. */
   clickY?: number
@@ -144,6 +145,30 @@ export function NrNoteCard(props: NrNoteCardProps) {
     const at = () => {
       const card = ref.current
       if (!card) return
+      // A saved text note may have no paper coordinates. Its handwritten
+      // mark can also change leaf during reflow. Read the actual ink position.
+      const leaves = () => Array.from(document.querySelectorAll('[data-testid="nr-page-left"], [data-testid="nr-page-right"]'))
+        .map(leaf => leaf.getBoundingClientRect()).filter(leaf => leaf.width)
+      const pin = (page: DOMRect, x: number, y: number, gap: number) => {
+        const height = card.offsetHeight
+        const width = Math.min(CARD_W, page.width - 16)
+        const left = Math.max(page.left + 8, Math.min(page.right - width - 8, x - width / 2))
+        const above = y + gap + height > page.bottom && y - page.top > page.bottom - y
+        const top = Math.max(page.top, Math.min(page.bottom - height, above ? y - gap - height : y + gap))
+        const rise = above ? y - top - height : top - y
+        setPlace({ left, width, top, above, arrow: Math.max(12, Math.min(width - 12, x - left)), tip: x - left, rise })
+      }
+      if (props.layout === 'spread' && props.fromMarker) {
+        const markers = Array.from(document.querySelectorAll<HTMLElement>('.nr-margin-number[data-kind="note"]'))
+          .filter(el => el.dataset.anchor === props.markId && el.offsetWidth)
+        const marker = markers.find(el => Number(el.dataset.part) === props.part) ?? markers[0]
+        if (marker) {
+          const box = (marker.querySelector('.nr-longhand') ?? marker).getBoundingClientRect()
+          const x = box.left + box.width / 2, y = box.top + box.height / 2
+          const page = leaves().find(leaf => x >= leaf.left && x <= leaf.right)
+          if (page) { pin(page, x, y, 16); return }
+        }
+      }
       // A phone notebook selection can change chapters or editions. Its bottom sheet needs
       // no word coordinates, and the destination text may still be mounting.
       if (props.layout === 'phone' && props.fromNotebook) {
@@ -191,8 +216,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
       }
       const column = part.column.getBoundingClientRect()
       const middle = column.left + column.width / 2
-      const pages = Array.from(document.querySelectorAll('[data-testid="nr-page-left"], [data-testid="nr-page-right"]'))
-        .map(leaf => leaf.getBoundingClientRect()).filter(leaf => leaf.width)
+      const pages = leaves()
       const source = pages.find(leaf => middle >= leaf.left && middle <= leaf.right)
       const page = props.spreadPoint?.facing ? pages.find(leaf => leaf !== source) ?? source : source
       const foot = page ? page.bottom : column.bottom
@@ -201,17 +225,16 @@ export function NrNoteCard(props: NrNoteCardProps) {
       if (page && point && Number.isFinite(point.x) && Number.isFinite(point.dy)) {
         const x = page.left + point.x * page.width
         const y = Math.max(page.top, Math.min(foot, (first.top + first.bottom) / 2 + point.dy * page.height))
-        const width = Math.min(CARD_W, page.width - 16)
-        const left = Math.max(page.left + 8, Math.min(page.right - width - 8, x - width / 2))
-        const gap = Math.min(24, Math.max(POINT_GAP, first.height / 2 + 5))
-        const above = y + gap + height > foot && y - page.top > foot - y
-        const top = Math.max(page.top, Math.min(foot - height, above ? y - gap - height : y + gap))
-        const rise = above ? y - top - height : top - y
-        setPlace({ left, width, top, above, arrow: Math.max(22, Math.min(width - 22, x - left)), tip: x - left, rise })
+        pin(page, x, y, Math.min(24, Math.max(POINT_GAP, first.height / 2 + 5)))
         return
       }
       const below = last.bottom + (props.clickY !== undefined ? POINT_GAP : GAP)
       const above = below + height > foot
+      if (page) {
+        const edge = above ? first : last
+        pin(page, edge.left + edge.width / 2, above ? first.top : last.bottom, GAP)
+        return
+      }
       const top = above ? first.top - GAP - height : below
       const left = Math.max(column.left - 8, column.right + 8 - CARD_W)
       const arrow = Math.max(24, Math.min(CARD_W - 24, (above ? first.left : last.left) + 24 - left))
@@ -223,8 +246,11 @@ export function NrNoteCard(props: NrNoteCardProps) {
     window.addEventListener('resize', schedule)
     const observer = typeof ResizeObserver === 'function' && ref.current ? new ResizeObserver(schedule) : null
     if (ref.current) observer?.observe(ref.current)
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', schedule); observer?.disconnect() }
-  }, [props.markId, props.fromNotebook, props.part, props.paragraphIndex, props.fromWord, props.endParagraphIndex, props.toWord, props.chapterNumber, props.layout, props.clickY, props.spreadPoint, scrollHost])
+    const host = props.fromMarker && props.layout === 'spread' ? document.querySelector('.nr-margin-numbers') : null
+    const markers = host ? new MutationObserver(schedule) : null
+    if (host) markers?.observe(host, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'data-part'] })
+    return () => { markers?.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', schedule); observer?.disconnect() }
+  }, [props.markId, props.fromMarker, props.fromNotebook, props.part, props.paragraphIndex, props.fromWord, props.endParagraphIndex, props.toWord, props.chapterNumber, props.layout, props.clickY, props.spreadPoint, scrollHost])
 
   useEffect(() => {
     const root = document.documentElement
@@ -271,12 +297,10 @@ export function NrNoteCard(props: NrNoteCardProps) {
       onPointerUp={event => event.stopPropagation()}
       onClick={event => event.stopPropagation()}>
       {place?.tip !== undefined && place.rise !== undefined ? place.rise > 0 && (
-        <svg aria-hidden="true" data-testid="nr-note-pointer" width={place.width} height={place.rise + 1}
-          style={{ position: 'absolute', pointerEvents: 'none', left: 0, overflow: 'visible',
-            ...(place.above ? { bottom: -place.rise, transform: 'scaleY(-1)' } : { top: -place.rise }) }}>
-          <path d={`M${place.arrow - 9} ${place.rise + 1} L${place.tip} 0 L${place.arrow + 9} ${place.rise + 1}`}
-            fill="var(--nr-card)" stroke="none" />
-        </svg>
+        <div aria-hidden="true" data-testid="nr-note-pointer"
+          style={{ position: 'absolute', pointerEvents: 'none', left: 0, right: 0, zIndex: -1,
+            ...(place.above ? { bottom: -place.rise, top: 0, transform: 'scaleY(-1)' } : { top: -place.rise, bottom: 0 }),
+            clipPath: `polygon(0 ${place.rise}px, ${place.arrow - 9}px ${place.rise}px, ${place.tip}px 0, ${place.arrow + 9}px ${place.rise}px, 100% ${place.rise}px, 100% 100%, 0 100%)` }} />
       ) : <i className="nr-card-arrow" aria-hidden="true" />}
       {props.layout === 'phone' && <div className="nr-mark-grab" aria-hidden="true" />}
       <div className="nr-card-head" data-testid="nr-card-head" data-draggable={props.onMove ? '' : undefined}

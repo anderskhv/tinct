@@ -1126,7 +1126,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const [desktopOpenId, setDesktopOpenId] = useState<string | null>(null)
   // The new reader (newReader/marking, slice S3): the note card open on the spread (its mark and the page part it
   // opened from), and the quiet undo line after a removal (R-111).
-  const [nrNoteOpen, setNrNoteOpen] = useState<{ id: string; part: number; fromNotebook?: boolean; created?: boolean; ask?: boolean; askAt?: number; spreadPoint?: LabHighlightRange['spreadPoint']; clickY?: number } | null>(null)
+  const [nrNoteOpen, setNrNoteOpen] = useState<{ id: string; part: number; fromMarker?: boolean; fromNotebook?: boolean; created?: boolean; ask?: boolean; askAt?: number; spreadPoint?: LabHighlightRange['spreadPoint']; clickY?: number } | null>(null)
   // The chooser over a stack of margin numbers (newReader/marking NrChooser; F082): the ids it lists, or null.
   const [nrChoice, setNrChoice] = useState<string[] | null>(null)
   // What opens a margin number's card (set where the numbers are drawn; the chooser's rows open through it).
@@ -7268,6 +7268,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       const idle = window.requestIdleCallback(settle, { timeout: 300 })
       return () => window.cancelIdleCallback(idle)
     }
+    // On WebKit a returning spread is still behind the library until its plate
+    // is painted. The words are ready, so give them a frame and begin the plate
+    // instead of holding a finished page for the generic idle fallback.
+    if (readerReady && root.dataset.nrEnter === 'hold') {
+      const frame = window.requestAnimationFrame(settle)
+      return () => window.cancelAnimationFrame(frame)
+    }
     const timer = window.setTimeout(settle, 200)
     return () => window.clearTimeout(timer)
   }, [newReader, readerReady, nrFindingReady, nrLandingLaidOut])
@@ -8167,16 +8174,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   // A note's card opens from its number, its line in the notes column or its passage, in every layout (rule 5.6; R-026,
   // R-110): the new reader's note card. A saved AI card's opens through the same door (slice S4 adds that branch).
-  const nrOpenMarkAt = (id: string, part: number, toggle = true): boolean => {
+  const nrOpenMarkAt = (id: string, part: number, source: 'marker' | 'text' | 'margin'): boolean => {
     setNrChoice(null)
     const mark = nrMarking ? highlightsApi.allHighlights.find(item => item.id === id) : undefined
     if (!mark || !nrMarking?.isNoteMark(mark)) return false
     setSelectionPopup(null)
-    setNrNoteOpen(current => toggle && current?.id === id && current.part === part ? null : { id, part })
+    setNrNoteOpen(current => source !== 'text' && current?.id === id && current.part === part ? null : { id, part, fromMarker: source === 'marker' })
     return true
   }
   nrOpenNumberRef.current = (id, part) => {
-    if (nrOpenMarkAt(id, part)) return
+    if (nrOpenMarkAt(id, part, 'marker')) return
     // S4: a saved AI card opens again from its number, its line in the notes column or its passage (R-110; F027, F089,
     // F090, F096), never asked again: the same answer, in the layout's placement.
     if (!nrAi || !nrAiAnchors.some(item => item.id === id)) return
@@ -8185,7 +8192,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setNrNoteOpen(null)
     setNrSavedCard(current => current === id ? null : id)
   }
-  nrOpenNoteRef.current = markId => nrOpenMarkAt(markId, 0, false)
+  nrOpenNoteRef.current = markId => nrOpenMarkAt(markId, 0, 'text')
   // A click on a saved AI card's passage opens its card, as its number does (R-110).
   nrOpenDefineRef.current = selection => {
     if (!nrAiRef.current) return false
@@ -10151,8 +10158,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Not a place: it lies over chapter 1's first page, whose place is the chapter's start; nothing here writes a place.
   const nrHalfBook = nr && showPhoneChrome && !privateBook && (book.bookId || 'bible') === 'bible' ? nr.bibleBookOf(book.sections, book.chapterNumber) : null
   const nrHalfOpens = !!nrHalfBook && nr!.opensBibleBook(nrHalfBook, book.chapterNumber)
-  // Its own page replaces the old reader's opening cover (LabChapterCover) on the phone, as the half-title leaf does on the spread.
-  if (nrHalfBook || nrScrollSheet) nrHalfTitleRef.current.spread = true
+  // Sideways Scroll already supplies this title through headBefore. A legacy cover would hide the scroll and header.
+  if (nrHalfBook || nrScrollSheet || (nr && nrLayout === 'sideways')) nrHalfTitleRef.current.spread = true
   const [nrHalfPage, setNrHalfPage] = useState<number | null>(null)
   // NrHalfTitlePage comes with editions/later (after the first page, S1 V2): until then the page is not drawn or turned to.
   const nrHalfShown = nrHalfOpens && !!nrLater && nrHalfPage === book.chapterNumber && !nrFrontShown && !nrLoadingChapter && !initialResolving
@@ -12475,7 +12482,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         const NrNoteCard = nrMarking.NrNoteCard
         const numbered = continuousReader ? nrMarginNoteItems : nrMarking.numberMarks(nrNumbered.filter(item => item.chapterNumber === nrOpenNote.chapterNumber))
         const mark = nrOpenNote
-        return <NrNoteCard key={mark.id} markId={mark.id} part={nrNoteOpen.part} fromNotebook={nrNoteOpen.fromNotebook}
+        return <NrNoteCard key={mark.id} markId={mark.id} part={nrNoteOpen.part} fromMarker={nrNoteOpen.fromMarker} fromNotebook={nrNoteOpen.fromNotebook}
           layout={showPhoneChrome ? 'phone' : continuousReader ? 'margin' : 'spread'}
           number={numbered.find(item => item.id === mark.id)?.number ?? null}
           clickY={nrNoteOpen.clickY} spreadPoint={nrNoteOpen.spreadPoint ?? mark.spreadPoint}
@@ -12539,7 +12546,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onRemove={nrRemoveAiCard} onFold={highlightsApi.setFolded}
           onOpen={id => {
           // A note opens its card beside the column; a saved AI card through the same door as its number.
-          if (nrOpenMarkAt(id, 0)) return
+          if (nrOpenMarkAt(id, 0, 'margin')) return
           nrOpenNumberRef.current(id, 0)
         }} />
       })()}

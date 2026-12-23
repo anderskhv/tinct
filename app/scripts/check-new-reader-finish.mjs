@@ -137,6 +137,32 @@ try {
       console.log('✓ Scroll closes twice and returns to the same last lines', reduced ? '(reduced motion)' : '(dark)')
     } finally { await context.close() }
   }
+  // On WebKit a pointer movement could crash a long scroll once the upper
+  // roller's drop-shadow and the CSS scroll timeline were both active.
+  if (safari) {
+    const context = await readerContext(browser, origin, { viewport: { width: 1440, height: 900 },
+      init: { handoff: handoffAt('bible', 629, 0, 0, 'bsb-en') } })
+    try {
+      const page = await context.newPage()
+      await page.goto(origin + '/reader?newReader=1&sharedReader=1&view=margin')
+      await readerReady(page)
+      await page.locator('[data-nr-scroll-tl="1"] .nr-scroll-layer .nr-roller.is-top').waitFor()
+      const roller = page.locator('.nr-scroll-layer .nr-roller.is-top')
+      const top = await roller.evaluate(el => el.getBoundingClientRect().top)
+      assert(top > 0 && await roller.evaluate(el => getComputedStyle(el).filter.includes('drop-shadow')))
+      await page.mouse.move(605, 567)
+      for (const delta of [56, 240, -340]) {
+        await page.mouse.wheel(0, delta)
+        await page.waitForFunction(({ top, delta }) => {
+          const y = document.querySelector('.continuous-reader').scrollTop
+          const moved = delta < 0 ? y === 0 : delta < 160 ? y > 0 && y < 160 : y >= 160
+          const now = document.querySelector('.nr-scroll-layer .nr-roller.is-top').getBoundingClientRect().top
+          return moved && Math.abs(now - (top - Math.min(y, 160))) < 1
+        }, { top, delta }, { timeout: 5000 })
+      }
+      console.log('✓ WebKit keeps the shaded roller aligned through pointer movement and scrolling in Proverbs')
+    } finally { await context.close() }
+  }
   // Wheel input retires the header and activates WebKit's scrolling layer.
   // Centering Close scroll with scrollIntoView doesn't exercise the bottom.
   {

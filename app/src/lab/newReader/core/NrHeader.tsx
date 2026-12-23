@@ -186,7 +186,15 @@ export function NrHeader(props: NrHeaderProps) {
     let inputAt = -Infinity
     let pressed = false
     const input = () => { inputAt = performance.now() }
-    const press = (event: Event) => { pressed = event.type === 'pointerdown' || event.type === 'touchstart'; input() }
+    const press = (event: Event) => {
+      pressed = event.type === 'pointerdown' || event.type === 'touchstart'
+      input()
+      // A sideways phone has no hover, and at the top of a new scroll it cannot scroll any farther up.
+      if (layout === 'sideways' && event.type === 'pointerdown' && event instanceof PointerEvent &&
+          event.pointerType === 'touch' && event.clientY <= TOP_ZONE_PX &&
+          event.target instanceof Element && event.target.closest('.continuous-reader') &&
+          !event.target.closest('button, a, input, textarea, .lab-hearing-line')) flip(false)
+    }
     const SCROLL_INPUTS = ['wheel', 'touchmove', 'keydown'] as const
     const PRESSES = ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'touchcancel'] as const
     for (const name of SCROLL_INPUTS) window.addEventListener(name, input, { capture: true, passive: true })
