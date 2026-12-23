@@ -474,6 +474,13 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     const end = Math.min(scroller.getBoundingClientRect().bottom, field?.getBoundingClientRect().top ?? Infinity)
     const q = question.getBoundingClientRect()
     const delta = Math.max(q.top - start, q.bottom + 44 - end)
+    // The first Ask can already sit just under the sheet heading. There
+    // is nothing to scroll past. Reserving extra reply height in that case
+    // pushes the follow-up field below its resting line while we wait.
+    if (placement === 'sheet' && !question.previousElementSibling && delta <= 0) {
+      following.current = false
+      return
+    }
     if (reply.matches('.nr-ask-stars, .nr-card-answer, .lab-pcard-answer')) {
       reserved.current = reply
       reply.style.minHeight = `${Math.max(0, end - start - q.height)}px`
