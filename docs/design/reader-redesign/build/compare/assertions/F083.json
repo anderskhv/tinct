@@ -275,16 +275,16 @@
    }
   },
   {
-   "name": "note card",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"]",
+   "name": "note card [23 Dec 2026: pinned to handwritten mark]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"]:has(> [data-testid=\"nr-note-pointer\"])",
    "attrs": {
     "data-compare": "anchored"
    },
    "anchored": {
-    "dy": -364.0
+    "dy": -356.2
    },
    "box": {
-    "x": 278,
+    "x": 72,
     "y": 207.25,
     "width": 400,
     "height": 352.2
