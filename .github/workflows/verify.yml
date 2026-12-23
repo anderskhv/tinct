@@ -741,6 +741,10 @@ jobs:
       - name: S7 place checks of the panes (P2 narrow window and tablet)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-place-s7b.mjs
+      # 23 Dec 2026: the saved place moved to a chapter before its text had loaded, and stayed there when it failed.
+      - name: A chapter that fails to load keeps the place (page turn, jump, audio hand-over; Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        run: node scripts/check-failed-chapter-keeps-place.mjs
       - name: Letter chapters keep the address above the initial (Chromium, WebKit, Firefox where installed)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-letter-initial.mjs
