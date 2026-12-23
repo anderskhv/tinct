@@ -203,6 +203,7 @@ export function startOpening(record: OpeningRecord, options: { reduced: boolean;
   const go = (vt: ViewTransition | null) => {
     preview?.root.remove()
     if (!openingFitsWindow(record, window.innerWidth, window.innerHeight)) {
+      try { window.sessionStorage.removeItem('tinct:desk-shelf') } catch { /* unavailable */ }
       try { vt?.skipTransition() } catch { /* already over */ }
       style.remove()
       html.removeAttribute('data-nr-book-opening')
@@ -714,12 +715,6 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
         window.addEventListener('resize', fitCard)
         listeners.push(() => window.removeEventListener('resize', fitCard))
       }
-      // Give the press immediate motion while the reader measures. The flight
-      // picks up this exact rectangle, even on a very fast warm start.
-      if (flight && !manual && !hold && openingTwo()) {
-        card.animate([{ transform: 'none' }, { transform: 'translateY(-5px) scale(1.045)' }],
-          { duration: 460, easing: 'ease-out', fill: 'forwards' })
-      }
     }
   } catch { shelf = null; card = null }
   // The hero's full-bleed artwork and the leather board differ. Carry the actual card on the book
@@ -879,7 +874,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       }
       const picked = card?.getBoundingClientRect()
       const origin = picked?.width ? { x: picked.x, y: picked.y, w: picked.width, h: picked.height } : record.rect
-      card?.getAnimations().forEach(animation => animation.cancel())
+      card?.getAnimations().forEach(animation => animation.pause())
       const steps = 34, moves: Keyframe[] = [], shadowAt: number[] = [], lights: Keyframe[] = []
       for (let i = 0; i <= steps; i++) {
         const f = L.flightFrame(500 + 1020 * i / steps, origin, B), R = f.R, sx = f.sc * R.w / B.w, sy = f.sc * R.h / B.h
@@ -910,9 +905,19 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       print.style.transform = String(prints[0].transform)
       shadowCanvas.style.transform = String(shadowMoves[0].transform)
       shadowCanvas.style.opacity = shadowMoves[0].opacity
+      wrap.style.visibility = 'hidden'
       bookLayer.append(wrap)
       const flown = [bk.animate(moves, timing), print.animate(prints, timing), shadowCanvas.animate(shadowMoves, timing), dark.animate(lights.map(f => ({ offset: f.offset, opacity: String(1 - Number(/[\d.]+/.exec(String(f.filter))?.[0] ?? 1)) })), timing),
         lift.animate([{ transform: 'none' }, { offset: .6, transform: 'none' }, { transform: lifted }], { ...timing, easing: 'ease-in-out' })]
+      // A busy first render can use up the entire flight before WebKit
+      // paints its first step. Keep the shelf in place through that render
+      // and start every track together from the measured pickup position.
+      for (const track of flown) track.pause()
+      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+      if (done) return flightDone()
+      wrap.style.visibility = ''
+      card?.getAnimations().forEach(animation => animation.cancel())
+      for (const track of flown) track.play()
       if (shelf) {
         carryCard(bk, dark, B, inset)
       } else {
@@ -1088,7 +1093,18 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       }
       // A complete shelf and card can take over now. Leaving the frozen
       // library on top hides the card's lift until the reader is ready.
-      if (flight && shelf?.naturalWidth && card?.naturalWidth) fadeLibrary(85, 'ease-out')
+      if (flight && shelf && card) {
+        fadeLibrary(85, 'ease-out')
+        // The old shelf contains the unlifted jacket. Moving the new one
+        // before the handoff shows two outlines on a slow decode.
+        const lift = () => {
+          if (!deskHeld || deskMoved || done || card?.parentElement !== roomLayer) return
+          card.animate([{ transform: 'none' }, { transform: 'translateY(-5px) scale(1.045)' }],
+            { duration: 460, easing: 'ease-out', fill: 'forwards' })
+        }
+        if (vtFade) void vtFade.finished.then(lift, lift)
+        else lift()
+      }
       startScene()
       if (deskHeld) {
         stopDeskQuiet = whenQuiet(deskMove, () => deskReady, flight ? 65 : undefined)
@@ -1098,7 +1114,24 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       onReady()
     })
   }
-  if (shelf) { decoded = false; Promise.all([shelf.decode(), card?.decode()]).catch(() => undefined).then(() => { decoded = true; begin() }) }
+  if (shelf && card) {
+    decoded = false
+    const ready = (valid: boolean) => {
+      if (done) return
+      // The photograph has a hole where the jacket belongs. Never use
+      // either half alone. Book can fly without photos, Scroll unrolls in place.
+      if (!valid || !shelf?.naturalWidth || !card?.naturalWidth) {
+        shelf?.remove()
+        card?.remove()
+        shelf = card = null
+        scrolling = false
+        html.removeAttribute('data-nr-scroll-flight')
+      }
+      decoded = true
+      begin()
+    }
+    void Promise.all([shelf.decode(), card.decode()]).then(() => ready(true), () => ready(false))
+  }
   else if (!decoded) {
     ;(phone ? phone.prepared : cover.decode()).then(() => { decoded = true; begin() }, () => { mode = 'settle'; trace.settled = 'the cover could not be drawn'; decoded = true; begin() })
   } else begin()
