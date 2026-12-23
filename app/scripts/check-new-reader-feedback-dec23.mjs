@@ -39,14 +39,18 @@ async function open({ handoff, view = 'two-page', local = {} }) {
   const context = await readerContext(browser, origin, { viewport: { width: 1470, height: 816 }, init: { handoff, local: { 'tinct:new-reader': '1', ...local } } })
   await context.route(/\/api\/(?:lab-chat|chat)(?:\?|$)/, route => route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: sse('The sea is an enemy with intent.\n\nNot by chance.') }))
   const page = await context.newPage()
-  page.setDefaultTimeout(12000)
+  page.setDefaultTimeout(30000)
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto(`${origin}/reader?layout=desktop&view=${view}&sharedReader=1&newReader=1`)
   await settled(page)
   return { context, page, errors }
 }
-const section = async (name, run) => { try { await run() } catch (error) { ok(name, false, String(error).slice(0, 400)) } }
+const attempt = async (name, run) => { try { await run() } catch (error) { ok(name, false, String(error).slice(0, 400)) } }
+// WebKit draws without a GPU on CI: five pages at once starve each other there (typing one short note took over 12 s,
+// 23 Dec 2026), so it runs them one after another.
+let queue = Promise.resolve()
+const section = (name, run) => process.argv.includes('--webkit') ? (queue = queue.then(() => attempt(name, run))) : attempt(name, run)
 const marks = page => page.evaluate(() => [...document.querySelectorAll('.nr-margin-numbers > .nr-margin-number')].map(el => { const r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, side: el.classList.contains('is-left') ? 'left' : 'right' } }))
 const pages = page => page.evaluate(() => Object.fromEntries(['left', 'right'].map(side => { const r = document.querySelector(`.lab-page-wrap > .nr-book .nr-page.is-${side}`).getBoundingClientRect(); return [side, { l: r.left, r: r.right }] })))
 const note = async (page, x, y, text) => {
