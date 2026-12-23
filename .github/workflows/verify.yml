@@ -795,6 +795,9 @@ jobs:
       - name: S3 marking (select, highlight, note, remove, undo, reload; three layouts; a note from the spread's margin)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
         run: node scripts/check-new-reader-marking.mjs
+      - name: A note can ask and receive replies and a second note belongs to the facing chapter
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
+        run: node scripts/check-new-reader-note-facing.mjs
       # Production read-through, 10 Dec 2026, bugs 2, 4 and 9: a Bible edition change keeps the verse (and a reload),
       # an invalid synced place opens at its verse, and marks and cards made in another edition are drawn on their own
       # words or clause, with "made in the original · 1851", on the spread, in the margin reader and on the phone.
@@ -1025,6 +1028,9 @@ jobs:
       - name: A first book opening does a later one's work under the motion (phone, Book mode, Scroll mode; ?opening=2)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node scripts/check-new-reader-opening-first.mjs --out artifacts/new-reader/opening-first
+      - name: Crossing into a preloaded chapter preserves every word at both text sizes
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
+        run: node scripts/check-new-reader-chapter-ahead.mjs
       - name: Refresh keeps the title and first two turns on phone and desktop
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node scripts/check-new-reader-first-refresh.mjs

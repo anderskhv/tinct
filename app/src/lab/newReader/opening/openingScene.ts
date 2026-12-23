@@ -263,8 +263,10 @@ export interface SpreadOpening {
   leaf: OpeningRect
 }
 
-export function spreadOpening(width: number, height: number, theme: OpeningTheme): SpreadOpening {
-  const w = Math.min(1712, width - 128)
+export function spreadOpening(width: number, height: number, theme: OpeningTheme, desktop = false): SpreadOpening {
+  // Match the compact desk in core/styles.css before the reader takes over.
+  const recovered = desktop && width >= 940 ? Math.max(0, (1070 - width) / 2) : 0
+  const w = Math.min(1712, width - 128 + recovered)
   const h = height - 130 // core/styles.css --nr-book-h (17 Dec 2026: was H − 114)
   const x = (width - w) / 2
   const y = Math.floor((height - h) / 2) // core/styles.css centres the book on a whole pixel: round(down, …, 1px)

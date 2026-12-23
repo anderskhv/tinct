@@ -9,7 +9,7 @@
 import type { NrLayout } from '../core/seam'
 
 /** The kinds of card (STATE-PAGE.md § 6, `nr-card` `data-kind`). */
-export type NrCardKind = 'ask' | 'explain' | 'simplify' | 'evaluate' | 'counterpoint' | 'define' | 'primer' | 'summary' | 'catch-up' | 'note' | 'quiz'
+export type NrCardKind = 'ask' | 'explain' | 'simplify' | 'evaluate' | 'counterpoint' | 'define' | 'primer' | 'summary' | 'catch-up' | 'note' | 'quiz' | 'character'
 
 /** Where a card stands (INTERACTION.md R-101–R-104): under or over its line on a page, in the notes column, a bottom card. */
 export type NrCardPlacement = 'page' | 'column' | 'sheet' | 'panel'

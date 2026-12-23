@@ -47,6 +47,7 @@ const readerHref=href=>newReaderOn()?newReaderHref(href):href;
 // not offered and its code is never fetched. The old design keeps it unchanged. The server route is untouched.
 const LIBRARIAN=!newReaderOn();
 if(newReaderOn())document.documentElement.dataset.nrLibrary='1';
+if(!newReaderOn() || document.documentElement.dataset.eink==='true')delete document.documentElement.dataset.awaitBinding;
 // The second desktop book opening (D12, Anders 17 Dec 2026), an opt-in on top of the new reader's switch: ?opening=2 turns
 // it on for this device, ?opening=1 off (src/lab/newReader/opening/openingTwo.ts reads the same key). Without it the
 // opening is unchanged.
@@ -115,7 +116,7 @@ function watchCover(c){if(!coverResize)return;coverWatch.add(c);scheduleCoverWor
 // no unbound frame between a resize, a new hero or a desk thumbnail and the moving book.
 let binding=null,bindingReady=null;
 if(newReaderOn()&&document.documentElement.dataset.eink!=='true'){
- const load=leatherBook().then(async L=>{binding={L,grain:await L.leatherGrain()};if(!bindingReady)paintCovers();}).catch(()=>{});
+ const load=leatherBook().then(async L=>{binding={L,grain:await L.leatherGrain()};if(!bindingReady)paintCovers();}).catch(()=>{delete document.documentElement.dataset.awaitBinding;});
  // A stalled grain file must never leave the library without covers.
  bindingReady=Promise.race([load,new Promise(done=>setTimeout(done,500))]).then(()=>{bindingReady=null;});
 }
@@ -601,6 +602,7 @@ function paintLeather(c,id){
   x.setTransform(c.width/w,0,0,c.height/h,0,0);x.clearRect(0,0,w,h);
   L.drawCover(x,w,h,{art,colours:L.leatherOf(id),leather:grain});
   c.dataset.leather='1';
+  if(c.parentElement?.id==='hero-book')delete document.documentElement.dataset.awaitBinding;
  }catch{x.drawImage(art,0,0,w,h);}finally{x.restore();}
 }
 // Reading-table faces are images, not canvases. Carry the visible face through the handoff in either case.

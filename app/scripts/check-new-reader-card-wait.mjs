@@ -5,6 +5,10 @@
  * margin reader/scroll"). On the phone (390 × 844, touch) and on the spread (1440 × 900), with every AI answer held
  * back 2.5 s:
  *
+ *   Phone selection actions (23 Dec): Explain, Simplify, Evaluate, Counterpoint and the first Ask
+ *   show one sheet immediately, with a status inside it until the answer is whole. Define, chapter
+ *   actions and desktop retain the under-control wait below.
+ *
  *   W1  while the answer is on its way no card stands (no card element, no loading bar, no scrim; the holder that
  *       keeps the request is unseen), the selection's bar stays, and the wait shows on what was pressed: aria-busy and
  *       a 1px ink trace around it, the selected passage breathing, a polite live region saying so
@@ -91,13 +95,19 @@ async function open(layout, { paragraph = 2, reducedMotion, fail = false, eink =
   await page.addInitScript(() => {
     // Every frame from a card's first: its box and its transform. And whether a wait line was ever drawn.
     window.__cardFrames = []
+    const cards = new WeakSet()
+    window.__sheets = 0
+    window.__partial = false
     window.__waitLineSeen = false
     const watch = () => {
       const card = document.querySelector('[data-testid="nr-card"]')
       if (document.querySelector('.nr-wait-u')) window.__waitLineSeen = true
       if (card && window.__cardFrames.length < 400) {
+        if (!cards.has(card)) { cards.add(card); window.__sheets++ }
+        const text = card.classList.contains('is-sheet') ? card.innerText : ''
+        if (text.includes('The phrase names the sea') && !text.includes('nothing left for him')) window.__partial = true
         const box = card.getBoundingClientRect()
-        window.__cardFrames.push({ t: performance.now(), height: card.offsetHeight, boxHeight: box.height, top: box.top, left: box.left, layoutTop: card.offsetTop, transform: getComputedStyle(card).transform })
+        window.__cardFrames.push({ t: performance.now(), inline: !!card.querySelector('.nr-wait.nr-ask-stars'), height: card.offsetHeight, boxHeight: box.height, top: box.top, left: box.left, layoutTop: card.offsetTop, transform: getComputedStyle(card).transform })
       }
       requestAnimationFrame(watch)
     }
@@ -153,6 +163,9 @@ const look = (page, control) => page.evaluate(control => {
       Math.abs(lineBox.width - pressedBox.width - (chapter ? 10 : -2)) < .1 && lineBox.height >= 14,
     animation: ink.animationName, offset: ink.strokeDashoffset,
   }
+  const sheet = document.querySelector('[data-testid="nr-card"].is-sheet')
+  const status = sheet?.querySelector('.nr-wait.nr-ask-stars[role="status"]')
+  const stars = status?.querySelector('span')
   const stroke = document.querySelector('[data-testid="nr-text"] .lab-highlight-stroke[data-highlight-id="nr-first-pass"]')
   return {
     cards: document.querySelectorAll('[data-testid="nr-card"], .nr-card:not(.nr-note-card):not(.nr-chooser)').length,
@@ -168,12 +181,29 @@ const look = (page, control) => page.evaluate(control => {
     strokeAnimation: stroke ? getComputedStyle(stroke).animationName : null,
     live: document.querySelector('[data-testid="nr-wait-live"]')?.textContent ?? null,
     livePolite: document.querySelector('[data-testid="nr-wait-live"]')?.getAttribute('aria-live') ?? null,
+    kind: sheet?.dataset.kind,
+    status: visible(status) && !!status.getAttribute('aria-label'),
+    stars: visible(stars) && stars.textContent === '⁂' ? getComputedStyle(stars).animationName : null,
+    text: sheet?.innerText,
     waitDots: [...document.querySelectorAll('.nr-card .nr-wait, .nr-card .lab-pcard-wait')].filter(visible).length,
   }
 }, control ?? null)
 
 const cardText = page => page.evaluate(() => document.querySelector('[data-testid="nr-card"]')?.textContent ?? '')
-const shot = async (page, name) => { if (OUT) await page.screenshot({ path: path.join(OUT, `${name}.png`) }) }
+const shot = async (page, name) => {
+  if (!['phone-define-wait', 'phone-summary-wait'].includes(name) && /^phone-(explain|ask|simplify|evaluate|counterpoint|define|summary)-(wait|card)$/.test(name)) {
+    const delta = await page.locator('.nr-card.is-sheet').first().evaluate(card => {
+      const label = card.querySelector('.nr-card-label')
+      const body = card.querySelector('.nr-card-body')
+      if (!label?.lastChild || !body) return null
+      const range = document.createRange()
+      range.selectNodeContents(label.lastChild)
+      return range.getBoundingClientRect().left - body.getBoundingClientRect().left
+    })
+    ok(name + ' heading begins at the content edge', delta !== null && Math.abs(delta) < 1, delta)
+  }
+  if (OUT) await page.screenshot({ path: path.join(OUT, name + '.png') })
+}
 
 /** W1: the wait, read three times through it. */
 async function waitShown(page, tag, control, { passage }) {
@@ -182,7 +212,7 @@ async function waitShown(page, tag, control, { passage }) {
     await page.waitForTimeout(at - (reads.length ? [350, 1100][reads.length - 1] : 0))
     reads.push(await look(page, control))
   }
-  if (tag.startsWith('phone') && control.includes('nr-selection-explain')) {
+  if (tag.startsWith('phone') && control.includes('nr-selection-more')) {
     ok(`${tag} W1: the pressed button stays clear throughout the wait`, reads.every(r => r.buttonFill === 'rgba(0, 0, 0, 0)'), reads.map(r => r.buttonFill))
   }
   ok(`${tag} W1: no card, no loading bar and no scrim while the answer is on its way`, reads.every(r => r.cards === 0 && r.loadBars === 0 && r.scrims === 0 && !r.holderSeen), reads.map(r => [r.cards, r.loadBars, r.scrims, r.holderSeen]))
@@ -196,8 +226,34 @@ async function waitShown(page, tag, control, { passage }) {
   return reads
 }
 
+// innerText includes content hidden behind a sticky heading or composer. Check the actual ink.
+const readable = (page, selector) => page.evaluate(selector => {
+  const block = document.querySelector(selector)
+  if (!block) return false
+  const range = document.createRange()
+  range.selectNodeContents(block)
+  const lines = [...range.getClientRects()].filter(r => r.width > 0 && r.height > 0)
+  return lines.length > 0 && lines.every(r => block.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)))
+}, selector)
+
+const inline = (r, kind) => r.kind === kind && r.cards === 1 && r.scrims === 1 && r.waitDots === 1 &&
+  r.status && !!r.stars && !r.line && !r.bar && !r.loadBars && !r.holderSeen && !r.text.includes(ANSWER.slice(0, 20))
+
+async function inlineWait(page, kind, still = '') {
+  const reads = []
+  for (const ms of [350, 750, 800]) {
+    await page.waitForTimeout(ms)
+    reads.push(await look(page, null))
+  }
+  ok(`phone ${kind} W1: one sheet immediately, status in the card, no selection bar, ring or partial answer`,
+    reads.every(r => inline(r, kind)), reads.map(r => [r.kind, r.cards, r.scrims, r.waitDots, r.status, r.stars, r.line, r.bar, r.text]))
+  ok(`phone ${kind} W1: the inline mark ${still ? 'stays still' : 'pulses'}`,
+    reads.every(r => r.stars === (still ? 'none' : 'nr-ink-pulse')), reads.map(r => r.stars))
+  await shot(page, `phone-${kind}-wait${still ? '-' + still : ''}`)
+}
+
 /** W2, W3: the card's frames for 1 s from its first, and what is left of the wait. */
-async function cardRises(page, tag, layout, text, control) {
+async function cardRises(page, tag, layout, text, control, inlineKind = null) {
   const there = await page.waitForFunction(text => (document.querySelector('[data-testid="nr-card"]')?.textContent ?? '').includes(text), text, { timeout: 15000 }).then(() => true, () => false)
   ok(`${tag} W2: the card stands with its whole answer`, there, (await cardText(page)).slice(0, 80))
   await page.waitForTimeout(1100)
@@ -217,14 +273,31 @@ async function cardRises(page, tag, layout, text, control) {
     ok(`${tag} W2: one place in every frame (it appears where it stays)`, new Set(frames.map(frame => `${Math.round(frame.top * 10)}:${Math.round(frame.left * 10)}`)).size === 1, [...new Set(frames.map(frame => `${Math.round(frame.top)}:${Math.round(frame.left)}`))])
   }
   const after = await look(page, control)
-  ok(`${tag} W3: the marks are gone, the bar is gone and the live region says the answer is ready`, after.busy !== 'true' && !after.line && !after.bar && after.live === 'The answer is ready' && after.loadBars === 0 && after.strokeAnimation !== 'nr-wait-breathe', { busy: after.busy, line: after.line, bar: after.bar, live: after.live })
+  if (inlineKind) {
+    const seen = await page.evaluate(() => {
+      const frames = window.__cardFrames
+      const settled = frames.filter(frame => frame.t - frames[0].t >= 550)
+      return { sheets: window.__sheets, partial: window.__partial, heights: [...new Set(frames.map(f => f.height))],
+        waiting: settled.some(f => f.inline), finished: !settled.at(-1)?.inline,
+        drift: Math.max(...settled.map(f => f.top)) - Math.min(...settled.map(f => f.top)),
+        topWaiting: settled[0]?.top, topAnswered: settled.at(-1)?.top,
+        maxStep: Math.max(0, ...settled.slice(1).map((f, i) => Math.abs(f.top - settled[i].top))) }
+    })
+    ok(`${tag} W3: the same sheet replaces the wait with the complete answer once`,
+      seen.sheets === 1 && !seen.partial && after.kind === inlineKind && after.cards === 1 && after.scrims === 1 &&
+      !after.waitDots && !after.line && !after.bar && !after.loadBars && after.strokeAnimation !== 'nr-wait-breathe' && after.text.includes(ANSWER), seen)
+    ok(`${tag} W3: the short answer is fully visible between heading and field`,
+      await readable(page, '.nr-card.is-sheet .nr-card-answer p'))
+    ok(`${tag} W3: the sheet stays at one height and one place from wait through answer`,
+      seen.waiting && seen.finished && seen.heights.length === 1 && seen.drift < .01, seen)
+  } else ok(`${tag} W3: the marks are gone, the bar is gone and the live region says the answer is ready`, after.busy !== 'true' && !after.line && !after.bar && after.live === 'The answer is ready' && after.loadBars === 0 && after.strokeAnimation !== 'nr-wait-breathe', { busy: after.busy, line: after.line, bar: after.bar, live: after.live })
   return frames
 }
 
 const closeCard = async page => {
   await page.keyboard.press('Escape')
   await page.waitForSelector('[data-testid="nr-card"]', { state: 'detached', timeout: 5000 }).catch(() => {})
-  await page.evaluate(() => { window.__cardFrames = []; window.__waitLineSeen = false })
+  await page.evaluate(() => { window.__cardFrames = []; window.__waitLineSeen = false; window.__sheets = 0; window.__partial = false })
   await page.waitForTimeout(300)
 }
 const noCardComes = async (page, tag, how) => {
@@ -245,9 +318,10 @@ for (const layout of LAYOUTS.filter(item => !item.margin)) {
     const EXPLAIN = '[data-testid="nr-selection-explain"]'
     ok(`${tag} Explain: a selection opens the bar`, await select(page, layout.phone))
     await page.click(EXPLAIN)
-    await waitShown(page, `${tag} Explain`, EXPLAIN, { passage: true })
-    await shot(page, `${layout.name}-explain-wait`)
-    await cardRises(page, `${tag} Explain`, layout, 'nothing left for him', EXPLAIN)
+    if (layout.phone) await inlineWait(page, 'explain')
+    else await waitShown(page, `${tag} Explain`, EXPLAIN, { passage: true })
+    if (!layout.phone) await shot(page, `${layout.name}-explain-wait`)
+    await cardRises(page, `${tag} Explain`, layout, 'nothing left for him', EXPLAIN, layout.phone ? 'explain' : null)
     await shot(page, `${layout.name}-explain-card`)
 
     // W5: a follow-up in the card that stands.
@@ -269,10 +343,12 @@ for (const layout of LAYOUTS.filter(item => !item.margin)) {
       const ownBox = own?.getBoundingClientRect(), sendBox = send?.getBoundingClientRect()
       return { height: card?.offsetHeight, top: card?.getBoundingClientRect().top, sendBusy: send?.getAttribute('aria-busy'), line: own ? getComputedStyle(own).animationName : null,
         ring: !!own && getComputedStyle(own).borderTopLeftRadius === '50%' && getComputedStyle(own).borderTopWidth === '1px' && !!ownBox && !!sendBox && Math.abs(ownBox.width - ownBox.height) < 4 && Math.abs((ownBox.left + ownBox.right) / 2 - (sendBox.left + sendBox.right) / 2) < 1.5 && Math.abs((ownBox.top + ownBox.bottom) / 2 - (sendBox.top + sendBox.bottom) / 2) < 1.5,
+        blurred: !document.activeElement?.matches('textarea'), stars: !!card?.querySelector('.nr-card-question + .nr-ask-stars'),
         dots: [...(card?.querySelectorAll('.nr-wait') ?? [])].filter(visible).length, text: card?.textContent ?? '', field: !!card?.querySelector('[data-testid="nr-card-input"]') }
     })
-    ok(`${tag} W5, W9: a follow-up on its way shows on the send control (busy, a thin ring turning around the arrow); the field stays`, during.sendBusy === 'true' && during.line === 'nr-wait-turn' && during.ring && during.field, { sendBusy: during.sendBusy, line: during.line, ring: during.ring, field: during.field })
-    ok(`${tag} W5: no dots and no part of the answer in the card meanwhile; the question is shown`, during.dots === 0 && !during.text.includes(FOLLOW.slice(0, 20)) && during.text.includes('What does he mean by that?'), { dots: during.dots })
+    if (layout.phone) ok(`${tag} W5: keyboard dismissed, stars under the question, send locked`, during.blurred && during.stars && during.sendBusy === 'true' && !during.ring, during)
+    else ok(`${tag} W5, W9: a follow-up on its way shows on the send control (busy, a thin ring turning around the arrow); the field stays`, during.sendBusy === 'true' && during.line === 'nr-wait-turn' && during.ring && during.field, { sendBusy: during.sendBusy, line: during.line, ring: during.ring, field: during.field })
+    ok(`${tag} W5: no part of the answer in the card meanwhile; the question is shown`, during.dots === (layout.phone ? 1 : 0) && !during.text.includes(FOLLOW.slice(0, 20)) && during.text.includes('What does he mean by that?'), { dots: during.dots })
     const answered = await page.waitForFunction(text => (document.querySelector('[data-testid="nr-card"]')?.textContent ?? '').includes(text), FOLLOW.slice(-30), { timeout: 15000 }).then(() => true, () => false)
     await page.waitForTimeout(700)
     const after = await page.evaluate(() => { const card = document.querySelector('[data-testid="nr-card"]'); const send = card?.querySelector('[data-testid="nr-card-input-button"][data-button="send"]'); return { height: card?.offsetHeight, top: card?.getBoundingClientRect().top, sendBusy: send?.getAttribute('aria-busy') ?? null } })
@@ -290,7 +366,41 @@ for (const layout of LAYOUTS.filter(item => !item.margin)) {
       })
       ok(`${tag} W5: the first line of the reply is visible above the follow-up field without scrolling`, shown)
     }
+    ok(`${tag} Explain: exactly one request and one follow-up`, state.chats === 2, state.chats)
     ok(`${tag} Explain: no page errors`, errors.length === 0, errors)
+    await context.close()
+  }
+
+  // The other phone selection actions share the sheet. Use distinct passages so none can come
+  // from a previous action's answer. First Send in Ask must keep its question visible.
+  if (layout.phone) {
+    const { context, page, state, errors } = await open(layout)
+    for (const [index, kind] of ['simplify', 'evaluate', 'counterpoint', 'ask'].entries()) {
+      const start = index * 10 + 2
+      const count = state.chats
+      ok(`phone ${kind}: a selection opens the bar`, await select(page, true, start, start + 5))
+      if (kind === 'evaluate' || kind === 'counterpoint') {
+        await page.getByTestId('nr-selection-more').tap()
+        await page.locator(`[data-testid="nr-more-row"][data-row="${kind}"]`).tap()
+      } else await page.getByTestId(`nr-selection-${kind}`).tap()
+      if (kind === 'ask') {
+        // Measure the initial entrance separately from submission, which replaces the quotation.
+        await page.getByTestId('nr-card-input').waitFor()
+        await page.waitForTimeout(1100)
+        const input = page.getByTestId('nr-card-input')
+        await input.fill('What is he saying?')
+        await page.locator('[data-testid="nr-card-input-button"][data-button="send"]').tap()
+      }
+      await inlineWait(page, kind)
+      if (kind === 'ask') ok('phone Ask W9: the question stays in the waiting sheet',
+        await page.locator('.nr-card.is-sheet .nr-card-question').innerText() === 'What is he saying?' &&
+        await readable(page, '.nr-card.is-sheet .nr-card-question'))
+      await cardRises(page, `phone ${kind}`, layout, 'nothing left for him', null, kind)
+      ok(`phone ${kind}: exactly one request`, state.chats - count === 1, state.chats - count)
+      await shot(page, `phone-${kind}-card`)
+      await closeCard(page)
+    }
+    ok('phone actions: no page errors', errors.length === 0, errors)
     await context.close()
   }
 
@@ -334,20 +444,24 @@ for (const layout of LAYOUTS.filter(item => !item.margin)) {
 
     // W4: the waiting control pressed again. The bar stays; the selection is the reader's still. Each calling off is
     // on words of its own: an answer asked for once is kept a while and would open at once the second time (W6).
-    ok(`${tag} cancel: a selection opens the bar`, await select(page, layout.phone, 2, 6))
-    await page.click(EXPLAIN)
+    // Phone Explain has already replaced its control with a sheet. Define still waits on More.
+    const cancelControl = layout.phone ? MORE : EXPLAIN
+    ok(`${tag} cancel: a selection opens the bar`, await select(page, layout.phone, 2, layout.phone ? 2 : 6))
+    await page.click(cancelControl)
+    if (layout.phone) await page.locator('[data-testid="nr-more-row"][data-row="define"]').first().click()
     await page.waitForTimeout(700)
-    ok(`${tag} W4: the wait is shown before it is called off`, (await look(page, EXPLAIN)).busy === 'true')
-    await page.click(EXPLAIN)
+    ok(`${tag} W4: the wait is shown before it is called off`, (await look(page, cancelControl)).busy === 'true')
+    await page.click(cancelControl)
     await page.waitForTimeout(150)
-    ok(`${tag} W4: pressed again, the control rests and the bar is still there`, await page.evaluate(sel => document.querySelector(sel)?.getAttribute('aria-busy') !== 'true' && !!document.querySelector('[data-testid="nr-selection-bar"]'), EXPLAIN))
+    ok(`${tag} W4: pressed again, the control rests and the bar is still there`, await page.evaluate(sel => document.querySelector(sel)?.getAttribute('aria-busy') !== 'true' && !!document.querySelector('[data-testid="nr-selection-bar"]'), cancelControl))
     await noCardComes(page, tag, 'the waiting control pressed again')
     // Escape.
     if (await page.locator('[data-testid="nr-selection-bar"]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(300) }
     ok(`${tag} cancel: a second selection opens the bar`, await select(page, layout.phone, 16, 21))
     await page.click(EXPLAIN)
     await page.waitForTimeout(700)
-    ok(`${tag} W4: the wait is shown before Escape`, (await look(page, EXPLAIN)).busy === 'true')
+    const escape = await look(page, EXPLAIN)
+    ok(`${tag} W4: the wait is shown before Escape`, layout.phone ? inline(escape, 'explain') : escape.busy === 'true')
     await page.keyboard.press('Escape')
     await page.waitForTimeout(150)
     await noCardComes(page, tag, 'Escape')
@@ -356,9 +470,10 @@ for (const layout of LAYOUTS.filter(item => !item.margin)) {
     ok(`${tag} cancel: a third selection opens the bar`, await select(page, layout.phone, 24, 29))
     await page.click(EXPLAIN)
     await page.waitForTimeout(700)
-    ok(`${tag} W4: the wait is shown before the press elsewhere`, (await look(page, EXPLAIN)).busy === 'true')
+    const outside = await look(page, EXPLAIN)
+    ok(`${tag} W4: the wait is shown before the press elsewhere`, layout.phone ? inline(outside, 'explain') : outside.busy === 'true')
     const viewport = page.viewportSize()
-    if (layout.phone) await page.touchscreen.tap(viewport.width / 2, viewport.height - 190)
+    if (layout.phone) await page.touchscreen.tap(viewport.width / 2, 100)
     else await page.mouse.click(viewport.width / 2 + 220, viewport.height - 190)
     await page.waitForTimeout(150)
     await noCardComes(page, tag, 'a press elsewhere')
@@ -403,11 +518,14 @@ for (const layout of LAYOUTS.filter(item => !item.margin)) {
     await page.click('[data-testid="nr-selection-explain"]')
     await page.waitForTimeout(900)
     const during = await look(page, '[data-testid="nr-selection-explain"]')
-    ok(`${tag} W6: a failing answer waits like any other (no card, the control busy)`, during.cards === 0 && during.busy === 'true', { cards: during.cards, busy: during.busy })
+    if (layout.phone) ok('phone W6: a failing answer waits in the open sheet', inline(during, 'explain'), during)
+    else ok(`${tag} W6: a failing answer waits like any other (no card, the control busy)`, during.cards === 0 && during.busy === 'true', { cards: during.cards, busy: during.busy })
     const there = await page.waitForSelector('[data-testid="nr-card"] [data-testid="nr-notice"]', { timeout: 30000 }).then(() => true, () => false)
     await page.waitForTimeout(1100)
     const frames = await page.evaluate(() => { const first = window.__cardFrames[0]?.t ?? 0; return window.__cardFrames.filter(frame => frame.t - first <= 1000) })
-    ok(`${tag} W6: the failure's card rises once with its notice, at one height`, there && frames.length >= 20 && new Set(frames.map(frame => frame.height)).size === 1, { there, heights: [...new Set(frames.map(frame => frame.height))], text: (await cardText(page)).slice(0, 90) })
+    ok(`${tag} W6: the card rises once at one height and shows the failure notice`, there && frames.length >= 20 && new Set(frames.map(frame => frame.height)).size === 1, { there, heights: [...new Set(frames.map(frame => frame.height))], text: (await cardText(page)).slice(0, 90) })
+    if (layout.phone) ok('phone W6: the same sheet replaces the indicator with the notice',
+      await page.evaluate(() => window.__sheets === 1 && !document.querySelector('.nr-card .nr-wait')))
     // Try again in the card that stands: its notice stays, the wait is on "Try again", then the answer comes whole.
     state.fail = false
     const noticed = await page.evaluate(() => document.querySelector('[data-testid="nr-card"]').offsetHeight)
@@ -438,18 +556,23 @@ for (const layout of LAYOUTS.filter(item => !item.margin)) {
 if (LAYOUTS.some(layout => layout.phone)) {
   const layout = LAYOUTS.find(item => item.phone)
   const { context, page, errors } = await open(layout, { reducedMotion: 'reduce' })
-  const EXPLAIN = '[data-testid="nr-selection-explain"]'
-  ok('reduced motion: a selection opens the bar', await select(page, true))
-  await page.click(EXPLAIN)
+  const MORE = '[data-testid="nr-selection-more"]'
+  ok('reduced motion: a selection opens the bar', await select(page, true, 12, 12))
+  await page.click(MORE)
+  await page.locator('[data-testid="nr-more-row"][data-row="define"]').first().click()
   await page.waitForTimeout(800)
-  const first = await look(page, EXPLAIN)
+  const first = await look(page, MORE)
   await page.waitForTimeout(500)
-  const second = await look(page, EXPLAIN)
+  const second = await look(page, MORE)
   ok('W7 reduced motion: the line is drawn whole and still under the control, the passage steady, no card', first.cards === 0 && first.busy === 'true' && !!first.line && first.line.animation === 'none' && first.line.transform === 'none' && first.line.width > 8 && second.line?.transform === 'none' && first.strokeAnimation === 'none' && first.lineUnderControl, { line: first.line, stroke: first.strokeAnimation })
-  await page.waitForFunction(() => (document.querySelector('[data-testid="nr-card"]')?.textContent ?? '').includes('nothing left for him'), null, { timeout: 15000 }).catch(() => {})
+  await page.waitForFunction(() => (document.querySelector('[data-testid="nr-card"]')?.textContent ?? '').includes('wish the sailors ill'), null, { timeout: 15000 }).catch(() => {})
   await page.waitForTimeout(1100)
   const frames = await page.evaluate(() => { const start = window.__cardFrames[0]?.t ?? 0; return window.__cardFrames.filter(frame => frame.t - start <= 1000) })
   ok('W7 reduced motion: the card appears with no rise (one place and one height in every frame)', frames.length >= 20 && new Set(frames.map(frame => `${frame.height}:${Math.round(frame.top * 10)}`)).size === 1, [...new Set(frames.map(frame => `${frame.height}:${Math.round(frame.top)}`))])
+  await closeCard(page)
+  ok('reduced motion: a new selection opens the bar', await select(page, true))
+  await page.getByTestId('nr-selection-explain').tap()
+  await inlineWait(page, 'explain', 'reduced')
   ok('reduced motion: no page errors', errors.length === 0, errors)
   await context.close()
 }
@@ -458,19 +581,24 @@ if (LAYOUTS.some(layout => layout.phone)) {
 if (LAYOUTS.some(layout => layout.phone)) {
   const layout = LAYOUTS.find(item => item.phone)
   const { context, page, errors } = await open(layout, { eink: true })
-  const EXPLAIN = '[data-testid="nr-selection-explain"]'
+  const MORE = '[data-testid="nr-selection-more"]'
   ok('e-ink: the reader is in e-ink', await page.evaluate(() => document.documentElement.getAttribute('data-eink') === 'true'))
-  ok('e-ink: a selection opens the bar', await select(page, true))
-  await page.click(EXPLAIN)
+  ok('e-ink: a selection opens the bar', await select(page, true, 12, 12))
+  await page.click(MORE)
+  await page.locator('[data-testid="nr-more-row"][data-row="define"]').first().click()
   await page.waitForTimeout(800)
-  const first = await look(page, EXPLAIN)
+  const first = await look(page, MORE)
   await page.waitForTimeout(500)
-  const second = await look(page, EXPLAIN)
+  const second = await look(page, MORE)
   ok('W7 e-ink: the line is drawn whole and still under the control, nothing breathes, no card', first.cards === 0 && first.busy === 'true' && !!first.line && first.line.animation === 'none' && first.line.transform === 'none' && first.line.width > 8 && second.line?.transform === 'none' && first.strokeAnimation !== 'nr-wait-breathe' && first.lineUnderControl, { line: first.line, stroke: first.strokeAnimation })
-  await page.waitForFunction(() => (document.querySelector('[data-testid="nr-card"]')?.textContent ?? '').includes('nothing left for him'), null, { timeout: 15000 }).catch(() => {})
+  await page.waitForFunction(() => (document.querySelector('[data-testid="nr-card"]')?.textContent ?? '').includes('wish the sailors ill'), null, { timeout: 15000 }).catch(() => {})
   await page.waitForTimeout(1100)
   const frames = await page.evaluate(() => { const start = window.__cardFrames[0]?.t ?? 0; return window.__cardFrames.filter(frame => frame.t - start <= 1000) })
   ok('W7 e-ink: the card appears with no rise (one place and one height in every frame)', frames.length >= 20 && new Set(frames.map(frame => `${frame.height}:${Math.round(frame.top * 10)}`)).size === 1, [...new Set(frames.map(frame => `${frame.height}:${Math.round(frame.top)}`))])
+  await closeCard(page)
+  ok('e-ink: a new selection opens the bar', await select(page, true))
+  await page.getByTestId('nr-selection-explain').tap()
+  await inlineWait(page, 'explain', 'eink')
   ok('e-ink: no page errors', errors.length === 0, errors)
   await context.close()
 }
@@ -499,7 +627,7 @@ for (const layout of LAYOUTS.filter(item => item.margin)) {
     const visible = el => { const style = getComputedStyle(el), box = el.getBoundingClientRect(); return style.visibility !== 'hidden' && style.display !== 'none' && box.width > 0 && box.height > 0 }
     return { sendBusy: send?.getAttribute('aria-busy'), line: own ? getComputedStyle(own).animationName : null, field: !!card?.querySelector('[data-testid="nr-card-input"]'), dots: [...(card?.querySelectorAll('.nr-wait') ?? [])].filter(visible).length, text: card?.textContent ?? '' }
   })
-  ok(`${tag} W8, W9: a follow-up in the column keeps the field, the ring turning around its send arrow, no dots and no partial answer`, during.sendBusy === 'true' && during.line === 'nr-wait-turn' && during.field && during.dots === 0 && !during.text.includes(FOLLOW.slice(0, 20)) && during.text.includes('What does he mean by that?'), { ...during, text: undefined })
+  ok(`${tag} W8, W9: a follow-up in the column keeps the field, the ring turning around its send arrow, no dots and no partial answer`, during.sendBusy === 'true' && during.line === 'nr-wait-turn' && during.field && during.dots === (layout.phone ? 1 : 0) && !during.text.includes(FOLLOW.slice(0, 20)) && during.text.includes('What does he mean by that?'), { ...during, text: undefined })
   await shot(page, 'margin-follow-ring')
   ok(`${tag} W8: the follow-up's answer is added whole`, await page.waitForFunction(text => (document.querySelector('[data-testid="nr-card"]')?.textContent ?? '').includes(text), FOLLOW.slice(-30), { timeout: 15000 }).then(() => true, () => false))
   state.follow = false

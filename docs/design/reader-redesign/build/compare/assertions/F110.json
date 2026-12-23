@@ -75,13 +75,13 @@
    }
   },
   {
-   "name": "ask card: as it stood before the question was sent (the quoted passage and the field) [Anders 18 Dec 2026: wait, then rise]",
+   "name": "Phone answer sheet keeps its height through submission and reply (23 Dec)",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"]",
    "box": {
     "x": 0,
-    "y": 692,
+    "y": 498,
     "width": 390,
-    "height": 152
+    "height": 346
    }
   },
   {
@@ -108,15 +108,15 @@
    }
   },
   {
-   "name": "card label: \"ask\" without its ⁂ until the answer is whole [Anders 18 Dec 2026: wait, then rise]",
+   "name": "Ask label is already in its final position",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-label\"]",
-   "text": "Ask",
-   "domText": "Ask"
+   "text": "⁂ Ask",
+   "domText": "⁂ Ask"
   },
   {
-   "name": "no ⁂ on the label yet [Anders 18 Dec 2026: wait, then rise]",
+   "name": "The heading keeps its asterism",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-label-mark\"]",
-   "count": 0
+   "count": 1
   },
   {
    "name": "no × on the phone's card: it is swiped down (rule 7.5a) [owner ruling 11 Dec 2026]",
@@ -124,37 +124,39 @@
    "count": 0
   },
   {
-   "name": "the question is not drawn above an answer that is not there yet [Anders 18 Dec 2026: wait, then rise]",
+   "name": "The submitted question appears once in the sheet",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-question\"]",
+   "text": "What magic does he mean?",
+   "count": 1
+  },
+  {
+   "name": "The submitted question replaces the passage quote",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-quote\"]",
    "count": 0
   },
   {
-   "name": "the quoted passage stays",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-quote\"]",
-   "text": "“There is magic in it.”"
-  },
-  {
-   "name": "the question sent stands in the field while its answer is on its way [Anders 18 Dec 2026: wait, then rise]",
+   "name": "The follow-up field stays put",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-input\"]",
    "attrs": {
-    "placeholder": "What magic does he mean?"
+    "placeholder": "Ask a follow-up"
    }
   },
   {
-   "name": "no wait dots in the card [Anders 18 Dec 2026: wait, then rise]",
+   "name": "No extra wait dots",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-wait-dots\"]",
    "count": 0
   },
   {
-   "name": "the wait shows on the send control: it is busy [Anders 18 Dec 2026: wait, then rise]",
+   "name": "The send control stays busy until completion",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-input-button\"][data-button=\"send\"]",
    "attrs": {
     "aria-busy": "true"
    }
   },
   {
-   "name": "the 1px ink line that draws under the send arrow [Anders 18 Dec 2026: wait, then rise]",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-wait-u\"]",
+   "name": "One visible answer wait inside the card body",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] .nr-card-body .nr-ask-stars[role=\"status\"]",
+   "text": "⁂",
    "count": 1
   }
  ],

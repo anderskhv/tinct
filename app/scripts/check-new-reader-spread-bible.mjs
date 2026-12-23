@@ -16,10 +16,11 @@
  *   B1  a Bible chapter's initial draws its first letter once: no visible text before the first word's second letter
  *       (Psalm 23 BSB "Psalm of David.", Genesis 1 KJV "n the beginning", Psalm 23 WEB "Psalm by David."; bug 5)
  *   B2  no "<<" or ">>" is drawn, in the World English Bible or in its Compare column (bug 10)
- *   B3  a psalm's verse lines are set left, with their hanging indent, and the lines beside the initial clear it (bug 11)
+ *   B3  a Berean psalm joins as prose with its text intact and clears the initial (bug 11)
  *   B4  Compare's folios are whole (bug 10: "1,("): since the owner's ruling of 11 Dec 2026 the same folio stands at the
  *       foot of both pages (it was one folio under the gutter)
  */
+import { checkBereanProse } from './lib/checkBereanProse.mjs'
 import { chromium } from '@playwright/test'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -193,20 +194,9 @@ for (const [label, chapter, edition, starts] of [
   ok(`B1: ${label}: the initial ${seen.initial} is drawn once, the page goes on "${starts}"`, !!seen.initial && seen.text.startsWith(starts), seen)
   ok(`B2: ${label}: no superscription brackets drawn`, !seen.brackets, seen)
   if (edition === 'bsb-en' && chapter !== 1) {
-    const verse = await page.evaluate(() => {
-      const initial = document.querySelector('[data-testid="nr-initial"]')?.getBoundingClientRect()
-      const lines = [...document.querySelectorAll('.lab-page-wrap[data-nr-surface] .lab-hearing-line[data-nr-poetry]')].slice(0, 8)
-      return {
-        aligns: [...new Set(lines.map(line => getComputedStyle(line).textAlign))],
-        indents: lines.slice(3).map(line => parseFloat(getComputedStyle(line).textIndent)),
-        beside: lines.slice(0, 3).filter(line => { const word = line.querySelector('[data-testid="lab-word"]:not(:empty)'); const box = word?.getBoundingClientRect(); return box && initial && box.top < initial.bottom }).map(line => {
-          const words = [...line.querySelectorAll('[data-testid="lab-word"]')].map(word => word.getBoundingClientRect()).filter(box => box.width > 0)
-          return Math.round(Math.min(...words.map(box => box.left)) - initial.right)
-        }),
-      }
-    })
-    ok(`B3: ${label}: verse lines set left with a hanging indent, the lines beside the initial clear it`,
-      verse.aligns.length === 1 && verse.aligns[0] === 'left' && verse.indents.every(indent => indent < 0) && verse.beside.length > 0 && verse.beside.every(gap => gap >= 0), verse)
+    const prose = await checkBereanProse(page, dist, chapter)
+    ok(`B3: ${label}: every source line is present and joined as prose`, prose.joined && prose.mismatch === -1, prose)
+    ok(`B3: ${label}: every line beside the initial clears it`, prose.clear, prose)
   }
   if (edition === 'bsb-en' && chapter === 501) {
     await layout(page, 'compare')

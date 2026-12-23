@@ -1,3 +1,4 @@
+import './index'
 import { afterEach, describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -34,6 +35,16 @@ describe('the Bible in the new reader (N-57)', () => {
     expect(BIBLE_SHORT_NAMES['bsb-en']).toBe('Berean Standard')
     expect(Object.keys(BIBLE_SHORT_NAMES).sort()).toEqual(['bsb-en', 'kjv-en', 'web-en', 'webc-en'])
   })
+})
+
+it('opens Berean Proverbs 30 in prose without rewriting the source half-lines', () => {
+  const text: string[] = JSON.parse(readFileSync(join(process.cwd(), 'public/data/editions-chapters/bible-bsb-en/ch0658.json'), 'utf8')).paragraphs
+  const source = text.slice()
+  registerLoadedChapter('bsb-en', text)
+  expect(isPoetryChapter(text)).toBe(true)
+  expect(proseJoins(text).slice(0, 7)).toEqual([false, true, true, true, true, true, true])
+  expect(text.every((_, i) => poetryLineKind(text, i) === null)).toBe(true)
+  expect(text).toEqual(source)
 })
 
 describe('poetry set as lines (rule 16.2)', () => {

@@ -91,7 +91,7 @@ export interface Pastedown { x0: number; x1: number; y0: number; y1: number; ins
  * with the plate’s existing leather counted at the fore-edge. It runs to the `joint` at the spine.
  */
 export function pastedownBox(G: BookGeom, cut: number): Pastedown {
-  return { x0: cut, x1: G.mid, y0: -Math.min(2, .4 * G.ov.t), y1: G.H + Math.min(3, .3 * G.ov.b), inset: Math.round(.025 * G.H), joint: Math.max(4, Math.round(.009 * G.H)) }
+  return { x0: Math.max(0, cut - 3), x1: G.mid, y0: -Math.min(2, .4 * G.ov.t), y1: G.H + Math.min(3, .3 * G.ov.b), inset: Math.round(.025 * G.H), joint: Math.max(4, Math.round(.009 * G.H)) }
 }
 
 /**
@@ -99,25 +99,46 @@ export function pastedownBox(G: BookGeom, cut: number): Pastedown {
  * the turn-in (the binding's leather, in shade), the marbled sheet pasted on it with the paper's edge showing as a
  * hairline, a soft shade into the joint, and the joint itself. No page shape, no stack of leaves, nothing that curls.
  */
-function drawPastedown(x: CanvasRenderingContext2D, G: BookGeom, B: Pastedown, px: number, py: number, top: string, dpr: number, grain: CanvasImageSource): void {
+function drawPastedown(x: CanvasRenderingContext2D, G: BookGeom, B: Pastedown, px: number, py: number, top: string, dpr: number, grain: CanvasImageSource, dim?: number): void {
   const hex = (q: string) => [1, 3, 5].map((i) => parseInt(q.slice(i, i + 2), 16))
   const rgb = (c: number[], k: number) => `rgb(${c.map((v) => Math.round(v * k)).join(',')})`
   const leather = /^#[0-9a-f]{6}$/i.test(top) ? hex(top) : [70, 50, 34]
   const X0 = px + B.x0, X1 = px + B.x1, Y0 = py + B.y0, Y1 = py + B.y1
   x.save()
+  // The head and foot of the photographed cover dip into the hinge.
+  // Leave their original silhouette visible, including the rounded corners.
+  const bend = Math.min(B.inset * 3, (X1 - X0) / 4)
+  x.beginPath()
+  x.moveTo(X0, Y0 + 4)
+  x.quadraticCurveTo(X0, Y0, X0 + 4, Y0)
+  x.lineTo(X1 - bend, Y0)
+  x.bezierCurveTo(X1 - .45 * bend, Y0, X1 - .2 * bend, Y0 + B.inset * .37, X1, Y0 + B.inset * .37)
+  x.lineTo(X1, Y1 - B.inset * .38)
+  x.bezierCurveTo(X1 - .2 * bend, Y1 - B.inset * .38, X1 - .45 * bend, Y1, X1 - bend, Y1)
+  x.lineTo(X0 + 4, Y1)
+  x.quadraticCurveTo(X0, Y1, X0, Y1 - 4)
+  x.closePath()
+  x.clip()
   // Continue the cover's grain over the folded leather. The plate already supplies the outer rim at the fore-edge.
   const sx = X0 + Math.max(.5 * B.inset, B.inset - B.x0), sy = Y0 + B.inset
   const sw = X1 - B.joint - sx, sh = Y1 - B.inset - sy
-  x.fillStyle = rgb(leather, .95)
+  x.fillStyle = rgb(leather, 1.04)
   x.fillRect(X0, Y0, X1 - X0, Y1 - Y0)
   const texture = x.createPattern(grain, 'repeat')!
   texture.setTransform(new DOMMatrix().scale(.5 * G.H / 808))
   x.save()
   x.globalCompositeOperation = 'overlay'
-  x.globalAlpha = .7
+  x.globalAlpha = .76
   x.fillStyle = texture
   x.fillRect(X0, Y0, X1 - X0, Y1 - Y0)
   x.restore()
+  // Continue the softly rounded spine of the binding into the turn-in.
+  const welt = x.createLinearGradient(X0, 0, X0 + .6 * B.inset, 0)
+  welt.addColorStop(0, 'rgba(0,0,0,.26)')
+  welt.addColorStop(.4, 'rgba(255,244,218,.08)')
+  welt.addColorStop(1, 'rgba(255,244,218,0)')
+  x.fillStyle = welt
+  x.fillRect(X0, Y0, B.inset, Y1 - Y0)
   // The rounded board rim catches light at the head and casts a narrow shadow at the foot.
   const roll = x.createLinearGradient(0, Y0, 0, Y1)
   const lip = Math.min(.5, 6 / (Y1 - Y0))
@@ -141,8 +162,8 @@ function drawPastedown(x: CanvasRenderingContext2D, G: BookGeom, B: Pastedown, p
   // The cut edge is a sliver of unprinted paper with a hairline of contact shade at the foot.
   x.fillStyle = 'rgba(0,0,0,.38)'
   x.fillRect(sx - 1, sy - 1, sw + 1, sh + 2.5)
-  x.fillStyle = '#e6dbc4'
-  x.fillRect(sx - 1, sy - 1, sw + 1, sh + 1.5)
+  x.fillStyle = '#aca78f'
+  x.fillRect(sx - .5, sy - .5, sw + .5, sh + .85)
   x.drawImage(marbleOnce(Math.round(sw * dpr), Math.round(sh * dpr), top, dpr), sx, sy, sw, sh)
   // The paper is pressed into the joint. The rest of the sheet stays flat.
   const shade = x.createLinearGradient(X1 - B.joint, 0, X1 - B.joint - 4 * B.joint, 0)
@@ -152,10 +173,13 @@ function drawPastedown(x: CanvasRenderingContext2D, G: BookGeom, B: Pastedown, p
   shade.addColorStop(1, 'rgba(18,12,4,0)')
   x.fillStyle = shade; x.fillRect(sx, sy, sw, sh)
   const joint = x.createLinearGradient(X1 - B.joint, 0, X1, 0)
-  joint.addColorStop(0, rgb(leather, .45))
-  joint.addColorStop(.38, rgb(leather, .8))
-  joint.addColorStop(1, rgb(leather, .25))
+  joint.addColorStop(0, rgb(leather, .64))
+  joint.addColorStop(.36, rgb(leather, .9))
+  joint.addColorStop(.7, rgb(leather, .71))
+  joint.addColorStop(1, rgb(leather, .39))
   x.fillStyle = joint; x.fillRect(X1 - B.joint, Y0, B.joint, Y1 - Y0)
+  // Dim inside the same contour. A rectangular shade would square off the corners again.
+  if (dim) { x.fillStyle = `rgba(0,0,0,${dim})`; x.fillRect(X0, Y0, X1 - X0, Y1 - Y0) }
   x.restore()
 }
 
@@ -167,13 +191,21 @@ function drawPastedown(x: CanvasRenderingContext2D, G: BookGeom, B: Pastedown, p
 export async function leftHalfURL(G: BookGeom, P: PlateSource, w: number, h: number, pastedown: { cut: number; top: string; grain: CanvasImageSource; dim?: number } | null): Promise<string> {
   const { dpr } = P, c = canvas(Math.round(w * dpr), Math.round(h * dpr))
   const x = c.getContext('2d')!
-  x.drawImage(P.canvas, (P.ox + G.mid - w) * dpr, (P.oy - G.ov.t) * dpr, w * dpr, h * dpr, 0, 0, w * dpr, h * dpr)
+  const copy = () => x.drawImage(P.canvas, (P.ox + G.mid - w) * dpr, (P.oy - G.ov.t) * dpr, w * dpr, h * dpr, 0, 0, w * dpr, h * dpr)
+  copy()
   if (pastedown) {
-    x.scale(dpr, dpr)
     const B = pastedownBox(G, pastedown.cut)
-    drawPastedown(x, G, B, w - G.mid, G.ov.t, pastedown.top, dpr, pastedown.grain)
-    // Dark: the pale sheet lies in the dim room's light (owner feedback 18 Dec 2026: Dark "should feel dark").
-    if (pastedown.dim) { x.fillStyle = `rgba(0,0,0,${pastedown.dim})`; x.fillRect(w - G.mid + B.x0, G.ov.t + B.y0, B.x1 - B.x0, B.y1 - B.y0) }
+    // The plate underneath already casts the shadow above the dipped hinge.
+    // Suppress that faint duplicate without cutting into the opaque leather.
+    x.save()
+    x.beginPath()
+    x.rect((w - 3 * B.inset) * dpr, 0, 3 * B.inset * dpr, B.inset * dpr)
+    x.clip()
+    x.globalCompositeOperation = 'destination-in'
+    copy()
+    x.restore()
+    x.scale(dpr, dpr)
+    drawPastedown(x, G, B, w - G.mid, G.ov.t, pastedown.top, dpr, pastedown.grain, pastedown.dim)
   }
   return canvasURL(c)
 }

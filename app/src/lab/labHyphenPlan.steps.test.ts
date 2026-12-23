@@ -55,3 +55,27 @@ it('measures only the opening paragraph beside its initial and restores the head
   while (!reordered.next().done) expect(header.hidden).toBe(true)
   expect(states).toEqual([false, true])
 })
+it.each([1, 2])('measures a letter’s body beside its initial after %i address lines', count => {
+  const stage = host()
+  const header = document.createElement('header')
+  header.hidden = true
+  header.className = 'nr-chapter-head has-initial'
+  header.dataset.nrAddressLines = String(count)
+  const measured: number[] = []
+  const observe: typeof paint = (...args) => {
+    if (!header.hidden) {
+      measured.push(args[4])
+      // A single planning paragraph occupies the stage. There are no
+      // address rows above it to clear before the initial should float.
+      expect(header.hasAttribute('data-nr-address-lines')).toBe(false)
+    }
+    paint(...args)
+  }
+  planHyphenation(stage, paragraphs, 'en', paint)
+  const steps = planHyphenationSteps(stage, paragraphs, 'en', observe, header)
+  while (!steps.next().done) {
+    expect(header.hidden).toBe(true)
+    expect(header.dataset.nrAddressLines).toBe(String(count))
+  }
+  expect(measured).toEqual([count])
+})

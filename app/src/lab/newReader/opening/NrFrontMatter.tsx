@@ -128,6 +128,8 @@ export interface NrFrontMatterProps {
   subtitle?: string | null
   editions: readonly NrFrontEdition[]
   chosen: string
+  both?: boolean
+  aidOpen?: boolean
   /** The opening line, already cut (frontMatter.ts openingLine), or null until chapter 1's text is in. */
   opening: string | null
   /**
@@ -244,6 +246,8 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
     if (landing) return
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return
+      // A title-page aid (or edition picker) owns its keys until it closes.
+      if (props.aidOpen || document.querySelector('[data-testid="nr-panel"]')) return
       const target = event.target as HTMLElement | null
       if (target?.closest('input, textarea, select, [contenteditable="true"]')) return
       // The sheets scroll as the margin reader does; at their foot the next step down is chapter 1 (no control for it,
@@ -271,7 +275,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [landing, sheet, next, prev, onBack, onFinish])
+  }, [landing, sheet, next, prev, onBack, onFinish, props.aidOpen])
 
   // A click on a page turns it (the right half forward, the left back); a swipe on the phone.
   const touch = useRef<{ x: number; y: number } | null>(null)
@@ -314,17 +318,20 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
           {editions.length >= 4 ? <select className="nr-tp-pill" aria-label={t('top.edition')} value={chosen}
             data-testid={id('nr-edition-select')} tabIndex={ids ? 0 : -1} onChange={event => onChoose(event.currentTarget.value)}>
             {editions.map(edition => <option key={edition.key} value={edition.key}>{edition.name}</option>)}
-          </select> : editions.map(edition => <button key={edition.key} type="button" className={`nr-tp-pill${edition.key === chosen ? ' is-on' : ''}${hover === edition.key && edition.key !== chosen ? ' is-hover' : ''}`}
-            data-testid={id('nr-edition-pill')} aria-pressed={edition.key === chosen} tabIndex={ids ? 0 : -1}
+          </select> : editions.map(edition => <button key={edition.key} type="button" className={`nr-tp-pill${!props.both && edition.key === chosen ? ' is-on' : ''}${hover === edition.key && edition.key !== chosen ? ' is-hover' : ''}`}
+            data-testid={id('nr-edition-pill')} aria-pressed={!props.both && edition.key === chosen} tabIndex={ids ? 0 : -1}
             onPointerEnter={() => setHover(edition.key)} onPointerLeave={() => setHover(current => current === edition.key ? null : current)}
             onFocus={() => setHover(edition.key)} onBlur={() => setHover(null)}
-            onClick={() => { if (edition.key !== chosen) onChoose(edition.key) }}>{edition.name}</button>)}
+            onClick={() => { if (props.both || edition.key !== chosen) onChoose(edition.key) }}>{edition.name}</button>)}
+          {props.onSideBySide && spread && editions.length === 2 && <button type="button" className={`nr-tp-pill${props.both ? ' is-on' : ''}`}
+            data-testid={id('nr-title-compare')} aria-pressed={!!props.both} tabIndex={ids ? 0 : -1}
+            onClick={props.onSideBySide}>{t('nr.edition.sideBySide')}</button>}
         </div>}
         {dots != null && <div className="nr-tp-difficulty" data-testid={id('nr-difficulty')} aria-label={`${t('nr.title.difficulty')} ${dots}/5`}>
           <span>{t('nr.title.difficulty')}</span> <span className="nr-tp-dots" aria-hidden="true">{difficultyDots(dots)}</span>
         </div>}
-        {props.onSideBySide && spread && <button type="button" className="nr-title-compare" tabIndex={ids ? 0 : -1}
-          data-testid={id('nr-title-compare')} onClick={props.onSideBySide}>{t(editions.length > 2 ? 'nr.edition.sideBySideTwo' : 'nr.edition.sideBySide')}</button>}
+        {props.onSideBySide && spread && editions.length > 2 && <button type="button" className="nr-title-compare" tabIndex={ids ? 0 : -1}
+          data-testid={id('nr-title-compare')} onClick={props.onSideBySide}>{t('nr.edition.sideBySideTwo')}</button>}
         {withOpening && opening && <div className="nr-tp-opening" data-testid={id('nr-title-opening')}>{opening}</div>}
         {withLines && wholeLine(ids)}
         {withLines && band(ids)}

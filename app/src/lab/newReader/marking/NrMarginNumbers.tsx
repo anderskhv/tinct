@@ -53,7 +53,7 @@ export function placeNumbers(host: ParentNode, items: Array<NrNumbered & { numbe
     // The snapshots carry their own ink. Measuring one would force layout
     // of the entire curl even when every numbered passage is off the page.
     if (column.closest('.nr-leaf-layer')) continue
-    const words = Array.from(column.querySelectorAll<HTMLElement>('[data-testid="lab-word"]'))
+    const words = Array.from(column.querySelectorAll<HTMLElement>('[data-testid="lab-word"], [data-testid="lab-opening-word"]'))
     let box: DOMRect | undefined
     for (const item of items) {
       const first = words.find(word => inRange(item, Number(word.dataset.paragraphIndex), Number(word.dataset.wordIndex))

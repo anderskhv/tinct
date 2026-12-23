@@ -258,7 +258,12 @@ if (wanted('E3')) for (const layout of LAYOUTS) {
     ok('margin E3: the note is in the notes column, and no production rail card stands for it', column === 1 && rail === 0, { column, rail })
   }
   if (layout.phone) {
-    await phoneMark(page, 'phone E3', `[data-highlight-id="${MOBY_NOTE}"]`, 'note', mark.text, mark.note)
+    const entry = await phoneMark(page, 'phone E3', `[data-highlight-id="${MOBY_NOTE}"]`, 'note', mark.text, mark.note)
+    await entry.tap()
+    const editor = page.locator('[data-testid="nr-card"][data-kind="note"]')
+    const note = await editor.getByTestId('nr-card-input').innerText({ timeout: 5000 })
+    const madeIn = await editor.getByTestId('nr-card-made-in').innerText({ timeout: 5000 })
+    ok('phone E3: the notebook opens the editable note with its original edition', note.includes(mark.note) && madeIn.includes('made in the original · 1851'), { note, madeIn })
   } else {
     // The card names where the note was made.
     const shown = await page.evaluate(() => document.body.innerText.includes('made in the original · 1851'))
@@ -374,8 +379,11 @@ if (wanted('E5')) for (const layout of LAYOUTS) {
     const answer = conversation.messages[1].content
     const entry = await phoneMark(page, 'phone E5', '[data-nr-ai]', 'ai', conversation.card.text, answer)
     await entry.tap()
-    const source = await page.locator('.lab-pcard-source').innerText({ timeout: 5000 })
-    const saved = await page.locator('.lab-pcard-answer').innerText()
+    const card = page.locator('[data-testid="nr-card"][data-kind="explain"]')
+    const source = await card.locator('.nr-card-quote').innerText({ timeout: 5000 })
+    const saved = await card.getByTestId('nr-notebook-answer').innerText()
+    const madeIn = await card.getByTestId('nr-card-made-in').innerText({ timeout: 5000 })
+    ok('phone E5: the notebook card names its source edition', madeIn.includes('made in the original · 1851'), madeIn)
     const edition = await page.evaluate(() => JSON.parse(localStorage.getItem('tinct:chat-history:moby-dick'))[0]?.card?.anchor?.editionKey)
     ok('phone E5: the notebook opens the saved original passage and answer with its source edition intact',
       edition === 'original-en' && source === conversation.card.text && saved === answer, { edition, source, saved })

@@ -11,13 +11,14 @@
  *   A2  the margin reader at Psalm 40, contents → search "Psalm 23" → Enter: the same; and again from further down
  *       Psalm 23 (the read-through searched from the psalm it was in: the place became 0:0, the page stayed)
  *   A3  the margin reader opened at Psalm 23 · 0:0, and reloaded there: the same
- *   B1  the verse lines beside the initial start at its right edge, none drawn under it (bug B: "he LORD")
+ *   B1  the prose of Psalm 23 retains every source line and clears the initial (bug B: "he LORD")
  *   F1  the phone at text size 1.4 sets the paragraph beside the initial ragged (bug F: "he     next     morning"); at
  *       the default size it stays justified
  *
  * Verse 1's number is hidden (the initial opens the chapter) and is the chapter's word 0:0: the reader measured that
  * word, which draws nothing, and its rect is the top of the document (sharedReader/wordBox.ts).
  */
+import { checkBereanProse } from './lib/checkBereanProse.mjs'
 import { chromium } from '@playwright/test'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -169,17 +170,9 @@ const layout = async (page, which) => {
   await page.keyboard.press('Escape')
   await page.getByTestId('nr-panel').waitFor({ state: 'hidden' })
 
-  const beside = await page.evaluate(want => {
-    const sheet = document.querySelector(`[data-book-scroll-chapter="${want}"]`)
-    const initial = sheet?.querySelector('[data-testid="nr-initial"]')?.getBoundingClientRect()
-    if (!sheet || !initial) return { initial: false }
-    const lines = [...sheet.querySelectorAll('.lab-hearing-line[data-nr-poetry]')].slice(0, 6)
-    const gaps = lines.map(line => [...line.querySelectorAll('[data-testid="lab-word"]')].map(word => word.getBoundingClientRect()).filter(box => box.width > 0))
-      .filter(boxes => boxes.length && boxes[0].top < initial.bottom - 2)
-      .map(boxes => Math.round(Math.min(...boxes.map(box => box.left)) - initial.right))
-    return { initial: true, gaps }
-  }, PSALM_23)
-  ok('B1: the verse lines beside the initial start at its edge, none under it', beside.initial && beside.gaps.length >= 2 && beside.gaps.every(gap => gap >= 0), beside)
+  const prose = await checkBereanProse(page, dist, PSALM_23, true)
+  ok('B1: every source line of Psalm 23 is present and joined as prose', prose.joined && prose.mismatch === -1, prose)
+  ok('B1: every line beside the initial clears it', prose.clear, prose)
   ok('A3, B1: no page errors', errors.length === 0, errors)
   await context.close()
 }

@@ -78,7 +78,7 @@ export function bookCharactersText(title: string, data: BookPrimerData): string 
   return [`${title}`, ...data.people.map(person => `${person.name}${person.role ? ` (${person.role})` : ''}${person.text ? `: ${person.text}` : ''}`)].join('\n\n')
 }
 
-export function LabBookPrimerSheet({ bookId, bookTitle, language = 'en', card, embedded = false, view = 'primer', peopleInPrimer = false, onClose, follow, thread, onReady }: {
+export function LabBookPrimerSheet({ bookId, bookTitle, language = 'en', card, renderCard, embedded = !!renderCard, view = 'primer', peopleInPrimer = false, onClose, follow, thread, onReady }: {
   bookId: string
   /**
    * The old reader (frozen in this release) keeps the people at the foot of the Primer, as before 16 Dec 2026: it has no
@@ -95,6 +95,7 @@ export function LabBookPrimerSheet({ bookId, bookTitle, language = 'en', card, e
   language?: LanguageCode
   /** The phone: shown as the bottom card with this label. */
   card?: { label: string }
+  renderCard?: (body: ReactNode, field?: ReactNode) => ReactNode
   embedded?: boolean
   onClose: () => void
   follow?: (shown: () => string) => ReactNode
@@ -122,7 +123,7 @@ export function LabBookPrimerSheet({ bookId, bookTitle, language = 'en', card, e
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (data) readyRef.current?.(asText(data)) }, [data, bookTitle, characters])
   const body = (
-    <div className="lab-v2-sheet-body lab-book-primer" data-testid="lab-book-primer-body">
+    <div className={renderCard ? "nr-card-answer lab-book-primer" : "lab-v2-sheet-body lab-book-primer"} data-testid="lab-book-primer-body">
       {data === undefined ? <span className="lab-catch-up-placeholder" aria-hidden="true"><i /><i /><i /></span>
         : data === null ? <p className="lab-book-primer-none">{t('card.noPrimer')}</p>
           : characters
@@ -144,6 +145,7 @@ export function LabBookPrimerSheet({ bookId, bookTitle, language = 'en', card, e
       {thread}
     </div>
   )
+  if (renderCard) return renderCard(body, follow?.(shown))
   if (embedded) return <>{body}{follow?.(shown)}</>
   if (card) return <LabPhoneCard label={card.label} kind="book-primer" onClose={onClose} foot={follow?.(shown)} testId="lab-phone-card">{body}</LabPhoneCard>
   return (

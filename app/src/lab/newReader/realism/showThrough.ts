@@ -313,7 +313,12 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
       const at = reverse[side], canvas = canvasOf(side)
       if (!canvas) continue
       const size = { w: pages[side]!.offsetWidth, h: pages[side]!.offsetHeight }
-      if (at === 'title' && !t.bibleTitle && drawTitlePrint(canvas, size, bookId, ink)) continue
+      if (at === 'title') {
+        // A direct link has no captured title. Never borrow the facing
+        // chapter's first paragraph to fill the back of a title leaf.
+        if (t.bibleTitle || !drawTitlePrint(canvas, size, bookId, ink)) canvas.remove()
+        continue
+      }
       // The reverse page stands on the other hand: its text block is the facing page's, or this page's own mirrored.
       const other = blocks[side === 'left' ? 'right' : 'left']?.box
       const own = blocks[side]?.box

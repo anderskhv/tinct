@@ -9,7 +9,7 @@
  * a dark phone appearance in Literata stored, reading Frankenstein chapter 10 a few pages in on the two-page spread. The
  * window steps down to 500 px wide and back up to 1440 px. At every width:
  *
- *   W1  the layout the width asks for: the two-page spread from 1070 px (labChrome NR_SPREAD_MIN_WIDTH), the phone
+ *   W1  the layout the width asks for: the two-page spread from 940 px (labChrome NR_SPREAD_MIN_WIDTH), the phone
  *       layout under it, and nothing in between (no one-page pane at any width);
  *   W2  the desktop's theme (light paper, not night) and face (Libre Baskerville) in every layout, the phone layout too;
  *   W3  the paragraph the reader was at is on screen, in the same chapter, and the stored place stays in that chapter;
@@ -35,8 +35,8 @@ const enginesAt = args.indexOf('--engines')
 const ENGINES = (enginesAt >= 0 ? args[enginesAt + 1] : 'chromium').split(',').filter(Boolean)
 
 /** The window's widths, narrowing and then widening again, and the layout each asks for. */
-const SPREAD_FROM = 1070
-const WIDTHS = [1440, 1280, 1100, 1070, 1069, 1000, 900, 899, 760, 500, 760, 899, 1000, 1069, 1070, 1100, 1440]
+const SPREAD_FROM = 940
+const WIDTHS = [1440, 1280, 1100, 1070, 1069, 1000, 942, 940, 939, 900, 899, 760, 500, 760, 899, 939, 940, 942, 1000, 1069, 1070, 1100, 1440]
 // Landscape at every width: an upright window up to 1024 px wide is the phone layout (LAB_PHONE_QUERY), a tablet's.
 const HEIGHT = 800
 const expected = width => width >= SPREAD_FROM ? { layout: 'spread', pane: 'none' } : { layout: 'phone', pane: 'none' }

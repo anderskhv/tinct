@@ -3,10 +3,10 @@
  * reflow. A frontispiece uses the facing text. Touch keeps its turn zones. */
 import { useEffect, useRef, useState } from 'react'
 
-export interface NrSpreadMarginLine { paragraphIndex: number; fromWord: number; endParagraphIndex: number; endWord: number; clickY?: number; spreadPoint?: import('../../labHighlights').SpreadPoint }
+export interface NrSpreadMarginLine { chapterNumber: number; paragraphIndex: number; fromWord: number; endParagraphIndex: number; endWord: number; clickY?: number; spreadPoint?: import('../../labHighlights').SpreadPoint }
 
 interface Strip { page: DOMRect; side: 'left' | 'right'; left: number; right: number; top: number; bottom: number; text: DOMRect; column: HTMLElement }
-interface Line { left: number; right: number; top: number; bottom: number; mid: number; anchorMid: number; first: [number, number]; last: [number, number] }
+interface Line { chapterNumber: number; left: number; right: number; top: number; bottom: number; mid: number; anchorMid: number; first: [number, number]; last: [number, number] }
 interface Hover { side: 'left' | 'right'; x: number; y: number }
 
 /** A margin narrower than this (px) is no sensible place to aim at; the spread's is 66–74px (measurements.md). */
@@ -38,8 +38,10 @@ const before = (a: [number, number], b: [number, number]) => a[0] < b[0] || (a[0
 /** The lines of this chapter's words on one page, top to bottom, each with its first and last word. */
 function linesOf(strip: Strip, chapterNumber: number): Line[] {
   const lines: Line[] = []
-  for (const word of Array.from(strip.column.querySelectorAll<HTMLElement>('[data-testid="lab-word"]'))) {
-    if (Number(word.closest('[data-chapter]')?.getAttribute('data-chapter') ?? chapterNumber) !== chapterNumber) continue
+  for (const word of Array.from(strip.column.querySelectorAll<HTMLElement>('[data-testid="lab-word"], [data-testid="lab-opening-word"]'))) {
+    // A spread can end one letter on the left and open the next on the right.
+    const owner = Number(word.closest('[data-chapter]')?.getAttribute('data-chapter') ?? chapterNumber)
+    if (!Number.isInteger(owner) || owner < 1) continue
     const at: [number, number] = [Number(word.dataset.paragraphIndex), Number(word.dataset.wordIndex)]
     if (!Number.isFinite(at[0]) || !Number.isFinite(at[1])) continue
     const rects = Array.from(word.getClientRects())
@@ -51,7 +53,7 @@ function linesOf(strip: Strip, chapterNumber: number): Line[] {
       const centre = (rect.left + rect.right) / 2
       if (!rect.width || !rect.height || mid < strip.top || mid > strip.bottom || centre < strip.text.left - 2 || centre > strip.text.right + 2) continue
       const line = lines.find(item => Math.abs(item.mid - mid) < rect.height / 2)
-      if (!line) { lines.push({ left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, mid, anchorMid, first: at, last: at }); continue }
+      if (!line) { lines.push({ chapterNumber: owner, left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, mid, anchorMid, first: at, last: at }); continue }
       if (before(at, line.first)) { line.first = at; line.anchorMid = anchorMid }
       if (before(line.last, at)) line.last = at
       line.left = Math.min(line.left, rect.left); line.right = Math.max(line.right, rect.right)
@@ -111,7 +113,7 @@ function numberBeside(strip: Strip, line: Line): HTMLElement | null {
 /** The page under the pointer belongs to the reading surface, not to a panel, a card, a button or the header. */
 function onPage(target: EventTarget | null): boolean {
   const el = target instanceof Element ? target : null
-  if (!el || el.closest('[data-testid="lab-word"], img, svg, canvas, button, a, input, textarea, select, [role="button"], [role="dialog"], [contenteditable="true"]')) return false
+  if (!el || el.closest('[data-testid="lab-word"], [data-testid="lab-opening-word"], img, svg, canvas, button, a, input, textarea, select, [role="button"], [role="dialog"], [contenteditable="true"]')) return false
   return !!el.closest('.lab-page-wrap')
 }
 
@@ -172,7 +174,7 @@ export function NrSpreadMarginNote({ chapterNumber, enabled, onNote }: NrSpreadM
       const beside = numberBeside(at.strip, at.line)
       const box = beside?.getBoundingClientRect()
       if (box && event.clientX >= box.left && event.clientX <= box.right && Math.abs(event.clientY - box.top) < box.height) { beside?.click(); return }
-      note.current({ paragraphIndex: at.line.first[0], fromWord: at.line.first[1], endParagraphIndex: at.line.last[0], endWord: at.line.last[1], clickY: event.clientY,
+      note.current({ chapterNumber: at.line.chapterNumber, paragraphIndex: at.line.first[0], fromWord: at.line.first[1], endParagraphIndex: at.line.last[0], endWord: at.line.last[1], clickY: event.clientY,
         spreadPoint: { x: (event.clientX - at.leaf.left) / at.leaf.width, dy: (event.clientY - at.line.anchorMid) / at.leaf.height, ...(at.facing ? { facing: true } : {}) } })
     }
     // The pages move under a still pointer (a turn, a key, text arriving): the hint goes until the pointer moves again.

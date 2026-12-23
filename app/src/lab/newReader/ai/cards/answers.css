@@ -50,6 +50,8 @@
    latest answer. */
 [data-new-reader="1"] .nr-card:is(.is-page, .is-column, .is-sheet) .nr-card-body .nr-ask { position: sticky; bottom: 0; z-index: 1; background: var(--nr-card); box-shadow: 0 -10px 0 0 var(--nr-card); }
 [data-new-reader="1"] .nr-card.is-sheet .nr-card-body .nr-ask { background: var(--nr-sheet); box-shadow: 0 -10px 0 0 var(--nr-sheet), 0 24px 0 0 var(--nr-sheet); }
+/* Keep the account prompt below a refused question readable. */
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-body .nr-ask:has(+ [data-notice="guest-limit"]) { box-shadow: 0 -10px 0 0 var(--nr-sheet); }
 /* No rule above the field (owner feedback 18 Dec 2026: "lets not have the horizontal line on the cards"; it was a hairline, D1 of 16 Dec). */
 [data-new-reader="1"] .nr-card.is-page[data-side="above"] { transform-origin: var(--nr-arrow-x, 40px) 100%; }
 
@@ -115,12 +117,10 @@
   letter-spacing: 0;
   font-variant: normal;
 }
-[data-new-reader="1"] .nr-card.is-sheet .nr-card-label-mark { margin-right: 7px; font-size: 16px; font-style: normal; }
+/* Keep the heading text on the answer's left edge as the asterism appears. */
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-label { display: inline-flex; align-items: baseline; }
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-label-mark { order: 1; margin: 0 0 0 7px; font-size: 16px; font-style: normal; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-sheet button.nr-card-close { font-size: 18px; font-style: normal; }
-/* The phone's card keeps the ⁂'s place when a card has none (explain, an Ask before its answer): the label stands 7px in,
-   where it stands after the ⁂ (reference .psheet .lab .ast, empty, margin-right 7px; F090, F106, F277). */
-[data-new-reader="1"] .nr-card.is-sheet .nr-card-label:not(:has(> .nr-card-label-mark)) { padding-left: 7px; }
-
 /* A desktop panel from the t (catch me up on the spread, F187): the card is the panel's paper, in S2's frame. */
 [data-new-reader="1"] .nr-card.is-panel {
   position: relative;
@@ -213,6 +213,8 @@
 [data-new-reader="1"] .nr-define-sense.is-here b { color: var(--nr-accent); }
 
 [data-new-reader="1"] .nr-ask-stars { margin: 8px 0; color: var(--nr-ink); font: 20px/1.2 var(--nr-font-book); }
+/* Keep the last waiting glyph above the sticky field and its 10px paper shadow, including while the keyboard recedes. */
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-question + .nr-ask-stars { margin-bottom: 20px; }
 @media (prefers-reduced-motion: no-preference) {
   [data-new-reader="1"]:not([data-eink="true"]) .nr-ask-stars span { animation: nr-ink-pulse 900ms ease-in-out infinite alternate; }
 }

@@ -17043,6 +17043,11 @@
      "shows": "Three controls in the phone follow-up",
      "build": "“take out talk button in mobile follow ups”. Keep dictation and Send, including during loading.",
      "rule": "Anders, 20 Dec 2026"
+    },
+    {
+     "shows": "Phone popup waits on the selected action or send control, then changes height",
+     "build": "Anders, 23 Dec 2026, “immediately pull up the card and then show the loading in the message itself”. Keep the question and sheet in place through a single in-message wait. Reveal the whole answer at once. Define, Primer and Summary retain their waits.",
+     "rule": "rule 11.7"
     }
    ]
   },
@@ -19846,6 +19851,11 @@
      "shows": "Three controls in the phone follow-up",
      "build": "“take out talk button in mobile follow ups”. Keep dictation and Send, including during loading.",
      "rule": "Anders, 20 Dec 2026"
+    },
+    {
+     "shows": "Phone popup waits on the selected action or send control, then changes height",
+     "build": "Anders, 23 Dec 2026, “immediately pull up the card and then show the loading in the message itself”. Keep the question and sheet in place through a single in-message wait. Reveal the whole answer at once. Define, Primer and Summary retain their waits.",
+     "rule": "rule 11.7"
     }
    ]
   },
@@ -19992,6 +20002,11 @@
      "shows": "Three controls in the phone follow-up",
      "build": "“take out talk button in mobile follow ups”. Keep dictation and Send, including during loading.",
      "rule": "Anders, 20 Dec 2026"
+    },
+    {
+     "shows": "Phone popup waits on the selected action or send control, then changes height",
+     "build": "Anders, 23 Dec 2026, “immediately pull up the card and then show the loading in the message itself”. Keep the question and sheet in place through a single in-message wait. Reveal the whole answer at once. Define, Primer and Summary retain their waits.",
+     "rule": "rule 11.7"
     }
    ]
   },
@@ -20544,6 +20559,11 @@
      "shows": "Three controls in the phone follow-up",
      "build": "“take out talk button in mobile follow ups”. Keep dictation and Send, including during loading.",
      "rule": "Anders, 20 Dec 2026"
+    },
+    {
+     "shows": "Phone popup waits on the selected action or send control, then changes height",
+     "build": "Anders, 23 Dec 2026, “immediately pull up the card and then show the loading in the message itself”. Keep the question and sheet in place through a single in-message wait. Reveal the whole answer at once. Define, Primer and Summary retain their waits.",
+     "rule": "rule 11.7"
     }
    ]
   },
@@ -22055,6 +22075,11 @@
      "shows": "Dark as warm and blue-tinted charcoals (paper #1e1f22, ink #cfcac0, bar #222327, accent #b3aea4, …)",
      "build": "Owner feedback 18 Dec 2026: \"dark mode needs to be fully greyscale - maybe dark red/brown is OK, but should feel dark\". Every Dark token is the grey of its own luminance (paper #1f1f1f, ink #cacaca, bar #232323, accent #aeaeae; `--nr-bar-docked` #131313); the highlight inks and each book's leather keep their colours. The four frames' colour literals follow (structural or pixel as before; their pictures still pass).",
      "rule": "rule 3.2"
+    },
+    {
+     "shows": "Berean half-lines set separately with hanging indents",
+     "build": "Anders, 23 Dec 2026, “Formatted like prose - let’s do the same for the berean bible”. Keep the original numbered verses and addresses in running paragraphs, including behind open panels. Retain verse breaks in plays, with flush wraps on phones.",
+     "rule": "rule 16.2"
     }
    ]
   },
@@ -22410,6 +22435,11 @@
      "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
      "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
      "rule": "Anders, 19 Dec 2026"
+    },
+    {
+     "shows": "Berean half-lines set separately with hanging indents",
+     "build": "Anders, 23 Dec 2026, “Formatted like prose - let’s do the same for the berean bible”. Keep the original numbered verses and addresses in running paragraphs, including behind open panels. Retain verse breaks in plays, with flush wraps on phones.",
+     "rule": "rule 16.2"
     }
    ]
   },
@@ -22748,6 +22778,11 @@
      "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
      "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
      "rule": "Anders, 19 Dec 2026"
+    },
+    {
+     "shows": "Berean half-lines set separately with hanging indents",
+     "build": "Anders, 23 Dec 2026, “Formatted like prose - let’s do the same for the berean bible”. Keep the original numbered verses and addresses in running paragraphs, including behind open panels. Retain verse breaks in plays, with flush wraps on phones.",
+     "rule": "rule 16.2"
     }
    ]
   },
@@ -23100,6 +23135,11 @@
      "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
      "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
      "rule": "Anders, 19 Dec 2026"
+    },
+    {
+     "shows": "Berean half-lines set separately with hanging indents",
+     "build": "Anders, 23 Dec 2026, “Formatted like prose - let’s do the same for the berean bible”. Keep the original numbered verses and addresses in running paragraphs, including behind open panels. Retain verse breaks in plays, with flush wraps on phones.",
+     "rule": "rule 16.2"
     }
    ]
   },
@@ -26324,6 +26364,11 @@
      "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
      "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
      "rule": "Anders, 19 Dec 2026"
+    },
+    {
+     "shows": "Berean half-lines set separately with hanging indents",
+     "build": "Anders, 23 Dec 2026, “Formatted like prose - let’s do the same for the berean bible”. Keep the original numbered verses and addresses in running paragraphs, including behind open panels. Retain verse breaks in plays, with flush wraps on phones.",
+     "rule": "rule 16.2"
     }
    ]
   },
@@ -46439,6 +46484,11 @@
      "shows": "Three controls in the phone follow-up",
      "build": "“take out talk button in mobile follow ups”. Keep dictation and Send, including during loading.",
      "rule": "Anders, 20 Dec 2026"
+    },
+    {
+     "shows": "Phone popup waits on the selected action or send control, then changes height",
+     "build": "Anders, 23 Dec 2026, “immediately pull up the card and then show the loading in the message itself”. Keep the question and sheet in place through a single in-message wait. Reveal the whole answer at once. Define, Primer and Summary retain their waits.",
+     "rule": "rule 11.7"
     }
    ]
   },
@@ -50062,6 +50112,11 @@
      "shows": "Three controls in the phone follow-up",
      "build": "“take out talk button in mobile follow ups”. Keep dictation and Send, including during loading.",
      "rule": "Anders, 20 Dec 2026"
+    },
+    {
+     "shows": "Phone popup waits on the selected action or send control, then changes height",
+     "build": "Anders, 23 Dec 2026, “immediately pull up the card and then show the loading in the message itself”. Keep the question and sheet in place through a single in-message wait. Reveal the whole answer at once. Define, Primer and Summary retain their waits.",
+     "rule": "rule 11.7"
     }
    ]
   },
@@ -51122,6 +51177,11 @@
      "shows": "Phone paper stopped below the title and the text area was rounded down.",
      "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
      "rule": "Anders, 19 Dec 2026"
+    },
+    {
+     "shows": "Phone popup waits on the selected action or send control, then changes height",
+     "build": "Anders, 23 Dec 2026, “immediately pull up the card and then show the loading in the message itself”. Keep the question and sheet in place through a single in-message wait. Reveal the whole answer at once. Define, Primer and Summary retain their waits.",
+     "rule": "rule 11.7"
     }
    ]
   },
@@ -52083,6 +52143,11 @@
      "shows": "All-capitals chapter headers",
      "build": "Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading.",
      "rule": "Anders, 20 Dec 2026"
+    },
+    {
+     "shows": "Berean half-lines set separately with hanging indents",
+     "build": "Anders, 23 Dec 2026, “Formatted like prose - let’s do the same for the berean bible”. Keep the original numbered verses and addresses in running paragraphs, including behind open panels. Retain verse breaks in plays, with flush wraps on phones.",
+     "rule": "rule 16.2"
     }
    ]
   },
@@ -52508,6 +52573,11 @@
      "shows": "All-capitals chapter headers",
      "build": "Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading.",
      "rule": "Anders, 20 Dec 2026"
+    },
+    {
+     "shows": "Berean half-lines set separately with hanging indents",
+     "build": "Anders, 23 Dec 2026, “Formatted like prose - let’s do the same for the berean bible”. Keep the original numbered verses and addresses in running paragraphs, including behind open panels. Retain verse breaks in plays, with flush wraps on phones.",
+     "rule": "rule 16.2"
     }
    ]
   },
@@ -55316,6 +55386,11 @@
      "shows": "The phone's keyboard drawn under the sheet",
      "build": "The keyboard is the phone's own, which no web page draws and the state page cannot show (the sheet stands at the foot of the window). The three frames are compared `structural`: their checks judge the sheet, its corners and its parts",
      "rule": "`../README.md` § 4 (production stands)"
+    },
+    {
+     "shows": "Phone popup waits on the selected action or send control, then changes height",
+     "build": "Anders, 23 Dec 2026, “immediately pull up the card and then show the loading in the message itself”. Keep the question and sheet in place through a single in-message wait. Reveal the whole answer at once. Define, Primer and Summary retain their waits.",
+     "rule": "rule 11.7"
     }
    ]
   },

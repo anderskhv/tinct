@@ -391,3 +391,10 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .n
    between the chapter count and the book actions. */
 [data-new-reader="1"] .lab[data-nr-scroll-sheet="1"] .nr-half-title.is-top .nr-biblical-cut { flex: 0 0 94px; width: 100%; }
 [data-new-reader="1"] .lab[data-nr-scroll-sheet="1"] .nr-half-title.is-top .nr-half-title-primer { margin-top: 8px; }
+
+/* Keep deliberate verse breaks on narrow pages, without taking another
+   1.5em from wrapped lines. Match the measuring and visible columns. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="phone"], [data-nr-layout="sideways"]) .lab-verse-line {
+  padding-left: 0;
+  text-indent: 0;
+}

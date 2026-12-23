@@ -910,7 +910,27 @@ async function scrollTo(page, scroll, vp) {
   for (let i = 0; i < 60; i++) {
     const top = await page.evaluate(sel => { const el = document.querySelector(sel); return el ? el.getBoundingClientRect().top : null }, selector)
     if (top === null) throw new Error(`scroll: no ${selector}`)
-    if (Math.abs(top - want) <= 0.5) return
+    if (Math.abs(top - want) <= 0.5) {
+      // Neighbouring chapters can finish layout after the wheel event.
+      // Keep using real wheel input until the target stays put at rest,
+      // before a panel takes focus and prevents any further scrolling.
+      const settled = await page.evaluate(async ({ selector, want }) => {
+        const node = document.querySelector(selector)
+        let host = node?.parentElement
+        while (host && host.scrollHeight <= host.clientHeight) host = host.parentElement
+        const height = host?.scrollHeight
+        const start = performance.now()
+        do {
+          await new Promise(resolve => requestAnimationFrame(resolve))
+          if (!node?.isConnected || Math.abs(node.getBoundingClientRect().top - want) > 0.5 ||
+              height !== host?.scrollHeight) return false
+        } while (performance.now() - start < 180)
+        return true
+      }, { selector, want })
+      if (settled) return
+      last = null
+      continue
+    }
     if (last !== null && Math.abs(top - last) < 0.01 && i > 3) throw new Error(`scroll: the page stops with paragraph ${scroll.paragraph} at ${Math.round(top)}px, wanted ${want}px`)
     last = top
     await page.mouse.wheel(0, top - want)

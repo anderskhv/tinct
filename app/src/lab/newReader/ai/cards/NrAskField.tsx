@@ -39,11 +39,13 @@ export function NrSendIcon() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" /></svg>
 }
 
-export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTalk, placeholder, label, disabled = false, autoFocus = false, big = false, noTalk = false }: NrAskFieldProps & {
+export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTalk, placeholder, label, disabled = false, autoFocus = false, big = false, noTalk = false, textOnly = false }: NrAskFieldProps & {
   /** The phone sheet's taller field (measurements.md "Ask field (big)"). */
   big?: boolean
   /** A field with microphone and send only: the quiz's answer field (rule 11.10; F336). */
   noTalk?: boolean
+  /** Notebook follow-ups keep the existing typed-only conversation entry. */
+  textOnly?: boolean
 }) {
   const t = useReaderText()
   const field = useRef<HTMLTextAreaElement>(null)
@@ -71,7 +73,10 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
   const send = () => {
     const text = value.trim()
     if (!text || disabled) return
+    // Keep focus through WebKit’s synthetic click, then dismiss only a submitted sheet keyboard.
+    const input = field.current
     onSend(text)
+    if (input?.closest('.nr-card.is-sheet')) input.blur()
   }
   const mic = FREE_MODE ? undefined : onMic
   const talk = FREE_MODE ? undefined : onTalk
@@ -83,7 +88,10 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
     if (micOn || !sendAfterMic.current) return
     sendAfterMic.current = false
     const { value: text, disabled: off, onSend: sendNow } = latest.current
-    if (text.trim() && !off) sendNow(text.trim())
+    if (text.trim() && !off) {
+      sendNow(text.trim())
+      if (field.current?.closest('.nr-card.is-sheet')) field.current.blur()
+    }
   }, [micOn, value])
   const recording = recordingNow
   return <div className={`nr-ask${big ? ' is-big' : ''}${recording ? ' is-recording' : ''}`} onClick={event => { if (!(event.target as Element).closest?.('button')) field.current?.focus({ preventScroll: true }) }}>
@@ -112,10 +120,10 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
         aria-label={t('card.send')}
         onPointerDown={event => event.preventDefault()} onMouseDown={event => event.preventDefault()} onClick={() => { sendAfterMic.current = true; mic?.() }}><NrSendIcon /></button>
     </span> : <span className="nr-ask-buttons">
-      {(mic || !FREE_MODE) && <button type="button" className="nr-ask-button" data-testid="nr-card-input-button" data-button="mic"
+      {!textOnly && (mic || !FREE_MODE) && <button type="button" className="nr-ask-button" data-testid="nr-card-input-button" data-button="mic"
         aria-label={t('bar.dictate')} aria-pressed={micOn} disabled={!mic}
         onPointerDown={event => event.preventDefault()} onClick={mic}><NrMicIcon /></button>}
-      {!noTalk && (talk || !FREE_MODE) && <button type="button" className="nr-ask-button" data-testid="nr-card-input-button" data-button="talk"
+      {!textOnly && !noTalk && (talk || !FREE_MODE) && <button type="button" className="nr-ask-button" data-testid="nr-card-input-button" data-button="talk"
         aria-label={t('card.talkAbout')} disabled={!talk}
         onPointerDown={event => event.preventDefault()} onClick={talk}><NrTalkIcon /></button>}
       <button type="button" className="nr-ask-button" data-testid="nr-card-input-button" data-button="send"

@@ -241,7 +241,11 @@ for (const c of CASES) {
     }
     if (!c.phone) {
       // The keys: a click in the answer, then End and Page Down scroll it (they do not turn the page).
-      await page.evaluate(() => { document.querySelector('[data-testid="nr-card"] .nr-card-body').scrollTop = 0 })
+      await page.evaluate(() => {
+        const card = document.querySelector('[data-testid="nr-card"]')
+        const scroller = card.classList.contains('is-sheet') ? card : card.querySelector('.nr-card-body')
+        scroller.scrollTop = 0
+      })
       const at = await page.evaluate(() => { const b = document.querySelector('[data-testid="nr-card"] .nr-card-answer p').getBoundingClientRect(); return { x: b.left + 20, y: b.top + 6 } })
       await page.mouse.click(at.x, at.y)
       await page.keyboard.press('PageDown')

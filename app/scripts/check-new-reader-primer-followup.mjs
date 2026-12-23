@@ -68,8 +68,8 @@ const bookPrimer = {
     await line.first().click()
     return true
   },
-  card: '[data-testid="lab-phone-card"]',
-  input: '[data-testid="lab-phone-card-input"]',
+  card: '[data-testid="nr-card"][data-kind="primer"]:has([data-testid="lab-book-primer-body"])',
+  input: '[data-testid="nr-card-input"]',
   shows: 'Ishmael',
 }
 // Catch me up from the t menu: the same card family, the same follow-up (its text depends on the place, so only the
@@ -98,7 +98,7 @@ const waitWithin = (page, selector, text) => page.waitForFunction(({ selector, t
 // A chapter link and the facing title page's whole-book link share their visible name.
 // Hold the lazy card module until after the tap, then check both the request scope and the surface.
 const assets = path.join(dist, 'assets')
-const cardChunk = readdirSync(assets).find(name => name.endsWith('.js') && readFileSync(path.join(assets, name), 'utf8').includes('nr-card-quote'))
+const cardChunk = readdirSync(assets).find(name => name.endsWith('.js') && readFileSync(path.join(assets, name), 'utf8').includes('"data-testid":"nr-card-quote"'))
 for (const cold of [true, false]) {
   const tag = `Frankenstein Letter 1, Modern English, ${cold ? 'cold card module' : 'from Compare'}`
   const context = await readerContext(browser, origin, { init: { handoff: handoffAt('frankenstein', 1, 0, 0, cold ? 'modern-en' : 'original-en') } })
@@ -171,6 +171,10 @@ for (const item of CASES) {
   if (!await item.open(page)) { ok(`${tag}: its link is on screen`, false); await context.close(); continue }
   ok(`${tag}: the card opens on what it shows`, item.shows ? await waitWithin(page, item.card, item.shows)
     : await page.locator(item.card).first().waitFor({ state: 'visible', timeout: 10000 }).then(() => true, () => false))
+  if (item.card === bookPrimer.card) {
+    ok(`${tag}: the title stays behind one reader card`, await page.getByTestId('nr-title-page').first().isVisible()
+      && await page.getByTestId('nr-card').count() === 1 && await page.getByTestId('lab-phone-card').count() === 0)
+  }
   if (!item.shows) await page.waitForTimeout(1500)
   const input = page.locator(`${item.card} ${item.input}`).first()
 
@@ -207,8 +211,7 @@ for (const item of CASES) {
   // The thread stands in the card's text column: its sides inset from the card's edges exactly as the field's are, so
   // an answer never runs flush against the card's left edge and a question bubble never into its right (release
   // review, 16 Dec 2026: Catch me up on the spread had the thread at the panel's edges). The Primer's and Summary's
-  // threads are the reference: every card's thread keeps the same relation to its field. Not the book primer's sheet,
-  // which is production's phone card (LabPhoneCard), not one of the new reader's cards.
+  // threads are the reference: every card, including the title-page Primer, keeps the same relation to its field.
   const insets = await page.evaluate(({ selector }) => {
     const card = [...document.querySelectorAll(selector)].find(el => el.getClientRects().length)
     const thread = card?.querySelector('[data-testid="lab-pill-card-thread"]')
@@ -224,7 +227,7 @@ for (const item of CASES) {
       inner: [Math.round(Math.min(...reach.map(el => box(el).left)) - c.left), Math.round(c.right - Math.max(...reach.map(el => box(el).right)))],
     }
   }, { selector: item.card })
-  if (item.card !== bookPrimer.card) ok(`${tag}: the thread keeps the field's side insets`, !!insets
+  ok(`${tag}: the thread keeps the field's side insets`, !!insets
     && Math.abs(insets.inner[0] - insets.field[0]) <= 1 && Math.abs(insets.inner[1] - insets.field[1]) <= 1 && insets.field[0] >= 12
     // The margin reader's card has no box since the owner's ruling of 18 Dec 2026 ("both the lines and how they look on
     // screen is better than the boxes"): its text and its field run to the column's right edge together.

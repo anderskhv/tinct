@@ -382,7 +382,13 @@ async function selectPassage(page) {
 }
 
 for (const { name, words } of [{ name: 'a long answer', words: 14 }, { name: 'a short answer', words: 1 }]) {
-  const session = await phone({ book: 'moby-dick', chapter: 1, signedIn: true, reply: answer(SENTENCE.repeat(words)) })
+  let requests = 0, release
+  const pauseReply = new Promise(resolve => { release = resolve })
+  const reply = answer(SENTENCE.repeat(words))
+  const session = await phone({ book: 'moby-dick', chapter: 1, signedIn: true, reply: async route => {
+    if (++requests === 2) await pauseReply
+    return reply(route)
+  } })
   const { page } = session
   await page.waitForFunction(() => document.documentElement.getAttribute('data-nr-marking') !== 'loading', null, { timeout: 30000 })
   const cardState = () => page.evaluate(() => {
@@ -400,8 +406,31 @@ for (const { name, words } of [{ name: 'a long answer', words: 14 }, { name: 'a 
   await page.keyboard.type('What does he mean?')
   await page.keyboard.press('Enter')
   await page.waitForFunction(() => document.querySelectorAll('[data-testid="nr-card"] .nr-card-question').length > 0, null, { timeout: 10000 }).catch(() => {})
+  const pending = page.locator('.nr-card-question + .nr-ask-stars span')
+  await pending.waitFor({ timeout: 5000 })
+  await page.waitForTimeout(300)
+  const waiting = await pending.evaluate(stars => {
+    const card = stars.closest('.nr-card')
+    const field = card.querySelector('.nr-ask').getBoundingClientRect()
+    const question = card.querySelector('.nr-card-question').getBoundingClientRect()
+    const head = card.querySelector('.nr-card-head').getBoundingClientRect()
+    return { top: question.top, head: head.bottom, bottom: stars.getBoundingClientRect().bottom, field: field.top }
+  })
+  ok(`${name}: the question and all the stars are clear of the head and the field's shadow`,
+    requests === 2 && waiting.top >= waiting.head && waiting.bottom <= waiting.field - 10, waiting)
+  release()
   await page.waitForTimeout(2500)
   const asked = await cardState()
+  const visibleReply = await page.evaluate(() => {
+    const question = document.querySelector('[data-testid="nr-card"] .nr-card-question')
+    const reply = question?.nextElementSibling?.querySelector('p')
+    return [question, reply].every(el => {
+      if (!el) return false
+      const rect = el.getBoundingClientRect()
+      return el.contains(document.elementFromPoint(rect.left + 8, rect.top + 10))
+    })
+  })
+  ok(`${name}: the question and first line of the reply are both visible above the field`, visibleReply, asked)
   ok(`${name}: after the follow-up the card is there`, !!asked, asked)
   if (words > 3) ok(`${name}: the answer made it scroll, the question is at the top of its view (the case that failed)`, !!asked?.scrolls && asked.scrollTop > 0, asked)
   ok(`${name}: and its grab and label row are still drawn at its top`, !!asked && asked.headShown && asked.grabShown && asked.grabAt <= 2 && asked.headAt <= 40, asked)

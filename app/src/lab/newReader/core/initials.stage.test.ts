@@ -30,6 +30,12 @@ describe('no initial on a set-apart first paragraph (owner round, 16 Dec 2026; b
     expect(initialLetter("A DOLL'S HOUSE")).toBeNull()
     expect(initialLetter('THE TRAGICAL HISTORY OF DOCTOR FAUSTUS')).toBeNull()
   })
+  it('keeps numbered sonnet labels plain without suppressing running prose', () => {
+    expect(initialLetter('Sonnet 1')).toBeNull()
+    expect(initialLetter('Sonnet 153')).toBeNull()
+    expect(initialLetter('Sonet 18')).toBeNull()
+    expect(initialLetter('Sonnet 18 is often quoted.')).toBe('S')
+  })
   it('skips the Project Gutenberg boilerplate', () => {
     expect(initialLetter('The Project Gutenberg eBook of Poems by John Keats')).toBeNull()
   })

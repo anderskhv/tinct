@@ -428,3 +428,11 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-article="pdf"] {
     margin-inline: 0;
   }
 }
+
+/* The phone keeps authored line breaks, with the full measure for continuations. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="phone"], [data-nr-layout="sideways"])
+  :is(.lab-page-wrap[data-nr-surface], .lab-desktop-measure, .lab-native-page-measure) .lab-hearing-line.is-kind-line.lab-hearing-line {
+  padding-left: 0;
+  text-indent: 0;
+  margin-inline: 0;
+}

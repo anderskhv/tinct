@@ -218,9 +218,10 @@ export function labAppearanceDevice(input: LabAppearanceDeviceInput): 'phone' | 
  * "stick with 2 page book until it's small enough we go to mobile style"; DECISIONS.md). The narrowest line the design
  * accepts is the phone's text block, 338 px at 19 px (17.8 em; measurements.md "Phone upright"); the spread sets 19.5 px
  * at the default setting, so a column needs 347 px; the spread's text block is (W − 128) ÷ 2 − 124, so a readable
- * spread needs W ≥ 2 × (347 + 124) + 128 = 1070 px. Below it the phone layout takes over, with nothing in between.
+ * standard margins fit at W ≥ 1070 px. At 940–1069 px the desk and page margins contract together
+ * (core/styles.css), retaining that 347 px line. Below 940 px use the phone layout.
  */
-export const NR_SPREAD_MIN_WIDTH = 1070
+export const NR_SPREAD_MIN_WIDTH = 940
 
 /**
  * A computer's window too narrow for the new reader's spread: the new reader is on (the boot script's mark on

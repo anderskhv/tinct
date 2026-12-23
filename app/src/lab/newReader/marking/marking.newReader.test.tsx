@@ -6,6 +6,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { numberMarks, placeNumbers } from './NrMarginNumbers'
+import { nrLightPassage } from './NrMarginNotes'
 import { isNoteMark, markAttributes, markSignature, wordAttributes } from './marks'
 import { NR_COLORS, nrColorToken, parseRgba } from './inks'
 import { isOneWord } from './NrSelectionBar'
@@ -13,6 +14,31 @@ import { NR_UNDO_MS } from './NrUndoLine'
 import { paragraphPrefix } from './paragraphPrefix'
 import { buildPassage } from '../../../share/shareLayout'
 import { readerTextFor } from '../../../i18n/readerCopy'
+
+describe('joined verses in the notes column', () => {
+  it('lights the saved source words and their spaces, excluding neighbouring verses with the same word indices', () => {
+    const host = document.createElement('div')
+    const word = (paragraph: number, index: number) =>
+      `<span data-testid="lab-word" data-nr-ai data-paragraph-index="${paragraph}" data-word-index="${index}">${paragraph}:${index}</span>`
+    host.innerHTML = `<p data-testid="nr-paragraph" data-chapter="501" data-paragraph="0">
+      ${word(0, 3)}
+      <span class="lab-prose-join">${word(1, 0)}${word(1, 3)}<span data-nr-ai> </span>${word(1, 4)}</span>
+      <span class="lab-prose-join">${word(2, 0)}${word(2, 1)}${word(2, 3)}</span>
+      <span class="lab-prose-join">${word(3, 0)}</span>
+    </p>`
+    for (const el of host.querySelectorAll('[data-testid="lab-word"]')) {
+      el.getClientRects = () => [new DOMRect(10, 20, 20, 20)] as unknown as DOMRectList
+    }
+    const saved = { kind: 'ai' as const, chapterNumber: 501, paragraphIndex: 1, fromWord: 3, endParagraphIndex: 2, toWord: 1 }
+    document.body.append(host)
+    try {
+      nrLightPassage(saved, true)
+      expect(Array.from(host.querySelectorAll('[data-nr-lit]'), el => el.textContent)).toEqual(['1:3', ' ', '1:4', '2:0'])
+      nrLightPassage(saved, false)
+      expect(host.querySelector('[data-nr-lit]')).toBeNull()
+    } finally { host.remove() }
+  })
+})
 
 describe('margin numbers (R-108)', () => {
   it('only measures a live column with a matching word, including a passage continued across pages', () => {

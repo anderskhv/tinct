@@ -40,7 +40,7 @@ function linesOf(chapterNumber: number, y: number): Line[] {
       const at = paragraph.getBoundingClientRect()
       return at.height > 0 && at.top - 40 <= y && at.bottom + 40 >= y
     })
-    for (const word of near.flatMap(paragraph => Array.from(paragraph.querySelectorAll<HTMLElement>('[data-testid="lab-word"]')))) {
+    for (const word of near.flatMap(paragraph => Array.from(paragraph.querySelectorAll<HTMLElement>('[data-testid="lab-word"], [data-testid="lab-opening-word"]')))) {
       if (Number(word.closest('[data-chapter]')?.getAttribute('data-chapter') ?? chapterNumber) !== chapterNumber) continue
       const p = Number(word.dataset.paragraphIndex), w = Number(word.dataset.wordIndex)
       if (!Number.isFinite(p) || !Number.isFinite(w)) continue
