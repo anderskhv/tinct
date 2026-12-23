@@ -1,4 +1,4 @@
-name: Phone evidence
+name: Reader visual evidence
 on:
   push:
     branches: [codex/fb19-evidence]
@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 26b9f5c99025712b25a87c75a9144a69ed62b3e0
+          ref: 733da8d37dfabbd4c2dbd5efefe89e8fa21cb063
       - uses: ./.github/actions/prepare
         with:
           build: 'true'
@@ -24,9 +24,36 @@ jobs:
           export PW_CHROMIUM=$(node -e "console.log(require('playwright').chromium.executablePath())")
           node scripts/reader-states/serve.mjs --port 3210 > /tmp/serve.log 2>&1 &
           sleep 2
-          node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F110,F117,F118,F119,F120,F132,F254,F283 --png --out artifacts/proof
+          node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F119,F132 --png --out artifacts/proof/run0 || true
+          node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F119,F132 --png --out artifacts/proof/run1 || true
+          node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F119,F132 --png --out artifacts/proof/run2 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: reader-proof
+          path: app/artifacts/proof/
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b39018193ca84d4274ad77b671a013fc59ade9a9
+      - uses: ./.github/actions/prepare
+        with:
+          build: 'true'
+          browsers: chromium
+      - working-directory: app
+        run: |
+          sudo apt-get install -y --no-install-recommends fonts-inter
+          sudo cp scripts/reader-states/fontconfig/*.conf /etc/fonts/conf.d/
+          fc-cache -f
+          export PW_CHROMIUM=$(node -e "console.log(require('playwright').chromium.executablePath())")
+          node scripts/reader-states/serve.mjs --port 3210 > /tmp/serve.log 2>&1 &
+          sleep 2
+          node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F090,F106,F107,F108,F109,F110,F111,F112,F113,F114,F115,F116,F119,F132,F240,F241,F242,F243,F244,F245,F246,F247,F248,F249,F250,F251,F252,F253,F254,F255,F277,F283,F332,F333 --png --out artifacts/proof
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-proof
           path: app/artifacts/proof/
