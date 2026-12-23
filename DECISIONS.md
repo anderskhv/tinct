@@ -6,6 +6,7 @@ Live log per CLAUDE.md. Format: one row per decision, logged at the moment it's 
 
 | Date | Decision | Category | Escalated? | Reasoning |
 |---|---|---|---|---|
+| 2026-12-23 | The reader's place moves to a chapter when its text has arrived, not when it is asked for. Built, not released. | Reader | No | A chapter that failed to load had already replaced the saved place, on the device and in the account. Undoing it afterwards would still have uploaded the wrong place. Cost: closing the book while a chapter is loading reopens it at the page being read, not at the chapter asked for. |
 | 2026-12-23 | New reader: a book in the air lands before the opening's 6 s give-up ends it (2 s for the reader after that, 12 s at most). A book already landed still gives up at 6 s. | Reader | No | On a machine drawing a few frames a second the give-up cut the flight to a white page. Reproduced in Linux WebKit and at two frames a second in Chromium. |
 | 2026-12-23 | The position-save repair stays out of the new reader's release. | Reader | Anders | Losing a place is "the worst thing we can do". The repair can lose 7 → 5 offline with two tabs, where production can keep 5. |
 | 2026-12-19 | New reader phone. No saved-card indicator at rest. Align the running head with the text and extend paper behind it. | Reader | Anders | “we don't want any indications on mobile” refers to saved AI passages. |
