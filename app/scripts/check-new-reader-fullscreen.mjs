@@ -47,7 +47,7 @@ try {
       await exit.waitFor()
       for (const [direction, x] of [['next', 1438], ['prev', 2]]) {
         await page.mouse.move(720, 450)
-        await page.mouse.move(x, 450,{steps:5})
+        await page.mouse.move(x, 450, { steps: 5 })
         const button = page.getByTestId('lab-page-' + direction)
         await button.waitFor()
         await page.waitForFunction(dir => {
@@ -59,6 +59,7 @@ try {
       }
       await page.keyboard.press('Escape')
       await aa.waitFor()
+      await page.locator('[data-nr-surface="spread"]').first().getByText('To Mrs. Saville', { exact: false }).first().waitFor()
       assert.equal(await firstWords(), before)
       await page.evaluate(() => document.body.appendChild(document.createElement('textarea')).focus())
       await page.keyboard.type('f')

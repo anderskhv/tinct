@@ -153,7 +153,7 @@ const BAKED = ['transform', 'translate', 'filter', 'opacity', 'clip-path', 'visi
  * become one keyframe list, played with the Web Animations API. A `display` change is played as `visibility`. At the
  * end the last frame is written inline and the animations are taken off, so the page is as `frame` leaves it.
  */
-function baked(root: HTMLElement, a: { dur: number; frame: (t: number) => void }): () => Promise<void> {
+function baked(root: HTMLElement, a: { dur: number; frame: (t: number) => void }) {
   const els = [...root.querySelectorAll<HTMLElement>('.nr-delight-fx, .nr-delight-fx > *, .nr-delight-fx .leaf > *, .nr-delight-fx .strip > *, .lab-page-wrap, .nr-book-plate-host, .nr-front.is-landing, .lab-desktop-page-footers, .nr-folio, .nr-foot')]
   const n = Math.max(2, Math.ceil(a.dur / 16)), tracks = els.map(() => [] as Keyframe[])
   for (let i = 0; i <= n; i++) {
@@ -206,7 +206,21 @@ function baked(root: HTMLElement, a: { dur: number; frame: (t: number) => void }
   for (const o of shades) if (o.parentElement) o.parentElement.style.filter = 'none'
   // Made, and held on the first frame until it is played.
   runs.forEach(r => r.pause())
-  return () => { runs.forEach(r => r.play()); return Promise.all(runs.map(r => r.finished.catch(() => undefined))).then(() => { a.frame(a.dur); runs.forEach(r => r.cancel()); shades.forEach(o => o.remove()) }) }
+  let cancelled = false
+  const stop = () => {
+    cancelled = true
+    runs.forEach(r => r.cancel())
+    shades.forEach(o => o.remove())
+  }
+  return {
+    stop,
+    async start() {
+      if (cancelled) return
+      runs.forEach(r => r.play())
+      await Promise.all(runs.map(r => r.finished.catch(() => undefined)))
+      if (!cancelled) { a.frame(a.dur); stop() }
+    },
+  }
 }
 
 export async function readerOpening(o: ReaderOpeningOptions): Promise<ReaderOpening | null> {
@@ -230,9 +244,12 @@ export async function readerOpening(o: ReaderOpeningOptions): Promise<ReaderOpen
       // The second opening (D12): the rest of S.open in `span` ms, made while the book flies, played once it has landed.
       const rest = book.open.dur - from
       stop?.(); stop = null
-      const start = baked(o.root, { dur: two.span, frame: (t) => book.open.frame(from + rest * t / two.span) })
+      const swing = baked(o.root, { dur: two.span, frame: (t) => book.open.frame(from + rest * t / two.span) })
+      // Resizing can replace the prepared board before the previous flight
+      // lands. Its tracks must no longer move the shared pages underneath.
+      stop = swing.stop
       await two.after
-      return start()
+      return swing.start()
     },
     turn: (dir) => run(dir === 1 ? 'turn' : 'turn-back', book.turn(dir)),
     rest: () => { stop?.(); book.rest() },

@@ -687,6 +687,24 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       const r = record.rect
       card.style.cssText = `position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;pointer-events:none;`
       roomLayer.append(card)
+      if (flight) {
+        // The shelf was photographed at tap time. Keep that one picture covering
+        // the live viewport, even if the window changes size before handover.
+        stage.style.width = roomLayer.style.width = shelf.style.width = '100vw'
+        stage.style.height = roomLayer.style.height = shelf.style.height = '100dvh'
+        shelf.style.objectFit = 'cover'
+        const face = card
+        const fitCard = () => {
+          if (face.parentElement !== roomLayer) return
+          const k = Math.min(window.innerWidth / W, window.innerHeight / H)
+          face.style.left = `${window.innerWidth / 2 + (r.x - W / 2) * k}px`
+          face.style.top = `${window.innerHeight / 2 + (r.y - H / 2) * k}px`
+          face.style.width = `${r.w * k}px`
+          face.style.height = `${r.h * k}px`
+        }
+        window.addEventListener('resize', fitCard)
+        listeners.push(() => window.removeEventListener('resize', fitCard))
+      }
       // Give the press immediate motion while the reader measures. The flight
       // picks up this exact rectangle, even on a very fast warm start.
       if (flight && !manual && !hold && openingTwo()) {
@@ -784,6 +802,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
     const image = (src: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src })
     ;(import(/* @vite-ignore */ url) as Promise<LeatherBookModule>).then(async L => {
       const [art, grain] = await Promise.all([image(record.cover), L.leatherGrain()])
+      if (done) return
       const colours = L.leatherOf(record.bookId)
       L.flightStyles()
       // Where the reader's closed book lies: its page block once laid out, else the library's estimate.
@@ -804,6 +823,19 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       const B = target()
       const dpr = window.devicePixelRatio || 1
       const wrap = el('position:fixed;inset:0;pointer-events:none;', bookLayer)
+      // Keep the running animation in its original coordinates and fit that
+      // whole shot, without stretching the print or restarting its clock.
+      const vw = window.innerWidth, vh = window.innerHeight
+      let scale = 1, dx = 0, dy = 0
+      const fitFlight = () => {
+        scale = Math.min(window.innerWidth / vw, window.innerHeight / vh)
+        dx = (window.innerWidth - vw * scale) / 2
+        dy = (window.innerHeight - vh * scale) / 2
+        wrap.style.transformOrigin = '0 0'
+        wrap.style.transform = `translate(${dx}px,${dy}px) scale(${scale})`
+      }
+      window.addEventListener('resize', fitFlight)
+      listeners.push(() => window.removeEventListener('resize', fitFlight))
       // The flight ends a little above the table; the book then settles onto the reader's own closed book (210 ms: with the
       // reader ready the board opens at once, D12 "rests too long on the front cover"); a reader not ready is waited for
       // by a book that keeps moving (`calm`).
@@ -870,8 +902,10 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       } else style.textContent += '::view-transition-old(nr-opening-cover) { opacity: 0; }\n'
       await flown[0].finished.catch(() => undefined)
       // The settle, onto where the reader laid out its book (the estimate's box when it did not say otherwise).
-      const C = target()
-      trace.boxes = { from: B, to: C }
+      const landing = target()
+      trace.boxes = { from: B, to: landing }
+      // Map the live landing box back to the compositor's coordinates.
+      const C = { x: (landing.x - dx) / scale, y: (landing.y - dy) / scale, w: landing.w / scale, h: landing.h / scale }
       const onto = `translate(${C.x + C.w / 2 - B.x - B.w / 2}px, ${C.y + C.h - B.y - B.h}px) scale(${C.w / B.w}, ${C.h / B.h})`
       print.animate([{ transform: 'none' }, { transform: fitPrint(C.w, C.h) }], { duration: 210, easing: OPENING_EASE.grow, fill: 'forwards' })
       await lift.animate([{ transform: lifted }, { transform: onto }], { duration: 210, easing: OPENING_EASE.grow, fill: 'forwards' }).finished.catch(() => undefined)

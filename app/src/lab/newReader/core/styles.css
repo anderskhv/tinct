@@ -386,8 +386,13 @@ html[data-new-reader="1"]:has(.lab[data-new-reader="1"][data-nr-layout="phone"]:
   --nr-book-h: 100dvh;
   --nr-book-x: 0px;
   --nr-book-y: 0px;
-  /* Keep the ordinary maximum line length even on a very wide monitor. */
-  --nr-margin-outer: max(74px, calc((100vw - 1712px) / 2 + 74px));
+  /* Extend the paper, keeping the previous text measure and height at
+     the same viewport. A change of chrome alone must not repaginate. */
+  --nr-extra-x: max(calc(64px - var(--nr-recover, 0px) / 2), calc((100vw - 1712px) / 2));
+  --nr-page-pad-top: calc(clamp(32px, (100dvh - 124px) * .068, 58px) + 62px);
+  --nr-page-pad-bottom: calc(clamp(30px, (100dvh - 124px) * .060, 52px) + 62px);
+  --nr-folio-y: 16px;
+  --nr-running-head-y: 20px;
 }
 
 [data-new-reader="1"] .lab[data-new-reader="1"].is-fullscreen[data-nr-layout="spread"]:not([data-nr-pane]) > .nr-room {
@@ -405,7 +410,7 @@ html[data-new-reader="1"]:has(.lab[data-new-reader="1"][data-nr-layout="phone"]:
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="tail"]:not([data-nr-fly-boot]):is([data-nr-layout="spread"], [data-nr-layout="compare"]),
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread { --nr-book-y: round(down, calc((100dvh - var(--nr-book-h)) / 2), 1px); }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap[data-nr-surface] {
-  --desktop-pad-x: calc(var(--nr-margin-outer) * var(--lab-reader-margin-scale, 1));
+  --desktop-pad-x: calc(var(--nr-margin-outer) * var(--lab-reader-margin-scale, 1) + var(--nr-extra-x, 0px));
   --desktop-pad-top: var(--nr-page-pad-top);
   --desktop-pad-bottom: var(--nr-page-pad-bottom);
   --desktop-gutter: calc(2 * var(--nr-margin-inner) * var(--lab-reader-margin-scale, 1));

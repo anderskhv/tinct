@@ -108,7 +108,20 @@ export function flyController(hooks: FlyHooks) {
     window.clearTimeout(timer)
     timer = window.setTimeout(() => {
       if (busy) { onResize(); return }
-      if (stage === 'flyleaf') void rest()
+      if (stage === 'flyleaf' && op && two && flown()) {
+        // The flight still covers the reader. Bake the swing at the new
+        // live size, keeping the original handover and the original clock.
+        const after = landed()
+        drop()
+        busy = true
+        void mount().then(next => {
+          busy = false
+          if (!next || stage !== 'flyleaf' || op) { next?.dispose(); return }
+          op = next
+          if (flown()) void next.open(SWING_FROM, { after, span: SWING_MS })
+          else next.rest()
+        })
+      } else if (stage === 'flyleaf') void rest()
       else if (op) drop()
     }, 250)
   }

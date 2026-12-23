@@ -180,6 +180,7 @@ for (const item of CASES) {
     const [first, later] = runs
     if (first && later) check(`${item.label}: the first opening's work under the motion is the later one's (none)`, first.network.length === later.network.length && first.long.length === later.long.length && first.network.length === 0 && first.long.length === 0,
       JSON.stringify({ first: { network: first.network.length, long: first.long.length }, later: { network: later.network.length, long: later.long.length } }))
+    if (item.name === 'book') await resizeFlight(browser)
     check(`${item.label}: no page error`, errors.length === 0, JSON.stringify(errors).slice(0, 600))
   } catch (error) {
     check(`${item.label}: both openings ran`, false, String(error).slice(0, 400))
@@ -191,3 +192,53 @@ server.close()
 const failed = results.filter(ok => !ok).length
 console.log(`\n${results.length - failed}/${results.length} passed`)
 process.exit(failed || !results.length ? 1 : 0)
+
+/** Change the window while the flight is on the compositor. The photographed shelf
+ * must remain full bleed and its one flying book must stay entirely inside it. */
+async function resizeFlight(browser) {
+  const view = await browser.newContext({ viewport: { width: 942, height: 729 }, serviceWorkers: 'block' })
+  try {
+    await view.addInitScript(readerProbe)
+    const page = await view.newPage()
+    await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2&book=frankenstein')
+    await page.waitForSelector('#hero-book canvas[data-painted]')
+    await page.evaluate(() => {
+      localStorage.setItem('tinct:reader-desktop-layout', '{"frankenstein":"two-page"}')
+    })
+    await page.locator('#hero-book canvas').first().click()
+    await page.waitForURL(/\/reader/, { waitUntil: 'commit' })
+    await page.waitForFunction(() => {
+      const book = document.querySelector('.flybook')
+      if (!book?.getAnimations().length) return false
+      window.__flown = document.getElementById('nr-opening').getAnimations({ subtree: true })
+      for (const a of window.__flown) { a.pause(); a.currentTime = 480 }
+      return true
+    })
+    for (const [width, height] of [[1440, 850], [942, 729], [1440, 850]]) {
+      await page.setViewportSize({ width, height })
+      const boxes = await page.evaluate(async () => {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        const box = selector => {
+          const r = document.querySelector(selector).getBoundingClientRect()
+          return [r.left, r.top, r.right, r.bottom].map(Math.round)
+        }
+        return [box('#nr-opening'), box('[data-nr-opening-shelf="over"]'), box('.flybook')]
+      })
+      const full = boxes.slice(0, 2).every(([x,y,r,b]) => x === 0 && y === 0 && r === width && b === height)
+      const [x,y,r,b] = boxes[2]
+      check(`Book resize to ${width}: one cover on a full shelf`, full && x >= 0 && y >= 0 && r <= width && b <= height && r > x && b > y, JSON.stringify(boxes))
+      await page.screenshot({path: path.join(OUT, `resize-${width}.png`)})
+    }
+    await page.waitForTimeout(600)
+    await page.evaluate(() => window.__flown.forEach(a => a.play()))
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null)
+    await page.waitForTimeout(1400)
+    const rest = await page.evaluate(() => {
+      const title = document.querySelector('.nr-front-title')?.getBoundingClientRect()
+      const marble = document.querySelector('.pastedown')?.getBoundingClientRect()
+      return [title?.left, marble?.right, document.querySelectorAll('.nr-delight-fx').length]
+    })
+    check('Book resize: one open book, title and endpaper meet at the spine',
+      rest[2] === 1 && rest.slice(0,2).every(x => x != null && Math.abs(x - 720) < 1), JSON.stringify(rest))
+  } finally { await view.close() }
+}
