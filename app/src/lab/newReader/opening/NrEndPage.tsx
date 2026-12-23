@@ -6,7 +6,7 @@
  * Every figure is computed here from records the app already keeps and is never stored (DATA.md § 5, privacy check).
  * The page is not a place: LabApp keeps the saved place on the last paragraph and writes nothing while it is in front.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type MouseEvent } from 'react'
 import { loadFinishedView } from '../../newReaderSeam'
 import type { FinishActions } from './NrFinished'
 import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
@@ -78,7 +78,11 @@ export function NrEndPage({ surface, fullTitle, source, onSummary, share, onLibr
   const [view, setView] = useState<{ key: string; component?: ClosingView; failed?: boolean } | null>(null)
   const active = view?.key === key ? view : null
   const Finished = active?.component
-  const close = () => {
+  const close = (event: MouseEvent<HTMLButtonElement>) => {
+    // At the bottom of a long scroll WebKit can crash when the dialog
+    // freezes or restores overflow with an active CSS scroll timeline.
+    // The roller's existing JS translate keeps following the same offset.
+    if (surface === 'sheet') event.currentTarget.closest('.lab[data-nr-scroll-tl]')?.removeAttribute('data-nr-scroll-tl')
     const request = { key }
     setView(request)
     void loadFinishedView().then(component => {

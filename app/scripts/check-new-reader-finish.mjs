@@ -137,6 +137,54 @@ try {
       console.log('✓ Scroll closes twice and returns to the same last lines', reduced ? '(reduced motion)' : '(dark)')
     } finally { await context.close() }
   }
+  // Wheel input retires the header and activates WebKit's scrolling layer.
+  // Centering Close scroll with scrollIntoView doesn't exercise the bottom.
+  {
+    const context = await readerContext(browser, origin, { viewport: { width: 1440, height: 900 },
+      init: { handoff: handoffAt('frankenstein', 28, 81),
+        local: { 'tinct-lab-prefs': JSON.stringify({ theme: 'dark', darkMode: true }) } } })
+    try {
+      const page = await context.newPage()
+      await page.goto(origin + '/reader?newReader=1&sharedReader=1&view=margin&layout=desktop')
+      await readerReady(page)
+      const host = page.locator('.continuous-reader')
+      const end = host.locator('.nr-end-close')
+      const dialog = page.locator('dialog.nr-finished[open]')
+      await end.waitFor()
+      await page.mouse.move(710, 405)
+      await page.mouse.wheel(0, -1620)
+      await page.waitForFunction(() => {
+        const node = document.querySelector('.continuous-reader')
+        return node && node.scrollHeight - node.clientHeight - node.scrollTop > 1450
+      })
+      for (let i = 0; i < 6; i++) {
+        await page.mouse.wheel(0, 420)
+        await page.waitForTimeout(300)
+      }
+      await page.waitForFunction(() => {
+        const node = document.querySelector('.continuous-reader')
+        return node && node.scrollHeight > 65536 && Math.abs(node.scrollHeight - node.clientHeight - node.scrollTop) <= 1
+      })
+      const before = await host.evaluate(node => node.scrollTop)
+      for (let pass = 0; pass < 2; pass++) {
+        await end.click()
+        await dialog.waitFor()
+        await dialog.locator('.nr-finish-aperture').waitFor({ state: 'detached' })
+        await dialog.locator('.nr-finish-suggest').click()
+        await dialog.locator('.nr-finish-read').waitFor()
+        await dialog.locator('.nr-finish-return').click()
+        await dialog.locator('.nr-finish-suggest').waitFor()
+        await dialog.locator('.nr-finish-return').click()
+        await dialog.waitFor({ state: 'detached' })
+        await page.waitForTimeout(300)
+        assert.equal(await host.evaluate(node => node.scrollTop), before)
+      }
+      await page.mouse.move(710, 405)
+      await page.mouse.wheel(0, -510)
+      await page.waitForFunction(y => document.querySelector('.continuous-reader').scrollTop < y - 100, before)
+      console.log('✓ Wheel to the very bottom, close, return twice and scroll again')
+    } finally { await context.close() }
+  }
   // The last paragraph of this book ends on the right, with no free leaf.
   const context = await readerContext(browser, origin, { init: { handoff: handoffAt('jekyll-and-hyde', 10, 27) } })
   try {
