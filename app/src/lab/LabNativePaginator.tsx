@@ -353,6 +353,20 @@ function nativeVerseLines(text: string, rendered: Array<{ at: number; node: Reac
   })
 }
 
+/** WebKit can report the same ready faces again while a long map is being
+ * measured. A new face, including another subset of the same family, still
+ * invalidates that map. Keep duplicates so a second matching face counts. */
+export function loadedPageFaces(fonts: Pick<FontFaceSet, 'forEach'> | undefined): string | null {
+  if (!fonts?.forEach) return null
+  const loaded: string[] = []
+  fonts.forEach(face => {
+    if (face.status === 'loaded') loaded.push(JSON.stringify([
+      face.family, face.style, face.weight, face.stretch, face.unicodeRange, face.featureSettings,
+    ]))
+  })
+  return JSON.stringify(loaded.sort())
+}
+
 /** Advance a layout without changing its generator or source boundaries. */
 export function nativePaginationSlice<T>(steps: Generator<unknown, T>, now = () => performance.now()): IteratorResult<unknown, T> {
   const until = now() + 50
@@ -786,6 +800,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
       } else traceMap?.(`${traceHow}-unpublished`, pages)
     }
 
+    let measuringFaces: string | null = null
     const schedule = () => {
       // A newer measurement replaces the rest still to come.
       cancelRest()
@@ -802,6 +817,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
           if (flow && pageWidth > 1) flow.style.columnWidth = `${pageWidth}px`
           secondFrame = requestAnimationFrame(() => {
             if (cancelled || generation !== generationRef.current) return
+            measuringFaces = loadedPageFaces(document.fonts)
             const steps = measure()
             measurement = steps
             const run = () => {
@@ -830,7 +846,13 @@ export const LabNativePaginator = memo(function LabNativePaginator({
         }
       : schedule
     const onResize = scheduleFor('resize')
-    const onFonts = scheduleFor('fonts')
+    const scheduleFonts = scheduleFor('fonts')
+    const onFonts = () => {
+      // Cancelling the suspended generator here can strand a saved place
+      // behind a provisional first page. Resize and effect changes still restart.
+      if ((measurement || rest) && measuringFaces !== null && loadedPageFaces(document.fonts) === measuringFaces) return
+      scheduleFonts()
+    }
     scheduleFor('effect')()
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null
     observer?.observe(host)
