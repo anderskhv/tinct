@@ -37,6 +37,13 @@ try {
         await page.keyboard.press('ArrowRight')
         await closeBook.waitFor({ timeout: 1000 }).catch(() => {})
       }
+      const saved = () => page.evaluate(() => {
+        const { chapterNumber, paragraphIndex, wordIndex, primaryEditionKey } =
+          JSON.parse(localStorage.getItem('tinct-lab-position') || '{}').books.frankenstein
+        return { chapterNumber, paragraphIndex, wordIndex, primaryEditionKey }
+      })
+      const lastPlace = await saved()
+      assert.equal(lastPlace.chapterNumber, 28)
       await closeBook.click()
       const dialog = page.locator('dialog.nr-finished[open]')
       await dialog.waitFor()
@@ -69,6 +76,23 @@ try {
       await page.waitForURL(url => url.searchParams.get('book') === 'notes-from-underground')
       await readerReady(page)
       assert.equal(await page.locator('[data-testid="lab-root"]').getAttribute('data-new-reader'), '1')
+      // The library handoff had no book query. Back must not fall through
+      // to the recommendation now that it is the most recently opened book.
+      await page.waitForTimeout(1800) // Allow deferred edition prefetch to finish before unloading WebKit.
+      await page.waitForLoadState('networkidle')
+      await page.goBack()
+      await readerReady(page)
+      await page.locator('[data-testid="lab-root"][data-book-id="frankenstein"][data-chapter="28"]').waitFor({ timeout: 8000 })
+      assert.equal(new URL(page.url()).searchParams.get('layout'), phone ? 'phone' : 'desktop')
+      await page.locator('[data-testid="lab-word"]:visible').filter({ hasText: /distance/ }).last().waitFor({ timeout: 8000 })
+      assert.deepEqual(await saved(), lastPlace)
+      await page.waitForTimeout(1800) // Allow deferred edition prefetch to finish before unloading WebKit.
+      await page.waitForLoadState('networkidle')
+      await page.reload()
+      await readerReady(page)
+      await page.locator('[data-testid="lab-root"][data-book-id="frankenstein"][data-chapter="28"]').waitFor({ timeout: 8000 })
+      await page.locator('[data-testid="lab-word"]:visible').filter({ hasText: /distance/ }).last().waitFor({ timeout: 8000 })
+      assert.deepEqual(await saved(), lastPlace)
       assert.deepEqual(errors, [])
       console.log('✓', phone ? 'Phone' : 'Desktop', 'recorded figures, final note, reader’s shelf, Back and Read')
     } finally { await context.close() }

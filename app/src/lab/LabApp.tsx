@@ -10359,6 +10359,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         params.set('book', id)
         params.set('newReader', '1')
         const destination = `/reader?${params}`
+        // A library handoff can leave /reader unqualified. Once the suggested
+        // book becomes the latest, Back must still reopen the book just read.
+        const from = new URL(window.location.href)
+        from.searchParams.set('book', book.bookId || 'bible')
+        window.history.replaceState(window.history.state, '', from.href)
         window.location.assign(sharedReader ? sharedReaderDestination(destination) : destination)
         return true
       } catch {
