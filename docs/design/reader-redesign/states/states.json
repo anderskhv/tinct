@@ -8137,6 +8137,11 @@
      "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
      "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". In Dark the slip is the dark page's stock a step lifted, never cream (\"in the dark mode, the cards need to be dark as well. They can't be bright\"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
      "rule": "rule 5.6, 11.7"
+    },
+    {
+     "shows": "The card carries its own ground and the arrow is a separate square.",
+     "build": "Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”.",
+     "rule": "The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground."
     }
    ]
   },
@@ -8439,6 +8444,13 @@
    },
    "fixture_notes": [
     "Full screen: press \"f\" (production command). The harness cannot enter real full screen; the reader's own full-screen state is what the frame shows."
+   ],
+   "errata": [
+    {
+     "shows": "Appearance has a Full screen row and F opens full screen (the row above).",
+     "build": "Anders, 23 Dec 2026, evening, “lets disable full screen mode for now, doesn't work well yet”.",
+     "rule": "F147 and F326 have no row, and the controls below Layout return to their earlier places. F036 is drawn with the hidden switch on, so the code that is put away stays checked."
+    }
    ]
   },
   {
@@ -10596,6 +10608,11 @@
      "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
      "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "The card carries its own ground and the arrow is a separate square.",
+     "build": "Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”.",
+     "rule": "The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground."
     }
    ]
   },
@@ -11221,6 +11238,11 @@
      "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
      "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "The card carries its own ground and the arrow is a separate square.",
+     "build": "Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”.",
+     "rule": "The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground."
     }
    ]
   },
@@ -16595,6 +16617,11 @@
      "shows": "A thin AI underline under the passage of every saved AI card",
      "build": "In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: \"I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines\", and of the other layouts: \"this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]\". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents",
      "rule": "rule 5.5"
+    },
+    {
+     "shows": "The card carries its own ground and the arrow is a separate square.",
+     "build": "Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”.",
+     "rule": "The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground."
     }
    ]
   },
@@ -17238,6 +17265,11 @@
      "shows": "The Define card's sense led by a teal \"here\"",
      "build": "The sense starts its line: \"daydreams: being lost in thought, as if asleep with open eyes.\" Owner feedback, Anders, 18 Dec 2026: \"we should drop the colored 'here'\". One sense is shown (D15), so nothing else needs telling apart",
      "rule": "rule 11.8"
+    },
+    {
+     "shows": "The card carries its own ground and the arrow is a separate square.",
+     "build": "Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”.",
+     "rule": "The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground."
     }
    ]
   },
@@ -18047,6 +18079,11 @@
      "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
      "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "The card carries its own ground and the arrow is a separate square.",
+     "build": "Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”.",
+     "rule": "The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground."
     }
    ]
   },
@@ -19066,6 +19103,11 @@
      "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
      "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "The card carries its own ground and the arrow is a separate square.",
+     "build": "Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”.",
+     "rule": "The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground."
     }
    ]
   },
@@ -19328,6 +19370,11 @@
      "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
      "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "The card carries its own ground and the arrow is a separate square.",
+     "build": "Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”.",
+     "rule": "The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground."
     }
    ]
   },
@@ -29226,6 +29273,11 @@
      "shows": "Appearance omitted fullscreen.",
      "build": "Anders, 23 Dec 2026, “the full screen icon we should actually put into the AA menu” and “we should have that keyboard shortcut so you can trigger it fast”.",
      "rule": "The Full screen row shows F and takes 44 px. Theme and the following controls move down by that amount."
+    },
+    {
+     "shows": "Appearance has a Full screen row and F opens full screen (the row above).",
+     "build": "Anders, 23 Dec 2026, evening, “lets disable full screen mode for now, doesn't work well yet”.",
+     "rule": "F147 and F326 have no row, and the controls below Layout return to their earlier places. F036 is drawn with the hidden switch on, so the code that is put away stays checked."
     }
    ]
   },
@@ -46112,6 +46164,11 @@
      "shows": "A card whose answer failed, with the follow-up field under its notice",
      "build": "Its notice and Try again alone: there is nothing to follow up on. Owner feedback, Anders, 18 Dec 2026, on a Summary that said \"The answer could not be loaded\" and worked on Try again. A chapter's notes and a catch-me-up entry that time out or fail with a server error are also asked for once more, unseen, before a failure is shown (never after a refusal or a limit)",
      "rule": "R-182"
+    },
+    {
+     "shows": "The card carries its own ground and the arrow is a separate square.",
+     "build": "Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”.",
+     "rule": "The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground."
     }
    ]
   },
@@ -46765,6 +46822,11 @@
      "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
      "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "The card carries its own ground and the arrow is a separate square.",
+     "build": "Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”.",
+     "rule": "The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground."
     }
    ]
   },
@@ -48789,6 +48851,11 @@
      "shows": "An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field",
      "build": "A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: \"A. tipped in sheet, but keep the arrow that today's has to point to where its coming from\". In Dark the slip is the dark page's stock a step lifted, never cream (\"in the dark mode, the cards need to be dark as well. They can't be bright\"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip",
      "rule": "rule 5.6, 11.7"
+    },
+    {
+     "shows": "The card carries its own ground and the arrow is a separate square.",
+     "build": "Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”.",
+     "rule": "The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground."
     }
    ]
   },
@@ -49739,6 +49806,11 @@
      "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
      "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "The card carries its own ground and the arrow is a separate square.",
+     "build": "Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”.",
+     "rule": "The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground."
     }
    ]
   },
@@ -50832,6 +50904,11 @@
      "shows": "A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart",
      "build": "No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: \"lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page\". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build",
      "rule": "rule 11.10"
+    },
+    {
+     "shows": "The card carries its own ground and the arrow is a separate square.",
+     "build": "Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”.",
+     "rule": "The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground."
     }
    ]
   },
@@ -57851,6 +57928,11 @@
      "shows": "Appearance omitted fullscreen.",
      "build": "Anders, 23 Dec 2026, “the full screen icon we should actually put into the AA menu” and “we should have that keyboard shortcut so you can trigger it fast”.",
      "rule": "The Full screen row shows F and takes 44 px. Theme and the following controls move down by that amount."
+    },
+    {
+     "shows": "Appearance has a Full screen row and F opens full screen (the row above).",
+     "build": "Anders, 23 Dec 2026, evening, “lets disable full screen mode for now, doesn't work well yet”.",
+     "rule": "F147 and F326 have no row, and the controls below Layout return to their earlier places. F036 is drawn with the hidden switch on, so the code that is put away stays checked."
     }
    ]
   },

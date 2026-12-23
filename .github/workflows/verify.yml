@@ -710,6 +710,8 @@ jobs:
           node scripts/check-reader-chapter-crossings.mjs --default --webkit
           node scripts/check-new-reader-phone-verse.mjs --chromium-only
           node scripts/check-new-reader-fullscreen.mjs
+          node scripts/check-new-reader-feedback-dec23.mjs
+          node scripts/check-new-reader-feedback-dec23.mjs --webkit
       - name: A failed or late first chapter fetch never leaves the reader empty (D16)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-text-retry.mjs
@@ -739,6 +741,10 @@ jobs:
       - name: S7 place checks of the panes (P2 narrow window and tablet)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-place-s7b.mjs
+      # 23 Dec 2026: the saved place moved to a chapter before its text had loaded, and stayed there when it failed.
+      - name: A chapter that fails to load keeps the place (page turn, jump, audio hand-over; Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        run: node scripts/check-failed-chapter-keeps-place.mjs
       - name: Letter chapters keep the address above the initial (Chromium, WebKit, Firefox where installed)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-letter-initial.mjs

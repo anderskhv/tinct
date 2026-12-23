@@ -25,7 +25,8 @@ export function NrTitleEngraving({ bookId }: { bookId: string }) {
     let disposed = false, requested = false
     const place = () => {
       // Anchor to the existing positioned page, leaving the account band's containing block intact.
-      const titleBox = block.getBoundingClientRect(), pageBox = page.getBoundingClientRect()
+      // Its first line of type: on the book's page the block is as tall as the page.
+      const titleBox = (block.querySelector('.nr-tp-author, .nr-tp-title') ?? block).getBoundingClientRect(), pageBox = page.getBoundingClientRect()
       const room = titleBox.top - pageBox.top
       const fit = engravingFit(room, block.clientWidth, phone)
       node.style.display = fit ? 'block' : 'none'

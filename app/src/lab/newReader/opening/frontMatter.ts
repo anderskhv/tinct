@@ -18,26 +18,6 @@ export function difficultyDots(filled: number): string {
   return '●'.repeat(filled) + '○'.repeat(Math.max(0, 5 - filled))
 }
 
-// ── The opening line (DESIGN-RULES.md 15.3; DATA.md § 11) ─────────────────────────────────────────────────────────
-
-export const OPENING_LINE_CHARS = 100
-
-/**
- * The first words of chapter 1, cut at the last whole word within 100 characters, then "…", in quotation marks.
- * Not the first sentence, and not cut at a sentence end. A text of 100 characters or fewer is shown whole.
- */
-export function openingLine(paragraphs: readonly string[] | null | undefined, max = OPENING_LINE_CHARS): string | null {
-  if (!paragraphs?.length) return null
-  // The book text marks italics with _ or * (the reader draws them); the quoted line shows the words alone.
-  const text = paragraphs.map(paragraph => String(paragraph ?? '')).join(' ').replace(/[_*]+/g, '').replace(/\s+/g, ' ').trim()
-  if (!text) return null
-  if (text.length <= max) return `“${text}”`
-  const head = text.slice(0, max + 1)
-  const cut = head.lastIndexOf(' ')
-  const words = (cut > 0 ? head.slice(0, cut) : text.slice(0, max)).replace(/[\s,;:—–-]+$/u, '')
-  return `“${words}…”`
-}
-
 // ── Roman folios (front matter) ───────────────────────────────────────────────────────────────────────────────────
 
 export function romanFolio(n: number): string {

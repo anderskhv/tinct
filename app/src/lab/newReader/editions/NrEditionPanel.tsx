@@ -5,9 +5,10 @@
  * edition read first with its check ("Modern English ✓", "Original · 1851"), then, when the book has a Compare
  * partner, "Read both side by side" in the book's ink and in the rows' own type, with no icon, which opens Compare's
  * chooser (the owner's ruling of 10 Dec 2026). Choosing a row is production's Main version choice
- * (labPrefsForMainEdition), so the place is kept by paragraph as production keeps it. In Compare the rows read that
- * edition alone and the last line is "Read one edition", which leaves Compare for the left page's edition at the
- * reader's place (the owner's ruling of 10 Dec 2026, item 3). The phone has no edition part (t › Book settings).
+ * (labPrefsForMainEdition), so the place is kept by paragraph as production keeps it. In Compare the last line is "Read one edition", which leaves Compare for the left page's edition at the
+ * reader's place (the owner's ruling of 10 Dec 2026, item 3). Since 23 Dec 2026 Compare's panel is its own (Anders: "just
+ * show the two versions you have in compare that you should be able to change ... and then an option to go single
+ * edition"): the left page's edition and the right page's, each a chooser; the edition of the other page swaps them. The phone has no edition part (t › Book settings).
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
@@ -25,21 +26,40 @@ export function difficultyDots(level: NrDifficulty): string | null {
 
 /** At the t menu's scale (owner ruling 10 Dec 2026; was 300). */
 const PANEL_WIDTH = 240
+const PAIR_WIDTH = 300
 
-export function NrEditionPanel({ bookId, editions, current, onChoose, onSideBySide, comparing = false, onClose }: {
+export interface NrEditionPair {
+  left: string
+  right: string
+  /** The editions that can stand beside this one. */
+  partners: (key: string) => readonly string[]
+  onPair: (left: string, right: string) => void
+}
+
+/** The pair after one page's edition is chosen: the other page's swaps them, and a page keeps its edition while the two line up. */
+export function nrChoosePair(pair: Pick<NrEditionPair, 'left' | 'right' | 'partners'>, page: 'left' | 'right', key: string): { left: string; right: string } {
+  const { left, right } = pair
+  if (key === (page === 'left' ? right : left)) return { left: right, right: left }
+  if (page === 'right') return { left, right: key }
+  const partners = pair.partners(key)
+  return { left: key, right: partners.includes(right) ? right : partners[0] ?? right }
+}
+
+export function NrEditionPanel({ bookId, editions, current, onChoose, onSideBySide, pair = null, onClose }: {
   bookId: string
   editions: readonly NrEditionLike[]
   current: string
   onChoose: (key: string) => void
   /** "Read both side by side" ("Read two side by side" when three or more editions are offered: Anders, 16 Dec 2026): present only when the book has a Compare partner for the edition read (desktop). */
   onSideBySide?: (() => void) | null
-  /** Compare is open: every row reads its edition alone, the current one included, and the last line reads one edition. */
-  comparing?: boolean
+  /** Compare is open: the two editions on the pages, each to be changed, and the way back to one. */
+  pair?: NrEditionPair | null
   onClose: () => void
 }) {
   const t = useReaderText()
   const offered = editions
   const shown = [...offered.filter(edition => edition.key === current), ...offered.filter(edition => edition.key !== current)]
+  const panelWidth = pair ? PAIR_WIDTH : PANEL_WIDTH
   const [x, setX] = useState<number | null>(null)
   const [width, setWidth] = useState(() => (typeof window === 'undefined' ? 1440 : window.innerWidth))
   const panelRef = useRef<HTMLDivElement>(null)
@@ -51,12 +71,12 @@ export function NrEditionPanel({ bookId, editions, current, onChoose, onSideBySi
       const windowWidth = window.innerWidth
       setWidth(windowWidth)
       const centre = rect ? rect.left + rect.width / 2 : windowWidth / 2
-      setX(Math.max(0, Math.min(windowWidth - PANEL_WIDTH, centre - PANEL_WIDTH / 2)))
+      setX(Math.max(0, Math.min(windowWidth - panelWidth, centre - panelWidth / 2)))
     }
     place()
     window.addEventListener('resize', place)
     return () => window.removeEventListener('resize', place)
-  }, [])
+  }, [panelWidth])
   // While it is open the bar takes the panel's paper, as for S2's panels (rules 9.2a, 9.2c): the same word on the
   // root that S2's panel frame writes (`data-nr-open`, a desktop panel opened from the bar's line).
   useLayoutEffect(() => {
@@ -79,24 +99,38 @@ export function NrEditionPanel({ bookId, editions, current, onChoose, onSideBySi
   }, [onClose])
   useEffect(() => {
     if (x == null) return
-    panelRef.current?.querySelector<HTMLElement>('[aria-current="true"]')?.focus({ preventScroll: true })
+    const panel = panelRef.current, first = panel?.querySelector<HTMLElement>('[aria-current="true"], select')
+    // A chooser rings itself whenever it is focused: opened with the pointer, the panel takes the focus instead.
+    const keys = !first?.matches('select') || !!document.activeElement?.matches(':focus-visible')
+    if (panel && !keys) { panel.tabIndex = -1; panel.style.outline = 'none' }
+    ;(keys ? first : panel)?.focus({ preventScroll: true })
   }, [x])
   const name = (edition: NrEditionLike) => nrEditionTitle(edition, t, bookId === 'bible')
   if (x == null) return null
   return <>
     <div className="nr-scrim is-edition" data-testid="nr-scrim" aria-hidden="true" onPointerDown={event => { event.preventDefault(); onClose() }} />
-    <NrPanelShell panel="edition" x={x} width={PANEL_WIDTH} windowWidth={width} label={t('top.edition')}>
+    <NrPanelShell panel="edition" x={x} width={panelWidth} windowWidth={width} label={t('top.edition')}>
       <div className="nr-edition-panel" ref={panelRef}>
-        {shown.map(edition => {
+        {pair ? (['left', 'right'] as const).map(page => {
+          const choices = page === 'left' ? offered.filter(edition => edition.key === pair.left || pair.partners(edition.key).length > 0)
+            : offered.filter(edition => edition.key === pair.left || edition.key === pair.right || pair.partners(pair.left).includes(edition.key))
+          return <label key={page} className="nr-edition-page">
+            <span className="nr-edition-side">{t(page === 'left' ? 'nr.compare.leftPage' : 'nr.compare.rightPage')}</span>
+            <select data-testid={`nr-edition-${page}`} value={pair[page]}
+              onChange={event => { const next = nrChoosePair(pair, page, event.currentTarget.value); pair.onPair(next.left, next.right) }}>
+              {choices.map(edition => <option key={edition.key} value={edition.key}>{name(edition)}</option>)}
+            </select>
+          </label>
+        }) : shown.map(edition => {
           const chosen = edition.key === current
           return <button type="button" key={edition.key} className="nr-edition-row" data-testid="nr-edition-row" data-edition={edition.key}
             aria-current={chosen ? 'true' : undefined}
-            onClick={() => { if (!chosen || comparing) onChoose(edition.key); onClose() }}>
+            onClick={() => { if (!chosen) onChoose(edition.key); onClose() }}>
             <span className="nr-edition-label" data-testid="nr-edition-label">{name(edition)}</span>
             <span className="nr-edition-tick" aria-hidden="true">{chosen ? '✓' : ''}</span>
           </button>
         })}
-        {comparing ? <button type="button" className="nr-edition-row is-both" data-testid="nr-edition-one" onClick={() => { onClose(); onChoose(current) }}>
+        {pair ? <button type="button" className="nr-edition-row is-both" data-testid="nr-edition-one" onClick={() => { onClose(); onChoose(current) }}>
           <span className="nr-edition-label">{t('nr.edition.readOne')}</span>
         </button> : onSideBySide && <button type="button" className="nr-edition-row is-both" data-testid="nr-edition-both" onClick={() => { onClose(); onSideBySide() }}>
           <span className="nr-edition-label">{t(shown.length > 2 ? 'nr.edition.sideBySideTwo' : 'nr.edition.sideBySide')}</span>

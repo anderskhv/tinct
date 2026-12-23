@@ -2,6 +2,7 @@
  * position separately. The source word keeps the note with its passage on
  * reflow. A frontispiece uses the facing text. Touch keeps its turn zones. */
 import { useEffect, useRef, useState } from 'react'
+import { noteMarkX } from './notePoint'
 
 export interface NrSpreadMarginLine { chapterNumber: number; paragraphIndex: number; fromWord: number; endParagraphIndex: number; endWord: number; clickY?: number; spreadPoint?: import('../../labHighlights').SpreadPoint }
 
@@ -175,7 +176,7 @@ export function NrSpreadMarginNote({ chapterNumber, enabled, onNote }: NrSpreadM
       const box = beside?.getBoundingClientRect()
       if (box && event.clientX >= box.left && event.clientX <= box.right && Math.abs(event.clientY - box.top) < box.height) { beside?.click(); return }
       note.current({ chapterNumber: at.line.chapterNumber, paragraphIndex: at.line.first[0], fromWord: at.line.first[1], endParagraphIndex: at.line.last[0], endWord: at.line.last[1], clickY: event.clientY,
-        spreadPoint: { x: (event.clientX - at.leaf.left) / at.leaf.width, dy: (event.clientY - at.line.anchorMid) / at.leaf.height, ...(at.facing ? { facing: true } : {}) } })
+        spreadPoint: { x: (noteMarkX(at.leaf, at.leaf.left + at.leaf.width / 2 < innerWidth / 2 ? 'left' : 'right', event.clientX) - at.leaf.left) / at.leaf.width, dy: (event.clientY - at.line.anchorMid) / at.leaf.height, ...(at.facing ? { facing: true } : {}) } })
     }
     // The pages move under a still pointer (a turn, a key, text arriving): the hint goes until the pointer moves again.
     const drop = () => { cache = null; show(null) }

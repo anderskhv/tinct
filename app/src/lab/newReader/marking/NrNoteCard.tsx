@@ -10,6 +10,7 @@ import { scrollOrigin, scrollCardTop } from '../core/nrScrollOrigin'
  * Where (measurements.md § 2 "Card: your note, spread"): 400px wide, its right edge 8px past the text column's right
  * edge, 12px from the passage; the 17px arrow points at the passage.
  */
+import { noteMarkX } from './notePoint'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { createNoteEditor, type NoteEditorHandle, type NoteEditorState } from '../../notes/noteEditor'
@@ -223,7 +224,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
       const height = card.offsetHeight
       const point = props.spreadPoint
       if (page && point && Number.isFinite(point.x) && Number.isFinite(point.dy)) {
-        const x = page.left + point.x * page.width
+        const x = noteMarkX(page, page.left + page.width / 2 < window.innerWidth / 2 ? 'left' : 'right', page.left + point.x * page.width)
         const y = Math.max(page.top, Math.min(foot, (first.top + first.bottom) / 2 + point.dy * page.height))
         pin(page, x, y, Math.min(24, Math.max(POINT_GAP, first.height / 2 + 5)))
         return

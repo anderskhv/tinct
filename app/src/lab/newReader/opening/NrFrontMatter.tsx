@@ -130,15 +130,13 @@ export interface NrFrontMatterProps {
   chosen: string
   both?: boolean
   aidOpen?: boolean
-  /** The opening line, already cut (frontMatter.ts openingLine), or null until chapter 1's text is in. */
-  opening: string | null
   /**
    * The whole-book line (Anders, 16 Dec 2026, set like the Colossians title page): ⁂ on its own line, then
    * "Primer · Character gallery · Summary" in plain italic, widely spaced. `characters` opens the Character gallery
    * (the book's people), shown when the book has them.
    */
   wholeBook: { primer: boolean; onPrimer: () => void; onSummary: () => void; onCharacters?: () => void } | null
-  /** The one quiet line under the opening line: account, or offline (N-50). */
+  /** The one quiet line at the title page's foot: account, or offline (N-50). */
   notice: NrNotice | null
   offline: boolean
   /** Open on the last page (turning back from chapter 1). */
@@ -166,7 +164,7 @@ export interface NrFrontMatterProps {
 }
 
 export function NrFrontMatter(props: NrFrontMatterProps) {
-  const { surface, bookId, title, subtitle, editions, chosen, opening, wholeBook, notice, offline, startAtEnd, landing = false, withTitle: titleFirst = false, onReady, onChoose, onBack, onFinish, onLayout } = props
+  const { surface, bookId, title, subtitle, editions, chosen, wholeBook, notice, offline, startAtEnd, landing = false, withTitle: titleFirst = false, onReady, onChoose, onBack, onFinish, onLayout } = props
   const t = useReaderText()
   const [data, setData] = useState<FrontData | null>(null)
   const [hover, setHover] = useState<string | null>(null)
@@ -215,7 +213,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
     void document.fonts?.ready.then(() => { if (live) measure() })
     window.addEventListener('resize', measure)
     return () => { live = false; window.removeEventListener('resize', measure) }
-  }, [data, landing, sheet, measure, opening, notice, wholeBook, surface, chosen])
+  }, [data, landing, sheet, measure, notice, wholeBook, surface, chosen])
   // The margin reader's sheets scroll: the title page's sheet and the next one are its two pages, laid out once drawn.
   const sheetRef = useRef<HTMLDivElement | null>(null)
   useLayoutEffect(() => {
@@ -307,7 +305,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   const nothingBack = spread && !landing && !withTitle && !!data && !authorBlock && !hasIntro && !(SHOW_INTRO_PAGES && offline)
   useEffect(() => { if (nothingBack) onFinish() }, [nothingBack, onFinish])
 
-  const titleBlock = (ids: boolean, withOpening: boolean, withLines = true): ReactNode => {
+  const titleBlock = (ids: boolean, withLines = true): ReactNode => {
     const id = (value: string) => ids ? value : undefined
     return <div className="nr-tp">
         {ids && (landing || sheet || !spread) && <NrTitleEngraving key={bookId} bookId={bookId} />}
@@ -332,7 +330,6 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
         </div>}
         {props.onSideBySide && spread && editions.length > 2 && <button type="button" className="nr-title-compare" tabIndex={ids ? 0 : -1}
           data-testid={id('nr-title-compare')} onClick={props.onSideBySide}>{t('nr.edition.sideBySideTwo')}</button>}
-        {withOpening && opening && <div className="nr-tp-opening" data-testid={id('nr-title-opening')}>{opening}</div>}
         {withLines && wholeLine(ids)}
         {withLines && band(ids)}
       </div>
@@ -357,7 +354,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
     : null
 
   const flow = (ids: boolean, withTitle: boolean): ReactNode => <div className="nr-front-flow" data-testid={ids ? (withTitle ? 'nr-title-page' : 'nr-intro-flow') : undefined}>
-      {withTitle && titleBlock(ids, true)}
+      {withTitle && titleBlock(ids)}
       {afterTitle(ids)}
     </div>
   /** The author block (while SHOW_AUTHOR_BLOCK is on) and the introduction: everything after the title page. */
@@ -410,7 +407,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
     return <div className="nr-front is-sheet" data-testid="nr-front" data-front-surface="sheet" ref={sheetRef} onWheel={onWheel}>
       <div className="nr-front-sheets">
         <section className="nr-front-sheet is-title" data-testid="nr-front-sheet" data-sheet="title">
-          <div className="nr-front-flow" data-testid="nr-title-page">{titleBlock(true, true)}</div>
+          <div className="nr-front-flow" data-testid="nr-title-page">{titleBlock(true)}</div>
           <div className="nr-front-sheet-folio" aria-hidden="true">iii</div>
         </section>
         {more && <section className="nr-front-sheet is-next" data-testid="nr-front-sheet" data-sheet="next">
@@ -424,7 +421,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   if (spread && landing) {
     return <div className="nr-front is-spread is-facing is-landing" data-testid="nr-front-landing">
       <div className="nr-front-book">
-        <div className="nr-front-title" data-testid="nr-title-page">{titleBlock(true, false)}</div>
+        <div className="nr-front-title" data-testid="nr-title-page">{titleBlock(true)}</div>
       </div>
     </div>
   }
@@ -462,7 +459,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
     <div className="nr-welcome-body" data-testid="nr-title-page">
       <div className="nr-welcome-top" aria-hidden="true" />
       {/* 17 Dec 2026 (Anders): no sample line from the translation and no "swipe to turn": the page is the title block and the whole-book line. */}
-      {titleBlock(true, false, false)}
+      {titleBlock(true, false)}
       <div className="nr-welcome-mid">
         {wholeLine(true)}
       </div>

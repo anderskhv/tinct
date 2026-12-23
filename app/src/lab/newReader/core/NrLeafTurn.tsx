@@ -48,6 +48,28 @@ function visiblePassage(wrap: HTMLElement): HTMLElement | null {
 
 
 /**
+ * The note and AI marks standing on one page, as inert copies laid out against the page wrap. They are drawn over the
+ * book, outside its pages (marking/NrMarginNumbers), so without copies they hung still while their page turned under
+ * them (Anders, 23 Dec 2026: "the notes doesnt stay on the page when it flips").
+ */
+function copyMarks(wrap: HTMLElement, side: Side): HTMLElement[] {
+  const wrapBox = wrap.getBoundingClientRect()
+  const page = wrap.querySelector<HTMLElement>(`:scope > .nr-book .nr-page.is-${side}`)?.getBoundingClientRect()
+  if (!page) return []
+  const marks: HTMLElement[] = []
+  for (const mark of document.querySelectorAll<HTMLElement>('.nr-margin-numbers > .nr-margin-number')) {
+    const box = mark.getBoundingClientRect(), middle = box.left + box.width / 2
+    if (!box.width || middle < page.left || middle > page.right) continue
+    const copy = quiet(mark.cloneNode(true) as HTMLElement)
+    // A copy is a picture: nothing that looks for a mark by its note may find it.
+    for (const name of ['kind', 'anchor', 'part', 'compare', 'audit', 'number', 'paperPoint']) delete copy.dataset[name]
+    Object.assign(copy.style, { position: 'absolute', left: `${box.left - wrapBox.left}px`, top: `${box.top - wrapBox.top}px`, transform: 'none', pointerEvents: 'none', zIndex: '2' })
+    marks.push(copy)
+  }
+  return marks
+}
+
+/**
  * One page of the spread as it stands, cut to its own leaf: the book furniture and the passage copied whole and
  * clipped to the page's box, so the copy is laid out by the same rules as the page it copies.
  */
@@ -112,6 +134,8 @@ function copyPage(wrap: HTMLElement, side: Side, arriving = false): HTMLElement 
     const middle = box.left + box.width / 2
     if (box.width > 0 && middle >= pageBox.left && middle <= pageBox.right) inner.append(quiet(title.cloneNode(true) as HTMLElement))
   }
+  // The arriving page's marks are measured after this commit (componentDidUpdate adds them).
+  if (!arriving) inner.append(...copyMarks(wrap, side))
   leaf.append(inner)
   return leaf
 }
@@ -172,6 +196,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
       const parts = snapshot.spread ? [snapshot.spread] : [snapshot.old.left, snapshot.old.right].filter((part): part is HTMLElement => !!part)
       if (parts.length === 0) return
       layer.append(...parts)
+      if (!snapshot.spread) this.turning(true)
       this.held = snapshot
       this.heldTimer = window.setTimeout(() => { if (this.held === snapshot) this.clear() }, HOLD_MS)
       return
@@ -193,6 +218,17 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
       ? unfolding.querySelectorAll<HTMLElement>('.lab-hearing-line:has(> .lab-highlight-stroke)') : []
     prepareLeafPrint.get(layer)?.(folding, held, unfolding)
     const start = mountCurl(layer, { folding, held, unfolding, forward })
+    this.turning(true)
+    requestAnimationFrame(() => {
+      if (!layer.contains(held)) return
+      // The page coming into view under the leaf wears its own, below everything that moves.
+      const under = document.createElement('div')
+      under.className = 'nr-leaf-under'
+      under.append(...copyMarks(wrap, foldSide))
+      if (under.childElementCount) layer.prepend(under)
+      const marks = copyMarks(wrap, heldSide)
+      if (marks.length) for (const inner of layer.querySelectorAll('.nr-strip.is-arriving > .nr-leaf-inner')) inner.append(...marks.map(mark => mark.cloneNode(true)))
+    })
     // The snapshots are already in place. Start every track on the same
     // paint tick, unless a newer turn or unmount has taken their place.
     requestAnimationFrame(() => { if (layer.contains(held)) this.run(start()) })
@@ -218,6 +254,11 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
 
   componentWillUnmount() { this.clear() }
 
+  /** While copies of the marks turn with their pages, the marks themselves are out of sight (marking/styles.lazy.css). */
+  private turning(on: boolean) {
+    this.layer?.closest('.lab')?.toggleAttribute('data-nr-turning', on)
+  }
+
   private run(animations: Animation[]) {
     this.running = animations
     const last = animations[animations.length - 1]
@@ -232,6 +273,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     this.heldTimer = null
     this.held = null
     this.layer?.replaceChildren()
+    this.turning(false)
     if (this.layer) this.layer.style.contain = ''
   }
 

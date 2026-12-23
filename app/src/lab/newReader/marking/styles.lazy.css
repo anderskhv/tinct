@@ -91,6 +91,7 @@
 
 /* ── Margin numbers on the spread (measurements.md "Margin numbers", "Margin numbers and closed notes") ───────────── */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-numbers { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-turning] .nr-margin-numbers { visibility: hidden; }
 /* In the notes column an open AI card covers its line's words (F089: the number stays beside the card); a new card
    stands in its line's place, number and all (F096). Morning review: the two pictures differ on the number. Your open
    note's card stands in for its line the same way: its label and raw first words are not drawn under or over the card

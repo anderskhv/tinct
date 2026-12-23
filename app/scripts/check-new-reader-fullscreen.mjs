@@ -1,4 +1,5 @@
-/** Book must support fullscreen outside the opt-in desktop shortcut runtime. */
+/** Full screen is put away in the new reader (Anders, 23 Dec 2026; LabApp nrFullscreenOffered). The code stays, so this
+ * check offers it to itself and keeps it working; check-new-reader-feedback-dec23.mjs asserts readers are not offered it. */
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
 import { chromium, webkit } from '@playwright/test'
@@ -13,7 +14,7 @@ try {
       const context = await readerContext(browser, origin, {
         viewport: { width: 1440, height: 900 },
         init: { handoff: handoffAt('frankenstein', 1, 0, 0, 'original-en'),
-          local: { 'tinct-lab-prefs': JSON.stringify({ view: 'two-page', theme: 'book' }) } },
+          local: { 'tinct:nr-fullscreen': '1', 'tinct-lab-prefs': JSON.stringify({ view: 'two-page', theme: 'book' }) } },
       })
       await context.route('**/api/**', route => route.fulfill({ status: 404, json: {} }))
       if (engine === webkit) await context.addInitScript(() => {
@@ -76,7 +77,7 @@ async function fullscreenPaper(browser, origin) {
   const context = await readerContext(browser, origin, {
     viewport: { width: 1440, height: 850 },
     init: { handoff: { ...handoffAt('crito', 1), firstOpening: true, resumeLatest: true },
-      local: { 'tinct:new-reader': '1', 'tinct:reader-desktop-layout': '{"crito":"two-page"}' } },
+      local: { 'tinct:nr-fullscreen': '1', 'tinct:new-reader': '1', 'tinct:reader-desktop-layout': '{"crito":"two-page"}' } },
   })
   try {
     await context.addInitScript(() => {

@@ -48,11 +48,11 @@ const readerHref=href=>newReaderOn()?newReaderHref(href):href;
 const LIBRARIAN=!newReaderOn();
 if(newReaderOn())document.documentElement.dataset.nrLibrary='1';
 if(!newReaderOn() || document.documentElement.dataset.eink==='true')delete document.documentElement.dataset.awaitBinding;
-// The second desktop book opening (D12, Anders 17 Dec 2026), an opt-in on top of the new reader's switch: ?opening=2 turns
-// it on for this device, ?opening=1 off (src/lab/newReader/opening/openingTwo.ts reads the same key). Without it the
-// opening is unchanged.
+// The new reader's book opening (D12, Anders 17 Dec 2026; the standard one since 23 Dec 2026): ?opening=1 puts the first
+// opening back for this device, ?opening=2 returns to this one (src/lab/newReader/opening/openingTwo.ts reads the same
+// key). The old reader's opening is unchanged.
 let openingTwoOnce=null;
-const openingTwo=()=>{if(openingTwoOnce===null){try{const key='tinct:opening-version',asked=new URLSearchParams(location.search).get('opening');if(asked==='2')localStorage.setItem(key,'2');else if(asked==='1'||asked==='0')localStorage.removeItem(key);openingTwoOnce=newReaderOn()&&localStorage.getItem(key)==='2';}catch{openingTwoOnce=false;}}return openingTwoOnce;};
+const openingTwo=()=>{if(openingTwoOnce===null){try{const key='tinct:opening-version',asked=new URLSearchParams(location.search).get('opening');if(asked==='1'||asked==='0')localStorage.setItem(key,'1');else if(asked==='2')localStorage.removeItem(key);openingTwoOnce=newReaderOn()&&localStorage.getItem(key)!=='1';}catch{openingTwoOnce=newReaderOn();}}return openingTwoOnce;};
 openingTwo(); // asked now, while the address still carries it
 // A fresh library document (including Back without BFCache) cannot resume the previous outbound flight.
 // The reader's place and the phone's return picture have separate lifetimes.
@@ -585,7 +585,7 @@ function warmReader(){
  const take=url=>stop.signal.aborted?null:fetch(url,{priority:'low',...(coverSet.has(url)?{signal:stop.signal}:{})}).then(res=>res.ok?res.arrayBuffer():null).catch(()=>null);
  fetch('/lab/reader-warm.json',{signal:stop.signal}).then(res=>res.ok?res.json():null).then(async list=>{
   // The reader's code and styles first, the covers in view after them: a tap waits for the code, not for the covers.
-  // Behind ?opening=2, `opening` too (vite.config.ts reader-warm): the default reading face and the phone opening's
+  // With the standard opening, `opening` too (vite.config.ts reader-warm): the default reading face and the phone opening's
   // leather, which a first opening otherwise fetches under the motion (Anders, 18 Dec 2026); and on a desktop
   // `openingDesk`, the pictures of the reader's leather book.
   const urls=[...new Set([...(list?.files||[]),...(newReaderOn()?list?.newReader||[]:[]),...(openingTwo()?[...(list?.opening||[]),...(leatherShelf()?list?.openingDesk||[]:[])]:[]),...covers.slice(0,12)])];
@@ -603,7 +603,7 @@ function holdScene(held){sceneHeld=held;if(held){cancelAnimationFrame(ambientFra
 // book lies; the shelf dims and gives way to the room; the reader then opens the book (newReader/delight/readerOpening).
 // Function declarations and var (hoisted): paintCover may run before this part of the module has been evaluated.
 var leatherModule;
-function leatherBook(){return leatherModule??=import('./leather-book.js?v=20261221print');}
+function leatherBook(){return leatherModule??=import('./leather-book.js?v=20261223size');}
 function leatherShelf(){try{return newReaderOn()&&matchMedia('(hover: hover) and (pointer: fine)').matches&&document.documentElement.dataset.eink!=='true';}catch{return false;}}
 // Book mode is the two-page layout (stored per book; the default) on a window that is not a phone's or an upright tablet's.
 function opensBookMode(id,W,H,layout='two-page'){if(newOpeningPhone(W))return false;
@@ -760,7 +760,7 @@ async function openNewReaderBook(book,canvas){
  // library dims to the paper itself and the book lifts over the paper.
  const vt=typeof window.PageSwapEvent==='function'&&!!window.CSS?.supports?.('view-transition-name: a')&&!(newOpeningPhone(W)&&!navigator.userAgentData);
  if(leatherShelf()&&!reduced.matches&&opensBookMode(book.id,W,H)){try{await leatherFlight(book,canvas,{source,theme,vt,href});return;}catch{}}
- // Scroll mode (the margin reader) behind ?opening=2: the reader's page flies the book to the top of the sheet, where it
+ // Scroll mode (the margin reader) with the standard opening: the reader's page flies the book to the top of the sheet, where it
  // becomes the top roller and the scroll unrolls (the design's S.fromlib 'scroll'; newReader/opening/scrollFlight.ts).
  if(openingTwo()&&leatherShelf()&&!reduced.matches&&opensBookMode(book.id,W,H,'margin')){try{await leatherFlight(book,canvas,{source,theme,vt,href,scroll:true});return;}catch{try{sessionStorage.removeItem('tinct:desk-shelf');}catch{}}}
  // The cover's own ground (the colour its design sits on), or none when the art runs to the edges: then the reader

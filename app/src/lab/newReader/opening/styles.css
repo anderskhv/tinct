@@ -199,14 +199,6 @@
   font-variant-caps: normal;
   color: var(--nr-meta);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-opening {
-  margin: 12px auto 0;
-  max-width: 23em;
-  font: italic 400 17.5px / 1.45 var(--nr-font-book);
-  text-align: center;
-  color: var(--nr-ink);
-  hyphens: manual;
-}
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole {
   margin: 14px auto 0;
   text-align: center;
@@ -312,7 +304,6 @@
 /* The phone's title page (measurements.md, phone rows). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-title { font-size: 46px; margin: calc(18px - .15em) 0 calc(6px - .1034em); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-subtitle { font-size: 19px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-opening { font-size: 16.5px; max-width: 17em; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-pill { font-size: 12.5px; padding: 4px 11px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-author { gap: 13px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-author-portrait { width: 48px; height: 60px; }
@@ -647,7 +638,22 @@
 [data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-tp-whole,
 [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-tp-whole,
 [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-tp-whole .nr-ast { color: var(--nr-meta); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing .nr-tp-whole { transform: translateY(clamp(0px, calc((var(--nr-book-h) - 590px) * .42), 72px)); }
+/* The book's title page uses its whole page (Anders, 23 Dec 2026: "we should space the page better so its not all condensed
+   in the middle"): the engraving, the title, the editions and the whole-book line stand apart down the page, the free
+   height shared between them, above the account band. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing .nr-front-title { padding-bottom: 92px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-sheet.is-title .nr-front-flow { flex: 1; display: flex; flex-direction: column; width: 100%; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-sheet.is-title .nr-tp { flex: 1; }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-front.is-landing, .nr-front-sheet.is-title) .nr-tp {
+  display: flex; flex-direction: column; align-items: center; height: 100%; box-sizing: border-box; padding-top: 0;
+  & > * { flex: none; }
+  & > .nr-tp-author { margin-top: auto; }
+  & > .nr-tp-title { margin-top: calc(26px - .15em); }
+  & > .nr-tp-subtitle { margin-top: 4px; }
+  & > .nr-tp-pills { margin-top: clamp(20px, calc(var(--nr-book-h, 100vh) * .045), 38px); }
+  & > .nr-tp-difficulty { margin-top: 14px; }
+  & > .nr-tp-whole { margin-top: auto; margin-bottom: auto; }
+}
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-band {
   display: flex; align-items: center; justify-content: center; text-align: center;
   background: rgba(96,74,36,.075);
@@ -660,9 +666,8 @@
    have it only hit 'this page' and be thinner"; it ran 92 px tall from the gutter to the cover's edge, over the page
    block's fore-edge): it keeps clear of the gutter, the fore-edge and the page's foot. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing .nr-tp-band { position: absolute; left: 30px; right: 44px; bottom: 32px; height: 46px; padding: 0 16px; }
-/* Scroll: the band runs across the sheet under the title block, the whole-book line with equal gaps above and below it. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-sheet .nr-tp-whole { margin-top: 39px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-sheet .nr-tp-band { height: 40px; margin: 39px calc(-1 * var(--nr-sheet-side)) 0; }
+/* Scroll: the band runs across the sheet at the foot of the title page. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-sheet .nr-tp-band { height: 40px; margin: 0 calc(-1 * var(--nr-sheet-side)); align-self: stretch; }
 /* The phone: the whole-book line halfway between the difficulty line and the band, "swipe to turn" just under it; the
    band 40 px tall just above the folio, edge to edge (delight.js `.pho .sheet .pwhole / .pswipe / .pband`). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-welcome-body { justify-content: flex-start; padding-bottom: 0; }

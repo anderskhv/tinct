@@ -512,6 +512,12 @@ function SkipIcon({ direction, seconds = 15 }: { direction: 'back' | 'forward'; 
   )
 }
 
+/** The new reader's full screen is put away (Anders, 23 Dec 2026: "lets disable full screen mode for now, doesn't work well
+ *  yet"): no row in Aa, no F, no command. The code stays; `localStorage['tinct:nr-fullscreen'] = '1'` offers it to its check. */
+function nrFullscreenOffered(): boolean {
+  try { return window.localStorage.getItem('tinct:nr-fullscreen') === '1' } catch { return false }
+}
+
 function FullscreenIcon({ on }: { on?: boolean }) {
   return (
     <svg data-icon={on ? 'close' : 'fullscreen'} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -2368,6 +2374,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // positionSync.notePlace is the stable callback the hook returns.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userBook, placeWritesSuspended, positionSync.notePlace])
+  // For a save made when a load ends: under the suspensions of that moment, not of the press that began it.
+  const notePlaceRef = useRef(notePlace)
+  notePlaceRef.current = notePlace
   /**
    * The place a layout switch carries. In the new reader, leaving a Margin reader the reader has scrolled, for a paged
    * view, it is the first line the reader saw whole there (marginReaderFirstLine; UX audit 16 Dec 2026, A1), not its reading-line place a
@@ -2599,11 +2608,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The new reader (S7; the owner's ruling of 9 Dec 2026, item 11): Compare is offered only when its picker has a
   // partner to choose, by the one filter the picker uses (editions/comparePartners.ts). The switch off keeps
   // production's check below.
-  const nrComparePartnerKeys = nr && !showPhoneChrome && !privateBook
-    ? nr.nrComparePartners(offeredEditions, prefs.primaryEdition, (book.bookId || 'bible') === 'bible'
-      ? { has: key => bibleEditionHasChapter(key, book.chapterNumber), corresponds: key => bibleVerseNumbersCorrespond(prefs.primaryEdition, key, book.chapterNumber) }
+  const nrPartnersOf = (main: string): string[] => nr && !showPhoneChrome && !privateBook
+    ? nr.nrComparePartners(offeredEditions, main, (book.bookId || 'bible') === 'bible'
+      ? { has: key => bibleEditionHasChapter(key, book.chapterNumber), corresponds: key => bibleVerseNumbersCorrespond(main, key, book.chapterNumber) }
       : null).partners.map(edition => edition.key)
     : []
+  const nrComparePartnerKeys = nrPartnersOf(prefs.primaryEdition)
   // Aa › Layout offers Compare whenever the book has two editions that line up, whichever is read (the owner's ruling
   // of 10 Dec 2026, item 4); its chooser then names the partners of the edition read, or says none lines up with it.
   const desktopCompareChoiceAvailable = nr
@@ -5928,8 +5938,49 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   // The new reader's "try again" on a chapter that failed to load (S7b, N-64): the chapter asked for, and where.
   const nrFailedChapterRef = useRef<{ number: number; landing: 'start' | 'end' } | null>(null)
+  // Asking for a chapter again, or for another, takes the failure off the page: while it shows, no place is saved.
+  const dismissFailedChapter = useCallback(() => {
+    if (!nrFailedChapterRef.current) return
+    nrFailedChapterRef.current = null
+    setReaderLoadError('')
+  }, [])
+  // The Margin reader lands on its anchor again whenever a navigation begins: give it the place the reader has
+  // scrolled to, not the older one it last landed on. (A chapter scrolled into moves nothing: BookScrollReader.)
+  const holdContinuousPlace = useCallback(() => {
+    if (continuousReader) setContinuousAnchor({ ...placeRef.current })
+  }, [continuousReader])
+  /**
+   * The reader's place moves to a chapter only once its text is in hand, in the turn of the event loop that shows it
+   * (23 Dec 2026). Moved when the chapter was asked for, a chapter that then failed to load had already replaced the
+   * saved place, here and in the account, with a chapter the reader never saw.
+   * `saved`: false for a jump from Contents, which saves its own exact place once it has landed.
+   */
+  const enterChapter = useCallback((number: number, landing: 'start' | 'end', saved: boolean) => {
+    pageAnchorRef.current = null
+    restorePlaceRef.current = null
+    restoreWatchRef.current = null
+    chapterLandingRef.current = landing
+    landingChapterRef.current = number
+    openAtEndRef.current = landing === 'end'
+    // Do not flip openAtEnd until the new book is in place. Doing it
+    // here retriggers the landing effect on the outgoing chapter.
+    if (landing === 'start') {
+      placeRef.current = { paragraphIndex: 0, wordIndex: 0 }
+    }
+    readerStateRef.current = {
+      ...readerStateRef.current,
+      pageIndex: landing === 'start' ? 0 : readerStateRef.current.pageIndex,
+    }
+    if (saved) notePlaceRef.current('chapter-jump', {
+      sequentialChapter: number,
+      paragraphIndex: 0,
+      wordIndex: 0,
+    })
+  }, [])
   const browseToChapter = useCallback(async (number: number, landing: 'start' | 'end', continuation?: { paragraphIndex: number; wordIndex: number }) => {
     cancelNrChapterTurn()
+    dismissFailedChapter()
+    holdContinuousPlace()
     setRecentChapterReturn(null)
     setNotebookReturn(null)
     const navigation = ++chapterNavigationRef.current
@@ -5943,24 +5994,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         compare: prefs.compareEdition,
       }, 3)
     }
-    pageAnchorRef.current = null
-    restorePlaceRef.current = null
-    restoreWatchRef.current = null
-    chapterLandingRef.current = landing
-    landingChapterRef.current = number
-    openAtEndRef.current = landing === 'end'
-    if (landing === 'start') {
-      placeRef.current = { paragraphIndex: 0, wordIndex: 0 }
-    }
-    readerStateRef.current = {
-      ...readerStateRef.current,
-      pageIndex: landing === 'start' ? 0 : readerStateRef.current.pageIndex,
-    }
-    notePlace('chapter-jump', {
-      sequentialChapter: number,
-      paragraphIndex: 0,
-      wordIndex: 0,
-    })
     let loaded: LabSource
     try {
       loaded = await loadLabBookSource({
@@ -5984,6 +6017,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       || loaded.chapterNumber !== number
       || loaded.paragraphs.length === 0
     ) return
+    enterChapter(number, landing, !tocOpen)
     setReaderLoadError('')
     setChapterCoverTitle(null)
     consumedOpeningRef.current = continuation
@@ -5995,14 +6029,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       placeRef.current = continuation
       // This page turn has already consumed the opening on the right leaf.
       // Persist the actual next word now; hiding the tab only flushes activity.
-      notePlace('page-turn', { sequentialChapter: number, ...continuation })
+      notePlaceRef.current('page-turn', { sequentialChapter: number, ...continuation })
     }
     setBook(loaded)
     setOpenAtEnd(landing === 'end')
-  }, [book.bookId, bookEditions, cancelNrChapterTurn, listen.playing, notePlace, prefs.compareEdition, prefs.compareOpen, prefs.primaryEdition, audioEditionKey])
+  }, [book.bookId, bookEditions, cancelNrChapterTurn, dismissFailedChapter, enterChapter, holdContinuousPlace, listen.playing, tocOpen, prefs.compareEdition, prefs.compareOpen, prefs.primaryEdition, audioEditionKey])
 
-  const goToChapter = useCallback(async (number: number, landing: 'start' | 'end', preserveAudioSession = false, continuation?: { paragraphIndex: number; wordIndex: number }, scrolledInto = false) => {
+  const goToChapter = useCallback(async (number: number, landing: 'start' | 'end', preserveAudioSession = false, continuation?: { paragraphIndex: number; wordIndex: number }, scrolledInto = false, onEntered?: () => void) => {
     cancelNrChapterTurn()
+    dismissFailedChapter()
+    if (!scrolledInto) holdContinuousPlace()
     setRecentChapterReturn(null)
     // A chapter adopted from the book scroll's reading line is not a choice;
     // the scroll that reached it already dismissed the offer (onUserBrowse).
@@ -6020,26 +6056,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (listen.playing) setAudioChapterTransitioning(true)
     if (preserveAudioSession && listen.playing) listen.handoffChapter()
     else listen.stop()
-    pageAnchorRef.current = null
-    restorePlaceRef.current = null
-    restoreWatchRef.current = null
-    chapterLandingRef.current = landing
-    landingChapterRef.current = number
-    openAtEndRef.current = landing === 'end'
-    // Do not flip openAtEnd until the new book is in place. Doing it
-    // here retriggers the landing effect on the outgoing chapter.
-    if (landing === 'start') {
-      placeRef.current = { paragraphIndex: 0, wordIndex: 0 }
-    }
-    readerStateRef.current = {
-      ...readerStateRef.current,
-      pageIndex: landing === 'start' ? 0 : readerStateRef.current.pageIndex,
-    }
-    notePlace('chapter-jump', {
-      sequentialChapter: number,
-      paragraphIndex: 0,
-      wordIndex: 0,
-    })
     if (newReader) {
       // N-11: after 400 ms of waiting the chapter's head and bars stand in for its text.
       if (nrLoadingTimerRef.current !== null) window.clearTimeout(nrLoadingTimerRef.current)
@@ -6070,6 +6086,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       endNrLoading()
       if (navigation === chapterNavigationRef.current) {
         if (preserveAudioSession) listen.stop()
+        // No chapter change is under way any more: listening here again saves its place (voicePlaceNow).
+        keepPlayingChapterRef.current = null
         setAudioChapterTransitioning(false)
         setContentsTarget(null)
         nrFailedChapterRef.current = { number, landing }
@@ -6084,10 +6102,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     ) {
       if (navigation === chapterNavigationRef.current) {
         if (preserveAudioSession) listen.stop()
+        keepPlayingChapterRef.current = null
         setAudioChapterTransitioning(false)
       }
       return
     }
+    enterChapter(number, landing, !tocOpen)
+    onEntered?.()
     setReaderLoadError('')
     setChapterCoverTitle(
       // Book scroll (try-out): a chapter scrolled into is already on the page; no opening page covers it.
@@ -6112,11 +6133,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       placeRef.current = continuation
       // This page turn has already consumed the opening on the right leaf.
       // Persist the actual next word now; hiding the tab only flushes activity.
-      notePlace('page-turn', { sequentialChapter: number, ...continuation })
+      notePlaceRef.current('page-turn', { sequentialChapter: number, ...continuation })
     }
     setBook(loaded)
     setOpenAtEnd(landing === 'end')
-  }, [book.bookId, bookEditions, cancelNrChapterTurn, listen, notePlace, prefs.compareEdition, prefs.compareOpen, prefs.primaryEdition, audioEditionKey])
+  }, [book.bookId, bookEditions, cancelNrChapterTurn, dismissFailedChapter, enterChapter, holdContinuousPlace, listen, tocOpen, prefs.compareEdition, prefs.compareOpen, prefs.primaryEdition, audioEditionKey])
 
   nextChapterAudioRef.current = () => {
     // Only where the chapter-complete handler below continues: the chapter
@@ -6869,13 +6890,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       return
     }
     // A chapter move: hand the landing effect the page and place to restore.
-    // goToChapter clears both refs on the way in, so they are set right after
-    // its synchronous prefix has run.
-    const pending = goToChapter(restore.chapterNumber, 'start')
-    restorePlaceRef.current = restoreTargetIn(place, labRestoreChapterKey(book.bookId, restore.chapterNumber))
-    restorePageRef.current = restore.pageIndex
-    placeRef.current = place
-    void pending
+    // goToChapter clears both refs as it enters the chapter, so they are set
+    // right after that, before the chapter is shown.
+    void goToChapter(restore.chapterNumber, 'start', false, undefined, false, () => {
+      restorePlaceRef.current = restoreTargetIn(place, labRestoreChapterKey(book.bookId, restore.chapterNumber))
+      restorePageRef.current = restore.pageIndex
+      placeRef.current = place
+    })
   }, [book.bookId, book.chapterNumber, goToChapter, notePlace])
 
   const startCallVoice = useCallback(() => {
@@ -8555,7 +8576,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       { id: 'ai-settings', label: 'AI settings', run: () => openAiSettings(false, 'direct') },
       { id: 'fullscreen', label: 'Toggle full screen', key: 'f', run: () => { void toggleFullscreen() } },
       { id: 'undo-highlight', label: 'Undo last highlight or note change', enabled: highlightsApi.canUndo, run: () => { highlightUndoRef.current() } },
-    ].filter(command => !privateBook || !USER_BOOK_HIDDEN_COMMANDS.has(command.id) || (command.id === 'listen' && ownNarration) || (command.id === 'editions' && ownEditions))
+    ].filter(command => command.id !== 'fullscreen' || !newReader || nrFullscreenOffered())
+      .filter(command => !privateBook || !USER_BOOK_HIDDEN_COMMANDS.has(command.id) || (command.id === 'listen' && ownNarration) || (command.id === 'editions' && ownEditions))
       // Free reading mode keeps reading, moving and the editions (freeMode.ts FREE_MODE_COMMANDS); its O and M are its own switch.
       .filter(command => !FREE_MODE || FREE_MODE_COMMANDS.has(command.id))
       .map(command => FREE_MODE && (command.id === 'original' || command.id === 'modern') ? { ...command, run: () => chooseFreeModeView(`${command.id}-en`) } : command),
@@ -9734,7 +9756,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The optional desktop command runtime handles F in capture. Plain Book
   // also needs it, and Escape must work when native fullscreen was refused.
   useEffect(() => {
-    if (!nr || (!fullscreen && (nrLayout !== 'spread' || frontispieceVisible))) return
+    if (!nr || (!fullscreen && (nrLayout !== 'spread' || frontispieceVisible || !nrFullscreenOffered()))) return
     const key = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.repeat || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
       if (event.key !== 'f' && !(fullscreen && event.key === 'Escape')) return
@@ -10291,8 +10313,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       if (key !== prefs.primaryEdition) updatePrefs({ ...prefs, primaryEdition: key, compareOpen: prefs.compareOpen && prefs.compareEdition !== key })
     },
   }
-  const nrOpeningLine = useMemo(() => nrOpening && nrAtBookStart && !book.chaptersProvisional ? nrOpening.openingLine(book.paragraphs) : null,
-    [nrOpening, nrAtBookStart, book.chaptersProvisional, book.paragraphs])
   const nrSignInHref = () => labSignInHref('create', labCurrentPath(), 'save_place')
   const nrTitleNotice: import('./newReader/opening').NrNotice | null = !nrOpening ? null : !isOnline ? {
     kind: 'offline', statement: [ui('nr.title.offline')],
@@ -10711,7 +10731,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     phone: showPhoneChrome,
     fromMenu: nrSheetOrigin === 'menu',
     fromHeader: nrSheetOrigin === 'edition',
-    fullscreenControl: nrLayout === 'spread' && !showPhoneChrome && (
+    fullscreenControl: nrFullscreenOffered() && nrLayout === 'spread' && !showPhoneChrome && (
       <button type="button" className="nr-s-row nr-s-fullscreen" data-testid="nr-aa-fullscreen"
         aria-keyshortcuts="f" onClick={() => { setSuperSheet(null); void toggleFullscreen() }}>
         <FullscreenIcon /><span>{LAB_COPY.fullScreen}</span><kbd>F</kbd>
@@ -10851,7 +10871,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         subtitle={nrSubtitle}
         editions={nrFrontEditions}
         chosen={prefs.primaryEdition}
-        opening={nrOpeningLine}
         wholeBook={nrTitleAids}
         {...nrTitleChoices}
         notice={nrTitleNotice}
@@ -10865,7 +10884,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       />}
       {nrLandingLeaf && nrOpening && <nrOpening.NrFrontMatter
         surface="spread" landing bookId={book.bookId || 'bible'} title={nrBookTitle} subtitle={nrSubtitle} editions={nrFrontEditions}
-        chosen={prefs.primaryEdition} opening={null}
+        chosen={prefs.primaryEdition}
         wholeBook={nrTitleAids}
         {...nrTitleChoices}
         notice={nrTitleNotice} offline={!isOnline}
@@ -10963,7 +10982,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onChoose={key => desktopCompareActive && !FREE_MODE ? nrReadOneEdition(key)
           : sheetPrefs(labPrefsForMainEdition(prefs, key, book.bookId || 'bible', bookEditions, getBook(book.bookId || 'bible')?.year))}
         onSideBySide={!desktopCompareActive && !FREE_MODE && nrComparePartnerKeys.length > 0 ? nrSideBySide : null}
-        comparing={desktopCompareActive && !FREE_MODE}
+        pair={desktopCompareActive && !FREE_MODE ? {
+          left: prefs.primaryEdition, right: prefs.compareEdition, partners: nrPartnersOf,
+          onPair: (left, right) => sheetPrefs({ ...prefs, primaryEdition: left, compareEdition: right, compareOpen: true, compareChosen: true }),
+        } : null}
         onClose={() => setNrEditionOpen(false)}
       />}
       {!frontispieceVisible && !nr && <header
@@ -11585,7 +11607,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             bookHighlights={bookScrollHighlights}
             bookCards={bookScrollCards}
             cardOpen={desktopOpenId != null}
-            onJumpChapter={(number, anchor) => { setNotebookReturn(null); void goToChapter(number, 'start', false, anchor, !!anchor) }}
+            onJumpChapter={(number, anchor) => { setNotebookReturn(null); holdContinuousPlace(); void goToChapter(number, 'start', false, anchor, !!anchor) }}
             onCrossChapter={(number, anchor) => {
               // The reading line is in another chapter of the unit: that chapter becomes the reader's own, at the
               // word on the line. Never behind an overlay, during a restore, or while narration reads this chapter

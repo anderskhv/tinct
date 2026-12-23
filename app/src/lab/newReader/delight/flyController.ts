@@ -13,9 +13,10 @@
  */
 import { readerOpening, warmEndpaper, type ReaderOpening } from './readerOpening'
 import { openingTwo } from '../opening/openingTwo'
+import { BOARD_SWING_MS } from '../opening/openingScene'
 
 /** The second opening's swing (D12): the board's 600–1800 ms of S.open played in 700 ms, from the moment the book lands. */
-const SWING_FROM = 600, SWING_MS = 700
+const SWING_FROM = 600, SWING_MS = BOARD_SWING_MS
 
 export interface FlyState {
   /** Book mode on the desktop's leather book (spread, plate, not e-ink). */

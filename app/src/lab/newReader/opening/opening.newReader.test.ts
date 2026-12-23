@@ -3,7 +3,7 @@
  * cut, the roman folios and the front matter's leaves, the quiet lines' priority and The End's figures.
  */
 import { describe, expect, it } from 'vitest'
-import { difficultyDots, difficultyFilled, endDate, endFigures, frontPhonePage, frontSpread, frontSpreadCount, openingLine, pickNotice, romanFolio } from './frontMatter'
+import { difficultyDots, difficultyFilled, endDate, endFigures, frontPhonePage, frontSpread, frontSpreadCount, pickNotice, romanFolio } from './frontMatter'
 import { displaySubtitle } from '../displayTitles'
 import { NR_COPY_S6 } from '../../../i18n/newReaderCopy/s6'
 import type { LabHighlight } from '../../labHighlights'
@@ -18,23 +18,6 @@ describe('difficulty (DATA.md § 3)', () => {
   })
   it('has no line for an edition with no rating', () => {
     expect(difficultyFilled(undefined)).toBeNull()
-  })
-})
-
-describe('the opening line (rule 15.3)', () => {
-  const modern = 'Call me Ishmael. Some years ago — never mind exactly how long — with little or no money in my purse and nothing in particular to interest me on shore, I thought I would sail about.'
-  it('cuts at the last whole word within 100 characters, then "…", in quotation marks', () => {
-    const line = openingLine([modern])!
-    expect(line).toBe('“Call me Ishmael. Some years ago — never mind exactly how long — with little or no money in my purse…”')
-    expect(line.length - 3).toBeLessThanOrEqual(100)
-  })
-  it('is not cut at a sentence end and keeps a short text whole', () => {
-    expect(openingLine(['It was a dark night.'])).toBe('“It was a dark night.”')
-    expect(openingLine(['_To Mrs. Saville, England._', 'St. Petersburgh, *December* 11th.'])).toBe('“To Mrs. Saville, England. St. Petersburgh, December 11th.”')
-  })
-  it('is absent until chapter 1 is loaded', () => {
-    expect(openingLine(null)).toBeNull()
-    expect(openingLine([])).toBeNull()
   })
 })
 

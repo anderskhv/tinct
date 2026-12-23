@@ -226,9 +226,21 @@
   &.is-submitted { height: 220px; }
   &.is-submitted > .nr-card-body { flex-grow: 1; }
   & > .nr-ask { flex-shrink: 0; }
-  & > .nr-card-arrow { border: none; transform: rotate(45deg) scale(1.28); }
-  &.is-below > .nr-card-arrow, &[data-side="below"] > .nr-card-arrow { top: -7px; }
-  &.is-above > .nr-card-arrow, &[data-side="above"] > .nr-card-arrow { bottom: -7px; }
+  /* The card and its point are one sheet, cut to that outline (Anders, 23 Dec 2026: the arrow "should be part of the box,
+     not disconnected from it"): one paper, one grain, one shadow. --nr-arrow-x is the point's middle less 6 px. */
+  &:has(> .nr-card-arrow) { isolation: isolate; background: transparent; }
+  & > .nr-card-arrow {
+    --tip: calc(var(--nr-arrow-x, 40px) + 6px);
+    left: 0; right: 0; top: -11px; bottom: 0; z-index: -1; width: auto; height: auto;
+    border: none; transform: none; pointer-events: none;
+    background: var(--nr-paper-grain, none) 0 0/512px 512px, var(--nr-card);
+    background-blend-mode: multiply;
+    clip-path: polygon(0 11px, calc(var(--tip) - 10px) 11px, var(--tip) 0, calc(var(--tip) + 10px) 11px, 100% 11px, 100% 100%, 0 100%);
+  }
+  &.is-above > .nr-card-arrow, &[data-side="above"] > .nr-card-arrow {
+    top: 0; bottom: -11px;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 11px), calc(var(--tip) + 10px) calc(100% - 11px), var(--tip) 100%, calc(var(--tip) - 10px) calc(100% - 11px), 0 calc(100% - 11px));
+  }
   & .nr-card-head { position: relative; justify-content: center; min-height: 0; height: auto; margin: 0 0 4px; }
   & .nr-card-label {
     flex: 0 1 auto; text-align: center; margin: auto;
