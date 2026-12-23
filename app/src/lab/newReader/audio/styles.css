@@ -266,6 +266,15 @@
   /* Words, not spaced out, so a message fits the compact band in two lines (owner ruling 11 Dec 2026). */
   letter-spacing: 0;
 }
+/* The guest listening limit needs two complete lines inside the 52px band.
+   At the narrowest widths use the end-of-book layout while playback is paused. */
+[data-new-reader="1"] .nr-ribbon.is-phone:has([data-action="account"]) .nr-ribbon-row { gap: 4px; padding-inline: 8px; }
+[data-new-reader="1"] .nr-ribbon.is-phone:has([data-action="account"]) .nr-ribbon-line-dot { display: none; }
+[data-new-reader="1"] .nr-ribbon.is-phone:has([data-action="account"]) .nr-ribbon-message { flex-basis: 100%; }
+@media (max-width: 374px) {
+  [data-new-reader="1"] .nr-ribbon.is-phone:has([data-action="account"]) .nr-ribbon-skip { display: none; }
+}
+
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-line.is-end .nr-ribbon-message { flex-basis: 100%; text-align: center; }
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-line.is-end > .nr-ribbon-message + .nr-ribbon-action-wrap .nr-ribbon-line-dot { display: none; }
 [data-new-reader="1"] .nr-ribbon.is-phone.is-end .nr-ribbon-skip { display: none; }

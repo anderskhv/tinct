@@ -377,6 +377,26 @@ html[data-new-reader="1"]:has(.lab[data-new-reader="1"][data-nr-layout="phone"]:
   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]),
   [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread { --nr-window-scale: 1.1; }
 }
+/* Full-screen Book mode uses one rectangle for the title, plate, visible
+   text, measuring page and moving paper. Fit the spread to the viewport,
+   leaving its photographed leather rim and no desk outside the book. */
+[data-new-reader="1"] .lab[data-new-reader="1"].is-fullscreen[data-nr-layout="spread"]:not([data-nr-pane]),
+[data-new-reader="1"] .lab[data-new-reader="1"].is-fullscreen[data-nr-layout="spread"]:not([data-nr-pane]) .nr-front.is-spread {
+  --nr-book-w: 100vw;
+  --nr-book-h: 100dvh;
+  --nr-book-x: 0px;
+  --nr-book-y: 0px;
+  /* Keep the ordinary maximum line length even on a very wide monitor. */
+  --nr-margin-outer: max(74px, calc((100vw - 1712px) / 2 + 74px));
+}
+
+[data-new-reader="1"] .lab[data-new-reader="1"].is-fullscreen[data-nr-layout="spread"]:not([data-nr-pane]) > .nr-room {
+  background: var(--nr-cloth-top, #24231f);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"].is-fullscreen[data-nr-layout="spread"]:not([data-nr-pane]) .nr-book[data-nr-plate="ready"] ~ .nr-leaf-layer {
+  clip-path: var(--nr-screen-paper, none);
+}
+
 /* No top bar and no foot (full screen, and chapter 1 right after the title page): the same book, centred in the
    window, so nothing is laid out again when the bar returns. Centred on a whole pixel: the book is H − 145 high, so
    on an even window height its centre falls on a half pixel, and the opening's copy of the title page (drawn in a 3D
@@ -514,10 +534,17 @@ html[data-new-reader="1"]:has(.lab[data-new-reader="1"][data-nr-layout="phone"]:
   justify-content: center;
 }
 [data-new-reader="1"] .nr-foot.is-phone .nr-progress {
+  position: relative;
+  min-width: 44px;
   font: 400 13px var(--nr-font-book);
   line-height: 17px;
   height: 17px;
   color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-foot.is-phone .nr-progress::before {
+  content: '';
+  position: absolute;
+  inset: -13px 0 -14px;
 }
 /* The mouse's page buttons stay where production has them, restyled: meta grey, no fill (rule 5.8). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-turn .lab-page-turn-btn {
@@ -1205,31 +1232,18 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 }
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] :is(.nr-header, .nr-header *) { transition: none !important; }
 
-/* Keep the same space reserved for the title and edition when Book adds the fourth tool. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-icons:has(.nr-header-fullscreen) {
-  gap: 18.5px;
-}
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-fullscreen {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: 0 -14px;
-}
-/* On touch screens the four tools need their own 44 px squares. The compact
-   pointer layout let Aa cover Play and t cover the full-screen button. */
 @media (pointer: coarse) {
   /* Keep the line centred until it needs the space at the left of the tools.
-     Leave the back arrow 82 px and the edition and tools 338 px. */
-  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop:has(.nr-header-fullscreen) .nr-header-line {
-    max-width: calc(100% - 420px);
-    transform: translateX(min(0px, 50vw - 338px - 50%));
+     Leave the back arrow 82 px and the edition and tools 294 px. */
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop:has(.nr-header-aa) .nr-header-line {
+    max-width: calc(100% - 376px);
+    transform: translateX(min(0px, 50vw - 294px - 50%));
   }
-  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop:has(.nr-header-fullscreen) :is(.nr-header-title, .nr-header-chapter) {
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop:has(.nr-header-aa) :is(.nr-header-title, .nr-header-chapter) {
     min-width: 44px;
   }
   /* Truncate the lettering only. Clipping the button would cut off its touch area. */
-  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop:has(.nr-header-fullscreen) .nr-header-chapter-text {
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop:has(.nr-header-aa) .nr-header-chapter-text {
     display: block;
     /* Let italic strokes overhang without moving the label or its hit area. */
     padding-inline: 3px;
@@ -1237,11 +1251,8 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-icons:has(.nr-header-fullscreen) {
-    gap: 28px;
-  }
-  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-icons .nr-header-fullscreen {
-    margin-right: -8px;
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-icons:has(.nr-header-aa) {
+    gap: 32px;
   }
   [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-title {
     min-height: 44px;

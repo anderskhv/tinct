@@ -21,7 +21,7 @@ try {
       await page.goto(origin + '/reader?layout=phone&sharedReader=1&newReader=1')
       await readerReady(page)
       await page.waitForFunction(() => {
-        const label = document.querySelector('.nr-progress')?.innerText.match(/page (\d+) of (\d+)/)
+        const label = document.querySelector('.nr-progress')?.getAttribute('aria-label')?.match(/page (\d+) of (\d+)/)
         return label && label[1] === label[2] && document.querySelector('.lab-page-wrap > .lab-passage')?.innerText.includes('great consult began')
       })
       await page.evaluate(() => {
@@ -37,7 +37,7 @@ try {
           })
           if (!visible) state.empty.push(Math.round(performance.now() - start))
           if (document.querySelector('.lab')?.dataset.chapter === '2') {
-            const total = document.querySelector('.nr-progress')?.innerText.match(/page 1 of (\d+)/)?.[1]
+            const total = document.querySelector('.nr-progress')?.getAttribute('aria-label')?.match(/page 1 of (\d+)/)?.[1]
             if (total && state.totals.at(-1) !== total) state.totals.push(total)
             const passage = document.querySelector('.lab-page-wrap > .lab-passage')
             if (total && passage?.innerText.includes('throne of royal state') &&

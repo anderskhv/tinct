@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nrNumberPlace, nrPagePlace } from './placement'
+import { nrNumberPlace, nrPagePlace, nrPassageTip } from './placement'
 import { nrAnswerParts, nrDefineSenses, nrPassageCardWidth } from './NrPassageCard'
 import { nrCardPlacement } from '../seam'
 
@@ -7,6 +7,14 @@ const line = (left: number, top: number, right: number, bottom: number) => ({ le
 const block = line(770, 167, 1302, 752)
 
 describe('nrPagePlace (rule 5.6, M-14)', () => {
+  it('aims at the short last line of a wrapped selection without shifting a card whose arrow already reaches it', () => {
+    const page = line(138, 128, 670, 752)
+    const wrapped = nrPassageTip(251, 400, page, line(138, 160, 188, 188))
+    expect(wrapped.left + wrapped.arrow + 6).toBe(163)
+    expect(wrapped.left).toBeGreaterThanOrEqual(130)
+    expect(nrPassageTip(251, 400, page, line(138, 160, 315, 188)).left).toBe(251)
+    expect(nrPassageTip(251, 400, page, line(138, 160, 188, 188), 300)).toEqual({ left: 251, arrow: 43 })
+  })
   it('puts the card 12px under the last line when it fits, its right edge within 8px of the block (F055)', () => {
     const place = nrPagePlace({ first: line(961, 304, 1111, 322.25), last: line(961, 304, 1111, 322.25), pointAt: 1006, block, foot: block.bottom, width: 430, height: 295 })
     expect(place.side).toBe('below')

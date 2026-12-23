@@ -132,7 +132,7 @@ for (const layout of LAYOUTS) {
   // The phone keeps the old end block and page numbers while it repaginates.
   // This Moby-Dick chapter gains pages at the larger setting. Wait for that
   // new map before asking whether another tap is needed to reach its end.
-  const phoneTotal = () => Number(document.querySelector('[data-testid="nr-progress"]')?.textContent?.match(/of (\d+)/)?.[1])
+  const phoneTotal = () => Number(document.querySelector('.nr-foot .nr-progress')?.getAttribute('aria-label')?.match(/of (\d+)/)?.[1])
   const oldTotal = layout.phone ? await sized.page.evaluate(phoneTotal) : 0
   if (layout.phone) { await sized.page.evaluate(() => document.querySelector('[data-testid="nr-header-t"]').click()); await sized.page.click('[data-testid="nr-menu-row"][data-row="appearance"]') }
   else await sized.page.click('[data-testid="nr-header-aa"]')
@@ -142,7 +142,7 @@ for (const layout of LAYOUTS) {
   await sized.page.keyboard.press('Escape')
   if (layout.phone) {
     await sized.page.waitForFunction(old => {
-      const total = Number(document.querySelector('[data-testid="nr-progress"]')?.textContent?.match(/of (\d+)/)?.[1])
+      const total = Number(document.querySelector('.nr-foot .nr-progress')?.getAttribute('aria-label')?.match(/of (\d+)/)?.[1])
       return old > 0 && total > old && document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-chapter') === '1'
     }, oldTotal, { timeout: 30000 })
   } else await sized.page.waitForTimeout(800)

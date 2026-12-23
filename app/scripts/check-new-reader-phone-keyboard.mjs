@@ -94,7 +94,7 @@ async function phone(engine, handoff = handoffAt('moby-dick', 3, 20, 0)) {
 const placeOf = page => page.evaluate(() => {
   const words = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')].filter(word => { const r = word.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight })
   const first = words[0]
-  const foot = /page \d+ of (\d+)/.exec(document.querySelector('.nr-foot, [data-testid="nr-progress"]')?.textContent ?? '')
+  const foot = /page \d+ of (\d+)/.exec(document.querySelector('.nr-foot .nr-progress')?.getAttribute('aria-label') ?? '')
   return { shell: document.querySelector('.lab')?.style.getPropertyValue('--lab-vvh') || null, first: first ? `${first.dataset.paragraphIndex}:${first.dataset.wordIndex}` : null, words: words.length, of: foot ? Number(foot[1]) : null }
 })
 

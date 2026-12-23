@@ -1,9 +1,9 @@
 /**
  * The foot line (DESIGN-RULES.md 5.8, 7.3; INTERACTION.md R-028): under the book "14% of chapter", on the phone
- * "page 3 of 20 · 11% of chapter". A click switches between chapter and book (production's toggle, kept per book).
+ * a numeral expands to progress on tap. A further tap switches between chapter and book (production's toggle, kept per book).
  * The numbers are production's; on the state page the display pin holds them (STATE-PAGE.md § 2).
  */
-import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
 import { readerNumber } from '../../../i18n/readerCopy'
 import { nrDisplayPin } from '../nrDisplayPin'
@@ -29,12 +29,29 @@ export function NrFoot({ phone, numbers, onToggle, hidden = false, off = false, 
   const last = useRef<{ chapter: string; text: string }>({ chapter: '', text: '' })
   if (fresh) last.current = { chapter: numbers?.chapterTitle ?? '', text: fresh }
   const text = off ? '' : fresh || (hidden && last.current.chapter === (numbers?.chapterTitle ?? '') ? last.current.text : '')
+  // The number stands alone between taps. Keep the existing book/chapter
+  // switch available while the detail is visible and collapse on a turn.
+  const [detail, setDetail] = useState(0)
+  useEffect(() => {
+    if (!detail) return
+    const timer = window.setTimeout(() => setDetail(0), 4000)
+    return () => window.clearTimeout(timer)
+  }, [detail])
+  useEffect(() => { setDetail(0) }, [numbers?.chapterTitle, numbers?.page, phone])
+  const numeral = shown ? readerNumber(lang, shown.mode === 'book' ? shown.bookPage : shown.page) : ''
+  const lastNumeral = useRef('')
+  if (fresh) lastNumeral.current = numeral
+  const compact = phone && !detail
   const other = numbers?.mode === 'book' ? 'nr.showChapterProgress' : 'nr.showBookProgress'
   // The line is `nr-progress` (STATE-PAGE.md § 6): what stands in the place of the progress text stands inside it.
   return <div className={`nr-foot is-${phone ? 'phone' : 'desktop'}`} data-testid="nr-progress">
     {extra ?? <button type="button" className="nr-progress"
-      aria-label={text ? `${text}. ${t(other)}` : undefined}
-      onClick={onToggle}>{text}</button>}
+      aria-expanded={phone ? !!detail : undefined}
+      aria-label={compact ? text : text ? `${text}. ${t(other)}` : undefined}
+      onClick={() => {
+        if (!compact) onToggle()
+        if (phone) setDetail(n => n + 1)
+      }}>{compact && text ? lastNumeral.current : text}</button>}
   </div>
 }
 

@@ -368,6 +368,28 @@ if (phoneBrowser) try {
     ok('phone (hidden): no page errors', errors.length === 0, errors)
     await context.close()
   }
+  // At the guest limit the whole account action must fit, including on narrow phones.
+  {
+    const guest = await newContext(phoneBrowser, 'phone-trial', { ...devices['iPhone 13'] }, 300)
+    const { page, errors } = await openReader(guest, '&layout=phone')
+    await page.getByTestId('nr-header-play').tap()
+    const action = page.locator('[data-testid="nr-ribbon-action"][data-action="account"]')
+    await action.waitFor({ state: 'visible' })
+    for (const width of [390, 375, 360, 320]) {
+      await page.setViewportSize({ width, height: 844 })
+      await page.waitForTimeout(500)
+      const bounds = await action.evaluate(button => {
+        const ribbon = button.closest('.nr-ribbon').getBoundingClientRect()
+        const text = button.closest('.nr-ribbon-line').getBoundingClientRect()
+        return { top: text.top - ribbon.top, bottom: Math.min(innerHeight, ribbon.bottom) - text.bottom }
+      })
+      ok(`phone trial at ${width}: the full message and account link fit`, bounds.top >= 0 && bounds.bottom >= 0, bounds)
+    }
+    await action.tap()
+    ok('phone trial: the account action opens the listening prompt', await page.getByTestId('lab-account-sheet').isVisible())
+    ok('phone trial: no page errors', errors.length === 0, errors)
+    await guest.close()
+  }
 } finally { await phoneBrowser.close() }
 
 // ── Desktop Margin reader (Chromium 1440×900): one scroll, no pages ──────────────────────────────────────────────

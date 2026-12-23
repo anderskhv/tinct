@@ -320,7 +320,7 @@ import { LabPhoneCard, PhoneAnswer } from './marginPhone/LabPhoneCard'
 import { flashNotebookPassage } from './marginPhone/flashNotebookPassage'
 import { markPhoneCardPassage, onlyFieldEdits, type PhoneCardRange } from './marginPhone/phoneCardPassage'
 import { createDraftStore, WithDraft } from './labDraftStore'
-import { liveCardFollowupTurns, PHONE_CARD_NAMES, phoneCardName, PhoneCharacterBody, PhoneFollowField, PhoneNoteBody, PhonePassageBody, PhoneQuizBody, PhoneStreamAnswer, PhoneTalkFrame, type PhoneCard, type PhonePassage } from './marginPhone/LabPhoneCards'
+import { liveCardFollowupTurns, PHONE_CARD_NAMES, phoneCardName, PhoneCharacterBody, PhoneFollowField, PhoneNoteBody, PhonePassageBody, PhoneThread, PhoneQuizBody, PhoneStreamAnswer, PhoneTalkFrame, type PhoneCard, type PhonePassage } from './marginPhone/LabPhoneCards'
 import { contextualLookupPreview } from '../components/reader/contextualLookup'
 import { DefinitionWithHeadword, SavedDefineAnswer, headwordRepeatsSelection } from '../components/reader/DefinitionFallback'
 import './lab.css'
@@ -4975,7 +4975,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setNextOpening({ key, title, paragraphs })
     setNextOpeningPage({ key: layoutKey, paragraphs, page: pagesNow[0], continuation: pageAnchorOf(pagesNow[1]) })
   }
-  const showReaderRail = !frontispieceVisible && !fullscreen && (desktopPaging || labShowReaderRail({
+  const showReaderRail = !frontispieceVisible && (!fullscreen || (!!nr && desktopSpread)) && (desktopPaging || labShowReaderRail({
     // The new reader's chat is a bottom card over the page; the line under the page stays (rule 5.8; F188).
     phoneAsk: nr ? false : phoneAsk,
     phoneChrome: showPhoneChrome,
@@ -9210,10 +9210,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   const pillCardThread = (openedAt: number, whole = false) => {
     const all = phoneCardTurns(openedAt)
-    // `whole`, the new reader's own cards on the phone and on a page: a follow-up's answer is added whole, its wait on
-    // the send control (NrAskField). Every other card shows the wait and the stream as before.
+    // Keep a new-reader follow-up at the question while it waits. PhonePassageBody
+    // follows the tail on each reply, which would scroll a long answer past its start.
     const turns = whole && ask.typedLoading && all[all.length - 1]?.role === 'assistant' ? all.slice(0, -1) : all
-    return turns.length ? <div className="lab-pcard-thread" data-testid="lab-pill-card-thread"><PhonePassageBody turns={turns} pending={ask.typedLoading && !whole} /></div> : null
+    return turns.length ? <div className="lab-pcard-thread" data-testid="lab-pill-card-thread">
+      {whole ? <><PhoneThread turns={turns} pending={false} />
+        {ask.typedLoading && turns[turns.length - 1]?.role === 'user' &&
+          <div className="nr-wait nr-ask-stars" role="status" aria-label={ui('nr.ai.preparing')}><span aria-hidden="true">⁂</span></div>}
+      </> : <PhonePassageBody turns={turns} pending={ask.typedLoading} />}
+    </div> : null
   }
 
   // During a cold import, keep the chapter request in state for NrChapterNotesCard.
@@ -9743,14 +9748,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return () => window.removeEventListener('keydown', key)
   }, [nr, fullscreen, nrLayout, frontispieceVisible, commandOverlay, initialResolving, temporaryHold, phoneAskOpen, desktopAskOpen, toggleFullscreen])
   // The turn tabs show only while a pointer is over the book, never after a key turned the page (Anders, 16 Dec 2026).
-  // installTurnTabs comes with editions/later, after the first page (S1 V2); the tabs stay hidden until then.
-  const nrTurnTabs = !!nr && !!nrLater && (nrLayout === 'spread' || nrLayout === 'compare')
+  // Register before the first hover, even when fullscreen opens before the idle panel import.
+  const nrTurnTabs = !!nr && (nrLayout === 'spread' || nrLayout === 'compare')
   useEffect(() => {
     const root = labRootRef.current
-    if (!nrTurnTabs || !root || !nrLater) return
-    return nrLater.installTurnTabs(root, { book: () => root.querySelector('.lab-page-wrap[data-nr-surface]')?.getBoundingClientRect() ?? null })
+    if (!nrTurnTabs || !root || !nr) return
+    return nr.installTurnTabs(root, { book: () => root.querySelector('.lab-page-wrap[data-nr-surface]')?.getBoundingClientRect() ?? null })
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nrTurnTabs])
+  }, [nrTurnTabs, nr])
   // The default setting for this window and surface: the size the frames draw (DESIGN-RULES.md 2.9, N-68).
   const nrDefaultFontSize = labReadingFontSize({ fontSize: readingFontSize, fontSizeExplicit: false }, layoutProfile, desktopDefaultFontSize)
   const nrCloth = nr ? nr.clothFor(privateBook ? null : book.bookId || 'bible') : null
@@ -10223,7 +10228,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // onto the marbled endpaper | the title page (the title page on the RIGHT); turning the page turns the flyleaf onto a
   // blank page | page 1; paging back from page 1 turns it back over the endpaper. Desktop plate only (the board, the
   // endpaper and the flyleaf are cut from it); e-ink and the iPad keep the landing as it was.
-  const nrDelightBook = !!nr && nrLayout === 'spread' && nrFrontSurface === 'spread' && !showPhoneChrome
+  const nrDelightBook = !!nr && desktopSpread && nrFrontSurface === 'spread' && !showPhoneChrome
     && !!window.matchMedia?.('(hover:hover) and (pointer:fine)').matches && document.documentElement.dataset.eink !== 'true'
   const nrDelight = nrDelightBook && nrLandingLeaf
   // Book mode's opening lands with the top bar quiet (the design's S.open: the bar at QUIET from the start), the book where
@@ -10701,11 +10706,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   /> : null
   // The settings sheet: production's LabV2Sheet, or with the switch on the new reader's panels (NrSettings takes the
   // same props, plus where it was opened from). With the switch off this is LabV2Sheet and no extra prop.
-  const V2Sheet = (nrp ? nrp.NrSettings : LabV2Sheet) as ComponentType<LabV2SheetProps & Partial<Pick<NrSettingsProps, 'phone' | 'fromMenu' | 'fromHeader' | 'onBackToMenu' | 'plays' | 'onCompareOpen'>>>
-  const nrSheetExtras: Partial<Pick<NrSettingsProps, 'phone' | 'fromMenu' | 'fromHeader' | 'onBackToMenu'>> = nrp ? {
+  const V2Sheet = (nrp ? nrp.NrSettings : LabV2Sheet) as ComponentType<LabV2SheetProps & Partial<Pick<NrSettingsProps, 'phone' | 'fromMenu' | 'fromHeader' | 'onBackToMenu' | 'fullscreenControl' | 'plays' | 'onCompareOpen'>>>
+  const nrSheetExtras: Partial<Pick<NrSettingsProps, 'phone' | 'fromMenu' | 'fromHeader' | 'onBackToMenu' | 'fullscreenControl'>> = nrp ? {
     phone: showPhoneChrome,
     fromMenu: nrSheetOrigin === 'menu',
     fromHeader: nrSheetOrigin === 'edition',
+    fullscreenControl: nrLayout === 'spread' && !showPhoneChrome && (
+      <button type="button" className="nr-s-row nr-s-fullscreen" data-testid="nr-aa-fullscreen"
+        aria-keyshortcuts="f" onClick={() => { setSuperSheet(null); void toggleFullscreen() }}>
+        <FullscreenIcon /><span>{LAB_COPY.fullScreen}</span><kbd>F</kbd>
+      </button>
+    ),
     onBackToMenu: () => { setSuperSheet(null); openSuperMenu() },
   } : {}
 
@@ -10921,9 +10932,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           icon: listen.playing && !listen.pending ? 'pause' : 'play',
           onPress: handleBarListen,
         }}
-        fullscreenControl={nrLayout === 'spread' && <button type="button" className="nr-header-fullscreen"
-          data-testid="nr-header-fullscreen" aria-label={LAB_COPY.fullScreen} title={LAB_COPY.fullScreen}
-          onClick={() => { void toggleFullscreen() }}><FullscreenIcon /></button>}
         onAa={FREE_MODE ? null : () => {
           setSuperMenuOpen(false); setCompareFromLayout(false); setNrSheetOrigin('aa'); setNrEditionOpen(false)
           // The trigger closes its own panel (R-069).

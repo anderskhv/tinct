@@ -30,7 +30,7 @@ const OUT = option('--out', 'artifacts/new-reader/touch')
 fs.mkdirSync(OUT, { recursive: true })
 const results = []
 const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`) }
-const GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-gpu-rasterization', '--ignore-gpu-blocklist']
+const GL = ['--mute-audio', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-gpu-rasterization', '--ignore-gpu-blocklist']
 const link = (query = '') => `${BASE}/reader?book=frankenstein&chapter=1&edition=original-en&newReader=1&sharedReader=1${query}`
 
 async function open(browser, contextOptions, query = '', { ready = true, route } = {}) {
@@ -67,7 +67,7 @@ const webkitBrowser = await webkit.launch()
 }
 
 // ── E2 ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-const CONTROLS = ['nr-header-back', 'nr-header-title', 'nr-header-play', 'nr-header-aa', 'nr-header-fullscreen', 'nr-header-t', 'nr-header-edition', 'nr-header-chapter']
+const CONTROLS = ['nr-header-back', 'nr-header-title', 'nr-header-play', 'nr-header-aa', 'nr-header-t', 'nr-header-edition', 'nr-header-chapter']
 async function hitAreas(page, names) {
   return page.evaluate(names => {
     const rows = []
@@ -94,7 +94,7 @@ async function hitAreas(page, names) {
   const before = await hitAreas(ipad.page, CONTROLS)
   const small = before.filter(row => !row.missing && row.hit < 42)
   // The probe is square and counts whole pixels from a fractional centre: 42 is a 44 px box measured to a pixel each side.
-  check('E2 tablet: all eight header controls have a 44 px hit area', small.length === 0 && before.every(row => !row.missing), JSON.stringify(before.map(row => `${row.name}:${row.hit}`)))
+  check('E2 tablet: all seven header controls have a 44 px hit area', small.length === 0 && before.every(row => !row.missing), JSON.stringify(before.map(row => `${row.name}:${row.hit}`)))
   // At iPad mini width a compressed chapter button used to let “Letter 1” run into “Original”.
   await ipad.page.setViewportSize({ width: 768, height: 1024 })
   await ipad.page.evaluate(() => document.fonts.ready)
@@ -109,7 +109,7 @@ async function hitAreas(page, names) {
       clipped: [title, text, edition].some(el => el.scrollWidth > el.clientWidth + 1),
     }
   })
-  check('E2 narrow tablet: full title, chapter and edition stay separate with all eight touch targets',
+  check('E2 narrow tablet: full title, chapter and edition stay separate with all seven touch targets',
     labels.gap >= 12 && !labels.clipped && narrow.every(row => !row.missing && row.hit >= 42), JSON.stringify({ ...labels, narrow }))
   await ipad.context.close()
   const phone = await open(webkitBrowser, { ...devices['iPhone 15'] }, '&layout=phone')
@@ -289,19 +289,38 @@ for (const [width, height] of [[844, 390], [659, 393]]) {
 
 // ── E7 (books audit) ─────────────────────────────────────────────────────────────────────────────────────────
 {
-  const foot = page => page.evaluate(() => document.querySelector('[data-testid="nr-progress"]')?.textContent ?? '')
+  const foot = page => page.evaluate(() => document.querySelector('.nr-foot .nr-progress')?.getAttribute('aria-label') ?? '')
   const percent = text => Number(/(\d+)\s*%/.exec(text)?.[1] ?? NaN)
   for (const [name, options, query, turn] of [
     ['desktop', { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }, '&layout=desktop&view=two-page', 'ArrowRight'],
     ['phone', { ...devices['iPhone 15'] }, '&layout=phone', 'tap'],
   ]) {
     const { context, page } = await open(chromeBrowser, options, query)
+    if (name === 'phone') {
+      const folio = page.locator('.nr-foot .nr-progress')
+      check('E7 phone: only the page number is printed', (await folio.innerText()).trim() === '1')
+      await folio.tap()
+      check('E7 phone: tapping the page number reveals progress', /0% of letter/.test(await folio.innerText()))
+      await folio.tap()
+      await until('E7 phone: switch to book', () => folio.innerText(), text => /% of book/.test(text))
+      await folio.tap()
+      await until('E7 phone: return to chapter', () => folio.innerText(), text => /% of letter/.test(text))
+    }
     const first = await foot(page)
     check(`E7 ${name}: page 1 of a chapter reads 0% of chapter`, percent(first) === 0, first.replace(/\s+/g, ' ').trim())
     await page.screenshot({ path: path.join(OUT, `e7-${name}.png`) })
     if (turn === 'tap') await page.touchscreen.tap(350, 420); else await page.keyboard.press(turn)
     const second = await until(`E7 ${name}: the figure at the foot to rise after a page turn`, () => foot(page), second => percent(second) > 0 || /100/.test(second))
     check(`E7 ${name}: the figure rises as pages turn`, percent(second) > 0 || /100/.test(second), second.replace(/\s+/g, ' ').trim())
+    if (name === 'phone') {
+      await page.waitForTimeout(600)
+      const folio = page.locator('.nr-foot .nr-progress')
+      check('E7 phone: a turn collapses progress', (await folio.innerText()).trim() === '2')
+      await page.screenshot({path: path.join(OUT, 'quiet-page-2.png')})
+      await folio.tap()
+      await page.waitForTimeout(4200)
+      check('E7 phone: progress times out to a numeral', (await folio.innerText()).trim() === '2')
+    }
     await context.close()
   }
 }

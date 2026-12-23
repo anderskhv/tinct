@@ -47,7 +47,6 @@ export interface NrHeaderProps {
   /** Which of the bar's panels is open, for `aria-expanded` (A2): contents, the edition panel, Aa. */
   open?: { chapter?: boolean; edition?: boolean; aa?: boolean }
   play?: { label: string; disabled?: boolean; busy?: boolean; icon: 'play' | 'pause' | 'stop' | 'wait'; onPress: () => void } | null
-  fullscreenControl?: ReactNode
   onAa?: (() => void) | null
   t: { open: boolean; spin: boolean; onSpinEnd?: () => void; onToggle: () => void; dot?: boolean }
   /** S7b: the desktop chapter part carries no ∨ (free mode: the switch names the edition, F327). Default true. */
@@ -412,7 +411,6 @@ export function NrHeader(props: NrHeaderProps) {
         data-icon={props.play.icon} data-state={props.play.icon === 'stop' ? 'stop' : 'play'} onClick={props.play.onPress}>{playIcon}</button>}
       {!phone && props.onAa && <button type="button" className="nr-header-aa" data-testid="nr-header-aa"
         aria-label={t('top.appearance')} aria-haspopup="dialog" aria-expanded={props.open?.aa ?? false} onClick={props.onAa}>Aa</button>}
-      {!phone && props.fullscreenControl}
       <button type="button" className={`nr-header-t${props.t.open ? ' is-open' : ''}${props.t.spin ? ' is-spinning' : ''}`} data-testid="nr-header-t"
         aria-label={t('nr.menuName')} aria-expanded={props.t.open} aria-haspopup="menu"
         onAnimationEnd={() => props.t.onSpinEnd?.()} onClick={props.t.onToggle}>

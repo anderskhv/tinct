@@ -636,3 +636,12 @@
 [data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"][data-nr-layout="margin"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > :where(.nr-free-switch, .nr-header-edition, .nr-header-play, .nr-header-aa, .nr-header-t)):not([aria-expanded="true"]) { color: var(--nr-chrome-paper); opacity: 1; }
 [data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"][data-nr-layout="margin"] .nr-header.is-desktop :is(.nr-header-line, .nr-header-icons) { opacity: 1; }
 [data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="margin"] .nr-panel.is-desktop { --nr-bar: var(--nr-room-margin); --nr-panel: var(--nr-room-margin); background: var(--nr-room-margin); }
+
+[data-new-reader="1"] .nr-panel .nr-s-row.nr-s-fullscreen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  width: 100%;
+  & kbd { font: inherit; margin-left: auto; opacity: .7; }
+}

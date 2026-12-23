@@ -35,7 +35,7 @@ const OPEN_CARDS = new Set<object>()
 import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { NrCardKind, NrCardPlacement } from '../seam'
-import { NR_ANSWER_ROOM, NR_CARD_GAP, nrNumberPlace, nrPagePlace, type NrRect } from './placement'
+import { NR_ANSWER_ROOM, NR_CARD_GAP, nrNumberPlace, nrPagePlace, nrPassageTip, type NrRect } from './placement'
 import { nrCaretToEnd } from './NrAskField'
 import { NrCardQuiet, nrWaitBegin, nrWaitControl } from './nrWaitMark'
 import { useSheetFocus } from '../../core/useSheetFocus'
@@ -62,6 +62,7 @@ function ColumnLeader({ line }: { line: number }) {
  *  end of its answer (Anders, 16 Dec 2026: "you cant really scroll to see the bottom of a card"). */
 function naturalHeight(card: HTMLElement): number {
   const body = card.querySelector<HTMLElement>(':scope > .nr-card-body')
+  if (card.hasAttribute('data-follow-up')) return card.offsetHeight
   return card.offsetHeight + (body ? Math.max(0, body.scrollHeight - body.clientHeight) : 0)
 }
 
@@ -346,9 +347,8 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     const top = side === 'below' ? lines.last.bottom + NR_CARD_GAP : lines.first.top - NR_CARD_GAP - height
     // Aim at the ink adjacent to this edge, even when the selection wraps or the card is clamped.
     const edge = side === 'above' ? lines.first : lines.last
-    const tip = linked ?? (edge.left + edge.right) / 2
-    const arrow = Math.min(width - 18, Math.max(6, tip - first.left - 6))
-    const next: Place = { left: first.left, top, side, arrow, max: natural > max ? max : undefined }
+    const { left, arrow } = nrPassageTip(first.left, width, block, edge, linked)
+    const next: Place = { left, top, side, arrow, max: natural > max ? max : undefined }
     anchor?.onPlaced?.(side)
     setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.side === next.side && Math.abs((current.arrow ?? 0) - (next.arrow ?? 0)) < .25 && current.max === next.max ? current : next)
   }, [anchor, placement, width, columnHost, scrollHost])
@@ -370,25 +370,30 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
   const wasMarking = useRef(marking)
   /** The sheet's height before the commit being drawn (the observer reports after layout). */
   const stood = useRef(0)
-  const followSheet = useRef(false)
+  const following = useRef(false)
+  const reserved = useRef<HTMLElement | null>(null)
   const quietCard = useMemo(() => ({
     hold: () => {
       const card = ref.current
-      if (!card || placement !== 'sheet') return
-      // Fixed answer sheets also need to bring the submitted question into view.
-      followSheet.current = true
+      if (!card) return
+      const question = card.querySelector('.nr-card-question:has(+ .nr-wait), .lab-pcard-you:has(+ .nr-wait)')
+      if (!question) return
+      following.current = true
       if (card.hasAttribute('data-answer-sheet') || card.style.height) return
-      card.style.height = `${stood.current || card.getBoundingClientRect().height}px`
+      // Keep the existing viewport. A one-line Summary needs room for at least
+      // the question and one line of reply, just like a newly submitted Ask.
+      card.setAttribute('data-follow-up', '')
+      card.style.height = `${Math.max(PAGE_ROOM, stood.current || card.offsetHeight)}px`
     },
   }), [placement])
   useEffect(() => {
     const card = ref.current
-    if (placement !== 'sheet' || held || !card) return
+    if (held || !card) return
     stood.current = card.getBoundingClientRect().height
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => { stood.current = card.getBoundingClientRect().height })
     observer?.observe(card)
     // Another window size: the sheet is fitted to what it shows again.
-    const again = () => { card.style.height = '' }
+    const again = () => { card.style.height = ''; card.removeAttribute('data-follow-up') }
     window.addEventListener('resize', again)
     return () => { observer?.disconnect(); window.removeEventListener('resize', again) }
   }, [placement, held])
@@ -451,44 +456,30 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     if (field && document.activeElement !== field) nrCaretToEnd(field)
   }, [placed])
 
-  // A question the reader just sent, in a card that scrolls: it comes to the top of the card's view, so its answer
-  // arrives under it with the field below (owner ruling 11 Dec 2026). Only on the reader's send.
-  // A fixed phone sheet may have barely enough scroll range for the question
-  // until the answer arrives. Keep the request live through that second layout.
+  // Keep the new question immediately under the heading even while its only
+  // reply is the waiting mark. Reserve just enough space BELOW that reply for
+  // the scroller to reach the question. Release the old space on the next turn.
   useLayoutEffect(() => {
     const card = ref.current
-    if (placement !== 'sheet' || !card || !followSheet.current) return
+    if (!card || !following.current) return
     const question = [...card.querySelectorAll<HTMLElement>('.nr-card-question, .lab-pcard-you')].pop()
     if (!question) return
-    const answer = question.nextElementSibling
+    const reply = question.nextElementSibling as HTMLElement | null
+    const scroller = placement === 'sheet' ? card : bodyRef.current
+    if (!scroller || !reply) return
+    if (reserved.current && reserved.current !== reply) reserved.current.style.minHeight = ''
     const head = card.querySelector('.nr-card-head')
     const field = card.querySelector('.nr-ask')
-    const top = (head ?? card).getBoundingClientRect()
-    const start = head ? top.bottom + 8 : top.top + 8
-    const bottom = (field?.getBoundingClientRect().top ?? card.getBoundingClientRect().bottom) - 10
+    const start = (placement === 'sheet' && head ? head.getBoundingClientRect().bottom : scroller.getBoundingClientRect().top) + 8
+    const end = Math.min(scroller.getBoundingClientRect().bottom, field?.getBoundingClientRect().top ?? Infinity)
     const q = question.getBoundingClientRect()
-    // Leave at least one line of the reply visible even for a long question.
-    const delta = Math.max(q.top - start, q.bottom + 34 - bottom)
-    if (delta > 1) card.scrollTop += delta
-    if ((answer && !answer.matches('.nr-ask-stars')) || !card.querySelector('[data-button="send"][aria-busy="true"]')) followSheet.current = false
-  })
-  const askedBefore = useRef(asked)
-  const bringQuestion = useRef(false)
-  useEffect(() => {
-    if (placement !== 'sheet' && asked > askedBefore.current) bringQuestion.current = true
-    askedBefore.current = asked
-  }, [asked, placement])
-  // Once the card scrolls (its answer may be needed first: a question on its way hides the field in the column).
-  useEffect(() => {
-    if (!bringQuestion.current) return
-    const card = ref.current
-    const scroller = placement === 'sheet' ? card : card?.querySelector<HTMLElement>('.nr-card-body')
-    const questions = card?.querySelectorAll<HTMLElement>('.nr-card-question')
-    const question = questions?.[questions.length - 1]
-    if (!scroller || !question || scroller.scrollHeight <= scroller.clientHeight + 1) return
-    bringQuestion.current = false
-    const top = question.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 8
-    scroller.scrollTo({ top, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    const delta = Math.max(q.top - start, q.bottom + 44 - end)
+    if (reply.matches('.nr-ask-stars, .nr-card-answer, .lab-pcard-answer')) {
+      reserved.current = reply
+      reply.style.minHeight = `${Math.max(0, end - start - q.height)}px`
+    }
+    scroller.scrollTop += delta
+    if (!reply.matches('.nr-ask-stars')) following.current = false
   })
 
   // Any click outside the card closes it and consumes the gesture so the first click away never opens a new card
