@@ -171,6 +171,31 @@ for (const theme of ['white', 'book']) {
   await phone.context.close()
 }
 
+// The lazy sheet and the white grain arrive separately. While the image
+// is held, the wash over the unprinted phone page must match first paint.
+{
+  const context = await readerContext(browser, origin, { phone: true, init: {
+    handoff: { ...handoffAt('frankenstein', 1), firstOpening: true, resumeLatest: true },
+    local: { 'tinct-lab-prefs': prefs('light') },
+  } })
+  const page = await context.newPage()
+  let release
+  const tile = new Promise(resolve => { release = resolve })
+  await page.route(/paper-grain-white.*\.webp/, async route => { await tile; await route.continue() })
+  const request = page.waitForRequest(/paper-grain-white.*\.webp/)
+  await page.goto(`${origin}/reader?${PHONE}`, { waitUntil: 'domcontentloaded' })
+  await readerReady(page)
+  await request
+  const paper = rgb(await token(page, '--nr-paper'))
+  const ground = await pixels(page, { x: 16, y: 120, width: 40, height: 100 })
+  const response = page.waitForResponse(/paper-grain-white.*\.webp/)
+  release()
+  await (await response).finished()
+  ok('P2 phone: white stock waits on the original paper tone while the grain decodes',
+    ground.mean.every((v, i) => Math.abs(v - paper[i]) <= 2), { paper, mean: ground.mean })
+  await context.close()
+}
+
 // ── P3: show-through ───────────────────────────────────────────────────────────────────────────────────────────────────
 // Read paper, not the occasional line of compressed ink. A high percentile
 // down each column still catches a full-height rectangular edge or flash.
