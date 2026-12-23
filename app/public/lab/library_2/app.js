@@ -588,7 +588,7 @@ var leatherModule;
 function leatherBook(){return leatherModule??=import('./leather-book.js?v=20261221print');}
 function leatherShelf(){try{return newReaderOn()&&matchMedia('(hover: hover) and (pointer: fine)').matches&&document.documentElement.dataset.eink!=='true';}catch{return false;}}
 // Book mode is the two-page layout (stored per book; the default) on a window that is not a phone's or an upright tablet's.
-function opensBookMode(id,W,H,layout='two-page'){if(W<900||matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches)return false;
+function opensBookMode(id,W,H,layout='two-page'){if(newOpeningPhone(W))return false;
  let stored=null;try{stored=JSON.parse(localStorage.getItem('tinct:reader-desktop-layout')||'{}')?.[id]??null;}catch{}
  const linked=new URLSearchParams(location.search).get('view');const known=v=>v==='two-page'||v==='margin'||v==='compare';
  return (known(linked)?linked:known(stored)?stored:'two-page')===layout;}
@@ -661,7 +661,11 @@ async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false,scroll=
 // The phone and an upright iPad (leather book step 6, PROPOSAL.md § 4; the reader's opening draws it:
 // newReader/opening/phoneOpening.ts): the book always lifts from its card, whatever its cover's ground, so the card is
 // handed over on its own; the card gives under the finger (scale .97, 380-560 ms of the reference, ease out).
-const newOpeningPhone=W=>!(W>=900&&!matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches);
+// Mirror labPhoneSurfaceInput and NR_SPREAD_MIN_WIDTH, including portrait desktop windows.
+function newOpeningPhone(W){
+ if(!navigator.maxTouchPoints&&newReaderDevice()==='desktop')return W<940;
+ return W<900||matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches;
+}
 function openingTap(canvas){if(reduced.matches)return;try{canvas.animate([{transform:'scale(1)',easing:'cubic-bezier(.22,.8,.24,1)'},{transform:'scale(.97)',offset:.5,easing:'cubic-bezier(.22,.8,.24,1)'},{transform:'scale(1)'}],{duration:180,easing:'linear',composite:'add'});}catch{}}
 async function openNewReaderBook(book,canvas){
  if(newOpening||leaving)return;newOpening={};leaving=true;
@@ -722,7 +726,7 @@ async function openNewReaderBook(book,canvas){
  }
  // No cross-document view transition: the library dims to the reader's room (the paper on the phone) under the cover,
  // which stays where it is, then goes; the reader's first frame is that same picture.
- const spread=W>=900&&!matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches,colours=NEW_OPENING_ROOM[theme]||NEW_OPENING_ROOM.light;
+ const spread=!newOpeningPhone(W),colours=NEW_OPENING_ROOM[theme]||NEW_OPENING_ROOM.light;
  // The margin reader and Compare open onto the margin reader's room (owner ruling 10 Dec 2026); the reader's opening reads
  // the same stored layout (newReader/opening/openingScene.ts openingDesktopLayout).
  let twoPage=false;try{twoPage=JSON.parse(localStorage.getItem('tinct:reader-desktop-layout')||'{}')?.[book.id]==='two-page';}catch{}

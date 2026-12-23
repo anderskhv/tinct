@@ -57,6 +57,19 @@ describe('PhoneView = the reference S.phonemorph, 60 timestamps', () => {
     }
   })
 
+  it('fills a narrow desktop title leaf with uniformly scaled paper right through the zoom', () => {
+    const W = 800, H = 900
+    const view = new PhoneView({ A, W, H, fillTitle: true, leatherBottom: '#233127', endpaper: 'data:,x', paintCover: () => {} })
+    for (const t of [1650, 2450, 2650, 2800, 3100, 3450]) {
+      view.frame(t)
+      const { sheet } = M.phoneFrame(t, A, W, H)
+      const scale = Number(/scale\(([^)]+)\)/.exec(view.inner.style.transform)?.[1])
+      const shift = Number(/translateX\(([-.0-9]+)px/.exec(view.inner.style.transform)?.[1] ?? 0)
+      expect(scale * H).toBeCloseTo(sheet.h, 2)
+      expect(shift + W * scale / 2).toBeCloseTo(sheet.w / 2, 2)
+    }
+  })
+
   it('swaps the board faces at edge-on, as NrLeafCurl does for WebKit', () => {
     const { view } = make(true)
     for (const t of Array.from({ length: 60 }, (_, i) => 520 + (3380 * i) / 59)) {

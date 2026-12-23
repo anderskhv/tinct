@@ -137,6 +137,7 @@ export function phoneScene(host: PhoneSceneHost): PhoneScene {
     const A = record.rect, R = phoneBookRect(A, W, H)
     const v = new PhoneView({
       A, W, H, leatherBottom: colours.bottom,
+      fillTitle: !navigator.maxTouchPoints && H >= 660 && matchMedia('(hover: hover) and (pointer: fine)').matches,
       endpaper: endpaperURL(R.w, R.h, colours.top),
       paintCover: (x, w, h, unit) => drawCover(x, w, h, { art, colours: { top: colours.top, bottom: colours.bottom }, leather, unit }),
       shelf,

@@ -47,7 +47,7 @@ interface LeatherBookModule {
   flightStyles(): void
   flyingBook(parent: HTMLElement, draw: (x: CanvasRenderingContext2D, w: number, h: number) => void, bottom: string): { place(R: OpeningRect, rot: number, sc: number, shadow: number, brightness: number): void; remove(): void }
   drawCover(x: CanvasRenderingContext2D, w: number, h: number, o: { art: HTMLImageElement; colours: { top: string; bottom: string }; leather: HTMLImageElement; unit: number; printContext?: CanvasRenderingContext2D | null }): CoverInset
-  flightFrame(t: number, A: OpeningRect, B: OpeningRect): { R: OpeningRect; rot: number; sc: number; shadow: number; brightness: number }
+  flightFrame(t: number, A: OpeningRect, B: OpeningRect): { R: OpeningRect; rot: number; sc: number; shadow: number; brightness: number; arc: number }
   closedBookRect(G: unknown): OpeningRect
   readerBookGeom(W: number, H: number): unknown
 }
@@ -171,7 +171,7 @@ function leavesBackground(theme: OpeningTheme, vertical: boolean, leather = fals
  * browser's default (980 px) until its meta tag is read. A window that is not the one the library measured the cover in
  * gets no opening (the view transition, if any, is skipped).
  */
-export function startOpening(record: OpeningRecord, options: { reduced: boolean; phoneQuery: string }): void {
+export function startOpening(record: OpeningRecord, options: { reduced: boolean; phone: () => boolean }): void {
   const doc = document
   const html = doc.documentElement
   html.setAttribute('data-nr-book-opening', '')
@@ -209,14 +209,14 @@ export function startOpening(record: OpeningRecord, options: { reduced: boolean;
   else requestAnimationFrame(() => go(null))
 }
 
-function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQuery: string }, reveal: { vt: ViewTransition | null; style: HTMLStyleElement }): void {
+function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: () => boolean }, reveal: { vt: ViewTransition | null; style: HTMLStyleElement }): void {
   const doc = document
   const html = doc.documentElement
   const style = reveal.style
   const W = window.innerWidth
   const H = window.innerHeight
   const leather = window.matchMedia(LEATHER_QUERY).matches
-  const view: OpeningView = W >= 900 && !window.matchMedia(options.phoneQuery).matches ? (desktopLayout(record.bookId) === 'two-page' ? 'spread' : 'sheet') : 'page'
+  const view: OpeningView = !options.phone() ? (desktopLayout(record.bookId) === 'two-page' ? 'spread' : 'sheet') : 'page'
   // Too slow to start: the motion's first frame could not be drawn within 1.5 s of the tap.
   const slow = () => openingTooLate(Date.now() - record.at, false)
   // Too late to open onto: once the motion has started, the closed book waits for the reader until 4 s after the tap.
@@ -843,8 +843,11 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       for (let i = 0; i <= steps; i++) {
         const f = L.flightFrame(500 + 1020 * i / steps, origin, B), R = f.R, sx = f.sc * R.w / B.w, sy = f.sc * R.h / B.h
         const offset = i / steps
+        // At half width the tilted cover's near corner can rise above the
+        // viewport. Flatten the arc on compact desks, preserving both ends.
+        const lower = Math.max(0, Math.min(1, (1100 - W) / 30)) * 30 * f.arc
         prints.push({ offset, transform: fitPrint(R.w, R.h) })
-        moves.push({ offset, transform: `translate(${R.x + R.w / 2 - B.x - B.w / 2}px, ${R.y + R.h / 2 - B.y - B.h / 2}px) perspective(1700px) scale3d(${sx}, ${sy}, ${sx}) rotateY(${f.rot}deg)` })
+        moves.push({ offset, transform: `translate(${R.x + R.w / 2 - B.x - B.w / 2}px, ${R.y + lower + R.h / 2 - B.y - B.h / 2}px) perspective(1700px) scale3d(${sx}, ${sy}, ${sx}) rotateY(${f.rot}deg)` })
         shadowAt.push(Math.min(1, .3 + .7 * f.shadow))
         lights.push({ offset, filter: `brightness(${f.brightness.toFixed(3)})` })
       }
@@ -916,6 +919,9 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
           const under = shelf
           // The reader's bar comes with its room.
           root.querySelector<HTMLElement>(':scope > .nr-header')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1500, easing: OPENING_EASE.room })
+          // The compact desk's persistent turn tab belongs to the resting
+          // book, not the shelf behind the swinging board.
+          root.querySelector<HTMLElement>('.lab-page-turn')?.animate([{ opacity: 0 }, { offset: .7, opacity: 0 }, { opacity: 1 }], { duration: 1500 })
           under.setAttribute('data-nr-opening-shelf', 'under')
           trace.handover = performance.now()
           under.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1500, easing: OPENING_EASE.room, fill: 'forwards' })
