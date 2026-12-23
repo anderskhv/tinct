@@ -44,6 +44,8 @@
 - **Talk to the 2–5 fans:** why they came back, what nearly stopped them, who else they know.
 - **First reading group** ("Hamlet in 4 weeks" or "Odyssey in 6 weeks"); 3–5 book clubs; teachers and homeschool groups; LinkedIn.
 - **Launch video: posted** (Anders, 30 Nov; channels, date and results not yet recorded here). Still open: a 20–25s cut for Reddit.
+- **New-design showcase video (23 Dec 2026, made, not posted):** 1080p, about 1.5 min, no captions, Orion reads, *Frankenstein* Letter 1 from the opening page to a night-time storm. Direction from Anders: a design showcase, not marketing; few things at a time, every click visible, no echo on the voice. Recommendation: post when the new design is live for everyone, plus a 30-second cut for X. Files are with Anders, not in the repo.
+- **Personal "2026 in books" video (23 Dec 2026, made, not posted):** 44 s, for Anders's own channel. Show only the cover of *Bold Conjectures*, never quotes from it (copyright). A version for every active reader is an idea, not a decision.
 - **"Why I left" X post:** drafts in `docs/x-post-ideas.md`.
 - **SEO tooling:** the OpenSEO method is adapted in `docs/seo-method.md`. Claude SEO plugin (free) suggested for Anders's Mac. DataForSEO only as a $1 test.
 
