@@ -2,6 +2,7 @@
 // The book is the product's own: photographed plate (book-plate.js) and drawn leather covers (leather-book.js).
 import { loadPlate, drawBook } from './assets/book-plate.js'
 import { drawCover, leatherGrain, leatherOf } from './assets/leather-book.js'
+import { FIRST } from './first-pages.js'
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t
 const seg = (t, a, b) => clamp((t - a) / (b - a)), io = (t) => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2, out = (t) => 1 - (1 - t) ** 3, sine = (t) => .5 - Math.cos(Math.PI * t) / 2
@@ -166,6 +167,9 @@ function stage(p) {
 
 /* ---------- Rooms ---------- */
 const ROOMS = [
+  // three verses, one on screen at a time; the room goes dark with the reading and the sun comes up on the word "light"
+  { id: 'bible', room: 'scene-bible', still: true, by: 'Genesis, King James Version', href: 'https://tinct.app/reader?book=bible&edition=kjv-en&chapter=1', light: 12.62, verses: [0, 3.2, 11.05],
+    say: [['In the beginning God created the heaven and the earth.', .45, 2.95, 0], ['And the earth was without form, and void;', 3.44, 5.4, 1], ['and darkness was upon the face of the deep.', 5.58, 7.52, 1], ['And the Spirit of God moved upon the face of the waters.', 8.06, 10.8, 1], ['And God said,', 11.3, 12.07, 2], ['Let there be light:', 12.21, 12.96, 2], ['and there was light.', 13.34, 14.06, 2]] },
   { id: 'odyssey', room: 'scene-odyssey', by: 'The Odyssey, Homer', say: [['Tell me, O Muse,', .4, 1.49], ['of that ingenious hero', 1.78, 3.01], ['who travelled far and wide after he had sacked the famous town of Troy.', 3.24, 6.55]] },
   { id: 'pride-and-prejudice', room: 'scene-pride-and-prejudice', a: 'pride', by: 'Pride and Prejudice, Jane Austen', say: [['It is a truth universally acknowledged,', .43, 2.58], ['that a single man in possession of a good fortune', 3.02, 5.58], ['must be in want of a wife.', 5.91, 7.31]] },
   { id: 'crime-and-punishment', room: 'scene-crime-and-punishment', a: 'crime', by: 'Crime and Punishment, Fyodor Dostoevsky', say: [['On an exceptionally hot evening early in July', .43, 2.85], ['a young man came out of the garret in which he lodged in S. Place', 3.24, 7.45], ['and walked slowly, as though in hesitation,', 8.07, 9.33], ['towards K. bridge.', 9.68, 10.75]] },
@@ -174,43 +178,50 @@ const ROOMS = [
 ]
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'
 const roomEls = ROOMS.map((r) => {
-  const w = r.wide || r.room + '-wide', e = el('div', 'room', `<div class="scene"><picture><source media="(max-width:899px)" srcset="assets/rooms/${r.room}-phone.webp"><img loading="lazy" src="assets/rooms/${w}.webp" alt=""></picture><video data-src="assets/rooms/${w}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><i class="shade"></i></div><div class="stand"><canvas></canvas></div>
-   <div class="room-copy"><blockquote></blockquote><cite>${r.by}</cite><div class="row"><button class="btn listen" type="button">${PLAY}<span>Listen</span></button><a class="btn ghost" href="https://tinct.app/read/${r.id}">Open the book</a></div></div>`)
-  const spans = []; r.say.forEach(([t, a, b]) => { const ws = t.split(' '), tot = ws.reduce((n, x) => n + x.length + 1, 0); let c = 0; ws.forEach((x) => { spans.push([x, a + (b - a) * c / tot]); c += x.length + 1 }) })
-  $('blockquote', e).innerHTML = spans.map(([x]) => `<span>${x} </span>`).join(''); r.times = spans.map((s) => s[1]); r.spans = $$('blockquote span', e)
+  const w = r.wide || r.room + '-wide', e = el('div', 'room', `<div class="scene"><picture><source media="(max-width:899px)" srcset="assets/rooms/${r.room}-phone.webp"><img loading="lazy" src="assets/rooms/${w}.webp" alt=""></picture><video ${r.still ? '' : `data-src="assets/rooms/${w}.mp4"`} muted loop playsinline preload="none" aria-hidden="true"></video><i class="shade"></i></div><div class="stand"><div class="sbook"><i class="sboard"></i><div class="spage" aria-hidden="true"><h3>${FIRST[r.id].h}</h3><div class="st">${FIRST[r.id].p.map((x) => `<p>${x}</p>`).join('')}</div></div><div class="shinge"><canvas></canvas><i class="sinner" style="--mar:url(${new URL(`./assets/covers/${r.id}-marble.webp`, import.meta.url)})"></i></div></div></div>
+   <div class="room-copy"><blockquote></blockquote><cite>${r.by}</cite><div class="row"><button class="btn listen" type="button">${PLAY}<span>Listen</span></button><a class="btn ghost" href="${r.href || 'https://tinct.app/read/' + r.id}">Open the book</a></div></div>`)
+  const spans = []; r.say.forEach(([t, a, b, v = 0]) => { const ws = t.split(' '), tot = ws.reduce((n, x) => n + x.length + 1, 0); let c = 0; ws.forEach((x) => { spans.push([x, a + (b - a) * c / tot, v]); c += x.length + 1 }) })
+  const part = (v) => spans.filter((s) => s[2] === v).map(([x]) => `<span>${x} </span>`).join('')
+  $('blockquote', e).innerHTML = r.verses ? r.verses.map((_, v) => `<div class="v${v ? '' : ' on'}">${part(v)}</div>`).join('') : part(0); if (r.verses) e.classList.add('verses')
+  const lea = leatherOf(r.id); $('.stand', e).style.setProperty('--lt', lea.top); $('.stand', e).style.setProperty('--lb', lea.bottom); r.times = spans.map((s) => s[1]); r.spans = $$('blockquote span', e)
   $('.listen', e).onclick = () => toggle(r, e); $('#roomStage').append(e); return e
 })
 const audio = new Audio(); let now = null
-function stop() { if (!now) return; audio.pause(); now.e.classList.remove('playing'); $('.listen', now.e).innerHTML = PLAY + '<span>Listen</span>'; now = null }
+const verse = (e, v) => $$('.v', e).forEach((x, i) => x.classList.toggle('on', i === v))
+function stop() { if (!now) return; audio.pause(); now.e.classList.remove('playing', 'dark', 'light'); verse(now.e, 0); $('.listen', now.e).innerHTML = PLAY + '<span>Listen</span>'; now = null }
 function toggle(r, e) {
   if (now?.r === r) return stop(); stop(); now = { r, e }; audio.src = `assets/audio/${r.a || r.id}.mp3`; r.spans.forEach((s) => s.classList.remove('said')); e.classList.add('playing'); $('.listen', e).innerHTML = PAUSE + '<span>Pause</span>'
-  audio.play().catch(stop); const tick = () => { if (now?.r !== r) return; r.spans.forEach((s, i) => s.classList.toggle('said', audio.currentTime >= r.times[i] - .06)); requestAnimationFrame(tick) }; tick()
+  audio.play().catch(stop); const tick = () => { if (now?.r !== r) return; const at = audio.currentTime; r.spans.forEach((s, i) => s.classList.toggle('said', at >= r.times[i] - .06)); if (r.verses) { verse(e, r.verses.filter((x) => at >= x).length - 1); e.classList.toggle('dark', at < r.light); e.classList.toggle('light', at >= r.light) } requestAnimationFrame(tick) }; tick()
 }
 audio.onended = stop
 // Scrolling picks the room; the change itself is one timed dissolve, so it never flashes past and never rests half way.
 // The rooms are a stack: the next one fades in over the last, which stays lit beneath it. The books stand in the same place, so one cover becomes the next.
-const room = { n: -1, v: 0 }, DISSOLVE = 1150
+const room = { n: -1, v: 0, at: 0, open: 0, wait: 0 }, DISSOLVE = 1150
+// Each book opens to its first page once its room has settled, and shuts before the next room comes.
 // how far a section has risen into view, 0…1; its top edge melts into the dark until it is all the way up
 const risen = (s) => { const e = $(s), k = clamp(1 - e.getBoundingClientRect().top / innerHeight); $('.stage', e).style.setProperty('--edge', 1 - seg(k, .7, 1)); return k }
 function rooms(p, dt) {
   const head = .09, up = risen('#rooms'), h = $('#roomsH'), hp = seg(up, .3, .75) * (1 - seg(p, .065, .1)); h.style.opacity = hp; h.style.transform = `scale(${1 + .06 * seg(p, 0, .1)})`; h.style.visibility = hp ? '' : 'hidden'
   const q = clamp((p - head) / (1 - head)) * ROOMS.length, n = Math.min(ROOMS.length - 1, Math.floor(q))
-  if (room.n < 0 || reduce) room.v = n
-  else { const far = n - room.v, step = dt / DISSOLVE * Math.max(1, Math.abs(far)); room.v = Math.abs(far) <= step ? n : room.v + Math.sign(far) * step }
+  const fresh = room.n < 0, lit = p >= head
+  if (fresh || reduce) { room.v = n; room.at = n; room.wait = 0; room.open = reduce ? 1 : 0 }
+  if (room.v === n && lit) { if (room.at !== n) { room.at = n; room.open = 0 } room.wait += dt || 0; if (room.wait > 800) room.open = Math.min(1, room.open + (dt || 0) / 1500) }
+  else { room.wait = 0; room.open = Math.max(0, room.open - (dt || 0) / 620) }
+  if (!fresh && !reduce && room.open < .22) { const far = n - room.v, step = dt / DISSOLVE * Math.max(1, Math.abs(far)); room.v = Math.abs(far) <= step ? n : room.v + Math.sign(far) * step }
   // the first room is already there, dim, behind the heading
   const wake = seg(p, .06, .105), first = (.34 * sine(seg(up, .25, 1)) + .66 * sine(wake))
   roomEls.forEach((e, i) => {
     const d = room.v - i, o = d <= -1 || d >= 1 ? 0 : (d < 0 ? sine(1 + d) : 1) * (i ? 1 : first)
     e.style.visibility = o ? 'visible' : 'hidden'; e.style.opacity = o; e.style.zIndex = i + 1; e.style.pointerEvents = i === n ? '' : 'none'; if (!o) return
     const words = (d < 0 ? seg(d, -.4, 0) : 1 - seg(d, 0, .35)) * (i ? 1 : seg(wake, .4, 1)), c = $('.room-copy', e); c.style.opacity = words; c.style.visibility = words ? '' : 'hidden'
-    const st = $('.stand', e); st.style.opacity = i ? '' : wake
+    const st = $('.stand', e), op = i === room.at ? io(room.open) : 0; st.style.opacity = i ? '' : wake; st.style.setProperty('--op', op); $('.shinge', e).style.transform = `rotateY(${-146 * op}deg)`; $('.spage', e).style.visibility = op ? '' : 'hidden'
     const k = clamp((q - i + .5) / 2); $('.scene', e).style.transform = `scale(${reduce ? 1.03 : 1.03 + .08 * k})`
   })
   if (now && roomEls.indexOf(now.e) !== n) stop()
   const seen = Math.floor(room.v) + '-' + Math.ceil(room.v) + '-' + n
   if (seen !== room.seen || room.n < 0) { room.seen = seen; roomEls.forEach((e, i) => { const v = $('video', e); if (i === n || Math.abs(room.v - i) < 1) video(v, true); else { v.pause(); if (i === n + 1) video(v, false) } }) }
   room.n = n
-  return room.v !== n
+  return room.v !== n || (lit ? room.open < 1 : room.open > 0)
 }
 /* ---------- Binding your own ---------- */
 function own(p) {
@@ -231,7 +242,7 @@ function ledger() {
   const W = box.clientWidth, H = box.clientHeight, { c, PAD } = platePair(W, H, leatherOf('hamlet'), .5); cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0); Object.assign(cv.style, { left: -PAD + 'px', top: -PAD + 'px', width: W + 2 * PAD + 'px', height: H + 2 * PAD + 'px', filter: 'drop-shadow(0 26px 30px rgba(0,0,0,.55))' })
 }
 /* ---------- Video, scroll loop ---------- */
-function video(v, play) { if (reduce || innerWidth < 900 || navigator.connection?.saveData) return; if (!v.src) { v.src = v.dataset.src; v.onplaying = () => v.classList.add('on'); v.preload = 'auto' } if (play) v.play().catch(() => {}) }
+function video(v, play) { if (!v.dataset.src || reduce || innerWidth < 900 || navigator.connection?.saveData) return; if (!v.src) { v.src = v.dataset.src; v.onplaying = () => v.classList.add('on'); v.preload = 'auto' } if (play) v.play().catch(() => {}) }
 new IntersectionObserver((es) => es.forEach((e) => { const v = $('video', e.target); e.isIntersecting ? video(v, true) : v.pause() })).observe($('.last'))
 const tracks = [['#hero', stage], ['#rooms', rooms], ['#own', own]].map(([s, fn]) => ({ e: $(s), fn, v: null }))
 let alive = false, before = 0
@@ -264,3 +275,10 @@ await build(); kick(); ledger()
 const load = async (id, cv) => { art[id] = await img(`assets/covers/${id}.webp`); paint(cv, id, art[id]) }
 const lazy = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; lazy.unobserve(e.target); e.target.id === 'rooms' ? ROOMS.forEach((r, i) => load(r.id, $('.stand canvas', roomEls[i]))) : $$('.shelf-row a').forEach((a) => load(a.dataset.id, $('canvas', a))) }), { rootMargin: '150% 0px' })
 lazy.observe($('#rooms')); lazy.observe($('#shelf'))
+/* ---------- Menu (phones) ---------- */
+const menuBtn = $('#menuBtn'), menu = $('#menu')
+const setMenu = (on) => { menu.classList.toggle('on', on); menu.inert = !on; menuBtn.setAttribute('aria-expanded', on); menuBtn.setAttribute('aria-label', on ? 'Close menu' : 'Menu'); root.classList.toggle('menu-on', on) }
+menuBtn.onclick = () => setMenu(!menu.classList.contains('on'))
+menu.onclick = (e) => { if (e.target.closest('a')) setMenu(false) }
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('on')) { setMenu(false); menuBtn.focus() } })
+matchMedia('(min-width:600px)').addEventListener('change', () => setMenu(false))

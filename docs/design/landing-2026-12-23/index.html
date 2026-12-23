@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tinct landing, redesigned</title>
 <meta name="description" content="A redesign of tinct.app/about: the book on the table opens as you scroll, and the page is the reader.">
-<meta name="claude:search" content="A proposed landing page for the Tinct reading app. A leather-bound Meditations stands on a table in a lamplit Roman tent; scrolling lifts it, opens it, and shows explaining, arguing and modern English on its pages. Then five rooms where the first line of a classic is read aloud, a PDF being bound, the shelf, prices and questions. Dark and candlelit.">
+<meta name="claude:search" content="A proposed landing page for the Tinct reading app. A leather-bound Meditations stands on a table in a lamplit Roman tent; scrolling lifts it, opens it, and shows explaining, arguing and modern English on its pages. Then six rooms, the King James Genesis first, where the first line of a classic is read aloud, a PDF being bound, the shelf, prices and questions. Dark and candlelit.">
 <meta name="theme-color" content="#0b0e0b">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/garamond.woff2" crossorigin>
 <link rel="stylesheet" href="landing.css">
@@ -16,8 +16,9 @@
   <nav aria-label="Main">
     <a href="#shelf">Library</a><a href="#own">Your own books</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a>
   </nav>
-  <div class="acts"><a class="signin" href="https://tinct.app/sign-in">Sign in</a><a class="btn sm" href="https://tinct.app/library">Start reading</a></div>
+  <div class="acts"><a class="signin" href="https://tinct.app/sign-in">Sign in</a><a class="btn sm" href="https://tinct.app/library">Start reading</a><button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button></div>
 </header>
+<nav class="menu" id="menu" aria-label="Menu" inert><a href="#shelf">Library</a><a href="#own">Your own books</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a><a href="https://tinct.app/sign-in">Sign in</a></nav>
 
 <main>
 <section class="stage-track" id="hero" aria-label="The reader">
@@ -65,7 +66,7 @@
   </div>
 </section>
 
-<section class="rooms-track" id="rooms" aria-label="How five books begin">
+<section class="rooms-track" id="rooms" aria-label="How six books begin">
   <div class="stage" id="roomStage">
     <h2 class="rooms-h" id="roomsH">Hear how it begins.</h2>
   </div>

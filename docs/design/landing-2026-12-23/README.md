@@ -12,7 +12,7 @@ it, opens it and reads it with you.
 | Section | What happens |
 |---|---|
 | Hero to reader | The cover swings open on the photographed plate. The camera moves in on the book where it stands. A sentence is highlighted, Explain is pressed, and the answer writes itself in the reader's own card, pinned under the passage. You argue back. The page turns to Original beside Modern English. |
-| Hear how it begins | Five of the library's rooms, each with its book and its first line. Listen plays Tinct's own narration and lights each word. |
+| Hear how it begins | Six of the library's rooms, Genesis (King James) first, each with its book and its first line. The book opens to its real first page once the room settles and shuts before the next room comes. Listen plays Tinct's own narration and lights each word. |
 | Bring your own | A loose PDF is bound in leather and stamped in gold. |
 | Shelf, prices, questions | The library's leather covers; prices printed on an open book; the live page's five answers, unchanged. |
 
@@ -24,6 +24,9 @@ it, opens it and reads it with you.
 - Prices, FAQ and link targets: from the live `/about`.
 
 ## For whoever builds it
+- Genesis: the reading runs verses 1-3, one verse on screen at a time. The room goes dark as it starts and the sun comes up on the word "light" (12.62 s). Its room is the library's own `scene-bible`; there is no video for it yet. "Open the book" goes to `/reader?book=bible&edition=kjv-en&chapter=1` (checked: opens the King James at Genesis 1).
+- Inside each cover is the reader's own marbled endpaper (`newReader/delight/cover.ts` `marble`), drawn once per leather and saved. First pages (`first-pages.js`) are the opening words of the shipped editions.
+- Menu: phones get a menu button with the same links and Sign in; from 600px the links stand in the bar.
 - Room to room is one timed dissolve (1.15 s), not a scrubbed fade through black: scrolling only picks the room. The books stand in the same place, so one cover becomes the next. Words leave first and arrive last.
 - Explain: 28.5% of the spread's width (280-400px) on desktop; on phones a sheet exactly as tall as its text. Under 900px the book shows one page; from 600px up (upright iPad) the answer is the pinned card, not the sheet.
 - Bring your own text / Add a PDF go straight to the account page, not `/byob`: an account is required. `returnTo=/library?own=file` opens the library's Add window after sign-in.
