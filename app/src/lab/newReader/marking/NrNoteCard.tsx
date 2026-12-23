@@ -297,7 +297,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
       onPointerUp={event => event.stopPropagation()}
       onClick={event => event.stopPropagation()}>
       {place?.tip !== undefined && place.rise !== undefined ? place.rise > 0 && (
-        <div aria-hidden="true" data-testid="nr-note-pointer"
+        <div className="nr-note-pointer" aria-hidden="true" data-testid="nr-note-pointer"
           style={{ position: 'absolute', pointerEvents: 'none', left: 0, right: 0, zIndex: -1,
             ...(place.above ? { bottom: -place.rise, top: 0, transform: 'scaleY(-1)' } : { top: -place.rise, bottom: 0 }),
             clipPath: `polygon(0 ${place.rise}px, ${place.arrow - 9}px ${place.rise}px, ${place.tip}px 0, ${place.arrow + 9}px ${place.rise}px, 100% ${place.rise}px, 100% 100%, 0 100%)` }} />
