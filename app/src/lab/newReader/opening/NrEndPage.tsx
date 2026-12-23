@@ -1,19 +1,24 @@
 /**
  * The End (DESIGN-RULES.md 15.10; NEW-BEHAVIOUR.md N-54; build/DATA.md § 5): a closing page in the book's own style.
- * "THE END", a hairline, the full title in italic, the dates, the counts, ⁂, then "summary of the book",
+ * "THE END", Close book, the dates, the counts, ⁂, then "summary of the book",
  * "share: finished Moby-Dick" (signed in, production's finished card) and "back to the library". No quiz.
  *
  * Every figure is computed here from records the app already keeps and is never stored (DATA.md § 5, privacy check).
  * The page is not a place: LabApp keeps the saved place on the last paragraph and writes nothing while it is in front.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { loadFinishedView } from '../../newReaderSeam'
+import type { FinishActions } from './NrFinished'
 import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
 import { readerNumber } from '../../../i18n/readerCopy'
-import { readLabHighlights } from '../../labHighlights'
+import type { LabHighlight } from '../../labHighlights'
 import { fetchReadingTime, readPending, withPending } from '../../labReadingTime'
-import { readSupabaseAccessToken } from '../../labAuth'
+import type { LedgerRow } from '../../../readingTime/model'
 import { endDate, endFigures, type EndFigures } from './frontMatter'
 import { NrCased } from './NrQuietLine'
+
+type ClosingView = typeof import('./NrFinished').default
+type ClosingFigures = EndFigures & { minutes: number; days: number }
 
 /** Where The End's figures come from (DATA.md § 5): the ledger (the account's rows and this device's pending time), the marks, the contents. */
 export interface NrEndSource {
@@ -24,41 +29,42 @@ export interface NrEndSource {
   signedIn: boolean
   /** The owner of this device's pending time: the account id, or null for a guest. */
   owner: string | null
+  token?: string | null
 }
 
-export function useEndFigures(source: NrEndSource | null): EndFigures | null {
-  const [figures, setFigures] = useState<EndFigures | null>(null)
-  const key = source ? `${source.bookId}|${source.privateBook}|${source.chapters}|${source.signedIn ? 1 : 0}|${source.owner}` : ''
+export function useEndFigures(source: NrEndSource, marks: readonly LabHighlight[]) {
+  const { bookId, owner, signedIn, privateBook, chapters } = source
+  const token = signedIn && owner && !privateBook ? source.token : null
+  const [remote, setRemote] = useState<{ owner: string; rows: LedgerRow[] | null } | null>(null)
   useEffect(() => {
-    if (!source) { setFigures(null); return }
+    if (!token || !owner) { setRemote(null); return }
     let live = true
-    void (async () => {
-      const token = source.signedIn ? await readSupabaseAccessToken().catch(() => null) : null
-      const remote = token ? await fetchReadingTime(token).catch(() => null) : null
-      const pending = readPending(source.owner)
-      // Signed in, the ledger is the account's; a failed or switched-off ledger shows no dates (DATA.md § 5).
-      const ledger = remote ? withPending(remote.rows, pending) : source.signedIn ? null : withPending([], pending)
-      if (!live) return
-      setFigures(endFigures({
-        bookId: source.bookId,
-        privateBook: source.privateBook,
-        chapters: source.chapters,
-        ledger: ledger && ledger.length ? ledger : null,
-        marks: readLabHighlights(),
-      }))
-    })()
+    void fetchReadingTime(token).then(data => {
+      if (live) setRemote({ owner, rows: data?.rows ?? null })
+    })
     return () => { live = false }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
-  return figures
+  }, [token, owner])
+  const rows = token && owner && remote?.owner === owner ? remote.rows : null
+  const ledger = useMemo(() => {
+    if (privateBook || (signedIn && !rows)) return null
+    return withPending(rows ?? [], readPending(owner))
+  }, [bookId, owner, signedIn, privateBook, rows])
+  const figures = useMemo((): ClosingFigures => {
+    const read = ledger?.filter(row => row.bookId === bookId && row.read > 0) ?? []
+    return { ...endFigures({ bookId, privateBook, chapters, ledger, marks }),
+      minutes: Math.floor(read.reduce((s, row) => s + row.read, 0) / 60),
+      days: new Set(read.map(row => row.day)).size }
+  }, [bookId, chapters, privateBook, ledger, marks])
+  return { figures, ledger, pending: !!token && remote?.owner !== owner }
 }
 
-export function NrEndPage({ surface, fullTitle, source, onSummary, share, onLibrary }: {
+export function NrEndPage({ surface, fullTitle, source, onSummary, share, onLibrary, finish }: {
   /** 'spread': the right-hand page facing the last text page; 'sheet': the margin reader's own sheet; 'page': the phone. */
   surface: 'spread' | 'sheet' | 'page'
   /** "Moby-Dick; or, The Whale" (DATA.md § 9). */
   fullTitle: string
   source: NrEndSource
+  finish: FinishActions
   onSummary: () => void
   /** Production's finished card (useFinishedCard): absent for a guest or where the feature is off. */
   share: { title: string; busy: boolean; onShare: () => void } | null
@@ -66,8 +72,21 @@ export function NrEndPage({ surface, fullTitle, source, onSummary, share, onLibr
 }) {
   const t = useReaderText()
   const lang = useReaderLanguage()
-  // Null while the figures are read: the page stands without its two lines until they are in.
-  const figures = useEndFigures(source)
+  // Keep the closing controls usable even if the account ledger is slow or offline.
+  const { figures, ledger, pending } = useEndFigures(source, finish.marks)
+  const key = JSON.stringify([source.bookId, source.owner, source.signedIn, source.privateBook])
+  const [view, setView] = useState<{ key: string; component?: ClosingView; failed?: boolean } | null>(null)
+  const active = view?.key === key ? view : null
+  const Finished = active?.component
+  const close = () => {
+    const request = { key }
+    setView(request)
+    void loadFinishedView().then(component => {
+      setView(current => current !== request ? current : component ? { key, component } : { key, failed: true })
+    })
+  }
+  useEffect(() => { setView(current => current?.key === key ? current : null) }, [key])
+  const closeLabel = t(surface === 'sheet' ? 'nr.end.closeScroll' : 'nr.end.closeBook')
   const number = (value: number) => readerNumber(lang, value)
   const dates: Array<{ template: string; date: string }> = []
   if (figures?.readOn) dates.push({ template: t('nr.end.readOn', { date: '{date}' }), date: endDate(figures.readOn, lang) })
@@ -83,13 +102,17 @@ export function NrEndPage({ surface, fullTitle, source, onSummary, share, onLibr
     if (figures.notes > 0) counts.push(figures.notes === 1 ? t('nr.end.note') : t('nr.end.notes', { n: number(figures.notes) }))
     if (figures.hours >= 1) counts.push(figures.hours === 1 ? t('nr.end.hour') : t('nr.end.hours', { n: number(figures.hours) }))
   }
-  // The page stands once its figures are read (a moment, from this device and the ledger), whole, not in two steps.
-  if (!figures) return <section className={`nr-end-page is-${surface}`} aria-busy="true" />
   return <section className={`nr-end-page is-${surface}`} data-testid="nr-end-page" aria-label={t('nr.end.theEnd')}
     onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
     <h2 className="nr-end-heading" data-testid="nr-end-heading">{t('nr.end.theEnd')}</h2>
     <div className="nr-end-hair" aria-hidden="true" />
-    <div className="nr-end-book" data-testid="nr-end-book">{fullTitle}</div>
+    <button className="nr-end-close" type="button" aria-busy={!!active && !Finished && !active.failed}
+      onClick={active?.failed ? () => window.location.reload() : close}>
+      {active?.failed ? t('nr.end.reload') : closeLabel} <span aria-hidden="true">→</span>
+    </button>
+    {active?.failed && <span role="alert">{t('nr.end.closeFailed')}</span>}
+    {Finished && <Finished key={key} source={source} title={fullTitle} scroll={surface === 'sheet'} figures={figures}
+      actions={finish} ledger={ledger} pending={pending} onLeave={onLibrary} onDismiss={() => setView(null)} />}
     {dates.length > 0 && <div className="nr-end-dates" data-testid="nr-end-dates">
       {dates.map((part, index) => <span key={index}>{index > 0 && <span className="nr-sep"> · </span>}<NrCased template={part.template} vars={{ date: part.date }} /></span>)}
     </div>}

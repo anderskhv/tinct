@@ -1,0 +1,137 @@
+#!/usr/bin/env node
+/** Built reader, synthetic device only. Run locally with node scripts/check-new-reader-finish.mjs [--webkit]. */
+import assert from 'node:assert/strict'
+import path from 'node:path'
+import { chromium, webkit } from '@playwright/test'
+import { handoffAt, readerContext, readerReady, REMOTE_ORIGIN, serveDist } from './lib/newReaderDist.mjs'
+
+if (REMOTE_ORIGIN) throw new Error('The finish regression only runs against a local dist.')
+const { origin, close } = await serveDist(path.resolve('dist'))
+const safari = process.argv.includes('--webkit')
+const browser = await (safari ? webkit : chromium).launch({ headless: true, args: safari ? [] : ['--mute-audio'] })
+try {
+  for (const phone of [false, true]) {
+    const local = {
+      'tinct:reading-time-pending:guest': JSON.stringify({
+        '2026-12-17': { frankenstein: { read: 3600, listen: 0 } },
+        '2026-12-20': { frankenstein: { read: 420, listen: 0 } },
+      }),
+      'tinct:chat-history:frankenstein': JSON.stringify([{
+        id: 'one', bookId: 'frankenstein', chapterNumber: 1, startTimestamp: 100, endTimestamp: 200, preview: 'Never use preview text.',
+        messages: [
+          { id: 'q', role: 'user', bookId: 'frankenstein', content: 'Why does Walton write to his sister?', timestamp: 100 },
+          { id: 'a', role: 'assistant', bookId: 'frankenstein', content: 'Do not copy the reply.', timestamp: 200 },
+        ],
+      }]),
+      'tinct:library-2-saved:guest': JSON.stringify({ items: { 'notes-from-underground': { saved: true, at: 1 } }, pending: {} }),
+    }
+    const context = await readerContext(browser, origin, { phone, init: { handoff: handoffAt('frankenstein', 28, 81), local } })
+    try {
+      const page = await context.newPage()
+      const errors = []
+      page.on('pageerror', err => errors.push(err.message))
+      await page.goto(origin + '/reader?newReader=1&sharedReader=1&view=two-page&layout=' + (phone ? 'phone' : 'desktop'))
+      await readerReady(page)
+      const closeBook = page.locator('.nr-end-close')
+      for (let turn = 0; turn < 6 && !await closeBook.isVisible(); turn++) {
+        await page.keyboard.press('ArrowRight')
+        await closeBook.waitFor({ timeout: 1000 }).catch(() => {})
+      }
+      await closeBook.click()
+      const dialog = page.locator('dialog.nr-finished[open]')
+      await dialog.waitFor()
+      assert.deepEqual(await dialog.locator('dd').allTextContents(), ['1h 7m', '2'])
+      assert.doesNotMatch(await dialog.innerText(), /Walton|reply|preview/)
+      await dialog.getByRole('button', { name: 'Revisit my reading' }).click()
+      await dialog.locator('.nr-finish-recap').waitFor()
+      assert.match(await dialog.innerText(), /Why does Walton write to his sister/)
+      assert.doesNotMatch(await dialog.innerText(), /reply|preview/)
+      await dialog.locator('.nr-finish-return').click()
+      await dialog.getByRole('button', { name: 'Write a final note' }).click()
+      const field = page.locator('.tn-editor:visible').first()
+      await field.click()
+      await page.keyboard.type('A journey back.')
+      assert.equal((await field.innerText()).trim(), 'A journey back.')
+      assert.ok(await closeBook.isVisible(), 'A typed k must not turn back a page')
+      await page.keyboard.press('Escape')
+      await closeBook.click()
+      await dialog.locator('.nr-finish-suggest').click()
+      assert.equal(await dialog.getAttribute('aria-label'), 'Notes from Underground')
+      assert.doesNotMatch(await dialog.innerText(), /Walton|reply|preview|A journey back/)
+      assert.deepEqual(await dialog.locator('.nr-finish-copy button').allTextContents(), ['Read', 'Back to library'])
+      await page.keyboard.press('ArrowLeft')
+      await dialog.locator('.nr-finish-suggest').waitFor()
+      await page.keyboard.press('Escape')
+      await dialog.waitFor({ state: 'detached' })
+      await closeBook.click()
+      await dialog.locator('.nr-finish-suggest').click()
+      await dialog.locator('.nr-finish-read').click()
+      await page.waitForURL(url => url.searchParams.get('book') === 'notes-from-underground')
+      await readerReady(page)
+      assert.equal(await page.locator('[data-testid="lab-root"]').getAttribute('data-new-reader'), '1')
+      assert.deepEqual(errors, [])
+      console.log('✓', phone ? 'Phone' : 'Desktop', 'recorded figures, final note, reader’s shelf, Back and Read')
+    } finally { await context.close() }
+  }
+  // The actual continuous reader can be much taller than WebKit's scrolling
+  // layer. Exercise both cold and cached closes, including physical motion.
+  for (const reduced of [false, true]) {
+    const context = await readerContext(browser, origin, { viewport: { width: 1440, height: 900 },
+      reducedMotion: reduced ? 'reduce' : 'no-preference', init: { handoff: handoffAt('frankenstein', 28, 81),
+        local: { 'tinct-lab-prefs': JSON.stringify(reduced ? { theme: 'book' } : { theme: 'dark', darkMode: true }) } } })
+    try {
+      const page = await context.newPage()
+      const errors = []
+      page.on('pageerror', err => errors.push(err.message))
+      await page.goto(origin + '/reader?newReader=1&sharedReader=1&view=margin&layout=desktop')
+      await readerReady(page)
+      const closeScroll = page.locator('.continuous-reader .nr-end-close')
+      await closeScroll.scrollIntoViewIfNeeded()
+      await page.waitForTimeout(600)
+      const metric = () => closeScroll.evaluate(button => {
+        const host = button.closest('.continuous-reader')
+        return [host.scrollTop, host.scrollHeight, button.getBoundingClientRect().top, getComputedStyle(host).overflowY]
+      })
+      const before = await metric()
+      assert(before[0] > 0 && before[1] > 65536 && before[3] === 'auto', 'long scroll with the last lines visible')
+      const dialog = page.locator('dialog.nr-finished[open]')
+      for (let pass = 0; pass < 2; pass++) {
+        await closeScroll.click()
+        await dialog.waitFor()
+        if (!reduced) await dialog.locator('.nr-finish-rod').first().waitFor({ state: 'attached' })
+        await dialog.locator('.nr-finish-aperture').waitFor({ state: 'detached' })
+        assert.equal(await dialog.locator('.nr-finish-roll').count(), 1)
+        if (reduced) assert.equal(await dialog.evaluate(el => el.getAnimations({ subtree: true }).length), 0)
+        assert.equal((await metric())[0], before[0])
+        if (pass) await page.keyboard.press('Escape')
+        else await page.goBack()
+        await dialog.waitFor({ state: 'detached' })
+        await page.waitForTimeout(250)
+        assert.deepEqual(await metric(), before, 'restored the exact final lines and scroll behavior')
+      }
+      assert.deepEqual(errors, [])
+      console.log('✓ Scroll closes twice and returns to the same last lines', reduced ? '(reduced motion)' : '(dark)')
+    } finally { await context.close() }
+  }
+  // The last paragraph of this book ends on the right, with no free leaf.
+  const context = await readerContext(browser, origin, { init: { handoff: handoffAt('jekyll-and-hyde', 10, 27) } })
+  try {
+    const page = await context.newPage()
+    await page.goto(origin + '/reader?newReader=1&sharedReader=1&view=two-page&layout=desktop')
+    await readerReady(page)
+    const last = page.locator('.lab-book-col-next').filter({ hasText: 'Henry Jekyll to an end' }).first()
+    await last.waitFor()
+    const pair = await last.innerText()
+    await page.keyboard.press('ArrowRight')
+    await page.locator('[data-nr-end="spread"] .nr-end-close').waitFor()
+    assert.equal(await last.isVisible(), false)
+    await page.locator('.nr-end-previous').click()
+    await last.waitFor()
+    assert.equal(await last.innerText(), pair)
+    await page.keyboard.press('ArrowRight')
+    await page.locator('.nr-end-close').click()
+    await page.locator('.nr-finish-suggest').click()
+    assert.match(await page.locator('.nr-finished').getAttribute('aria-label'), /Frankenstein/)
+    console.log('✓ A book ending on the right closes and returns to the same last words')
+  } finally { await context.close() }
+} finally { await browser.close(); close() }
