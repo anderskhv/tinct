@@ -20512,6 +20512,7 @@ Caption on the board: Same paragraph; the note says where it was made
 | The frame shows | Build | Rule |
 |---|---|---|
 | Chapter 1's spread and phone pages broken where the rule under the chapter title still stood | With no rule under the title (rule 8.1, 16 Dec 2026) chapter 1's first page holds one more line, so later pages break one line later: F078's paragraph 3 starts on the left page's last line (its select step names the right page's fragment, `../states/fixture-changes.json`), F091's defined word stands a line higher (its card above it 5.5px taller), F296's marked sentence starts on the left page and ends on the right (a number beside each end; the note card opens beside the number on the left page), and F061's last phone page holds more lines (structural, `../build/COMPARE.md`) | rule 8.1 |
+| The saved note sat below the sentence, away from its Longhand mark. | Anders, 23 Dec 2026, “pressed the note and it popped up not close and with "broken arrows".. same issue in full screen browser - it doesn't point at the note field... and the arrow should feel like its part of the shape”. | Open the note from the centre of the ink. Its paper starts 16 px below the mark and the tip is part of the paper outline. At this width the card starts at x 968 and the tip lies 35 px inside its right edge. |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:265-275 picker (mainEdition / compareEdition / audioEdition), :540-562 edition options, difficulty, "AI-generated", modern offer (lab-v2-modern-offer)

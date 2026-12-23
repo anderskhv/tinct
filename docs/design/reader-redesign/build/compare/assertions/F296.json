@@ -217,13 +217,20 @@
     "data-anchor-line": "last"
    },
    "anchored": {
-    "dy": 72.2
+    "dy": 27.75
    },
    "box": {
-    "x": 910,
+    "x": 968,
     "y": 323,
     "width": 400,
     "height": 181.2
+   }
+  },
+  {
+   "name": "the saved note paper reaches the Longhand mark 16 px above the card, 35 px inside its right edge",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-note-pointer\"]",
+   "style": {
+    "clip-path~": "356px 16px, 365px 0px, 374px 16px"
    }
   },
   {
