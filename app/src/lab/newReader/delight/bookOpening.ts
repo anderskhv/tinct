@@ -97,7 +97,7 @@ export async function mountBookOpening(o: BookOpeningOptions): Promise<BookOpeni
   // the pages, so the opening does not wait a second round for their bitmaps.
   const [left, right, inside, front] = await Promise.all([
     pageShape(G, plate, 'l', cut), pageShape(G, plate, 'r', cut),
-    leftHalfURL(G, plate, lw, lh, ret ? null : { cut, top: o.cover.colours.top }),
+    leftHalfURL(G, plate, lw, lh, ret ? null : { cut, top: o.cover.colours.top, bottom: o.cover.colours.bottom }),
     coverURL(lw, lh, o.cover),
   ])
   const fx = el('div', 'nr-delight-fx', `position:fixed;left:${G.L}px;top:${G.T}px;width:${G.W}px;height:${G.H}px;z-index:40;pointer-events:none;--h:${G.H}px`)

@@ -470,17 +470,40 @@ for (const [name, query, options, want] of [['Dark', SPREAD, { theme: 'dark' }, 
       ok('P4: it reaches from the board’s rim to the spine and from the block’s head to its foot', Math.abs(x1 - mid) <= 1.5 && x0 - geo.book.x < 0.03 * geo.book.h + 1 && y0 <= geo.book.y + 0.5 && y1 >= geo.book.y + geo.book.h - 0.5, { box: geo.box, book: geo.book })
       const at = (x, y, w = 4, h = 4) => pixels(page, { x: Math.round(x), y: Math.round(y), width: w, height: h })
       const sheet = await at(mx - 60, my - 60, 120, 120)
-      const turnIn = { fore: await at(x0 + 3, my), head: await at(mx, y0 + 3), tail: await at(mx, y1 - 6) }
-      const joint = await at(x1 - 3, my, 2, 4)
+      // The inside cover is now the same leather as the rim. Sample the
+      // physical fore-edge, not an inset green rectangle inside the paper.
+      const turnIn = { fore: await at(x0 - 6, my), head: await at(mx, y0 + 3), tail: await at(mx, y1 - 6) }
+      const joint = await at(x1 - 4, my - 80, 3, 160)
       const l = p => 0.2126 * p.mean[0] + 0.7152 * p.mean[1] + 0.0722 * p.mean[2]
-      ok('P4: leather is turned in at the fore-edge, the head and the tail (darker than the sheet, and plain)', Object.values(turnIn).every(p => l(p) < l(sheet) - 12 && p.sd < 6), { sheet: sheet.mean, fore: turnIn.fore.mean, head: turnIn.head.mean, tail: turnIn.tail.mean })
-      ok('P4: a joint stands at the spine, darker than the turn-in', l(joint) < l(turnIn.fore) - 4, { joint: joint.mean, turnIn: turnIn.fore.mean })
+      ok('P4: original leather surrounds the sheet on three sides', Object.values(turnIn).every(p => l(p) < l(sheet) - 12), turnIn)
+      ok('P4: the print reaches the spine without an inserted strip', Math.abs(l(joint) - l(sheet)) < 18 && joint.sd > 3, joint)
       ok('P4: the sheet is printed: pale, with no gilt vein and the paper’s grain over the ink', l(sheet) > 95 && sheet.sd > 3, sheet)
-      // No stack of leaves and no curl: the sheet's edges are straight, so half-way into the turn-in the leather runs
-      // unbroken along the whole of the fore-edge, the head and the tail.
-      const inset = Math.round(0.014 * geo.book.h), half = Math.round(inset / 2)
-      const bands = [await at(x0 + half - 1, y0 + inset, 2, Math.round(y1 - y0 - 2 * inset)), await at(x0 + inset, y0 + half - 1, Math.round(x1 - x0 - inset - 12), 2), await at(x0 + inset, y1 - half - 1, Math.round(x1 - x0 - inset - 12), 2)]
-      ok('P4: the sheet lies flat: the turn-in runs unbroken and straight along its fore-edge, head and tail', bands.every(band => band.sd < 6 && l(band) < l(sheet) - 12), bands.map(band => ({ tone: Math.round(l(band)), sd: band.sd })))
+      const image = (await page.screenshot()).toString('base64')
+      const edges = await page.evaluate(async ({ image, x0, x1, y0, y1, threshold }) => {
+        const img = new Image(); img.src = 'data:image/png;base64,' + image; await img.decode()
+        const c = Object.assign(document.createElement('canvas'), { width: innerWidth, height: innerHeight })
+        const ctx = c.getContext('2d')
+        ctx.drawImage(img, 0, 0, c.width, c.height)
+        const d = ctx.getImageData(0, 0, c.width, c.height).data
+        const depths = [[], [], []]
+        const scan = (x, y, dx, dy) => {
+          for (let i = 0; i < 40; ++i) {
+            const p = 4 * (Math.round(y + i * dy) * c.width + Math.round(x + i * dx))
+            if ((d[p] + d[p + 1] + d[p + 2]) / 3 > threshold) return i
+          }
+          return 40
+        }
+        for (let x = x0 + 10; x < x1 - 1; x += 3) {
+          depths[0].push(scan(x, y0 + 1, 0, 1))
+          depths[1].push(scan(x, y1 - 1, 0, -1))
+        }
+        for (let y = y0 + 25; y < y1 - 25; y += 3) depths[2].push(scan(x0 - 5, y, 1, 0))
+        return depths.map(rows => {
+          rows.sort((a, b) => a - b)
+          return [rows[Math.floor(rows.length * .02)], rows[Math.floor(rows.length * .98)]]
+        })
+      }, { image, x0, x1, y0, y1, threshold: l(sheet) * .69 })
+      ok('P4: three straight print edges, no curled corners or white page stack', edges.every(([min, max]) => min > 0 && max < 40 && max - min <= 2), edges)
     }
   }
   await context.close()

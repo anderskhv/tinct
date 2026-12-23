@@ -22,6 +22,8 @@ export { PLATE_GEO, plateOverhangs, plateStrips }
 export type { LoadedPlate, PlateGeo, PlatePageBox }
 
 export interface DrawBookOptions {
+  /** A detached, pre-sized opening bitmap receives the leather alone, before the stack of leaves. */
+  insideCover?: boolean
   pageBox: PlatePageBox
   paper: string
   coverTop: string
@@ -200,8 +202,8 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
     dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
   } = opts
   if (pageBox.w <= 0 || pageBox.h <= 0) return
-  const W = Math.round(canvas.clientWidth * dpr)
-  const H = Math.round(canvas.clientHeight * dpr)
+  const W = opts.insideCover ? canvas.width : Math.round(canvas.clientWidth * dpr)
+  const H = opts.insideCover ? canvas.height : Math.round(canvas.clientHeight * dpr)
   if (W <= 0 || H <= 0) return
   if (canvas.width !== W) canvas.width = W
   if (canvas.height !== H) canvas.height = H
@@ -232,6 +234,32 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
         ctx.drawImage(img, start, sy[j], end - start, sy[j + 1] - sy[j], dx0, dy[j], dx1 - dx0, dy[j + 1] - dy[j])
       }
     })
+    if (opts.insideCover && img === board && footImg) {
+      // The photograph is neutral beneath the page block. Carry its own
+      // leather across the uncovered turn-ins before tinting the board.
+      const band = Math.max(1, S(40)), tile = Math.max(1, S(footImg.naturalWidth))
+      const patch = document.createElement('canvas')
+      patch.width = tile; patch.height = band
+      const skin = patch.getContext('2d')!
+      skin.drawImage(footImg, 0, 0, tile, S(footImg.naturalHeight))
+      const fade = skin.createLinearGradient(0, 0, 0, band)
+      fade.addColorStop(0, 'transparent')
+      fade.addColorStop(.45, '#000')
+      skin.globalCompositeOperation = 'destination-in'
+      skin.fillStyle = fade
+      skin.fillRect(0, 0, tile, band)
+      ctx.save()
+      ctx.globalCompositeOperation = 'source-atop'
+      for (const [y, direction] of [[top, 1], [bottom, -1]]) {
+        ctx.save()
+        ctx.translate(0, y)
+        ctx.scale(1, direction)
+        ctx.globalAlpha = direction > 0 ? .9 : .58
+        for (let dx = S(24); dx < W; dx += tile) ctx.drawImage(patch, dx, 0)
+        ctx.restore()
+      }
+      ctx.restore()
+    }
     if (!grow || !footImg) return
     // Carry the leather grain into the side returns and fade it into the original rounded lip.
     // The overlap is inside the board: neither its silhouette nor the desk shadow gains a seam.
@@ -348,6 +376,7 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
     )
   }
   setHighQualitySmoothing(ctx)
+  if (opts.insideCover) return
   // The paper stock: the tile multiplied over the whole paper, a page at a time, from the page's top-left corner.
   const stock = grain ? (x: CanvasRenderingContext2D) => {
     const tw = (grain.tile as HTMLImageElement).naturalWidth || (grain.tile as HTMLCanvasElement).width

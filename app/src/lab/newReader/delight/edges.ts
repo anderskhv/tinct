@@ -83,41 +83,37 @@ export function warmMarble(w: number, h: number, top: string, dpr: number): void
 
 
 /**
- * Print directly into the paper footprint on the actual board. Preserve the
- * photographed leather, including its mitres, the bowed head and the foot.
- * The dark plate omits leather entirely and supplies its silhouette in alpha.
+ * The print belongs to the board. Its edges are straight and its ink gets
+ * no modelling from the page stack or gutter.
  */
-export function printEndpaper(plate: ImageData, ink: ImageData, dark: boolean): void {
-  const { width, height, data } = plate
-  const fold = Math.max(2, Math.round(height * .045))
-  for (let col = 0; col < width; col++) {
-    const t = Math.max(0, 1 - (width - 1 - col) / fold)
-    // The last few millimetres turn away from the light at the crease.
-    const light = (dark ? .5 : 1) * (1 - .27 * t ** 4)
-    const sourceX = Math.min(ink.width - 1, Math.floor(col * ink.width / width))
-    for (let row = 0; row < height; row++) {
-      const i = 4 * (row * width + col)
-      const l = .3 * data[i] + .59 * data[i + 1] + .11 * data[i + 2]
-      const coverage = dark ? (data[i + 3] >= 128 ? 1 : 0) : clamp((l - 135) / 40)
-      if (!coverage) continue
-      const j = 4 * (Math.floor(row * ink.height / height) * ink.width + sourceX)
-      const gain = light * (dark ? 1 : l / 250)
-      for (let c = 0; c < 3; c++) data[i + c] += coverage * (ink.data[j + c] * gain - data[i + c])
-    }
-  }
+export function boardPrintBox(w: number, h: number, cut: number) {
+  const rim = Math.round(h * .024)
+  return { left: Math.max(cut, rim), top: rim, width: w - Math.max(cut, rim), height: h - 2 * rim }
 }
 
 /** One bitmap for both the moving cover and the open board. */
-export async function leftHalfURL(G: BookGeom, P: PlateSource, w: number, h: number, pastedown: { cut: number; top: string } | null): Promise<string> {
+export async function leftHalfURL(G: BookGeom, P: PlateSource, w: number, h: number, pastedown: { cut: number; top: string; bottom: string } | null): Promise<string> {
   const { dpr } = P, c = canvas(Math.round(w * dpr), Math.round(h * dpr))
   const x = c.getContext('2d')!
   x.drawImage(P.canvas, (P.ox + G.mid - w) * dpr, (P.oy - G.ov.t) * dpr, w * dpr, h * dpr, 0, 0, w * dpr, h * dpr)
   if (pastedown) {
-    const left = Math.max(0, Math.floor((w - G.mid + pastedown.cut - 3) * dpr))
-    const page = x.getImageData(left, 0, c.width - left, c.height)
-    const print = marbleOnce(page.width, page.height, pastedown.top, dpr)
-    printEndpaper(page, print.getContext('2d')!.getImageData(0, 0, print.width, print.height), !!P.dark)
-    x.putImageData(page, left, 0)
+    const cut = Math.floor((w - G.mid + pastedown.cut) * dpr)
+    const b = boardPrintBox(c.width, c.height, cut)
+    const ink = marbleOnce(b.width, b.height, pastedown.top, dpr)
+    if (!P.dark) {
+      // Render the same photographic binding without the white leaves.
+      // Keep the original shadow and silhouette from the plate outside the print area.
+      const rt = await import('../realism/plateRuntime')
+      const leather = canvas(c.width, c.height)
+      rt.drawBookPlate(leather, await rt.loadBookPlate(true, true), {
+        pageBox: { x: w - G.mid, y: G.ov.t, w: G.W, h: G.H },
+        paper: 'transparent', coverTop: pastedown.top, coverBottom: pastedown.bottom,
+        insideCover: true, progress: 0, shadow: 0, dpr,
+      })
+      x.drawImage(leather, 0, 0)
+    }
+    x.drawImage(ink, b.left, b.top, b.width, b.height)
+    if (P.dark) { x.fillStyle = 'rgba(0,0,0,.5)'; x.fillRect(b.left, b.top, b.width, b.height) }
   }
   return canvasURL(c)
 }
