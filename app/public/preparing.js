@@ -77,6 +77,8 @@ async function addText(draft,{fromFile=false}={}){
         $('line').textContent=`Downloading the file from ${hostOf(link)}…`;
         let file;try{file=await importFile(link);}catch(failed){fail(message(failed,'Tinct could not open this file. Download it and add it instead.'),back);return;}
         if(!await putHandoff(file)){fail('This browser could not keep the file. Download it and add it instead.',back);return;}
+        // Retry the downloaded file directly after the link draft is cleared.
+        if(preview)history.replaceState(history.state,'','/preparing?own=file&sharedReader=1');
         await clearPasteHandoff();importing=false;
         await addFile({file});
         return;
@@ -124,7 +126,13 @@ async function addFile(entry){
     }
     progress(.3);
     const {kept,opened}=await keepOwnFile(engineApi,file,read,{progress});
-    // This browser cannot keep it: Add a book's PDF reader takes the kept handoff and opens it unkept, as the library does.
+    // Leave the original handoff in place. Retry reloads it after the reader
+    // has made room, without opening the legacy viewer or choosing a file again.
+    if(!kept&&preview){
+      fail('This browser could not save the file. Check your available storage and try again.',{back:'/byob',backLabel:'Choose another file'});
+      return;
+    }
+    // The original library can still open an unkept file in its viewer.
     if(!kept){location.replace('/lab/addbook/?mode=file&handoff=1');return;}
     await takeHandoff();
     noteAdded(read.key);

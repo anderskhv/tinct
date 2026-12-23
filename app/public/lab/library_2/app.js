@@ -227,6 +227,8 @@ function titledCover(book){const wrap=coverButton(book);wrap.classList.add('is-t
  * /byob kept for the library is added at once, as if chosen in the pop-up; several go to its queue.
  */
 // The hero's "Bring your own text" (signed out): the add sheet here, not /byob (Anders, 5 Nov 2026). href="/byob" is the no-script fallback.
+// Modified clicks and Open in New Tab use the anchor instead of the sheet.
+if(newReaderOn()&&$('hero-own'))$('hero-own').href='/byob?sharedReader=1';
 $('hero-own')?.addEventListener('click',event=>{
  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
  if(document.documentElement.classList.contains('signed-in'))return;

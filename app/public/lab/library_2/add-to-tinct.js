@@ -353,7 +353,19 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
   progress(.3);
   try{
    const {kept,opened}=await keepOwnFile(engineApi,file,read,{notify:note,progress});
-   // Unkept (storage full or blocked): Add a book's PDF reader takes the file and opens it unkept, as before.
+   // The preview needs a stored book. Keep this File in the dialog for a
+   // retry instead of sending it to the old viewer or dropping it on My shelf.
+   if(!kept&&document.documentElement.dataset.nrLibrary==='1'){
+    delete box.dataset.busy;
+    const message=make('p','tui-dialog__body','This browser could not save the file. Check your available storage and try again.');
+    message.setAttribute('role','alert');
+    const retry=button('tui-btn tui-btn--primary','Try again');
+    retry.onclick=async()=>{retry.disabled=true;try{await addFile(file);}finally{retry.disabled=false;}};
+    step('retry-file',message,actions(retry));
+    retry.focus({preventScroll:true});
+    return;
+   }
+   // The original library can still open an unkept file in its viewer.
    if(!kept){note(OWN_BOOK_COPY.unkept);go(await keep(file)?fallback:MY_SHELF_URL);return;}
    noteAdded(read.key);
    if(read.kind==='pdf'){
