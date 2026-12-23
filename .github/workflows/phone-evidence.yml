@@ -25,14 +25,14 @@ jobs:
           python3 - <<'PY2'
           from pathlib import Path
           p=Path('scripts/check-new-reader-finish.mjs')
-          s=p.read_text().replace('for (const phone of [false, true])','for (const phone of [true])').replace('reader?newReader=1','reader?layoutTrace=1&newReader=1').replace('await readerReady(page)',"""await Promise.race([readerReady(page), (async()=>{for(const t of [2000,6000,18000,12000]){
+          s=p.read_text().replace('for (const phone of [false, true])','for (const phone of [true])').replace('reader?newReader=1','reader?layoutTrace=1&newReader=1').replace('await readerReady(page)',"""await Promise.race([readerReady(page), (async()=>{for(const t of [2000,16000,22000,20000,20000,20000,20000,20000]){
             await page.waitForTimeout(t)
-            console.log('snapshot',phone,errors,await page.evaluate(()=>[sessionStorage.getItem('tinct-layout-trace')?.slice(-2500),window.times,location.pathname,document.body.innerText.slice(-150),document.querySelector('[data-testid=lab-root]')?.outerHTML.slice(0,800),document.fonts.status,performance.getEntriesByType('resource').slice(-6).map(r=>[r.name.split('?')[0],r.duration])]))
+            console.log('snapshot',phone,errors,await page.evaluate(()=>[sessionStorage.getItem('tinct-layout-trace')?.slice(-2500),window.times,document.querySelector('.lab-page-measure .lab-hearing-stage')?.innerText.slice(0,30),location.pathname,document.body.innerText.slice(-150),document.querySelector('[data-testid=lab-root]')?.outerHTML.slice(0,800),document.fonts.status,performance.getEntriesByType('resource').slice(-6).map(r=>[r.name.split('?')[0],r.duration])]))
             await page.screenshot({path:'artifacts/proof/'+phone+t+'.png'})
           } await new Promise(()=>{})})()])""",1).replace("page.on('pageerror', err => errors.push(err.message))","await page.addInitScript(()=>{window.times={events:[]};document.fonts.addEventListener('loadingdone',ev=>{window.times.events.push([Math.round(performance.now()),ev.fontfaces.map(f=>[f.family,f.status,f.weight,f.style].join(' ')).join(',')].join(':'))});new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(e.name.includes('paginator'))window.times[e.name]=(window.times[e.name]||0)+1})).observe({entryTypes:['measure']})});page.on('pageerror', err => errors.push(err.message));page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,220))})",1)
           p.write_text(s)
           PY2
-          node scripts/check-new-reader-finish.mjs --webkit
+          NEW_READER_READY_MS=180000 node scripts/check-new-reader-finish.mjs --webkit
       - uses: actions/upload-artifact@v4
         if: always()
         with:
