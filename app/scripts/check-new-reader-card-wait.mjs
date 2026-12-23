@@ -190,7 +190,20 @@ const look = (page, control) => page.evaluate(control => {
 }, control ?? null)
 
 const cardText = page => page.evaluate(() => document.querySelector('[data-testid="nr-card"]')?.textContent ?? '')
-const shot = async (page, name) => { if (OUT) await page.screenshot({ path: path.join(OUT, `${name}.png`) }) }
+const shot = async (page, name) => {
+  if (!['phone-define-wait', 'phone-summary-wait'].includes(name) && /^phone-(explain|ask|simplify|evaluate|counterpoint|define|summary)-(wait|card)$/.test(name)) {
+    const delta = await page.locator('.nr-card.is-sheet').first().evaluate(card => {
+      const label = card.querySelector('.nr-card-label')
+      const body = card.querySelector('.nr-card-body')
+      if (!label?.lastChild || !body) return null
+      const range = document.createRange()
+      range.selectNodeContents(label.lastChild)
+      return range.getBoundingClientRect().left - body.getBoundingClientRect().left
+    })
+    ok(name + ' heading begins at the content edge', delta !== null && Math.abs(delta) < 1, delta)
+  }
+  if (OUT) await page.screenshot({ path: path.join(OUT, name + '.png') })
+}
 
 /** W1: the wait, read three times through it. */
 async function waitShown(page, tag, control, { passage }) {
