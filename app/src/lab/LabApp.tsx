@@ -1126,7 +1126,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const [desktopOpenId, setDesktopOpenId] = useState<string | null>(null)
   // The new reader (newReader/marking, slice S3): the note card open on the spread (its mark and the page part it
   // opened from), and the quiet undo line after a removal (R-111).
-  const [nrNoteOpen, setNrNoteOpen] = useState<{ id: string; part: number; created?: boolean; ask?: boolean; askAt?: number; spreadPoint?: LabHighlightRange['spreadPoint']; clickY?: number } | null>(null)
+  const [nrNoteOpen, setNrNoteOpen] = useState<{ id: string; part: number; fromNotebook?: boolean; created?: boolean; ask?: boolean; askAt?: number; spreadPoint?: LabHighlightRange['spreadPoint']; clickY?: number } | null>(null)
   // The chooser over a stack of margin numbers (newReader/marking NrChooser; F082): the ids it lists, or null.
   const [nrChoice, setNrChoice] = useState<string[] | null>(null)
   // What opens a margin number's card (set where the numbers are drawn; the chooser's rows open through it).
@@ -7834,13 +7834,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   /** One card at a time: anything else that pops up closes first. */
   const desktopCardId = (card: PhoneCard) => card.kind === 'note' ? `highlight:${card.highlightId}` : card.kind === 'chapter-note' ? `chapter-note:${card.chapterNumber}` : `mc_react_${card.kind === 'quiz' ? 'quiz_' : ''}${card.openedAt}`
-  // The new reader's phone and pages (not its margin reader): the selection and its bar stay while a passage card's
-  // answer is on its way, and the wait shows on them; they go when the card is shown (owner ruling, Anders, 18 Dec
-  // 2026). The card whose wait keeps them, by its `openedAt`.
+  // Keep the initiating control for Define and desktop waits. Other phone passage
+  // actions dismiss the selection and put the wait inside the sheet immediately.
   const nrWaitSelectionRef = useRef<number | null>(null)
-  /** The new reader, in every layout: an AI card stands only once its answer is whole. The margin reader too (owner
-   *  feedback 18 Dec 2026: "don't like the scroll loading horizontal bar in the margin ... the same type of loading on
-   *  the explain itself as we decided for mobile"). */
+  const nrImmediateSheet = (card: PhoneCard) => (nrLayout === 'phone' || nrLayout === 'sideways')
+    && card.kind !== 'define' && !!nrPassageKindOf(card)
   const nrCardsWaitWhole = !!nrAi
   const openPhoneCard = (card: PhoneCard) => {
     setDesktopAskOpen(false)
@@ -7860,7 +7858,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (phoneAskOpen) { dictation.stop(); closePhoneAsk() }
     if (callOpen) endCall()
     const nrWaits = nrCardsWaitWhole && !!selectionPopup && 'openedAt' in card
-      && card.kind !== 'ask' && !!nrPassageKindOf(card)
+      && card.kind !== 'ask' && !!nrPassageKindOf(card) && !nrImmediateSheet(card)
     nrWaitSelectionRef.current = nrWaits && 'openedAt' in card ? card.openedAt : null
     if (!nrWaits) setSelectionPopup(null)
     phoneAnswerRef.current = null
@@ -9037,7 +9035,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     const word = card.kind === 'define' ? card.word : undefined
     const wait = nrWaitLine.current?.key === key ? nrWaitLine.current.line : card.kind === 'ask' ? ask.typedStatus : null
-    return <nrAi.NrPassageCard key={key} kind={kind} account={nrAiAccount} placement={nrAi.nrCardPlacement(nrLayout)}
+    return <nrAi.NrPassageCard key={key} kind={kind} immediate={nrImmediateSheet(card)} account={nrAiAccount} placement={nrAi.nrCardPlacement(nrLayout)}
       pane={nrLayout === 'sideways' ? 'sideways' : nrPane}
       anchor={nrPassageAnchor(key, passage.ranges ?? [])}
       passage={passage.text}
@@ -9065,8 +9063,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onCopy={() => { const retained = phoneAnswerRef.current; if (retained?.answer) void navigator.clipboard?.writeText(retained.answer).catch(() => {}) }} />}
       field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField noTalk={nrLayout === 'phone' || nrLayout === 'sideways'} big={nrLayout === 'phone' && nrGuestLine !== key} value={draft}
         // An Ask card's first question on its way (phone and pages): the card stays as it stood, the question shown in its field.
-        placeholder={card.kind === 'define' ? ui('nr.ai.defineAsk') : card.kind === 'ask' && !turns.length ? ui('bar.askLabel')
-          : nrLayout === 'phone' && card.kind === 'ask' && ask.typedLoading && turns[0]?.role === 'user' && turns.filter(turn => turn.role === 'user').length === 1 ? turns[0].content : undefined}
+        placeholder={card.kind === 'define' ? ui('nr.ai.defineAsk') : card.kind === 'ask' && !turns.length ? ui('bar.askLabel') : undefined}
         autoFocus={card.kind === 'ask' && !turns.length}
         onChange={text => { dictation.stop(); setDraft(text) }}
         onSend={text => { if (nrGuestGate(key, text)) sendPhoneFollow(word ? { ...passage, text: word } : passage, text) }}
@@ -9928,7 +9925,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     readerParagraphs, nextOpeningCurrent?.paragraphs, carriedEndingCurrent?.paragraphs, aheadText?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook, !!ownWholeBookChapters])
   // The next chapter laid out ahead is measured as it will be drawn once it is the live chapter (its head's first-visit
   // line, its initial): the same seam with that chapter live. Anything else that differs only misses the shared map.
-  const nrAheadSeam = useMemo(() => nrSeam && aheadChapterNumber != null ? { ...nrSeam, liveChapter: aheadChapterNumber } : null, [nrSeam, aheadChapterNumber])
+  // A facing opening belongs to the outgoing spread. The incoming chapter still needs its own Next chapter line
+  // in the measured end, just as on entry. Otherwise the shared map misses whenever the old right leaf is full.
+  const nrAheadSeam = useMemo(() => nrSeam && aheadChapterNumber != null ? { ...nrSeam, liveChapter: aheadChapterNumber, nextFacing: false } : null, [nrSeam, aheadChapterNumber])
   // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state
   // page (STATE-PAGE.md § 2); the right-hand page prints the next number.
   // On the spread the folios run on by one through the chapters read, even on the left and odd on the right, and a
@@ -12199,7 +12198,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onSelectChapter={number => openContentsPassage({ chapterNumber: number, paragraphIndex: 0, wordIndex: 0 }, undefined, true)}
         onWarmChapter={warmChapterTexts}
         onOpenPassage={place => openFromNotebook(place, { paragraphIndex: place.paragraphIndex, endParagraphIndex: place.paragraphIndex, fromWord: place.wordIndex, toWord: place.wordIndex + 1 })}
-        onOpenHighlight={highlight => openFromNotebook({ chapterNumber: highlight.chapterNumber, paragraphIndex: highlight.paragraphIndex, wordIndex: highlight.fromWord }, highlight)}
+        onOpenHighlight={highlight => {
+          openFromNotebook({ chapterNumber: highlight.chapterNumber, paragraphIndex: highlight.paragraphIndex, wordIndex: highlight.fromWord }, highlight)
+          if (showPhoneChrome && nrMarking?.isNoteMark(highlight) && !isLabChapterNote(highlight)) {
+            setNrNoteOpen({ id: highlight.id, part: 0, fromNotebook: true })
+          }
+        }}
         onContinueConversation={openNotebookConversation}
         allHighlights={nrMarking ? highlightsApi.allHighlights : undefined}
         editionName={nrMarking && nr ? key => nr.nrEditionName(allBookEditions.find(edition => edition.key === key) ?? null, ui) || null : undefined}
@@ -12368,11 +12372,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onChoose={ids => { setSelectionPopup(null); setNrNoteOpen(null); setNrChoice(current => current && current.join() === ids.join() ? null : ids) }}
           onOpen={(id, part) => nrOpenNumberRef.current(id, part)} onMove={nrMoveNote} />
       })()}
-      {nrMarking && nrNoteOpen && nrOpenNote && (() => {
+      {nrMarking && nrNoteOpen && nrOpenNote && !(nrNoteOpen.fromNotebook && contentsTarget) && (() => {
         const NrNoteCard = nrMarking.NrNoteCard
         const numbered = continuousReader ? nrMarginNoteItems : nrMarking.numberMarks(nrNumbered)
         const mark = nrOpenNote
-        return <NrNoteCard key={mark.id} markId={mark.id} part={nrNoteOpen.part}
+        return <NrNoteCard key={mark.id} markId={mark.id} part={nrNoteOpen.part} fromNotebook={nrNoteOpen.fromNotebook}
           layout={showPhoneChrome ? 'phone' : continuousReader ? 'margin' : 'spread'}
           number={numbered.find(item => item.id === mark.id)?.number ?? null}
           clickY={nrNoteOpen.clickY} spreadPoint={nrNoteOpen.spreadPoint ?? mark.spreadPoint}
@@ -12440,23 +12444,46 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {highlightUndoNotice && <div key={highlightUndoNotice.at} className="source-margin-undo is-undone" role="status" data-testid="lab-undo-notice">{highlightUndoNotice.text}</div>}
       <LabFigurePreview chapterNumber={book.chapterNumber} figures={book.figures ?? []} enabled={!showPhoneChrome} />
       {notebookCard && (() => {
-        const Card = showPhoneChrome ? LabPhoneCard : LabDesktopCard
         const saved = notebookCard
-        return <Card label={`${marginActionLabel(saved.card?.kind || 'ask')} · ${book.chapters.find(ch => ch.number === saved.chapterNumber)?.title || `Chapter ${saved.chapterNumber}`}`}
-          kind={saved.card?.kind || 'ask'} notebook onClose={() => { setNotebookCard(null); setDraft('') }}>
-          {/* A definition's headword already names a one-word selection: "spices · Noun", not "spices" over it. */}
-          {saved.card?.text && !(saved.card.kind === 'define' && headwordRepeatsSelection(saved.card.text, saved.messages.find(message => message.role === 'assistant')?.content))
-            && <p className="lab-pcard-source">{saved.card.text}</p>}
-          {saved.messages.filter(message => message.role === 'assistant').map((message, index) => <div key={message.id} className="lab-pcard-answer">{saved.card?.kind === 'define' ? <SavedDefineAnswer selection={saved.card.text || ''} content={message.content} first={index === 0} /> : <LabInlineMarkdown>{message.content}</LabInlineMarkdown>}</div>)}
-          <button type="button" className="lab-pcard-link" onClick={() => {
-            setNotebookCard(null)
-            openFromNotebook({ chapterNumber: saved.chapterNumber, paragraphIndex: saved.card?.anchor?.paragraphIndex ?? saved.paragraphIndex ?? 0, wordIndex: saved.card?.anchor?.fromWord ?? 0 }, saved.card?.anchor)
-          }}>Show passage</button>
-          {saved.card?.kind !== 'quiz' && <PhoneFollowField draft={draftStore} onChange={setDraft} disabled={ask.typedLoading} onSend={question => {
-            ask.revealConversation(saved.id)
-            void ask.sendTyped(question, undefined, undefined, { conversationId: saved.id, highlightedText: saved.card?.text,
-              onAccepted: () => { setNotebookCard(null); setContentsConversation(saved); setDesktopContinuationId(saved.id); setDraft(''); setPhoneAskOpen(showPhoneChrome); setDesktopAskOpen(!showPhoneChrome) } })
-          }} />}
+        const action = saved.card?.kind || 'ask'
+        const label = `${marginActionLabel(action)} · ${book.chapters.find(ch => ch.number === saved.chapterNumber)?.title || `Chapter ${saved.chapterNumber}`}`
+        const close = () => { setNotebookCard(null); setDraft('') }
+        const showPassage = () => {
+          setNotebookCard(null)
+          openFromNotebook({ chapterNumber: saved.chapterNumber, paragraphIndex: saved.card?.anchor?.paragraphIndex ?? saved.paragraphIndex ?? 0, wordIndex: saved.card?.anchor?.fromWord ?? 0 }, saved.card?.anchor)
+        }
+        const follow = (question: string) => {
+          ask.revealConversation(saved.id)
+          void ask.sendTyped(question, undefined, undefined, { conversationId: saved.id, highlightedText: saved.card?.text,
+            onAccepted: () => { setNotebookCard(null); setContentsConversation(saved); setDesktopContinuationId(saved.id); setDraft(''); setPhoneAskOpen(showPhoneChrome); setDesktopAskOpen(!showPhoneChrome) } })
+        }
+        // A definition's headword already names a one-word selection.
+        const quote = saved.card?.text && !(action === 'define' && headwordRepeatsSelection(saved.card.text, saved.messages.find(message => message.role === 'assistant')?.content))
+          ? saved.card.text : null
+        const answers = saved.messages.filter(message => message.role === 'assistant')
+        // A notebook entry may belong to a different chapter. Give it a sheet or panel independent
+        // of the current page and move to its anchor only when the reader chooses Show passage.
+        if (nrAi) {
+          const kind = action === 'factcheck' ? 'evaluate' : action === 'recap' ? 'summary'
+            : (['explain', 'simplify', 'evaluate', 'counterpoint', 'define', 'primer', 'summary', 'catch-up', 'quiz'] as const).find(name => name === action) ?? 'ask'
+          const edition = saved.card?.anchor?.editionKey
+          return <nrAi.NrAiCard key={saved.id} kind={kind} label={label} mark={kind !== 'explain' && kind !== 'define'} placement={showPhoneChrome ? 'sheet' : 'panel'} onClose={close}
+            account={nrAiAccount} field={kind !== 'quiz' && <WithDraft store={draftStore}>{draft => <nrAi.NrAskField value={draft} onChange={setDraft}
+              onSend={follow} disabled={ask.typedLoading} big={showPhoneChrome} textOnly />}</WithDraft>}>
+            {quote && <p className="nr-card-quote">{quote}</p>}
+            {answers.map((message, index) => <div key={message.id} data-testid="nr-notebook-answer">{kind === 'define'
+              ? <SavedDefineAnswer selection={saved.card?.text || ''} content={message.content} first={index === 0} />
+              : <nrAi.NrAnswer text={message.content} streaming={false} />}</div>)}
+            {edition && edition !== readerEditionKey && <p className="nr-card-made-in" data-testid="nr-card-made-in">{nrMadeIn(edition)}</p>}
+            <button type="button" className="nr-notebook-passage" onClick={showPassage}>Show passage</button>
+          </nrAi.NrAiCard>
+        }
+        const Card = showPhoneChrome ? LabPhoneCard : LabDesktopCard
+        return <Card label={label} kind={action} notebook onClose={close}>
+          {quote && <p className="lab-pcard-source">{quote}</p>}
+          {answers.map((message, index) => <div key={message.id} className="lab-pcard-answer">{saved.card?.kind === 'define' ? <SavedDefineAnswer selection={saved.card.text || ''} content={message.content} first={index === 0} /> : <LabInlineMarkdown>{message.content}</LabInlineMarkdown>}</div>)}
+          <button type="button" className="lab-pcard-link" onClick={showPassage}>Show passage</button>
+          {action !== 'quiz' && <PhoneFollowField draft={draftStore} onChange={setDraft} disabled={ask.typedLoading} onSend={follow} />}
         </Card>
       })()}
       {marginPhone && phoneAsk && nrChat && askPaneElement}

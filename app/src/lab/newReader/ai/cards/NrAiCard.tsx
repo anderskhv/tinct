@@ -117,6 +117,7 @@ export interface NrAiCardProps {
   /** An Ask card before its question: the field stands even with the allowance used up; the allowance shows once
    * the question is asked (F283: the question, then the used-up block, no field). */
   askFirst?: boolean
+  answerSheet?: boolean
   /** How many questions the reader has asked in the card: a new one is brought into view in a card that scrolls (the
    *  reader's own send; an answer arriving never scrolls the card). */
   asked?: number
@@ -173,7 +174,7 @@ function lineBoxes(element: Element): { first: NrRect; last: NrRect } | null {
   return { first: row(top, 'top'), last: row(bottom, 'bottom') }
 }
 
-export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, account = null, askFirst = false, asked = 0, waiting = false, hold = false, onShown, onRemove }: NrAiCardProps) {
+export function NrAiCard({ answerSheet = false, kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, account = null, askFirst = false, asked = 0, waiting = false, hold = false, onShown, onRemove }: NrAiCardProps) {
   const allowance = useNrAllowance({ signedIn: !!account?.signedIn, getToken: account?.getToken })
   const [folded, setFolded] = useState(false)
   const t = useReaderText()
@@ -373,7 +374,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   const quietCard = useMemo(() => ({
     hold: () => {
       const card = ref.current
-      if (!card || placement !== 'sheet') return
+      if (!card || placement !== 'sheet' || card.hasAttribute('data-answer-sheet')) return
       followSheet.current = true
       if (card.style.height) return
       card.style.height = `${stood.current || card.getBoundingClientRect().height}px`
@@ -612,7 +613,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     ref={ref}
     {...(held ? { className: 'nr-card-holder', 'data-testid': 'nr-card-holder', 'aria-hidden': true } : {
       className: `nr-card is-${placement}${kind === 'ask' && asked && (placement === 'page' || placement === 'column') ? ' is-submitted' : ''}${folded ? ' is-folded' : ''}`,
-      'data-testid': 'nr-card', 'data-kind': kind, 'data-side': place?.side, role: 'dialog', 'aria-label': label,
+      'data-testid': 'nr-card', 'data-kind': kind, 'data-answer-sheet': answerSheet || undefined, 'data-side': place?.side, role: 'dialog', 'aria-label': label,
       ...(anchored ? { 'data-compare': 'anchored', 'data-anchor': anchor!.id, ...(place?.side === 'below' ? { 'data-anchor-line': 'last' } : {}) } : {}),
     })}
     style={style}

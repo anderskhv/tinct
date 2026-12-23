@@ -6,7 +6,7 @@
  *  - R1: a play that is not the registry's Shakespeare (Faust, Part One) sets its speaker's label on its own line.
  *  - R2: a bracketed stage direction is italic with no first-line indent (Hamlet and Faust).
  *  - R4, R5, R8: a heading-like line is ragged; a byline stays in the book face (no mono); a line of kind "line" is
- *    ragged with a hanging indent. These kinds come only with added books, so each is tried on a paragraph the page
+ *    ragged, with a hanging indent only on the spread. These kinds come only with added books, so each is tried on a paragraph the page
  *    paints, given the class the reader gives that kind.
  */
 import { chromium } from '@playwright/test'
@@ -72,7 +72,10 @@ for (const size of sizes) for (const play of plays) {
   check(`${label}: a stage direction is italic with no indent`, m.stage && m.stage.italic === 'italic' && parseFloat(m.stage.indent) === 0, JSON.stringify(m.stage))
   if (play.book === 'faust-part-1') check(`${label}: the speaker's label stands on its own line`, m.speaker && m.speaker.display === 'block', JSON.stringify([m.shakespeareAttr, m.speaker]))
   check(`${label}: a heading-like line is not justified`, m.loose && m.loose.align === 'left', JSON.stringify(m.loose))
-  check(`${label}: a line of kind "line" is ragged with a hanging indent`, m.line && m.line.align === 'left' && parseFloat(m.line.indent) < 0 && parseFloat(m.line.pad) > 0, JSON.stringify(m.line))
+  const flush = size.layout === 'phone'
+  check(`${label}: ragged verse wraps ${flush ? 'flush' : 'with a hanging indent'}`, m.line && m.line.align === 'left' &&
+    (flush ? parseFloat(m.line.indent) === 0 && parseFloat(m.line.pad) === 0
+      : parseFloat(m.line.indent) < 0 && parseFloat(m.line.pad) > 0), JSON.stringify(m.line))
   check(`${label}: a byline is in the book face, not mono`, m.byline && !/mono|courier|plex/i.test(m.byline.family), JSON.stringify(m.byline))
 }
 await browser.close()

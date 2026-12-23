@@ -1025,6 +1025,9 @@ jobs:
       - name: A first book opening does a later one's work under the motion (phone, Book mode, Scroll mode; ?opening=2)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node scripts/check-new-reader-opening-first.mjs --out artifacts/new-reader/opening-first
+      - name: Crossing into a preloaded chapter preserves every word at both text sizes
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
+        run: node scripts/check-new-reader-chapter-ahead.mjs
       - name: Refresh keeps the title and first two turns on phone and desktop
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node scripts/check-new-reader-first-refresh.mjs

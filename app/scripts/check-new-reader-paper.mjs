@@ -222,12 +222,14 @@ for (const [width, key] of [[1445, 'ArrowLeft'], [1444, 'ArrowRight']]) {
   await context.close()
 }
 const prints = page => page.evaluate(() => [...document.querySelectorAll('.nr-book > .nr-page')].map(p => { const c = p.querySelector(':scope > .nr-ghost'); return c && c.dataset.print ? { print: c.dataset.print, opacity: Number(getComputedStyle(c).opacity), w: c.width } : null }))
-for (const theme of ['white', 'book']) {
+// The moving right page also needs a half-pixel spine at normal device
+// scale. A composited strip can disagree with the resting glyph raster.
+for (const [theme, width] of [['white', 1440], ['book', 1440], ['white', 1445]]) {
   const highlights = Array.from({ length: 14 }, (_, i) => ({
     id: 'm' + i, bookId: 'moby-dick', editionKey: 'original-en', chapterNumber: 1,
     paragraphIndex: 6 + i, fromWord: 2, endParagraphIndex: 6 + i, toWord: 8, color: 'gold', updatedAt: 1,
   }))
-  const { context, page, errors } = await open(SPREAD, { theme, highlights })
+  const { context, page, errors } = await open(SPREAD, { theme, highlights, viewport: { width, height: 900 } })
   await plateReady(page)
   await page.waitForFunction(() => document.querySelectorAll('.nr-book > .nr-page > .nr-ghost[data-print]').length === 2, null, { timeout: 15000 }).catch(() => {})
   await page.waitForTimeout(400)
@@ -313,9 +315,13 @@ for (const theme of ['white', 'book']) {
     const box = await page.locator('.nr-book > .nr-page').nth(key === 'ArrowRight' ? 0 : 1).boundingBox()
     const capture = async () => (await page.screenshot({ clip: box })).toString('base64')
     const lastFrame = await capture()
+    // Test a real penultimate paint as well. A frame .01 ms before removal
+    // alone misses an end-of-turn jump at a normal display refresh rate.
+    await page.evaluate(() => { for (const a of window.__turn) a.currentTime = 605 })
+    const settling = await capture()
     await page.evaluate(() => { for (const a of window.__turn) a.finish() })
     await page.waitForFunction(() => !document.querySelector('.nr-leaf-layer > *') && document.querySelectorAll('.nr-book > .nr-page > .nr-ghost[data-print]').length === 2, null, { timeout: 15000 })
-    const jump = await page.evaluate(async pair => {
+    const handoff = (frame, landed) => page.evaluate(async pair => {
       const [a, b] = await Promise.all(pair.map(async data => {
         const image = new Image()
         image.src = 'data:image/png;base64,' + data
@@ -333,12 +339,25 @@ for (const theme of ['white', 'book']) {
         else if (Math.min(x, a.width - x, y, a.height - y) > 70) text++
       }
       return { text, corners }
-    }, [lastFrame, await capture()])
+    }, [frame, landed])
+    const landed = await capture()
+    const jump = await handoff(lastFrame, landed)
+    const early = await handoff(settling, landed)
+    ok(`P3 spread, ${theme} ${width} ${key}: ink is settled on the preceding frame`, early.text < 100 && early.corners < 20, early)
     ok(`P3 spread, ${theme} ${key}: ink and corners stay put at landing`, jump.text < 100 && jump.corners < 20, jump)
     ok(`P3 spread, ${theme} ${key}: both prints survive the handoff unchanged`,
       await page.evaluate(() => window.__spread().every((ink, i) => window.__same(ink, window.__destination[i]))))
   }
   ok(`P3 spread, ${theme}: no page error`, errors.length === 0, errors)
+  await context.close()
+}
+{
+  const { context, page } = await open(SPREAD, { at: ['frankenstein', 1, 0] })
+  await plateReady(page)
+  await page.waitForSelector('.nr-book > .nr-page > .nr-ghost[data-print="text"]')
+  const got = await prints(page)
+  ok('P3 direct entry: without a remembered title, no opposite-page prose shows through the frontispiece',
+    got.length === 2 && !got[0] && got[1]?.print === 'text', got)
   await context.close()
 }
 {

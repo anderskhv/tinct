@@ -24,6 +24,7 @@ export interface NrNoteCardProps {
    * edge, portaled in .continuous-reader so it scrolls 1:1); as a bottom card on the phone (F081). */
   layout?: 'spread' | 'margin' | 'phone'
   markId: string
+  fromNotebook?: boolean
   number: number | null
   value: string
   /** Which page's part of the passage it opens from (the number clicked: 0 the first page's, 1 the next). */
@@ -133,6 +134,12 @@ export function NrNoteCard(props: NrNoteCardProps) {
     const at = () => {
       const card = ref.current
       if (!card) return
+      // A phone notebook selection can change chapters or editions. Its bottom sheet needs
+      // no word coordinates, and the destination text may still be mounting.
+      if (props.layout === 'phone' && props.fromNotebook) {
+        setPlace({ left: 0, top: window.innerHeight - card.offsetHeight, above: false, arrow: 40 })
+        return
+      }
       const columns = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="nr-text"]')).filter(column => column.getBoundingClientRect().width > 0)
       const parts = columns.map(column => Array.from(column.querySelectorAll<HTMLElement>('[data-testid="lab-word"]'))
         .filter(word => Number(word.closest('[data-chapter]')?.getAttribute('data-chapter') ?? props.chapterNumber) === props.chapterNumber
@@ -207,7 +214,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
     const observer = typeof ResizeObserver === 'function' && ref.current ? new ResizeObserver(schedule) : null
     if (ref.current) observer?.observe(ref.current)
     return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', schedule); observer?.disconnect() }
-  }, [props.markId, props.part, props.paragraphIndex, props.fromWord, props.endParagraphIndex, props.toWord, props.chapterNumber, props.layout, props.clickY, props.spreadPoint, scrollHost])
+  }, [props.markId, props.fromNotebook, props.part, props.paragraphIndex, props.fromWord, props.endParagraphIndex, props.toWord, props.chapterNumber, props.layout, props.clickY, props.spreadPoint, scrollHost])
 
   useEffect(() => {
     const root = document.documentElement

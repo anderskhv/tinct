@@ -25,6 +25,15 @@ const SAMPLES = 32
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 const rad = (deg: number) => (deg * Math.PI) / 180
 
+// Ease the moving type onto the resting grid one display frame before
+// removing the copies. This gives WebKit a flat paint before handoff.
+function settle(t: number) {
+  const remaining = 1 - t
+  if (remaining >= .16) return t
+  const u = Math.max(0, (remaining - 1 / SAMPLES) / (.16 - 1 / SAMPLES))
+  return 1 - remaining * u * (2 - u)
+}
+
 // Keep the maximum projected speed near the crossing bounded. The
 // rotation supplies the ease at each endpoint (cos 0° and cos 180°).
 const base = (t: number) => 180 * (t - 0.28 * Math.sin(2 * Math.PI * t) / (2 * Math.PI))
@@ -94,7 +103,10 @@ function strip(leaf: HTMLElement, side: Side, s: Strip, opacity: 0 | '' = ''): B
   const ext = s.u1 < width - 0.5
     ? hingeLeft ? 1.5 : width - s.u1 - Math.floor(width - s.u1 - 1.5)
     : 0
-  const x0 = hingeLeft ? s.u0 : width - s.u1 - ext
+  // Match the resting page's glyph rasterisation at half-pixel spines.
+  // Align the text strip and its opposite inner offset to whole pixels.
+  const start = s.text ? Math.round(width + s.u0) - width : s.u0
+  const x0 = hingeLeft ? start : width - s.u1 - ext
   const element = document.createElement('div')
   element.className = 'nr-leaf nr-strip'
   Object.assign(element.style, {
@@ -195,8 +207,9 @@ function makeFrames(width: number, d: number, cut: Strip[], inset: number) {
   }
   /** The leaf at one moment of the turn: each strip's angle and where its hinge stands, and the leaf's reach. */
   const pose = (offset: number) => {
-    const panel = base(offset)
-    const bend = flex(offset)
+    const time = settle(offset)
+    const panel = base(time)
+    const bend = flex(time)
     const phis = cut.map(s => clamp(panel + bend * s.c, 0, 180))
     const xs: number[] = [], zs: number[] = []
     let px = 0, pz = 0, far = 0, near = 0
@@ -257,8 +270,11 @@ function makeFrames(width: number, d: number, cut: Strip[], inset: number) {
     // A soft ridge beside the fixed binding follows the sheet. It falls on
     // the held page as the sheet rises and crosses to the exposed page as it lands.
     const lean = Math.cos(rad(p.panel))
-    frames.liftShade.push({ offset, opacity: rise * (0.12 - 0.065 * lean) })
-    frames.fallShade.push({ offset, opacity: rise * (0.12 + 0.065 * lean) })
+    // The plate puts its deep seam just right of centre. Blend a little
+    // bounced light there while the leaf is up so the line is not exposed
+    // in a single frame. Quarter-strength black preserves the wider shade.
+    frames.liftShade.push({ offset, opacity: rise * (0.12 - 0.065 * lean) * (d > 0 && inset ? 4 : 1) })
+    frames.fallShade.push({ offset, opacity: rise * (0.12 + 0.065 * lean) * (d < 0 && inset ? 4 : 1) })
     // On the page it leaves: beside the leaf's far edge, spreading as it rises, gone by the time it stands up.
     const leaveOpacity = p.panel < 95 ? 0.2 * Math.sin(Math.PI * clamp(p.panel / 95, 0, 1)) ** 0.8 : 0
     frames.leaving.push({ offset, opacity: leaveOpacity, transform: `translateX(${(d * p.far).toFixed(2)}px) scaleX(${(0.3 + 0.9 * rise).toFixed(3)})` })
@@ -295,6 +311,7 @@ export function mountCurl(layer: HTMLElement, parts: CurlParts): () => Animation
   const backs = buildFace(unfolding, endSide, 0)
 
   // The shadow on the page beneath: one on the page the leaf leaves, one on the page it comes down on.
+  const inset = fold ? (window as { nrPaperInset?: (height: number) => number }).nrPaperInset?.(parseFloat(folding.style.height)) ?? 0 : 0
   const shadow = (side: Side) => {
     const box = side === startSide ? folding : held
     const clip = document.createElement('div')
@@ -314,7 +331,9 @@ export function mountCurl(layer: HTMLElement, parts: CurlParts): () => Animation
       left: `${parseFloat(box.style.left) + (right ? 0 : width - span)}px`,
       width: `${span}px`, opacity: '0',
       clipPath: leafClip(side, width, parseFloat(box.style.height), 0, span),
-      background: `linear-gradient(to ${right ? 'right' : 'left'}, #000 0%, rgba(0,0,0,.84) 12%, rgba(0,0,0,.34) 42%, transparent)`,
+      background: right && inset
+        ? 'linear-gradient(to right, var(--nr-paper), rgba(0,0,0,.25) 4px, rgba(0,0,0,.21) 12%, rgba(0,0,0,.085) 42%, transparent)'
+        : `linear-gradient(to ${right ? 'right' : 'left'}, #000 0%, rgba(0,0,0,.84) 12%, rgba(0,0,0,.34) 42%, transparent)`,
     })
     clip.append(band)
     return { clip, band, shade }
@@ -330,7 +349,6 @@ export function mountCurl(layer: HTMLElement, parts: CurlParts): () => Animation
   if (fold) layer.append(fold)
 
   const n = cut.length
-  const inset = fold ? (window as { nrPaperInset?: (height: number) => number }).nrPaperInset?.(parseFloat(folding.style.height)) ?? 0 : 0
   return () => {
     const frames = curlFrames(width, d, cut, inset)
     const timing: KeyframeAnimationOptions = { duration: CURL_MS, fill: 'both', easing: 'linear' }

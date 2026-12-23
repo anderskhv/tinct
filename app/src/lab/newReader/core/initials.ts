@@ -42,6 +42,9 @@ export function initialLetter(paragraph: string | undefined): string | null {
  */
 export function isSetApartLine(paragraph: string): boolean {
   const text = paragraph.trim()
+  // A numbered sonnet label is separate from the poem. A float here
+  // would hide the first letters of the hanging verse lines below it.
+  if (/^Sonn?et\s+\d+$/i.test(text)) return true
   return paragraphSetRagged(paragraph) || looksLikeHeading(text) || /^(?:the\s+)?project gutenberg\b/i.test(text)
 }
 
