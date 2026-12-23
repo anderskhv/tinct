@@ -23,6 +23,8 @@ it, opens it and reads it with you.
 - Prices, FAQ and link targets: from the live `/about`.
 
 ## For whoever builds it
+- Bring your own text / Add a PDF go straight to the account page, not `/byob`: an account is required. `returnTo=/library?own=file` opens the library's Add window after sign-in.
+- The first screen says "Scroll to open the book" (a button: it scrolls to the open book), and the waiting cover lifts a little every five seconds. Both stop once the reader scrolls.
 - One smoothed scroll value per section drives everything (`stage`, `rooms`, `own` in `landing.js`). Reduced motion snaps to finished poses, with no video.
 - Videos load only on windows 900 px and wider, and only for the room in view and the next. Phones get still rooms.
 - Keep the signed-in redirect, titles, meta and JSON-LD of the live page. They are not in this mock.

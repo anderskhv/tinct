@@ -41,7 +41,7 @@ function geometry() {
   if (phone) { W = 2 * (vw - 16); top = 142; H = vh - top - 26; DW = vw; DH = Math.min(330, vh * .43); capY = 72 }
   else { DW = clamp(vw * .2, 250, 330); H = clamp(vh - 232, 380, 860); W = Math.min(H * 1.56, vw - DW - 24 - 110); H = Math.min(H, W / 1.32); DH = H; const free = vh - 72 - H; capY = 72 + free * .17; top = 72 + free * .66 }
   const ov = { l: .0224 * H, r: .0247 * H, t: .0067 * H, b: .0135 * H }
-  const hb = phone ? vh * .35 : vh * .52, foot = phone ? vh * .93 : vh * .82
+  const hb = phone ? Math.min(vh * .35, vh - 78 - 335) : vh * .52, foot = phone ? vh - 78 : vh * .82
   G = { vw, vh, phone, W, H, top, DW, DH, capY, ov, s0: hb / (H + ov.t + ov.b),
     A: { x: phone ? vw * .5 : vw * .735, y: foot - hb / 2 }, B: { x: phone ? 8 + W / 4 : vw / 2 + W / 4, y: top + H / 2 }, shift: phone ? 0 : (DW + 24) / 2 }
   const fs = phone ? 17.5 : clamp(W * .0162, 13, 21), pw = W / 2
@@ -102,6 +102,7 @@ async function build() {
 }
 
 /* ---------- Timeline (units; the track is 11 units long) ---------- */
+let peek = 0 // the waiting cover lifts a little now and then, so the page shows that it opens
 const HOLDS = [0, 2.6, 5.3, 7.5, 10]
 let last = {}
 const count = (key, list, n) => { if (last[key] === n) return; last[key] = n; list.forEach((s, i) => s.classList.toggle('on', i < n)) }
@@ -110,15 +111,16 @@ function stage(p) {
   const { vw, vh, phone, H, W, s0, A, B, shift, DW, DH, top } = G
   const copy = seg(t, .15, .75), hc = $('#heroCopy'); hc.style.opacity = 1 - copy; hc.style.transform = `translateY(${-40 * copy}px)`; hc.style.visibility = copy >= 1 ? 'hidden' : ''
   $('#heroScene').style.transform = `scale(${1 + .22 * sine(seg(t, 0, 2.6))})`; $('#dim').style.opacity = sine(seg(t, .5, 2))
+  const cue = $('#cue'), cu = 1 - seg(t, .04, .35); cue.style.opacity = cu; cue.style.visibility = cu ? '' : 'hidden'
   if (!ready) return
   const f = sine(seg(t, .2, 1.7)), op = sine(seg(t, 1.05, 2.45)), arc = Math.sin(Math.PI * f)
   const dockP = io(seg(t, 3.55, 4.05)) * (1 - io(seg(t, 7.55, 8.05)))
   // while closed and flying in, the book is centred on its cover; as it opens it slides so the spread is centred
   const cx = lerp(vw / 2, B.x, op), x = lerp(A.x, cx, f) - shift * dockP, y = lerp(A.y, B.y, f) - 26 * arc, s = lerp(s0, 1, f), ry = lerp(phone ? -16 : -19, 0, sine(seg(t, .3, 1.9)))
   book.style.transform = `translate3d(${x - W * .75}px,${y - H / 2}px,0) rotateY(${ry}deg) scale(${s})`
-  hinge.style.transform = `translateZ(${lerp(3, 0, seg(op, .4, 1))}px) rotateY(${-180 * op}deg)`
+  hinge.style.transform = `translateZ(${lerp(3, 0, seg(op, .4, 1))}px) rotateY(${-180 * op - 17 * peek * (1 - seg(t, 0, .3))}deg)`
   hinge.style.filter = ''; $('#coverArt').style.filter = `brightness(${1 - .55 * Math.sin(Math.PI * Math.min(op, .5))})`
-  fore.style.opacity = 1 - seg(t, 1.0, 1.4)
+  fore.style.opacity = (1 - seg(t, 1.0, 1.4)) * (1 - seg(peek, 0, .22))
   cast.style.opacity = 1 - seg(t, .2, .9); cast.style.transform = `translate(${A.x - cast.offsetWidth * .5}px,${A.y + H * s0 / 2 - cast.offsetHeight * .5}px) scale(${s0},${s0})`
   // captions
   const c = [seg(t, 2.35, 2.7) * (1 - seg(t, 5.3, 5.5)), seg(t, 5.5, 5.75) * (1 - seg(t, 7.5, 7.7)), seg(t, 7.75, 8.05) * (1 - seg(t, 10.4, 10.7))]
@@ -216,6 +218,12 @@ function frame(clock) {
   shelf(); alive = moving; if (moving) requestAnimationFrame(frame)
 }
 addEventListener('scroll', kick, { passive: true })
+$('#cue').onclick = () => { const e = $('#hero'); scrollTo({ top: (e.offsetHeight - innerHeight) * HOLDS[1] / 11, behavior: reduce ? 'instant' : 'smooth' }) }
+if (!reduce) setInterval(() => {
+  if (scrollY > 4 || document.hidden || !ready) return
+  const t0 = performance.now(), lift = (n) => { const k = clamp((n - t0) / 1700); peek = scrollY > 4 ? peek * .85 : Math.sin(Math.PI * io(k)); if (!alive) stage(tracks[0].v); if (k < 1 || peek > .01) requestAnimationFrame(lift); else { peek = 0; if (!alive) stage(tracks[0].v) } }
+  requestAnimationFrame(lift)
+}, 5000)
 let rt, rw = innerWidth, rh = innerHeight
 addEventListener('resize', () => { if (innerWidth === rw && Math.abs(innerHeight - rh) < 120) return; clearTimeout(rt); rt = setTimeout(async () => { rw = innerWidth; rh = innerHeight; await build(); drawAll(); kick() }, 160) })
 function drawAll() { ROOMS.forEach((r, i) => art[r.id] && paint($('.stand canvas', roomEls[i]), r.id, art[r.id])); $$('.shelf-row a').forEach((a) => art[a.dataset.id] && paint($('canvas', a), a.dataset.id, art[a.dataset.id])); ledger() }
