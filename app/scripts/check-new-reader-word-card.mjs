@@ -127,8 +127,12 @@ for (const phone of [false, true]) for (const view of phone ? ['margin'] : ['mar
     await pause(page, 500)
     ok(name + ': first word press defines directly', !await page.locator('[data-testid="nr-selection-bar"]:visible').count())
     if (!phone) {
-      const arrow = await page.locator('.nr-card-arrow:visible').first().boundingBox()
-      ok(name + ': Define points at the word centre', Math.abs(arrow.x + arrow.width / 2 - target.x) < 1.5, { arrow, target })
+      // The card and its point are one sheet (23 Dec 2026): the point's middle is --nr-arrow-x + 6 px along it.
+      const arrow = await page.locator('.nr-card-arrow:visible').first().evaluate(el => {
+        const box = el.getBoundingClientRect(), whole = box.width > 60
+        return { x: whole ? box.left + parseFloat(getComputedStyle(el).getPropertyValue('--nr-arrow-x')) + 6 : box.left + box.width / 2 }
+      })
+      ok(name + ': Define points at the word centre', Math.abs(arrow.x - target.x) < 1.5, { arrow, target })
     }
     await page.keyboard.press('Escape')
     await pause(page, 800)

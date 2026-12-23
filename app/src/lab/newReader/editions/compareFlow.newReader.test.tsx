@@ -6,7 +6,7 @@
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { NrEditionPanel } from './NrEditionPanel'
+import { NrEditionPanel, nrChoosePair } from './NrEditionPanel'
 import { NrComparePicker } from './NrComparePicker'
 import { nrBookHasComparePair, nrComparePartners } from './comparePartners'
 
@@ -46,18 +46,30 @@ describe('the edition panel’s last line (items 1–3)', () => {
     await panel({ editions: four })
     expect(screen.getByTestId('nr-edition-both').textContent).toBe('Read two side by side')
   })
+  const pair = (onPair = vi.fn()) => ({ left: 'modern-en', right: 'original-en', partners: (key: string) => moby.map(edition => edition.key).filter(other => other !== key), onPair })
+  it('in Compare shows the two pages’ editions, each to be changed, and no row that reads one alone', async () => {
+    const onPair = vi.fn()
+    await panel({ pair: pair(onPair), onSideBySide: null })
+    expect(screen.queryAllByTestId('nr-edition-row')).toHaveLength(0)
+    expect((screen.getByTestId('nr-edition-left') as HTMLSelectElement).value).toBe('modern-en')
+    expect((screen.getByTestId('nr-edition-right') as HTMLSelectElement).value).toBe('original-en')
+    fireEvent.change(screen.getByTestId('nr-edition-left'), { target: { value: 'original-en' } })
+    expect(onPair).toHaveBeenCalledWith('original-en', 'modern-en')
+  })
   it('in Compare reads "Read one edition", which keeps the left page’s edition', async () => {
-    const { onChoose } = await panel({ comparing: true, onSideBySide: null })
+    const { onChoose } = await panel({ pair: pair(), onSideBySide: null })
     expect(screen.queryByTestId('nr-edition-both')).toBeNull()
     const one = screen.getByTestId('nr-edition-one')
     expect(one.textContent).toBe('Read one edition')
     fireEvent.click(one)
     expect(onChoose).toHaveBeenCalledWith('modern-en')
   })
-  it('in Compare every row reads its edition alone, the current one too', async () => {
-    const { onChoose } = await panel({ comparing: true, onSideBySide: null })
-    fireEvent.click(screen.getAllByTestId('nr-edition-row')[0])
-    expect(onChoose).toHaveBeenCalledWith('modern-en')
+  it('a new left edition keeps the right one while they line up, else takes the first that does', () => {
+    const partners = (key: string) => ({ a: ['b', 'c'], b: ['a', 'c'], c: ['a', 'b'], d: ['c'] } as Record<string, string[]>)[key] ?? []
+    expect(nrChoosePair({ left: 'a', right: 'b', partners }, 'left', 'c')).toEqual({ left: 'c', right: 'b' })
+    expect(nrChoosePair({ left: 'a', right: 'b', partners }, 'left', 'd')).toEqual({ left: 'd', right: 'c' })
+    expect(nrChoosePair({ left: 'a', right: 'b', partners }, 'right', 'c')).toEqual({ left: 'a', right: 'c' })
+    expect(nrChoosePair({ left: 'a', right: 'b', partners }, 'right', 'a')).toEqual({ left: 'b', right: 'a' })
   })
 })
 

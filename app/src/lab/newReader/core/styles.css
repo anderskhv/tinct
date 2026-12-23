@@ -804,6 +804,9 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-chapter-end.nr-end { font-size: calc(var(--nr-text-phone-size) * var(--nr-scale)); }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .lab-chapter-end.nr-end { font-size: calc(var(--nr-text-margin-size) * var(--nr-scale)); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-chapter-end.nr-end[hidden] { display: none; }
+/* Compare: one passage runs across both pages, so the end stood over the fold (Anders, 23 Dec 2026: "compare mode puts
+   chapter end in the middle - looks awkard"). It stands on the right-hand page, under the last lines read. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .is-compare > .lab-chapter-end.nr-end { margin-left: calc(50% + var(--desktop-gutter) / 2); }
 [data-new-reader="1"] .nr-end-ast { color: var(--nr-accent); font-size: 26px; line-height: 1; }
 [data-new-reader="1"] .nr-end-line {
   margin-top: 8px;
@@ -1167,6 +1170,8 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 [data-new-reader="1"] .nr-leaf-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 [data-new-reader="1"] .nr-leaf-layer:empty { display: none; }
 [data-new-reader="1"] .nr-leaf-spread { position: absolute; inset: 0; }
+/* Note marks on the page the leaf uncovers: under everything that moves (NrLeafTurn). */
+[data-new-reader="1"] .nr-leaf-under { position: absolute; inset: 0; z-index: 0; isolation: isolate; }
 [data-new-reader="1"] .nr-leaf { position: absolute; overflow: hidden; }
 [data-new-reader="1"] .nr-leaf.is-left { clip-path: var(--nr-page-clip-left, none); }
 [data-new-reader="1"] .nr-leaf.is-right { clip-path: var(--nr-page-clip-right, none); }

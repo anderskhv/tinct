@@ -122,7 +122,12 @@ for (const cold of [true, false]) {
     if (!cold) {
       await page.mouse.move(1100, 18)
       await page.getByTestId('nr-header-edition').click()
-      await page.locator('[data-testid="nr-edition-row"][data-edition="modern-en"]').first().click()
+      if (await page.getByTestId('nr-edition-left').inputValue() !== 'modern-en') {
+        await page.getByTestId('nr-edition-left').selectOption('modern-en')
+        await page.waitForTimeout(1500)
+        if (!await page.getByTestId('nr-edition-one').count()) await page.getByTestId('nr-header-edition').click()
+      }
+      await page.getByTestId('nr-edition-one').click()
       await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrLayout === 'spread')
     }
     await page.locator('[data-testid="nr-chapter-head"][data-chapter="1"] [data-testid="nr-primer-line-primer"]:visible').first().click()

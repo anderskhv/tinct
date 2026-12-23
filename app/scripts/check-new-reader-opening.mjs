@@ -29,11 +29,11 @@
  *   3. The switch off: the library writes no opening and the reader draws none.
  *   4. Reduced motion: a cross-fade, no cover motion.
  *   5. Frame timing, report only: requestAnimationFrame deltas while the board swings, in real time.
- *   7. The second desktop opening behind ?opening=2 (D12, 17 Dec 2026): the phases in order, no frame without the
+ *   7. The second desktop opening (D12, 17 Dec 2026; the standard one since 23 Dec, ?opening=1 the one before): the phases in order, no frame without the
  *      book at lift-off, the library's picture dissolving only once the board opens, the reader's spread at the end;
  *      off without the switch; reduced motion; a late reader and one too late.
- *   8. Scroll mode's opening from the shelf behind ?opening=2 (the design's S.fromlib 'scroll'): in real time, the
- *      phases in order, the library's picture whole until the rollers appear and dissolving over 1.5 s, the reader at
+ *   8. Scroll mode's opening from the shelf (the standard one since 23 Dec 2026; the design's S.fromlib 'scroll'): in real time, the
+ *      phases in order, the library's picture whole until the rollers appear and dissolving once the book lies open, the reader at
  *      rest in Scroll at the head of the book and the same picture as with the switch off; stepped a frame at a time,
  *      lift-off from the cover's rectangle, no jump between any two frames, no flash, the last animated frame the reader
  *      at rest; off without the switch; reduced motion; a late reader and one too late.
@@ -53,7 +53,7 @@ const OUT = option('--out', 'artifacts/new-reader/opening')
 fs.mkdirSync(OUT, { recursive: true })
 const BOOK = 'frankenstein'
 const results = []
-// Behind ?opening=2 the desktop's flights wait on the shelf for the reader, at most 2.5 s from the first frame
+// The desktop's flights wait on the shelf for the reader, at most 2.5 s from the first frame
 // (Anders, 18 Dec 2026: the first opening choppy, the second smooth; openingRun.ts `deskHeld`, phoneHold.ts
 // PHONE_HOLD_CAP_MS). A late reader is one that is laid out after that hold has ended and the book has flown, and before
 // the give-up (6 s): with each of its bundles arriving this late it is laid out a little over 4 s after the first frame,
@@ -617,7 +617,7 @@ for (const book of ['bible', BOOK]) {
         await route.continue().catch(() => {})
       })
     } else if (slow) await opened.page.route(/\/assets\/(?!reader-(?:opening|boot)-)[^/]+\.js(\?|$)/, async route => { if (/\/reader/.test(route.request().frame().url())) await new Promise(r => setTimeout(r, slow)); await route.continue().catch(() => {}) })
-    if (two) { await opened.page.goto(`${BASE}/library?sharedReader=1&newReader=1&opening=2`, { waitUntil: 'domcontentloaded' }); await opened.page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {}); await opened.page.waitForTimeout(800) }
+    { await opened.page.goto(`${BASE}/library?sharedReader=1&newReader=1${two ? '' : '&opening=1'}`, { waitUntil: 'domcontentloaded' }); await opened.page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {}); await opened.page.waitForTimeout(800) }
     return opened
   }
   const traceOf = page => page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
@@ -650,7 +650,7 @@ for (const book of ['bible', BOOK]) {
     }
     await close()
   }
-  // Off: the library keeps the opening every reader has.
+  // Off (?opening=1): the opening every reader had before 23 Dec 2026, kept by the library for this device.
   {
     const { page, desk, close } = await openTwo({}, { two: false })
     try {
@@ -658,7 +658,7 @@ for (const book of ['bible', BOOK]) {
       await tapHero(page, desk)
       await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
       const t = await traceOf(page), seen = await page.evaluate(() => window.__two)
-      check('opening 2 off: no flight on the reader\'s page, no library picture kept', kept == null && t.flight == null && seen.every(s => !s.fly && s.shelf == null), JSON.stringify(t))
+      check('opening 2 off: no flight on the reader\'s page, no library picture kept', kept === '1' && t.flight == null && seen.every(s => !s.fly && s.shelf == null), JSON.stringify(t))
     } catch (error) {
       check('opening 2 off: ran', false, String(error).slice(0, 300))
     }
@@ -779,7 +779,7 @@ for (const book of ['bible', BOOK]) {
     if (stepped) await opened.page.context().addInitScript(stepper)
     await opened.page.route('**/api/**', route => route.fulfill({ status: 404, body: '' }))
     if (slow) await opened.page.route(/\/assets\/(?!reader-(?:opening|boot)-)[^/]+\.js(\?|$)/, async route => { if (/\/reader/.test(route.request().frame().url())) await new Promise(r => setTimeout(r, slow)); await route.continue().catch(() => {}) })
-    if (two || stepped) { await opened.page.goto(`${BASE}/library?sharedReader=1&newReader=1${two ? '&opening=2' : ''}`, { waitUntil: 'domcontentloaded' }); await opened.page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {}); await opened.page.waitForTimeout(800) }
+    { await opened.page.goto(`${BASE}/library?sharedReader=1&newReader=1${two ? '' : '&opening=1'}`, { waitUntil: 'domcontentloaded' }); await opened.page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {}); await opened.page.waitForTimeout(800) }
     return opened
   }
   const traceOf = page => page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
@@ -800,7 +800,7 @@ for (const book of ['bible', BOOK]) {
   const settled = page => page.waitForFunction(() => { const root = document.querySelector('[data-testid="lab-root"]'); return root?.getAttribute('data-nr-scroll') === '1' && !root.hasAttribute('data-nr-scroll-open') && !document.getElementById('nr-opening') && !document.querySelector('[data-nr-opening-shelf]') }, null, { timeout: 30000 })
   let restPicture = null
 
-  // Off: the opening every reader has (the library dims to the room, the reader unrolls the scroll itself).
+  // Off (?opening=1), as before 23 Dec 2026 (the library dims to the room, the reader unrolls the scroll itself).
   {
     const { page, desk, close } = await openScroll({}, { two: false })
     try {
@@ -811,7 +811,7 @@ for (const book of ['bible', BOOK]) {
       await settled(page)
       await page.waitForTimeout(500)
       const t = await traceOf(page), seen = await page.evaluate(() => window.__sc), rest = await atRest(page)
-      check('scroll opening off: no flight, no library picture kept, no curtain, the unroll as before', kept == null && desk0 == null && t.mode === 'settle' && t.flight == null && t.scroll == null && seen.every(s => !s.fly && s.shelf == null && s.cur == null) && seen.some(s => s.un), JSON.stringify(t))
+      check('scroll opening off: no flight, no library picture kept, no curtain, the unroll as before', kept === '1' && desk0 == null && t.mode === 'settle' && t.flight == null && t.scroll == null && seen.every(s => !s.fly && s.shelf == null && s.cur == null) && seen.some(s => s.un), JSON.stringify(t))
       check('scroll opening off: ends in Scroll at the head of the book', rested(rest), JSON.stringify(rest))
       restPicture = await page.screenshot()
       fs.writeFileSync(path.join(OUT, 'scroll-off-rest.png'), restPicture)

@@ -8,8 +8,8 @@
  *   CF2  with more than two editions that line up (the Bible's four translations), the chooser opens and offers them
  *        all, even with a partner already stored; the reader stays in one edition until they press Compare
  *   CF3  in Compare the edition panel's last line is "Read one edition": it returns to the margin reader in the left
- *        page's edition at the same paragraph, and the stored place keeps book, chapter and paragraph; a row of the
- *        panel reads that edition alone, at the same paragraph
+ *        page's edition at the same paragraph, and the stored place keeps book, chapter and paragraph; the
+ *        panel's two choosers change the pages' editions, at the same paragraph
  *   CF4  Aa › Layout offers Compare from the original as from the modern edition
  *   CF5  after Compare, the margin reader's bar hides on a downward scroll to the thin line at the top (the window
  *        rises to 14 px under the top and fades in over 30 px, as at the foot) and comes back on an upward scroll
@@ -278,7 +278,7 @@ for (const [book, edition] of [['frankenstein', 'original-en'], ['odyssey', 'ori
   await context.close()
 }
 
-// ---- CF3: a row of the panel in Compare reads that edition alone, at the same paragraph ----------------------------
+// ---- CF3: in Compare the left page's edition is changed from the panel, at the same paragraph ----------------------
 {
   const { context, page, errors } = await openReader({ prefs: { primaryEdition: 'modern-en', compareEdition: 'original-en', compareOpen: true, compareChosen: true } })
   await page.mouse.move(1300, 20)
@@ -288,11 +288,16 @@ for (const [book, edition] of [['frankenstein', 'original-en'], ['odyssey', 'ori
   await page.keyboard.press('Escape')
   await settle(page)
   await openEditionPanel(page)
-  await page.click('[data-testid="nr-edition-row"][data-edition="original-en"]')
+  await page.selectOption('[data-testid="nr-edition-left"]', 'original-en')
+  await settle(page)
+  const swapped = await read(page)
+  ok('CF3: the original chosen for the left page swaps the two, at the same paragraph', swapped.layout === 'compare' && swapped.edition === 'original-en' && swapped.compareEdition === 'modern-en' && paragraphOf(swapped) === 12, swapped)
+  if (!await page.locator('[data-testid="nr-edition-one"]').count()) await openEditionPanel(page)
+  await page.click('[data-testid="nr-edition-one"]')
   await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-layout') === 'margin', null, { timeout: 30000 })
   await settle(page)
   const got = await read(page)
-  ok('CF3: in Compare, the Original row reads the original alone in the margin reader', got.layout === 'margin' && got.edition === 'original-en', got)
+  ok('CF3: in Compare, "Read one edition" after the swap reads the original alone in the margin reader', got.layout === 'margin' && got.edition === 'original-en', got)
   ok('CF3: at the same paragraph, stored as Moby-Dick chapter 1 paragraph 12', paragraphOf(got) === 12 && got.stored?.chapterNumber === 1 && got.stored?.paragraphIndex === 12, got)
   ok('CF3 (row): no page error', errors.length === 0, errors)
   await context.close()

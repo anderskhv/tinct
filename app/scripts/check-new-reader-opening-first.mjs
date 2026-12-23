@@ -27,7 +27,7 @@
  *   node scripts/check-new-reader-opening-first.mjs [--out artifacts/new-reader/opening-first] [--only phone,book,scroll]
  *   (NEW_READER_DIST=<dir> for another build)
  */
-import { chromium } from '@playwright/test'
+import { chromium, webkit } from '@playwright/test'
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
@@ -96,16 +96,18 @@ function readerProbe() {
     observer.disconnect()
     // A busy compositor can present the underlying canvas before taking over
     // its track. Both the board and its print must already be in frame zero.
+    // The print is placed in shares of the board, which a matrix cannot read: as pixels of the landed board.
+    const px = value => value.replace(/translate\((-?[\d.e-]+)%, (-?[\d.e-]+)%\)/, (_, x, y) => `translate(${x / 100 * print.offsetWidth}px, ${y / 100 * print.offsetHeight}px)`)
     const delta = (node, track) => {
-      const initial = new DOMMatrix(node.style.transform || 'none').toFloat64Array()
-      const first = new DOMMatrix(track[0].transform).toFloat64Array()
+      const initial = new DOMMatrix(px(node.style.transform || 'none')).toFloat64Array()
+      const first = new DOMMatrix(px(track[0].transform)).toFloat64Array()
       return Math.max(...first.map((v, i) => Math.abs(v - initial[i])))
     }
     window.__unanimated = [delta(print.parentElement, board), delta(print, ink)]
     // Check intrinsic proportions before the intentional perspective of the turn.
     window.__printErrors = board.map((f, i) => {
       const b = new DOMMatrix(f.transform.replace(/perspective\([^)]+\)|rotateY\([^)]+\)/g, ''))
-      const a = new DOMMatrix(ink[i].transform)
+      const a = new DOMMatrix(px(ink[i].transform))
       return Math.abs(b.a * a.a / (b.d * a.d) - 1)
     })
   })
@@ -207,6 +209,40 @@ for (const item of CASES) {
     await browser.close()
   }
 }
+// Safari lays the board out at each size of the flight instead of scaling it: the painting must stay on it (23 Dec 2026:
+// placed in pixels of the landed board, it flew beside the board's left edge).
+if (ONLY.includes('book')) {
+  const browser = await markInternal(await webkit.launch({ headless: true }))
+  const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1470, height: 816 } })
+  await context.addInitScript(() => {
+    localStorage.setItem('tinct:new-reader', '1')
+    if (location.pathname !== '/reader') return
+    const seen = window.__board = []
+    const tick = () => {
+      const board = document.querySelector('.flybook'), print = board?.querySelector('[data-nr-flight-print]')
+      if (print) { const b = board.getBoundingClientRect(), p = print.getBoundingClientRect(); seen.push([(p.left - b.left) / b.width, (p.right - b.right) / b.width]) }
+      requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  })
+  const page = await context.newPage()
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort())
+  await page.goto(`${origin}/library?sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+  await page.waitForFunction(() => document.documentElement.classList.contains('library-ready'), null, { timeout: 60000 })
+  await page.waitForTimeout(1500)
+  const cover = page.locator('canvas[data-book="phaedrus"]').first()
+  await cover.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(900)
+  const box = await cover.boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.waitForTimeout(300)
+  await page.mouse.down(); await page.mouse.up()
+  await page.waitForURL(/\/reader/, { waitUntil: 'commit' }); await page.waitForTimeout(4500)
+  const seen = await page.evaluate(() => window.__board)
+  // How far the painting's middle strays from the board's, as a share of the board's width.
+  const worst = Math.max(0, ...seen.map(([l, r]) => Math.abs(l + r) / 2))
+  check('WebKit, Book mode: the painting stays on its board through the whole flight', seen.length > 10 && worst < .05, JSON.stringify({ frames: seen.length, worst, first: seen[0], last: seen.at(-1) }))
+  await browser.close()
+}
+
 server.close()
 const failed = results.filter(ok => !ok).length
 console.log(`\n${results.length - failed}/${results.length} passed`)

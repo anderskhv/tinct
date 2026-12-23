@@ -66,7 +66,7 @@ export interface OpeningBridge {
   view: OpeningView
   ready(info: OpeningReadyInfo): void
   abort(): void
-  /** Book mode's flight drawn here (?opening=2): resolves once the book lies closed where the reader draws it. */
+  /** Book mode's flight drawn here (the standard opening): resolves once the book lies closed where the reader draws it. */
   landed(): Promise<void>
 }
 
@@ -92,7 +92,7 @@ export interface OpeningTrace {
   landed?: number
   /** The book waited (breathing) for the reader; when the library's picture went under the reader's book. */
   waited?: boolean
-  /** Behind ?opening=2: when the book started to move, the first frame having stood until the reader was laid out and quiet (or the cap). */
+  /** When the book started to move, the first frame having stood until the reader was laid out and quiet (or the cap). */
   moved?: number
   /** Scroll mode's flight (scrollFlight.ts): the tip's start, and whether the reader was in time for the reference's. */
   scroll?: { tip: number; inTime: boolean }
@@ -370,7 +370,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
   }
 
   let startScene: () => void = () => {}
-  /** Scroll mode's flight from the shelf (?opening=2; below): the library's picture is kept, not faded at the first frame. */
+  /** Scroll mode's flight from the shelf (the standard opening; below): the library's picture is kept, not faded at the first frame. */
   let scrolling = false
   let phone: PhoneScene | null = null
   let swing: (readyAt: number) => void = () => { settle() }
@@ -670,7 +670,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
   }
 
   // ── Book mode's flight (D12): the library navigated at the tap; the book flies here while the reader loads ──────
-  // The library says so by leaving `tinct:desk-shelf` (only with ?opening=2, library_2/app.js `openingTwo`).
+  // The library says so by leaving `tinct:desk-shelf` (not with ?opening=1, library_2/app.js `openingTwo`).
   // Consume the pair once, including stale data. The opening record has already passed the freshness
   // check. A previous tap, even on the same book, cannot supply its picture or its no-photo signal.
   type DeskShelf = Pick<OpeningRecord, 'bookId' | 'at' | 'vw' | 'vh'> & { picture?: unknown; card?: unknown; bound?: boolean; scroll?: unknown }
@@ -752,7 +752,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
     bk.insertBefore(face, dark)
     // Already bound cards stay full size. The hero's painting slides into the exact recess the board drew.
     const into = inset && !kept?.bound
-      ? `translate(${inset.px}px, ${inset.py}px) scale(${inset.pw / B.w}, ${inset.ph / B.h})` : 'none'
+      ? `translate(${inset.px / B.w * 100}%, ${inset.py / B.h * 100}%) scale(${inset.pw / B.w}, ${inset.ph / B.h})` : 'none'
     face.style.transformOrigin = '0 0'
     face.animate([{ transform: 'none' }, { transform: into, opacity: 1, offset: .78 }, { transform: into, opacity: 0 }],
       { delay, duration: 220, easing: 'ease-out', fill: 'forwards' }).finished.then(() => face.remove(), () => face.remove())
@@ -910,10 +910,12 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
         if (!inset) return 'none'
         const r = L.coverInset(w, h, art)
         const ax = B.w / w, ay = B.h / h
-        return `translate(${r.px * ax - inset.px}px, ${r.py * ay - inset.py}px) scale(${r.pw * ax / inset.pw}, ${r.ph * ay / inset.ph})`
+        // In shares of the board, not pixels: WebKit's pickup lays the board out at each size, and pixels of the landed
+        // board carried the painting off its left side for the whole flight.
+        return `translate(${(r.px * ax - inset.px) / B.w * 100}%, ${(r.py * ay - inset.py) / B.h * 100}%) scale(${r.pw * ax / inset.pw}, ${r.ph * ay / inset.ph})`
       }
       if (inset) {
-        print.style.transformOrigin = `${inset.px}px ${inset.py}px`
+        print.style.transformOrigin = `${inset.px / B.w * 100}% ${inset.py / B.h * 100}%`
         bk.append(print)
       }
       if (flatPickup) {
@@ -1039,7 +1041,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
     trace.ready = performance.now()
     if (readyInfo.surface !== view && mode === 'cover') { mode = 'settle'; trace.settled = `the reader landed on a ${readyInfo.surface}` }
     if (mode === 'cover' && late()) { mode = 'settle'; trace.settled = `the reader was not ready ${OPENING_LATE_MS / 1000} s after the tap` }
-    // The desktop's flights behind ?opening=2 stood on the shelf for the reader: the page quiet, the book flies.
+    // The desktop's flights stood on the shelf for the reader: the page quiet, the book flies.
     if (deskHeld && !deskMoved) { deskReady = true; return }
     landReady()
   }
@@ -1143,7 +1145,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
     listeners.push(() => target.removeEventListener(type, interrupt, { capture: true }))
   }
 
-  // ── Behind ?opening=2 the desktop's flights (Book mode's, Scroll mode's) wait on the shelf for the reader ──────────
+  // ── The desktop's flights (Book mode's, Scroll mode's) wait on the shelf for the reader ──────────
   // (Anders, 18 Dec 2026: the first opening choppy, the second smooth; "is there a similar trick we can pull on
   // desktop?"). The card stands in its place, as the library drew it, until the reader is laid out and the page has
   // gone quiet; the flight, the landing and the opening then run through with nothing loading or compiling under them,

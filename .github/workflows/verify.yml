@@ -710,6 +710,8 @@ jobs:
           node scripts/check-reader-chapter-crossings.mjs --default --webkit
           node scripts/check-new-reader-phone-verse.mjs --chromium-only
           node scripts/check-new-reader-fullscreen.mjs
+          node scripts/check-new-reader-feedback-dec23.mjs
+          node scripts/check-new-reader-feedback-dec23.mjs --webkit
       - name: A failed or late first chapter fetch never leaves the reader empty (D16)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-text-retry.mjs

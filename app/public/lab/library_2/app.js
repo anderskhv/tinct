@@ -585,7 +585,7 @@ function warmReader(){
  const take=url=>stop.signal.aborted?null:fetch(url,{priority:'low',...(coverSet.has(url)?{signal:stop.signal}:{})}).then(res=>res.ok?res.arrayBuffer():null).catch(()=>null);
  fetch('/lab/reader-warm.json',{signal:stop.signal}).then(res=>res.ok?res.json():null).then(async list=>{
   // The reader's code and styles first, the covers in view after them: a tap waits for the code, not for the covers.
-  // Behind ?opening=2, `opening` too (vite.config.ts reader-warm): the default reading face and the phone opening's
+  // With the standard opening, `opening` too (vite.config.ts reader-warm): the default reading face and the phone opening's
   // leather, which a first opening otherwise fetches under the motion (Anders, 18 Dec 2026); and on a desktop
   // `openingDesk`, the pictures of the reader's leather book.
   const urls=[...new Set([...(list?.files||[]),...(newReaderOn()?list?.newReader||[]:[]),...(openingTwo()?[...(list?.opening||[]),...(leatherShelf()?list?.openingDesk||[]:[])]:[]),...covers.slice(0,12)])];
@@ -760,7 +760,7 @@ async function openNewReaderBook(book,canvas){
  // library dims to the paper itself and the book lifts over the paper.
  const vt=typeof window.PageSwapEvent==='function'&&!!window.CSS?.supports?.('view-transition-name: a')&&!(newOpeningPhone(W)&&!navigator.userAgentData);
  if(leatherShelf()&&!reduced.matches&&opensBookMode(book.id,W,H)){try{await leatherFlight(book,canvas,{source,theme,vt,href});return;}catch{}}
- // Scroll mode (the margin reader) behind ?opening=2: the reader's page flies the book to the top of the sheet, where it
+ // Scroll mode (the margin reader) with the standard opening: the reader's page flies the book to the top of the sheet, where it
  // becomes the top roller and the scroll unrolls (the design's S.fromlib 'scroll'; newReader/opening/scrollFlight.ts).
  if(openingTwo()&&leatherShelf()&&!reduced.matches&&opensBookMode(book.id,W,H,'margin')){try{await leatherFlight(book,canvas,{source,theme,vt,href,scroll:true});return;}catch{try{sessionStorage.removeItem('tinct:desk-shelf');}catch{}}}
  // The cover's own ground (the colour its design sits on), or none when the art runs to the edges: then the reader

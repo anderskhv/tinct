@@ -12,6 +12,7 @@
 import { useLayoutEffect, useState } from 'react'
 import { startNoteDrag, type NoteDropLine } from './noteDrag'
 import { nrLightPassage } from './NrMarginNotes'
+import { noteMarkX } from './notePoint'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 
@@ -68,7 +69,7 @@ export function placeNumbers(host: ParentNode, items: Array<NrNumbered & { numbe
       const pointSide = point?.facing ? (side === 'left' ? 'right' : 'left') : side
       const leaf = point && host.querySelector(`[data-testid="nr-page-${pointSide}"]`)?.getBoundingClientRect()
       if (point && leaf?.width && Number.isFinite(point.x) && Number.isFinite(point.dy)) {
-        const x = leaf.left + point.x * leaf.width
+        const x = noteMarkX(leaf, pointSide, leaf.left + point.x * leaf.width)
         const y = Math.max(leaf.top + 7, Math.min(leaf.bottom - 7, (rect.top + rect.bottom) / 2 + point.dy * leaf.height))
         placed.push({ id: item.id, kind: item.kind, number: item.number, side: pointSide, part: 0, left: x, top: y, point: true })
         continue

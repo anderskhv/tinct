@@ -127,6 +127,8 @@ function strip(leaf: HTMLElement, side: Side, s: Strip, opacity: 0 | '' = ''): B
       furniture.querySelector('.nr-ghost')?.remove()
       inner.append(furniture)
     }
+    // A note's mark stands in the margins: each strip shows its own part of it.
+    for (const mark of source.querySelectorAll(':scope > .nr-margin-number')) inner.append(mark.cloneNode(true))
   }
   inner.style.left = `${parseFloat(source.style.left) - x0}px`
   const darkIn = overlay(hingeLeft, true, '0, 0, 0')
@@ -331,6 +333,7 @@ export function mountCurl(layer: HTMLElement, parts: CurlParts): () => Animation
   }
   const fronts = buildFace(folding, startSide, '')
   const backs = buildFace(unfolding, endSide, 0)
+  for (const { element } of backs) element.classList.add('is-arriving')
 
   // The shadow on the page beneath: one on the page the leaf leaves, one on the page it comes down on.
   const inset = fold ? (window as { nrPaperInset?: (height: number) => number }).nrPaperInset?.(parseFloat(folding.style.height)) ?? 0 : 0
