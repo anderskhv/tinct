@@ -9,20 +9,27 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 const img = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src })
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e }
 const words = (t) => t.split(' ').map((w) => `<span>${w} </span>`).join('')
-const DPR = Math.min(2, devicePixelRatio || 1), PAPER = '#efeadf'
+const DPR = Math.min(2, devicePixelRatio || 1), PAPER = '#fdfcf8'
 
 /* ---------- Text: Meditations, Book 2, both editions as Tinct ships them ---------- */
 const HL = { o: 'All these things happen to them by reason of their ignorance of what is good and evil.', m: 'They are like this because they do not know what is good and what is bad.' }
 const ORIG = ['1. Begin the morning by saying to thyself, I shall meet with the busybody, the ungrateful, arrogant, deceitful, envious, unsocial. ' + HL.o + ' But I who have seen the nature of the good that it is beautiful, and of the bad that it is ugly, and the nature of him who does wrong, that it is akin to me; not [only] of the same blood or seed, but that it participates in [the same] intelligence and [the same] portion of the divinity, I can neither be injured by any of them, for no one can fix on me what is ugly, nor can I be angry with my kinsman, nor hate him. For we are made for co-operation, like feet, like hands, like eyelids, like the rows of the upper and lower teeth. To act against one another, then, is contrary to nature; and it is acting against one another to be vexed and to turn away.',
- '2. Whatever this is that I am, it is a little flesh and breath, and the ruling part. Throw away thy books; no longer distract thyself: it is not allowed; but as if thou wast now dying, despise the flesh; it is blood and bones and network, a contexture of nerves, veins, and arteries. See the breath also, what kind of a thing it is; air, and not always the same, but every moment sent out and again sucked in.']
+ "2. Whatever this is that I am, it is a little flesh and breath, and the ruling part. Throw away thy books; no longer distract thyself: it is not allowed; but as if thou wast now dying, despise the flesh; it is blood and bones and network, a contexture of nerves, veins, and arteries. See the breath also, what kind of a thing it is; air, and not always the same, but every moment sent out and again sucked in. The third, then, is the ruling part; consider thus: Thou art an old man; no longer let this be a slave, no longer be pulled by the strings like a puppet to unsocial movements, no longer be either dissatisfied with thy present lot, or shrink from the future.",
+ "3. All that is from the gods is full of providence. That which is from fortune is not separated from nature or without an interweaving and involution with the things which are ordered by providence. From thence all things flow; and there is besides necessity, and that which is for the advantage of the whole universe, of which thou art a part. But that is good for every part of nature which the nature of the whole brings, and what serves to maintain this nature. Now the universe is preserved, as by the changes of the elements so by the changes of things compounded of the elements. Let these principles be enough for thee; let them always be fixed opinions. But cast away the thirst after books, that thou mayest not die murmuring, but cheerfully, truly, and from thy heart thankful to the gods.",
+ "4. Remember how long thou hast been putting off these things, and how often thou hast received an opportunity from the gods, and yet dost not use it. Thou must now at last perceive of what universe thou art a part, and of what administrator of the universe thy existence is an efflux, and that a limit of time is fixed for thee, which if thou dost not use for clearing away the clouds from thy mind, it will go and thou wilt go, and it will never return.",
+ "5. Every moment think steadily as a Roman and a man to do what thou hast in hand with perfect and simple dignity, and feeling of affection, and freedom, and justice, and to give thyself relief from all other thoughts. And thou wilt give thyself relief if thou doest every act of thy life as if it were the last, laying aside all carelessness and passionate aversion from the commands of reason, and all hypocrisy, and self-love, and discontent with the portion which has been given to thee. Thou seest how few the things are, the which if a man lays hold of, he is able to live a life which flows in quiet, and is like the existence of the gods; for the gods on their part will require nothing more from him who observes these things."]
 const MOD = ['1. Begin each morning by telling yourself: today I shall meet people who are meddling, ungrateful, arrogant, deceitful, envious, and careless of others. ' + HL.m + ' But I have seen what the good is, and that it is noble; and what the bad is, and that it is shameful. And I have seen what the wrongdoer himself is: he is my kin—not only because we share the same blood or seed, but because we share the same intelligence and the same portion of the divine. So none of them can harm me, since none of them can drag me into anything shameful. Nor can I be angry with my kinsman or hate him. For we were made to work together, like feet, like hands, like eyelids, like the upper and lower rows of teeth. To work against one another, then, is against nature; and to resent someone and turn away from him is to work against him.',
  '2. Whatever this is that I am, it is a little flesh, a little breath, and the ruling faculty—the reasoning mind that governs the rest of me. Throw away your books; stop letting yourself be distracted; that is no longer allowed. Instead, as though you were already dying, think nothing of the flesh: it is blood and bones and a network, a woven tangle of nerves, veins and arteries.']
 const ANS1 = 'Marcus rehearses the day before it starts. He names the people who will irritate him, then reminds himself they act out of ignorance, not malice.'
 const Q = 'Is he saying people only do bad things out of ignorance? Doesn’t that let them off the hook?'
 const ANS2 = 'It’s Socrates’ old claim, and probably the weakest link in Stoicism. Marcus doesn’t excuse the act, but he refuses to believe anyone knowingly chooses evil. Augustine and Dostoevsky later push back hard on this.'
 const mark = (t, s, on) => t.replace(s, s.split(' ').map((w) => `<span class="hl${on ? ' on' : ''}">${w} </span>`).join(''))
-const page = (cls, ps, hl, { head, ed, no, on }) => `<div class="pg ${cls}">${ed ? `<div class="ed">${ed}</div>` : ''}<div class="in">${head ? `<h3>${head}</h3>` : ''}${ps.map((p, i) => `<p>${i ? p : mark(p, hl, on)}</p>`).join('')}</div><div class="no">${no}</div></div>`
-const R1 = (on) => page('r', ORIG, HL.o, { head: 'Book 2.', no: 14, on })
+const page = (cls, ps, hl, { head, ed, no, on }) => `<div class="pg ${cls}"><div class="in thru" aria-hidden="true">${(ps === ORIG ? MOD : ORIG).map((p) => `<p>${p}</p>`).join('')}</div>${ed ? `<div class="ed">${ed}</div>` : ''}<div class="in">${head ? `<h3>${head}</h3>` : ''}${ps.map((p, i) => `<p>${i ? p : mark(p, hl, on)}</p>`).join('')}</div><div class="no">${no}</div></div>`
+const head = 'Book 2.<small>Primer &nbsp;·&nbsp; Summary</small>'
+// Phone: the chapter opens on the one page in view. Desktop: it opens on the left and runs on across the gutter, as in the reader.
+const R1 = (on) => page('r', ORIG, HL.o, { head, no: 14, on })
+const OPEN = page('l', ORIG, HL.o, { head, no: 14 }).replace('</div><div class="no">', '</div><i class="mk">1</i><div class="no">')
+const CONT = page('r run', ORIG, HL.o, { head, no: 15 })
 const L2 = page('l', ORIG, HL.o, { ed: 'Original', no: 14, on: true })
 const R2 = page('r', MOD, HL.m, { ed: 'Modern English · AI', no: 15, on: true })
 const L1 = `<div class="pg l"><div class="title-pg"><small>Marcus Aurelius</small><b>Meditations</b><i>translated by George Long, 1862</i></div></div>`
@@ -39,15 +46,15 @@ function geometry() {
   const st = $('.stage'), vw = st.clientWidth, vh = st.clientHeight, phone = vw < 900
   let W, H, top, DW, DH, capY
   if (phone) { W = 2 * (vw - 16); top = 142; H = vh - top - 26; DW = vw; DH = Math.min(330, vh * .43); capY = 72 }
-  else { DW = clamp(vw * .2, 250, 330); H = clamp(vh - 232, 380, 860); W = Math.min(H * 1.56, vw - DW - 24 - 110); H = Math.min(H, W / 1.32); DH = H; const free = vh - 72 - H; capY = 72 + free * .17; top = 72 + free * .66 }
+  else { H = clamp(vh - 212, 360, 900); W = Math.min(H * 1.6, vw - 96); H = Math.min(H, W / 1.32); DW = clamp(W * .345, 330, 470); DH = 0; const free = vh - 72 - H; capY = 72 + free * .13; top = 72 + free * .68 }
   const ov = { l: .0224 * H, r: .0247 * H, t: .0067 * H, b: .0135 * H }
   const hb = phone ? Math.min(vh * .35, vh - 78 - 335) : vh * .52, foot = phone ? vh - 78 : vh * .82
   G = { vw, vh, phone, W, H, top, DW, DH, capY, ov, s0: hb / (H + ov.t + ov.b),
-    A: { x: phone ? vw * .5 : vw * .735, y: foot - hb / 2 }, B: { x: phone ? 8 + W / 4 : vw / 2 + W / 4, y: top + H / 2 }, shift: phone ? 0 : (DW + 24) / 2 }
-  const fs = phone ? 17.5 : clamp(W * .0162, 13, 21), pw = W / 2
+    A: { x: phone ? vw * .5 : vw * .735, y: foot - hb / 2 }, B: { x: phone ? 8 + W / 4 : vw / 2 + W / 4, y: top + H / 2 } }
+  const fs = phone ? 17.5 : clamp(W * .0172, 13, 24), pw = W / 2
   for (const [k, v] of Object.entries({ W, H, DW, DH, capY, fs })) root.style.setProperty('--' + k, v)
   // whole lines only: the foot margin takes up what is left of the last line
-  const pt = phone ? 40 : H * .1, foot0 = phone ? 40 : H * .095, lh = Math.round(fs * 1.5), rows = Math.floor((H - pt - foot0) / lh)
+  const pt = phone ? 40 : H * .1, foot0 = phone ? 40 : H * .095, lh = Math.round(fs * 1.5), rows = Math.floor((H - pt - foot0) / lh); G.rows = rows; G.lh = lh
   root.style.setProperty('--lh', lh + 'px'); root.style.setProperty('--pt', pt + 'px'); root.style.setProperty('--pb', H - pt - rows * lh - 1 + 'px')
   root.style.setProperty('--pw', pw + 'px')
 }
@@ -56,7 +63,11 @@ function platePair(W, H, leather, progress) {
   const PAD = 34, c = document.createElement('canvas'); Object.assign(c.style, { position: 'absolute', visibility: 'hidden', width: W + 2 * PAD + 'px', height: H + 2 * PAD + 'px' }); document.body.append(c)
   drawBook(c, plate, { pageBox: { x: PAD, y: PAD, w: W, h: H }, paper: PAPER, coverTop: leather.top, coverBottom: leather.bottom, progress, shadow: 0, dpr: DPR })
   const x = c.getContext('2d'), p = x.createPattern(tile, 'repeat'); p.setTransform(new DOMMatrix().scale(512 / tile.width * DPR))
-  x.globalCompositeOperation = 'source-atop'; x.save(); x.beginPath(); x.rect((PAD + 4) * DPR, (PAD + H * .012) * DPR, (W - 8) * DPR, H * .976 * DPR); x.clip(); x.globalCompositeOperation = 'multiply'; x.globalAlpha = .75; x.fillStyle = p; x.fillRect(0, 0, c.width, c.height); x.restore()
+  const shape = document.createElement('canvas'); shape.width = c.width; shape.height = c.height; shape.getContext('2d').drawImage(c, 0, 0)
+  x.save(); x.globalCompositeOperation = 'multiply'; x.globalAlpha = 1; x.fillStyle = p; x.fillRect(0, 0, c.width, c.height)
+  // lamplight: warm and full over the head of the spread, falling off to the outer corners
+  const g = x.createRadialGradient(c.width * .52, -c.height * .1, 0, c.width * .52, -c.height * .1, Math.hypot(c.width * .56, c.height * 1.1)); g.addColorStop(0, '#fffaf0'); g.addColorStop(.55, '#f8f0e0'); g.addColorStop(1, '#dccfb8'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height)
+  x.globalCompositeOperation = 'destination-in'; x.drawImage(shape, 0, 0); x.restore()
   c.remove(); return { c, PAD }
 }
 const blobUrl = (c) => new Promise((ok) => c.toBlob((b) => ok(URL.createObjectURL(b)), 'image/webp', .92))
@@ -69,20 +80,20 @@ async function build() {
   const padL = phone ? 20 : pw * .105, padIn = phone ? 24 : pw * .115
   root.style.setProperty('--pl', padL + 'px'); root.style.setProperty('--pr', padIn + 'px')
   const right = $('#right'), left = $('#left')
-  right.innerHTML = R2; right.prepend(Rc); left.innerHTML = L1; left.prepend(Lc)
+  right.innerHTML = R2; right.prepend(Rc); left.innerHTML = phone ? L1 : OPEN; left.prepend(Lc)
   Object.assign(right.style, { width: pw + PAD + 'px', height: H + 'px' }); Object.assign(left.style, { width: pw + PAD + 'px', height: H + 'px', left: 0, top: 0 })
   // leaf: the page area alone, cut from the plate so it lies invisibly on the page beneath
   const N = phone ? 14 : 20, sw = Math.floor((pw - Math.max(10, H * .02)) / N), LW = N * sw, cutR = sliceCanvas(c, PAD + pw, LW, hh), cutL = sliceCanvas(c, PAD + pw - LW, LW, hh)
   const [uR, uL] = await Promise.all([blobUrl(cutR), blobUrl(cutL)]); urls.forEach(URL.revokeObjectURL); urls = [uR, uL]
   const e = H * .009, bg = (u, x) => `background:url(${u}) ${x}px ${-PAD}px/${LW}px ${hh}px no-repeat`
   const clipT = `clip-path:inset(${e}px 0 ${e}px 0)`
-  front.innerHTML = R1(false); front.style.cssText = `left:50%;top:0;width:${LW}px;height:${H}px;${bg(uR, 0)};${clipT}`
+  front.innerHTML = phone ? R1(false) : CONT; front.style.cssText = `left:50%;top:0;width:${LW}px;height:${H}px;${bg(uR, 0)};${clipT}`
   back.innerHTML = L2; back.style.cssText = `left:${pw - LW}px;top:0;width:${LW}px;height:${H}px;${bg(uL, 0)};${clipT}`
   leaf.innerHTML = ''; strips = []; let host = leaf
   Object.assign(leaf.style, { width: LW + 'px', height: H + 'px' })
   for (let k = 0; k < N; k++) {
     const OV = .8, s = el('div', 'strip'); Object.assign(s.style, { width: sw + 'px', left: k ? sw + 'px' : 0 })
-    const f = el('div', 'f', `<div style="position:absolute;top:0;left:${-k * sw}px;width:${LW}px;height:${H}px">${R1(true)}</div><i class="sh"></i>`), b = el('div', 'b', `<div style="position:absolute;top:0;left:${OV - (LW - (k + 1) * sw)}px;width:${LW}px;height:${H}px">${L2}</div><i class="sh"></i>`)
+    const f = el('div', 'f', `<div style="position:absolute;top:0;left:${-k * sw}px;width:${LW}px;height:${H}px">${phone ? R1(true) : CONT}</div><i class="sh"></i>`), b = el('div', 'b', `<div style="position:absolute;top:0;left:${OV - (LW - (k + 1) * sw)}px;width:${LW}px;height:${H}px">${L2}</div><i class="sh"></i>`)
     f.style.cssText = bg(uR, -k * sw) + ';' + clipT; b.style.cssText = bg(uL, OV - (LW - (k + 1) * sw)) + ';' + clipT
     s.append(f, b); host.append(s); host = s; strips.push({ s, f: f.lastChild, b: b.lastChild })
   }
@@ -94,11 +105,17 @@ async function build() {
   const x = cc.getContext('2d'); x.scale(DPR, DPR); drawCover(x, cw, ch, { art: art.meditations, colours: lea, leather: grain }); $('.face.front').style.cssText = `width:${cw}px;height:${H}px;left:0;top:0`
   const T = pw * .1; Object.assign(fore.style, { width: T + 'px', height: ch + 'px', left: pw + cw + 'px', top: -ov.t + 'px', transform: 'rotateY(90deg)' })
   Object.assign(cast.style, { width: cw * 1.25 + 'px', height: ch * .2 + 'px' })
-  hls = $$('.hl', front)
+  // the right page is the same run of text, moved up by the lines already on the left one
+  $$('.run .in:not(.thru)', book).forEach((n) => { n.firstElementChild.style.marginTop = -G.rows * G.lh + 'px' })
+  const src = phone ? front : left; hls = $$('.hl', src)
   // where the pill sits: under the passage, measured in the book's own coordinates
-  const a = hls[0], z = hls[hls.length - 1]; let y = 0, n = z; while (n && n !== front) { y += n.offsetTop; n = n.offsetParent }
-  pillAt = { x: pw + pw / 2, y: y + z.offsetHeight + 10 }
-  ready = true; last = {}
+  const a = hls[0], z = hls[hls.length - 1]; let y = 0, n = z; let zx = z.offsetWidth * .5; while (n && n !== src) { y += n.offsetTop; zx += n.offsetLeft; n = n.offsetParent }
+  pillAt = { x: phone ? pw + pw / 2 : pw / 2 + 6, y: y + z.offsetHeight + 10, tip: zx - PAD }
+  const mk = $('.mk', left); if (mk) mk.style.top = y - G.lh + 'px'
+  // the card's two heights: the explanation, then the argument under it
+  dock.style.height = ''; const talk = $('.talk'), rest = dock.offsetHeight - talk.offsetHeight; G.c1 = rest + $('#a1').offsetHeight + 4; const all = rest + talk.scrollHeight + 2; G.c2 = Math.min(all, G.vh - (G.B.y - H / 2) - pillAt.y - 18); G.over = all - G.c2
+  pillAt.card = clamp(pw - padIn + 12 - G.DW, 20, pw); dock.style.setProperty('--tip', clamp(pillAt.tip - pillAt.card, 24, G.DW - 30) + 'px')
+  ready = true; last = {}; book.classList.add('here')
 }
 
 /* ---------- Timeline (units; the track is 11 units long) ---------- */
@@ -108,20 +125,20 @@ let last = {}
 const count = (key, list, n) => { if (last[key] === n) return; last[key] = n; list.forEach((s, i) => s.classList.toggle('on', i < n)) }
 function stage(p) {
   let t = p * 11; if (reduce) t = HOLDS.reduce((a, b) => Math.abs(b - t) < Math.abs(a - t) ? b : a)
-  const { vw, vh, phone, H, W, s0, A, B, shift, DW, DH, top } = G
+  const { vw, vh, phone, H, W, s0, A, B, DW, DH } = G
   const copy = seg(t, .15, .75), hc = $('#heroCopy'); hc.style.opacity = 1 - copy; hc.style.transform = `translateY(${-40 * copy}px)`; hc.style.visibility = copy >= 1 ? 'hidden' : ''
-  $('#heroScene').style.transform = `scale(${1 + .22 * sine(seg(t, 0, 2.6))})`; $('#dim').style.opacity = sine(seg(t, .5, 2))
+  // the camera goes to the book: room and book grow together, so the book stays on its table and opens where it stands
+  const f = sine(seg(t, .15, 1.95)), x = lerp(A.x, B.x, f), y = lerp(A.y, B.y, f), s = lerp(s0, 1, f), k = s / s0
+  $('#heroScene').style.transform = `translate(${x - A.x * k}px,${y - A.y * k}px) scale(${k})`; $('#dim').style.opacity = sine(seg(t, .7, 2.1))
   const cue = $('#cue'), cu = 1 - seg(t, .04, .35); cue.style.opacity = cu; cue.style.visibility = cu ? '' : 'hidden'
   if (!ready) return
-  const f = sine(seg(t, .2, 1.7)), op = sine(seg(t, 1.05, 2.45)), arc = Math.sin(Math.PI * f)
+  const op = sine(seg(t, .8, 2.4)), ry = lerp(phone ? -14 : -15, 0, sine(seg(t, .2, 1.7)))
   const dockP = io(seg(t, 3.55, 4.05)) * (1 - io(seg(t, 7.55, 8.05)))
-  // while closed and flying in, the book is centred on its cover; as it opens it slides so the spread is centred
-  const cx = lerp(vw / 2, B.x, op), x = lerp(A.x, cx, f) - shift * dockP, y = lerp(A.y, B.y, f) - 26 * arc, s = lerp(s0, 1, f), ry = lerp(phone ? -16 : -19, 0, sine(seg(t, .3, 1.9)))
   book.style.transform = `translate3d(${x - W * .75}px,${y - H / 2}px,0) rotateY(${ry}deg) scale(${s})`
   hinge.style.transform = `translateZ(${lerp(3, 0, seg(op, .4, 1))}px) rotateY(${-180 * op - 17 * peek * (1 - seg(t, 0, .3))}deg)`
   hinge.style.filter = ''; $('#coverArt').style.filter = `brightness(${1 - .55 * Math.sin(Math.PI * Math.min(op, .5))})`
   fore.style.opacity = (1 - seg(t, 1.0, 1.4)) * (1 - seg(peek, 0, .22))
-  cast.style.opacity = 1 - seg(t, .2, .9); cast.style.transform = `translate(${A.x - cast.offsetWidth * .5}px,${A.y + H * s0 / 2 - cast.offsetHeight * .5}px) scale(${s0},${s0})`
+  cast.style.opacity = 1 - seg(t, .9, 1.7); cast.style.transform = `translate(${x - cast.offsetWidth * .5}px,${y + H * s / 2 - cast.offsetHeight * .5}px) scale(${s})`
   // captions
   const c = [seg(t, 2.35, 2.7) * (1 - seg(t, 5.3, 5.5)), seg(t, 5.5, 5.75) * (1 - seg(t, 7.5, 7.7)), seg(t, 7.75, 8.05) * (1 - seg(t, 10.4, 10.7))]
   caps.forEach((h, i) => { h.style.opacity = c[i]; h.style.transform = `translateY(${(1 - out(c[i])) * 14}px)`; h.style.visibility = c[i] ? '' : 'hidden' })
@@ -130,10 +147,10 @@ function stage(p) {
   const pl = seg(t, 3.12, 3.3) * (1 - seg(t, 3.6, 3.75)); pill.style.opacity = pl; pill.style.visibility = pl ? '' : 'hidden'; pill.classList.toggle('press', t > 3.42)
   const half = pill.offsetWidth / 2, px = clamp(x - W * .75 + pillAt.x, half + 8, vw - half - 8)
   pill.style.transform = `translate(${px - half}px,${y - H / 2 + pillAt.y + 8 * (1 - out(pl))}px)`
-  dock.style.opacity = phone ? (dockP > 0 ? 1 : 0) : seg(dockP, 0, .35); dock.style.visibility = dockP ? '' : 'hidden'
-  dock.style.transform = phone ? `translateY(${vh - DH * dockP}px)` : `translate(${x + W * .25 + 24 - (DW * .6) * (1 - dockP)}px,${top}px)`
+  dock.style.opacity = phone ? (dockP > 0 ? 1 : 0) : dockP; dock.style.visibility = dockP ? '' : 'hidden'
+  dock.style.transform = phone ? `translateY(${vh - DH * dockP}px)` : `translate(${x - W * .75 + pillAt.card}px,${y - H / 2 + pillAt.y + 4 + 10 * (1 - dockP)}px)`; if (!phone) dock.style.height = lerp(G.c1, G.c2, io(seg(t, 5.5, 5.95))) + 'px'; $('.mk', book)?.style.setProperty('opacity', seg(t, 3.7, 4))
   count('a1', a1, Math.ceil(seg(t, 4, 5) * a1.length)); $('#q').classList.toggle('on', t > 5.75); count('a2', a2, Math.ceil(seg(t, 6.05, 7.2) * a2.length))
-  if (phone) { const lift = io(seg(t, 5.45, 5.8)); $('#a1').style.marginTop = `${-lift * ($('#a1').offsetHeight + 2)}px` } else $('#a1').style.marginTop = ''
+  if (phone) { const lift = io(seg(t, 5.45, 5.8)); $('#a1').style.marginTop = `${-lift * ($('#a1').offsetHeight + 2)}px` } else $('#a1').style.marginTop = `${-G.over * io(seg(t, 6.3, 7))}px`
   // the page turns
   const u = seg(t, 8, 9.35), turning = u > 0 && u < 1
   front.style.visibility = u === 0 ? '' : 'hidden'; back.style.visibility = u === 1 ? '' : 'hidden'; leaf.style.visibility = turning ? '' : 'hidden'
@@ -228,7 +245,7 @@ let rt, rw = innerWidth, rh = innerHeight
 addEventListener('resize', () => { if (innerWidth === rw && Math.abs(innerHeight - rh) < 120) return; clearTimeout(rt); rt = setTimeout(async () => { rw = innerWidth; rh = innerHeight; await build(); drawAll(); kick() }, 160) })
 function drawAll() { ROOMS.forEach((r, i) => art[r.id] && paint($('.stand canvas', roomEls[i]), r.id, art[r.id])); $$('.shelf-row a').forEach((a) => art[a.dataset.id] && paint($('canvas', a), a.dataset.id, art[a.dataset.id])); ledger() }
 geometry(); kick();
-[plate, grain, tile, art.meditations] = await Promise.all([loadPlate(new URL('./assets/', import.meta.url)), leatherGrain(), img('assets/paper-grain.webp'), img('assets/covers/meditations.webp'), document.fonts.load('17px "EB Garamond"'), document.fonts.load('italic 17px "EB Garamond"')])
+[plate, grain, tile, art.meditations] = await Promise.all([loadPlate(new URL('./assets/', import.meta.url)), leatherGrain(), img('assets/paper-grain-white.webp'), img('assets/covers/meditations.webp'), document.fonts.load('17px "EB Garamond"'), document.fonts.load('italic 17px "EB Garamond"')])
 await build(); kick(); ledger()
 const load = async (id, cv) => { art[id] = await img(`assets/covers/${id}.webp`); paint(cv, id, art[id]) }
 const lazy = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; lazy.unobserve(e.target); e.target.id === 'rooms' ? ROOMS.forEach((r, i) => load(r.id, $('.stand canvas', roomEls[i]))) : $$('.shelf-row a').forEach((a) => load(a.dataset.id, $('canvas', a))) }), { rootMargin: '150% 0px' })

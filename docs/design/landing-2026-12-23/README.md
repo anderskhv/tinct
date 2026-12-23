@@ -11,12 +11,13 @@ it, opens it and reads it with you.
 
 | Section | What happens |
 |---|---|
-| Hero to reader | The cover swings open on the photographed plate. A sentence is highlighted, Explain is pressed, the answer writes itself beside the page. You argue back. The page turns to Original beside Modern English. |
+| Hero to reader | The cover swings open on the photographed plate. The camera moves in on the book where it stands. A sentence is highlighted, Explain is pressed, and the answer writes itself in the reader's own card, pinned under the passage. You argue back. The page turns to Original beside Modern English. |
 | Hear how it begins | Five of the library's rooms, each with its book and its first line. Listen plays Tinct's own narration and lights each word. |
 | Bring your own | A loose PDF is bound in leather and stamped in gold. |
 | Shelf, prices, questions | The library's leather covers; prices printed on an open book; the live page's five answers, unchanged. |
 
 ## What is real
+- The open spread and the Explain card follow the new reader (`?newReader=1&sharedReader=1&opening=2`), captured 23 Dec 2026: chapter on the left running on across the gutter, Primer · Summary, margin numeral, show-through, card with follow-up line. The lamplight on the paper is this page's own.
 - Book plate, leather covers, paper, rooms and room videos: the app's own files (`book-plate.js`, `leather-book.js`, `library_2/assets`).
 - Meditations text: both shipped editions, word for word. Explain and argue answers: the live page's approved copy.
 - Narration: the shipped clips, cut to the first sentence (`assets/audio`). Word times are set from the pauses in each clip.
