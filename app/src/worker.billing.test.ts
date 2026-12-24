@@ -361,7 +361,8 @@ describe('first month Premium labels', () => {
     const profile = { created_at: '2026-01-01T00:00:00Z', subscription_status: 'canceled', period_start: receipt.startsAt, subscription_period_end: receipt.expiresAt }
     expect(await info(profile, receipt)).toMatchObject({ premium: true, first_month_free_until: receipt.expiresAt })
     expect(await info(profile)).toMatchObject({ premium: true, first_month_free_until: null })
-    expect(await info({ ...profile, subscription_period_end: '2026-10-01T00:00:00Z' }, receipt)).toMatchObject({ first_month_free_until: null })
+    // The grant is over, but the reset trial (to 14 Nov) still gives Premium: that end is named, not the grant's.
+    expect(await info({ ...profile, subscription_period_end: '2026-10-01T00:00:00Z' }, receipt)).toMatchObject({ premium: true, first_month_free_until: '2026-11-14T00:00:00.000Z' })
   })
   it('does not label an active paying account as a free month', async () => {
     expect(await info({ created_at: now.toISOString(), subscription_status: 'active' })).toMatchObject({ premium: true, first_month_free_until: null })
@@ -503,7 +504,7 @@ describe('Stripe API 2025-08-27.basil: period end on subscription items', () => 
   })
 
   it('cancels with the period end read from the items', async () => {
-    const t = stubFetch((_url, method) => method === 'POST' ? { ...basilSub(nextEnd), cancel_at_period_end: true } : { data: [{ id: 'sub_test' }] })
+    const t = stubFetch((_url, method) => method === 'POST' ? { ...basilSub(nextEnd), cancel_at_period_end: true } : { data: [{ id: 'sub_test', status: 'active' }] })
     const response = await cancel()
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ canceled: true, access_until: nextEndIso })
@@ -511,7 +512,7 @@ describe('Stripe API 2025-08-27.basil: period end on subscription items', () => 
   })
 
   it('cancels without throwing when Stripe gives no period end anywhere, and still updates the profile', async () => {
-    const t = stubFetch((_url, method) => method === 'POST' ? { id: 'sub_test', status: 'active', cancel_at_period_end: true, items: { data: [{ id: 'si_test' }] } } : { data: [{ id: 'sub_test' }] })
+    const t = stubFetch((_url, method) => method === 'POST' ? { id: 'sub_test', status: 'active', cancel_at_period_end: true, items: { data: [{ id: 'si_test' }] } } : { data: [{ id: 'sub_test', status: 'active' }] })
     const response = await cancel()
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ canceled: true, access_until: null })
@@ -546,5 +547,140 @@ describe('Stripe API 2025-08-27.basil: period end on subscription items', () => 
       expect(call.headers.get('Authorization')).toBe(`Basic ${btoa(`${stripeEnv.STRIPE_SECRET_KEY}:`)}`)
     }
     expect(info.stripe?.currentPeriodEnd).toBe(nextEndIso)
+  })
+})
+
+/** Buying in the free month (Anders, 24 Dec 2026): nothing charged at Checkout, every free day kept. */
+describe('billing starts when free Premium ends', () => {
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
+  const id = '33333333-3333-4333-8333-333333333333'
+  const user = async () => ({ id, email: 'synthetic@example.com' })
+  const now = new Date('2026-12-24T12:00:00Z')
+  const prices = { STRIPE_PRICE_PREMIUM: 'price_m', STRIPE_PRICE_PREMIUM_YEARLY: 'price_y' }
+  type Reply = { profile: Record<string, unknown> | null; subs?: unknown[]; at?: Date }
+  function stub({ profile, subs = [], at = now }: Reply) {
+    vi.useFakeTimers(); vi.setSystemTime(at)
+    const sent: URLSearchParams[] = []
+    const posts: string[] = []
+    const patches: Record<string, unknown>[] = []
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url === 'https://api.stripe.com/v1/checkout/sessions') { sent.push(new URLSearchParams(String(init?.body))); return Response.json({ url: 'https://checkout.stripe.com/x' }) }
+      if (url.startsWith('https://api.stripe.com/v1/subscriptions?')) return Response.json({ data: subs })
+      if (url.startsWith('https://api.stripe.com/')) { posts.push(url); return Response.json({ ...(subs[0] as object), cancel_at_period_end: true }) }
+      if (init?.method === 'PATCH') { patches.push(JSON.parse(String(init.body))); return new Response(null, { status: 204 }) }
+      if (url.includes('user_data?')) return Response.json([])
+      if (url.includes('/profiles?')) return profile ? Response.json([{ stripe_customer_id: 'cus_1', ...profile }]) : new Response('down', { status: 500 })
+      return Response.json({}, { status: 201 })
+    }))
+    return { sent, posts, patches }
+  }
+  const checkout = async (reply: Reply, body: Record<string, unknown> = {}, origin = 'https://tinct.app') => {
+    const calls = stub(reply)
+    const response = await handleCreateCheckout(new Request('https://tinct.app/api/create-checkout', { method: 'POST', headers: { origin }, body: JSON.stringify({ type: 'subscription', ...body }) }), { ...stripeEnv, ...prices }, user)
+    return { response, sent: calls.sent }
+  }
+  const info = async (reply: Reply) => {
+    stub(reply)
+    return (await handleSubscriptionInfo(new Request('https://tinct.app/api/subscription-info'), { ...stripeEnv, ...prices }, user)).json() as Promise<Record<string, unknown>>
+  }
+  const trialEnd = (sent: URLSearchParams[]) => { const value = sent[0]?.get('subscription_data[trial_end]'); return value ? new Date(Number(value) * 1000).toISOString() : null }
+
+  it.each([
+    ['extended to 4 January', { created_at: '2026-09-01T10:00:00Z', subscription_status: null }, '2027-01-04T00:00:00.000Z'],
+    ['extended, after the October grant', { created_at: '2026-09-01T10:00:00Z', subscription_status: 'canceled', period_start: '2026-10-26T12:00:00Z', subscription_period_end: '2026-11-25T12:00:00Z' }, '2027-01-04T00:00:00.000Z'],
+    ['a sign-up month ending later', { created_at: '2026-12-20T10:00:00Z', subscription_status: null }, '2027-01-19T10:00:00.000Z'],
+    ['a sign-up with a fraction of a second, never cut', { created_at: '2026-12-20T10:00:00.400Z', subscription_status: null }, '2027-01-19T10:00:01.000Z'],
+  ])('%s: the first charge is set for that day, and the card names the same day', async (_state, profile, end) => {
+    for (const interval of ['month', 'year']) {
+      const { response, sent } = await checkout({ profile }, { interval })
+      expect(response.status).toBe(200)
+      expect(trialEnd(sent)).toBe(end)
+    }
+    const shown = await info({ profile })
+    expect(shown).toMatchObject({ premium: true, billing_starts_at: end, intervals: ['month', 'year'] })
+    expect(shown.first_month_free_until).toBeTruthy()
+  })
+
+  it('in the last two days: Stripe\'s 48 hours, and the card shows that later day', async () => {
+    const at = new Date('2027-01-03T06:00:00Z')
+    const profile = { created_at: '2026-09-01T10:00:00Z', subscription_status: null }
+    const { sent } = await checkout({ profile, at })
+    expect(trialEnd(sent)).toBe('2027-01-05T06:10:00.000Z')
+    expect(await info({ profile, at })).toMatchObject({ first_month_free_until: '2027-01-04T00:00:00.000Z', billing_starts_at: '2027-01-05T06:10:00.000Z' })
+  })
+
+  it('after the free time, or an ended plan: charged at Checkout as before', async () => {
+    const at = new Date('2027-02-01T12:00:00Z')
+    for (const profile of [
+      { created_at: '2026-09-01T10:00:00Z', subscription_status: null },
+      { created_at: '2026-09-01T10:00:00Z', subscription_status: 'canceled', subscription_period_end: '2027-01-15T00:00:00Z' },
+    ]) {
+      const { response, sent } = await checkout({ profile, at })
+      expect(response.status).toBe(200)
+      expect(trialEnd(sent)).toBeNull()
+      expect(await info({ profile, at })).toMatchObject({ premium: false, first_month_free_until: null, billing_starts_at: null })
+    }
+  })
+
+  it.each([
+    ['subscribed', { subscription_status: 'active' }],
+    ['a payment being retried', { subscription_status: 'past_due' }],
+    ['Premium for life', { subscription_status: null, premium_grant: 'launch-2026-11', premium_granted_at: '2026-11-26T10:00:00Z' }],
+  ])('%s: refused, never a second subscription', async (_state, profile) => {
+    const { response, sent } = await checkout({ profile: { created_at: '2026-09-01T10:00:00Z', ...profile } })
+    expect(response.status).toBe(409)
+    expect(sent).toHaveLength(0)
+  })
+
+  it('refuses rather than charging early when the account cannot be read', async () => {
+    const { response, sent } = await checkout({ profile: null })
+    expect(response.status).toBe(503)
+    expect(sent).toHaveLength(0)
+  })
+
+  const scheduled = { id: 'sub_t', status: 'trialing', cancel_at_period_end: false, items: { data: [{ current_period_end: Date.parse('2027-01-04T00:00:00Z') / 1000 }] } }
+
+  it('after buying: Premium, the scheduled day, no free-month label', async () => {
+    const profile = { created_at: '2026-09-01T10:00:00Z', subscription_status: 'active', subscription_period_end: '2027-01-04T00:00:00Z' }
+    expect(await info({ profile, subs: [scheduled] })).toMatchObject({ premium: true, first_month_free_until: null, billing_starts_at: '2027-01-04T00:00:00.000Z', stripe: { status: 'trialing' } })
+  })
+
+  it('a scheduled subscription can be cancelled before its first charge, and Premium stays to the free end', async () => {
+    const profile = { created_at: '2026-09-01T10:00:00Z', subscription_status: 'active', subscription_period_end: '2027-01-04T00:00:00Z' }
+    const calls = stub({ profile, subs: [scheduled] })
+    const response = await handleCancelSubscription(new Request('https://tinct.app/api/cancel-subscription', { method: 'POST' }), stripeEnv, user)
+    expect(response.status).toBe(200)
+    expect(calls.posts).toEqual(['https://api.stripe.com/v1/subscriptions/sub_t'])
+    expect(calls.patches).toEqual([{ subscription_status: 'canceled', subscription_period_end: '2027-01-04T00:00:00.000Z' }])
+    // Gone from Stripe: the free time that is left is free Premium again, not a paid plan.
+    expect(await info({ profile: { ...profile, subscription_status: 'canceled' } })).toMatchObject({ premium: true, first_month_free_until: '2027-01-04T00:00:00.000Z' })
+  })
+
+  it('the webhook stores a waiting first charge as active, so Premium never lapses', async () => {
+    const calls = stub({ profile: { subscription_period_end: null } })
+    const payload = JSON.stringify({ type: 'customer.subscription.updated', data: { object: { ...scheduled, metadata: { supabase_user_id: id } } } })
+    const timestamp = Math.floor(Date.now() / 1000)
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(stripeEnv.STRIPE_WEBHOOK_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+    const mac = [...new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${timestamp}.${payload}`)))].map(b => b.toString(16).padStart(2, '0')).join('')
+    const response = await handleWebhook(new Request('https://tinct.app/api/webhook', { method: 'POST', body: payload, headers: { 'stripe-signature': `t=${timestamp},v1=${mac}` } }), stripeEnv)
+    expect(response.status).toBe(200)
+    expect(calls.patches[0]).toMatchObject({ subscription_status: 'active', subscription_period_end: '2027-01-04T00:00:00.000Z' })
+  })
+
+  it.each([
+    ['/reader?book=emma&view=both', '/reader?book=emma&view=both&card=account'],
+    ['/library', '/library?card=account'],
+    ['https://evil.example/reader', '/library?card=account'],
+    ['//evil.example/reader', '/library?card=account'],
+    ['/\\evil.example', '/library?card=account'],
+    ['/\t/evil.example/reader', '/reader?card=account'],
+    ['/api/webhook', '/library?card=account'],
+    [undefined, '/library?card=account'],
+  ])('returns to our own page only: %s', async (return_to, expected) => {
+    const profile = { created_at: '2026-12-20T10:00:00Z', subscription_status: null }
+    const { sent } = await checkout({ profile }, return_to === undefined ? {} : { return_to }, 'https://evil.example')
+    expect(sent[0].get('success_url')).toBe(`https://tinct.app${expected}&payment=success`)
+    expect(sent[0].get('cancel_url')).toBe(`https://tinct.app${expected}&payment=cancelled`)
   })
 })

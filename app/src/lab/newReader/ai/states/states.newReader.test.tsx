@@ -186,7 +186,7 @@ describe('the allowance shows only when it matters', () => {
     const navigate = vi.fn()
     render(<NrAllowanceBlock allowance={allowance({ state: 'used_up', usedFraction: 1 })} getToken={() => 'token'} navigate={navigate} />)
     await act(async () => { fireEvent.click(screen.getAllByTestId('nr-top-up-pill')[1]) })
-    expect(calls).toEqual([{ url: '/api/create-checkout', body: { type: 'top_up_10' } }])
+    expect(calls).toEqual([{ url: '/api/create-checkout', body: { type: 'top_up_10', return_to: '/' } }])
     expect(navigate).toHaveBeenCalledWith('https://checkout.stripe.com/c/pay/test')
   })
 

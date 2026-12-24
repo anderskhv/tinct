@@ -90,7 +90,7 @@ describe('requests', () => {
     for (const pack of ['chat_pack_200', 'top_up_10'] as const) {
       const fetchImpl = vi.fn(async (_input: string, _init?: RequestInit) => Response.json({ url: 'https://checkout.stripe.com/c/pay' }))
       expect(await startTopUpCheckout('tok', pack, fetchImpl)).toBe('https://checkout.stripe.com/c/pay')
-      expect(JSON.parse(String(fetchImpl.mock.calls[0][1]?.body))).toEqual({ type: pack })
+      expect(JSON.parse(String(fetchImpl.mock.calls[0][1]?.body))).toEqual({ type: pack, return_to: '/' })
     }
   })
 

@@ -68,7 +68,8 @@ describe('lifecycle templates', () => {
     const email = renderEmail('trial-ending', { ...sampleVars('trial-ending'), month_summary: '' })
     expect(email.html).not.toContain('This month')
     expect(email.text).not.toMatch(/\n\n\n/)
-    expect(email.text).toContain('Keep Premium:')
+    expect(email.text).toContain('Stay on Free: $0')
+    expect(email.text).toContain('Continue with Premium: https://')
   })
 
   it('a welcome without a book or a name keeps no book lines and reads "Welcome"', () => {

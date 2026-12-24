@@ -4,6 +4,7 @@
  * currency or amount, only the fraction used, a state and the reset time.
  * Nothing renders unless the Worker says the allowance is switched on.
  */
+import { checkoutReturnTo } from '../cards/paymentReturn'
 import { AI_ALLOWANCE_ENFORCED } from '../aiAllowanceSwitch'
 import { apiUrl } from '../utils/apiUrl'
 
@@ -153,7 +154,7 @@ export async function startTopUpCheckout(token: string, pack: TopUpPack, fetchIm
       signal: abort.signal,
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: pack }),
+      body: JSON.stringify({ type: pack, return_to: checkoutReturnTo() }),
     })
     if (!response.ok) return null
     const data = await response.json() as { url?: unknown }
