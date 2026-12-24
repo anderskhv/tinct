@@ -18,3 +18,17 @@ it('maps an original-page fraction into text and back through the existing share
   expect(text).toMatchObject({chapterNumber:1,paragraphIndex:0,wordIndex:60})
   expect(choosePdfPageAt(hex,edition.chapters,text,6)).toEqual({page:4,frac:.6})
 })
+
+it('carries the reader switch across conversion without replaying the request', () => {
+  const url = pdfReaderViewUrl(hex, 'text', { page: 7, frac: .25 }, '?sharedReader=1&newReader=1&convert=1&pages=1')
+  expect(url).toBe(`/reader?userBook=${hex}&sharedReader=1&newReader=1&page=7&frac=0.25`)
+})
+
+it('retains the active new reader after opening parameters have been cleared', () => {
+  for (const view of ['pages', 'text'] as const) {
+    const url = new URL(pdfReaderViewUrl(hex, view, { page: 5, frac: .75 }, '?convert=1', true), 'https://reader.invalid')
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      userBook: hex, page: '5', frac: '0.75', sharedReader: '1', newReader: '1', ...(view === 'pages' ? { pages: '1' } : {}),
+    })
+  }
+})

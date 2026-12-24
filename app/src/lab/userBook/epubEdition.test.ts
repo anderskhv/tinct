@@ -55,6 +55,18 @@ describe('epubToEdition', () => {
     expect(JSON.stringify(edition)).not.toMatch(/pwned|<|onerror|example\.com/)
   })
 
+  it('keeps prose and non-picture captions when an EPUB has a detached figure label', async () => {
+    const bytes = zip([
+      ['mimetype', 'application/epub+zip'], ['META-INF/container.xml', CONTAINER],
+      ['OEBPS/content.opf', opf([['a', 'a.xhtml']], ['a'])],
+      ['OEBPS/a.xhtml', xhtml('<h1>River</h1><p>Above the bridge.</p><figure><figcaption>Missing photograph.</figcaption></figure><figure><blockquote>Keep this quotation.</blockquote><figcaption>Attribution.</figcaption></figure><p>Below the bridge.</p>')],
+    ])
+    const text = (await epubToEdition(bytes)).chapters[0].paragraphs.join(' ')
+    expect(text).not.toContain('Missing photograph.')
+    expect(text).toContain('Attribution.')
+    expect(text).toContain('Below the bridge.')
+  })
+
   it('refuses a DRM-protected EPUB with the Add a book wording', async () => {
     const failure = await epubToEdition(makeEpub({ drm: true })).catch(error => error)
     expect(failure).toBeInstanceOf(EpubError)

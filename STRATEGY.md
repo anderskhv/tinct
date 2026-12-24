@@ -11,7 +11,8 @@ The full emotional argument is in [MANIFESTO.md](./archive/old-docs/MANIFESTO.md
 **Approved by Anders, 2026-09-21.** English is the current product and delivery strategy. Danish is no longer the strategy, a launch requirement or an automatically queued next language. This supersedes older EN/DA plans, Danish onboarding handoffs, translation/audio follow-ups, QA requirements, SEO mirrors and Danish-language launch campaigns.
 
 - Prioritize English reading editions, modern-English renderings, narration, interface, onboarding and marketing. Original-language source texts and their provenance remain valid parts of the library.
-- Do not commission new Danish translations, narration, localized onboarding, QA or SEO pages unless Anders explicitly reopens that scope. Finishing English work does not automatically reopen Danish. No next language or rollout date is committed.
+- **Modern Danish is an opt-in per book** (Anders, 15 Dec 2026). English stays the default. When the request for a book asks for it ("also modern Danish"), the book gets a reviewed `modern-da` edition, with Danish onboarding, primer and search titles, following [books/DANISH.md](books/DANISH.md). This matches what is already live: the `OFFERED_DANISH_EDITIONS` list and the /nudansk pages (since 1 Dec).
+- Still not done unless asked: Danish narration generation, Danish SEO and marketing. Finishing English work does not start Danish. No next language or rollout date is committed.
 - Preserve existing Danish/source-language texts, recordings and historical evidence. This decision does not authorize deleting assets, removing existing reader functionality or declaring old assets current and verified.
 
 **Make later localization and translation easy as we do current work:**

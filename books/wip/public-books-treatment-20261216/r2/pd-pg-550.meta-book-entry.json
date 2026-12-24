@@ -1,0 +1,349 @@
+{
+ "book": {
+  "id": "pd-pg-550",
+  "title": "Silas Marner",
+  "author": "George Eliot",
+  "description": "A linen-weaver, cast out by his chapel on a false charge, hoards gold in a village cottage until it is stolen and a small child arrives in its place. Eliot's short novel of loss and adoption.",
+  "wordCount": 70887,
+  "coverColor": "#29241d",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1861)",
+    "aligned": false,
+    "hasAudio": false,
+    "year": 1861
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-550",
+  "title": "Silas Marner",
+  "author": "George Eliot",
+  "summary": "A linen-weaver, cast out by his chapel on a false charge, hoards gold in a village cottage until it is stolen and a small child arrives in its place. Eliot's short novel of loss and adoption.",
+  "blurb": "A linen-weaver, cast out by his chapel on a false charge, hoards gold in a village cottage until it is stolen and a small child arrives in its place. Eliot's short novel of loss and adoption.",
+  "displayYear": "1861",
+  "wordCount": 70887,
+  "cover": {
+   "kind": "generated",
+   "background": "#29241d",
+   "accent": "#e9dfc4",
+   "spine": "#29241d"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-550/cover",
+   "srcSet": "/api/public-books/pd-pg-550/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "english-novels"
+  ],
+  "houseIds": [
+   "novel"
+  ],
+  "placement": [
+   {
+    "houseId": "novel",
+    "houseTitle": "Fiction",
+    "houseSubtitle": "Novels and stories, by tradition",
+    "houseHue": 25,
+    "shelfId": "english-novels",
+    "shelfTitle": "19th-Century English Novels",
+    "shelfSubtitle": "Austen to Conrad",
+    "shelfHue": 265
+   }
+  ],
+  "topics": [
+   "novel",
+   "modern",
+   "19th-Century English Novels",
+   "Fiction"
+  ],
+  "form": "novel",
+  "era": "modern",
+  "year": 1861,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1861)",
+    "translator": null,
+    "year": 1861,
+    "aligned": false,
+    "group": "human",
+    "provenance": "published-edition",
+    "provenanceLabel": "Published public-domain edition",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 70887,
+    "readingStructure": {
+     "totalParagraphs": 827,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Silas Marner",
+       "paragraphCount": 8
+      },
+      {
+       "number": 2,
+       "title": "Chapter 1",
+       "paragraphCount": 21
+      },
+      {
+       "number": 3,
+       "title": "Chapter 2",
+       "paragraphCount": 11
+      },
+      {
+       "number": 4,
+       "title": "Chapter 3",
+       "paragraphCount": 42
+      },
+      {
+       "number": 5,
+       "title": "Chapter 4",
+       "paragraphCount": 10
+      },
+      {
+       "number": 6,
+       "title": "Chapter 5",
+       "paragraphCount": 9
+      },
+      {
+       "number": 7,
+       "title": "Chapter 6",
+       "paragraphCount": 63
+      },
+      {
+       "number": 8,
+       "title": "Chapter 7",
+       "paragraphCount": 36
+      },
+      {
+       "number": 9,
+       "title": "Chapter 8",
+       "paragraphCount": 31
+      },
+      {
+       "number": 10,
+       "title": "Chapter 9",
+       "paragraphCount": 39
+      },
+      {
+       "number": 11,
+       "title": "Chapter 10",
+       "paragraphCount": 70
+      },
+      {
+       "number": 12,
+       "title": "Chapter 11",
+       "paragraphCount": 95
+      },
+      {
+       "number": 13,
+       "title": "Chapter 12",
+       "paragraphCount": 10
+      },
+      {
+       "number": 14,
+       "title": "Chapter 13",
+       "paragraphCount": 51
+      },
+      {
+       "number": 15,
+       "title": "Chapter 14",
+       "paragraphCount": 50
+      },
+      {
+       "number": 16,
+       "title": "Chapter 15",
+       "paragraphCount": 4
+      },
+      {
+       "number": 17,
+       "title": "Chapter 16",
+       "paragraphCount": 76
+      },
+      {
+       "number": 18,
+       "title": "Chapter 17",
+       "paragraphCount": 44
+      },
+      {
+       "number": 19,
+       "title": "Chapter 18",
+       "paragraphCount": 35
+      },
+      {
+       "number": 20,
+       "title": "Chapter 19",
+       "paragraphCount": 58
+      },
+      {
+       "number": 21,
+       "title": "Chapter 20",
+       "paragraphCount": 20
+      },
+      {
+       "number": 22,
+       "title": "Chapter 21",
+       "paragraphCount": 27
+      },
+      {
+       "number": 23,
+       "title": "Conclusion",
+       "paragraphCount": 17
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 827,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "Silas Marner",
+     "paragraphCount": 8
+    },
+    {
+     "number": 2,
+     "title": "Chapter 1",
+     "paragraphCount": 21
+    },
+    {
+     "number": 3,
+     "title": "Chapter 2",
+     "paragraphCount": 11
+    },
+    {
+     "number": 4,
+     "title": "Chapter 3",
+     "paragraphCount": 42
+    },
+    {
+     "number": 5,
+     "title": "Chapter 4",
+     "paragraphCount": 10
+    },
+    {
+     "number": 6,
+     "title": "Chapter 5",
+     "paragraphCount": 9
+    },
+    {
+     "number": 7,
+     "title": "Chapter 6",
+     "paragraphCount": 63
+    },
+    {
+     "number": 8,
+     "title": "Chapter 7",
+     "paragraphCount": 36
+    },
+    {
+     "number": 9,
+     "title": "Chapter 8",
+     "paragraphCount": 31
+    },
+    {
+     "number": 10,
+     "title": "Chapter 9",
+     "paragraphCount": 39
+    },
+    {
+     "number": 11,
+     "title": "Chapter 10",
+     "paragraphCount": 70
+    },
+    {
+     "number": 12,
+     "title": "Chapter 11",
+     "paragraphCount": 95
+    },
+    {
+     "number": 13,
+     "title": "Chapter 12",
+     "paragraphCount": 10
+    },
+    {
+     "number": 14,
+     "title": "Chapter 13",
+     "paragraphCount": 51
+    },
+    {
+     "number": 15,
+     "title": "Chapter 14",
+     "paragraphCount": 50
+    },
+    {
+     "number": 16,
+     "title": "Chapter 15",
+     "paragraphCount": 4
+    },
+    {
+     "number": 17,
+     "title": "Chapter 16",
+     "paragraphCount": 76
+    },
+    {
+     "number": 18,
+     "title": "Chapter 17",
+     "paragraphCount": 44
+    },
+    {
+     "number": 19,
+     "title": "Chapter 18",
+     "paragraphCount": 35
+    },
+    {
+     "number": 20,
+     "title": "Chapter 19",
+     "paragraphCount": 58
+    },
+    {
+     "number": 21,
+     "title": "Chapter 20",
+     "paragraphCount": 20
+    },
+    {
+     "number": 22,
+     "title": "Chapter 21",
+     "paragraphCount": 27
+    },
+    {
+     "number": 23,
+     "title": "Conclusion",
+     "paragraphCount": 17
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100023,
+  "public": {
+   "workId": "pg:550",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/550",
+   "licence": "Public domain",
+   "addedAt": "2026-10-09T07:32:41.560Z"
+  }
+ }
+}

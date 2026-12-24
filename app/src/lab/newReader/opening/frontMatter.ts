@@ -18,26 +18,6 @@ export function difficultyDots(filled: number): string {
   return '●'.repeat(filled) + '○'.repeat(Math.max(0, 5 - filled))
 }
 
-// ── The opening line (DESIGN-RULES.md 15.3; DATA.md § 11) ─────────────────────────────────────────────────────────
-
-export const OPENING_LINE_CHARS = 100
-
-/**
- * The first words of chapter 1, cut at the last whole word within 100 characters, then "…", in quotation marks.
- * Not the first sentence, and not cut at a sentence end. A text of 100 characters or fewer is shown whole.
- */
-export function openingLine(paragraphs: readonly string[] | null | undefined, max = OPENING_LINE_CHARS): string | null {
-  if (!paragraphs?.length) return null
-  // The book text marks italics with _ or * (the reader draws them); the quoted line shows the words alone.
-  const text = paragraphs.map(paragraph => String(paragraph ?? '')).join(' ').replace(/[_*]+/g, '').replace(/\s+/g, ' ').trim()
-  if (!text) return null
-  if (text.length <= max) return `“${text}”`
-  const head = text.slice(0, max + 1)
-  const cut = head.lastIndexOf(' ')
-  const words = (cut > 0 ? head.slice(0, cut) : text.slice(0, max)).replace(/[\s,;:—–-]+$/u, '')
-  return `“${words}…”`
-}
-
 // ── Roman folios (front matter) ───────────────────────────────────────────────────────────────────────────────────
 
 export function romanFolio(n: number): string {
@@ -50,24 +30,29 @@ export function romanFolio(n: number): string {
 }
 
 /**
- * Where the front matter's pages stand. The spread's first leaf pair is the cover (left, no folio) facing the title
- * page (right, folio iii, as a printed book's half-title is i and its back ii); every later spread shows two columns of
- * the flow. The phone shows one column a page, the title page as i.
+ * Where the front matter's pages stand. On the spread the title page faces chapter 1's first page, the book's landing
+ * (owner ruling 9 Dec 2026, item 11: the opening lands on [title page | chapter 1], the cover never shown twice); the
+ * author block and the introduction come before it, one page turn back, two columns a spread, each leaf with the
+ * running head and the folio after the title page's iii (as a printed book's half-title is i and its back ii). The phone
+ * shows one column a page, the title page as i.
  */
 export interface FrontLeaf {
-  /** The flow's column shown on this leaf, or null for the cover (spread, first leaf). */
+  /** The flow's column shown on this leaf. */
   column: number | null
   folio: string
   /** The running head "introduction": on every leaf after the title page. */
   runningHead: boolean
 }
 
-export function frontSpread(spread: number): { left: FrontLeaf; right: FrontLeaf } {
-  if (spread <= 0) return { left: { column: null, folio: '', runningHead: false }, right: { column: 0, folio: romanFolio(3), runningHead: false } }
-  const left = 2 * spread - 1
+export function frontSpread(spread: number, withTitle = false): { left: FrontLeaf; right: FrontLeaf } {
+  const left = 2 * Math.max(0, spread)
+  // With the title page in the flow (a layout with no landing spread: the margin reader, Compare), it is the first leaf,
+  // iii, with no running head.
+  const first = withTitle ? 3 : 4
+  const title = withTitle && left === 0
   return {
-    left: { column: left, folio: romanFolio(3 + left), runningHead: true },
-    right: { column: left + 1, folio: romanFolio(4 + left), runningHead: true },
+    left: { column: left, folio: romanFolio(first + left), runningHead: !title },
+    right: { column: left + 1, folio: romanFolio(first + left + 1), runningHead: true },
   }
 }
 
@@ -75,22 +60,17 @@ export function frontPhonePage(page: number): FrontLeaf {
   return { column: page, folio: romanFolio(page + 1), runningHead: false }
 }
 
-/** How many spreads the flow's columns fill: the cover and title page, then two columns a spread. */
+/** How many spreads the introduction's columns fill on the spread: two a spread. */
 export function frontSpreadCount(columns: number): number {
-  return 1 + Math.ceil(Math.max(0, columns - 1) / 2)
-}
-
-/** The introduction's last column stands on a left-hand page: chapter 1 opens on the right page facing it (rule 5.3). */
-export function frontEndsOnLeft(columns: number): boolean {
-  return columns > 1 && (columns - 1) % 2 === 1
+  return Math.max(1, Math.ceil(Math.max(0, columns) / 2))
 }
 
 // ── Quiet lines (INTERACTION.md R-154) ────────────────────────────────────────────────────────────────────────────
 
-export type NrNoticeKind = 'account' | 'offline' | 'finding-place' | 'late-place' | 'further-place' | 'last-position' | 'back-to-reading' | 'welcome-back' | 'undo'
+export type NrNoticeKind = 'account' | 'offline' | 'finding-place' | 'late-place' | 'further-place' | 'last-position' | 'back-to-reading' | 'welcome-back' | 'undo' | 'checkout-cancelled'
 
 /** Highest first: an undo line · moved to your latest place · continue from chapter N · last position · back to reading · welcome back. */
-const NOTICE_ORDER: NrNoticeKind[] = ['finding-place', 'undo', 'late-place', 'further-place', 'last-position', 'back-to-reading', 'welcome-back', 'offline', 'account']
+const NOTICE_ORDER: NrNoticeKind[] = ['finding-place', 'undo', 'checkout-cancelled', 'late-place', 'further-place', 'last-position', 'back-to-reading', 'welcome-back', 'offline', 'account']
 
 /** The one line that shows when several are due (R-154: only one quiet line at a time). */
 export function pickNotice<T extends { kind: NrNoticeKind }>(candidates: ReadonlyArray<T | null | undefined | false>): T | null {

@@ -30,7 +30,7 @@
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 22,
+    "x": 26,
     "y": 60,
     "width": 78.75,
     "height": 22
@@ -41,7 +41,7 @@
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "Epilogue ∨",
    "box": {
-    "x": 119.75,
+    "x": 123.75,
     "y": 57.5,
     "height": 27
    }
@@ -143,24 +143,24 @@
    "count": 0
   },
   {
-   "name": "\"the end · {title}\" on the ribbon (rule 13.4a)",
+   "name": "\"the end · {title}\" on the ribbon (rule 13.4a) [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-ribbon-message\"]",
-   "text": "the end · moby-dick",
+   "text": "The end · Moby-Dick",
    "domText": "The end · Moby-Dick",
    "style": {
     "color": "token:nr-on-cloth"
    }
   },
   {
-   "name": "\"replay\" (the ↺ is an icon)",
+   "name": "\"replay\" (the ↺ is an icon) [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-ribbon-action\"][data-action=\"replay\"]",
-   "text": "replay",
+   "text": "Replay",
    "domText": "Replay"
   },
   {
-   "name": "\"back to the library\" (erratum: not \"back to library\")",
+   "name": "\"back to the library\" (erratum: not \"back to library\") [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-ribbon-action\"][data-action=\"library\"]",
-   "text": "back to the library",
+   "text": "Back to the library",
    "domText": "Back to the library"
   },
   {
@@ -169,6 +169,11 @@
    "attrs": {
     "aria-pressed": "false"
    }
+  },
+  {
+   "name": "the fold lies on the page’s spine side (rule 7.13; owner ruling 9 Dec 2026, owner round 1)",
+   "selector": "[data-testid=\"lab-root\"][data-nr-leaf]",
+   "count": 1
   }
  ],
  "accept": [

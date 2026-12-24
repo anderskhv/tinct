@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "workId": "symposium",
+  "language": "da",
+  "revision": 1,
+  "origin": "codex-app",
+  "authoredOn": "2026-12-10",
+  "structure": [
+    {
+      "title": "Sammenkomsten · Et gæstebud genfortalt på tredje hånd",
+      "text": "Apollodoros genfortæller, hvad Aristodemos fortalte ham om et gæstebud mange år tidligere. Sokrates kommer for sent, fordi han er blevet stående i tanker i naboens forhal, og gæsterne, der er trætte efter gårsdagens drikkeri, aftaler at holde taler til Eros' pris."
+    },
+    {
+      "title": "Faidros' tale – Eryximachos' tale · Tre mænd taler for deres egen slags kærlighed",
+      "text": "Faidros priser det mod, elskeren finder, når den elskede ser til. Pausanias skelner mellem en ædel og en almindelig kærlighed på en måde, der passer hans egen forbindelse, og lægen Eryximachos finder kærligheden afbalancere modsætninger i kroppe, musik og årstider."
+    },
+    {
+      "title": "Aristofanes' tale – Agathons tale · En komisk myte, derefter værtens hyldest",
+      "text": "Aristofanes fortæller om runde, dobbelte mennesker, som Zeus skar midt over, så hver søger sin manglende halvdel. Agathon svarer med et poleret portræt af Eros som ung, fin og smuk, hvilket lyder en del som et portræt af Agathon."
+    },
+    {
+      "title": "Sokrates og Diotima · Spørgeren indrømmer, at han selv blev udspurgt",
+      "text": "Sokrates får Agathon til at indrømme, at kærligheden begærer det, den mangler, og derfor ikke selv kan være smuk. Så gengiver han Diotimas lære: Eros er en ånd mellem det dødelige og det guddommelige, der længes efter altid at eje det gode og stiger fra én smuk krop mod skønheden selv."
+    },
+    {
+      "title": "Alkibiades · Den elskede kommer ubudt",
+      "text": "Beruset og bekranset priser Alkibiades Sokrates i stedet for Eros. Han sammenligner ham med en udskåret Silen med guder indeni, fortæller om sit mislykkede forførelsesforsøg og om Sokrates' udholdenhed i felten og stiller aftenens store teorier over for en bestemt, skuffet elsker."
+    }
+  ],
+  "people": [
+    {
+      "name": "Sokrates",
+      "role": "Gæsten, der kun hævder at vide noget om kærlighed",
+      "text": "Han kommer for sent, bliver stående og tænker i en døråbning og får Agathons tale til at falde fra hinanden med få spørgsmål. Så overlader han sin egen fremstilling til en kvinde, der engang udspurgte ham, og bliver selv emnet for aftenens sidste tale."
+    },
+    {
+      "name": "Diotima",
+      "role": "Den vise kvinde fra Mantinea",
+      "text": "Hun kendes kun gennem Sokrates' gengivelse og lærer, at Eros hverken er en gud eller smuk, men et begær efter det, man mangler. Hendes opstigning fra én krop til skønheden selv er dialogens højeste påstand, fremført af en, der aldrig selv er til stede."
+    },
+    {
+      "name": "Aristofanes",
+      "role": "Komediedigteren",
+      "text": "Hans hikke forsinker hans tur, og hans myte om de delte mennesker er aftenens mest mindeværdige billede af længsel. Den er morsom og trist på én gang, og Diotimas lære synes senere at svare direkte på den."
+    },
+    {
+      "name": "Alkibiades",
+      "role": "Den berømte athener, der elskede Sokrates",
+      "text": "Den glimrende og hensynsløse feltherre kommer beruset og fortæller sandheden, som han oplevede den. Hans lovtale blander beundring med krænkelse og prøver alle de foregående taler mod, hvordan det var at elske et virkeligt menneske."
+    },
+    {
+      "name": "Agathon",
+      "role": "Værten og den prisvindende tragediedigter",
+      "text": "Gæstebuddet fejrer hans sejr. Hans yndefulde tale er den, Sokrates vælger at undersøge, og hans skønhed er det, Sokrates og Alkibiades ender med at kappes om ved daggry."
+    }
+  ],
+  "context": [
+    {
+      "title": "Kærlighed mellem mænd i Athen",
+      "text": "De fleste talere tager et forhold mellem en ældre mandlig elsker og en yngre elsket for givet, med forventninger om opdragelse, ære og gunst. Flere af talerne forsvarer eller forfiner denne ordning frem for at sætte spørgsmålstegn ved den.",
+      "level": "recommended"
+    }
+  ],
+  "notice": [
+    {
+      "text": "Læg mærke til taleren bag hver tale.",
+      "why": "Lægen finder lægekunst i kærligheden, digteren finder digtning, og elskeren forsvarer sin egen forbindelse. Hver fremstilling af kærligheden er også et selvportræt, og det er en del af det, dialogen beder dig afveje."
+    },
+    {
+      "text": "Læg mærke til, hvem der er fraværende, og hvem der kommer for sent.",
+      "why": "Sokrates gengiver en lærer, der ikke er til stede, og Alkibiades bryder ind, da teorierne er færdige. Dialogen lader igen og igen en udefra prøve det, der er blevet sagt."
+    }
+  ],
+  "opening": "Agathon har netop vundet prisen for sin første tragedie, og gæsterne, der stadig mærker festen, aftaler at drikke med måde og i stedet skiftes til at lovprise Eros. Hver tale røber lige så meget om taleren som om emnet: kærligheden bliver mod, lægekunst, en søgen efter en tabt anden halvdel. Så gengiver Sokrates, hvad den vise Diotima engang lærte ham, og aftenen stiger mod skønheden selv, indtil en beruset Alkibiades bryder ind og fortæller, hvordan det i virkeligheden var at elske Sokrates."
+}

@@ -17,7 +17,9 @@ import { safeLabReturnTo } from '../lab/labSignInReturn'
 import { wipeLabDeviceUserData } from '../lab/labSignOut'
 import { sealReaderDataForSignOut } from '../services/signOutSeal'
 import { watchAiAllowance } from '../lab/labAiAllowance'
-import { fetchSubscriptionInfo, premiumOfferIntervals } from '../lab/labPremiumOffer'
+import { fetchSubscriptionInfo, premiumOfferIntervals, type SubscriptionInfo } from '../lab/labPremiumOffer'
+import { consumePaymentReturn, type PaymentReturn } from './paymentReturn'
+import { dayMonthYear } from './cardsFormat'
 import { socialFriendsOn } from '../social/friendsClient'
 import { fetchFind, fetchOwnProfile, flushForFigures, loadReading } from './cardsApi'
 import { forgetBoards, knownDefaultBoard, loadDefaultBoard, noteOwnSeconds, onBoardsChanged } from './boardMemory'
@@ -28,6 +30,20 @@ import { CardStack } from './cardStack'
 import { cardSpec, forgetProfiles, type CardsData, type CardsEnv, type CardsSession } from './cardViews'
 import { readCardsCache, writeCardsCache } from './cardsCache'
 import { CARDS_COPY } from './cardsCopy'
+
+/**
+ * The new reader's per-device switch, read as lab/newReader/newReaderFlag.ts reads it (stored '1' or '0', else the build
+ * default; production builds leave the default off). Read here, not imported: that module belongs to the reader's entry,
+ * and this file is in the library's entry too (nrAiSettingsModules.ts says why a shared module matters).
+ */
+function newReaderSwitchedOn(): boolean {
+  try {
+    const stored = window.localStorage.getItem('tinct:new-reader')
+    return stored === '1' || (stored !== '0' && import.meta.env.VITE_NEW_READER_DEFAULT === '1')
+  } catch {
+    return false
+  }
+}
 import { sessionStorageKey, storedSession, toCardsSession, type StoredAuthSession } from './cardsBoot'
 import { currentBookHint } from '../social/socialClient'
 import { socialEnabledFor } from '../social/socialRules'
@@ -42,6 +58,8 @@ export interface OpenCardsOptions {
   /** Desktop panel top: 76 over the reader (default), 68 over the library. */
   deskTop?: number
   onClose?: () => void
+  /** Profile › AI settings: the page's own AI settings (the new reader's card) instead of the full-screen dialog. */
+  onOpenAiSettings?: () => void
   /** Tests: a session instead of Supabase's. */
   session?: CardsSession
   /** Tests: the Leaderboard / Find readers switch instead of the page marker. */
@@ -106,8 +124,25 @@ function firstData(session: CardsSession): CardsData {
   return data
 }
 
+/** After a paid return: how often, and how many times, the subscription is asked for until Stripe's own record shows it. */
+const CONFIRM_EVERY_MS = 2000
+const CONFIRM_TRIES = 8
+
+/** Stripe's live answer: a bought subscription in force, its first charge made or still to come. */
+const subscriptionInForce = (info: SubscriptionInfo | null) => ['active', 'trialing', 'past_due'].includes(info?.stripe?.status ?? '')
+
+/**
+ * The line after a paid return. The address alone proves nothing, so Premium
+ * is only said once the Worker, reading Stripe, says so.
+ */
+function paidLine(info: SubscriptionInfo | null): string | null {
+  if (!subscriptionInForce(info)) return null
+  const starts = info!.stripe!.status === 'trialing' ? dayMonthYear(info!.billing_starts_at) : ''
+  return starts ? CARDS_COPY.premiumBillingStarts(starts) : CARDS_COPY.paymentReceivedPremium
+}
+
 /** Read everything the cards show, in parallel; each part fills in as it arrives. */
-function load(env: CardsEnv, social: boolean): () => void {
+function load(env: CardsEnv, social: boolean, confirming = false): () => void {
   const { token, userId } = env.session
   const set = (patch: Partial<CardsData>) => {
     Object.assign(env.data, patch)
@@ -152,18 +187,32 @@ function load(env: CardsEnv, social: boolean): () => void {
   }
   env.syncOwnTime()
   const stopAllowance = watchAiAllowance(() => env.session.token, allowance => set({ allowance }))
-  void fetchSubscriptionInfo(token).then(info => {
+  const showPlan = (info: SubscriptionInfo | null) => {
     if (!info) return
     const status = info.subscription_status ?? null
-    const paying = status === 'active' || status === 'trialing' || status === 'past_due'
+    const paying = subscriptionInForce(info) || status === 'active' || status === 'trialing' || status === 'past_due'
       || (status === 'canceled' && Boolean(info.subscription_period_end) && new Date(info.subscription_period_end!).getTime() > Date.now())
     // Stripe's portal only for an account with a Stripe subscription to manage
     // (not Premium by grant, whose portal would be empty).
     // Premium for life by grant reads as Premium everywhere (top-ups as Premium has them,
     // no plans on sale) and names itself on the plan line.
-    set({ plan: info.premium || paying ? 'premium' : 'free', firstMonthFreeUntil: info.first_month_free_until ?? null, lifetime: info.lifetime === true, intervals: premiumOfferIntervals(info), billing: Boolean(info.stripe) })
-  })
-  return stopAllowance
+    set({ plan: info.premium || paying ? 'premium' : 'free', firstMonthFreeUntil: info.first_month_free_until ?? null, lifetime: info.lifetime === true, intervals: subscriptionInForce(info) ? [] : premiumOfferIntervals(info), billingStartsAt: info.billing_starts_at ?? null, billing: Boolean(info.stripe) })
+  }
+  let stopped = false
+  void (async () => {
+    for (let tries = 1; ; tries++) {
+      const info = await fetchSubscriptionInfo(token)
+      if (stopped) return
+      const line = confirming ? paidLine(info) : null
+      if (line) env.data.paymentLine = { card: 'account', text: line }
+      else if (confirming && tries === CONFIRM_TRIES) env.data.paymentLine = { card: 'account', text: CARDS_COPY.checkoutConfirming }
+      showPlan(info)
+      if (!confirming || line || tries >= CONFIRM_TRIES) { env.changed(); return }
+      await new Promise(resolve => setTimeout(resolve, CONFIRM_EVERY_MS))
+      if (stopped) return
+    }
+  })()
+  return () => { stopped = true; stopAllowance() }
 }
 
 /** Cards that belong to social; a reader without it (an old ?card= link) is taken back to You. */
@@ -224,6 +273,12 @@ export async function openAccountCards(options: OpenCardsOptions): Promise<boole
   if (current) { const previous = current; current = null; previous.stack.closeAll() }
   const social = options.social ?? socialFriendsOn()
   const data = firstData(session)
+  // Back from Checkout: said once, on the card the purchase started from.
+  const payment: PaymentReturn | null = consumePaymentReturn()
+  const paidFrom = options.start === 'account' ? 'account' : 'you'
+  data.paymentLine = payment === 'cancelled' ? { card: paidFrom, text: CARDS_COPY.checkoutCancelled }
+    : payment === 'success' && paidFrom === 'you' ? { card: 'you', text: CARDS_COPY.paymentReceived } : undefined
+  const confirming = payment === 'success' && paidFrom === 'account'
   cached = { userId: session.userId, data }
   let stack: CardStack | null = null
   let stopAllowance = () => {}
@@ -235,6 +290,7 @@ export async function openAccountCards(options: OpenCardsOptions): Promise<boole
     reloadFind: () => loadFind(env, patch => { Object.assign(env.data, patch); env.changed() }),
     navigate: url => { location.assign(url) },
     signOut: async (landing = '/library') => {
+      if (landing === '/library' && newReaderSwitchedOn() && new URLSearchParams(location.search).get('sharedReader') === '1') landing = '/library?sharedReader=1'
       // From here this page writes no reader data: the reader's pagehide save, its timers and the library
       // snapshot would otherwise put this reader's place back after the wipe below (services/signOutSeal.ts).
       sealReaderDataForSignOut()
@@ -251,6 +307,16 @@ export async function openAccountCards(options: OpenCardsOptions): Promise<boole
     // Profile › AI settings (approved mock, 10 Nov 2026): the cards close and the settings open over the page.
     openAiSettings: () => {
       stack?.closeAll()
+      if (options.onOpenAiSettings) { options.onOpenAiSettings(); return }
+      // With the new reader switched on for this device, its own AI settings card (owner, 19 Dec 2026: from the
+      // library's Profile the old dialog made the card look unfixed). Off, nothing here changes: today's dialog.
+      if (newReaderSwitchedOn()) {
+        void Promise.all([import('../lab/openAiSettingsLayer'), import('../lab/nrAiSettingsLibrary')]).then(([layer, library]) => {
+          library.provideLibraryNrAiSettings()
+          layer.openAiSettingsLayer({ dark: options.dark, userId: session.userId, newReader: true })
+        })
+        return
+      }
       void import('../lab/openAiSettingsLayer').then(layer => layer.openAiSettingsLayer({ dark: options.dark, userId: session.userId }))
     },
     resetPassword: async () => {
@@ -291,10 +357,10 @@ export async function openAccountCards(options: OpenCardsOptions): Promise<boole
       if (current?.env !== env) return
       if (!fresh || fresh.userId !== session.userId) { stack?.closeAll(); if (!fresh) location.assign(`/sign-in?returnTo=${encodeURIComponent(returnTo())}`); return }
       env.session.token = fresh.token
-      stopAllowance = load(env, social)
+      stopAllowance = load(env, social, confirming)
     })
   } else {
-    stopAllowance = load(env, social)
+    stopAllowance = load(env, social, confirming)
   }
   return true
 }

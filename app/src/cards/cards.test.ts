@@ -224,9 +224,18 @@ describe('Settings', () => {
     click(byTest('settings-visibility')!.querySelector('[data-value="everyone"]'))
     await flush()
     expect(posts[posts.length - 1]).toEqual({ url: '/api/profile', body: { visibility: 'everyone', setUp: true } })
+    // The fixture's 'modern' is the column default, never picked here: books open in Original, and Settings says so.
+    const checked = () => byTest('settings-new-books')!.querySelector('[aria-checked="true"]')?.getAttribute('data-value')
+    expect(checked()).toBe('human')
+    click(byTest('settings-new-books')!.querySelector('[data-value="modern"]'))
+    await flush()
+    expect(posts[posts.length - 1]).toEqual({ url: '/api/profile', body: { newBooksOpenIn: 'modern' } })
+    expect(localStorage.getItem('tinct:new-books-open-in-chosen')).toBe('1')
+    expect(checked()).toBe('modern')
     click(byTest('settings-new-books')!.querySelector('[data-value="human"]'))
     await flush()
     expect(posts[posts.length - 1]).toEqual({ url: '/api/profile', body: { newBooksOpenIn: 'human' } })
+    expect(checked()).toBe('human')
     click(byTest('settings-show-reading'))
     await flush()
     expect(posts[posts.length - 1]).toEqual({ url: '/api/profile', body: { showReading: false } })
@@ -1002,6 +1011,105 @@ describe('Account and Change password (Anders, 10 October 2026)', () => {
     expect(byTest('account-manage')).toBeTruthy()
   })
 
+  // Every account state, as /api/subscription-info answers it (Anders, 24 Dec 2026).
+  const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString()
+  const longDate = (iso: string) => { const d = new Date(iso); return `${d.getDate()} ${d.toLocaleString('en-GB', { month: 'long' })} ${d.getFullYear()}` }
+  const plansShown = () => ['month', 'year'].map(interval => Boolean(byTest(`account-plan-${interval}`)))
+  const both = ['month', 'year']
+
+  it('free: both plans, and no billing date, since checkout charges at once', async () => {
+    subscription = { premium: false, subscription_status: null, stripe: null, intervals: both, first_month_free_until: null, billing_starts_at: null }
+    await open('account')
+    expect(byTest('account-plan')?.textContent).toBe(CARDS_COPY.freeAccount)
+    expect(plansShown()).toEqual([true, true])
+    expect(byTest('account-billing-start')).toBeNull()
+  })
+
+  it('free month: both plans beside it, and the day billing starts', async () => {
+    const end = inDays(11)
+    subscription = { premium: true, subscription_status: null, stripe: null, intervals: both, first_month_free_until: end, billing_starts_at: end }
+    await open('account')
+    expect(byTest('account-plan')?.textContent).toBe('Premium · first month free')
+    expect(plansShown()).toEqual([true, true])
+    expect(byTest('account-manage')).toBeNull()
+    expect(byTest('account-billing-start')?.textContent).toBe(`Billing starts on ${longDate(end)}, when your free month ends.`)
+  })
+
+  it('free month after an earlier plan or grant ended (canceled): both plans too', async () => {
+    const end = inDays(11)
+    subscription = { premium: true, subscription_status: 'canceled', subscription_period_end: inDays(-30), stripe: null, intervals: both, first_month_free_until: end, billing_starts_at: end }
+    await open('account')
+    expect(plansShown()).toEqual([true, true])
+  })
+
+  it('free month, last two days: the later day Stripe allows, without calling it the end of the month', async () => {
+    const starts = inDays(2.01)
+    subscription = { premium: true, subscription_status: null, stripe: null, intervals: both, first_month_free_until: inDays(0.5), billing_starts_at: starts }
+    await open('account')
+    expect(byTest('account-billing-start')?.textContent).toBe(`Billing starts on ${longDate(starts)}.`)
+  })
+
+  it.each([
+    ['subscribed', { subscription_status: 'active', stripe: { status: 'active' } }],
+    ['bought in the free month, billing scheduled', { subscription_status: 'active', stripe: { status: 'trialing' }, billing_starts_at: inDays(11) }],
+    ['the same before the webhook has arrived', { subscription_status: null, stripe: { status: 'trialing' }, billing_starts_at: inDays(11) }],
+    ['cancelled, still running', { subscription_status: 'canceled', subscription_period_end: inDays(9), stripe: { status: 'active' } }],
+  ])('%s: Manage, no plans', async (_state, info) => {
+    subscription = { premium: true, first_month_free_until: null, intervals: both, ...info }
+    await open('account')
+    expect(byTest('account-plan')?.textContent).toBe(CARDS_COPY.premiumAccount)
+    expect(plansShown()).toEqual([false, false])
+    expect(byTest('account-manage')).toBeTruthy()
+    expect(byTest('account-billing-start')).toBeNull()
+  })
+
+  describe('back from Checkout', () => {
+    afterEach(() => { vi.useRealTimers(); history.replaceState(null, '', '/') })
+    const line = () => byTest('payment-return')?.textContent ?? null
+
+    it('cancelled: said once, the plans still there, and the address cleaned', async () => {
+      history.replaceState(null, '', '/reader?book=emma&payment=cancelled')
+      subscription = { premium: false, subscription_status: null, stripe: null, intervals: both }
+      await open('account')
+      expect(line()).toBe('Checkout cancelled. You were not charged.')
+      expect(plansShown()).toEqual([true, true])
+      expect(location.pathname + location.search).toBe('/reader?book=emma')
+      closeAccountCards()
+      await open('account')
+      expect(line()).toBeNull()
+    })
+
+    it('bought in the free month: Premium, and when billing starts', async () => {
+      const starts = inDays(11)
+      history.replaceState(null, '', '/library?payment=success')
+      subscription = { premium: true, subscription_status: 'active', stripe: { status: 'trialing' }, intervals: both, first_month_free_until: null, billing_starts_at: starts }
+      await open('account')
+      expect(line()).toBe(`You have Premium. Billing starts on ${longDate(starts)}.`)
+    })
+
+    it('paid: only once Stripe shows the subscription, not on the address alone', async () => {
+      vi.useFakeTimers()
+      history.replaceState(null, '', '/library?payment=success')
+      subscription = { premium: false, subscription_status: null, stripe: null, intervals: both }
+      expect(await openAccountCards({ session, social: true, dark: false, start: 'account' })).toBe(true)
+      await vi.advanceTimersByTimeAsync(100)
+      expect(line()).toBeNull()
+      subscription = { premium: true, subscription_status: 'active', stripe: { status: 'active' }, intervals: both }
+      await vi.advanceTimersByTimeAsync(2100)
+      expect(line()).toBe('Payment received. You have Premium.')
+      expect(plansShown()).toEqual([false, false])
+    })
+
+    it('never shown by Stripe: says it is still updating, not that Premium is there', async () => {
+      vi.useFakeTimers()
+      history.replaceState(null, '', '/library?payment=success')
+      subscription = { premium: false, subscription_status: null, stripe: null, intervals: both }
+      await openAccountCards({ session, social: true, dark: false, start: 'account' })
+      await vi.advanceTimersByTimeAsync(20_000)
+      expect(line()).toBe('Checkout is complete. Your plan will update here shortly.')
+    })
+  })
+
   it('Premium with a Stripe subscription: Manage', async () => {
     subscription = { subscription_status: 'active', stripe: { status: 'active', currentPeriodEnd: '2026-11-05T00:00:00.000Z', cancelAtPeriodEnd: false } }
     await open('account')
@@ -1054,8 +1162,10 @@ describe('AI credits (Anders, 14 October 2026)', () => {
     return { env, stack }
   }
 
-  it('below 90% used: only AI credits, its percentage and bar; no Top up row', () => {
-    for (const used of [0, 0.5, 0.89]) {
+  // Top up from 50% used (Anders, 9 Dec 2026, owner round 1; 90% before): the new reader's t menu row "62% ›" opens
+  // these cards, which must then offer it.
+  it('below 50% used: only AI credits, its percentage and bar; no Top up row', () => {
+    for (const used of [0, 0.3, 0.49]) {
       const { stack } = youOnly({ allowance: allowance(used) })
       expect(byTest('you-ai-credits')?.textContent).toContain(`${Math.round(used * 100)}% ${CARDS_COPY.usedThisMonth}`)
       expect(byTest('you-top-up')).toBeNull()
@@ -1065,8 +1175,8 @@ describe('AI credits (Anders, 14 October 2026)', () => {
     }
   })
 
-  it('at 90% and at 100%: Top up, "or wait until" the reset date, and the existing top-up menu', () => {
-    for (const used of [0.9, 1]) {
+  it('from 50% to 100%: Top up, "or wait until" the reset date, and the existing top-up menu', () => {
+    for (const used of [0.5, 0.62, 0.9, 1]) {
       const { stack } = youOnly({ allowance: allowance(used) })
       const topUp = byTest('you-top-up')!
       expect(topUp.textContent).toBe(`${CARDS_COPY.topUp}${CARDS_COPY.orWaitUntil('13 Nov')}`)
@@ -1090,7 +1200,7 @@ describe('AI credits (Anders, 14 October 2026)', () => {
     click(byTest('you-top-up'))
     expect(byTest('card-menu')).toBeNull()
     expect(request).toHaveBeenCalledTimes(1)
-    expect(JSON.parse(String(request.mock.calls[0][1]?.body))).toEqual({ type: pack })
+    expect(JSON.parse(String(request.mock.calls[0][1]?.body))).toEqual({ type: pack, return_to: '/' })
     answer(Response.json({ url: 'https://checkout.stripe.com/test' }))
     await flush()
     expect(env.navigate).toHaveBeenCalledWith('https://checkout.stripe.com/test')
@@ -1126,11 +1236,11 @@ describe('AI credits (Anders, 14 October 2026)', () => {
     stack.closeAll()
   })
 
-  it('Premium for life sees what Premium sees: Top up near the end of the month, never Get Premium', () => {
-    for (const used of [0.5, 0.95]) {
+  it('Premium for life sees what Premium sees: Top up from half the month used, never Get Premium', () => {
+    for (const used of [0.3, 0.62, 0.95]) {
       const premium = youOnly({ plan: 'premium', allowance: allowance(used) })
       const premiumRows = [byTest('you-top-up')?.textContent ?? null, byTest('you-get-premium')]
-      expect(Boolean(premiumRows[0])).toBe(used >= 0.9)
+      expect(Boolean(premiumRows[0])).toBe(used >= 0.5)
       premium.stack.closeAll()
       const life = youOnly({ plan: 'premium', lifetime: true, allowance: allowance(used) })
       expect([byTest('you-top-up')?.textContent ?? null, byTest('you-get-premium')]).toEqual(premiumRows)
@@ -1138,6 +1248,13 @@ describe('AI credits (Anders, 14 October 2026)', () => {
       expect(top().textContent).toContain('Free Premium')
       life.stack.closeAll()
     }
+  })
+
+  it('a free reader between 50% and 90% used is offered neither Top up nor Get Premium (Get Premium stays at 90%)', () => {
+    const { stack } = youOnly({ plan: 'free', intervals: ['month', 'year'], allowance: allowance(0.62) })
+    expect(byTest('you-top-up')).toBeNull()
+    expect(byTest('you-get-premium')).toBeNull()
+    stack.closeAll()
   })
 
   it('a free reader, who cannot top up, gets Get Premium instead, which opens the Premium offer on Account', () => {

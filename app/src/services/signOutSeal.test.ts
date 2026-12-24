@@ -77,7 +77,7 @@ describe('sign-out seal', () => {
   })
 
   it('does not reopen the reader databases sign-out deletes; other databases open', () => {
-    const open = vi.fn(() => ({}) as IDBOpenDBRequest)
+    const open = vi.fn((_name: string, _version?: number) => ({}) as IDBOpenDBRequest)
     class FakeFactory { open(name: string, version?: number) { return open(name, version) } }
     const win = { localStorage, Storage, IDBFactory: FakeFactory, addEventListener: vi.fn(), removeEventListener: vi.fn(), location: { reload: vi.fn() } } as unknown as Window & typeof globalThis
     sealReaderDataForSignOut(win)

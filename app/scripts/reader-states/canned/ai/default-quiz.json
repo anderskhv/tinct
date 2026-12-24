@@ -1,0 +1,18 @@
+{
+  "what": "Quiz me for an uploaded PDF (F335-F337; DESIGN-RULES 8.5). `text` is the companion `quiz` answer production parses (parsePhoneQuiz, app/src/lab/marginPhone/LabPhoneCards.tsx): JSON with three open questions. The question of F336 and the replies of F336 and F337 are the frames' words; questions 1 and 3, which no frame prints, are worded from the chapter's own text. `checks` are companion `quiz_check` answers (parsePhoneQuizMark), chosen by harness.d/s7-editions.js from state.quiz.verdict, or `right` for a finished quiz (F337).",
+  "text": "{\"questions\": [{\"q\": \"What does Ishmael do whenever he finds himself growing grim about the mouth?\", \"answer\": \"He goes to sea, as soon as he can.\", \"why\": \"“I account it high time to get to sea as soon as I can.”\"}, {\"q\": \"Why does Ishmael never go to sea as a passenger?\", \"answer\": \"His main reason is money: sailors are paid, passengers pay.\", \"why\": \"“I never go as a passenger.”\"}, {\"q\": \"What image floats through Ishmael’s mind as he signs on for the voyage?\", \"answer\": \"The “grand hooded phantom, like a snow hill in the air”.\", \"why\": \"“one grand hooded phantom, like a snow hill in the air.”\"}]}",
+  "checks": {
+    "nearly": {
+      "verdict": "nearly",
+      "feedback": "His main reason is money: sailors are paid, passengers pay."
+    },
+    "right": {
+      "verdict": "right",
+      "feedback": "The “grand hooded phantom, like a snow hill in the air”."
+    },
+    "not_yet": {
+      "verdict": "not_yet",
+      "feedback": "Look again at what he says about paying and being paid."
+    }
+  }
+}

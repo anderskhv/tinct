@@ -15,7 +15,7 @@ vi.mock('./utils/internalTraffic', () => ({}))
 vi.mock('./utils/nativeBooks', () => ({ initializeNativeBooks: vi.fn() }))
 vi.mock('./utils/publicBooks', () => ({ READER_HANDOFF_KEY: 'tinct:reader-handoff', preparePublicBooksForReader: mocks.prepare }))
 vi.mock('./utils/nativeEntry', () => ({ nativeEntryDestination: () => null }))
-vi.mock('./utils/registerReaderOffline', () => ({ registerReaderOffline: vi.fn() }))
+vi.mock('./utils/registerReaderOffline', () => ({ registerReaderOffline: vi.fn(), registerReaderOfflineAfterFirstPage: vi.fn() }))
 vi.mock('../public/lab/display-profile.js', () => ({ readEinkProfile: () => false }))
 vi.mock('react-dom/client', () => ({ default: { createRoot: () => ({ render: mocks.render }) } }))
 vi.mock('./lab/LabApp', () => ({ LabApp: () => null }))
@@ -111,4 +111,53 @@ it('offers Continue its ordinary no-book query when the private switch is presen
   await enter('?layout=desktop&sharedReader=1')
   expect(mocks.latest).toHaveBeenCalledWith({ pathname: '/reader', search: '?layout=desktop' })
   expect(mocks.preview).not.toHaveBeenCalled()
+})
+
+it('starts the startup waits together: the added books and the migrations are asked for while Continue decides', async () => {
+  let decide: (value: string | null) => void = () => {}
+  mocks.latest.mockImplementationOnce(() => new Promise(resolve => { decide = resolve }))
+  window.history.replaceState(null, '', '/reader?layout=desktop&sharedReader=1')
+  await import('./main')
+  await vi.waitFor(() => expect(mocks.latest).toHaveBeenCalledOnce())
+  expect(mocks.prepare).toHaveBeenCalledOnce()
+  expect(mocks.migrate).toHaveBeenCalledOnce()
+  expect(mocks.render).not.toHaveBeenCalled()
+  decide(null)
+  await vi.waitFor(() => expect(mocks.render).toHaveBeenCalledTimes(1))
+})
+
+it('a failed reader download keeps the handoff until an explicit, one-visit choice', async () => {
+  const key = 'tinct:lab-reader-handoff'
+  const handoff = JSON.stringify({ kind: 'open-reader', bookId: 'frankenstein', firstOpening: true })
+  sessionStorage.setItem(key, handoff)
+  vi.doMock('./lab/newReader/core', () => { throw new Error('module unavailable') })
+  vi.doMock('./lab/newReader/opening', () => ({}))
+  try {
+    const recovery = await enter('?sharedReader=1&newReader=1')
+    expect(recovery.props.core).toBe(true)
+    expect(sessionStorage.getItem(key)).toBe(handoff)
+    expect(mocks.preview).not.toHaveBeenCalled()
+    recovery.props.onContinue()
+    const reader = mocks.render.mock.lastCall?.[0].props.children
+    expect(reader.props.sharedReader).toBe(true)
+    expect(reader.props.newReader).toBe(false)
+    expect(localStorage.getItem('tinct:new-reader')).toBe('1')
+    expect(sessionStorage.getItem(key)).toBe(handoff)
+  } finally {
+    vi.doUnmock('./lab/newReader/core')
+    vi.doUnmock('./lab/newReader/opening')
+    delete (window as Window & { __tinctOpeningAbortWanted?: boolean }).__tinctOpeningAbortWanted
+  }
+})
+
+it('does not redirect a refreshed opening to the latest private document', async () => {
+  localStorage.setItem('tinct:new-reader', '1')
+  window.history.replaceState({ tinctOpening: { bookId: 'frankenstein', primaryEditionKey: 'original-en' } }, '', '/reader?sharedReader=1')
+  await import('./main')
+  // main waits for the real reader chunk on refresh. Its cold transform can
+  // outlast waitFor's one-second default when other suites are running.
+  const { loadNewReaderCore } = await import('./lab/newReaderSeam')
+  await loadNewReaderCore()
+  await vi.waitFor(() => expect(mocks.render).toHaveBeenCalledOnce())
+  expect(mocks.latest).not.toHaveBeenCalled()
 })

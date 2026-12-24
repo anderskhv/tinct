@@ -31,7 +31,7 @@ import { trackFunnel, trackFunnelOnce } from './utils/funnel'
 import { productionPlaces, withProductionPlaces } from './preReader/productionPositions'
 import { migrateWithheldEdition } from './data/withheldEditions'
 import { newBookPrimaryEditionKey, isMachineMadeOriginal } from './data/editionDefaults'
-import { newBooksOpenIn, readingLanguages } from './social/socialClient'
+import { effectiveNewBooksOpenIn, readingLanguages } from './social/socialClient'
 import { recapCacheKey, type LabRecapRequest } from './recapSummary'
 import { readStoredRecapSummary, recapSummaryPermission, requestLabRecapSummary, storeRecapSummary } from './preReader/recapSummaryClient'
 import { LAB_CATALOGUE_URL, readReaderOrigin, writeReaderOrigin } from '../public/lab/library-model.js'
@@ -46,6 +46,8 @@ import { hideOwnFromReadingTable, type OwnShelfBook, type OwnShelfReading } from
 import { isUserBookId, ownBookHref, userBookHex } from './lab/userBook/userBookId'
 import { pdfEditionChoice } from './lab/userBook/pdfEditions'
 import { ownReadingNowWithAccount } from './lab/userBook/ownSync'
+import { CONTINUE_GATE_ROW, readContinueGate, reconcileContinueGate, type ContinueGate } from './preReader/continueGate'
+import type { VersionedStorageRow } from './services/supabaseStorage.versioning'
 
 // The Android app's own books (nativeBooks.ts) and readers' added books (publicBooks.ts) both carry
 // the whole book registry (150 KB). The library's reading engine needs neither to show the desk: the
@@ -170,6 +172,7 @@ let lastRows = new Map<string, ReadingListRow>()
 /** Every finished book of the last read, removed ones included (introductionProgress). */
 let lastFinished = new Set<string>()
 let lastPositions: LabPositionState | null = null
+let lastCatalogue: Map<string, CatalogueBook> | null = null
 /** Each listed book's latest reading time as the last table read it (Tinct's and own books). */
 let lastActive = new Map<string, number>()
 /**
@@ -359,8 +362,12 @@ async function openingEdition(
   const preferred = preferredEdition && !editionHold(bookId, preferredEdition) ? preferredEdition : null
   // "New books open in" (profiles, social ship 2): only a book this reader has
   // never opened, and only without an explicit pick. Null while profiles are off.
-  const preferredDefault = !place && !choice?.explicit && (newBooksOpenIn() === 'human' || readingLanguages().includes('da'))
-    ? newBookPrimaryEditionKey(bookId, readable.map(edition => ({ key: edition.key, style: edition.style ?? '', language: edition.language ?? '' })) as never, newBooksOpenIn(), readingLanguages()) ?? null
+  // 'modern' is also the column's default, so it counts only when chosen, or for
+  // a reader from before Original became the default (effectiveNewBooksOpenIn);
+  // otherwise the catalogue default (Original) opens.
+  const newBooks = effectiveNewBooksOpenIn()
+  const preferredDefault = !place && !choice?.explicit && (newBooks !== null || readingLanguages().includes('da'))
+    ? newBookPrimaryEditionKey(bookId, readable.map(edition => ({ key: edition.key, style: edition.style ?? '', language: edition.language ?? '' })) as never, newBooks, readingLanguages()) ?? null
     : null
   const order = choice?.explicit ? [preferred, saved] : [saved, preferredDefault, preferred]
   const edition = order.find(key => key && readable.some(item => item.key === key)) ?? defaultEditionKey(book, Boolean(place && !place.editionKey))
@@ -401,11 +408,14 @@ export async function readerDestination(
   bookId: string,
   preferredEdition?: string | null,
   /** From the introduction's edition dropdowns: an explicit pick wins over the saved edition. */
-  choice?: { compare?: string | null; explicit?: boolean; compareExplicit?: boolean },
+  choice?: { compare?: string | null; explicit?: boolean; compareExplicit?: boolean; catalogue?: ReadingTableLoadOptions['catalogue'] },
 ): Promise<string> {
   // A reader's own book opens at its own URL; the reader restores the place kept on this device.
   // A PDF read in its pages opens in Add a book's viewer (pdfEditions.ts).
   if (isUserBookId(bookId)) { const hex = userBookHex(bookId)!; return ownBookHref(hex, null, pdfEditionChoice(hex)) }
+  // A tap on the discovery page can beat the reading table. Prime both openingEdition and its concurrent
+  // placeFor lookup with the library's existing download so neither starts another copy of the catalogue.
+  if (choice?.catalogue) await loadCatalogue(choice.catalogue)
   const { book, place, readable, edition } = await openingEdition(bookId, preferredEdition, choice)
   if (!book || !edition) return `/library?book=${encodeURIComponent(bookId)}&view=book-detail`
   const picked = choice?.compare && choice.compare !== edition && readable.some(item => item.key === choice.compare) && !editionHold(bookId, choice.compare) ? choice.compare : null
@@ -463,7 +473,8 @@ export async function loadReadingTable(options: ReadingTableLoadOptions = {}): P
   } catch { /* Fresh reads remain authoritative. */ }
   // The book the reader just left leads the first paint, so the desk never
   // waits for the account reads to show it (they confirm it moments later).
-  const justRead = justLeftReader(auth.userId)
+  // Only a book read enough to be listed leads it (continueGate.ts): one opened and left at once does not.
+  const justRead = justListed(justLeftReader(auth.userId), cached, readContinueGate(auth.userId))
   // An own book just read (the desktop reader and PDF viewer write it) needs no catalogue entry.
   const justOwn = !!justRead && isUserBookId(justRead.bookId)
   const needsCatalogue = !!justRead && !justOwn && !cached?.reading.some(book => book.bookId === justRead.bookId)
@@ -504,13 +515,18 @@ export async function loadReadingTable(options: ReadingTableLoadOptions = {}): P
     online: isOnline,
     allowSummary: false,
   }).catch(() => null)
-  // Completion marks and terminal progress records, as the production library.
-  const completionsReady = auth.userId && supabase ? supabase.from('user_data').select('key,value').eq('user_id', auth.userId).or('key.like.book-completed:*,key.like.progress:*').then(({ data, error }) => {
+  // Completion marks and terminal progress records, as the production library; with them
+  // the account's Continue gate (continueGate.ts), reconciled with this device's.
+  const userId = auth.userId
+  const completionsReady = userId && supabase ? supabase.from('user_data').select('key,value,rev').eq('user_id', userId).or(`key.like.book-completed:*,key.like.progress:*,key.eq.${CONTINUE_GATE_ROW}`).then(async ({ data, error }) => {
     if (error) return
+    let gateRow: VersionedStorageRow | null = null
     for (const row of data ?? []) {
+      if (row.key === CONTINUE_GATE_ROW) { gateRow = row as VersionedStorageRow; continue }
       if (row.value != null) localStorage.setItem(`tinct:${row.key}`, JSON.stringify(row.value))
       else localStorage.removeItem(`tinct:${row.key}`)
     }
+    await reconcileContinueGate(userId, gateRow).catch(() => {})
   }, () => {}) : Promise.resolve()
   // Keep the reads' rejections handled while the catalogue is awaited.
   void Promise.allSettled([membershipReady, positionsReady, memoryReady, completionsReady])
@@ -518,6 +534,7 @@ export async function loadReadingTable(options: ReadingTableLoadOptions = {}): P
   catalogueBooks = books
   if (needsCatalogue) options.onCached?.(withoutRestrictedBooks(withJustRead(cached ?? { mode: 'returning', reading: [], finished: [] } as ReadingTable, justRead, books.get(justRead!.bookId) ?? null), await restrictedForFirstPaint(restrictedReady)))
   const [positions, membership] = await Promise.all([positionsReady, membershipReady, memoryReady, completionsReady])
+  lastCatalogue = books
   lastPositions = positionsWithProduction(positions, books)
   // One list for the reading table, My shelf and the reader's book switcher
   // (preReader/readingNow.ts): in progress, less what the reader took off it since.
@@ -528,6 +545,7 @@ export async function loadReadingTable(options: ReadingTableLoadOptions = {}): P
     books: bookInfos(books),
     completedBookIds: completedBookIds(),
     membership,
+    continued: readContinueGate(auth.userId),
   })
   // Removed books still resume at their place (placeFor).
   lastRows = new Map(list.inProgress.map(row => [row.bookId, row]))
@@ -641,6 +659,16 @@ export function withOwnReading(reading: ReadingTableBook[], own: ReadonlyArray<O
 function withoutOwnCovers(table: ReadingTable): ReadingTable {
   const strip = <T extends { own?: boolean; cover: string | null }>(rows: T[]) => rows.map(row => row.own ? { ...row, cover: null } : row)
   return { ...table, reading: strip(table.reading), finished: strip(table.finished), ...(table.shelfReading ? { shelfReading: strip(table.shelfReading) } : {}) }
+}
+
+/**
+ * The book just left, when Continue lists it: already on this device's table, or read enough
+ * (continueGate.ts). A book opened and left without reading does not lead the first paint.
+ */
+export function justListed<T extends { bookId: string }>(justRead: T | null, cached: Pick<ReadingTable, 'reading'> | null, gate: ContinueGate | null): T | null {
+  if (!justRead || !gate) return justRead
+  if (cached?.reading.some(book => book.bookId === justRead.bookId)) return justRead
+  return gate.books[justRead.bookId] ? justRead : null
 }
 
 /** The book the reader was just in (the reader's library boot snapshot), if recent and this account's. */
@@ -853,4 +881,15 @@ if (supabase && typeof document !== 'undefined') {
 
 // Loaded as a standalone script by public/lab/library_2/reading-table.js; the
 // production build strips unused entry exports, so the API is published here.
-;(window as Window & { __tinctLibraryTwoReading?: unknown }).__tinctLibraryTwoReading = { loadReadingTable, summaryFor, readerDestination, initialEdition, initialCompareEdition, loadSavedBooks, setSavedBook, removeFromShelf, hideFromReadingNow, introductionProgress, addCatalogueBook }
+/** Read the same loaded table as readerDestination, without starting another fetch or a handoff. */
+function hasReadingPlace(bookId: string): boolean {
+  // A title-page glance creates a session at the first word without a saved place. Match the first-opening
+  // check in openNewReaderBook for both the hero label and its click, even before a book joins the desk.
+  const place = lastRows.get(bookId)?.target ?? (lastPositions && lastCatalogue
+    ? positionPlacesByBook(lastPositions, lastCatalogue, lastCatalogue.get('bible')?.readingStructure?.chapters).get(bookId)
+    : null)
+  if (!place) return false
+  const chapter = 'sequentialChapter' in place ? place.sequentialChapter : place.chapterNumber
+  return chapter > 1 || (place.pageIndex ?? 0) > 0 || place.paragraphIndex > 0 || place.wordIndex > 0
+}
+;(window as Window & { __tinctLibraryTwoReading?: unknown }).__tinctLibraryTwoReading = { hasReadingPlace, loadReadingTable, summaryFor, readerDestination, initialEdition, initialCompareEdition, loadSavedBooks, setSavedBook, removeFromShelf, hideFromReadingNow, introductionProgress, addCatalogueBook }

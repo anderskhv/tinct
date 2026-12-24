@@ -11,7 +11,9 @@ import type { ReaderCopyRow } from '../readerCopy'
  */
 export const NR_COPY_S1 = {
   // The edition part of the header for Tinct's Modern English (DESIGN-RULES.md 15.6).
-  'nr.editionModern': { en: 'modern english · ai', da: 'moderne engelsk · ai' },
+  'nr.editionModern': { en: 'Modern English · AI', da: 'Moderne engelsk · AI' },
+  // The header's edition part in sentence case, beside the icons (owner ruling 9 Dec 2026, owner round 1).
+  'nr.header.editionModern': { en: 'Modern English', da: 'Moderne engelsk' },
   // The t's accessible name (DESIGN-RULES.md 17.2).
   'nr.menuName': { en: 'Tinct menu: chat, talk, settings', da: 'Tinct-menu: chat, tal, indstillinger' },
   // The phone's first-visit hint under the primer line (DESIGN-RULES.md 7.8; F024).
@@ -19,6 +21,10 @@ export const NR_COPY_S1 = {
   // The quiet account line under a chapter end for a signed-out reader (DESIGN-RULES.md 8.3; F019, F058, F061).
   // One line with its link last (rule 8.3): the words after the last " · " are the link.
   'nr.keepPlace': { en: 'keep your place on every device · create a free account', da: 'behold dit sted på alle enheder · opret en gratis konto' },
+  'nr.turn.previous': { en: 'Previous', da: 'Forrige side' },
+  'nr.turn.next': { en: 'Next', da: 'Næste side' },
+  'nr.showBookProgress': { en: 'Show book progress', da: 'Vis fremdrift i bogen' },
+  'nr.showChapterProgress': { en: 'Show chapter progress', da: 'Vis fremdrift i kapitlet' },
   // The phone's foot (DESIGN-RULES.md 7.3; NEW-BEHAVIOUR.md N-10).
   'nr.footChapter': { en: 'page {page} of {total} · {percent}% of chapter', da: 'side {page} af {total} · {percent} % af kapitlet' },
   'nr.footScene': { en: 'page {page} of {total} · {percent}% of scene', da: 'side {page} af {total} · {percent} % af scenen' },

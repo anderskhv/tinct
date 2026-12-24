@@ -5,6 +5,8 @@ const manifest = require('../src/data/editionAvailability.json')
 const { checkHeaders } = require('./lib/internalTraffic.cjs')
 const { offeredDanish } = require('./lib/offeredDanish.cjs')
 const origin = 'https://tinct.app'
+// The ruling's named exceptions: no human English original (Master and Margarita, Pinocchio, Fear and Trembling).
+const KEEPS_MODERN_ENGLISH = new Set(['master-and-margarita', 'pinocchio', 'fear-and-trembling'])
 const version = process.env.EXPECTED_BUILD_SHA
 assert.ok(version, 'Pin production evidence to the deployed commit')
 const get = async (path, expectedStatus = 200) => {
@@ -52,17 +54,19 @@ const get = async (path, expectedStatus = 200) => {
    results.push({identity,sha256,discovery:false,directLink:true})
  }
  const hub=await (await get('/read/')).text()
- const sitemap=await (await get('/sitemap.xml')).text()
+ const sitemap=await require('./lib/sitemapFiles.cjs').fetchSitemapXml('',async address=>(await get(address)).text())
  for(const id of manifest.wholeBooks){
    assert.ok(!hub.includes('/read/'+id),id+' absent from static discovery hub')
    assert.ok(!sitemap.includes('/read/'+id),id+' absent from sitemap')
    assert.equal(catalogue.books.find(b=>b.id===id)?.discoveryAvailable,false)
    assert.ok(!catalogue.houses.some(h=>h.shelves.some(s=>s.bookIds.includes(id))))
  }
+ // Their Modern English editions are offered again (not held). New readers open in the Original since 16 Dec 2026
+ // (DECISIONS, "Original is the default edition", Anders; #1112), so the default is original-en and modern-en stays offered.
  for(const [id,key] of [['faust-part-1','modern-en'],['jerusalem','modern-en'],['macbeth','modern-en'],['as-you-like-it','modern-en']]){
    const book=catalogue.books.find(b=>b.id===id)
    assert.equal(book.discoveryAvailable,true)
-   assert.equal(book.defaultEditionKey,key)
+   assert.equal(book.defaultEditionKey,'original-en',id+' opens new readers in the Original (#1112)')
    assert.equal(book.editions.find(e=>e.key===key)?.discoveryAvailable,true)
    assert.ok(!(await (await get('/read/'+id+'?edition='+key)).text()).includes('<h2>Temporarily unavailable</h2>'))
  }
@@ -87,7 +91,10 @@ const get = async (path, expectedStatus = 200) => {
      results.push({identity,restrictedHere:true})
      continue
    }
-   assert.equal(book.defaultEditionKey,'modern-en',identity+' not a new-reader default')
+   // New readers open in the Original (#1112; DECISIONS 16 Dec 2026, "Original is the default edition"): original-en,
+   // except the books with no human English original, which keep Modern English; never the offered Danish edition.
+   const englishDefault=KEEPS_MODERN_ENGLISH.has(bookId)?'modern-en':'original-en'
+   assert.equal(book.defaultEditionKey,englishDefault,identity+' not a new-reader default (the Original is, #1112)')
    assert.notEqual(book.defaultCompareEditionKey,editionKey,identity+' not a default compare')
    assert.ok(!(await (await get('/read/'+bookId+'?edition='+editionKey)).text()).includes('<h2>Temporarily unavailable</h2>'),identity+' not held')
    const local=fs.readFileSync('public/data/editions/'+bookId+'-'+editionKey+'.json')

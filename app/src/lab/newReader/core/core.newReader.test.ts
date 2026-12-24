@@ -11,10 +11,11 @@ import cloth from '../cloth.json'
 import { clothFor, DEFAULT_CLOTH } from './cloth'
 import { initialIsWord, initialLetter, initialMotif, initialSvg, loadInitials, printedChapterNumber } from './initials'
 import {
-  ARGUMENT_CHARS, chapterHeadLines, chapterParts, desktopFootText, headerChapterLabel, nrEditionName, phoneFootText,
+  ARGUMENT_CHARS, chapterHeadLines, chapterParts, localizedUnit, desktopFootText, headerChapterLabel, nrEditionLabel, nrEditionName, phoneFootText,
   phonePillLabel, pinnedFoot, runningHeadName, type NrFootNumbers,
 } from './text'
 import { nrDisplayPin } from '../nrDisplayPin'
+import { BOOK_STACK_STEPS, bookStackProgress } from './bookProgress'
 
 const en = readerTextFor('en')
 const da = readerTextFor('da')
@@ -100,12 +101,55 @@ describe('cloth (rule 2.7; F350, F351)', () => {
 describe('the bar, the head and the pill (rules 9.1, 7.1a, 16.3)', () => {
   it('names the edition as style · year', () => {
     expect(nrEditionName({ key: 'original-en', label: 'Original (1851)' })).toBe('original · 1851')
-    expect(nrEditionName({ key: 'butler', label: 'Butler (Prose, 1900)' })).toBe('butler · 1900')
+    expect(nrEditionName({ key: 'butler', label: 'Butler (Prose, 1900)' })).toBe('Butler · 1900')
     expect(nrEditionName({ key: 'original', label: 'Original Text' })).toBe('original')
     expect(nrEditionName({ key: 'modern-en', label: 'Modern English' }, en)).toBe(en('nr.editionModern'))
   })
 
+  it('names an added book\'s edition from its record, old and corrected (16 Dec 2026)', () => {
+    // Corrected records (books/wip/added-books-new-design-20261216/content/edition-credits.json, the `pill` column).
+    expect(nrEditionName({ key: 'original-en', label: 'Hapgood (1887)', translator: 'Isabel F. Hapgood', year: 1887 })).toBe('Hapgood · 1887')
+    expect(nrEditionName({ key: 'original-en', label: 'Cotton/Hazlitt (1877)', translator: 'Charles Cotton, ed. W. Carew Hazlitt', year: 1877 })).toBe('Cotton/Hazlitt · 1877')
+    expect(nrEditionName({ key: 'original-en', label: 'Wace & Buchheim (1883)', translator: null, year: 1883 })).toBe('Wace · 1883')
+    expect(nrEditionName({ key: 'original-en', label: 'Original (1925)', translator: null, year: 1925 })).toBe('original · 1925')
+    expect(nrEditionName({ key: 'original-en', label: 'Translation', translator: null, year: null })).toBe('translation')
+    expect(nrEditionName({ key: 'original-en', label: 'Translation (1920)', translator: null, year: 1920 })).toBe('translation · 1920')
+    // A first word that names no one: an unnamed translation, an article opening a title.
+    expect(nrEditionName({ key: 'original-en', label: 'Authorized translation (1920)', year: 1920 })).toBe('translation · 1920')
+    expect(nrEditionName({ key: 'original-en', label: 'The Wind in the Willows (1908)', style: 'original' })).toBe('original · 1908')
+    // Names keep their letters (bug fix, 16 Dec 2026); a label makes only the first letter upper case.
+    expect(nrEditionName({ key: 'original-en', label: 'McKechnie (1914)' })).toBe('McKechnie · 1914')
+    expect(nrEditionLabel({ key: 'original-en', label: 'L’Estrange (1882)', translator: 'Sir Roger L’Estrange', year: 1882 })).toBe('L’Estrange · 1882')
+    expect(nrEditionLabel({ key: 'original-en', label: 'Original (1925)' })).toBe('Original · 1925')
+    // Records as R2 has them before the upload: the Worker's "Translated by <name>" and the work's year.
+    expect(nrEditionName({ key: 'original-en', label: 'Translated by Isabel Florence Hapgood', translator: 'Isabel Florence Hapgood', year: 1880 })).toBe('Hapgood')
+    expect(nrEditionName({ key: 'original-en', label: 'Translated by Benjamin Jowett', translator: 'Benjamin Jowett', year: -353 })).toBe('Jowett')
+    expect(nrEditionName({ key: 'original-en', label: 'Translated by R. Farquharson (Robert Farquharson) Sharp', translator: 'R. Farquharson (Robert Farquharson) Sharp', year: 1923 })).toBe('Sharp')
+    expect(nrEditionName({ key: 'original-en', label: "Translated by Roger, Sir L'Estrange", translator: "Roger, Sir L'Estrange", year: 60 })).toBe("L'Estrange")
+    expect(nrEditionName({ key: 'original-en', label: 'Translated by Henry Wace, C. A. Buchheim', translator: 'Henry Wace, C. A. Buchheim' })).toBe('Wace')
+    // Only "Translated by X", no translator field: the name in the label.
+    expect(nrEditionName({ key: 'original-en', label: 'Translated by Charles Cotton' })).toBe('Cotton')
+    expect(nrEditionName({ key: 'original-en', label: 'Original', translator: null, year: 1740 })).toBe('original · 1740')
+    expect(nrEditionName({ key: 'original-en', label: 'Original', translator: null, year: null })).toBe('original')
+    expect(nrEditionName({ key: 'original-en', label: 'Original', year: -400 })).toBe('original')
+  })
+
+  it('names every registry edition by its label: a name as spelled, a common word in lower case', () => {
+    // The record fallbacks apply to "Translated by …" and a bare "Original" only; no curated label is either.
+    for (const book of BOOKS) for (const edition of book.editions) {
+      if (edition.key === 'modern-en') continue
+      const label = edition.label.trim()
+      const first = label.split(/[\s(,]+/)[0]
+      const word = /^(the|a|an|il|lo|la|le|les|el|der|die|das)$/i.test(first) ? edition.style : first
+      const style = /^(original|translation|verse|prose|modern|moderne)$/i.test(word) ? word.toLowerCase() : word
+      const year = label.match(/\b(\d{3,4})\b/g)?.at(-1)
+      expect(nrEditionName(edition), `${book.id} ${edition.key}`).toBe(year ? `${style} · ${year}` : style)
+    }
+  })
+
   it('splits a chapter title into its head lines and its pill', () => {
+    expect(chapterParts('Chapter 1. In which Phileas Fogg meets Mr. Fix')).toEqual({ unit: 'Chapter 1', name: 'In which Phileas Fogg meets Mr. Fix', number: '1' })
+    expect(chapterParts('Mr. Fix').name).toBeNull()
     expect(chapterParts('Chapter 1 — Loomings')).toEqual({ unit: 'Chapter 1', name: 'Loomings', number: '1' })
     expect(chapterHeadLines('Chapter 1 — Loomings')).toEqual({ unit: 'Chapter 1.', name: 'Loomings.' })
     expect(phonePillLabel('Chapter 1 — Loomings')).toEqual({ number: '1', name: 'Loomings' })
@@ -117,6 +161,9 @@ describe('the bar, the head and the pill (rules 9.1, 7.1a, 16.3)', () => {
     expect(headerChapterLabel(argument)).toBe('Book 17')
     expect(runningHeadName(argument)).toBe('Book 17')
     expect(headerChapterLabel('Chapter 1 — Loomings')).toBe('Chapter 1 — Loomings')
+    // A play's scene by its unit alone, as F177 draws it (Q-S7-44); other names-only units keep the whole name.
+    expect(headerChapterLabel('Act 1, Scene 1 — Elsinore. A Platform Before the Castle')).toBe('Act 1, Scene 1')
+    expect(headerChapterLabel('Epilogue — The Drama’s Done')).toBe('Epilogue — The Drama’s Done')
     expect(runningHeadName('Chapter 1 — Loomings')).toBe('Loomings')
   })
 })
@@ -150,5 +197,45 @@ describe('the display pin (STATE-PAGE.md § 2)', () => {
   it('reads what the state page sets', () => {
     (globalThis as { __nrDisplayPin?: unknown }).__nrDisplayPin = { folio: 11 }
     expect(nrDisplayPin()).toEqual({ folio: 11 })
+  })
+})
+
+describe('book progress for the page stacks (owner round 1, item 1)', () => {
+  afterEach(() => { delete (globalThis as { __nrDisplayPin?: unknown }).__nrDisplayPin })
+
+  it('runs from 0 on the first page to 1 on the last, in steps of 1/26', () => {
+    expect(bookStackProgress(1, 500)).toBe(0)
+    expect(bookStackProgress(500, 500)).toBe(1)
+    expect(Math.round(bookStackProgress(250, 500) * BOOK_STACK_STEPS)).toBe(13)
+    for (const page of [2, 37, 123, 401]) {
+      const steps = bookStackProgress(page, 500) * BOOK_STACK_STEPS
+      expect(Math.abs(steps - Math.round(steps))).toBeLessThan(1e-9)
+    }
+  })
+
+  it('changes at most 26 times over a whole book, so the board is rarely painted again', () => {
+    const values = new Set(Array.from({ length: 900 }, (_, index) => bookStackProgress(index + 1, 900)))
+    expect(values.size).toBe(BOOK_STACK_STEPS + 1)
+  })
+
+  it('is 0 for a book of one page or unknown length, and stays inside 0…1', () => {
+    expect(bookStackProgress(1, 1)).toBe(0)
+    expect(bookStackProgress(1, 0)).toBe(0)
+    expect(bookStackProgress(9, 4)).toBe(1)
+    expect(bookStackProgress(Number.NaN, 10)).toBe(0)
+  })
+
+  it('takes the state page’s pinned book percentage', () => {
+    (globalThis as { __nrDisplayPin?: unknown }).__nrDisplayPin = { bookPercent: 50 }
+    expect(bookStackProgress(1, 500)).toBe(.5)
+  })
+})
+
+describe('Danish chapter labels', () => {
+  it('localizes numbered units without rewriting the book text', () => {
+    expect(localizedUnit('Chapter 35 — Kloge Else', 'da')).toBe('Kapitel 35 — Kloge Else')
+    expect(localizedUnit('Grimms eventyr · Chapter 35', 'da')).toBe('Grimms eventyr · Kapitel 35')
+    expect(localizedUnit('A Book of Stories', 'da')).toBe('A Book of Stories')
+    expect(localizedUnit('Chapter 35 — Kloge Else', 'en')).toBe('Chapter 35 — Kloge Else')
   })
 })

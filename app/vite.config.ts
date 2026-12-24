@@ -1,6 +1,7 @@
 import { BOOKS } from './src/data/bookRegistry'
 import { buildNativeBooks } from './scripts/android/native-books'
 import { packAllEditions, writePackedEditions, type PackedEdition } from './scripts/chapter-packs'
+import { buildEditionVersions, editionVersionsAsset } from './scripts/edition-versions'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import type { IncomingMessage, ServerResponse } from 'http'
@@ -10,7 +11,9 @@ import { serializePreReaderCatalogue } from './src/preReader/catalogue'
 import { addLibraryReadingStructures } from './src/preReader/libraryReadingStructure'
 import { legacyLabPageRedirect } from './src/lab/labRoute'
 import { accountPageRedirect } from './src/cards/cardRoutes'
-import { buildReaderBootScript } from './scripts/readerBootScript'
+import { buildReaderBootScript, buildReaderOpeningScript } from './scripts/readerBootScript'
+import { newReaderFirstPageFiles, readerWarmList, type WarmChunk } from './scripts/readerWarmList'
+import { PHONE_LEATHER_SRC } from './src/lab/newReader/opening/phoneShelf'
 import { buildSharedReaderActivation } from './scripts/build-shared-reader-activation.mjs'
 import { buildNewReaderActivation } from './scripts/build-new-reader-activation.mjs'
 
@@ -28,6 +31,10 @@ const entryPrefaces = new Map(JSON.parse(serializedPreReaderCatalogue).books.fla
 // The served chapter files, computed once per build (the native catalogue and dist share them).
 let packedEditionsCache: Map<string, PackedEdition> | null = null
 const packedEditions = () => (packedEditionsCache ??= packAllEditions(path.resolve(process.cwd(), 'public')))
+// Each edition file's content tag (scripts/edition-versions.ts), as one content-named asset. Builds only: the dev server
+// serves the source files under the 'dev' version.
+let editionVersionsCache: ReturnType<typeof editionVersionsAsset> | null = null
+const editionVersions = () => (editionVersionsCache ??= editionVersionsAsset(buildEditionVersions(path.resolve(process.cwd(), 'public'), packedEditions())))
 
 /**
  * The new reader's state page on the dev server (docs/design/reader-redesign/build/STATE-PAGE.md § 2): the fixture
@@ -103,14 +110,22 @@ export default defineConfig(({ mode, command }) => {
 
   let readerBootBuild: ReturnType<typeof buildReaderBootScript> | null = null
   const readerBootDefaults = { sharedReader: env.VITE_SHARED_READER_DEFAULT === '1', newReader: env.VITE_NEW_READER_DEFAULT === '1' }
-  const readerBoot = () => (readerBootBuild ??= buildReaderBootScript(buildVersion, process.cwd(), readerBootDefaults))
+  let readerOpeningBuild: ReturnType<typeof buildReaderOpeningScript> | null = null
+  const readerOpening = () => (readerOpeningBuild ??= buildReaderOpeningScript(process.cwd()))
+  const editionVersionsUrl = command === 'build' ? `/${editionVersions().fileName}` : ''
+  const readerBoot = () => (readerBootBuild ??= buildReaderBootScript(buildVersion, process.cwd(), readerBootDefaults, `/${readerOpening().fileName}`, editionVersionsUrl))
 
   return {
   define: {
     __BUILD_VERSION__: JSON.stringify(buildVersion),
+    __EDITION_VERSIONS_URL__: JSON.stringify(editionVersionsUrl),
   },
   base: isCapacitor ? './' : '/',
   build: {
+    // The new reader's book drawings (src/lab/newReader/realism/*.svg) and the board's cloth photo (*.webp) stay
+    // separate files, fetched once the reader is ready, so they never add to the stylesheet read before it (owner
+    // round 1, item 1; the cloth board, 10 Dec 2026).
+    assetsInlineLimit: (file: string) => (/[\\/]newReader[\\/]realism[\\/][^\\/]+\.(svg|webp)$/.test(file) ? false : undefined),
     rollupOptions: {
       input: {
         index: path.resolve(process.cwd(), 'index.html'),
@@ -137,8 +152,11 @@ export default defineConfig(({ mode, command }) => {
             ? 'lab/sign-in-runtime.js'
             : chunk.name === 'libraryTwoAssistant'
                 ? 'lab/library-2-assistant.js'
+              // Named by content, so the reader's bundle imports it from a file kept a year instead of revalidating a
+              // fixed name on every load (10 Dec 2026); the library's catalogue.js is told its name after the build
+              // (scripts/stamp-library-bridge-preloads.cjs stampNativeBooks).
               : chunk.name === 'nativeBooks'
-                ? 'lab/native-books.js'
+                ? 'assets/native-books-[hash].js'
               : chunk.name === 'libraryTwoReading'
                 ? 'lab/library-2-reading.js'
               : chunk.name === 'libraryAdd'
@@ -178,6 +196,47 @@ export default defineConfig(({ mode, command }) => {
       },
     },
     {
+      // Each edition file's content tag (scripts/edition-versions.ts): the reader asks for book text under it.
+      name: 'edition-versions',
+      apply: 'build',
+      generateBundle() {
+        const asset = editionVersions()
+        this.emitFile({ type: 'asset', fileName: asset.fileName, source: asset.source })
+      },
+    },
+    {
+      // The reader's files the library warms while it is idle (scripts/readerWarmList.ts; library_2/app.js warmReader).
+      name: 'reader-warm',
+      apply: () => !isCapacitor,
+      enforce: 'post',
+      generateBundle(_options, bundle) {
+        if (command !== 'build') return
+        const list = readerWarmList(bundle as unknown as Record<string, WarmChunk>, fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8'))
+        // The reader's head script first: it blocks the reader's first frame (the book opening's too), and it is not in
+        // the bundle's graph (speed pass, 10 Dec 2026: a cold fetch of it cost a round trip after the tap).
+        // The edition-versions map next: the head script reads it before it can start the book's text.
+        list.files.unshift(`/${readerBoot().fileName}`, editionVersionsUrl)
+        // `opening`, warmed with the standard opening (library_2/app.js warmReader): what a phone's first book opening
+        // otherwise fetches under the motion, the reading face a reader who never chose one reads in (the reader's head
+        // script preloads it, but only once the tap has brought the reader's page) and the leather the book is bound in
+        // (Anders, 18 Dec 2026: "my first book opening on phone was rather choppy, my second one was smooth").
+        // The face's address is read from readerBoot.ts as text: importing that module here would bring the reader's own
+        // modules into the build's configuration.
+        const face = /READER_BOOT_DEFAULT_FACE_URL = '(\/fonts\/[^']+\.woff2)'/.exec(fs.readFileSync(path.resolve(process.cwd(), 'src/lab/readerBoot.ts'), 'utf8'))?.[1]
+        if (!face) throw new Error('reader-warm: READER_BOOT_DEFAULT_FACE_URL not found in src/lab/readerBoot.ts')
+        // `openingDesk`, warmed with the standard opening on a desktop: the pictures the new reader's own bundles and styles name
+        // (the leather book's plate: its leather, shades and leaf edges) and the endpaper's worker, which a first opening otherwise fetches and
+        // decodes while the book flies and opens.
+        const pictures: string[] = []
+        for (const file of list.newReader) {
+          const item = (bundle as Record<string, { type: string; code?: string; source?: string | Uint8Array }>)[file.slice(1)]
+          const text = item?.type === 'chunk' ? item.code ?? '' : typeof item?.source === 'string' ? item.source : item?.source ? Buffer.from(item.source).toString('utf8') : ''
+          for (const match of text.matchAll(/assets\/[\w.-]+\.(?:webp|svg|png|jpe?g)|assets\/marble\.worker-[\w-]+\.js/g)) if (bundle[match[0]] && !pictures.includes(`/${match[0]}`)) pictures.push(`/${match[0]}`)
+        }
+        this.emitFile({ type: 'asset', fileName: 'lab/reader-warm.json', source: JSON.stringify({ ...list, opening: [face, PHONE_LEATHER_SRC], openingDesk: pictures }) })
+      },
+    },
+    {
       // The reader's head script: starts the opening chapter's requests and
       // paints the stored paper before the app bundle runs (src/lab/readerBoot.ts).
       name: 'reader-boot',
@@ -194,6 +253,11 @@ export default defineConfig(({ mode, command }) => {
         server.middlewares.use('/lab/reader-boot.js', (_req: IncomingMessage, res: ServerResponse) => {
           res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' })
           res.end(buildReaderBootScript(buildVersion, process.cwd(), readerBootDefaults).source)
+        })
+        // The book opening the head script loads when the library hands one over (src/lab/readerOpeningEntry.ts).
+        server.middlewares.use('/lab/reader-opening.js', (_req: IncomingMessage, res: ServerResponse) => {
+          res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' })
+          res.end(buildReaderOpeningScript(process.cwd()).source)
         })
       },
       transformIndexHtml: {
@@ -212,9 +276,15 @@ export default defineConfig(({ mode, command }) => {
           // server only, its fixture and harness go first, as scripts/reader-states/serve.mjs puts them in a built page.
           const stateId = command !== 'build' && /[?&]state=[A-Z]\d+/.test(ctx.originalUrl || '') ? new URL(ctx.originalUrl || '/', 'http://dev').searchParams.get('state') : null
           const statePage = stateId ? await readerStatePage(stateId) : null
+          // The new reader's first-page bundles, named for the head script, which asks for them only with the switch on
+          // (readerBootEntry.ts NEW_READER_PRELOAD_META). Placed before the head script so it can read them.
+          const nrFirstPage = command === 'build' && ctx.bundle
+            ? newReaderFirstPageFiles(ctx.bundle as unknown as Record<string, WarmChunk>, fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8'))
+            : []
           return [
             ...(statePage ?? []),
             ...(tryDemo ? [{ tag: 'script', attrs: { src: '/lab/try/reader-demo.js' }, injectTo: 'head-prepend' as const }] : []),
+            ...(nrFirstPage.length ? [{ tag: 'meta', attrs: { name: 'tinct-new-reader-preload', content: nrFirstPage.join(' ') }, injectTo: 'head-prepend' as const }] : []),
             { tag: 'script', attrs: { src }, injectTo: 'head-prepend' },
             ...hyphenation.map(chunk => ({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${chunk.fileName}` }, injectTo: 'head' as const })),
           ]
@@ -224,6 +294,8 @@ export default defineConfig(({ mode, command }) => {
         if (command !== 'build') return
         const boot = readerBoot()
         this.emitFile({ type: 'asset', fileName: boot.fileName, source: boot.source })
+        const opening = readerOpening()
+        this.emitFile({ type: 'asset', fileName: opening.fileName, source: opening.source })
       },
     },
     {

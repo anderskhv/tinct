@@ -41,15 +41,16 @@ if (!sessionKeys.size) { console.error('check-sign-out-clears-place: no Supabase
 const USER = { id: '00000000-0000-4000-8000-0000000000ab', email: 'sign-out-check@example.test', aud: 'authenticated', role: 'authenticated', user_metadata: {}, app_metadata: {} }
 const DEVICE = 'sign-out-check-device'
 /** Device-level keys sign-out keeps (services/storage.ts PRESERVED_KEYS) and the signed-out library's own guest keys. */
-const ALLOWED_AFTER = /^(tinct-lab-prefs|tinct:device-preferences|tinct:internal|tinct:new-reader|tinct:library-2-(saved|table):guest)$/
+const ALLOWED_AFTER = /^(tinct-lab-prefs|tinct:device-preferences|tinct:internal|tinct:new-reader|tinct:library-2-(saved|table):guest|tinct:continue-gate:guest)$/
 
 const results = []
 const ok = (label, pass, detail) => { results.push(pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}${!pass && detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 900) : ''}`) }
 
 const browser = await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio', '--autoplay-policy=user-gesture-required'] }))
 try {
-  for (const phone of [false, true]) {
-    const name = phone ? 'phone' : 'desktop'
+  // Today's reader and the new one (`fresh`), each on a desktop and a phone, side by side.
+  await Promise.all([[false, false], [true, false], [false, true], [true, true]].map(async ([phone, fresh]) => {
+    const name = `${fresh ? 'new ' : ''}${phone ? 'phone' : 'desktop'}`
     const context = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, hasTouch: phone, isMobile: phone, serviceWorkers: 'block', reducedMotion: 'reduce' })
     const page = await context.newPage()
     const errors = [], calls = []
@@ -88,7 +89,7 @@ try {
       document.cookie = 'tinct_auth=1; path=/'
     }, { keys: [...sessionKeys], user: USER, device: DEVICE })
 
-    await page.goto(`${origin}/reader?book=moby-dick&layout=${name}`, { waitUntil: 'domcontentloaded' })
+    await page.goto(`${origin}/reader?${fresh ? 'sharedReader=1&newReader=1&' : ''}book=moby-dick&layout=${name.replace('new ', '')}`, { waitUntil: 'domcontentloaded' })
     await page.waitForFunction(() => document.querySelector('.lab')?.dataset.readerReady === 'true', null, { timeout: 60000 })
     if (await page.getByTestId('lab-chapter-cover').isVisible().catch(() => false)) await page.keyboard.press('ArrowRight')
     await page.waitForTimeout(1500)
@@ -99,14 +100,14 @@ try {
     ok(`${name}: signed in, the reader keeps the place (chapter 3, paragraph 7)`, before.place?.sequentialChapter === 3 && before.place?.paragraphIndex === 7, before)
 
     // t › Profile › Settings › Sign out.
-    const menu = page.getByTestId('lab-super')
+    const menu = page.getByTestId(fresh ? 'nr-header-t' : 'lab-super')
     if (!(await menu.isVisible().catch(() => false))) {
-      const header = await page.locator('.lab-header').boundingBox()
+      const header = await page.locator(fresh ? '.nr-header' : '.lab-header').first().boundingBox()
       if (header) await page.mouse.click(header.x + header.width / 2, header.y + Math.min(20, header.height / 2))
       await menu.waitFor({ state: 'visible', timeout: 5000 })
     }
     await menu.click()
-    await page.getByTestId('lab-super-row-account').click()
+    await (fresh ? page.locator('[data-testid="nr-menu-row"][data-row="profile"]') : page.getByTestId('lab-super-row-account')).click()
     await page.locator('[data-testid="you-settings"]').click()
     await page.locator('[data-testid="settings-sign-out"]').click()
     await page.waitForURL(url => url.pathname === '/library', { timeout: 20000 })
@@ -125,7 +126,7 @@ try {
     ok(`${name}: the library opens as for a new guest`, shelf.mode === 'new' && (shelf.reading || []).length === 0 && (shelf.shelfReading || []).length === 0, shelf)
     ok(`${name}: no page error`, errors.length === 0, errors)
     await context.close()
-  }
+  }))
 } finally {
   await browser.close()
   server.close()

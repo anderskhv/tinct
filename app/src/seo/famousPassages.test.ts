@@ -48,7 +48,10 @@ describe('famous passages', () => {
     }
   })
 
-  it('name the passage in the title, the description and one line under the author, within the limits, with one h1', () => {
+  // Since 10 Dec 2026 (Anders): the title names the passage after the unit where it fits whole, and the description
+  // is the chapter's own text; the line under the author names the passage on every such page.
+  it('name the passage in one line under the author and in the title where it fits, within the limits, with one h1', () => {
+    let named = 0
     for (const passage of FAMOUS_PASSAGES) {
       const html = pageOf(passage.bookId, passage.chapter)
       const at = `${passage.bookId} ${passage.chapter}`
@@ -59,17 +62,20 @@ describe('famous passages', () => {
       expect(html.match(/<h1\b/g), at).toHaveLength(1)
       expect(decode(html), at).toContain(`<p class="book-head-includes">Includes: ${passage.name}</p>`)
       const bookPage = html.includes('data-book-page="true"')
-      // A book page keeps its own title; a chapter or scene page names the passage.
-      if (!bookPage) expect(passageTitleNames(passage).some(name => title.includes(name)), `${at}: ${title}`).toBe(true)
-      if (!bookPage) expect(description, at).toContain(passage.name)
+      // A book page keeps its own title; a chapter or scene page names the passage after its unit, or not at all.
+      if (!bookPage && title.includes('“')) expect(passageTitleNames(passage).some(name => title.endsWith(`: ${name} | Tinct`)), `${at}: ${title}`).toBe(true)
+      if (!bookPage) named += passageTitleNames(passage).some(name => title.includes(name)) ? 1 : 0
     }
+    expect(named).toBeGreaterThanOrEqual(15)
   })
 
   it('read as intended on the brief\'s examples', () => {
-    expect(decode(pageOf('hamlet', 8))).toContain('<title>Hamlet, Act 3, Scene 1: “To be, or not to be” | Tinct</title>')
-    expect(decode(pageOf('hamlet', 8))).toContain('<meta name="description" content="Read Act 3, Scene 1 of Hamlet, with “To be, or not to be”, free in modern English beside the original. No sign-up.">')
-    expect(decode(pageOf('macbeth', 25))).toContain('<title>“Tomorrow, and tomorrow, and tomorrow” — Macbeth | Tinct</title>')
-    expect(decode(pageOf('the-republic', 7))).toContain('<title>The Republic, Book 7: The Allegory of the Cave | Tinct</title>')
+    expect(decode(pageOf('hamlet', 8))).toContain('<title>Hamlet Act 3, Scene 1: “To be, or not to be” | Tinct</title>')
+    expect(decode(pageOf('hamlet', 8))).toContain('<meta name="description" content="KING. Can you not find out, through any kind of indirect questioning, why he’s')
+    // A passage that does not fit after the scene leaves the title to the scene (the line under the author names it).
+    expect(decode(pageOf('macbeth', 25))).toContain('<title>Macbeth Act 5, Scene 5 in modern English | Tinct</title>')
+    expect(decode(pageOf('macbeth', 25))).toContain('<p class="book-head-includes">Includes: “Tomorrow, and tomorrow, and tomorrow”</p>')
+    expect(decode(pageOf('the-republic', 7))).toContain('<title>The Republic Book 7: The Allegory of the Cave | Tinct</title>')
     // The book page adds a sentence to its description only where it fits.
     expect(withPassageSentence('Moby Dick has 135 chapters.', famousPassage('moby-dick', 1))).toBe('Moby Dick has 135 chapters. Includes “Call me Ishmael”.')
     expect(withPassageSentence('x'.repeat(140), famousPassage('moby-dick', 1))).toBe('x'.repeat(140))

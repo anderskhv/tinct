@@ -14,7 +14,7 @@ import {ADD_TITLE,LINK_COPY,choiceList,filesRoute,linkForm,backButton} from './a
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(cls,text)=>{const b=make('button',cls,text);b.type='button';return b;};
 const OK=/\.(pdf|epub|txt)$/i;
-const toSignIn=own=>`/sign-in?returnTo=${encodeURIComponent(`/preparing?own=${own}`)}`;
+const toSignIn=own=>`/sign-in?returnTo=${encodeURIComponent(`/preparing?own=${own}${document.documentElement.dataset.nrLibrary==='1'?'&sharedReader=1':''}`)}`;
 let open=null;
 
 export function closeOwnStart(){

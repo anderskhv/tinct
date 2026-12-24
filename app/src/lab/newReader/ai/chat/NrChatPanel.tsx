@@ -1,0 +1,482 @@
+/**
+ * Chat in the new reader (slice S4 part b; NEW-BEHAVIOUR.md N-32, N-40; DESIGN-RULES.md 9.2–9.2c, 10.4, 10.4a, 11.10,
+ * 12.1; frames F178, F179, F183, F184, F188, F189, F193–F197, F209–F212, F256, F257, F315).
+ *
+ * Where it stands on the desktop (owner, 11 Dec 2026, rule 10.4a): on the two-page spread a 280 px column docked at the
+ * window's right under the top bar, the book shrinking and sliding left beside it (core/nrBookDock.ts); in the margin
+ * reader in the notes column itself, under a "Margin | Chat" toggle that gives the column back to the notes; in
+ * Compare and the other desktop layouts the 440 px panel hanging from the t, as before.
+ *
+ * LabApp draws this in place of production's `LabAskPane` with exactly the same props (FLAG.md § 5: the engines stay in
+ * LabApp; this is a new face on `useLabAsk`, `useLabDictation` and the book's chat history). Desktop and the margin
+ * reader: a paper panel hanging from the t in the one desktop panel shell (curved join on its left, flush with the
+ * window on its right, one colour with the bar), 440 px wide, as short as its content and at most down to the line
+ * under the book; no scrim, and a press on the page closes it (production's companion does the same). Phone: a bottom
+ * card over a sheet scrim.
+ *
+ * One thread per book with a chapter divider wherever the chapter changes (also above the first question); answers
+ * print production's Markdown, a "> " block as the quoted passage; the newest line stays in view. The field always
+ * carries microphone, talk and send (rule 11.10); dictation speaks inside the field (N-40); a failed answer is one
+ * quiet line with "try again" where the answer would be (rule 12.1).
+ */
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type MutableRefObject, type ReactNode } from 'react'
+import type { LabAskPane } from '../../../LabAskPane'
+import type { LabAskTurn } from '../../../labAsk'
+import { LabMarkdown } from '../../../LabMarkdown'
+import { useReaderText } from '../../../../i18n/useReaderCopy'
+import { useNewReaderSeam } from '../../../newReaderSeam'
+import { NrPanelShell } from '../../core/NrPanelShell'
+import { useNrPanelOpen } from '../../panels/NrPanelFrame'
+import { useSheetSwipe } from '../../panels/useSheetSwipe'
+import { consumeDismissGesture } from '../../../../utils/consumeDismissGesture'
+import { composerKey, cutQuote, lastQuestion } from '../../../../../public/lab/chat-thread.js'
+import { NrChatField } from './NrChatField'
+import { nrChatFailureLine, nrChatNoticeKind, nrDictationNotice } from './notices'
+import { readerCopyAiKeyFor } from '../../../../i18n/readerCopyAi'
+import { NrAiFailureLine, NrGuestLimitLine } from '../states/NrQuietLine'
+import { nrOfflineNotice, nrReadOnline } from '../states/nrAiNotice'
+import { nrGuestLimited, nrGuestLimitHrefs, nrKeepQuestion, nrTakeKeptQuestion } from '../states/nrGuestLimit'
+import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
+import { nrAllowanceUsedUp } from '../states/allowanceModel'
+import { NR_DOCK_WIDTH, nrBookDockClose, nrBookDockOpen } from '../../core/nrBookDock'
+import { useSheetFocus } from '../../core/useSheetFocus'
+import { useNrKeyboardSheet } from '../../core/nrKeyboardSheet'
+
+export type NrChatPanelProps = ComponentProps<typeof LabAskPane> & {
+  /** The reader's account as the new chat needs it (LabApp): the allowance row (N-35) and a guest's limit (N-34). */
+  nrAccount?: { signedIn: boolean; bookId: string; getToken: () => Promise<string | null | undefined> }
+  /** Counts the reader's openings of chat (LabApp): each one shows Chat again in the margin reader's toggle. */
+  nrChatShow?: number
+}
+
+/** Where the desktop chat stands (rule 10.4a): docked beside the spread, in the margin reader's notes column, or the
+ *  panel hanging from the t (Compare and the other layouts). */
+export type NrChatPlace = 'phone' | 'dock' | 'margin' | 'panel'
+export function nrChatPlace(layout: string | undefined, phone: boolean): NrChatPlace {
+  if (phone) return 'phone'
+  return layout === 'spread' ? 'dock' : layout === 'margin' ? 'margin' : 'panel'
+}
+
+/** Normally keep the question 24px from the top. On a short screen a long question can fill the entire
+ *  thread. Keep its tail and the start of the reply together (8px gap, two 24px lines and 8px below). */
+export function nrChatQuestionTop(question: Pick<HTMLElement, 'offsetTop' | 'offsetHeight'>, threadHeight: number): number {
+  const replyRoom = Math.min(64, threadHeight)
+  return Math.max(0, question.offsetTop - 24, question.offsetTop + question.offsetHeight + replyRoom - threadHeight)
+}
+
+/** The margin reader's notes column (owner ruling, Anders, 14 Dec 2026: full width to 24 px from the window's right edge). */
+function marginColumn(windowWidth: number): { left: number; width: number } {
+  const sheet = document.querySelector<HTMLElement>('.lab[data-new-reader="1"] [data-testid="nr-sheet"]')?.getBoundingClientRect()
+  const left = sheet && sheet.width > 0 ? sheet.right + 30 : Math.max(0, windowWidth - 24 - 300)
+  return { left, width: Math.max(220, windowWidth - 24 - left) }
+}
+
+/** The desktop panel's width when it opens (N-32). */
+export const NR_CHAT_WIDTH = 440
+/** Room kept under the panel for the line under the book (rule 5.8): the panel ends 44 px above the window's foot. */
+export const NR_CHAT_FOOT = 44
+/** Turns drawn when the thread opens; older ones come in windows of this size (production's LAB_ASK_WINDOW). */
+export const NR_CHAT_WINDOW = 40
+
+export type NrChatRow =
+  | { type: 'divider'; key: string; chapter: number }
+  | { type: 'turn'; key: string; index: number }
+
+/**
+ * The thread's rows: a divider above the first turn and wherever the chapter changes (one thread per book, N-32).
+ * A turn without a chapter keeps the chapter before it.
+ */
+export function nrChatRows(turns: ReadonlyArray<Pick<LabAskTurn, 'chapterNumber'>>, from = 0): NrChatRow[] {
+  const rows: NrChatRow[] = []
+  let carried: number | null = null
+  let shown: number | null = null
+  turns.forEach((turn, index) => {
+    const chapter = turn.chapterNumber ?? carried
+    carried = chapter
+    if (index < from) return
+    if (chapter != null && chapter !== shown) {
+      rows.push({ type: 'divider', key: `divider-${index}`, chapter })
+      shown = chapter
+    }
+    rows.push({ type: 'turn', key: `turn-${index}`, index })
+  })
+  return rows
+}
+
+/**
+ * A divider's chapter name. The Bible's chapters are numbered through the whole book (Colossians 3 is its 1110th):
+ * there the name alone is the label, as the page's head has it (Anders, 18 Dec 2026, "Chapter 1110 — Colossians 3").
+ */
+export function nrChatChapterTitle(number: number, title: string, bookId?: string): string {
+  if (!title) return `Chapter ${number}`
+  // A title that carries its own number ("1 Peter 2") is the chapter's whole name: it read "Chapter 1153 — 1 Peter 2".
+  return bookId === 'bible' || /^\s*(chapter|kapitel)\s+\d+/i.test(title) || /\s\d+$/.test(title.trim()) ? title : `Chapter ${number} — ${title}`
+}
+
+/** An answer: production's Markdown, with a "> " block drawn as the quoted passage (italic, its own paragraph). */
+export function NrChatAnswerBody({ content }: { content: string }) {
+  const blocks = content.trim().split(/\n{2,}/).filter(Boolean)
+  const parts: ReactNode[] = []
+  let prose: string[] = []
+  const flush = () => {
+    if (!prose.length) return
+    parts.push(<LabMarkdown key={`md-${parts.length}`}>{prose.join('\n\n')}</LabMarkdown>)
+    prose = []
+  }
+  for (const block of blocks) {
+    if (/^>\s?/.test(block)) {
+      flush()
+      parts.push(<p key={`q-${parts.length}`} className="nr-chat-quote">{block.split('\n').map(line => line.replace(/^>\s?/, '')).join(' ')}</p>)
+    } else prose.push(block)
+  }
+  flush()
+  return <>{parts}</>
+}
+
+/** The ⁂ and its label, as one string for the DOM ("⁂ Chat") and two for the eye. */
+export function NrAiLabel({ testId, children }: { testId: string; children: ReactNode }) {
+  return <span className="nr-chat-label-text" data-testid={testId}><span className="nr-chat-label-mark" aria-hidden="true">⁂</span><span className="nr-chat-label-gap"> </span>{children}</span>
+}
+
+function useWindowSize() {
+  const read = () => ({ width: typeof window === 'undefined' ? 1440 : window.innerWidth, height: typeof window === 'undefined' ? 900 : window.innerHeight })
+  const [size, setSize] = useState(read)
+  useEffect(() => {
+    const resize = () => setSize(read())
+    window.addEventListener('resize', resize)
+    return () => window.removeEventListener('resize', resize)
+  }, [])
+  return size
+}
+
+export function NrChatPanel(props: NrChatPanelProps) {
+  const {
+    turns, typedLoading, typedStatus = null, draft, onDraftChange, onSubmit, onMic, onVoiceMode, onRetry, notice: noticeProp, onDone,
+    dictationState = 'idle', conversationState, onStopVoice, composerPlaceholder, inputRef, historyStatus = 'ready',
+    focusTurnId, minimized: minimizedProp, onMinimizedChange, desktopCompanion, phoneSheet = false, embeddedPhoneCard = false,
+    onKeyboardOpenChange, attachment, onRemoveAttachment, nrAccount, nrChatShow,
+  } = props
+  const t = useReaderText()
+  // Production's lines (dictation, an answer's failure) in the reader's language (readerCopyAi.ts).
+  const say = (text: string) => { const key = readerCopyAiKeyFor(text); return key ? t(key) : text }
+  const seam = useNewReaderSeam()
+  const phone = !desktopCompanion && (phoneSheet || embeddedPhoneCard || seam?.layout === 'phone')
+  const size = useWindowSize()
+  const place = nrChatPlace(seam?.layout, phone)
+  const [minimizedOwn, setMinimizedOwn] = useState(false)
+  const minimized = minimizedProp ?? minimizedOwn
+  const setMinimized = (value: boolean) => { if (minimizedProp === undefined) setMinimizedOwn(value); onMinimizedChange?.(value) }
+
+  // ── Which turns are drawn: the newest window, older ones on request ("{n} earlier messages", N-32) ──
+  const [hiddenCount, setHiddenCount] = useState(() => Math.max(0, turns.length - NR_CHAT_WINDOW))
+  const oldestRef = useRef(turns[0]?.id)
+  if (oldestRef.current !== turns[0]?.id) {
+    oldestRef.current = turns[0]?.id
+    setHiddenCount(Math.max(0, turns.length - NR_CHAT_WINDOW))
+  }
+  const hidden = Math.min(hiddenCount, Math.max(0, turns.length - 1))
+  const streaming = typedLoading && turns[turns.length - 1]?.role === 'assistant'
+  const waiting = typedLoading && !streaming
+  const empty = turns.length === 0 && !typedLoading
+  const rows = useMemo(() => nrChatRows(turns, hidden), [turns, hidden])
+
+  // ── The chapter names of the dividers: "chapter 1 — loomings" is "Chapter 1 — Loomings" in small caps ──
+  const chapterTitle = useCallback((number: number) => {
+    const found = seam?.chapters.find(chapter => chapter.number === number)
+    return nrChatChapterTitle(number, found?.title ?? '', seam?.bookId)
+  }, [seam])
+
+  // ── Notices: dictation's under the field, the answer's where the answer would be ──
+  // Production's notice is a line of text; LabApp gives the new chat the text, never production's linked guest line.
+  const notice = typeof noticeProp === 'string' ? noticeProp : null
+  const dictationNotice = nrDictationNotice(notice)
+  const answerNotice = !dictationNotice && notice ? nrChatFailureLine(notice) : null
+  const lastTurn = turns[turns.length - 1]
+  const failedHere = !!answerNotice && !typedLoading && lastTurn?.role === 'user'
+  const [localError, setLocalError] = useState<string | null>(null)
+  useEffect(() => { if (draft.trim()) setLocalError(null) }, [draft])
+
+  // ── Offline (N-37): the thread stays readable, the field is disabled, one line says why (F269) ──
+  const [online, setOnline] = useState(nrReadOnline)
+  useEffect(() => {
+    const update = () => setOnline(nrReadOnline())
+    window.addEventListener('online', update)
+    window.addEventListener('offline', update)
+    return () => { window.removeEventListener('online', update); window.removeEventListener('offline', update) }
+  }, [])
+
+  // ── The allowance where the reader asks (N-35; F284–F286): the row when low; used up, the paused line and top-ups
+  //    in place of the field ──
+  const allowance = useNrAllowance({ signedIn: !!nrAccount?.signedIn, getToken: nrAccount?.getToken })
+  const usedUp = nrAllowanceUsedUp(allowance)
+
+  // ── A guest's eleventh action (N-34; F278): the question stays in the field, unsent, and the line offers an account;
+  //    after sign-in the kept question is sent once ──
+  const keptKey = `chat:${nrAccount?.bookId ?? seam?.bookId ?? ''}`
+  const [guestLimited, setGuestLimited] = useState(false)
+  const sentKept = useRef(false)
+  useEffect(() => {
+    if (!nrAccount?.signedIn || sentKept.current) return
+    sentKept.current = true
+    const kept = nrTakeKeptQuestion(keptKey)
+    if (kept) onSubmit(kept)
+    // Once, when chat opens signed in.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nrAccount?.signedIn])
+
+  // ── Keep the newest line in view: open at the end; a sent question is brought into view if it would fall below ──
+  const threadRef = useRef<HTMLDivElement | null>(null)
+  const lastIdRef = useRef<string | null>(null)
+  const openedRef = useRef(false)
+  // Chat opens clean on the desktop (owner feedback 18 Dec 2026: "chat should look clean because it's scrolled up, but
+  // you can scroll up to see history"): the turns of earlier visits stand above the panel's window, and under them an
+  // empty stretch as tall as the window, so the panel shows only its field until the reader asks or scrolls up. The
+  // first question asked takes the window's top; the stretch gives way to it and its answer, line for line.
+  const cleanRef = useRef(!phone && !focusTurnId && !typedLoading)
+  const freshFromRef = useRef<number | null>(null)
+  const movedRef = useRef(false)
+  const freshRef = useRef<HTMLDivElement | null>(null)
+  useLayoutEffect(() => {
+    const node = threadRef.current
+    if (!node) return
+    const last = turns[turns.length - 1]
+    const isNew = !!last && last.id !== lastIdRef.current
+    const fresh = freshRef.current
+    if (fresh) {
+      const from = freshFromRef.current
+      const first = from !== null && turns[from] ? node.querySelector<HTMLElement>(`[data-turn-id="${CSS.escape(turns[from].id)}"]`) : null
+      const top = first ? Math.max(0, first.offsetTop - 14) : fresh.offsetTop
+      fresh.style.height = `${Math.max(0, node.clientHeight - (fresh.offsetTop - top))}px`
+    }
+    if (!openedRef.current || (cleanRef.current && freshFromRef.current === null && !movedRef.current)) {
+      node.scrollTop = node.scrollHeight
+      openedRef.current = true
+    } else if (isNew || waiting) {
+      // Production pins a sent question near the top while its answer grows under it; here the question only moves
+      // when it would otherwise stand below the thread's window, so a short thread never jumps.
+      const question = [...node.querySelectorAll<HTMLElement>('[data-testid="nr-chat-question"]')].pop()
+      if (question) {
+        const bottom = question.offsetTop + question.offsetHeight
+        if (bottom > node.scrollTop + node.clientHeight) node.scrollTop = nrChatQuestionTop(question, node.clientHeight)
+      }
+    }
+    // The answer to the newest question comes into view as it arrives, as far as it can with its question still at
+    // the top (read-through 10 Dec 2026, bug 13: on the phone the new answer stood cut off at the thread's foot).
+    const question = [...node.querySelectorAll<HTMLElement>('[data-testid="nr-chat-question"]')].pop()
+    const answer = last?.role === 'assistant' ? [...node.querySelectorAll<HTMLElement>('[data-testid="nr-chat-answer"]')].pop() : undefined
+    if (question && answer && answer.offsetTop > question.offsetTop) {
+      const showAnswer = answer.offsetTop + answer.offsetHeight + 16 - node.clientHeight
+      const want = Math.min(showAnswer, nrChatQuestionTop(question, node.clientHeight))
+      if (want > node.scrollTop) node.scrollTop = want
+    }
+    lastIdRef.current = last?.id ?? null
+  }, [turns, waiting, size.height])
+
+  // A turn opened from contents (production's focusTurnId): bring it into view.
+  useLayoutEffect(() => {
+    if (!focusTurnId) return
+    const node = threadRef.current
+    const row = node?.querySelector<HTMLElement>(`[data-turn-id="${CSS.escape(focusTurnId)}"]`)
+    if (node && row) node.scrollTop = Math.max(0, row.offsetTop - 24)
+  }, [focusTurnId])
+
+  // ── A press outside the desktop panel closes it, and does nothing else (N-32; LabAskPane.tsx:152-161) ──
+  const panelRef = useRef<HTMLElement | null>(null)
+  // The phone's Chat rides on the keyboard while its field has the focus (rule 17.5; core/nrKeyboardSheet.ts): the field
+  // stays in view, the card keeps its own height for when the keyboard goes (PR #971), the page behind is not laid out again.
+  useNrKeyboardSheet(panelRef, phone)
+  useSheetFocus(panelRef, phone)
+  const doneRef = useRef(onDone)
+  doneRef.current = onDone
+  useEffect(() => {
+    // The docked column and the margin column read alongside the book: a press on the page turns or selects as always.
+    if (phone || minimized || place === 'dock' || place === 'margin') return
+    const outside = (event: PointerEvent) => {
+      const target = event.target
+      if (!doneRef.current || !(target instanceof Node) || panelRef.current?.contains(target)) return
+      // The bar's own controls (the t that opened it, Aa, ▶) keep working.
+      if (target instanceof Element && target.closest('[data-testid="nr-header"]')) return
+      consumeDismissGesture(event)
+      doneRef.current?.()
+    }
+    window.addEventListener('pointerdown', outside, { capture: true, passive: false })
+    return () => window.removeEventListener('pointerdown', outside, true)
+  }, [phone, minimized, place])
+
+  const submit = () => {
+    if (typedLoading) return
+    const value = draft.trim()
+    if (!value) { setLocalError(t('card.followPlaceholder')); return }
+    setLocalError(null)
+    if (freshFromRef.current === null) freshFromRef.current = turns.length
+    if (nrAccount && !nrAccount.signedIn && nrGuestLimited(false)) {
+      nrKeepQuestion(keptKey, value)
+      setGuestLimited(true)
+      return
+    }
+    onSubmit(value)
+  }
+
+  const fieldRef = useRef<HTMLTextAreaElement | null>(null)
+  const setField = useCallback((node: HTMLTextAreaElement | null) => {
+    fieldRef.current = node
+    if (typeof inputRef === 'function') inputRef(node)
+    else if (inputRef) (inputRef as MutableRefObject<HTMLInputElement | HTMLTextAreaElement | null>).current = node
+  }, [inputRef])
+
+  const chapterForEmpty = seam ? chapterTitle(seam.liveChapter) : ''
+  const placeholder = empty
+    ? (composerPlaceholder || (chapterForEmpty ? t('ai.chatAskAbout', { chapter: chapterForEmpty }) : t('card.followPlaceholder')))
+    : t('card.followPlaceholder')
+
+  // The phone's card has no ×: it is dismissed by a swipe down from its grab or head, by its scrim and by Escape
+  // (rule 7.5a; owner ruling 11 Dec 2026). The desktop's panel keeps its ×.
+  const swipe = useSheetSwipe(() => { fieldRef.current?.blur(); onKeyboardOpenChange?.(false); onDone?.() })
+  const head = <div className="nr-chat-head">
+    <NrAiLabel testId="nr-chat-label">{t('menu.chat')}</NrAiLabel>
+    {!phone && <span className="nr-chat-tools">
+      <button type="button" className="nr-chat-tool" data-testid="nr-chat-close" aria-label={t('sheet.close')}
+        onPointerDown={event => event.preventDefault()} onClick={() => { fieldRef.current?.blur(); onKeyboardOpenChange?.(false); onDone?.() }}>×</button>
+    </span>}
+  </div>
+
+  const thread = !empty && <div className="nr-chat-thread" ref={threadRef} data-testid="nr-chat-thread" aria-busy={typedLoading || undefined}
+    data-history={historyStatus} onWheel={() => { movedRef.current = true }} onTouchMove={() => { movedRef.current = true }}>
+    {hidden > 0 && <button type="button" className="nr-chat-older" data-testid="nr-chat-older" onClick={() => setHiddenCount(Math.max(0, hidden - NR_CHAT_WINDOW))}>
+      {hidden === 1 ? '1 earlier message' : `${hidden} earlier messages`}
+    </button>}
+    {rows.map(row => {
+      if (row.type === 'divider') return <p key={row.key} className="nr-chat-divider" data-testid="nr-chat-divider">{chapterTitle(row.chapter)}</p>
+      const turn = turns[row.index]
+      const live = streaming && row.index === turns.length - 1
+      if (turn.role === 'user') return <div key={turn.id} className="nr-chat-turn is-question" data-turn-id={turn.id}>
+        {turn.highlightedText && <p className="nr-chat-passage" data-compare="flow">{cutQuote(turn.highlightedText)}</p>}
+        <p className="nr-chat-question" data-testid="nr-chat-question">{turn.content}</p>
+      </div>
+      return <div key={turn.id} className={`nr-chat-answer${live ? ' is-live' : ''}`} data-testid="nr-chat-answer" data-turn-id={turn.id}>
+        <NrChatAnswerBody content={turn.content} />
+      </div>
+    })}
+    {waiting && <div className="nr-chat-answer is-waiting">
+      <span className="nr-chat-wait-dots" data-testid="nr-wait-dots" role="status" aria-label="Answer on the way"><span className="nr-chat-wait-mark">⁂</span><i>·</i><i>·</i><i>·</i></span>
+      {typedStatus && <p className="nr-chat-wait-line" data-testid="nr-wait-line" aria-live="polite">{typedStatus}</p>}
+    </div>}
+    {failedHere && <div className="nr-chat-answer is-failed">
+      <p className="nr-chat-quiet" data-testid="nr-notice" data-notice={nrChatNoticeKind(answerNotice)}>
+        <i>{say(answerNotice)}</i>{onRetry && <> · <button type="button" className="nr-chat-quiet-link" onClick={onRetry}>{t('card.tryAgain')}</button></>}
+      </p>
+    </div>}
+    {cleanRef.current && <div ref={freshRef} className="nr-chat-fresh" data-testid="nr-chat-fresh" aria-hidden="true" />}
+  </div>
+
+  const footNotice = dictationNotice
+    ? <p className="nr-chat-quiet is-under-field" data-testid="nr-notice" data-notice={dictationNotice.kind}><i>{say(notice!)}</i></p>
+    : answerNotice && !failedHere
+      ? <p className="nr-chat-quiet is-under-field" data-testid="nr-notice" data-notice={nrChatNoticeKind(answerNotice)}><i>{say(answerNotice)}</i></p>
+      : localError ? <p className="nr-chat-quiet is-under-field"><i>{localError}</i></p> : null
+  const hrefs = guestLimited ? nrGuestLimitHrefs() : null
+  const stateLine = !online
+    ? <NrAiFailureLine notice={nrOfflineNotice('chat')} place="chat" />
+    : hrefs ? <NrGuestLimitLine createHref={hrefs.create} signInHref={hrefs.signIn} place="chat" /> : null
+
+  const field = <NrChatField
+    testId="nr-chat-input" micTestId="nr-chat-mic" big
+    value={draft} placeholder={placeholder} fieldRef={setField}
+    dictation={dictationState} voice={conversationState}
+    onChange={value => onDraftChange(value)}
+    onSend={submit}
+    onRecall={() => { const last = lastQuestion(turns); if (last) onDraftChange(last) }}
+    onMic={onMic} onTalk={onVoiceMode} onStopVoice={onStopVoice}
+    // Return sends in every layout, as in the cards' fields (shift-Return breaks the line).
+    composerKey={(event, emptyField) => composerKey(event, { phone: false, empty: emptyField })}
+    onFocusChange={open => onKeyboardOpenChange?.(open)}
+    disabled={typedLoading || !online}
+    offline={!online}
+    kept={guestLimited}
+    attachment={attachment ? { text: cutQuote(attachment.text), onRemove: onRemoveAttachment } : null}
+  />
+
+  const body = <section ref={panelRef} className={`nr-chat${phone ? ' is-phone' : ' is-desktop'}${place === 'margin' ? ' is-margin' : place === 'dock' ? ' is-docked' : ''}${empty ? ' is-empty' : ' has-thread'}`}
+    data-testid="nr-chat" role={phone ? 'dialog' : undefined} aria-modal={phone || undefined} data-allowance={allowance?.state} aria-label={t('menu.chat')}>
+    {phone ? <div className="nr-chat-swipe" data-testid="nr-chat-swipe" {...swipe}><div className="nr-chat-grab" aria-hidden="true"><span /></div>{head}</div> : head}
+    {thread}
+    <div className="nr-chat-foot">
+      <NrAllowanceBlock allowance={allowance} getToken={nrAccount?.getToken} place="chat" />
+      {!usedUp && field}
+      {stateLine ?? footNotice}
+    </div>
+  </section>
+
+  // Open as the panel from the t, the bar takes its open look as for any panel (the shadow, the line at .55).
+  // The docked column and the margin column are not panels from the t: the bar keeps its own look and the page its arrows.
+  useNrPanelOpen(!phone && !minimized && place === 'panel' ? 'desktop icons' : null)
+
+  // ── Docked beside the spread: the book slides left as the column slides in, and back as it leaves ──
+  const dockRef = useRef<HTMLDivElement | null>(null)
+  const docked = place === 'dock' && !minimized
+  useLayoutEffect(() => {
+    if (!docked) return
+    nrBookDockOpen()
+    const layer = dockRef.current
+    const parent = layer?.parentElement ?? null
+    return () => {
+      nrBookDockClose()
+      // The column leaves the way it came: a quiet copy slides out while the book runs back.
+      if (!layer || !parent || !parent.isConnected) return
+      const copy = layer.cloneNode(true) as HTMLElement
+      for (const element of [copy, ...copy.querySelectorAll<HTMLElement>('*')]) { element.removeAttribute('id'); element.removeAttribute('data-testid') }
+      copy.setAttribute('aria-hidden', 'true')
+      copy.setAttribute('inert', '')
+      copy.setAttribute('data-leaving', '')
+      parent.append(copy)
+      const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.setTimeout(() => copy.remove(), reduced ? 0 : 560)
+    }
+  }, [docked])
+
+  // ── In the margin reader's column: Chat takes the right column cleanly and disappears on close (owner, 14 Dec 2026) ──
+  const inMargin = place === 'margin' && !minimized
+  useLayoutEffect(() => {
+    if (!inMargin) return
+    const root = document.querySelector<HTMLElement>('.lab[data-new-reader="1"]')
+    if (!root) return
+    root.setAttribute('data-nr-margin-tab', 'chat')
+    return () => root.removeAttribute('data-nr-margin-tab')
+  }, [inMargin])
+  const [column, setColumn] = useState(() => (typeof document === 'undefined' ? { left: 1070, width: 346 } : marginColumn(size.width)))
+  useLayoutEffect(() => {
+    if (!inMargin) return
+    const next = marginColumn(size.width)
+    setColumn(current => current.left === next.left && current.width === next.width ? current : next)
+  }, [inMargin, size.width, size.height])
+
+  if (phone) {
+    return <div className="nr-chat-layer is-phone">
+      <div className="nr-chat-scrim" aria-hidden="true" onClick={() => onDone?.()} />
+      {body}
+    </div>
+  }
+  if (minimized) return null
+  if (place === 'margin') {
+    return <div className="nr-chat-margin" data-testid="nr-chat-margin" data-tab="chat"
+      style={{ left: column.left, width: column.width }}>
+      <div className="nr-chat-margin-body">{body}</div>
+    </div>
+  }
+  if (place === 'dock') {
+    const x = Math.max(0, size.width - NR_DOCK_WIDTH)
+    // Square full-height docked chat column (owner ruling, Anders, 14 Dec 2026): flush right, full height to window
+    // bottom, square corners (no curved join, ONLY for chat), minimal lines (top-bar hairline + left vertical border).
+    return <div className="nr-panel-layer" data-nr-from="line" data-nr-chat-place="dock" ref={dockRef}>
+      <div className="nr-panel is-desktop is-flush-right is-docked" data-testid="nr-panel" data-panel="chat" role="dialog" aria-label={t('menu.chat')}
+        style={{ left: x, width: size.width - x }}>
+        <div className="nr-panel-body">{body}</div>
+      </div>
+    </div>
+  }
+  const height = empty ? undefined : Math.max(240, size.height - 56 - NR_CHAT_FOOT)
+  const x = Math.max(0, size.width - NR_CHAT_WIDTH)
+  return <div className="nr-panel-layer" data-nr-from="line"><NrPanelShell panel="chat" x={x} width={size.width - x} windowWidth={size.width} height={height} label={t('menu.chat')}>
+    {body}
+  </NrPanelShell></div>
+}

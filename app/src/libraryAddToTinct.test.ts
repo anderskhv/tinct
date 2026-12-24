@@ -1130,6 +1130,30 @@ describe('Your own book pop-up (top bar +, My shelf +, the search field +, "Add 
     expect(go).not.toHaveBeenCalled()
   })
 
+  it('retries the same file in the preview when local storage fails', async () => {
+    document.documentElement.classList.add('signed-in')
+    document.documentElement.dataset.nrLibrary = '1'
+    try {
+      const go = vi.fn(), keep = vi.fn()
+      const api = await fakeEngine({ kind: 'pdf' }).engine()
+      const save = vi.spyOn(api, 'keepFile').mockResolvedValueOnce(false)
+      await addToTinct.openFileEntry(entry(), { access: async () => true, go, keep, engine: async () => api, assessPdf: async () => null })
+      const file = new File(['%PDF'], 'retry.pdf', { type: 'application/pdf' })
+      choose(file)
+      await vi.waitFor(() => expect(dialog()?.querySelector('[role="alert"]')?.textContent).toContain('could not save'))
+      expect(go).not.toHaveBeenCalled()
+      expect(keep).not.toHaveBeenCalled()
+      const retry = dialog()!.querySelector<HTMLButtonElement>('[data-step="retry-file"] button.tui-btn--primary')!
+      expect(document.activeElement).toBe(retry)
+      retry.click()
+      await vi.waitFor(() => expect(go).toHaveBeenCalledWith('/reader?userBook=abc&sharedReader=1&newReader=1'))
+      expect(save).toHaveBeenCalledTimes(2)
+      expect(save).toHaveBeenNthCalledWith(1, file, expect.anything())
+      expect(save).toHaveBeenNthCalledWith(2, file, expect.anything())
+      expect(go).toHaveBeenCalledTimes(1)
+    } finally { delete document.documentElement.dataset.nrLibrary }
+  })
+
   it('only when this browser cannot keep the file, hands it to Add a book’s PDF reader to open unkept', async () => {
     document.documentElement.classList.add('signed-in')
     const go = vi.fn(), keep = vi.fn(async () => true)

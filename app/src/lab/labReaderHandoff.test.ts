@@ -137,10 +137,10 @@ describe('Reader URL deep link (/reader?book=&edition=&chapter=)', () => {
     expect(link('book=frankenstein&edition=original-en&chapter=9&paragraph=-2&word=x')).toMatchObject({ savedPlace: { paragraphIndex: 0, wordIndex: 0 } })
   })
 
-  it('without an edition opens the new-reader default: Modern English with the original in Compare', () => {
+  it('without an edition opens the default: the original with Modern English in Compare (16 Dec 2026)', () => {
     const handoff = link('book=werther&chapter=1')
-    expect(handoff).toMatchObject({ primaryEditionKey: 'modern-en', compareEditionKey: 'original-en' })
-    expect(prefsFromLabReaderHandoff({ ...DEFAULT_LAB_PREFS, compareOpen: false }, handoff)).toMatchObject({ primaryEdition: 'modern-en', compareEdition: 'original-en', compareOpen: true })
+    expect(handoff).toMatchObject({ primaryEditionKey: 'original-en', compareEditionKey: 'modern-en' })
+    expect(prefsFromLabReaderHandoff({ ...DEFAULT_LAB_PREFS, compareOpen: false }, handoff)).toMatchObject({ primaryEdition: 'original-en', compareEdition: 'modern-en', compareOpen: true })
   })
 
   it('without a chapter opens that book at the reader\'s latest place, so saved positions are never overridden', () => {

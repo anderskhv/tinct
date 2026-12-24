@@ -37,88 +37,88 @@
    }
   },
   {
-   "name": "edition in the top bar",
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: 30 px from ▶]",
    "selector": "[data-testid=\"nr-header-edition\"]",
-   "text": "· original · 1851 ∨",
+   "text": "Original · 1851 ∨",
    "box": {
-    "x": 772,
+    "x": 1173.1,
     "y": 18.5,
-    "width": 146.5,
+    "width": 104.5,
     "height": 19
    }
   },
   {
-   "name": "the sheet",
+   "name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-sheet\"]",
    "box": {
     "x": 104,
-    "width": 984
+    "width": 936
    }
   },
   {
-   "name": "text region",
+   "name": "text region [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 286,
-    "width": 620
+    "x": 200,
+    "width": 744
    }
   },
   {
-   "name": "chapter head",
+   "name": "chapter head [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
-    "x": 286,
+    "x": 200,
     "y": 176,
-    "width": 620,
-    "height": 211
+    "width": 744,
+    "height": 138
    }
   },
   {
-   "name": "drawn initial",
+   "name": "drawn initial [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
-    "x": 286,
-    "y": 433,
+    "x": 200,
+    "y": 360,
     "width": 79,
     "height": 79
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [no all caps, owner ruling 10 Dec 2026] [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "Primer · Summary",
    "box": {
-    "width": 620,
+    "width": 744,
     "height": 21
    }
   },
   {
-   "name": "audio ribbon",
+   "name": "audio ribbon [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-ribbon\"]",
    "box": {
     "x": 98,
     "y": 842,
-    "width": 990,
+    "width": 942,
     "height": 58
    }
   },
   {
-   "name": "book title in the top bar",
+   "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 521.75,
+    "x": 599.9,
     "y": 17,
     "width": 78.75,
     "height": 22
    }
   },
   {
-   "name": "chapter in the top bar",
+   "name": "chapter in the top bar [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "Chapter 1 — Loomings",
    "box": {
-    "x": 623.5,
+    "x": 701.7,
     "y": 17.5,
     "width": 138.5,
     "height": 21
@@ -208,9 +208,9 @@
    "count": 0
   },
   {
-   "name": "\"ai narration · {chapter}\" on the ribbon (rule 13.1)",
+   "name": "\"ai narration · {chapter}\" on the ribbon (rule 13.1) [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-ribbon-label\"]",
-   "text": "ai narration · loomings",
+   "text": "AI narration · Loomings",
    "domText": "AI narration · Loomings",
    "style": {
     "font-size": "12.5px",
@@ -224,7 +224,7 @@
    }
   },
   {
-   "name": "the chapter time, elapsed / total (N-41, DATA.md § 4)",
+   "name": "the chapter time, elapsed / total (N-41, DATA.md § 4) [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-ribbon-time\"]",
    "text": "0:28 / 14:12",
    "style": {
@@ -233,7 +233,7 @@
     "font-variant-numeric~": "tabular-nums"
    },
    "box": {
-    "x": 891,
+    "x": 843,
     "y": 862,
     "width": 65.25,
     "height": 18
@@ -263,68 +263,133 @@
    "text": "whenever"
   },
   {
-   "name": "the speed tray rises from the chip with eleven rows (rule 13.2)",
+   "name": "the speed tray: a tab of the cloth on the ribbon's top edge holding the one speed row (owner ruling 9 Dec 2026 (owner round 1), rule 13.2 as amended) [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-speed-tray\"]",
+   "attrs": {
+    "role": "dialog",
+    "aria-label": "Speed"
+   },
    "style": {
-    "box-shadow": "token:nr-sh-tray"
+    "box-shadow": "token:nr-sh-tray",
+    "border-radius": "10px 10px 0px 0px"
    },
    "box": {
-    "y": 472.5,
-    "width": 96,
-    "height": 425
+    "x": 745.5,
+    "y": 786,
+    "width": 280.45,
+    "height": 56
    }
   },
   {
-   "name": "\"speed\" at the head of the tray",
-   "selector": "[data-testid=\"nr-speed-tray-label\"]",
-   "text": "speed",
-   "domText": "Speed",
+   "name": "the speed row: \"Speed\" at the left (owner ruling 9 Dec 2026 (owner round 1), rule 13.2 as amended) [owner ruling 10 Dec 2026: notes closer to the text]",
+   "selector": "[data-testid=\"nr-speed-tray\"] [data-testid=\"nr-speed-row-label\"]",
+   "text": "Speed",
    "style": {
-    "font-size": "12px",
-    "color": "token:nr-on-cloth-2"
+    "font-size": "14px",
+    "color": "token:nr-on-cloth",
+    "font-family~": "system-ui"
+   },
+   "box": {
+    "x": 763.5,
+    "y": 805.5
    }
   },
   {
-   "name": "eleven speeds, 0.5× to 3×",
-   "selector": "[data-testid=\"nr-speed-tray\"] [data-testid=\"nr-speed-option\"]",
+   "name": "one slider over the eleven speeds, its value as text (owner ruling 9 Dec 2026 (owner round 1), R-137) [owner ruling 10 Dec 2026: notes closer to the text]",
+   "selector": "[data-testid=\"nr-speed-tray\"] [data-testid=\"nr-speed-control\"]",
+   "attrs": {
+    "role": "slider",
+    "aria-valuemin": "0.5",
+    "aria-valuemax": "3",
+    "aria-valuenow": "1.5",
+    "aria-valuetext": "1.5 times",
+    "tabindex": "0"
+   },
+   "box": {
+    "x": 816,
+    "y": 796,
+    "width": 196,
+    "height": 36
+   }
+  },
+  {
+   "name": "eleven speeds, 0.5× to 3×, slowest at the left",
+   "selector": "[data-testid=\"nr-speed-tray\"] [data-testid=\"nr-speed-step\"]",
    "count": 11
   },
   {
-   "name": "fastest at the top",
-   "selector": "[data-testid=\"nr-speed-tray\"] [data-testid=\"nr-speed-option\"]",
+   "name": "the slowest at the left end",
+   "selector": "[data-testid=\"nr-speed-tray\"] [data-testid=\"nr-speed-step\"]",
    "index": 0,
-   "text": "3×",
-   "attrs": {
-    "data-speed": "3"
-   }
-  },
-  {
-   "name": "2.75× is a row (production step 0.25)",
-   "selector": "[data-testid=\"nr-speed-tray\"] [data-testid=\"nr-speed-option\"]",
-   "index": 1,
-   "text": "2.75×"
-  },
-  {
-   "name": "slowest at the foot",
-   "selector": "[data-testid=\"nr-speed-tray\"] [data-testid=\"nr-speed-option\"]",
-   "index": 10,
    "text": "0.5×",
    "attrs": {
     "data-speed": "0.5"
    }
   },
   {
-   "name": "the current speed is ticked",
-   "selector": "[data-testid=\"nr-speed-tray\"] [data-testid=\"nr-speed-option\"][aria-checked=\"true\"]",
-   "text": "1.5×",
-   "style": {
-    "color": "token:nr-on-cloth",
-    "font-size": "16px"
+   "name": "the fastest at the right end",
+   "selector": "[data-testid=\"nr-speed-tray\"] [data-testid=\"nr-speed-step\"]",
+   "index": 10,
+   "text": "3×",
+   "attrs": {
+    "data-speed": "3"
    }
   },
   {
-   "name": "one speed is ticked",
-   "selector": "[data-testid=\"nr-speed-tray\"] [data-testid=\"nr-speed-option\"][aria-checked=\"true\"]",
+   "name": "the chosen speed in the pill, system UI with tabular figures (owner ruling 9 Dec 2026 (owner round 1)) [owner ruling 10 Dec 2026: notes closer to the text]",
+   "selector": "[data-testid=\"nr-speed-tray\"] [data-testid=\"nr-speed-step\"]",
+   "index": 4,
+   "text": "1.5×",
+   "style": {
+    "font-size": "15px",
+    "font-weight": "600",
+    "color": "token:nr-on-cloth",
+    "font-variant-numeric": "tabular-nums"
+   },
+   "box": {
+    "x": 886,
+    "y": 804.5,
+    "width": 56,
+    "height": 19
+   }
+  },
+  {
+   "name": "the slower neighbour peeks at the left [owner ruling 10 Dec 2026: notes closer to the text]",
+   "selector": "[data-testid=\"nr-speed-tray\"] [data-testid=\"nr-speed-step\"]",
+   "index": 3,
+   "text": "1.25×",
+   "style": {
+    "font-size": "14px",
+    "color": "token:nr-on-cloth-2",
+    "font-variant-numeric": "tabular-nums"
+   },
+   "box": {
+    "x": 830,
+    "y": 805.5,
+    "width": 56,
+    "height": 17
+   }
+  },
+  {
+   "name": "the faster neighbour peeks at the right [owner ruling 10 Dec 2026: notes closer to the text]",
+   "selector": "[data-testid=\"nr-speed-tray\"] [data-testid=\"nr-speed-step\"]",
+   "index": 5,
+   "text": "1.75×",
+   "style": {
+    "font-size": "14px",
+    "color": "token:nr-on-cloth-2",
+    "font-variant-numeric": "tabular-nums"
+   },
+   "box": {
+    "x": 942,
+    "y": 805.5,
+    "width": 56,
+    "height": 17
+   }
+  },
+  {
+   "name": "opening the tray puts focus on the speed control (R-137)",
+   "selector": "[data-testid=\"nr-speed-tray\"] [data-testid=\"nr-speed-control\"]:focus",
    "count": 1
   }
  ],
@@ -340,21 +405,30 @@
   },
   {
    "rect": [
-    936,
-    446,
-    122,
-    312
-   ],
-   "reason": "ERRATA F228–F232 (rule 13.2): the frame draws eight speeds; built eleven in the same row style, so the tray is 93 px taller and its rows stand elsewhere."
-  },
-  {
-   "rect": [
     104,
     56,
     24,
     786
    ],
    "reason": "ERRATA F114–F117, F216–F218, F230, F232 (rule 3.2): the audio frames draw Dark from their own greys; built from the Dark tokens. The picture shades the sheet along its spine (down to #17181a); the Dark token --nr-sheet-spine is none."
+  },
+  {
+   "rect": [
+    924,
+    531,
+    144,
+    367
+   ],
+   "reason": "ERRATA F228–F232, owner ruling 9 Dec 2026 (owner round 1) (rule 13.2 as amended): the frame's column tray of eight speeds and its shadow are not built; the page shows there."
+  },
+  {
+   "rect": [
+    769,
+    752,
+    329,
+    90
+   ],
+   "reason": "ERRATA F228–F232, owner ruling 9 Dec 2026 (owner round 1) (rule 13.2 as amended): the tray is the one speed row on a tab of the cloth standing on the ribbon's top edge, with its shadow."
   }
  ]
 }

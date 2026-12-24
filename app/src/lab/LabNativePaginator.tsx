@@ -1,5 +1,5 @@
 import { transcriptTurns } from './labTranscript'
-import { proseJoins, proseRuns } from './labPoetry'
+import { poetryLineKind, proseJoins, proseRuns } from './labPoetry'
 import { measureRowsState, paintRows } from './labMeasureRows'
 import { LabChapterHeading } from './LabChapterHeading'
 import { LabChapterEnd } from './LabChapterEnd'
@@ -26,6 +26,7 @@ import {
 import { labPageFitsPaint, labPageMapFitsShell, nextPaintShrinkTo } from './labChrome'
 import { layoutTrace, layoutTraceOn } from './labLayoutTrace'
 import { measuredDesktopPages, measuredDesktopPageSteps, type LabPaginationStart } from './LabDesktopPaginator'
+import { loadedFontFaces, measuredChrome, rememberChapterMap, sharedChapterMap } from './labChapterMapCache'
 import { paragraphKindClass, paragraphSetRagged, wordLink } from './labParagraphStyle'
 import { planHyphenationSteps } from './labHyphenPlan'
 import { figureFor, setFigureLayout } from './labFigures'
@@ -318,7 +319,7 @@ function nativeParagraphWords(text: string, paragraphIndex: number): ReactNode[]
  * where the reader will.
  */
 function NativeParagraph({ paragraphs, run }: { paragraphs: string[]; run: number[] }) {
-  return <p className={`lab-hearing-line${paragraphKindClass(paragraphs[run[0]])}`}>{run.map((paragraphIndex, position) => position === 0
+  return <p className={`lab-hearing-line${paragraphKindClass(paragraphs[run[0]])}`} data-nr-poetry={poetryLineKind(paragraphs, run[0]) ?? undefined}>{run.map((paragraphIndex, position) => position === 0
     ? <Fragment key={paragraphIndex}>{nativeParagraphWords(paragraphs[paragraphIndex], paragraphIndex)}</Fragment>
     : <Fragment key={paragraphIndex}>{' '}<span className="lab-prose-join">{nativeParagraphWords(paragraphs[paragraphIndex], paragraphIndex)}</span></Fragment>)}</p>
 }
@@ -350,6 +351,20 @@ function nativeVerseLines(text: string, rendered: Array<{ at: number; node: Reac
     {isInternalVerseBreak(text, end) && <span className="lab-verse-break" aria-hidden="true" />}
   </span>
   })
+}
+
+/** WebKit can report the same ready faces again while a long map is being
+ * measured. A new face, including another subset of the same family, still
+ * invalidates that map. Keep duplicates so a second matching face counts. */
+export function loadedPageFaces(fonts: Pick<FontFaceSet, 'forEach'> | undefined): string | null {
+  if (!fonts?.forEach) return null
+  const loaded: string[] = []
+  fonts.forEach(face => {
+    if (face.status === 'loaded') loaded.push(JSON.stringify([
+      face.family, face.style, face.weight, face.stretch, face.unicodeRange, face.featureSettings,
+    ]))
+  })
+  return JSON.stringify(loaded.sort())
 }
 
 /** Advance a layout without changing its generator or source boundaries. */
@@ -386,18 +401,24 @@ export function provisionalPagesAfter(preflight: ChapterHearingPage[], start: La
   return pages
 }
 
+/**
+ * A head-first map's rest, read while it is still being laid out: the pages closed so far, exact, then the column
+ * flow's stand-ins for the rest. `exact` counts the leading pages that are final (the full map starts with the same
+ * pages). Null once the rest is published or given up.
+ */
+export interface LabNativeMapProgress {
+  pages: ChapterHearingPage[]
+  paragraphs: string[]
+  exact: number
+  shellHeight: number
+}
+export type LabNativeMapProgressReader = () => LabNativeMapProgress | null
+
 /** A head-first map needs at least this many pages: the chapter's end fitting (fitChapterEnd) only ever changes its last page. */
 const HEAD_FIRST_MIN_PAGES = 3
 
 /** Layouts whose chapter map a paginator keeps, per paragraph list. */
 const MEASURED_LAYOUTS = 4
-
-/** How many font files have loaded: any that arrives can change a measured line. */
-function loadedFontFaces(): number {
-  let loaded = 0
-  document.fonts?.forEach?.(face => { if (face.status === 'loaded') loaded += 1 })
-  return loaded
-}
 
 export const LabNativePaginator = memo(function LabNativePaginator({
   chapterTitle,
@@ -411,6 +432,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
   keepPages,
   keepShellHeight,
   headFirst = false,
+  progressRef,
   onPages,
 }: {
   chapterTitle: string
@@ -446,6 +468,13 @@ export const LabNativePaginator = memo(function LabNativePaginator({
    * Read when the chapter is measured, not one of its triggers.
    */
   headFirst?: boolean
+  /**
+   * While the rest of a head-first map is laid out, a reader of the pages it has closed so far (null otherwise). A
+   * page turn reads it instead of waiting for the whole chapter or turning onto a stand-in page (owner, 11 Dec 2026, on
+   * a real iPhone: "a line appears then disappears; the bottom of the page has too little text"). Reading it changes
+   * nothing: it publishes no map and does not pause the layout.
+   */
+  progressRef?: { current: LabNativeMapProgressReader | null }
   /** `shellHeight`: how tall the reader's shell was when these pages were laid out (0: not measured). */
   onPages: (pages: ChapterHearingPage[], paragraphs?: string[], partial?: boolean, shellHeight?: number) => void
 }) {
@@ -492,6 +521,20 @@ export const LabNativePaginator = memo(function LabNativePaginator({
 
     let measurement: Generator<unknown, void> | null = null
     let measureTimer = 0
+    // The stage is laid out only while it is measured (lab.css, the new reader only): between measurements its
+    // thousands of words are skipped by every restyle (a theme, the text size), and the page map is the same.
+    let suspendedFlow: HTMLElement | null = null
+    const stageMeasuring = (on: boolean) => {
+      // Restore even on a restart while is-measuring is already set.
+      if (suspendedFlow) {
+        suspendedFlow.style.removeProperty('display')
+        suspendedFlow = null
+      }
+      if (on === host.classList.contains('is-measuring')) return
+      host.classList.toggle('is-measuring', on)
+      // Lay the stage out now, so a font only its words use starts loading before `document.fonts.ready` is read.
+      if (on) void host.querySelector('[data-native-page-flow]')?.getBoundingClientRect()
+    }
     const cancelMeasurement = () => {
       window.clearTimeout(measureTimer)
       measurement?.return()
@@ -540,6 +583,13 @@ export const LabNativePaginator = memo(function LabNativePaginator({
       let pages = nativePagesFromPlacements(placements)
       let traceHow = fillPages ? 'full' : 'columns'
       if (fillPages) {
+        // All column rectangles have been read. The separate fragment surface
+        // does the rest. Leaving thousands of offscreen words in layout makes
+        // WebKit reflow the chapter on every single paragraph trial.
+        if (host.closest('[data-new-reader="1"]')) {
+          suspendedFlow = flow
+          flow.style.display = 'none'
+        }
         // The column flow keeps whole words together. The visible leaf allows
         // hyphenation, so that conservative map can leave several lines empty.
         // Fit actual leaf fragments offscreen, once per layout, before exposing
@@ -575,6 +625,9 @@ export const LabNativePaginator = memo(function LabNativePaginator({
           const blocks = paintRows(stage, stageRows, runs.map(run => ({ key: JSON.stringify(run.map(index => segments[index])), build: () => {
             const p = document.createElement('p')
             p.className = 'lab-hearing-line'
+            // LabPassage draws a continued paragraph flush left in the new reader.
+            // Only the first segment determines the indent of a joined prose run.
+            if (segments[run[0]].from > 0) p.dataset.nrResumed = 'true'
             run.forEach((index, position) => {
               const segment = segments[index]
               const words = segmentWordTexts(sourceWords[segment.paragraphIndex], segment)
@@ -630,37 +683,39 @@ export const LabNativePaginator = memo(function LabNativePaginator({
         // included: the speaker's heavier weight moves the line ends.
         const planKey = yield* planHyphenationSteps(stage, paragraphs, breakLang, (p, words, text, plan, paragraphIndex) => {
           labMeasureParagraphInto(p, words, { text, from: 0 }, { plan, turn: transcriptTurns(paragraphs)?.get(paragraphIndex) })
-        })
+        }, header.matches('.nr-chapter-head.has-initial') ? header : undefined)
         traceLayout('hyphen-plan', planAt)
         onStage = ''
         const lengths = sourceWords.map(words => words.length)
+        const keepSpeakers = !!host.closest('.lab[data-new-reader="1"][data-shakespeare]')
         const fitEnd = chapterActions
-          ? (list: ChapterHearingPage[]) => fitChapterEnd(list, (segments, first) => fits(segments, first, true), cleanPageStarts(sourceWords), lineStarts)
+          ? (list: ChapterHearingPage[]) => fitChapterEnd(list, (segments, first) => fits(segments, first, true), cleanPageStarts(sourceWords), lineStarts, keepSpeakers ? paragraphs : undefined)
           : undefined
         if (keepPages?.length && keepWidth == null) keepWidth = pageWidth
         const keptAt = performance.now()
         const kept = keepPages?.length && keepWidth === pageWidth && keepFits
-          ? labPagesKeepingPrefix(keepPages, lengths, start => measuredDesktopPages(lengths, fits, wordBreaks, Infinity, paragraphs, start, lineStarts, tailGap), fitEnd)
+          ? labPagesKeepingPrefix(keepPages, lengths, start => measuredDesktopPages(lengths, fits, wordBreaks, Infinity, paragraphs, start, lineStarts, tailGap, keepSpeakers), fitEnd)
           : null
         if (kept) traceLayout('kept-prefix', keptAt)
         if (kept && chapterPagesCover(paragraphs, kept)) { pages = kept; traceHow = 'kept-prefix' }
         else {
           // Everything the map depends on: the column, the page, the face and
           // every loaded font file, the breaks and the hyphen plans.
-          const layout = JSON.stringify([layoutKey, chapterTitle, chapterActions, hasNextChapter, breakLang, pageWidth, columnWidth, pageHeight, faceKey, planKey, loadedFontFaces()])
+          const layout = JSON.stringify([layoutKey, keepSpeakers, chapterTitle, chapterActions, hasNextChapter, breakLang, pageWidth, columnWidth, pageHeight, faceKey, planKey, loadedFontFaces(), measuredChrome(header, end)])
           let measured = measuredRef.current.get(paragraphs)
           if (!measured) measuredRef.current.set(paragraphs, measured = new Map())
-          const known = measured.get(layout)
+          const known = measured.get(layout) ?? sharedChapterMap(layout, paragraphs)
           if (known) {
             pages = known
             traceHow = 'cached'
             measured.delete(layout)
           } else {
             const preflight = pages
-            const opening: { page: ChapterHearingPage | null } = { page: null }
+            const opening: { page: ChapterHearingPage | null; closed: readonly ChapterHearingPage[] } = { page: null, closed: [] }
             const steps = measuredDesktopPageSteps(lengths, fits, wordBreaks, Infinity, paragraphs, undefined, lineStarts, tailGap, closed => {
               if (!opening.page && closed.length) opening.page = closed[0]
-            })
+              opening.closed = closed
+            }, keepSpeakers)
             const headOnly = headFirstRef.current && !publishedPages && preflight.length >= HEAD_FIRST_MIN_PAGES
             const layoutAt = performance.now()
             let step = headOnly ? steps.next() : nativePaginationSlice(steps)
@@ -674,22 +729,51 @@ export const LabNativePaginator = memo(function LabNativePaginator({
                 onPages(head, paragraphs, true, shellHeight)
                 traceMap?.('head', head, true)
                 traceLayout('head', layoutAt)
+                // The pages closed so far are final (the layout only adds pages after them): a turn can take them.
+                if (progressRef) {
+                  const reader: LabNativeMapProgressReader = () => {
+                    if (cancelled || !rest || publishedPages !== head) return null
+                    const exact = opening.closed.slice()
+                    const resume = labResumeAfterPage(exact[exact.length - 1], lengths)
+                    if (!exact.length || !resume) return null
+                    const pages = [...exact, ...provisionalPagesAfter(preflight, resume)]
+                    return chapterPagesCover(paragraphs, pages) ? { pages, paragraphs, exact: exact.length, shellHeight } : null
+                  }
+                  progressRef.current = reader
+                }
               }
               const layoutMap = measured
               // The same layout carries on from the page it closed, on the
               // same stage, once that page has painted (two frames, then a task).
+              const pending = { frame: 0, timer: 0 }
+              const afterPaint = () => {
+                pending.frame = requestAnimationFrame(() => {
+                  pending.frame = requestAnimationFrame(() => { pending.timer = window.setTimeout(finish, 0) })
+                })
+                rest = pending
+              }
               const finish = () => {
                 rest = null
                 if (cancelled) return
+                // Only the exact first page is needed for a fresh phone opening.
+                // Keep the remaining trials off the animation frames. A restored
+                // position that still needs its page map must never wait here.
+                if (publishedPartial && document.documentElement.dataset.nrBookOpening === 'page'
+                  && host.closest('.lab[data-new-reader="1"][data-reader-ready="true"]')) {
+                  afterPaint()
+                  return
+                }
                 const drainAt = performance.now()
                 const next = nativePaginationSlice(steps)
                 if (!next.done) { rest = pending; pending.timer = window.setTimeout(finish, 0); return }
+                stageMeasuring(false)
                 let full = next.value
                 const fitAt = performance.now()
                 traceLayout('finish-drain', drainAt)
                 if (fitEnd) full = fitEnd(full)
                 if (fitEnd) traceLayout('finish-fit-end', fitAt)
                 layoutMap.set(layout, full)
+                rememberChapterMap(layout, paragraphs, full)
                 while (layoutMap.size > MEASURED_LAYOUTS) layoutMap.delete(layoutMap.keys().next().value!)
                 if (end) end.hidden = true
                 stage.replaceChildren()
@@ -702,11 +786,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
                   traceLayout('finish-publish', publishAt)
                 }
               }
-              const pending = { frame: 0, timer: 0 }
-              pending.frame = requestAnimationFrame(() => {
-                pending.frame = requestAnimationFrame(() => { pending.timer = window.setTimeout(finish, 0) })
-              })
-              rest = pending
+              afterPaint()
               return
             }
             pages = step.value
@@ -714,6 +794,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
             traceLayout('full-layout', layoutAt)
           }
           measured.set(layout, pages)
+          rememberChapterMap(layout, paragraphs, pages)
           while (measured.size > MEASURED_LAYOUTS) measured.delete(measured.keys().next().value!)
         }
         if (end) end.hidden = true
@@ -732,6 +813,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
       } else traceMap?.(`${traceHow}-unpublished`, pages)
     }
 
+    let measuringFaces: string | null = null
     const schedule = () => {
       // A newer measurement replaces the rest still to come.
       cancelRest()
@@ -739,6 +821,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
       const generation = ++generationRef.current
       if (firstFrame) cancelAnimationFrame(firstFrame)
       if (secondFrame) cancelAnimationFrame(secondFrame)
+      stageMeasuring(true)
       void Promise.resolve(document.fonts?.ready).then(() => {
         if (cancelled || generation !== generationRef.current) return
         firstFrame = requestAnimationFrame(() => {
@@ -747,6 +830,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
           if (flow && pageWidth > 1) flow.style.columnWidth = `${pageWidth}px`
           secondFrame = requestAnimationFrame(() => {
             if (cancelled || generation !== generationRef.current) return
+            measuringFaces = loadedPageFaces(document.fonts)
             const steps = measure()
             measurement = steps
             const run = () => {
@@ -754,7 +838,11 @@ export const LabNativePaginator = memo(function LabNativePaginator({
               if (cancelled || generation !== generationRef.current) { steps.return(); return }
               const next = nativePaginationSlice(steps)
               if (!next.done) measureTimer = window.setTimeout(run, 0)
-              else measurement = null
+              else {
+                measurement = null
+                // A head-first map lays its rest out after the opening page has painted (`rest`): still measuring.
+                if (!rest) stageMeasuring(false)
+              }
             }
             run()
           })
@@ -771,7 +859,13 @@ export const LabNativePaginator = memo(function LabNativePaginator({
         }
       : schedule
     const onResize = scheduleFor('resize')
-    const onFonts = scheduleFor('fonts')
+    const scheduleFonts = scheduleFor('fonts')
+    const onFonts = () => {
+      // Cancelling the suspended generator here can strand a saved place
+      // behind a provisional first page. Resize and effect changes still restart.
+      if ((measurement || rest) && measuringFaces !== null && loadedPageFaces(document.fonts) === measuringFaces) return
+      scheduleFonts()
+    }
     scheduleFor('effect')()
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null
     observer?.observe(host)
@@ -784,9 +878,10 @@ export const LabNativePaginator = memo(function LabNativePaginator({
       if (firstFrame) cancelAnimationFrame(firstFrame)
       if (secondFrame) cancelAnimationFrame(secondFrame)
       observer?.disconnect()
+      stageMeasuring(false)
       document.fonts?.removeEventListener?.('loadingdone', onFonts)
     }
-  }, [chapterTitle, paragraphs, layoutKey, fillPages, chapterActions, hasNextChapter, onPages, hyphenLang, hyphensReady, keepPages, keepShellHeight])
+  }, [chapterTitle, paragraphs, layoutKey, fillPages, chapterActions, hasNextChapter, onPages, hyphenLang, hyphensReady, keepPages, keepShellHeight, progressRef])
 
   return (
     <div ref={hostRef} className="lab-page-measure lab-native-page-measure" aria-hidden="true" data-testid="lab-native-page-measure">

@@ -1,0 +1,800 @@
+{
+ "book": {
+  "id": "pd-pg-155",
+  "title": "The Moonstone",
+  "author": "Wilkie Collins",
+  "description": "A sacred Indian diamond left to Rachel Verinder on her birthday vanishes the same night, and the household's witnesses tell the story in turn. Often called the first English detective novel.",
+  "year": 1868,
+  "wordCount": 194651,
+  "coverColor": "#191a19",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1868)",
+    "aligned": false,
+    "hasAudio": false,
+    "year": 1868
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-155",
+  "title": "The Moonstone",
+  "author": "Wilkie Collins",
+  "summary": "A sacred Indian diamond left to Rachel Verinder on her birthday vanishes the same night, and the household's witnesses tell the story in turn. Often called the first English detective novel.",
+  "blurb": "A sacred Indian diamond left to Rachel Verinder on her birthday vanishes the same night, and the household's witnesses tell the story in turn. Often called the first English detective novel.",
+  "displayYear": "1868",
+  "wordCount": 194651,
+  "cover": {
+   "kind": "generated",
+   "background": "#191a19",
+   "accent": "#e9dfc4",
+   "spine": "#191a19"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-155/cover",
+   "srcSet": "/api/public-books/pd-pg-155/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "detective-fiction"
+  ],
+  "houseIds": [
+   "novel"
+  ],
+  "placement": [
+   {
+    "houseId": "novel",
+    "houseTitle": "Fiction",
+    "houseSubtitle": "Novels and stories, by tradition",
+    "houseHue": 25,
+    "shelfId": "detective-fiction",
+    "shelfTitle": "Detective Fiction",
+    "shelfSubtitle": "Cases, clues and the logic of inference",
+    "shelfHue": 265
+   }
+  ],
+  "topics": [
+   "novel",
+   "modern",
+   "Detective Fiction",
+   "Fiction"
+  ],
+  "form": "novel",
+  "era": "modern",
+  "year": 1868,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1868)",
+    "translator": null,
+    "year": 1868,
+    "aligned": false,
+    "group": "human",
+    "provenance": "published-edition",
+    "provenanceLabel": "Published public-domain edition",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 194651,
+    "readingStructure": {
+     "totalParagraphs": 3614,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "The Storming of Seringapatam (1799):",
+       "paragraphCount": 2
+      },
+      {
+       "number": 2,
+       "title": "Prologue, Part 1",
+       "paragraphCount": 4
+      },
+      {
+       "number": 3,
+       "title": "Prologue, Part 2",
+       "paragraphCount": 9
+      },
+      {
+       "number": 4,
+       "title": "Prologue, Part 3",
+       "paragraphCount": 17
+      },
+      {
+       "number": 5,
+       "title": "Prologue, Part 4",
+       "paragraphCount": 3
+      },
+      {
+       "number": 6,
+       "title": "First Period the Loss of the Diamond (1848)",
+       "paragraphCount": 3
+      },
+      {
+       "number": 7,
+       "title": "The Story, Chapter 1",
+       "paragraphCount": 12
+      },
+      {
+       "number": 8,
+       "title": "The Story, Chapter 2",
+       "paragraphCount": 15
+      },
+      {
+       "number": 9,
+       "title": "The Story, Chapter 3",
+       "paragraphCount": 39
+      },
+      {
+       "number": 10,
+       "title": "The Story, Chapter 4",
+       "paragraphCount": 46
+      },
+      {
+       "number": 11,
+       "title": "The Story, Chapter 5",
+       "paragraphCount": 42
+      },
+      {
+       "number": 12,
+       "title": "The Story, Chapter 6",
+       "paragraphCount": 65
+      },
+      {
+       "number": 13,
+       "title": "The Story, Chapter 7",
+       "paragraphCount": 15
+      },
+      {
+       "number": 14,
+       "title": "The Story, Chapter 8",
+       "paragraphCount": 39
+      },
+      {
+       "number": 15,
+       "title": "The Story, Chapter 9",
+       "paragraphCount": 34
+      },
+      {
+       "number": 16,
+       "title": "The Story, Chapter 10",
+       "paragraphCount": 81
+      },
+      {
+       "number": 17,
+       "title": "Chapter 11",
+       "paragraphCount": 115
+      },
+      {
+       "number": 18,
+       "title": "Chapter 12",
+       "paragraphCount": 102
+      },
+      {
+       "number": 19,
+       "title": "Chapter 13",
+       "paragraphCount": 58
+      },
+      {
+       "number": 20,
+       "title": "Chapter 14",
+       "paragraphCount": 70
+      },
+      {
+       "number": 21,
+       "title": "Chapter 15",
+       "paragraphCount": 97
+      },
+      {
+       "number": 22,
+       "title": "Chapter 16",
+       "paragraphCount": 69
+      },
+      {
+       "number": 23,
+       "title": "Chapter 17",
+       "paragraphCount": 70
+      },
+      {
+       "number": 24,
+       "title": "Chapter 18",
+       "paragraphCount": 59
+      },
+      {
+       "number": 25,
+       "title": "Chapter 19",
+       "paragraphCount": 37
+      },
+      {
+       "number": 26,
+       "title": "Chapter 20",
+       "paragraphCount": 20
+      },
+      {
+       "number": 27,
+       "title": "Chapter 21",
+       "paragraphCount": 60
+      },
+      {
+       "number": 28,
+       "title": "Chapter 22",
+       "paragraphCount": 59
+      },
+      {
+       "number": 29,
+       "title": "Chapter 23",
+       "paragraphCount": 69
+      },
+      {
+       "number": 30,
+       "title": "Second Period. The Discovery of the Truth. (1848-1849.)",
+       "paragraphCount": 2
+      },
+      {
+       "number": 31,
+       "title": "First Narrative",
+       "paragraphCount": 1
+      },
+      {
+       "number": 32,
+       "title": "The Story, Chapter 1",
+       "paragraphCount": 45
+      },
+      {
+       "number": 33,
+       "title": "The Story, Chapter 2",
+       "paragraphCount": 104
+      },
+      {
+       "number": 34,
+       "title": "The Story, Chapter 3",
+       "paragraphCount": 55
+      },
+      {
+       "number": 35,
+       "title": "The Story, Chapter 4",
+       "paragraphCount": 33
+      },
+      {
+       "number": 36,
+       "title": "The Story, Chapter 5",
+       "paragraphCount": 81
+      },
+      {
+       "number": 37,
+       "title": "The Story, Chapter 6",
+       "paragraphCount": 9
+      },
+      {
+       "number": 38,
+       "title": "The Story, Chapter 7",
+       "paragraphCount": 77
+      },
+      {
+       "number": 39,
+       "title": "The Story, Chapter 8",
+       "paragraphCount": 121
+      },
+      {
+       "number": 40,
+       "title": "Second Narrative",
+       "paragraphCount": 1
+      },
+      {
+       "number": 41,
+       "title": "The Story, Chapter 1",
+       "paragraphCount": 91
+      },
+      {
+       "number": 42,
+       "title": "The Story, Chapter 2",
+       "paragraphCount": 37
+      },
+      {
+       "number": 43,
+       "title": "The Story, Chapter 3",
+       "paragraphCount": 65
+      },
+      {
+       "number": 44,
+       "title": "Third Narrative",
+       "paragraphCount": 1
+      },
+      {
+       "number": 45,
+       "title": "The Story, Chapter 1",
+       "paragraphCount": 37
+      },
+      {
+       "number": 46,
+       "title": "The Story, Chapter 2",
+       "paragraphCount": 82
+      },
+      {
+       "number": 47,
+       "title": "The Story, Chapter 3",
+       "paragraphCount": 77
+      },
+      {
+       "number": 48,
+       "title": "The Story, Chapter 4",
+       "paragraphCount": 103
+      },
+      {
+       "number": 49,
+       "title": "The Story, Chapter 5",
+       "paragraphCount": 47
+      },
+      {
+       "number": 50,
+       "title": "The Story, Chapter 6",
+       "paragraphCount": 76
+      },
+      {
+       "number": 51,
+       "title": "The Story, Chapter 7",
+       "paragraphCount": 157
+      },
+      {
+       "number": 52,
+       "title": "The Story, Chapter 8",
+       "paragraphCount": 105
+      },
+      {
+       "number": 53,
+       "title": "The Story, Chapter 9",
+       "paragraphCount": 99
+      },
+      {
+       "number": 54,
+       "title": "The Story, Chapter 10",
+       "paragraphCount": 146
+      },
+      {
+       "number": 55,
+       "title": "Fourth Narrative",
+       "paragraphCount": 324
+      },
+      {
+       "number": 56,
+       "title": "Fifth Narrative",
+       "paragraphCount": 1
+      },
+      {
+       "number": 57,
+       "title": "The Story, Chapter 1",
+       "paragraphCount": 186
+      },
+      {
+       "number": 58,
+       "title": "Sixth Narrative",
+       "paragraphCount": 1
+      },
+      {
+       "number": 59,
+       "title": "Sixth Narrative, Part 1",
+       "paragraphCount": 4
+      },
+      {
+       "number": 60,
+       "title": "Sixth Narrative, Part 2",
+       "paragraphCount": 14
+      },
+      {
+       "number": 61,
+       "title": "Sixth Narrative, Part 3",
+       "paragraphCount": 16
+      },
+      {
+       "number": 62,
+       "title": "Sixth Narrative, Part 4",
+       "paragraphCount": 16
+      },
+      {
+       "number": 63,
+       "title": "Sixth Narrative, Part 5",
+       "paragraphCount": 17
+      },
+      {
+       "number": 64,
+       "title": "Seventh Narrative",
+       "paragraphCount": 14
+      },
+      {
+       "number": 65,
+       "title": "Eighth Narrative",
+       "paragraphCount": 18
+      },
+      {
+       "number": 66,
+       "title": "The Finding of the Diamond. I the Statement of Sergeant Cuff’s Man. (1849.)",
+       "paragraphCount": 7
+      },
+      {
+       "number": 67,
+       "title": "II the Statement of the Captain. (1849.)",
+       "paragraphCount": 9
+      },
+      {
+       "number": 68,
+       "title": "III the Statement of Mr. Murthwaite. (1850.)",
+       "paragraphCount": 24
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 3614,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "The Storming of Seringapatam (1799):",
+     "paragraphCount": 2
+    },
+    {
+     "number": 2,
+     "title": "Prologue, Part 1",
+     "paragraphCount": 4
+    },
+    {
+     "number": 3,
+     "title": "Prologue, Part 2",
+     "paragraphCount": 9
+    },
+    {
+     "number": 4,
+     "title": "Prologue, Part 3",
+     "paragraphCount": 17
+    },
+    {
+     "number": 5,
+     "title": "Prologue, Part 4",
+     "paragraphCount": 3
+    },
+    {
+     "number": 6,
+     "title": "First Period the Loss of the Diamond (1848)",
+     "paragraphCount": 3
+    },
+    {
+     "number": 7,
+     "title": "The Story, Chapter 1",
+     "paragraphCount": 12
+    },
+    {
+     "number": 8,
+     "title": "The Story, Chapter 2",
+     "paragraphCount": 15
+    },
+    {
+     "number": 9,
+     "title": "The Story, Chapter 3",
+     "paragraphCount": 39
+    },
+    {
+     "number": 10,
+     "title": "The Story, Chapter 4",
+     "paragraphCount": 46
+    },
+    {
+     "number": 11,
+     "title": "The Story, Chapter 5",
+     "paragraphCount": 42
+    },
+    {
+     "number": 12,
+     "title": "The Story, Chapter 6",
+     "paragraphCount": 65
+    },
+    {
+     "number": 13,
+     "title": "The Story, Chapter 7",
+     "paragraphCount": 15
+    },
+    {
+     "number": 14,
+     "title": "The Story, Chapter 8",
+     "paragraphCount": 39
+    },
+    {
+     "number": 15,
+     "title": "The Story, Chapter 9",
+     "paragraphCount": 34
+    },
+    {
+     "number": 16,
+     "title": "The Story, Chapter 10",
+     "paragraphCount": 81
+    },
+    {
+     "number": 17,
+     "title": "Chapter 11",
+     "paragraphCount": 115
+    },
+    {
+     "number": 18,
+     "title": "Chapter 12",
+     "paragraphCount": 102
+    },
+    {
+     "number": 19,
+     "title": "Chapter 13",
+     "paragraphCount": 58
+    },
+    {
+     "number": 20,
+     "title": "Chapter 14",
+     "paragraphCount": 70
+    },
+    {
+     "number": 21,
+     "title": "Chapter 15",
+     "paragraphCount": 97
+    },
+    {
+     "number": 22,
+     "title": "Chapter 16",
+     "paragraphCount": 69
+    },
+    {
+     "number": 23,
+     "title": "Chapter 17",
+     "paragraphCount": 70
+    },
+    {
+     "number": 24,
+     "title": "Chapter 18",
+     "paragraphCount": 59
+    },
+    {
+     "number": 25,
+     "title": "Chapter 19",
+     "paragraphCount": 37
+    },
+    {
+     "number": 26,
+     "title": "Chapter 20",
+     "paragraphCount": 20
+    },
+    {
+     "number": 27,
+     "title": "Chapter 21",
+     "paragraphCount": 60
+    },
+    {
+     "number": 28,
+     "title": "Chapter 22",
+     "paragraphCount": 59
+    },
+    {
+     "number": 29,
+     "title": "Chapter 23",
+     "paragraphCount": 69
+    },
+    {
+     "number": 30,
+     "title": "Second Period. The Discovery of the Truth. (1848-1849.)",
+     "paragraphCount": 2
+    },
+    {
+     "number": 31,
+     "title": "First Narrative",
+     "paragraphCount": 1
+    },
+    {
+     "number": 32,
+     "title": "The Story, Chapter 1",
+     "paragraphCount": 45
+    },
+    {
+     "number": 33,
+     "title": "The Story, Chapter 2",
+     "paragraphCount": 104
+    },
+    {
+     "number": 34,
+     "title": "The Story, Chapter 3",
+     "paragraphCount": 55
+    },
+    {
+     "number": 35,
+     "title": "The Story, Chapter 4",
+     "paragraphCount": 33
+    },
+    {
+     "number": 36,
+     "title": "The Story, Chapter 5",
+     "paragraphCount": 81
+    },
+    {
+     "number": 37,
+     "title": "The Story, Chapter 6",
+     "paragraphCount": 9
+    },
+    {
+     "number": 38,
+     "title": "The Story, Chapter 7",
+     "paragraphCount": 77
+    },
+    {
+     "number": 39,
+     "title": "The Story, Chapter 8",
+     "paragraphCount": 121
+    },
+    {
+     "number": 40,
+     "title": "Second Narrative",
+     "paragraphCount": 1
+    },
+    {
+     "number": 41,
+     "title": "The Story, Chapter 1",
+     "paragraphCount": 91
+    },
+    {
+     "number": 42,
+     "title": "The Story, Chapter 2",
+     "paragraphCount": 37
+    },
+    {
+     "number": 43,
+     "title": "The Story, Chapter 3",
+     "paragraphCount": 65
+    },
+    {
+     "number": 44,
+     "title": "Third Narrative",
+     "paragraphCount": 1
+    },
+    {
+     "number": 45,
+     "title": "The Story, Chapter 1",
+     "paragraphCount": 37
+    },
+    {
+     "number": 46,
+     "title": "The Story, Chapter 2",
+     "paragraphCount": 82
+    },
+    {
+     "number": 47,
+     "title": "The Story, Chapter 3",
+     "paragraphCount": 77
+    },
+    {
+     "number": 48,
+     "title": "The Story, Chapter 4",
+     "paragraphCount": 103
+    },
+    {
+     "number": 49,
+     "title": "The Story, Chapter 5",
+     "paragraphCount": 47
+    },
+    {
+     "number": 50,
+     "title": "The Story, Chapter 6",
+     "paragraphCount": 76
+    },
+    {
+     "number": 51,
+     "title": "The Story, Chapter 7",
+     "paragraphCount": 157
+    },
+    {
+     "number": 52,
+     "title": "The Story, Chapter 8",
+     "paragraphCount": 105
+    },
+    {
+     "number": 53,
+     "title": "The Story, Chapter 9",
+     "paragraphCount": 99
+    },
+    {
+     "number": 54,
+     "title": "The Story, Chapter 10",
+     "paragraphCount": 146
+    },
+    {
+     "number": 55,
+     "title": "Fourth Narrative",
+     "paragraphCount": 324
+    },
+    {
+     "number": 56,
+     "title": "Fifth Narrative",
+     "paragraphCount": 1
+    },
+    {
+     "number": 57,
+     "title": "The Story, Chapter 1",
+     "paragraphCount": 186
+    },
+    {
+     "number": 58,
+     "title": "Sixth Narrative",
+     "paragraphCount": 1
+    },
+    {
+     "number": 59,
+     "title": "Sixth Narrative, Part 1",
+     "paragraphCount": 4
+    },
+    {
+     "number": 60,
+     "title": "Sixth Narrative, Part 2",
+     "paragraphCount": 14
+    },
+    {
+     "number": 61,
+     "title": "Sixth Narrative, Part 3",
+     "paragraphCount": 16
+    },
+    {
+     "number": 62,
+     "title": "Sixth Narrative, Part 4",
+     "paragraphCount": 16
+    },
+    {
+     "number": 63,
+     "title": "Sixth Narrative, Part 5",
+     "paragraphCount": 17
+    },
+    {
+     "number": 64,
+     "title": "Seventh Narrative",
+     "paragraphCount": 14
+    },
+    {
+     "number": 65,
+     "title": "Eighth Narrative",
+     "paragraphCount": 18
+    },
+    {
+     "number": 66,
+     "title": "The Finding of the Diamond. I the Statement of Sergeant Cuff’s Man. (1849.)",
+     "paragraphCount": 7
+    },
+    {
+     "number": 67,
+     "title": "II the Statement of the Captain. (1849.)",
+     "paragraphCount": 9
+    },
+    {
+     "number": 68,
+     "title": "III the Statement of Mr. Murthwaite. (1850.)",
+     "paragraphCount": 24
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100024,
+  "public": {
+   "workId": "pg:155",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/155",
+   "licence": "Public domain",
+   "addedAt": "2026-10-09T07:34:24.681Z"
+  }
+ }
+}

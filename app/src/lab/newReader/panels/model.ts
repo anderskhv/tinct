@@ -38,10 +38,13 @@ export function nrChapterPageLabel(chapter: number, own: ReadonlyMap<number, num
   return page == null ? '' : labPageFolio(page)
 }
 
-/** "Title page" and "Introduction" pages (roman; N-04). Production has no front-matter pages: i and ii by default. */
-export function nrFrontPageLabel(which: 'title' | 'introduction', pin: NrDisplayPin | null): string {
+/** Contents revisits the edition selector: page i on a single page, iii on a spread or sheet.
+ * Books without that front matter retain their own fallback. Explicit display pins still lead (N-04). */
+export function nrFrontPageLabel(which: 'title' | 'introduction', pin: NrDisplayPin | null, surface?: 'page' | 'spread' | 'sheet'): string {
   const pinned = pin?.frontPages?.[which]
-  return nrRoman(typeof pinned === 'number' ? pinned : which === 'title' ? 1 : 2)
+  if (typeof pinned === 'number') return nrRoman(pinned)
+  if (surface) return surface === 'page' ? 'i' : 'iii'
+  return which === 'title' ? 'i' : 'ii'
 }
 
 /** The current row's percentage (the pin's `chapterPercent` on the state page). */
@@ -67,6 +70,22 @@ export function nrRowParts(title: string, number: number): { number: string; nam
   return { number: printed ?? String(number), name: name || unit }
 }
 
+/** A chapter's marks as its contents row counts them. */
+export interface NrChapterMarks { highlights: number; notes: number }
+export const NO_MARKS: NrChapterMarks = { highlights: 0, notes: 0 }
+
+/** Count the reader's marks per chapter: a mark with a note (or a chapter note) is a note, any other a highlight. */
+export function nrChapterMarks(marks: ReadonlyArray<{ chapterNumber: number; isNote: boolean }>): Map<number, NrChapterMarks> {
+  const out = new Map<number, NrChapterMarks>()
+  for (const mark of marks) {
+    const row = out.get(mark.chapterNumber) ?? { highlights: 0, notes: 0 }
+    if (mark.isNote) row.notes += 1
+    else row.highlights += 1
+    out.set(mark.chapterNumber, row)
+  }
+  return out
+}
+
 /** The chapters a contents panel lists, in reading order, with what the row prints. */
 export interface NrContentsRow {
   chapter: number
@@ -74,8 +93,9 @@ export interface NrContentsRow {
   name: string
   read: boolean
   current: boolean
-  /** Saved marks (highlights or notes) in the chapter: the ochre dash after the ✓. */
-  marked: boolean
+  /** The reader's saved marks in the chapter, counted after the title (owner ruling 10 Dec 2026): highlights without a
+   * note, and notes (a highlight with a note, a point note, a chapter note). AI cards are not counted. */
+  marks: NrChapterMarks
   page: string
 }
 
@@ -83,7 +103,7 @@ export function nrContentsRows(input: {
   chapters: ReadonlyArray<{ number: number; title: string }>
   current: number
   finished: ReadonlySet<number>
-  marked: ReadonlySet<number>
+  marks: ReadonlyMap<number, NrChapterMarks>
   pages: ReadonlyMap<number, number>
   pin: NrDisplayPin | null
 }): NrContentsRow[] {
@@ -95,7 +115,7 @@ export function nrContentsRows(input: {
       name: parts.name,
       read: input.finished.has(chapter.number) && chapter.number !== input.current,
       current: chapter.number === input.current,
-      marked: input.marked.has(chapter.number),
+      marks: input.marks.get(chapter.number) ?? NO_MARKS,
       page: nrChapterPageLabel(chapter.number, input.pages, input.pin),
     }
   })
@@ -124,10 +144,10 @@ export const NR_EXCERPT_AFTER = 55
  * before the match and ends with the last word that ends at most 55 characters after it, with "…" at an end that is
  * not the paragraph's own.
  */
-export function nrSearchExcerpt(text: string, query: string): string {
+export function nrSearchExcerpt(text: string, query: string, find?: (text: string) => number): string {
   const clean = text.replace(/\s+/g, ' ').trim()
   const wanted = query.trim().toLocaleLowerCase()
-  const at = wanted ? clean.toLocaleLowerCase().indexOf(wanted) : -1
+  const at = !wanted ? -1 : find ? find(clean) : clean.toLocaleLowerCase().indexOf(wanted)
   if (at < 0) {
     const cut = clean.slice(0, NR_EXCERPT_BEFORE + NR_EXCERPT_AFTER)
     return cut.length < clean.length ? cut.replace(/\s+\S*$/, '') + '…' : clean

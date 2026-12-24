@@ -47,6 +47,7 @@ export const RULES = [
   [/^app\/scripts\/check-(reader-feedback|book-transition|follow-request-t-dot|free-mode-t-menu)\.mjs$/, ['panels']],
   [/^app\/scripts\/check-library-(public|shelf-remove)\.mjs$/, ['library']],
   [/^app\/scripts\/check-compare-pair-kept\.mjs$/, ['library']],
+  [/^app\/scripts\/check-continue-after-turns\.mjs$/, ['library']],
   // /byob (the page about reading your own books) leads into the library's own-book pop-up.
   [/^app\/(public\/byob\.(html|js)|scripts\/check-byob-entry\.mjs)$/, ['library']],
   [/^app\/scripts\/check-inline-audio-loading\.mjs$/, ['audio']],

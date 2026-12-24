@@ -40,6 +40,8 @@
   var steps = Array.isArray(state.steps) ? state.steps : []
   if (steps.some(function (step) { return step && step.do === 'key' && /^([a-z]|\?)$/.test(String(step.key)) })) {
     try { window.localStorage.setItem('tinct:desktop-commands:v1', 'on') } catch (e) { /* no storage */ }
+    // Full screen is put away for readers (Anders, 23 Dec 2026); its frame keeps the hidden code checked.
+    if (steps.some(function (step) { return step && step.do === 'key' && step.key === 'f' })) { try { window.localStorage.setItem('tinct:nr-fullscreen', '1') } catch (e) { /* no storage */ } }
   }
   // A route that names one chapter file (QUESTIONS.md Q-005). The build serves chapter-sharded editions in packs, so
   // the reader never asks for `chNNNN.json` and the route would match nothing. The edition's manifest is answered with
@@ -83,7 +85,7 @@
   }
   // A still from the middle of a motion (`state.motion`, STATE-PAGE.md § 3). compare.cjs pauses the motion after the
   // steps, two frames, the fonts and the top bar have settled; on a slow machine that is later than the motion's own
-  // length (M-06 runs 600 ms, and production's render of the turn holds the main thread for part of it), and the
+  // length (M-06 runs 620 ms, and production's render of the turn holds the main thread for part of it), and the
   // motion is over before it is caught. The state page holds each animation of that motion at its start as it is
   // made; compare.cjs then sets it to its share of the length, so the picture is the same on any machine.
   // QUESTIONS.md Q-S1-14.

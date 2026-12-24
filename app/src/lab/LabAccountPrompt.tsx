@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { LAB_COPY } from './labCopy'
 import { labSignInHref, type LabAccountAction } from './labAccountPrompt'
 import { rememberSignInBook } from './signInEntry'
@@ -22,6 +22,37 @@ interface LabAccountSheetProps {
  * desktop), one title, one sentence, a cream pill and a text link.
  */
 export function LabAccountSheet({ open, action, returnTo, onClose, desktop = false, bookTitle = null }: LabAccountSheetProps) {
+  const dialog = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const sheet = dialog.current
+    const reader = sheet?.closest<HTMLElement>('.lab[data-new-reader="1"]')
+    if (!open || !sheet || !reader) return
+    // The audio panel unmounts as the prompt opens. Without a focus target, Tab reaches the book behind it.
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const controls = Array.from(sheet.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]'))
+    const first = controls[0]
+    const contain = (event: FocusEvent) => {
+      if (!sheet.contains(event.target as Node)) first.focus({ preventScroll: true })
+    }
+    const cycle = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return
+      event.preventDefault()
+      const index = controls.indexOf(document.activeElement as HTMLElement)
+      const next = index < 0 ? (event.shiftKey ? controls.length - 1 : 0)
+        : (index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length
+      controls[next].focus()
+    }
+    first.focus({ preventScroll: true })
+    document.addEventListener('focusin', contain)
+    document.addEventListener('keydown', cycle, true)
+    return () => {
+      document.removeEventListener('focusin', contain)
+      document.removeEventListener('keydown', cycle, true)
+      const target = opener?.isConnected && reader.contains(opener) && !sheet.contains(opener)
+        ? opener : reader.querySelector<HTMLElement>('[data-testid="nr-header-t"]')
+      target?.focus({ preventScroll: true })
+    }
+  }, [open])
   useEffect(() => {
     if (!open) return
     const onKey = (event: KeyboardEvent) => {
@@ -42,6 +73,7 @@ export function LabAccountSheet({ open, action, returnTo, onClose, desktop = fal
       onClick={onClose}
     >
       <section
+        ref={dialog}
         className="lab-account-sheet"
         role="dialog"
         aria-modal="true"

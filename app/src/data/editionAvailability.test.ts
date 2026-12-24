@@ -16,8 +16,9 @@ describe('temporary edition holds preserve identities and recovery', () => {
     // held whole on 2026-10-02 (rights holds). 7 edition holds since Heart of Darkness's Danish was
     // replaced by the recovered translation (2026-11-18); 16 in all since Gilgamesh's two were released
     // with Thompson's 1928 text the same day. 10 since the six repaired Danish editions (Macbeth, As You Like It,
-    // Faust, Jerusalem, Paradise Lost, Vindication) were released on 1 Dec 2026.
-    expect(Object.keys(manifest.editions)).toHaveLength(10)
+    // Faust, Jerusalem, Paradise Lost, Vindication) were released on 1 Dec 2026. 6 since the
+    // Symposium and Second Treatise holds (no recorded rights problem) were lifted on 9 Dec 2026.
+    expect(Object.keys(manifest.editions)).toHaveLength(6)
     for (const [key, evidence] of Object.entries(manifest.editions)) {
       const [bookId, editionKey] = key.split('/')
       expect(getBook(bookId)?.editions.some(e => e.key === editionKey), key).toBe(true)
@@ -51,8 +52,9 @@ describe('temporary edition holds preserve identities and recovery', () => {
     expect(searchPreReaderBooks('As You Like It').some(book => book.id === 'as-you-like-it')).toBe(true)
     expect(isBookDiscoverable('jerusalem')).toBe(true)
     expect(isBookDiscoverable('faust-part-1')).toBe(true)
-    expect(defaultPrimaryEditionKey('jerusalem', getBook('jerusalem')!.editions)).toBe('modern-en')
-    expect(defaultPrimaryEditionKey('faust-part-1', getBook('faust-part-1')!.editions)).toBe('modern-en')
+    // The original is the default edition (Anders, 16 Dec 2026).
+    expect(defaultPrimaryEditionKey('jerusalem', getBook('jerusalem')!.editions)).toBe('original-en')
+    expect(defaultPrimaryEditionKey('faust-part-1', getBook('faust-part-1')!.editions)).toBe('original-en')
     expect(isEditionDiscoverable('faust-part-1', getBook('faust-part-1')!.editions[0])).toBe(true)
   })
 })
@@ -109,8 +111,9 @@ describe('The offered Danish editions (explicit allowlist)', () => {
   expect(migrateWithheldEdition('to-the-lighthouse', 'modern-da')).toBe('modern-da')
  })
  it('never becomes a new-reader default, and has no audio of any kind', () => {
-  expect(defaultPrimaryEditionKey('to-the-lighthouse', book.editions)).toBe('modern-en')
-  expect(defaultCompareEditionKey('to-the-lighthouse', book.editions, 'modern-en', book.year)).toBe('original-en')
+  // The original is the default edition, Compare in Modern English (Anders, 16 Dec 2026).
+  expect(defaultPrimaryEditionKey('to-the-lighthouse', book.editions)).toBe('original-en')
+  expect(defaultCompareEditionKey('to-the-lighthouse', book.editions, 'original-en', book.year)).toBe('modern-en')
   expect(hasRecordedAudio('to-the-lighthouse', 'modern-da')).toBe(false)
   expect(hasRecordedAudio('to-the-lighthouse', 'modern-en')).toBe(false)
   expect(searchPreReaderBooks('To the Lighthouse').some(b => b.id === 'to-the-lighthouse')).toBe(true)

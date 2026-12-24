@@ -1,0 +1,370 @@
+{
+ "book": {
+  "id": "pd-pg-97",
+  "title": "Flatland",
+  "author": "Edwin A. Abbott",
+  "description": "A Square living in a two-dimensional world is visited by a Sphere and learns there is a third dimension. Abbott's mathematical fable is also a satire on Victorian class.",
+  "year": 1884,
+  "wordCount": 33334,
+  "coverColor": "#252525",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1884)",
+    "aligned": false,
+    "hasAudio": false,
+    "year": 1884
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-97",
+  "title": "Flatland",
+  "author": "Edwin A. Abbott",
+  "summary": "A Square living in a two-dimensional world is visited by a Sphere and learns there is a third dimension. Abbott's mathematical fable is also a satire on Victorian class.",
+  "blurb": "A Square living in a two-dimensional world is visited by a Sphere and learns there is a third dimension. Abbott's mathematical fable is also a satire on Victorian class.",
+  "displayYear": "1884",
+  "wordCount": 33334,
+  "cover": {
+   "kind": "generated",
+   "background": "#252525",
+   "accent": "#e9dfc4",
+   "spine": "#252525"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-97/cover",
+   "srcSet": "/api/public-books/pd-pg-97/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "satirical-novels"
+  ],
+  "houseIds": [
+   "novel"
+  ],
+  "placement": [
+   {
+    "houseId": "novel",
+    "houseTitle": "Fiction",
+    "houseSubtitle": "Novels and stories, by tradition",
+    "houseHue": 25,
+    "shelfId": "satirical-novels",
+    "shelfTitle": "Satire",
+    "shelfSubtitle": "Voltaire and the philosophical tale",
+    "shelfHue": 35
+   }
+  ],
+  "topics": [
+   "novel",
+   "modern",
+   "Satire",
+   "Fiction"
+  ],
+  "form": "novel",
+  "era": "modern",
+  "year": 1884,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1884)",
+    "translator": null,
+    "year": 1884,
+    "aligned": false,
+    "group": "human",
+    "provenance": "published-edition",
+    "provenanceLabel": "Published public-domain edition",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 33334,
+    "readingStructure": {
+     "totalParagraphs": 423,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "A Romance of Many Dimensions With Illustrations",
+       "paragraphCount": 24
+      },
+      {
+       "number": 2,
+       "title": "§ 1 Of the Nature of Flatland",
+       "paragraphCount": 9
+      },
+      {
+       "number": 3,
+       "title": "§ 2 Of the Climate and Houses in Flatland",
+       "paragraphCount": 7
+      },
+      {
+       "number": 4,
+       "title": "§ 3 Concerning the Inhabitants of Flatland",
+       "paragraphCount": 15
+      },
+      {
+       "number": 5,
+       "title": "§ 4 Concerning the Women",
+       "paragraphCount": 19
+      },
+      {
+       "number": 6,
+       "title": "§ 5 Of our Methods of Recognizing one another",
+       "paragraphCount": 12
+      },
+      {
+       "number": 7,
+       "title": "§ 6 Of Recognition by Sight",
+       "paragraphCount": 20
+      },
+      {
+       "number": 8,
+       "title": "§ 7 Concerning Irregular Figures",
+       "paragraphCount": 8
+      },
+      {
+       "number": 9,
+       "title": "§ 8 Of the Ancient Practice of Painting",
+       "paragraphCount": 7
+      },
+      {
+       "number": 10,
+       "title": "§ 9 Of the Universal Colour Bill",
+       "paragraphCount": 12
+      },
+      {
+       "number": 11,
+       "title": "§ 10 Of the Suppression of the Chromatic Sedition",
+       "paragraphCount": 15
+      },
+      {
+       "number": 12,
+       "title": "§ 11 Concerning our Priests",
+       "paragraphCount": 9
+      },
+      {
+       "number": 13,
+       "title": "§ 12 Of the Doctrine of our Priests",
+       "paragraphCount": 16
+      },
+      {
+       "number": 14,
+       "title": "Part 2 — Other Worlds",
+       "paragraphCount": 2
+      },
+      {
+       "number": 15,
+       "title": "§ 13 How I had a Vision of Lineland",
+       "paragraphCount": 16
+      },
+      {
+       "number": 16,
+       "title": "§ 14 How I vainly tried to explain the nature of Flatland",
+       "paragraphCount": 25
+      },
+      {
+       "number": 17,
+       "title": "§ 15 Concerning a Stranger from Spaceland",
+       "paragraphCount": 19
+      },
+      {
+       "number": 18,
+       "title": "§ 16 How the Stranger vainly endeavoured to reveal to me in words the mysteries of Spaceland",
+       "paragraphCount": 73
+      },
+      {
+       "number": 19,
+       "title": "§ 17 How the Sphere, having in vain tried words, resorted to deeds",
+       "paragraphCount": 12
+      },
+      {
+       "number": 20,
+       "title": "§ 18 How I came to Spaceland, and what I saw there",
+       "paragraphCount": 19
+      },
+      {
+       "number": 21,
+       "title": "§ 19 How, though the Sphere shewed me other mysteries of Spaceland, I still desire more; and what came of it",
+       "paragraphCount": 39
+      },
+      {
+       "number": 22,
+       "title": "§ 20 How the Sphere encouraged me in a Vision.",
+       "paragraphCount": 14
+      },
+      {
+       "number": 23,
+       "title": "§ 21 How I tried to teach the Theory of Three Dimensions to my Grandson, and with what success",
+       "paragraphCount": 8
+      },
+      {
+       "number": 24,
+       "title": "§ 22 How I then tried to diffuse the Theory of Three Dimensions by other means, and of the result",
+       "paragraphCount": 14
+      },
+      {
+       "number": 25,
+       "title": "Preface to the Second and Revised Edition, 1884. By the Editor",
+       "paragraphCount": 9
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 423,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "A Romance of Many Dimensions With Illustrations",
+     "paragraphCount": 24
+    },
+    {
+     "number": 2,
+     "title": "§ 1 Of the Nature of Flatland",
+     "paragraphCount": 9
+    },
+    {
+     "number": 3,
+     "title": "§ 2 Of the Climate and Houses in Flatland",
+     "paragraphCount": 7
+    },
+    {
+     "number": 4,
+     "title": "§ 3 Concerning the Inhabitants of Flatland",
+     "paragraphCount": 15
+    },
+    {
+     "number": 5,
+     "title": "§ 4 Concerning the Women",
+     "paragraphCount": 19
+    },
+    {
+     "number": 6,
+     "title": "§ 5 Of our Methods of Recognizing one another",
+     "paragraphCount": 12
+    },
+    {
+     "number": 7,
+     "title": "§ 6 Of Recognition by Sight",
+     "paragraphCount": 20
+    },
+    {
+     "number": 8,
+     "title": "§ 7 Concerning Irregular Figures",
+     "paragraphCount": 8
+    },
+    {
+     "number": 9,
+     "title": "§ 8 Of the Ancient Practice of Painting",
+     "paragraphCount": 7
+    },
+    {
+     "number": 10,
+     "title": "§ 9 Of the Universal Colour Bill",
+     "paragraphCount": 12
+    },
+    {
+     "number": 11,
+     "title": "§ 10 Of the Suppression of the Chromatic Sedition",
+     "paragraphCount": 15
+    },
+    {
+     "number": 12,
+     "title": "§ 11 Concerning our Priests",
+     "paragraphCount": 9
+    },
+    {
+     "number": 13,
+     "title": "§ 12 Of the Doctrine of our Priests",
+     "paragraphCount": 16
+    },
+    {
+     "number": 14,
+     "title": "Part 2 — Other Worlds",
+     "paragraphCount": 2
+    },
+    {
+     "number": 15,
+     "title": "§ 13 How I had a Vision of Lineland",
+     "paragraphCount": 16
+    },
+    {
+     "number": 16,
+     "title": "§ 14 How I vainly tried to explain the nature of Flatland",
+     "paragraphCount": 25
+    },
+    {
+     "number": 17,
+     "title": "§ 15 Concerning a Stranger from Spaceland",
+     "paragraphCount": 19
+    },
+    {
+     "number": 18,
+     "title": "§ 16 How the Stranger vainly endeavoured to reveal to me in words the mysteries of Spaceland",
+     "paragraphCount": 73
+    },
+    {
+     "number": 19,
+     "title": "§ 17 How the Sphere, having in vain tried words, resorted to deeds",
+     "paragraphCount": 12
+    },
+    {
+     "number": 20,
+     "title": "§ 18 How I came to Spaceland, and what I saw there",
+     "paragraphCount": 19
+    },
+    {
+     "number": 21,
+     "title": "§ 19 How, though the Sphere shewed me other mysteries of Spaceland, I still desire more; and what came of it",
+     "paragraphCount": 39
+    },
+    {
+     "number": 22,
+     "title": "§ 20 How the Sphere encouraged me in a Vision.",
+     "paragraphCount": 14
+    },
+    {
+     "number": 23,
+     "title": "§ 21 How I tried to teach the Theory of Three Dimensions to my Grandson, and with what success",
+     "paragraphCount": 8
+    },
+    {
+     "number": 24,
+     "title": "§ 22 How I then tried to diffuse the Theory of Three Dimensions by other means, and of the result",
+     "paragraphCount": 14
+    },
+    {
+     "number": 25,
+     "title": "Preface to the Second and Revised Edition, 1884. By the Editor",
+     "paragraphCount": 9
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100027,
+  "public": {
+   "workId": "pg:97",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/97",
+   "licence": "Public domain",
+   "addedAt": "2026-10-09T07:41:14.531Z"
+  }
+ }
+}

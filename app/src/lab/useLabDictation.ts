@@ -11,6 +11,15 @@ import { internalTrafficHeaders } from '../utils/internalTraffic'
  * Signed out, or where MediaRecorder is missing, the browser's own speech
  * recognition is used as before, so no anonymous audio reaches Tinct.
  *
+ * Live words (Anders, 11 Dec 2026): while a signed-in recording runs, the same
+ * browser recognition (interim results) writes the words into the draft as
+ * they are spoken. It is a preview only: the xAI transcript replaces it when
+ * it comes back and is what the reader sends. Only if xAI gives no text (a
+ * failed request, or nothing heard) do the browser's words stay. A browser
+ * without speech recognition, or one whose recognition fails, keeps today's
+ * behaviour silently: the words appear on stop. Cancelling (`stop()`) puts
+ * the draft back as it was before the dictation.
+ *
  * `stop()` cancels: a recording that has not been sent is discarded and a
  * transcription that comes back late is ignored. The mic toggle finishes.
  */
@@ -55,6 +64,34 @@ interface DictationRecognition {
 }
 type RecognitionWindow = { SpeechRecognition?: new () => DictationRecognition; webkitSpeechRecognition?: new () => DictationRecognition }
 
+/** The browser's speech recognition, set up for dictation, or null where the browser has none. */
+function createRecognition(): DictationRecognition | null {
+  if (typeof window === 'undefined') return null
+  const host = window as unknown as RecognitionWindow
+  const Recognition = host.SpeechRecognition || host.webkitSpeechRecognition
+  if (!Recognition) return null
+  try {
+    const recognition = new Recognition()
+    recognition.continuous = true
+    recognition.interimResults = true
+    recognition.lang = navigator.language || 'en-US'
+    return recognition
+  } catch {
+    return null
+  }
+}
+
+/** Everything heard so far: final and interim results, in order. */
+export function recognitionText(results: ArrayLike<RecognitionResult>): string {
+  return Array.from(results).map(result => result?.[0]?.transcript?.trim() ?? '').filter(Boolean).join(' ')
+}
+
+function detachRecognition(recognition: DictationRecognition | null | undefined) {
+  if (!recognition) return
+  recognition.onstart = recognition.onresult = recognition.onerror = recognition.onend = null
+  try { recognition.stop() } catch { /* already stopped */ }
+}
+
 type Recording = {
   recorder: MediaRecorder
   stream: MediaStream
@@ -62,6 +99,10 @@ type Recording = {
   timer: ReturnType<typeof setTimeout> | null
   abort: AbortController
   prefix: string
+  /** The browser's live preview while recording, if it has one. */
+  preview: DictationRecognition | null
+  /** The words the preview has put in the draft (empty while it has put none). */
+  previewText: string
 }
 
 export function pickDictationMimeType(): string | undefined {
@@ -92,17 +133,18 @@ export function useLabDictation(bookId: string, onDraft: (text: string) => void,
   const bookIdRef = useRef(bookId)
   bookIdRef.current = bookId
 
-  const stop = useCallback(() => {
+  const halt = useCallback((restoreDraft: boolean) => {
     sessionRef.current += 1
     const recognition = recognitionRef.current
     recognitionRef.current = null
-    if (recognition) {
-      recognition.onstart = recognition.onresult = recognition.onerror = recognition.onend = null
-      try { recognition.stop() } catch { /* already stopped */ }
-    }
+    detachRecognition(recognition)
     const recording = recordingRef.current
     recordingRef.current = null
     if (recording) {
+      detachRecognition(recording.preview)
+      recording.preview = null
+      // A cancelled recording adds nothing: live words it showed are taken back out.
+      if (restoreDraft && recording.previewText) onDraftRef.current(recording.prefix)
       if (recording.timer) clearTimeout(recording.timer)
       recording.recorder.ondataavailable = recording.recorder.onstop = recording.recorder.onerror = recording.recorder.onstart = null
       try { if (recording.recorder.state !== 'inactive') recording.recorder.stop() } catch { /* already stopped */ }
@@ -111,13 +153,21 @@ export function useLabDictation(bookId: string, onDraft: (text: string) => void,
     }
     setState('idle')
   }, [])
-  useEffect(() => { stop(); setNotice(null); return stop }, [bookId, stop])
+  const stop = useCallback(() => halt(true), [halt])
+  // A book switch or unmount ends dictation without writing to the (next book's) draft.
+  useEffect(() => { halt(false); setNotice(null); return () => halt(false) }, [bookId, halt])
 
   const transcribe = useCallback(async (session: number, recording: Recording, blob: Blob) => {
     const current = () => sessionRef.current === session
     const fail = (message: string) => {
       if (!current()) return
       recordingRef.current = null
+      // xAI gave no text, but the browser's live words are in the field: they stay, without a notice.
+      if (recording.previewText) {
+        onDraftRef.current([recording.prefix, recording.previewText].filter(Boolean).join(' '))
+        setState('idle')
+        return
+      }
       setNotice(message)
       setState('idle')
     }
@@ -156,6 +206,9 @@ export function useLabDictation(bookId: string, onDraft: (text: string) => void,
     const recording = recordingRef.current
     if (!recording || recording.recorder.state === 'inactive') return
     if (recording.timer) { clearTimeout(recording.timer); recording.timer = null }
+    // The live words stay in the field while xAI writes the final text.
+    detachRecognition(recording.preview)
+    recording.preview = null
     setState('transcribing')
     try {
       // The final chunk and then `onstop` follow, which sends the clip.
@@ -165,6 +218,24 @@ export function useLabDictation(bookId: string, onDraft: (text: string) => void,
       setNotice(DICTATION_COPY.stopped)
     }
   }, [stop])
+
+  /** Live words while recording: the browser's recognition, silently absent where it has none or it fails. */
+  const startPreview = useCallback((session: number, recording: Recording) => {
+    const preview = createRecognition()
+    if (!preview) return
+    recording.preview = preview
+    const live = () => sessionRef.current === session && recordingRef.current === recording && recording.preview === preview
+    preview.onresult = event => {
+      if (!live() || recording.recorder.state !== 'recording') return
+      const text = recognitionText(event.results)
+      if (!text || text === recording.previewText) return
+      recording.previewText = text
+      onDraftRef.current([recording.prefix, text].filter(Boolean).join(' '))
+    }
+    // An error or an early end only ends the preview; the recording carries on.
+    preview.onerror = preview.onend = () => { if (live()) { detachRecognition(preview); recording.preview = null } }
+    try { preview.start() } catch { detachRecognition(preview); recording.preview = null }
+  }, [])
 
   const startRecording = useCallback((prefix: string) => {
     const session = ++sessionRef.current
@@ -192,10 +263,14 @@ export function useLabDictation(bookId: string, onDraft: (text: string) => void,
         setState('idle')
         return
       }
-      const recording: Recording = { recorder, stream, chunks: [], timer: null, abort: new AbortController(), prefix }
+      const recording: Recording = { recorder, stream, chunks: [], timer: null, abort: new AbortController(), prefix, preview: null, previewText: '' }
       recordingRef.current = recording
       recorder.ondataavailable = event => { if (event.data && event.data.size) recording.chunks.push(event.data) }
-      recorder.onstart = () => { if (sessionRef.current === session) setState('listening') }
+      recorder.onstart = () => {
+        if (sessionRef.current !== session) return
+        setState('listening')
+        startPreview(session, recording)
+      }
       recorder.onerror = () => {
         if (sessionRef.current !== session) return
         stop()
@@ -210,24 +285,19 @@ export function useLabDictation(bookId: string, onDraft: (text: string) => void,
       recording.timer = setTimeout(() => { if (sessionRef.current === session) finishRecording() }, DICTATION_MAX_SECONDS * 1000)
       try { recorder.start() } catch { stop(); setNotice(DICTATION_COPY.noStart) }
     })()
-  }, [finishRecording, stop, transcribe])
+  }, [finishRecording, startPreview, stop, transcribe])
 
   const startRecognition = useCallback((prefix: string) => {
-    const host = window as unknown as RecognitionWindow
-    const Recognition = host.SpeechRecognition || host.webkitSpeechRecognition
-    if (!Recognition) { setNotice(DICTATION_COPY.unavailable); return }
+    const recognition = createRecognition()
+    if (!recognition) { setNotice(DICTATION_COPY.unavailable); return }
     sessionRef.current += 1
-    const recognition = new Recognition()
     recognitionRef.current = recognition
-    recognition.continuous = true
-    recognition.interimResults = true
-    recognition.lang = navigator.language || 'en-US'
     setNotice(null)
     setState('starting')
     recognition.onstart = () => { if (recognitionRef.current === recognition) setState('listening') }
     recognition.onresult = event => {
       if (recognitionRef.current !== recognition) return
-      const text = Array.from(event.results).map(result => result[0].transcript.trim()).filter(Boolean).join(' ')
+      const text = recognitionText(event.results)
       onDraftRef.current([prefix, text].filter(Boolean).join(' '))
     }
     recognition.onerror = event => {

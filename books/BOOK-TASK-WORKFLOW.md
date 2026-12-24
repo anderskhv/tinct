@@ -10,6 +10,7 @@ Before writing, read the current versions of:
 
 1. `books/README.md` — adding-book strategy, edition sourcing and reader defaults.
 2. `STRATEGY.md` — language scope and edition selection.
+3. `books/DANISH.md` — only when the request asks for modern Danish ("also modern Danish").
 3. `AGENTS.md`, `books/AGENTS.md` and `books/CLAUDE.md` — applicable content rules.
 4. `docs/workflow-boundaries.md` — ownership and handoff.
 
@@ -40,6 +41,24 @@ For third-party evidence (dealer listings, articles, reviews), record the URL, r
 Before committing, inspect the diff: every changed file must be a content artifact in the owned staging folder, with no code or shared/runtime files. If unexpected changes exist, preserve them and exclude them from your commit; do not revert someone else's work.
 
 Push the package and record the branch, exact commit, package path, acceptance status and integration requirements for the integration step. “Content accepted / handed off” and “published” are distinct statuses. The integration step (Claude, when assigned) performs integration, required app verification and serialized release.
+
+## Every book gets the full Tinct treatment
+
+The checklist is [TREATMENT.md](TREATMENT.md): clean text, the work's own structure, plays set speech by speech with
+their directions apart, verse in lines, notes as glosses, house typography, editions, classification, description and
+the introduction page. Before handing off, run the gate on the package and fix every error:
+
+```bash
+node books/tools/check-book-treatment.mjs --package books/wip/{book} --warnings
+```
+
+CI runs the same gate on every book a pull request touches (`--changed`, the `app` job of `verify`), so a package that
+misses the treatment does not pass. Read each warning and fix it or say why it stays. Then look at the book on the
+page (TREATMENT.md § 9): the gate does not see a drop cap on a stage direction or a chapter that opens mid-scene.
+
+## Every new book gets an introduction page
+
+Draft it in `books/wip/{book}/` during the content stage: reviewed copy (author block, hook, preface), `intro-data/{id}.json`, `primer/{id}.en.json` with suggested prerequisites, the opening line, and the author portrait with its public-domain or free-licence credit (or the id of the existing portrait to reuse). The integration step places them in `app/public/lab/library_2/` (`reviewed-introductions.js`, `intro-data/`, `primer-data/`, `book-openers.json`, `author-images.json`, `assets/author-flaps/` and its `ATTRIBUTION.md`) and appends the copy to `books/wip/remaining-content-20260929/book-copy.json` so `app/scripts/check-reviewed-introductions.mjs` covers it. Parts, formats and the check are described in [README.md](README.md#introduction-page).
 
 ## Every new book gets a painted cover
 

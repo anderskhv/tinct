@@ -1,0 +1,719 @@
+{
+  "about": "Edition credits for the original-en edition of the 42 added books (16 Dec 2026). label follows the curated registry style (\"Original (1831)\", \"Jowett (1871)\"), so the reader's nrEditionName draws the pill shown in `pill` with no code change once the record carries it. translator and year are the record fields (entry.editions[] in public-books/<id>/meta.json). year: for a translation, the translation's first publication where verified, else the printed edition the text follows; for an original, the edition the text follows where the source states it, else the first edition. `was` is the live value. Every row cites its evidence.",
+  "credits": [
+    {
+      "id": "pd-pg-779",
+      "title": "The Tragical History of Doctor Faustus",
+      "editionKey": "original-en",
+      "label": "Original (1604)",
+      "translator": null,
+      "year": 1604,
+      "pill": "Original · 1604",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": null
+      },
+      "basis": "The 1604 quarto (A-text) as edited by Alexander Dyce; the Gutenberg title reads \"From the Quarto of 1604\".",
+      "evidence": "https://www.gutenberg.org/ebooks/779",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-135",
+      "title": "Les Misérables",
+      "editionKey": "original-en",
+      "label": "Hapgood (1887)",
+      "translator": "Isabel F. Hapgood",
+      "year": 1887,
+      "pill": "Hapgood · 1887",
+      "was": {
+        "label": "Translated by Isabel Florence Hapgood",
+        "translator": "Isabel Florence Hapgood",
+        "year": 1880
+      },
+      "basis": "Hapgood's translation, first published 1887 (Wikipedia, \"Isabel Florence Hapgood\").",
+      "evidence": "https://www.gutenberg.org/ebooks/135",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-64576",
+      "title": "Minor Dialogues, Together With the Dialogue on Clemency",
+      "editionKey": "original-en",
+      "label": "Stewart (1889)",
+      "translator": "Aubrey Stewart",
+      "year": 1889,
+      "pill": "Stewart · 1889",
+      "was": {
+        "label": "Translated by Aubrey Stewart",
+        "translator": "Aubrey Stewart",
+        "year": 60
+      },
+      "basis": "Translator's preface dated \"London, 1889\" in the text (Bohn's Classical Library).",
+      "evidence": "https://www.gutenberg.org/ebooks/64576",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-56075",
+      "title": "Seneca's Morals of a Happy Life, Benefits, Anger and Clemency",
+      "editionKey": "original-en",
+      "label": "L’Estrange (1882)",
+      "translator": "Sir Roger L’Estrange",
+      "year": 1882,
+      "pill": "L’Estrange · 1882",
+      "was": {
+        "label": "Translated by Roger, Sir L'Estrange",
+        "translator": "Roger, Sir L'Estrange",
+        "year": 60
+      },
+      "basis": "Title page in the text: \"Translated by Sir Roger L’Estrange. New edition. Chicago: Belford, Clarke & Co., 1882.\" L’Estrange's abstract first appeared in the 1670s; the first-edition year was not verified, so the pill names the printed edition the text follows.",
+      "evidence": "https://www.gutenberg.org/ebooks/56075",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-2542",
+      "title": "A Doll's House",
+      "editionKey": "original-en",
+      "label": "Sharp (1910)",
+      "translator": "R. Farquharson Sharp",
+      "year": 1910,
+      "pill": "Sharp · 1910",
+      "was": {
+        "label": "Translated by R. Farquharson (Robert Farquharson) Sharp",
+        "translator": "R. Farquharson (Robert Farquharson) Sharp",
+        "year": 1923
+      },
+      "basis": "Gutenberg header \"Translator: R. Farquharson Sharp\"; Sharp's version first appeared in Everyman's Library, \"A Doll's House and Two Other Plays\", London: J. M. Dent, 1910 (archive.org dollshousetwooth00ibse).",
+      "evidence": "https://www.gutenberg.org/ebooks/2542",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-8209",
+      "title": "Poems 1817",
+      "editionKey": "original-en",
+      "label": "Original (1817)",
+      "translator": null,
+      "year": 1817,
+      "pill": "Original · 1817",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": 1816
+      },
+      "basis": "Keats's first collection, Poems (C. & J. Ollier, 1817).",
+      "evidence": "https://www.gutenberg.org/ebooks/8209",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-2944",
+      "title": "Essays — First Series",
+      "editionKey": "original-en",
+      "label": "Original (1841)",
+      "translator": null,
+      "year": 1841,
+      "pill": "Original · 1841",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": 1877
+      },
+      "basis": "First edition year; the Gutenberg text does not name the printing it follows.",
+      "evidence": "https://www.gutenberg.org/ebooks/2944",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-1080",
+      "title": "A Modest Proposal",
+      "editionKey": "original-en",
+      "label": "Original (1729)",
+      "translator": null,
+      "year": 1729,
+      "pill": "Original · 1729",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": 1740
+      },
+      "basis": "First published in Dublin, 1729.",
+      "evidence": "https://www.gutenberg.org/ebooks/1080",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-3800",
+      "title": "Ethics",
+      "editionKey": "original-en",
+      "label": "Elwes (1883)",
+      "translator": "R. H. M. Elwes",
+      "year": 1883,
+      "pill": "Elwes · 1883",
+      "was": {
+        "label": "Translated by R. H. M. (Robert Harvey Monro) Elwes",
+        "translator": "R. H. M. (Robert Harvey Monro) Elwes",
+        "year": 1677
+      },
+      "basis": "The text opens \"Translated from the Latin by R. H. M. Elwes\"; The Chief Works of Benedict de Spinoza, vol. 2, London: George Bell and Sons, 1883 (archive.org dli.bengal.10689.1494).",
+      "evidence": "https://www.gutenberg.org/ebooks/3800",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-47935",
+      "title": "Fathers and Sons",
+      "editionKey": "original-en",
+      "label": "Hogarth (1921)",
+      "translator": "C. J. Hogarth",
+      "year": 1921,
+      "pill": "Hogarth · 1921",
+      "was": {
+        "label": "Translated by C. J. (Charles James) Hogarth",
+        "translator": "C. J. (Charles James) Hogarth",
+        "year": 1878
+      },
+      "basis": "Title leaf in the text: \"Translated from the Russian by C.J. Hogarth … 1921\"; the introduction is dated \"in 1921\".",
+      "evidence": "https://www.gutenberg.org/ebooks/47935",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-9296",
+      "title": "Clarissa Harlowe; or the history of a young lady — Volume 1",
+      "editionKey": "original-en",
+      "label": "Original (1748)",
+      "translator": null,
+      "year": 1748,
+      "pill": "Original · 1748",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": 1756
+      },
+      "basis": "First edition 1747–48 (the last volumes 1748); the Gutenberg text does not name the edition it follows.",
+      "evidence": "https://www.gutenberg.org/ebooks/9296",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-15491",
+      "title": "Micrographia",
+      "editionKey": "original-en",
+      "label": "Original (1665)",
+      "translator": null,
+      "year": 1665,
+      "pill": "Original · 1665",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": 1665
+      },
+      "basis": "The text reproduces the first edition: Royal Society licence dated 23 Nov. 1664, \"London, Printed by Jo. Martyn, and Ja. Allestry\"; published January 1665.",
+      "evidence": "https://www.gutenberg.org/ebooks/15491",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-3794",
+      "title": "L. Annaeus Seneca on Benefits",
+      "editionKey": "original-en",
+      "label": "Stewart (1887)",
+      "translator": "Aubrey Stewart",
+      "year": 1887,
+      "pill": "Stewart · 1887",
+      "was": {
+        "label": "Translated by Aubrey Stewart",
+        "translator": "Aubrey Stewart",
+        "year": 60
+      },
+      "basis": "Translator's preface signed \"London, March, 1887\" in the text.",
+      "evidence": "https://www.gutenberg.org/ebooks/3794",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-1257",
+      "title": "The Three Musketeers",
+      "editionKey": "original-en",
+      "label": "Translation",
+      "translator": null,
+      "year": null,
+      "pill": "Translation",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": 1865
+      },
+      "basis": "A translation, wrongly labelled \"Original\" in the live record. Neither the Gutenberg record nor the text names a translator; compared against the 1853 Robson, 1894 Crowell and 1900 Collins texts on archive.org without a match. UNRESOLVED: no translator or year until it is identified.",
+      "evidence": "https://www.gutenberg.org/ebooks/1257",
+      "status": "unresolved"
+    },
+    {
+      "id": "pd-pg-1672",
+      "title": "Gorgias",
+      "editionKey": "original-en",
+      "label": "Jowett (1871)",
+      "translator": "Benjamin Jowett",
+      "year": 1871,
+      "pill": "Jowett · 1871",
+      "was": {
+        "label": "Translated by Benjamin Jowett",
+        "translator": "Benjamin Jowett",
+        "year": -353
+      },
+      "basis": "\"Translated by Benjamin Jowett\" in the text; The Dialogues of Plato first published 1871 (Wikipedia, \"Benjamin Jowett\"), the year the curated Jowett editions use.",
+      "evidence": "https://www.gutenberg.org/ebooks/1672",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-2467",
+      "title": "Ghosts",
+      "editionKey": "original-en",
+      "label": "Archer (1907)",
+      "translator": "William Archer",
+      "year": 1907,
+      "pill": "Archer · 1907",
+      "was": {
+        "label": "Translated by William Archer",
+        "translator": "William Archer",
+        "year": null
+      },
+      "basis": "The live text is William Archer's translation with his introduction (identical to Gutenberg #8121, \"Translated, with an Introduction, by William Archer\"), as printed in The Collected Works of Henrik Ibsen, vol. VII (Heinemann 1907; Gutenberg #70566 record; archive.org dollshouseghosts0000henr_f9r8, Scribner 1907). NB: Gutenberg #2467 itself is R. Farquharson Sharp's translation; the live book carries Archer's text under that id.",
+      "evidence": "https://www.gutenberg.org/ebooks/8121",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-105",
+      "title": "Persuasion",
+      "editionKey": "original-en",
+      "label": "Original (1817)",
+      "translator": null,
+      "year": 1817,
+      "pill": "Original · 1817",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": null
+      },
+      "basis": "Published December 1817 (title page dated 1818).",
+      "evidence": "https://www.gutenberg.org/ebooks/105",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-2197",
+      "title": "The Gambler",
+      "editionKey": "original-en",
+      "label": "Hogarth (1915)",
+      "translator": "C. J. Hogarth",
+      "year": 1915,
+      "pill": "Hogarth · 1915",
+      "was": {
+        "label": "Translated by Charles James Hogarth",
+        "translator": "Charles James Hogarth",
+        "year": null
+      },
+      "basis": "\"Translated by C. J. Hogarth\" in the text; Poor Folk and The Gambler, London: J. M. Dent (Everyman), 1915 (archive.org poorfolkgambler00dost).",
+      "evidence": "https://www.gutenberg.org/ebooks/2197",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-202",
+      "title": "My Bondage and My Freedom",
+      "editionKey": "original-en",
+      "label": "Original (1855)",
+      "translator": null,
+      "year": 1855,
+      "pill": "Original · 1855",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": 1855
+      },
+      "basis": "Copyright line and preface dated Rochester, July 2, 1855 in the text.",
+      "evidence": "https://www.gutenberg.org/ebooks/202",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-71865",
+      "title": "Mrs. Dalloway",
+      "editionKey": "original-en",
+      "label": "Original (1925)",
+      "translator": null,
+      "year": 1925,
+      "pill": "Original · 1925",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": null
+      },
+      "basis": "Gutenberg record: \"New York: Harcourt, Brace & World, Inc., 1925.\"",
+      "evidence": "https://www.gutenberg.org/ebooks/71865",
+      "status": "verified"
+    },
+    {
+      "id": "pd-ws-en-q131705044-der9ly",
+      "title": "A Room of One's Own",
+      "editionKey": "original-en",
+      "label": "Original (1929)",
+      "translator": null,
+      "year": 1929,
+      "pill": "Original · 1929",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": 1937
+      },
+      "basis": "First published October 1929. The Wikisource text is the ninth printing, Harcourt, Brace and Company, New York, April 1937 (Wikidata Q131705044).",
+      "evidence": "https://www.wikidata.org/wiki/Q131705044",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-67466",
+      "title": "Thoughts on the Education of Daughters",
+      "editionKey": "original-en",
+      "label": "Original (1787)",
+      "translator": null,
+      "year": 1787,
+      "pill": "Original · 1787",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": 1787
+      },
+      "basis": "Gutenberg record: \"United Kingdom: J. Johnson, 1787.\"",
+      "evidence": "https://www.gutenberg.org/ebooks/67466",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-46",
+      "title": "A Christmas Carol",
+      "editionKey": "original-en",
+      "label": "Original (1843)",
+      "translator": null,
+      "year": 1843,
+      "pill": "Original · 1843",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": null
+      },
+      "basis": "Preface dated December 1843 in the text; Gutenberg #46 is the first-edition text with Leech's 1843 illustrations.",
+      "evidence": "https://www.gutenberg.org/ebooks/46",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-35",
+      "title": "The Time Machine",
+      "editionKey": "original-en",
+      "label": "Original (1895)",
+      "translator": null,
+      "year": 1895,
+      "pill": "Original · 1895",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": 1895
+      },
+      "basis": "First book edition, Heinemann, 1895.",
+      "evidence": "https://www.gutenberg.org/ebooks/35",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-550",
+      "title": "Silas Marner",
+      "editionKey": "original-en",
+      "label": "Original (1861)",
+      "translator": null,
+      "year": 1861,
+      "pill": "Original · 1861",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": null
+      },
+      "basis": "Title leaf in the text dated 1861.",
+      "evidence": "https://www.gutenberg.org/ebooks/550",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-155",
+      "title": "The Moonstone",
+      "editionKey": "original-en",
+      "label": "Original (1868)",
+      "translator": null,
+      "year": 1868,
+      "pill": "Original · 1868",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": 1868
+      },
+      "basis": "First book edition 1868.",
+      "evidence": "https://www.gutenberg.org/ebooks/155",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-394",
+      "title": "Cranford",
+      "editionKey": "original-en",
+      "label": "Original (1853)",
+      "translator": null,
+      "year": 1853,
+      "pill": "Original · 1853",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": null
+      },
+      "basis": "First book edition 1853. The Gutenberg text is the 1904 printing illustrated by C. E. Brock (title leaf \"1904\").",
+      "evidence": "https://www.gutenberg.org/ebooks/394",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-308",
+      "title": "Three Men in a Boat (to Say Nothing of the Dog)",
+      "editionKey": "original-en",
+      "label": "Original (1889)",
+      "translator": null,
+      "year": 1889,
+      "pill": "Original · 1889",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": null
+      },
+      "basis": "Title leaf \"London … 1889\" and preface dated August 1889 in the text.",
+      "evidence": "https://www.gutenberg.org/ebooks/308",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-844",
+      "title": "The Importance of Being Earnest",
+      "editionKey": "original-en",
+      "label": "Original (1899)",
+      "translator": null,
+      "year": 1899,
+      "pill": "Original · 1899",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": null
+      },
+      "basis": "First book edition, Leonard Smithers, 1899; the text keeps the cast list of the first performance, 14 February 1895.",
+      "evidence": "https://www.gutenberg.org/ebooks/844",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-1952",
+      "title": "The Yellow Wallpaper",
+      "editionKey": "original-en",
+      "label": "Original (1892)",
+      "translator": null,
+      "year": 1892,
+      "pill": "Original · 1892",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": null
+      },
+      "basis": "First published in The New England Magazine, January 1892.",
+      "evidence": "https://www.gutenberg.org/ebooks/1952",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-32",
+      "title": "Herland",
+      "editionKey": "original-en",
+      "label": "Original (1915)",
+      "translator": null,
+      "year": 1915,
+      "pill": "Original · 1915",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": null
+      },
+      "basis": "Serialised in The Forerunner, 1915.",
+      "evidence": "https://www.gutenberg.org/ebooks/32",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-97",
+      "title": "Flatland",
+      "editionKey": "original-en",
+      "label": "Original (1884)",
+      "translator": null,
+      "year": 1884,
+      "pill": "Original · 1884",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": 1884
+      },
+      "basis": "Title leaf dated 1884; the text includes the Preface to the Second and Revised Edition (also 1884).",
+      "evidence": "https://www.gutenberg.org/ebooks/97",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-100",
+      "title": "The Complete Works of William Shakespeare",
+      "editionKey": "original-en",
+      "label": "Original",
+      "translator": null,
+      "year": null,
+      "pill": "Original",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": null
+      },
+      "basis": "Gutenberg's compilation of the works follows no single early edition; no year is given rather than a misleading one. Structure decision pending with Anders (AUDIT.md (c)5).",
+      "evidence": "https://www.gutenberg.org/ebooks/100",
+      "status": "no-year"
+    },
+    {
+      "id": "pd-ws-en-q62656433-1vl0imw",
+      "title": "Shakespeare's Sonnets",
+      "editionKey": "original-en",
+      "label": "Original (1609)",
+      "translator": null,
+      "year": 1609,
+      "pill": "Original · 1609",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": null
+      },
+      "basis": "The 1609 quarto text as printed in the Yale Shakespeare, ed. Edward Bliss Reed, New Haven 1923 (Wikidata Q62656433).",
+      "evidence": "https://www.wikidata.org/wiki/Q62656433",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-2523",
+      "title": "The Memoirs of Victor Hugo",
+      "editionKey": "original-en",
+      "label": "Harding (1899)",
+      "translator": "John W. Harding",
+      "year": 1899,
+      "pill": "Harding · 1899",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": null
+      },
+      "basis": "Matches the 1899 Dillingham edition, title page \"Translated by John W. Harding. New York: G. W. Dillingham Co.\" (archive.org memoirsofvictorh00hugo; preface text identical). The live record calls it \"Original\" with no translator.",
+      "evidence": "https://www.gutenberg.org/ebooks/2523",
+      "status": "verified"
+    },
+    {
+      "id": "pd-ws-en-q30055204-12ry0ne",
+      "title": "New Life",
+      "editionKey": "original-en",
+      "label": "Rossetti (1861)",
+      "translator": "Dante Gabriel Rossetti",
+      "year": 1861,
+      "pill": "Rossetti · 1861",
+      "was": {
+        "label": "Translated by Dante Gabriel Rossetti",
+        "translator": "Dante Gabriel Rossetti",
+        "year": null
+      },
+      "basis": "Rossetti's translation first appeared in The Early Italian Poets (1861), as W. M. Rossetti's prefatory note in the text records. The Wikisource text is the 1899 London edition (Wikidata Q30055204).",
+      "evidence": "https://www.wikidata.org/wiki/Q30055204",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-1911",
+      "title": "Concerning Christian Liberty; with Letter of Martin Luther to Pope Leo X.",
+      "editionKey": "original-en",
+      "label": "Wace & Buchheim (1883)",
+      "translator": "Henry Wace and C. A. Buchheim",
+      "year": 1883,
+      "pill": "Wace · 1883",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": null
+      },
+      "basis": "The text matches Wace and Buchheim's translation in First Principles of the Reformation, London: John Murray, 1883 (archive.org firstprincipleso00luth: the letter to Leo X opens identically). The live record calls it \"Original\" with no translator.",
+      "evidence": "https://www.gutenberg.org/ebooks/1911",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-38219",
+      "title": "A General Introduction to Psychoanalysis",
+      "editionKey": "original-en",
+      "label": "Translation (1920)",
+      "translator": null,
+      "year": 1920,
+      "pill": "Translation · 1920",
+      "was": {
+        "label": "Translated by Granville Stanley Hall",
+        "translator": "Granville Stanley Hall",
+        "year": null
+      },
+      "basis": "Title leaf in the text: \"Authorized translation with a preface by G. Stanley Hall … Published, 1920, by Horace Liveright\". The translator is not named; Hall wrote the preface. The live record (and Gutenberg's catalogue) names Hall as translator, which the title leaf does not support.",
+      "evidence": "https://www.gutenberg.org/ebooks/38219",
+      "status": "verified"
+    },
+    {
+      "id": "pd-ws-en-q19096385-qdgaow",
+      "title": "The Phenomenology of Mind",
+      "editionKey": "original-en",
+      "label": "Baillie (1910)",
+      "translator": "J. B. Baillie",
+      "year": 1910,
+      "pill": "Baillie · 1910",
+      "was": {
+        "label": "Translated by James Black Baillie",
+        "translator": "James Black Baillie",
+        "year": null
+      },
+      "basis": "J. B. Baillie's translation, 1910 (Wikidata Q19096385).",
+      "evidence": "https://www.wikidata.org/wiki/Q19096385",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-3600",
+      "title": "Essays of Michel de Montaigne — Complete",
+      "editionKey": "original-en",
+      "label": "Cotton/Hazlitt (1877)",
+      "translator": "Charles Cotton, ed. W. Carew Hazlitt",
+      "year": 1877,
+      "pill": "Cotton/Hazlitt · 1877",
+      "was": {
+        "label": "Translated by Charles Cotton",
+        "translator": "Charles Cotton",
+        "year": null
+      },
+      "basis": "Cotton's translation (1685–86) revised by W. Carew Hazlitt, London: Reeves and Turner, 1877 (Gutenberg record; archive.org essaysofmontaign00mont). Same label as the curated Montaigne.",
+      "evidence": "https://www.gutenberg.org/ebooks/3600",
+      "status": "verified"
+    },
+    {
+      "id": "pd-ws-en-q371558-5zoa54",
+      "title": "Institutes of the Christian Religion",
+      "editionKey": "original-en",
+      "label": "Beveridge (1845)",
+      "translator": "Henry Beveridge",
+      "year": 1845,
+      "pill": "Beveridge · 1845",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": 1536
+      },
+      "basis": "Wikisource index: \"Institutes of the Christian Religion, 1. Translator Henry Beveridge. 1845. Calvin Translation Society, Edinburgh.\" The live record calls it \"Original\" with no translator.",
+      "evidence": "https://en.wikisource.org/wiki/Index:Institutes_of_the_Christian_Religion_Vol_1.djvu",
+      "status": "verified"
+    },
+    {
+      "id": "pd-pg-67363",
+      "title": "The Theory of Moral Sentiments",
+      "editionKey": "original-en",
+      "label": "Original (1777)",
+      "translator": null,
+      "year": 1777,
+      "pill": "Original · 1777",
+      "was": {
+        "label": "Original",
+        "translator": null,
+        "year": 1759
+      },
+      "basis": "Gutenberg record: \"Ireland: J. Beatty and C. Jackson, 1777\"; the title page in the text reads \"The sixth edition\" (a Dublin printing). First edition 1759.",
+      "evidence": "https://www.gutenberg.org/ebooks/67363",
+      "status": "verified"
+    }
+  ]
+}

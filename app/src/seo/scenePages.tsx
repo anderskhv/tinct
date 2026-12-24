@@ -32,7 +32,7 @@ import { SCENE_HANDOFF_EDITION, sceneHandoffHash, type SceneHandoffAction } from
 import { editionNoteHtml, editionSource, type EditionSource } from '../data/editionSources'
 import { BOOKS } from '../data/bookRegistry'
 import { LIBRARY_BOOK_META, LIBRARY_HOUSES, LIBRARY_SHELVES } from '../data/libraryTaxonomy'
-import { MAX_TITLE_CHARS, bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, fitTitle, structureFacts } from './bookStructure'
+import { bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, readingPageHeading, readingPageTitle, structureFacts, textDescription } from './bookStructure'
 import { pagePassage, passageLine, passageTitleNames, type FamousPassage } from './famousPassages'
 import { EN_PAGE_COPY, type ReadingPageCopy } from './pageCopy'
 import { hreflangLinks, type DanishCounterpart } from './hreflang'
@@ -82,15 +82,18 @@ export function sceneSlug(title: string): string {
 /** Slug pattern the Worker accepts under /read/{bookId}/ for these books. */
 export const SCENE_SLUG_RE = /^(?:act-\d{1,2}-scene-\d{1,2}|act-\d{1,2}-prologue|prologue)$/
 
-/** "Hamlet, Act 3, Scene 1 of 4: full text in modern English | Tinct" (Anders, 19 Nov 2026: titles by search intent). */
-export function scenePageTitle(book: ScenePageBook, chapterTitle: string, of: number | null = null, passage: FamousPassage | null = null): string {
+/**
+ * A scene page's title (Anders, 10 Dec 2026; bookStructure.ts readingPageTitle): "Hamlet Act 1, Scene 5 in modern
+ * English | Tinct". A famous passage of the scene (famousPassages.ts) follows the scene where it fits whole: "Hamlet
+ * Act 3, Scene 1: “To be, or not to be” | Tinct".
+ */
+export function scenePageTitle(book: ScenePageBook, chapterTitle: string, passage: FamousPassage | null = null): string {
   const { scene } = splitSceneTitle(chapterTitle)
-  const at = `${book.title}, ${scene}${of ? ` of ${of}` : ''}`
-  // A famous passage leads where it fits (famousPassages.ts): "Hamlet, Act 3, Scene 1: “To be, or not to be” | Tinct".
-  const withPassage = passage ? passageTitle(book.title, `${book.title}, ${scene}`, passage) : null
-  if (withPassage) return withPassage
-  // The longest form that fits MAX_TITLE_CHARS (SEO, 1 Dec 2026).
-  return fitTitle([`${at}: full text in modern English | Tinct`, `${at} in modern English | Tinct`, `${at} | Tinct`], { head: book.title, tail: `, ${scene} | Tinct` })
+  for (const name of passage ? passageTitleNames(passage) : []) {
+    const title = readingPageTitle({ book, unit: scene, heading: name, whole: true, scene: true })
+    if (title.endsWith(`: ${name} | Tinct`)) return title
+  }
+  return readingPageTitle({ book, unit: scene, scene: true })
 }
 
 /** The play's edition source and note, from the registry (null when it does not say). */
@@ -100,35 +103,13 @@ export function playEditionNote(bookId: string): { source: EditionSource | null;
   return { source, note: source ? editionNoteHtml(source) : null }
 }
 
-/** "Read Act 3, Scene 1 of Hamlet free, in modern English beside the original. No sign-up." */
-export function scenePageDescription(book: ScenePageBook, chapterTitle: string, passage: FamousPassage | null = null): string {
-  return passageDescription(splitSceneTitle(chapterTitle).scene, book.title, passage)
-}
-
 /**
- * A title that names the passage, the first that fits MAX_TITLE_CHARS: "Hamlet, Act 3, Scene 1: “To be, or not to be”
- * in modern English | Tinct", without "in modern English", then "“Tomorrow, and tomorrow, and tomorrow” — Macbeth |
- * Tinct" (the scene stays in the h1 and the description); the same with the passage's short form; else null. `at` is
- * "{book}, {chapter}".
+ * A scene page's description: the first words of its Modern English text, as the page shows them, from the first
+ * speech on (the stage directions a scene opens with, "[Enter Francisco and Barnardo, two sentinels]", are passed over).
  */
-export function passageTitle(book: string, at: string, passage: FamousPassage): string | null {
-  for (const name of passageTitleNames(passage)) {
-    const fits = [`${at}: ${name} in modern English | Tinct`, `${at}: ${name} | Tinct`, `${name} — ${book} | Tinct`].find(title => title.length <= MAX_TITLE_CHARS)
-    if (fits) return fits
-  }
-  return null
-}
-
-/**
- * "Read Act 3, Scene 1 of Hamlet free, in modern English beside the original. No sign-up."; with a famous passage, "Read
- * Act 3, Scene 1 of Hamlet, with “To be, or not to be”, free in modern English beside the original. No sign-up." where
- * that fits MAX_DESCRIPTION_CHARS.
- */
-export function passageDescription(label: string, title: string, passage: FamousPassage | null = null): string {
-  const plainDescription = `Read ${label} of ${title} free, in modern English beside the original. No sign-up.`
-  if (!passage) return plainDescription
-  const withPassage = `Read ${label} of ${title}, with ${passage.name}, free in modern English beside the original. No sign-up.`
-  return withPassage.length <= MAX_DESCRIPTION_CHARS ? withPassage : plainDescription
+export function scenePageDescription(paragraphs: readonly string[]): string {
+  const first = paragraphs.findIndex(text => !/^\[[^\]]*\]$/.test(text.trim()))
+  return textDescription(paragraphs.slice(Math.max(0, first)).map(text => paragraphPlainText(curlyQuotes(text))))
 }
 
 /** The book page's description, with " Includes “Call me Ishmael”." where that fits MAX_DESCRIPTION_CHARS. */
@@ -380,6 +361,7 @@ function viewStyles(): string {
 .tinct-scene .book-head { margin: 0 0 28px; padding: 0; }
 .tinct-scene .lab.is-phone .book-head { margin-bottom: 22px; }
 .tinct-scene .book-head .chapter-name { margin: 10px 0 0; }
+.tinct-scene .book-head h1.chapter-name { font-size: 21px; color: var(--lab-ink); text-wrap: balance; }
 .tinct-scene .book-head-title { margin: 0; font: 600 clamp(30px, 4vw, 42px)/1.1 'EB Garamond', Georgia, serif; color: var(--lab-ink); letter-spacing: -.005em; }
 .tinct-scene .book-head-author { margin: 6px 0 0; font: italic 400 20px/1.3 'EB Garamond', Georgia, serif; color: var(--lab-ink-muted); }
 .tinct-scene .book-head-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 16px 0 0; font: 400 14px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--lab-ink-muted); }
@@ -475,8 +457,23 @@ export function bookHeadHtml(input: {
   extra?: string; name?: string | null; switchHtml?: string
   /** One line naming the famous passage in this chapter (famousPassages.ts). */
   includes?: string | null
+  /**
+   * An English chapter or scene page's own heading (Anders, 10 Dec 2026): its h1 reads "The Odyssey, Book 8: Banquet
+   * in the house of Alcinous" (bookStructure.ts readingPageHeading). The book's title stands above it as before, so the
+   * h1 shows the unit and the chapter's heading and carries the book's title for screen readers and search engines.
+   */
+  heading?: { unit: string | null; name: string | null } | null
 }): string {
   const { title, author, unit, bookPage } = input
+  if (input.heading && !bookPage) {
+    const own = readingPageHeading(title, input.heading.unit, input.heading.name)
+    const lead = `${title}, `
+    return `<header class="book-head">
+<p class="book-head-title">${escapeHtml(title)}</p>
+<p class="book-head-author">${escapeHtml(author)}</p>${input.extra ?? ''}
+<h1 class="chapter-name"><span class="sr-only">${escapeHtml(lead)}</span>${escapeHtml(own.slice(lead.length))}</h1>${input.includes ? `\n<p class="book-head-includes">${escapeHtml(input.includes)}</p>` : ''}${input.switchHtml ? `\n${input.switchHtml}` : ''}
+</header>`
+  }
   return `<header class="book-head">
 <h1 class="book-head-title">${escapeHtml(title)}${bookPage ? '' : `<span class="sr-only">: ${escapeHtml(unit)}</span>`}</h1>
 <p class="book-head-author">${escapeHtml(author)}</p>${input.extra ?? ''}${bookPage ? `\n<h2 class="sr-only">${escapeHtml(unit)}</h2>` : ''}${input.name ? `\n<p class="chapter-name">${escapeHtml(input.name)}</p>` : ''}${input.includes ? `\n<p class="book-head-includes">${escapeHtml(input.includes)}</p>` : ''}${input.switchHtml ? `\n${input.switchHtml}` : ''}
@@ -571,8 +568,8 @@ export function renderScenePage(input: {
   // "5 acts and 20 scenes" reads better in a sentence than the pill's "5 acts · 20 scenes".
   const units = structure ? (structure.pill.includes('+') ? structure.units : structure.pill.replace(' · ', ' and ')) : ''
   const passage = pagePassage(book.id, chapter.number, first.number, !!bookPage)
-  const title = bookPage ? bookPageTitle(book, true) : scenePageTitle(book, chapter.title, position.of, passage)
-  const description = bookPage ? withPassageSentence(bookPageDescription(book, units, bookPage.source), passage) : scenePageDescription(book, chapter.title, passage)
+  const title = bookPage ? bookPageTitle(book, true) : scenePageTitle(book, chapter.title, passage)
+  const description = bookPage ? withPassageSentence(bookPageDescription(book, units, bookPage.source), passage) : scenePageDescription(chapter.paragraphs)
   const previous = chapters[index - 1]
   const next = chapters[index + 1]
   const lastParagraph = Math.max(0, chapter.paragraphs.length - 1)
@@ -622,7 +619,7 @@ export function renderScenePage(input: {
       }
   const bookHead = bookHeadHtml({
     title: book.title, author: book.author, unit: positionLabel(chapter), bookPage: !!bookPage, name: place || null,
-    includes: passage ? passageLine(passage) : null,
+    includes: passage ? passageLine(passage) : null, heading: bookPage ? null : { unit: scene, name: place || null },
     extra: bookPage ? `${bookShelvesHtml(bookPage.shelves)}\n<a class="book-resume" href="/read/${book.id}" data-place-resume hidden></a>` : '',
     switchHtml: original ? viewSwitchHtml('phone', view) : '',
   })

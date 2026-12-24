@@ -3,7 +3,7 @@ import type { Section } from '../types'
 import { catchUpBeforePlace, catchUpPlan, catchUpSeparateWorks, catchUpUnits, type CatchUpEntry } from '../catchUp'
 import type { LabChapter } from './labSource'
 import { useReaderWindow } from './useReaderWindow'
-import { LabBalanceEmptyLine } from './LabAiUsageBar'
+import { LabBalanceEmptyLine, LabGuestAiUsedUpLine } from './LabAiUsageBar'
 import { LAB_COPY } from './labCopy'
 import { RowIcon } from './LabSuperMenu.tsx'
 import {
@@ -13,14 +13,15 @@ import {
   catchUpEntryWords,
   catchUpReserveText,
   CATCH_UP_INITIAL_WANTED,
+  CATCH_UP_STORED_WAIT_MS,
   catchUpShouldCoolDown,
   fetchCatchUpEntry,
+  fetchStoredCatchUpEntries,
   nextCatchUpKeys,
   rememberedCatchUp,
   type CatchUpLoadState,
 } from './labCatchUp'
 import './labCatchUp.css'
-import { AI_ALLOWANCE_ENFORCED } from '../aiAllowanceSwitch'
 import { LabPhoneCard } from './marginPhone/LabPhoneCard'
 import { FREE_MODE } from './freeMode/freeModeContext'
 import { useReaderText } from '../i18n/useReaderCopy'
@@ -70,9 +71,10 @@ export interface LabCatchUpSheetProps {
 
 /**
  * `allowanceUsed`: refused at zero (402 allowance_used, only while the AI allowance is on).
- * `resting`: the daily AI ceiling or a provider limit (503 ai_resting).
+ * `resting`: a provider limit, or a ceiling that could not be checked (503 ai_resting).
+ * `guest`: a guest's free AI is spent for today (503 ai_resting, cause guest_ceiling): the sign-in line.
  */
-interface EntryState { state: CatchUpLoadState; summary?: string; allowanceUsed?: true; resting?: true }
+interface EntryState { state: CatchUpLoadState; summary?: string; allowanceUsed?: true; resting?: true; guest?: true }
 
 /**
  * "Catch me up": a timeline of what has been read, oldest at the top, ending
@@ -109,6 +111,28 @@ export function LabCatchUpSheet(props: LabCatchUpSheetProps) {
     return initial
   })
   const [wanted, setWanted] = useState<Set<string>>(() => new Set(keys.slice(0, CATCH_UP_INITIAL_WANTED)))
+  // The whole book's Summary first takes every entry already written (one stored lookup, never the model), so only
+  // the missing entries the reader can see are generated, a few at a time (Anders, 9 Dec 2026: one Summary must not
+  // write, or pay for, the whole Bible). The catch-up timeline is a few entries and asks for them directly.
+  const [storedChecked, setStoredChecked] = useState(() => !wholeBook || entries.every(entry => !!states[entry.key]))
+  useEffect(() => {
+    if (storedChecked) return
+    let live = true
+    const done = () => { if (live) setStoredChecked(true) }
+    const timer = window.setTimeout(done, CATCH_UP_STORED_WAIT_MS)
+    void fetchStoredCatchUpEntries(entries.filter(entry => !states[entry.key])).then(found => {
+      if (!live) return
+      if (Object.keys(found).length) setStates(prev => {
+        const next = { ...prev }
+        for (const [key, summary] of Object.entries(found)) if (next[key]?.state !== 'ok') next[key] = { state: 'ok', summary }
+        return next
+      })
+      done()
+    })
+    return () => { live = false; window.clearTimeout(timer) }
+    // Once, when the sheet opens: the entries and the states it started with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const [coolUntil, setCoolUntil] = useState(0)
   // Earlier parts start folded to one line; a tap opens one.
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set())
@@ -137,14 +161,16 @@ export function LabCatchUpSheet(props: LabCatchUpSheetProps) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose, embedded])
 
-  // Entries near the visible part of the timeline are the ones worth asking for.
+  // Entries near the visible part of the timeline are the ones worth asking for. Measured against the viewport, so
+  // whichever box scrolls (the sheet's body, a phone card, the margin) clips them: with the body as root, a body that
+  // does not scroll itself (the phone card, the margin) held every entry "visible", and the whole book was asked for.
   useEffect(() => {
     const body = bodyRef.current
     if (!body || typeof IntersectionObserver !== 'function') return
     const observer = new IntersectionObserver(items => {
       const seen = items.filter(item => item.isIntersecting).map(item => (item.target as HTMLElement).dataset.key).filter((key): key is string => !!key)
       if (seen.length) setWanted(prev => seen.every(key => prev.has(key)) ? prev : new Set([...prev, ...seen]))
-    }, { root: body, rootMargin: '320px 0px' })
+    }, { root: null, rootMargin: '320px 0px' })
     body.querySelectorAll<HTMLElement>('[data-key]').forEach(node => observer.observe(node))
     return () => observer.disconnect()
   }, [keys])
@@ -158,8 +184,8 @@ export function LabCatchUpSheet(props: LabCatchUpSheetProps) {
     setStates(prev => ({ ...prev, [entry.key]: { state: 'loading' } }))
     void (async () => {
       let token: string | null = null
-      // Earlier units carry the session only while the AI allowance is on (labAiAllowance.ts).
-      if ((entry.kind === 'current' || AI_ALLOWANCE_ENFORCED) && readToken) {
+      // Every entry carries the session: a signed-in reader's entries draw on their own allowance, never the guest ceiling.
+      if (readToken) {
         tokenRef.current ??= readToken().catch(() => null)
         token = await tokenRef.current
       }
@@ -175,13 +201,14 @@ export function LabCatchUpSheet(props: LabCatchUpSheetProps) {
       setStates(prev => ({
         ...prev,
         [entry.key]: result.ok ? { state: 'ok', summary: result.summary } : result.empty || result.beyond ? { state: 'empty' }
-          : result.allowanceUsed ? { state: 'error', allowanceUsed: true } : result.resting ? { state: 'error', resting: true } : { state: 'error' },
+          : result.allowanceUsed ? { state: 'error', allowanceUsed: true } : result.resting ? { state: 'error', resting: true } : result.guest ? { state: 'error', guest: true } : { state: 'error' },
       }))
     })()
   }, [readToken])
 
   // Start what is wanted, in reading order, a few at a time.
   useEffect(() => {
+    if (!storedChecked) return
     const wait = coolUntil - Date.now()
     if (wait > 0) {
       const timer = window.setTimeout(() => setCoolUntil(0), wait)
@@ -193,7 +220,10 @@ export function LabCatchUpSheet(props: LabCatchUpSheetProps) {
       const entry = entries.find(item => item.key === key)
       if (entry) load(entry)
     }
-  }, [coolUntil, entries, keys, load, states, wanted])
+  }, [coolUntil, entries, keys, load, states, wanted, storedChecked])
+  // A resting AI (a provider limit, or a ceiling that could not be checked) is said once, under the first entry it held back, as the quiet
+  // line the phone cards use (LabPhoneCards PhoneStreamAnswer): no Retry, and nothing under the other entries it held.
+  const firstResting = entries.find(entry => states[entry.key]?.state === 'error' && states[entry.key]?.resting)?.key ?? null
 
   const shownText = () => catchUpContextText(entries.map(entry => ({
     title: entry.title,
@@ -223,9 +253,11 @@ export function LabCatchUpSheet(props: LabCatchUpSheetProps) {
                       // One line: the part's recap, cut to fit; the tap opens it.
                       ? <p className="lab-catch-up-text is-line" onClick={() => toggle(entry.key)}>{status.summary}</p>
                       : <p className="lab-catch-up-text">{status.summary}</p>
+                  ) : status?.state === 'error' && status.resting ? (
+                    entry.key === firstResting ? <p className="lab-catch-up-balance is-quiet" data-testid="lab-catch-up-resting">{LAB_COPY.aiResting}</p> : null
                   ) : status?.state === 'error' ? (<>
                     {status.allowanceUsed && <LabBalanceEmptyLine onTopUp={onTopUp} testId="lab-catch-up-balance" />}
-                    {status.resting && <p className="lab-catch-up-balance" data-testid="lab-catch-up-resting">{LAB_COPY.aiResting}</p>}
+                    {status.guest && <LabGuestAiUsedUpLine testId="lab-catch-up-guest" />}
                     <button type="button" className="lab-catch-up-retry" data-testid="lab-catch-up-retry" onClick={() => { setCoolUntil(0); load(entry) }}>{t('card.retry')}</button>
                   </>) : (
                     // Every entry's slot, in reading order, from the start: a quiet placeholder the size of the

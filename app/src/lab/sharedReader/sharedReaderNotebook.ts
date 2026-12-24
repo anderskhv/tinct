@@ -2,6 +2,7 @@ import type { ChatConversation } from '../../types'
 import type { LabHighlight } from '../labHighlights'
 import { highlightCreatedAt } from '../labHighlightOrder'
 import { isCardTombstone } from '../labChatHistory'
+import { notebookAnswerText } from '../labNotebookItem'
 import type { LegacyOwnEpubNotebookItem } from '../LabContentsV2'
 
 export interface NotebookExportInput {
@@ -35,7 +36,10 @@ export function sharedNotebookMarkdown(input: NotebookExportInput): string {
     if (chat.bookId !== input.bookId || isCardTombstone(chat) || !chat.messages.length) continue
     const lines = [`## ${heading(chat.card?.kind || 'Conversation')} · ${heading(input.chapterTitle(chat.chapterNumber))}`]
     if (chat.card?.text?.trim()) lines.push('', quoted(chat.card.text.trim()))
-    for (const message of chat.messages) if (message.content?.trim()) lines.push('', `**${message.role === 'assistant' ? 'A' : 'Q'}.** ${message.content.trim()}`)
+    for (const message of chat.messages) {
+      const content = message.role === 'assistant' ? notebookAnswerText(message.content || '') : (message.content || '').trim()
+      if (content) lines.push('', `**${message.role === 'assistant' ? 'A' : 'Q'}.** ${content}`)
+    }
     rows.push({ at: chat.card?.at ?? chat.endTimestamp, lines })
   }
   for (const item of input.legacyOwnEpubItems ?? []) {

@@ -57,24 +57,47 @@ try{
   await page.screenshot({path:output+'/eink-reader-'+width+'.png'})
   const fold=await page.locator('.lab-page-wrap').evaluate(n=>getComputedStyle(n,'::after').backgroundImage)
   assert.equal(fold,'none','e-ink removes the decorative page-fold gradient')
-  await page.getByTestId('lab-super').click()
-  const readerMenu=await page.locator('.lab-super-panel').evaluate(n=>({paper:getComputedStyle(n).backgroundColor,blur:getComputedStyle(n).backdropFilter}))
-  assert.deepEqual(readerMenu,{paper:'rgb(255, 255, 255)',blur:'none'},'reader main menu stays opaque')
-  await page.screenshot({path:output+'/eink-reader-menu-'+width+'.png'})
-  // Settings opens from the reader menu, the way a reader reaches it. Letter
-  // shortcuts are for opted-in desktops only (#321), so `s` does nothing here.
-  await page.getByTestId('lab-super-menu').waitFor()
-  // Aa holds the themes, size and Advanced settings, on the phone and the desktop (22 Oct 2026). The PR
-  // run also checks today's production, whose desktop t menu still says Settings, until this is live.
-  await page.getByTestId((await page.getByTestId('lab-super-row-text').count() ? 'lab-super-row-text' : 'lab-super-row-settings')).click()
-  await page.getByTestId('lab-v2-theme-eink').waitFor()
-  assert.equal(await page.getByTestId('lab-v2-theme-eink').getAttribute('aria-pressed'),'true')
-  await page.getByTestId('lab-v2-theme-book').click()
-  assert.equal(await page.evaluate(()=>document.documentElement.hasAttribute('data-eink')),false)
-  await page.getByTestId('lab-v2-theme-eink').click()
-  await page.getByTestId('lab-v2-advanced').click()
-  await page.getByTestId('lab-v2-font-row').click()
-  assert(await page.locator('[data-testid^="lab-v2-font-"]').count()>=5,'reading and accessibility font choices remain available')
+  // A build with the new reader's switch on (the Android review build: VITE_NEW_READER_DEFAULT=1) draws its own bar,
+  // t menu and Aa panel (docs/design/reader-redesign, slices S1 and S2); the same e-ink checks run on them. With the
+  // switch off the reader keeps today's t menu and settings sheet, checked exactly as before.
+  if(await page.getByTestId('nr-header-t').count()){
+   await page.getByTestId('nr-header-t').click()
+   const panel=page.locator('[data-testid="nr-panel"]').first()
+   await panel.waitFor()
+   const readerMenu=await panel.evaluate(n=>({paper:getComputedStyle(n).backgroundColor,blur:getComputedStyle(n).backdropFilter}))
+   assert.deepEqual(readerMenu,{paper:'rgb(255, 255, 255)',blur:'none'},'reader main menu stays opaque')
+   await page.screenshot({path:output+'/eink-reader-menu-'+width+'.png'})
+   // Appearance opens from the reader menu, the way a reader reaches it on the phone and the desktop.
+   await page.locator('[data-testid="nr-menu-row"][data-row="appearance"]').click()
+   const eink=page.locator('[data-testid="nr-option"][data-option="eink"]')
+   await eink.waitFor()
+   assert.equal(await eink.getAttribute('aria-checked'),'true')
+   await page.locator('[data-testid="nr-option"][data-option="book"]').click()
+   assert.equal(await page.evaluate(()=>document.documentElement.hasAttribute('data-eink')),false)
+   await eink.click()
+   await page.locator('[data-testid="nr-aa-row"][data-row="advanced"]').click()
+   await page.locator('[data-testid="nr-aa-row"][data-row="font"]').click()
+   assert(await page.locator('.is-font[data-testid="nr-option"]').count()>=5,'reading and accessibility font choices remain available')
+  }else{
+    await page.getByTestId('lab-super').click()
+    const readerMenu=await page.locator('.lab-super-panel').evaluate(n=>({paper:getComputedStyle(n).backgroundColor,blur:getComputedStyle(n).backdropFilter}))
+    assert.deepEqual(readerMenu,{paper:'rgb(255, 255, 255)',blur:'none'},'reader main menu stays opaque')
+    await page.screenshot({path:output+'/eink-reader-menu-'+width+'.png'})
+    // Settings opens from the reader menu, the way a reader reaches it. Letter
+    // shortcuts are for opted-in desktops only (#321), so `s` does nothing here.
+    await page.getByTestId('lab-super-menu').waitFor()
+    // Aa holds the themes, size and Advanced settings, on the phone and the desktop (22 Oct 2026). The PR
+    // run also checks today's production, whose desktop t menu still says Settings, until this is live.
+    await page.getByTestId((await page.getByTestId('lab-super-row-text').count() ? 'lab-super-row-text' : 'lab-super-row-settings')).click()
+    await page.getByTestId('lab-v2-theme-eink').waitFor()
+    assert.equal(await page.getByTestId('lab-v2-theme-eink').getAttribute('aria-pressed'),'true')
+    await page.getByTestId('lab-v2-theme-book').click()
+    assert.equal(await page.evaluate(()=>document.documentElement.hasAttribute('data-eink')),false)
+    await page.getByTestId('lab-v2-theme-eink').click()
+    await page.getByTestId('lab-v2-advanced').click()
+    await page.getByTestId('lab-v2-font-row').click()
+    assert(await page.locator('[data-testid^="lab-v2-font-"]').count()>=5,'reading and accessibility font choices remain available')
+  }
   await page.screenshot({path:output+'/eink-fonts-'+width+'.png'})
   // Use the public route used by the reader. A nested /lab/*/index.html
   // request is a reader route on production, not the standalone account page.

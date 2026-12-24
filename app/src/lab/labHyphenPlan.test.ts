@@ -92,6 +92,51 @@ describe('choosing hyphens line by line', () => {
     return { p, render }
   }
 
+  it.each([
+    { balance: false, second: 3, first: 5 }, // Ordinary columns keep the longest break.
+    { balance: true, second: 3, first: 3 },  // Move two letters down to fill the second line.
+    { balance: true, second: 7, first: 5 },  // Never push the second break off its line.
+  ])('balances the opening pair only when both line ends hold ($balance, $second)', ({ balance, second, first }) => {
+    const words = ['aaaa', 'bbbb', 'ccc', 'ddddddddd', 'eeeee', 'ggggggggggg', 'hh']
+    const { p, render } = column(words)
+    const range = document.createRange
+    document.createRange = () => {
+      const r = range.call(document)
+      r.getBoundingClientRect = () => ({ width: (r.endOffset - r.startOffset) * 10 }) as DOMRect
+      return r
+    }
+    try {
+      const plan = planParagraph(p, words.map(text => ({ text })),
+        index => index === 3 ? [3, 5] : index === 5 ? [second] : [],
+        render, 0.55, 0.8, { space: 10, hyphen: 10 }, balance)
+      expect([...plan]).toEqual([[3, first], [5, second]])
+    } finally {
+      document.createRange = range
+      p.remove()
+    }
+  })
+
+  it.each([false, true])('avoids a final suffix when two whole lines fit beside a letter initial (%s)', balance => {
+    const words = ['x'.repeat(20), 'x'.repeat(20), 'aaaa', 'bbbb', 'cccc', 'ddddddd', 'eeee', 'ffff', 'gggggggg']
+    const { p, render } = column(words)
+    p.style.fontSize = '50px'
+    const range = document.createRange
+    document.createRange = () => {
+      const r = range.call(document)
+      r.getBoundingClientRect = () => ({ width: (r.endOffset - r.startOffset) * 10 }) as DOMRect
+      return r
+    }
+    try {
+      const plan = planParagraph(p, words.map(text => ({ text })),
+        index => index === 5 || index === 8 ? [4] : [],
+        render, 0.55, 0.8, { space: 10, hyphen: 10 }, balance)
+      expect([...plan]).toEqual(balance ? [] : [[5, 4], [8, 4]])
+    } finally {
+      document.createRange = range
+      p.remove()
+    }
+  })
+
   it('hyphenates a loose line where the next word’s head fits, and only there', () => {
     // "aaaaa bbbbb cccc" fills 160 of 200px: justified, that is a 2em-wide gap.
     const words = ['aaaaa', 'bbbbb', 'cccc', 'dddddddddd', 'ee', 'ff']

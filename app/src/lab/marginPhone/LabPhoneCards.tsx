@@ -2,8 +2,9 @@ import type { QuizTurn } from '../../companion/companionRequest'
 import { NoteField } from '../notes/NoteField'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type MutableRefObject } from 'react'
 import type { LabAskTurn } from '../labAsk'
-import { isAiRestingError, LabChatError } from '../labCompanion'
+import { aiRefusalOfError, LabChatError } from '../labCompanion'
 import { LAB_COPY } from '../labCopy'
+import { LabGuestAiUsedUpLine } from '../LabAiUsageBar'
 import { useDraft, type DraftStore } from '../labDraftStore'
 import { layoutTrace } from '../labLayoutTrace'
 import { PHONE_CARD_BUSY_ATTR, PhoneAnswer, PhoneFollow, PhoneWait, type PhoneFollowProps } from './LabPhoneCard'
@@ -43,7 +44,7 @@ export type PhoneAnswerKind = 'explain' | 'simplify' | 'factcheck' | 'counterpoi
 
 export type PhoneCard =
   | { kind: PhoneAnswerKind; passage: PhonePassage; openedAt: number }
-  | { kind: 'define'; passage: PhonePassage; word: string; namesakes?: NamesakeNotice; openedAt: number }
+  | { kind: 'define'; passage: PhonePassage; word: string; /** The pressed use of `word`, marked in its sentence (labDefineOccurrence.ts). */ inSentence?: string; namesakes?: NamesakeNotice; openedAt: number }
   | { kind: 'ask'; passage: PhonePassage; openedAt: number }
   | { kind: 'quiz'; passage: PhonePassage | null; chapterNumber: number; chapterLabel: string; openedAt: number }
   | { kind: 'note'; passage: PhonePassage; highlightId: string; created: boolean }
@@ -72,7 +73,7 @@ export function phoneCardName(kind: PhoneCard['kind'], lang: LanguageCode = 'en'
  * reader has moved to someone else from the gallery, and above the gallery's own heading; and one link under the
  * card's text, "People so far →", which opens the gallery (it lists only people met up to this passage).
  */
-export function PhoneCharacterBody({ character, renderFollow }: { character: CharacterSelection; renderFollow: (card: ReleasedCard) => ReactNode }) {
+export function PhoneCharacterBody({ character, renderFollow, single = false }: { character: CharacterSelection; single?: boolean; renderFollow: (card: ReleasedCard) => ReactNode }) {
   const [gallery, setGallery] = useState(false)
   const [galleryId, setGalleryId] = useState<string | null>(null)
   const card = galleryId ? character.gallery.find(entry => entry.card.id === galleryId)?.card : character.card
@@ -80,6 +81,11 @@ export function PhoneCharacterBody({ character, renderFollow }: { character: Cha
   const roles: Record<string, string> = { central: t('card.roleCentralFigure'), major: t('card.roleMajorFigure'), supporting: t('card.roleSupportingFigure'), reference: t('card.roleMinorFigure') }
   const nonFigureRoles: Record<string, string> = { central: t('card.roleCentral'), major: t('card.roleMajor'), supporting: t('card.roleSupporting'), reference: t('card.roleMinor') }
   const roleLabel = card?.role ? (['person', 'spirit', 'deity'].includes(card.kind) ? roles : nonFigureRoles)[card.role] : null
+  if (single && card) return <div className="nr-card-answer" data-testid="nr-person">
+    <div className="nr-define-word">{card.name}{roleLabel && <span className="nr-card-made-in"> · {roleLabel}</span>}</div>
+    {card.subtitle && !subtitleRepeatsBody(card.subtitle, card.body) && <p><i>{card.subtitle}</i></p>}
+    <p>{card.body}</p>
+  </div>
   const backToTapped = (from: 'gallery' | 'person') => (
     <button type="button" className="lab-pcard-link lab-pcard-character-back" aria-label={t('card.backTo', { name: character.card.name })}
       onClick={() => { layoutTrace('char-nav', { to: 'back', from }); setGalleryId(null); setGallery(false) }}>
@@ -123,7 +129,7 @@ export function PhoneStreamAnswer({ request, onReady, plain = false }: { request
   const failedRef = useRef(failedText)
   failedRef.current = failedText
   const [answer, setAnswer] = useState('')
-  const [status, setStatus] = useState<'loading' | 'streaming' | 'ready' | 'error' | 'resting'>('loading')
+  const [status, setStatus] = useState<'loading' | 'streaming' | 'ready' | 'error' | 'resting' | 'guest'>('loading')
   const [attempt, setAttempt] = useState(0)
   const [failure, setFailure] = useState('')
   const requestRef = useRef(request)
@@ -136,13 +142,14 @@ export function PhoneStreamAnswer({ request, onReady, plain = false }: { request
     void requestRef.current(text => { if (active && text) { setAnswer(text); setStatus('streaming') } }).then(text => {
       if (!active) return
       setAnswer(text); setStatus('ready'); readyRef.current?.(text)
-    }).catch(error => { if (active) { setFailure(error instanceof LabChatError ? error.message : failedRef.current); setStatus(isAiRestingError(error) ? 'resting' : 'error') } })
+    }).catch(error => { if (active) { setFailure(error instanceof LabChatError ? error.message : failedRef.current); const refusal = aiRefusalOfError(error); setStatus(refusal === 'resting' || refusal === 'guest' ? refusal : 'error') } })
     return () => { active = false }
   }, [attempt])
   return (
     <div className="lab-pcard-stream" data-state={status} data-testid="lab-phone-card-stream" aria-live="polite" aria-busy={status === 'loading' || status === 'streaming'}>
       {answer ? <PhoneAnswer text={answer} plain={plain} /> : status === 'loading' ? <PhoneWait /> : null}
       {status === 'resting' && <p className="lab-pcard-status">{LAB_COPY.aiResting}</p>}
+      {status === 'guest' && <LabGuestAiUsedUpLine className="lab-pcard-status" testId="lab-phone-card-guest" />}
       {status === 'error' && <p className="lab-pcard-status">{failure} <button type="button" className="lab-pcard-link" data-testid="lab-phone-card-retry" onClick={() => setAttempt(value => value + 1)}>{t('card.retry')}</button></p>}
     </div>
   )

@@ -1,0 +1,239 @@
+{
+ "book": {
+  "id": "pd-pg-46",
+  "title": "A Christmas Carol",
+  "author": "Charles Dickens",
+  "description": "The miser Ebenezer Scrooge is visited on Christmas Eve by the ghost of his partner and three spirits who show him his past, his present and his grave. Dickens's ghost story about what we owe each other.",
+  "wordCount": 28593,
+  "coverColor": "#141b1f",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1843)",
+    "aligned": false,
+    "hasAudio": false,
+    "year": 1843
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-46",
+  "title": "A Christmas Carol",
+  "author": "Charles Dickens",
+  "summary": "The miser Ebenezer Scrooge is visited on Christmas Eve by the ghost of his partner and three spirits who show him his past, his present and his grave. Dickens's ghost story about what we owe each other.",
+  "blurb": "The miser Ebenezer Scrooge is visited on Christmas Eve by the ghost of his partner and three spirits who show him his past, his present and his grave. Dickens's ghost story about what we owe each other.",
+  "displayYear": "1843",
+  "wordCount": 28593,
+  "cover": {
+   "kind": "generated",
+   "background": "#141b1f",
+   "accent": "#e9dfc4",
+   "spine": "#141b1f"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-46/cover",
+   "srcSet": "/api/public-books/pd-pg-46/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "gothic-novels"
+  ],
+  "houseIds": [
+   "novel"
+  ],
+  "placement": [
+   {
+    "houseId": "novel",
+    "houseTitle": "Fiction",
+    "houseSubtitle": "Novels and stories, by tradition",
+    "houseHue": 25,
+    "shelfId": "gothic-novels",
+    "shelfTitle": "The Gothic",
+    "shelfSubtitle": "Doubles, monsters, dark houses",
+    "shelfHue": 265
+   }
+  ],
+  "topics": [
+   "novel",
+   "modern",
+   "The Gothic",
+   "Fiction"
+  ],
+  "form": "novel",
+  "era": "modern",
+  "year": 1843,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1843)",
+    "translator": null,
+    "year": 1843,
+    "aligned": false,
+    "group": "human",
+    "provenance": "published-edition",
+    "provenanceLabel": "Published public-domain edition",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 28593,
+    "readingStructure": {
+     "totalParagraphs": 748,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "There are several editions of this ebook in the Project Gutenberg collection. Various characteristics of each ebook are listed to aid in selecting the preferred file. Click on any of the filenumbers b",
+       "paragraphCount": 4
+      },
+      {
+       "number": 2,
+       "title": "Preface",
+       "paragraphCount": 12
+      },
+      {
+       "number": 3,
+       "title": "Illustrations",
+       "paragraphCount": 17
+      },
+      {
+       "number": 4,
+       "title": "Stave 1 — Marley’s Ghost",
+       "paragraphCount": 98
+      },
+      {
+       "number": 5,
+       "title": "Marley’s Ghost",
+       "paragraphCount": 77
+      },
+      {
+       "number": 6,
+       "title": "Stave 2 — The First of the Three Spirits",
+       "paragraphCount": 95
+      },
+      {
+       "number": 7,
+       "title": "Mr. Fezziwig’s Ball",
+       "paragraphCount": 57
+      },
+      {
+       "number": 8,
+       "title": "Stave 3 — The Second of the Three Spirits",
+       "paragraphCount": 10
+      },
+      {
+       "number": 9,
+       "title": "Scrooge’s Third Visitor",
+       "paragraphCount": 139
+      },
+      {
+       "number": 10,
+       "title": "Stave 4 — The Last of the Spirits",
+       "paragraphCount": 156
+      },
+      {
+       "number": 11,
+       "title": "The Last of the Spirits",
+       "paragraphCount": 11
+      },
+      {
+       "number": 12,
+       "title": "Stave 5 — The End of It",
+       "paragraphCount": 72
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 748,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "There are several editions of this ebook in the Project Gutenberg collection. Various characteristics of each ebook are listed to aid in selecting the preferred file. Click on any of the filenumbers b",
+     "paragraphCount": 4
+    },
+    {
+     "number": 2,
+     "title": "Preface",
+     "paragraphCount": 12
+    },
+    {
+     "number": 3,
+     "title": "Illustrations",
+     "paragraphCount": 17
+    },
+    {
+     "number": 4,
+     "title": "Stave 1 — Marley’s Ghost",
+     "paragraphCount": 98
+    },
+    {
+     "number": 5,
+     "title": "Marley’s Ghost",
+     "paragraphCount": 77
+    },
+    {
+     "number": 6,
+     "title": "Stave 2 — The First of the Three Spirits",
+     "paragraphCount": 95
+    },
+    {
+     "number": 7,
+     "title": "Mr. Fezziwig’s Ball",
+     "paragraphCount": 57
+    },
+    {
+     "number": 8,
+     "title": "Stave 3 — The Second of the Three Spirits",
+     "paragraphCount": 10
+    },
+    {
+     "number": 9,
+     "title": "Scrooge’s Third Visitor",
+     "paragraphCount": 139
+    },
+    {
+     "number": 10,
+     "title": "Stave 4 — The Last of the Spirits",
+     "paragraphCount": 156
+    },
+    {
+     "number": 11,
+     "title": "The Last of the Spirits",
+     "paragraphCount": 11
+    },
+    {
+     "number": 12,
+     "title": "Stave 5 — The End of It",
+     "paragraphCount": 72
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100021,
+  "public": {
+   "workId": "pg:46",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/46",
+   "licence": "Public domain",
+   "addedAt": "2026-10-09T07:03:20.576Z"
+  }
+ }
+}

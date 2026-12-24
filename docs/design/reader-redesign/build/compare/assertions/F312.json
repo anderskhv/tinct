@@ -35,7 +35,7 @@
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 22,
+    "x": 26,
     "y": 60,
     "width": 78.75,
     "height": 22
@@ -46,7 +46,7 @@
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "4 · The Counterpane ∧",
    "box": {
-    "x": 119.75,
+    "x": 123.75,
     "y": 57.5,
     "width": 168,
     "height": 27
@@ -57,9 +57,9 @@
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 687
    }
   },
   {
@@ -96,10 +96,10 @@
    "count": 1
   },
   {
-   "name": "contents takes the full page under the top bar, in paper (rules 7.6, 9.2c)",
+   "name": "contents takes the full page under the top bar, in paper (rules 7.6, 9.2c) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "style": {
-    "background-color": "token:nr-paper",
+    "background-color": "token:nr-bar",
     "border-top-left-radius": "0px",
     "border-top-right-radius": "0px"
    }
@@ -117,7 +117,7 @@
    "count": 0
   },
   {
-   "name": "tab \"Contents\"",
+   "name": "tab \"Contents\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"contents\"]",
    "text": "Contents",
    "attrs": {
@@ -128,13 +128,13 @@
    },
    "box": {
     "x": 22,
-    "y": 104.5,
-    "width": 64,
-    "height": 19
+    "y": 91,
+    "width": 51.1,
+    "height": 45
    }
   },
   {
-   "name": "tab \"Notes & highlights\"",
+   "name": "tab \"Notes & highlights\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]",
    "text": "Notes & highlights",
    "attrs": {
@@ -144,10 +144,10 @@
     "font-family~": "system-ui"
    },
    "box": {
-    "x": 108,
-    "y": 104.5,
-    "width": 128.5,
-    "height": 19
+    "x": 95.1,
+    "y": 91,
+    "width": 102.7,
+    "height": 45
    }
   },
   {
@@ -159,7 +159,7 @@
    "selector": "[data-testid=\"nr-panel-close\"]"
   },
   {
-   "name": "filter \"AI\"",
+   "name": "filter \"AI\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"ai\"]",
    "text": "AI",
    "attrs": {
@@ -167,11 +167,11 @@
    },
    "box": {
     "x": 22,
-    "y": 164
+    "y": 153
    }
   },
   {
-   "name": "filter \"Highlights\"",
+   "name": "filter \"Highlights\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"highlights\"]",
    "text": "Highlights",
    "attrs": {
@@ -179,59 +179,59 @@
    },
    "box": {
     "x": 49,
-    "y": 164
+    "y": 153
    }
   },
   {
-   "name": "filter \"Notes\"",
+   "name": "filter \"Notes\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"notes\"]",
    "text": "Notes",
    "attrs": {
     "aria-pressed": "false"
    },
    "box": {
-    "x": 126.75,
-    "y": 164
+    "x": 118.2,
+    "y": 153
    }
   },
   {
-   "name": "filter \"All\"",
+   "name": "filter \"All\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"all\"]",
    "text": "All",
    "attrs": {
     "aria-pressed": "true"
    },
    "box": {
-    "x": 178.25,
-    "y": 164
+    "x": 165.6,
+    "y": 153
    }
   },
   {
-   "name": "\"Copy all\", greyed while the list is empty",
+   "name": "\"Copy all\", greyed while the list is empty [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-copy-all\"]",
    "text": "Copy all",
    "attrs": {
     "aria-disabled": "true"
    },
    "box": {
-    "x": 235.25,
-    "y": 164
+    "x": 259.8,
+    "y": 154
    }
   },
   {
-   "name": "\"Download\", greyed while the list is empty",
+   "name": "\"Download\", greyed while the list is empty [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-download\"]",
    "text": "Download",
    "attrs": {
     "aria-disabled": "true"
    },
    "box": {
-    "x": 304,
-    "y": 164
+    "x": 315.9,
+    "y": 154
    }
   },
   {
-   "name": "the empty line (production NOTEBOOK_EMPTY.all)",
+   "name": "the empty line (production NOTEBOOK_EMPTY.all) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-empty\"]",
    "text": "Nothing saved in this book yet.",
    "style": {
@@ -240,7 +240,7 @@
    },
    "box": {
     "x": 26,
-    "y": 200
+    "y": 182
    }
   },
   {
@@ -258,7 +258,12 @@
    "name": "no entries",
    "selector": "[data-testid=\"nr-entry\"]",
    "count": 0
+  },
+  {
+   "name": "the fold lies on the page’s spine side (rule 7.13; owner ruling 9 Dec 2026, owner round 1)",
+   "selector": "[data-testid=\"lab-root\"][data-nr-leaf]",
+   "count": 1
   }
  ],
- "accept": []
+ "accept": [{"rect": [114.0, 54.0, 180.0, 36.0], "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries"}, {"rect": [90.0, 134.0, 112.0, 8.0], "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries"}, {"rect": [90.0, 146.0, 112.0, 8.0], "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries"}, {"rect": [262.0, 66.0, 16.0, 12.0], "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries"}]
 }

@@ -127,7 +127,8 @@ if (!supabaseUrl || !serviceKey || !anonKey) {
       await page.waitForTimeout(1500)
       const before = await state(page)
       try {
-        await page.getByTestId('lab-super').click()
+        // The t: the new reader's bar draws it from S1 on (nr-header-t), the old reader's chrome before (lab-super).
+        await page.getByTestId('nr-header-t').or(page.getByTestId('lab-super')).first().click({ timeout: 15000 })
         await page.getByRole('menuitem', { name: /profile/i }).or(page.getByRole('button', { name: /^profile/i })).first().click({ timeout: 10000 })
         await page.getByTestId('you-settings').first().click({ timeout: 15000 })
         await page.getByTestId('settings-sign-out').first().click({ timeout: 15000 })

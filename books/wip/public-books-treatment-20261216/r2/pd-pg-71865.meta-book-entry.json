@@ -1,0 +1,154 @@
+{
+ "book": {
+  "id": "pd-pg-71865",
+  "title": "Mrs. Dalloway",
+  "author": "Virginia Woolf",
+  "description": "One June day in London, 1923: Clarissa Dalloway prepares a party, and Septimus Smith, a veteran of the war, moves through the same city towards a different end. Woolf's novel follows minds as they move.",
+  "wordCount": 63459,
+  "coverColor": "#171b1c",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1925)",
+    "aligned": false,
+    "hasAudio": false,
+    "year": 1925
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-71865",
+  "title": "Mrs. Dalloway",
+  "author": "Virginia Woolf",
+  "summary": "One June day in London, 1923: Clarissa Dalloway prepares a party, and Septimus Smith, a veteran of the war, moves through the same city towards a different end. Woolf's novel follows minds as they move.",
+  "blurb": "One June day in London, 1923: Clarissa Dalloway prepares a party, and Septimus Smith, a veteran of the war, moves through the same city towards a different end. Woolf's novel follows minds as they move.",
+  "displayYear": "1925",
+  "wordCount": 63459,
+  "cover": {
+   "kind": "generated",
+   "background": "#171b1c",
+   "accent": "#e9dfc4",
+   "spine": "#171b1c"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-71865/cover",
+   "srcSet": "/api/public-books/pd-pg-71865/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "modernist-novels"
+  ],
+  "houseIds": [
+   "novel"
+  ],
+  "placement": [
+   {
+    "houseId": "novel",
+    "houseTitle": "Fiction",
+    "houseSubtitle": "Novels and stories, by tradition",
+    "houseHue": 25,
+    "shelfId": "modernist-novels",
+    "shelfTitle": "Modernism",
+    "shelfSubtitle": "A new century, a new sentence",
+    "shelfHue": 25
+   }
+  ],
+  "topics": [
+   "novel",
+   "contemporary",
+   "Modernism",
+   "Fiction"
+  ],
+  "form": "novel",
+  "era": "contemporary",
+  "year": 1925,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1925)",
+    "translator": null,
+    "year": 1925,
+    "aligned": false,
+    "group": "human",
+    "provenance": "published-edition",
+    "provenanceLabel": "Published public-domain edition",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 63459,
+    "readingStructure": {
+     "totalParagraphs": 784,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Section 1",
+       "paragraphCount": 22
+      },
+      {
+       "number": 2,
+       "title": "Mrs. Dalloway",
+       "paragraphCount": 4
+      },
+      {
+       "number": 3,
+       "title": "Section 3",
+       "paragraphCount": 284
+      },
+      {
+       "number": 4,
+       "title": "Section 4",
+       "paragraphCount": 423
+      },
+      {
+       "number": 5,
+       "title": "Section 5",
+       "paragraphCount": 51
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 789,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "Mrs. Dalloway",
+     "paragraphCount": 784
+    },
+    {
+     "number": 2,
+     "title": "Transcriber’s note",
+     "paragraphCount": 5
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100018,
+  "public": {
+   "workId": "pg:71865",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/71865",
+   "licence": "Public domain",
+   "addedAt": "2026-10-09T07:00:21.861Z"
+  }
+ }
+}

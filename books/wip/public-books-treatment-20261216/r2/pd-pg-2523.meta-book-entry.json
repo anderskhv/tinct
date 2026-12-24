@@ -1,0 +1,1591 @@
+{
+ "book": {
+  "id": "pd-pg-2523",
+  "title": "The Memoirs of Victor Hugo",
+  "author": "Victor Hugo",
+  "description": "Hugo's notebooks of what he saw, published after his death: the theatre of the 1830s, Louis-Philippe's court, the revolution of 1848 and the siege of Paris.",
+  "wordCount": 76204,
+  "coverColor": "#1f1c14",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Harding (1899)",
+    "aligned": true,
+    "hasAudio": false,
+    "year": 1899
+   },
+   {
+    "key": "modern-en",
+    "language": "en",
+    "style": "modern",
+    "label": "Modern English",
+    "aligned": true,
+    "hasAudio": false
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-2523",
+  "title": "The Memoirs of Victor Hugo",
+  "author": "Victor Hugo",
+  "summary": "Hugo's notebooks of what he saw, published after his death: the theatre of the 1830s, Louis-Philippe's court, the revolution of 1848 and the siege of Paris.",
+  "blurb": "Hugo's notebooks of what he saw, published after his death: the theatre of the 1830s, Louis-Philippe's court, the revolution of 1848 and the siege of Paris.",
+  "displayYear": "1899",
+  "wordCount": 76204,
+  "cover": {
+   "kind": "generated",
+   "background": "#1f1c14",
+   "accent": "#e9dfc4",
+   "spine": "#1f1c14"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-2523/cover",
+   "srcSet": "/api/public-books/pd-pg-2523/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "ancient-history"
+  ],
+  "houseIds": [
+   "history"
+  ],
+  "placement": [
+   {
+    "houseId": "history",
+    "houseTitle": "History",
+    "houseSubtitle": "The first historians",
+    "houseHue": 60,
+    "shelfId": "ancient-history",
+    "shelfTitle": "Ancient History",
+    "shelfSubtitle": "The first historians",
+    "shelfHue": 60
+   }
+  ],
+  "topics": [
+   "history",
+   "modern",
+   "Ancient History",
+   "History"
+  ],
+  "form": "history",
+  "era": "modern",
+  "year": 1899,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Harding (1899)",
+    "translator": "John W. Harding",
+    "year": 1899,
+    "aligned": true,
+    "group": "human",
+    "provenance": "human-translation",
+    "provenanceLabel": "Human translation by John W. Harding",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 76204,
+    "readingStructure": {
+     "totalParagraphs": 2071,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Preface",
+       "paragraphCount": 16
+      },
+      {
+       "number": 2,
+       "title": "At Rheims. 1823-1838",
+       "paragraphCount": 88
+      },
+      {
+       "number": 3,
+       "title": "Recounted by Eye-Witnesses",
+       "paragraphCount": 2
+      },
+      {
+       "number": 4,
+       "title": "1 — The Execution of Louis XVI",
+       "paragraphCount": 22
+      },
+      {
+       "number": 5,
+       "title": "2. Arrival of Napoleon in Paris. March 20, 1815.",
+       "paragraphCount": 7
+      },
+      {
+       "number": 6,
+       "title": "1 — The Hovel",
+       "paragraphCount": 30
+      },
+      {
+       "number": 7,
+       "title": "2 — Pillage. The Revolt in Santo Domingo",
+       "paragraphCount": 20
+      },
+      {
+       "number": 8,
+       "title": "3. A DREAM. September 6, 1847.",
+       "paragraphCount": 15
+      },
+      {
+       "number": 9,
+       "title": "4 — The Panel With the Coat of Arms",
+       "paragraphCount": 10
+      },
+      {
+       "number": 10,
+       "title": "5. The Easter Daisy. May 29, 1841.",
+       "paragraphCount": 12
+      },
+      {
+       "number": 11,
+       "title": "Theater",
+       "paragraphCount": 6
+      },
+      {
+       "number": 12,
+       "title": "JOANNY. March 7, 1830, Midnight.",
+       "paragraphCount": 3
+      },
+      {
+       "number": 13,
+       "title": "Mademoiselle Mars",
+       "paragraphCount": 3
+      },
+      {
+       "number": 14,
+       "title": "Frederick Lemaitre",
+       "paragraphCount": 19
+      },
+      {
+       "number": 15,
+       "title": "The Comiques September, 1846",
+       "paragraphCount": 5
+      },
+      {
+       "number": 16,
+       "title": "Mademoiselle Georges. October, 23, 1867.",
+       "paragraphCount": 3
+      },
+      {
+       "number": 17,
+       "title": "Tableaux Vivants",
+       "paragraphCount": 5
+      },
+      {
+       "number": 18,
+       "title": "Session of November 23, 1843.",
+       "paragraphCount": 7
+      },
+      {
+       "number": 19,
+       "title": "This is what was told to me at to-day’s session:",
+       "paragraphCount": 8
+      },
+      {
+       "number": 20,
+       "title": "1845.",
+       "paragraphCount": 13
+      },
+      {
+       "number": 21,
+       "title": "February 11, 1847.",
+       "paragraphCount": 20
+      },
+      {
+       "number": 22,
+       "title": "March 16, 1847.",
+       "paragraphCount": 2
+      },
+      {
+       "number": 23,
+       "title": "April 22, 1847.",
+       "paragraphCount": 7
+      },
+      {
+       "number": 24,
+       "title": "December 29, 1848. Friday.",
+       "paragraphCount": 12
+      },
+      {
+       "number": 25,
+       "title": "March 26, 1850. Tuesday.",
+       "paragraphCount": 7
+      },
+      {
+       "number": 26,
+       "title": "An Election Session. March 28, 1850.",
+       "paragraphCount": 13
+      },
+      {
+       "number": 27,
+       "title": "Love in Prison",
+       "paragraphCount": 20
+      },
+      {
+       "number": 28,
+       "title": "2",
+       "paragraphCount": 18
+      },
+      {
+       "number": 29,
+       "title": "3",
+       "paragraphCount": 15
+      },
+      {
+       "number": 30,
+       "title": "4",
+       "paragraphCount": 13
+      },
+      {
+       "number": 31,
+       "title": "5",
+       "paragraphCount": 15
+      },
+      {
+       "number": 32,
+       "title": "At the Tuileries. 1844-1848",
+       "paragraphCount": 3
+      },
+      {
+       "number": 33,
+       "title": "1. The King. * June, 28, 1844.",
+       "paragraphCount": 6
+      },
+      {
+       "number": 34,
+       "title": "A few days ago the King said to Marshal Soult (in presence of others):",
+       "paragraphCount": 18
+      },
+      {
+       "number": 35,
+       "title": "Yesterday the King said to me:",
+       "paragraphCount": 7
+      },
+      {
+       "number": 36,
+       "title": "August 4, 1844 — August, 1844.",
+       "paragraphCount": 33
+      },
+      {
+       "number": 37,
+       "title": "September 5, 1844.",
+       "paragraphCount": 6
+      },
+      {
+       "number": 38,
+       "title": "The King said to me yesterday:",
+       "paragraphCount": 3
+      },
+      {
+       "number": 39,
+       "title": "September 6, 1844.",
+       "paragraphCount": 5
+      },
+      {
+       "number": 40,
+       "title": "Said the King to me last Thursday:",
+       "paragraphCount": 16
+      },
+      {
+       "number": 41,
+       "title": "1847.",
+       "paragraphCount": 32
+      },
+      {
+       "number": 42,
+       "title": "2 — The Duchess D’Orleans",
+       "paragraphCount": 1
+      },
+      {
+       "number": 43,
+       "title": "Yesterday the Duchess d’Orleans said to me:",
+       "paragraphCount": 2
+      },
+      {
+       "number": 44,
+       "title": "February 26, 1844 — August, 1844.",
+       "paragraphCount": 3
+      },
+      {
+       "number": 45,
+       "title": "1847.",
+       "paragraphCount": 5
+      },
+      {
+       "number": 46,
+       "title": "3 — The Princes. 1847",
+       "paragraphCount": 43
+      },
+      {
+       "number": 47,
+       "title": "November 5, 1847.",
+       "paragraphCount": 5
+      },
+      {
+       "number": 48,
+       "title": "In the Chamber of Peers. 1846",
+       "paragraphCount": 6
+      },
+      {
+       "number": 49,
+       "title": "General Fabvier",
+       "paragraphCount": 6
+      },
+      {
+       "number": 50,
+       "title": "August 22, 1846.",
+       "paragraphCount": 34
+      },
+      {
+       "number": 51,
+       "title": "April 23, 1847.",
+       "paragraphCount": 5
+      },
+      {
+       "number": 52,
+       "title": "June 22, 1847.",
+       "paragraphCount": 5
+      },
+      {
+       "number": 53,
+       "title": "On arriving at the Chamber I found Franck-Carre greatly scandalised.",
+       "paragraphCount": 3
+      },
+      {
+       "number": 54,
+       "title": "1848.",
+       "paragraphCount": 2
+      },
+      {
+       "number": 55,
+       "title": "January 14, 1848.",
+       "paragraphCount": 3
+      },
+      {
+       "number": 56,
+       "title": "The Revolution of 1848",
+       "paragraphCount": 7
+      },
+      {
+       "number": 57,
+       "title": "The Twenty-Third",
+       "paragraphCount": 78
+      },
+      {
+       "number": 58,
+       "title": "The Twenty-Fourth",
+       "paragraphCount": 141
+      },
+      {
+       "number": 59,
+       "title": "The Twenty-Fifth",
+       "paragraphCount": 74
+      },
+      {
+       "number": 60,
+       "title": "May 3, 1848.",
+       "paragraphCount": 17
+      },
+      {
+       "number": 61,
+       "title": "3. Louis Philippe in Exile. May 3, 1848.",
+       "paragraphCount": 11
+      },
+      {
+       "number": 62,
+       "title": "4 — King Jerome",
+       "paragraphCount": 11
+      },
+      {
+       "number": 63,
+       "title": "Related by King Jerome",
+       "paragraphCount": 7
+      },
+      {
+       "number": 64,
+       "title": "Miscellaneous Notes",
+       "paragraphCount": 79
+      },
+      {
+       "number": 65,
+       "title": "June 25.",
+       "paragraphCount": 5
+      },
+      {
+       "number": 66,
+       "title": "July 5, 1848.",
+       "paragraphCount": 23
+      },
+      {
+       "number": 67,
+       "title": "Session of November 25, 1848",
+       "paragraphCount": 54
+      },
+      {
+       "number": 68,
+       "title": "1849. I. the Jardin D’Hiver",
+       "paragraphCount": 3
+      },
+      {
+       "number": 69,
+       "title": "1 — The Jardin D’Hiver. February, 1849",
+       "paragraphCount": 12
+      },
+      {
+       "number": 70,
+       "title": "2. General Brea’s Murderers. March, 1849.",
+       "paragraphCount": 32
+      },
+      {
+       "number": 71,
+       "title": "3. The Suicide of Antonin Moyne. April, 1849.",
+       "paragraphCount": 24
+      },
+      {
+       "number": 72,
+       "title": "4. A Visit to the Old Chamber of Peers. June, 1849.",
+       "paragraphCount": 12
+      },
+      {
+       "number": 73,
+       "title": "Sketches Made in the National Assembly",
+       "paragraphCount": 10
+      },
+      {
+       "number": 74,
+       "title": "Odilon Barrot",
+       "paragraphCount": 2
+      },
+      {
+       "number": 75,
+       "title": "Monsieur Thiers",
+       "paragraphCount": 3
+      },
+      {
+       "number": 76,
+       "title": "Dufaure",
+       "paragraphCount": 4
+      },
+      {
+       "number": 77,
+       "title": "Changarnier",
+       "paragraphCount": 5
+      },
+      {
+       "number": 78,
+       "title": "Lagrange",
+       "paragraphCount": 2
+      },
+      {
+       "number": 79,
+       "title": "Prudhon",
+       "paragraphCount": 10
+      },
+      {
+       "number": 80,
+       "title": "Blanqui",
+       "paragraphCount": 7
+      },
+      {
+       "number": 81,
+       "title": "LAMARTINE. February 23, 1850.",
+       "paragraphCount": 6
+      },
+      {
+       "number": 82,
+       "title": "Boulay De La Meurthe",
+       "paragraphCount": 6
+      },
+      {
+       "number": 83,
+       "title": "Dupin",
+       "paragraphCount": 8
+      },
+      {
+       "number": 84,
+       "title": "1 — His Debuts",
+       "paragraphCount": 6
+      },
+      {
+       "number": 85,
+       "title": "September 26.",
+       "paragraphCount": 3
+      },
+      {
+       "number": 86,
+       "title": "October 9.",
+       "paragraphCount": 5
+      },
+      {
+       "number": 87,
+       "title": "On November 19 I dined at Odilon Barrot’s at Bougival.",
+       "paragraphCount": 9
+      },
+      {
+       "number": 88,
+       "title": "2. His Elevation to the Presidency. December 1848.",
+       "paragraphCount": 21
+      },
+      {
+       "number": 89,
+       "title": "3. The First Official Dinner. December 24, 1848.",
+       "paragraphCount": 82
+      },
+      {
+       "number": 90,
+       "title": "4. The First Month. January. 1849.",
+       "paragraphCount": 2
+      },
+      {
+       "number": 91,
+       "title": "5. Feeling His Way. January, 1849.",
+       "paragraphCount": 10
+      },
+      {
+       "number": 92,
+       "title": "February, 1849.",
+       "paragraphCount": 16
+      },
+      {
+       "number": 93,
+       "title": "The Siege of Paris. Extracts From Note-Books",
+       "paragraphCount": 457
+      },
+      {
+       "number": 94,
+       "title": "The Assembly at Bordeaux. Extracts From Note-Books",
+       "paragraphCount": 119
+      }
+     ]
+    }
+   },
+   {
+    "key": "modern-en",
+    "language": "en",
+    "style": "modern",
+    "label": "Modern English",
+    "translator": null,
+    "year": null,
+    "aligned": true,
+    "group": "modern",
+    "provenance": "tinct-ai-adaptation",
+    "provenanceLabel": "Tinct AI adaptation",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 76540,
+    "readingStructure": {
+     "totalParagraphs": 2097,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "The Memoirs of Victor Hugo",
+       "paragraphCount": 85
+      },
+      {
+       "number": 2,
+       "title": "Preface",
+       "paragraphCount": 16
+      },
+      {
+       "number": 3,
+       "title": "At Rheims. 1823-1838",
+       "paragraphCount": 88
+      },
+      {
+       "number": 4,
+       "title": "Recounted by Eye-Witnesses",
+       "paragraphCount": 1
+      },
+      {
+       "number": 5,
+       "title": "1 — The Execution of Louis XVI",
+       "paragraphCount": 22
+      },
+      {
+       "number": 6,
+       "title": "2. Arrival of Napoleon in Paris. March 20, 1815.",
+       "paragraphCount": 7
+      },
+      {
+       "number": 7,
+       "title": "Visions of the Real",
+       "paragraphCount": 1
+      },
+      {
+       "number": 8,
+       "title": "1 — The Hovel",
+       "paragraphCount": 28
+      },
+      {
+       "number": 9,
+       "title": "2 — Pillage. The Revolt in Santo Domingo",
+       "paragraphCount": 20
+      },
+      {
+       "number": 10,
+       "title": "3. A DREAM. September 6, 1847.",
+       "paragraphCount": 15
+      },
+      {
+       "number": 11,
+       "title": "4 — The Panel With the Coat of Arms",
+       "paragraphCount": 10
+      },
+      {
+       "number": 12,
+       "title": "5. The Easter Daisy. May 29, 1841.",
+       "paragraphCount": 12
+      },
+      {
+       "number": 13,
+       "title": "Theater",
+       "paragraphCount": 1
+      },
+      {
+       "number": 14,
+       "title": "JOANNY. March 7, 1830, Midnight.",
+       "paragraphCount": 3
+      },
+      {
+       "number": 15,
+       "title": "Mademoiselle Mars",
+       "paragraphCount": 3
+      },
+      {
+       "number": 16,
+       "title": "Frederick Lemaitre",
+       "paragraphCount": 19
+      },
+      {
+       "number": 17,
+       "title": "The Comiques September, 1846",
+       "paragraphCount": 5
+      },
+      {
+       "number": 18,
+       "title": "Mademoiselle Georges. October, 23, 1867.",
+       "paragraphCount": 2
+      },
+      {
+       "number": 19,
+       "title": "Tableaux Vivants",
+       "paragraphCount": 5
+      },
+      {
+       "number": 20,
+       "title": "Session of November 23, 1843.",
+       "paragraphCount": 7
+      },
+      {
+       "number": 21,
+       "title": "This is what was told to me at to-day’s session:",
+       "paragraphCount": 8
+      },
+      {
+       "number": 22,
+       "title": "1845.",
+       "paragraphCount": 13
+      },
+      {
+       "number": 23,
+       "title": "February 11, 1847.",
+       "paragraphCount": 14
+      },
+      {
+       "number": 24,
+       "title": "March 16, 1847.",
+       "paragraphCount": 2
+      },
+      {
+       "number": 25,
+       "title": "April 22, 1847.",
+       "paragraphCount": 5
+      },
+      {
+       "number": 26,
+       "title": "December 29, 1848. Friday.",
+       "paragraphCount": 12
+      },
+      {
+       "number": 27,
+       "title": "March 26, 1850. Tuesday.",
+       "paragraphCount": 7
+      },
+      {
+       "number": 28,
+       "title": "An Election Session. March 28, 1850.",
+       "paragraphCount": 11
+      },
+      {
+       "number": 29,
+       "title": "Love in Prison",
+       "paragraphCount": 20
+      },
+      {
+       "number": 30,
+       "title": "2",
+       "paragraphCount": 18
+      },
+      {
+       "number": 31,
+       "title": "3",
+       "paragraphCount": 15
+      },
+      {
+       "number": 32,
+       "title": "4",
+       "paragraphCount": 13
+      },
+      {
+       "number": 33,
+       "title": "5",
+       "paragraphCount": 15
+      },
+      {
+       "number": 34,
+       "title": "At the Tuileries. 1844-1848",
+       "paragraphCount": 1
+      },
+      {
+       "number": 35,
+       "title": "1. The King. * June, 28, 1844.",
+       "paragraphCount": 6
+      },
+      {
+       "number": 36,
+       "title": "A few days ago the King said to Marshal Soult (in presence of others):",
+       "paragraphCount": 18
+      },
+      {
+       "number": 37,
+       "title": "Yesterday the King said to me:",
+       "paragraphCount": 7
+      },
+      {
+       "number": 38,
+       "title": "August 4, 1844 — August, 1844.",
+       "paragraphCount": 33
+      },
+      {
+       "number": 39,
+       "title": "September 5, 1844.",
+       "paragraphCount": 6
+      },
+      {
+       "number": 40,
+       "title": "The King said to me yesterday:",
+       "paragraphCount": 3
+      },
+      {
+       "number": 41,
+       "title": "September 6, 1844.",
+       "paragraphCount": 5
+      },
+      {
+       "number": 42,
+       "title": "Said the King to me last Thursday:",
+       "paragraphCount": 16
+      },
+      {
+       "number": 43,
+       "title": "1847.",
+       "paragraphCount": 32
+      },
+      {
+       "number": 44,
+       "title": "2 — The Duchess D’Orleans",
+       "paragraphCount": 1
+      },
+      {
+       "number": 45,
+       "title": "Yesterday the Duchess d’Orleans said to me:",
+       "paragraphCount": 2
+      },
+      {
+       "number": 46,
+       "title": "February 26, 1844 — August, 1844.",
+       "paragraphCount": 3
+      },
+      {
+       "number": 47,
+       "title": "1847.",
+       "paragraphCount": 5
+      },
+      {
+       "number": 48,
+       "title": "3 — The Princes. 1847",
+       "paragraphCount": 43
+      },
+      {
+       "number": 49,
+       "title": "November 5, 1847.",
+       "paragraphCount": 5
+      },
+      {
+       "number": 50,
+       "title": "In the Chamber of Peers. 1846",
+       "paragraphCount": 6
+      },
+      {
+       "number": 51,
+       "title": "General Fabvier",
+       "paragraphCount": 6
+      },
+      {
+       "number": 52,
+       "title": "August 22, 1846.",
+       "paragraphCount": 34
+      },
+      {
+       "number": 53,
+       "title": "April 23, 1847.",
+       "paragraphCount": 5
+      },
+      {
+       "number": 54,
+       "title": "June 22, 1847.",
+       "paragraphCount": 5
+      },
+      {
+       "number": 55,
+       "title": "On arriving at the Chamber I found Franck-Carre greatly scandalised.",
+       "paragraphCount": 3
+      },
+      {
+       "number": 56,
+       "title": "1848.",
+       "paragraphCount": 2
+      },
+      {
+       "number": 57,
+       "title": "January 14, 1848.",
+       "paragraphCount": 3
+      },
+      {
+       "number": 58,
+       "title": "The Revolution of 1848",
+       "paragraphCount": 1
+      },
+      {
+       "number": 59,
+       "title": "The Twenty-Third",
+       "paragraphCount": 78
+      },
+      {
+       "number": 60,
+       "title": "The Twenty-Fourth",
+       "paragraphCount": 141
+      },
+      {
+       "number": 61,
+       "title": "The Twenty-Fifth",
+       "paragraphCount": 74
+      },
+      {
+       "number": 62,
+       "title": "May 3, 1848.",
+       "paragraphCount": 17
+      },
+      {
+       "number": 63,
+       "title": "3. Louis Philippe in Exile. May 3, 1848.",
+       "paragraphCount": 11
+      },
+      {
+       "number": 64,
+       "title": "4 — King Jerome",
+       "paragraphCount": 11
+      },
+      {
+       "number": 65,
+       "title": "Related by King Jerome",
+       "paragraphCount": 7
+      },
+      {
+       "number": 66,
+       "title": "Miscellaneous Notes",
+       "paragraphCount": 79
+      },
+      {
+       "number": 67,
+       "title": "June 25.",
+       "paragraphCount": 5
+      },
+      {
+       "number": 68,
+       "title": "July 5, 1848.",
+       "paragraphCount": 23
+      },
+      {
+       "number": 69,
+       "title": "Session of November 25, 1848",
+       "paragraphCount": 54
+      },
+      {
+       "number": 70,
+       "title": "1849.",
+       "paragraphCount": 1
+      },
+      {
+       "number": 71,
+       "title": "1 — The Jardin D’Hiver. February, 1849",
+       "paragraphCount": 12
+      },
+      {
+       "number": 72,
+       "title": "2. General Brea’s Murderers. March, 1849.",
+       "paragraphCount": 32
+      },
+      {
+       "number": 73,
+       "title": "3. The Suicide of Antonin Moyne. April, 1849.",
+       "paragraphCount": 24
+      },
+      {
+       "number": 74,
+       "title": "4. A Visit to the Old Chamber of Peers. June, 1849.",
+       "paragraphCount": 11
+      },
+      {
+       "number": 75,
+       "title": "Sketches Made in the National Assembly",
+       "paragraphCount": 1
+      },
+      {
+       "number": 76,
+       "title": "Odilon Barrot",
+       "paragraphCount": 2
+      },
+      {
+       "number": 77,
+       "title": "Monsieur Thiers",
+       "paragraphCount": 3
+      },
+      {
+       "number": 78,
+       "title": "Dufaure",
+       "paragraphCount": 4
+      },
+      {
+       "number": 79,
+       "title": "Changarnier",
+       "paragraphCount": 5
+      },
+      {
+       "number": 80,
+       "title": "Lagrange",
+       "paragraphCount": 2
+      },
+      {
+       "number": 81,
+       "title": "Prudhon",
+       "paragraphCount": 10
+      },
+      {
+       "number": 82,
+       "title": "Blanqui",
+       "paragraphCount": 7
+      },
+      {
+       "number": 83,
+       "title": "LAMARTINE. February 23, 1850.",
+       "paragraphCount": 6
+      },
+      {
+       "number": 84,
+       "title": "Boulay De La Meurthe",
+       "paragraphCount": 6
+      },
+      {
+       "number": 85,
+       "title": "Dupin",
+       "paragraphCount": 8
+      },
+      {
+       "number": 86,
+       "title": "Louis Bonaparte",
+       "paragraphCount": 1
+      },
+      {
+       "number": 87,
+       "title": "1 — His Debuts",
+       "paragraphCount": 6
+      },
+      {
+       "number": 88,
+       "title": "September 26.",
+       "paragraphCount": 3
+      },
+      {
+       "number": 89,
+       "title": "October 9.",
+       "paragraphCount": 5
+      },
+      {
+       "number": 90,
+       "title": "On November 19 I dined at Odilon Barrot’s at Bougival.",
+       "paragraphCount": 9
+      },
+      {
+       "number": 91,
+       "title": "2. His Elevation to the Presidency. December 1848.",
+       "paragraphCount": 21
+      },
+      {
+       "number": 92,
+       "title": "3. The First Official Dinner. December 24, 1848.",
+       "paragraphCount": 78
+      },
+      {
+       "number": 93,
+       "title": "4. The First Month. January. 1849.",
+       "paragraphCount": 2
+      },
+      {
+       "number": 94,
+       "title": "5. Feeling His Way. January, 1849.",
+       "paragraphCount": 7
+      },
+      {
+       "number": 95,
+       "title": "February, 1849.",
+       "paragraphCount": 16
+      },
+      {
+       "number": 96,
+       "title": "The Siege of Paris. Extracts From Note-Books",
+       "paragraphCount": 442
+      },
+      {
+       "number": 97,
+       "title": "The Assembly at Bordeaux. Extracts From Note-Books",
+       "paragraphCount": 119
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 2097,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "The Memoirs of Victor Hugo",
+     "paragraphCount": 85
+    },
+    {
+     "number": 2,
+     "title": "Preface",
+     "paragraphCount": 16
+    },
+    {
+     "number": 3,
+     "title": "At Rheims. 1823-1838",
+     "paragraphCount": 88
+    },
+    {
+     "number": 4,
+     "title": "Recounted by Eye-Witnesses",
+     "paragraphCount": 1
+    },
+    {
+     "number": 5,
+     "title": "1 — The Execution of Louis XVI",
+     "paragraphCount": 22
+    },
+    {
+     "number": 6,
+     "title": "2. Arrival of Napoleon in Paris. March 20, 1815.",
+     "paragraphCount": 7
+    },
+    {
+     "number": 7,
+     "title": "Visions of the Real",
+     "paragraphCount": 1
+    },
+    {
+     "number": 8,
+     "title": "1 — The Hovel",
+     "paragraphCount": 28
+    },
+    {
+     "number": 9,
+     "title": "2 — Pillage. The Revolt in Santo Domingo",
+     "paragraphCount": 20
+    },
+    {
+     "number": 10,
+     "title": "3. A DREAM. September 6, 1847.",
+     "paragraphCount": 15
+    },
+    {
+     "number": 11,
+     "title": "4 — The Panel With the Coat of Arms",
+     "paragraphCount": 10
+    },
+    {
+     "number": 12,
+     "title": "5. The Easter Daisy. May 29, 1841.",
+     "paragraphCount": 12
+    },
+    {
+     "number": 13,
+     "title": "Theater",
+     "paragraphCount": 1
+    },
+    {
+     "number": 14,
+     "title": "JOANNY. March 7, 1830, Midnight.",
+     "paragraphCount": 3
+    },
+    {
+     "number": 15,
+     "title": "Mademoiselle Mars",
+     "paragraphCount": 3
+    },
+    {
+     "number": 16,
+     "title": "Frederick Lemaitre",
+     "paragraphCount": 19
+    },
+    {
+     "number": 17,
+     "title": "The Comiques September, 1846",
+     "paragraphCount": 5
+    },
+    {
+     "number": 18,
+     "title": "Mademoiselle Georges. October, 23, 1867.",
+     "paragraphCount": 2
+    },
+    {
+     "number": 19,
+     "title": "Tableaux Vivants",
+     "paragraphCount": 5
+    },
+    {
+     "number": 20,
+     "title": "Session of November 23, 1843.",
+     "paragraphCount": 7
+    },
+    {
+     "number": 21,
+     "title": "This is what was told to me at to-day’s session:",
+     "paragraphCount": 8
+    },
+    {
+     "number": 22,
+     "title": "1845.",
+     "paragraphCount": 13
+    },
+    {
+     "number": 23,
+     "title": "February 11, 1847.",
+     "paragraphCount": 14
+    },
+    {
+     "number": 24,
+     "title": "March 16, 1847.",
+     "paragraphCount": 2
+    },
+    {
+     "number": 25,
+     "title": "April 22, 1847.",
+     "paragraphCount": 5
+    },
+    {
+     "number": 26,
+     "title": "December 29, 1848. Friday.",
+     "paragraphCount": 12
+    },
+    {
+     "number": 27,
+     "title": "March 26, 1850. Tuesday.",
+     "paragraphCount": 7
+    },
+    {
+     "number": 28,
+     "title": "An Election Session. March 28, 1850.",
+     "paragraphCount": 11
+    },
+    {
+     "number": 29,
+     "title": "Love in Prison",
+     "paragraphCount": 20
+    },
+    {
+     "number": 30,
+     "title": "2",
+     "paragraphCount": 18
+    },
+    {
+     "number": 31,
+     "title": "3",
+     "paragraphCount": 15
+    },
+    {
+     "number": 32,
+     "title": "4",
+     "paragraphCount": 13
+    },
+    {
+     "number": 33,
+     "title": "5",
+     "paragraphCount": 15
+    },
+    {
+     "number": 34,
+     "title": "At the Tuileries. 1844-1848",
+     "paragraphCount": 1
+    },
+    {
+     "number": 35,
+     "title": "1. The King. * June, 28, 1844.",
+     "paragraphCount": 6
+    },
+    {
+     "number": 36,
+     "title": "A few days ago the King said to Marshal Soult (in presence of others):",
+     "paragraphCount": 18
+    },
+    {
+     "number": 37,
+     "title": "Yesterday the King said to me:",
+     "paragraphCount": 7
+    },
+    {
+     "number": 38,
+     "title": "August 4, 1844 — August, 1844.",
+     "paragraphCount": 33
+    },
+    {
+     "number": 39,
+     "title": "September 5, 1844.",
+     "paragraphCount": 6
+    },
+    {
+     "number": 40,
+     "title": "The King said to me yesterday:",
+     "paragraphCount": 3
+    },
+    {
+     "number": 41,
+     "title": "September 6, 1844.",
+     "paragraphCount": 5
+    },
+    {
+     "number": 42,
+     "title": "Said the King to me last Thursday:",
+     "paragraphCount": 16
+    },
+    {
+     "number": 43,
+     "title": "1847.",
+     "paragraphCount": 32
+    },
+    {
+     "number": 44,
+     "title": "2 — The Duchess D’Orleans",
+     "paragraphCount": 1
+    },
+    {
+     "number": 45,
+     "title": "Yesterday the Duchess d’Orleans said to me:",
+     "paragraphCount": 2
+    },
+    {
+     "number": 46,
+     "title": "February 26, 1844 — August, 1844.",
+     "paragraphCount": 3
+    },
+    {
+     "number": 47,
+     "title": "1847.",
+     "paragraphCount": 5
+    },
+    {
+     "number": 48,
+     "title": "3 — The Princes. 1847",
+     "paragraphCount": 43
+    },
+    {
+     "number": 49,
+     "title": "November 5, 1847.",
+     "paragraphCount": 5
+    },
+    {
+     "number": 50,
+     "title": "In the Chamber of Peers. 1846",
+     "paragraphCount": 6
+    },
+    {
+     "number": 51,
+     "title": "General Fabvier",
+     "paragraphCount": 6
+    },
+    {
+     "number": 52,
+     "title": "August 22, 1846.",
+     "paragraphCount": 34
+    },
+    {
+     "number": 53,
+     "title": "April 23, 1847.",
+     "paragraphCount": 5
+    },
+    {
+     "number": 54,
+     "title": "June 22, 1847.",
+     "paragraphCount": 5
+    },
+    {
+     "number": 55,
+     "title": "On arriving at the Chamber I found Franck-Carre greatly scandalised.",
+     "paragraphCount": 3
+    },
+    {
+     "number": 56,
+     "title": "1848.",
+     "paragraphCount": 2
+    },
+    {
+     "number": 57,
+     "title": "January 14, 1848.",
+     "paragraphCount": 3
+    },
+    {
+     "number": 58,
+     "title": "The Revolution of 1848",
+     "paragraphCount": 1
+    },
+    {
+     "number": 59,
+     "title": "The Twenty-Third",
+     "paragraphCount": 78
+    },
+    {
+     "number": 60,
+     "title": "The Twenty-Fourth",
+     "paragraphCount": 141
+    },
+    {
+     "number": 61,
+     "title": "The Twenty-Fifth",
+     "paragraphCount": 74
+    },
+    {
+     "number": 62,
+     "title": "May 3, 1848.",
+     "paragraphCount": 17
+    },
+    {
+     "number": 63,
+     "title": "3. Louis Philippe in Exile. May 3, 1848.",
+     "paragraphCount": 11
+    },
+    {
+     "number": 64,
+     "title": "4 — King Jerome",
+     "paragraphCount": 11
+    },
+    {
+     "number": 65,
+     "title": "Related by King Jerome",
+     "paragraphCount": 7
+    },
+    {
+     "number": 66,
+     "title": "Miscellaneous Notes",
+     "paragraphCount": 79
+    },
+    {
+     "number": 67,
+     "title": "June 25.",
+     "paragraphCount": 5
+    },
+    {
+     "number": 68,
+     "title": "July 5, 1848.",
+     "paragraphCount": 23
+    },
+    {
+     "number": 69,
+     "title": "Session of November 25, 1848",
+     "paragraphCount": 54
+    },
+    {
+     "number": 70,
+     "title": "1849.",
+     "paragraphCount": 1
+    },
+    {
+     "number": 71,
+     "title": "1 — The Jardin D’Hiver. February, 1849",
+     "paragraphCount": 12
+    },
+    {
+     "number": 72,
+     "title": "2. General Brea’s Murderers. March, 1849.",
+     "paragraphCount": 32
+    },
+    {
+     "number": 73,
+     "title": "3. The Suicide of Antonin Moyne. April, 1849.",
+     "paragraphCount": 24
+    },
+    {
+     "number": 74,
+     "title": "4. A Visit to the Old Chamber of Peers. June, 1849.",
+     "paragraphCount": 11
+    },
+    {
+     "number": 75,
+     "title": "Sketches Made in the National Assembly",
+     "paragraphCount": 1
+    },
+    {
+     "number": 76,
+     "title": "Odilon Barrot",
+     "paragraphCount": 2
+    },
+    {
+     "number": 77,
+     "title": "Monsieur Thiers",
+     "paragraphCount": 3
+    },
+    {
+     "number": 78,
+     "title": "Dufaure",
+     "paragraphCount": 4
+    },
+    {
+     "number": 79,
+     "title": "Changarnier",
+     "paragraphCount": 5
+    },
+    {
+     "number": 80,
+     "title": "Lagrange",
+     "paragraphCount": 2
+    },
+    {
+     "number": 81,
+     "title": "Prudhon",
+     "paragraphCount": 10
+    },
+    {
+     "number": 82,
+     "title": "Blanqui",
+     "paragraphCount": 7
+    },
+    {
+     "number": 83,
+     "title": "LAMARTINE. February 23, 1850.",
+     "paragraphCount": 6
+    },
+    {
+     "number": 84,
+     "title": "Boulay De La Meurthe",
+     "paragraphCount": 6
+    },
+    {
+     "number": 85,
+     "title": "Dupin",
+     "paragraphCount": 8
+    },
+    {
+     "number": 86,
+     "title": "Louis Bonaparte",
+     "paragraphCount": 1
+    },
+    {
+     "number": 87,
+     "title": "1 — His Debuts",
+     "paragraphCount": 6
+    },
+    {
+     "number": 88,
+     "title": "September 26.",
+     "paragraphCount": 3
+    },
+    {
+     "number": 89,
+     "title": "October 9.",
+     "paragraphCount": 5
+    },
+    {
+     "number": 90,
+     "title": "On November 19 I dined at Odilon Barrot’s at Bougival.",
+     "paragraphCount": 9
+    },
+    {
+     "number": 91,
+     "title": "2. His Elevation to the Presidency. December 1848.",
+     "paragraphCount": 21
+    },
+    {
+     "number": 92,
+     "title": "3. The First Official Dinner. December 24, 1848.",
+     "paragraphCount": 78
+    },
+    {
+     "number": 93,
+     "title": "4. The First Month. January. 1849.",
+     "paragraphCount": 2
+    },
+    {
+     "number": 94,
+     "title": "5. Feeling His Way. January, 1849.",
+     "paragraphCount": 7
+    },
+    {
+     "number": 95,
+     "title": "February, 1849.",
+     "paragraphCount": 16
+    },
+    {
+     "number": 96,
+     "title": "The Siege of Paris. Extracts From Note-Books",
+     "paragraphCount": 442
+    },
+    {
+     "number": 97,
+     "title": "The Assembly at Bordeaux. Extracts From Note-Books",
+     "paragraphCount": 119
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100033,
+  "public": {
+   "workId": "pg:2523",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/2523",
+   "licence": "Public domain",
+   "addedAt": "2026-10-12T05:41:31.201Z"
+  }
+ }
+}

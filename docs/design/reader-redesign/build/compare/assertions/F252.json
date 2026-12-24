@@ -1,0 +1,435 @@
+{
+ "frame": "F252",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "reader root in the fixture's theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-new-reader": "1",
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "back arrow",
+   "selector": "[data-testid=\"nr-header-back\"]",
+   "text": "←",
+   "box": {
+    "x": 30,
+    "y": 16,
+    "width": 19,
+    "height": 24
+   }
+  },
+  {
+   "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 599.9,
+    "y": 17,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Chapter 1 — Loomings",
+   "box": {
+    "x": 701.7,
+    "y": 17.5,
+    "width": 138.5,
+    "height": 21
+   }
+  },
+  {
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: 30 px from ▶]",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "text": "Original · 1851 ∨",
+   "box": {
+    "x": 1173.1,
+    "y": 18.5,
+    "width": 104.5,
+    "height": 19
+   }
+  },
+  {
+   "name": "the book [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-book\"]",
+   "box": {
+    "x": 64,
+    "y": 78,
+    "width": 1312,
+    "height": 770
+   }
+  },
+  {
+   "name": "left page [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-page-left\"]",
+   "box": {
+    "x": 64,
+    "y": 78,
+    "width": 656,
+    "height": 770
+   }
+  },
+  {
+   "name": "right page [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-page-right\"]",
+   "box": {
+    "x": 720,
+    "y": 78,
+    "width": 656,
+    "height": 770
+   }
+  },
+  {
+   "name": "no running head on the left-hand page [owner ruling 16 Dec 2026: \"we should actually cut these top headers, except for compare mode\"]",
+   "selector": "[data-testid=\"nr-running-head-left\"]",
+   "count": 0
+  },
+  {
+   "name": "no running head on the right-hand page [owner ruling 16 Dec 2026: \"we should actually cut these top headers, except for compare mode\"]",
+   "selector": "[data-testid=\"nr-running-head-right\"]",
+   "count": 0
+  },
+  {
+   "name": "left folio [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-folio-left\"]",
+   "text": "2",
+   "box": {
+    "x": 64,
+    "y": 817.1,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "right folio [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-folio-right\"]",
+   "text": "3",
+   "box": {
+    "x": 720,
+    "y": 817.1,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "progress line [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "14% of chapter",
+   "box": {
+    "x": 0,
+    "y": 863,
+    "width": 1440,
+    "height": 18
+   }
+  },
+  {
+   "name": "text region 1 [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 138,
+    "y": 125.8,
+    "width": 532,
+    "height": 676.7
+   }
+  },
+  {
+   "name": "text region 2 [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-text\"]",
+   "index": 1,
+   "box": {
+    "x": 770,
+    "y": 125.8,
+    "width": 532,
+    "height": 676.7
+   }
+  },
+  {
+   "name": "explain card [book margins, 10 Dec 2026] [round 2: merged rulings] [Anders 17 Dec 2026, feedback D4: the follow-up field is 36px high] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA] [Anders 22 Dec 2026: bookplate D]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"]",
+   "attrs": {
+    "data-compare": "anchored"
+   },
+   "anchored": {
+    "dy": -116.0
+   },
+   "box": {
+    "x": 278,
+    "y": 504.25,
+    "width": 400,
+    "height": 104.1
+   }
+  },
+  {
+   "name": "dot between book title and chapter",
+   "selector": "[data-testid=\"nr-header-sep\"]",
+   "text": "·"
+  },
+  {
+   "name": "Aa in the top bar",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "text": "Aa"
+  },
+  {
+   "name": "the t in the top bar",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "the card's paper [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA] [Anders 22 Dec 2026: bookplate D]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"]",
+   "style": {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-top-left-radius": "1px",
+    "box-shadow": "none"
+   }
+  },
+  {
+   "name": "the card and its point are one sheet of the card's paper [Anders 23 Dec 2026: the arrow is part of the box]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] > .nr-card-arrow",
+   "style": {
+    "background-color": "rgb(245, 240, 227)",
+    "clip-path~": "polygon"
+   }
+  },
+  {
+   "name": "card label [owner ruling 10 Dec 2026] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA] [Anders 22 Dec 2026: bookplate D]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-label\"]",
+   "text": "Explain",
+   "style": {
+    "font-size": "16px",
+    "color": "rgb(20, 17, 13)",
+    "font-family~": "EB Garamond",
+    "font-variant-caps": "normal"
+   },
+   "domText": "Explain"
+  },
+  {
+   "name": "close (×), production's name \"Close card\" (readerCopy card.close)",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-close\"]",
+   "text": "×",
+   "attrs": {
+    "aria-label": "Close card"
+   }
+  },
+  {
+   "name": "quiet line in the card (rule 12.2) [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-notice\"][data-notice=\"ai-error\"]",
+   "text": "The answer could not be loaded. Please try again. · Try again"
+  },
+  {
+   "name": "the ask field [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-input\"]",
+   "count": 0
+  },
+  {
+   "name": "microphone, talk and send in the ask field (rule 11.10) [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-input-button\"]",
+   "count": 0
+  },
+  {
+   "name": "folio left fades to .78 while a card is open (rule 5.6, M-15)",
+   "selector": "[data-testid=\"nr-folio-left\"]",
+   "style": {
+    "opacity": "0.78"
+   }
+  },
+  {
+   "name": "folio right fades to .78 while a card is open (rule 5.6, M-15)",
+   "selector": "[data-testid=\"nr-folio-right\"]",
+   "style": {
+    "opacity": "0.78"
+   }
+  },
+  {
+   "name": "margin number 1 [book margins, 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"1\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   },
+   "anchored": {
+    "dy": 5
+   },
+   "box": {
+    "x": 98,
+    "y": 290,
+    "width": 30,
+    "height": 13.5
+   },
+   "text": "1"
+  },
+  {
+   "name": "margin number 2 [book margins, 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"2\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   },
+   "anchored": {
+    "dy": 5
+   },
+   "box": {
+    "x": 98,
+    "y": 494.75,
+    "width": 30,
+    "height": 13.5
+   },
+   "text": "2"
+  },
+  {
+   "name": "Longhand note 3 [book margins, 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]:has(svg.nr-longhand)",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "note"
+   },
+   "anchored": {
+    "dy": 5
+   },
+   "box": {
+    "x": 98,
+    "y": 553.25,
+    "width": 30,
+    "height": 13.5
+   },
+   "text": ""
+  },
+  {
+   "name": "margin number 4 [book margins, 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"4\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   },
+   "anchored": {
+    "dy": 5
+   },
+   "box": {
+    "x": 1318,
+    "y": 377.75,
+    "width": 30,
+    "height": 13.5
+   },
+   "text": "4"
+  },
+  {
+   "name": "margin number 5 [owner ruling 14 Dec 2026: taller spread]",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"5\"]",
+   "attrs": {
+    "data-compare": "anchored"
+   },
+   "anchored": {
+    "dy": 5
+   },
+   "box": {
+    "x": 1318,
+    "width": 30,
+    "height": 13.5
+   }
+  },
+  {
+   "name": "the fresh card's passage has no number yet (rule 5.5a, R-110)",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"6\"]",
+   "count": 0
+  },
+  {
+   "name": "the fresh card's passage has no underline yet (rule 11.3)",
+   "selector": "[data-testid=\"nr-mark\"][data-kind=\"ai\"][data-anchor-id=\"m4\"]",
+   "count": 0
+  }
+ ],
+ "accept": [
+  {
+   "rect": [
+    64,
+    133,
+    656,
+    17
+   ],
+   "reason": "rule 5.6, M-15: page furniture fades to .78 while a card is open; the picture draws it at full strength"
+  },
+  {
+   "rect": [
+    720,
+    133,
+    656,
+    17
+   ],
+   "reason": "rule 5.6, M-15: page furniture fades to .78 while a card is open; the picture draws it at full strength"
+  },
+  {
+   "rect": [
+    64,
+    772,
+    656,
+    17
+   ],
+   "reason": "rule 5.6, M-15: page furniture fades to .78 while a card is open; the picture draws it at full strength"
+  },
+  {
+   "rect": [
+    720,
+    772,
+    656,
+    17
+   ],
+   "reason": "rule 5.6, M-15: page furniture fades to .78 while a card is open; the picture draws it at full strength"
+  },
+  {
+   "rect": [
+    98,
+    667.25,
+    30,
+    19.5
+   ],
+   "reason": "ERRATA F108, F252, F268 (rule 5.5a, R-110): a fresh card has no number yet"
+  },
+  {
+   "rect": [
+    1318,
+    374.75,
+    30,
+    19.5
+   ],
+   "reason": "ERRATA F108, F252, F268 (rule 5.5a): the right page numbers read 4 and 5"
+  },
+  {
+   "rect": [
+    1318,
+    667.25,
+    30,
+    19.5
+   ],
+   "reason": "ERRATA F108, F252, F268 (rule 5.5a): the right page numbers read 4 and 5"
+  }
+ ]
+}

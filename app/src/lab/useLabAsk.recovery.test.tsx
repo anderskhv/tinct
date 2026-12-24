@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { useLabAsk, type UseLabAskOptions } from './useLabAsk'
+import { EXPLAIN_DISCARD_GRACE_MS, useLabAsk, type UseLabAskOptions } from './useLabAsk'
 import { LAB_COPY } from './labCopy'
 import { isAiRestingError, isGuestAiUsedUpNotice } from './labCompanion'
 import { turnsFromConversations, reconcileTurns } from './labChatHistory'
@@ -313,27 +313,35 @@ it('never spends guest allowance or opens an account prompt during speculation',
 })
 
 it('drops a speculative explanation nobody opened and keeps one the reader did', async () => {
-  const fetcher = vi.fn().mockImplementation((_url: string, init: { signal: AbortSignal }) => new Promise((resolve, reject) => {
-    // Like fetch: an already-aborted signal rejects at once, a later abort rejects then.
-    if (init.signal.aborted) { reject(new DOMException('aborted', 'AbortError')); return }
-    init.signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))
-    setTimeout(() => resolve(ok()), 30)
-  }))
-  vi.stubGlobal('fetch', fetcher)
-  const { result } = renderHook(() => useLabAsk(base))
-  const input = { text: 'Of the children of Ammon.', editionKey: 'web-en', paragraphs: base.paragraphs, paragraphIndex: 0 }
-  const speculative = result.current.explainSelection({ ...input, speculative: true }, vi.fn())
-  act(() => result.current.discardSpeculativeExplanation())
-  await expect(speculative).rejects.toThrow()
-  expect(fetcher.mock.calls[0][1].signal.aborted).toBe(true)
-  // Opened: a later discard (the popup closing after Explain) leaves it alone.
-  const opened = result.current.explainSelection(input, vi.fn())
-  act(() => result.current.discardSpeculativeExplanation())
-  await expect(opened).resolves.toBeTruthy()
-  expect(fetcher).toHaveBeenCalledTimes(2)
-  const parsed = parseCompanionRequest(JSON.parse(fetcher.mock.calls[1][1].body).companion)!
-  expect(COMPANION_MAX_TOKENS[parsed.intent]).toBe(450)
-  expect(companionSelectionMessage(parsed)).toContain('at most 25 words')
+  // The bar's dismissal gives the fetch a short grace (a reselection of the same words joins it), then drops it.
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  try {
+    const fetcher = vi.fn().mockImplementation((_url: string, init: { signal: AbortSignal }) => new Promise((resolve, reject) => {
+      // Like fetch: an already-aborted signal rejects at once, a later abort rejects then.
+      if (init.signal.aborted) { reject(new DOMException('aborted', 'AbortError')); return }
+      init.signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))
+      setTimeout(() => resolve(ok()), EXPLAIN_DISCARD_GRACE_MS * 3)
+    }))
+    vi.stubGlobal('fetch', fetcher)
+    const { result } = renderHook(() => useLabAsk(base))
+    const input = { text: 'Of the children of Ammon.', editionKey: 'web-en', paragraphs: base.paragraphs, paragraphIndex: 0 }
+    const speculative = result.current.explainSelection({ ...input, speculative: true }, vi.fn())
+    const dropped = expect(speculative).rejects.toThrow()
+    act(() => result.current.discardSpeculativeExplanation())
+    await act(async () => { await vi.advanceTimersByTimeAsync(EXPLAIN_DISCARD_GRACE_MS) })
+    await dropped
+    expect(fetcher.mock.calls[0][1].signal.aborted).toBe(true)
+    // Opened: a later discard (the popup closing after Explain) leaves it alone.
+    const opened = result.current.explainSelection(input, vi.fn())
+    act(() => result.current.discardSpeculativeExplanation())
+    await act(async () => { await vi.advanceTimersByTimeAsync(EXPLAIN_DISCARD_GRACE_MS * 3) })
+    await expect(opened).resolves.toBeTruthy()
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    expect(fetcher.mock.calls[1][1].signal.aborted).toBe(false)
+    const parsed = parseCompanionRequest(JSON.parse(fetcher.mock.calls[1][1].body).companion)!
+    expect(COMPANION_MAX_TOKENS[parsed.intent]).toBe(450)
+    expect(companionSelectionMessage(parsed)).toContain('at most 25 words')
+  } finally { vi.useRealTimers() }
 })
 
 it('records a displayed explanation once and sends it as context for the next question', async () => {

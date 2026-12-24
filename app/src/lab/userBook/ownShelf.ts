@@ -15,6 +15,7 @@ import { ownBookHref, userBookId } from './userBookId'
 import { epubViewHere } from './epubView'
 import { pdfEditionChoice } from './pdfEditions'
 import type { UserBookChapter } from './userEdition'
+import { continueListed, type ContinueGate } from '../../preReader/continueGateRule'
 
 /** A cover is kept up to this many pixels wide (the reading table draws it up to ~530 px at 2x). */
 export const OWN_COVER_MAX_WIDTH = 900
@@ -469,4 +470,13 @@ export function forgetOwnedReaderLocalState(owner: string, hex: string): void {
 export function ownReadingNow(books: readonly OwnShelfBook[]): Array<OwnShelfBook & { reading: OwnShelfReading }> {
   return books.filter((book): book is OwnShelfBook & { reading: OwnShelfReading } => book.reading !== null)
     .sort((a, b) => b.reading.lastActiveAt - a.reading.lastActiveAt)
+}
+
+/**
+ * Own books Continue lists (the reading table, My shelf, Reading now): being read, and read enough
+ * (three page turns, or read before that rule: preReader/continueGate.ts, Anders 10 Dec 2026).
+ * Opening a book and closing it lists nothing; its place still holds and still resumes.
+ */
+export function ownContinueReading(books: readonly OwnShelfBook[], gate: ContinueGate | null): Array<OwnShelfBook & { reading: OwnShelfReading }> {
+  return ownReadingNow(books).filter(book => continueListed(gate, book.reading.bookId, [book.reading.lastActiveAt]))
 }

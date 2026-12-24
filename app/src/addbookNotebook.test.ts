@@ -106,6 +106,16 @@ describe('the entries, from the margin\'s own store', () => {
     expect(N.ago(NOW - 40 * 86400_000, NOW)).toBe(new Date(NOW - 40 * 86400_000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))
     expect(N.ago(NOW - 400 * 86400_000, NOW)).toMatch(/^\d{1,2} Sept? 2025$/)
   })
+  it('unwraps structured JSON turns (e.g. Define) into plain prose', () => {
+    const [entry] = N.entriesOf({
+      cards: [{
+        id: 'c-json', kind: 'define', page: 2, text: 'odyssey', at: NOW,
+        turns: [{ role: 'assistant', content: JSON.stringify({ kind: 'definition', definition: 'Noun. A long wandering journey.' }) }],
+      }],
+      marks: [],
+    })
+    expect(entry.a).toBe('Noun. A long wandering journey.')
+  })
 })
 
 describe('Copy all and Download: Markdown made on the device', () => {

@@ -4,6 +4,24 @@
 // No page UI here: callers draw progress and messages.
 import {pasteEpub,importedArticle} from './paste-text.js?v=20261109add3';
 
+// Import and private shelf links bypass the catalogue opening animation. Carry
+// the active reader with them, including when a cover opens in a new tab.
+export function importedReaderHref(href,preview=document.documentElement.dataset.nrLibrary==='1'){
+ if(!preview||!(href?.startsWith('/reader?')||href?.startsWith('/lab/addbook/?')))return href;
+ const url=new URL(href,location.origin);
+ if(!url.searchParams.has('userBook'))return href;
+ url.pathname='/reader';
+ url.searchParams.set('sharedReader','1');
+ url.searchParams.set('newReader','1');
+ return url.pathname+url.search+url.hash;
+}
+
+// Only an opted-in guest coming from the library carries the reader through sign-in.
+export function previewImport(){
+ try{return new URLSearchParams(location.search).get('sharedReader')==='1'&&localStorage.getItem('tinct:new-reader')==='1';}
+ catch{return false;}
+}
+
 // ---- The engines, loaded on first use ----
 const ENGINE='/lab/library-add.js?v=20261014talkwake';let engine=null;
 /** The library's own-books engine (src/libraryAdd.ts): Premium or the trial (canAdd), own books, PDF assessment. */

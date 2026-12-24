@@ -11,6 +11,7 @@
  */
 import { chromium } from '@playwright/test'
 import path from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerContext, readerReady, serveDist } from './lib/newReaderDist.mjs'
@@ -18,12 +19,12 @@ import { handoffAt, readerContext, readerReady, serveDist } from './lib/newReade
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const dist = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist'))
 const { origin, close } = await serveDist(dist)
-const browser = await markInternal(await chromium.launch({ headless: true }))
+const browser = await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio'] }))
 const results = []
 const ok = (label, pass, detail) => { results.push(pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 400) : ''}`) }
 
-async function open({ phone, book, chapter, paragraph = 0 }) {
-  const context = await readerContext(browser, origin, { phone, init: { handoff: handoffAt(book, chapter, paragraph) } })
+async function open({ phone, book, chapter, paragraph = 0, edition = 'original-en' }) {
+  const context = await readerContext(browser, origin, { phone, init: { handoff: handoffAt(book, chapter, paragraph, 0, edition) } })
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
@@ -66,9 +67,12 @@ for (const phone of [false, true]) {
       // Each line of verse begins a line of its own: below the line before it (a shared half-line may be indented).
       const own = list => list.every((line, i) => i === 0 || line.getClientRects()[0].top >= [...list[i - 1].getClientRects()].pop().top + 4)
       const ownLine = own(lines.filter(line => line.classList.contains('lab-verse-line'))) && own(lines.filter(line => line.classList.contains('lab-verse-speaker')))
-      return { lines: lines.length, offsets: offsets.slice(0, 12), ownLine }
+      const flush = lines.filter(line => line.matches('.lab-verse-line')).every(line =>
+        parseFloat(getComputedStyle(line).paddingLeft) === 0 && parseFloat(getComputedStyle(line).textIndent) === 0)
+      return { flush, lines: lines.length, offsets: offsets.slice(0, 12), ownLine }
     })
     ok(`${where}: verse keeps its lines: every line begins a line of its own`, verse.lines > 0 && verse.ownLine, verse)
+    if (phone) ok('phone verse wraps to the text margin', verse.flush, verse)
     ok(`${where} (play): no page error`, errors.length === 0, errors)
     await context.close()
   }
@@ -110,6 +114,71 @@ for (const hyphens of [true, false]) {
     ok(`${label}: no line below its column`, !!columns && columns.words > 0 && columns.lowest <= columns.columnBottom + 0.5, columns)
     await context.close()
   }
+}
+
+// A word can fit in the column yet be concealed by its engraved initial.
+// Exercise a numbered label and a standalone opening word in CI. For a
+// catalogue review --catalogue extends this to all available defaults.
+const catalogue = JSON.parse(readFileSync(path.join(dist, 'lab/catalogue.json'), 'utf8')).books
+const allOpenings = process.argv.includes('--catalogue')
+const samples = ['sonnets', 'poetics']
+const titles = allOpenings ? catalogue : samples.map(id => catalogue.find(book => book.id === id))
+const letters = text => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}]/gu, '')
+for (const { id, defaultEditionKey: edition, discoveryAvailable } of titles) {
+  if (!edition && !discoveryAvailable && !samples.includes(id)) {
+    console.log(`Held from discovery, no reading edition: ${id}`)
+    continue
+  }
+  if (!edition) throw new Error(`No default reading edition for ${id}`)
+  const pack = path.join(dist, 'data/editions-chapters', id + '-' + edition, 'p0001.json')
+  const chapter = existsSync(pack) ? JSON.parse(readFileSync(pack, 'utf8')).chapters[1]
+    : JSON.parse(readFileSync(path.join(dist, 'data/editions', id + '-' + edition + '.json'), 'utf8')).chapters[0]
+  const source = letters(chapter.paragraphs.slice(0, 10).join(' '))
+  for (const phone of [false, true]) {
+    const { context, page, errors } = await open({ phone, book: id, chapter: chapter.number, edition })
+    const label = `${phone ? 'phone' : 'spread'}, ${id} ${edition}`
+    const seen = await page.evaluate(() => {
+      const root = document.querySelector('[data-testid="lab-root"]')
+      const head = [...root.querySelectorAll('[data-testid="nr-chapter-head"]')].find(el =>
+        el.offsetWidth && !el.closest('[aria-hidden="true"]') && el.closest('[data-testid="nr-text"]'))
+      if (!head) return null
+      const initial = head.querySelector('.nr-initial[data-letter]')
+      const rect = initial?.getBoundingClientRect()
+      const column = head.closest('[data-testid="nr-text"]')
+      const words = [...column.querySelectorAll('[data-testid="lab-word"], [data-testid="lab-opening-word"]')]
+        .filter(el => el.getBoundingClientRect().width > 0 && !el.closest('[aria-hidden="true"]'))
+      // A hyphenated word may have two fragments. Its union can span the initial even when neither fragment does.
+      const collision = rect && words.find(word => [...word.getClientRects()].some(r =>
+        r.left < rect.right && r.right > rect.left && r.top < rect.bottom && r.bottom > rect.top))
+      return { book: root.dataset.bookId, edition: root.dataset.readerEdition, chapter: head.dataset.chapter,
+        first: words.slice(0, 5).map(w => w.textContent).join(' '), initial: initial?.dataset.letter, collision: collision?.textContent }
+    })
+    const prefix = letters(seen?.first ?? '')
+    // A standalone “I” is printed entirely by its initial. Other first words retain the letter in their text.
+    const matches = prefix && (source.startsWith(prefix) || (seen.initial && source.startsWith(letters(seen.initial) + prefix)))
+    ok(`${label}: first words match the source`, !!matches && seen.book === id && seen.edition === edition
+      && Number(seen.chapter) === chapter.number && !errors.length, { seen, errors })
+    ok(`${label}: no word under the initial`, !!seen && !seen.collision, seen?.collision)
+    await context.close()
+  }
+}
+
+// A Berean half-line remains individually addressable inside the same visual paragraph.
+{
+  const { context, page, errors } = await open({ phone: true, book: 'bible', chapter: 658, edition: 'bsb-en' })
+  const joined = await page.evaluate(() => {
+    const words = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"][data-paragraph-index]')]
+      .filter(word => !word.closest('[aria-hidden="true"]') && word.getBoundingClientRect().width > 0)
+    const first = words[0]?.closest('p')
+    return {
+      prose: !!first && !first.hasAttribute('data-nr-poetry'),
+      indexes: [...new Set(words.filter(word => word.closest('p') === first).map(word => Number(word.dataset.paragraphIndex)))],
+      agur: first?.textContent.includes('Agur'),
+    }
+  })
+  ok('phone Berean Proverbs 30 joins the opening verses in prose with their source anchors',
+    joined.prose && joined.agur && [0, 1, 2, 3, 4].every(i => joined.indexes.includes(i)) && errors.length === 0, { joined, errors })
+  await context.close()
 }
 
 await browser.close()

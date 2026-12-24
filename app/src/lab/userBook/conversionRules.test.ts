@@ -163,3 +163,8 @@ describe('house style for joined titles (chapter-title.js)', () => {
     expect(normalizeChapterTitles([{ title: 'BOOK TWO: 1805, CHAPTER I' }]).map(chapter => chapter.title)).toEqual(['Book 2 — 1805, Chapter 1'])
   })
 })
+
+it('reconstructs existing PDF places with the rules that made them', () => {
+  expect(conversionRules(undefined, 8, 'pdf')).toBe(8)
+  expect(conversionRules(undefined, undefined, 'pdf')).toBe(9)
+})

@@ -12,7 +12,7 @@ This file is an index. The rule itself stands in the file named in the column "W
 4. The column "Frames" names the frames that show the decision. "—" means no frame shows it: the row is then the only source, and it is still binding.
 5. If you find the mark in a file and no row for it here, the mark still binds. Add the row in the same pull request.
 
-The list has 235 rows.
+The list has 236 rows.
 
 ## 1. Behaviour
 
@@ -47,8 +47,8 @@ Each motion is written in full in `spec/MOTION.md` under its number, with every 
 | Id | Where it stands | What was decided | Frames |
 |---|---|---|---|
 | D-015 | `spec/MOTION.md` § 0.4 | reduced-motion cross-fade length `200 ms` `linear` | — |
-| D-016 | `spec/MOTION.md` M-01 | the closed book sized as the title page's right page | F001, F002 |
-| D-017 | `spec/MOTION.md` M-02 | phone opening: `520 ms` grow, then leave by M-07 at once, total `840 ms` | F003, F004 |
+| D-016 | (retired) the closed book sized as the title page's right page | Retired by the owner ruling of 9 Dec 2026 (owner round 1), item 11, option A: the closed book is the open book's right half, and its timings are the approved prototype's (`spec/MOTION.md` M-01). | — |
+| D-017 | (retired) phone opening: `520 ms` grow, then leave by M-07 at once, total `840 ms` | Retired by the same ruling: the phone's opening is `spec/MOTION.md` M-02. | — |
 | D-018 | `spec/MOTION.md` M-04 | resolve fade `240 ms` `ease-out`; page swapped without a turn when a late place arrives | F037–F043 |
 | D-019 | `spec/MOTION.md` M-06 | the backward turn (mirror image) | F023, F238, F305 |
 | D-020 | `spec/MOTION.md` M-07 | plays on release, no finger-follow; a vertical swipe slides horizontally | F024, F025, F243 |
@@ -227,6 +227,7 @@ These tokens have a value in a theme that no frame draws. The value in `tokens/t
 | D-134 | `tokens/tokens.css` `--nr-panel-line` | Hairline between panel regions; also the 1px line under the header when a panel is open. E-ink `#000000`. | — |
 | D-135 | `tokens/tokens.css` `--nr-audio-trail` | Words the voice has already read. E-ink `#6b6b6b`. | — |
 | D-136 | `tokens/tokens.css` `--nr-audio-word` | Wash behind the word being read: background plus box-shadow 0 0 0 2.5px of the same colour, radius 3px. E-ink `#dcdcdc`. | — |
+| D-240 | `tokens/tokens.css` `--nr-audio-word-in-highlight` | The spoken word inside a saved highlight (DESIGN-RULES 13.5b, owner ruling 9 Dec 2026, owner round 1). The owner ruled the Book, Light, White and Dark values; e-ink was not shown to him. E-ink `rgba(0,0,0,.16)`, the e-ink marker ink. | — |
 | D-137 | `tokens/tokens.css` `--nr-focus-ring` | Keyboard focus ring: outline 2px solid, outline-offset 2px (../DESIGN-RULES.md 17.1), border-radius 5px. E-ink `#000000`. | — |
 | D-138 | `tokens/tokens.css` `--nr-sh-panel` | Desktop panels. E-ink `0 0 0 1px #000000`. | — |
 | D-139 | `tokens/tokens.css` `--nr-sh-header-open` | Header while a panel is open. E-ink `0 0 0 1px #000000`. | — |
@@ -238,7 +239,7 @@ These tokens have a value in a theme that no frame draws. The value in `tokens/t
 | D-177 | `tokens/tokens.css` `--nr-on-cloth` | Text and icons on the cloth (audio ribbon). E-ink `#ffffff`. | — |
 | D-178 | `tokens/tokens.css` `--nr-on-cloth-2` | Secondary text on the cloth: "ai narration", time, tray label. E-ink `#ffffff`. | — |
 | D-179 | `tokens/tokens.css` `--nr-on-cloth-3` | Lines on the cloth: separator, chip outline, open chip fill. E-ink `#ffffff`. | — |
-| D-180 | `tokens/tokens.css` `--nr-page-edge` | Edge of the paper block under the pages. E-ink `#000000`. | — |
+| D-180 | (retired) the paper block's edge token | Retired by the owner ruling of 9 Dec 2026 (owner round 1), item 1: the page stacks are drawn by `app/src/lab/newReader/realism/styles.css` with their own tokens; e-ink draws them as black lines. | — |
 | D-181 | `tokens/tokens.css` `--nr-focus-ring-on-dark` | Keyboard focus ring on the dark room and the dark top bar of the two-page spread and Compare. E-ink `#000000`. | — |
 
 ## 7. Values where frames disagree, and measured sizes

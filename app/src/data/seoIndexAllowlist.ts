@@ -44,4 +44,15 @@ export const SEO_INDEX_ALLOWLIST: readonly string[] = [
   'antigone',
   'medea',
   'nicomachean-ethics',
+  // Wave 4 (10 Dec 2026, Anders): demand already shown in Bing and Copilot (the Republic's chapter list had 273 Copilot
+  // citations; Symposium and the Jungle Book had Bing impressions), before Wave 3 could be judged in Search Console.
+  'iliad',
+  'the-republic',
+  'divine-comedy',
+  'symposium',
+  'meditations',
+  'jungle-book',
+  'a-little-princess',
+  // Added to Wave 4 the same day (Anders): Epictetus's Manual, for his book club, whose section pages will be shared.
+  'the-manual',
 ]

@@ -165,6 +165,12 @@ export function labPhoneSurfaceInput(override?: LabLayoutHint): Parameters<typeo
   if (typeof window === 'undefined') return { override }
   let matchMediaPhone = false
   try { matchMediaPhone = typeof window.matchMedia === 'function' ? window.matchMedia(LAB_PHONE_QUERY).matches : false } catch { matchMediaPhone = false }
+  // A portrait mouse window can still fit two pages. The tablet media query
+  // decides only the tablet's surface, not a split desktop's.
+  if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-new-reader') === '1'
+    && !window.navigator.maxTouchPoints && labAppearanceDevice(labAppearanceDeviceInput()) === 'desktop') {
+    matchMediaPhone = window.innerWidth < NR_SPREAD_MIN_WIDTH
+  } else if (!matchMediaPhone && labNarrowDesktopWindow()) matchMediaPhone = true
   return {
     override,
     matchMediaPhone,
@@ -172,6 +178,80 @@ export function labPhoneSurfaceInput(override?: LabLayoutHint): Parameters<typeo
     innerWidth: window.innerWidth,
     maxTouchPoints: typeof navigator !== 'undefined' ? navigator.maxTouchPoints : 0,
     screenWidth: window.screen?.width,
+  }
+}
+
+/**
+ * Which appearance profile (labPrefs: theme, face, size, spacing, margins) the device keeps, whatever its window's
+ * width (Anders, 17 Dec 2026: "a mobile style UI on desktop should retain desktop settings even when small"). Layout
+ * follows the width; settings follow the device. Read from the device itself, never from the window:
+ *
+ * - 'phone': the browser says it is a mobile (UA-CH `navigator.userAgentData.mobile`), an iPhone or iPod, an Android
+ *   phone (an Android tablet leaves `Mobile` out of its user agent), or a touch screen whose short side is a phone's
+ *   (at most 500 CSS px; labDesktopLayout.isPhoneDevice);
+ * - 'desktop': a computer: none of those, not an iPad (whose Safari names a Mac but touches), and a main pointer that
+ *   can hover (a mouse or trackpad; a touchscreen laptop counts). The reader's boot script asks the same of
+ *   `(hover: hover)` for its first paint (readerBootEntry.ts);
+ * - null: a touch-first device that is not a phone (a tablet), or nothing known. Its profile follows the surface as
+ *   before, so an iPad keeps the settings it has in each orientation.
+ */
+export type LabAppearanceDeviceInput = {
+  userAgent?: string
+  platform?: string
+  /** UA-CH `navigator.userAgentData.mobile`; undefined where the browser has no client hints. */
+  mobileHint?: boolean
+  maxTouchPoints?: number
+  screenShortSide?: number
+  /** `(hover: none)`: the main pointer cannot hover. */
+  primaryHoverNone?: boolean
+}
+
+export function labAppearanceDevice(input: LabAppearanceDeviceInput): 'phone' | 'desktop' | null {
+  const ua = input.userAgent ?? ''
+  const touch = input.maxTouchPoints ?? 0
+  if (input.mobileHint === true || isIosHandheldUserAgent(ua) || (/\bAndroid\b/.test(ua) && /\bMobile\b/.test(ua))) return 'phone'
+  if (touch > 0 && typeof input.screenShortSide === 'number' && input.screenShortSide > 0 && input.screenShortSide <= 500) return 'phone'
+  if (/\biPad\b/.test(ua) || ((input.platform === 'MacIntel' || /\bMacintosh\b/.test(ua)) && touch > 1)) return null
+  if (input.primaryHoverNone) return null
+  // Nothing known about the pointer (no matchMedia): a screen with touch is left to the surface.
+  if (input.primaryHoverNone === undefined && touch > 0) return null
+  return 'desktop'
+}
+
+/**
+ * The narrowest window the new reader's two-page spread is read in on a computer (owner ruling, Anders, 17 Dec 2026:
+ * "stick with 2 page book until it's small enough we go to mobile style"; DECISIONS.md). The narrowest line the design
+ * accepts is the phone's text block, 338 px at 19 px (17.8 em; measurements.md "Phone upright"); the spread sets 19.5 px
+ * at the default setting, so a column needs 347 px; the spread's text block is (W − 128) ÷ 2 − 124, so a readable
+ * standard margins fit at W ≥ 1070 px. At 940–1069 px the desk and page margins contract together
+ * (core/styles.css), retaining that 347 px line. Below 940 px use the phone layout.
+ */
+export const NR_SPREAD_MIN_WIDTH = 940
+
+/**
+ * A computer's window too narrow for the new reader's spread: the new reader is on (the boot script's mark on
+ * `<html>`), the device is a computer (`labAppearanceDevice`) and the window is under `NR_SPREAD_MIN_WIDTH`. Tablets and
+ * phones keep their own rules; the old reader keeps `LAB_PHONE_QUERY`.
+ */
+export function labNarrowDesktopWindow(): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false
+  if (document.documentElement.getAttribute('data-new-reader') !== '1' || !(window.innerWidth < NR_SPREAD_MIN_WIDTH)) return false
+  return labAppearanceDevice(labAppearanceDeviceInput()) === 'desktop'
+}
+
+/** The browser's inputs to `labAppearanceDevice`, read now. */
+export function labAppearanceDeviceInput(): LabAppearanceDeviceInput {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return {}
+  const media = (query: string) => { try { return typeof window.matchMedia === 'function' ? window.matchMedia(query).matches : undefined } catch { return undefined } }
+  const hint = (navigator as Navigator & { userAgentData?: { mobile?: unknown } }).userAgentData?.mobile
+  const screen = window.screen
+  return {
+    userAgent: navigator.userAgent,
+    platform: navigator.platform,
+    mobileHint: typeof hint === 'boolean' ? hint : undefined,
+    maxTouchPoints: navigator.maxTouchPoints,
+    screenShortSide: screen?.width > 0 && screen?.height > 0 ? Math.min(screen.width, screen.height) : undefined,
+    primaryHoverNone: media('(hover: none)'),
   }
 }
 
@@ -786,20 +866,32 @@ export function labPaginationPaintRoot(root: HTMLElement): HTMLElement {
   return root.querySelector<HTMLElement>('.lab-book-col:not(.lab-book-col-compare)') ?? root
 }
 
-/** After document.fonts.ready + first paint (rAF). Never a pre-paint guess. */
+/**
+ * After document.fonts.ready + first paint (rAF). Never a pre-paint guess.
+ *
+ * `document.fonts.ready` brings style and layout up to date when it is read (Blink does so to start any font load
+ * the pending layout needs), so it is read in the next frame's rAF, where that layout is the frame's own, and not in
+ * the caller's task, which is often a page turn's commit (a forced layout of the whole book, 17 Dec 2026). The run
+ * keeps its frame: fonts already loaded, it runs in the frame after that one, as when two frames followed the
+ * resolved promise; fonts still loading, two frames follow their arrival, as before.
+ */
 export function afterLabPaint(run: () => void): () => void {
   let cancelled = false
   const raf: (cb: FrameRequestCallback) => number = typeof requestAnimationFrame === 'function'
     ? requestAnimationFrame
     : ((cb: FrameRequestCallback) => window.setTimeout(() => cb(0), 0) as unknown as number)
-  const fonts = typeof document !== 'undefined' ? document.fonts : undefined
-  const ready = fonts?.ready ?? Promise.resolve()
-  void Promise.resolve(ready).then(() => {
-    raf(() => {
-      raf(() => {
-        if (!cancelled) run()
-      })
+  const later = () => { if (!cancelled) run() }
+  raf(() => {
+    if (cancelled) return
+    const fonts = typeof document !== 'undefined' ? document.fonts : undefined
+    const ready = fonts?.ready ?? Promise.resolve()
+    // A promise already settled answers before this microtask; one that settles later finds `sameFrame` false.
+    let sameFrame = true
+    void Promise.resolve(ready).then(() => {
+      if (sameFrame) raf(later)
+      else raf(() => raf(later))
     })
+    queueMicrotask(() => { sameFrame = false })
   })
   return () => { cancelled = true }
 }
@@ -1227,7 +1319,8 @@ export function labSwipeTurnDirection(input: {
 
 /**
  * The page-turn zone a selection drag is in: the outer horizontal edges of a
- * desktop spread, the top and bottom of a phone page. Holding the finger there
+ * desktop spread and, on it, below the right page's text or above the left
+ * page's; the top and bottom of a phone page. Holding the finger there
  * extends the selection across the page.
  */
 export function labSelectionEdgeDirection(
@@ -1236,8 +1329,23 @@ export function labSelectionEdgeDirection(
   bounds: { left: number, right: number, top: number, bottom: number },
   spread: boolean,
   zonePx: number,
+  text?: { top: number, bottom: number } | null,
 ): LabPageTurnDirection | null {
-  if (spread) return clientX >= bounds.right - zonePx ? 1 : clientX <= bounds.left + zonePx ? -1 : null
+  if (spread) {
+    if (clientX >= bounds.right - zonePx) return 1
+    if (clientX <= bounds.left + zonePx) return -1
+    // Below the right-hand page's last line turns on, above the left-hand
+    // page's first line turns back (Anders, 16 Dec 2026: a selection dragged to
+    // the foot of the right page could not be carried to the next spread). The
+    // other two corners stay quiet, so crossing the gutter from the foot of the
+    // left leaf to the head of the right never turns. `text` is where the
+    // spread's lines run; without it only the outer edges turn.
+    if (!text) return null
+    const middle = (bounds.left + bounds.right) / 2
+    if (clientX > middle && clientY > Math.min(bounds.bottom - zonePx, text.bottom)) return 1
+    if (clientX < middle && clientY < Math.max(bounds.top + zonePx, text.top)) return -1
+    return null
+  }
   return clientY >= bounds.bottom - zonePx ? 1 : clientY <= bounds.top + zonePx ? -1 : null
 }
 
@@ -1255,8 +1363,9 @@ export function labSelectionEdgeArmedAt(
   bounds: { left: number, right: number, top: number, bottom: number },
   spread: boolean,
   zonePx: number,
+  text?: { top: number, bottom: number } | null,
 ): boolean {
-  return labSelectionEdgeDirection(clientX, clientY, bounds, spread, zonePx) == null
+  return labSelectionEdgeDirection(clientX, clientY, bounds, spread, zonePx, text) == null
 }
 
 /**

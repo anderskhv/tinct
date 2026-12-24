@@ -160,6 +160,8 @@ export function isLocalUserDataKey(key: string): boolean {
 }
 
 export function clearLocalUserData(): void {
+  // A library search may be waiting in this tab while the reader is open.
+  try { sessionStorage.removeItem('tinct:library-search-return') } catch { /* storage disabled */ }
   try {
     const toRemove: string[] = []
     for (let i = 0; i < localStorage.length; i++) {

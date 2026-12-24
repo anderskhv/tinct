@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 // Reproduce generated production metadata after discovery holds are applied.
-vi.mock('./data/bookMetaGenerated', () => ({ GENERATED_BOOK_META: {} }))
+vi.mock('./data/bookMetaGenerated', () => ({ GENERATED_BOOK_META: {}, HOME_SHELF_LINKS: [], HOME_BOOK_LINKS: [] }))
 import { handleSeoAndStaticRequest } from './worker/routes/seo'
 import manifest from './data/editionAvailability.json'
 

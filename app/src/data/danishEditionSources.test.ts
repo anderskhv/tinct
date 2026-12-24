@@ -63,8 +63,9 @@ describe('Danish integration source and reader contract, 2026-10-24', () => {
       expect(STREAMED_ONLY_DANISH_EDITIONS.has(id + '/modern-da')).toBe(true)
       expect(narrationLanguage(id, 'modern-da')).toBe('da')
       expect(hasRecordedAudio(id, 'modern-da')).toBe(false)
-      expect(defaultPrimaryEditionKey(id, book.editions)).toBe('modern-en')
-      expect(defaultCompareEditionKey(id, book.editions, 'modern-en', book.year)).not.toBe('modern-da')
+      // English defaults: the original (Anders, 16 Dec 2026), Compare in Modern English; never Danish.
+      expect(defaultPrimaryEditionKey(id, book.editions)).toBe('original-en')
+      expect(defaultCompareEditionKey(id, book.editions, 'original-en', book.year)).toBe('modern-en')
       const savedPlace = { bookId: id, chapterNumber: 1, paragraphIndex: 3, wordIndex: 2, page: 1 }
       expect(createReaderHandoffIntent({ bookId: id, primaryEditionKey: 'modern-da', savedPlace })).toMatchObject({ primaryEditionKey: 'modern-da', savedPlace })
     })

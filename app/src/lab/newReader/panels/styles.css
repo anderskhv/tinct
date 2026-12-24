@@ -30,67 +30,89 @@
 [data-new-reader="1"] .nr-scrim.is-drop { background: var(--nr-scrim-sheet); }
 [data-new-reader="1"] .nr-catcher { background: transparent; }
 
-/* ── The join in the panel's paper: drawn as the panel colour under a mask, so its background colour is the panel's
-   (rule 9.2c; TESTS.md § 6, S2; prep-s2 § 4). Same outline as the shell's gradient (measurements.md § 2). ───────── */
-
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-panel-join.is-left {
-  background: var(--nr-panel);
-  -webkit-mask-image: radial-gradient(circle at 0 100%, transparent 15.5px, #000 16px);
-  mask-image: radial-gradient(circle at 0 100%, transparent 15.5px, #000 16px);
-}
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-panel-join.is-right {
-  background: var(--nr-panel);
-  -webkit-mask-image: radial-gradient(circle at 100% 100%, transparent 15.5px, #000 16px);
-  mask-image: radial-gradient(circle at 100% 100%, transparent 15.5px, #000 16px);
-}
+/* The joins (in the bar's colour, with the hairline along the curve) are drawn by the shell: core/styles.css. */
 [data-new-reader="1"] .nr-panel.is-desktop { font: 400 16px var(--nr-font-book); }
 [data-new-reader="1"] .nr-panel-inner { position: relative; height: 100%; }
 [data-new-reader="1"] :where(.nr-panel button) { font: inherit; letter-spacing: inherit; word-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
 [data-new-reader="1"] :where(.nr-panel button:disabled) { cursor: default; }
+[data-new-reader="1"] .nr-panel:focus { outline: none; }
 [data-new-reader="1"] .nr-panel :focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; border-radius: 4px; }
 
 /* ── The bar while a panel is open (measurements.md "Desktop header": F111, F112, F146, F155) ───────────────────── */
 
+/* The icons' children are named (NrHeader.tsx: the free-mode switch, edition, play, Aa, t; keep in step), never `> *`: any
+   bare universal under the root's data-nr-open restyles the whole page on every panel open and close (speed pass, 10 Dec 2026). */
 [data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop { color: var(--nr-chrome-open); }
-[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > *) { color: var(--nr-chrome-open); }
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > :where(.nr-free-switch, .nr-header-edition, .nr-header-play, .nr-header-aa, .nr-header-t)) { color: var(--nr-chrome-open); }
 /* A panel from the title line (contents, search, notes, reading now, the edition panel): the rest steps back to .55. */
-[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="line"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > *):not([aria-expanded="true"]) { opacity: .55; }
+[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="line"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > :where(.nr-free-switch, .nr-header-edition, .nr-header-play, .nr-header-aa, .nr-header-t)):not([aria-expanded="true"]) { opacity: .55; }
 /* A panel from the icons (Aa, t, and every panel under them): the line keeps .85, the icons step back to .55. */
 /* The line as a whole steps back to .55 (the reference draws .trig at .55: F146, F147), its parts keep their own. */
 [data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-line { opacity: .55; }
 [data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-title { opacity: 1; }
 [data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-chapter, .nr-header-edition) { opacity: .85; }
-[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-icons > *):not([aria-expanded="true"]) { opacity: .55; }
-/* The open bar's own shadow falls on the page beside the panel (measurements.md "Desktop header": --nr-sh-header-open);
-   the panel lies above the bar, so the shadow never shows between bar and panel (rule 9.2c). */
-[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop.is-desktop { box-shadow: var(--nr-sh-header-open); }
+[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-icons > :where(.nr-free-switch, .nr-header-edition, .nr-header-play, .nr-header-aa, .nr-header-t)):not([aria-expanded="true"]) { opacity: .55; }
+/* The open bar keeps its band and hairline (owner ruling 9 Dec 2026 (owner round 1)): it casts no shadow of its own (core/styles.css). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-panel.is-desktop { z-index: 61; }
 /* The control whose panel is open: ink. */
 [data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop [aria-expanded="true"] { color: var(--nr-ink); opacity: 1; }
-/* The phone: the open pill and the open t are ringed (F113, F157); the bar stays the page's paper. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill[aria-expanded="true"] { background: var(--nr-paper); box-shadow: 0 0 0 1px rgba(32,26,19,.18); }
-[data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill[aria-expanded="true"] { background: var(--nr-bubble-pill); box-shadow: none; } /* F116 */
-/* Only while the t menu itself drops from the bar (F157); a card opened from it leaves the t plain (F152–F154, F165, F166). */
-[data-new-reader="1"][data-nr-open~="drop"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t[aria-expanded="true"]::before {
-  content: ''; position: absolute; inset: -3px -11px; border-radius: var(--nr-r-pill);
-  background: var(--nr-paper); box-shadow: 0 0 0 1px rgba(32,26,19,.18); z-index: -1;
-}
+/* The phone: the open t is ringed (F157); the bar stays the page's paper. */
+/* The pill of the contents that are open keeps its own quiet fill; no white pill with a ring (owner ruling 11 Dec 2026:
+   "the white pill marking the current item looks weird"). Its chevron, turned up, in the accent is the one mark. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill[aria-expanded="true"] { box-shadow: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill[aria-expanded="true"] .nr-pill-chevron { color: var(--nr-accent); }
+/* Only while the t menu itself drops from the bar: no ring, the t turns bold, in ink (T1, owner ruling 9 Dec 2026 (owner round 1)). A card opened from
+   it leaves the t plain (F152–F154, F165, F166). */
+[data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t[aria-expanded="true"] { font-weight: 700; color: var(--nr-ink); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t { z-index: 0; }
-[data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.is-phone { opacity: 1; background: var(--nr-paper); }
+[data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.is-phone { opacity: 1; background: var(--nr-bar); }
+/* The bar's own children (NrHeader.tsx), named rather than `> *`: a bare universal after the root's data-nr-open made the
+   browser restyle the whole page on every panel open and close (about 70 ms on a throttled phone; speed pass, 10 Dec 2026).
+   :where() keeps the universal's zero specificity, so the cascade is unchanged. */
+[data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.is-phone > :where(.nr-header-back, .nr-header-line, .nr-header-icons) { opacity: 1; }
+/* The t menu hangs from the bar as one surface (W1, owner ruling 9 Dec 2026 (owner round 1)): the bar's hairline runs on
+   into the menu's curved join. The bar stands over the join's first row, so the curve shows from the row under it, some
+   5 px in: the line runs that far into the join's box (232 + 10 px from the right edge), and line and curve meet with
+   no step (owner, 11 Dec 2026, a close-up of the join on a real iPhone: "the edge line is mixed up at the curve"). */
+[data-new-reader="1"][data-nr-open~="drop"]:not([data-nr-open~="full"]) .lab.lab[data-new-reader="1"] .nr-header.is-phone {
+  box-shadow: none;
+  background: linear-gradient(var(--nr-bar-line), var(--nr-bar-line)) left bottom / calc(100% - var(--nr-tm-phone-w) - 10px) 1px no-repeat, var(--nr-bar);
+}
 
 /* ── Phone panels: the drop under the bar and the bottom card (rules 7.5, 7.6; measurements § 3) ───────────────── */
 
 [data-new-reader="1"] .nr-panel.is-phone { position: fixed; left: 0; right: 0; color: var(--nr-ink); font: 15px/1.4 var(--nr-font-ui); }
-[data-new-reader="1"] .nr-panel.is-drop { top: calc(var(--nr-safe-top) + 42px); z-index: 182; background: var(--nr-paper); }
+[data-new-reader="1"] { --nr-tm-phone-w: 232px; }
+/* Every drop from the phone's bar is the bar's own surface, --nr-bar (rule 9.2c; owner ruling 9 Dec 2026, scenario 5). */
+[data-new-reader="1"] .nr-panel.is-drop { --nr-panel: var(--nr-bar); top: calc(var(--nr-safe-top) + 41px); z-index: 182; background: var(--nr-bar); }
 [data-new-reader="1"] .nr-panel.is-drop.is-full { bottom: 0; border-radius: 0; box-shadow: none; }
 /* The full page's hairline under the bar (F113, F312), drawn in the bar's last row, which stands over the drop. */
-[data-new-reader="1"][data-nr-open~="full"] .lab.lab[data-new-reader="1"] .nr-header.is-phone { box-shadow: inset 0 -1px 0 var(--nr-panel-line); }
-[data-new-reader="1"] .nr-panel.is-drop:not(.is-full) { border-radius: 0 0 var(--nr-r-sheet-tool) var(--nr-r-sheet-tool); box-shadow: 0 22px 34px rgba(0,0,0,.16); }
+[data-new-reader="1"][data-nr-open~="full"] .lab.lab[data-new-reader="1"] .nr-header.is-phone { box-shadow: inset 0 -1px 0 var(--nr-bar-line); }
+/* The t menu (W1, owner ruling 9 Dec 2026 (owner round 1)): 232 px, flush right under the t, the bar's own surface. Like
+   every drop it starts 1px up, under the bar's last row; the hairline runs down its left side and foot and along the one curved join on its left; the foot's left
+   corner is rounded 16px. Its shadow falls on the page. */
+[data-new-reader="1"] .nr-panel.is-drop:not(.is-full) {
+  --nr-panel: var(--nr-bar);
+  left: auto;
+  right: 0;
+  width: var(--nr-tm-phone-w);
+  box-sizing: border-box;
+  background: var(--nr-bar);
+  border: 0 solid var(--nr-bar-line);
+  border-width: 0 0 1px 1px;
+  border-radius: 0 0 0 16px;
+  box-shadow: var(--nr-bar-shadow);
+}
+[data-new-reader="1"] .nr-panel.is-drop:not(.is-full) > .nr-panel-inner { border-radius: inherit; overflow: hidden; }
 [data-new-reader="1"] .nr-panel.is-sheet {
   bottom: 0; z-index: 185; max-height: 70vh; overflow: auto;
   background: var(--nr-sheet); border-radius: var(--nr-r-sheet-tool) var(--nr-r-sheet-tool) 0 0; box-shadow: var(--nr-sh-sheet);
   padding-bottom: 26px;
 }
+/* On the keyboard (rule 17.5; core/nrKeyboardSheet.ts): a card with a field (AI settings) stands on it, inside the room. */
+[data-new-reader="1"] .nr-panel.is-sheet[data-nr-keyboard] { bottom: var(--nr-kb-inset, 0px); max-height: calc(var(--nr-kb-room, 100%) - 12px); padding-bottom: 12px; }
+/* A swipe down starts on a card's grab or head (rule 7.5a): they take the touch, the rest of the card scrolls. */
+[data-new-reader="1"] :is(.nr-panel.is-sheet, .nr-panel.is-phone-sheet) .nr-panel-head, [data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-head { touch-action: none; }
 [data-new-reader="1"] .nr-sheet-grab { display: flex; justify-content: center; padding-top: 9px; touch-action: none; }
 [data-new-reader="1"] .nr-sheet-grab > span { width: 38px; height: 5px; border-radius: 3px; background: var(--nr-grab); }
 [data-new-reader="1"] .nr-panel.is-sheet[data-panel="reading-now"] { padding: 10px 22px 26px; }
@@ -135,22 +157,19 @@
 }
 [data-new-reader="1"] .nr-c-no { flex: 0 0 34px; font-variant-numeric: oldstyle-nums tabular-nums; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-c-tt { flex: 0 1 auto; min-width: 0; max-width: 74%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-[data-new-reader="1"] .nr-c-ld { flex: 1 1 20px; min-width: 20px; margin: 0 8px; border-bottom: 1.5px dotted rgba(106,98,86,.5); transform: translateY(-4px); }
+/* A long title ends in "…" on one line (F113, F126): the clipping is designed (data-audit="clip-ok" on .nr-c-tt and
+   .nr-bc-tt, COMPARE.md § 9). The title's own box is held to the row's room, so it never lies under the folio. */
+[data-new-reader="1"] .nr-c-tt > [data-testid="nr-contents-row-title"] { display: block; line-height: normal; overflow: hidden; text-overflow: ellipsis; }
 [data-new-reader="1"] .nr-c-fo { flex: 0 0 auto; font-size: .94em; font-variant-numeric: oldstyle-nums tabular-nums; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-c-ck { margin-left: 8px; font: 500 12.5px var(--nr-font-ui); color: var(--nr-tick); flex: none; }
-[data-new-reader="1"] .nr-c-mk { flex: none; margin-left: 8px; display: inline-flex; color: #a67c12; /* in both themes (measurements: Percent read, F111, F112, F114) */ opacity: .85; transform: translateY(-1px); }
-[data-new-reader="1"] .nr-c-dash { width: 20px; height: 9px; }
 [data-new-reader="1"] .nr-c-row.is-read .nr-c-no { color: var(--nr-ink); }
 [data-new-reader="1"] .nr-c-row.is-read .nr-c-fo { color: #a39b8b; } /* in both themes (measurements: folio of a read row, F111, F112, F114) */
-[data-new-reader="1"] .nr-c-row.is-read .nr-c-ld { border-bottom-color: rgba(106,98,86,.25); }
 [data-new-reader="1"] .nr-c-row.is-current::before {
   content: ''; position: absolute; left: -14px; top: 50%; margin-top: -6px; width: 3px; height: 14px; border-radius: 2px; background: var(--nr-accent);
 }
 [data-new-reader="1"] .nr-c-row.is-current .nr-c-no { color: var(--nr-accent); }
 [data-new-reader="1"] .nr-c-row.is-current .nr-c-fo { color: var(--nr-accent); font-style: italic; font-weight: 500; }
 [data-new-reader="1"] .nr-c-row.is-current .nr-c-fo > span { color: var(--nr-accent); }
-[data-new-reader="1"] .nr-c-bar { position: absolute; left: 34px; right: 0; bottom: 1px; height: 1.5px; background: color-mix(in srgb, var(--nr-accent) 13%, transparent); }
-[data-new-reader="1"] .nr-c-bar > i { display: block; height: 100%; background: var(--nr-accent); }
 [data-new-reader="1"] .nr-c-fm { padding-bottom: 12px; margin-bottom: 10px; border-bottom: 1px solid rgba(106,98,86,.18); }
 [data-new-reader="1"] .nr-c-row.is-front .nr-c-tt { color: var(--nr-chrome-paper); }
 [data-new-reader="1"] .nr-c-row:hover .nr-c-tt { color: var(--nr-ink); }
@@ -191,11 +210,14 @@
 [data-new-reader="1"] .nr-c-nn.is-mine { color: var(--nr-ink-note); padding-left: 10px; box-shadow: inset 2px 0 0 var(--nr-note-entry-rule); }
 [data-new-reader="1"] .nr-c-nn.is-ai { color: var(--nr-meta); font-style: normal; font-size: 15px; }
 [data-new-reader="1"] .nr-c-ast { color: var(--nr-accent); margin-right: 6px; }
+[data-new-reader="1"] .nr-c-ast.is-spaced { margin-right: 2px; } /* a space follows it in the text (F134–F136) */
 [data-new-reader="1"] .nr-c-go { position: absolute; right: 28px; top: 10px; font: 400 13.5px var(--nr-font-book); color: var(--nr-meta); font-variant-numeric: oldstyle-nums; }
 
 /* Contents on the phone: the whole page under the bar (rule 7.6; F113) */
 [data-new-reader="1"] .nr-c.is-phone .nr-c-switch { height: 46px; padding: 0 12px 0 22px; gap: 22px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-c-tab.is-on::after { bottom: -13.5px; }
+/* The open tab's rule stands on the tab bar's own foot; at -13.5 px it fell across the crumb line under it ("Bible ›
+   New Test.", owner, 11 Dec 2026). */
+[data-new-reader="1"] .nr-c.is-phone .nr-c-tab.is-on::after { bottom: -1px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-switch.is-search { padding: 0 12px 0 18px; gap: 12px; }
 /* The phone's search row (F314): the ← in the meta grey, the field 29px after it. */
 [data-new-reader="1"] .nr-c.is-phone .nr-c-switch.is-search .nr-c-back { color: var(--nr-meta); }
@@ -207,11 +229,15 @@
   -webkit-mask-image: linear-gradient(#000 calc(100% - 68px), transparent calc(100% - 56px));
   mask-image: linear-gradient(#000 calc(100% - 68px), transparent calc(100% - 56px));
 }
+/* Notes & highlights on the phone fades over the window's last 56px (F136, reference `.lst.p`), not a row above it. */
+[data-new-reader="1"] [data-panel="notes"] .nr-c.is-phone .nr-c-lst {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 56px), transparent);
+}
 [data-new-reader="1"] .nr-c.is-phone .nr-c-lin { padding-bottom: 134px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-row { height: 33.5px; padding: 8px 0 0; font-size: 17.5px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-row.is-read { height: 35px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-row.is-current { height: 34.5px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-c-bar { height: 2px; bottom: 1.5px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-nhtabs { gap: 14px; font-size: 13.5px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-entry { padding-right: 50px; padding-left: 22px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-nhh .nr-c-no { flex-basis: 22px; }
@@ -219,64 +245,84 @@
 
 /* ── Reading now (measurements.md "Reading now"; F141–F145) ───────────────────────────────────────────────────── */
 
-[data-new-reader="1"] .nr-rnow { padding: 6px 16px 10px; font: 14.5px/1.35 var(--nr-font-ui); color: var(--nr-ink); }
-[data-new-reader="1"] .nr-rnow-head { display: flex; align-items: baseline; margin: 12px 0 6px; }
-[data-new-reader="1"] .nr-rnow-label { font: 600 11px var(--nr-font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--nr-hint); }
-[data-new-reader="1"] .nr-rnow-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px; border-radius: 10px; text-align: left; }
+/* Reading now, option i (owner ruling 9 Dec 2026 (owner round 1)): compact rows (52px; phone 54px) with small covers, about 6.5 rows in view; only the
+   list scrolls, the head and Library stay put, and the panel never runs past the window (the old reader's rule,
+   lab.css .lab-book-switcher). Sentence case: "Reading now". */
+[data-new-reader="1"] .nr-panel[data-panel="reading-now"] { display: flex; flex-direction: column; }
+/* The joins stand outside the panel's box: only its body clips, never the panel itself. */
+[data-new-reader="1"] .nr-panel.is-desktop[data-panel="reading-now"] { max-height: calc(100vh - var(--nr-header-h) - 24px); }
+[data-new-reader="1"] .nr-panel[data-panel="reading-now"] > :is(.nr-panel-body, .nr-panel-inner) { flex: 0 1 auto; min-height: 0; height: auto; display: flex; flex-direction: column; overflow: hidden; }
+[data-new-reader="1"] .nr-panel[data-panel="reading-now"] > .nr-panel-body > .nr-panel-inner { flex: 0 1 auto; min-height: 0; height: auto; display: flex; flex-direction: column; }
+[data-new-reader="1"] .nr-panel[data-panel="reading-now"] > .nr-sheet-grab { flex: none; }
+[data-new-reader="1"] .nr-rnow { display: flex; flex-direction: column; min-height: 0; padding: 6px 12px 0; font: 14.5px/1.35 var(--nr-font-ui); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-rnow-head { flex: none; display: flex; align-items: baseline; margin: 10px 4px 6px; }
+[data-new-reader="1"] .nr-rnow-label { font: 500 13px var(--nr-font-ui); letter-spacing: 0; text-transform: none; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-rnow-list { flex: 0 1 auto; min-height: 0; max-height: calc(6.5 * var(--nr-rnow-row, 52px)); overflow-y: auto; overscroll-behavior: contain; }
+[data-new-reader="1"] .nr-rnow-row { display: flex; align-items: center; gap: 12px; width: 100%; height: var(--nr-rnow-row, 52px); padding: 0 10px; border-radius: 8px; text-align: left; }
 [data-new-reader="1"] .nr-rnow-row.is-on { background: var(--nr-bubble); }
-[data-new-reader="1"] .nr-rnow-cover { flex: none; width: 38px; height: 57px; border-radius: 2px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.3); background: var(--nr-field-line); }
+[data-new-reader="1"] .nr-rnow-cover { flex: none; width: 26px; height: 39px; border-radius: 2px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.3); background: var(--nr-field-line); }
 [data-new-reader="1"] .nr-rnow-cover > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-[data-new-reader="1"] .nr-rnow-pdf { flex: none; display: grid; place-items: center; width: 40px; height: 60px; background: #ddd5c4; font: 400 11px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-rnow-pdf { flex: none; display: grid; place-items: center; width: 26px; height: 39px; background: #ddd5c4; font: 400 9px var(--nr-font-ui); color: var(--nr-meta); }
 [data-new-reader="1"] .nr-rnow-copy { display: flex; flex-direction: column; min-width: 0; }
-[data-new-reader="1"] .nr-rnow-title { font: 500 17px var(--nr-font-book); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-new-reader="1"] .nr-rnow-title { font: 500 16.5px/1.2 var(--nr-font-book); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 [data-new-reader="1"] .nr-rnow-place { font: 400 12.5px/1.35 var(--nr-font-ui); color: var(--nr-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 [data-new-reader="1"] .nr-rnow-tick { margin-left: auto; color: var(--nr-accent); }
 [data-new-reader="1"] .nr-rnow-row.is-inert { color: color-mix(in srgb, var(--nr-ink) 40%, transparent); cursor: default; }
 [data-new-reader="1"] .nr-rnow-row.is-inert :is(.nr-rnow-place, .nr-rnow-cover, .nr-rnow-pdf) { opacity: .45; }
 [data-new-reader="1"] .nr-rnow-status { margin: 10px 2px 0; font: italic 400 15px/1.45 var(--nr-font-book); color: var(--nr-meta); }
 [data-new-reader="1"] .nr-rnow-library {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; margin-top: 8px; padding: 0 10px;
+  flex: none; display: flex; align-items: center; gap: 12px; width: calc(100% + 24px); min-height: 48px; margin: 0 -12px; padding: 0 22px;
   border-top: 1px solid var(--nr-panel-line); font: 400 14.5px var(--nr-font-ui); color: var(--nr-ink);
 }
 [data-new-reader="1"] .nr-rnow-library > svg { width: 18px; height: 18px; flex: none; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-rnow-arrow { margin-left: auto; font: 400 16px var(--nr-font-ui); color: var(--nr-meta); opacity: .7; }
-/* Phone: a bottom card (psheet r5) */
-[data-new-reader="1"] .nr-rnow.is-phone { padding: 3px 0 0; font: 400 16px var(--nr-font-book); }
+/* Phone: a bottom card (psheet r5), option i (owner ruling 9 Dec 2026 (owner round 1)): 54px rows, the list scrolls, Library stays at the card's foot. */
+[data-new-reader="1"] .nr-panel.is-sheet[data-panel="reading-now"] { padding-bottom: 0; overflow: hidden; }
+[data-new-reader="1"] .nr-rnow.is-phone { --nr-rnow-row: 54px; padding: 3px 0 0; font: 400 16px var(--nr-font-book); }
 [data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-head { margin: 0; padding-bottom: 10px; border-bottom: 1px solid var(--nr-label-line); align-items: center; }
-[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-label { font: 400 14px var(--nr-font-book); letter-spacing: .14em; text-transform: lowercase; font-variant: small-caps; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-label { font: 500 14px var(--nr-font-ui); letter-spacing: 0; text-transform: none; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-rnow.is-phone .nr-panel-close { margin-left: auto; font: 400 18px var(--nr-font-ui); color: var(--nr-meta); line-height: 1; }
-[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-row { padding: 14px 0; border-radius: 0; background: none; }
-[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-cover { width: 44px; height: 66px; box-shadow: 0 0 0 1px rgba(32,26,19,.2), 0 3px 8px rgba(0,0,0,.18); }
-[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-title { font: 500 20px/1.15 var(--nr-font-book); }
-[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-place { margin-top: 3px; font: italic 400 15px var(--nr-font-book); }
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-list { margin-top: 4px; }
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-row { padding: 0; border-radius: 0; background: none; gap: 14px; }
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-cover { width: 28px; height: 42px; box-shadow: 0 0 0 1px rgba(32,26,19,.2), 0 2px 5px rgba(0,0,0,.16); }
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-pdf { width: 28px; height: 42px; }
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-title { font: 500 17.5px/1.15 var(--nr-font-book); }
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-place { margin-top: 1px; font: 400 13.5px/1.3 var(--nr-font-ui); }
 [data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-tick { font-size: 17px; }
 [data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-library {
-  min-height: 0; margin-top: 0; padding: 13px 0 2px; border-top-color: var(--nr-head-line);
-  font: 400 14px var(--nr-font-book); letter-spacing: .16em; font-variant: small-caps; text-transform: lowercase; color: var(--nr-accent);
+  width: 100%; min-height: 52px; margin: 0; padding: 0 0 calc(env(safe-area-inset-bottom, 0px)); border-top-color: var(--nr-head-line);
+  font: 400 15.5px var(--nr-font-ui); color: var(--nr-ink);
 }
 [data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-arrow { letter-spacing: 0; opacity: 1; }
 
 /* ── The t menu (measurements.md "t menu"; F155–F160) ──────────────────────────────────────────────────────────── */
 
-[data-new-reader="1"] .nr-tm { font: 15px/1.4 var(--nr-font-ui); color: var(--nr-ink); }
-[data-new-reader="1"] .nr-tm-group { padding: 6px 0; border-top: 1px solid var(--nr-head-line); }
+/* About 20% smaller than the package's menu (owner ruling 9 Dec 2026 (owner round 1); t menu feedback B3): 232 px wide, 35 px rows, 12 px type,
+   14.5 px icons. On the phone each row keeps a 44 px tap area (design-system rule 4). */
+[data-new-reader="1"] .nr-tm { font: 12px/1.4 var(--nr-font-ui); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-tm-group { padding: 4px 0; border-top: 1px solid var(--nr-head-line); }
 [data-new-reader="1"] .nr-tm-group:first-child { border-top: 0; }
 [data-new-reader="1"] .nr-tm-split { display: grid; grid-template-columns: 1fr 1fr; }
-[data-new-reader="1"] .nr-tm-split > .nr-tm-row + .nr-tm-row { box-shadow: inset 1px 0 0 var(--nr-head-line); }
-[data-new-reader="1"] .nr-tm-row { display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 18px; color: var(--nr-ink); }
-[data-new-reader="1"] .nr-tm-icon { width: 20px; display: grid; place-items: center; color: var(--nr-meta); flex: none; }
-[data-new-reader="1"] .nr-tm-icon svg { width: 18px; height: 18px; display: block; }
+[data-new-reader="1"] .nr-tm-split > .nr-tm-row + .nr-tm-row { border-left: 1px solid var(--nr-head-line); padding-left: 13px; }
+[data-new-reader="1"] .nr-tm-row { display: flex; align-items: center; gap: 10px; width: 100%; height: 35px; padding: 0 14px; color: var(--nr-ink); }
+[data-new-reader="1"] .nr-tm.is-phone .nr-tm-row { height: 44px; }
+[data-new-reader="1"] .nr-tm-icon { width: 16.5px; display: grid; place-items: center; color: var(--nr-meta); flex: none; }
+[data-new-reader="1"] .nr-tm-icon svg { width: 14.5px; height: 14.5px; display: block; }
 [data-new-reader="1"] .nr-tm-icon.is-ai { color: var(--nr-accent); }
-[data-new-reader="1"] .nr-tm-ast { font: 17px var(--nr-font-book); color: var(--nr-accent); }
-[data-new-reader="1"] .nr-tm-aa { font: 600 14px var(--nr-font-book); }
+[data-new-reader="1"] .nr-tm-ast { font: 14px var(--nr-font-book); color: var(--nr-accent); }
+[data-new-reader="1"] .nr-tm-aa { font: 600 11.5px var(--nr-font-book); }
 [data-new-reader="1"] .nr-tm-label { white-space: nowrap; }
-[data-new-reader="1"] .nr-tm-chevron { margin-left: auto; color: var(--nr-meta); font-size: 17px; }
-[data-new-reader="1"] .nr-tm-request { margin-left: 10px; font: 12.5px var(--nr-font-ui); color: var(--nr-end-call); }
-[data-new-reader="1"] .nr-tm-group.is-use { padding: 12px 18px 14px; }
-[data-new-reader="1"] .nr-ai-use { display: flex; align-items: center; gap: 10px; min-height: 46px; margin: 0 2px 10px; font: 12.5px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-tm-chevron { margin-left: auto; color: var(--nr-meta); font-size: 14px; }
+[data-new-reader="1"] .nr-tm-request { margin-left: 8px; font: 11px var(--nr-font-ui); color: var(--nr-end-call); }
+/* AI use: one tappable row, "AI use ▬▬▬ 62% ›", that opens Profile › AI credits (item 9 option B, owner ruling 9 Dec 2026 (owner round 1)). */
+[data-new-reader="1"] .nr-tm-group.is-use { padding: 4px 0; }
+[data-new-reader="1"] .nr-ai-use { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 35px; padding: 0 14px; font: 11px var(--nr-font-ui); color: var(--nr-meta); text-align: left; }
+[data-new-reader="1"] .nr-tm.is-phone .nr-ai-use { min-height: 44px; }
 [data-new-reader="1"] .nr-ai-use-bar { flex: 1; height: 4px; border-radius: 2px; background: rgba(106,98,86,.18); overflow: hidden; }
 [data-new-reader="1"] .nr-ai-use-bar > i { display: block; height: 100%; background: #8a8070; }
-[data-new-reader="1"] .nr-tm.is-phone { padding: 4px 10px 10px; }
+[data-new-reader="1"] .nr-ai-use-value { font-variant-numeric: tabular-nums; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-ai-use .nr-tm-chevron { margin-left: 0; }
+[data-new-reader="1"] .nr-tm.is-phone { font-size: 13.5px; padding: 4px 4px 8px; }
 [data-new-reader="1"] .nr-header-t-dot { background-color: var(--nr-end-call); }
 
 /* ── Settings panels (measurements.md "Aa panels", "Book, Main version, Audio and AI settings") ──────────────────── */
@@ -288,7 +334,8 @@
 [data-new-reader="1"] .nr-panel-back { font: 20px/1 var(--nr-font-ui); color: var(--nr-ink); margin-right: 2px; }
 [data-new-reader="1"] .nr-panel-head .nr-panel-close { margin-left: auto; font: 18px var(--nr-font-ui); color: var(--nr-meta); line-height: normal; }
 [data-new-reader="1"] .nr-s-body { padding: 6px 20px 18px; }
-[data-new-reader="1"] .nr-s-label { margin: 16px 0 6px; font: 600 11px var(--nr-font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--nr-meta); }
+/* Section labels in sentence case, as the copy is written: "Layout", "Theme", "Text size" (design-system rule 4; owner ruling 9 Dec 2026 (owner round 1)). */
+[data-new-reader="1"] .nr-s-label { margin: 16px 0 6px; font: 500 13px var(--nr-font-ui); letter-spacing: 0; text-transform: none; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-s-row {
   position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 6px 0;
   border-bottom: 1px solid var(--nr-row-line); text-align: left; color: var(--nr-ink);
@@ -322,17 +369,17 @@
 [data-new-reader="1"] :is(.nr-s-mini.is-two-page, .nr-s-mini.is-compare) > b:nth-child(2) { left: 23px; width: 17px; }
 [data-new-reader="1"] .nr-s-mini.is-compare > b:nth-child(2) { opacity: .55; }
 [data-new-reader="1"] :is(.nr-s-mini.is-two-page, .nr-s-mini.is-compare) > u { display: none; }
-[data-new-reader="1"] .nr-s-themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 4px; }
-[data-new-reader="1"] .nr-s-themes:has(.is-eink) { grid-template-columns: repeat(5, 1fr); }
+/* White, Paper and Dark (owner feedback 18 Dec 2026), and E-ink where the device offers it. */
+[data-new-reader="1"] .nr-s-themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
+[data-new-reader="1"] .nr-s-themes:has(.is-eink) { grid-template-columns: repeat(4, 1fr); }
 [data-new-reader="1"] .nr-s-theme { display: grid; gap: 6px; justify-items: center; font: 12.5px var(--nr-font-ui); color: var(--nr-meta); }
 [data-new-reader="1"] .nr-s-theme > i {
   display: grid; place-items: center; width: 100%; height: 58px; border-radius: 10px;
   font: normal 400 19px var(--nr-font-book); box-shadow: inset 0 0 0 1px rgba(32,26,19,.16);
 }
-[data-new-reader="1"] .nr-s-theme.is-book > i { background: #ede8dc; color: #1a1712; }
-[data-new-reader="1"] .nr-s-theme.is-light > i { background: #f6f3ec; color: #14110d; }
-[data-new-reader="1"] .nr-s-theme.is-white > i { background: #ffffff; color: #1a1a1a; }
-[data-new-reader="1"] .nr-s-theme.is-dark > i { background: #2a2b2c; color: #c9c6c0; }
+[data-new-reader="1"] .nr-s-theme.is-book > i { background: #ece7d8; color: #1a1712; }
+[data-new-reader="1"] .nr-s-theme.is-white > i { background: #f7f7f5; color: #14110d; }
+[data-new-reader="1"] .nr-s-theme.is-dark > i { background: #2a2a2a; color: #c6c6c6; }
 [data-new-reader="1"] .nr-s-theme.is-eink > i { background: #ffffff; color: #000000; }
 [data-new-reader="1"] .nr-s-theme.is-on { color: var(--nr-ink); }
 [data-new-reader="1"] .nr-s-theme.is-on > i { box-shadow: inset 0 0 0 1px rgba(32,26,19,.16), 0 0 0 2px var(--nr-paper), 0 0 0 3.5px var(--nr-ink); }
@@ -360,10 +407,10 @@
   letter-spacing: .14em; font-variant: small-caps; text-transform: lowercase; color: var(--nr-meta);
 }
 [data-new-reader="1"] .nr-s-face { color: var(--nr-ink); }
-[data-new-reader="1"] .nr-s-edn { font: 400 15.5px var(--nr-font-book); letter-spacing: .1em; font-variant: small-caps; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-s-edn { font: 400 15.5px var(--nr-font-book); letter-spacing: 0; font-variant-caps: normal; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-s-row.is-edition { min-height: 62px; }
 [data-new-reader="1"] .nr-s-row.is-edition .nr-s-edn { font-size: 17px; color: var(--nr-ink); }
-[data-new-reader="1"] .nr-s-dots { font: 400 13px var(--nr-font-book); letter-spacing: .12em; font-variant: small-caps; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-s-dots { font: 400 13px var(--nr-font-book); letter-spacing: 0; font-variant-caps: normal; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-s-price { margin-left: auto; font: 15px var(--nr-font-book); color: var(--nr-meta); }
 [data-new-reader="1"] .nr-s-price + .nr-s-tick { margin-left: 12px; }
 [data-new-reader="1"] .nr-s.is-main-version .nr-s-body { padding-top: 6px; }
@@ -371,8 +418,17 @@
 
 /* ── Reduced motion and e-ink: panels appear without motion (R-176). Panels themselves draw no animation here. ─── */
 
-/* Dark: the desktop panel casts the shadow F114 measures (0 22px 44px rgba(30,24,14,.22)), not the dark token's .5 black. Q-S2-17. */
-[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"][data-theme="dark"] .nr-panel.is-desktop { box-shadow: 0 22px 44px rgba(30,24,14,.22); }
+/* Every theme's desktop panel casts --nr-bar-shadow (owner ruling 9 Dec 2026 (owner round 1)); the dark value of Q-S2-17 is retired. */
+
+/* Dark: Aa, Advanced and Font leave the page undimmed (rule 9.3), and --nr-bar (#232323) is lighter than the page (#1f1f1f),
+   so the panel barely separated from the book, as the docked chat did. While one of the three is open on a desktop layout,
+   bar, panel and joins take --nr-bar-docked, darker than the page, so the page stays the lightest surface and bar and panel
+   stay one colour (owner ruling, Anders, 11 Dec 2026: "go"; rule 9.2c). The panels draw no exit animation, so there is no
+   leaving state to cover. Dark's own --nr-bar, the t menu (which dims the page), the phone and the other themes are
+   unchanged. With docked chat open as well, the chat rule sets the same token. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]):not([data-nr-layout="phone"]):has(.nr-panel.is-desktop:is([data-panel="aa"], [data-panel="advanced"], [data-panel="font"])) {
+  --nr-bar: var(--nr-bar-docked);
+}
 
 /* While a desktop panel is open the spread's page buttons step aside: the panel is one object with the bar (rules 9.2,
    9.2b), so a click on it never turns the page (F147, F149, F158). */
@@ -381,3 +437,211 @@
 [data-new-reader="1"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-t-dot { top: 4px; right: -10px; }
 /* The search row: the field starts 6px further from the ← (F128, F313). */
 [data-new-reader="1"] .nr-c:not(.is-phone) .nr-c-switch.is-search .nr-c-field { margin-left: 6px; }
+
+/* ── The menu scale (owner ruling 10 Dec 2026: "all menus and fonts should be same size as t-menu in terms of fonts,
+   spacing, etc.. the others are way bigger") ──────────────────────────────────────────────────────────────────────
+   Every panel and menu takes the t menu's values, the --nr-menu-* tokens: 12px UI rows and tabs, 11px hints, values,
+   labels and figures, 14.5px book-face list text, a 16px title, 35px rows (contents 30px; phone 44px tap areas), 14px
+   side padding. These rules stand last, so they win over the sizes drawn before the ruling. */
+
+/* Settings panels (Appearance, Advanced, Font, Book settings, Main version, Compare version, Audio, language). */
+[data-new-reader="1"] .nr-s { font: var(--nr-menu-type)/1.4 var(--nr-font-ui); }
+[data-new-reader="1"] .nr-panel-head { box-sizing: border-box; min-height: var(--nr-menu-head); padding: 8px var(--nr-menu-pad-x); gap: 8px; }
+[data-new-reader="1"] .nr-s.is-phone .nr-panel-head { padding: 4px var(--nr-menu-pad-x) 8px; }
+[data-new-reader="1"] .nr-panel-back { font-size: 15px; }
+[data-new-reader="1"] .nr-panel-head .nr-panel-close { font-size: 15px; }
+[data-new-reader="1"] .nr-s-body { padding: 0 var(--nr-menu-pad-x) 12px; }
+[data-new-reader="1"] .nr-s.is-main-version .nr-s-body { padding-top: 0; }
+[data-new-reader="1"] .nr-s-label { margin: 10px 0 2px; font: 500 var(--nr-menu-type-small) var(--nr-font-ui); }
+[data-new-reader="1"] .nr-s-row { min-height: var(--nr-menu-row); padding: 3px 0; gap: var(--nr-menu-gap); }
+[data-new-reader="1"] .nr-s.is-phone .nr-s-row { min-height: var(--nr-menu-row-phone); }
+[data-new-reader="1"] .nr-s-row.is-layout { min-height: 40px; }
+[data-new-reader="1"] .nr-s-row.is-edition { min-height: 40px; }
+[data-new-reader="1"] .nr-s-lab2 > small { font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .nr-s-val { font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .nr-s-val.is-face { font-size: var(--nr-menu-type-book); }
+[data-new-reader="1"] .nr-s-chev { font-size: 14px; }
+[data-new-reader="1"] .nr-s-tick { width: 14px; font-size: 12px; }
+[data-new-reader="1"] .nr-s-remove { margin-left: 10px; font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .nr-s-gap { height: 8px; }
+[data-new-reader="1"] .nr-s-mini { width: 34px; height: 24px; margin-right: 0; }
+[data-new-reader="1"] .nr-s-mini > b { top: 4px; bottom: 4px; }
+[data-new-reader="1"] .nr-s-mini > u { top: 4px; width: 6px; height: 5px; }
+[data-new-reader="1"] .nr-s-mini.is-margin > b:first-child { left: 4px; width: 18px; }
+[data-new-reader="1"] .nr-s-mini.is-margin > u { left: 25px; }
+[data-new-reader="1"] :is(.nr-s-mini.is-two-page, .nr-s-mini.is-compare) > b:first-child { left: 3px; width: 13px; }
+[data-new-reader="1"] :is(.nr-s-mini.is-two-page, .nr-s-mini.is-compare) > b:nth-child(2) { left: 18px; width: 13px; }
+[data-new-reader="1"] .nr-s-themes { gap: 8px; margin-top: 10px; }
+[data-new-reader="1"] .nr-s-theme { gap: 4px; font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .nr-s-theme > i { height: 40px; border-radius: 8px; font-size: 15px; }
+[data-new-reader="1"] .nr-s-slider { height: 32px; gap: 10px; }
+[data-new-reader="1"] .nr-s-aa { font-size: 12px; }
+[data-new-reader="1"] .nr-s-aa.is-big { font-size: 17px; }
+[data-new-reader="1"] .nr-s-icon svg { width: var(--nr-menu-icon); height: var(--nr-menu-icon); }
+[data-new-reader="1"] .nr-s-value { width: 32px; font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .nr-s-range { height: 14px; margin: 0 -7px; }
+[data-new-reader="1"] .nr-s-range::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, transparent 7px, var(--nr-ink) 7px, var(--nr-ink) calc(7px + (100% - 14px) * var(--nr-f, 0)), var(--nr-track) calc(7px + (100% - 14px) * var(--nr-f, 0)), var(--nr-track) calc(100% - 7px), transparent calc(100% - 7px));
+}
+[data-new-reader="1"] .nr-s-range::-moz-range-track { background: linear-gradient(90deg, transparent 7px, var(--nr-ink) 7px, var(--nr-ink) calc(7px + (100% - 14px) * var(--nr-f, 0)), var(--nr-track) calc(7px + (100% - 14px) * var(--nr-f, 0)), var(--nr-track) calc(100% - 7px), transparent calc(100% - 7px)); }
+[data-new-reader="1"] .nr-s-range::-webkit-slider-thumb { width: 14px; height: 14px; margin-top: -6px; }
+[data-new-reader="1"] .nr-s-range::-moz-range-thumb { width: 14px; height: 14px; }
+/* "Restore defaults" in sentence case, the UI face (design-system rule 4: no small caps on a button). */
+[data-new-reader="1"] .nr-s-restore { margin: 10px auto 0; font: 400 var(--nr-menu-type-small) var(--nr-font-ui); letter-spacing: 0; font-variant: normal; text-transform: none; }
+[data-new-reader="1"] .nr-s-edn { font: 400 var(--nr-menu-type-book) var(--nr-font-book); letter-spacing: 0; font-variant: normal; }
+[data-new-reader="1"] .nr-s-row.is-edition .nr-s-edn { font-size: var(--nr-menu-type-book); }
+[data-new-reader="1"] .nr-s-dots { font: 400 var(--nr-menu-type-small) var(--nr-font-ui); letter-spacing: 0; font-variant: normal; }
+[data-new-reader="1"] .nr-s-price { font-size: var(--nr-menu-type-book-small); }
+[data-new-reader="1"] .nr-s-note { margin: 8px 0 2px; font-size: var(--nr-menu-type-small); }
+
+/* Reading now. */
+[data-new-reader="1"] .nr-rnow { font-size: var(--nr-menu-type); }
+[data-new-reader="1"] .nr-rnow-label { font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .nr-rnow-title { font-size: var(--nr-menu-type-book); }
+[data-new-reader="1"] .nr-rnow-place { font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .nr-rnow-library { min-height: var(--nr-menu-row); font-size: var(--nr-menu-type); }
+[data-new-reader="1"] .nr-rnow-library > svg { width: var(--nr-menu-icon); height: var(--nr-menu-icon); }
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-title { font-size: 15px; }
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-place { font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-label { font-size: var(--nr-menu-type-small); }
+/* Within the card's padding, not across it: the card's inner box cut the 22 px the row reached into each side, so its
+   line and words stand where they stood (COMPARE.md § 9). */
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-library { width: 100%; min-height: var(--nr-menu-row-phone); margin: 0; padding: 0 0 env(safe-area-inset-bottom, 0px); font-size: var(--nr-menu-type); }
+
+/* Contents: its top row and its rows. No leader and no progress bar (owner ruling 10 Dec 2026, "remove both"): the
+   current chapter has its teal rule, its title in bold and its %; a read chapter's title is greyed and keeps its ✓;
+   after the title, the counts of the reader's highlights and notes (in place of the ochre dash). */
+[data-new-reader="1"] .nr-c-switch { height: var(--nr-menu-head); padding: 0 12px 0 22px; gap: 18px; font: 400 var(--nr-menu-type) var(--nr-font-ui); }
+[data-new-reader="1"] .nr-c-tab { align-self: stretch; display: flex; align-items: center; }
+[data-new-reader="1"] .nr-c-tab.is-on::after { bottom: -1px; height: 1.5px; }
+[data-new-reader="1"] .nr-c-icon { width: 24px; height: 24px; }
+[data-new-reader="1"] .nr-c-icon svg { width: var(--nr-menu-icon); height: var(--nr-menu-icon); }
+[data-new-reader="1"] .nr-c-switch.is-search { padding: 0 12px 0 18px; gap: 10px; }
+[data-new-reader="1"] .nr-c-back { width: 16px; font-size: 15px; }
+[data-new-reader="1"] .nr-c-field { gap: 8px; }
+[data-new-reader="1"] .nr-c-field svg { width: var(--nr-menu-icon); height: var(--nr-menu-icon); }
+[data-new-reader="1"] .nr-c-field input { font-size: var(--nr-menu-type-book); }
+[data-new-reader="1"] .nr-c-field input::placeholder { font-size: var(--nr-menu-type-book); }
+[data-new-reader="1"] .nr-c-lst { top: var(--nr-menu-head); padding: 0 22px; }
+[data-new-reader="1"] .nr-c-lin { padding: 6px 0 40px; }
+[data-new-reader="1"] .nr-c-row { height: var(--nr-menu-row-list); padding: 0; align-items: center; font: 400 var(--nr-type-contents-row-size)/1 var(--nr-font-book); }
+[data-new-reader="1"] .nr-c-no { flex: 0 0 26px; }
+[data-new-reader="1"] .nr-c-tt { max-width: none; }
+[data-new-reader="1"] .nr-c-fo { margin-left: auto; padding-left: 12px; font: 400 var(--nr-menu-type-small) var(--nr-font-ui); font-variant-numeric: tabular-nums; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c-ck { margin-left: 6px; font: 500 10px var(--nr-font-ui); }
+[data-new-reader="1"] .nr-c-row.is-read :is(.nr-c-no, .nr-c-tt) { color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c-row.is-read .nr-c-fo { color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c-row.is-read:hover .nr-c-tt { color: var(--nr-ink); }
+[data-new-reader="1"] .nr-c-row.is-current .nr-c-tt { font-weight: 600; }
+[data-new-reader="1"] .nr-c-row.is-current .nr-c-fo { font-style: normal; font-weight: 500; color: var(--nr-accent); }
+[data-new-reader="1"] .nr-c-row.is-current::before { left: -11px; margin-top: -6px; width: 2.5px; height: 12px; }
+[data-new-reader="1"] .nr-c-fm { padding-bottom: 6px; margin-bottom: 6px; }
+/* The marks: quiet, the hint grey at the menu's small size, tabular figures; a count of zero is not drawn. */
+[data-new-reader="1"] .nr-c-mk { flex: none; display: inline-flex; align-items: baseline; gap: 0; margin-left: 10px; font: italic 400 var(--nr-menu-type-small)/1 var(--nr-font-book); font-variant-numeric: lining-nums; color: var(--nr-hint); white-space: nowrap; }
+[data-new-reader="1"] .nr-c-mk-sep { white-space: pre; }
+[data-new-reader="1"] .nr-c-mkn { display: inline-flex; align-items: center; gap: 2px; }
+[data-new-reader="1"] .nr-c-mkn > svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+[data-new-reader="1"] .nr-c-quiet { margin: 10px 4px 0; font-size: var(--nr-menu-type-book); }
+[data-new-reader="1"] .nr-c-suggest, [data-new-reader="1"] .nr-c-link { font-size: var(--nr-menu-type-book-small) !important; }
+
+/* Search. */
+[data-new-reader="1"] .nr-c-scope { gap: 16px; margin: 4px 0 0; padding-bottom: 6px; font-size: var(--nr-menu-type-book-small); }
+[data-new-reader="1"] .nr-c-shd { margin: 12px 0 2px; font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .nr-c-shd-count { font-size: var(--nr-menu-type-book-small); }
+[data-new-reader="1"] .nr-c-smore { margin: 4px 0 0 26px; font-size: var(--nr-menu-type-book-small); }
+[data-new-reader="1"] .nr-c-hit { padding: 6px 0; }
+[data-new-reader="1"] .nr-c-hit-place { font-size: var(--nr-menu-type-small); }
+/* Contents search: every label in sentence case, in its own face, with no letter-spacing (rule 2.6, owner ruling 10 Dec
+   2026: no all caps; read-through 10 Dec 2026, bug 18: "All", "Book", "Chats", "Go to", "Verses in Psalm 23" were in
+   small capitals and capitals). */
+[data-new-reader="1"] :is(.nr-c-scope, .nr-c-shd, .nr-c-smore, .nr-c-hit-place, .nr-c-nq.is-label) { letter-spacing: 0; font-variant: normal; text-transform: none; }
+[data-new-reader="1"] :is(.nr-c-suggest, .nr-c-link) { letter-spacing: 0; font-variant: normal !important; }
+[data-new-reader="1"] .nr-c-hit-text { font-size: var(--nr-menu-type-book); }
+
+/* Notes & highlights (owner ruling 10 Dec 2026, option A): every entry starts with a small label naming what it is
+   ("Note", "Highlight", "⁂ Summary", "⁂ Ask" …), its content beside it; the page at the right; the bin only on
+   hover or focus (on the phone always). Never a prompt the app wrote (labNotebookItem). */
+[data-new-reader="1"] .nr-c-nhtabs { gap: 16px; margin: 10px 0 4px; font-size: var(--nr-menu-type); }
+[data-new-reader="1"] .nr-c-filter { padding-bottom: 4px; }
+[data-new-reader="1"] .nr-c-nhact { font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .nr-c-nhh { margin: 14px 0 2px; font-size: var(--nr-menu-type-book); }
+[data-new-reader="1"] .nr-c-nhh .nr-c-no { flex: 0 0 26px; }
+[data-new-reader="1"] .nr-c-nhcount { font-size: var(--nr-menu-type-small); font-variant-numeric: tabular-nums; }
+[data-new-reader="1"] .nr-c-entry { display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: 10px; align-items: start; padding: 7px 56px 7px 0; border-bottom-color: var(--nr-row-line); }
+[data-new-reader="1"] .nr-c-type { font: 500 var(--nr-menu-type-small)/19px var(--nr-font-ui); color: var(--nr-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-new-reader="1"] .nr-c-type.is-note { color: var(--nr-note-mine-label); }
+[data-new-reader="1"] .nr-c-type .nr-c-ast { margin-right: 3px; font: 400 12px var(--nr-font-book); }
+[data-new-reader="1"] .nr-c-body { display: block; min-width: 0; }
+[data-new-reader="1"] .nr-c-nq { font: 400 var(--nr-menu-type-book)/1.36 var(--nr-font-book); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-c-nq.is-quote { margin-bottom: 1px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: italic 400 var(--nr-menu-type-book-small)/1.35 var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c-nn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 0; font: 400 var(--nr-menu-type-book)/1.36 var(--nr-font-book); }
+[data-new-reader="1"] .nr-c-nn.is-mine { -webkit-line-clamp: 3; padding-left: 8px; }
+[data-new-reader="1"] .nr-c-nn.is-question { font-weight: 500; color: var(--nr-ink); }
+[data-new-reader="1"] .nr-c-nn.is-ai { font-size: var(--nr-menu-type-book); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-c-nn.is-ai.is-after { color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c-go { right: 0; top: 9px; font: 400 var(--nr-menu-type-small) var(--nr-font-ui); font-variant-numeric: tabular-nums; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-entry { padding-left: 0; padding-right: 64px; grid-template-columns: 70px minmax(0, 1fr); }
+
+/* Contents on the phone keeps its tap areas; its type is the menu's. */
+[data-new-reader="1"] .nr-c.is-phone .nr-c-switch { font-size: var(--nr-menu-type); }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-row,
+[data-new-reader="1"] .nr-c.is-phone .nr-c-row.is-read,
+[data-new-reader="1"] .nr-c.is-phone .nr-c-row.is-current { height: 34px; padding: 0; font-size: 15px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-nhtabs { font-size: var(--nr-menu-type); }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-hit-text { font-size: var(--nr-menu-type-book); }
+/* 16px at least: with pinch zoom allowed, iOS zooms the page when a smaller field takes focus (one-shot, 16 Dec 2026). */
+[data-new-reader="1"] .nr-c.is-phone .nr-c-field input { font-size: 16px; }
+[data-new-reader="1"] .nr-c-mkn > svg.is-highlight { fill: currentColor; fill-opacity: .45; stroke: none; }
+
+/* Notes & highlights on the phone, quieter (owner ruling 11 Dec 2026: "too much going on"): the chapter head names what
+   it holds in words, italic like the contents' counts; no page reference on each entry (the chapter head already says
+   where it is, and the Bible's running page numbers ran to five figures). */
+[data-new-reader="1"] .nr-c.is-phone .nr-c-nhcount { font: italic 400 14px var(--nr-font-book); font-variant-numeric: lining-nums; color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-c.is-phone .nr-c-go { display: none; }
+
+/* Profile (the account cards, src/cards) in the new reader: drawn in the reader's own surfaces, type and corners, like
+   every other panel, not as a grey-and-white settings app (owner ruling 11 Dec 2026: "its card looks jarring compared
+   to every other panel"). The cards' own tokens are mapped to the reader's for each theme (Light, White, Book, Dark,
+   e-ink follow from the tokens); nothing about what the cards show or do changes. */
+[data-new-reader="1"] .tcards.tcards {
+  --tc-ground: var(--nr-bar);
+  --tc-cell: var(--tc-ground);
+  --tc-ink: var(--nr-ink);
+  --tc-sec: var(--nr-meta);
+  --tc-ter: var(--nr-hint);
+  --tc-sep: var(--nr-panel-line);
+  --tc-track: var(--nr-field-line);
+  --tc-bar: var(--nr-meta);
+  --tc-fill: var(--nr-accent);
+  --tc-seg: var(--nr-panel-line);
+  --tc-thumb: var(--nr-paper);
+  --tc-disc: var(--nr-panel-line);
+  --tc-sans: var(--nr-font-book);
+  --tc-play: var(--nr-font-book);
+}
+[data-new-reader="1"] .tcards.tcards .tc-card { --tc-radius: var(--nr-r-sheet-tool); box-shadow: var(--nr-sh-sheet); }
+[data-new-reader="1"] .tcards.tcards .tc-scrim { background: var(--nr-scrim-sheet); }
+
+/* ── The margin reader's bar while a menu hangs from it (owner feedback 18 Dec 2026, on Scroll with the t menu and with
+   Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the
+   icons"; of the curved join at the panel's corner: "you also see some weirdness here … in all themes"; and of the
+   first build of this: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have").
+   This replaces rule 9.2c's colours on the margin reader: bar and panel are still one surface, in the desk's own colour
+   (--nr-room-margin, not the lighter --nr-bar), so no band crosses the window; the bar is not dimmed (the scrim starts
+   under it, as before) and has no hairline; its words and icons keep their own ink at full strength; the panel hangs
+   from the bar's bottom edge with its own edge and shadow, and the curved joins of rule 9.2b stand beside it in that
+   same colour, so they read as part of the one surface and not as a lighter slab (owner, on the build without them:
+   "I want the curve - otherwise looks good"). The spread and Compare keep rule 9.2c. */
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"][data-nr-layout="margin"] .nr-header.is-desktop.is-desktop { background: var(--nr-room-margin); box-shadow: none; color: var(--nr-chrome-paper); }
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"][data-nr-layout="margin"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > :where(.nr-free-switch, .nr-header-edition, .nr-header-play, .nr-header-aa, .nr-header-t)):not([aria-expanded="true"]) { color: var(--nr-chrome-paper); opacity: 1; }
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"][data-nr-layout="margin"] .nr-header.is-desktop :is(.nr-header-line, .nr-header-icons) { opacity: 1; }
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="margin"] .nr-panel.is-desktop { --nr-bar: var(--nr-room-margin); --nr-panel: var(--nr-room-margin); background: var(--nr-room-margin); }
+
+[data-new-reader="1"] .nr-panel .nr-s-row.nr-s-fullscreen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  width: 100%;
+  & kbd { font: inherit; margin-left: auto; opacity: .7; }
+}

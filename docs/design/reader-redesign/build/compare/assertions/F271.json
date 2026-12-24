@@ -16,49 +16,39 @@
    }
   },
   {
-   "name": "the book",
+   "name": "the book [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-book\"]",
    "box": {
     "x": 64,
     "width": 1312,
-    "height": 720
+    "height": 755
    }
   },
   {
-   "name": "left page",
+   "name": "left page [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-page-left\"]",
    "box": {
     "x": 64,
     "width": 656,
-    "height": 720
+    "height": 755
    }
   },
   {
-   "name": "right page",
+   "name": "right page [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-page-right\"]",
    "box": {
     "x": 720,
     "width": 656,
-    "height": 720
+    "height": 755
    }
   },
   {
-   "name": "text region 1",
+   "name": "text region: chapter 1's first page on the right (owner ruling 9 Dec 2026, item 11) [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-text\"]",
-   "box": {
-    "x": 138,
-    "width": 532,
-    "height": 585
-   }
-  },
-  {
-   "name": "text region 2",
-   "selector": "[data-testid=\"nr-text\"]",
-   "index": 1,
    "box": {
     "x": 770,
     "width": 532,
-    "height": 585
+    "height": 645.5
    }
   },
   {
@@ -133,19 +123,19 @@
    "count": 2
   },
   {
-   "name": "the original pill",
+   "name": "the original pill [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-edition-pill\"]",
    "index": 0,
-   "text": "original · 1851",
+   "text": "Original · 1851",
    "attrs": {
     "aria-pressed": "false"
    }
   },
   {
-   "name": "the modern pill (rule 15.6)",
+   "name": "the modern pill (rule 15.6) [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-edition-pill\"]",
    "index": 1,
-   "text": "modern english · ai",
+   "text": "Modern English · AI",
    "attrs": {
     "aria-pressed": "true"
    }
@@ -161,23 +151,18 @@
    }
   },
   {
-   "name": "difficulty as dots only (rule 15.3)",
+   "name": "difficulty as dots only (rule 15.3) [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-difficulty\"]",
-   "text": "difficulty ●●○○○",
+   "text": "Difficulty ●●○○○",
    "style": {
     "font-size": "13.5px",
     "color": "token:nr-meta"
    }
   },
   {
-   "name": "the opening line in the chosen edition (rule 15.3)",
+   "name": "no opening line on the landing: chapter 1's first words face it (rule 15.3, owner ruling 9 Dec 2026, item 11)",
    "selector": "[data-testid=\"nr-title-opening\"]",
-   "text": "“Call me Ishmael. Some years ago — never mind exactly how long — with little or no money in my purse…”",
-   "style": {
-    "font-style": "italic",
-    "font-size": "17.5px",
-    "color": "token:nr-ink"
-   }
+   "count": 0
   },
   {
    "name": "no \"add to shelf\", \"start reading\" or \"skip\" (rule 15.2, § 14)",
@@ -207,13 +192,13 @@
    "count": 1
   },
   {
-   "name": "\"introduction\" dimmed to 40% ink offline (N-50)",
-   "selector": "[data-testid=\"nr-intro-head\"]",
-   "text": "INTRODUCTION",
-   "domText": "Introduction",
-   "style": {
-    "opacity": "0.4"
-   }
+   "name": "the landing: the title page on the left page with no cover (rule 15.1, owner ruling 9 Dec 2026, item 11)",
+   "selector": "[data-testid=\"nr-front-landing\"] img",
+   "count": 0
+  },
+  {
+   "name": "the landing: chapter 1's head on the right page (rule 15.2, owner ruling 9 Dec 2026, item 11)",
+   "selector": "[data-testid=\"nr-chapter-head\"]"
   }
  ],
  "accept": []

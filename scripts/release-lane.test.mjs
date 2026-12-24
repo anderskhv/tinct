@@ -11,6 +11,13 @@ test('standalone pages, their own tests and docs take the page lane', () => {
   assert.equal(lane('app/public/about.html', 'app/public/lab/try/try.js', 'app/src/aboutPage.test.ts'), 'page')
   assert.equal(lane('app/public/modern-english.html', 'app/public/modern-english/hero.webp'), 'page')
   assert.equal(lane('docs/try-page/BRIEF.md', 'docs/try-page/screenshots/hints-phone-1-arrival.png', 'AGENTS.md'), 'page')
+  assert.equal(lane('research_notes/founders-and-classics/README.md', 'docs/cmo-memory.md', 'MARKETING.md'), 'page')
+})
+
+test('research notes take the page lane only as Markdown and only alone', () => {
+  assert.equal(lane('research_notes/founders-and-classics/README.md', 'app/src/lab/LabApp.tsx'), 'full')
+  for (const file of ['research_notes/data.json', 'research_notes/x.mjs', 'research_notes/chart.png', 'x/research_notes/a.md'])
+    assert.equal(lane(file), 'full', file)
 })
 
 test('one file outside the pages among page files takes the full lane', () => {

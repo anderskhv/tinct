@@ -6,9 +6,8 @@
  */
 import { CHAPTER_NOTES_ROUTE, chapterNotesCacheKey, parseChapterNotesBeats, type ChapterNotesBeat, type ChapterNotesRequest } from '../chapterNotes'
 import { internalTrafficHeaders } from '../utils/internalTraffic'
-import { AI_ALLOWANCE_ENFORCED } from '../aiAllowanceSwitch'
 import { allowanceAuthHeaders, isAllowanceUsedResponse } from './labAiAllowance'
-import { AI_RESTING_ERROR_TYPE, labChatErrorType } from './labCompanion'
+import { aiRefusalOfResponse } from './labCompanion'
 import type { LanguageCode } from '../i18n/languages'
 import { readerText } from '../i18n/readerCopy'
 
@@ -38,22 +37,44 @@ export function storedChapterNotes(request: ChapterNotesRequest): ChapterNotesBe
 
 /**
  * `allowanceUsed`: refused because the reader's AI allowance is at zero (only while the switch is on).
- * `resting`: the daily AI ceiling or a provider limit (503 `ai_resting`); the card says so above Retry.
+ * `resting`: a provider limit, or a ceiling that could not be checked (503 `ai_resting`); the card says so above Retry.
+ * `guest`: a guest's free AI is spent for today (503 `ai_resting`, cause `guest_ceiling`); the card asks them to sign in.
  */
-export type ChapterNotesResult = { ok: true; beats: ChapterNotesBeat[] } | { ok: false; status: number; allowanceUsed?: true; resting?: true }
+export type ChapterNotesResult = { ok: true; beats: ChapterNotesBeat[] } | { ok: false; status: number; allowanceUsed?: true; resting?: true; guest?: true }
 
-export async function fetchChapterNotes(request: ChapterNotesRequest, options: { fetchImpl?: FetchLike; readToken?: () => Promise<string | null> } = {}): Promise<ChapterNotesResult> {
+/**
+ * A whole book's card being written for another reader (202 `pending`, worker/lib/bookNotes.ts): ask again after the
+ * Worker's wait, this many times at most (about the time one card takes to write), then the card's failure and Retry.
+ */
+export const CHAPTER_NOTES_PENDING_TRIES = 15
+
+function pendingWait(body: unknown): number | null {
+  if (!body || typeof body !== 'object' || (body as { pending?: unknown }).pending !== true) return null
+  const wait = (body as { retryAfterMs?: unknown }).retryAfterMs
+  return typeof wait === 'number' && Number.isFinite(wait) ? Math.min(10_000, Math.max(250, wait)) : 2_000
+}
+
+export async function fetchChapterNotes(request: ChapterNotesRequest, options: { fetchImpl?: FetchLike; readToken?: () => Promise<string | null>; sleep?: (ms: number) => Promise<void> } = {}): Promise<ChapterNotesResult> {
   const stored = storedChapterNotes(request)
   if (stored) return { ok: true, beats: stored }
   const fetchImpl = options.fetchImpl ?? (typeof fetch === 'function' ? (url: string, init: RequestInit) => fetch(url, init) : null)
   if (!fetchImpl) return { ok: false, status: 0 }
   try {
-    // The session goes along only while the AI allowance is on (labAiAllowance.ts).
-    const token = AI_ALLOWANCE_ENFORCED && options.readToken ? await options.readToken().catch(() => null) : null
-    const response = await fetchImpl(CHAPTER_NOTES_ROUTE, { method: 'POST', headers: { 'Content-Type': 'application/json', ...allowanceAuthHeaders(token), ...internalTrafficHeaders() }, body: JSON.stringify(request) })
+    // The session goes along so a signed-in reader's card draws on their own allowance, never the guest ceiling.
+    const token = options.readToken ? await options.readToken().catch(() => null) : null
+    const ask = () => fetchImpl(CHAPTER_NOTES_ROUTE, { method: 'POST', headers: { 'Content-Type': 'application/json', ...allowanceAuthHeaders(token), ...internalTrafficHeaders() }, body: JSON.stringify(request) })
+    const sleep = options.sleep ?? ((ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms)))
+    let response = await ask()
+    for (let tries = 0; response.status === 202 && tries < CHAPTER_NOTES_PENDING_TRIES; tries++) {
+      const wait = pendingWait(await response.json().catch(() => null))
+      if (wait === null) break
+      await sleep(wait)
+      response = await ask()
+    }
+    if (response.status === 202) return { ok: false, status: 202 }
     if (!response.ok) {
       if (await isAllowanceUsedResponse(response)) return { ok: false, status: response.status, allowanceUsed: true }
-      if (response.status === 503 && await labChatErrorType(response) === AI_RESTING_ERROR_TYPE) return { ok: false, status: response.status, resting: true }
+      if (response.status === 503) { const refusal = await aiRefusalOfResponse(response); if (refusal) return { ok: false, status: response.status, ...(refusal === 'guest' ? { guest: true as const } : { resting: true as const }) } }
       return { ok: false, status: response.status }
     }
     const beats = parseChapterNotesBeats(await response.json())
@@ -82,12 +103,19 @@ export function saveExplanation(entry: Omit<StoredExplanation, 'at'>, now = Date
   writeMap(EXPLANATIONS_STORAGE_KEY, map, EXPLANATIONS_MAX)
 }
 
+/** Beats that all stand under one title are one text in paragraphs (the whole-book Summary's, under the book's name). */
+function plainParagraphs(beats: ChapterNotesBeat[]): boolean {
+  return beats.length > 1 && beats.every(beat => beat.title === beats[0].title)
+}
+
 export function chapterNotesText(title: string, beats: ChapterNotesBeat[]): string {
+  if (plainParagraphs(beats)) return [title, ...beats.map(beat => beat.text)].join('\n')
   return [title, ...beats.map(beat => `${beat.title}: ${beat.text}`)].join('\n')
 }
 
 /** The card as plain text for Copy: its title, then each beat's title and text, blocks separated by blank lines. */
 export function chapterNotesPlainText(title: string, beats: ChapterNotesBeat[]): string {
+  if (plainParagraphs(beats)) return [title, ...beats.map(beat => beat.text)].join('\n\n')
   return [title, ...beats.map(beat => `${beat.title}\n${beat.text}`)].join('\n\n')
 }
 

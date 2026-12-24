@@ -4,6 +4,7 @@ import { apiUrl } from '../utils/apiUrl'
 import { perfMark, perfMeasure } from '../utils/perf'
 import { CHAPTER_SHARDED_EDITION_IDS } from './editionShardRegistry'
 import { editionPatchesPath, editionShardManifestUrl, editionShardUrl, editionWholeUrl } from './editionUrls'
+import { editionBuildVersion, editionVersionsNow, editionVersionsReady } from './editionVersions'
 import { chapterFileOf, chapterFromFile, isChapterManifestFormat, legacyChapterFile } from './chapterPacks'
 
 const cache = new Map<string, EditionData>()
@@ -86,12 +87,30 @@ export function isChapterShardedEdition(bookId: string, editionKey: EditionKey):
   return CHAPTER_SHARDED_EDITIONS.has(`${bookId}-${editionKey}`)
 }
 
+/**
+ * The address of a whole-book file: under its content tag once the build's map
+ * has arrived (editionVersions.ts), else the build version. The loaders below
+ * wait for the map first, so they ask for the address the head script preloaded.
+ */
 export function editionDataUrl(bookId: string, editionKey: EditionKey): string {
-  return editionWholeUrl(bookId, editionKey, __BUILD_VERSION__)
+  return editionWholeUrl(bookId, editionKey, editionBuildVersion(), editionVersionsNow())
 }
 
 export function editionChapterShardManifestUrl(bookId: string, editionKey: EditionKey): string {
-  return editionShardManifestUrl(bookId, editionKey, __BUILD_VERSION__)
+  return editionShardManifestUrl(bookId, editionKey, editionBuildVersion(), editionVersionsNow())
+}
+
+/**
+ * Each chapter manifest's pack tags (`fileVersions`, scripts/chapter-packs.ts),
+ * by edition, kept from the manifests read: a chapter file is asked for under
+ * its own content tag. A file a manifest does not tag keeps the build version.
+ */
+const manifestFileVersions = new Map<string, unknown>()
+
+/** Keep the pack tags of a manifest another loader read itself (the Bible's, labSource.ts). */
+export function noteEditionManifest(bookId: string, editionKey: string, manifest: unknown): void {
+  const versions = (manifest as { fileVersions?: unknown } | null)?.fileVersions
+  if (versions && typeof versions === 'object') manifestFileVersions.set(`${bookId}-${editionKey}`, manifest)
 }
 
 function chapterShardWindowEnabled(bookId: string, editionKey: EditionKey): boolean {
@@ -106,6 +125,20 @@ function chapterShardWindowEnabled(bookId: string, editionKey: EditionKey): bool
 
 export function isEditionWindowed(data: EditionData | null | undefined): boolean {
   return data?.windowed?.complete === false
+}
+
+/**
+ * The new reader never asks for live text corrections: they were retired on 18 Nov 2026 and the route answers an empty
+ * list, so the request only cost every edition load a wait of up to PATCH_WAIT_MS (speed pass, 10 Dec 2026). The old
+ * reader is frozen (10 Dec 2026) and keeps its request exactly. The switch is read from the page (`data-new-reader` on
+ * <html>, set by the head script and main.tsx before the first render).
+ */
+function editionPatchesSkipped(): boolean {
+  try {
+    return typeof document !== 'undefined' && document.documentElement.getAttribute('data-new-reader') === '1'
+  } catch {
+    return false
+  }
 }
 
 async function fetchEditionPatches(bookId: string, editionKey: EditionKey): Promise<EditionPatch[]> {
@@ -177,9 +210,12 @@ async function loadChapterShardManifest(
   if (!opts.bypassCache && manifestCache.has(cacheKey)) {
     return manifestCache.get(cacheKey)!
   }
+  // The build's map, awaited only while it is still on its way: once known, the request starts in this same turn.
+  const ready = opts.bypassCache ? null : editionVersionsReady()
+  const versions = ready instanceof Promise ? await ready : ready
   const manifestUrl = opts.bypassCache
     ? `/data/editions-chapters/${bookId}-${editionKey}/manifest.json?fresh=1`
-    : editionChapterShardManifestUrl(bookId, editionKey)
+    : editionShardManifestUrl(bookId, editionKey, editionBuildVersion(), versions)
   const fetchInit: RequestInit = opts.bypassCache ? { cache: 'no-store' } : {}
   const manifestData = await fetchJson(manifestUrl, fetchInit)
   if (!isChapterShardManifest(manifestData, bookId, editionKey)) {
@@ -188,6 +224,7 @@ async function loadChapterShardManifest(
   if (!opts.bypassCache) {
     manifestCache.set(cacheKey, manifestData)
   }
+  noteEditionManifest(bookId, editionKey, manifestData)
   return manifestData
 }
 
@@ -222,8 +259,7 @@ function fetchChapterFile(bookId: string, editionKey: string, file: string, bypa
     chapterFileCache.set(key, cached)
     return cached
   }
-  const version = typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : 'dev'
-  const pending = fetchJson(editionShardUrl(bookId, editionKey, file, version), {})
+  const pending = fetchJson(editionShardUrl(bookId, editionKey, file, editionBuildVersion(), manifestFileVersions.get(`${bookId}-${editionKey}`)), {})
   chapterFileCache.set(key, pending)
   pending.catch(() => { if (chapterFileCache.get(key) === pending) chapterFileCache.delete(key) })
   while (chapterFileCache.size > CHAPTER_FILE_CACHE_LIMIT) {
@@ -310,7 +346,7 @@ export async function loadEditionWindow(
 
   // Patches travel beside the text. Requested only once the chapters had
   // arrived, their bounded wait (PATCH_WAIT_MS) was added to every window load.
-  const patchesPromise = fetchEditionPatches(bookId, editionKey)
+  const patchesPromise = editionPatchesSkipped() ? null : fetchEditionPatches(bookId, editionKey)
   try {
     const manifestData = await loadChapterShardManifest(bookId, editionKey, opts)
     const requested = new Set([centerChapter - 1, centerChapter, centerChapter + 1])
@@ -404,20 +440,12 @@ async function loadEditionUncached(
   const cacheKey = `${bookId}-${editionKey}`
   const useChapterShards = !(await hasNativeWholeCopy(bookId, editionKey)) && !opts.forceWholeBook && chapterShardedEditionsEnabled() && CHAPTER_SHARDED_EDITIONS.has(cacheKey)
 
-  // Append the build version as a cache-bust query param. The edition JSONs
-  // are not content-hashed (unlike the JS bundle), so without this param a
-  // republish would silently serve stale content from any layer that respects
-  // long-lived cache headers (browser, SW, CDN). Skipped on the bypassCache
-  // path because that already takes a `cache: 'no-store'` route.
-  const url = opts.bypassCache
-    ? `/data/editions/${bookId}-${editionKey}.json?fresh=1`
-    : editionDataUrl(bookId, editionKey)
   const fetchInit: RequestInit = opts.bypassCache ? { cache: 'no-store' } : {}
 
   let response: Response
   let patches: EditionPatch[] = []
   perfMark('fetch-start')
-  const patchesPromise = fetchEditionPatches(bookId, editionKey)
+  const patchesPromise = editionPatchesSkipped() ? null : fetchEditionPatches(bookId, editionKey)
   if (useChapterShards) {
     try {
       const sharded = await loadChapterShardedEdition(bookId, editionKey, opts)
@@ -431,6 +459,15 @@ async function loadEditionUncached(
       console.warn(`[editionLoader] Chapter-sharded load failed for ${cacheKey}, falling back to whole-book JSON`, err)
     }
   }
+  // The file's content tag (or the build version when the build's map names
+  // none): a republished file always has a new address, so no layer that keeps
+  // it long (browser, service worker, CDN) can serve the old text. Skipped on
+  // the bypassCache path, which takes a `cache: 'no-store'` route.
+  const ready = opts.bypassCache ? null : editionVersionsReady()
+  const versions = ready instanceof Promise ? await ready : ready
+  const url = opts.bypassCache
+    ? `/data/editions/${bookId}-${editionKey}.json?fresh=1`
+    : editionWholeUrl(bookId, editionKey, editionBuildVersion(), versions)
   try {
     response = await fetch(url, fetchInit)
     perfMark('fetch-end')
@@ -478,11 +515,11 @@ async function loadEditionUncached(
 async function applyEditionPatches(
   cacheKey: string,
   data: EditionData,
-  patchesPromise: Promise<EditionPatch[]>,
+  patchesPromise: Promise<EditionPatch[]> | null,
   updateCache: boolean,
 ): Promise<EditionData> {
   let patches: EditionPatch[] = []
-  try {
+  if (patchesPromise) try {
     const patchResult = await Promise.race([
       patchesPromise,
       new Promise<null>(resolve => setTimeout(() => resolve(null), PATCH_WAIT_MS)),

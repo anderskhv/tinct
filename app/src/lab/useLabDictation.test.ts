@@ -66,8 +66,10 @@ function stubRecording(fetchImpl: (url: string, init: RequestInit) => Promise<Re
   vi.stubGlobal('navigator', { ...navigator, language: 'en-US', mediaDevices: { getUserMedia } })
   const fetchMock = vi.fn(fetchImpl)
   vi.stubGlobal('fetch', fetchMock)
+  // No browser recognition unless a test gives one: the words then appear on stop, as before live words.
   const recognition = vi.fn()
-  vi.stubGlobal('SpeechRecognition', recognition)
+  vi.stubGlobal('SpeechRecognition', undefined)
+  vi.stubGlobal('webkitSpeechRecognition', undefined)
   return { getUserMedia, fetchMock, recognition }
 }
 
@@ -178,4 +180,121 @@ it('signed out: keeps the browser recognition and never records', async () => {
   expect(started).toBe(true)
   expect(getUserMedia).not.toHaveBeenCalled()
   expect(fetchMock).not.toHaveBeenCalled()
+})
+
+// ---- Signed in: live words from the browser's recognition while recording ----
+
+type FakeResult = { isFinal: boolean; 0: { transcript: string } }
+let previews: LivePreview[] = []
+class LivePreview {
+  continuous = false; interimResults = false; lang = ''
+  onstart: any = null; onresult: any = null; onerror: any = null; onend: any = null
+  start = vi.fn(); stop = vi.fn()
+  constructor() { previews.push(this) }
+  say(...parts: Array<[string, boolean]>) {
+    const results: FakeResult[] = parts.map(([transcript, isFinal]) => ({ isFinal, 0: { transcript } }))
+    this.onresult?.({ results })
+  }
+}
+function stubLivePreview(name: 'SpeechRecognition' | 'webkitSpeechRecognition' = 'webkitSpeechRecognition') {
+  previews = []
+  vi.stubGlobal(name, LivePreview)
+}
+
+it('signed in: shows the words live while recording, then the xAI text replaces them', async () => {
+  let resolveFetch: (response: Response) => void = () => {}
+  const { fetchMock } = stubRecording(() => new Promise(resolve => { resolveFetch = resolve }))
+  stubLivePreview()
+  const onDraft = vi.fn()
+  const { result } = renderHook(() => useLabDictation('bible', onDraft, signedInOptions))
+  act(() => result.current.toggle('Tell me'))
+  await act(flush)
+  expect(result.current.state).toBe('listening')
+  expect(previews).toHaveLength(1)
+  const preview = previews[0]
+  expect(preview.interimResults).toBe(true)
+  expect(preview.continuous).toBe(true)
+  expect(preview.start).toHaveBeenCalledTimes(1)
+  act(() => preview.say(['who was', false]))
+  expect(onDraft).toHaveBeenLastCalledWith('Tell me who was')
+  act(() => preview.say(['who was', true], ['Zero Babel', false]))
+  expect(onDraft).toHaveBeenLastCalledWith('Tell me who was Zero Babel')
+  // The recording is what is sent: the preview never posts anything.
+  expect(fetchMock).not.toHaveBeenCalled()
+
+  act(() => result.current.toggle(''))
+  expect(result.current.state).toBe('transcribing')
+  expect(preview.stop).toHaveBeenCalled()
+  // Late browser words after stop do not move the field.
+  const calls = onDraft.mock.calls.length
+  act(() => preview.say(['who was Zero Babel anyway', false]))
+  expect(onDraft).toHaveBeenCalledTimes(calls)
+  await act(flush)
+  expect(fetchMock).toHaveBeenCalledTimes(1)
+  resolveFetch(new Response(JSON.stringify({ text: 'who was Zerubbabel?' }), { status: 200 }))
+  await act(flush)
+  expect(onDraft).toHaveBeenLastCalledWith('Tell me who was Zerubbabel?')
+  expect(result.current.state).toBe('idle')
+  expect(result.current.notice).toBeNull()
+})
+
+it('signed in: cancelling takes the live words back out; a failed transcription keeps them', async () => {
+  stubRecording(async () => new Response(JSON.stringify({ error: 'x' }), { status: 502 }))
+  stubLivePreview('SpeechRecognition')
+  const onDraft = vi.fn()
+  const { result } = renderHook(() => useLabDictation('bible', onDraft, signedInOptions))
+  act(() => result.current.toggle('Draft'))
+  await act(flush)
+  act(() => previews[0].say(['spoken words', false]))
+  expect(onDraft).toHaveBeenLastCalledWith('Draft spoken words')
+  act(() => result.current.stop())
+  expect(onDraft).toHaveBeenLastCalledWith('Draft')
+  expect(previews[0].stop).toHaveBeenCalled()
+
+  // xAI fails: the browser's words stay in the field, with no notice.
+  act(() => result.current.toggle(''))
+  await act(flush)
+  act(() => previews[1].say(['what the browser heard', true]))
+  act(() => result.current.toggle(''))
+  await act(flush)
+  expect(onDraft).toHaveBeenLastCalledWith('what the browser heard')
+  expect(result.current.notice).toBeNull()
+  expect(result.current.state).toBe('idle')
+})
+
+it('signed in: a preview that errors or cannot start leaves the recording to finish as before', async () => {
+  const { fetchMock } = stubRecording(async () => new Response(JSON.stringify({ text: 'from xAI' }), { status: 200 }))
+  stubLivePreview()
+  const onDraft = vi.fn()
+  const { result, rerender } = renderHook(({ book }) => useLabDictation(book, onDraft, signedInOptions), { initialProps: { book: 'bible' } })
+  act(() => result.current.toggle(''))
+  await act(flush)
+  act(() => previews[0].onerror?.({ error: 'audio-capture' }))
+  expect(result.current.state).toBe('listening')
+  expect(result.current.notice).toBeNull()
+  act(() => previews[0].say(['ignored', false]))
+  expect(onDraft).not.toHaveBeenCalled()
+  act(() => result.current.toggle(''))
+  await act(flush)
+  expect(fetchMock).toHaveBeenCalledTimes(1)
+  expect(onDraft).toHaveBeenLastCalledWith('from xAI')
+
+  // start() throws (another recognition holds the microphone): silently no preview.
+  previews = []
+  vi.stubGlobal('webkitSpeechRecognition', class extends LivePreview { start = vi.fn(() => { throw new Error('busy') }) })
+  act(() => result.current.toggle(''))
+  await act(flush)
+  expect(result.current.state).toBe('listening')
+  expect(result.current.notice).toBeNull()
+  act(() => result.current.stop())
+  // A book switch mid-dictation does not write the old words into the next book's draft.
+  stubLivePreview()
+  act(() => result.current.toggle(''))
+  await act(flush)
+  act(() => previews[0].say(['old book words', false]))
+  expect(onDraft).toHaveBeenLastCalledWith('old book words')
+  const before = onDraft.mock.calls.length
+  rerender({ book: 'odyssey' })
+  expect(onDraft).toHaveBeenCalledTimes(before)
+  expect(result.current.state).toBe('idle')
 })

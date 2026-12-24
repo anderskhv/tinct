@@ -4,6 +4,12 @@ import { readEpubViewChoice } from './userBook/epubView'
 export type DesktopReaderLayout = 'margin' | 'two-page' | 'compare'
 const KEY = 'tinct:reader-desktop-layout'
 const isLayout = (value: unknown): value is DesktopReaderLayout => value === 'margin' || value === 'two-page' || value === 'compare'
+/** `?view=` also takes the 16 Dec 2026 names: `book` is two-page, `scroll` is margin. The stored ids do not change. */
+const VIEW_ALIASES: Readonly<Record<string, DesktopReaderLayout>> = { book: 'two-page', scroll: 'margin' }
+export function linkedDesktopReaderLayout(search: string): DesktopReaderLayout | null {
+  const linked = new URLSearchParams(search).get('view')
+  return isLayout(linked) ? linked : linked !== null && Object.prototype.hasOwnProperty.call(VIEW_ALIASES, linked) ? VIEW_ALIASES[linked] : null
+}
 
 /** Device-local book preference; clearLocalUserData removes this on sign-out/user change. */
 export function readDesktopReaderLayout(bookId: string): DesktopReaderLayout | null {
@@ -68,47 +74,66 @@ export function readerDeviceClass(device: DesktopLayoutDevice): ReaderDeviceClas
   return 'desktop'
 }
 
+/** What the default layout knows of the book and the reader: an own PDF, and whether the new reader is on. */
+export type DefaultLayoutBook = { pasted?: boolean; kind?: string; newReader?: boolean }
+
 /**
  * The layout of a reader who has made no choice (Anders, 4 Nov 2026): the
- * Margin reader on the desktop for every kind of book, on an iPad held upright
- * and on a phone held sideways; Two-page on an iPad in landscape, where the
- * spread is the open book in the hands. A phone upright reads the phone reader.
+ * Margin reader (Scroll) on the desktop for every kind of book and on a phone
+ * held sideways; Two-page (Book) on an iPad in landscape, where the spread is
+ * the open book in the hands. A phone upright and, since 16 Dec 2026, an iPad
+ * upright read the phone reader (`readsMarginOnHandheld`).
+ *
+ * The new reader (owner ruling, Anders, 10 Dec 2026: "make the standard desktop
+ * mode two page spread if not already and standard for pdf is margin reader"):
+ * on the desktop, Two-page for a library book and an own EPUB,
+ * Scroll for pasted articles and uploaded PDFs, including landscape iPad.
+ * PDFs open as their original pages with the
+ * notes column beside them. E-ink on the desktop follows the same rule. The
+ * handhelds keep their rules. A stored choice always wins (`chosenDesktopReaderLayout`).
  */
-export function defaultDesktopReaderLayout(device: DesktopLayoutDevice = desktopLayoutDevice()): 'margin' | 'two-page' {
-  return readerDeviceClass(device) === 'ipad-landscape' ? 'two-page' : 'margin'
+export function defaultDesktopReaderLayout(device: DesktopLayoutDevice = desktopLayoutDevice(), book: DefaultLayoutBook = {}): 'margin' | 'two-page' {
+  const deviceClass = readerDeviceClass(device)
+  if (book.newReader && (book.pasted || book.kind === 'pdf')) return 'margin'
+  if (deviceClass === 'ipad-landscape') return 'two-page'
+  if (deviceClass === 'desktop' && book.newReader) return 'two-page'
+  return 'margin'
 }
 
 /**
- * The narrowest window each handheld reads the Margin reader in: an iPhone
- * mini sideways (780 CSS px) and up, every iPad upright (744 and up). A smaller
- * phone sideways, or an iPad window in Split View, keeps the phone reader.
+ * The narrowest window a phone sideways reads the Margin reader in: an iPhone
+ * mini sideways (780 CSS px) and up. A smaller phone sideways keeps the phone reader.
  */
 const HANDHELD_MARGIN_MIN_WIDTH = { 'phone-landscape': 740, 'ipad-portrait': 740 } as const
 
 /**
  * Whether a handheld whose own surface is the phone reader reads the Margin
- * reader instead (Anders, 4 Nov 2026): a phone held sideways and an iPad held
- * upright, in the Margin layout only. A reader who chose Two-page or Compare
- * for the book (or Compare on the phone) keeps the phone reader there, as before.
+ * reader (Scroll) instead: a phone held sideways (Anders, 4 Nov 2026, kept on
+ * 16 Dec 2026), in the Margin layout only. An iPad held upright reads the phone
+ * reader (Anders, 16 Dec 2026, leather-book ruling 6: "iPad upright = the phone
+ * reader"; replaces the 4 Nov ruling that it reads the Margin reader). A reader
+ * who chose Two-page or Compare for the book (or Compare on the phone) keeps the
+ * phone reader there, as before. The old reader (`newReader` false, frozen in this release) keeps the 4 Nov ruling:
+ * an iPad upright (744 px and up) reads its Margin reader.
  */
-export function readsMarginOnHandheld(device: DesktopLayoutDevice, layout: DesktopReaderLayout, phoneCompare = false): boolean {
+export function readsMarginOnHandheld(device: DesktopLayoutDevice, layout: DesktopReaderLayout, phoneCompare = false, newReader = true): boolean {
   const deviceClass = readerDeviceClass(device)
-  if (deviceClass !== 'phone-landscape' && deviceClass !== 'ipad-portrait') return false
+  if (deviceClass !== 'phone-landscape' && (newReader || deviceClass !== 'ipad-portrait')) return false
   if (typeof device.width === 'number' && device.width < HANDHELD_MARGIN_MIN_WIDTH[deviceClass]) return false
   return layout === 'margin' && !phoneCompare
 }
 
-/** An iPad upright reading the Margin reader gives the text more room: no chapter map at the left edge, a narrower card column (continuousReader.css). */
+/** An iPad upright reading the Margin reader gives the text more room (continuousReader.css). Since 16 Dec 2026 an iPad upright reads the phone reader, so this no longer arises from the device default. */
 export function marginReaderRoom(device: DesktopLayoutDevice, handheldMargin: boolean): 'tablet-portrait' | undefined {
   return handheldMargin && readerDeviceClass(device) === 'ipad-portrait' ? 'tablet-portrait' : undefined
 }
 
-type DesktopLayoutInput = { bookId: string; search?: string; kind?: string; hex?: string; savedMode?: 'read' | 'compare' | null }
+type DesktopLayoutInput = DefaultLayoutBook & { bookId: string; search?: string; hex?: string; savedMode?: 'read' | 'compare' | null }
 
 /** The reader's own choice for this book, if any: a `view=` link, the stored layout, or an older explicit choice. */
 export function chosenDesktopReaderLayout({ bookId, search = '', kind, hex, savedMode }: DesktopLayoutInput): DesktopReaderLayout | null {
-  const linked = new URLSearchParams(search).get('view')
-  if (isLayout(linked)) return linked
+  const linked = linkedDesktopReaderLayout(search)
+  if (linked) return linked
   const kept = readDesktopReaderLayout(bookId)
   if (kept) return kept
   // Retain explicit choices made before the shared layout preference existed.
@@ -125,5 +150,88 @@ export function chosenDesktopReaderLayout({ bookId, search = '', kind, hex, save
 }
 
 export function initialDesktopReaderLayout(input: DesktopLayoutInput & { device?: DesktopLayoutDevice }): DesktopReaderLayout {
-  return chosenDesktopReaderLayout(input) ?? defaultDesktopReaderLayout(input.device)
+  return chosenDesktopReaderLayout(input) ?? defaultDesktopReaderLayout(input.device, input)
+}
+
+/** A word of the text: its paragraph and its word in that paragraph. */
+export type LayoutSwitchPlace = { paragraphIndex: number; wordIndex: number }
+
+const WORD_SELECTOR = '[data-testid="lab-word"][data-paragraph-index][data-word-index]'
+
+/**
+ * The first word of the first line the Margin reader shows whole, in the reader's own chapter, read from the page at
+ * the moment of a layout switch (UX audit 16 Dec 2026, A1). The Margin reader's place is the word at its reading line,
+ * a quarter of the screen down, and it holds that word while it stays above the line (BookScrollReader), so after a
+ * scroll back up it named a word below the top of the screen. The spread then opened at the page of that word and
+ * the lines above it, the first the reader saw, were on the spread before: the reader turned back to find them.
+ * Taking the first whole line on screen, the spread opens on the page holding what the reader was reading.
+ *
+ * The words stand in reading order, so their tops only grow: a binary search finds the first that starts inside the
+ * reader's box with one rect read per step, the same in every engine (no scroll offsets, no observer timing).
+ * The reader's box runs under the top bar, which covers the lines scrolled beneath it: the first line counted is the
+ * first below whatever covers the top of the text column (uncoveredTop).
+ * Null when the Margin reader is not on screen or shows no whole line of its chapter (its heading, a card, the end).
+ */
+export function marginReaderFirstLine(root: ParentNode | null | undefined, chapterNumber: number): LayoutSwitchPlace | null {
+  const host = root?.querySelector<HTMLElement>('[data-testid="continuous-reader"]')
+  if (!host) return null
+  const scope = host.querySelector<HTMLElement>(`[data-book-scroll-chapter="${chapterNumber}"]`) ?? (host.querySelector('[data-book-scroll-chapter]') ? null : host)
+  if (!scope) return null
+  const words = scope.querySelectorAll<HTMLElement>(WORD_SELECTOR)
+  const box = host.getBoundingClientRect()
+  if (!words.length || box.height <= 0) return null
+  // Half a pixel of slack: engines round a line's box to their own fractions of a pixel.
+  const top = uncoveredTop(host, scope, box) - 0.5
+  const bottom = box.bottom + 0.5
+  let low = 0
+  let high = words.length
+  while (low < high) {
+    const middle = (low + high) >> 1
+    const rect = words[middle].getBoundingClientRect()
+    // A word with no box (a collapsed fragment) counts by its neighbours: step past it.
+    if (rect.height > 0 && rect.top >= top) high = middle
+    else low = middle + 1
+  }
+  for (let index = low; index < words.length && index < low + 64; index++) {
+    const word = words[index]
+    const rect = word.getBoundingClientRect()
+    if (rect.height <= 0) continue
+    if (rect.top > bottom || rect.bottom > bottom) return null
+    const paragraphIndex = Number(word.dataset.paragraphIndex)
+    const wordIndex = Number(word.dataset.wordIndex)
+    return Number.isInteger(paragraphIndex) && Number.isInteger(wordIndex) && paragraphIndex >= 0 && wordIndex >= 0 ? { paragraphIndex, wordIndex } : null
+  }
+  return null
+}
+
+/**
+ * Where the text column of the Margin reader stops being covered from above: below the top bar (and anything else
+ * laid over the text there; panels and full-screen layers excepted), else the reader's own top. Asked of the page at the column's middle, so it holds for
+ * whichever bar is drawn and whether it is shown or hidden at the moment.
+ */
+function uncoveredTop(host: HTMLElement, scope: HTMLElement, box: DOMRect): number {
+  const doc = host.ownerDocument
+  if (typeof doc?.elementsFromPoint !== 'function') return box.top
+  const column = scope.getBoundingClientRect()
+  const x = column.width > 0 ? column.left + column.width / 2 : box.left + box.width / 2
+  let y = Math.max(box.top, 0)
+  for (let step = 0; step < 6 && y < box.bottom; step++) {
+    // The panel the layout was chosen in (Aa), and a layer over the whole screen behind it, close with the switch: they
+    // cover nothing the reader goes on to read. A bar is what is left: short, over the top of the text.
+    const cover = doc.elementsFromPoint(x, y + 1).find(node => !node.closest('[role="dialog"]') && (host.contains(node) || node.contains(host) || node.getBoundingClientRect().height < box.height / 2))
+    if (!cover || host.contains(cover) || cover.contains(host)) return y
+    const below = cover.getBoundingClientRect().bottom
+    if (!(below > y)) return y
+    y = below
+  }
+  return y
+}
+
+/**
+ * Whether the Margin reader's text stands where it stood: its box moved by as much as it scrolled. The top bar coming
+ * or going does exactly that (the reader grows or shrinks at the top and scrolls by the same amount), so the line
+ * seen before it is still the line on the page where it was read.
+ */
+export function marginTextStayed(seen: { boxTop: number; scrollTop: number }, boxTop: number, scrollTop: number): boolean {
+  return Math.abs((scrollTop - seen.scrollTop) - (boxTop - seen.boxTop)) < 1
 }

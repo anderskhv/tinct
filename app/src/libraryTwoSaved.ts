@@ -184,6 +184,11 @@ export function readShelfMembership(owner: string | null): ShelfMembership {
   }
 }
 
+/** Snapshot for local ranking. Read the device shelf once, without starting a sync. */
+export function readShelfChoices(owner: string | null): ReadonlyMap<string, Readonly<ShelfChange>> {
+  return new Map(Object.entries(read(owner).items))
+}
+
 /** Owner-scoped shelf choice, including its original action time. No title or reading content. */
 export function readShelfChange(owner: string, id: string): ShelfChange | undefined {
   const value = read(owner).items[id]

@@ -59,6 +59,7 @@ const EMPTY: HyphenPlan = new Map()
  * standby) reuses it rather than planning the chapter again.
  */
 interface PlanSet {
+  initials?: Map<string, string>
   plans: Map<string, HyphenPlan>
   /** Each planned paragraph's words, so a break is drawn only in the whole word it was planned for. */
   words: Map<string, readonly string[]>
@@ -237,6 +238,7 @@ export function planParagraph(
   gapEm = PLAN_GAP_EM,
   secondGapEm = PLAN_SECOND_GAP_EM,
   metrics?: { space: number; hyphen: number },
+  balanceInitial = false,
 ): Map<number, number> {
   const plan = new Map<number, number>()
   const style = getComputedStyle(p)
@@ -249,7 +251,8 @@ export function planParagraph(
   // every DOM change in the document, so hundreds of them (alive until
   // collected) slowed every later page trial.
   const range = document.createRange()
-  for (let index = 0; ;) {
+  let index = 0
+  for (;;) {
     const line = lines.line(index)
     const next = lines.line(index + 1)
     if (!line || !next) break
@@ -288,6 +291,43 @@ export function planParagraph(
     if (!planned) index += 1
   }
   range.detach()
+  // Beside a letter's initial two narrow lines can both need a break.
+  // The longest first fragment may fill one perfectly but leave the next
+  // with gaping spaces. Try one earlier dictionary point, accepting only
+  // a tighter pair that leaves the rest of the paragraph untouched.
+  if (balanceInitial && plan.size >= 2) {
+    const first = lines.line(0), second = lines.line(1)
+    const gap = (line: PlacedLine) => space + (right - line.right) / Math.max(1, line.items - 1)
+    if (first?.endsSplit && second?.endsSplit && gap(second) > fontSize * gapEm && gap(second) > gap(first)) {
+      const current = plan.get(first.last)
+      const earlier = current && breaksOf(first.last).filter(at => at < current).pop()
+      if (current && earlier) {
+        plan.set(first.last, earlier)
+        render(plan)
+        const trial = lineReader(p)
+        const a = trial.line(0), b = trial.line(1)
+        if (!a?.endsSplit || !b?.endsSplit || a.last !== first.last || b.last !== second.last
+          || Math.max(gap(a), gap(b)) >= gap(second)) {
+          plan.set(first.last, current)
+          render(plan)
+        }
+      }
+    }
+    // If the last two breaks leave a suffix alone, prefer whole words when
+    // they fit in the same lines without opening another conspicuous gap.
+    const last = words.length - 1
+    const prior = index >= 4 && plan.has(last) ? lines.line(index - 2) : null
+    if (prior?.endsSplit && plan.has(prior.last)) {
+      const whole = new Map(plan)
+      whole.delete(prior.last)
+      whole.delete(last)
+      render(whole)
+      const trial = lineReader(p)
+      const a = trial.line(index - 2), b = trial.line(index - 1)
+      if (a && b && !trial.line(index + 1) && Math.max(gap(a), gap(b)) <= fontSize * secondGapEm) return whole
+      render(plan)
+    }
+  }
   return plan
 }
 
@@ -316,6 +356,7 @@ export function* planHyphenationSteps(
   paragraphs: string[],
   lang: HyphenLang | null,
   paint: (p: HTMLElement, words: Array<{ text: string; emphasis?: boolean }>, text: string, plan: Map<number, number>, paragraphIndex: number) => void,
+  opening?: HTMLElement,
 ): Generator<void, string> {
   if (!lang || !hyphenatorReady(lang) || typeof document === 'undefined') return ''
   const p = document.createElement('p')
@@ -327,13 +368,22 @@ export function* planHyphenationSteps(
     const width = p.getBoundingClientRect().width
     if (!(width > 0)) return ''
     const key = [lang, Math.round(width * 10), style.fontFamily, faceState(style.fontFamily), style.fontSize, style.fontWeight, style.wordSpacing, style.letterSpacing, style.paddingLeft, style.paddingRight].join('|')
+    // Current and preloaded chapters share the same column. A new initial
+    // must not evict the plans still used by a turn on the current page.
     const selected = planSetFor(key)
     active = selected
     const { plans, words: planWords } = selected
     // Every paragraph is planned in this one face: measure its space and hyphen once.
     let metrics: { space: number; hyphen: number } | undefined
+    // A letter's initial belongs to the body after the address and date.
+    // The planner measures one paragraph at a time, so those rows are
+    // absent when the body is measured. Remove their float spacer for that
+    // synchronous trial only, restoring the real header before every yield.
+    const addressLines = opening?.dataset.nrAddressLines
+    const body = Number(addressLines) || 0
     for (const [paragraphIndex, text] of paragraphs.entries()) {
-      if (plans.has(text)) continue
+      const initialKind = paragraphIndex === body ? opening?.className : undefined
+      if (plans.has(text) && selected.initials?.get(text) === initialKind) continue
       const words = tokenizeHearingWords(text)
       if (!plannable(text, words)) continue
       // Never inside a verse number or a link (a link paints its own label).
@@ -348,9 +398,20 @@ export function* planHyphenationSteps(
       // at a line end and the loose lines it should have mended kept their
       // gaps (Bold Conjectures ch18, Anders, iPhone, 16 Nov 2026).
       p.className = planningClass
-      const plan = planParagraph(p, words, breaksOf, (current, changed) => {
-        if (!changed || !splitWordInPlace(changed.node, changed.at)) paint(p, words, text, current, paragraphIndex)
-      }, PLAN_GAP_EM, PLAN_SECOND_GAP_EM, metrics)
+      const initial = paragraphIndex === body && opening?.hidden ? opening : null
+      if (initial && addressLines) delete initial.dataset.nrAddressLines
+      if (initial) initial.hidden = false
+      let plan: Map<number, number>
+      try {
+        plan = planParagraph(p, words, breaksOf, (current, changed) => {
+          if (!changed || !splitWordInPlace(changed.node, changed.at)) paint(p, words, text, current, paragraphIndex)
+        }, PLAN_GAP_EM, PLAN_SECOND_GAP_EM, metrics, !!initial && !!addressLines)
+      } finally {
+        if (initial) initial.hidden = true
+        if (initial && addressLines) initial.dataset.nrAddressLines = addressLines
+      }
+      if (initialKind) (selected.initials ??= new Map()).set(text, initialKind)
+      else selected.initials?.delete(text)
       plans.set(text, plan.size ? plan : EMPTY)
       planWords.set(text, words.map(word => word.text))
       yield

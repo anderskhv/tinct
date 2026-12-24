@@ -8,11 +8,13 @@
 import {peekHandoffEntry,takeHandoff,peekPasteHandoff,clearPasteHandoff,putHandoff} from '/lab/addbook/js/file-handoff.js?v=20261109bulk';
 import {paperCoverUrl} from '/lab/book-cover.js?v=20261009owncover';
 import {cleanPaste,htmlText} from '/lab/library_2/paste-text.js?v=20261109add3';
-import {addEngine,loadFileEngine,pasteBook,savePastedText,keepOwnFile,noteAdded,draftFromLink,pasteTooLong,isFileLink,importFile} from '/lab/library_2/own-add.js?v=20261111link';
+import {importedReaderHref,previewImport,addEngine,loadFileEngine,pasteBook,savePastedText,keepOwnFile,noteAdded,draftFromLink,pasteTooLong,isFileLink,importFile} from '/lab/library_2/own-add.js?v=20261111link';
 
 const $=id=>document.getElementById(id);
 const own=new URLSearchParams(location.search).get('own')==='file'?'file':'paste';
 const SHELF='/library?sharedReader=1#my-shelf';
+const preview=previewImport();
+if(preview)document.querySelector('.top .logo').href='/library?sharedReader=1';
 const here=()=>location.pathname+location.search;
 const signIn=()=>location.replace('/sign-in?returnTo='+encodeURIComponent(here()));
 const signedInCookie=()=>/(?:^|;\s*)tinct_auth=1(?:;|$)/.test(document.cookie);
@@ -33,7 +35,7 @@ function message(error,fallback){
 function fail(text,{back,backLabel}){
   $('line').textContent=own==='file'?'Your book is not added yet':importing?'The article is not added yet':'Your text is not added yet';
   $('bar').hidden=true;$('problem').textContent=text;$('problem').hidden=false;
-  $('back').href=back;$('back').textContent=backLabel;$('actions').hidden=false;
+  $('back').href=preview&&back==='/byob'?'/byob?sharedReader=1':back;$('back').textContent=backLabel;$('actions').hidden=false;
   $('retry').focus({preventScroll:true});
 }
 $('retry').onclick=()=>location.reload();
@@ -75,6 +77,8 @@ async function addText(draft,{fromFile=false}={}){
         $('line').textContent=`Downloading the file from ${hostOf(link)}…`;
         let file;try{file=await importFile(link);}catch(failed){fail(message(failed,'Tinct could not open this file. Download it and add it instead.'),back);return;}
         if(!await putHandoff(file)){fail('This browser could not keep the file. Download it and add it instead.',back);return;}
+        // Retry the downloaded file directly after the link draft is cleared.
+        if(preview)history.replaceState(history.state,'','/preparing?own=file&sharedReader=1');
         await clearPasteHandoff();importing=false;
         await addFile({file});
         return;
@@ -122,11 +126,17 @@ async function addFile(entry){
     }
     progress(.3);
     const {kept,opened}=await keepOwnFile(engineApi,file,read,{progress});
-    // This browser cannot keep it: Add a book's PDF reader takes the kept handoff and opens it unkept, as the library does.
+    // Leave the original handoff in place. Retry reloads it after the reader
+    // has made room, without opening the legacy viewer or choosing a file again.
+    if(!kept&&preview){
+      fail('This browser could not save the file. Check your available storage and try again.',{back:'/byob',backLabel:'Choose another file'});
+      return;
+    }
+    // The original library can still open an unkept file in its viewer.
     if(!kept){location.replace('/lab/addbook/?mode=file&handoff=1');return;}
     await takeHandoff();
     noteAdded(read.key);
-    location.replace(opened.href);
+    location.replace(importedReaderHref(opened.href,preview));
   }catch(error){fail(message(error,'This file could not be opened. Choose another file.'),back);}
 }
 

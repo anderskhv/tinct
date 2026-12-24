@@ -1,0 +1,24 @@
+{
+  "frame": "F330",
+  "checks": [
+    {"name": "new reader is on", "selector": "html", "attrs": {"data-new-reader": "1"}},
+    {"name": "original page view remains open while converting", "selector": "[data-testid=\"lab-root\"]", "attrs": {"data-theme": "book", "data-reader-ready": "true", "data-pdf-original": "true", "data-nr-layout": "margin", "data-nr-pdf-pages": "pages"}},
+    {"name": "top bar", "selector": "[data-testid=\"nr-header\"]", "box": {"x": 0, "y": 0, "width": 1440, "height": 56}},
+    {"name": "back arrow", "selector": "[data-testid=\"nr-header-back\"]", "text": "←", "box": {"x": 30, "y": 16, "width": 17.67, "height": 24}},
+    {"name": "book title in the top bar", "selector": "[data-testid=\"nr-header-title\"]", "text": "Field notes, 2026", "box": {"x": 545.13, "y": 17, "width": 117.66, "height": 22}, "attrs": {"aria-haspopup": "dialog"}},
+    {"name": "current stage in the contents control", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Checking the text and chapters… ∨", "box": {"x": 685.98, "y": 17.5, "width": 189.88, "height": 21}, "attrs": {"aria-haspopup": "dialog", "aria-label": "Table of contents, Checking the text and chapters…"}},
+    {"name": "no edition part in the header (rule 4.8)", "selector": "[data-testid=\"nr-header-edition\"]", "count": 0},
+    {"name": "the original page view, drawn by the reader", "selector": "[data-testid=\"nr-pdf-pages\"]", "count": 1},
+    {"name": "no \"back to the Tinct book\" link in the room (owner ruling 10 Dec 2026: \"lets get rid of this blue text\"; the way back is Aa and the t menu's editions)", "selector": "[data-testid=\"nr-pdf-action\"][data-action=\"tinct\"]", "count": 0},
+    {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
+    {"name": "the header is as high as the token says", "selector": "[data-testid=\"nr-header\"]", "style": {"height": "token:nr-header-h"}},
+    {"name": "the menu mark shows activity and keeps its accessible name", "selector": "[data-testid=\"nr-header-t\"].is-spinning", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
+    {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"},
+    {"name": "one live conversion stage", "selector": "[data-testid=\"nr-pdf-stage\"]", "count": 1},
+    {"name": "the scan is announced in full", "selector": "[data-testid=\"nr-pdf-stage\"]", "attrs": {"role": "status", "data-stage": "scanning", "data-state": "now"}, "text": "Checking the text and chapters…"},
+    {"name": "the original first page has rendered under the header", "selector": ".pdf-original__page[data-page=\"1\"][data-ready=\"true\"] canvas", "box": {"x": 210, "y": 56, "width": 766, "height": 991.28}},
+    {"name": "no blocking preparation sheet", "selector": "[data-testid=\"nr-sheet\"], .nr-pdf-status, [data-testid=\"nr-pdf-status-head\"], [data-testid=\"nr-pdf-status-note\"], .pdf-original-reader__conversion, .pdf-original-reader__text-offer", "count": 0},
+    {"name": "the startup indicator and its announcement have cleared", "selector": "#boot-wait.is-shown, #boot-wait[aria-label]", "count": 0}
+  ],
+  "accept": []
+}

@@ -1,0 +1,65 @@
+/* The new reader, slice S4 part c: the states every AI surface shares — the quiet line (rule 12.2), waiting and
+   streaming (M-28, M-29), the allowance row and top-ups (N-35), and catch me up's timeline (N-33).
+   Values: the reference boards (reference/css/reader.css .ql8, .ql8f, .ql8a, .aiuse8, .tops8, .cu, .tl, .e, .w, .s)
+   and tokens/tokens.css. Every rule starts with [data-new-reader="1"]. */
+
+/* ── The quiet line ────────────────────────────────────────────────────────────────────────────────────────────── */
+[data-new-reader="1"] .nr-quiet {
+  display: block;
+  margin: 8px 0 0;
+  font: italic 400 15.5px/1.45 var(--nr-font-book);
+  color: var(--nr-meta);
+  text-align: left;
+  text-indent: 0;
+}
+[data-new-reader="1"] .nr-quiet.is-chat,
+[data-new-reader="1"] .nr-quiet.is-talk {
+  margin: 10px 2px 0;
+  font-size: 15px;
+}
+[data-new-reader="1"] .nr-quiet.is-talk {
+  text-align: center;
+  max-width: 300px;
+  margin-left: auto;
+  margin-right: auto;
+}
+[data-new-reader="1"] .nr-quiet-text {
+  font-style: italic;
+}
+/* In a card the line breaks only inside its words: its last word, " · " and the links hold together (the boards' .ql8
+   has no space before or between its links, so "account. · retry saving · copy" wraps as one, F255). */
+[data-new-reader="1"] .nr-quiet.is-card :is(.nr-quiet-more, .nr-quiet-hold) { white-space: nowrap; }
+/* " · " between the line and each link: the board's separator stands .45em off each side. */
+[data-new-reader="1"] .nr-quiet.is-card .nr-quiet-sep {
+  word-spacing: .3em;
+}
+[data-new-reader="1"] .nr-quiet .nr-quiet-link {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  cursor: pointer;
+  font: inherit;
+  font-style: normal;
+  font-variant-caps: normal;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--nr-accent);
+  text-decoration: none;
+  white-space: nowrap;
+  line-height: inherit;
+}
+[data-new-reader="1"] .nr-quiet:is(.is-chat, .is-talk) .nr-quiet-link {
+  font-size: 14.5px;
+}
+[data-new-reader="1"] .nr-quiet .nr-quiet-link:focus-visible {
+  outline: 2px solid var(--nr-focus-ring);
+  outline-offset: 2px;
+  border-radius: 3px;
+}

@@ -1,5 +1,7 @@
 import { notePdfPlace, reconcilePdfPlace } from './ownSync'
 import { userBookOwner } from './userBookStore'
+import { userBookId } from './userBookId'
+import { keepContinueListing, noteContinueTurn } from '../../preReader/continueGate'
 
 const key = (hex: string) => `tinct-addbook:pos:pdf:${hex}`
 export type OriginalPagePlace = { page: number; frac: number }
@@ -41,13 +43,19 @@ export function notePdfOriginalZoom(hex: string, owner: string, zoom: number): b
   } catch { return false }
 }
 
-/** The page viewer owns PDF place, preserving rev/zoom and clearing stale text coordinates after a page move. */
+/**
+ * The page viewer owns PDF place, preserving rev/zoom and clearing stale text coordinates after a page move.
+ * Each new page the reader scrolls to (not a leave's save, `force`) is a page turn for Continue
+ * (preReader/continueGate.ts); a book read before that rule is marked listed before its place is renewed.
+ */
 export function notePdfOriginalPlace(hex: string, owner: string, place: OriginalPagePlace, pages?: number, force = false): boolean {
   if (userBookOwner() !== owner || !Number.isInteger(place.page) || place.page < 1 || !Number.isFinite(place.frac)) return false
   try {
     const previous = JSON.parse(localStorage.getItem(key(hex)) || '{}') as Record<string, unknown>
     const frac = Math.max(0, Math.min(1, place.frac))
     if (!force && previous.page === place.page && typeof previous.frac === 'number' && Math.abs(previous.frac - frac) <= 0.02) return false
+    keepContinueListing(userBookId(hex), typeof previous.at === 'number' ? previous.at : null, owner)
+    if (!force && Number.isInteger(previous.page) && previous.page !== place.page) noteContinueTurn(userBookId(hex), owner)
     const next: Record<string, unknown> = { ...previous, page: place.page, frac, edition: 'p', at: Date.now(), ...(pages && Number.isInteger(pages) ? { pages } : {}) }
     delete next.chapterNumber; delete next.paragraphIndex; delete next.wordIndex; delete next.converter
     localStorage.setItem(key(hex), JSON.stringify(next))

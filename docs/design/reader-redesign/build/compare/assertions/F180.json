@@ -1,0 +1,32 @@
+{
+  "frame": "F180",
+  "checks": [
+    {"name": "new reader is on", "selector": "html", "attrs": {"data-new-reader": "1"}},
+    {"name": "reader root in the fixture's theme", "selector": "[data-testid=\"lab-root\"]", "attrs": {"data-new-reader": "1", "data-theme": "book"}},
+    {"name": "no notebook button (rule 9.1, § 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
+    {"name": "top bar", "selector": "[data-testid=\"nr-header\"]", "box": {"x": 0, "y": 0, "width": 1440, "height": 56}},
+    {"name": "back arrow", "selector": "[data-testid=\"nr-header-back\"]", "text": "←", "box": {"x": 30, "y": 16, "width": 19, "height": 24}},
+    {"name": "book title in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-title\"]", "text": "Moby-Dick", "box": {"x": 599.9, "y": 17, "width": 78.75, "height": 22}},
+    {"name": "chapter in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Chapter 1 — Loomings", "box": {"x": 701.7, "y": 17.5, "width": 138.5, "height": 21}},
+    {"name": "edition in the top bar [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: 30 px from ▶]", "selector": "[data-testid=\"nr-header-edition\"]", "text": "Original · 1851 ∨", "box": {"x": 1173.1, "y": 18.5, "width": 104.5, "height": 19}},
+    {"name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]", "selector": "[data-testid=\"nr-sheet\"]", "box": {"x": 117, "width": 946}},
+    {"name": "text region [owner ruling 10 Dec 2026: notes closer to the text] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 218, "width": 744}},
+    {"name": "chapter head [owner ruling 10 Dec 2026: notes closer to the text] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]", "selector": "[data-testid=\"nr-chapter-head\"]", "box": {"x": 218, "y": 176, "width": 744, "height": 122}},
+    {"name": "drawn initial [owner ruling 10 Dec 2026: notes closer to the text] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]", "selector": "[data-testid=\"nr-initial\"]", "box": {"x": 218, "y": 345.5, "width": 79, "height": 79}},
+    {"name": "primer line [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings]", "selector": "[data-testid=\"nr-primer-line\"]", "text": "Primer · Summary", "box": {"width": 744, "height": 21}},
+    {"name": "dot between book title and chapter", "selector": "[data-testid=\"nr-header-sep\"]", "text": "·"},
+    {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"},
+    {"name": "the t in the top bar", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
+    {"name": "the word \"primer\" of the primer line [owner ruling 10 Dec 2026]", "selector": "[data-testid=\"nr-primer-line-primer\"]", "text": "Primer", "domText": "Primer"},
+    {"name": "the word \"summary\" of the primer line [owner ruling 10 Dec 2026]", "selector": "[data-testid=\"nr-primer-line-summary\"]", "text": "Summary", "domText": "Summary"},
+    {"name": "Talk status [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]", "selector": "[data-testid=\"nr-talk-status\"]", "text": "Listening", "style": {"font-style": "italic", "color": "token:nr-on-cloth"}},
+    {"name": "Talk control \"Mute\" [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]", "selector": "[data-testid=\"nr-talk-mute\"]", "attrs": {"aria-label": "Mute"}},
+    {"name": "Talk control \"1×\" [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]", "selector": "[data-testid=\"nr-talk-speed\"]", "text": "1×"},
+    {"name": "Talk control \"End\" [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]", "selector": "[data-testid=\"nr-talk-end\"]", "attrs": {"aria-label": "End"}},
+    {"name": "Talk is the narration ribbon, in its frame and place [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]", "selector": "[data-testid=\"nr-ribbon\"]", "attrs": {"data-mode": "talk"}, "box": {"x": 117, "y": 850, "width": 946, "height": 50}},
+    {"name": "Talk's row inside the ribbon [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]", "selector": "[data-testid=\"nr-ribbon\"] [data-testid=\"nr-talk\"]", "count": 1},
+    {"name": "no Talk panel or card [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]", "selector": "[data-testid=\"nr-panel\"][data-panel=\"talk\"], .nr-talk-layer", "count": 0},
+    {"name": "the toggle back to narration (▶) [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]", "selector": "[data-testid=\"nr-ribbon-toggle\"]", "attrs": {"data-to": "narration"}}
+  ],
+  "accept": [{"rect": [286, 128, 620, 292], "reason": "erratum (ERRATA.md, margin reader, rule 2.3): the chapter head stands 84px below the sheet top as built; the picture draws it 40px below, so the head and the drawn initial stand 44px lower in the build"}, {"rect": [282, 385, 88, 130], "reason": "erratum (ERRATA.md, margin reader, rule 2.3): the chapter head stands 84px below the sheet top as built; the picture draws it 40px below, so the head and the drawn initial stand 44px lower in the build"}]
+}

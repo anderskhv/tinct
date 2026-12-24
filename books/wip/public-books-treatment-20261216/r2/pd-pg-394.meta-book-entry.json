@@ -1,0 +1,289 @@
+{
+ "book": {
+  "id": "pd-pg-394",
+  "title": "Cranford",
+  "author": "Elizabeth Gaskell",
+  "description": "The ladies of a small Cheshire town keep up genteel appearances on small incomes, and meet a bank failure, a railway and a returned brother. Gaskell's comic, tender sketches of village life.",
+  "wordCount": 70627,
+  "coverColor": "#1d1b16",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1853)",
+    "aligned": false,
+    "hasAudio": false,
+    "year": 1853
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-394",
+  "title": "Cranford",
+  "author": "Elizabeth Gaskell",
+  "summary": "The ladies of a small Cheshire town keep up genteel appearances on small incomes, and meet a bank failure, a railway and a returned brother. Gaskell's comic, tender sketches of village life.",
+  "blurb": "The ladies of a small Cheshire town keep up genteel appearances on small incomes, and meet a bank failure, a railway and a returned brother. Gaskell's comic, tender sketches of village life.",
+  "displayYear": "1853",
+  "wordCount": 70627,
+  "cover": {
+   "kind": "generated",
+   "background": "#1d1b16",
+   "accent": "#e9dfc4",
+   "spine": "#1d1b16"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-394/cover",
+   "srcSet": "/api/public-books/pd-pg-394/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "english-novels"
+  ],
+  "houseIds": [
+   "novel"
+  ],
+  "placement": [
+   {
+    "houseId": "novel",
+    "houseTitle": "Fiction",
+    "houseSubtitle": "Novels and stories, by tradition",
+    "houseHue": 25,
+    "shelfId": "english-novels",
+    "shelfTitle": "19th-Century English Novels",
+    "shelfSubtitle": "Austen to Conrad",
+    "shelfHue": 265
+   }
+  ],
+  "topics": [
+   "novel",
+   "modern",
+   "19th-Century English Novels",
+   "Fiction"
+  ],
+  "form": "novel",
+  "era": "modern",
+  "year": 1853,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1853)",
+    "translator": null,
+    "year": 1853,
+    "aligned": false,
+    "group": "human",
+    "provenance": "published-edition",
+    "provenanceLabel": "Published public-domain edition",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 70627,
+    "readingStructure": {
+     "totalParagraphs": 711,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "List of Illustrations",
+       "paragraphCount": 31
+      },
+      {
+       "number": 2,
+       "title": "Chapter 1 — Our Society",
+       "paragraphCount": 40
+      },
+      {
+       "number": 3,
+       "title": "Chapter 2 — The Captain",
+       "paragraphCount": 57
+      },
+      {
+       "number": 4,
+       "title": "Chapter 3 — A Love Affair of Long Ago",
+       "paragraphCount": 35
+      },
+      {
+       "number": 5,
+       "title": "Chapter 4 — A Visit to an Old Bachelor",
+       "paragraphCount": 81
+      },
+      {
+       "number": 6,
+       "title": "Chapter 5 — Old Letters",
+       "paragraphCount": 23
+      },
+      {
+       "number": 7,
+       "title": "Chapter 6 — Poor Peter",
+       "paragraphCount": 54
+      },
+      {
+       "number": 8,
+       "title": "Chapter 7 — Visiting",
+       "paragraphCount": 41
+      },
+      {
+       "number": 9,
+       "title": "Chapter 8 — “Your Ladyship”",
+       "paragraphCount": 62
+      },
+      {
+       "number": 10,
+       "title": "Chapter 9 — Signor Brunoni",
+       "paragraphCount": 27
+      },
+      {
+       "number": 11,
+       "title": "Chapter 10 — The Panic",
+       "paragraphCount": 42
+      },
+      {
+       "number": 12,
+       "title": "Chapter 11 — Samuel Brown",
+       "paragraphCount": 26
+      },
+      {
+       "number": 13,
+       "title": "Chapter 12 — Engaged to Be Married",
+       "paragraphCount": 28
+      },
+      {
+       "number": 14,
+       "title": "Chapter 13 — Stopped Payment",
+       "paragraphCount": 50
+      },
+      {
+       "number": 15,
+       "title": "Chapter 14 — Friends in Need",
+       "paragraphCount": 61
+      },
+      {
+       "number": 16,
+       "title": "Chapter 15 — A Happy Return",
+       "paragraphCount": 30
+      },
+      {
+       "number": 17,
+       "title": "Chapter 16 — Peace to Cranford",
+       "paragraphCount": 23
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 711,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "List of Illustrations",
+     "paragraphCount": 31
+    },
+    {
+     "number": 2,
+     "title": "Chapter 1 — Our Society",
+     "paragraphCount": 40
+    },
+    {
+     "number": 3,
+     "title": "Chapter 2 — The Captain",
+     "paragraphCount": 57
+    },
+    {
+     "number": 4,
+     "title": "Chapter 3 — A Love Affair of Long Ago",
+     "paragraphCount": 35
+    },
+    {
+     "number": 5,
+     "title": "Chapter 4 — A Visit to an Old Bachelor",
+     "paragraphCount": 81
+    },
+    {
+     "number": 6,
+     "title": "Chapter 5 — Old Letters",
+     "paragraphCount": 23
+    },
+    {
+     "number": 7,
+     "title": "Chapter 6 — Poor Peter",
+     "paragraphCount": 54
+    },
+    {
+     "number": 8,
+     "title": "Chapter 7 — Visiting",
+     "paragraphCount": 41
+    },
+    {
+     "number": 9,
+     "title": "Chapter 8 — “Your Ladyship”",
+     "paragraphCount": 62
+    },
+    {
+     "number": 10,
+     "title": "Chapter 9 — Signor Brunoni",
+     "paragraphCount": 27
+    },
+    {
+     "number": 11,
+     "title": "Chapter 10 — The Panic",
+     "paragraphCount": 42
+    },
+    {
+     "number": 12,
+     "title": "Chapter 11 — Samuel Brown",
+     "paragraphCount": 26
+    },
+    {
+     "number": 13,
+     "title": "Chapter 12 — Engaged to Be Married",
+     "paragraphCount": 28
+    },
+    {
+     "number": 14,
+     "title": "Chapter 13 — Stopped Payment",
+     "paragraphCount": 50
+    },
+    {
+     "number": 15,
+     "title": "Chapter 14 — Friends in Need",
+     "paragraphCount": 61
+    },
+    {
+     "number": 16,
+     "title": "Chapter 15 — A Happy Return",
+     "paragraphCount": 30
+    },
+    {
+     "number": 17,
+     "title": "Chapter 16 — Peace to Cranford",
+     "paragraphCount": 23
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100025,
+  "public": {
+   "workId": "pg:394",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/394",
+   "licence": "Public domain",
+   "addedAt": "2026-10-09T07:35:29.049Z"
+  }
+ }
+}

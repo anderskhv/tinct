@@ -35,7 +35,7 @@
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 22,
+    "x": 26,
     "y": 60,
     "width": 78.75,
     "height": 22
@@ -46,7 +46,7 @@
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "1 · Loomings ∨",
    "box": {
-    "x": 119.75,
+    "x": 123.75,
     "y": 57.5,
     "width": 125.5,
     "height": 27
@@ -55,7 +55,7 @@
   {
    "name": "progress line",
    "selector": "[data-testid=\"nr-progress\"]",
-   "text": "page 1 of 20 · 0% of chapter",
+   "text": "1",
    "box": {
     "x": 0,
     "y": 801,
@@ -68,48 +68,48 @@
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 687
    }
   },
   {
-   "name": "chapter head",
+   "name": "chapter head [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 140.25
+    "height": 83.8
    }
   },
   {
-   "name": "drawn initial",
+   "name": "drawn initial [owner ruling 11 Dec 2026: the initial spans its lines, rule 2.8] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 282.75,
-    "width": 62,
-    "height": 62
+    "y": 217.8,
+    "width": 69.5,
+    "height": 69.5
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "Primer · Summary",
    "box": {
     "width": 338,
     "height": 21
    }
   },
   {
-   "name": "panel",
+   "name": "panel [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
     "x": 0,
-    "y": 432.75,
+    "y": 480,
     "width": 390,
-    "height": 411.25
+    "height": 364
    },
    "attrs": {
     "data-panel": "font",
@@ -164,16 +164,16 @@
    "count": 0
   },
   {
-   "name": "← back one level (rule 9.5, R-074)",
+   "name": "← back one level (rule 9.5, R-074) [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-back\"]",
    "text": "←",
    "box": {
-    "x": 20,
-    "y": 455
+    "x": 14,
+    "y": 502
    }
   },
   {
-   "name": "panel title \"Font\"",
+   "name": "panel title \"Font\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-title\"]",
    "text": "Font",
    "style": {
@@ -181,27 +181,27 @@
     "font-size": "token:nr-type-panel-title-size"
    },
    "box": {
-    "x": 51,
-    "y": 451.75
+    "x": 38.3,
+    "y": 500.7
    }
   },
   {
-   "name": "× closes everything (R-074)",
+   "name": "one control in the head: ← back, no × (owner ruling 9 Dec 2026, owner round 1; R-074)",
    "selector": "[data-testid=\"nr-panel-close\"]",
-   "text": "×"
+   "count": 0
   },
   {
-   "name": "label \"READING FONT\"",
+   "name": "label \"READING FONT\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"reading-font\"]",
-   "text": "READING FONT",
+   "text": "Reading font",
    "domText": "Reading font",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 20,
-    "y": 514
+    "x": 14,
+    "y": 544
    }
   },
   {
@@ -212,19 +212,19 @@
    }
   },
   {
-   "name": "font \"Literata\": its name, set in that font",
+   "name": "font \"Literata\": its name, set in that font [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"literata\"] [data-testid=\"nr-option-name\"]",
    "text": "Literata",
    "style": {
     "font-family~": "Literata"
    },
    "box": {
-    "x": 20,
-    "y": 543.5
+    "x": 14,
+    "y": 571.7
    }
   },
   {
-   "name": "font \"Literata\": the sample (D-065)",
+   "name": "font \"Literata\": the sample (D-065) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"literata\"] [data-testid=\"nr-option-hint\"]",
    "text": "Call me Ishmael.",
    "style": {
@@ -232,8 +232,8 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 214.5,
-    "y": 546
+    "x": 247.4,
+    "y": 573.5
    }
   },
   {
@@ -244,19 +244,19 @@
    }
   },
   {
-   "name": "font \"EB Garamond\": its name, set in that font",
+   "name": "font \"EB Garamond\": its name, set in that font [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"garamond\"] [data-testid=\"nr-option-name\"]",
    "text": "EB Garamond",
    "style": {
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 20,
-    "y": 589.5
+    "x": 14,
+    "y": 614.7
    }
   },
   {
-   "name": "font \"EB Garamond\": the sample (D-065)",
+   "name": "font \"EB Garamond\": the sample (D-065) [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"garamond\"] [data-testid=\"nr-option-hint\"]",
    "text": "Call me Ishmael.",
    "style": {
@@ -264,8 +264,8 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 224.75,
-    "y": 591.5
+    "x": 257.2,
+    "y": 616.4
    }
   },
   {
@@ -281,19 +281,19 @@
    }
   },
   {
-   "name": "font \"Libre Baskerville\": its name, set in that font",
+   "name": "font \"Libre Baskerville\": its name, set in that font [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"baskerville\"] [data-testid=\"nr-option-name\"]",
    "text": "Libre Baskerville",
    "style": {
     "font-family~": "Libre Baskerville"
    },
    "box": {
-    "x": 20,
-    "y": 638.5
+    "x": 14,
+    "y": 660.4
    }
   },
   {
-   "name": "font \"Libre Baskerville\": the sample (D-065)",
+   "name": "font \"Libre Baskerville\": the sample (D-065) [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"baskerville\"] [data-testid=\"nr-option-hint\"]",
    "text": "Call me Ishmael.",
    "style": {
@@ -301,8 +301,8 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 214.25,
-    "y": 640
+    "x": 245.8,
+    "y": 661.8
    }
   },
   {
@@ -313,19 +313,19 @@
    }
   },
   {
-   "name": "font \"Source Serif 4\": its name, set in that font",
+   "name": "font \"Source Serif 4\": its name, set in that font [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"sourceserif\"] [data-testid=\"nr-option-name\"]",
    "text": "Source Serif 4",
    "style": {
     "font-family~": "Source Serif 4"
    },
    "box": {
-    "x": 20,
-    "y": 682.5
+    "x": 14,
+    "y": 704.2
    }
   },
   {
-   "name": "font \"Source Serif 4\": the sample (D-065)",
+   "name": "font \"Source Serif 4\": the sample (D-065) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"sourceserif\"] [data-testid=\"nr-option-hint\"]",
    "text": "Call me Ishmael.",
    "style": {
@@ -333,22 +333,22 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 215,
-    "y": 684.5
+    "x": 248.9,
+    "y": 706
    }
   },
   {
-   "name": "label \"ACCESSIBILITY\"",
+   "name": "label \"ACCESSIBILITY\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"accessibility\"]",
-   "text": "ACCESSIBILITY",
+   "text": "Accessibility",
    "domText": "Accessibility",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 20,
-    "y": 734
+    "x": 14,
+    "y": 746
    }
   },
   {
@@ -359,19 +359,19 @@
    }
   },
   {
-   "name": "font \"Atkinson Hyperlegible\": its name, set in that font",
+   "name": "font \"Atkinson Hyperlegible\": its name, set in that font [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"atkinson\"] [data-testid=\"nr-option-name\"]",
    "text": "Atkinson Hyperlegible",
    "style": {
     "font-family~": "Atkinson Hyperlegible"
    },
    "box": {
-    "x": 20,
-    "y": 767
+    "x": 14,
+    "y": 774.9
    }
   },
   {
-   "name": "font \"Atkinson Hyperlegible\": the sample (D-065)",
+   "name": "font \"Atkinson Hyperlegible\": the sample (D-065) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"atkinson\"] [data-testid=\"nr-option-hint\"]",
    "text": "Call me Ishmael.",
    "style": {
@@ -379,8 +379,8 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 233.75,
-    "y": 769
+    "x": 262.3,
+    "y": 776.7
    }
   },
   {

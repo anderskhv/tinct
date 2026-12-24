@@ -2,6 +2,8 @@
 
 > **Book assignments — 2026-09-24:** First read [BOOK-TASK-WORKFLOW.md](BOOK-TASK-WORKFLOW.md) and [README.md](README.md). Claude writes only isolated content artifacts in the content stage; integration (code, registry, live paths and publication) is a separately assigned step, owned by Claude since 2026-10-08 (Codex retired). This task-specific rule overrides broader path/permission lists below.
 
+> **Full Tinct treatment — 2026-12-16:** Every book, from a content package or Add to Tinct, meets [TREATMENT.md](TREATMENT.md). Run `node books/tools/check-book-treatment.mjs --package books/wip/{book} --warnings` before handing off; CI runs it on every changed book.
+
 > **Language scope — 2026-09-21:** English is the current delivery strategy. Danish is no longer a launch, publication, translation, audio, QA or marketing requirement; older Danish tasks below are superseded. Keep future localization straightforward without starting another language rollout. See [the approved language strategy](../STRATEGY.md#language-scope). Existing assets and historical findings are preserved; this note does not change shipped behavior.
 
 This directory is for adding and maintaining Tinct book content. Follow `../AGENTS.md` first. Older `CLAUDE.md` files are historical references only; this file is the Codex-facing source of truth for book work.
@@ -196,7 +198,7 @@ Follow the [adding-book guide](README.md), [audio architecture](../docs/audioboo
 
 Opening prewarming and real-provider checks follow their separately approved scope and budget. A new book does not automatically join the featured-ten preparation job. Preserve legacy assets pending separately authorized cleanup. Record changed paragraph coordinates in release packets; do not prescribe retired-engine regeneration.
 
-Danish translation, narration and onboarding remain out of scope unless Anders reopens them.
+English by default; modern Danish when the request asks for it, following [books/DANISH.md](DANISH.md). Danish narration generation stays out of scope unless Anders asks.
 
 ## Registry
 

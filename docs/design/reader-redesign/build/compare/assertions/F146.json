@@ -42,105 +42,81 @@
    }
   },
   {
-   "name": "book title in the top bar",
+   "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 521.75,
+    "x": 599.9,
     "y": 17,
     "width": 78.75,
     "height": 22
    }
   },
   {
-   "name": "chapter in the top bar",
+   "name": "chapter in the top bar [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "Chapter 1 — Loomings",
    "box": {
-    "x": 623.5,
+    "x": 701.7,
     "y": 17.5,
     "width": 138.5,
     "height": 21
    }
   },
   {
-   "name": "edition in the top bar",
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: 30 px from ▶]",
    "selector": "[data-testid=\"nr-header-edition\"]",
-   "text": "· original · 1851 ∨",
+   "text": "Original · 1851 ∨",
    "box": {
-    "x": 772,
+    "x": 1173.1,
     "y": 18.5,
-    "width": 146.5,
+    "width": 104.5,
     "height": 19
    }
   },
   {
-   "name": "the sheet",
+   "name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
    "selector": "[data-testid=\"nr-sheet\"]",
    "box": {
-    "x": 104,
-    "width": 984
+    "x": 117,
+    "width": 946
    }
   },
   {
-   "name": "text region",
+   "name": "text region [owner ruling 10 Dec 2026: notes closer to the text] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 286,
-    "width": 620
+    "x": 218,
+    "width": 744
    }
   },
   {
-   "name": "chapter head (ERRATA: chapter head 84px below the sheet top)",
+   "name": "chapter head (ERRATA: chapter head 84px below the sheet top) [owner ruling 10 Dec 2026: notes closer to the text] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
-    "x": 286,
+    "x": 218,
     "y": 176,
-    "width": 620,
-    "height": 211
+    "width": 744,
+    "height": 122
    }
   },
   {
-   "name": "drawn initial (ERRATA: chapter head 84px below the sheet top)",
+   "name": "drawn initial (ERRATA: chapter head 84px below the sheet top) [owner ruling 10 Dec 2026: notes closer to the text] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
-    "x": 286,
-    "y": 433,
+    "x": 218,
+    "y": 345.5,
     "width": 79,
     "height": 79
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "Primer · Summary",
    "box": {
-    "width": 620,
+    "width": 744,
     "height": 21
-   }
-  },
-  {
-   "name": "panel",
-   "selector": "[data-testid=\"nr-panel\"]",
-   "box": {
-    "x": 1040,
-    "y": 56,
-    "width": 400,
-    "height": 548.25
-   },
-   "attrs": {
-    "data-panel": "aa",
-    "role": "dialog"
-   }
-  },
-  {
-   "name": "join between the bar and the panel",
-   "selector": "[data-testid=\"nr-panel-join\"]",
-   "box": {
-    "x": 1024,
-    "y": 56,
-    "width": 16,
-    "height": 16
    }
   },
   {
@@ -174,10 +150,10 @@
    "count": 1
   },
   {
-   "name": "the whole bar has the panel colour while the panel is open (rules 9.2a, 9.2c; R-067)",
+   "name": "the whole bar has the panel colour while the panel is open (rules 9.2a, 9.2c; R-067) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader bar, panel and joins are one surface in the desk's colour]",
    "selector": "[data-testid=\"nr-header\"]",
    "style": {
-    "background-color": "token:nr-panel"
+    "background-color": "token:nr-room-margin"
    },
    "box": {
     "x": 0,
@@ -187,10 +163,10 @@
    }
   },
   {
-   "name": "the panel is the same colour as the bar; top edge on the bar, no top radius; foot radius 16px (rules 9.2b, 9.2c)",
+   "name": "the panel is the same colour as the bar; top edge on the bar, no top radius; foot radius 16px (rules 9.2b, 9.2c) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader bar, panel and joins are one surface in the desk's colour]",
    "selector": "[data-testid=\"nr-panel\"]",
    "style": {
-    "background-color": "token:nr-panel",
+    "background-color": "token:nr-room-margin",
     "border-top-left-radius": "0px",
     "border-top-right-radius": "0px",
     "border-bottom-left-radius": "token:nr-r-panel",
@@ -204,11 +180,11 @@
    "count": 1
   },
   {
-   "name": "join 1 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2)",
+   "name": "join 1 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader bar, panel and joins are one surface in the desk's colour]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "index": 0,
    "style": {
-    "background-color": "token:nr-panel"
+    "background-color": "token:nr-room-margin"
    },
    "box": {
     "y": 56,
@@ -231,26 +207,26 @@
    }
   },
   {
-   "name": "book title in the open bar (F146/F155)",
+   "name": "book title in the open bar (F146/F155) [owner feedback 18 Dec 2026: on the margin reader bar, panel and joins are one surface in the desk's colour]",
    "selector": "[data-testid=\"nr-header-title\"]",
    "style": {
-    "color": "token:nr-chrome-open"
+    "color": "token:nr-chrome-paper"
    }
   },
   {
-   "name": "chapter in the open bar (F146/F155)",
+   "name": "chapter in the open bar (F146/F155) [owner feedback 18 Dec 2026: on the margin reader bar, panel and joins are one surface in the desk's colour]",
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "style": {
-    "color": "token:nr-chrome-open",
-    "opacity": "0.85"
+    "color": "token:nr-chrome-paper",
+    "opacity": "1"
    }
   },
   {
-   "name": "edition in the open bar (F146/F155)",
+   "name": "edition in the open bar (F146/F155) [owner round 1, 9 Dec 2026] [owner feedback 18 Dec 2026: on the margin reader bar, panel and joins are one surface in the desk's colour]",
    "selector": "[data-testid=\"nr-header-edition\"]",
    "style": {
-    "color": "token:nr-chrome-open",
-    "opacity": "0.85"
+    "color": "token:nr-chrome-paper",
+    "opacity": "1"
    }
   },
   {
@@ -264,7 +240,7 @@
    "count": 0
   },
   {
-   "name": "panel title \"Appearance\"",
+   "name": "panel title \"Appearance\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-title\"]",
    "text": "Appearance",
    "style": {
@@ -272,8 +248,8 @@
     "font-size": "token:nr-type-panel-title-size"
    },
    "box": {
-    "x": 1060,
-    "y": 69
+    "x": 1135,
+    "y": 63.7
    }
   },
   {
@@ -282,18 +258,75 @@
    "text": "×"
   },
   {
-   "name": "label \"LAYOUT\"",
+   "name": "label \"LAYOUT\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"layout\"]",
-   "text": "LAYOUT",
+   "text": "Layout",
    "domText": "Layout",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 1060,
-    "y": 131.25
+    "x": 1135,
+    "y": 105
    }
+  },
+  {
+   "name": "Layout lists Two-page first [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa]",
+   "selector": "[data-testid=\"nr-settings-label\"][data-label=\"layout\"] + [role=\"radiogroup\"] [data-testid=\"nr-option\"]",
+   "index": 0,
+   "attrs": {
+    "data-option": "two-page"
+   }
+  },
+  {
+   "name": "then Margin [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa]",
+   "selector": "[data-testid=\"nr-settings-label\"][data-label=\"layout\"] + [role=\"radiogroup\"] [data-testid=\"nr-option\"]",
+   "index": 1,
+   "attrs": {
+    "data-option": "margin"
+   }
+  },
+  {
+   "name": "then Compare [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa]",
+   "selector": "[data-testid=\"nr-settings-label\"][data-label=\"layout\"] + [role=\"radiogroup\"] [data-testid=\"nr-option\"]",
+   "index": 2,
+   "attrs": {
+    "data-option": "compare"
+   }
+  },
+  {
+   "name": "layout \"Two-page\"",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"]",
+   "attrs": {
+    "aria-checked": "false"
+   }
+  },
+  {
+   "name": "layout \"Two-page\": name [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa] [owner ruling 10 Dec 2026: menu scale] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"] [data-testid=\"nr-option-name\"]",
+   "text": "Book",
+   "box": {
+    "x": 1179,
+    "y": 124.6
+   }
+  },
+  {
+   "name": "layout \"Two-page\": hint [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa] [owner ruling 10 Dec 2026: menu scale] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"] [data-testid=\"nr-option-hint\"]",
+   "text": "Turn the pages of the book.",
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 1179,
+    "y": 142.4
+   }
+  },
+  {
+   "name": "layout \"Two-page\" has no tick",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"] [data-testid=\"nr-option-tick\"]",
+   "count": 0
   },
   {
    "name": "layout \"Margin\"",
@@ -303,24 +336,24 @@
    }
   },
   {
-   "name": "layout \"Margin\": name",
+   "name": "layout \"Margin\": name [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa] [owner ruling 10 Dec 2026: menu scale] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"margin\"] [data-testid=\"nr-option-name\"]",
-   "text": "Margin",
+   "text": "Scroll",
    "box": {
-    "x": 1120,
-    "y": 159.75
+    "x": 1179,
+    "y": 164.6
    }
   },
   {
-   "name": "layout \"Margin\": hint",
+   "name": "layout \"Margin\": hint [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa] [owner ruling 10 Dec 2026: menu scale] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"margin\"] [data-testid=\"nr-option-hint\"]",
-   "text": "Flowing text with room for passage cards.",
+   "text": "One long page, with room for passage cards beside it.",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 1120,
-    "y": 180.75
+    "x": 1179,
+    "y": 182.4
    }
   },
   {
@@ -332,39 +365,6 @@
    }
   },
   {
-   "name": "layout \"Two-page\"",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"]",
-   "attrs": {
-    "aria-checked": "false"
-   }
-  },
-  {
-   "name": "layout \"Two-page\": name",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"] [data-testid=\"nr-option-name\"]",
-   "text": "Two-page",
-   "box": {
-    "x": 1120,
-    "y": 213.75
-   }
-  },
-  {
-   "name": "layout \"Two-page\": hint",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"] [data-testid=\"nr-option-hint\"]",
-   "text": "Turn through two facing pages.",
-   "style": {
-    "color": "token:nr-meta"
-   },
-   "box": {
-    "x": 1120,
-    "y": 234.75
-   }
-  },
-  {
-   "name": "layout \"Two-page\" has no tick",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"] [data-testid=\"nr-option-tick\"]",
-   "count": 0
-  },
-  {
    "name": "layout \"Compare\"",
    "selector": "[data-testid=\"nr-option\"][data-option=\"compare\"]",
    "attrs": {
@@ -372,24 +372,24 @@
    }
   },
   {
-   "name": "layout \"Compare\": name",
+   "name": "layout \"Compare\": name [owner ruling 10 Dec 2026] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"compare\"] [data-testid=\"nr-option-name\"]",
    "text": "Compare",
    "box": {
-    "x": 1120,
-    "y": 267.75
+    "x": 1179,
+    "y": 217.9
    }
   },
   {
-   "name": "layout \"Compare\": hint",
+   "name": "layout \"Compare\": hint [owner ruling 10 Dec 2026] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"compare\"] [data-testid=\"nr-option-hint\"]",
    "text": "Read compatible versions side by side.",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 1120,
-    "y": 288.75
+    "x": 1179,
+    "y": 235.7
    }
   },
   {
@@ -398,29 +398,29 @@
    "count": 0
   },
   {
-   "name": "label \"THEME\"",
+   "name": "label \"THEME\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"theme\"]",
-   "text": "THEME",
+   "text": "Theme",
    "domText": "Theme",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 1060,
-    "y": 329.25
+    "x": 1135,
+    "y": 263.8
    }
   },
   {
-   "name": "theme \"Book\": its \"Aa\" face",
+   "name": "theme \"Book\": its \"Aa\" face [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"book\"] [data-testid=\"nr-option-face\"]",
    "text": "Aa",
    "style": {
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 1091,
-    "y": 365.75
+    "x": 1272.3,
+    "y": 298.3
    }
   },
   {
@@ -431,52 +431,24 @@
    }
   },
   {
-   "name": "theme \"Book\": name",
+   "name": "theme \"Book\": name [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"book\"] [data-testid=\"nr-option-name\"]",
-   "text": "Book",
+   "text": "Paper",
    "box": {
-    "x": 1086.25,
-    "y": 413.25
+    "x": 1265.2,
+    "y": 331.8
    }
   },
   {
-   "name": "theme \"Light\": its \"Aa\" face",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"light\"] [data-testid=\"nr-option-face\"]",
-   "text": "Aa",
-   "style": {
-    "font-family~": "EB Garamond"
-   },
-   "box": {
-    "x": 1183.5,
-    "y": 365.75
-   }
-  },
-  {
-   "name": "theme \"Light\"",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"light\"]",
-   "attrs": {
-    "aria-checked": "false"
-   }
-  },
-  {
-   "name": "theme \"Light\": name",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"light\"] [data-testid=\"nr-option-name\"]",
-   "text": "Light",
-   "box": {
-    "x": 1179.25,
-    "y": 413.25
-   }
-  },
-  {
-   "name": "theme \"White\": its \"Aa\" face",
+   "name": "theme \"White\": its \"Aa\" face [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"white\"] [data-testid=\"nr-option-face\"]",
    "text": "Aa",
    "style": {
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 1276,
-    "y": 365.75
+    "x": 1172.6,
+    "y": 298.3
    }
   },
   {
@@ -487,24 +459,24 @@
    }
   },
   {
-   "name": "theme \"White\": name",
+   "name": "theme \"White\": name [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"white\"] [data-testid=\"nr-option-name\"]",
    "text": "White",
    "box": {
-    "x": 1269.25,
-    "y": 413.25
+    "x": 1165.9,
+    "y": 331.8
    }
   },
   {
-   "name": "theme \"Dark\": its \"Aa\" face",
+   "name": "theme \"Dark\": its \"Aa\" face [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"dark\"] [data-testid=\"nr-option-face\"]",
    "text": "Aa",
    "style": {
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 1368.5,
-    "y": 365.75
+    "x": 1372.0,
+    "y": 298.3
    }
   },
   {
@@ -515,12 +487,12 @@
    }
   },
   {
-   "name": "theme \"Dark\": name",
+   "name": "theme \"Dark\": name [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"dark\"] [data-testid=\"nr-option-name\"]",
    "text": "Dark",
    "box": {
-    "x": 1364.75,
-    "y": 413.25
+    "x": 1367.9,
+    "y": 331.8
    }
   },
   {
@@ -529,17 +501,17 @@
    "count": 0
   },
   {
-   "name": "label \"TEXT SIZE\"",
+   "name": "label \"TEXT SIZE\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"text-size\"]",
-   "text": "TEXT SIZE",
+   "text": "Text size",
    "domText": "Text size",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 1060,
-    "y": 444.25
+    "x": 1135,
+    "y": 355.8
    }
   },
   {
@@ -547,26 +519,50 @@
    "selector": "[data-testid=\"nr-slider\"][data-setting=\"text-size\"]"
   },
   {
-   "name": "\"Advanced settings ›\" row",
+   "name": "\"Advanced settings ›\" row [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-aa-row\"][data-row=\"advanced\"] [data-testid=\"nr-row-label\"]",
    "text": "Advanced settings",
    "box": {
-    "x": 1060,
-    "y": 521.25
+    "x": 1135,
+    "y": 412.4
    }
   },
   {
-   "name": "\"restore defaults\" (production sheet.restore, drawn in small caps)",
+   "name": "\"restore defaults\" (production sheet.restore, drawn in small caps) [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-restore-defaults\"]",
-   "text": "restore defaults",
+   "text": "Restore defaults",
    "domText": "Restore defaults",
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 1182,
-    "y": 568.25
+    "x": 1238.2,
+    "y": 448.8
+   }
+  },
+  {
+   "name": "panel [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "box": {
+    "x": 1120,
+    "y": 56,
+    "width": 320,
+    "height": 420.8
+   },
+   "attrs": {
+    "data-panel": "aa",
+    "role": "dialog"
+   }
+  },
+  {
+   "name": "join between the bar and the panel [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "box": {
+    "x": 1105,
+    "y": 56,
+    "width": 16,
+    "height": 16
    }
   }
  ],

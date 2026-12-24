@@ -1,0 +1,3881 @@
+{
+ "book": {
+  "id": "pd-pg-135",
+  "title": "Les Misérables",
+  "author": "Victor Hugo",
+  "description": "A paroled convict, Jean Valjean, rebuilds his life under a false name while the policeman Javert hunts him across thirty years of French history, from Waterloo to the barricades of 1832. Hugo's novel asks what justice owes to mercy.",
+  "year": 1880,
+  "wordCount": 559857,
+  "coverColor": "#1c1b17",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Hapgood (1887)",
+    "aligned": false,
+    "hasAudio": false,
+    "translator": "Isabel F. Hapgood",
+    "year": 1887
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-135",
+  "title": "Les Misérables",
+  "author": "Victor Hugo",
+  "summary": "A paroled convict, Jean Valjean, rebuilds his life under a false name while the policeman Javert hunts him across thirty years of French history, from Waterloo to the barricades of 1832. Hugo's novel asks what justice owes to mercy.",
+  "blurb": "A paroled convict, Jean Valjean, rebuilds his life under a false name while the policeman Javert hunts him across thirty years of French history, from Waterloo to the barricades of 1832. Hugo's novel asks what justice owes to mercy.",
+  "displayYear": "1862",
+  "wordCount": 559857,
+  "cover": {
+   "kind": "generated",
+   "background": "#1c1b17",
+   "accent": "#e9dfc4",
+   "spine": "#1c1b17"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-135/cover",
+   "srcSet": "/api/public-books/pd-pg-135/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "english-novels"
+  ],
+  "houseIds": [
+   "novel"
+  ],
+  "placement": [
+   {
+    "houseId": "novel",
+    "houseTitle": "Fiction",
+    "houseSubtitle": "Novels and stories, by tradition",
+    "houseHue": 25,
+    "shelfId": "english-novels",
+    "shelfTitle": "19th-Century English Novels",
+    "shelfSubtitle": "Austen to Conrad",
+    "shelfHue": 265
+   }
+  ],
+  "topics": [
+   "novel",
+   "modern",
+   "19th-Century English Novels",
+   "Fiction"
+  ],
+  "form": "novel",
+  "era": "modern",
+  "year": 1862,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Hapgood (1887)",
+    "translator": "Isabel F. Hapgood",
+    "year": 1887,
+    "aligned": false,
+    "group": "human",
+    "provenance": "human-translation",
+    "provenanceLabel": "Human translation by Isabel F. Hapgood",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 559857,
+    "readingStructure": {
+     "totalParagraphs": 13444,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "PREFACE",
+       "paragraphCount": 3
+      },
+      {
+       "number": 2,
+       "title": "CHAPTER I—M. MYRIEL",
+       "paragraphCount": 19
+      },
+      {
+       "number": 3,
+       "title": "CHAPTER II—M. MYRIEL BECOMES M. WELCOME",
+       "paragraphCount": 73
+      },
+      {
+       "number": 4,
+       "title": "CHAPTER III—A HARD BISHOPRIC FOR A GOOD BISHOP",
+       "paragraphCount": 6
+      },
+      {
+       "number": 5,
+       "title": "CHAPTER IV—WORKS CORRESPONDING TO WORDS",
+       "paragraphCount": 35
+      },
+      {
+       "number": 6,
+       "title": "CHAPTER V—MONSEIGNEUR BIENVENU MADE HIS CASSOCKS LAST TOO LONG",
+       "paragraphCount": 18
+      },
+      {
+       "number": 7,
+       "title": "CHAPTER VI—WHO GUARDED HIS HOUSE FOR HIM",
+       "paragraphCount": 26
+      },
+      {
+       "number": 8,
+       "title": "CHAPTER VII—CRAVATTE",
+       "paragraphCount": 37
+      },
+      {
+       "number": 9,
+       "title": "CHAPTER VIII—PHILOSOPHY AFTER DRINKING",
+       "paragraphCount": 13
+      },
+      {
+       "number": 10,
+       "title": "CHAPTER IX—THE BROTHER AS DEPICTED BY THE SISTER",
+       "paragraphCount": 18
+      },
+      {
+       "number": 11,
+       "title": "CHAPTER X—THE BISHOP IN THE PRESENCE OF AN UNKNOWN LIGHT",
+       "paragraphCount": 115
+      },
+      {
+       "number": 12,
+       "title": "CHAPTER XI—A RESTRICTION",
+       "paragraphCount": 14
+      },
+      {
+       "number": 13,
+       "title": "CHAPTER XII—THE SOLITUDE OF MONSEIGNEUR WELCOME",
+       "paragraphCount": 4
+      },
+      {
+       "number": 14,
+       "title": "CHAPTER XIII—WHAT HE BELIEVED",
+       "paragraphCount": 12
+      },
+      {
+       "number": 15,
+       "title": "CHAPTER XIV—WHAT HE THOUGHT",
+       "paragraphCount": 10
+      },
+      {
+       "number": 16,
+       "title": "CHAPTER I—THE EVENING OF A DAY OF WALKING",
+       "paragraphCount": 152
+      },
+      {
+       "number": 17,
+       "title": "CHAPTER II—PRUDENCE COUNSELLED TO WISDOM.",
+       "paragraphCount": 22
+      },
+      {
+       "number": 18,
+       "title": "CHAPTER III—THE HEROISM OF PASSIVE OBEDIENCE.",
+       "paragraphCount": 51
+      },
+      {
+       "number": 19,
+       "title": "CHAPTER IV—DETAILS CONCERNING THE CHEESE-DAIRIES OF PONTARLIER.",
+       "paragraphCount": 22
+      },
+      {
+       "number": 20,
+       "title": "CHAPTER V—TRANQUILLITY",
+       "paragraphCount": 19
+      },
+      {
+       "number": 21,
+       "title": "CHAPTER VI—JEAN VALJEAN",
+       "paragraphCount": 18
+      },
+      {
+       "number": 22,
+       "title": "CHAPTER VII—THE INTERIOR OF DESPAIR",
+       "paragraphCount": 39
+      },
+      {
+       "number": 23,
+       "title": "CHAPTER VIII—BILLOWS AND SHADOWS",
+       "paragraphCount": 19
+      },
+      {
+       "number": 24,
+       "title": "CHAPTER IX—NEW TROUBLES",
+       "paragraphCount": 7
+      },
+      {
+       "number": 25,
+       "title": "CHAPTER X—THE MAN AROUSED",
+       "paragraphCount": 16
+      },
+      {
+       "number": 26,
+       "title": "CHAPTER XI—WHAT HE DOES",
+       "paragraphCount": 28
+      },
+      {
+       "number": 27,
+       "title": "CHAPTER XII—THE BISHOP WORKS",
+       "paragraphCount": 58
+      },
+      {
+       "number": 28,
+       "title": "CHAPTER XIII—LITTLE GERVAIS",
+       "paragraphCount": 86
+      },
+      {
+       "number": 29,
+       "title": "CHAPTER I—THE YEAR 1817",
+       "paragraphCount": 7
+      },
+      {
+       "number": 30,
+       "title": "CHAPTER II—A DOUBLE QUARTETTE",
+       "paragraphCount": 22
+      },
+      {
+       "number": 31,
+       "title": "CHAPTER III—FOUR AND FOUR",
+       "paragraphCount": 14
+      },
+      {
+       "number": 32,
+       "title": "CHAPTER IV—THOLOMYÈS IS SO MERRY THAT HE SINGS A SPANISH DITTY",
+       "paragraphCount": 25
+      },
+      {
+       "number": 33,
+       "title": "CHAPTER V—AT BOMBARDA’S",
+       "paragraphCount": 15
+      },
+      {
+       "number": 34,
+       "title": "CHAPTER VI—A CHAPTER IN WHICH THEY ADORE EACH OTHER",
+       "paragraphCount": 15
+      },
+      {
+       "number": 35,
+       "title": "CHAPTER VII—THE WISDOM OF THOLOMYÈS",
+       "paragraphCount": 39
+      },
+      {
+       "number": 36,
+       "title": "CHAPTER VIII—THE DEATH OF A HORSE",
+       "paragraphCount": 40
+      },
+      {
+       "number": 37,
+       "title": "CHAPTER IX—A MERRY END TO MIRTH",
+       "paragraphCount": 47
+      },
+      {
+       "number": 38,
+       "title": "CHAPTER I—ONE MOTHER MEETS ANOTHER MOTHER",
+       "paragraphCount": 82
+      },
+      {
+       "number": 39,
+       "title": "CHAPTER II—FIRST SKETCH OF TWO UNPREPOSSESSING FIGURES",
+       "paragraphCount": 9
+      },
+      {
+       "number": 40,
+       "title": "CHAPTER III—THE LARK",
+       "paragraphCount": 22
+      },
+      {
+       "number": 41,
+       "title": "CHAPTER I—THE HISTORY OF A PROGRESS IN BLACK GLASS TRINKETS",
+       "paragraphCount": 15
+      },
+      {
+       "number": 42,
+       "title": "CHAPTER II—MADELEINE",
+       "paragraphCount": 14
+      },
+      {
+       "number": 43,
+       "title": "CHAPTER III—SUMS DEPOSITED WITH LAFFITTE",
+       "paragraphCount": 13
+      },
+      {
+       "number": 44,
+       "title": "CHAPTER IV—M. MADELEINE IN MOURNING",
+       "paragraphCount": 10
+      },
+      {
+       "number": 45,
+       "title": "CHAPTER V—VAGUE FLASHES ON THE HORIZON",
+       "paragraphCount": 28
+      },
+      {
+       "number": 46,
+       "title": "CHAPTER VI—FATHER FAUCHELEVENT",
+       "paragraphCount": 49
+      },
+      {
+       "number": 47,
+       "title": "CHAPTER VII—FAUCHELEVENT BECOMES A GARDENER IN PARIS",
+       "paragraphCount": 4
+      },
+      {
+       "number": 48,
+       "title": "CHAPTER VIII—MADAME VICTURNIEN EXPENDS THIRTY FRANCS ON MORALITY",
+       "paragraphCount": 15
+      },
+      {
+       "number": 49,
+       "title": "CHAPTER IX—MADAME VICTURNIEN’S SUCCESS",
+       "paragraphCount": 20
+      },
+      {
+       "number": 50,
+       "title": "CHAPTER X—RESULT OF THE SUCCESS",
+       "paragraphCount": 62
+      },
+      {
+       "number": 51,
+       "title": "CHAPTER XI—CHRISTUS NOS LIBERAVIT",
+       "paragraphCount": 11
+      },
+      {
+       "number": 52,
+       "title": "CHAPTER XII—M. BAMATABOIS’S INACTIVITY",
+       "paragraphCount": 12
+      },
+      {
+       "number": 53,
+       "title": "CHAPTER XIII—THE SOLUTION OF SOME QUESTIONS CONNECTED WITH THE MUNICIPAL POLICE",
+       "paragraphCount": 79
+      },
+      {
+       "number": 54,
+       "title": "CHAPTER I—THE BEGINNING OF REPOSE",
+       "paragraphCount": 49
+      },
+      {
+       "number": 55,
+       "title": "CHAPTER II—HOW JEAN MAY BECOME CHAMP",
+       "paragraphCount": 99
+      },
+      {
+       "number": 56,
+       "title": "CHAPTER I—SISTER SIMPLICE",
+       "paragraphCount": 18
+      },
+      {
+       "number": 57,
+       "title": "CHAPTER II—THE PERSPICACITY OF MASTER SCAUFFLAIRE",
+       "paragraphCount": 74
+      },
+      {
+       "number": 58,
+       "title": "CHAPTER III—A TEMPEST IN A SKULL",
+       "paragraphCount": 118
+      },
+      {
+       "number": 59,
+       "title": "CHAPTER IV—FORMS ASSUMED BY SUFFERING DURING SLEEP",
+       "paragraphCount": 54
+      },
+      {
+       "number": 60,
+       "title": "CHAPTER V—HINDRANCES",
+       "paragraphCount": 192
+      },
+      {
+       "number": 61,
+       "title": "CHAPTER VI—SISTER SIMPLICE PUT TO THE PROOF",
+       "paragraphCount": 77
+      },
+      {
+       "number": 62,
+       "title": "CHAPTER VII—THE TRAVELLER ON HIS ARRIVAL TAKES PRECAUTIONS FOR DEPARTURE",
+       "paragraphCount": 67
+      },
+      {
+       "number": 63,
+       "title": "CHAPTER VIII—AN ENTRANCE BY FAVOR",
+       "paragraphCount": 21
+      },
+      {
+       "number": 64,
+       "title": "CHAPTER IX—A PLACE WHERE CONVICTIONS ARE IN PROCESS OF FORMATION",
+       "paragraphCount": 26
+      },
+      {
+       "number": 65,
+       "title": "CHAPTER X—THE SYSTEM OF DENIALS",
+       "paragraphCount": 49
+      },
+      {
+       "number": 66,
+       "title": "CHAPTER XI—CHAMPMATHIEU MORE AND MORE ASTONISHED",
+       "paragraphCount": 37
+      },
+      {
+       "number": 67,
+       "title": "CHAPTER I—IN WHAT MIRROR M. MADELEINE CONTEMPLATES HIS HAIR",
+       "paragraphCount": 34
+      },
+      {
+       "number": 68,
+       "title": "CHAPTER II—FANTINE HAPPY",
+       "paragraphCount": 38
+      },
+      {
+       "number": 69,
+       "title": "CHAPTER III—JAVERT SATISFIED",
+       "paragraphCount": 22
+      },
+      {
+       "number": 70,
+       "title": "CHAPTER IV—AUTHORITY REASSERTS ITS RIGHTS",
+       "paragraphCount": 60
+      },
+      {
+       "number": 71,
+       "title": "CHAPTER V—A SUITABLE TOMB",
+       "paragraphCount": 74
+      },
+      {
+       "number": 72,
+       "title": "CHAPTER I—WHAT IS MET WITH ON THE WAY FROM NIVELLES",
+       "paragraphCount": 17
+      },
+      {
+       "number": 73,
+       "title": "CHAPTER II—HOUGOMONT",
+       "paragraphCount": 31
+      },
+      {
+       "number": 74,
+       "title": "CHAPTER III—THE EIGHTEENTH OF JUNE, 1815",
+       "paragraphCount": 11
+      },
+      {
+       "number": 75,
+       "title": "CHAPTER IV—A",
+       "paragraphCount": 9
+      },
+      {
+       "number": 76,
+       "title": "CHAPTER V—THE QUID OBSCURUM OF BATTLES",
+       "paragraphCount": 12
+      },
+      {
+       "number": 77,
+       "title": "CHAPTER VI—FOUR O’CLOCK IN THE AFTERNOON",
+       "paragraphCount": 8
+      },
+      {
+       "number": 78,
+       "title": "CHAPTER VII—NAPOLEON IN A GOOD HUMOR",
+       "paragraphCount": 13
+      },
+      {
+       "number": 79,
+       "title": "CHAPTER VIII—THE EMPEROR PUTS A QUESTION TO THE GUIDE LACOSTE",
+       "paragraphCount": 15
+      },
+      {
+       "number": 80,
+       "title": "CHAPTER IX—THE UNEXPECTED",
+       "paragraphCount": 21
+      },
+      {
+       "number": 81,
+       "title": "CHAPTER X—THE PLATEAU OF MONT-SAINT-JEAN",
+       "paragraphCount": 27
+      },
+      {
+       "number": 82,
+       "title": "CHAPTER XI—A BAD GUIDE TO NAPOLEON; A GOOD GUIDE TO BÜLOW",
+       "paragraphCount": 9
+      },
+      {
+       "number": 83,
+       "title": "CHAPTER XII—THE GUARD",
+       "paragraphCount": 5
+      },
+      {
+       "number": 84,
+       "title": "CHAPTER XIII—THE CATASTROPHE",
+       "paragraphCount": 5
+      },
+      {
+       "number": 85,
+       "title": "CHAPTER XIV—THE LAST SQUARE",
+       "paragraphCount": 4
+      },
+      {
+       "number": 86,
+       "title": "CHAPTER XV—CAMBRONNE",
+       "paragraphCount": 12
+      },
+      {
+       "number": 87,
+       "title": "CHAPTER XVI—QUOT LIBRAS IN DUCE?",
+       "paragraphCount": 20
+      },
+      {
+       "number": 88,
+       "title": "CHAPTER XVII—IS WATERLOO TO BE CONSIDERED GOOD?",
+       "paragraphCount": 4
+      },
+      {
+       "number": 89,
+       "title": "CHAPTER XVIII—A RECRUDESCENCE OF DIVINE RIGHT",
+       "paragraphCount": 11
+      },
+      {
+       "number": 90,
+       "title": "CHAPTER XIX—THE BATTLE-FIELD AT NIGHT",
+       "paragraphCount": 62
+      },
+      {
+       "number": 91,
+       "title": "CHAPTER I—NUMBER 24,601 BECOMES NUMBER 9,430",
+       "paragraphCount": 16
+      },
+      {
+       "number": 92,
+       "title": "CHAPTER II—IN WHICH THE READER WILL PERUSE TWO VERSES, WHICH ARE OF THE DEVIL’S COMPOSITION, POSSIBLY",
+       "paragraphCount": 22
+      },
+      {
+       "number": 93,
+       "title": "CHAPTER III—THE ANKLE-CHAIN MUST HAVE UNDERGONE A CERTAIN PREPARATORY MANIPULATION TO BE THUS BROKEN WITH A BLOW FROM A HAMMER",
+       "paragraphCount": 35
+      },
+      {
+       "number": 94,
+       "title": "CHAPTER I—THE WATER QUESTION AT MONTFERMEIL",
+       "paragraphCount": 16
+      },
+      {
+       "number": 95,
+       "title": "CHAPTER II—TWO COMPLETE PORTRAITS",
+       "paragraphCount": 24
+      },
+      {
+       "number": 96,
+       "title": "CHAPTER III—MEN MUST HAVE WINE, AND HORSES MUST HAVE WATER",
+       "paragraphCount": 40
+      },
+      {
+       "number": 97,
+       "title": "CHAPTER IV—ENTRANCE ON THE SCENE OF A DOLL",
+       "paragraphCount": 7
+      },
+      {
+       "number": 98,
+       "title": "CHAPTER V—THE LITTLE ONE ALL ALONE",
+       "paragraphCount": 29
+      },
+      {
+       "number": 99,
+       "title": "CHAPTER VI—WHICH POSSIBLY PROVES BOULATRUELLE’S INTELLIGENCE",
+       "paragraphCount": 39
+      },
+      {
+       "number": 100,
+       "title": "CHAPTER VII—COSETTE SIDE BY SIDE WITH THE STRANGER IN THE DARK",
+       "paragraphCount": 81
+      },
+      {
+       "number": 101,
+       "title": "CHAPTER VIII—THE UNPLEASANTNESS OF RECEIVING INTO ONE’S HOUSE A POOR MAN WHO MAY BE A RICH MAN",
+       "paragraphCount": 227
+      },
+      {
+       "number": 102,
+       "title": "CHAPTER IX— THÉNARDIER AND HIS MANŒUVRES",
+       "paragraphCount": 104
+      },
+      {
+       "number": 103,
+       "title": "CHAPTER X—HE WHO SEEKS TO BETTER HIMSELF MAY RENDER HIS SITUATION WORSE",
+       "paragraphCount": 65
+      },
+      {
+       "number": 104,
+       "title": "CHAPTER XI—NUMBER 9,430 REAPPEARS, AND COSETTE WINS IT IN THE LOTTERY",
+       "paragraphCount": 6
+      },
+      {
+       "number": 105,
+       "title": "BOOK FOURTH—THE GORBEAU HOVEL",
+       "paragraphCount": 1
+      },
+      {
+       "number": 106,
+       "title": "CHAPTER I—MASTER GORBEAU",
+       "paragraphCount": 32
+      },
+      {
+       "number": 107,
+       "title": "CHAPTER II—A NEST FOR OWL AND A WARBLER",
+       "paragraphCount": 20
+      },
+      {
+       "number": 108,
+       "title": "CHAPTER III—TWO MISFORTUNES MAKE ONE PIECE OF GOOD FORTUNE",
+       "paragraphCount": 29
+      },
+      {
+       "number": 109,
+       "title": "CHAPTER IV—THE REMARKS OF THE PRINCIPAL TENANT",
+       "paragraphCount": 10
+      },
+      {
+       "number": 110,
+       "title": "CHAPTER V—A FIVE-FRANC PIECE FALLS ON THE GROUND AND PRODUCES A TUMULT",
+       "paragraphCount": 33
+      },
+      {
+       "number": 111,
+       "title": "CHAPTER I—THE ZIGZAGS OF STRATEGY",
+       "paragraphCount": 19
+      },
+      {
+       "number": 112,
+       "title": "CHAPTER II—IT IS LUCKY THAT THE PONT D’AUSTERLITZ BEARS CARRIAGES",
+       "paragraphCount": 25
+      },
+      {
+       "number": 113,
+       "title": "CHAPTER III—TO WIT, THE PLAN OF PARIS IN 1727",
+       "paragraphCount": 24
+      },
+      {
+       "number": 114,
+       "title": "CHAPTER IV—THE GROPINGS OF FLIGHT",
+       "paragraphCount": 14
+      },
+      {
+       "number": 115,
+       "title": "CHAPTER V—WHICH WOULD BE IMPOSSIBLE WITH GAS LANTERNS",
+       "paragraphCount": 35
+      },
+      {
+       "number": 116,
+       "title": "CHAPTER VI—THE BEGINNING OF AN ENIGMA",
+       "paragraphCount": 18
+      },
+      {
+       "number": 117,
+       "title": "CHAPTER VII—CONTINUATION OF THE ENIGMA",
+       "paragraphCount": 24
+      },
+      {
+       "number": 118,
+       "title": "CHAPTER VIII—THE ENIGMA BECOMES DOUBLY MYSTERIOUS",
+       "paragraphCount": 23
+      },
+      {
+       "number": 119,
+       "title": "CHAPTER IX—THE MAN WITH THE BELL",
+       "paragraphCount": 63
+      },
+      {
+       "number": 120,
+       "title": "CHAPTER X—WHICH EXPLAINS HOW JAVERT GOT ON THE SCENT",
+       "paragraphCount": 43
+      },
+      {
+       "number": 121,
+       "title": "CHAPTER I—NUMBER 62 RUE PETIT-PICPUS",
+       "paragraphCount": 20
+      },
+      {
+       "number": 122,
+       "title": "CHAPTER II—THE OBEDIENCE OF MARTIN VERGA",
+       "paragraphCount": 34
+      },
+      {
+       "number": 123,
+       "title": "CHAPTER III—AUSTERITIES",
+       "paragraphCount": 5
+      },
+      {
+       "number": 124,
+       "title": "CHAPTER IV—GAYETIES",
+       "paragraphCount": 45
+      },
+      {
+       "number": 125,
+       "title": "CHAPTER V—DISTRACTIONS",
+       "paragraphCount": 18
+      },
+      {
+       "number": 126,
+       "title": "CHAPTER VI—THE LITTLE CONVENT",
+       "paragraphCount": 13
+      },
+      {
+       "number": 127,
+       "title": "CHAPTER VII—SOME SILHOUETTES OF THIS DARKNESS",
+       "paragraphCount": 11
+      },
+      {
+       "number": 128,
+       "title": "CHAPTER VIII—POST CORDA LAPIDES",
+       "paragraphCount": 3
+      },
+      {
+       "number": 129,
+       "title": "CHAPTER IX—A CENTURY UNDER A GUIMPE",
+       "paragraphCount": 6
+      },
+      {
+       "number": 130,
+       "title": "CHAPTER X—ORIGIN OF THE PERPETUAL ADORATION",
+       "paragraphCount": 6
+      },
+      {
+       "number": 131,
+       "title": "CHAPTER XI—END OF THE PETIT-PICPUS",
+       "paragraphCount": 8
+      },
+      {
+       "number": 132,
+       "title": "CHAPTER I—THE CONVENT AS AN ABSTRACT IDEA",
+       "paragraphCount": 5
+      },
+      {
+       "number": 133,
+       "title": "CHAPTER II—THE CONVENT AS AN HISTORICAL FACT",
+       "paragraphCount": 7
+      },
+      {
+       "number": 134,
+       "title": "CHAPTER III—ON WHAT CONDITIONS ONE CAN RESPECT THE PAST",
+       "paragraphCount": 11
+      },
+      {
+       "number": 135,
+       "title": "CHAPTER IV—THE CONVENT FROM THE POINT OF VIEW OF PRINCIPLES",
+       "paragraphCount": 15
+      },
+      {
+       "number": 136,
+       "title": "CHAPTER V—PRAYER",
+       "paragraphCount": 10
+      },
+      {
+       "number": 137,
+       "title": "CHAPTER VI—THE ABSOLUTE GOODNESS OF PRAYER",
+       "paragraphCount": 26
+      },
+      {
+       "number": 138,
+       "title": "CHAPTER VII—PRECAUTIONS TO BE OBSERVED IN BLAME",
+       "paragraphCount": 9
+      },
+      {
+       "number": 139,
+       "title": "CHAPTER VIII—FAITH, LAW",
+       "paragraphCount": 24
+      },
+      {
+       "number": 140,
+       "title": "CHAPTER I—WHICH TREATS OF THE MANNER OF ENTERING A CONVENT",
+       "paragraphCount": 72
+      },
+      {
+       "number": 141,
+       "title": "CHAPTER II—FAUCHELEVENT IN THE PRESENCE OF A DIFFICULTY",
+       "paragraphCount": 21
+      },
+      {
+       "number": 142,
+       "title": "CHAPTER III—MOTHER INNOCENTE",
+       "paragraphCount": 194
+      },
+      {
+       "number": 143,
+       "title": "CHAPTER IV—IN WHICH JEAN VALJEAN HAS QUITE THE AIR OF HAVING READ AUSTIN CASTILLEJO",
+       "paragraphCount": 96
+      },
+      {
+       "number": 144,
+       "title": "CHAPTER V—IT IS NOT NECESSARY TO BE DRUNK IN ORDER TO BE IMMORTAL",
+       "paragraphCount": 80
+      },
+      {
+       "number": 145,
+       "title": "CHAPTER VI—BETWEEN FOUR PLANKS",
+       "paragraphCount": 34
+      },
+      {
+       "number": 146,
+       "title": "CHAPTER VII—IN WHICH WILL BE FOUND THE ORIGIN OF THE SAYING: DON’T LOSE THE CARD",
+       "paragraphCount": 141
+      },
+      {
+       "number": 147,
+       "title": "CHAPTER VIII—A SUCCESSFUL INTERROGATORY",
+       "paragraphCount": 52
+      },
+      {
+       "number": 148,
+       "title": "CHAPTER IX—CLOISTERED",
+       "paragraphCount": 56
+      },
+      {
+       "number": 149,
+       "title": "VOLUME III MARIUS",
+       "paragraphCount": 2
+      },
+      {
+       "number": 150,
+       "title": "CHAPTER I—PARVULUS",
+       "paragraphCount": 5
+      },
+      {
+       "number": 151,
+       "title": "CHAPTER II—SOME OF HIS PARTICULAR CHARACTERISTICS",
+       "paragraphCount": 6
+      },
+      {
+       "number": 152,
+       "title": "CHAPTER III—HE IS AGREEABLE",
+       "paragraphCount": 6
+      },
+      {
+       "number": 153,
+       "title": "CHAPTER IV—HE MAY BE OF USE",
+       "paragraphCount": 4
+      },
+      {
+       "number": 154,
+       "title": "CHAPTER V—HIS FRONTIERS",
+       "paragraphCount": 8
+      },
+      {
+       "number": 155,
+       "title": "CHAPTER VI—A BIT OF HISTORY",
+       "paragraphCount": 7
+      },
+      {
+       "number": 156,
+       "title": "CHAPTER VII—THE GAMIN SHOULD HAVE HIS PLACE IN THE CLASSIFICATIONS OF INDIA",
+       "paragraphCount": 9
+      },
+      {
+       "number": 157,
+       "title": "CHAPTER VIII—IN WHICH THE READER WILL FIND A CHARMING SAYING OF THE LAST KING",
+       "paragraphCount": 4
+      },
+      {
+       "number": 158,
+       "title": "CHAPTER IX—THE OLD SOUL OF GAUL",
+       "paragraphCount": 4
+      },
+      {
+       "number": 159,
+       "title": "CHAPTER X—ECCE PARIS, ECCE HOMO",
+       "paragraphCount": 13
+      },
+      {
+       "number": 160,
+       "title": "CHAPTER XI—TO SCOFF, TO REIGN",
+       "paragraphCount": 7
+      },
+      {
+       "number": 161,
+       "title": "CHAPTER XII—THE FUTURE LATENT IN THE PEOPLE",
+       "paragraphCount": 1
+      },
+      {
+       "number": 162,
+       "title": "CHAPTER XIII—LITTLE GAVROCHE",
+       "paragraphCount": 22
+      },
+      {
+       "number": 163,
+       "title": "CHAPTER I—NINETY YEARS AND THIRTY-TWO TEETH",
+       "paragraphCount": 4
+      },
+      {
+       "number": 164,
+       "title": "CHAPTER II—LIKE MASTER, LIKE HOUSE",
+       "paragraphCount": 1
+      },
+      {
+       "number": 165,
+       "title": "CHAPTER III—LUC-ESPRIT",
+       "paragraphCount": 1
+      },
+      {
+       "number": 166,
+       "title": "CHAPTER IV—A CENTENARIAN ASPIRANT",
+       "paragraphCount": 2
+      },
+      {
+       "number": 167,
+       "title": "CHAPTER V—BASQUE AND NICOLETTE",
+       "paragraphCount": 1
+      },
+      {
+       "number": 168,
+       "title": "CHAPTER VI—IN WHICH MAGNON AND HER TWO CHILDREN ARE SEEN",
+       "paragraphCount": 1
+      },
+      {
+       "number": 169,
+       "title": "CHAPTER VII—RULE: RECEIVE NO ONE EXCEPT IN THE EVENING",
+       "paragraphCount": 4
+      },
+      {
+       "number": 170,
+       "title": "CHAPTER VIII—TWO DO NOT MAKE A PAIR",
+       "paragraphCount": 13
+      },
+      {
+       "number": 171,
+       "title": "CHAPTER I—AN ANCIENT SALON",
+       "paragraphCount": 26
+      },
+      {
+       "number": 172,
+       "title": "CHAPTER II—ONE OF THE RED SPECTRES OF THAT EPOCH",
+       "paragraphCount": 15
+      },
+      {
+       "number": 173,
+       "title": "CHAPTER III—REQUIESCANT",
+       "paragraphCount": 24
+      },
+      {
+       "number": 174,
+       "title": "CHAPTER IV—END OF THE BRIGAND",
+       "paragraphCount": 41
+      },
+      {
+       "number": 175,
+       "title": "CHAPTER V—THE UTILITY OF GOING TO MASS, IN ORDER TO BECOME A REVOLUTIONIST",
+       "paragraphCount": 17
+      },
+      {
+       "number": 176,
+       "title": "CHAPTER VI—THE CONSEQUENCES OF HAVING MET A WARDEN",
+       "paragraphCount": 34
+      },
+      {
+       "number": 177,
+       "title": "CHAPTER VII—SOME PETTICOAT",
+       "paragraphCount": 91
+      },
+      {
+       "number": 178,
+       "title": "CHAPTER VIII—MARBLE AGAINST GRANITE",
+       "paragraphCount": 54
+      },
+      {
+       "number": 179,
+       "title": "CHAPTER I—A GROUP WHICH BARELY MISSED BECOMING HISTORIC",
+       "paragraphCount": 52
+      },
+      {
+       "number": 180,
+       "title": "CHAPTER II—BLONDEAU’S FUNERAL ORATION BY BOSSUET",
+       "paragraphCount": 51
+      },
+      {
+       "number": 181,
+       "title": "CHAPTER III—MARIUS’ ASTONISHMENTS",
+       "paragraphCount": 20
+      },
+      {
+       "number": 182,
+       "title": "CHAPTER IV—THE BACK ROOM OF THE CAFÉ MUSAIN",
+       "paragraphCount": 47
+      },
+      {
+       "number": 183,
+       "title": "CHAPTER V—ENLARGEMENT OF HORIZON",
+       "paragraphCount": 33
+      },
+      {
+       "number": 184,
+       "title": "CHAPTER VI—RES ANGUSTA",
+       "paragraphCount": 55
+      },
+      {
+       "number": 185,
+       "title": "CHAPTER I—MARIUS INDIGENT",
+       "paragraphCount": 10
+      },
+      {
+       "number": 186,
+       "title": "CHAPTER II—MARIUS POOR",
+       "paragraphCount": 9
+      },
+      {
+       "number": 187,
+       "title": "CHAPTER III—MARIUS GROWN UP",
+       "paragraphCount": 14
+      },
+      {
+       "number": 188,
+       "title": "CHAPTER IV—M. MABEUF",
+       "paragraphCount": 15
+      },
+      {
+       "number": 189,
+       "title": "CHAPTER V—POVERTY A GOOD NEIGHBOR FOR MISERY",
+       "paragraphCount": 15
+      },
+      {
+       "number": 190,
+       "title": "CHAPTER VI—THE SUBSTITUTE",
+       "paragraphCount": 36
+      },
+      {
+       "number": 191,
+       "title": "CHAPTER I—THE SOBRIQUET: MODE OF FORMATION OF FAMILY NAMES",
+       "paragraphCount": 16
+      },
+      {
+       "number": 192,
+       "title": "CHAPTER II—LUX FACTA EST",
+       "paragraphCount": 12
+      },
+      {
+       "number": 193,
+       "title": "CHAPTER III—EFFECT OF THE SPRING",
+       "paragraphCount": 8
+      },
+      {
+       "number": 194,
+       "title": "CHAPTER IV—BEGINNING OF A GREAT MALADY",
+       "paragraphCount": 15
+      },
+      {
+       "number": 195,
+       "title": "CHAPTER V—DIVERS CLAPS OF THUNDER FALL ON MA’AM BOUGON",
+       "paragraphCount": 8
+      },
+      {
+       "number": 196,
+       "title": "CHAPTER VI—TAKEN PRISONER",
+       "paragraphCount": 17
+      },
+      {
+       "number": 197,
+       "title": "CHAPTER VII—ADVENTURES OF THE LETTER U DELIVERED OVER TO CONJECTURES",
+       "paragraphCount": 9
+      },
+      {
+       "number": 198,
+       "title": "CHAPTER VIII—THE VETERANS THEMSELVES CAN BE HAPPY",
+       "paragraphCount": 8
+      },
+      {
+       "number": 199,
+       "title": "CHAPTER IX—ECLIPSE",
+       "paragraphCount": 44
+      },
+      {
+       "number": 200,
+       "title": "CHAPTER I—MINES AND MINERS",
+       "paragraphCount": 13
+      },
+      {
+       "number": 201,
+       "title": "CHAPTER II—THE LOWEST DEPTHS",
+       "paragraphCount": 9
+      },
+      {
+       "number": 202,
+       "title": "CHAPTER III—BABET, GUEULEMER, CLAQUESOUS, AND MONTPARNASSE",
+       "paragraphCount": 7
+      },
+      {
+       "number": 203,
+       "title": "CHAPTER IV—COMPOSITION OF THE TROUPE",
+       "paragraphCount": 31
+      },
+      {
+       "number": 204,
+       "title": "CHAPTER I—MARIUS, WHILE SEEKING A GIRL IN A BONNET, ENCOUNTERS A MAN IN A CAP",
+       "paragraphCount": 7
+      },
+      {
+       "number": 205,
+       "title": "CHAPTER II—TREASURE TROVE",
+       "paragraphCount": 21
+      },
+      {
+       "number": 206,
+       "title": "CHAPTER III—QUADRIFRONS",
+       "paragraphCount": 47
+      },
+      {
+       "number": 207,
+       "title": "CHAPTER IV—A ROSE IN MISERY",
+       "paragraphCount": 77
+      },
+      {
+       "number": 208,
+       "title": "CHAPTER V—A PROVIDENTIAL PEEP-HOLE",
+       "paragraphCount": 9
+      },
+      {
+       "number": 209,
+       "title": "CHAPTER VI—THE WILD MAN IN HIS LAIR",
+       "paragraphCount": 42
+      },
+      {
+       "number": 210,
+       "title": "CHAPTER VII—STRATEGY AND TACTICS",
+       "paragraphCount": 74
+      },
+      {
+       "number": 211,
+       "title": "CHAPTER VIII—THE RAY OF LIGHT IN THE HOVEL",
+       "paragraphCount": 27
+      },
+      {
+       "number": 212,
+       "title": "CHAPTER IX—JONDRETTE COMES NEAR WEEPING",
+       "paragraphCount": 53
+      },
+      {
+       "number": 213,
+       "title": "CHAPTER X—TARIFF OF LICENSED CABS: TWO FRANCS AN HOUR",
+       "paragraphCount": 21
+      },
+      {
+       "number": 214,
+       "title": "CHAPTER XI—OFFERS OF SERVICE FROM MISERY TO WRETCHEDNESS",
+       "paragraphCount": 55
+      },
+      {
+       "number": 215,
+       "title": "CHAPTER XII—THE USE MADE OF M. LEBLANC’S FIVE-FRANC PIECE",
+       "paragraphCount": 91
+      },
+      {
+       "number": 216,
+       "title": "CHAPTER XIII—SOLUS CUM SOLO, IN LOCO REMOTO, NON COGITABUNTUR ORARE PATER NOSTER",
+       "paragraphCount": 31
+      },
+      {
+       "number": 217,
+       "title": "CHAPTER XIV—IN WHICH A POLICE AGENT BESTOWS TWO FISTFULS ON A LAWYER",
+       "paragraphCount": 69
+      },
+      {
+       "number": 218,
+       "title": "CHAPTER XV—JONDRETTE MAKES HIS PURCHASES",
+       "paragraphCount": 34
+      },
+      {
+       "number": 219,
+       "title": "CHAPTER XVI—IN WHICH WILL BE FOUND THE WORDS TO AN ENGLISH AIR WHICH WAS IN FASHION IN 1832",
+       "paragraphCount": 73
+      },
+      {
+       "number": 220,
+       "title": "CHAPTER XVII—THE USE MADE OF MARIUS’ FIVE-FRANC PIECE",
+       "paragraphCount": 48
+      },
+      {
+       "number": 221,
+       "title": "CHAPTER XVIII—MARIUS’ TWO CHAIRS FORM A VIS-A-VIS",
+       "paragraphCount": 24
+      },
+      {
+       "number": 222,
+       "title": "CHAPTER XIX—OCCUPYING ONE’S SELF WITH OBSCURE DEPTHS",
+       "paragraphCount": 40
+      },
+      {
+       "number": 223,
+       "title": "CHAPTER XX—THE TRAP",
+       "paragraphCount": 303
+      },
+      {
+       "number": 224,
+       "title": "CHAPTER XXI—ONE SHOULD ALWAYS BEGIN BY ARRESTING THE VICTIMS",
+       "paragraphCount": 75
+      },
+      {
+       "number": 225,
+       "title": "CHAPTER XXII—THE LITTLE ONE WHO WAS CRYING IN VOLUME TWO",
+       "paragraphCount": 46
+      },
+      {
+       "number": 226,
+       "title": "VOLUME IV SAINT-DENIS",
+       "paragraphCount": 3
+      },
+      {
+       "number": 227,
+       "title": "CHAPTER I—WELL CUT",
+       "paragraphCount": 30
+      },
+      {
+       "number": 228,
+       "title": "CHAPTER II—BADLY SEWED",
+       "paragraphCount": 35
+      },
+      {
+       "number": 229,
+       "title": "CHAPTER III—LOUIS PHILIPPE",
+       "paragraphCount": 22
+      },
+      {
+       "number": 230,
+       "title": "CHAPTER IV—CRACKS BENEATH THE FOUNDATION",
+       "paragraphCount": 50
+      },
+      {
+       "number": 231,
+       "title": "CHAPTER V—FACTS WHENCE HISTORY SPRINGS AND WHICH HISTORY IGNORES",
+       "paragraphCount": 120
+      },
+      {
+       "number": 232,
+       "title": "CHAPTER VI—ENJOLRAS AND HIS LIEUTENANTS",
+       "paragraphCount": 79
+      },
+      {
+       "number": 233,
+       "title": "CHAPTER I—THE LARK’S MEADOW",
+       "paragraphCount": 35
+      },
+      {
+       "number": 234,
+       "title": "CHAPTER II—EMBRYONIC FORMATION OF CRIMES IN THE INCUBATION OF PRISONS",
+       "paragraphCount": 31
+      },
+      {
+       "number": 235,
+       "title": "CHAPTER III—APPARITION TO FATHER MABEUF",
+       "paragraphCount": 40
+      },
+      {
+       "number": 236,
+       "title": "CHAPTER IV—AN APPARITION TO MARIUS",
+       "paragraphCount": 74
+      },
+      {
+       "number": 237,
+       "title": "CHAPTER I—THE HOUSE WITH A SECRET",
+       "paragraphCount": 23
+      },
+      {
+       "number": 238,
+       "title": "CHAPTER II—JEAN VALJEAN AS A NATIONAL GUARD",
+       "paragraphCount": 10
+      },
+      {
+       "number": 239,
+       "title": "CHAPTER III—FOLIIS AC FRONDIBUS",
+       "paragraphCount": 7
+      },
+      {
+       "number": 240,
+       "title": "CHAPTER IV—CHANGE OF GATE",
+       "paragraphCount": 40
+      },
+      {
+       "number": 241,
+       "title": "CHAPTER V—THE ROSE PERCEIVES THAT IT IS AN ENGINE OF WAR",
+       "paragraphCount": 30
+      },
+      {
+       "number": 242,
+       "title": "CHAPTER VI—THE BATTLE BEGUN",
+       "paragraphCount": 19
+      },
+      {
+       "number": 243,
+       "title": "CHAPTER VII—TO ONE SADNESS OPPOSE A SADNESS AND A HALF",
+       "paragraphCount": 42
+      },
+      {
+       "number": 244,
+       "title": "CHAPTER VIII—THE CHAIN-GANG",
+       "paragraphCount": 38
+      },
+      {
+       "number": 245,
+       "title": "CHAPTER I—A WOUND WITHOUT, HEALING WITHIN",
+       "paragraphCount": 21
+      },
+      {
+       "number": 246,
+       "title": "CHAPTER II—MOTHER PLUTARQUE FINDS NO DIFFICULTY IN EXPLAINING A PHENOMENON",
+       "paragraphCount": 82
+      },
+      {
+       "number": 247,
+       "title": "CHAPTER I—SOLITUDE AND THE BARRACKS COMBINED",
+       "paragraphCount": 15
+      },
+      {
+       "number": 248,
+       "title": "CHAPTER II—COSETTE’S APPREHENSIONS",
+       "paragraphCount": 41
+      },
+      {
+       "number": 249,
+       "title": "CHAPTER III—ENRICHED WITH COMMENTARIES BY TOUSSAINT",
+       "paragraphCount": 28
+      },
+      {
+       "number": 250,
+       "title": "CHAPTER IV—A HEART BENEATH A STONE",
+       "paragraphCount": 37
+      },
+      {
+       "number": 251,
+       "title": "CHAPTER V—COSETTE AFTER THE LETTER",
+       "paragraphCount": 13
+      },
+      {
+       "number": 252,
+       "title": "CHAPTER VI—OLD PEOPLE ARE MADE TO GO OUT OPPORTUNELY",
+       "paragraphCount": 38
+      },
+      {
+       "number": 253,
+       "title": "CHAPTER I—THE MALICIOUS PLAYFULNESS OF THE WIND",
+       "paragraphCount": 17
+      },
+      {
+       "number": 254,
+       "title": "CHAPTER II—IN WHICH LITTLE GAVROCHE EXTRACTS PROFIT FROM NAPOLEON THE GREAT",
+       "paragraphCount": 340
+      },
+      {
+       "number": 255,
+       "title": "CHAPTER III—THE VICISSITUDES OF FLIGHT",
+       "paragraphCount": 134
+      },
+      {
+       "number": 256,
+       "title": "BOOK SEVENTH—SLANG",
+       "paragraphCount": 1
+      },
+      {
+       "number": 257,
+       "title": "CHAPTER I—ORIGIN",
+       "paragraphCount": 31
+      },
+      {
+       "number": 258,
+       "title": "CHAPTER II—ROOTS",
+       "paragraphCount": 43
+      },
+      {
+       "number": 259,
+       "title": "CHAPTER III—SLANG WHICH WEEPS AND SLANG WHICH LAUGHS",
+       "paragraphCount": 20
+      },
+      {
+       "number": 260,
+       "title": "CHAPTER IV—THE TWO DUTIES: TO WATCH AND TO HOPE",
+       "paragraphCount": 23
+      },
+      {
+       "number": 261,
+       "title": "CHAPTER I—FULL LIGHT",
+       "paragraphCount": 46
+      },
+      {
+       "number": 262,
+       "title": "CHAPTER II—THE BEWILDERMENT OF PERFECT HAPPINESS",
+       "paragraphCount": 7
+      },
+      {
+       "number": 263,
+       "title": "CHAPTER III—THE BEGINNING OF SHADOW",
+       "paragraphCount": 40
+      },
+      {
+       "number": 264,
+       "title": "CHAPTER IV—A CAB RUNS IN ENGLISH AND BARKS IN SLANG",
+       "paragraphCount": 138
+      },
+      {
+       "number": 265,
+       "title": "CHAPTER V—THINGS OF THE NIGHT",
+       "paragraphCount": 1
+      },
+      {
+       "number": 266,
+       "title": "CHAPTER VI—MARIUS BECOMES PRACTICAL ONCE MORE TO THE EXTENT OF GIVING COSETTE HIS ADDRESS",
+       "paragraphCount": 96
+      },
+      {
+       "number": 267,
+       "title": "CHAPTER VII—THE OLD HEART AND THE YOUNG HEART IN THE PRESENCE OF EACH OTHER",
+       "paragraphCount": 128
+      },
+      {
+       "number": 268,
+       "title": "CHAPTER I—JEAN VALJEAN",
+       "paragraphCount": 25
+      },
+      {
+       "number": 269,
+       "title": "CHAPTER II—MARIUS",
+       "paragraphCount": 19
+      },
+      {
+       "number": 270,
+       "title": "CHAPTER III—M. MABEUF",
+       "paragraphCount": 28
+      },
+      {
+       "number": 271,
+       "title": "CHAPTER I—THE SURFACE OF THE QUESTION",
+       "paragraphCount": 17
+      },
+      {
+       "number": 272,
+       "title": "CHAPTER II—THE ROOT OF THE MATTER",
+       "paragraphCount": 27
+      },
+      {
+       "number": 273,
+       "title": "CHAPTER III—A BURIAL; AN OCCASION TO BE BORN AGAIN",
+       "paragraphCount": 16
+      },
+      {
+       "number": 274,
+       "title": "CHAPTER IV—THE EBULLITIONS OF FORMER DAYS",
+       "paragraphCount": 25
+      },
+      {
+       "number": 275,
+       "title": "CHAPTER V—ORIGINALITY OF PARIS",
+       "paragraphCount": 24
+      },
+      {
+       "number": 276,
+       "title": "CHAPTER I—SOME EXPLANATIONS WITH REGARD TO THE ORIGIN OF GAVROCHE’S POETRY. THE INFLUENCE OF AN ACADEMICIAN ON THIS POETRY",
+       "paragraphCount": 17
+      },
+      {
+       "number": 277,
+       "title": "CHAPTER II—GAVROCHE ON THE MARCH",
+       "paragraphCount": 48
+      },
+      {
+       "number": 278,
+       "title": "CHAPTER III—JUST INDIGNATION OF A HAIR-DRESSER",
+       "paragraphCount": 24
+      },
+      {
+       "number": 279,
+       "title": "CHAPTER IV—THE CHILD IS AMAZED AT THE OLD MAN",
+       "paragraphCount": 27
+      },
+      {
+       "number": 280,
+       "title": "CHAPTER V—THE OLD MAN",
+       "paragraphCount": 41
+      },
+      {
+       "number": 281,
+       "title": "CHAPTER VI—RECRUITS",
+       "paragraphCount": 36
+      },
+      {
+       "number": 282,
+       "title": "CHAPTER I—HISTORY OF CORINTHE FROM ITS FOUNDATION",
+       "paragraphCount": 38
+      },
+      {
+       "number": 283,
+       "title": "CHAPTER II—PRELIMINARY GAYETIES",
+       "paragraphCount": 93
+      },
+      {
+       "number": 284,
+       "title": "CHAPTER III—NIGHT BEGINS TO DESCEND UPON GRANTAIRE",
+       "paragraphCount": 33
+      },
+      {
+       "number": 285,
+       "title": "CHAPTER IV—AN ATTEMPT TO CONSOLE THE WIDOW HUCHELOUP",
+       "paragraphCount": 29
+      },
+      {
+       "number": 286,
+       "title": "CHAPTER V—PREPARATIONS",
+       "paragraphCount": 11
+      },
+      {
+       "number": 287,
+       "title": "CHAPTER VI—WAITING",
+       "paragraphCount": 9
+      },
+      {
+       "number": 288,
+       "title": "CHAPTER VII—THE MAN RECRUITED IN THE RUE DES BILLETTES",
+       "paragraphCount": 45
+      },
+      {
+       "number": 289,
+       "title": "CHAPTER VIII—MANY INTERROGATION POINTS WITH REGARD TO A CERTAIN LE CABUC WHOSE NAME MAY NOT HAVE BEEN LE CABUC",
+       "paragraphCount": 59
+      },
+      {
+       "number": 290,
+       "title": "CHAPTER I—FROM THE RUE PLUMET TO THE QUARTIER SAINT-DENIS",
+       "paragraphCount": 19
+      },
+      {
+       "number": 291,
+       "title": "CHAPTER II—AN OWL’S VIEW OF PARIS",
+       "paragraphCount": 10
+      },
+      {
+       "number": 292,
+       "title": "CHAPTER III—THE EXTREME EDGE",
+       "paragraphCount": 19
+      },
+      {
+       "number": 293,
+       "title": "BOOK FOURTEENTH—THE GRANDEURS OF DESPAIR",
+       "paragraphCount": 1
+      },
+      {
+       "number": 294,
+       "title": "CHAPTER I—THE FLAG: ACT FIRST",
+       "paragraphCount": 42
+      },
+      {
+       "number": 295,
+       "title": "CHAPTER II—THE FLAG: ACT SECOND",
+       "paragraphCount": 27
+      },
+      {
+       "number": 296,
+       "title": "CHAPTER III—GAVROCHE WOULD HAVE DONE BETTER TO ACCEPT ENJOLRAS’ CARBINE",
+       "paragraphCount": 11
+      },
+      {
+       "number": 297,
+       "title": "CHAPTER IV—THE BARREL OF POWDER",
+       "paragraphCount": 23
+      },
+      {
+       "number": 298,
+       "title": "CHAPTER V—END OF THE VERSES OF JEAN PROUVAIRE",
+       "paragraphCount": 29
+      },
+      {
+       "number": 299,
+       "title": "CHAPTER VI—THE AGONY OF DEATH AFTER THE AGONY OF LIFE",
+       "paragraphCount": 90
+      },
+      {
+       "number": 300,
+       "title": "CHAPTER VII—GAVROCHE AS A PROFOUND CALCULATOR OF DISTANCES",
+       "paragraphCount": 37
+      },
+      {
+       "number": 301,
+       "title": "CHAPTER I—A DRINKER IS A BABBLER",
+       "paragraphCount": 52
+      },
+      {
+       "number": 302,
+       "title": "CHAPTER II—THE STREET URCHIN AN ENEMY OF LIGHT",
+       "paragraphCount": 68
+      },
+      {
+       "number": 303,
+       "title": "CHAPTER III—WHILE COSETTE AND TOUSSAINT ARE ASLEEP",
+       "paragraphCount": 10
+      },
+      {
+       "number": 304,
+       "title": "CHAPTER IV—GAVROCHE’S EXCESS OF ZEAL",
+       "paragraphCount": 80
+      },
+      {
+       "number": 305,
+       "title": "VOLUME V JEAN VALJEAN",
+       "paragraphCount": 2
+      },
+      {
+       "number": 306,
+       "title": "CHAPTER I—THE CHARYBDIS OF THE FAUBOURG SAINT ANTOINE AND THE SCYLLA OF THE FAUBOURG DU TEMPLE",
+       "paragraphCount": 33
+      },
+      {
+       "number": 307,
+       "title": "CHAPTER II—WHAT IS TO BE DONE IN THE ABYSS IF ONE DOES NOT CONVERSE",
+       "paragraphCount": 32
+      },
+      {
+       "number": 308,
+       "title": "CHAPTER III—LIGHT AND SHADOW",
+       "paragraphCount": 14
+      },
+      {
+       "number": 309,
+       "title": "CHAPTER IV—MINUS FIVE, PLUS ONE",
+       "paragraphCount": 68
+      },
+      {
+       "number": 310,
+       "title": "CHAPTER V—THE HORIZON WHICH ONE BEHOLDS FROM THE SUMMIT OF A BARRICADE",
+       "paragraphCount": 4
+      },
+      {
+       "number": 311,
+       "title": "CHAPTER VI—MARIUS HAGGARD, JAVERT LACONIC",
+       "paragraphCount": 22
+      },
+      {
+       "number": 312,
+       "title": "CHAPTER VII—THE SITUATION BECOMES AGGRAVATED",
+       "paragraphCount": 34
+      },
+      {
+       "number": 313,
+       "title": "CHAPTER VIII—THE ARTILLERY-MEN COMPEL PEOPLE TO TAKE THEM SERIOUSLY",
+       "paragraphCount": 39
+      },
+      {
+       "number": 314,
+       "title": "CHAPTER IX—EMPLOYMENT OF THE OLD TALENTS OF A POACHER AND THAT INFALLIBLE MARKSMANSHIP WHICH INFLUENCED THE CONDEMNATION OF 1796",
+       "paragraphCount": 26
+      },
+      {
+       "number": 315,
+       "title": "CHAPTER X—DAWN",
+       "paragraphCount": 18
+      },
+      {
+       "number": 316,
+       "title": "CHAPTER XI—THE SHOT WHICH MISSES NOTHING AND KILLS NO ONE",
+       "paragraphCount": 11
+      },
+      {
+       "number": 317,
+       "title": "CHAPTER XII—DISORDER A PARTISAN OF ORDER",
+       "paragraphCount": 14
+      },
+      {
+       "number": 318,
+       "title": "CHAPTER XIII—PASSING GLEAMS",
+       "paragraphCount": 13
+      },
+      {
+       "number": 319,
+       "title": "CHAPTER XIV—WHEREIN WILL APPEAR THE NAME OF ENJOLRAS’ MISTRESS",
+       "paragraphCount": 26
+      },
+      {
+       "number": 320,
+       "title": "CHAPTER XV—GAVROCHE OUTSIDE",
+       "paragraphCount": 63
+      },
+      {
+       "number": 321,
+       "title": "CHAPTER XVI—HOW FROM A BROTHER ONE BECOMES A FATHER",
+       "paragraphCount": 73
+      },
+      {
+       "number": 322,
+       "title": "CHAPTER XVII—MORTUUS PATER FILIUM MORITURUM EXPECTAT",
+       "paragraphCount": 16
+      },
+      {
+       "number": 323,
+       "title": "CHAPTER XVIII—THE VULTURE BECOME PREY",
+       "paragraphCount": 64
+      },
+      {
+       "number": 324,
+       "title": "CHAPTER XIX—JEAN VALJEAN TAKES HIS REVENGE",
+       "paragraphCount": 57
+      },
+      {
+       "number": 325,
+       "title": "CHAPTER XX—THE DEAD ARE IN THE RIGHT AND THE LIVING ARE NOT IN THE WRONG",
+       "paragraphCount": 49
+      },
+      {
+       "number": 326,
+       "title": "CHAPTER XXI—THE HEROES",
+       "paragraphCount": 29
+      },
+      {
+       "number": 327,
+       "title": "CHAPTER XXII—FOOT TO FOOT",
+       "paragraphCount": 17
+      },
+      {
+       "number": 328,
+       "title": "CHAPTER XXIII—ORESTES FASTING AND PYLADES DRUNK",
+       "paragraphCount": 33
+      },
+      {
+       "number": 329,
+       "title": "CHAPTER XXIV—PRISONER",
+       "paragraphCount": 18
+      },
+      {
+       "number": 330,
+       "title": "CHAPTER I—THE LAND IMPOVERISHED BY THE SEA",
+       "paragraphCount": 28
+      },
+      {
+       "number": 331,
+       "title": "CHAPTER II—ANCIENT HISTORY OF THE SEWER",
+       "paragraphCount": 11
+      },
+      {
+       "number": 332,
+       "title": "CHAPTER III—BRUNESEAU",
+       "paragraphCount": 7
+      },
+      {
+       "number": 333,
+       "title": "CHAPTER IV",
+       "paragraphCount": 9
+      },
+      {
+       "number": 334,
+       "title": "CHAPTER V—PRESENT PROGRESS",
+       "paragraphCount": 4
+      },
+      {
+       "number": 335,
+       "title": "CHAPTER VI—FUTURE PROGRESS",
+       "paragraphCount": 9
+      },
+      {
+       "number": 336,
+       "title": "CHAPTER I—THE SEWER AND ITS SURPRISES",
+       "paragraphCount": 31
+      },
+      {
+       "number": 337,
+       "title": "CHAPTER II—EXPLANATION",
+       "paragraphCount": 14
+      },
+      {
+       "number": 338,
+       "title": "CHAPTER III—THE “SPUN” MAN",
+       "paragraphCount": 41
+      },
+      {
+       "number": 339,
+       "title": "CHAPTER IV—HE ALSO BEARS HIS CROSS",
+       "paragraphCount": 16
+      },
+      {
+       "number": 340,
+       "title": "CHAPTER V—IN THE CASE OF SAND AS IN THAT OF WOMAN, THERE IS A FINENESS WHICH IS TREACHEROUS",
+       "paragraphCount": 14
+      },
+      {
+       "number": 341,
+       "title": "CHAPTER VI—THE FONTIS",
+       "paragraphCount": 10
+      },
+      {
+       "number": 342,
+       "title": "CHAPTER VII—ONE SOMETIMES RUNS AGROUND WHEN ONE FANCIES THAT ONE IS DISEMBARKING",
+       "paragraphCount": 15
+      },
+      {
+       "number": 343,
+       "title": "CHAPTER VIII—THE TORN COAT-TAIL",
+       "paragraphCount": 69
+      },
+      {
+       "number": 344,
+       "title": "CHAPTER IX—MARIUS PRODUCES ON SOME ONE WHO IS A JUDGE OF THE MATTER, THE EFFECT OF BEING DEAD",
+       "paragraphCount": 49
+      },
+      {
+       "number": 345,
+       "title": "CHAPTER X—RETURN OF THE SON WHO WAS PRODIGAL OF HIS LIFE",
+       "paragraphCount": 33
+      },
+      {
+       "number": 346,
+       "title": "CHAPTER XI—CONCUSSION IN THE ABSOLUTE",
+       "paragraphCount": 18
+      },
+      {
+       "number": 347,
+       "title": "CHAPTER XII—THE GRANDFATHER",
+       "paragraphCount": 34
+      },
+      {
+       "number": 348,
+       "title": "CHAPTER I",
+       "paragraphCount": 85
+      },
+      {
+       "number": 349,
+       "title": "CHAPTER I—IN WHICH THE TREE WITH THE ZINC PLASTER APPEARS AGAIN",
+       "paragraphCount": 32
+      },
+      {
+       "number": 350,
+       "title": "CHAPTER II—MARIUS, EMERGING FROM CIVIL WAR, MAKES READY FOR DOMESTIC WAR",
+       "paragraphCount": 37
+      },
+      {
+       "number": 351,
+       "title": "CHAPTER III—MARIUS ATTACKED",
+       "paragraphCount": 32
+      },
+      {
+       "number": 352,
+       "title": "CHAPTER IV—MADEMOISELLE GILLENORMAND ENDS BY NO LONGER THINKING IT A BAD THING THAT M. FAUCHELEVENT SHOULD HAVE ENTERED WITH SOMETHING UNDER HIS ARM",
+       "paragraphCount": 62
+      },
+      {
+       "number": 353,
+       "title": "CHAPTER V—DEPOSIT YOUR MONEY IN A FOREST RATHER THAN WITH A NOTARY",
+       "paragraphCount": 5
+      },
+      {
+       "number": 354,
+       "title": "CHAPTER VI—THE TWO OLD MEN DO EVERYTHING, EACH ONE AFTER HIS OWN FASHION, TO RENDER COSETTE HAPPY",
+       "paragraphCount": 35
+      },
+      {
+       "number": 355,
+       "title": "CHAPTER VII—THE EFFECTS OF DREAMS MINGLED WITH HAPPINESS",
+       "paragraphCount": 13
+      },
+      {
+       "number": 356,
+       "title": "CHAPTER VIII—TWO MEN IMPOSSIBLE TO FIND",
+       "paragraphCount": 42
+      },
+      {
+       "number": 357,
+       "title": "CHAPTER I—THE 16TH OF FEBRUARY, 1833",
+       "paragraphCount": 122
+      },
+      {
+       "number": 358,
+       "title": "CHAPTER II—JEAN VALJEAN STILL WEARS HIS ARM IN A SLING",
+       "paragraphCount": 52
+      },
+      {
+       "number": 359,
+       "title": "CHAPTER III—THE INSEPARABLE",
+       "paragraphCount": 13
+      },
+      {
+       "number": 360,
+       "title": "CHAPTER IV—THE IMMORTAL LIVER 68",
+       "paragraphCount": 46
+      },
+      {
+       "number": 361,
+       "title": "BOOK SEVENTH—THE LAST DRAUGHT FROM THE CUP",
+       "paragraphCount": 1
+      },
+      {
+       "number": 362,
+       "title": "CHAPTER I—THE SEVENTH CIRCLE AND THE EIGHTH HEAVEN",
+       "paragraphCount": 180
+      },
+      {
+       "number": 363,
+       "title": "CHAPTER II—THE OBSCURITIES WHICH A REVELATION CAN CONTAIN",
+       "paragraphCount": 54
+      },
+      {
+       "number": 364,
+       "title": "BOOK EIGHTH—FADING AWAY OF THE TWILIGHT",
+       "paragraphCount": 1
+      },
+      {
+       "number": 365,
+       "title": "CHAPTER I—THE LOWER CHAMBER",
+       "paragraphCount": 81
+      },
+      {
+       "number": 366,
+       "title": "CHAPTER II—ANOTHER STEP BACKWARDS",
+       "paragraphCount": 16
+      },
+      {
+       "number": 367,
+       "title": "CHAPTER III—THEY RECALL THE GARDEN OF THE RUE PLUMET",
+       "paragraphCount": 67
+      },
+      {
+       "number": 368,
+       "title": "CHAPTER IV—ATTRACTION AND EXTINCTION",
+       "paragraphCount": 7
+      },
+      {
+       "number": 369,
+       "title": "CHAPTER I—PITY FOR THE UNHAPPY, BUT INDULGENCE FOR THE HAPPY",
+       "paragraphCount": 14
+      },
+      {
+       "number": 370,
+       "title": "CHAPTER II—LAST FLICKERINGS OF A LAMP WITHOUT OIL",
+       "paragraphCount": 35
+      },
+      {
+       "number": 371,
+       "title": "CHAPTER III—A PEN IS HEAVY TO THE MAN WHO LIFTED THE FAUCHELEVENT’S CART",
+       "paragraphCount": 17
+      },
+      {
+       "number": 372,
+       "title": "CHAPTER IV—A BOTTLE OF INK WHICH ONLY SUCCEEDED IN WHITENING",
+       "paragraphCount": 223
+      },
+      {
+       "number": 373,
+       "title": "CHAPTER V—A NIGHT BEHIND WHICH THERE IS DAY",
+       "paragraphCount": 127
+      },
+      {
+       "number": 374,
+       "title": "CHAPTER VI—THE GRASS COVERS AND THE RAIN EFFACES",
+       "paragraphCount": 8
+      },
+      {
+       "number": 375,
+       "title": "LETTER TO M. DAELLI",
+       "paragraphCount": 19
+      },
+      {
+       "number": 376,
+       "title": "FOOTNOTES:",
+       "paragraphCount": 146
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 13444,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "PREFACE",
+     "paragraphCount": 3
+    },
+    {
+     "number": 2,
+     "title": "CHAPTER I—M. MYRIEL",
+     "paragraphCount": 19
+    },
+    {
+     "number": 3,
+     "title": "CHAPTER II—M. MYRIEL BECOMES M. WELCOME",
+     "paragraphCount": 73
+    },
+    {
+     "number": 4,
+     "title": "CHAPTER III—A HARD BISHOPRIC FOR A GOOD BISHOP",
+     "paragraphCount": 6
+    },
+    {
+     "number": 5,
+     "title": "CHAPTER IV—WORKS CORRESPONDING TO WORDS",
+     "paragraphCount": 35
+    },
+    {
+     "number": 6,
+     "title": "CHAPTER V—MONSEIGNEUR BIENVENU MADE HIS CASSOCKS LAST TOO LONG",
+     "paragraphCount": 18
+    },
+    {
+     "number": 7,
+     "title": "CHAPTER VI—WHO GUARDED HIS HOUSE FOR HIM",
+     "paragraphCount": 26
+    },
+    {
+     "number": 8,
+     "title": "CHAPTER VII—CRAVATTE",
+     "paragraphCount": 37
+    },
+    {
+     "number": 9,
+     "title": "CHAPTER VIII—PHILOSOPHY AFTER DRINKING",
+     "paragraphCount": 13
+    },
+    {
+     "number": 10,
+     "title": "CHAPTER IX—THE BROTHER AS DEPICTED BY THE SISTER",
+     "paragraphCount": 18
+    },
+    {
+     "number": 11,
+     "title": "CHAPTER X—THE BISHOP IN THE PRESENCE OF AN UNKNOWN LIGHT",
+     "paragraphCount": 115
+    },
+    {
+     "number": 12,
+     "title": "CHAPTER XI—A RESTRICTION",
+     "paragraphCount": 14
+    },
+    {
+     "number": 13,
+     "title": "CHAPTER XII—THE SOLITUDE OF MONSEIGNEUR WELCOME",
+     "paragraphCount": 4
+    },
+    {
+     "number": 14,
+     "title": "CHAPTER XIII—WHAT HE BELIEVED",
+     "paragraphCount": 12
+    },
+    {
+     "number": 15,
+     "title": "CHAPTER XIV—WHAT HE THOUGHT",
+     "paragraphCount": 10
+    },
+    {
+     "number": 16,
+     "title": "CHAPTER I—THE EVENING OF A DAY OF WALKING",
+     "paragraphCount": 152
+    },
+    {
+     "number": 17,
+     "title": "CHAPTER II—PRUDENCE COUNSELLED TO WISDOM.",
+     "paragraphCount": 22
+    },
+    {
+     "number": 18,
+     "title": "CHAPTER III—THE HEROISM OF PASSIVE OBEDIENCE.",
+     "paragraphCount": 51
+    },
+    {
+     "number": 19,
+     "title": "CHAPTER IV—DETAILS CONCERNING THE CHEESE-DAIRIES OF PONTARLIER.",
+     "paragraphCount": 22
+    },
+    {
+     "number": 20,
+     "title": "CHAPTER V—TRANQUILLITY",
+     "paragraphCount": 19
+    },
+    {
+     "number": 21,
+     "title": "CHAPTER VI—JEAN VALJEAN",
+     "paragraphCount": 18
+    },
+    {
+     "number": 22,
+     "title": "CHAPTER VII—THE INTERIOR OF DESPAIR",
+     "paragraphCount": 39
+    },
+    {
+     "number": 23,
+     "title": "CHAPTER VIII—BILLOWS AND SHADOWS",
+     "paragraphCount": 19
+    },
+    {
+     "number": 24,
+     "title": "CHAPTER IX—NEW TROUBLES",
+     "paragraphCount": 7
+    },
+    {
+     "number": 25,
+     "title": "CHAPTER X—THE MAN AROUSED",
+     "paragraphCount": 16
+    },
+    {
+     "number": 26,
+     "title": "CHAPTER XI—WHAT HE DOES",
+     "paragraphCount": 28
+    },
+    {
+     "number": 27,
+     "title": "CHAPTER XII—THE BISHOP WORKS",
+     "paragraphCount": 58
+    },
+    {
+     "number": 28,
+     "title": "CHAPTER XIII—LITTLE GERVAIS",
+     "paragraphCount": 86
+    },
+    {
+     "number": 29,
+     "title": "CHAPTER I—THE YEAR 1817",
+     "paragraphCount": 7
+    },
+    {
+     "number": 30,
+     "title": "CHAPTER II—A DOUBLE QUARTETTE",
+     "paragraphCount": 22
+    },
+    {
+     "number": 31,
+     "title": "CHAPTER III—FOUR AND FOUR",
+     "paragraphCount": 14
+    },
+    {
+     "number": 32,
+     "title": "CHAPTER IV—THOLOMYÈS IS SO MERRY THAT HE SINGS A SPANISH DITTY",
+     "paragraphCount": 25
+    },
+    {
+     "number": 33,
+     "title": "CHAPTER V—AT BOMBARDA’S",
+     "paragraphCount": 15
+    },
+    {
+     "number": 34,
+     "title": "CHAPTER VI—A CHAPTER IN WHICH THEY ADORE EACH OTHER",
+     "paragraphCount": 15
+    },
+    {
+     "number": 35,
+     "title": "CHAPTER VII—THE WISDOM OF THOLOMYÈS",
+     "paragraphCount": 39
+    },
+    {
+     "number": 36,
+     "title": "CHAPTER VIII—THE DEATH OF A HORSE",
+     "paragraphCount": 40
+    },
+    {
+     "number": 37,
+     "title": "CHAPTER IX—A MERRY END TO MIRTH",
+     "paragraphCount": 47
+    },
+    {
+     "number": 38,
+     "title": "CHAPTER I—ONE MOTHER MEETS ANOTHER MOTHER",
+     "paragraphCount": 82
+    },
+    {
+     "number": 39,
+     "title": "CHAPTER II—FIRST SKETCH OF TWO UNPREPOSSESSING FIGURES",
+     "paragraphCount": 9
+    },
+    {
+     "number": 40,
+     "title": "CHAPTER III—THE LARK",
+     "paragraphCount": 22
+    },
+    {
+     "number": 41,
+     "title": "CHAPTER I—THE HISTORY OF A PROGRESS IN BLACK GLASS TRINKETS",
+     "paragraphCount": 15
+    },
+    {
+     "number": 42,
+     "title": "CHAPTER II—MADELEINE",
+     "paragraphCount": 14
+    },
+    {
+     "number": 43,
+     "title": "CHAPTER III—SUMS DEPOSITED WITH LAFFITTE",
+     "paragraphCount": 13
+    },
+    {
+     "number": 44,
+     "title": "CHAPTER IV—M. MADELEINE IN MOURNING",
+     "paragraphCount": 10
+    },
+    {
+     "number": 45,
+     "title": "CHAPTER V—VAGUE FLASHES ON THE HORIZON",
+     "paragraphCount": 28
+    },
+    {
+     "number": 46,
+     "title": "CHAPTER VI—FATHER FAUCHELEVENT",
+     "paragraphCount": 49
+    },
+    {
+     "number": 47,
+     "title": "CHAPTER VII—FAUCHELEVENT BECOMES A GARDENER IN PARIS",
+     "paragraphCount": 4
+    },
+    {
+     "number": 48,
+     "title": "CHAPTER VIII—MADAME VICTURNIEN EXPENDS THIRTY FRANCS ON MORALITY",
+     "paragraphCount": 15
+    },
+    {
+     "number": 49,
+     "title": "CHAPTER IX—MADAME VICTURNIEN’S SUCCESS",
+     "paragraphCount": 20
+    },
+    {
+     "number": 50,
+     "title": "CHAPTER X—RESULT OF THE SUCCESS",
+     "paragraphCount": 62
+    },
+    {
+     "number": 51,
+     "title": "CHAPTER XI—CHRISTUS NOS LIBERAVIT",
+     "paragraphCount": 11
+    },
+    {
+     "number": 52,
+     "title": "CHAPTER XII—M. BAMATABOIS’S INACTIVITY",
+     "paragraphCount": 12
+    },
+    {
+     "number": 53,
+     "title": "CHAPTER XIII—THE SOLUTION OF SOME QUESTIONS CONNECTED WITH THE MUNICIPAL POLICE",
+     "paragraphCount": 79
+    },
+    {
+     "number": 54,
+     "title": "CHAPTER I—THE BEGINNING OF REPOSE",
+     "paragraphCount": 49
+    },
+    {
+     "number": 55,
+     "title": "CHAPTER II—HOW JEAN MAY BECOME CHAMP",
+     "paragraphCount": 99
+    },
+    {
+     "number": 56,
+     "title": "CHAPTER I—SISTER SIMPLICE",
+     "paragraphCount": 18
+    },
+    {
+     "number": 57,
+     "title": "CHAPTER II—THE PERSPICACITY OF MASTER SCAUFFLAIRE",
+     "paragraphCount": 74
+    },
+    {
+     "number": 58,
+     "title": "CHAPTER III—A TEMPEST IN A SKULL",
+     "paragraphCount": 118
+    },
+    {
+     "number": 59,
+     "title": "CHAPTER IV—FORMS ASSUMED BY SUFFERING DURING SLEEP",
+     "paragraphCount": 54
+    },
+    {
+     "number": 60,
+     "title": "CHAPTER V—HINDRANCES",
+     "paragraphCount": 192
+    },
+    {
+     "number": 61,
+     "title": "CHAPTER VI—SISTER SIMPLICE PUT TO THE PROOF",
+     "paragraphCount": 77
+    },
+    {
+     "number": 62,
+     "title": "CHAPTER VII—THE TRAVELLER ON HIS ARRIVAL TAKES PRECAUTIONS FOR DEPARTURE",
+     "paragraphCount": 67
+    },
+    {
+     "number": 63,
+     "title": "CHAPTER VIII—AN ENTRANCE BY FAVOR",
+     "paragraphCount": 21
+    },
+    {
+     "number": 64,
+     "title": "CHAPTER IX—A PLACE WHERE CONVICTIONS ARE IN PROCESS OF FORMATION",
+     "paragraphCount": 26
+    },
+    {
+     "number": 65,
+     "title": "CHAPTER X—THE SYSTEM OF DENIALS",
+     "paragraphCount": 49
+    },
+    {
+     "number": 66,
+     "title": "CHAPTER XI—CHAMPMATHIEU MORE AND MORE ASTONISHED",
+     "paragraphCount": 37
+    },
+    {
+     "number": 67,
+     "title": "CHAPTER I—IN WHAT MIRROR M. MADELEINE CONTEMPLATES HIS HAIR",
+     "paragraphCount": 34
+    },
+    {
+     "number": 68,
+     "title": "CHAPTER II—FANTINE HAPPY",
+     "paragraphCount": 38
+    },
+    {
+     "number": 69,
+     "title": "CHAPTER III—JAVERT SATISFIED",
+     "paragraphCount": 22
+    },
+    {
+     "number": 70,
+     "title": "CHAPTER IV—AUTHORITY REASSERTS ITS RIGHTS",
+     "paragraphCount": 60
+    },
+    {
+     "number": 71,
+     "title": "CHAPTER V—A SUITABLE TOMB",
+     "paragraphCount": 74
+    },
+    {
+     "number": 72,
+     "title": "CHAPTER I—WHAT IS MET WITH ON THE WAY FROM NIVELLES",
+     "paragraphCount": 17
+    },
+    {
+     "number": 73,
+     "title": "CHAPTER II—HOUGOMONT",
+     "paragraphCount": 31
+    },
+    {
+     "number": 74,
+     "title": "CHAPTER III—THE EIGHTEENTH OF JUNE, 1815",
+     "paragraphCount": 11
+    },
+    {
+     "number": 75,
+     "title": "CHAPTER IV—A",
+     "paragraphCount": 9
+    },
+    {
+     "number": 76,
+     "title": "CHAPTER V—THE QUID OBSCURUM OF BATTLES",
+     "paragraphCount": 12
+    },
+    {
+     "number": 77,
+     "title": "CHAPTER VI—FOUR O’CLOCK IN THE AFTERNOON",
+     "paragraphCount": 8
+    },
+    {
+     "number": 78,
+     "title": "CHAPTER VII—NAPOLEON IN A GOOD HUMOR",
+     "paragraphCount": 13
+    },
+    {
+     "number": 79,
+     "title": "CHAPTER VIII—THE EMPEROR PUTS A QUESTION TO THE GUIDE LACOSTE",
+     "paragraphCount": 15
+    },
+    {
+     "number": 80,
+     "title": "CHAPTER IX—THE UNEXPECTED",
+     "paragraphCount": 21
+    },
+    {
+     "number": 81,
+     "title": "CHAPTER X—THE PLATEAU OF MONT-SAINT-JEAN",
+     "paragraphCount": 27
+    },
+    {
+     "number": 82,
+     "title": "CHAPTER XI—A BAD GUIDE TO NAPOLEON; A GOOD GUIDE TO BÜLOW",
+     "paragraphCount": 9
+    },
+    {
+     "number": 83,
+     "title": "CHAPTER XII—THE GUARD",
+     "paragraphCount": 5
+    },
+    {
+     "number": 84,
+     "title": "CHAPTER XIII—THE CATASTROPHE",
+     "paragraphCount": 5
+    },
+    {
+     "number": 85,
+     "title": "CHAPTER XIV—THE LAST SQUARE",
+     "paragraphCount": 4
+    },
+    {
+     "number": 86,
+     "title": "CHAPTER XV—CAMBRONNE",
+     "paragraphCount": 12
+    },
+    {
+     "number": 87,
+     "title": "CHAPTER XVI—QUOT LIBRAS IN DUCE?",
+     "paragraphCount": 20
+    },
+    {
+     "number": 88,
+     "title": "CHAPTER XVII—IS WATERLOO TO BE CONSIDERED GOOD?",
+     "paragraphCount": 4
+    },
+    {
+     "number": 89,
+     "title": "CHAPTER XVIII—A RECRUDESCENCE OF DIVINE RIGHT",
+     "paragraphCount": 11
+    },
+    {
+     "number": 90,
+     "title": "CHAPTER XIX—THE BATTLE-FIELD AT NIGHT",
+     "paragraphCount": 62
+    },
+    {
+     "number": 91,
+     "title": "CHAPTER I—NUMBER 24,601 BECOMES NUMBER 9,430",
+     "paragraphCount": 16
+    },
+    {
+     "number": 92,
+     "title": "CHAPTER II—IN WHICH THE READER WILL PERUSE TWO VERSES, WHICH ARE OF THE DEVIL’S COMPOSITION, POSSIBLY",
+     "paragraphCount": 22
+    },
+    {
+     "number": 93,
+     "title": "CHAPTER III—THE ANKLE-CHAIN MUST HAVE UNDERGONE A CERTAIN PREPARATORY MANIPULATION TO BE THUS BROKEN WITH A BLOW FROM A HAMMER",
+     "paragraphCount": 35
+    },
+    {
+     "number": 94,
+     "title": "CHAPTER I—THE WATER QUESTION AT MONTFERMEIL",
+     "paragraphCount": 16
+    },
+    {
+     "number": 95,
+     "title": "CHAPTER II—TWO COMPLETE PORTRAITS",
+     "paragraphCount": 24
+    },
+    {
+     "number": 96,
+     "title": "CHAPTER III—MEN MUST HAVE WINE, AND HORSES MUST HAVE WATER",
+     "paragraphCount": 40
+    },
+    {
+     "number": 97,
+     "title": "CHAPTER IV—ENTRANCE ON THE SCENE OF A DOLL",
+     "paragraphCount": 7
+    },
+    {
+     "number": 98,
+     "title": "CHAPTER V—THE LITTLE ONE ALL ALONE",
+     "paragraphCount": 29
+    },
+    {
+     "number": 99,
+     "title": "CHAPTER VI—WHICH POSSIBLY PROVES BOULATRUELLE’S INTELLIGENCE",
+     "paragraphCount": 39
+    },
+    {
+     "number": 100,
+     "title": "CHAPTER VII—COSETTE SIDE BY SIDE WITH THE STRANGER IN THE DARK",
+     "paragraphCount": 81
+    },
+    {
+     "number": 101,
+     "title": "CHAPTER VIII—THE UNPLEASANTNESS OF RECEIVING INTO ONE’S HOUSE A POOR MAN WHO MAY BE A RICH MAN",
+     "paragraphCount": 227
+    },
+    {
+     "number": 102,
+     "title": "CHAPTER IX— THÉNARDIER AND HIS MANŒUVRES",
+     "paragraphCount": 104
+    },
+    {
+     "number": 103,
+     "title": "CHAPTER X—HE WHO SEEKS TO BETTER HIMSELF MAY RENDER HIS SITUATION WORSE",
+     "paragraphCount": 65
+    },
+    {
+     "number": 104,
+     "title": "CHAPTER XI—NUMBER 9,430 REAPPEARS, AND COSETTE WINS IT IN THE LOTTERY",
+     "paragraphCount": 6
+    },
+    {
+     "number": 105,
+     "title": "BOOK FOURTH—THE GORBEAU HOVEL",
+     "paragraphCount": 1
+    },
+    {
+     "number": 106,
+     "title": "CHAPTER I—MASTER GORBEAU",
+     "paragraphCount": 32
+    },
+    {
+     "number": 107,
+     "title": "CHAPTER II—A NEST FOR OWL AND A WARBLER",
+     "paragraphCount": 20
+    },
+    {
+     "number": 108,
+     "title": "CHAPTER III—TWO MISFORTUNES MAKE ONE PIECE OF GOOD FORTUNE",
+     "paragraphCount": 29
+    },
+    {
+     "number": 109,
+     "title": "CHAPTER IV—THE REMARKS OF THE PRINCIPAL TENANT",
+     "paragraphCount": 10
+    },
+    {
+     "number": 110,
+     "title": "CHAPTER V—A FIVE-FRANC PIECE FALLS ON THE GROUND AND PRODUCES A TUMULT",
+     "paragraphCount": 33
+    },
+    {
+     "number": 111,
+     "title": "CHAPTER I—THE ZIGZAGS OF STRATEGY",
+     "paragraphCount": 19
+    },
+    {
+     "number": 112,
+     "title": "CHAPTER II—IT IS LUCKY THAT THE PONT D’AUSTERLITZ BEARS CARRIAGES",
+     "paragraphCount": 25
+    },
+    {
+     "number": 113,
+     "title": "CHAPTER III—TO WIT, THE PLAN OF PARIS IN 1727",
+     "paragraphCount": 24
+    },
+    {
+     "number": 114,
+     "title": "CHAPTER IV—THE GROPINGS OF FLIGHT",
+     "paragraphCount": 14
+    },
+    {
+     "number": 115,
+     "title": "CHAPTER V—WHICH WOULD BE IMPOSSIBLE WITH GAS LANTERNS",
+     "paragraphCount": 35
+    },
+    {
+     "number": 116,
+     "title": "CHAPTER VI—THE BEGINNING OF AN ENIGMA",
+     "paragraphCount": 18
+    },
+    {
+     "number": 117,
+     "title": "CHAPTER VII—CONTINUATION OF THE ENIGMA",
+     "paragraphCount": 24
+    },
+    {
+     "number": 118,
+     "title": "CHAPTER VIII—THE ENIGMA BECOMES DOUBLY MYSTERIOUS",
+     "paragraphCount": 23
+    },
+    {
+     "number": 119,
+     "title": "CHAPTER IX—THE MAN WITH THE BELL",
+     "paragraphCount": 63
+    },
+    {
+     "number": 120,
+     "title": "CHAPTER X—WHICH EXPLAINS HOW JAVERT GOT ON THE SCENT",
+     "paragraphCount": 43
+    },
+    {
+     "number": 121,
+     "title": "CHAPTER I—NUMBER 62 RUE PETIT-PICPUS",
+     "paragraphCount": 20
+    },
+    {
+     "number": 122,
+     "title": "CHAPTER II—THE OBEDIENCE OF MARTIN VERGA",
+     "paragraphCount": 34
+    },
+    {
+     "number": 123,
+     "title": "CHAPTER III—AUSTERITIES",
+     "paragraphCount": 5
+    },
+    {
+     "number": 124,
+     "title": "CHAPTER IV—GAYETIES",
+     "paragraphCount": 45
+    },
+    {
+     "number": 125,
+     "title": "CHAPTER V—DISTRACTIONS",
+     "paragraphCount": 18
+    },
+    {
+     "number": 126,
+     "title": "CHAPTER VI—THE LITTLE CONVENT",
+     "paragraphCount": 13
+    },
+    {
+     "number": 127,
+     "title": "CHAPTER VII—SOME SILHOUETTES OF THIS DARKNESS",
+     "paragraphCount": 11
+    },
+    {
+     "number": 128,
+     "title": "CHAPTER VIII—POST CORDA LAPIDES",
+     "paragraphCount": 3
+    },
+    {
+     "number": 129,
+     "title": "CHAPTER IX—A CENTURY UNDER A GUIMPE",
+     "paragraphCount": 6
+    },
+    {
+     "number": 130,
+     "title": "CHAPTER X—ORIGIN OF THE PERPETUAL ADORATION",
+     "paragraphCount": 6
+    },
+    {
+     "number": 131,
+     "title": "CHAPTER XI—END OF THE PETIT-PICPUS",
+     "paragraphCount": 8
+    },
+    {
+     "number": 132,
+     "title": "CHAPTER I—THE CONVENT AS AN ABSTRACT IDEA",
+     "paragraphCount": 5
+    },
+    {
+     "number": 133,
+     "title": "CHAPTER II—THE CONVENT AS AN HISTORICAL FACT",
+     "paragraphCount": 7
+    },
+    {
+     "number": 134,
+     "title": "CHAPTER III—ON WHAT CONDITIONS ONE CAN RESPECT THE PAST",
+     "paragraphCount": 11
+    },
+    {
+     "number": 135,
+     "title": "CHAPTER IV—THE CONVENT FROM THE POINT OF VIEW OF PRINCIPLES",
+     "paragraphCount": 15
+    },
+    {
+     "number": 136,
+     "title": "CHAPTER V—PRAYER",
+     "paragraphCount": 10
+    },
+    {
+     "number": 137,
+     "title": "CHAPTER VI—THE ABSOLUTE GOODNESS OF PRAYER",
+     "paragraphCount": 26
+    },
+    {
+     "number": 138,
+     "title": "CHAPTER VII—PRECAUTIONS TO BE OBSERVED IN BLAME",
+     "paragraphCount": 9
+    },
+    {
+     "number": 139,
+     "title": "CHAPTER VIII—FAITH, LAW",
+     "paragraphCount": 24
+    },
+    {
+     "number": 140,
+     "title": "CHAPTER I—WHICH TREATS OF THE MANNER OF ENTERING A CONVENT",
+     "paragraphCount": 72
+    },
+    {
+     "number": 141,
+     "title": "CHAPTER II—FAUCHELEVENT IN THE PRESENCE OF A DIFFICULTY",
+     "paragraphCount": 21
+    },
+    {
+     "number": 142,
+     "title": "CHAPTER III—MOTHER INNOCENTE",
+     "paragraphCount": 194
+    },
+    {
+     "number": 143,
+     "title": "CHAPTER IV—IN WHICH JEAN VALJEAN HAS QUITE THE AIR OF HAVING READ AUSTIN CASTILLEJO",
+     "paragraphCount": 96
+    },
+    {
+     "number": 144,
+     "title": "CHAPTER V—IT IS NOT NECESSARY TO BE DRUNK IN ORDER TO BE IMMORTAL",
+     "paragraphCount": 80
+    },
+    {
+     "number": 145,
+     "title": "CHAPTER VI—BETWEEN FOUR PLANKS",
+     "paragraphCount": 34
+    },
+    {
+     "number": 146,
+     "title": "CHAPTER VII—IN WHICH WILL BE FOUND THE ORIGIN OF THE SAYING: DON’T LOSE THE CARD",
+     "paragraphCount": 141
+    },
+    {
+     "number": 147,
+     "title": "CHAPTER VIII—A SUCCESSFUL INTERROGATORY",
+     "paragraphCount": 52
+    },
+    {
+     "number": 148,
+     "title": "CHAPTER IX—CLOISTERED",
+     "paragraphCount": 56
+    },
+    {
+     "number": 149,
+     "title": "VOLUME III MARIUS",
+     "paragraphCount": 2
+    },
+    {
+     "number": 150,
+     "title": "CHAPTER I—PARVULUS",
+     "paragraphCount": 5
+    },
+    {
+     "number": 151,
+     "title": "CHAPTER II—SOME OF HIS PARTICULAR CHARACTERISTICS",
+     "paragraphCount": 6
+    },
+    {
+     "number": 152,
+     "title": "CHAPTER III—HE IS AGREEABLE",
+     "paragraphCount": 6
+    },
+    {
+     "number": 153,
+     "title": "CHAPTER IV—HE MAY BE OF USE",
+     "paragraphCount": 4
+    },
+    {
+     "number": 154,
+     "title": "CHAPTER V—HIS FRONTIERS",
+     "paragraphCount": 8
+    },
+    {
+     "number": 155,
+     "title": "CHAPTER VI—A BIT OF HISTORY",
+     "paragraphCount": 7
+    },
+    {
+     "number": 156,
+     "title": "CHAPTER VII—THE GAMIN SHOULD HAVE HIS PLACE IN THE CLASSIFICATIONS OF INDIA",
+     "paragraphCount": 9
+    },
+    {
+     "number": 157,
+     "title": "CHAPTER VIII—IN WHICH THE READER WILL FIND A CHARMING SAYING OF THE LAST KING",
+     "paragraphCount": 4
+    },
+    {
+     "number": 158,
+     "title": "CHAPTER IX—THE OLD SOUL OF GAUL",
+     "paragraphCount": 4
+    },
+    {
+     "number": 159,
+     "title": "CHAPTER X—ECCE PARIS, ECCE HOMO",
+     "paragraphCount": 13
+    },
+    {
+     "number": 160,
+     "title": "CHAPTER XI—TO SCOFF, TO REIGN",
+     "paragraphCount": 7
+    },
+    {
+     "number": 161,
+     "title": "CHAPTER XII—THE FUTURE LATENT IN THE PEOPLE",
+     "paragraphCount": 1
+    },
+    {
+     "number": 162,
+     "title": "CHAPTER XIII—LITTLE GAVROCHE",
+     "paragraphCount": 22
+    },
+    {
+     "number": 163,
+     "title": "CHAPTER I—NINETY YEARS AND THIRTY-TWO TEETH",
+     "paragraphCount": 4
+    },
+    {
+     "number": 164,
+     "title": "CHAPTER II—LIKE MASTER, LIKE HOUSE",
+     "paragraphCount": 1
+    },
+    {
+     "number": 165,
+     "title": "CHAPTER III—LUC-ESPRIT",
+     "paragraphCount": 1
+    },
+    {
+     "number": 166,
+     "title": "CHAPTER IV—A CENTENARIAN ASPIRANT",
+     "paragraphCount": 2
+    },
+    {
+     "number": 167,
+     "title": "CHAPTER V—BASQUE AND NICOLETTE",
+     "paragraphCount": 1
+    },
+    {
+     "number": 168,
+     "title": "CHAPTER VI—IN WHICH MAGNON AND HER TWO CHILDREN ARE SEEN",
+     "paragraphCount": 1
+    },
+    {
+     "number": 169,
+     "title": "CHAPTER VII—RULE: RECEIVE NO ONE EXCEPT IN THE EVENING",
+     "paragraphCount": 4
+    },
+    {
+     "number": 170,
+     "title": "CHAPTER VIII—TWO DO NOT MAKE A PAIR",
+     "paragraphCount": 13
+    },
+    {
+     "number": 171,
+     "title": "CHAPTER I—AN ANCIENT SALON",
+     "paragraphCount": 26
+    },
+    {
+     "number": 172,
+     "title": "CHAPTER II—ONE OF THE RED SPECTRES OF THAT EPOCH",
+     "paragraphCount": 15
+    },
+    {
+     "number": 173,
+     "title": "CHAPTER III—REQUIESCANT",
+     "paragraphCount": 24
+    },
+    {
+     "number": 174,
+     "title": "CHAPTER IV—END OF THE BRIGAND",
+     "paragraphCount": 41
+    },
+    {
+     "number": 175,
+     "title": "CHAPTER V—THE UTILITY OF GOING TO MASS, IN ORDER TO BECOME A REVOLUTIONIST",
+     "paragraphCount": 17
+    },
+    {
+     "number": 176,
+     "title": "CHAPTER VI—THE CONSEQUENCES OF HAVING MET A WARDEN",
+     "paragraphCount": 34
+    },
+    {
+     "number": 177,
+     "title": "CHAPTER VII—SOME PETTICOAT",
+     "paragraphCount": 91
+    },
+    {
+     "number": 178,
+     "title": "CHAPTER VIII—MARBLE AGAINST GRANITE",
+     "paragraphCount": 54
+    },
+    {
+     "number": 179,
+     "title": "CHAPTER I—A GROUP WHICH BARELY MISSED BECOMING HISTORIC",
+     "paragraphCount": 52
+    },
+    {
+     "number": 180,
+     "title": "CHAPTER II—BLONDEAU’S FUNERAL ORATION BY BOSSUET",
+     "paragraphCount": 51
+    },
+    {
+     "number": 181,
+     "title": "CHAPTER III—MARIUS’ ASTONISHMENTS",
+     "paragraphCount": 20
+    },
+    {
+     "number": 182,
+     "title": "CHAPTER IV—THE BACK ROOM OF THE CAFÉ MUSAIN",
+     "paragraphCount": 47
+    },
+    {
+     "number": 183,
+     "title": "CHAPTER V—ENLARGEMENT OF HORIZON",
+     "paragraphCount": 33
+    },
+    {
+     "number": 184,
+     "title": "CHAPTER VI—RES ANGUSTA",
+     "paragraphCount": 55
+    },
+    {
+     "number": 185,
+     "title": "CHAPTER I—MARIUS INDIGENT",
+     "paragraphCount": 10
+    },
+    {
+     "number": 186,
+     "title": "CHAPTER II—MARIUS POOR",
+     "paragraphCount": 9
+    },
+    {
+     "number": 187,
+     "title": "CHAPTER III—MARIUS GROWN UP",
+     "paragraphCount": 14
+    },
+    {
+     "number": 188,
+     "title": "CHAPTER IV—M. MABEUF",
+     "paragraphCount": 15
+    },
+    {
+     "number": 189,
+     "title": "CHAPTER V—POVERTY A GOOD NEIGHBOR FOR MISERY",
+     "paragraphCount": 15
+    },
+    {
+     "number": 190,
+     "title": "CHAPTER VI—THE SUBSTITUTE",
+     "paragraphCount": 36
+    },
+    {
+     "number": 191,
+     "title": "CHAPTER I—THE SOBRIQUET: MODE OF FORMATION OF FAMILY NAMES",
+     "paragraphCount": 16
+    },
+    {
+     "number": 192,
+     "title": "CHAPTER II—LUX FACTA EST",
+     "paragraphCount": 12
+    },
+    {
+     "number": 193,
+     "title": "CHAPTER III—EFFECT OF THE SPRING",
+     "paragraphCount": 8
+    },
+    {
+     "number": 194,
+     "title": "CHAPTER IV—BEGINNING OF A GREAT MALADY",
+     "paragraphCount": 15
+    },
+    {
+     "number": 195,
+     "title": "CHAPTER V—DIVERS CLAPS OF THUNDER FALL ON MA’AM BOUGON",
+     "paragraphCount": 8
+    },
+    {
+     "number": 196,
+     "title": "CHAPTER VI—TAKEN PRISONER",
+     "paragraphCount": 17
+    },
+    {
+     "number": 197,
+     "title": "CHAPTER VII—ADVENTURES OF THE LETTER U DELIVERED OVER TO CONJECTURES",
+     "paragraphCount": 9
+    },
+    {
+     "number": 198,
+     "title": "CHAPTER VIII—THE VETERANS THEMSELVES CAN BE HAPPY",
+     "paragraphCount": 8
+    },
+    {
+     "number": 199,
+     "title": "CHAPTER IX—ECLIPSE",
+     "paragraphCount": 44
+    },
+    {
+     "number": 200,
+     "title": "CHAPTER I—MINES AND MINERS",
+     "paragraphCount": 13
+    },
+    {
+     "number": 201,
+     "title": "CHAPTER II—THE LOWEST DEPTHS",
+     "paragraphCount": 9
+    },
+    {
+     "number": 202,
+     "title": "CHAPTER III—BABET, GUEULEMER, CLAQUESOUS, AND MONTPARNASSE",
+     "paragraphCount": 7
+    },
+    {
+     "number": 203,
+     "title": "CHAPTER IV—COMPOSITION OF THE TROUPE",
+     "paragraphCount": 31
+    },
+    {
+     "number": 204,
+     "title": "CHAPTER I—MARIUS, WHILE SEEKING A GIRL IN A BONNET, ENCOUNTERS A MAN IN A CAP",
+     "paragraphCount": 7
+    },
+    {
+     "number": 205,
+     "title": "CHAPTER II—TREASURE TROVE",
+     "paragraphCount": 21
+    },
+    {
+     "number": 206,
+     "title": "CHAPTER III—QUADRIFRONS",
+     "paragraphCount": 47
+    },
+    {
+     "number": 207,
+     "title": "CHAPTER IV—A ROSE IN MISERY",
+     "paragraphCount": 77
+    },
+    {
+     "number": 208,
+     "title": "CHAPTER V—A PROVIDENTIAL PEEP-HOLE",
+     "paragraphCount": 9
+    },
+    {
+     "number": 209,
+     "title": "CHAPTER VI—THE WILD MAN IN HIS LAIR",
+     "paragraphCount": 42
+    },
+    {
+     "number": 210,
+     "title": "CHAPTER VII—STRATEGY AND TACTICS",
+     "paragraphCount": 74
+    },
+    {
+     "number": 211,
+     "title": "CHAPTER VIII—THE RAY OF LIGHT IN THE HOVEL",
+     "paragraphCount": 27
+    },
+    {
+     "number": 212,
+     "title": "CHAPTER IX—JONDRETTE COMES NEAR WEEPING",
+     "paragraphCount": 53
+    },
+    {
+     "number": 213,
+     "title": "CHAPTER X—TARIFF OF LICENSED CABS: TWO FRANCS AN HOUR",
+     "paragraphCount": 21
+    },
+    {
+     "number": 214,
+     "title": "CHAPTER XI—OFFERS OF SERVICE FROM MISERY TO WRETCHEDNESS",
+     "paragraphCount": 55
+    },
+    {
+     "number": 215,
+     "title": "CHAPTER XII—THE USE MADE OF M. LEBLANC’S FIVE-FRANC PIECE",
+     "paragraphCount": 91
+    },
+    {
+     "number": 216,
+     "title": "CHAPTER XIII—SOLUS CUM SOLO, IN LOCO REMOTO, NON COGITABUNTUR ORARE PATER NOSTER",
+     "paragraphCount": 31
+    },
+    {
+     "number": 217,
+     "title": "CHAPTER XIV—IN WHICH A POLICE AGENT BESTOWS TWO FISTFULS ON A LAWYER",
+     "paragraphCount": 69
+    },
+    {
+     "number": 218,
+     "title": "CHAPTER XV—JONDRETTE MAKES HIS PURCHASES",
+     "paragraphCount": 34
+    },
+    {
+     "number": 219,
+     "title": "CHAPTER XVI—IN WHICH WILL BE FOUND THE WORDS TO AN ENGLISH AIR WHICH WAS IN FASHION IN 1832",
+     "paragraphCount": 73
+    },
+    {
+     "number": 220,
+     "title": "CHAPTER XVII—THE USE MADE OF MARIUS’ FIVE-FRANC PIECE",
+     "paragraphCount": 48
+    },
+    {
+     "number": 221,
+     "title": "CHAPTER XVIII—MARIUS’ TWO CHAIRS FORM A VIS-A-VIS",
+     "paragraphCount": 24
+    },
+    {
+     "number": 222,
+     "title": "CHAPTER XIX—OCCUPYING ONE’S SELF WITH OBSCURE DEPTHS",
+     "paragraphCount": 40
+    },
+    {
+     "number": 223,
+     "title": "CHAPTER XX—THE TRAP",
+     "paragraphCount": 303
+    },
+    {
+     "number": 224,
+     "title": "CHAPTER XXI—ONE SHOULD ALWAYS BEGIN BY ARRESTING THE VICTIMS",
+     "paragraphCount": 75
+    },
+    {
+     "number": 225,
+     "title": "CHAPTER XXII—THE LITTLE ONE WHO WAS CRYING IN VOLUME TWO",
+     "paragraphCount": 46
+    },
+    {
+     "number": 226,
+     "title": "VOLUME IV SAINT-DENIS",
+     "paragraphCount": 3
+    },
+    {
+     "number": 227,
+     "title": "CHAPTER I—WELL CUT",
+     "paragraphCount": 30
+    },
+    {
+     "number": 228,
+     "title": "CHAPTER II—BADLY SEWED",
+     "paragraphCount": 35
+    },
+    {
+     "number": 229,
+     "title": "CHAPTER III—LOUIS PHILIPPE",
+     "paragraphCount": 22
+    },
+    {
+     "number": 230,
+     "title": "CHAPTER IV—CRACKS BENEATH THE FOUNDATION",
+     "paragraphCount": 50
+    },
+    {
+     "number": 231,
+     "title": "CHAPTER V—FACTS WHENCE HISTORY SPRINGS AND WHICH HISTORY IGNORES",
+     "paragraphCount": 120
+    },
+    {
+     "number": 232,
+     "title": "CHAPTER VI—ENJOLRAS AND HIS LIEUTENANTS",
+     "paragraphCount": 79
+    },
+    {
+     "number": 233,
+     "title": "CHAPTER I—THE LARK’S MEADOW",
+     "paragraphCount": 35
+    },
+    {
+     "number": 234,
+     "title": "CHAPTER II—EMBRYONIC FORMATION OF CRIMES IN THE INCUBATION OF PRISONS",
+     "paragraphCount": 31
+    },
+    {
+     "number": 235,
+     "title": "CHAPTER III—APPARITION TO FATHER MABEUF",
+     "paragraphCount": 40
+    },
+    {
+     "number": 236,
+     "title": "CHAPTER IV—AN APPARITION TO MARIUS",
+     "paragraphCount": 74
+    },
+    {
+     "number": 237,
+     "title": "CHAPTER I—THE HOUSE WITH A SECRET",
+     "paragraphCount": 23
+    },
+    {
+     "number": 238,
+     "title": "CHAPTER II—JEAN VALJEAN AS A NATIONAL GUARD",
+     "paragraphCount": 10
+    },
+    {
+     "number": 239,
+     "title": "CHAPTER III—FOLIIS AC FRONDIBUS",
+     "paragraphCount": 7
+    },
+    {
+     "number": 240,
+     "title": "CHAPTER IV—CHANGE OF GATE",
+     "paragraphCount": 40
+    },
+    {
+     "number": 241,
+     "title": "CHAPTER V—THE ROSE PERCEIVES THAT IT IS AN ENGINE OF WAR",
+     "paragraphCount": 30
+    },
+    {
+     "number": 242,
+     "title": "CHAPTER VI—THE BATTLE BEGUN",
+     "paragraphCount": 19
+    },
+    {
+     "number": 243,
+     "title": "CHAPTER VII—TO ONE SADNESS OPPOSE A SADNESS AND A HALF",
+     "paragraphCount": 42
+    },
+    {
+     "number": 244,
+     "title": "CHAPTER VIII—THE CHAIN-GANG",
+     "paragraphCount": 38
+    },
+    {
+     "number": 245,
+     "title": "CHAPTER I—A WOUND WITHOUT, HEALING WITHIN",
+     "paragraphCount": 21
+    },
+    {
+     "number": 246,
+     "title": "CHAPTER II—MOTHER PLUTARQUE FINDS NO DIFFICULTY IN EXPLAINING A PHENOMENON",
+     "paragraphCount": 82
+    },
+    {
+     "number": 247,
+     "title": "CHAPTER I—SOLITUDE AND THE BARRACKS COMBINED",
+     "paragraphCount": 15
+    },
+    {
+     "number": 248,
+     "title": "CHAPTER II—COSETTE’S APPREHENSIONS",
+     "paragraphCount": 41
+    },
+    {
+     "number": 249,
+     "title": "CHAPTER III—ENRICHED WITH COMMENTARIES BY TOUSSAINT",
+     "paragraphCount": 28
+    },
+    {
+     "number": 250,
+     "title": "CHAPTER IV—A HEART BENEATH A STONE",
+     "paragraphCount": 37
+    },
+    {
+     "number": 251,
+     "title": "CHAPTER V—COSETTE AFTER THE LETTER",
+     "paragraphCount": 13
+    },
+    {
+     "number": 252,
+     "title": "CHAPTER VI—OLD PEOPLE ARE MADE TO GO OUT OPPORTUNELY",
+     "paragraphCount": 38
+    },
+    {
+     "number": 253,
+     "title": "CHAPTER I—THE MALICIOUS PLAYFULNESS OF THE WIND",
+     "paragraphCount": 17
+    },
+    {
+     "number": 254,
+     "title": "CHAPTER II—IN WHICH LITTLE GAVROCHE EXTRACTS PROFIT FROM NAPOLEON THE GREAT",
+     "paragraphCount": 340
+    },
+    {
+     "number": 255,
+     "title": "CHAPTER III—THE VICISSITUDES OF FLIGHT",
+     "paragraphCount": 134
+    },
+    {
+     "number": 256,
+     "title": "BOOK SEVENTH—SLANG",
+     "paragraphCount": 1
+    },
+    {
+     "number": 257,
+     "title": "CHAPTER I—ORIGIN",
+     "paragraphCount": 31
+    },
+    {
+     "number": 258,
+     "title": "CHAPTER II—ROOTS",
+     "paragraphCount": 43
+    },
+    {
+     "number": 259,
+     "title": "CHAPTER III—SLANG WHICH WEEPS AND SLANG WHICH LAUGHS",
+     "paragraphCount": 20
+    },
+    {
+     "number": 260,
+     "title": "CHAPTER IV—THE TWO DUTIES: TO WATCH AND TO HOPE",
+     "paragraphCount": 23
+    },
+    {
+     "number": 261,
+     "title": "CHAPTER I—FULL LIGHT",
+     "paragraphCount": 46
+    },
+    {
+     "number": 262,
+     "title": "CHAPTER II—THE BEWILDERMENT OF PERFECT HAPPINESS",
+     "paragraphCount": 7
+    },
+    {
+     "number": 263,
+     "title": "CHAPTER III—THE BEGINNING OF SHADOW",
+     "paragraphCount": 40
+    },
+    {
+     "number": 264,
+     "title": "CHAPTER IV—A CAB RUNS IN ENGLISH AND BARKS IN SLANG",
+     "paragraphCount": 138
+    },
+    {
+     "number": 265,
+     "title": "CHAPTER V—THINGS OF THE NIGHT",
+     "paragraphCount": 1
+    },
+    {
+     "number": 266,
+     "title": "CHAPTER VI—MARIUS BECOMES PRACTICAL ONCE MORE TO THE EXTENT OF GIVING COSETTE HIS ADDRESS",
+     "paragraphCount": 96
+    },
+    {
+     "number": 267,
+     "title": "CHAPTER VII—THE OLD HEART AND THE YOUNG HEART IN THE PRESENCE OF EACH OTHER",
+     "paragraphCount": 128
+    },
+    {
+     "number": 268,
+     "title": "CHAPTER I—JEAN VALJEAN",
+     "paragraphCount": 25
+    },
+    {
+     "number": 269,
+     "title": "CHAPTER II—MARIUS",
+     "paragraphCount": 19
+    },
+    {
+     "number": 270,
+     "title": "CHAPTER III—M. MABEUF",
+     "paragraphCount": 28
+    },
+    {
+     "number": 271,
+     "title": "CHAPTER I—THE SURFACE OF THE QUESTION",
+     "paragraphCount": 17
+    },
+    {
+     "number": 272,
+     "title": "CHAPTER II—THE ROOT OF THE MATTER",
+     "paragraphCount": 27
+    },
+    {
+     "number": 273,
+     "title": "CHAPTER III—A BURIAL; AN OCCASION TO BE BORN AGAIN",
+     "paragraphCount": 16
+    },
+    {
+     "number": 274,
+     "title": "CHAPTER IV—THE EBULLITIONS OF FORMER DAYS",
+     "paragraphCount": 25
+    },
+    {
+     "number": 275,
+     "title": "CHAPTER V—ORIGINALITY OF PARIS",
+     "paragraphCount": 24
+    },
+    {
+     "number": 276,
+     "title": "CHAPTER I—SOME EXPLANATIONS WITH REGARD TO THE ORIGIN OF GAVROCHE’S POETRY. THE INFLUENCE OF AN ACADEMICIAN ON THIS POETRY",
+     "paragraphCount": 17
+    },
+    {
+     "number": 277,
+     "title": "CHAPTER II—GAVROCHE ON THE MARCH",
+     "paragraphCount": 48
+    },
+    {
+     "number": 278,
+     "title": "CHAPTER III—JUST INDIGNATION OF A HAIR-DRESSER",
+     "paragraphCount": 24
+    },
+    {
+     "number": 279,
+     "title": "CHAPTER IV—THE CHILD IS AMAZED AT THE OLD MAN",
+     "paragraphCount": 27
+    },
+    {
+     "number": 280,
+     "title": "CHAPTER V—THE OLD MAN",
+     "paragraphCount": 41
+    },
+    {
+     "number": 281,
+     "title": "CHAPTER VI—RECRUITS",
+     "paragraphCount": 36
+    },
+    {
+     "number": 282,
+     "title": "CHAPTER I—HISTORY OF CORINTHE FROM ITS FOUNDATION",
+     "paragraphCount": 38
+    },
+    {
+     "number": 283,
+     "title": "CHAPTER II—PRELIMINARY GAYETIES",
+     "paragraphCount": 93
+    },
+    {
+     "number": 284,
+     "title": "CHAPTER III—NIGHT BEGINS TO DESCEND UPON GRANTAIRE",
+     "paragraphCount": 33
+    },
+    {
+     "number": 285,
+     "title": "CHAPTER IV—AN ATTEMPT TO CONSOLE THE WIDOW HUCHELOUP",
+     "paragraphCount": 29
+    },
+    {
+     "number": 286,
+     "title": "CHAPTER V—PREPARATIONS",
+     "paragraphCount": 11
+    },
+    {
+     "number": 287,
+     "title": "CHAPTER VI—WAITING",
+     "paragraphCount": 9
+    },
+    {
+     "number": 288,
+     "title": "CHAPTER VII—THE MAN RECRUITED IN THE RUE DES BILLETTES",
+     "paragraphCount": 45
+    },
+    {
+     "number": 289,
+     "title": "CHAPTER VIII—MANY INTERROGATION POINTS WITH REGARD TO A CERTAIN LE CABUC WHOSE NAME MAY NOT HAVE BEEN LE CABUC",
+     "paragraphCount": 59
+    },
+    {
+     "number": 290,
+     "title": "CHAPTER I—FROM THE RUE PLUMET TO THE QUARTIER SAINT-DENIS",
+     "paragraphCount": 19
+    },
+    {
+     "number": 291,
+     "title": "CHAPTER II—AN OWL’S VIEW OF PARIS",
+     "paragraphCount": 10
+    },
+    {
+     "number": 292,
+     "title": "CHAPTER III—THE EXTREME EDGE",
+     "paragraphCount": 19
+    },
+    {
+     "number": 293,
+     "title": "BOOK FOURTEENTH—THE GRANDEURS OF DESPAIR",
+     "paragraphCount": 1
+    },
+    {
+     "number": 294,
+     "title": "CHAPTER I—THE FLAG: ACT FIRST",
+     "paragraphCount": 42
+    },
+    {
+     "number": 295,
+     "title": "CHAPTER II—THE FLAG: ACT SECOND",
+     "paragraphCount": 27
+    },
+    {
+     "number": 296,
+     "title": "CHAPTER III—GAVROCHE WOULD HAVE DONE BETTER TO ACCEPT ENJOLRAS’ CARBINE",
+     "paragraphCount": 11
+    },
+    {
+     "number": 297,
+     "title": "CHAPTER IV—THE BARREL OF POWDER",
+     "paragraphCount": 23
+    },
+    {
+     "number": 298,
+     "title": "CHAPTER V—END OF THE VERSES OF JEAN PROUVAIRE",
+     "paragraphCount": 29
+    },
+    {
+     "number": 299,
+     "title": "CHAPTER VI—THE AGONY OF DEATH AFTER THE AGONY OF LIFE",
+     "paragraphCount": 90
+    },
+    {
+     "number": 300,
+     "title": "CHAPTER VII—GAVROCHE AS A PROFOUND CALCULATOR OF DISTANCES",
+     "paragraphCount": 37
+    },
+    {
+     "number": 301,
+     "title": "CHAPTER I—A DRINKER IS A BABBLER",
+     "paragraphCount": 52
+    },
+    {
+     "number": 302,
+     "title": "CHAPTER II—THE STREET URCHIN AN ENEMY OF LIGHT",
+     "paragraphCount": 68
+    },
+    {
+     "number": 303,
+     "title": "CHAPTER III—WHILE COSETTE AND TOUSSAINT ARE ASLEEP",
+     "paragraphCount": 10
+    },
+    {
+     "number": 304,
+     "title": "CHAPTER IV—GAVROCHE’S EXCESS OF ZEAL",
+     "paragraphCount": 80
+    },
+    {
+     "number": 305,
+     "title": "VOLUME V JEAN VALJEAN",
+     "paragraphCount": 2
+    },
+    {
+     "number": 306,
+     "title": "CHAPTER I—THE CHARYBDIS OF THE FAUBOURG SAINT ANTOINE AND THE SCYLLA OF THE FAUBOURG DU TEMPLE",
+     "paragraphCount": 33
+    },
+    {
+     "number": 307,
+     "title": "CHAPTER II—WHAT IS TO BE DONE IN THE ABYSS IF ONE DOES NOT CONVERSE",
+     "paragraphCount": 32
+    },
+    {
+     "number": 308,
+     "title": "CHAPTER III—LIGHT AND SHADOW",
+     "paragraphCount": 14
+    },
+    {
+     "number": 309,
+     "title": "CHAPTER IV—MINUS FIVE, PLUS ONE",
+     "paragraphCount": 68
+    },
+    {
+     "number": 310,
+     "title": "CHAPTER V—THE HORIZON WHICH ONE BEHOLDS FROM THE SUMMIT OF A BARRICADE",
+     "paragraphCount": 4
+    },
+    {
+     "number": 311,
+     "title": "CHAPTER VI—MARIUS HAGGARD, JAVERT LACONIC",
+     "paragraphCount": 22
+    },
+    {
+     "number": 312,
+     "title": "CHAPTER VII—THE SITUATION BECOMES AGGRAVATED",
+     "paragraphCount": 34
+    },
+    {
+     "number": 313,
+     "title": "CHAPTER VIII—THE ARTILLERY-MEN COMPEL PEOPLE TO TAKE THEM SERIOUSLY",
+     "paragraphCount": 39
+    },
+    {
+     "number": 314,
+     "title": "CHAPTER IX—EMPLOYMENT OF THE OLD TALENTS OF A POACHER AND THAT INFALLIBLE MARKSMANSHIP WHICH INFLUENCED THE CONDEMNATION OF 1796",
+     "paragraphCount": 26
+    },
+    {
+     "number": 315,
+     "title": "CHAPTER X—DAWN",
+     "paragraphCount": 18
+    },
+    {
+     "number": 316,
+     "title": "CHAPTER XI—THE SHOT WHICH MISSES NOTHING AND KILLS NO ONE",
+     "paragraphCount": 11
+    },
+    {
+     "number": 317,
+     "title": "CHAPTER XII—DISORDER A PARTISAN OF ORDER",
+     "paragraphCount": 14
+    },
+    {
+     "number": 318,
+     "title": "CHAPTER XIII—PASSING GLEAMS",
+     "paragraphCount": 13
+    },
+    {
+     "number": 319,
+     "title": "CHAPTER XIV—WHEREIN WILL APPEAR THE NAME OF ENJOLRAS’ MISTRESS",
+     "paragraphCount": 26
+    },
+    {
+     "number": 320,
+     "title": "CHAPTER XV—GAVROCHE OUTSIDE",
+     "paragraphCount": 63
+    },
+    {
+     "number": 321,
+     "title": "CHAPTER XVI—HOW FROM A BROTHER ONE BECOMES A FATHER",
+     "paragraphCount": 73
+    },
+    {
+     "number": 322,
+     "title": "CHAPTER XVII—MORTUUS PATER FILIUM MORITURUM EXPECTAT",
+     "paragraphCount": 16
+    },
+    {
+     "number": 323,
+     "title": "CHAPTER XVIII—THE VULTURE BECOME PREY",
+     "paragraphCount": 64
+    },
+    {
+     "number": 324,
+     "title": "CHAPTER XIX—JEAN VALJEAN TAKES HIS REVENGE",
+     "paragraphCount": 57
+    },
+    {
+     "number": 325,
+     "title": "CHAPTER XX—THE DEAD ARE IN THE RIGHT AND THE LIVING ARE NOT IN THE WRONG",
+     "paragraphCount": 49
+    },
+    {
+     "number": 326,
+     "title": "CHAPTER XXI—THE HEROES",
+     "paragraphCount": 29
+    },
+    {
+     "number": 327,
+     "title": "CHAPTER XXII—FOOT TO FOOT",
+     "paragraphCount": 17
+    },
+    {
+     "number": 328,
+     "title": "CHAPTER XXIII—ORESTES FASTING AND PYLADES DRUNK",
+     "paragraphCount": 33
+    },
+    {
+     "number": 329,
+     "title": "CHAPTER XXIV—PRISONER",
+     "paragraphCount": 18
+    },
+    {
+     "number": 330,
+     "title": "CHAPTER I—THE LAND IMPOVERISHED BY THE SEA",
+     "paragraphCount": 28
+    },
+    {
+     "number": 331,
+     "title": "CHAPTER II—ANCIENT HISTORY OF THE SEWER",
+     "paragraphCount": 11
+    },
+    {
+     "number": 332,
+     "title": "CHAPTER III—BRUNESEAU",
+     "paragraphCount": 7
+    },
+    {
+     "number": 333,
+     "title": "CHAPTER IV",
+     "paragraphCount": 9
+    },
+    {
+     "number": 334,
+     "title": "CHAPTER V—PRESENT PROGRESS",
+     "paragraphCount": 4
+    },
+    {
+     "number": 335,
+     "title": "CHAPTER VI—FUTURE PROGRESS",
+     "paragraphCount": 9
+    },
+    {
+     "number": 336,
+     "title": "CHAPTER I—THE SEWER AND ITS SURPRISES",
+     "paragraphCount": 31
+    },
+    {
+     "number": 337,
+     "title": "CHAPTER II—EXPLANATION",
+     "paragraphCount": 14
+    },
+    {
+     "number": 338,
+     "title": "CHAPTER III—THE “SPUN” MAN",
+     "paragraphCount": 41
+    },
+    {
+     "number": 339,
+     "title": "CHAPTER IV—HE ALSO BEARS HIS CROSS",
+     "paragraphCount": 16
+    },
+    {
+     "number": 340,
+     "title": "CHAPTER V—IN THE CASE OF SAND AS IN THAT OF WOMAN, THERE IS A FINENESS WHICH IS TREACHEROUS",
+     "paragraphCount": 14
+    },
+    {
+     "number": 341,
+     "title": "CHAPTER VI—THE FONTIS",
+     "paragraphCount": 10
+    },
+    {
+     "number": 342,
+     "title": "CHAPTER VII—ONE SOMETIMES RUNS AGROUND WHEN ONE FANCIES THAT ONE IS DISEMBARKING",
+     "paragraphCount": 15
+    },
+    {
+     "number": 343,
+     "title": "CHAPTER VIII—THE TORN COAT-TAIL",
+     "paragraphCount": 69
+    },
+    {
+     "number": 344,
+     "title": "CHAPTER IX—MARIUS PRODUCES ON SOME ONE WHO IS A JUDGE OF THE MATTER, THE EFFECT OF BEING DEAD",
+     "paragraphCount": 49
+    },
+    {
+     "number": 345,
+     "title": "CHAPTER X—RETURN OF THE SON WHO WAS PRODIGAL OF HIS LIFE",
+     "paragraphCount": 33
+    },
+    {
+     "number": 346,
+     "title": "CHAPTER XI—CONCUSSION IN THE ABSOLUTE",
+     "paragraphCount": 18
+    },
+    {
+     "number": 347,
+     "title": "CHAPTER XII—THE GRANDFATHER",
+     "paragraphCount": 34
+    },
+    {
+     "number": 348,
+     "title": "CHAPTER I",
+     "paragraphCount": 85
+    },
+    {
+     "number": 349,
+     "title": "CHAPTER I—IN WHICH THE TREE WITH THE ZINC PLASTER APPEARS AGAIN",
+     "paragraphCount": 32
+    },
+    {
+     "number": 350,
+     "title": "CHAPTER II—MARIUS, EMERGING FROM CIVIL WAR, MAKES READY FOR DOMESTIC WAR",
+     "paragraphCount": 37
+    },
+    {
+     "number": 351,
+     "title": "CHAPTER III—MARIUS ATTACKED",
+     "paragraphCount": 32
+    },
+    {
+     "number": 352,
+     "title": "CHAPTER IV—MADEMOISELLE GILLENORMAND ENDS BY NO LONGER THINKING IT A BAD THING THAT M. FAUCHELEVENT SHOULD HAVE ENTERED WITH SOMETHING UNDER HIS ARM",
+     "paragraphCount": 62
+    },
+    {
+     "number": 353,
+     "title": "CHAPTER V—DEPOSIT YOUR MONEY IN A FOREST RATHER THAN WITH A NOTARY",
+     "paragraphCount": 5
+    },
+    {
+     "number": 354,
+     "title": "CHAPTER VI—THE TWO OLD MEN DO EVERYTHING, EACH ONE AFTER HIS OWN FASHION, TO RENDER COSETTE HAPPY",
+     "paragraphCount": 35
+    },
+    {
+     "number": 355,
+     "title": "CHAPTER VII—THE EFFECTS OF DREAMS MINGLED WITH HAPPINESS",
+     "paragraphCount": 13
+    },
+    {
+     "number": 356,
+     "title": "CHAPTER VIII—TWO MEN IMPOSSIBLE TO FIND",
+     "paragraphCount": 42
+    },
+    {
+     "number": 357,
+     "title": "CHAPTER I—THE 16TH OF FEBRUARY, 1833",
+     "paragraphCount": 122
+    },
+    {
+     "number": 358,
+     "title": "CHAPTER II—JEAN VALJEAN STILL WEARS HIS ARM IN A SLING",
+     "paragraphCount": 52
+    },
+    {
+     "number": 359,
+     "title": "CHAPTER III—THE INSEPARABLE",
+     "paragraphCount": 13
+    },
+    {
+     "number": 360,
+     "title": "CHAPTER IV—THE IMMORTAL LIVER 68",
+     "paragraphCount": 46
+    },
+    {
+     "number": 361,
+     "title": "BOOK SEVENTH—THE LAST DRAUGHT FROM THE CUP",
+     "paragraphCount": 1
+    },
+    {
+     "number": 362,
+     "title": "CHAPTER I—THE SEVENTH CIRCLE AND THE EIGHTH HEAVEN",
+     "paragraphCount": 180
+    },
+    {
+     "number": 363,
+     "title": "CHAPTER II—THE OBSCURITIES WHICH A REVELATION CAN CONTAIN",
+     "paragraphCount": 54
+    },
+    {
+     "number": 364,
+     "title": "BOOK EIGHTH—FADING AWAY OF THE TWILIGHT",
+     "paragraphCount": 1
+    },
+    {
+     "number": 365,
+     "title": "CHAPTER I—THE LOWER CHAMBER",
+     "paragraphCount": 81
+    },
+    {
+     "number": 366,
+     "title": "CHAPTER II—ANOTHER STEP BACKWARDS",
+     "paragraphCount": 16
+    },
+    {
+     "number": 367,
+     "title": "CHAPTER III—THEY RECALL THE GARDEN OF THE RUE PLUMET",
+     "paragraphCount": 67
+    },
+    {
+     "number": 368,
+     "title": "CHAPTER IV—ATTRACTION AND EXTINCTION",
+     "paragraphCount": 7
+    },
+    {
+     "number": 369,
+     "title": "CHAPTER I—PITY FOR THE UNHAPPY, BUT INDULGENCE FOR THE HAPPY",
+     "paragraphCount": 14
+    },
+    {
+     "number": 370,
+     "title": "CHAPTER II—LAST FLICKERINGS OF A LAMP WITHOUT OIL",
+     "paragraphCount": 35
+    },
+    {
+     "number": 371,
+     "title": "CHAPTER III—A PEN IS HEAVY TO THE MAN WHO LIFTED THE FAUCHELEVENT’S CART",
+     "paragraphCount": 17
+    },
+    {
+     "number": 372,
+     "title": "CHAPTER IV—A BOTTLE OF INK WHICH ONLY SUCCEEDED IN WHITENING",
+     "paragraphCount": 223
+    },
+    {
+     "number": 373,
+     "title": "CHAPTER V—A NIGHT BEHIND WHICH THERE IS DAY",
+     "paragraphCount": 127
+    },
+    {
+     "number": 374,
+     "title": "CHAPTER VI—THE GRASS COVERS AND THE RAIN EFFACES",
+     "paragraphCount": 8
+    },
+    {
+     "number": 375,
+     "title": "LETTER TO M. DAELLI",
+     "paragraphCount": 19
+    },
+    {
+     "number": 376,
+     "title": "FOOTNOTES:",
+     "paragraphCount": 146
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100000,
+  "public": {
+   "workId": "pg:135",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/135",
+   "licence": "Public domain",
+   "addedAt": "2026-10-07T11:31:24.234Z"
+  }
+ }
+}

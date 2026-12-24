@@ -1,0 +1,880 @@
+{
+ "about": "Corrected library records for the books added through Add to Tinct (R2 public-books/<id>/meta.json `entry` and `book.description`). Written by hand 16 Dec 2026 from the works themselves; years are first publication (in English for translations only where noted). Shelves are the Worker's taxonomy (worker/lib/publicBookClassify.ts SHELVES, with `poetry` added in this change); `taxonomyGap` names a shelf the library lacks.",
+ "books": [
+  {
+   "id": "pd-pg-779",
+   "title": "The Tragical History of Doctor Faustus",
+   "author": "Christopher Marlowe",
+   "form": "drama",
+   "era": "early-modern",
+   "year": 1604,
+   "houseIds": [
+    "drama"
+   ],
+   "shelfIds": [
+    "modern-drama"
+   ],
+   "description": "A Wittenberg scholar sells his soul to Lucifer for twenty-four years of knowledge, power and pleasure, and spends them on tricks. Marlowe's tragedy, in the 1604 quarto, is the first great English play of damnation and the source of the line about the face that launched a thousand ships.",
+   "was": {
+    "year": null,
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-135",
+   "title": "Les Misérables",
+   "author": "Victor Hugo",
+   "form": "novel",
+   "era": "modern",
+   "year": 1862,
+   "houseIds": [
+    "novel"
+   ],
+   "shelfIds": [
+    "english-novels"
+   ],
+   "taxonomyGap": "no French or European novels shelf",
+   "description": "A paroled convict, Jean Valjean, rebuilds his life under a false name while the policeman Javert hunts him across thirty years of French history, from Waterloo to the barricades of 1832. Hugo's novel asks what justice owes to mercy.",
+   "was": {
+    "form": "epic",
+    "year": 1880,
+    "houseIds": [
+     "epic"
+    ],
+    "shelfIds": [
+     "sacred-epics"
+    ],
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-64576",
+   "title": "Minor Dialogues, Together With the Dialogue on Clemency",
+   "author": "Lucius Annaeus Seneca",
+   "form": "philosophy",
+   "era": "antiquity",
+   "year": 60,
+   "houseIds": [
+    "philosophy"
+   ],
+   "shelfIds": [
+    "stoics"
+   ],
+   "description": "Seneca's shorter moral essays, among them On Providence, On the Shortness of Life, On Anger and On Tranquillity of Mind, with his treatise On Clemency addressed to the young Nero. Stoic advice on how to live, from a man close to power.",
+   "was": {
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-56075",
+   "title": "Seneca's Morals of a Happy Life, Benefits, Anger and Clemency",
+   "author": "Lucius Annaeus Seneca",
+   "form": "philosophy",
+   "era": "antiquity",
+   "year": 60,
+   "houseIds": [
+    "philosophy"
+   ],
+   "shelfIds": [
+    "stoics"
+   ],
+   "description": "Roger L'Estrange's 1678 abstract of Seneca's moral works, on a happy life, on giving and receiving benefits, on anger and on clemency. A Restoration Englishman's Seneca, brisk and plain-spoken.",
+   "was": {
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-2542",
+   "title": "A Doll's House",
+   "author": "Henrik Ibsen",
+   "form": "drama",
+   "era": "modern",
+   "year": 1879,
+   "houseIds": [
+    "drama"
+   ],
+   "shelfIds": [
+    "modern-drama"
+   ],
+   "description": "Nora Helmer has secretly borrowed money to save her husband's life, and the forged signature that got it comes back over one Christmas. Ibsen's play ends with a door closing on a marriage, a sound that still divides audiences.",
+   "was": {
+    "era": "contemporary",
+    "year": 1923,
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-8209",
+   "title": "Poems 1817",
+   "author": "John Keats",
+   "form": "epic",
+   "era": "modern",
+   "year": 1817,
+   "houseIds": [
+    "epic"
+   ],
+   "shelfIds": [
+    "poetry"
+   ],
+   "description": "Keats's first book, published when he was twenty-one: sonnets, epistles and the long poem Sleep and Poetry, including On First Looking into Chapman's Homer. A young poet working out what poetry is for.",
+   "was": {
+    "year": 1816,
+    "shelfIds": [
+     "sacred-epics"
+    ],
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-2944",
+   "title": "Essays — First Series",
+   "author": "Ralph Waldo Emerson",
+   "form": "philosophy",
+   "era": "modern",
+   "year": 1841,
+   "houseIds": [
+    "philosophy"
+   ],
+   "shelfIds": [
+    "modern-philosophy"
+   ],
+   "description": "Twelve essays, among them Self-Reliance, Compensation, The Over-Soul and Circles. Emerson argues that each person should trust their own thought over custom and institutions, the founding text of American individualism.",
+   "was": {
+    "year": 1877,
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-1080",
+   "title": "A Modest Proposal",
+   "author": "Jonathan Swift",
+   "form": "political",
+   "era": "early-modern",
+   "year": 1729,
+   "houseIds": [
+    "politics"
+   ],
+   "shelfIds": [
+    "on-power"
+   ],
+   "description": "Swift's pamphlet proposes, in the calm voice of a policy expert, that the poor of Ireland sell their infants as food to the rich. A satire on how English rule and economic reasoning treated the Irish poor.",
+   "was": {
+    "year": 1740,
+    "shelfIds": [
+     "on-the-state"
+    ],
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-3800",
+   "title": "Ethics",
+   "author": "Benedictus de Spinoza",
+   "form": "philosophy",
+   "era": "early-modern",
+   "year": 1677,
+   "houseIds": [
+    "philosophy"
+   ],
+   "shelfIds": [
+    "modern-philosophy"
+   ],
+   "description": "Spinoza sets out, in the manner of geometry, with definitions, axioms and proofs, that God and Nature are one substance, and that human freedom lies in understanding the causes of our passions. Published after his death.",
+   "was": {
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-47935",
+   "title": "Fathers and Sons",
+   "author": "Ivan Turgenev",
+   "form": "novel",
+   "era": "modern",
+   "year": 1862,
+   "houseIds": [
+    "novel"
+   ],
+   "shelfIds": [
+    "russian-novels"
+   ],
+   "description": "Bazarov, a young doctor who calls himself a nihilist, spends a summer on the estates of his friend's family and his own, and meets a woman his theories cannot account for. Turgenev's novel of the generation gap in 1859 Russia.",
+   "was": {
+    "year": 1878,
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-9296",
+   "title": "Clarissa Harlowe; or the history of a young lady — Volume 1",
+   "author": "Samuel Richardson",
+   "form": "novel",
+   "era": "early-modern",
+   "year": 1748,
+   "houseIds": [
+    "novel"
+   ],
+   "shelfIds": [
+    "english-novels"
+   ],
+   "description": "The first volume of Richardson's novel in letters: Clarissa's family presses her to marry a man she despises, and the rake Lovelace offers a way out. One of the longest novels in English, and one of the first to live inside a mind.",
+   "was": {
+    "year": 1756,
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-15491",
+   "title": "Micrographia",
+   "author": "Robert Hooke",
+   "form": "history",
+   "era": "early-modern",
+   "year": 1665,
+   "houseIds": [
+    "history"
+   ],
+   "shelfIds": [
+    "ancient-history"
+   ],
+   "taxonomyGap": "no science shelf; History holds only Ancient History",
+   "description": "Hooke's account of what the new microscope showed: the point of a needle, the edge of a razor, the eye of a fly, and the little boxes in cork that he named cells. The Royal Society's first great book.",
+   "was": {
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-3794",
+   "title": "L. Annaeus Seneca on Benefits",
+   "author": "Lucius Annaeus Seneca",
+   "form": "philosophy",
+   "era": "antiquity",
+   "year": 63,
+   "houseIds": [
+    "philosophy"
+   ],
+   "shelfIds": [
+    "stoics"
+   ],
+   "description": "Seneca's seven books on giving and receiving: how to give a gift, how to accept one, and why ingratitude is so common. Aubrey Stewart's translation of De Beneficiis.",
+   "was": {
+    "year": 60,
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-1257",
+   "title": "The Three Musketeers",
+   "author": "Alexandre Dumas",
+   "form": "novel",
+   "era": "modern",
+   "year": 1844,
+   "houseIds": [
+    "novel"
+   ],
+   "shelfIds": [
+    "adventure"
+   ],
+   "description": "D'Artagnan rides to Paris to join the King's Musketeers and falls in with Athos, Porthos and Aramis against Cardinal Richelieu and the spy Milady. Dumas's adventure of friendship, duels and court intrigue in 1620s France.",
+   "was": {
+    "year": 1865,
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-1672",
+   "title": "Gorgias",
+   "author": "Plato",
+   "form": "philosophy",
+   "era": "antiquity",
+   "year": -380,
+   "houseIds": [
+    "philosophy"
+   ],
+   "shelfIds": [
+    "plato"
+   ],
+   "description": "Socrates questions the famous teacher of rhetoric Gorgias and his followers Polus and Callicles: is persuasion a craft or flattery, and is it better to suffer injustice than to do it? Plato's most heated dialogue.",
+   "was": {
+    "year": -353,
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-2467",
+   "title": "Ghosts",
+   "author": "Henrik Ibsen",
+   "form": "drama",
+   "era": "modern",
+   "year": 1881,
+   "houseIds": [
+    "drama"
+   ],
+   "shelfIds": [
+    "modern-drama"
+   ],
+   "description": "Mrs Alving opens an orphanage in her late husband's name to bury the truth about him, and her son comes home carrying it. Ibsen's play about inherited lies was banned on several stages for its subject.",
+   "was": {
+    "era": "contemporary",
+    "year": null,
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-105",
+   "title": "Persuasion",
+   "author": "Jane Austen",
+   "form": "novel",
+   "era": "modern",
+   "year": 1817,
+   "houseIds": [
+    "novel"
+   ],
+   "shelfIds": [
+    "english-novels"
+   ],
+   "description": "Eight years after she was persuaded to break off her engagement to a naval officer, Anne Elliot meets him again, now a rich captain. Austen's last completed novel, about second chances.",
+   "was": {
+    "year": null,
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-2197",
+   "title": "The Gambler",
+   "author": "Fyodor Dostoevsky",
+   "form": "novel",
+   "era": "modern",
+   "year": 1866,
+   "houseIds": [
+    "novel"
+   ],
+   "shelfIds": [
+    "russian-novels"
+   ],
+   "description": "A tutor to a Russian general's family at a German spa town falls for the general's stepdaughter and into roulette. Dostoevsky dictated it in a month to pay his own debts.",
+   "was": {
+    "year": null,
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-202",
+   "title": "My Bondage and My Freedom",
+   "author": "Frederick Douglass",
+   "form": "history",
+   "era": "modern",
+   "year": 1855,
+   "houseIds": [
+    "history"
+   ],
+   "shelfIds": [
+    "ancient-history"
+   ],
+   "taxonomyGap": "no modern history or memoir shelf",
+   "description": "Douglass's second autobiography, written ten years after his first, retells his enslavement in Maryland, his escape and his work as an abolitionist, and argues with the movement that made him famous.",
+   "was": {
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-71865",
+   "title": "Mrs. Dalloway",
+   "author": "Virginia Woolf",
+   "form": "novel",
+   "era": "contemporary",
+   "year": 1925,
+   "houseIds": [
+    "novel"
+   ],
+   "shelfIds": [
+    "modernist-novels"
+   ],
+   "description": "One June day in London, 1923: Clarissa Dalloway prepares a party, and Septimus Smith, a veteran of the war, moves through the same city towards a different end. Woolf's novel follows minds as they move.",
+   "was": {
+    "year": null,
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-ws-en-q131705044-der9ly",
+   "title": "A Room of One's Own",
+   "author": "Virginia Woolf",
+   "form": "philosophy",
+   "era": "contemporary",
+   "year": 1929,
+   "houseIds": [
+    "politics"
+   ],
+   "shelfIds": [
+    "on-liberty"
+   ],
+   "description": "Woolf's lectures on women and fiction argue that a woman must have money and a room of her own if she is to write, and imagine Shakespeare's gifted sister, Judith.",
+   "was": {
+    "form": "novel",
+    "year": 1937,
+    "houseIds": [
+     "novel"
+    ],
+    "shelfIds": [
+     "modernist-novels"
+    ],
+    "description": "Text from Wikisource, CC BY-SA 4.0."
+   }
+  },
+  {
+   "id": "pd-pg-67466",
+   "title": "Thoughts on the Education of Daughters",
+   "author": "Mary Wollstonecraft",
+   "form": "political",
+   "era": "early-modern",
+   "year": 1787,
+   "houseIds": [
+    "politics"
+   ],
+   "shelfIds": [
+    "on-liberty"
+   ],
+   "description": "Wollstonecraft's first book, short chapters on raising and educating girls, on manners, reading and marriage, written five years before A Vindication of the Rights of Woman.",
+   "was": {
+    "form": "philosophy",
+    "houseIds": [
+     "philosophy"
+    ],
+    "shelfIds": [
+     "modern-philosophy"
+    ],
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-46",
+   "title": "A Christmas Carol",
+   "author": "Charles Dickens",
+   "form": "novel",
+   "era": "modern",
+   "year": 1843,
+   "houseIds": [
+    "novel"
+   ],
+   "shelfIds": [
+    "gothic-novels"
+   ],
+   "description": "The miser Ebenezer Scrooge is visited on Christmas Eve by the ghost of his partner and three spirits who show him his past, his present and his grave. Dickens's ghost story about what we owe each other.",
+   "was": {
+    "year": null,
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-35",
+   "title": "The Time Machine",
+   "author": "H. G. Wells",
+   "form": "novel",
+   "era": "modern",
+   "year": 1895,
+   "houseIds": [
+    "novel"
+   ],
+   "shelfIds": [
+    "adventure"
+   ],
+   "description": "A Victorian inventor travels to the year 802,701 and finds humanity split into the gentle Eloi and the underground Morlocks. Wells's first novel, and the start of time travel in fiction.",
+   "was": {
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-550",
+   "title": "Silas Marner",
+   "author": "George Eliot",
+   "form": "novel",
+   "era": "modern",
+   "year": 1861,
+   "houseIds": [
+    "novel"
+   ],
+   "shelfIds": [
+    "english-novels"
+   ],
+   "description": "A linen-weaver, cast out by his chapel on a false charge, hoards gold in a village cottage until it is stolen and a small child arrives in its place. Eliot's short novel of loss and adoption.",
+   "was": {
+    "era": "contemporary",
+    "year": null,
+    "shelfIds": [
+     "modernist-novels"
+    ],
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-155",
+   "title": "The Moonstone",
+   "author": "Wilkie Collins",
+   "form": "novel",
+   "era": "modern",
+   "year": 1868,
+   "houseIds": [
+    "novel"
+   ],
+   "shelfIds": [
+    "detective-fiction"
+   ],
+   "description": "A sacred Indian diamond left to Rachel Verinder on her birthday vanishes the same night, and the household's witnesses tell the story in turn. Often called the first English detective novel.",
+   "was": {
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-394",
+   "title": "Cranford",
+   "author": "Elizabeth Gaskell",
+   "form": "novel",
+   "era": "modern",
+   "year": 1853,
+   "houseIds": [
+    "novel"
+   ],
+   "shelfIds": [
+    "english-novels"
+   ],
+   "description": "The ladies of a small Cheshire town keep up genteel appearances on small incomes, and meet a bank failure, a railway and a returned brother. Gaskell's comic, tender sketches of village life.",
+   "was": {
+    "year": null,
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-308",
+   "title": "Three Men in a Boat (to Say Nothing of the Dog)",
+   "author": "Jerome K. Jerome",
+   "form": "novel",
+   "era": "modern",
+   "year": 1889,
+   "houseIds": [
+    "novel"
+   ],
+   "shelfIds": [
+    "satirical-novels"
+   ],
+   "description": "Three friends and a fox terrier take a boat up the Thames from Kingston to Oxford, and almost everything goes wrong. Jerome's comic travel book, still very funny.",
+   "was": {
+    "era": "contemporary",
+    "year": null,
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-844",
+   "title": "The Importance of Being Earnest",
+   "author": "Oscar Wilde",
+   "form": "drama",
+   "era": "modern",
+   "year": 1895,
+   "houseIds": [
+    "drama"
+   ],
+   "shelfIds": [
+    "modern-drama"
+   ],
+   "description": "Two young men invent alter egos to escape their duties, and both court women who will only marry a man named Ernest. Wilde's comedy of manners turns Victorian earnestness inside out.",
+   "was": {
+    "year": null,
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-1952",
+   "title": "The Yellow Wallpaper",
+   "author": "Charlotte Perkins Gilman",
+   "form": "short-stories",
+   "era": "modern",
+   "year": 1892,
+   "houseIds": [
+    "novel"
+   ],
+   "shelfIds": [
+    "american-novels"
+   ],
+   "description": "A woman confined by her physician husband to a rented nursery for a 'rest cure' writes in secret, and comes to see a figure behind the room's wallpaper. Gilman's story drew on her own treatment.",
+   "was": {
+    "era": "contemporary",
+    "year": null,
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-32",
+   "title": "Herland",
+   "author": "Charlotte Perkins Gilman",
+   "form": "novel",
+   "era": "contemporary",
+   "year": 1915,
+   "houseIds": [
+    "novel"
+   ],
+   "shelfIds": [
+    "satirical-novels"
+   ],
+   "description": "Three American explorers find an isolated country of women who have lived without men for two thousand years. Gilman's utopia turns the men's assumptions into the comedy.",
+   "was": {
+    "year": null,
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-97",
+   "title": "Flatland",
+   "author": "Edwin A. Abbott",
+   "form": "novel",
+   "era": "modern",
+   "year": 1884,
+   "houseIds": [
+    "novel"
+   ],
+   "shelfIds": [
+    "satirical-novels"
+   ],
+   "description": "A Square living in a two-dimensional world is visited by a Sphere and learns there is a third dimension. Abbott's mathematical fable is also a satire on Victorian class.",
+   "was": {
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-100",
+   "title": "The Complete Works of William Shakespeare",
+   "author": "William Shakespeare",
+   "form": "drama",
+   "era": "early-modern",
+   "year": 1623,
+   "houseIds": [
+    "drama"
+   ],
+   "shelfIds": [
+    "shakespeare-tragedy",
+    "shakespeare-comedy",
+    "shakespeare-history"
+   ],
+   "description": "All of Shakespeare's plays and poems in one volume, from the Project Gutenberg edition: the tragedies, comedies, histories and romances, the Sonnets and the narrative poems.",
+   "was": {
+    "year": null,
+    "shelfIds": [
+     "shakespeare-tragedy"
+    ],
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-ws-en-q62656433-1vl0imw",
+   "title": "Shakespeare's Sonnets",
+   "author": "William Shakespeare",
+   "form": "epic",
+   "era": "early-modern",
+   "year": 1609,
+   "houseIds": [
+    "epic"
+   ],
+   "shelfIds": [
+    "poetry"
+   ],
+   "description": "The 154 sonnets, in the Yale edition of 1923: to a fair young man, to a dark lady, on time, beauty and the poet's own verse.",
+   "was": {
+    "form": "novel",
+    "era": "contemporary",
+    "year": null,
+    "houseIds": [
+     "novel"
+    ],
+    "shelfIds": [
+     "modernist-novels"
+    ],
+    "description": "Text from Wikisource, CC BY-SA 4.0."
+   }
+  },
+  {
+   "id": "pd-pg-2523",
+   "title": "The Memoirs of Victor Hugo",
+   "author": "Victor Hugo",
+   "form": "history",
+   "era": "modern",
+   "year": 1899,
+   "houseIds": [
+    "history"
+   ],
+   "shelfIds": [
+    "ancient-history"
+   ],
+   "taxonomyGap": "no modern history or memoir shelf",
+   "description": "Hugo's notebooks of what he saw, published after his death: the theatre of the 1830s, Louis-Philippe's court, the revolution of 1848 and the siege of Paris.",
+   "was": {
+    "year": null,
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-ws-en-q30055204-12ry0ne",
+   "title": "New Life",
+   "author": "Dante Alighieri",
+   "form": "epic",
+   "era": "medieval",
+   "year": 1295,
+   "houseIds": [
+    "epic"
+   ],
+   "shelfIds": [
+    "poetry"
+   ],
+   "description": "Dante's Vita Nuova: sonnets and songs for Beatrice, joined by prose that tells how they came to be written, from their first meeting to her death. The book that leads to the Divine Comedy.",
+   "was": {
+    "form": "novel",
+    "year": null,
+    "houseIds": [
+     "novel"
+    ],
+    "shelfIds": [
+     "english-novels"
+    ],
+    "description": "Text from Wikisource, CC BY-SA 4.0."
+   }
+  },
+  {
+   "id": "pd-pg-1911",
+   "title": "Concerning Christian Liberty; with Letter of Martin Luther to Pope Leo X.",
+   "author": "Martin Luther",
+   "form": "scripture",
+   "era": "early-modern",
+   "year": 1520,
+   "houseIds": [
+    "scripture"
+   ],
+   "shelfIds": [
+    "bible-and-devotion"
+   ],
+   "description": "Luther's treatise On the Freedom of a Christian, with the letter to Pope Leo X that he sent with it: a Christian is lord of all and subject to none, and servant of all. Written in the year of his break with Rome.",
+   "was": {
+    "form": "philosophy",
+    "year": null,
+    "houseIds": [
+     "philosophy"
+    ],
+    "shelfIds": [
+     "christian-philosophy"
+    ],
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-pg-38219",
+   "title": "A General Introduction to Psychoanalysis",
+   "author": "Sigmund Freud",
+   "form": "philosophy",
+   "era": "contemporary",
+   "year": 1917,
+   "houseIds": [
+    "philosophy"
+   ],
+   "shelfIds": [
+    "modern-philosophy"
+   ],
+   "taxonomyGap": "no psychology or science shelf",
+   "description": "Freud's lectures at Vienna, given to a general audience during the First World War: slips of the tongue, dreams, and the theory of the neuroses.",
+   "was": {
+    "form": "novel",
+    "year": null,
+    "houseIds": [
+     "novel"
+    ],
+    "shelfIds": [
+     "modernist-novels"
+    ],
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-ws-en-q19096385-qdgaow",
+   "title": "The Phenomenology of Mind",
+   "author": "Georg Wilhelm Friedrich Hegel",
+   "form": "philosophy",
+   "era": "modern",
+   "year": 1807,
+   "houseIds": [
+    "philosophy"
+   ],
+   "shelfIds": [
+    "modern-philosophy"
+   ],
+   "description": "Hegel traces consciousness from bare sense-certainty through self-consciousness, reason and spirit to absolute knowing, with the passage on master and servant. J. B. Baillie's translation.",
+   "was": {
+    "form": "novel",
+    "year": null,
+    "houseIds": [
+     "novel"
+    ],
+    "shelfIds": [
+     "english-novels"
+    ],
+    "description": "Text from Wikisource, CC BY-SA 4.0."
+   }
+  },
+  {
+   "id": "pd-pg-3600",
+   "title": "Essays of Michel de Montaigne — Complete",
+   "author": "Michel de Montaigne",
+   "form": "philosophy",
+   "era": "early-modern",
+   "year": 1580,
+   "houseIds": [
+    "philosophy"
+   ],
+   "shelfIds": [
+    "modern-philosophy"
+   ],
+   "description": "Montaigne's essays, from On Idleness to Of Experience, in Charles Cotton's translation: a man testing his judgement on everything from cannibals to friendship to his kidney stones, and inventing the essay as he goes.",
+   "was": {
+    "form": "novel",
+    "year": null,
+    "houseIds": [
+     "novel"
+    ],
+    "shelfIds": [
+     "english-novels"
+    ],
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  },
+  {
+   "id": "pd-ws-en-q371558-5zoa54",
+   "title": "Institutes of the Christian Religion",
+   "author": "John Calvin",
+   "form": "scripture",
+   "era": "early-modern",
+   "year": 1536,
+   "houseIds": [
+    "scripture"
+   ],
+   "shelfIds": [
+    "bible-and-devotion"
+   ],
+   "description": "Calvin's summary of Reformed theology: knowledge of God and of ourselves, the law, faith, grace and the church. The founding book of the Reformed tradition.",
+   "was": {
+    "description": "Text from Wikisource, CC BY-SA 4.0."
+   }
+  },
+  {
+   "id": "pd-pg-67363",
+   "title": "The Theory of Moral Sentiments",
+   "author": "Adam Smith",
+   "form": "philosophy",
+   "era": "early-modern",
+   "year": 1759,
+   "houseIds": [
+    "philosophy"
+   ],
+   "shelfIds": [
+    "modern-philosophy"
+   ],
+   "description": "Smith explains morality by sympathy: we judge ourselves by imagining how an impartial spectator would see us. Published seventeen years before The Wealth of Nations.",
+   "was": {
+    "description": "Public-domain text from Project Gutenberg."
+   }
+  }
+ ]
+}

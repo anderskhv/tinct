@@ -16,6 +16,7 @@ import {
 import { listeningSentenceStart, nextHearingSpeed, parseHearingSpeed, playbackTimeSeconds, seekAcrossClips, tokenizeHearingWords } from './labHearing'
 import { setAudioSource } from '../utils/audioPlayback'
 import { isNativeCapacitor } from '../utils/nativePlatform'
+import { calibratedCharsPerSecond, estimatedNarrationSeconds, narratedChars } from './narrationPace'
 import {readerMediaSession, readerMediaMetadata, playReaderAudioTransition, playReaderAudio, endNativeNarration} from '../utils/readerMediaSession'
 import { acquireBrowserAudioSession } from '../utils/browserAudioSession'
 import { LAB_COPY } from './labCopy'
@@ -206,6 +207,8 @@ export interface UseLabListenOptions {
   guardPlaybackRequests?: boolean
   bookId?: string
   bookTitle?: string
+  /** Lock screen's second line (with the AI-narration disclosure). */
+  author?: string
   chapterTitle?: string
   /** Lock-screen artwork. */
   coverSrc?: string
@@ -431,9 +434,15 @@ export function useLabListen(options: UseLabListenOptions) {
     playbackSessionRef.current?.()
     playbackSessionRef.current = null
   }, [])
+  /**
+   * The voice has sounded since this play began (the element's `playing`, or a start that played). Cleared whenever
+   * playback stops, so a later Play waits as a start again. While it is set, `pending` is only the gap between one
+   * sentence group and the next: not a wait the reader should be offered to cancel (triage 11 Dec 2026, bug 16a).
+   */
+  const [sounded, setSounded] = useState(false)
   const setPlaying = useCallback((value: boolean) => {
     if (value) acquirePlaybackSession()
-    else releasePlaybackSession()
+    else { releasePlaybackSession(); setSounded(false) }
     setPlayingState(value)
     publishPlaybackState(value)
   }, [acquirePlaybackSession, releasePlaybackSession])
@@ -1390,7 +1399,7 @@ export function useLabListen(options: UseLabListenOptions) {
       }
       setPlaying(true)
       if (stallRef.current && !pageHidden()) publishPlaybackState(false)
-      if (!waitingForNarration(clipsRef.current[clipIndexRef.current], audio)) setPending(false)
+      if (!waitingForNarration(clipsRef.current[clipIndexRef.current], audio)) { setPending(false); setSounded(true) }
       // iOS can drop Now Playing details set before audio first played; restate them once it does.
       applyMetadataRef.current()
     }
@@ -1420,8 +1429,22 @@ export function useLabListen(options: UseLabListenOptions) {
       setBuffering(true)
     }
     const clearBuffering = () => setBuffering(false)
-    const publishPosition = () => publishPositionRef.current()
-    const nowPlayingEvents = ['playing', 'timeupdate', 'seeked', 'ratechange', 'loadedmetadata'] as const
+    // A native player may replace our clock with the short file's duration
+    // after dispatching its metadata events. Reassert once on the next task,
+    // always reading the live clip, never a captured position from another file.
+    let restate: ReturnType<typeof setTimeout> | undefined
+    const publishPosition = (event: Event) => {
+      publishPositionRef.current()
+      if (!event || event.type !== 'durationchange' && event.type !== 'loadedmetadata' && event.type !== 'playing') return
+      clearTimeout(restate)
+      restate = setTimeout(() => {
+        if (audioRef.current === audio && !primingRef.current && !isUnlockSource(audio)) publishPositionRef.current()
+      }, 0)
+    }
+    // WebKit restates Now Playing from the element itself when its source, duration or state changes: each sentence
+    // group is its own short source, so the chapter's clock is published again after every such event, or the lock
+    // screen falls back to the group's length (F1, 16 Dec 2026).
+    const nowPlayingEvents = ['play', 'playing', 'pause', 'timeupdate', 'seeked', 'ratechange', 'loadedmetadata', 'durationchange', 'loadeddata', 'canplay'] as const
     audio.addEventListener('play', handlePlay)
     audio.addEventListener('pause', handlePause)
     audio.addEventListener('playing', handlePlaying)
@@ -1448,6 +1471,7 @@ export function useLabListen(options: UseLabListenOptions) {
     for (const type of STALL_EVENTS) audio.addEventListener(type, handleStallEvent)
     for (const type of nowPlayingEvents) audio.addEventListener(type, publishPosition)
     return () => {
+      clearTimeout(restate)
       audio.removeEventListener('progress', handleProgress)
       for (const type of STALL_EVENTS) audio.removeEventListener(type, handleStallEvent)
       audio.removeEventListener('waiting', handleWaiting)
@@ -1692,6 +1716,7 @@ export function useLabListen(options: UseLabListenOptions) {
       switchingRef.current = false
       setPending(false)
       if (started) {
+        setSounded(true)
         chapterHandoffRef.current = false
         applyRate(audio, speed)
         syncFollow(index, audio.currentTime || offsetSeconds)
@@ -2230,6 +2255,9 @@ export function useLabListen(options: UseLabListenOptions) {
 
   const start = useCallback(async (place?: { paragraphIndex: number; wordIndex?: number }) => {
     if (optionsRef.current.playbackUnavailable || pendingRef.current) return false
+    // iOS WebKit refuses a play() that runs after the clips resolve (network, outside the tap) on an element that has
+    // never played inside a gesture: unlock it here, synchronously in the tap (fb17 M4, iPhone Safari).
+    if (window.matchMedia?.('(pointer:coarse)').matches) unlockPlayback()
     const request = ++playRequestRef.current
     endInterruptionRef.current()
     userPausedRef.current = false
@@ -2255,7 +2283,7 @@ export function useLabListen(options: UseLabListenOptions) {
         message: 'Audio could not start. Try again.', reason: 'network' })
       return false
     }
-  }, [playPlace, resolveClips, setPending])
+  }, [playPlace, resolveClips, setPending, unlockPlayback])
 
   const startAtPlace = useCallback(async (place: { paragraphIndex: number; wordIndex?: number }) => {
     if (optionsRef.current.playbackUnavailable) return false
@@ -2532,15 +2560,34 @@ export function useLabListen(options: UseLabListenOptions) {
     }
   }, [currentTime, ensureAudio, playClip, playing, syncFollow])
 
+  /**
+   * A clip's length: its real one when known (manifest, or the recorded sentence group), else its characters at the
+   * chapter's own recorded pace (narrationPace.ts; F2, 16 Dec 2026). The pace is worked out once per clip list.
+   */
+  const clipChars = (clip: LabAudioClip): number => {
+    if (clip.kind === 'title') return 0
+    const text = narrationParagraphs().find(paragraph => paragraph.index === clip.index)?.text || ''
+    return narratedChars(text, clip.chunk?.wordFrom ?? 0, clip.chunk?.wordTo)
+  }
+  const paceRef = useRef<{ clips: LabAudioClip[] | null; charsPerSecond: number }>({ clips: null, charsPerSecond: 0 })
+  const chapterPace = (): number => {
+    const all = clipsRef.current
+    if (paceRef.current.clips !== all) {
+      const samples: Array<{ chars: number; seconds: number }> = []
+      for (const clip of all) {
+        if (clip.kind === 'paragraph' && typeof clip.duration === 'number' && clip.duration > 0) samples.push({ chars: clipChars(clip), seconds: clip.duration })
+      }
+      paceRef.current = { clips: all, charsPerSecond: calibratedCharsPerSecond(samples) }
+    }
+    return paceRef.current.charsPerSecond
+  }
+  const chapterPaceRef = useRef(chapterPace)
+  chapterPaceRef.current = chapterPace
   const estimatedClipDuration = useCallback((clip: LabAudioClip): number => {
     if (typeof clip.duration === 'number' && clip.duration > 0) return clip.duration
     if (clip.kind === 'title') return 0
     const text = narrationParagraphs().find(paragraph => paragraph.index === clip.index)?.text || ''
-    const tokens = text.split(/\s+/).filter(Boolean)
-    const from = clip.chunk?.wordFrom ?? 0
-    const to = clip.chunk?.wordTo && clip.chunk.wordTo > from ? clip.chunk.wordTo : tokens.length
-    const chars = tokens.slice(from, to).join(' ').length || text.length
-    return Math.max(1, chars / 14)
+    return estimatedNarrationSeconds(narratedChars(text, clip.chunk?.wordFrom ?? 0, clip.chunk?.wordTo), chapterPaceRef.current())
   }, [])
 
   const chapterTimeline = (() => {
@@ -2549,7 +2596,7 @@ export function useLabListen(options: UseLabListenOptions) {
     let estimated = false
     clips.forEach((clip, index) => {
       const clipDuration = estimatedClipDuration(clip)
-      if (!(typeof clip.duration === 'number' && clip.duration > 0)) estimated = true
+      if (clip.kind === 'paragraph' && !(typeof clip.duration === 'number' && clip.duration > 0)) estimated = true
       if (index < clipIndex) elapsed += clipDuration
       else if (index === clipIndex) elapsed += Math.max(0, Math.min(currentTime, clipDuration))
       duration += clipDuration
@@ -2580,16 +2627,42 @@ export function useLabListen(options: UseLabListenOptions) {
     }
   }, [estimatedClipDuration, playClip, playPlace, playing])
 
+  /** A paragraph back (-1) or on (+1) from the one playing, for the lock screen's track buttons. */
+  const stepParagraphRef = useRef<(direction: -1 | 1) => void>(() => {})
+  stepParagraphRef.current = (direction) => {
+    const all = clipsRef.current
+    const current = all[clipIndexRef.current]
+    if (!current) return
+    const paragraphs = Array.from(new Set(all.filter(clip => clip.kind === 'paragraph').map(clip => (clip as { index: number }).index)))
+    const here = current.kind === 'paragraph' ? paragraphs.indexOf(current.index) : -1
+    let target: number
+    if (direction > 0) target = here + 1
+    else {
+      // Seconds heard in this paragraph so far, across its sentence groups.
+      const audio = audioRef.current
+      let into = 0
+      for (let index = clipIndexRef.current; index >= 0; index -= 1) {
+        const clip = all[index]
+        if (clip.kind !== 'paragraph' || current.kind !== 'paragraph' || clip.index !== current.index) break
+        into += index === clipIndexRef.current ? (audio && !waitingForNarration(clip, audio) ? audio.currentTime || 0 : positionRef.current.time) : estimatedClipDuration(clip)
+      }
+      target = into > 3 || here <= 0 ? Math.max(0, here) : here - 1
+    }
+    if (target < 0 || target >= paragraphs.length) return
+    playPlace(all, { paragraphIndex: paragraphs[target], wordIndex: 0 }, playingRef.current, false)
+  }
+
   applyMetadataRef.current = () => {
     const session = readerMediaSession()
     if (!session) return
     try {
-      // iOS shows title and artist, not album: lead with the chapter.
+      // iOS shows title and artist, not album. One track per chapter (F1, 16 Dec 2026): "Book · Chapter" over the
+      // author; the second line also names the voice as synthetic (AI Act art. 50).
       const book = options.bookTitle || options.bookId || 'Tinct audiobook'
+      const chapter = options.chapterTitle || `Chapter ${options.chapterNumber ?? 1}`
       session.metadata = readerMediaMetadata({
-        title: options.chapterTitle || `Chapter ${options.chapterNumber ?? 1}`,
-        // The lock screen's second line names the voice as synthetic (AI Act art. 50).
-        artist: `${book} · ${LAB_COPY.aiNarration}`,
+        title: `${book} · ${chapter}`,
+        artist: options.author ? `${options.author} · ${LAB_COPY.aiNarration}` : LAB_COPY.aiNarration,
         album: book,
         ...(options.coverSrc ? { artwork: [{ src: new URL(options.coverSrc, window.location.href).href, sizes: '540x810', type: 'image/webp' }] } : {}),
       })
@@ -2606,10 +2679,16 @@ export function useLabListen(options: UseLabListenOptions) {
       session.setActionHandler('seekforward', details => seek(details.seekOffset || 30))
       session.setActionHandler('seekto', details => { if (typeof details.seekTime === 'number') seekChapter(details.seekTime) })
     } catch { /* unsupported action or incomplete metadata */ }
+    // Previous / next track (headphones, CarPlay, Control Center where it offers them): a paragraph back or on, within
+    // the one chapter track. Previous more than 3 s into a paragraph goes to its start first, as a music player does.
+    for (const [action, handler] of [['previoustrack', () => stepParagraphRef.current(-1)], ['nexttrack', () => stepParagraphRef.current(1)]] as const) {
+      try { session.setActionHandler(action, handler) } catch { /* unsupported action */ }
+    }
     return () => {
       try { session.setActionHandler('play', null); session.setActionHandler('pause', null); session.setActionHandler('seekbackward', null); session.setActionHandler('seekforward', null); session.setActionHandler('seekto', null) } catch { /* unsupported */ }
+      for (const action of ['previoustrack', 'nexttrack'] as const) { try { session.setActionHandler(action, null) } catch { /* unsupported */ } }
     }
-  }, [options.bookId, options.bookTitle, options.chapterNumber, options.chapterTitle, options.coverSrc, pause, playFromMediaSession, seek, seekChapter])
+  }, [options.bookId, options.bookTitle, options.author, options.chapterNumber, options.chapterTitle, options.coverSrc, pause, playFromMediaSession, seek, seekChapter])
 
   // When the page comes back (unlock, app switch, bfcache), the player says
   // what the element is doing, whatever events a suspended page missed.
@@ -2618,6 +2697,7 @@ export function useLabListen(options: UseLabListenOptions) {
     const reconcile = () => {
       const audio = audioRef.current
       if (!audio || primingRef.current || isUnlockSource(audio) || typeof audio.paused !== 'boolean') return
+      publishPositionRef.current()
       if (interruptionRef.current) { attemptResumeRef.current(); return }
       if (playingRef.current && audio.paused && !audio.ended && audio.src
         && !pendingRef.current && !switchingRef.current && !bridgeRef.current) {
@@ -2636,6 +2716,7 @@ export function useLabListen(options: UseLabListenOptions) {
       const audio = audioRef.current
       if (!audio || !playingRef.current || userPausedRef.current || primingRef.current) return
       const current = clipsRef.current[clipIndexRef.current]
+      publishPositionRef.current()
       // Locked while a recording is still being prepared: hold the element
       // now, while iOS still lets it play, rather than leave it idle.
       if (current?.kind === 'paragraph' && current.narration && waitingForNarration(current, audio) && !isHoldSource(audio) && !bridgeRef.current) {
@@ -2730,6 +2811,11 @@ export function useLabListen(options: UseLabListenOptions) {
     loading,
     /** Playing, but waiting for audio mid-recording: show the loading ring, keep Pause. */
     buffering: buffering && playing && !pending,
+    /**
+     * Pending before the voice has sounded since Play: a genuine wait to start, which may be cancelled. A pending
+     * gap after it has sounded (the next sentence group starting) is not one: the transport keeps Pause.
+     */
+    starting: pending && !sounded,
     isPending: () => pendingRef.current,
     playing,
     follow: visibleFollow,

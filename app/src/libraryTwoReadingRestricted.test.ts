@@ -37,6 +37,11 @@ vi.mock('./readingMemory/deviceStore', async original => ({
 vi.mock('./preReader/libraryRecap', async original => ({
   ...await original<typeof import('./preReader/libraryRecap')>(), readingList: calls.readingList,
 }))
+// These rows stand for books already being read: Continue's three-turn rule (preReader/continueGate.ts) is
+// proved with real places in libraryTwoReadingContinue.test.ts, not here.
+vi.mock('./preReader/continueGate', async original => ({
+  ...await original<typeof import('./preReader/continueGate')>(), readContinueGate: () => null,
+}))
 
 function gate<T>() {
   let resolve!: (value: T) => void

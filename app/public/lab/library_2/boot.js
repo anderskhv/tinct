@@ -259,12 +259,57 @@ try {
     if (userId && position?.owner === userId && typeof place?.bookId === 'string' && place.bookId && recent) {
       try { sessionStorage.setItem('tinct:lab-reader-origin', JSON.stringify({v:1,bookId:place.bookId,at:now})); } catch {}
       document.documentElement.style.visibility = 'hidden';
-      location.replace('/reader' + (params.get('voiceTrial') === 'mini' ? '?voiceTrial=mini' : ''));
+      // Home resumes before the library applies the device switch. Forward explicit
+      // switches for the reader to handle, including opt-out, without copying unrelated keys.
+      const resume = new URLSearchParams();
+      if (params.get('voiceTrial') === 'mini') resume.set('voiceTrial', 'mini');
+      for (const key of ['newReader', 'sharedReader']) {
+        const value = params.get(key);
+        if (value === '1' || value === '0') resume.set(key, value);
+      }
+      const query = resume.toString();
+      location.replace('/reader' + (query ? '?' + query : ''));
       return;
     }
   }
 } catch { document.documentElement.style.visibility = ''; }
 const d=document.documentElement;
+// A linked book may have a server-rendered, unbound painting. Reserve its footprint
+// until the bound canvas is ready. This hint never changes reader activation.
+try {
+  const args=new URLSearchParams(location.search);
+  const flag=args.get('newReader') ?? localStorage.getItem('tinct:new-reader');
+  if(flag==='1' && args.get('sharedReader')!=='0' && d.dataset.eink!=='true'){
+    d.dataset.awaitBinding='1';
+    setTimeout(()=>{delete d.dataset.awaitBinding;},4000);
+  }
+} catch {}
+
+// The reader's last painted frame stays in front until the library has its covers. The room used to appear
+// empty first, then a second set of books faded over the placeholders. Only the new reader opts in on exit.
+if ('onpagereveal' in window && document.referrer && new URL(document.referrer).pathname === '/reader'
+    && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const style = document.createElement('style');
+  style.textContent = '@view-transition{navigation:auto}';
+  document.head.append(style);
+  addEventListener('pagereveal', event => {
+    const transition = event.viewTransition;
+    if (!transition) { style.remove(); return; }
+    style.textContent += '::view-transition-new(root){animation:none;mix-blend-mode:normal}::view-transition-old(root){z-index:1;mix-blend-mode:normal;animation:hold-scene 1s linear both}@keyframes hold-scene{from,to{opacity:1}}';
+    transition.finished.then(() => style.remove());
+    const until = performance.now() + 760;
+    const reveal = () => {
+      if (!style.isConnected) return;
+      const ready = d.classList.contains('library-ready') && !d.matches('.returning-pending,.returning-scene-pending,.linked-pending,.restoring-row')
+        && (d.classList.contains('returning') ? document.querySelector('.reading-table.is-ready') : document.querySelector('#hero-book canvas[data-painted]'));
+      if (!ready && performance.now() < until) { requestAnimationFrame(reveal); return; }
+      d.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-in',fill:'forwards',pseudoElement:'::view-transition-old(root)'})
+        .finished.then(() => transition.skipTransition(), () => {});
+    };
+    requestAnimationFrame(reveal);
+  }, { once:true });
+}
+
 // The Conjecture Institute link (/conjecture, or /library?collection=conjecture; conjecture-hero.js isConjectureAddress):
 // the library with the Conjecture hero. No returning desk, no book link and no featured scene on this hero;
 // the book type (EB Garamond) is loaded for it.

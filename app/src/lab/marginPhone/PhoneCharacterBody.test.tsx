@@ -113,3 +113,17 @@ it('the links are chrome: system UI as the cards’ other links, sentence case, 
   expect(rules.length).toBeGreaterThan(0)
   for (const rule of rules) expect(rule).not.toMatch(/border|text-transform|font-family|letter-spacing/)
 })
+
+it('single-person view starts with the reviewed name and omits the People so far gallery', () => {
+  const card = { id: 'first', kind: 'person', role: 'supporting', name: 'First person', subtitle: 'First role', body: 'First body.' }
+  const other = { ...card, id: 'second', name: 'Second person', body: 'Second body.' }
+  const character: CharacterSelection = { card, cutoff: { chapterNumber: 1, paragraphIndex: 0, offset: 10 },
+    gallery: [{ card, inPassage: true }, { card: other, inPassage: true }] }
+  render(<PhoneCharacterBody character={character} single renderFollow={() => null} />)
+  const person = screen.getByTestId('nr-person')
+  expect(person.firstElementChild?.textContent).toMatch(/^First person · /)
+  expect(person.textContent).toContain(card.subtitle)
+  expect(person.textContent).toContain(card.body)
+  expect(person.textContent).not.toContain(other.name)
+  expect(screen.queryByRole('button', { name: /People so far/ })).toBeNull()
+})

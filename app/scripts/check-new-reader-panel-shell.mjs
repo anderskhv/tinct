@@ -7,8 +7,11 @@
  * Book and the Dark theme, at the three places the package measures (contents F112, the edition panel F295, the
  * t menu F155), and reads the screen:
  *   - the pixels 2px above and 2px below the panel's top edge are identical (rule 9.2c: no shadow on the bar)
- *   - beside each side that is not the window's edge, the pixel 4px outside and 4px below the bar has the panel's
- *     colour and the pixel 14px outside and 14px below does not (rule 9.2b: the curved join); none on a flush side
+ *   - beside each side that is not the window's edge, the pixel 2px outside and 2px below the bar's hairline has the
+ *     panel's colour and the pixel 14px outside and 14px below does not (rule 9.2b: the curved join); none on a flush side
+ * Owner ruling 9 Dec 2026 (owner round 1, scenario 5): the bar is --nr-bar closed and open, with a 1px hairline the panel
+ * covers where they meet; the panel starts at y 55 and the hairline runs along the join's curve, so the join's inner
+ * pixel is read 2px out (4px out lies on the hairline of the curve).
  * Built dist, every /api/ and every other host stubbed; headless.
  */
 import { chromium } from '@playwright/test'
@@ -17,6 +20,7 @@ import http from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
+import { atRest } from './lib/waits.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist'))
@@ -44,8 +48,9 @@ const results = []
 const ok = (label, pass, detail) => { results.push(pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 300) : ''}`) }
 
 const PANELS = [
-  { name: 'contents (F112)', x: 500.25, width: 540 },
-  { name: 'edition panel (F295)', x: 690.125, width: 300 },
+  // At the menu scale (owner ruling 10 Dec 2026): contents 440px and the edition panel 240px, on the same centres.
+  { name: 'contents (F112)', x: 550.25, width: 440 },
+  { name: 'edition panel (F295)', x: 720.125, width: 240 },
   { name: 't menu (F155)', x: 1150, width: 290 },
 ]
 
@@ -81,7 +86,8 @@ for (const theme of ['book', 'dark']) {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       return { joins: [...shell.querySelectorAll('[data-testid="nr-panel-join"]')].map(join => { const r = join.getBoundingClientRect(); return [r.x, r.y, r.width, r.height] }), flushRight }
     }, panel)
-    await page.waitForTimeout(400)
+    // The bar takes its open colour with a transition: the picture is taken once nothing on the page is still moving.
+    await atRest(page)
     const shot = await page.screenshot()
     const colours = await page.evaluate(async ({ png, probes }) => {
       const image = new Image()
@@ -96,8 +102,8 @@ for (const theme of ['book', 'dark']) {
       png: shot.toString('base64'),
       probes: [
         [panel.x + panel.width / 2, 56 - 2], [panel.x + panel.width / 2, 56 + 2],
-        [panel.x - 4, 56 + 4], [panel.x - 14, 56 + 14],
-        [panel.x + panel.width + 4, 56 + 4], [panel.x + panel.width + 14, 56 + 14],
+        [panel.x - 2, 56 + 2], [panel.x - 14, 56 + 14],
+        [panel.x + panel.width + 2, 56 + 2], [panel.x + panel.width + 14, 56 + 14],
         [panel.x + 20, 56 + 20],
       ],
     })
@@ -105,10 +111,10 @@ for (const theme of ['book', 'dark']) {
     const same = (a, b) => a.every((value, index) => value === b[index])
     const label = `${theme} ${panel.name}`
     ok(`${label}: the bar 2px above the panel and the panel 2px below are the same pixel (rule 9.2c)`, same(above, below), { above, below })
-    ok(`${label}: a join on the left, 16 × 16 at the bar's bottom edge`, pixels.joins.length >= 1 && pixels.joins[0][1] === 56 && pixels.joins[0][2] === 16 && pixels.joins[0][3] === 16, pixels.joins)
-    ok(`${label}: the left join is the panel's colour 4px out and clear 14px out (rule 9.2b)`, same(leftIn, paper) && !same(leftOut, paper), { leftIn, leftOut, paper })
+    ok(`${label}: a join on the left, 16 × 16 at the bar's bottom edge (over its 1px hairline)`, pixels.joins.length >= 1 && pixels.joins[0][1] === 55 && pixels.joins[0][2] === 16 && pixels.joins[0][3] === 16, pixels.joins)
+    ok(`${label}: the left join is the panel's colour 2px out and clear 14px out (rule 9.2b)`, same(leftIn, paper) && !same(leftOut, paper), { leftIn, leftOut, paper })
     if (pixels.flushRight) ok(`${label}: flush with the window's right edge, no right join`, pixels.joins.length === 1, pixels.joins)
-    else ok(`${label}: the right join is the panel's colour 4px out and clear 14px out`, pixels.joins.length === 2 && same(rightIn, paper) && !same(rightOut, paper), { rightIn, rightOut, paper })
+    else ok(`${label}: the right join is the panel's colour 2px out and clear 14px out`, pixels.joins.length === 2 && same(rightIn, paper) && !same(rightOut, paper), { rightIn, rightOut, paper })
   }
   await context.close()
 }

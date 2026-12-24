@@ -1,3 +1,4 @@
+import type { ContinueGate } from './continueGateRule'
 import type { ReadingMemoryState } from '../readingMemory'
 import type { LabPositionState } from '../lab/labPosition'
 import { completedBookIdsIn } from './libraryCompletion'
@@ -132,6 +133,8 @@ export function quickBookRows(input: {
   added?: QuickAddedBooks
   /** The library's shelf membership on this device (libraryTwoSaved.ts readShelfMembership). */
   membership?: ShelfMembership | null
+  /** Which books have been read enough to be listed (continueGate.ts readContinueGate). */
+  continued?: ContinueGate | null
 }): QuickBookRow[] {
   const books = withAddedBooks(input.catalogue, input.added?.entries ?? [])
   // An added book this device has no metadata for keeps the title its position
@@ -162,6 +165,7 @@ export function quickBookRows(input: {
     books: bookInfos,
     completedBookIds: input.completedBookIds,
     membership: input.membership,
+    continued: input.continued,
   }).readingNow.flatMap(row => {
     const book = catalogue.get(row.bookId)
     // A raw `pd-…` id is never a title. An added book nothing names any more

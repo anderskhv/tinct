@@ -56,7 +56,6 @@ function setup() {
   const deps: OwnCatchUpDeps = {
     verifyUser: async (_env, request) => { const id = users[request.headers.get('authorization') ?? '']; return id ? { id } : null },
     checkRateLimit: async (key) => { rateKeys.push(key); return true },
-    reserveGuestSpend: vi.fn(async () => true),
     allowsAi: vi.fn(async () => true),
     fetchAnthropic,
   }
@@ -160,14 +159,12 @@ describe('own-book Summary: gated and metered as Catch me up always was', () => 
     expect(w.rateKeys.filter(key => key.startsWith('own-catch-up-model:'))).toHaveLength(3)
   })
 
-  it('refuses with 402 allowance_used when the allowance is used up and 503 at the spend ceiling; a stored note is served regardless', async () => {
+  it('refuses with 402 allowance_used when the allowance is used up, never at the guest ceiling; a stored note is served regardless', async () => {
     const w = setup()
     vi.mocked(w.deps.allowsAi!).mockResolvedValueOnce(false)
     expect(await note(w, 1)).toEqual({ status: 402, json: { error: 'allowance_used' } })
-    vi.mocked(w.deps.reserveGuestSpend!).mockResolvedValueOnce(false)
-    expect((await note(w, 1)).status).toBe(503)
     expect(w.modelCalls).toHaveLength(0)
-    await note(w, 1)
+    expect((await note(w, 1)).status).toBe(200)
     vi.mocked(w.deps.allowsAi!).mockResolvedValue(false)
     expect((await note(w, 1)).json.cached).toBe(true)
   })

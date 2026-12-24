@@ -35,7 +35,7 @@
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 22,
+    "x": 26,
     "y": 60,
     "width": 78.75,
     "height": 22
@@ -46,7 +46,7 @@
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "1 · Loomings ∨",
    "box": {
-    "x": 119.75,
+    "x": 123.75,
     "y": 57.5,
     "width": 125.5,
     "height": 27
@@ -55,7 +55,7 @@
   {
    "name": "progress line",
    "selector": "[data-testid=\"nr-progress\"]",
-   "text": "page 1 of 20 · 0% of chapter",
+   "text": "1",
    "box": {
     "x": 0,
     "y": 801,
@@ -68,48 +68,48 @@
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 687
    }
   },
   {
-   "name": "chapter head",
+   "name": "chapter head [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 140.25
+    "height": 83.8
    }
   },
   {
-   "name": "drawn initial",
+   "name": "drawn initial [owner ruling 11 Dec 2026: the initial spans its lines, rule 2.8] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 282.75,
-    "width": 62,
-    "height": 62
+    "y": 217.8,
+    "width": 69.5,
+    "height": 69.5
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "Primer · Summary",
    "box": {
     "width": 338,
     "height": 21
    }
   },
   {
-   "name": "panel",
+   "name": "panel [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
     "x": 0,
-    "y": 323.25,
+    "y": 491.3,
     "width": 390,
-    "height": 520.75
+    "height": 352.8
    },
    "attrs": {
     "data-panel": "reading-now",
@@ -170,16 +170,16 @@
    }
   },
   {
-   "name": "the card label",
+   "name": "the card label [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-label\"]",
-   "text": "reading now",
+   "text": "Reading now",
    "domText": "Reading now",
    "style": {
-    "font-variant-caps": "small-caps"
+    "font-variant-caps": "normal"
    },
    "box": {
     "x": 22,
-    "y": 351.25
+    "y": 521.3
    }
   },
   {
@@ -201,24 +201,24 @@
    }
   },
   {
-   "name": "row 1: title",
+   "name": "row 1: title [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-row\"][data-book=\"moby-dick\"] [data-testid=\"nr-reading-row-title\"]",
    "text": "Moby-Dick",
    "style": {
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 80,
-    "y": 402.75
+    "x": 64,
+    "y": 563
    }
   },
   {
-   "name": "row 1: place (ERRATA F144, F145: the open book's own place)",
+   "name": "row 1: place (ERRATA F144, F145: the open book's own place) [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-row\"][data-book=\"moby-dick\"] [data-testid=\"nr-reading-row-place\"]",
    "text": "Chapter 1 — Loomings",
    "box": {
-    "x": 80,
-    "y": 430.75
+    "x": 64,
+    "y": 581.2
    }
   },
   {
@@ -238,24 +238,24 @@
    }
   },
   {
-   "name": "row 2: title",
+   "name": "row 2: title [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-row\"][data-book=\"odyssey\"] [data-testid=\"nr-reading-row-title\"]",
    "text": "The Odyssey",
    "style": {
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 80,
-    "y": 496.75
+    "x": 64,
+    "y": 617
    }
   },
   {
-   "name": "row 2: place",
+   "name": "row 2: place [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-row\"][data-book=\"odyssey\"] [data-testid=\"nr-reading-row-place\"]",
    "text": "Book 9",
    "box": {
-    "x": 80,
-    "y": 524.75
+    "x": 64,
+    "y": 635.2
    }
   },
   {
@@ -267,24 +267,24 @@
    }
   },
   {
-   "name": "row 3: title",
+   "name": "row 3: title [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-row\"][data-book=\"frankenstein\"] [data-testid=\"nr-reading-row-title\"]",
    "text": "Frankenstein",
    "style": {
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 80,
-    "y": 590.75
+    "x": 64,
+    "y": 671
    }
   },
   {
-   "name": "row 3: place",
+   "name": "row 3: place [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-row\"][data-book=\"frankenstein\"] [data-testid=\"nr-reading-row-place\"]",
    "text": "Letter 4",
    "box": {
-    "x": 80,
-    "y": 618.75
+    "x": 64,
+    "y": 689.2
    }
   },
   {
@@ -296,24 +296,24 @@
    }
   },
   {
-   "name": "row 4: title",
+   "name": "row 4: title [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-row\"][data-book=\"own:field-notes\"] [data-testid=\"nr-reading-row-title\"]",
    "text": "Field notes, 2026 (your PDF)",
    "style": {
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 76,
-    "y": 681.75
+    "x": 64,
+    "y": 725
    }
   },
   {
-   "name": "row 4: place",
+   "name": "row 4: place [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-row\"][data-book=\"own:field-notes\"] [data-testid=\"nr-reading-row-place\"]",
    "text": "Chapter 2",
    "box": {
-    "x": 76,
-    "y": 709.75
+    "x": 64,
+    "y": 743.2
    }
   },
   {
@@ -336,7 +336,7 @@
    }
   },
   {
-   "name": "the offline line under the list (production wording)",
+   "name": "the offline line under the list (production wording) [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-status\"]",
    "text": "Showing books saved on this device.",
    "style": {
@@ -345,21 +345,21 @@
    },
    "box": {
     "x": 24,
-    "y": 761.25
+    "y": 778.3
    }
   },
   {
-   "name": "\"library →\" (teal small caps on the phone)",
+   "name": "\"library →\" (teal small caps on the phone) [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-library\"] [data-testid=\"nr-row-label\"]",
-   "text": "library",
+   "text": "Library",
    "domText": "Library",
    "style": {
-    "color": "token:nr-accent",
-    "font-variant-caps": "small-caps"
+    "color": "rgb(20, 17, 13)",
+    "font-variant-caps": "normal"
    },
    "box": {
-    "x": 52,
-    "y": 797
+    "x": 48.5,
+    "y": 815
    }
   }
  ],

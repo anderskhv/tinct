@@ -30,7 +30,7 @@ describe('/credits', () => {
   })
 
   it('is in the sitemap next to /about', () => {
-    const sitemap = readFileSync('public/sitemap.xml', 'utf8')
+    const sitemap = readFileSync('public/sitemap-core.xml', 'utf8')
     expect(sitemap).toContain('<loc>https://tinct.app/credits</loc>')
   })
 

@@ -5,6 +5,8 @@
  * × 7 motifs. Which drawing a chapter gets is the rule below; nothing is chosen by hand.
  */
 
+import { looksLikeHeading, paragraphSetRagged } from '../../labParagraphStyle'
+
 /** Sea motifs are for Moby-Dick only. */
 const SEA = ['waves', 'rope', 'harpoons', 'patchwork', 'rigging', 'shells'] as const
 /** Every other book. */
@@ -18,18 +20,50 @@ export function initialMotif(bookId: string, chapterNumber: number): string {
   return NEUTRAL[n % 3]
 }
 
-/** Opening quotation marks and brackets the initial skips (printers drop them). */
-const SKIPPED = /^[“‘"'([\s]+/
+/** Opening quotation marks and brackets the initial skips (printers drop them), a Bible's verse number before the
+ * first word (verse 1 is not printed after the initial; NEW-BEHAVIOUR.md N-57) and the World English Bible's
+ * superscription brackets ("¹ <<A Psalm by David.>>", not drawn; LabPassage nrPlainWord). */
+const SKIPPED = /^[“‘"'([<\s\u00B9\u00B2\u00B3\u2070-\u2079]+/
 
 /**
  * The letter the initial draws: the first character of the chapter's first paragraph after opening quotation marks
  * and brackets, upper-cased. `null` when it is not A–Z (a digit, É, Æ, a non-Latin letter): then there is no initial.
  */
 export function initialLetter(paragraph: string | undefined): string | null {
-  if (!paragraph) return null
+  if (!paragraph || isStageLine(paragraph) || isSetApartLine(paragraph)) return null
   const first = paragraph.replace(SKIPPED, '').charAt(0).toUpperCase()
   return /^[A-Z]$/.test(first) ? first : null
 }
+
+/**
+ * A first paragraph that is not running prose: a heading, subtitle, byline, label or line (a paragraph with a recorded
+ * kind, which covers verse set as lines), a short all-capitals or title-cased line ("A DOLL'S HOUSE"), or the Project
+ * Gutenberg boilerplate a text still opens with. The initial never draws it (owner round, 16 Dec 2026; DATA.md § 1).
+ */
+export function isSetApartLine(paragraph: string): boolean {
+  const text = paragraph.trim()
+  // A numbered sonnet label is separate from the poem. A float here
+  // would hide the first letters of the hanging verse lines below it.
+  if (/^Sonn?et\s+\d+$/i.test(text)) return true
+  return paragraphSetRagged(paragraph) || looksLikeHeading(text) || /^(?:the\s+)?project gutenberg\b/i.test(text)
+}
+
+/**
+ * A play's stage direction or a speaker's label opens the paragraph ("[Enter Chorus.]", "(Aside)", "Enter Romeo.",
+ * "SOCRATES. Why have you come…", "FIRST CITIZEN."). The initial never draws it (owner ruling 11 Dec 2026: "never put
+ * the drop cap on a stage direction or speaker label"): that chapter opens without an initial.
+ */
+export function isStageLine(paragraph: string): boolean {
+  const text = paragraph.trim()
+  if (text.startsWith('[')) return true
+  if (/^\([^)]*\)[.\s]*$/.test(text)) return true
+  if (/^(Enter|Exit|Exeunt|Re-enter|Re-enters|Enters|Exits|Flourish|Alarum|Alarums|Sennet|Trumpets?|Music)\b/.test(text)) return true
+  const label = /^([A-ZÀ-ÞĀ-Ž][A-ZÀ-ÞĀ-Ž'’ -]*[A-ZÀ-ÞĀ-Ž])\s*[.:](\s|$)/.exec(text)
+  return !!label && label[1].replace(/[^A-ZÀ-ÞĀ-Ž]/g, '').length >= 3 && !NOT_SPEAKERS.has(label[1])
+}
+
+/** Capitals before a full stop that are not a speaker: abbreviations a chapter can open with. */
+const NOT_SPEAKERS = new Set(['MRS', 'MME', 'MLLE', 'MESSRS', 'REV', 'HON', 'GEN', 'COL', 'CAPT', 'LIEUT', 'SGT', 'PROF', 'VOL', 'CHAP', 'NO'])
 
 /**
  * Whether the paragraph's first word is the initial's letter alone ("I stuffed a shirt…"). The initial draws the whole
@@ -37,9 +71,14 @@ export function initialLetter(paragraph: string | undefined): string | null {
  */
 export function initialIsWord(paragraph: string | undefined): boolean {
   if (!paragraph) return false
-  const first = paragraph.trimStart().split(/\s/, 1)[0] ?? ''
-  return /^[“‘"'([]*[A-Za-z]$/.test(first) && /\s/.test(paragraph.trimStart().charAt(first.length))
+  // A Bible chapter's verse 1 number is not printed (N-57): the word after it is the first word ("¹ I will lift up").
+  const text = paragraph.trimStart().replace(VERSE_ONE, '')
+  const first = text.split(/\s/, 1)[0] ?? ''
+  return /^[“‘"'([<]*[A-Za-z]$/.test(first) && /\s/.test(text.charAt(first.length))
 }
+
+/** A leading verse number in superscript figures and the space after it. */
+const VERSE_ONE = /^[\u00B9\u00B2\u00B3\u2070-\u2079]+\s+/
 
 /** The number printed in a chapter's head: the first number of its title ("Chapter 3 — The Spouter-Inn" → 3). */
 export function printedChapterNumber(title: string, fallback: number): number {
