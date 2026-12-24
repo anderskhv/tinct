@@ -89,7 +89,7 @@ async function phoneContext(browser, init) {
     window.__nrSlides = 0
     const slideAnimations = () => document.getAnimations().filter(animation => animation.effect?.target?.classList?.contains('nr-slide-page'))
     const holdSlides = () => {
-      const layer = document.querySelector('.nr-slide-layer')
+      const layer = (document.querySelector('.nr-slide-layer.is-lifted') ?? document.querySelector('.nr-slide-layer'))
       if (!layer) { requestAnimationFrame(holdSlides); return }
       new MutationObserver(() => {
         const running = slideAnimations()
@@ -116,7 +116,7 @@ async function phoneContext(browser, init) {
       const wrap = document.querySelector('.lab-page-wrap[data-nr-surface]')
       const passage = wrap && [...wrap.children].find(child => child.classList.contains('lab-passage'))
       const bar = document.querySelector('[data-testid="lab-bottom-chrome"]')?.getBoundingClientRect().top ?? 0
-      const layer = document.querySelector('.nr-slide-layer')
+      const layer = (document.querySelector('.nr-slide-layer.is-lifted') ?? document.querySelector('.nr-slide-layer'))
       const copies = layer ? [...layer.querySelectorAll(':scope > .nr-slide-page')] : []
       const layerClip = copies.length ? Math.min(layer.getBoundingClientRect().bottom, bar) : 0
       const shown = lines => lines.filter(line => line.shown).map(line => line.text)

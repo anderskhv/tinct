@@ -7039,6 +7039,11 @@
      "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
      "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
      "rule": "rule 9.2a-phone, MOTION M-09"
+    },
+    {
+     "shows": "“hold any passage to highlight or ask” under the first chapter's head.",
+     "build": "“delete this … as a general rule - it destroys the design imo”. No line of instructions stands on a book's page.",
+     "rule": "Anders, 24 Dec 2026"
     }
    ]
   },
@@ -7171,7 +7176,7 @@
    "slice_name": "S1 core reading",
    "judged_in": "S4",
    "judged_in_why": "Built in S1; judged in S4 because it shows highlights, notes or the selection bar (S3) and it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "ph-side",
    "caption": "Sideways",
    "section": "reading",
@@ -7249,6 +7254,11 @@
      "shows": "Only the first spread used One Ink in the leather comparison.",
      "build": "“Love the One ink. Lets go with that.” and “yes” to extending it to the other chapter headings. Apply the existing setting to Loomings and The Carpet-Bag in the base comparison, retaining every pixel check.",
      "rule": "Anders, 20 Dec 2026"
+    },
+    {
+     "shows": "Sideways, the sheet left 204 px of margin and an open card lay over the page, its number ringed.",
+     "build": "A card belongs “in the margin as it should” be. The sheet leaves 250 px, the card stands there level with its line, and its own number gives way to it. More than 15 % of the picture: compared `structural`.",
+     "rule": "Anders, 24 Dec 2026"
     }
    ]
   },
@@ -7258,7 +7268,7 @@
    "slice_name": "S1 core reading",
    "judged_in": "S4",
    "judged_in_why": "Built in S1; judged in S4 because it shows highlights, notes or the selection bar (S3) and it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "ph-side-note",
    "caption": "Sideways: the card sits beside its passage",
    "section": "reading",
@@ -7417,6 +7427,11 @@
      "shows": "Three controls in the phone follow-up",
      "build": "“take out talk button in mobile follow ups”. Keep dictation and Send, including during loading.",
      "rule": "Anders, 20 Dec 2026"
+    },
+    {
+     "shows": "Sideways, the sheet left 204 px of margin and an open card lay over the page, its number ringed.",
+     "build": "A card belongs “in the margin as it should” be. The sheet leaves 250 px, the card stands there level with its line, and its own number gives way to it. More than 15 % of the picture: compared `structural`.",
+     "rule": "Anders, 24 Dec 2026"
     }
    ]
   },

@@ -22,11 +22,11 @@
    "count": 0
   },
   {
-   "name": "text region",
+   "name": "text region [Anders 24 Dec 2026: cards in the margin]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 80,
-    "width": 520
+    "width": 474
    }
   },
   {
@@ -36,26 +36,6 @@
    "attrs": {
     "data-compare": "anchored",
     "data-kind": "note"
-   },
-   "anchored": {}
-  },
-  {
-   "name": "margin number 3",
-   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]",
-   "text": "3",
-   "attrs": {
-    "data-compare": "anchored",
-    "data-kind": "ai"
-   },
-   "anchored": {}
-  },
-  {
-   "name": "margin number 4",
-   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"4\"]",
-   "text": "4",
-   "attrs": {
-    "data-compare": "anchored",
-    "data-kind": "ai"
    },
    "anchored": {}
   },
@@ -72,50 +52,9 @@
    "domText": "Summary"
   },
   {
-   "name": "the card's paper",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"]",
-   "style": {
-    "background-color": "token:nr-card",
-    "border-top-left-radius": "token:nr-r-card"
-   },
-   "anchored": {}
-  },
-  {
-   "name": "card label [owner ruling 10 Dec 2026]",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-label\"]",
-   "text": "Explain",
-   "style": {
-    "font-size": "token:nr-type-label-size",
-    "color": "token:nr-meta",
-    "font-family~": "EB Garamond",
-    "font-variant-caps": "normal"
-   },
-   "domText": "Explain"
-  },
-  {
-   "name": "close (×), production's name \"Close card\" (readerCopy card.close)",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-close\"]",
-   "text": "×",
-   "attrs": {
-    "aria-label": "Close card"
-   }
-  },
-  {
    "name": "the answer",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-answer\"]",
    "text": "Indoor walls: people shut in at work all week."
-  },
-  {
-   "name": "the ask field",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-input\"]",
-   "style": {
-    "border-top-color": "token:nr-field-line",
-    "background-color": "token:nr-field-fill",
-    "border-top-left-radius": "token:nr-r-field"
-   },
-   "attrs": {
-    "placeholder": "Ask a follow-up"
-   }
   },
   {
    "name": "dictation and send in the phone follow-up",
@@ -131,6 +70,40 @@
    "name": "phone follow-up send",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-input-button\"][data-button=\"send\"]",
    "count": 1
+  },
+  {
+   "name": "the card stands in the margin [Anders 24 Dec 2026: cards in the margin]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"].is-column",
+   "anchored": {}
+  },
+  {
+   "name": "card label [Anders 24 Dec 2026: cards in the margin]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-label\"]",
+   "text": "Explain",
+   "style": {
+    "font-size": "14px"
+   }
+  },
+  {
+   "name": "close [Anders 24 Dec 2026: cards in the margin]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-close\"]",
+   "attrs": {
+    "aria-label": "Close card"
+   }
+  },
+  {
+   "name": "the ask field [Anders 24 Dec 2026: cards in the margin]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-input\"]",
+   "count": 1
+  },
+  {
+   "name": "the open card's own number gives way to it [Anders 24 Dec 2026: cards in the margin]",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]",
+   "visible": false,
+   "style": {
+    "display": "none"
+   },
+   "anchored": {}
   }
  ],
  "accept": []

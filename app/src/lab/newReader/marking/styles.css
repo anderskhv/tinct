@@ -193,6 +193,8 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes :is(.nr-margin-note, .nr-margin-number).is-covered { visibility: hidden; }
 /* An AI card's number is lit while its card is open, a new card's once its answer is saved (rule 5.5a, R-110; F095). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-ai.is-open { color: var(--nr-note-ai-open); }
+/* Held sideways, an open AI card stands in the margin where its number was (Anders, 24 Dec 2026): the number gives way. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-margin-number.is-ai.is-open { display: none; }
 /* Held sideways, the number whose card is open is ringed (F027; reference .snum.on): a 22px circle in the accent on
    the paper, the figure centred in it in the accent at 600. The ring is centred on the number's left edge, where F027
    draws it (x 670); the closed figure stands a few px right of the reference's (F026 passes with it). */

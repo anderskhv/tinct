@@ -9,39 +9,35 @@ import { LabSuperMenu } from './LabSuperMenu.tsx'
 
 afterEach(cleanup)
 
-const HINT = 'Press and hold any passage to have it explained, simplified, or to ask about it.'
 const pills = (testId: string) => [...document.querySelectorAll(`[data-testid="${testId}"] .lab-start-seg, [data-testid="${testId}"] .lab-chapter-preview`)].map(node => node.textContent?.replace('✧', ''))
 const phone = (extra: Partial<MarginPhonePills> = {}): MarginPhonePills => ({ layout: 'phone', summary: true,
   book: { firstChapterTitle: 'Letter 1', title: 'Frankenstein', author: 'Mary Shelley', primer: true }, ...extra })
 
 describe('the phone’s simple first page (Anders, 16 Nov 2026)', () => {
-  it('first visit: title and author, the heading with one Primer, the line; no book pill', () => {
+  it('first visit: title and author, the heading with one Primer; no book pill and no line of instructions', () => {
     render(<MarginPhoneContext.Provider value={phone({ firstVisit: true })}><LabChapterHeading title="Letter 1" preview /></MarginPhoneContext.Provider>)
     expect(screen.getByTestId('lab-book-opening').textContent).toContain('Mary Shelley')
     expect(screen.queryByTestId('lab-book-start')).toBeNull()
     expect(pills('lab-unit-start')).toEqual(['Primer'])
-    expect(screen.getByTestId('lab-first-hint').textContent).toBe(HINT)
-    // The line comes after the heading and its pill, before the text.
-    const header = document.querySelector('.lab-passage-header')!
-    expect(header.lastElementChild).toBe(screen.getByTestId('lab-first-hint'))
+    expect(document.body.textContent).not.toContain('Press and hold')
+    // The book pill's room is held, so the page does not move when it comes after the first use.
+    expect(document.querySelector<HTMLElement>('.lab-start-pill.is-book')?.style.visibility).toBe('hidden')
   })
 
-  it('first visit, a later chapter: one Primer and no line', () => {
+  it('first visit, a later chapter: one Primer', () => {
     render(<MarginPhoneContext.Provider value={phone({ firstVisit: true })}><LabChapterHeading title="Letter 2" preview /></MarginPhoneContext.Provider>)
     expect(pills('lab-unit-start')).toEqual(['Primer'])
-    expect(screen.queryByTestId('lab-first-hint')).toBeNull()
   })
 
   it('after first use: the book pill is Primer · Summary (no Reading angle) and the chapter keeps Primer · Summary', () => {
     render(<MarginPhoneContext.Provider value={phone()}><LabChapterHeading title="Letter 1" preview /></MarginPhoneContext.Provider>)
     expect(pills('lab-book-start')).toEqual(['Primer', 'Summary'])
     expect(pills('lab-unit-start')).toEqual(['Primer', 'Summary'])
-    expect(screen.queryByTestId('lab-first-hint')).toBeNull()
   })
 
-  it('a measuring copy draws the same line (so the page is laid out with it) without test ids', () => {
+  it('a measuring copy draws the same heading without test ids', () => {
     render(<MarginPhoneContext.Provider value={phone({ firstVisit: true })}><LabChapterHeading title="Letter 1" preview measuring /></MarginPhoneContext.Provider>)
-    expect(document.querySelector('.lab-first-hint-line')?.textContent).toBe(HINT)
+    expect(document.body.textContent).not.toContain('Press and hold')
     expect(document.querySelector('[data-testid]')).toBeNull()
   })
 })
