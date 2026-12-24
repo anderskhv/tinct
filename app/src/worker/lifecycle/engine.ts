@@ -349,7 +349,7 @@ async function sendTrialNotice(deps: LifecycleDeps, facts: ReaderFacts, template
     const date = localDate(ends, facts.timeZone)
     // "This month": the last 30 days, also for an account whose free time was longer.
     const since = new Date(Math.max(facts.createdAt, now - 30 * DAY)).toISOString().slice(0, 10)
-    Object.assign(vars, { subject: `Your free Premium ends on ${date}`, trial_end_date: date, library_url: `${EMAIL_ORIGIN}/library`, month_summary: monthSummary(await deps.readingTime(facts.userId, since), catalogue) })
+    Object.assign(vars, { subject: `Your free Premium ends on ${date}`, trial_end_date: date, month_summary: monthSummary(await deps.readingTime(facts.userId, since), catalogue) })
   } else {
     vars.subject = 'Your free month has ended'
   }

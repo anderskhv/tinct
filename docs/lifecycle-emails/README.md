@@ -15,7 +15,7 @@
 | `welcome-google` | Service | Welcome to Tinct | Your place in `{{book_title}}` is saved. | Google sign-up (already confirmed) | Real accounts only |
 | `keep-reading` / `keep-reading-with-question` | Opt-in | `{{book_title}}` | Where you left off. | 3 days without reading a started book | Opted in and email confirmed. At most weekly; **stop after 2 ignored**; then one stalled `next-book` for that book, then nothing |
 | `next-book` / `next-book-classic-lead` | Opt-in | From `pairings.json` (`subject`), matched to the lead used | Target book hook | Finished a book, or 2 ignored `keep-reading` emails | Opted in and confirmed. Eligibility rules in `pairings.json` |
-| `trial-ending` | Service | Your free Premium ends on `{{trial_end_date}}` | Stay on Free or continue with Premium. | 4 days before free Premium really ends (the reset and the extension to 4 January 2027 included), once per account | Never to anyone who has bought Premium (a scheduled first charge included) or has it for life. Only once checkout works |
+| `trial-ending` | Service | Your free Premium ends on `{{trial_end_date}}` | You don't need to do anything. Nothing is charged. | 4 days before free Premium really ends (the reset and the extension to 4 January 2027 included), once per account | Never to anyone who has bought Premium (a scheduled first charge included) or has it for life. Only once checkout works |
 | `trial-ended` | Service | Your free month has ended | Every book is still yours to read. | Trial day 30, not subscribed | Only once checkout works |
 | `announce` | Service (one-off) | Add any book to Tinct, plus a privacy update | More than 120,000 free classics… | Admin-triggered (`POST /api/admin/announce-email`) | Once per reader per campaign. Feature rows marked `<!-- feature: … -->` can be dropped at send time |
 
@@ -49,7 +49,6 @@ Escape every variable as HTML, except `opening_line` and `month_summary`, which 
 | `lead_quote`, `lead_label`, `lead_person`, `lead_context` | next-book | From `cards.json`. If a card has `display`, put that text in `lead_quote` and leave `lead_label` empty |
 | `reason` | next-book | `pairings.json` |
 | `classic_quote`, `classic_source`, `classic_context` | next-book | From the onboarding `acclaim` entry named in `pairings.json` |
-| `library_url` | trial-ending | The library: staying on Free needs no action |
 | `trial_end_date`, `checkout_url` | trial notices | Local date ("30 October"); a link that opens the working checkout ($5 a month or $50 a year) |
 | `month_summary` | trial-ending | One factual sentence, e.g. "This month you read for 6 hours and listened for 3, across <em>Frankenstein</em> and <em>The Odyssey</em>." Empty under an hour |
 
