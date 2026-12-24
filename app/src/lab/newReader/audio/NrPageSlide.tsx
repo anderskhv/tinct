@@ -124,6 +124,8 @@ function copyPage(wrap: HTMLElement, paper: Paper, sheetTop: number): HTMLElemen
 
 export class NrPageSlide extends Component<SlideProps> {
   private layer: HTMLDivElement | null = null
+  /** React's own element; the layer is this one, or in the document one of its own (`lift`). */
+  private anchor: HTMLDivElement | null = null
   private running: Animation[] = []
   /** The turn whose new page is still to be copied (componentDidUpdate's microtask). */
   private pending: number | null = null
@@ -144,7 +146,30 @@ export class NrPageSlide extends Component<SlideProps> {
 
   state: { beside: { page: ReactNode; host: HTMLElement } | null } = { beside: null }
 
-  componentDidMount() { if (this.layer) this.stopWarming = warmPaper(this.layer); this.listen(true) }
+  componentDidMount() { this.lift(); if (this.layer) this.stopWarming = warmPaper(this.layer); this.listen(true) }
+
+  /**
+   * With the paper behind Safari's bars (realism/NrPaperBleed.tsx) the sheets run under the bars, and only the document
+   * does: the layer then lies in the document, beside the reader's body, whose clip and whose fixed page end at the bars.
+   */
+  private lift() {
+    const root = document.documentElement.hasAttribute('data-nr-bleed') ? this.anchor?.closest<HTMLElement>('.lab') : null
+    if (!root) return
+    this.layer = document.createElement('div')
+    this.layer.className = 'nr-slide-layer is-lifted'
+    this.layer.setAttribute('aria-hidden', 'true')
+    root.append(this.layer)
+  }
+
+  private wrap(): HTMLElement | null { return this.anchor?.parentElement ?? null }
+
+  /** Lay the layer over the sheet: from the window's top, or the document's. */
+  private spread(box: { top: number; height: number }) {
+    const layer = this.layer
+    if (!layer) return
+    const from = layer === this.anchor ? 0 : layer.parentElement?.getBoundingClientRect().top ?? 0
+    Object.assign(layer.style, { top: `${box.top - from}px`, height: `${box.height}px` })
+  }
 
   /** A sheet's paper. The spine's shade is on it only while the page itself still shows it. */
   private paper(sheet: 0 | 1 | 2): Paper {
@@ -192,19 +217,23 @@ export class NrPageSlide extends Component<SlideProps> {
 
   // ── Swipe to fold ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-  private press: { id: number; x: number; y: number; at: number; word: boolean; margin: boolean; target: EventTarget | null; trail: Array<[number, number]> } | null = null
+  private press: { id: number; x: number; y: number; at: number; word: boolean; margin: boolean; /** On the bar or the page number: a swipe there folds, a tap is theirs. */ edge: boolean; target: EventTarget | null; trail: Array<[number, number]> } | null = null
   private fold: { parts: FoldParts; direction: 1 | -1; at: FoldAt; from: number; chapter: number; turn: () => void; landing?: 'moving' | 'waiting'; turned?: boolean; home: number | undefined } | null = null
   private landTimer = 0
   private calmTimer = 0
   private surface: HTMLElement | null = null
 
   private listen(on: boolean) {
-    // The reader's body, not only the text: a thumb lands in the page's outer margin, and a swipe starts at the edge.
-    const surface = on ? this.layer?.closest<HTMLElement>('.lab-body') ?? this.layer?.parentElement ?? null : this.surface
+    // The whole reader, not only the text: a thumb lands in the page's outer margin, and a swipe starts anywhere from
+    // the top bar to the foot (Anders, 24 Dec 2026: "is it possible to swipe the full screen? top to bottom?").
+    const surface = on ? this.anchor?.closest<HTMLElement>('.lab') ?? this.wrap() : this.surface
     this.surface = on ? surface : null
     if (!surface) return
     const set = (on ? surface.addEventListener : surface.removeEventListener).bind(surface) as typeof surface.addEventListener
-    set('pointerdown', this.onDown, true); set('pointermove', this.onMove, true)
+    // Heard at the document: a greyed bar keeps its press from everything below (NrHeader).
+    if (on) document.addEventListener('pointerdown', this.onDown, true)
+    else document.removeEventListener('pointerdown', this.onDown, true)
+    set('pointermove', this.onMove, true)
     set('pointerup', this.onUp, true); set('pointercancel', this.onUp, true)
     set('touchmove', this.onTouchMove, { passive: false })
   }
@@ -215,13 +244,15 @@ export class NrPageSlide extends Component<SlideProps> {
     if (this.press) { if (event.pointerId !== this.press.id) this.letGo(false); return }
     if (event.pointerType === 'mouse' || !event.isPrimary || !this.props.neighbour || motionMode() !== 'slide') return
     const target = event.target instanceof Element ? event.target : null
-    const margin = !!target && (target === this.surface || target.classList.contains('lab-page-wrap'))
-    if (!target || !margin && !target.closest('.lab-passage') || target.closest('button, a, input, textarea, select') || margin && !this.props.onEdge?.(0)) return
+    if (!target || !this.surface?.contains(target)) return
+    const edge = !!target.closest('.nr-header.is-phone, .nr-foot.is-phone') && !document.documentElement.hasAttribute('data-nr-open')
+    const margin = edge || target === this.surface || target.matches('.lab-body, .lab-page-wrap, .nr-room')
+    if (!margin && !target.closest('.lab-passage') || !edge && target.closest('button, a, input, textarea, select') || margin && !this.props.onEdge?.(0)) return
     // A page still coming down is put down at once: the next one can be taken straight away.
     // Turned only now, under the finger, the text it touched is gone and the passage never hears this press: it is ours.
     const early = !!this.fold && !this.fold.turned
     if (!this.finishFold()) return
-    this.press = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, word: !early && !!target.closest('.lab-hearing-line'), margin: margin || early, target, trail: [[event.timeStamp, event.clientX]] }
+    this.press = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, word: !early && !!target.closest('.lab-hearing-line'), margin: margin || early, edge, target, trail: [[event.timeStamp, event.clientX]] }
   }
 
   private onMove = (event: PointerEvent) => {
@@ -253,10 +284,16 @@ export class NrPageSlide extends Component<SlideProps> {
     // Nothing else hears a press in the margin: a tap there, or a swipe with no page to fold, turns.
     if (press.margin && !this.fold && event.type === 'pointerup') {
       const dx = event.clientX - press.x, dy = event.clientY - press.y, still = Math.max(Math.abs(dx), Math.abs(dy)) <= 10
-      const direction = still ? event.timeStamp - press.at <= 500 ? labTapPageDirection(press.x, 0, window.innerWidth) : null : labSwipePageDirection(dx, dy)
+      const direction = still ? !press.edge && event.timeStamp - press.at <= 500 ? labTapPageDirection(press.x, 0, window.innerWidth) : null : labSwipePageDirection(dx, dy)
       this.press = null
       if (direction) this.props.onEdge?.(direction)
       return
+    }
+    // A swipe that began on a button of the bar is not a press of it.
+    if (press.edge && this.fold && event.type === 'pointerup') {
+      const swallow = (click: Event) => { click.preventDefault(); click.stopPropagation() }
+      document.addEventListener('click', swallow, { capture: true, once: true })
+      window.setTimeout(() => document.removeEventListener('click', swallow, true), 350)
     }
     const [t0, x0] = press.trail[0], last = press.trail[press.trail.length - 1]
     // A finger that stopped before it lifted has no speed left.
@@ -266,7 +303,7 @@ export class NrPageSlide extends Component<SlideProps> {
 
   /** Take the page: picture this one and the one beside it, and lay the fold over the reader. */
   private takeFold(direction: 1 | -1, dx: number): boolean {
-    const layer = this.layer, wrap = layer?.parentElement, beside = this.props.neighbour?.(direction)
+    const layer = this.layer, wrap = this.wrap(), beside = this.props.neighbour?.(direction)
     if (!layer || !wrap || !beside) return false
     this.clear()
     const box = this.sheet(), width = layer.getBoundingClientRect().width || window.innerWidth
@@ -277,7 +314,7 @@ export class NrPageSlide extends Component<SlideProps> {
     host.removeAttribute('data-testid'); host.removeAttribute('role'); host.removeAttribute('id')
     const at = wrap.getBoundingClientRect()
     Object.assign(host.style, { position: 'absolute', left: `${at.left}px`, top: `${at.top - box.top}px`, width: `${at.width}px`, height: `${at.height}px`, margin: '0', animation: 'none', visibility: 'hidden' })
-    Object.assign(layer.style, { top: `${box.top}px`, height: `${box.height}px` })
+    this.spread(box)
     layer.append(host)
     let other: HTMLElement | null = null
     try {
@@ -380,7 +417,7 @@ export class NrPageSlide extends Component<SlideProps> {
     if (this.props.holdChapter) {
       // Snapshot only the painted passage before React hides the incoming
       // unmeasured one. No chapter data or page map is copied into state.
-      const wrap = this.layer?.parentElement
+      const wrap = this.wrap()
       if (previous.holdChapter || !wrap) return null
       this.clear()
       return { hold: true, old: copyPage(wrap, this.paper(0), this.sheet().top) }
@@ -393,7 +430,7 @@ export class NrPageSlide extends Component<SlideProps> {
     }
     const turn = this.props.turn
     if (!turn || turn.nonce === previous.turn?.nonce) return null
-    const wrap = this.layer?.parentElement
+    const wrap = this.wrap()
     if (!wrap) return null
     const mode = motionMode()
     if (mode === 'none') return null
@@ -406,11 +443,11 @@ export class NrPageSlide extends Component<SlideProps> {
     if (this.fold) { this.landFold(); if (this.fold) return }
     if (previous.holdChapter && !this.props.holdChapter && !snapshot) this.clear()
     const layer = this.layer
-    const wrap = layer?.parentElement
+    const wrap = this.wrap()
     if (!snapshot || !snapshot.old || !layer || !wrap) return
     // The layer spans the window: fixed, so the page wrap's own clip does not cut it.
     const box = this.sheet()
-    Object.assign(layer.style, { top: `${box.top}px`, height: `${box.height}px` })
+    this.spread(box)
     this.calm()
     if ('hold' in snapshot) {
       layer.append(snapshot.old)
@@ -447,7 +484,7 @@ export class NrPageSlide extends Component<SlideProps> {
     })
   }
 
-  componentWillUnmount() { this.stopWarming?.(); this.listen(false); this.press = null; this.goFold(); this.clear(); window.clearTimeout(this.calmTimer); this.room()?.removeAttribute('data-nr-calm'); this.sliding(false) }
+  componentWillUnmount() { const lifted = this.layer; this.stopWarming?.(); this.listen(false); this.press = null; this.goFold(); this.clear(); window.clearTimeout(this.calmTimer); this.room()?.removeAttribute('data-nr-calm'); this.sliding(false); if (lifted?.classList.contains('is-lifted')) lifted.remove() }
 
   private run(animations: Animation[]) {
     this.running = animations
@@ -470,6 +507,6 @@ export class NrPageSlide extends Component<SlideProps> {
 
   render() {
     const { beside } = this.state
-    return <><div className="nr-slide-layer" ref={element => { this.layer = element }} data-motion="M-07" aria-hidden="true" />{beside && createPortal(beside.page, beside.host)}</>
+    return <><div className="nr-slide-layer" ref={element => { this.anchor = element; if (element) this.layer = element }} data-motion="M-07" aria-hidden="true" />{beside && createPortal(beside.page, beside.host)}</>
   }
 }

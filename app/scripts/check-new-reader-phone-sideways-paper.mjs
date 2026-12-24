@@ -87,13 +87,37 @@ async function run(engine) {
   // ── The paper behind Safari's bars ─────────────────────────────────────────
   const plain = await open(UP), paper = await open(UP, '&paper=1')
   const { page } = paper
-  const state = () => page.evaluate(() => { const b = document.querySelector('.nr-bleed')?.getBoundingClientRect(); return { y: scrollY, top: b?.top, bottom: b?.bottom, h: innerHeight, doc: document.documentElement.scrollHeight, wide: document.documentElement.scrollWidth } })
+  const state = () => page.evaluate(() => { const b = document.querySelector('.nr-room')?.getBoundingClientRect(); return { y: scrollY, top: b?.top, bottom: b?.bottom, h: innerHeight, doc: document.documentElement.scrollHeight, wide: document.documentElement.scrollWidth } })
   const rests = async label => { const s = await state(); ok(`paper, ${label}: paper past both ends, at rest`, s.y === 120 && s.top === -120 && s.bottom >= s.h + 100 && s.doc === s.bottom + 120 && s.wide === UP.width, s) }
   const same = async label => { const a = await words(plain.page), b = await words(page); ok(`paper, ${label}: every word where it was`, a.length > 30 && JSON.stringify(a) === JSON.stringify(b), { a: a.slice(0, 2), b: b.slice(0, 2), n: [a.length, b.length] }) }
   await rests('opening'); await same('opening')
   if (out) await page.screenshot({ path: path.join(out, `${engine}-paper.png`) })
   for (const p of [plain.page, page]) { await p.touchscreen.tap(380, 400); await p.waitForTimeout(900) }
   await rests('a page turn'); await same('a page turn')
+  // Safari fills the space behind its address bar with the flat colour of anything fixed at the window's top edge.
+  const pinned = await page.evaluate(() => [...document.querySelectorAll('.lab *')].filter(el => { const s = getComputedStyle(el), r = el.getBoundingClientRect(); return s.position === 'fixed' && r.height && r.width && s.visibility !== 'hidden' && r.top <= 2 }).map(el => el.className))
+  ok('paper: nothing is pinned to the top edge', !pinned.length, pinned)
+  if (engine === 'chromium') {
+    const touch = await paper.context.newCDPSession(page), send = (type, x) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: x == null ? [] : [{ x, y: 400 }] })
+    await send('touchStart', 340); for (let x = 330; x >= 200; x -= 10) { await send('touchMove', x); await page.waitForTimeout(12) }
+    const fold = await page.evaluate(() => { const r = document.querySelector('.nr-fold')?.getBoundingClientRect(), room = document.querySelector('.nr-room').getBoundingClientRect(); return r && [r.top, r.bottom, room.top, room.bottom] })
+    ok('paper: the folding page runs from end to end of the paper', fold && fold[0] === fold[2] && fold[1] === fold[3] && fold[0] === -120, fold)
+    if (out) await page.screenshot({ path: path.join(out, 'fold-full.png'), clip: { x: 0, y: 0, width: UP.width, height: UP.height } })
+    for (let x = 210; x <= 338; x += 16) { await send('touchMove', x); await page.waitForTimeout(12) }
+    await page.waitForTimeout(150); await send('touchEnd'); await page.waitForTimeout(900)
+    await same('a page taken and put back')
+    // A swipe starts anywhere from the top bar to the page number, on the bar's buttons too, and presses nothing there.
+    const spots = await page.evaluate(() => ['.nr-header.is-phone button', '.nr-foot.is-phone'].map(q => { const r = document.querySelector(q)?.getBoundingClientRect(); return r && r.height ? { q, y: r.y + r.height / 2, x: Math.min(330, r.right - 6) } : { q } }))
+    for (const { q, x, y } of spots) {
+      const drag = (type, at) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: at == null ? [] : [{ x: at, y }] })
+      const was = await words(page)
+      await drag('touchStart', x); for (let d = 10; d <= 100; d += 10) { await drag('touchMove', x - d); await page.waitForTimeout(12) }
+      const folding = await page.evaluate(() => !!document.querySelector('.nr-fold'))
+      for (let d = 90; d >= 2; d -= 11) { await drag('touchMove', x - d); await page.waitForTimeout(12) }
+      await page.waitForTimeout(150); await drag('touchEnd'); await page.waitForTimeout(900)
+      ok(`paper: a swipe from ${q} folds the page and presses nothing`, folding && JSON.stringify(await words(page)) === JSON.stringify(was) && await page.evaluate(() => !document.documentElement.hasAttribute('data-nr-open')), { x, y, folding })
+    }
+  }
   const place = await words(page)
   await page.evaluate(() => scrollTo(0, 30)); await page.waitForTimeout(250); await rests('a stray scroll')
   await page.reload({ waitUntil: 'domcontentloaded' }); await plain.page.reload({ waitUntil: 'domcontentloaded' })
@@ -103,7 +127,7 @@ async function run(engine) {
   for (const [name, size] of [['turned sideways', SIDE], ['turned back', UP]]) {
     for (const p of [plain.page, page]) { await p.setViewportSize(size); await p.waitForTimeout(1800) }
     if (size === UP) await rests(name)
-    else ok('paper, turned sideways: the scroll reader has none of it', await page.evaluate(() => scrollY === 0 && !document.querySelector('.nr-bleed') && !document.documentElement.hasAttribute('data-nr-bleed')))
+    else ok('paper, turned sideways: the scroll reader has none of it', await page.evaluate(() => scrollY === 0 && !document.documentElement.hasAttribute('data-nr-bleed')))
     await same(name)
     const now = await words(page), top = place[0]
     ok(`paper, ${name}: the place is kept`, now.some(w => w.p === top.p && w.w === top.w) || now.some(w => w.p === place.at(-1).p && w.w === place.at(-1).w) || now.some(w => place.some(q => q.p === w.p && q.w === w.w)), { top, now: now[0] })

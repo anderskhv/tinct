@@ -16,8 +16,6 @@ export const NR_COPY_S1 = {
   'nr.header.editionModern': { en: 'Modern English', da: 'Moderne engelsk' },
   // The t's accessible name (DESIGN-RULES.md 17.2).
   'nr.menuName': { en: 'Tinct menu: chat, talk, settings', da: 'Tinct-menu: chat, tal, indstillinger' },
-  // The phone's first-visit hint under the primer line (DESIGN-RULES.md 7.8; F024).
-  'nr.hintPhone': { en: 'hold any passage to highlight or ask', da: 'hold på et tekststykke for at markere eller spørge' },
   // The quiet account line under a chapter end for a signed-out reader (DESIGN-RULES.md 8.3; F019, F058, F061).
   // One line with its link last (rule 8.3): the words after the last " · " are the link.
   'nr.keepPlace': { en: 'keep your place on every device · create a free account', da: 'behold dit sted på alle enheder · opret en gratis konto' },

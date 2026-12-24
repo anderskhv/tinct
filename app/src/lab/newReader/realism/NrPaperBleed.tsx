@@ -33,5 +33,5 @@ export function NrPaperBleed() {
     const release = restLabViewportAt(PAPER_REST)
     return () => { root.removeAttribute('data-nr-bleed'); window.history.scrollRestoration = before; release() }
   }, [on])
-  return on ? <div className="nr-bleed" aria-hidden="true" /> : null
+  return null
 }

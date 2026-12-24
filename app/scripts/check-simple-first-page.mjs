@@ -33,7 +33,6 @@ const { chromium, webkit, devices } = await import('playwright')
 const shots = resolve(process.env.FIRST_PAGE_SHOTS || 'artifacts/simple-first-page')
 await mkdir(shots, { recursive: true })
 const HINT_DESKTOP = 'Highlight any passage to have it explained, simplified, or to ask about it.'
-const HINT_PHONE = 'Press and hold any passage to have it explained, simplified, or to ask about it.'
 const USER = 'u-first-page-qa'
 const ANSWER = 'The passage sets the scene in plain terms. This local answer is a UI fixture.'
 const sse = text => `data: ${JSON.stringify({ type: 'content_block_delta', delta: { type: 'text_delta', text } })}\n\ndata: {"type":"message_stop"}\n\n`
@@ -294,7 +293,6 @@ try {
     await page.getByTestId('lab-phone-card-answer').waitFor()
     await page.keyboard.press('Escape')
     await page.getByTestId('lab-phone-card').waitFor({ state: 'hidden' })
-    await page.waitForFunction(() => !document.querySelector('[data-testid="lab-first-hint"]'))
     await page.waitForTimeout(1200)
   }
 
@@ -308,16 +306,8 @@ try {
     {
       const { context, page, errors } = await openPhone(browser)
       const before = await phonePage(page)
-      check(`phone ${name}: first page is title and author, Letter 1 with one Primer, the line; no book pill`,
-        before.hint === HINT_PHONE && before.bookPill.length === 0 && before.unitPills.join('|') === '✧Primer' && /Frankenstein/.test(before.opening ?? ''), JSON.stringify(before))
-      const order = await page.evaluate(() => {
-        const header = [...document.querySelectorAll('[data-testid="lab-page-wrap"] .lab-passage-header')].find(node => !node.closest('.lab-page-measure') && node.getBoundingClientRect().height > 0)
-        const hint = header?.querySelector('[data-testid="lab-first-hint"]')?.getBoundingClientRect()
-        const heading = header?.querySelector('[data-testid="lab-passage-headline"]')?.getBoundingClientRect()
-        const firstWord = [...document.querySelectorAll('[data-testid="lab-page-wrap"] .lab-passage [data-testid="lab-word"]')].find(node => node.getBoundingClientRect().height > 0)?.getBoundingClientRect()
-        return hint && heading && firstWord ? { headingBottom: heading.bottom, hintTop: hint.top, hintBottom: hint.bottom, textTop: firstWord.top, hintRight: hint.right, width: innerWidth } : null
-      })
-      check(`phone ${name}: the line sits between the heading and the text, inside the page`, order && order.hintTop >= order.headingBottom && order.textTop >= order.hintBottom && order.hintRight <= order.width, JSON.stringify(order))
+      check(`phone ${name}: first page is title and author, Letter 1 with one Primer; no book pill, no line of instructions`,
+        before.hint === null && before.bookPill.length === 0 && before.unitPills.join('|') === '✧Primer' && /Frankenstein/.test(before.opening ?? ''), JSON.stringify(before))
       await shot(page, `phone-${name}-first-visit`)
       await phoneExplainAndClose(page)
       const after = await phonePage(page)
@@ -364,8 +354,7 @@ try {
     for (const [look, theme, query] of [['dark', 'dark', ''], ['eink', null, '&eink=1']]) {
       const { context, page, errors } = await openPhone(browser, { theme, query })
       const state = await phonePage(page)
-      const style = await page.evaluate(() => { const node = document.querySelector('[data-testid="lab-first-hint"]'); const s = node && getComputedStyle(node); return s ? { font: s.fontFamily, color: s.color, bg: s.backgroundColor } : null })
-      check(`phone ${name} ${look}: the line on the first page, in the UI face`, state.hint === HINT_PHONE && /system-ui/.test(style?.font ?? ''), JSON.stringify(style))
+      check(`phone ${name} ${look}: no line of instructions on the first page`, state.hint === null)
       await shot(page, `phone-${name}-first-visit-${look}`)
       check(`phone ${name} ${look}: no page errors`, errors.length === 0, errors.join(' | '))
       await context.close()

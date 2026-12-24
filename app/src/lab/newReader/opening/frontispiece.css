@@ -45,11 +45,6 @@
 }
 [data-new-reader="1"] .nr-chapter-head[data-opening-ink="phone"] :is(.nr-head-chapter,.nr-head-name,.nr-primer-line) { text-align: left; }
 [data-new-reader="1"] .nr-chapter-head[data-opening-ink="phone"] :is(.nr-head-chapter,.nr-head-name) > span { transform-origin: left center; }
-/* A first-time reader's hint is a separate line below the links. Keep the engraving
-   alongside the headline even when that hint takes several lines. */
-[data-new-reader="1"] .nr-chapter-head:has(.nr-first-hint.is-phone) .nr-opening-vignette {
-  top: calc(31px * var(--nr-scale));
-}
 /* Leave the descenders of the enlarged chapter name clear of Primer and Summary.
    Preserve the heading's measured advance and the space for the first line. */
 [data-new-reader="1"] .nr-chapter-head[data-opening-ink] .nr-primer-line {
