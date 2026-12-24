@@ -1249,6 +1249,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const [nrTurnHold, setNrTurnHold] = useState<{ direction: 'next' | 'previous'; nonce: number } | null>(null)
   const nrChapterTurnRef = useRef<{ chapter: number; direction: 'next' | 'previous' } | null>(null)
   const nrChapterTurnOnRef = useRef(false)
+  // The phone's turn into another chapter: which way the held page leaves (NrPageSlide `chapterTurn`). A jump sets none.
+  const nrPhoneChapterTurnRef = useRef<{ chapter: number; direction: 'next' | 'previous' } | null>(null)
   // While the old spread is held and then turns, the bar's chapter and the foot's figures stay those of the spread on
   // screen; they change as the leaf comes down (read-through 10 Dec 2026, bug 18: the header and "% of chapter" named
   // the new chapter while the old spread still stood). Each render leaves its own in `nrShownChromeRef`.
@@ -6356,6 +6358,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       else void goToChapter(target, 'start', false, continuation)
       // The new spread turns into the next chapter as it turns any page (NrLeafTurn).
       if (desktopSpread) requestNrChapterTurn(target, 'next')
+      nrPhoneChapterTurnRef.current = { chapter: target, direction: 'next' }
     } else nrTurnPastEndRef.current?.()
   }, [book.chapterNumber, book.chapters, book.paragraphs.length, browseToChapter, chapterCoverTitle, goToChapter, goToPage, listen.playing, markChapterFinished, temporaryHold, desktopSpread, quietDesktopAfterTurn, nextChapterOpening, nextOpeningPage, openingOnRight, continuousReader, requestNrChapterTurn, countContinueTurn, applyNativePages])
 
@@ -6426,6 +6429,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       else void goToChapter(prev, 'end')
       // The new spread turns back into the chapter before as it turns any page (NrLeafTurn).
       if (desktopSpread) requestNrChapterTurn(prev, 'previous')
+      nrPhoneChapterTurnRef.current = { chapter: prev, direction: 'previous' }
     }
   }, [book.bookId, book.chapterNumber, book.chapters, readerEditionKey, browseToChapter, chapterCoverTitle, goToChapter, goToPage, listen.playing, desktopSpread, quietDesktopAfterTurn, openingOnRight, carriedEndingCurrent, continuousReader, cancelHeadFirstTurn, requestNrChapterTurn, countContinueTurn])
 
@@ -7240,7 +7244,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrPaintedPhone = useRef<{ bookId: typeof book.bookId; chapter: number; edition: string } | null>(null)
   useLayoutEffect(() => {
     if (!nrPhoneText) nrPaintedPhone.current = null
-    else if (nrPageLaidOut) nrPaintedPhone.current = { bookId: book.bookId, chapter: book.chapterNumber, edition: nrPhoneText }
+    else if (nrPageLaidOut) {
+      nrPaintedPhone.current = { bookId: book.bookId, chapter: book.chapterNumber, edition: nrPhoneText }
+      if (nrPhoneChapterTurnRef.current?.chapter === book.chapterNumber) nrPhoneChapterTurnRef.current = null
+    }
   }, [nrPhoneText, nrPageLaidOut, book.bookId, book.chapterNumber])
   const nrPhoneEditionWait = !!nrPhoneText && !nrPageLaidOut && !initialResolving && !modern.wait && !readerLoadError
     && !!nrPaintedPhone.current && nrPaintedPhone.current.bookId === book.bookId
@@ -11936,7 +11943,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             onChooseEdition={privateBook ? undefined : () => { setSuperMenuOpen(false); setSuperSheet('mainEdition') }}
             onRetry={() => { const failed = nrFailedChapterRef.current; setReaderLoadError(''); if (failed) void goToChapter(failed.number, failed.landing) }}
             onBack={() => { nrFailedChapterRef.current = null; setReaderLoadError('') }} />}
-          {nr && nrLayout === 'phone' && <nr.NrPageSlide key={book.bookId} turn={pageTurn} holdChapter={nrPhoneChapterWait} />}
+          {nr && nrLayout === 'phone' && <nr.NrPageSlide key={book.bookId} turn={pageTurn} holdChapter={nrPhoneChapterWait} chapterTurn={nrPhoneChapterTurnRef.current?.chapter === book.chapterNumber ? nrPhoneChapterTurnRef.current.direction : null} />}
         </div>
         )}
         {desktopVoiceOpen && !callMinimized && !nrChat && (

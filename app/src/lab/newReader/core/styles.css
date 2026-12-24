@@ -227,6 +227,9 @@ html[data-new-reader="1"]:has(.lab[data-new-reader="1"][data-nr-layout="phone"]:
      from the bar, bar and panel still share --nr-bar (rule 9.2c; panels/styles.css). */
   background: var(--nr-paper);
   box-shadow: none;
+  /* Its own layer for good. The page slide used to give it one at every turn, and Safari paints a new layer once
+     without its paper texture: the bar blinked with the page (Anders, 24 Dec 2026). */
+  will-change: transform;
 }
 /* Production's quiet bar after a page turn, mirrored (owner ruling 10 Dec 2026; lab.css "Passive reading", "Hidden chrome";
    MOTION M-09 "Phone: keep production"): the title and the chapter grey to .58 over 160 ms, the pill loses its bubble and
