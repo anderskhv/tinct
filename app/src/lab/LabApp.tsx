@@ -166,6 +166,7 @@ import { LAB_V2_VERSION_PILL_MS, labPrefsForMainEdition, type LabV2SheetLayer } 
 import { formatModernPrice, markPendingPurchase, MODERN_EDITION_KEY, MODERN_PREMIUM_REQUIRED, startModernCheckout, useLabModernEdition, type ModernVisible } from './labModernEdition'
 import { LabModernReadyNotice, LabModernWait, MODERN_WAIT_COPY } from './LabModernWait'
 import { cancelModernCheckout } from './labModernEditionApi'
+import { CARDS_COPY } from '../cards/cardsCopy'
 import { isPublicBookId, modernEditionsEnabled } from '../../public/lab/public-books.js'
 import { LAB_SUPER_FIRST_VIEW_DELAY_MS, LAB_V2_PLAY_PX } from './labSuperGlyph'
 import type { LabSuperMenuId } from './labSuperMenu'
@@ -364,6 +365,7 @@ const NR_WHOLE_SUMMARY_ANCHOR = { element: () => document.querySelector('.lab[da
 const MARGIN_UNDO_MS = 6000
 /** How long the line saying what Ctrl+Z undid stays. */
 const HIGHLIGHT_UNDO_NOTICE_MS = 2500
+const CHECKOUT_CANCELLED_MS = 6000
 
 /** The account cards' code (views, styles), fetched the first time a card opens. */
 let accountCardsModule: Promise<typeof import('../cards/openCards')> | null = null
@@ -737,6 +739,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useEffect(() => {
     const back = modernReturnForPage()
     if (back?.kind !== 'cancel') return
+    setCheckoutCancelled(true)
     void readSupabaseAccessToken().then(token => token ? cancelModernCheckout(back.bookId, token) : false).catch(() => false)
   }, [])
   const auth = useAuth()
@@ -1160,6 +1163,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const timer = window.setTimeout(() => setHighlightUndoNotice(null), HIGHLIGHT_UNDO_NOTICE_MS)
     return () => window.clearTimeout(timer)
   }, [highlightUndoNotice])
+  // Back from a Modern English checkout without paying: one quiet line, as the account cards say it (Anders, 24 Dec 2026).
+  const [checkoutCancelled, setCheckoutCancelled] = useState(false)
+  const checkoutCancelledPill = checkoutCancelled && !nr && !book.chaptersProvisional
+  useEffect(() => {
+    if (!checkoutCancelledPill) return
+    const timer = window.setTimeout(() => setCheckoutCancelled(false), CHECKOUT_CANCELLED_MS)
+    return () => window.clearTimeout(timer)
+  }, [checkoutCancelledPill])
   const [notebookCard, setNotebookCard] = useState<ChatConversation | null>(null)
   const [contentsConversation, setContentsConversation] = useState<ChatConversation | null>(null)
   const [recentChapterReturn, setRecentChapterReturn] = useState<(LabBookPlace & { libraryBookId: string }) | null>(null)
@@ -10465,6 +10476,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   type NrNoticeT = import('./newReader/opening').NrNotice & { id: string }
   const nrNotice: NrNoticeT | null = !nrOpening || nrBarHidden || nrEndShown ? null : nrOpening.pickNotice<NrNoticeT>([
     nrFindingShown && { id: 'finding', kind: 'finding-place', statement: [ui('nr.place.finding')] },
+    checkoutCancelled && { id: 'checkout-cancelled', kind: 'checkout-cancelled', statement: [CARDS_COPY.checkoutCancelled] },
     nrLateShown && nrLate && (() => {
       const name = nrPlaceName(furtherPlaceLabel({ place: { bookId: book.bookId || 'bible', headerBook: book.bookTitle, chapterNumber: nrLate.chapterNumber, sequentialChapter: nrLate.chapterNumber } as unknown as LabBookPlace,
         libraryBookId: (book.bookId || 'bible') === 'bible' ? 'bible' : book.bookId!, fromChapter: nrLate.toChapter },
@@ -10507,7 +10519,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // The margin reader keeps production's own end for each line (a line belongs to its chapter): scrolling there is
     // reading on through one long page, and the line stays at the foot until it is used or the chapter is left.
     if (continuousReader || interactionCountRef.current === seen.interactions) { seen.key = nrPageKey; return }
-    if (nrNotice.kind === 'late-place') setNrLate(null)
+    if (nrNotice.kind === 'checkout-cancelled') setCheckoutCancelled(false)
+    else if (nrNotice.kind === 'late-place') setNrLate(null)
     else if (nrNotice.kind === 'further-place') setFurtherPlace(null)
     else if (nrNotice.kind === 'welcome-back') closeWelcomeBack()
     else if (nrNotice.kind === 'back-to-reading') setNotebookReturn(null)
@@ -12595,6 +12608,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {continuousReader && <SourceMarginRail host={marginHost} entries={withFirstHint(desktopMarginEntries)} onBlankNote={openBlankMarginNote} />}
       {continuousReader && marginUndo && !highlightUndoNotice && <div className="source-margin-undo" role="status">Deleted. <button onClick={() => { marginUndo(); setMarginUndo(null) }}>Undo</button></div>}
       {highlightUndoNotice && <div key={highlightUndoNotice.at} className="source-margin-undo is-undone" role="status" data-testid="lab-undo-notice">{highlightUndoNotice.text}</div>}
+      {checkoutCancelledPill && !highlightUndoNotice && <div className="source-margin-undo" role="status" data-testid="lab-checkout-cancelled">{CARDS_COPY.checkoutCancelled}</div>}
       <LabFigurePreview chapterNumber={book.chapterNumber} figures={book.figures ?? []} enabled={!showPhoneChrome} />
       {notebookCard && (() => {
         const saved = notebookCard

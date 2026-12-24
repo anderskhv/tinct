@@ -16,7 +16,9 @@ import { LAB_AUTH_CALLBACK_PATH } from '../lab/labSignInProviders'
 import { safeLabReturnTo } from '../lab/labSignInReturn'
 import { wipeLabDeviceUserData } from '../lab/labSignOut'
 import { watchAiAllowance } from '../lab/labAiAllowance'
-import { fetchSubscriptionInfo, premiumOfferIntervals } from '../lab/labPremiumOffer'
+import { fetchSubscriptionInfo, premiumOfferIntervals, type SubscriptionInfo } from '../lab/labPremiumOffer'
+import { consumePaymentReturn, type PaymentReturn } from './paymentReturn'
+import { dayMonthYear } from './cardsFormat'
 import { socialFriendsOn } from '../social/friendsClient'
 import { fetchFind, fetchOwnProfile, flushForFigures, loadReading } from './cardsApi'
 import { forgetBoards, knownDefaultBoard, loadDefaultBoard, noteOwnSeconds, onBoardsChanged } from './boardMemory'
@@ -121,8 +123,25 @@ function firstData(session: CardsSession): CardsData {
   return data
 }
 
+/** After a paid return: how often, and how many times, the subscription is asked for until Stripe's own record shows it. */
+const CONFIRM_EVERY_MS = 2000
+const CONFIRM_TRIES = 8
+
+/** Stripe's live answer: a bought subscription in force, its first charge made or still to come. */
+const subscriptionInForce = (info: SubscriptionInfo | null) => ['active', 'trialing', 'past_due'].includes(info?.stripe?.status ?? '')
+
+/**
+ * The line after a paid return. The address alone proves nothing, so Premium
+ * is only said once the Worker, reading Stripe, says so.
+ */
+function paidLine(info: SubscriptionInfo | null): string | null {
+  if (!subscriptionInForce(info)) return null
+  const starts = info!.stripe!.status === 'trialing' ? dayMonthYear(info!.billing_starts_at) : ''
+  return starts ? CARDS_COPY.premiumBillingStarts(starts) : CARDS_COPY.paymentReceivedPremium
+}
+
 /** Read everything the cards show, in parallel; each part fills in as it arrives. */
-function load(env: CardsEnv, social: boolean): () => void {
+function load(env: CardsEnv, social: boolean, confirming = false): () => void {
   const { token, userId } = env.session
   const set = (patch: Partial<CardsData>) => {
     Object.assign(env.data, patch)
@@ -167,18 +186,32 @@ function load(env: CardsEnv, social: boolean): () => void {
   }
   env.syncOwnTime()
   const stopAllowance = watchAiAllowance(() => env.session.token, allowance => set({ allowance }))
-  void fetchSubscriptionInfo(token).then(info => {
+  const showPlan = (info: SubscriptionInfo | null) => {
     if (!info) return
     const status = info.subscription_status ?? null
-    const paying = status === 'active' || status === 'trialing' || status === 'past_due'
+    const paying = subscriptionInForce(info) || status === 'active' || status === 'trialing' || status === 'past_due'
       || (status === 'canceled' && Boolean(info.subscription_period_end) && new Date(info.subscription_period_end!).getTime() > Date.now())
     // Stripe's portal only for an account with a Stripe subscription to manage
     // (not Premium by grant, whose portal would be empty).
     // Premium for life by grant reads as Premium everywhere (top-ups as Premium has them,
     // no plans on sale) and names itself on the plan line.
-    set({ plan: info.premium || paying ? 'premium' : 'free', firstMonthFreeUntil: info.first_month_free_until ?? null, lifetime: info.lifetime === true, intervals: premiumOfferIntervals(info), billing: Boolean(info.stripe) })
-  })
-  return stopAllowance
+    set({ plan: info.premium || paying ? 'premium' : 'free', firstMonthFreeUntil: info.first_month_free_until ?? null, lifetime: info.lifetime === true, intervals: subscriptionInForce(info) ? [] : premiumOfferIntervals(info), billingStartsAt: info.billing_starts_at ?? null, billing: Boolean(info.stripe) })
+  }
+  let stopped = false
+  void (async () => {
+    for (let tries = 1; ; tries++) {
+      const info = await fetchSubscriptionInfo(token)
+      if (stopped) return
+      const line = confirming ? paidLine(info) : null
+      if (line) env.data.paymentLine = { card: 'account', text: line }
+      else if (confirming && tries === CONFIRM_TRIES) env.data.paymentLine = { card: 'account', text: CARDS_COPY.checkoutConfirming }
+      showPlan(info)
+      if (!confirming || line || tries >= CONFIRM_TRIES) { env.changed(); return }
+      await new Promise(resolve => setTimeout(resolve, CONFIRM_EVERY_MS))
+      if (stopped) return
+    }
+  })()
+  return () => { stopped = true; stopAllowance() }
 }
 
 /** Cards that belong to social; a reader without it (an old ?card= link) is taken back to You. */
@@ -239,6 +272,12 @@ export async function openAccountCards(options: OpenCardsOptions): Promise<boole
   if (current) { const previous = current; current = null; previous.stack.closeAll() }
   const social = options.social ?? socialFriendsOn()
   const data = firstData(session)
+  // Back from Checkout: said once, on the card the purchase started from.
+  const payment: PaymentReturn | null = consumePaymentReturn()
+  const paidFrom = options.start === 'account' ? 'account' : 'you'
+  data.paymentLine = payment === 'cancelled' ? { card: paidFrom, text: CARDS_COPY.checkoutCancelled }
+    : payment === 'success' && paidFrom === 'you' ? { card: 'you', text: CARDS_COPY.paymentReceived } : undefined
+  const confirming = payment === 'success' && paidFrom === 'account'
   cached = { userId: session.userId, data }
   let stack: CardStack | null = null
   let stopAllowance = () => {}
@@ -314,10 +353,10 @@ export async function openAccountCards(options: OpenCardsOptions): Promise<boole
       if (current?.env !== env) return
       if (!fresh || fresh.userId !== session.userId) { stack?.closeAll(); if (!fresh) location.assign(`/sign-in?returnTo=${encodeURIComponent(returnTo())}`); return }
       env.session.token = fresh.token
-      stopAllowance = load(env, social)
+      stopAllowance = load(env, social, confirming)
     })
   } else {
-    stopAllowance = load(env, social)
+    stopAllowance = load(env, social, confirming)
   }
   return true
 }

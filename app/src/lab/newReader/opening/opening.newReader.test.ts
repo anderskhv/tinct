@@ -54,6 +54,7 @@ describe('one quiet line at a time (R-154)', () => {
     expect(pickNotice([line('welcome-back'), line('further-place'), null, false])?.kind).toBe('further-place')
     expect(pickNotice([line('back-to-reading'), line('late-place')])?.kind).toBe('late-place')
     expect(pickNotice([line('last-position'), line('back-to-reading')])?.kind).toBe('last-position')
+    expect(pickNotice([line('welcome-back'), line('checkout-cancelled')])?.kind).toBe('checkout-cancelled')
     expect(pickNotice([])).toBeNull()
   })
 })
