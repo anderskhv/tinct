@@ -66,6 +66,8 @@ html[data-new-reader="1"]:not([data-nr-open]) .lab[data-new-reader="1"][data-nr-
     linear-gradient(var(--nr-phone-base, var(--nr-paper-lift)), var(--nr-phone-base, var(--nr-paper-lift))), var(--nr-paper);
   background-blend-mode: normal, normal, normal, normal, var(--nr-stock-blend, multiply), normal;
 }
+/* While the page's sheets slide, the bar's words stand on them: its own paper steps aside (audio/NrPageSlide.tsx). */
+html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-layout] .nr-header.is-phone[data-nr-sliding][data-nr-sliding][data-nr-sliding] { background: none; }
 /* The title page's stock is laid by a pseudo-element under its content (the page is a stacking context of its own), so
    the page's own computed style is the same before and after settle (check-new-reader-lazy-css.mjs). */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-front.is-page::before {

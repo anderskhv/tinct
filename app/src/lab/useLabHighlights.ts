@@ -7,6 +7,7 @@ import { currentContentRevision } from '../data/editionContentRevisions'
 import { highlightOffCurrentText } from './labHighlightContentMigration'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { isUserBookId, userBookHex } from './userBook/userBookId'
+import { keepInkedHere } from './newReaderInks'
 import { importOwnTextMarks, listenOwnTextMarks, mergeIncomingLabMarks, noteOwnTextMarks, ownTextMarksBelongTo, ownTextMarksGuarded, ownTextMarksCanonical, readOwnedTextMarks } from './userBook/ownTextMarksSync'
 import { userBookOwner } from './userBook/userBookStore'
 import {
@@ -49,6 +50,14 @@ function bucketSignatures(list: LabHighlight[]): Map<string, string> {
     grouped.set(bucket, [...(grouped.get(bucket) ?? []), highlight])
   }
   return new Map([...grouped].map(([bucket, items]) => [bucket, JSON.stringify(items)]))
+}
+
+/** A note given a colour, or a highlight given a note, is drawn with the marker: the field, or on this device for an own book. */
+function inkedOf(mark: LabHighlight, always = false): { inked?: true } {
+  if (!always && !mark.note?.trim()) return {}
+  if (!mark.bookId || !isUserBookId(mark.bookId)) return { inked: true }
+  keepInkedHere([mark.id])
+  return {}
 }
 
 export function useLabHighlights(chapterNumber: number, scope?: {
@@ -289,7 +298,15 @@ export function useLabHighlights(chapterNumber: number, scope?: {
   const setColor = useCallback((id: string, color: LabHighlightColor) => {
     const before = markById(id)
     if (before && before.color !== color) record({ kind: 'color', id, color: before.color })
-    setHighlights(current => {const group=current.find(h=>h.id===id)?.groupId;const updatedAt=Date.now();return current.map(h=>h.id===id || group && h.groupId===group ? {...h,color,updatedAt}:h)})
+    setHighlights(current => {const group=current.find(h=>h.id===id)?.groupId;const updatedAt=Date.now();return current.map(h=>h.id===id || group && h.groupId===group ? {...h,color,updatedAt,...inkedOf(h)}:h)})
+  }, [])
+
+  /** The passage stays a highlight whatever note it is given (labHighlights `inked`): its whole selection. */
+  const setInked = useCallback((id: string) => {
+    setHighlights(current => {
+      const group = current.find(h => h.id === id)?.groupId, updatedAt = Date.now()
+      return current.map(h => (h.id === id || group && h.groupId === group) && !h.inked ? { ...h, ...inkedOf(h, true), updatedAt } : h)
+    })
   }, [])
 
   /** A note folded to one line in the notes column, or opened again (labHighlights withNoteFolded). */
@@ -479,6 +496,7 @@ export function useLabHighlights(chapterNumber: number, scope?: {
     moveTo,
     setCardPlace,
     setFolded,
+    setInked,
     keep,
     remove,
     restore,

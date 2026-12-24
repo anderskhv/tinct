@@ -128,6 +128,7 @@ function parseHighlight(raw: unknown, bucket: string): LabHighlight | null {
       ? { ...rest, spreadPoint: { x, dy, ...(facing === true ? { facing: true } : {}) } } : rest
   }
   if ('folded' in checked && checked.folded !== true) { const { folded: _drop, ...rest } = checked; checked = rest }
+  if ('inked' in checked && checked.inked !== true) { const { inked: _drop, ...rest } = checked; checked = rest }
   // A moved note's card place (labHighlights.cardPlace) is kept only when it is one; anything else is dropped.
   if ('cardPlace' in checked) {
     const place = validNoteCardPlace(checked.cardPlace)

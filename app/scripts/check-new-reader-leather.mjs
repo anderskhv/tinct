@@ -290,8 +290,9 @@ async function furniture(page) {
 
 function changedInk(name, old, now) {
   if (!name.startsWith('spread-') && !name.startsWith('tablet-flat-')) return []
-  check(name + ': Book offers fullscreen and retains its single notes',
-    !!now.full && now.notes.length > 0 && now.notes.length === old.notes.length)
+  // Anders, 23 Dec 2026: "lets disable full screen mode for now".
+  check(name + ': Book has no fullscreen button and retains its single notes',
+    !now.full && now.notes.length > 0 && now.notes.length === old.notes.length)
   const cuts = []
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
   if (!old.full && now.full) {
@@ -477,8 +478,10 @@ if (!ONLY || ONLY === 'gates') {
       const { context, page } = await open(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true })
       const textures = await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => /(pages-shade|board-shade|leather-grain|paper-grain)[^/]*\.webp/.test(entry.name)).map(entry => entry.name.replace(/^.*\//, '')))
       // The phone's page is the theme's paper stock (owner feedback 18 Dec 2026): its one tile and nothing else. The
-      // phone held sideways and the tablets keep the cloth book and the plain paper.
-      if (hand.layout === 'phone') check(`textures ${hand.layout} ${theme.name}: the paper tile and nothing else (the handheld keeps the cloth book)`, textures.length === 1 && /^paper-grain/.test(textures[0]), JSON.stringify(textures))
+      // phone held sideways and the tablets keep the cloth book and the plain paper. The page turn draws the same tile
+      // on its sheets (slidePaper.ts, 24 Dec): a second read of one file, from the cache on the live site (this server
+      // sends no-store), so the files are counted, not the reads.
+      if (hand.layout === 'phone') check(`textures ${hand.layout} ${theme.name}: the paper tile and nothing else (the handheld keeps the cloth book)`, new Set(textures).size === 1 && /^paper-grain/.test(textures[0]), JSON.stringify(textures))
       else check(`textures ${hand.layout} ${theme.name}: none fetched (the handheld keeps the cloth book)`, textures.length === 0, `${textures.length} texture request(s)`)
       await context.close()
     }
@@ -793,6 +796,8 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         // F025, 19 Dec: the approved running head and paper cover the full
         // viewport. Keep a fixed CI capture and compare every pixel, including
         // the text, instead of regenerating the reference from the candidate.
+        // 24 Dec: recaptured on CI for the foot alone (y 1608-1636), which is the page number since Anders's ruling of
+        // 23 Dec (ERRATA F297, F306); every other pixel was the same.
         if (side === 'before' && ['phone-book', 'phone-white', 'phone-dark', 'phone-eink'].includes(name)) {
           const ref = new URL(`../../docs/design/reader-redesign/build/compare/leather/${name}.png`, import.meta.url)
           files.before = path.join(shots, `${name}-before.png`)

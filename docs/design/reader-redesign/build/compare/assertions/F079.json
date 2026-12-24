@@ -125,21 +125,21 @@
     "width": 323,
     "height": 63.25
    },
-   "text": "2 Note Everyone ends up at the edge, staring. Still true at any beach."
+   "text": "Note Everyone ends up at the edge, staring. Still true at any beach."
   },
   {
-   "name": "margin note 3 [owner ruling 10 Dec 2026] [round 2: merged rulings] [owner ruling 14 Dec 2026] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
+   "name": "margin note 3 [owner ruling 10 Dec 2026] [round 2: merged rulings] [owner ruling 14 Dec 2026] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026] [Anders 24 Dec 2026: the card level with its line; notes make room, ERRATA]",
    "selector": "[data-testid=\"nr-margin-note\"][data-number=\"3\"]",
    "attrs": {
     "data-compare": "anchored",
     "data-kind": "ai"
    },
    "anchored": {
-    "dy": -2
+    "dy": 25.3
    },
    "box": {
     "x": 1093,
-    "y": 537.25,
+    "y": 564.55,
     "width": 323,
     "height": 38.75
    },
@@ -164,17 +164,17 @@
    "text": "4 Ask Half-joking: the ships’ compasses pulling landsmen to the shore."
   },
   {
-   "name": "note card [owner ruling 10 Dec 2026] [round 2: merged rulings] [owner ruling 14 Dec 2026] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
+   "name": "note card [owner ruling 10 Dec 2026] [round 2: merged rulings] [owner ruling 14 Dec 2026] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA] [Anders 24 Dec 2026: the card level with its line; notes make room, ERRATA]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"]",
    "attrs": {
     "data-compare": "anchored"
    },
    "anchored": {
-    "dy": -15
+    "dy": -3
    },
    "box": {
     "x": 1089,
-    "y": 398.25,
+    "y": 410.25,
     "width": 327,
     "height": 117
    }

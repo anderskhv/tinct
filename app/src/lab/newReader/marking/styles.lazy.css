@@ -98,6 +98,8 @@
    (one-shot P, Anders 16 Dec 2026: "weird double action on notes"). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes .nr-margin-note.is-open :is(.nr-margin-note-label, .nr-margin-note-text) { opacity: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes .nr-margin-note.is-open:not(.is-new) .nr-margin-note-number { pointer-events: auto; }
+/* In the margin reader the open card's line runs where its number stood: the number steps aside until the card closes. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-margin-notes .nr-margin-note.is-open:not(.is-new) .nr-margin-note-number { visibility: hidden; }
 [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-note-card, .nr-chooser) .nr-card-tools { margin-left: auto; display: flex; gap: 6px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-body { position: relative; max-height: 250px; overflow-y: auto; margin-top: 26px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tools { display: flex; align-items: center; gap: 16px; height: 18px; margin-top: 26px; font: 700 13.5px var(--nr-font-ui); }
@@ -324,10 +326,9 @@
   --nr-desk-quiet: #564e43;
   padding: 2px 0 8px 16px; border-left: 1px solid var(--nr-field-line); border-radius: 0; background: transparent; box-shadow: none;
 }
-/* The leader (sourceMarginLeaderPath): from the page's edge at the passage's line, along the channel 12px before the
-   rule, to the head's height, 6px short of the rule; the rail's .7px stroke at 40%. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-margin::before { content: ""; position: absolute; left: -27px; top: 16px; width: 14px; height: 17px; box-sizing: border-box; border: solid var(--nr-meta); border-width: 0 1px 1px 0; opacity: .4; pointer-events: none; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-margin::after { content: ""; position: absolute; left: -13px; top: 16px; width: 7px; height: 1px; background: var(--nr-meta); opacity: .4; pointer-events: none; }
+/* One straight line from the page's edge, at the passage's line, to the card's rule: the head is level with that line
+   (Anders, 24 Dec 2026: "mainly go for straight lines over these s curves"). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-margin::before { content: ""; position: absolute; left: -27px; top: 17px; width: 26px; height: 1px; background: var(--nr-field-line); pointer-events: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin .nr-card-head { min-height: 30px; align-items: center; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin .nr-card-label { font-size: 14px; font-style: italic; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin .nr-note-body { margin-top: 2px; }

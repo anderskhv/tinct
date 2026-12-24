@@ -157,6 +157,11 @@ export function nrWaitBegin(input: NrWaitInput): (outcome: 'ready' | 'off') => v
   const hadBusy = control?.getAttribute('aria-busy') ?? null
   control?.setAttribute('aria-busy', 'true')
   control?.setAttribute('data-nr-waiting', '')
+  // The pointer still rests where it pressed: the stroke travels on a bare button. It has its background again once the
+  // pointer has left it and come back (Anders, 24 Dec 2026).
+  control?.setAttribute('data-nr-quiet', '')
+  const wake = () => control?.removeAttribute('data-nr-quiet')
+  control?.addEventListener('pointerleave', wake, { once: true })
   // The selected passage breathes (cards.lazy.css): the words the selection paints.
   document.documentElement.setAttribute('data-nr-wait-passage', '')
   say(input.preparing)
@@ -184,6 +189,8 @@ export function nrWaitBegin(input: NrWaitInput): (outcome: 'ready' | 'off') => v
       if (hadBusy === null) control.removeAttribute('aria-busy')
       else control.setAttribute('aria-busy', hadBusy)
       control.removeAttribute('data-nr-waiting')
+      control.removeEventListener('pointerleave', wake)
+      wake()
     }
     document.documentElement.removeAttribute('data-nr-wait-passage')
     say(outcome === 'ready' ? input.ready : '')

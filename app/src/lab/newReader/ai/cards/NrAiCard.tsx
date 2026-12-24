@@ -49,9 +49,15 @@ const COLUMN_ROOM = 300
 /** Make room for up to four more margin lines (17px × 1.45). Longer answers keep their own scroll. */
 const COLUMN_FIT = 100
 
-/** One continuous hairline between the passage and the label, even when the answer opens higher. */
+/** From a card's top to the middle of its label. */
+const HEAD_AT = 17
+
+/** One hairline between the passage and the label: straight, the label being level with the line (Anders, 24 Dec 2026:
+ *  "mainly go for straight lines over these s curves"); a bend only where the card had to open higher than its line. */
 function ColumnLeader({ line }: { line: number }) {
-  const head = 17, bend = Math.min(5, Math.abs(line - head) / 2) * Math.sign(line - head)
+  const head = HEAD_AT
+  if (Math.abs(line - head) < 1.5) return <svg className="nr-card-leader" aria-hidden="true" width="27" height="34"><path d={`M0 ${head + .5} H27`} /></svg>
+  const bend = Math.min(5, Math.abs(line - head) / 2) * Math.sign(line - head)
   const d = `M0 ${line} H${13 - Math.abs(bend)} Q13 ${line} 13 ${line - bend} V${head + bend} Q13 ${head} ${13 + Math.abs(bend)} ${head} H27`
   return <svg className="nr-card-leader" aria-hidden="true" width="27" height="34"><path d={d} /></svg>
 }
@@ -79,8 +85,6 @@ export interface NrCardAnchor {
   pointAt?: () => number | null
   /** A chapter end's summary opens over its link (R-103). */
   prefer?: 'below' | 'above'
-  /** In the notes column: how far the card's top stands above the anchor's line (12px; a chapter end's line 13.4px: F060 draws 14.75, F282 12). */
-  columnLead?: number
   /** On the phone held sideways, a saved card opened from its margin number: that number, when it is drawn (F027). The
    *  card comes out of the number, beside its passage (nrNumberPlace). Null elsewhere: the card hangs on its passage. */
   fromNumber?: () => Element | null
@@ -290,7 +294,7 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
       const columnTop = columnHost ? columnHost.getBoundingClientRect().top : 0
       // Room for an answer: a card opened low in the window opens higher, so an answer has room under its head.
       const room = Math.min(COLUMN_ROOM, columnBottom - columnTop)
-      const left = right + 26, top = Math.max(columnTop, Math.min(lines.first.top - (anchor?.columnLead ?? 12), columnBottom - Math.max(card.offsetHeight, room)))
+      const left = right + 26, top = Math.max(columnTop, Math.min((lines.first.top + lines.first.bottom) / 2 - HEAD_AT, columnBottom - Math.max(card.offsetHeight, room)))
       // Full width to 24px from the window's right edge (owner ruling, Anders, 14 Dec 2026).
       const colWidth = Math.max(240, Math.round(window.innerWidth - 24 - left))
       // Its height is what the window had under it when it opened: past that its answer scrolls inside it, its field in
@@ -500,7 +504,7 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
       if (!target || ref.current?.contains(target) || target.closest(NOT_OUTSIDE)) return
       // The scroll bar of the margin reader's window is not outside the card.
       if (target === scrollHost && event.clientX > scrollHost.getBoundingClientRect().left + scrollHost.clientWidth) return
-      if (!target.closest('[data-testid="nr-header"]')) consumeDismissGesture(event)
+      if (!target.closest('[data-testid="nr-header"]')) consumeDismissGesture(event, '[data-testid="nr-text"]')
       close.current()
     }
     window.addEventListener('pointerdown', outside, { capture: true, passive: false })

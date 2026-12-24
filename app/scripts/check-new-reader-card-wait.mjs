@@ -20,10 +20,10 @@
  *       and no partial answer in the card, the answer is added whole
  *   W6  a failure rises once with its notice; a card that is already there opens at once with no wait shown
  *   W7  reduced motion and e-ink: the line is drawn whole and still, the passage steady, the card appears with no rise
- *   W8  the margin reader (Scroll) waits the same way (owner feedback, Anders, 18 Dec 2026, over the exception he made
- *       that morning: "don't like the scroll loading horizontal bar in the margin, but I guess we could do the same
- *       type of loading on the explain itself as we decided for mobile?"): no card and no loading bar in the notes
- *       column while the answer is on its way, the wait on what was pressed, then the card once, whole, in the column
+ *   W8  the margin reader (Scroll): the card stands in the notes column at once with its wait inside it, as Ask's does
+ *       (Anders, 24 Dec 2026, over his ruling of 18 Dec: "in scroll reader the cards (e.g. explain) should pop immediatly
+ *       and u should say the load in the margin card itself"); no loading bar, nothing on the pressed control, no
+ *       partial answer; the answer then comes whole into the card where it stands
  *   W9  a submitted desktop Ask immediately shows its question and ⁂ in the destination card.
  *       Follow-ups wait below their question, never on Send. Reduced motion keeps the waiting mark still.
  *
@@ -614,17 +614,30 @@ if (LAYOUTS.some(layout => layout.phone)) {
   await context.close()
 }
 
-// ── W8: the margin reader (Scroll) waits the same way ─────────────────────────────────────────────────────────
+// ── W8: the margin reader (Scroll) opens its card at once ─────────────────────────────────────────────────────────
 for (const layout of LAYOUTS.filter(item => item.margin)) {
   const { context, page, state, errors } = await open(layout, { paragraph: 2 })
   const tag = layout.name
   const EXPLAIN = '[data-testid="nr-selection-explain"]'
   const inColumn = () => page.evaluate(() => { const card = document.querySelector('[data-testid="nr-card"]'), box = card.getBoundingClientRect(), sheet = document.querySelector('.continuous-reader-paper').getBoundingClientRect(); return { column: card.classList.contains('is-column'), seen: getComputedStyle(card).visibility === 'visible', left: Math.round(box.left), sheetRight: Math.round(sheet.right), top: Math.round(box.top), bottom: Math.round(box.bottom), height: card.offsetHeight, viewport: innerHeight } })
+  // The card at once with the breathing stars; then the whole answer in the same place, and only the whole answer.
+  const standsAtOnce = async (what, answer, then) => {
+    const look = () => page.evaluate(() => {
+      const card = document.querySelector('.nr-card.is-column'), box = card?.getBoundingClientRect(), stars = card?.querySelector('.nr-ask-stars')
+      return { card: !!card, top: box ? Math.round(box.top) : null, stars: !!stars && stars.getBoundingClientRect().height > 0, said: stars?.getAttribute('role') === 'status' && !!stars.getAttribute('aria-label'),
+        marks: document.querySelectorAll('.nr-wait-u').length, bar: !!document.querySelector('[data-testid="nr-selection-bar"]'), text: card?.textContent ?? '' }
+    })
+    await page.waitForSelector('.nr-card.is-column', { timeout: 700 }).catch(() => {})
+    const seen = []
+    for (let i = 0; i < 4; i++) { seen.push(await look()); await page.waitForTimeout(120) }
+    ok(`${tag} ${what} W8: the card stands at once, its wait inside it and nowhere else`, seen.every(s => s.card && s.stars && s.said && !s.marks && !s.bar && !s.text.includes(answer.slice(0, 8))), seen.map(({ text: _text, ...s }) => s))
+    await then?.()
+    ok(`${tag} ${what} W8: the whole answer comes into it`, await page.waitForFunction(text => { const card = document.querySelector('.nr-card.is-column'); return !!card && card.textContent.includes(text) && !card.querySelector('.nr-ask-stars') }, answer, { timeout: 15000 }).then(() => true, () => false))
+    ok(`${tag} ${what} W8: the card has not moved`, (await look()).top === seen[0].top, [seen[0].top, (await look()).top])
+  }
   ok(`${tag}: a selection opens the bar`, await select(page, false))
   await page.click(EXPLAIN)
-  await waitShown(page, `${tag} Explain W8`, EXPLAIN, { passage: true })
-  await shot(page, 'margin-explain-wait')
-  await cardRises(page, `${tag} Explain W8`, layout, 'nothing left for him', EXPLAIN)
+  await standsAtOnce('Explain', 'nothing left for him', () => shot(page, 'margin-explain-wait'))
   const stands = await inColumn()
   ok(`${tag} W8: the card stands in the notes column, whole, inside the window`, stands.column && stands.seen && stands.left > stands.sheetRight && stands.height > 100 && stands.top > 56 && stands.bottom < stands.viewport, stands)
   await shot(page, 'margin-explain-card')
@@ -644,8 +657,7 @@ for (const layout of LAYOUTS.filter(item => item.margin)) {
   await page.waitForTimeout(700)
   const SUMMARY_LINK = '[data-testid="nr-primer-line-summary"]'
   await page.locator(`${SUMMARY_LINK}:visible`).first().click()
-  await waitShown(page, `${tag} Summary W8`, SUMMARY_LINK, { passage: false })
-  await cardRises(page, `${tag} Summary W8`, layout, 'pull toward water', SUMMARY_LINK)
+  await standsAtOnce('Summary', 'pull toward water')
   await closeCard(page)
   // The slim field gives way to the column immediately on Enter.
   ok(`${tag}: a second selection opens the bar`, await select(page, false, 30, 34))

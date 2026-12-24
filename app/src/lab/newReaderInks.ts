@@ -63,9 +63,28 @@ function themeTokens(host: Element) {
   return cached
 }
 
+/** The reader wrote a note on this mark, however its passage is drawn: it has a number, a card and a line in the notes. */
+export function hasNote(mark: Pick<LabHighlight, 'note'> | null | undefined): boolean {
+  return !!mark?.note?.trim()
+}
+
+// An own book's marks take no unknown field (userBook/ownTextMarksSync.ts), so that they were highlighted is kept here.
+const INKED_KEY = 'tinct-nr-notes-inked'
+let inkedHere: Set<string> | null = null
+function inkedOnDevice(): Set<string> {
+  if (inkedHere) return inkedHere
+  try { const list = JSON.parse(localStorage.getItem(INKED_KEY) || '[]'); inkedHere = new Set(Array.isArray(list) ? list.filter(id => typeof id === 'string') : []) } catch { inkedHere = new Set() }
+  return inkedHere
+}
+export function keepInkedHere(ids: readonly string[]): void {
+  const kept = inkedOnDevice()
+  ids.forEach(id => kept.add(id))
+  try { localStorage.setItem(INKED_KEY, JSON.stringify([...kept].slice(-400))) } catch { /* kept for this visit only */ }
+}
+
 /** A mark the new reader draws as a note (underline and number), not with the marker. */
-export function isNoteMark(mark: Pick<LabHighlight, 'note'> & { inked?: boolean } | null | undefined): boolean {
-  return !!mark && !!mark.note?.trim() && !mark.inked
+export function isNoteMark(mark: Pick<LabHighlight, 'note'> & { id?: string; inked?: boolean } | null | undefined): boolean {
+  return hasNote(mark) && !mark!.inked && !(mark!.id && inkedOnDevice().has(mark!.id))
 }
 
 /** The painted words of note `id` in `line` carry `data-nr-note` (LabPassage, new reader only). */

@@ -39,6 +39,7 @@ import {
   type LabAskContext,
   type LabAskTurn,
   type LabPlaybackSkip,
+  askedContent,
 } from './labAsk'
 import { useReadingAngle } from './labReadingAngle'
 import { readAiSettings, useAiSettings, withAiPrefs } from './labAiPrefs'
@@ -155,6 +156,8 @@ export interface LabAskAttachment {
   /** An Ask: start its own conversation, so earlier chat is neither shown nor sent as context (Anders, 1 Dec 2026). */
   fresh?: boolean
   highlightedText?: string
+  /** The reader's own note on that passage, when the question is asked from the note's card. */
+  readerNote?: string
   onAccepted?: () => void
   /** The picture to send with the question (signed in only), drawn as the companion takes pictures. */
   image?: () => Promise<unknown | null>
@@ -1030,6 +1033,7 @@ export function useLabAsk(options: UseLabAskOptions) {
       chapterNumber: requestChapter,
       paragraphIndex: requestParagraph,
       highlightedText: attachment?.highlightedText,
+      ...(attachment?.readerNote?.trim() ? { readerNote: attachment.readerNote.trim() } : {}),
     }
     if (!retry) {
       setTurns(current => {
@@ -1048,6 +1052,7 @@ export function useLabAsk(options: UseLabAskOptions) {
         isComplete: true,
         source: 'text',
         highlightedText: userTurn.highlightedText,
+        ...(userTurn.readerNote ? { readerNote: userTurn.readerNote } : {}),
         chapterAction: chapterRequest?.action,
       }, requestChapter, requestParagraph, requestConversationId, startConversation)
     }
@@ -1115,9 +1120,7 @@ export function useLabAsk(options: UseLabAskOptions) {
           const content = (turn.id === userTurn.id ? turn.content : chapterChatHistoryContent(turn)) + historicalLocation
           return {
             role: turn.role,
-            content: turn.role === 'user' && turn.highlightedText
-              ? `[The reader highlighted this passage:\n${turn.highlightedText}]\n\n${content}`
-              : content,
+            content: turn.role === 'user' ? askedContent(turn, content) : content,
           }
         })
       const headers: Record<string, string> = {

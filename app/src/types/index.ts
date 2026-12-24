@@ -218,6 +218,8 @@ export interface ChatMessage {
   content: string
   timestamp: number
   highlightedText?: string
+  /** The reader's own note on the highlighted passage, when they asked from the note's card. */
+  readerNote?: string
   /** Track token usage for future billing */
   tokenCount?: number
   /** Book where this message was sent */

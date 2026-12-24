@@ -841,6 +841,10 @@ jobs:
       - name: Margin reader cards (the card's ×, empty notes, a covered note, contrast in four themes)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
         run: node scripts/check-new-reader-margin-cards.mjs
+      # Anders, 24 Dec 2026: Ask knows the note, straight lines, notes make room for the open card, Scroll's cards at once.
+      - name: Notes and cards, seven corrections (24 Dec 2026)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
+        run: READER_ENGINES=chromium node scripts/check-new-reader-notes-dec24.mjs
       - name: 'Cards, notes and settings (one-shot D, 16 Dec 2026: hairline above the Ask field, a note opens at the click, the bullet, settings cards swipe away, contents search focus and Escape, the phone chat card)'
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
         run: node scripts/check-new-reader-cards-notes.mjs
@@ -944,6 +948,11 @@ jobs:
       - name: The phone's page turn shows the page complete and still (M-07)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-phone-turn.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/phone-turn
+      # Anders, 24 Dec 2026, a recording from his iPhone: "page turns are not looking great on mobile, its blinking". Both
+      # sheets carry drawn paper (no image to decode), bar and foot included, and a new chapter slides in too.
+      - name: The phone's page turn never blinks (M-07)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: READER_ENGINES=chromium node scripts/check-new-reader-phone-blink.mjs
       # Owner, 11 Dec 2026, on a real iPhone: "a line appears then disappears; the bottom of the page has too little
       # text". From a chapter's first page, each turn lands on an exactly laid-out page and nothing changes it after
       # (DESIGN-RULES.md 7.1c; Chromium with the iPhone 13 profile).

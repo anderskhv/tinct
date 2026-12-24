@@ -38,6 +38,8 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar.is-phone .nr-sel-button { -webkit-tap-highlight-color: transparent; background: transparent; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar.is-phone .nr-sel-button:focus-visible { outline: 1px solid currentColor; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-sel-button:focus-visible { background: var(--nr-bubble); outline: none; }
+/* While its answer is on its way and the pointer has not moved off it (nrWaitMark): only the travelling stroke. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar .nr-sel-button[data-nr-quiet]:is(:hover, :active, :focus, .is-on) { background: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-sel-button.is-more.is-on { background: color-mix(in srgb, var(--nr-accent) 10%, transparent); color: var(--nr-accent); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-sel-button.is-icon { position: relative; padding: 0 8px; color: var(--nr-chrome-open); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-sel-button.is-icon svg {
