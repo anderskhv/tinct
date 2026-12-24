@@ -69,6 +69,10 @@ describe('lifecycle templates', () => {
     expect(email.html).not.toContain('This month')
     expect(email.text).not.toMatch(/\n\n\n/)
     expect(email.text).toContain('On 4 January you continue on Free, and nothing is charged.')
+    // Audiobooks are Premium; Explain and Simplify stay free (Anders, 24 Dec 2026).
+    expect(email.text).toMatch(/Free keeps: [^\n]*explaining or simplifying/)
+    expect(email.text).not.toMatch(/Free keeps: [^\n]*audiobooks/)
+    expect(email.text).toMatch(/Premium adds: [^\n]*synced audiobooks/)
     expect(email.text).toContain('Keep Premium: https://')
   })
 
