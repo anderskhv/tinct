@@ -32,14 +32,23 @@ if (!process.env.TEST_ORIGIN) {
   }).listen(5197)
 }
 ;(async () => {
- const browsers = { desktop: await markInternal(await chromium.launch({args:['--mute-audio']})), phone: await markInternal(await webkit.launch()) }
+ // Playwright's WebKit stops loading pages after about 65 contexts in one browser (25 Dec 2026: this check stood still at
+ // the same count, whichever book came next). A fresh one takes over every 20.
+ const start = { desktop: async () => markInternal(await chromium.launch({args:['--mute-audio']})), phone: async () => markInternal(await webkit.launch()) }
+ const browsers = { desktop: await start.desktop(), phone: await start.phone() }, opened = { desktop: 0, phone: 0 }
+ const newContext = async (width, options) => {
+  const kind = width < 900 ? 'phone' : 'desktop'
+  if (opened[kind] === 20) { await browsers[kind].close(); browsers[kind] = await start[kind](); opened[kind] = 0 }
+  opened[kind]++
+  return browsers[kind].newContext(options)
+ }
  const results=[]
  try {
   const held = { ...manifest.editions, 'jane-eyre/modern-da': { reason: 'Danish editions are no longer offered' }, 'odyssey/modern-da': { reason: 'Danish editions are no longer offered' } }
   for (const [key,evidence] of Object.entries(held)) {
    const [bookId,editionKey] = key.split('/')
    for (const width of [390,1440]) {
-    const context=await (width < 900 ? browsers.phone : browsers.desktop).newContext({serviceWorkers:'block',viewport:{width,height:900},isMobile:width<900,hasTouch:width<900})
+    const context=await newContext(width,{serviceWorkers:'block',viewport:{width,height:900},isMobile:width<900,hasTouch:width<900})
     const page=await context.newPage()
     const writes=[]
     await page.route('**/api/**',r=>{ if (!['GET','HEAD'].includes(r.request().method())) writes.push(r.request().url());return r.fulfill({status:404,body:'{}'}) })
@@ -87,7 +96,7 @@ if (!process.env.TEST_ORIGIN) {
   // panel or a reason. One quiet line, then the library; every stored byte stays as it was and nothing is written.
   for (const bookId of manifest.removedBooks||[]) {
    for (const width of [390,1440]) {
-    const context=await (width < 900 ? browsers.phone : browsers.desktop).newContext({serviceWorkers:'block',viewport:{width,height:900},isMobile:width<900,hasTouch:width<900})
+    const context=await newContext(width,{serviceWorkers:'block',viewport:{width,height:900},isMobile:width<900,hasTouch:width<900})
     const page=await context.newPage()
     const writes=[]
     await page.route('**/api/**',r=>{ if (!['GET','HEAD'].includes(r.request().method())) writes.push(r.request().url());return r.fulfill({status:404,body:'{}'}) })
@@ -120,7 +129,7 @@ if (!process.env.TEST_ORIGIN) {
   }
   // Positive case: every offered Danish edition (OFFERED_DANISH_EDITIONS) is not held and opens.
   for (const [bookId,editionKey,width] of offeredDanish.map(key=>key.split('/')).flatMap(([b,k])=>[390,1440].map(w=>[b,k,w]))) {
-   const context=await (width < 900 ? browsers.phone : browsers.desktop).newContext({serviceWorkers:'block',viewport:{width,height:900},isMobile:width<900,hasTouch:width<900})
+   const context=await newContext(width,{serviceWorkers:'block',viewport:{width,height:900},isMobile:width<900,hasTouch:width<900})
    const page=await context.newPage(),errors=[]
    page.on('pageerror',e=>errors.push(e.message))
    await page.route('**/api/**',r=>r.fulfill({status:404,body:'{}'}))
