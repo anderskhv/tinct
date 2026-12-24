@@ -100,8 +100,10 @@ async function run(engine) {
   if (engine === 'chromium') {
     const touch = await paper.context.newCDPSession(page), send = (type, x) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: x == null ? [] : [{ x, y: 400 }] })
     await send('touchStart', 340); for (let x = 330; x >= 200; x -= 10) { await send('touchMove', x); await page.waitForTimeout(12) }
-    const fold = await page.evaluate(() => { const r = document.querySelector('.nr-fold')?.getBoundingClientRect(), room = document.querySelector('.nr-room').getBoundingClientRect(); return r && [r.top, r.bottom, room.top, room.bottom] })
+    const fold = await page.evaluate(() => { const r = document.querySelector('.nr-fold')?.getBoundingClientRect(), room = document.querySelector('.nr-room').getBoundingClientRect(); const held = []; for (let e = document.querySelector('.nr-fold'); e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).position === 'fixed') held.push(e.className); return r && [r.top, r.bottom, room.top, room.bottom, held] })
     ok('paper: the folding page runs from end to end of the paper', fold && fold[0] === fold[2] && fold[1] === fold[3] && fold[0] === -120, fold)
+    // Safari cuts whatever hangs from the window at its bars (Anders's recording, 24 Dec 2026): it must lie in the document.
+    ok('paper: the folding page lies in the document, not fixed to the window', fold && !fold[4].length, fold)
     if (out) await page.screenshot({ path: path.join(out, 'fold-full.png'), clip: { x: 0, y: 0, width: UP.width, height: UP.height } })
     for (let x = 210; x <= 338; x += 16) { await send('touchMove', x); await page.waitForTimeout(12) }
     await page.waitForTimeout(150); await send('touchEnd'); await page.waitForTimeout(900)

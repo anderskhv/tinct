@@ -146,7 +146,7 @@ export class NrPageSlide extends Component<SlideProps> {
 
   state: { beside: { page: ReactNode; host: HTMLElement } | null } = { beside: null }
 
-  componentDidMount() { this.lift(); if (this.layer) this.stopWarming = warmPaper(this.layer); this.listen(true) }
+  componentDidMount() { if (this.layer) this.stopWarming = warmPaper(this.layer); this.listen(true) }
 
   /**
    * With the paper behind Safari's bars (realism/NrPaperBleed.tsx) the sheets run under the bars, and only the document
@@ -154,6 +154,11 @@ export class NrPageSlide extends Component<SlideProps> {
    */
   private lift() {
     const root = document.documentElement.hasAttribute('data-nr-bleed') ? this.anchor?.closest<HTMLElement>('.lab') : null
+    const lifted = !!this.layer && this.layer !== this.anchor
+    // Asked before every turn, not once: the paper may be laid after this mounts, and turning the phone takes it away.
+    if (!!root === lifted || this.layer?.childElementCount) return
+    if (lifted) this.layer?.remove()
+    this.layer = this.anchor
     if (!root) return
     this.layer = document.createElement('div')
     this.layer.className = 'nr-slide-layer is-lifted'
@@ -303,6 +308,7 @@ export class NrPageSlide extends Component<SlideProps> {
 
   /** Take the page: picture this one and the one beside it, and lay the fold over the reader. */
   private takeFold(direction: 1 | -1, dx: number): boolean {
+    this.lift()
     const layer = this.layer, wrap = this.wrap(), beside = this.props.neighbour?.(direction)
     if (!layer || !wrap || !beside) return false
     this.clear()
@@ -442,6 +448,7 @@ export class NrPageSlide extends Component<SlideProps> {
   componentDidUpdate(previous: SlideProps, _state: unknown, snapshot: Snapshot | HeldPage | null) {
     if (this.fold) { this.landFold(); if (this.fold) return }
     if (previous.holdChapter && !this.props.holdChapter && !snapshot) this.clear()
+    this.lift()
     const layer = this.layer
     const wrap = this.wrap()
     if (!snapshot || !snapshot.old || !layer || !wrap) return
@@ -507,6 +514,6 @@ export class NrPageSlide extends Component<SlideProps> {
 
   render() {
     const { beside } = this.state
-    return <><div className="nr-slide-layer" ref={element => { this.anchor = element; if (element) this.layer = element }} data-motion="M-07" aria-hidden="true" />{beside && createPortal(beside.page, beside.host)}</>
+    return <><div className="nr-slide-layer" ref={element => { this.anchor = element; if (element && !this.layer) this.layer = element }} data-motion="M-07" aria-hidden="true" />{beside && createPortal(beside.page, beside.host)}</>
   }
 }
