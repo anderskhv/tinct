@@ -8,27 +8,27 @@
    docs/design/folio-compare-2026-12-24). The light is one still pool on the room, so scrolling paints nothing new; the
    paper darkens only in its side margins, never under the text. The bar lies over the room and draws the same pool. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) {
-  --nr-desk: radial-gradient(75% 85% at 30% 38%, #efe9db 0, #e4ddcd 48%, #d6cdb8 100%);
+  --nr-desk-light: radial-gradient(75% 85% at 30% 38%, #efe9db 0, #e4ddcd 48%, #d6cdb8 100%);
   --nr-lit-rgb: 60,45,20; --nr-lit-left: .10; --nr-lit-right: .22; --nr-lit-curve: .085;
   --nr-paper-curve: linear-gradient(90deg, rgba(var(--nr-lit-rgb), var(--nr-lit-curve)), rgba(var(--nr-lit-rgb), 0) min(64px, var(--nr-sheet-side))), linear-gradient(270deg, rgba(var(--nr-lit-rgb), var(--nr-lit-curve)), rgba(var(--nr-lit-rgb), 0) min(84px, var(--nr-sheet-side)));
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:is([data-theme="light"], [data-theme="white"]):not([data-eink="true"]) {
-  --nr-desk: radial-gradient(75% 85% at 30% 38%, #f1f1ef 0, #e8e8e6 48%, #dadad6 100%);
+  --nr-desk-light: radial-gradient(75% 85% at 30% 38%, #f1f1ef 0, #e8e8e6 48%, #dadad6 100%);
   --nr-lit-rgb: 40,40,36; --nr-lit-right: .20; --nr-lit-curve: .06;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-theme="dark"]:not([data-eink="true"]) {
-  --nr-desk: radial-gradient(75% 85% at 30% 38%, #1d1d1d 0, #161616 48%, #0e0e0e 100%);
+  --nr-desk-light: radial-gradient(75% 85% at 30% 38%, #1d1d1d 0, #161616 48%, #0e0e0e 100%);
   --nr-lit-rgb: 0,0,0; --nr-lit-left: .21; --nr-lit-right: .5; --nr-lit-curve: .2;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) > .nr-room { background: var(--nr-desk); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) > .nr-room { background: var(--nr-desk-light); }
 /* A long answer scrolls under its field: the field shows the desk behind it, not a flat patch. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-card.is-column .nr-card-body .nr-ask { background: var(--nr-desk) fixed; box-shadow: none; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-card.is-column .nr-card-body .nr-ask::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 10px; background: var(--nr-desk) fixed; pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-card.is-column .nr-card-body .nr-ask { background: var(--nr-desk-light) fixed; box-shadow: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-card.is-column .nr-card-body .nr-ask::after { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 10px; background: var(--nr-desk-light) fixed; pointer-events: none; }
 /* The rule beside a card and its line to the passage keep the strength they had: the desk is darker on that side. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-card.is-column { --nr-field-line: rgba(var(--nr-lit-rgb), .3); }
 /* Between the title page and chapter 1 the desk shows through. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-half-title.is-top::after { background: linear-gradient(rgba(var(--nr-lit-rgb), .22), rgba(var(--nr-lit-rgb), .06) 5px, rgba(var(--nr-lit-rgb), 0) 16px), var(--nr-desk) fixed; }
-[data-new-reader="1"]:not([data-nr-open]) .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-header.is-desktop { background: var(--nr-desk) 0 0 / 100vw 100vh no-repeat; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-half-title.is-top::after { background: linear-gradient(rgba(var(--nr-lit-rgb), .22), rgba(var(--nr-lit-rgb), .06) 5px, rgba(var(--nr-lit-rgb), 0) 16px), var(--nr-desk-light) fixed; }
+[data-new-reader="1"]:not([data-nr-open]) .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-header.is-desktop { background: var(--nr-desk-light) 0 0 / 100vw 100vh no-repeat; }
 
 /* The introduction is a separate sheet above the reading window. Its margin-mode
    cloth sticks out 6 px to the left and 5 px above the page. A scroll has no cover.
