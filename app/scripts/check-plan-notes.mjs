@@ -57,7 +57,7 @@ async function signIn(page, plan, reader) {
   await page.goto(origin + '/qa-seed')
   await page.evaluate(({ user, created, reader }) => {
     const now = Math.floor(Date.now() / 1000)
-    for (const name of ['qa', 'fixture']) localStorage.setItem(`sb-${name}-auth-token`, JSON.stringify({ access_token: 'qa', refresh_token: 'qa', token_type: 'bearer', expires_in: 360000, expires_at: now + 360000, user: { id: user, email: 'reader@example.com', aud: 'authenticated', created_at: new Date(Date.now() - created).toISOString(), user_metadata: {} } }))
+    for (const name of ['qa', 'fixture', 'yazjyiqsxjystvpkyouk']) localStorage.setItem(`sb-${name}-auth-token`, JSON.stringify({ access_token: 'qa', refresh_token: 'qa', token_type: 'bearer', expires_in: 360000, expires_at: now + 360000, user: { id: user, email: 'reader@example.com', aud: 'authenticated', created_at: new Date(Date.now() - created).toISOString(), user_metadata: {} } }))
     document.cookie = 'tinct_auth=1; path=/'
     if (reader === 'new') localStorage.setItem('tinct:new-reader', '1')
     localStorage.setItem('tinct-lab-position', JSON.stringify({ books: { frankenstein: { bookId: 'frankenstein', headerBook: 'Frankenstein', chapterNumber: 5, sequentialChapter: 5, paragraphIndex: 3, wordIndex: 0, updatedAt: Date.now() - 60000, deviceId: 'qa', rev: 1 } }, owner: user, deviceId: 'qa', lastSettledBookId: 'frankenstein', lastSettledAt: Date.now() - 60000, updatedAt: Date.now() - 60000 }))

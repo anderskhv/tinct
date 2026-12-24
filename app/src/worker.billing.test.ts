@@ -280,7 +280,7 @@ describe('billing routes', () => {
       const patches: Record<string, unknown>[] = []
       vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input)
-        if (url.includes('/rest/v1/profiles') && init?.method === 'PATCH') { patches.push(JSON.parse(String(init.body))); return new Response(null, { status: 204 }) }
+        if (url.includes('/rest/v1/profiles') && init?.method === 'PATCH') { patches.push(JSON.parse(String(init.body))); return Response.json([{ id: userId }]) }
         if (url.includes('/rest/v1/profiles')) return Response.json([{ subscription_period_end: previousPeriodEnd }])
         if (url.startsWith('https://api.stripe.com/v1/subscriptions/sub_year')) return Response.json({ id: 'sub_year', items: { data: [{ current_period_end: yearEnd }] } })
         return Response.json({}, { status: 201 })
@@ -296,8 +296,8 @@ describe('billing routes', () => {
         data: { object: { id: 'cs_1', customer: 'cus_1', subscription: 'sub_year', metadata: { type: 'subscription', interval: 'year', supabase_user_id: userId } } },
       })
       expect(response.status).toBe(200)
-      expect(patches[0]).toMatchObject({ subscription_status: 'active', stripe_customer_id: 'cus_1', messages_used_this_period: 0 })
-      expect(patches[1]).toEqual({ subscription_period_end: '2027-10-06T00:00:00.000Z' })
+      expect(patches[0]).toMatchObject({ subscription_status: 'active', stripe_customer_id: 'cus_1', messages_used_this_period: 0, subscription_period_end: '2027-10-06T00:00:00.000Z' })
+      expect(patches).toHaveLength(1)
     })
 
     it('handles renewal, cancellation and failed payment as for monthly', async () => {
@@ -462,7 +462,7 @@ describe('Stripe API 2025-08-27.basil: period end on subscription items', () => 
       const url = String(input)
       const method = init?.method ?? 'GET'
       calls.push({ url, method, headers: new Headers(init?.headers), body: init?.body == null ? null : String(init.body) })
-      if (url.includes('/rest/v1/profiles') && method === 'PATCH') { patches.push(JSON.parse(String(init?.body))); return new Response(null, { status: 204 }) }
+      if (url.includes('/rest/v1/profiles') && method === 'PATCH') { patches.push(JSON.parse(String(init?.body))); return Response.json([{ id: userId }]) }
       if (url.includes('/rest/v1/')) return Response.json(url.includes('user_data?') ? [] : [{ stripe_customer_id: 'cus_test', ...profileRow }])
       if (url.startsWith('https://api.stripe.com/')) return Response.json(stripeReply(url, method))
       return Response.json({}, { status: 201 })
@@ -486,7 +486,7 @@ describe('Stripe API 2025-08-27.basil: period end on subscription items', () => 
     const t = stubFetch(() => basilSub(nextEnd))
     const response = await webhook({ type: 'checkout.session.completed', data: { object: { id: 'cs_test', customer: 'cus_test', subscription: 'sub_test', metadata: { type: 'subscription', supabase_user_id: userId } } } })
     expect(response.status).toBe(200)
-    expect(t.patches[1]).toEqual({ subscription_period_end: nextEndIso })
+    expect(t.patches[0]).toMatchObject({ subscription_status: 'active', subscription_period_end: nextEndIso })
   })
 
   it('resets messages_used_this_period and saves the new period end on renewal', async () => {
@@ -581,7 +581,7 @@ describe('billing starts when free Premium ends', () => {
       if (url === 'https://api.stripe.com/v1/checkout/sessions') { sent.push(new URLSearchParams(String(init?.body))); return Response.json({ url: 'https://checkout.stripe.com/x' }) }
       if (url.startsWith('https://api.stripe.com/v1/subscriptions?')) return Response.json({ data: subs })
       if (url.startsWith('https://api.stripe.com/')) { posts.push(url); return Response.json({ ...(subs[0] as object), cancel_at_period_end: true }) }
-      if (init?.method === 'PATCH') { patches.push(JSON.parse(String(init.body))); return new Response(null, { status: 204 }) }
+      if (init?.method === 'PATCH') { patches.push(JSON.parse(String(init.body))); return Response.json([{ id }]) }
       if (url.includes('user_data?')) return Response.json([])
       if (url.includes('/profiles?')) return profile ? Response.json([{ stripe_customer_id: 'cus_1', ...profile }]) : new Response('down', { status: 500 })
       return Response.json({}, { status: 201 })
@@ -695,5 +695,90 @@ describe('billing starts when free Premium ends', () => {
     const { sent } = await checkout({ profile }, return_to === undefined ? {} : { return_to }, 'https://evil.example')
     expect(sent[0].get('success_url')).toBe(`https://tinct.app${expected}&payment=success`)
     expect(sent[0].get('cancel_url')).toBe(`https://tinct.app${expected}&payment=cancelled`)
+  })
+})
+
+/** A write that did not land must reach Stripe as a failure, so it delivers the event again (24 Dec 2026). */
+describe('webhook: failed profile updates are retried, replays are harmless', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
+  const userId = '44444444-4444-4444-8444-444444444444'
+  const end = Math.floor(Date.UTC(2027, 0, 15) / 1000)
+  const nowSeconds = () => Math.floor(Date.now() / 1000)
+  const saved = () => Response.json([{ id: userId }])
+  const live = (status: string, extra: Record<string, unknown> = {}) => () => Response.json({ id: 'sub_1', status, items: { data: [{ current_period_end: end }] }, ...extra })
+  const run = async (event: Record<string, unknown>, reply: { patch?: () => Response; subscription?: () => Response; paid?: boolean; profileRead?: () => Response } = {}) => {
+    const patches: Record<string, unknown>[] = []
+    const logs: string[] = []
+    vi.spyOn(console, 'error').mockImplementation(line => { logs.push(String(line)) })
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url.includes('/rest/v1/profiles') && init?.method === 'PATCH') { patches.push(JSON.parse(String(init.body))); return (reply.patch ?? saved)() }
+      if (url.includes('/rest/v1/profiles')) return (reply.profileRead ?? (() => Response.json([{ subscription_period_end: null }])))()
+      if (url.includes('/rest/v1/payments?')) return Response.json(reply.paid ? [{ stripe_session_id: 'cs_1' }] : [])
+      if (url.includes('/v1/subscriptions/')) return (reply.subscription ?? live('active'))()
+      return Response.json({}, { status: 201 })
+    }))
+    const payload = JSON.stringify({ id: 'evt_1', created: nowSeconds(), ...event })
+    const timestamp = nowSeconds()
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(stripeEnv.STRIPE_WEBHOOK_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+    const mac = [...new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${timestamp}.${payload}`)))].map(b => b.toString(16).padStart(2, '0')).join('')
+    const response = await handleWebhook(new Request('https://tinct.app/api/webhook', { method: 'POST', body: payload, headers: { 'stripe-signature': `t=${timestamp},v1=${mac}` } }), stripeEnv)
+    return { status: response.status, patches, logs }
+  }
+  const metadata = { supabase_user_id: userId }
+  const EVENTS = {
+    checkout: { type: 'checkout.session.completed', data: { object: { id: 'cs_1', customer: 'cus_1', subscription: 'sub_1', metadata: { ...metadata, type: 'subscription' } } } },
+    updated: { type: 'customer.subscription.updated', data: { object: { id: 'sub_1', status: 'active', items: { data: [{ current_period_end: end }] }, metadata } } },
+    deleted: { type: 'customer.subscription.deleted', data: { object: { id: 'sub_1', metadata } } },
+    // The invoice as API 2025-08-27.basil sends it: its own metadata is empty.
+    failed: { type: 'invoice.payment_failed', data: { object: { id: 'in_1', metadata: {}, parent: { type: 'subscription_details', subscription_details: { metadata, subscription: 'sub_1' } } } } },
+  }
+  const overdue = { subscription: live('past_due') }
+
+  it.each(Object.entries(EVENTS))('%s: a refused write answers 500 and logs the cause without personal data', async (_name, event) => {
+    const result = await run(event, { ...overdue, patch: () => Response.json({ code: '42501', message: `denied for ${userId} reader@example.com` }, { status: 403 }) })
+    expect(result.status).toBe(500)
+    expect(JSON.parse(result.logs[0])).toEqual({ message: 'stripe webhook step failed', event: 'evt_1', type: event.type, step: 'profile_update', status: 403, code: '42501' })
+    expect(result.logs.join()).not.toMatch(new RegExp(`${userId}|@|cus_1`))
+  })
+
+  it.each([['checkout', 500], ['updated', 500], ['failed', 500], ['deleted', 200]] as const)('%s: a write that matched no account answers %i', async (name, status) => {
+    const result = await run(EVENTS[name], { ...overdue, patch: () => Response.json([]) })
+    expect(result.status).toBe(status)
+    expect(JSON.parse(result.logs[0])).toMatchObject({ step: 'profile_update', status: 'no_row' })
+  })
+
+  it.each(['checkout', 'updated', 'deleted'] as const)('%s: an unreachable database answers 500', async name => {
+    expect((await run(EVENTS[name], { patch: () => { throw new Error('network') } })).status).toBe(500)
+  })
+
+  it('writes nothing and asks again when the purchased subscription or the profile cannot be read', async () => {
+    const down = () => new Response('{}', { status: 503 })
+    expect(await run(EVENTS.checkout, { subscription: down })).toMatchObject({ status: 500, patches: [] })
+    expect(await run(EVENTS.failed, { subscription: down })).toMatchObject({ status: 500, patches: [] })
+    expect(await run(EVENTS.updated, { profileRead: down })).toMatchObject({ status: 500, patches: [] })
+  })
+
+  it('a replayed purchase does not restart the period or its count', async () => {
+    const first = await run(EVENTS.checkout)
+    expect(first.patches[0]).toMatchObject({ subscription_status: 'active', messages_used_this_period: 0 })
+    const again = await run(EVENTS.checkout, { paid: true })
+    expect(again.status).toBe(200)
+    expect(again.patches).toEqual([{ subscription_status: 'active', stripe_customer_id: 'cus_1', subscription_period_end: '2027-01-15T00:00:00.000Z' }])
+  })
+
+  it('a late delivery never brings back a plan that has ended since', async () => {
+    const created = nowSeconds() - 86400
+    const ended = { subscription: live('canceled') }
+    expect((await run({ ...EVENTS.checkout, created }, ended)).patches[0]).toMatchObject({ subscription_status: 'canceled', period_start: new Date(created * 1000).toISOString() })
+    expect((await run({ ...EVENTS.updated, created }, ended)).patches[0]).toMatchObject({ subscription_status: 'canceled' })
+  })
+
+  it('a failed invoice finds the account in its subscription details', async () => {
+    expect(await run(EVENTS.failed, overdue)).toMatchObject({ status: 200, patches: [{ subscription_status: 'past_due' }] })
+  })
+
+  it.each(['incomplete', 'active', 'canceled'])('a failed invoice changes nothing while Stripe has the subscription as %s', async status => {
+    expect(await run(EVENTS.failed, { subscription: live(status) })).toMatchObject({ status: 200, patches: [] })
   })
 })

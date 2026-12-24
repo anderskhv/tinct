@@ -1,7 +1,7 @@
 import { getAllowedOrigin, jsonResponse } from '../lib/responses'
 import { isValidUUID, timingSafeEqual } from '../lib/security'
 import { recordServerEvent } from './events'
-import { supabaseGet, supabaseInsert, supabaseRpc, supabaseUpdate, type SupabaseEnv } from '../lib/supabase'
+import { supabaseGet, supabaseInsert, supabaseRpc, supabaseUpdate, supabaseUpdateReturningId, type SupabaseEnv } from '../lib/supabase'
 import { fetchEntitlementProfile, hasLifetimeGrant, hasPremiumAccess, premiumSource, trialEndsAt, PREMIUM_EXTENDED_UNTIL, firstMonthGrantWindow, type AllowanceProfile, isTopUpType, TOP_UP_TYPES, TOP_UPS, topUpCreditMicros, type TopUpType } from '../lib/aiAllowance'
 import { AI_ALLOWANCE_ENFORCED } from '../../aiAllowanceSwitch'
 import { periodEnd, periodEndIso, stripeRequest } from '../lib/stripe'
@@ -406,6 +406,60 @@ export function chatPackSale(metadata: Record<string, string> | undefined): { ki
   return null
 }
 
+type WebhookEventRef = { id?: string; type: string }
+
+/**
+ * One line per failed webhook step: Stripe's event id and type, the step, and
+ * the answer's status and error code. Never an account id, an email or a
+ * message (PostgREST puts row values in its messages).
+ */
+function logWebhookFailure(event: WebhookEventRef, step: string, status: number | string, code?: unknown): void {
+  console.error(JSON.stringify({ message: 'stripe webhook step failed', event: event.id ?? null, type: event.type, step, status, code: typeof code === 'string' ? code.slice(0, 32) : null }))
+}
+
+/** Asks Stripe to deliver the event again (it retries any 5xx for up to three days). */
+const webhookRetry = () => new Response('Temporary failure', { status: 500 })
+
+/** Whether the profile took the update: 'missing' when no such account exists. Logs every outcome but 'saved'. */
+async function saveProfile(env: BillingEnv, event: WebhookEventRef, userId: string, updates: Record<string, unknown>): Promise<'saved' | 'missing' | 'failed'> {
+  try {
+    const res = await supabaseUpdateReturningId(env, 'profiles', userId, updates)
+    const body = await res.json().catch(() => null) as unknown
+    if (res.ok && Array.isArray(body)) {
+      if (body.length) return 'saved'
+      logWebhookFailure(event, 'profile_update', 'no_row')
+      return 'missing'
+    }
+    logWebhookFailure(event, 'profile_update', res.status, (body as { code?: unknown } | null)?.code)
+  } catch {
+    logWebhookFailure(event, 'profile_update', 'unreachable')
+  }
+  return 'failed'
+}
+
+type StripeSubscription = { status?: string; cancel_at_period_end?: boolean; current_period_end?: number; items?: { data?: { current_period_end?: number }[] } }
+
+/** The subscription as Stripe has it now, or null (logged) when it cannot be read. */
+async function readSubscription(env: BillingEnv, event: WebhookEventRef, id: string): Promise<StripeSubscription | null> {
+  try {
+    const res = await stripeRequest(env.STRIPE_SECRET_KEY, `subscriptions/${id}`)
+    if (res.ok) return await res.json() as StripeSubscription
+    logWebhookFailure(event, 'subscription_read', res.status)
+  } catch {
+    logWebhookFailure(event, 'subscription_read', 'unreachable')
+  }
+  return null
+}
+
+/** An event older than this was retried or replayed: what it says may no longer hold, so Stripe is asked. */
+const STALE_EVENT_SECONDS = 5 * 60
+
+/**
+ * 'trialing' is a bought subscription whose first charge waits for the end of
+ * the free month: stored as 'active', so every entitlement check gives it Premium.
+ */
+const storedStatus = (status: string | undefined) => status === 'trialing' ? 'active' : status
+
 export async function handleWebhook(request: Request, env: BillingEnv, ctx?: ExecutionContext, hooks: WebhookHooks = {}): Promise<Response> {
   if (request.method !== 'POST') return Response.json({ error: 'Method not allowed' }, { status: 405 })
   if (!env.STRIPE_WEBHOOK_SECRET || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
@@ -437,33 +491,44 @@ export async function handleWebhook(request: Request, env: BillingEnv, ctx?: Exe
   }
 
   const event = JSON.parse(rawBody) as {
+    id?: string
     type: string
+    /** When it happened (Unix seconds): the same on every delivery of the event. */
+    created?: number
     // Subscriptions carry their period end on items (API 2025-08-27.basil); read it with periodEnd().
-    data: { object: { id: string; metadata?: Record<string, string>; customer?: string; subscription?: string; current_period_end?: number; items?: { data?: { current_period_end?: number }[] }; status?: string; payment_intent?: string | null; payment_status?: string } }
+    data: { object: { id: string; metadata?: Record<string, string>; customer?: string; subscription?: string; current_period_end?: number; items?: { data?: { current_period_end?: number }[] }; status?: string; payment_intent?: string | null; payment_status?: string
+      // Invoices name their subscription, and carry its metadata, here (API 2025-08-27.basil).
+      parent?: { subscription_details?: { metadata?: Record<string, string> | null; subscription?: string } | null } | null } }
   }
   const obj = event.data.object
+  const happenedAt = event.created ? new Date(event.created * 1000) : new Date()
 
   switch (event.type) {
     case 'checkout.session.completed': {
       const type = obj.metadata?.type
       const userId = obj.metadata?.supabase_user_id
       if (!userId || !isValidUUID(userId)) break
-      recordServerEvent(env, ctx, { name: 'checkout_completed', userId, props: { type: String(type ?? 'unknown').slice(0, 32) } })
+      const countCompleted = () => recordServerEvent(env, ctx, { name: 'checkout_completed', userId, props: { type: String(type ?? 'unknown').slice(0, 32) } })
+      if (type !== 'subscription') countCompleted()
 
       if (type === 'subscription') {
-        await supabaseUpdate(env, 'profiles', userId, {
-          subscription_status: 'active',
+        // Stripe's record as it is now, not as the event remembers it: a late retry must not bring back an ended plan.
+        const readable = obj.subscription && env.STRIPE_SECRET_KEY
+        const sub = readable ? await readSubscription(env, event, obj.subscription!) : null
+        if (readable && !sub) return webhookRetry()
+        // Delivered before and recorded: the period and its count have started already and are left alone.
+        const recorded = await supabaseGet(env, `payments?stripe_session_id=eq.${encodeURIComponent(obj.id)}&select=stripe_session_id`)
+          .then(async res => res.ok ? await res.json() as { stripe_session_id?: string }[] : []).catch(() => [])
+        const replay = Array.isArray(recorded) && recorded.some(row => row.stripe_session_id === obj.id)
+        const subscriptionPeriodEnd = periodEndIso(sub)
+        const saved = await saveProfile(env, event, userId, {
+          subscription_status: sub?.cancel_at_period_end ? 'canceled' : storedStatus(sub?.status) ?? 'active',
           stripe_customer_id: obj.customer,
-          messages_used_this_period: 0,
-          period_start: new Date().toISOString(),
+          ...(replay ? {} : { messages_used_this_period: 0, period_start: happenedAt.toISOString() }),
+          ...(subscriptionPeriodEnd ? { subscription_period_end: subscriptionPeriodEnd } : {}),
         })
-        if (obj.subscription && env.STRIPE_SECRET_KEY) {
-          const subRes = await stripeRequest(env.STRIPE_SECRET_KEY, `subscriptions/${obj.subscription}`)
-          const subscriptionPeriodEnd = periodEndIso(await subRes.json())
-          if (subscriptionPeriodEnd) {
-            await supabaseUpdate(env, 'profiles', userId, { subscription_period_end: subscriptionPeriodEnd })
-          }
-        }
+        if (saved !== 'saved') return webhookRetry()
+        if (!replay) countCompleted()
       } else if (type === 'chat_pack' && chatPackSale(obj.metadata)?.kind !== 'top_up') {
         // A message pack (sold while the AI allowance is off): exactly as before.
         const messageCount = parseInt(obj.metadata?.message_count || '0', 10)
@@ -530,37 +595,51 @@ export async function handleWebhook(request: Request, env: BillingEnv, ctx?: Exe
     case 'customer.subscription.updated': {
       const userId = obj.metadata?.supabase_user_id
       if (!userId || !isValidUUID(userId)) break
-      const updates: Record<string, unknown> = {
-        // 'trialing' is a bought subscription whose first charge waits for the end of the
-        // free month: stored as 'active', so every entitlement check gives it Premium.
-        subscription_status: obj.status === 'trialing' ? 'active' : obj.status,
-      }
-      const currentPeriodEnd = periodEnd(obj)
+      const stale = event.created !== undefined && Date.now() / 1000 - event.created > STALE_EVENT_SECONDS && Boolean(env.STRIPE_SECRET_KEY)
+      const sub = stale ? await readSubscription(env, event, obj.id) : obj
+      if (!sub) return webhookRetry()
+      const updates: Record<string, unknown> = { subscription_status: storedStatus(sub.status) }
+      const currentPeriodEnd = periodEnd(sub)
       if (currentPeriodEnd !== null) {
         const newPeriodEnd = new Date(currentPeriodEnd * 1000)
         updates.subscription_period_end = newPeriodEnd.toISOString()
         const prev = await supabaseGet(env, `profiles?id=eq.${userId}&select=subscription_period_end`)
+        if (!prev.ok) {
+          logWebhookFailure(event, 'profile_read', prev.status)
+          return webhookRetry()
+        }
         const prevRows = await prev.json() as Array<{ subscription_period_end: string | null }> | null
         const prevPeriodEnd = prevRows?.[0]?.subscription_period_end
         const periodAdvanced = !prevPeriodEnd || new Date(prevPeriodEnd).getTime() < newPeriodEnd.getTime()
         if (periodAdvanced) {
           updates.messages_used_this_period = 0
-          updates.period_start = new Date().toISOString()
+          updates.period_start = happenedAt.toISOString()
         }
       }
-      await supabaseUpdate(env, 'profiles', userId, updates)
+      if (await saveProfile(env, event, userId, updates) !== 'saved') return webhookRetry()
       break
     }
 
     case 'customer.subscription.deleted': {
       const userId = obj.metadata?.supabase_user_id
-      if (userId && isValidUUID(userId)) await supabaseUpdate(env, 'profiles', userId, { subscription_status: 'canceled' })
+      if (!userId || !isValidUUID(userId)) break
+      // No such account is fine here: deleting an account ends its subscription, and the profile is gone when this arrives.
+      if (await saveProfile(env, event, userId, { subscription_status: 'canceled' }) === 'failed') return webhookRetry()
       break
     }
 
     case 'invoice.payment_failed': {
-      const userId = obj.metadata?.supabase_user_id
-      if (userId && isValidUUID(userId)) await supabaseUpdate(env, 'profiles', userId, { subscription_status: 'past_due' })
+      const details = obj.parent?.subscription_details
+      const userId = details?.metadata?.supabase_user_id ?? obj.metadata?.supabase_user_id
+      if (!userId || !isValidUUID(userId)) break
+      if (details?.subscription && env.STRIPE_SECRET_KEY) {
+        // Only while Stripe still has it as overdue: a first payment that failed was never a plan, and after an ended or
+        // since-paid one 'past_due' would wrongly stand (and refuse the reader a new purchase).
+        const sub = await readSubscription(env, event, details.subscription)
+        if (!sub) return webhookRetry()
+        if (sub.status !== 'past_due') break
+      }
+      if (await saveProfile(env, event, userId, { subscription_status: 'past_due' }) !== 'saved') return webhookRetry()
       break
     }
   }

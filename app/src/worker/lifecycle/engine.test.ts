@@ -235,8 +235,8 @@ describe('lifecycle sweep', () => {
     const mail = await run(january())
     expect(mail).toHaveLength(1)
     expect(mail[0].subject).toBe('Your free Premium ends on 4 January')
-    expect(mail[0].text).toContain('Stay on Free: $0')
-    expect(mail[0].text).toContain('If you choose Premium now, you are not charged before 4 January.')
+    expect(mail[0].text).toContain('On 4 January you continue on Free, and nothing is charged.')
+    expect(mail[0].text).toContain('billing would start on 4 January.')
     expect(mail[0].html).toContain('https://tinct.app/sign-in?mode=account')
     // "This month" is the last 30 days, not everything since sign-up.
     expect(new Set(since)).toEqual(new Set(['2026-12-01']))
