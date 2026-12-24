@@ -59,6 +59,27 @@ async function open(engine, theme, extra = {}, place = ['frankenstein', 5, 4]) {
   return { browser, page, errors, drag, text, saved, state, quiet, shot, differ, tap: async x => { await send('down', x, 300); await wait(30); await send('up', x, 300) } }
 }
 
+/** A chapter's opening looks the same in the fold as once it has landed, folding back to it and on into it. */
+async function heads(engine) {
+  const ok = (label, pass, detail) => { results.push(!!pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${engine}: ${label} ${JSON.stringify(detail).slice(0, 400)}`) }
+  const r = await open(engine, 'light', {}, ['moby-dick', 25, 0])
+  const head = where => r.page.evaluate(where => { const h = document.querySelector(where + ' .nr-chapter-head'); if (!h) return null
+    const name = h.querySelector('.nr-head-name > span, .nr-head-chapter > span'), s = getComputedStyle(name)
+    return { ink: h.dataset.openingInk ?? null, scale: h.style.getPropertyValue('--nr-name-scale'), text: name.textContent, transform: s.transform, align: getComputedStyle(name.parentElement).textAlign, wide: name.offsetWidth } }, where)
+  const PAGE = '.lab-page-wrap[data-nr-surface] > .lab-passage', FOLD = '.nr-fold .nr-slide-page:not(.is-back)'
+  try {
+    await r.tap(388); await r.quiet()
+    let lift = await r.drag(60, 430, [[330, 430]], { hold: true })
+    const back = await head(FOLD); await lift(); await r.quiet()
+    ok('folding back to a chapter opening shows its heading as it lands', !!back?.ink && JSON.stringify(back) === JSON.stringify(await head(PAGE)), [back, await head(PAGE)])
+    let on = null
+    for (let i = 0; i < 8 && !on; i++) { lift = await r.drag(340, 430, [[170, 430]], { hold: true }); await wait(60); on = await head(FOLD + ''); if (i === 0) on = null; await lift(); await r.quiet() }
+    ok('folding on into a chapter shows its heading as it lands', !!on?.ink && JSON.stringify(on) === JSON.stringify(await head(PAGE)), [on, await head(PAGE)])
+    ok('no page errors', !r.errors.length, r.errors)
+  } catch (error) { ok('chapter openings ran', false, String(error).slice(0, 300)) }
+  await r.browser.close()
+}
+
 async function run(engine, theme) {
   const name = `${engine}, ${theme}`
   const ok = (label, pass, detail) => { results.push(!!pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}: ${label}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 300) : ''}`) }
@@ -141,7 +162,7 @@ async function chapters(engine) {
 }
 
 const engines = (process.env.READER_ENGINES || 'chromium,webkit').split(',')
-await Promise.all(engines.flatMap(engine => [run(engine, 'book'), run(engine, 'dark'), chapters(engine)]))
+await Promise.all(engines.flatMap(engine => [run(engine, 'book'), run(engine, 'dark'), chapters(engine), heads(engine)]))
 close()
 console.log(`${results.filter(Boolean).length} of ${results.length}`)
 process.exit(results.every(Boolean) ? 0 : 1)

@@ -53,6 +53,8 @@ interface LabPassageProps {
    * "lab-opening-word"s, its heading and stage carry no test ids, its paragraphs no ids, and it shows no footnotes.
    */
   inertWords?: boolean
+  /** An inert page drawn for its picture (the phone's fold): its heading is the painted one, not a measuring copy. */
+  pictured?: boolean
   /**
    * Book scroll: each line's words re-render only when something they show changes (a mark, the selection, the
    * spoken word, a footnote), and a change of role (`inertWords`) only rewrites the words' test ids. A whole long
@@ -599,6 +601,7 @@ const highlightsKey = (marks: readonly LabHighlight[]) => marks.map(mark =>
 export function LabPassage({
   openingOnly = false,
   inertWords = false,
+  pictured = false,
   stableWords = false,
   pendingLayout = false,
   chapterEnd,
@@ -1645,7 +1648,7 @@ export function LabPassage({
       }}
     >
             {showHeadline && !headInColumn && (
-        <LabChapterHeading title={chapterTitle} preview={!!onPreviewChapter} busy={chapterActionsBusy} onPreview={onPreviewChapter} measuring={inertWords} />
+        <LabChapterHeading title={chapterTitle} preview={!!onPreviewChapter} busy={chapterActionsBusy} onPreview={onPreviewChapter} measuring={inertWords && !pictured} />
       )}
       <div className="lab-book-columns">
         <div className="lab-book-col" {...(nrText ?? {})}>
@@ -1659,7 +1662,7 @@ export function LabPassage({
               onPageTurn={onPageTurn} tapZones="none" spreadTapZones={tapZones} spreadTapSurfaceRef={articleRef} />
             {previousChapterEnding.chapterEnd}
           </> : <>
-          {headInColumn && showHeadline && <LabChapterHeading title={chapterTitle} preview={!!onPreviewChapter} busy={chapterActionsBusy} onPreview={onPreviewChapter} measuring={desktopSpread ? undefined : inertWords} />}
+          {headInColumn && showHeadline && <LabChapterHeading title={chapterTitle} preview={!!onPreviewChapter} busy={chapterActionsBusy} onPreview={onPreviewChapter} measuring={desktopSpread ? undefined : inertWords && !pictured} />}
           {hearing && followActive ? (
             <div className="lab-hearing" data-testid="lab-hearing">
               <div className="lab-hearing-stage" data-testid="lab-hearing-stage">

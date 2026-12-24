@@ -7347,7 +7347,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!passage?.props.onPageTurn || !nrPhonePaged || !nrPageLaidOut || nativeHeadOnlyRef.current > 0 || nrReadTitlePair.current
       || (direction > 0 && modernBlocksNextRef.current)) return null
     const turn = () => { setReaderControlsVisible(false); if (direction > 0) goNextRef.current(); else nrGoPrevRef.current() }
-    const deaf = { inertWords: true, keyboardSelection: false, selectingRange: null, chapterEnd: undefined, follow: { kind: 'none' as const }, playing: false, inlineHearingPaint: false,
+    const deaf = { inertWords: true, pictured: true, keyboardSelection: false, selectingRange: null, chapterEnd: undefined, follow: { kind: 'none' as const }, playing: false, inlineHearingPaint: false,
       onPageTurn: undefined, onSelectionPageTurn: undefined, onSelectRange: undefined, onSelectingChange: undefined, onCrossChapterSelecting: undefined, onToggleControls: undefined, onSeekToWord: undefined }
     const pages = labNavPageList(pagesStableRef.current, workingPagesRef.current, readingPagesRef.current)
     const index = Math.max(0, Math.min(readingPageIndexRef.current, Math.max(0, pages.length - 1))) + direction

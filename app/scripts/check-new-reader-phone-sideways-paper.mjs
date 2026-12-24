@@ -120,6 +120,14 @@ async function run(engine) {
       ok(`paper: a swipe from ${q} folds the page and presses nothing`, folding && JSON.stringify(await words(page)) === JSON.stringify(was) && await page.evaluate(() => !document.documentElement.hasAttribute('data-nr-open')), { x, y, folding })
     }
   }
+  // A menu's dimming too: Safari kept its grey behind the address bar after the menu had closed (24 Dec 2026).
+  const menu = await page.evaluate(async () => { const wait = ms => new Promise(done => setTimeout(done, ms)), out = []
+    const pinned = () => [...document.querySelectorAll('.lab *')].filter(el => { const s = getComputedStyle(el), r = el.getBoundingClientRect(); return s.position === 'fixed' && r.height > 2 && r.width > 200 && r.top <= 8 && s.visibility !== 'hidden' }).map(el => el.className)
+    for (const q of ['.nr-header-t', '.nr-header-title']) { document.querySelector(q)?.click(); await wait(500); if (!document.querySelector('.nr-panel')) { document.querySelector(q)?.click(); await wait(500) }
+      const dim = document.querySelector('.nr-scrim'), r = dim?.getBoundingClientRect(); out.push([!!document.querySelector('.nr-panel'), pinned(), r && [r.top, r.bottom - innerHeight]]); dim?.click(); await wait(500) }
+    return out })
+  ok('paper: an open menu pins nothing to the top edge and dims past both ends', menu.some(([open, , r]) => open && r && r[0] <= -100 && r[1] >= 100) && menu.every(([, held]) => !held.length), menu)
+  await same('a menu opened and closed')
   const place = await words(page)
   await page.evaluate(() => scrollTo(0, 30)); await page.waitForTimeout(250); await rests('a stray scroll')
   await page.reload({ waitUntil: 'domcontentloaded' }); await plain.page.reload({ waitUntil: 'domcontentloaded' })
