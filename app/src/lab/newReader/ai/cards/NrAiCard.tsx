@@ -255,11 +255,13 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     const lines = anchor?.lines ? anchor.lines() : target && target.isConnected ? lineBoxes(target) : null
     // The line has left the screen (a page turn, a jump): the card goes with it (M-14).
     // The notes column's foot: the card's bottom 38px above the window's (F060, F182: y 862 at 900).
-    const columnBottom = window.innerHeight - 38
+    // Held sideways, a phone has a third of that height and no room to give away.
+    const sideways = !!card.closest('[data-nr-layout="sideways"]')
+    const columnBottom = window.innerHeight - (sideways ? 12 : 38), gutter = sideways ? 12 : 26
     if (!lines && placement === 'column' && anchor?.columnFoot) {
       const host = document.querySelector('.lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper')
       const right = host ? host.getBoundingClientRect().right : window.innerWidth - 352
-      const next = { left: right + 26, top: columnBottom - card.offsetHeight }
+      const next = { left: right + gutter, top: columnBottom - card.offsetHeight }
       setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 ? current : next)
       return
     }
@@ -294,9 +296,9 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
       const columnTop = columnHost ? columnHost.getBoundingClientRect().top : 0
       // Room for an answer: a card opened low in the window opens higher, so an answer has room under its head.
       const room = Math.min(COLUMN_ROOM, columnBottom - columnTop)
-      const left = right + 26, top = Math.max(columnTop, Math.min((lines.first.top + lines.first.bottom) / 2 - HEAD_AT, columnBottom - Math.max(card.offsetHeight, room)))
+      const left = right + gutter, top = Math.max(columnTop, Math.min((lines.first.top + lines.first.bottom) / 2 - HEAD_AT, columnBottom - Math.max(card.offsetHeight, room)))
       // Full width to 24px from the window's right edge (owner ruling, Anders, 14 Dec 2026).
-      const colWidth = Math.max(240, Math.round(window.innerWidth - 24 - left))
+      const colWidth = sideways ? Math.round(window.innerWidth - gutter - left) : Math.max(240, Math.round(window.innerWidth - 24 - left))
       // Its height is what the window had under it when it opened: past that its answer scrolls inside it, its field in
       // view at its foot (owner ruling 11 Dec 2026).
       const max = Math.max(160, columnBottom - top)

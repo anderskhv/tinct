@@ -381,16 +381,16 @@
 /* Declared on the two things that draw the fold (the room and the bar), not on the reader's root: the root's data-nr-leaf
    flips on every phone page turn, and an inherited property changed there restyled the whole page each turn (about 90 ms
    on a throttled phone; speed pass, 10 Dec 2026). NrPageSlide reads the fold from the room. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] :is(.nr-room, .nr-header.is-phone) { --nr-fold-to: 90deg; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-leaf="left"] :is(.nr-room, .nr-header.is-phone) { --nr-fold-to: 270deg; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"]:not([data-theme="dark"]):not([data-eink="true"]) :is(.nr-room, .nr-header.is-phone) {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] :is(.nr-room, .nr-bleed, .nr-header.is-phone) { --nr-fold-to: 90deg; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-leaf="left"] :is(.nr-room, .nr-bleed, .nr-header.is-phone) { --nr-fold-to: 270deg; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"]:not([data-theme="dark"]):not([data-eink="true"]) :is(.nr-room, .nr-bleed, .nr-header.is-phone) {
   --nr-phone-fold:
     linear-gradient(var(--nr-fold-to), rgba(var(--nr-fold-rgb), calc(.12 * var(--nr-fold-k))) 0, rgba(var(--nr-fold-rgb), calc(.04 * var(--nr-fold-k))) 3px, rgba(var(--nr-fold-rgb), 0) 10px),
     linear-gradient(var(--nr-fold-to), rgba(var(--nr-fold-rgb), calc(.04 * var(--nr-fold-k))) 0, rgba(var(--nr-fold-rgb), calc(.012 * var(--nr-fold-k))) 14px, rgba(var(--nr-fold-rgb), 0) 24px),
     linear-gradient(var(--nr-fold-to), rgba(255,255,255,0) 3px, var(--nr-fold-lift) 8px, rgba(255,255,255,0) 22px),
     linear-gradient(calc(var(--nr-fold-to) + 180deg), rgba(var(--nr-fold-rgb), calc(.035 * var(--nr-fold-k))) 0, rgba(var(--nr-fold-rgb), 0) 8px);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-theme="dark"]:not([data-eink="true"]) :is(.nr-room, .nr-header.is-phone) {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-theme="dark"]:not([data-eink="true"]) :is(.nr-room, .nr-bleed, .nr-header.is-phone) {
   --nr-phone-fold:
     linear-gradient(var(--nr-fold-to), rgba(0,0,0,.34) 0, rgba(0,0,0,.12) 3px, rgba(0,0,0,0) 10px),
     linear-gradient(var(--nr-fold-to), rgba(0,0,0,.10) 0, rgba(0,0,0,.03) 14px, rgba(0,0,0,0) 24px),
@@ -402,6 +402,15 @@
   inset: 0;
   background: var(--nr-phone-fold);
 }
+/* The sheet behind Safari's bars (NrPaperBleed.tsx): the document is this paper, 120 px of it above the window and 120
+   below the largest one, with the spine's shade running on. The room covers it inside the window. */
+html[data-nr-bleed] { overflow: hidden auto; overscroll-behavior: none; scrollbar-width: none; }
+html[data-nr-bleed] body { box-sizing: border-box; height: calc(100lvh + 240px); padding-top: 120px; overflow: visible; touch-action: none; }
+html[data-nr-bleed] #root { overflow: visible; }
+html[data-new-reader="1"][data-nr-bleed] .lab[data-new-reader="1"][data-nr-layout="phone"] { overflow: clip visible; }
+[data-new-reader="1"] .nr-bleed { position: absolute; left: 0; right: 0; top: -120px; height: calc(100lvh + 240px); pointer-events: none; background: var(--nr-paper); }
+[data-new-reader="1"] .nr-bleed::before { content: ''; position: absolute; inset: 0; background: var(--nr-phone-fold); transition: opacity .22s linear; }
+[data-new-reader="1"] .nr-bleed:has(+ .nr-room[data-nr-calm])::before { opacity: 0; transition: none; }
 /* The fold runs on under the top bar, except while a panel hangs from the bar: then bar and panel are one colour
    (rule 9.2c). Under the fold the bar is the page's own paper (owner ruling 10 Dec 2026: "same color as the reader
    itself"), so the page and its fold run on up to the top of the screen as in production's phone reader. */

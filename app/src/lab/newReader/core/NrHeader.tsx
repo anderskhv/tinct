@@ -31,6 +31,8 @@ export interface NrHeaderProps {
   controlsLit: boolean
   /** A panel is open (the bar stays lit). */
   panelOpen: boolean
+  /** Sideways, a card stands in the margin: the bar, which would lie over its heading, goes up. */
+  cardOpen?: boolean
   /** Scroll mode (leather book step 5) draws the bar on scroll; each time it says whether the bar is quiet, LabApp passes
    * a new `{ quiet }` here (null: no Scroll mode). */
   scrollTold?: { quiet: boolean } | null
@@ -118,6 +120,7 @@ export function NrHeader(props: NrHeaderProps) {
 
   // A panel open, or focus in the bar: lit (R-061).
   useEffect(() => { if (panelOpen) setQuiet(false) }, [panelOpen])
+  useEffect(() => { if (props.cardOpen) { pointerTop.current = false; setQuiet(true) } }, [props.cardOpen])
   // A new layout opens with its bar as it opens (lit; sideways reads without it): Compare's quiet state is not carried
   // into the margin reader or the spread.
   const layoutBefore = useRef(layout)
@@ -192,7 +195,7 @@ export function NrHeader(props: NrHeaderProps) {
       if (layout === 'sideways' && event.type === 'pointerdown' && event instanceof PointerEvent &&
           event.pointerType === 'touch' && event.clientY <= TOP_ZONE_PX &&
           event.target instanceof Element && event.target.closest('.continuous-reader') &&
-          !event.target.closest('button, a, input, textarea, .lab-hearing-line')) flip(false)
+          !event.target.closest('button, a, input, textarea, .lab-hearing-line, .nr-card')) flip(false)
     }
     const SCROLL_INPUTS = ['wheel', 'touchmove', 'keydown'] as const
     const PRESSES = ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'touchcancel'] as const

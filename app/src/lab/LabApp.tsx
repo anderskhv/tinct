@@ -5451,7 +5451,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useLayoutEffect(() => {
     if (!selectionPopup) return
     const el = popupRef.current
-    if (!el || el.classList.contains('is-lab')) return
+    // The new reader's bar places itself. Moved from here too, one hidden for want of a place was moved without end, and
+    // the reader went blank (a line at the top of a phone held sideways, 24 Dec 2026).
+    if (!el || el.classList.contains('is-lab') || el.dataset.testid === 'nr-selection-bar') return
     const clamp = () => {
       const rect = el.getBoundingClientRect()
       if (rect.width <= 0 || rect.height <= 0) return
@@ -9909,7 +9911,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const block = nrLayout === 'phone' ? (appearanceDevice === 'desktop' ? Math.min(532, width - 52) : width - 52)
       // The margin reader's measure (core/styles.css; owner ruling 10 Dec 2026): 744 px, less where the window is narrow.
       : nrLayout === 'margin' ? Math.min(744, Math.max(620, width - Math.min(112, Math.max(64, width * 104 / 1440)) - 30 - Math.min(300, Math.max(240, 300 - (1440 - width))) - 22 - 192))
-      : nrLayout === 'sideways' ? width - 324
+      : nrLayout === 'sideways' ? width - 370
       : nrPane === 'tall' ? Math.min(532, Math.min(788, width - 48) - 96)
       : nrPane === 'flat' ? (width - 86) / 2 - 108
       : Math.min(1312, width - 128) / 2 - 124
@@ -10919,6 +10921,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         </button>
       )}
       {/* The new reader's room behind the book (DESIGN-RULES.md 3.3). */}
+      {nr && nrLayout === 'phone' && <nr.NrPaperBleed />}
       {nr && <div className="nr-room" aria-hidden="true" />}
       {/* S6: the title page and introduction over the reader, full screen (rule 15.2), one turn back from the landing; the
           landing is chapter 1's first page, still without the bar, with the ← in its corner, and on the spread the title
@@ -10974,6 +10977,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         // An AI card lights the bar, except on the phone held sideways, which reads with no bar (F027: the card open
         // from its number, the bar away).
         panelOpen={tocOpen || bookSwitcherOpen || superSheet != null || nrEditionOpen || !!nrChapterCard || !!nrAiSettings || !!(nrAi && nrLayout !== 'sideways' && (nrSavedCard || nrPassageKindOf(phoneCard)))}
+        cardOpen={!!nrAi && nrLayout === 'sideways' && !!(nrSavedCard || nrPassageKindOf(phoneCard))}
         phoneLit={phoneReaderControlsVisible}
         onPhoneReveal={() => setReaderControlsVisible(true)}
         onBack={TRY_DEMO ? undefined : () => {
@@ -11407,7 +11411,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {!frontispieceVisible && nrAi && superSheet === 'catchup' && !userBook && !book.chaptersProvisional && <nrAi.NrCatchUpCard
         key={catchUpOpenedAt}
         placement={nrAi.nrCardPlacement(nrLayout)}
-        anchor={nrLayout === 'margin' ? nrCatchUpAnchor(book.chapterNumber) : undefined}
+        anchor={nrLayout === 'margin' || nrLayout === 'sideways' ? nrCatchUpAnchor(book.chapterNumber) : undefined}
         bookId={book.bookId || 'bible'} editionKey={readerEditionKey} bookTitle={book.bookTitle}
         chapters={book.chapters} sections={book.sections}
         chapterNumber={book.chapterNumber} chapterTitle={book.chapterTitle}

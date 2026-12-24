@@ -1049,12 +1049,13 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   text-indent: 1.2em;
 }
 /* A phone held sideways (measurements.md "Phone sideways"; F026, F027): the margin reader with no header while
-   reading and no foot; the sheet from x 30, W − 234 wide, its text 50 px in and 40 px from its right edge, at the
+   reading and no foot; the sheet from x 30, W − 280 wide, its text 50 px in and 40 px from its right edge, at the
    desktop surface's default size (17.5 px at 844 wide). The bar comes back on an upward scroll or at the top edge
    (M-09), over the sheet. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] {
   --nr-sheet-left: 30px;
-  --nr-sheet-width: calc(100vw - 234px);
+  /* 250 px of margin: a card stands in it (Anders, 24 Dec 2026). */
+  --nr-sheet-width: calc(100vw - 280px);
 }
 /* No fade at the top (there is no header to read under); the sheet fades out over its last 50px, which run 10px past
    the window's foot (F026: reference .spg, top and bottom -10px, mask #000 to calc(100% - 50px), then transparent):

@@ -59,6 +59,12 @@
   background: var(--nr-phone-paper);
   background-blend-mode: var(--nr-stock-blend, multiply);
 }
+/* The grain on the sheet behind Safari's bars (NrPaperBleed.tsx), lying as the room's does. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-bleed {
+  background: var(--nr-stock, var(--nr-paper-grain) 0 0 / 512px 512px), var(--nr-phone-base, var(--nr-paper-lift));
+  background-position: 0 120px;
+  background-blend-mode: var(--nr-stock-blend, multiply);
+}
 /* Keep the same four fold layers over the same grain origin as the room.
    The lift sits over the solid paper, so the bar remains opaque. */
 html[data-new-reader="1"]:not([data-nr-open]) .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-header.is-phone {
