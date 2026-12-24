@@ -85,7 +85,7 @@ async function run(engine, theme) {
       if (!slid) { ok(`${name}, turn ${index + 1} (${key}, from ${from}): the page slides`, false); await page.evaluate(() => { window.__hold = false }); await page.waitForTimeout(500); continue }
       const sheets = await page.evaluate(() => {
         for (const animation of window.__held) animation.currentTime = 0
-        const layer = document.querySelector('.nr-slide-layer')
+        const layer = (document.querySelector('.nr-slide-layer.is-lifted') ?? document.querySelector('.nr-slide-layer'))
         return [...layer.querySelectorAll(':scope > .nr-slide-page')].map(sheet => {
           const canvas = sheet.querySelector(':scope > canvas'), box = sheet.getBoundingClientRect(), paper = canvas?.getBoundingClientRect()
           const px = canvas?.getContext('2d').getImageData(canvas.width >> 1, canvas.height >> 1, 1, 1).data

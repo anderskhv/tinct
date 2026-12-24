@@ -4,7 +4,7 @@
  *
  * Sideways: an AI card stands in the margin beside its line, whole inside the window and clear of the text, opens in
  * view, and turning the phone keeps the reader's place (the sheet is narrower than it was, so its lines are its own).
- * Paper (`?paper=1`): the document is paper past both ends of the window and rests scrolled between them; the page's
+ * Paper (on in Safari on an iPhone; `?paper=1` elsewhere): the document is paper past both ends of the window and rests scrolled between them; the page's
  * layout, the place and a page turn are exactly those of the reader without it, after a reload, a rotation, a stray
  * scroll and the keyboard too.
  *
@@ -85,7 +85,13 @@ async function run(engine) {
   }
 
   // ── The paper behind Safari's bars ─────────────────────────────────────────
-  const plain = await open(UP), paper = await open(UP, '&paper=1')
+  // On an iPhone in Safari it is on without asking (24 Dec 2026), and `?paper=0` turns it off.
+  if (engine === 'webkit') {
+    const usual = await open(UP), bled = await usual.page.evaluate(() => [document.documentElement.hasAttribute('data-nr-bleed'), scrollY])
+    ok('paper: on by itself in Safari on an iPhone', bled[0] && bled[1] === 120, bled); await usual.context.close()
+  }
+  const plain = await open(UP, '&paper=0'), paper = await open(UP, '&paper=1')
+  ok('paper: off when asked', !await plain.page.evaluate(() => document.documentElement.hasAttribute('data-nr-bleed')))
   const { page } = paper
   const state = () => page.evaluate(() => { const b = document.querySelector('.nr-room')?.getBoundingClientRect(); return { y: scrollY, top: b?.top, bottom: b?.bottom, h: innerHeight, doc: document.documentElement.scrollHeight, wide: document.documentElement.scrollWidth } })
   const rests = async label => { const s = await state(); ok(`paper, ${label}: paper past both ends, at rest`, s.y === 120 && s.top === -120 && s.bottom >= s.h + 100 && s.doc === s.bottom + 120 && s.wide === UP.width, s) }

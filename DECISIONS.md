@@ -6,6 +6,7 @@ Live log per CLAUDE.md. Format: one row per decision, logged at the moment it's 
 
 | Date | Decision | Category | Escalated? | Reasoning |
 |---|---|---|---|---|
+| 2026-12-24 | Paper behind Safari's bars is on for the new reader in Safari on an iPhone, and nowhere else. | Reader | Anders | He read with it on his iPhone ("works really well") and released it. Other browsers show nothing behind their bars. |
 | 2026-12-24 | A swipe back from a chapter's first page folds to the last page of the chapter before, as every other swipe does. The page is laid out while the reader rests on the first page. | Reader | Anders | "it scrolls instead of peels". A Bible book's title page still turns as before. |
 | 2026-12-24 | Sideways on a phone, an open card's margin number hides and a saved card stands level with its line. | Reader | No | The number lay across the card's text. |
 | 2026-12-24 | On the phone's paged reader a touch that starts within 40 px of the screen's edge is the reader's, not Safari's back or forward swipe. | Reader | Anders | "I think we shud only have fold and then the tap for quick switch". Safari's back and forward buttons still work. |
