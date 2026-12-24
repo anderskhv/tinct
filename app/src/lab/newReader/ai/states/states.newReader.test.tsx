@@ -18,7 +18,7 @@ import {
   NrWait,
   nrAiNotice,
   nrAllowanceDate,
-  nrAllowanceNote,
+  nrAllowanceUsedUp, nrAllowanceNote,
   nrCatchUpEntryLabel,
   nrCatchUpPlace,
   nrGuestLimitHrefs,
@@ -191,6 +191,9 @@ describe('the allowance shows only when it matters', () => {
   })
 
   it('a guest has no allowance row', () => {
+    // On Free there is no month to spend: nothing shows and the question field stays (24 Dec 2026).
+    expect(nrAllowanceUsedUp(allowance({ state: 'used_up', hasAllowance: false }))).toBe(false)
+    expect(nrAllowanceUsedUp(allowance({ state: 'used_up' }))).toBe(true)
     const { container } = render(<NrAllowanceBlock allowance={allowance({ state: 'used_up', hasAllowance: false })} />)
     expect(container.innerHTML).toBe('')
   })

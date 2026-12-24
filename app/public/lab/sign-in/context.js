@@ -38,6 +38,7 @@ async function apply() {
   if (!root || !title || !copy) return;
   const own = ownFromReturnTo();
   if (own === 'paste') {
+    copy.hidden = false;
     title.textContent = 'Sign in or join to add your text';
     copy.textContent = 'Your text opens in Tinct as soon as you are in.';
     const draft = await peekPasteHandoff();
@@ -50,6 +51,7 @@ async function apply() {
     return;
   }
   if (own !== 'file') return;
+  copy.hidden = false;
   title.textContent = 'Sign in or join to add your book';
   copy.textContent = 'Your book opens as soon as you are in.';
   if (rights) rights.hidden = false;

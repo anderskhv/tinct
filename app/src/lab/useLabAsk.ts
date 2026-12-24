@@ -57,6 +57,7 @@ import { labConversationStateV2 } from './labVoiceV2'
 import type { LabVoiceVersion } from './labRoute'
 import { readSupabaseAccessToken, resolveLabVoiceToken } from './labAuth'
 import { LAB_COPY } from './labCopy'
+import { announcePlanLimit } from './planLimit'
 import { gateLabAiAction, markTalkTrialUsed, talkTrialUsedToday, type LabAccountPromptRequest, type LabAiAction } from './labAccountPrompt'
 import { dumpLabTalkTurns, fetchLabChatHistoryCloud, LAB_CHAT_BOOK_ID } from './labTalkHistory'
 import {
@@ -856,7 +857,7 @@ export function useLabAsk(options: UseLabAskOptions) {
       else optionsRef.current.onAccountPrompt?.({ action: 'voice' })
     },
     onNeedAuth: () => setNotice(LAB_COPY.signInVoice),
-    onInsufficientBalance: () => setNotice(LAB_COPY.balanceEmpty),
+    onInsufficientBalance: () => { setNotice(LAB_COPY.balanceEmpty); announcePlanLimit({ feature: 'talk' }) },
     mode: 'conversation',
     reference: talkReference,
     instructions: talkPrompt.instructions,
@@ -1178,6 +1179,7 @@ export function useLabAsk(options: UseLabAskOptions) {
           }
           if (response.status === 402) {
             fail(LAB_COPY.balanceEmpty, { type: 'insufficient_balance', status: 402, attempts: attempt })
+            announcePlanLimit(chapterRequest ? { feature: 'other' } : { feature: 'ask', question: text })
             return
           }
           if (!response.ok) {

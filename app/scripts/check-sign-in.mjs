@@ -95,7 +95,7 @@ for (const [engine, type] of Object.entries({ chromium, webkit })) {
               console.log('AUTH_SKIP ' + JSON.stringify({ engine, size, test, reason: 'live page has no email code yet' }))
               continue
             }
-            // The reading-email line above Google (Anders, 2 Dec 2026): unticked, one line, its words toggle it.
+            // The reading-email line above Continue with email (Anders, 24 Dec 2026; above Google before): unticked, one line, its words toggle it.
             // Live before a release, production may not have it yet.
             const consentBox = page.getByRole('checkbox', { name: 'Email me about my reading and next books' })
             const consentShown = (test === 'signed-out' || test === 'email-code') && await consentBox.count() === 1
@@ -107,8 +107,8 @@ for (const [engine, type] of Object.entries({ chromium, webkit })) {
               assert.equal(await consentBox.isChecked(), false)
               const line = await page.locator('[data-email-optin-field]').evaluate(node => {
                 const range = document.createRange(); range.selectNodeContents(node.querySelector('span'))
-                const google = document.querySelector('[data-oauth="google"]').getBoundingClientRect()
-                return { lines: new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size, above: node.getBoundingClientRect().bottom <= google.top }
+                const submit = document.querySelector('[data-auth-submit]').getBoundingClientRect()
+                return { lines: new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size, above: node.getBoundingClientRect().bottom <= submit.top }
               })
               assert.deepEqual(line, { lines: 1, above: true })
               await page.getByText('Email me about my reading and next books').click()
