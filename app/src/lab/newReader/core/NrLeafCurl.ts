@@ -5,9 +5,10 @@
  * One leaf turns through 180° about the spine: its front is the old page, its back the new one, each shown only while
  * it faces the reader (the keyframes swap them where a strip stands edge-on; backface-visibility alone left the old page
  * mirrored over the new one in WebKit).
- * It is drawn without perspective (owner, Anders, 16 Dec 2026, on the recording of a turn: "the left page becomes too
- * big (height) when it turns"): a lifted leaf seen in perspective grew up to 26 px past the book's head and foot, so
- * the leaf now keeps the page's exact height at every moment and only its width shows the turn.
+ * It lifts a little off the book (Anders, 24 Dec 2026, on a moving picture of it: "do like ... the page lifts thing").
+ * On 16 Dec he had ruled out a leaf that grew up to 26 px past the book's head and foot, 56 px on a large screen ("the
+ * left page becomes too big (height) when it turns"). So the lift is set by the reach, not by a fixed distance: at its
+ * highest the fore-edge stands LIFT px past the head and the foot, on every screen, and it lies flat at both ends.
  * The text lies on one rigid panel. Both margins bend, so the fore-edge leads the print and
  * the inner margin follows it across the binding. The projected speed eases into and out of the turn.
  * The lamp at the upper left (rule 5.1) lights each strip from its own angle, blending across the joints.
@@ -21,6 +22,10 @@ interface Strip { u0: number; u1: number; c: number; text: boolean }
 
 export const CURL_MS = 620
 const SAMPLES = 32
+/** How far the lifted leaf reaches past the head and the foot at its highest, px. */
+export const LIFT = 12
+/** The distance the leaf is seen from, so that a page `width` wide and `height` tall, standing up, reaches just that far. */
+export const liftView = (width: number, height: number) => Math.round(width * (1 + height / (2 * LIFT)))
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 const rad = (deg: number) => (deg * Math.PI) / 180
@@ -296,10 +301,10 @@ function makeFrames(width: number, d: number, cut: Strip[], inset: number) {
     frames.liftShade.push({ offset, opacity: rise * (.023 - .011 * lean) })
     frames.fallShade.push({ offset, opacity: rise * (.023 + .011 * lean) })
     // On the page it leaves: beside the leaf's far edge, spreading as it rises, gone by the time it stands up.
-    const leaveOpacity = p.panel < 95 ? .13 * Math.sin(Math.PI * clamp(p.panel / 95, 0, 1)) ** 0.8 : 0
+    const leaveOpacity = p.panel < 95 ? .2 * Math.sin(Math.PI * clamp(p.panel / 95, 0, 1)) ** 0.8 : 0
     frames.leaving.push({ offset, opacity: leaveOpacity, transform: `translateX(${(d * p.far).toFixed(2)}px) scaleX(${(0.3 + 0.9 * rise).toFixed(3)})` })
     // On the page it comes down on: growing as the leaf nears it, gone as it lands.
-    const landOpacity = p.panel > 100 ? .105 * Math.sin(Math.PI * clamp((p.panel - 100) / 80, 0, 1)) ** 0.7 : 0
+    const landOpacity = p.panel > 100 ? .16 * Math.sin(Math.PI * clamp((p.panel - 100) / 80, 0, 1)) ** 0.7 : 0
     frames.landing.push({ offset, opacity: landOpacity, transform: `translateX(${(-d * p.near).toFixed(2)}px) scaleX(${(0.25 + 0.75 * rise).toFixed(3)})` })
   }
   return frames
@@ -319,8 +324,10 @@ export function mountCurl(layer: HTMLElement, parts: CurlParts): () => Animation
   // is revealed in a single frame. Keep just its feathered centre in the
   // moving light, leaving the rest of the sheet free to pass over it.
   const ridge = fold && bindingRidge(fold, cut[0].u1)
-  // The layer has the wrap's size: nothing put in it lays out anything outside it. No perspective: the leaf keeps the
-  // page's height throughout (16 Dec 2026, see the head of this file).
+  // The layer has the wrap's size: nothing put in it lays out anything outside it. Only what turns is seen in depth: the
+  // held page, the shadows and the fold lie flat, and the resting pages are not in this layer at all.
+  layer.style.perspective = `${liftView(width, parseFloat(folding.style.height))}px`
+  layer.style.perspectiveOrigin = `50% ${parseFloat(folding.style.top) + parseFloat(folding.style.height) / 2}px`
   layer.style.contain = 'size layout style'
 
   // Each face is already an inert snapshot. Copy its furniture for the margins

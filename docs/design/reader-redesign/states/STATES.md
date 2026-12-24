@@ -1665,6 +1665,7 @@ Caption on the board: The leaf turns (audio uses the same turn)
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 | Book shadow `rgba(0,0,0,.5)` and cloth sheen from `rgba(255,240,210,.06)` in the audio frames | Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` | rule 2.3 |
 | The text passed through the shaded binding during the curl. | “still see shades change when I turn the page in two page spread”. Hold the binding still and hinge the text at its outer edge throughout. At 0.432 the back starts at x 575.5, with the same width and height. | Anders, 20 Dec 2026 |
+| The turning leaf keeps the page's exact height. | “the page lifts thing”, yes. The leaf reaches 12 px past the head and foot at its highest. | Anders, 24 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1214-1215 desktopPaging / desktopSpread, :8540 <LabDesktopPaginator>

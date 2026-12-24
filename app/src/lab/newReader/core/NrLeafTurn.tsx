@@ -274,7 +274,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     this.held = null
     this.layer?.replaceChildren()
     this.turning(false)
-    if (this.layer) this.layer.style.contain = ''
+    if (this.layer) Object.assign(this.layer.style, { contain: '', perspective: '', perspectiveOrigin: '' })
   }
 
   render() {
