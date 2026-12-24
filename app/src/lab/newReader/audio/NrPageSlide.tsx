@@ -47,6 +47,8 @@ const TURN_EASE = 'cubic-bezier(.36,.02,.2,1)'
 const SHADE_OUT_MS = 60
 /** How long the pages stand still before the spine's shade returns, and its return (audio/styles.css). */
 const CALM_MS = 250, SHADE_IN_MS = 240
+/** How far in from the screen's edges a touch may be Safari's, px. */
+const SAFARI_EDGE = 40
 /** A chapter that never arrives gives the page back. */
 const LANDING_MS = 4000
 
@@ -240,7 +242,20 @@ export class NrPageSlide extends Component<SlideProps> {
     else document.removeEventListener('pointerdown', this.onDown, true)
     set('pointermove', this.onMove, true)
     set('pointerup', this.onUp, true); set('pointercancel', this.onUp, true)
-    set('touchmove', this.onTouchMove, { passive: false })
+    set('touchstart', this.onTouchStart, { passive: false }); set('touchmove', this.onTouchMove, { passive: false })
+  }
+
+  /**
+   * A swipe from the screen's edge is Safari's own way back or forward: it slides a picture of another page in, neither
+   * the fold nor the slide (Anders, 24 Dec 2026: "I think we shud only have fold and then the tap"). Safari leaves a
+   * touch alone only if its very start is claimed. The turn itself hears pointer events, which this does not touch;
+   * buttons and links keep theirs, as they need the click.
+   */
+  private onTouchStart = (event: TouchEvent) => {
+    const touch = event.touches[0], target = event.target instanceof Element ? event.target : null
+    if (event.touches.length !== 1 || !event.cancelable || !target || touch.clientX > SAFARI_EDGE && touch.clientX < window.innerWidth - SAFARI_EDGE) return
+    if (target.closest('button, a, input, textarea, select, [contenteditable="true"]') || document.documentElement.hasAttribute('data-nr-open') || !this.props.onEdge?.(0)) return
+    if (target === this.surface || target.matches('.lab-body, .nr-room') || target.closest('.lab-page-wrap, .nr-header.is-phone, .nr-foot.is-phone')) event.preventDefault()
   }
 
   private onTouchMove = (event: TouchEvent) => { if (this.press && this.fold && event.cancelable) event.preventDefault() }

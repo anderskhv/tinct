@@ -120,6 +120,19 @@ async function run(engine) {
       ok(`paper: a swipe from ${q} folds the page and presses nothing`, folding && JSON.stringify(await words(page)) === JSON.stringify(was) && await page.evaluate(() => !document.documentElement.hasAttribute('data-nr-open')), { x, y, folding })
     }
   }
+  // Safari's own back and forward swipes start at the screen's edges: the reader claims those touches (24 Dec 2026).
+  if (engine === 'chromium') {
+    await page.evaluate(() => { window.__claimed = []; document.addEventListener('touchstart', e => window.__claimed.push(e.defaultPrevented)) })
+    const touch = await paper.context.newCDPSession(page), was = await words(page), claims = []
+    for (const [x, on] of [[6, 1], [388, -1]]) {
+      const drag = (type, at) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: at == null ? [] : [{ x: at, y: 420 }] })
+      await drag('touchStart', x); for (let d = 10; d <= 90; d += 10) { await drag('touchMove', x + on * d); await page.waitForTimeout(12) }
+      claims.push([await page.evaluate(() => window.__claimed.at(-1)), await page.evaluate(() => !!document.querySelector('.nr-fold'))])
+      for (let d = 80; d >= 2; d -= 13) { await drag('touchMove', x + on * d); await page.waitForTimeout(12) }
+      await page.waitForTimeout(150); await drag('touchEnd'); await page.waitForTimeout(900)
+    }
+    ok('a swipe from either edge is the reader\'s, never Safari\'s, and folds', JSON.stringify(claims) === '[[true,true],[true,true]]' && JSON.stringify(await words(page)) === JSON.stringify(was), claims)
+  }
   // A menu's dimming too: Safari kept its grey behind the address bar after the menu had closed (24 Dec 2026).
   const menu = await page.evaluate(async () => { const wait = ms => new Promise(done => setTimeout(done, ms)), out = []
     const pinned = () => [...document.querySelectorAll('.lab *')].filter(el => { const s = getComputedStyle(el), r = el.getBoundingClientRect(); return s.position === 'fixed' && r.height > 2 && r.width > 200 && r.top <= 8 && s.visibility !== 'hidden' }).map(el => el.className)
