@@ -6,6 +6,7 @@ Live log per CLAUDE.md. Format: one row per decision, logged at the moment it's 
 
 | Date | Decision | Category | Escalated? | Reasoning |
 |---|---|---|---|---|
+| 2026-12-24 | Scroll: a still pool of light lies on the desk and the paper curves away at its sides, in White, Paper and Dark; e-ink stays plain. | Reader | Anders | "do like light on desk and curved paper"; the light from a window is rejected ("hate the window lighting"). Paint only: no box, line or place moves, and the curve ends where the text begins. |
 | 2026-12-24 | The phone's page turn moves one whole sheet, bar and foot included, on paper drawn to a canvas; a new chapter slides in too. | Reader | No | Anders's iPhone recording: every turn began with two bright frames (Safari draws a new layer before its paper image is decoded), and in every browser the fold's shade jumped across the top bar. The folding page turn stays a prototype and is not in the reader. |
 | 2026-12-24 | An open card in the notes column pushes the closed notes aside; its line is straight and level with its passage. | Reader | Anders | "an open note should then push down / up the unopened one"; "mainly go for straight lines over these s curves". Sides are decided when the card opens, so nothing moves across it while it is read. |
 | 2026-12-24 | Scroll's cards open at once with the wait inside them, replacing the 18 Dec ruling. | Reader | Anders | "in scroll reader the cards (e.g. explain) should pop immediatly and u should say the load in the margin card itself". |
