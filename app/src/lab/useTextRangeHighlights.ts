@@ -420,6 +420,8 @@ function paintRanges(mounted: Mounted): void {
       const savedId = start?.closest('[data-highlight-id]')?.getAttribute('data-highlight-id') ?? null
       if (savedId && nr.lineHasNote(line, savedId)) {
         for (const row of rows) { const layer = nr.noteUnderlineLayer(row, box, savedId, true); line.append(layer); mounted.layers.push(layer) }
+        // And the selection itself, as on any other words (Anders, 24 Dec 2026).
+        for (const row of rows) strokes.push({ id: 'nr-first-pass', line, box, fontSize, color, row, firstPass: true })
         continue
       }
       for (const row of rows) strokes.push({ id: savedId ?? 'nr-first-pass', line, box, fontSize, color, row, firstPass: !savedId })

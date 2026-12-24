@@ -93,6 +93,12 @@ function FirstReply({ text, pending }: { text: string; pending: boolean }) {
   </>
 }
 
+/** The wait inside a card that stands: the breathing ⁂ where the answer will be. */
+export function NrCardStars() {
+  const t = useReaderText()
+  return <div className="nr-wait nr-ask-stars" role="status" aria-label={t('nr.ai.preparing')}><span aria-hidden="true">⁂</span></div>
+}
+
 export type NrStreamState = 'loading' | 'streaming' | 'ready' | 'error'
 
 /** Production's answer stream for a card (marginPhone PhoneStreamAnswer): loading, streaming, ready, failed. */
@@ -217,7 +223,7 @@ export function NrPassageCard({ kind, immediate = false, placement, anchor, pass
   const asked = kind === 'ask' && shownTurns.length > 0
   // A submitted desktop question owns its final card immediately. Keep phone sheet behaviour separate.
   const firstOnWay = !immediate && !direct && kind === 'ask' && pending && !shownTurns.some(turn => turn.role === 'assistant')
-  const stars = <div className="nr-wait nr-ask-stars" role="status" aria-label={t('nr.ai.preparing')}><span aria-hidden="true">⁂</span></div>
+  const stars = <NrCardStars />
   const waitingForReply = pending && lastIsQuestion && (!direct || immediate)
   const answered = asked && !firstOnWay
   // Explain has no ⁂ (rule 11.7); Ask gains it with its question (F102 against F103); define, like Explain, has none (owner, 16 Dec 2026).
@@ -242,6 +248,8 @@ export function NrPassageCard({ kind, immediate = false, placement, anchor, pass
     if (stream.state === 'loading' || stream.state === 'streaming') return failed.current != null ? failureOf(failed.current, () => {}) : immediate ? stars : <NrWait line={waitLine} />
     // Part c's quiet line where the answer would be (R-182–R-184, N-36, N-37); offline it offers no retry.
     if (stream.state === 'error') return failureOf(stream.error, stream.retry)
+    // A definition with no sense of its own waits for the dictionary's.
+    if (immediate && kind === 'define' && dictionary === null && !nrDefineSenses(stream.answer, undefined).here) return stars
     if (kind === 'define') return <NrDefineBody word={word ?? passage} lookup={stream.answer} dictionary={dictionary ?? undefined} />
     return <NrAnswer text={stream.answer} />
   })()
@@ -258,7 +266,7 @@ export function NrPassageCard({ kind, immediate = false, placement, anchor, pass
   const offlineFailed = kind !== 'ask' && (stream.state === 'error' || (failed.current != null && stream.state !== 'ready'))
   // On the phone and in the notes column a question on its way is the card alone, no field, until the answer comes
   // (F110, F109 against F108 on the spread).
-  return <NrAiCard answerSheet={immediate && !offlineFailed} kind={kind} placement={placement} label={t(LABEL[kind])} mark={mark}
+  return <NrAiCard answerSheet={immediate && placement === 'sheet' && !offlineFailed} kind={kind} placement={placement} label={t(LABEL[kind])} mark={mark}
     anchor={anchor} asked={firstOnWay ? 0 : shownTurns.filter(turn => turn.role === 'user').length} askFirst={kind === 'ask' && !answered} width={nrPassageCardWidth(kind, kind === 'ask' ? answered || kept : true, pane)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} waiting={firstOnWay || ((!immediate || failed.current != null) && kind !== 'ask' && (stream.state === 'loading' || stream.state === 'streaming' || (kind === 'define' && dictionary === null && stream.state === 'ready' && !nrDefineSenses(stream.answer, undefined).here)))} account={account} onShown={onShown} onRemove={onRemove}
     lead={kind === 'ask' && !answered && passage ? <p className="nr-card-quote" data-testid="nr-card-quote" data-compare="flow">“{passage}”</p> : null}
     field={offlineFailed ? null : field} after={after}>

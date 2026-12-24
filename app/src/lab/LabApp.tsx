@@ -262,7 +262,7 @@ import { SelectionPopup, type PopupMode, type SelectionInfo } from '../component
 import { useDefine } from '../components/reader/useDefine'
 import { defaultPopupMode } from '../components/reader/selectionPopupMode'
 import type { ChatConversation, HighlightColor } from '../types'
-import { buildHighlightRange, isLabChapterNote, labHighlightContinued, type LabHighlight, type LabHighlightColor, type LabHighlightRange } from './labHighlights'
+import { buildHighlightRange, isLabChapterNote, labHighlightContinued, notesOnPassage, type LabHighlight, type LabHighlightColor, type LabHighlightRange } from './labHighlights'
 import { TRY_DEMO, TRY_DEMO_DESKTOP_FONT_SIZE, tryDemoTell, useTryDemo, type TryDemoHandles } from './tryDemo/tryDemo'
 import { MarginFirstHint, marginStartCard } from './marginFirstHint'
 import { FREE_MODE, FREE_MODE_COMMANDS, FREE_MODE_HOME, FREE_MODE_HOME_NAME, FREE_MODE_REF, freeModeAllowsAccountPrompt, freeModeBothMain, freeModeEditionFor, freeModeEditions, freeModeMenuRows, freeModeSourceLine, otherFreeModeEdition, withFreeMode } from './freeMode/freeMode'
@@ -7880,8 +7880,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Keep the initiating control for Define and desktop waits. Other phone passage
   // actions dismiss the selection and put the wait inside the sheet immediately.
   const nrWaitSelectionRef = useRef<number | null>(null)
-  const nrImmediateSheet = (card: PhoneCard) => (nrLayout === 'phone' || nrLayout === 'sideways')
-    && card.kind !== 'define' && !!nrPassageKindOf(card)
+  // The margin reader's cards stand at once too, the wait inside the card as Ask's is (Anders, 24 Dec 2026: "in scroll
+  // reader the cards (e.g. explain) should pop immediatly and u should say the load in the margin card itself").
+  const nrImmediateSheet = (card: PhoneCard) => !!nrPassageKindOf(card)
+    && ((nrLayout === 'margin' && card.kind !== 'ask') || ((nrLayout === 'phone' || nrLayout === 'sideways') && card.kind !== 'define'))
   const nrCardsWaitWhole = !!nrAi
   const openPhoneCard = (card: PhoneCard) => {
     setDesktopAskOpen(false)
@@ -8136,7 +8138,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrCrossIds = new Set(nrCrossOnPage.map(mark => mark.id))
   const nrWithCross = (list: LabHighlight[]) => nrCrossOnPage.length ? [...list.filter(mark => !nrCrossIds.has(mark.id)), ...nrCrossOnPage] : list
   const nrNoteChapters = desktopSpread && !desktopCompareActive && !nrPane ? selectionChapters.map(chapter => chapter.chapterNumber) : [book.chapterNumber]
-  const nrNoteMarks = nrMarking ? nrWithCross(highlightsApi.highlights).filter(mark => nrNoteChapters.includes(mark.chapterNumber) && nrMarking.isNoteMark(mark)) : []
+  const nrNoteMarks = nrMarking ? nrWithCross(highlightsApi.highlights).filter(mark => nrNoteChapters.includes(mark.chapterNumber) && nrMarking.hasNote(mark)) : []
   // Every saved AI card of this book and edition has its number and names its passage, with or without its answer
   // yet (a card seeded or saved before its answer keeps its place in the numbering).
   // A card made in another edition stands at its passage in this one (crossEditionMarks; read-through bug 9: on the
@@ -8177,7 +8179,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // Notes made in another edition too, at their passage in this one (crossEditionMarks; read-through bug 9: they fell
     // back to production's folded rail cards, with no "made in" line).
     const notes = [...highlightsApi.allHighlights.filter(mark => mark.bookId === (book.bookId || 'bible') && (!mark.editionKey || mark.editionKey === readerEditionKey)),
-      ...crossEdition.highlights].filter(mark => mark.kind !== 'chapter' && nrMarking.isNoteMark(mark))
+      ...crossEdition.highlights].filter(mark => mark.kind !== 'chapter' && nrMarking.hasNote(mark))
     const all = [
       ...notes.map(mark => ({ id: mark.id, kind: 'note' as const, label: ui('nr.note.label' as ReaderCopyKey), text: (mark.note ?? '').trim(), chapterNumber: mark.chapterNumber, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord,
         // A note's fold is kept with the note, in the account (owner, 18 Dec 2026); an own book's stays on the device.
@@ -8205,7 +8207,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrOpenMarkAt = (id: string, part: number, source: 'marker' | 'text' | 'margin'): boolean => {
     setNrChoice(null)
     const mark = nrMarking ? highlightsApi.allHighlights.find(item => item.id === id) : undefined
-    if (!mark || !nrMarking?.isNoteMark(mark)) return false
+    if (!mark || !nrMarking?.hasNote(mark)) return false
     setSelectionPopup(null)
     setNrNoteOpen(current => source !== 'text' && current?.id === id && current.part === part ? null : { id, part, fromMarker: source === 'marker' })
     return true
@@ -8254,6 +8256,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     let id = selection.existingHighlightId
     if (!id && selection.range) id = (selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, lastHighlightColor(), selection.editionKey)[0] : markSelection(selection, lastHighlightColor())).id
     if (!id) return
+    // Highlighted first, then given a note: it stays the highlight it was, in its colour (Anders, 24 Dec 2026).
+    if (before.has(id) && !nrMarking.hasNote(highlightsApi.allHighlights.find(mark => mark.id === id))) highlightsApi.setInked(id)
     dismissSelectionPopup()
     setNrNoteOpen({ id, part: 0, created: !before.has(id) })
   } : undefined
@@ -9874,7 +9878,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     ? { kind: nrChapterCardKind, chapterNumber: chapterNotes.request.chapterNumber, at: nrChapterCardAt, ...(chapterNotes.titlePage ? { titlePage: true } : {}) } : null,
   [nrAi, chapterNotes, nrChapterCardKind, nrChapterCardAt])
   // The line the card hangs on: the head's "⁂ primer · summary" (its arrow at the link pressed), or the end's "summary".
-  const nrChapterCardAnchors = useRef(new Map<string, { element: () => Element | null; pointAt: () => number | null; prefer?: 'above'; id?: string; columnLead?: number }>())
+  const nrChapterCardAnchors = useRef(new Map<string, { element: () => Element | null; pointAt: () => number | null; prefer?: 'above'; id?: string }>())
   // The id a chapter's (or a whole book's) Primer or Summary is kept under in the margin reader: its line in the notes
   // column stands down while its card is open, as a passage card's does. A whole book's card is its own entry.
   nrUnitCardIdRef.current = () => {
@@ -9897,7 +9901,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       anchor = whole ? { element: () => onScreen(`${whole} .nr-own-whole-run`), pointAt: centre }
         : card.at === 'head'
         ? { element: () => onScreen(card.titlePage ? `${head} .nr-primer-line` : `${head} .nr-primer-run`), pointAt: centre }
-        : { element: () => onScreen(link), pointAt: centre, prefer: 'above', columnLead: 13.4, ...(nrLayout === 'margin' ? {} : { id: `end:${card.chapterNumber}` }) }
+        : { element: () => onScreen(link), pointAt: centre, prefer: 'above', ...(nrLayout === 'margin' ? {} : { id: `end:${card.chapterNumber}` }) }
       nrChapterCardAnchors.current.set(key, anchor)
     }
     return anchor
@@ -12327,7 +12331,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onOpenPassage={place => openFromNotebook(place, { paragraphIndex: place.paragraphIndex, endParagraphIndex: place.paragraphIndex, fromWord: place.wordIndex, toWord: place.wordIndex + 1 })}
         onOpenHighlight={highlight => {
           openFromNotebook({ chapterNumber: highlight.chapterNumber, paragraphIndex: highlight.paragraphIndex, wordIndex: highlight.fromWord }, highlight)
-          if (showPhoneChrome && nrMarking?.isNoteMark(highlight) && !isLabChapterNote(highlight)) {
+          if (showPhoneChrome && nrMarking?.hasNote(highlight) && !isLabChapterNote(highlight)) {
             setNrNoteOpen({ id: highlight.id, part: 0, fromNotebook: true })
           }
         }}
@@ -12553,8 +12557,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
                 onChange={text => { dictation.stop(); setDraft(text) }}
                 onSend={question => {
                   dictation.stop()
-                  const prompt = mark.note?.trim() ? `${question}\n\n(Reader's note: ${mark.note.trim()})` : question
-                  void ask.sendTyped(prompt, undefined, undefined, {
+                  void ask.sendTyped(question, undefined, undefined, {
+                    readerNote: notesOnPassage(mark, highlightsApi.allHighlights),
                     conversationId: `mc_react_${openedAt}`,
                     highlightedText: passageContext,
                     sourceLocation: { chapterNumber: mark.chapterNumber, chapterLabel: noteChapter?.chapterLabel ?? book.chapterLabel, paragraphIndex: mark.paragraphIndex },

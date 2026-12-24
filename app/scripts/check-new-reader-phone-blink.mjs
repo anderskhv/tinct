@@ -50,6 +50,7 @@ async function run(engine, theme) {
     await page.goto(`${origin}/reader?layout=phone&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
     await readerReady(page)
     await page.waitForFunction(() => document.querySelector('.lab[data-nr-settled="true"]'), null, { timeout: 30000 })
+    await page.waitForLoadState('networkidle')
     await page.waitForTimeout(1500)
     // The edges of the whole window: the bar's and the foot's words change at the turn, their paper must not.
     const words = await page.evaluate(() => { const r = document.querySelector('.lab-page-wrap[data-nr-surface]').getBoundingClientRect(); return { top: r.top, bottom: r.bottom } })

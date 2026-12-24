@@ -79,6 +79,7 @@ function parseChatMessage(raw: unknown, bookId: string, fallbackTimestamp: numbe
     chapterNumber: isFiniteInt(src.chapterNumber, 1, 5000) ? src.chapterNumber : undefined,
     paragraphIndex: isFiniteInt(src.paragraphIndex, 0, 10_000) ? src.paragraphIndex : undefined,
     ...(typeof src.highlightedText === 'string' && src.highlightedText ? { highlightedText: src.highlightedText.slice(0, MAX_CONTENT) } : {}),
+    ...(typeof src.readerNote === 'string' && src.readerNote ? { readerNote: src.readerNote.slice(0, MAX_CONTENT) } : {}),
     ...(src.isComplete === false ? { isComplete: false } : src.isComplete === true ? { isComplete: true } : {}),
     ...(source ? { source } : {}),
     ...(src.shownExplanation === true ? { shownExplanation: true } : {}),
@@ -302,6 +303,7 @@ export function turnsFromConversations(conversations: ChatConversation[]): LabAs
       chapterNumber: message.chapterNumber ?? conversation.chapterNumber,
       paragraphIndex: message.paragraphIndex ?? conversation.paragraphIndex,
       highlightedText: message.highlightedText,
+      ...(message.readerNote ? { readerNote: message.readerNote } : {}),
       cancelled: message.isComplete === false,
       ...(message.shownExplanation ? { shownExplanation: true } : {}),
     }))

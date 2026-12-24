@@ -23,6 +23,7 @@ import type { NrCardPlacement } from '../seam'
 import { NrAiCard, type NrAiCardProps, type NrCardAnchor } from './NrAiCard'
 import { NrWait } from '../states/NrWait'
 import { NrCardFailure } from './NrCardFailure'
+import { NrCardStars } from './NrPassageCard'
 import { nrAiNotice, nrReadOnline } from '../states/nrAiNotice'
 import { LabChatError } from '../../../labCompanion'
 
@@ -136,12 +137,14 @@ export function NrChapterNotesCard({ request, kind, placement, anchor, onClose, 
   else if (result.state === 'ok') failed.current = null
   const shown: NrChapterNotesState = result.state === 'loading' && failed.current ? failed.current : result
   const noRetry = shown !== result
+  // The margin reader's card stands at once, its wait inside it as Ask's is (Anders, 24 Dec 2026).
+  const standing = placement === 'column'
   return <NrAiCard kind={kind} placement={placement} label={`${scopeLabel ? `${scopeLabel} · ` : ''}${t(kind === 'primer' ? 'card.primer' : 'card.summary')}`} mark
-    anchor={anchor} width={PAGE_WIDTH[kind]} onClose={onClose} busy={result.state === 'loading'} waiting={result.state === 'loading'} account={account}
+    anchor={anchor} width={PAGE_WIDTH[kind]} onClose={onClose} busy={result.state === 'loading'} waiting={result.state === 'loading' && (!standing || noRetry)} account={account}
     // A card that failed has nothing to follow up on: its notice and Try again alone (owner, Anders, 18 Dec 2026).
     field={shown.state === 'error' ? null : field?.(beats)}>
     {shown.state === 'ok' ? <NrChapterNotesBody kind={kind} beats={shown.beats} />
-      : shown.state === 'loading' ? <NrWait />
+      : shown.state === 'loading' ? standing ? <NrCardStars /> : <NrWait />
       : failure ? failure(shown, noRetry ? () => {} : retry)
       : <NrCardFailure onRetry={noRetry ? () => {} : retry} notice={nrAiNotice({
         error: shown.allowanceUsed ? new LabChatError('allowance_used') : shown.resting ? new LabChatError('ai_resting') : null,

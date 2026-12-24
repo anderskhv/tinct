@@ -187,6 +187,8 @@ export function NrNoteCard(props: NrNoteCardProps) {
       const lines = part.words.flatMap(word => Array.from(word.getClientRects())).filter(rect => rect.width && rect.height)
       if (!lines.length) { setPlace(null); return }
       const first = lines[0], last = lines[lines.length - 1]
+      // In the margin the card's head is level with its line, so one straight line joins them (Anders, 24 Dec 2026).
+      const level = (first.top + first.bottom) / 2 - HEAD_AT
       if (props.layout === 'phone') { setPlace({ left: 0, top: window.innerHeight - card.offsetHeight, above: false, arrow: 40 }); return }
       if (props.layout === 'margin') {
         const sheet = (part.words[0].closest('[data-testid="nr-sheet"]') ?? part.column).getBoundingClientRect()
@@ -196,7 +198,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
           const box = scrollHost.getBoundingClientRect()
           // The head's label stands level with the click (HEAD_AT below the box's top), clamped to the window the
           // reader sees at the moment it opens; it then rides the page's scroll with the text.
-          let viewTop = props.clickY !== undefined ? props.clickY - HEAD_AT : first.top - 15
+          let viewTop = props.clickY !== undefined ? props.clickY - HEAD_AT : level
           if (props.clickY !== undefined && !opened.current) {
             viewTop = Math.max(box.top + 8, Math.min(viewTop, box.bottom - card.offsetHeight - 8))
             opened.current = viewTop + scrollHost.scrollTop - scrollOrigin(scrollHost)
@@ -212,7 +214,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
           })
           return
         }
-        setPlace({ left: viewLeft, top: props.clickY !== undefined ? Math.max(8, Math.min(props.clickY - HEAD_AT, window.innerHeight - card.offsetHeight - 8)) : first.top - 15, width: colWidth, above: false, arrow: 40 })
+        setPlace({ left: viewLeft, top: props.clickY !== undefined ? Math.max(8, Math.min(props.clickY - HEAD_AT, window.innerHeight - card.offsetHeight - 8)) : level, width: colWidth, above: false, arrow: 40 })
         return
       }
       const column = part.column.getBoundingClientRect()
@@ -268,7 +270,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
       if (!target || ref.current?.contains(target)) return
       if (target.closest('[data-testid="nr-margin-number"], [data-testid="nr-margin-note"], .nr-margin-notes, [data-testid="nr-header"]')) return
       if (target === scrollHost && event.clientX > scrollHost.getBoundingClientRect().left + scrollHost.clientWidth) return
-      consumeDismissGesture(event)
+      consumeDismissGesture(event, '[data-testid="nr-text"]')
       dismiss()
     }
     window.addEventListener('keydown', onKey)

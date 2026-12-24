@@ -12,7 +12,8 @@ interface Area { width: number; height: number }
 const tiles = new Map<string, HTMLImageElement>()
 const sheets: Array<{ canvas: HTMLCanvasElement; key: string } | null> = [null, null]
 
-function tileOf(url: string): HTMLImageElement | null {
+/** The tile, once it has loaded; `then` runs when it does. */
+function tileOf(url: string, then?: () => void): HTMLImageElement | null {
   let tile = tiles.get(url)
   if (!tile) {
     tile = new Image()
@@ -20,7 +21,9 @@ function tileOf(url: string): HTMLImageElement | null {
     tiles.set(url, tile)
     tile.onerror = () => tiles.delete(url)
   }
-  return tile.complete && tile.naturalWidth ? tile : null
+  if (tile.complete && tile.naturalWidth) return tile
+  if (then) tile.addEventListener('load', then, { once: true })
+  return null
 }
 
 const urlIn = (value: string) => /url\(["']?(.*?)["']?\)/.exec(value)?.[1] ?? null
@@ -77,19 +80,20 @@ export function paperStock(room: Element, sheet: 0 | 1): HTMLCanvasElement | nul
 /** Draw both sheets ahead of the first turn, and again when the theme or the window changes. */
 export function warmPaper(layer: HTMLElement): () => void {
   const root = layer.closest<HTMLElement>('.lab')
-  let timer = 0, tries = 0
+  let timer = 0, live = true, tries = 0
   const warm = () => {
     timer = 0
     const room = root?.querySelector(':scope > .nr-room')
-    if (!room) return
-    if (!stockOf(room)) return
+    const stock = room && stockOf(room)
+    // The paper's own stylesheet comes after the first page: look until it is there.
+    if (!stock) { if (tries++ < 120) timer = window.setTimeout(warm, 250); return }
+    if (!tileOf(stock.url, () => { if (live) again() })) return
     if (paperStock(room, 0)) paperStock(room, 1)
-    else if (tries++ < 40) timer = window.setTimeout(warm, 250)
   }
   const again = () => { window.clearTimeout(timer); tries = 0; timer = window.setTimeout(warm, 200) }
-  again()
+  warm()
   const seen = root && typeof MutationObserver === 'function' ? new MutationObserver(again) : null
   if (root) seen?.observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-nr-settled'] })
   window.addEventListener('resize', again)
-  return () => { window.clearTimeout(timer); seen?.disconnect(); window.removeEventListener('resize', again) }
+  return () => { live = false; window.clearTimeout(timer); seen?.disconnect(); window.removeEventListener('resize', again) }
 }

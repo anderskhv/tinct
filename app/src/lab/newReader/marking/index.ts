@@ -18,7 +18,7 @@ nrInstallDismissGuard()
 export { NrSelectionBar, isOneWord, type NrSelectionBarProps, type NrBarVariant } from './NrSelectionBar'
 export { NrMoreList, type NrMoreRowId } from './NrMoreList'
 export { markerInk, nrColorToken, NR_COLORS } from './inks'
-export { isNoteMark, lineHasNote, noteUnderlineLayer, wordAttributes, markAttributes, markSignature } from './marks'
+export { hasNote, isNoteMark, lineHasNote, noteUnderlineLayer, wordAttributes, markAttributes, markSignature } from './marks'
 export { paragraphPrefix } from './paragraphPrefix'
 export { nativeSelectionWords, paintedSelectionWords, holdPaintedSelection, releaseHeldSelection } from './nrSelection'
 export { NrMarginNumbers, numberMarks, type NrNumbered } from './NrMarginNumbers'

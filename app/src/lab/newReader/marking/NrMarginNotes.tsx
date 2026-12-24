@@ -99,8 +99,13 @@ function light(item: NrMarginNoteItem, on: boolean) {
 interface Placed { top: number; left: number; width: number; height: number }
 interface Box { top: number; bottom: number; left: number; right: number }
 
+/** The card standing open in the column: an AI card, or your note's. */
+const OPEN_CARD = '.lab[data-new-reader="1"] :is(.nr-card.is-column, .nr-note-card.is-margin)'
+
+const openCard = (): HTMLElement | undefined => Array.from(document.querySelectorAll<HTMLElement>(OPEN_CARD)).find(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')
+
 function openCardBox(scrollHost: HTMLElement | null): Box | null {
-  const card = Array.from(document.querySelectorAll<HTMLElement>('.lab[data-new-reader="1"] .nr-card.is-column')).find(el => el.getClientRects().length)
+  const card = openCard()
   if (!card) return null
   const r = card.getBoundingClientRect()
   if (scrollHost) {
@@ -119,14 +124,22 @@ function sameBox(next: Box | null) {
 
 const GAP = 8
 
-function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>, scrollHost: HTMLElement | null, fallback = 40): Map<string, Placed> {
+/**
+ * Where each closed note stands. An open card keeps the place it opened in, and the closed ones make room: those above
+ * its line move up, those below move down, and are back when it closes (Anders, 24 Dec 2026: "an open note should then
+ * push down / up the unopened one"). The open card's own closed line takes no room.
+ */
+function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>, scrollHost: HTMLElement | null, fallback = 40, open: { id?: string | null; box: Box | null; above: Set<string> | null } = { box: null, above: null }): Map<string, Placed> {
   const out = new Map<string, Placed>()
   const hostBox = scrollHost?.getBoundingClientRect() ?? null
   const dx = scrollHost && hostBox ? scrollHost.scrollLeft - hostBox.left : 0
   const dy = scrollHost && hostBox ? scrollHost.scrollTop - scrollOrigin(scrollHost) : 0
   let floor = -Infinity
+  const { box } = open, openAt = box ? items.findIndex(item => item.id === open.id) : -1
+  const above: { id: string; at: Placed }[] = []
+  let passed = false
   const paragraphs = paragraphsNow()
-  for (const item of items) {
+  for (const [index, item] of items.entries()) {
     const word = wordIn(paragraphs, item.chapterNumber, item.paragraphIndex, item.fromWord)
     if (!word) continue
     const line = word.getClientRects()[0]
@@ -136,11 +149,25 @@ function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>,
     const viewLeft = sheet.right + 30
     // Full width to 24px from the window's right edge (owner ruling, Anders, 14 Dec 2026).
     const width = Math.max(0, window.innerWidth - 24 - viewLeft)
-    const top = Math.max(line.top + dy - 2, floor)
+    const own = line.top + dy - 2
     const left = viewLeft + dx
     const height = heights.get(item.id) ?? fallback
-    out.set(item.id, { top, left, width, height })
-    floor = top + height + GAP
+    if (index === openAt) { out.set(item.id, { top: own, left, width, height }); continue }
+    // Before the open card: by the reading order, or for a new card, not yet in it, by the line.
+    // Decided once for a card: nothing changes sides while it is read (its own line joins the list when it is saved).
+    const before = !!box && (open.above ? open.above.has(item.id) : openAt >= 0 ? index < openAt : own + 6 < box.top)
+    if (box && !before && !passed) { passed = true; floor = Math.max(floor, box.bottom + GAP) }
+    const at = { top: Math.max(own, floor), left, width, height }
+    out.set(item.id, at)
+    if (before) above.push({ id: item.id, at })
+    floor = at.top + height + GAP
+  }
+  let ceiling = box ? box.top - GAP : Infinity
+  if (box && !open.above) open.above = new Set(above.map(item => item.id))
+  for (const { at } of above.reverse()) {
+    if (at.top + at.height <= ceiling) break
+    at.top = ceiling - at.height
+    ceiling = at.top - GAP
   }
   return out
 }
@@ -201,13 +228,19 @@ export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = f
   const [cover, setCover] = useState<Box | null>(null)
   const key = items.map(item => `${item.id}:${item.number}:${item.chapterNumber}:${item.paragraphIndex}:${item.fromWord}:${item.text.length}:${folded.has(item.id) ? 1 : 0}`).join(',')
   const column = useRef<HTMLDivElement>(null)
+  /** The open card, and which notes stand above it. */
+  const sides = useRef<{ card: Element; above: Set<string> } | null>(null)
   useLayoutEffect(() => {
     let frame = 0
     const measure = () => {
       frame = 0
       const heights = new Map<string, number>()
       for (const el of column.current?.querySelectorAll<HTMLElement>('[data-testid="nr-margin-note"]') ?? []) heights.set(el.dataset.anchor ?? '', el.offsetHeight)
-      const got = place(items, heights, scrollHost, bare ? 6 : 40)
+      const box = bare ? null : openCardBox(scrollHost)
+      const card = box ? openCard() ?? null : null
+      const open = { id: openId, box, above: card && sides.current?.card === card ? sides.current.above : null }
+      const got = place(items, heights, scrollHost, bare ? 6 : 40, open)
+      sides.current = card && open.above ? { card, above: open.above } : null
       setPlaced(current => {
         if (current.size === got.size && [...got].every(([id, at]) => { const was = current.get(id); return was && Math.abs(was.top - at.top) < .5 && Math.abs(was.left - at.left) < .5 && Math.abs(was.width - at.width) < .5 && Math.abs(was.height - at.height) < .5 })) return current
         return got
@@ -239,10 +272,23 @@ export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = f
       for (const el of watched) if (!el.isConnected) { watched.delete(el); observer?.unobserve(el) }
     }
     watch()
+    // The open card, in the frame it is drawn, grows (an answer, a longer note) or goes.
+    let card: Element | null = null
+    const beside = scrollHost && typeof MutationObserver === 'function' ? new MutationObserver(() => { follow(); withText() }) : null
+    const styled = scrollHost && typeof MutationObserver === 'function' ? new MutationObserver(withText) : null
+    const follow = () => {
+      const now = document.querySelector(OPEN_CARD)
+      if (now === card) return
+      if (card) observer?.unobserve(card)
+      styled?.disconnect()
+      card = now
+      if (card) { observer?.observe(card); styled?.observe(card, { attributes: true, attributeFilter: ['style', 'class'] }) }
+    }
+    if (scrollHost) { beside?.observe(scrollHost, { childList: true }); follow() }
     const list = scrollHost?.querySelector('.book-scroll-chapter')?.parentElement
     if (list) chapters?.observe(list, { childList: true })
     return () => {
-      chapters?.disconnect()
+      chapters?.disconnect(); beside?.disconnect(); styled?.disconnect()
       cancelAnimationFrame(frame); window.clearTimeout(late)
       if (!scrollHost) document.removeEventListener('scroll', schedule, { capture: true })
       window.removeEventListener('resize', schedule)
@@ -269,7 +315,7 @@ export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = f
     <div ref={column} style={scrollHost ? { top: 'var(--nr-scroll-inset, 0px)' } : undefined} className={`nr-margin-notes${scrollHost ? ' is-in-scroll' : ''}`} data-testid="nr-margin-notes" data-audit="clip-ok">
       {items.map(item => {
         const at = placed.get(item.id)
-        const covered = !!at && !!cover && !(openId === item.id && item.kind === 'ai') && at.top < cover.bottom && at.top + at.height > cover.top
+        const covered = !!at && !!cover && openId !== item.id && at.top < cover.bottom && at.top + at.height > cover.top
           && at.left < cover.right && at.left + at.width > cover.left
         const viewTop = at ? (scrollHost ? at.top - scrollHost.scrollTop + origin : at.top) : -9999
         const shown = !!at && viewTop < window.innerHeight && viewTop > -200 && !(openId === item.id && item.kind === 'ai' && openNew) && !covered

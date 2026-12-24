@@ -199,7 +199,9 @@ Total `320 ms`, easing `turn`. Source: `audio`.
 | Next | `translateX(0)` → `translateX(-100%)` | `translateX(100%)` → `translateX(0)` |
 | Previous | `translateX(0)` → `translateX(100%)` | `translateX(-100%)` → `translateX(0)` |
 
-Only the page area moves (between the top bar and the foot). The top bar and the foot stay still; the foot's numbers change at the start.
+The whole sheet of paper moves, the full height of the window. The words of the top bar and the foot stay still over it; the foot's numbers change at the start. (Anders, 24 Dec 2026, on the phone's “blinking”: “its the top bar”. When only the page area moved, the fold's shade jumped across the bar and the foot in one frame.)
+Both sheets carry their paper as drawn pixels: Safari paints a new layer once without a large CSS image, which flashed at every turn.
+A turn into the next or previous chapter is the same slide. A jump from the contents or search is not a turn and does not slide.
 The slide plays when the gesture is recognised (on release). The page does not follow the finger (designer default; production also turns on release, `app/src/lab/labChrome.ts:1177-1185`). A vertical swipe (INTERACTION R-015) plays the same horizontal slide (designer default).
 Interrupt: as M-06. Reduced motion: cross-fade `200 ms` `linear`. E-ink: `0 ms`.
 Production today: the same `190 ms` enter as on the spread (`app/src/lab/lab.css:627-643`); **replaced** by this slide.

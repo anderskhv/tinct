@@ -65,6 +65,28 @@ export interface LabHighlight {
    * book's mark record takes no unknown key (userBook/ownTextMarksSync), so its fold stays on the device.
    */
   folded?: true
+  /**
+   * The reader highlighted this passage and wrote a note on it (Anders, 24 Dec 2026: "if u highllight somethig then
+   * make a note in the menu of that highlight, it should still show as a highlight with the color"): the new reader
+   * keeps the marker stroke in its colour, where a note alone is a thin underline. Set when a highlight is given a note
+   * and when a note is given a colour. Only on a catalogue book's marks; an own book's is kept on the device, as
+   * `folded` is and for the same reason (newReaderInks keepInkedHere).
+   */
+  inked?: true
+}
+
+/**
+ * What the reader wrote on a passage, for a question asked from its note's card: the note itself, then any other note
+ * of theirs on the same words (a second note opened on a noted passage starts empty). Undefined when there is none.
+ */
+export function notesOnPassage(mark: LabHighlight, all: readonly LabHighlight[]): string | undefined {
+  const at = (p: number, w: number) => p * 1e6 + w
+  const from = at(mark.paragraphIndex, mark.fromWord), to = Math.max(from + 1, at(mark.endParagraphIndex, mark.toWord))
+  const others = all.filter(other => other.id !== mark.id && other.kind !== 'chapter' && other.bookId === mark.bookId && other.editionKey === mark.editionKey
+    && other.chapterNumber === mark.chapterNumber && at(other.paragraphIndex, other.fromWord) < to
+    && Math.max(at(other.paragraphIndex, other.fromWord) + 1, at(other.endParagraphIndex, other.toWord)) > from)
+  const texts = [mark, ...others].map(item => item.note?.trim() ?? '').filter(Boolean)
+  return texts.length ? [...new Set(texts)].join('\n\n') : undefined
 }
 
 /** A note folded or opened again in the notes column: the flag set or dropped, stamped `now` so it syncs as an edit. */

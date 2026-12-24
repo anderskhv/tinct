@@ -10,7 +10,7 @@
 import { isNoteMark, type NrMark as Mark } from '../../newReaderInks'
 
 // Kept in the first page's code so a note's words are named at the first paint (newReaderInks.ts).
-export { isNoteMark, lineHasNote, wordAttributes, markSignature } from '../../newReaderInks'
+export { hasNote, isNoteMark, lineHasNote, wordAttributes, markSignature } from '../../newReaderInks'
 
 /** The wrapper around a mark's first word on a page: the mark itself for the reader's checks and clicks (STATE-PAGE.md
  * § 6 `nr-mark`, `data-anchor-id`). It draws nothing. */
