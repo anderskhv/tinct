@@ -33,6 +33,7 @@ const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', ' ', 
 /** The cards on a page or panel now open (one, or two while one hands over). */
 const OPEN_CARDS = new Set<object>()
 import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
+import { nrAllowanceUsedUp } from '../states/allowanceModel'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { NrCardKind, NrCardPlacement } from '../seam'
 import { NR_ANSWER_ROOM, NR_CARD_GAP, nrNumberPlace, nrPagePlace, nrPassageTip, type NrRect } from './placement'
@@ -652,10 +653,10 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
       {children}
       {!askFirst && <NrAllowanceBlock allowance={allowance} getToken={account?.getToken} />}
       {/* Used up: no field; the line and the top-ups stand in its place (F285). */}
-      {separateField || (allowance?.state === 'used_up' && !askFirst) ? null : field}
+      {separateField || (nrAllowanceUsedUp(allowance) && !askFirst) ? null : field}
       {after}
     </div>}
-    {!folded && separateField && (allowance?.state !== 'used_up' || askFirst) && field}
+    {!folded && separateField && (!nrAllowanceUsedUp(allowance) || askFirst) && field}
     </>}
   </div>
   const card = <NrCardQuiet.Provider value={held ? null : quietCard}>{cardBox}</NrCardQuiet.Provider>

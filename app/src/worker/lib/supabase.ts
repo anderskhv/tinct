@@ -37,6 +37,23 @@ export async function supabaseUpdate(env: SupabaseEnv, table: string, id: string
   })
 }
 
+/**
+ * Updates one row and asks for its id back, so an update that matched no row
+ * (PostgREST answers that with a success and an empty list) can be told from one that did.
+ */
+export async function supabaseUpdateReturningId(env: SupabaseEnv, table: string, id: string, data: Record<string, unknown>) {
+  return fetch(`${env.SUPABASE_URL}/rest/v1/${table}?id=eq.${id}&select=id`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      'apikey': env.SUPABASE_SERVICE_ROLE_KEY!,
+      'Authorization': `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY!}`,
+      'Prefer': 'return=representation',
+    },
+    body: JSON.stringify(data),
+  })
+}
+
 /** Insert one or many rows without asking for them back (cheapest write). */
 export async function supabaseInsertMinimal(env: SupabaseEnv, table: string, data: object) {
   return fetch(`${env.SUPABASE_URL}/rest/v1/${table}`, {

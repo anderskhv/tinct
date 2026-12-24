@@ -1,0 +1,18 @@
+/* The plan notes (PlanNoteView.tsx; approved mockup, Anders, 24 Dec 2026). In the reader's own paper and ink, so night
+   and e-ink follow; laid over the page or in the margin, never in the text's flow. */
+.lab-plan-note{--plan-ink:var(--nr-ink,var(--lab-ink,#14110d));--plan-paper:var(--nr-sheet,var(--lab-paper,#f4f0e8));box-sizing:border-box;color:var(--plan-ink);font:400 14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left;hyphens:manual}
+.lab-plan-note h2{margin:0;color:inherit;font:600 20px/1.25 'EB Garamond',Georgia,serif;letter-spacing:0;text-wrap:balance}
+.lab-plan-note p{margin:4px 0 0;color:color-mix(in srgb,var(--plan-ink) 74%,transparent);font:inherit;text-wrap:pretty}
+.lab-plan-note .lab-plan-question{display:-webkit-box;margin:0 0 10px;overflow:hidden;color:inherit;font:italic 400 17px/1.35 'EB Garamond',Georgia,serif;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.lab-plan-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.lab-plan-note .lab-plan-pill{min-height:40px;padding:0 16px;border:1px solid color-mix(in srgb,var(--plan-ink) 30%,transparent);border-radius:999px;background:transparent;color:var(--plan-ink);font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap;cursor:pointer}
+.lab-plan-note .lab-plan-pill.is-primary{border-color:var(--plan-ink);background:var(--plan-ink);color:var(--plan-paper)}
+.lab-plan-note .lab-plan-pill:focus-visible{outline:2px solid var(--plan-ink);outline-offset:2px}
+.lab-plan-note.is-card{position:fixed;right:max(24px,env(safe-area-inset-right,0px));bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:1200;width:332px;max-width:calc(100vw - 48px);padding:18px 20px 20px;border:1px solid color-mix(in srgb,var(--plan-ink) 16%,transparent);border-radius:18px;background:var(--plan-paper);box-shadow:0 12px 34px rgba(20,17,13,.18)}
+.lab-plan-note.is-sheet{position:fixed;right:0;bottom:0;left:0;z-index:1200;max-height:80dvh;overflow:auto;padding:12px max(22px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px));border-radius:28px 28px 0 0;background:var(--plan-paper);box-shadow:0 -8px 30px rgba(20,17,13,.16);font-size:15px}
+.lab-plan-grab{display:block;width:36px;height:5px;margin:0 auto 18px;border-radius:999px;background:color-mix(in srgb,var(--plan-ink) 22%,transparent)}
+.lab-plan-note.is-sheet h2{font-size:21px}
+.lab-plan-note.is-sheet .lab-plan-acts{flex-wrap:nowrap;margin-top:18px}
+.lab-plan-note.is-sheet .lab-plan-pill{flex:1 1 0;min-width:0;min-height:46px;padding:0 10px;font-size:15px}
+html[data-eink="true"] .lab-plan-note{box-shadow:none}
+html[data-eink="true"] .lab-plan-note:is(.is-card,.is-sheet){border:2px solid #111;background:#fff}

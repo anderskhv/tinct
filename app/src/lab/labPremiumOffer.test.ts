@@ -42,7 +42,8 @@ describe('startPremiumCheckout', () => {
     expect((init?.headers as Record<string, string>).Authorization).toBe('Bearer token-1')
     const body = JSON.parse(String(init?.body))
     expect(body).toMatchObject({ type: 'subscription', interval: 'year' })
-    expect(Object.keys(body).sort()).toEqual(['attribution', 'interval', 'type'])
+    expect(Object.keys(body).sort()).toEqual(['attribution', 'interval', 'return_to', 'type'])
+    expect(body.return_to).toBe('/library') // no page here; the reader's own address in a browser (cards.test.ts)
   })
 
   it('fails on a refusal or a missing URL', async () => {

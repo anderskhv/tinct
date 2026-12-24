@@ -231,6 +231,8 @@ export async function ensureNarration(
     if (code === LISTEN_TRIAL_USED_CODE) markListenTrialUsed()
     throw new NarrationEnsureError('Sign in to prepare narration', 'unauthenticated', 401)
   }
+  // Audiobooks are Premium (Anders, 24 Dec 2026): as for an own book, the reader says so.
+  if (response.status === 402) throw new NarrationEnsureError('Premium required', 'own_book_premium', 402)
   if (response.status === 503) {
     const reason = await response.json().then((body: { reason?: unknown }) => body?.reason, () => undefined)
     if (reason === 'rate_limit_unavailable') throw new NarrationEnsureError('Narration temporarily unavailable', 'http', 503)

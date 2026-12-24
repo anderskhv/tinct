@@ -32,7 +32,7 @@ import { LabChapterNoteEditor } from './LabChapterNoteEditor'
 import { useFinishedCard } from '../social/useFinishedCard'
 import { CHAPTER_CHAT_MESSAGES, createChapterChatRequest, recapHighlightPassages } from './labChapterChat'
 import { LabDesktopPaginator, type LabLeafCapacity } from './LabDesktopPaginator'
-import { cloneElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ComponentType, type ReactElement, type ReactNode, type MutableRefObject, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { cloneElement, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ComponentType, type ReactElement, type ReactNode, type MutableRefObject, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { sourceAuthorship, withAuthorship } from '../companion/authorship'
 import {
   applyNarrationPilotFlag,
@@ -88,6 +88,8 @@ import { LabDesktopCard } from './sharedReader/LabDesktopCard'
 import { acceptContinuousReaderPlace, type ContinuousReaderEpoch } from './sharedReader/continuousReaderEpoch'
 import { leaveForLibrary } from './labLeaveForLibrary'
 import { LAB_COPY } from './labCopy'
+import { fetchAiAllowance } from './labAiAllowance'
+import { PLAN_LIMIT_EVENT, type PlanLimitDetail, type PlanNote } from './planLimit'
 import {
   LAB_DESKTOP_PANES,
   labShouldAutofocusComposer,
@@ -166,6 +168,7 @@ import { LAB_V2_VERSION_PILL_MS, labPrefsForMainEdition, type LabV2SheetLayer } 
 import { formatModernPrice, markPendingPurchase, MODERN_EDITION_KEY, MODERN_PREMIUM_REQUIRED, startModernCheckout, useLabModernEdition, type ModernVisible } from './labModernEdition'
 import { LabModernReadyNotice, LabModernWait, MODERN_WAIT_COPY } from './LabModernWait'
 import { cancelModernCheckout } from './labModernEditionApi'
+import { CARDS_COPY } from '../cards/cardsCopy'
 import { isPublicBookId, modernEditionsEnabled } from '../../public/lab/public-books.js'
 import { LAB_SUPER_FIRST_VIEW_DELAY_MS, LAB_V2_PLAY_PX } from './labSuperGlyph'
 import type { LabSuperMenuId } from './labSuperMenu'
@@ -365,8 +368,12 @@ const NR_WHOLE_SUMMARY_ANCHOR = { element: () => document.querySelector('.lab[da
 const MARGIN_UNDO_MS = 6000
 /** How long the line saying what Ctrl+Z undid stays. */
 const HIGHLIGHT_UNDO_NOTICE_MS = 2500
+const CHECKOUT_CANCELLED_MS = 6000
 
 /** The account cards' code (views, styles), fetched the first time a card opens. */
+const PlanNoteView = lazy(() => import('./PlanNoteView'))
+/** A refusal at zero, as useLabAsk words it. */
+const isAllowanceNotice = (notice: string | null | undefined) => !!notice && (/AI credits/i.test(notice) || notice === LAB_COPY.balanceEmpty)
 let accountCardsModule: Promise<typeof import('../cards/openCards')> | null = null
 function loadAccountCards(): Promise<typeof import('../cards/openCards')> {
   accountCardsModule ??= import('../cards/openCards').catch((error) => {
@@ -738,6 +745,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useEffect(() => {
     const back = modernReturnForPage()
     if (back?.kind !== 'cancel') return
+    setCheckoutCancelled(true)
     void readSupabaseAccessToken().then(token => token ? cancelModernCheckout(back.bookId, token) : false).catch(() => false)
   }, [])
   const auth = useAuth()
@@ -1158,6 +1166,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const timer = window.setTimeout(() => setHighlightUndoNotice(null), HIGHLIGHT_UNDO_NOTICE_MS)
     return () => window.clearTimeout(timer)
   }, [highlightUndoNotice])
+  // Back from a Modern English checkout without paying: one quiet line, as the account cards say it (Anders, 24 Dec 2026).
+  const [checkoutCancelled, setCheckoutCancelled] = useState(false)
+  const checkoutCancelledPill = checkoutCancelled && !nr && !book.chaptersProvisional
+  useEffect(() => {
+    if (!checkoutCancelledPill) return
+    const timer = window.setTimeout(() => setCheckoutCancelled(false), CHECKOUT_CANCELLED_MS)
+    return () => window.clearTimeout(timer)
+  }, [checkoutCancelledPill])
   const [notebookCard, setNotebookCard] = useState<ChatConversation | null>(null)
   const [contentsConversation, setContentsConversation] = useState<ChatConversation | null>(null)
   const [recentChapterReturn, setRecentChapterReturn] = useState<(LabBookPlace & { libraryBookId: string }) | null>(null)
@@ -1312,6 +1328,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setSuperSheet('account')
   }, [])
   const accountCardsWanted = superSheet === 'account'
+  const [planNote, setPlanNote] = useState<PlanNote | null>(null)
+  // A reader on Free (no month of Premium): asked once per open, after the page is up. Until it is known, Play works and
+  // the Worker decides; older recordings, which it serves to everyone, stop when the answer comes.
+  const [freePlan, setFreePlan] = useState(false)
+  const freePlanRef = useRef(false)
+  freePlanRef.current = freePlan
+  const openPlans = useCallback(() => { accountCardRef.current = 'account'; setSuperSheet('account') }, [])
   // The menu's Profile row shows a dot while someone asks to be friends (social/followRequests.ts).
   const requestDotUser = signedIn && !privateBook ? (authUser?.id ?? (authToken === undefined ? readCachedSupabaseUser()?.id ?? null : null)) : null
   const readRequestToken = useCallback(async () => authToken ?? await readSupabaseAccessToken(), [authToken])
@@ -2630,10 +2653,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     updatePrefs({ ...prefs, compareEdition: prefs.primaryEdition, compareOpen: false, compareChosen: true })
   }, [nrStaleUnalignedCompare]) // eslint-disable-line react-hooks/exhaustive-deps -- once per stale pair
   // A spent guest AI day reads in the reader's language, with the sign-in link (production's save-place link style).
+  // On Free nothing is used up: the line names Premium instead of a top-up.
+  const askNoticeText = freePlan && isAllowanceNotice(ask.notice) ? ui('ai.planLimitAsk') : ask.notice
   const askNotice: ReactNode = isGuestAiUsedUpNotice(ask.notice)
     ? <>{ui('card.guestAiUsedUp')} <a className="lab-save-place-link" data-testid="lab-guest-ai-sign-in" href={labSignInHref('signin', labCurrentPath())}
         onClick={event => { event.currentTarget.href = labSignInHref('signin', labCurrentPath()) }}>{ui('card.guestAiSignIn')}</a></>
-    : ask.notice
+    : askNoticeText
   const languageNoticeState = useLanguageNotice(authUser?.id ?? null, !authUser && likelyAuthenticated, initialResolving ? null : readerLanguage)
   const languageNoticeLang = languageNoticeState.notice?.lang ?? null
   const languageNoticeText = languageNoticeState.notice?.text ?? null
@@ -2691,6 +2716,49 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const [welcomeBackOpen, setWelcomeBackOpen] = useState(() => !FREE_MODE && welcomeBackDue({ signedIn: false, previousReadingAt: previousReadingAtThisLoad(), now: Date.now(), returnDay: readSavePlace().returnDay }))
   const showWelcomeBack = welcomeBackOpen && savePlaceOn && !initialResolving && !readerLoadError
   const closeWelcomeBack = useCallback(() => setWelcomeBackOpen(false), [])
+  // The plan notes (Anders, 24 Dec 2026; planNotes.ts): after sign-up, before free Premium ends, after it has ended, and
+  // when a reader on Free tries something in Premium. The code loads after the page is up and never holds it.
+  const planNoteAnchorRef = useRef<{ chapter: number; paragraphIndex: number; fromWord: number } | null>(null)
+  const planUserId = authUser?.id ?? null
+  const planCreatedAt = authUser?.created_at ?? null
+  useEffect(() => {
+    if (!planUserId || initialResolving || readerLoadError) return
+    let live = true
+    const timer = setTimeout(() => {
+      void import('./planNotes').then(notes => notes.loadPlanNote({ userId: planUserId, createdAt: planCreatedAt, getToken: readRequestToken }))
+        .then(note => { if (live && note) setPlanNote(current => current ?? note) }, () => {})
+    }, 1500)
+    return () => { live = false; clearTimeout(timer) }
+  }, [planUserId, planCreatedAt, initialResolving, readerLoadError, readRequestToken])
+  useEffect(() => {
+    if (!planUserId || initialResolving || readerLoadError) { if (!planUserId) setFreePlan(false); return }
+    let live = true
+    const timer = setTimeout(() => {
+      void readRequestToken().then(token => token ? fetchAiAllowance(token) : null)
+        .then(allowance => { if (live && allowance) setFreePlan(!allowance.hasAllowance) }, () => {})
+    }, 600)
+    return () => { live = false; clearTimeout(timer) }
+  }, [planUserId, initialResolving, readerLoadError, readRequestToken])
+  useEffect(() => {
+    if (!freePlan || !listen.playing) return
+    listen.pause()
+    browseWhileListeningRef.current = false
+    setBrowseWhileListening(false)
+    setChrome('reading')
+    setReturnTo('reading')
+    setPlanNote({ kind: 'limit', feature: 'listen' })
+  }, [freePlan, listen.playing, listen.pause])
+  useEffect(() => {
+    if (!planUserId) return
+    let live = true
+    const onLimit = (event: Event) => {
+      const detail = (event as CustomEvent<PlanLimitDetail>).detail
+      void import('./planNotes').then(notes => notes.planLimitNote(detail, readRequestToken))
+        .then(note => { if (live && note) setPlanNote(note) }, () => {})
+    }
+    window.addEventListener(PLAN_LIMIT_EVENT, onLimit)
+    return () => { live = false; window.removeEventListener(PLAN_LIMIT_EVENT, onLimit) }
+  }, [planUserId, readRequestToken])
   const positionWritesSuspended = Boolean(temporaryHold) || Boolean(chapterCoverTitle) || handoffWritesSuspended || initialResolving || Boolean(readerLoadError)
   const continuousEpoch: ContinuousReaderEpoch = {
     bookId: book.bookId || 'bible', editionKey: prefs.primaryEdition,
@@ -6512,7 +6580,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [])
 
   const audioAccountRequiredRef = useRef(false)
-  // An own book read aloud needs Premium (trial included): the account sheet, with its Premium offer, says the rest.
+  // Audiobooks and own books read aloud are Premium (trial included): the Worker refused, and the plan note says so.
   const ownNarrationPremiumRequired = listen.narration.status === 'error' && listen.narration.reason === 'own_book_premium'
   useEffect(() => {
     if (!ownNarrationPremiumRequired) return
@@ -6522,7 +6590,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setBrowseWhileListening(false)
     setChrome('reading')
     setReturnTo('reading')
-    setSuperSheet('account')
+    setPlanNote({ kind: 'limit', feature: 'listen' })
   }, [ownNarrationPremiumRequired, listen.dismissNarration, listen.pause])
   const narrationAccountRequired = listen.narration.status === 'error' && listen.narration.reason === 'unauthenticated'
   useEffect(() => {
@@ -6548,6 +6616,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // rather than asking a signed-out reader to sign in for audio.
     if (audioUnavailable && !narrationOption && !retainedBella && !streamedNarrationEdition && !listen.isPending()) { setAudioUnavailableNotice(true); return }
     if (audioAccountRequiredRef.current && !signedIn) { setAccountPrompt({ action: 'audio' }); return }
+    if (freePlanRef.current && !listen.playing) { setPlanNote({ kind: 'limit', feature: 'listen' }); return }
     // A second Play once today's five minutes are used goes straight to the sheet (labListenTrial.ts).
     // The new reader says so in the ribbon instead, with its one link to the account (N-47): no sheet as the first thing.
     if (!signedIn && !FREE_MODE && !privateBook && !listen.playing && listenTrialUsedToday()) { if (newReader) setNrTrialLine(true); else setAccountPrompt({ action: 'audio' }); return }
@@ -8724,7 +8793,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               handleTalk()
             }}
             onRetry={ask.retryTyped}
-            notice={dictation.notice || (nrChat ? ask.notice : askNotice)}
+            notice={dictation.notice || (nrChat ? askNoticeText : askNotice)}
             onDone={marginPhone && !nrChat ? undefined : () => { dictation.stop(); closePhoneAsk() }}
             phoneSheet={!!phoneAsk}
             embeddedPhoneCard={!!(marginPhone && phoneAsk)}
@@ -8751,7 +8820,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     view={callView}
     getAssistantLevel={ask.getAssistantLevel}
     reducedMotion={reducedMotion}
-    notice={ask.notice}
+    notice={askNoticeText}
     onMuteToggle={toggleCallMute}
     onEnd={() => { if (nrTalkTrial) closeAccountPrompt(); if (callOpen) endCall() }}
     onReconnect={reconnectCall}
@@ -8989,7 +9058,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!nrAi || !ask.notice || ask.typedLoading || !turns.length || turns[turns.length - 1].role !== 'user') return null
     // A used-up allowance (production's "Not enough AI credits…" or LAB_COPY.balanceEmpty, the typed Ask's 402): the
     // card's allowance block says it, with the top-ups (F283).
-    if (/AI credits/i.test(ask.notice) || ask.notice === LAB_COPY.balanceEmpty) return null
+    // On Free there is no allowance to block: the line names Premium.
+    if (isAllowanceNotice(ask.notice)) return freePlan ? <nrAi.NrAiFailureLine notice={{ kind: 'allowance', text: { key: 'ai.planLimitAsk' }, retry: false }} /> : null
     const key = (['ai.busyService', 'ai.busyChat', 'ai.interrupted', 'ai.unavailable', 'ai.resting'] as const).find(name => ui(name) === ask.notice)
     const kind = key === 'ai.interrupted' ? 'ai-interrupted' as const : key === 'ai.busyService' || key === 'ai.busyChat' || key === 'ai.resting' ? 'ai-busy' as const : 'ai-error' as const
     return <nrAi.NrAiFailureLine notice={{ kind, text: { key: key ?? 'card.loadFailed' }, retry: !!ask.retryTyped && key !== 'ai.resting' }} onRetry={ask.retryTyped} />
@@ -9426,6 +9496,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const marginAnswerPreview = (kind: string, raw: string) => kind === 'define' ? contextualLookupPreview(raw) : /^\s*[{[]/.test(raw) ? raw : answerLead(raw)
   const marginActionLabel = (kind: string) => kind === 'catchup' ? ui('card.catchUp') : kind === 'primer' ? ui('card.primer') : kind === 'recap' ? ui('card.recap')
     : kind in PHONE_CARD_NAMES ? phoneCardName(kind as PhoneCard['kind'], uiLang) : kind.charAt(0).toUpperCase() + kind.slice(1)
+  // Not over a cover, a title page, a menu or the account; a refusal answers what the reader just did, so it waits for nothing but those cards.
+  const planNoteShown = planNote && superSheet === null && !initialResolving && !frontispieceVisible
+    && (planNote.kind === 'limit' || (!nrFrontOpenRef.current && !commandOverlay && !phoneAskOpen && !desktopAskOpen && !callOpen)) ? planNote : null
+  const planNotePlace = showPhoneChrome ? 'sheet' as const : continuousReader ? 'margin' as const : 'card' as const
+  if (!planNoteShown || planNoteAnchorRef.current?.chapter !== book.chapterNumber) planNoteAnchorRef.current = planNoteShown
+    ? { chapter: book.chapterNumber, paragraphIndex: continuousAnchor.paragraphIndex, fromWord: continuousAnchor.wordIndex } : null
+  const planNoteAnchor = planNoteAnchorRef.current ?? { paragraphIndex: 0, fromWord: 0 }
+  const planNoteView = planNoteShown && <Suspense fallback={null}><PlanNoteView note={planNoteShown} place={planNotePlace} onPlans={openPlans}
+    onSeen={() => { if (planUserId) void import('./planNotes').then(notes => notes.markPlanNoteSeen(planUserId, planNoteShown.kind)) }}
+    onClose={() => setPlanNote(null)} /></Suspense>
   const desktopMarginEntries: SourceMarginEntry[] = continuousReader ? marginConversations.filter(item => !liveIds.has(item.id) && cardInMargin(item.card!.kind, item.messages)).map(item => ({
     id: item.id, label: marginActionLabel(item.card!.kind),
     source: sourceForMargin(item.card!.anchor || (item.card!.data as {freeAnchor?: MarginSourceAnchor; unitAnchor?:MarginSourceAnchor} | undefined)?.freeAnchor || (item.card!.data as {unitAnchor?:MarginSourceAnchor} | undefined)?.unitAnchor, item.card!.kind === 'recap'), order: item.card!.kind === 'recap' ? 1e12 - 2 : item.card!.kind === 'primer' ? -2 : (item.card!.anchor?.paragraphIndex ?? (item.card!.data as {freeAnchor?: {paragraphIndex:number}} | undefined)?.freeAnchor?.paragraphIndex ?? 0) * 100000 + (item.card!.anchor?.fromWord ?? (item.card!.data as {freeAnchor?: {fromWord:number}} | undefined)?.freeAnchor?.fromWord ?? 0) + item.startTimestamp / 1e16,
@@ -9538,7 +9618,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       </div> : <div className="lab-start-card is-later" data-testid="margin-start-card">{chapterActs}</div> })
   }
   // The first-visit hint steps aside whenever a card is open in the margin (the simple first page, 16 Nov 2026).
-  const withFirstHint = (entries: SourceMarginEntry[]) => entries.some(entry => entry.open && !entry.actions) ? entries.filter(entry => entry.variant !== 'hint') : entries
+  // A plan note (planNotes.ts) in the scrolling reader: beside the place it came up at, and it stays there.
+  if (planNoteShown && planNotePlace === 'margin') desktopMarginEntries.push({ id: 'plan-note', label: 'Tinct', actions: true, variant: 'hint', free: true, open: true, onToggle: () => {},
+    source: sourceForMargin(planNoteAnchor), order: planNoteAnchor.paragraphIndex * 100000 + planNoteAnchor.fromWord - .4, content: planNoteView })
+  const withFirstHint = (entries: SourceMarginEntry[]) => entries.some(entry => (entry.open && !entry.actions) || entry.id === 'plan-note') ? entries.filter(entry => entry.variant !== 'hint' || entry.id === 'plan-note') : entries
   // Welcome back (LabSavePlaceBox.tsx): beside the place the reader reopened at, below the chapter's start actions and the
   // Primer when the place is the chapter's start.
   if (showWelcomeBack && !nr && continuousReader && !showPhoneChrome && !book.chaptersProvisional) desktopMarginEntries.push({ id: 'save-place-welcome', label: 'Welcome back',
@@ -10510,6 +10593,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   type NrNoticeT = import('./newReader/opening').NrNotice & { id: string }
   const nrNotice: NrNoticeT | null = !nrOpening || nrBarHidden || nrEndShown ? null : nrOpening.pickNotice<NrNoticeT>([
     nrFindingShown && { id: 'finding', kind: 'finding-place', statement: [ui('nr.place.finding')] },
+    checkoutCancelled && { id: 'checkout-cancelled', kind: 'checkout-cancelled', statement: [CARDS_COPY.checkoutCancelled] },
     nrLateShown && nrLate && (() => {
       const name = nrPlaceName(furtherPlaceLabel({ place: { bookId: book.bookId || 'bible', headerBook: book.bookTitle, chapterNumber: nrLate.chapterNumber, sequentialChapter: nrLate.chapterNumber } as unknown as LabBookPlace,
         libraryBookId: (book.bookId || 'bible') === 'bible' ? 'bible' : book.bookId!, fromChapter: nrLate.toChapter },
@@ -10552,7 +10636,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // The margin reader keeps production's own end for each line (a line belongs to its chapter): scrolling there is
     // reading on through one long page, and the line stays at the foot until it is used or the chapter is left.
     if (continuousReader || interactionCountRef.current === seen.interactions) { seen.key = nrPageKey; return }
-    if (nrNotice.kind === 'late-place') setNrLate(null)
+    if (nrNotice.kind === 'checkout-cancelled') setCheckoutCancelled(false)
+    else if (nrNotice.kind === 'late-place') setNrLate(null)
     else if (nrNotice.kind === 'further-place') setFurtherPlace(null)
     else if (nrNotice.kind === 'welcome-back') closeWelcomeBack()
     else if (nrNotice.kind === 'back-to-reading') setNotebookReturn(null)
@@ -11996,7 +12081,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             context={talkContext}
             getAssistantLevel={ask.getAssistantLevel}
             reducedMotion={reducedMotion}
-            notice={ask.notice}
+            notice={askNoticeText}
             onMuteToggle={toggleCallMute}
             onEnd={endCall}
             onReconnect={reconnectCall}
@@ -12429,7 +12514,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           context={talkContext}
           getAssistantLevel={ask.getAssistantLevel}
           reducedMotion={reducedMotion}
-          notice={ask.notice}
+          notice={askNoticeText}
           onMuteToggle={toggleCallMute}
           onEnd={endCall}
           onReconnect={reconnectCall}
@@ -12635,6 +12720,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {continuousReader && <SourceMarginRail host={marginHost} entries={withFirstHint(desktopMarginEntries)} onBlankNote={openBlankMarginNote} />}
       {continuousReader && marginUndo && !highlightUndoNotice && <div className="source-margin-undo" role="status">Deleted. <button onClick={() => { marginUndo(); setMarginUndo(null) }}>Undo</button></div>}
       {highlightUndoNotice && <div key={highlightUndoNotice.at} className="source-margin-undo is-undone" role="status" data-testid="lab-undo-notice">{highlightUndoNotice.text}</div>}
+      {checkoutCancelledPill && !highlightUndoNotice && <div className="source-margin-undo" role="status" data-testid="lab-checkout-cancelled">{CARDS_COPY.checkoutCancelled}</div>}
       <LabFigurePreview chapterNumber={book.chapterNumber} figures={book.figures ?? []} enabled={!showPhoneChrome} />
       {notebookCard && (() => {
         const saved = notebookCard
@@ -12692,7 +12778,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               view={callView}
               getAssistantLevel={ask.getAssistantLevel}
               reducedMotion={reducedMotion}
-              notice={ask.notice}
+              notice={askNoticeText}
               onMuteToggle={toggleCallMute}
               onEnd={endCall}
               onReconnect={reconnectCall}
@@ -12928,6 +13014,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onClose={() => setShareTarget(null)}
         />
       )}
+
+      {planNoteShown && planNotePlace !== 'margin' && planNoteView}
 
       {!showPhoneChrome && (
         <p className="lab-visually-hidden" data-testid="lab-desktop-panes">

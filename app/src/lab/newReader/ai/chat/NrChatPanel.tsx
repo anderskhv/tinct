@@ -37,6 +37,7 @@ import { NrAiFailureLine, NrGuestLimitLine } from '../states/NrQuietLine'
 import { nrOfflineNotice, nrReadOnline } from '../states/nrAiNotice'
 import { nrGuestLimited, nrGuestLimitHrefs, nrKeepQuestion, nrTakeKeptQuestion } from '../states/nrGuestLimit'
 import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
+import { nrAllowanceUsedUp } from '../states/allowanceModel'
 import { NR_DOCK_WIDTH, nrBookDockClose, nrBookDockOpen } from '../../core/nrBookDock'
 import { useSheetFocus } from '../../core/useSheetFocus'
 import { useNrKeyboardSheet } from '../../core/nrKeyboardSheet'
@@ -207,7 +208,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
   // ── The allowance where the reader asks (N-35; F284–F286): the row when low; used up, the paused line and top-ups
   //    in place of the field ──
   const allowance = useNrAllowance({ signedIn: !!nrAccount?.signedIn, getToken: nrAccount?.getToken })
-  const usedUp = allowance?.state === 'used_up'
+  const usedUp = nrAllowanceUsedUp(allowance)
 
   // ── A guest's eleventh action (N-34; F278): the question stays in the field, unsent, and the line offers an account;
   //    after sign-in the kept question is sent once ──

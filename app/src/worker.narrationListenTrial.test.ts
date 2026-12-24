@@ -148,6 +148,30 @@ function setup(options: { usage?: boolean; env?: Partial<NarrationEnv>; reserve?
 const servedSeconds = (json: { paragraphs: Array<{ chunks: Array<{ ready: boolean; duration?: number }> }> }) =>
   json.paragraphs.flatMap(paragraph => paragraph.chunks).filter(chunk => chunk.ready).reduce((sum, chunk) => sum + (chunk.duration ?? 0), 0)
 
+describe('audiobooks are Premium (Anders, 24 Dec 2026)', () => {
+  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(NOW) })
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
+  const account = { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'service' } as Partial<NarrationEnv>
+  const profile = (row: Record<string, unknown> | null) => vi.stubGlobal('fetch', vi.fn(async () => row ? Response.json([row]) : new Response('', { status: 503 })))
+
+  it('refuses a signed-in reader on Free, recorded or not, before any provider call', async () => {
+    vi.setSystemTime(Date.parse('2027-02-20T12:00:00Z'))
+    const t = setup({ env: account })
+    t.clock.now = Date.parse('2027-02-20T12:00:00Z')
+    profile({ created_at: '2026-06-01T00:00:00Z', subscription_status: null })
+    expect(await t.ensure([0])).toMatchObject({ status: 402, json: { reason: 'premium_required' } })
+    expect(t.provider).toHaveLength(0)
+  })
+
+  it('serves the free month, a subscriber, and a reader whose plan cannot be read', async () => {
+    for (const row of [{ created_at: '2026-11-20T00:00:00Z', subscription_status: null }, { created_at: '2026-01-01T00:00:00Z', subscription_status: 'active' }, null]) {
+      const t = setup({ env: account })
+      profile(row)
+      expect((await t.ensure([0])).status).toBe(200)
+    }
+  })
+})
+
 describe('guest listening trial (Worker)', () => {
   beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(NOW) })
   afterEach(() => vi.useRealTimers())
