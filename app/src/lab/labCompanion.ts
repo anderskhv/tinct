@@ -1,3 +1,4 @@
+import { announcePlanLimit } from './planLimit'
 import { COMPANION_EFFORT_VOICE, COMPANION_MODEL } from '../companionModel'
 import { apiUrl } from '../utils/apiUrl'
 import { nearbyParagraphWindow } from '../voice/context'
@@ -363,7 +364,10 @@ export function aiRefusalOfError(error: unknown): AiRefusal | null {
 type ErrorBody = { error?: { type?: unknown; cause?: unknown } | string; cause?: unknown } | null
 
 function chatErrorParts(status: number, data: ErrorBody): { type: string; cause: AiRestingCause | null } {
-  if (status === 402 && (data?.error === 'allowance_used' || (typeof data?.error === 'object' && data.error?.type === 'insufficient_balance'))) return { type: 'allowance_used', cause: null }
+  if (status === 402 && (data?.error === 'allowance_used' || (typeof data?.error === 'object' && data.error?.type === 'insufficient_balance'))) {
+    announcePlanLimit({ feature: 'other' })
+    return { type: 'allowance_used', cause: null }
+  }
   const type = data && typeof data.error === 'object' && data.error ? data.error.type : null
   return type === AI_RESTING_ERROR_TYPE ? { type: AI_RESTING_ERROR_TYPE, cause: aiRestingCause(data) } : { type: `http_${status}`, cause: null }
 }

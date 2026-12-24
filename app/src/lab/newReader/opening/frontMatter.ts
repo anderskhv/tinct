@@ -67,10 +67,10 @@ export function frontSpreadCount(columns: number): number {
 
 // ── Quiet lines (INTERACTION.md R-154) ────────────────────────────────────────────────────────────────────────────
 
-export type NrNoticeKind = 'account' | 'offline' | 'finding-place' | 'late-place' | 'further-place' | 'last-position' | 'back-to-reading' | 'welcome-back' | 'undo'
+export type NrNoticeKind = 'account' | 'offline' | 'finding-place' | 'late-place' | 'further-place' | 'last-position' | 'back-to-reading' | 'welcome-back' | 'undo' | 'checkout-cancelled'
 
 /** Highest first: an undo line · moved to your latest place · continue from chapter N · last position · back to reading · welcome back. */
-const NOTICE_ORDER: NrNoticeKind[] = ['finding-place', 'undo', 'late-place', 'further-place', 'last-position', 'back-to-reading', 'welcome-back', 'offline', 'account']
+const NOTICE_ORDER: NrNoticeKind[] = ['finding-place', 'undo', 'checkout-cancelled', 'late-place', 'further-place', 'last-position', 'back-to-reading', 'welcome-back', 'offline', 'account']
 
 /** The one line that shows when several are due (R-154: only one quiet line at a time). */
 export function pickNotice<T extends { kind: NrNoticeKind }>(candidates: ReadonlyArray<T | null | undefined | false>): T | null {

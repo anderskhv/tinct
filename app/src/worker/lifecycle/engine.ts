@@ -21,7 +21,7 @@ import {
   DEFAULT_TIME_ZONE,
   OPT_IN_TEMPLATES,
   planLifecycle,
-  trialEndsAt,
+  freePremiumEndsAt,
   type LogRow,
   type ReaderFacts,
   type ReaderPlace,
@@ -115,8 +115,17 @@ export function profileConfirmed(profile: Profile): boolean | null {
   return typeof profile.email_confirmed_at === 'string' && profile.email_confirmed_at.length > 0
 }
 
-export function profileSubscribed(profile: Profile): boolean {
-  return profile.subscription_status === 'active' || profile.subscription_status === 'trialing'
+/**
+ * Has bought Premium, so no notice about free Premium ending is true for them:
+ * any Stripe status but an ended one (a scheduled first charge and a failed
+ * payment included), or a cancelled plan that still runs. 'canceled' with a
+ * past end is also what the October 2026 first-month grant left behind.
+ */
+export function profileSubscribed(profile: Profile, now: number = Date.now()): boolean {
+  const status = profile.subscription_status
+  if (typeof status !== 'string' || !status || status === 'incomplete_expired') return false
+  if (status !== 'canceled') return true
+  return typeof profile.subscription_period_end === 'string' && Date.parse(profile.subscription_period_end) > now
 }
 
 export function profileTimeZone(profile: Profile): string {
@@ -125,7 +134,7 @@ export function profileTimeZone(profile: Profile): string {
   try { new Intl.DateTimeFormat('en', { timeZone: zone }); return zone } catch { return DEFAULT_TIME_ZONE }
 }
 
-export function readerFacts(profile: Profile, position: LabPositionState | null, catalogue: ReadonlyMap<string, CatalogueEntry>, log: LogRow[]): ReaderFacts {
+export function readerFacts(profile: Profile, position: LabPositionState | null, catalogue: ReadonlyMap<string, CatalogueEntry>, log: LogRow[], now: number = Date.now()): ReaderFacts {
   const places: ReaderPlace[] = []
   const finished: ReaderPlace[] = []
   const opened = new Set<string>()
@@ -170,7 +179,7 @@ export function readerFacts(profile: Profile, position: LabPositionState | null,
     timeZone: profileTimeZone(profile),
     optedIn: profileOptedIn(profile),
     confirmed: profileConfirmed(profile),
-    subscribed: profileSubscribed(profile),
+    subscribed: profileSubscribed(profile, now),
     lifetime: hasLifetimeGrant(profile),
     lastReadAt,
     places,
@@ -332,12 +341,15 @@ async function sendReadingPlan(deps: LifecycleDeps, facts: ReaderFacts, plan: Re
 }
 
 async function sendTrialNotice(deps: LifecycleDeps, facts: ReaderFacts, template: 'trial-ending' | 'trial-ended', dedupeKey: string, catalogue: ReadonlyMap<string, CatalogueEntry>, result: SweepResult): Promise<boolean> {
-  const ends = trialEndsAt(facts)
   const vars: EmailVars = { checkout_url: CHECKOUT_URL }
   if (template === 'trial-ending') {
+    const now = deps.now()
+    const ends = freePremiumEndsAt(facts, now)
+    if (ends === null) return false
     const date = localDate(ends, facts.timeZone)
-    const since = new Date(facts.createdAt).toISOString().slice(0, 10)
-    Object.assign(vars, { subject: `Your free month ends on ${date}`, trial_end_date: date, month_summary: monthSummary(await deps.readingTime(facts.userId, since), catalogue) })
+    // "This month": the last 30 days, also for an account whose free time was longer.
+    const since = new Date(Math.max(facts.createdAt, now - 30 * DAY)).toISOString().slice(0, 10)
+    Object.assign(vars, { subject: `Your free Premium ends on ${date}`, trial_end_date: date, month_summary: monthSummary(await deps.readingTime(facts.userId, since), catalogue) })
   } else {
     vars.subject = 'Your free month has ended'
   }
@@ -358,7 +370,7 @@ export async function runLifecycleSweep(deps: LifecycleDeps, profiles: Profile[]
     if (log === null) { count(result, 'no-log-table'); return result }
     catalogue ??= await deps.catalogue()
     const position = await deps.position(profile.id)
-    const facts = readerFacts(profile, position, catalogue, log)
+    const facts = readerFacts(profile, position, catalogue, log, now)
     const plan = planLifecycle(facts, now, { trialNotices: deps.trialNotices })
     if (plan.kind === 'skip') { count(result, plan.reason); continue }
     if (plan.kind === 'trial') {

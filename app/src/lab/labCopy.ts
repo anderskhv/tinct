@@ -88,7 +88,7 @@ export const LAB_COPY = {
   accountDismiss: 'Not now',
   /**
    * The save-your-place box at a signed-out reader's chapter end (labSavePlace.ts); {book} is the book's title. The
-   * incentive is the sign-in sheet's offer (signInEntry.ts SIGN_IN_FREE_LINE, "Your first month of Premium is free, no
+   * incentive is the sign-in sheet's offer (signInEntry.ts SIGN_IN_PLANS, "Your first month of Premium is free, no
    * card."; Premium adds the companion, Talk and audio, about.html), which every new account gets (the 30-day trial,
    * worker/lib/aiAllowance.ts TRIAL_DAYS). Keep the first-chapter line the longest: it is the phone's reserved room
    * (LabSavePlaceRoom).

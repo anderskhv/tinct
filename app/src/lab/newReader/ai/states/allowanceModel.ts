@@ -39,6 +39,14 @@ export function nrAllowanceNote(t: ReaderText, allowance: AiAllowance, lang: Lan
   return parts.join(' ')
 }
 
+/**
+ * A month of Premium AI use that is spent: the ask field steps aside for the top-ups. A reader on Free has no month to
+ * spend: their field stays, and asking says what Premium is (lab/planNotes.ts; an empty chat without it, 24 Dec 2026).
+ */
+export function nrAllowanceUsedUp(allowance: AiAllowance | null | undefined): boolean {
+  return allowance?.state === 'used_up' && allowance.hasAllowance !== false
+}
+
 /** The quiet line at zero (production's usedUpUntil / usedUp). */
 export function nrAllowancePausedLine(t: ReaderText, allowance: AiAllowance, lang: LanguageCode = 'en'): string {
   const date = nrAllowanceDate(allowance.resetsAt, lang)

@@ -24,7 +24,7 @@ export const SIGN_IN_ENTRY_PARAM = 'from'
 
 export interface SignInSheetCopy {
   title: string
-  /** The line under the title. `{book}` is the book's title. */
+  /** The line under the title, or '' for none. `{book}` is the book's title. */
   line: string
   /** The line when the book's title is not known. */
   lineWithoutBook?: string
@@ -42,12 +42,15 @@ export const SIGN_IN_COPY: Record<SignInEntry, SignInSheetCopy> = {
   },
   general: {
     title: 'Sign in or join Tinct',
-    line: 'Your books, places, highlights and notes on every device.',
+    line: '',
   },
 }
 
-/** Small print under the line, for every entry. */
-export const SIGN_IN_FREE_LINE = 'Reading is free. Your first month of Premium is free, no card.'
+/** What Free keeps and Premium adds, for every entry (Anders, 24 Dec 2026). Must match what the Worker gates (lib/aiAllowance.ts). */
+export const SIGN_IN_PLANS = {
+  free: { name: 'Free for good.', holds: 'Every library book, highlights and notes.' },
+  premium: { name: 'Premium, first month free.', holds: 'Audiobooks, Ask, Talk and your own books. No card.' },
+} as const
 
 export function signInEntryOf(value: unknown): SignInEntry {
   return typeof value === 'string' && (SIGN_IN_ENTRIES as readonly string[]).includes(value) ? value as SignInEntry : 'general'

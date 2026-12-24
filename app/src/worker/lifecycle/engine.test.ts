@@ -197,29 +197,57 @@ describe('lifecycle sweep', () => {
   })
 
   it('keeps the trial notices off by switch; on, sends them to every account with the local end date', async () => {
-    const trial = profile({ created_at: new Date(NOW - 25.5 * DAY).toISOString(), email_opt_in: false })
+    const trial = profile({ created_at: new Date(NOW - 26.5 * DAY).toISOString(), email_opt_in: false })
     const off = harness()
     await runLifecycleSweep(off.deps, [trial])
     expect(off.outbox).toHaveLength(0)
     const on = harness({ trialNotices: true, readingTime: async () => [{ book_id: 'frankenstein', read_seconds: 6 * 3600, listen_seconds: 3 * 3600 }, { book_id: 'odyssey', read_seconds: 1800, listen_seconds: 0 }] })
     await runLifecycleSweep(on.deps, [trial])
     expect(on.outbox).toHaveLength(1)
-    expect(on.outbox[0].subject).toBe('Your free month ends on 18 October')
+    expect(on.outbox[0].subject).toBe('Your free Premium ends on 17 October')
     expect(on.outbox[0].html).toContain('This month you read for 7 hours and listened for 3, across <em>Frankenstein</em> and <em>The Odyssey</em>.')
     expect(on.outbox[0].headers).toBeUndefined()
     expect(on.outbox[0].text).toContain("You're getting this because you have a Tinct account.")
   })
 
   it('sends no trial notice to an account with Premium for life (profiles.premium_grant)', async () => {
-    const trial = profile({ created_at: new Date(NOW - 25.5 * DAY).toISOString(), email_opt_in: false })
+    const trial = profile({ created_at: new Date(NOW - 26.5 * DAY).toISOString(), email_opt_in: false })
     const control = harness({ trialNotices: true })
     await runLifecycleSweep(control.deps, [trial])
-    expect(control.outbox.map(email => email.subject)).toEqual(['Your free month ends on 18 October'])
+    expect(control.outbox.map(email => email.subject)).toEqual(['Your free Premium ends on 17 October'])
     const granted = harness({ trialNotices: true })
     const result = await runLifecycleSweep(granted.deps, [{ ...trial, premium_grant: 'launch-2026-11', premium_granted_at: new Date(NOW - 2 * DAY).toISOString() }])
     expect(granted.outbox).toHaveLength(0)
     expect(granted.log).toHaveLength(0)
     expect(result.sent).toEqual([])
+  })
+
+  it('tells the 4 January group once, with the real date, and never anyone who has bought Premium', async () => {
+    const at = Date.parse('2026-12-31T09:00:00Z')
+    const since: string[] = []
+    const january = (over: Partial<Profile> = {}) => profile({ created_at: '2026-09-01T10:00:00Z', email_opt_in: false, ...over })
+    const run = async (reader: Profile) => {
+      const h = harness({ trialNotices: true, now: () => at, readingTime: async (_user, day) => { since.push(day); return [] } })
+      await runLifecycleSweep(h.deps, [reader])
+      await runLifecycleSweep(h.deps, [reader])
+      return h.outbox
+    }
+    const mail = await run(january())
+    expect(mail).toHaveLength(1)
+    expect(mail[0].subject).toBe('Your free Premium ends on 4 January')
+    expect(mail[0].text).toContain('On 4 January you continue on Free, and nothing is charged.')
+    expect(mail[0].text).toContain('billing would start on 4 January.')
+    expect(mail[0].html).toContain('https://tinct.app/sign-in?mode=account')
+    // "This month" is the last 30 days, not everything since sign-up.
+    expect(new Set(since)).toEqual(new Set(['2026-12-01']))
+    // The October first-month grant left 'canceled' with a past end: still free Premium until 4 January.
+    expect(await run(january({ subscription_status: 'canceled', subscription_period_end: '2026-11-25T12:00:00Z' }))).toHaveLength(1)
+    for (const bought of [
+      { subscription_status: 'active', subscription_period_end: '2027-01-04T00:00:00Z' }, // billing scheduled
+      { subscription_status: 'trialing' }, { subscription_status: 'past_due' }, { subscription_status: 'unpaid' },
+      { subscription_status: 'canceled', subscription_period_end: '2027-01-20T00:00:00Z' },
+      { premium_grant: 'launch-2026-11', premium_granted_at: '2026-11-26T10:00:00Z' },
+    ]) expect(await run(january(bought)), JSON.stringify(bought)).toHaveLength(0)
   })
 
   it('the test gate blocks every address that is not a test alias', async () => {

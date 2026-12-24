@@ -148,6 +148,13 @@ export function percent(progress: number | null | undefined): number {
   return Math.max(0, Math.min(100, Math.round(fraction * 100)))
 }
 
+/** "5 November 2026" from an ISO time, in the reader's own time zone; '' when unreadable. */
+export function dayMonthYear(iso: string | null | undefined): string {
+  const date = new Date(String(iso || ''))
+  if (!iso || !Number.isFinite(date.getTime())) return ''
+  return `${date.getDate()} ${MONTHS_LONG[date.getMonth()]} ${date.getFullYear()}`
+}
+
 /** "5 Nov" from an ISO time, in the reader's own time zone; '' when unreadable. */
 export function dayMonthShort(iso: string | null | undefined): string {
   const date = new Date(String(iso || ''))
