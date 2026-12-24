@@ -6,6 +6,8 @@ Live log per CLAUDE.md. Format: one row per decision, logged at the moment it's 
 
 | Date | Decision | Category | Escalated? | Reasoning |
 |---|---|---|---|---|
+| 2026-12-24 | A swipe back from a chapter's first page folds to the last page of the chapter before, as every other swipe does. The page is laid out while the reader rests on the first page. | Reader | Anders | "it scrolls instead of peels". A Bible book's title page still turns as before. |
+| 2026-12-24 | Sideways on a phone, an open card's margin number hides and a saved card stands level with its line. | Reader | No | The number lay across the card's text. |
 | 2026-12-24 | On the phone's paged reader a touch that starts within 40 px of the screen's edge is the reader's, not Safari's back or forward swipe. | Reader | Anders | "I think we shud only have fold and then the tap for quick switch". Safari's back and forward buttons still work. |
 | 2026-12-24 | No line of instructions on a book's page, in either reader: "hold any passage to highlight or ask" and the old reader's longer one are gone. | Reader | Anders | "delete this ... as a general rule - it destroys the design imo". The desktop margin's first-visit card is not on the page and stays. |
 | 2026-12-24 | With the paper behind Safari's bars, the phone's room and bar lie in the document and a turning page is as tall as the document. | Reader | Anders | "is it possible to swipe the full screen? top to bottom? and the texture doesnt yet go top to bottom". Safari filled the space behind its address bar with the pinned bar's flat colour. |

@@ -132,6 +132,28 @@ async function run(engine, theme) {
   await r.browser.close()
 }
 
+/** Opened on a chapter's first page: the chapter before has not been on screen, and folds all the same. */
+async function cold(engine) {
+  const ok = (label, pass, detail) => { results.push(!!pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${engine}, cold: ${label} ${JSON.stringify(detail).slice(0, 500)}`) }
+  const r = await open(engine, 'light', {}, ['moby-dick', 26, 0])
+  try {
+    await wait(2500)
+    const look = where => r.page.evaluate(where => { const page = document.querySelector(where); if (!page) return null
+      const text = page.querySelector('.lab-passage') ?? page
+      return { words: text.textContent.replace(/\s+/g, '').slice(0, 60), end: text.textContent.replace(/\s+/g, '').slice(-60) } }, where)
+    const place = await r.saved(), was = await r.text()
+    let lift = await r.drag(60, 430, [[330, 430]], { hold: true }); await wait(120)
+    const fold = (await r.state()).fold, sheets = await r.page.evaluate(() => document.querySelectorAll('.nr-fold .nr-slide-page:not(.is-back)').length)
+    const pictures = await r.page.evaluate(() => [...document.querySelectorAll('.nr-fold .nr-slide-page:not(.is-back)')].map(page => ({ words: page.querySelector('.lab-passage')?.textContent.replace(/\s+/g, '').slice(0, 60), foot: page.querySelector('.nr-foot')?.textContent })))
+    ok('back from a chapter opening the page folds under the finger; nothing has moved', fold === 1 && await r.text() === was && await r.saved() === place, { fold, sheets })
+    await r.shot('cold-held'); await lift(); await wait(1500); await r.quiet()
+    const landed = await look('.lab-page-wrap[data-nr-surface]'), foot = await r.page.evaluate(() => document.querySelector('.nr-foot:not([data-nr-sliding])')?.textContent)
+    ok('it lands on the last page of the chapter before, the page and number pictured', pictures.some(p => p.words && p.words === landed?.words && p.foot === foot), { pictures, landed, foot })
+    ok('no page errors', !r.errors.length, r.errors)
+  } catch (error) { ok('ran', false, String(error).slice(0, 300)) }
+  await r.browser.close()
+}
+
 async function chapters(engine) {
   const name = `${engine}, chapter turn`
   const ok = (label, pass, detail) => { results.push(!!pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}: ${label}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 300) : ''}`) }
@@ -148,8 +170,19 @@ async function chapters(engine) {
     }
     const first = await r.text(); await r.shot('chapter-landed')
     ok('it lands on the next chapter', await chapter() !== from, first.slice(0, 40))
-    await r.drag(60, 430, [[330, 430]]); await wait(1200); await r.quiet()
-    ok('a swipe back goes to the chapter before', await chapter() === from, await chapter())
+    // Straight back into the chapter just read, and, below, into one this visit has not shown: both fold.
+    const back = async label => {
+      const was = await chapter(), lift = await r.drag(60, 430, [[330, 430]], { hold: true }); await wait(150)
+      const state = await r.state(), shown = await r.shot(`${label}-held`)
+      const pictured = await r.page.evaluate(() => [...document.querySelectorAll('.nr-fold .nr-slide-page:not(.is-back)')].map(page => [page.querySelector('.lab-reading-stage, .lab-hearing-stage, .lab-passage')?.textContent.replace(/\s+/g, ' ').trim(), page.querySelector('.nr-foot')?.textContent ?? '']))
+      await lift(); await wait(1200); await r.quiet()
+      const landed = await r.shot(`${label}-landed`)
+      const text = await r.text()
+      ok(`${label}: it folds, and lands on the page it showed`, state.fold === 1 && await chapter() !== was && pictured.some(([body]) => body?.replace(/ /g, '').includes(text.replace(/ /g, '').slice(0, 40))), { was, now: await chapter(), fold: state.fold, text: text.slice(0, 50), foot: pictured.map(p => p[1]), at: await r.page.evaluate(() => document.querySelector('.nr-foot')?.textContent) })
+      void shown; void landed
+    }
+    await back('back into the chapter just read')
+    ok('it is the chapter before', await chapter() === from, await chapter())
     ok('no errors', !r.errors.length, r.errors)
   } catch (error) { ok('ran', false, String(error).slice(0, 300)) }
   await r.browser.close()
@@ -162,7 +195,7 @@ async function chapters(engine) {
 }
 
 const engines = (process.env.READER_ENGINES || 'chromium,webkit').split(',')
-await Promise.all(engines.flatMap(engine => [run(engine, 'book'), run(engine, 'dark'), chapters(engine), heads(engine)]))
+await Promise.all(engines.flatMap(engine => [run(engine, 'book'), run(engine, 'dark'), chapters(engine), heads(engine), cold(engine)]))
 close()
 console.log(`${results.filter(Boolean).length} of ${results.length}`)
 process.exit(results.every(Boolean) ? 0 : 1)

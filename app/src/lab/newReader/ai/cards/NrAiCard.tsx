@@ -296,7 +296,8 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
       // the column's foot it opens higher, as far as it is tall then (it then stays there, in the text).
       const columnTop = columnHost ? columnHost.getBoundingClientRect().top : 0
       // Room for an answer: a card opened low in the window opens higher, so an answer has room under its head.
-      const room = Math.min(COLUMN_ROOM, columnBottom - columnTop)
+      // Held sideways that room is the whole column: a saved card, whose answer is there, keeps level with its line instead.
+      const room = sideways && anchor?.fromNumber ? 0 : Math.min(COLUMN_ROOM, columnBottom - columnTop)
       const left = right + gutter, top = Math.max(columnTop, Math.min((lines.first.top + lines.first.bottom) / 2 - HEAD_AT, columnBottom - Math.max(card.offsetHeight, room)))
       // Full width to 24px from the window's right edge (owner ruling, Anders, 14 Dec 2026).
       const colWidth = sideways ? Math.round(window.innerWidth - gutter - left) : Math.max(240, Math.round(window.innerWidth - 24 - left))

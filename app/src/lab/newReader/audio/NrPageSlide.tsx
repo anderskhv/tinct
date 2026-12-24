@@ -34,7 +34,7 @@ import { paperStock, warmPaper } from './slidePaper'
  * folds the page over from where it took it (pageFold.ts), uncovering the page beside it, which `neighbour` renders for
  * the picture only: nothing of the reader moves until the finger lets go past the turn, and only then is `turn` called,
  * so a page taken and put back leaves the reading place alone. Without a neighbour in hand (its layout is not in yet,
- * back into the chapter before, reduced motion, e-ink) the swipe turns when it ends, as before.
+ * a title page between two chapters, reduced motion, e-ink) the swipe turns when it ends, as before.
  *
  * The shade at the spine lies left on one page and right on the next, so two sliding pages met in a dark line, worst
  * when paging fast. It goes as a page starts to move and comes back a quarter of a second after the last (`calm`).

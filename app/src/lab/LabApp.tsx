@@ -4924,7 +4924,40 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return () => window.clearTimeout(timer)
   }, [aheadKey, readingPageIndex, showPhoneChrome, readingPages.length])
   const aheadText = ahead && ahead.key === aheadKey ? ahead : null
-  const aheadCurrent = aheadResting ? aheadText : null
+  // The chapter before, laid out the same way while a phone reader rests on a chapter's first page: its last page is what
+  // a swipe back uncovers (NrPageSlide `neighbour`; Anders, 24 Dec 2026). A chapter just read on from is kept as it was
+  // painted (nrEndings, written where the page is laid out), so folding back into it needs no wait.
+  const nrEndings = useRef(new Map<number, { key: string; title: string; paragraphs: string[]; page: ChapterHearingPage; total: number }>())
+  const nrEndingKey = (chapterNumber: number) => `${book.bookId || 'bible'}:${layoutKeyFor(readerEditionKey, chapterNumber)}:${window.innerWidth}x${window.innerHeight}`
+  const behindNumber = nr && showPhoneChrome && measuredPaging && !desktopPaging && !userBook && !book.chaptersProvisional && !initialResolving
+    && readingPageIndex === 0 && readingPages.length > 0 && nativeMeasuredContent === readerParagraphs && !nrOpeningBusy
+    ? prevLabChapter(book.chapters, book.chapterNumber) : null
+  const behindEnding = behindNumber != null ? nrEndings.current.get(behindNumber) : undefined
+  const behindKey = behindNumber != null ? nrEndingKey(behindNumber) : null
+  const behindKnown = !!behindKey && behindEnding?.key === behindKey
+  const [behind, setBehind] = useState<{ key: string; number: number; title: string; paragraphs: string[] } | null>(null)
+  const [, setBehindLaidOut] = useState<string | null>(null)
+  useEffect(() => {
+    if (!behindKey || behindNumber == null || behindKnown) { setBehind(null); return }
+    let live = true
+    const title = book.chapters.find(chapter => chapter.number === behindNumber)?.title
+    const timer = window.setTimeout(() => {
+      void nextLayoutText(behindNumber).then(chapter => {
+        if (live && title && chapter?.paragraphs.length) setBehind({ key: behindKey, number: behindNumber, title, paragraphs: chapter.paragraphs })
+      }).catch(() => {})
+    }, 400)
+    return () => { live = false; window.clearTimeout(timer) }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [behindKey, behindNumber, behindKnown])
+  const behindCurrent = behind && behind.key === behindKey && !behindKnown ? behind : null
+  const keepBehindPages = useCallback((pages: ChapterHearingPage[], content?: string[], partial?: boolean) => {
+    if (!behindCurrent || partial || !pages.length || content !== behindCurrent.paragraphs) return
+    const { number, key, title, paragraphs } = behindCurrent
+    nrEndings.current.set(number, { key, title, paragraphs, page: pages[pages.length - 1], total: pages.length })
+    setBehindLaidOut(key)
+  }, [behindCurrent])
+  // One hidden layout at a time: the chapter before first, as only this page can fold back into it.
+  const aheadCurrent = aheadResting && !behindCurrent ? aheadText : null
   const ignoreAheadPages = useCallback(() => {}, [])
   // The next chapter's first page, for a picture of it under a fold (NrPageSlide `neighbour`).
   const nrAheadFirst = useRef<{ paragraphs: string[]; page: ChapterHearingPage } | null>(null)
@@ -7328,6 +7361,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     && nrPaintedPhone.current.chapter === book.chapterNumber && nrPaintedPhone.current.edition !== nrPhoneText
   const nrPhonePaged = !!nr && showPhoneChrome && measuredPaging && !desktopPaging && !mobileCompareActive
     && !chapterCoverTitle && !readerLoadError && !initialResolving && !modern.wait
+  // This chapter's own last page, as painted: read on from here, it is the page a swipe back uncovers.
+  useEffect(() => {
+    if (!nrPhonePaged || userBook || nativeMeasuredContent !== readerParagraphs || !readingPages.length) return
+    const endings = nrEndings.current
+    endings.delete(book.chapterNumber)
+    endings.set(book.chapterNumber, { key: nrEndingKey(book.chapterNumber), title: book.chapterTitle, paragraphs: readerParagraphs, page: readingPages[readingPages.length - 1], total: readingPages.length })
+    for (const number of endings.keys()) { if (endings.size <= 3) break; endings.delete(number) }
+  })
   // The page beside this one, drawn as this one is but deaf: NrPageSlide pictures it under a page folded from the finger.
   // Null whenever a swipe would do anything but turn to it at once; the swipe then turns when it ends, as a tap does.
   const nrPassageRef = useRef<ReactElement<ComponentProps<typeof LabPassage>> | null>(null)
@@ -7356,8 +7397,19 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       return { chapter: book.chapterNumber, foot: footProgressLabel ? readerNumber(uiLang, readerProgressMode === 'book' ? figure : index + 1) : null, turn,
         page: cloneElement(passage, { ...deaf, readingPage: pages[index], chapterEnd: index === pages.length - 1 && !book.chaptersProvisional ? passageChapterEnd() : undefined }) }
     }
+    if (direction < 0) {
+      // Back from a chapter's first page: the last page of the chapter before, unless a title page stands between them.
+      const number = prevLabChapter(book.chapters, book.chapterNumber), ending = number == null ? undefined : nrEndings.current.get(number)
+      if (number == null || !ending || ending.key !== nrEndingKey(number) || !nrSeam || nrHalfBackRef.current
+        || (book.bookTitle === LAB_COPY.bookTitle && bibleBookOpeningTitle(book.chapters, book.chapterNumber))) return null
+      const figure = readerProgressMode === 'book' ? labBookPageEstimate({ currentPage: ending.total, totalPages: ending.total, chapterNumber: number, chapterWeights: book.chapters, wordsPerPage: measuredWordsPerPage, bookWordCount }).page : ending.total
+      return { chapter: number, foot: footProgressLabel ? readerNumber(uiLang, figure) : null, turn,
+        page: <NewReaderSeamContext.Provider value={{ ...nrSeam, liveChapter: number, nextFacing: false }}>{cloneElement(passage, { ...deaf, readingPage: ending.page, chapterPages: [ending.page], paragraphs: ending.paragraphs, chapterTitle: ending.title,
+          chapterNumber: number, highlights: highlightsApi.highlights.filter(mark => mark.chapterNumber === number), markedIndexes: new Set<number>(), footnotes: undefined, focusParagraph: null, discussedParagraph: null,
+          chapterEnd: passageChapterEnd(number, ending.title) })}</NewReaderSeamContext.Provider> }
+    }
     const first = nrAheadFirst.current
-    if (direction < 0 || !aheadText || aheadChapterNumber == null || first?.paragraphs !== aheadText.paragraphs || !nrAheadSeam || nrHalfTitleRef.current.spread) return null
+    if (!aheadText || aheadChapterNumber == null || first?.paragraphs !== aheadText.paragraphs || !nrAheadSeam || nrHalfTitleRef.current.spread) return null
     return { chapter: aheadChapterNumber, foot: null, turn,
       page: <NewReaderSeamContext.Provider value={nrAheadSeam}>{cloneElement(passage, { ...deaf, readingPage: first.page, chapterPages: [first.page], paragraphs: aheadText.paragraphs, chapterTitle: aheadText.title,
         chapterNumber: aheadChapterNumber, highlights: highlightsApi.highlights.filter(mark => mark.chapterNumber === aheadChapterNumber), markedIndexes: new Set<number>(), footnotes: undefined, focusParagraph: null, discussedParagraph: null })}</NewReaderSeamContext.Provider> }
@@ -7812,12 +7864,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     leaveForLibrary(privateLibraryDestination(labLibraryIntroductionUrl(book.bookId || 'bible', prefs.primaryEdition, readerPreviewSearch(window.location.search)), sharedReader))
   }, [book.bookId, introductionRequested, notePlace, prefs.primaryEdition, rememberLibraryPlace, tocOpen, sharedReader])
 
-  const passageChapterEnd = () => <LabChapterEnd
-    chapterTitle={book.chapterTitle} chapterNumber={book.chapterNumber}
+  const passageChapterEnd = (chapterNumber = book.chapterNumber, chapterTitle = book.chapterTitle) => <LabChapterEnd
+    chapterTitle={chapterTitle} chapterNumber={chapterNumber}
     docked={desktopPaging && desktopEndInFooter}
-    hasNext={nextLabChapter(book.chapters, book.chapterNumber) != null} onContinue={goNext}
-    busy={false} onDiscuss={() => openChapterNotes(CHAPTER_SUMMARY_KIND, book.chapterNumber, 'pill', 'summary', 'end')}
-    onNote={pill => openChapterNoteRef.current(book.chapterNumber, pill)}
+    hasNext={nextLabChapter(book.chapters, chapterNumber) != null} onContinue={goNext}
+    busy={false} onDiscuss={() => openChapterNotes(CHAPTER_SUMMARY_KIND, chapterNumber, 'pill', 'summary', 'end')}
+    onNote={pill => openChapterNoteRef.current(chapterNumber, pill)}
     finishedCard={finishedCard}
   />
   const showChapterEnd = !initialResolving && !book.chaptersProvisional
@@ -9945,7 +9997,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     : nextOpeningCurrent && nextChapterNumber === chapterNumber ? nextOpeningCurrent.paragraphs
     : aheadText && aheadChapterNumber === chapterNumber ? aheadText.paragraphs
     : carriedEndingCurrent?.chapterNumber === chapterNumber ? carriedEndingCurrent.paragraphs
-    : bookScrollTexts.texts.get(chapterNumber)?.paragraphs ?? null
+    : bookScrollTexts.texts.get(chapterNumber)?.paragraphs ?? (behindCurrent?.number === chapterNumber ? behindCurrent.paragraphs : nrEndings.current.get(chapterNumber)?.paragraphs) ?? null
   const nrAddressLines = (chapterNumber: number): number => nr && !privateBook
     ? nr.letterAddressLines(book.chapters.find(chapter => chapter.number === chapterNumber)?.title, nrChapterParagraphs(chapterNumber)) : 0
   const nrFirstParagraph = (chapterNumber: number) => nrChapterParagraphs(chapterNumber)?.[nrAddressLines(chapterNumber)]
@@ -10114,7 +10166,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     aiAnchors: nrAiPassages,
   } : null, [nrMarkingArrived, nrNoteOpen?.id, nrOpenAiPassageKey, nrSavedCard, nrAiAnchorsKey, nr, nrChapterCard, nrLayout, nrPane, nrInitialLines, book.bookId, nrBookTitle, book.chapters, book.sections, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening, !!nrHalfTitleNext,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
-    readerParagraphs, nextOpeningCurrent?.paragraphs, carriedEndingCurrent?.paragraphs, aheadText?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook, !!ownWholeBookChapters])
+    readerParagraphs, nextOpeningCurrent?.paragraphs, carriedEndingCurrent?.paragraphs, aheadText?.paragraphs, behindCurrent?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook, !!ownWholeBookChapters])
   // The next chapter laid out ahead is measured as it will be drawn once it is the live chapter (its head's first-visit
   // line, its initial): the same seam with that chapter live. Anything else that differs only misses the shared map.
   // A facing opening belongs to the outgoing spread. The incoming chapter still needs its own Next chapter line
@@ -12021,6 +12073,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             layoutKey={`${layoutKeyFor(readerEditionKey, aheadChapterNumber!)}:${desktopCompareActive}:${book.bookId}${nrPane ? `:nr-${nrPane}` : ''}`}
             onPages={ignoreAheadPages}
           />}
+          </NewReaderSeamContext.Provider>}
+          {/* The chapter before, laid out while the reader rests on this one's first page (phone; nrEndings). */}
+          {nrSeam && behindCurrent && !chapterCoverTitle && !mobileCompareActive && <NewReaderSeamContext.Provider value={{ ...nrSeam, liveChapter: behindCurrent.number, nextFacing: false }}>
+            <LabNativePaginator
+              fillPages
+              chapterActions hasNextChapter
+              chapterTitle={behindCurrent.title}
+              paragraphs={behindCurrent.paragraphs}
+              editionKey={readerEditionKey}
+              layoutKey={layoutKeyFor(readerEditionKey, behindCurrent.number)}
+              onPages={keepBehindPages}
+            />
           </NewReaderSeamContext.Provider>}
           {/* The next chapter's first leaf, measured only near this chapter's end. */}
           {!chapterCoverTitle && nextOpeningCurrent && readingPages.length > 0 && readingPageIndex >= readingPages.length - 4 && <LabDesktopPaginator
